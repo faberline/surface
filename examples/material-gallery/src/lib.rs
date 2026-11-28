@@ -59,6 +59,7 @@ mod time_scroll_demo;
 mod toolbar_demo;
 mod tooltip_demo;
 mod vertical_centered_slider_demo;
+mod wide_navigation_badge_demo;
 mod wide_navigation_rail_demo;
 
 use adaptive_navigation_demo::{AdaptiveNavigationDemo, AdaptiveNavigationDemoEvent};
@@ -132,6 +133,7 @@ use time_scroll_demo::{TimeScrollDemo, TimeScrollDemoEvent};
 use toolbar_demo::{ToolbarDemo, ToolbarEvent};
 use tooltip_demo::{TooltipDemo, TooltipEvent};
 use vertical_centered_slider_demo::{VerticalCenteredSliderDemo, VerticalCenteredSliderEvent};
+use wide_navigation_badge_demo::{WideNavigationBadgeDemo, WideNavigationBadgeEvent};
 use wide_navigation_rail_demo::{WideRailDemo, WideRailEvent};
 
 const TYPOGRAPHY_SECTION: usize = 4;
@@ -158,6 +160,7 @@ pub struct Gallery {
     pub nav: usize,
     rail_large_text: bool,
     wide_rail_demo: WideRailDemo,
+    wide_navigation_badge_demo: WideNavigationBadgeDemo,
     modal_wide_rail_demo: ModalWideRailDemo,
     snackbar_demo: SnackbarDemo,
     badge_demo: BadgeDemo,
@@ -244,6 +247,7 @@ impl Default for Gallery {
             nav: 0,
             rail_large_text: false,
             wide_rail_demo: WideRailDemo::default(),
+            wide_navigation_badge_demo: WideNavigationBadgeDemo::default(),
             modal_wide_rail_demo: ModalWideRailDemo::default(),
             snackbar_demo: SnackbarDemo::default(),
             badge_demo: BadgeDemo::default(),
@@ -361,6 +365,7 @@ pub enum Message {
     Rail(usize),
     RailLargeText,
     WideRail(WideRailEvent),
+    WideNavigationBadge(WideNavigationBadgeEvent),
     ModalWideRail(ModalWideRailEvent),
     Snackbar(SnackbarEvent),
     Badge(BadgeEvent),
@@ -453,6 +458,9 @@ impl Application for Gallery {
     }
 
     fn text_scale(&self) -> f32 {
+        if self.wide_navigation_badge_demo.visible() {
+            return self.wide_navigation_badge_demo.text_scale();
+        }
         if self.drawer_demo.visible() {
             return self.drawer_demo.text_scale();
         }
@@ -652,6 +660,7 @@ impl Application for Gallery {
             .viewport_changed(width, height);
         let slider_inset = self.slider_inset_demo.viewport_changed(width, height);
         let inline = self.wide_rail_demo.viewport_changed(width);
+        let wide_navigation_badges = self.wide_navigation_badge_demo.viewport_changed(width);
         let modal = self.modal_wide_rail_demo.viewport_changed(width, height);
         let drawer = self.drawer_demo.viewport_changed(width, height);
         let progress = self.progress_demo.viewport_changed(width);
@@ -690,6 +699,7 @@ impl Application for Gallery {
         let toolbar = self.toolbar_demo.viewport_changed(width, height);
         let tooltip = self.tooltip_demo.viewport_changed(width, height);
         (self.section == wide_navigation_rail_demo::SECTION && (inline || modal))
+            || wide_navigation_badges
             || (self.drawer_demo.visible() && drawer)
             || (self.progress_demo.visible() && progress)
             || (self.loading_demo.visible() && loading)
@@ -948,6 +958,9 @@ impl Application for Gallery {
         match m {
             Message::Section(i) => {
                 self.section = i;
+                if i != wide_navigation_badge_demo::SECTION {
+                    self.wide_navigation_badge_demo.leave();
+                }
                 if i != modal_wide_navigation_rail_demo::SECTION {
                     self.modal_wide_rail_demo.close();
                 }
@@ -1110,6 +1123,7 @@ impl Application for Gallery {
             Message::Rail(i) => self.rail = i,
             Message::RailLargeText => self.rail_large_text = !self.rail_large_text,
             Message::WideRail(event) => self.wide_rail_demo.update(event),
+            Message::WideNavigationBadge(event) => self.wide_navigation_badge_demo.update(event),
             Message::ModalWideRail(event) => self.modal_wide_rail_demo.update(event),
             Message::Snackbar(event) => self.snackbar_demo.update(event),
             Message::Badge(event) => self.badge_demo.update(event),
@@ -1360,6 +1374,9 @@ impl Application for Gallery {
         if self.menu_demo.visible() {
             return self.menu_demo.view(&t, self.dark, self.display_contrast);
         }
+        if self.wide_navigation_badge_demo.visible() {
+            return self.wide_navigation_badge_demo.view();
+        }
         if self.flexible_navigation_badge_demo.visible() {
             return self.flexible_navigation_badge_demo.view(&t, self.dark);
         }
@@ -1591,6 +1608,7 @@ impl Application for Gallery {
                     ExtendedFabDemo::show_button(&t),
                     FabDemo::show_button(&t),
                     FabMenuDemo::show_button(&t),
+                    WideNavigationBadgeDemo::show_button(&t),
                 ]));
                 let nav_items = [
                     ("nav-home", "Home", "H"),
@@ -2223,6 +2241,7 @@ mod web {
         state["menu_demo"] = s.menu_demo.inspect(&theme, runtime.display_contrast());
         state["navigation_bar"] = s.flexible_navigation_bar_demo.inspect(&theme);
         state["navigation_badges"] = s.flexible_navigation_badge_demo.inspect(&theme);
+        state["wide_navigation_badges"] = s.wide_navigation_badge_demo.inspect();
         state["adaptive_navigation"] = s.adaptive_navigation_demo.inspect(&theme);
         state["switch_demo"] = s.switch_demo.inspect(&theme);
         state["checkbox_demo"] = s.checkbox_demo.inspect(&theme);

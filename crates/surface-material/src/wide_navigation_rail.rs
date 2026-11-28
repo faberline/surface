@@ -10,8 +10,9 @@ pub use motion::{
 pub use swipe::WideNavigationRailSwipe;
 
 use crate::{
-    shape, shape::LayoutDirection, typography, vector_icon::VectorIconSize, Elevation,
-    IconButtonKind, NavigationRailItem, Theme,
+    badge::badge_headroom, shape, shape::LayoutDirection, typography, vector_icon::VectorIconSize,
+    BadgeBoundary, BadgeContent, BadgedAnchorOptions, Elevation, IconButtonKind,
+    NavigationRailItem, Theme,
 };
 
 // Pinned AndroidX WideNavigationRail and NavigationRail token files use
@@ -108,20 +109,24 @@ impl Theme {
         header: Option<View<M>>,
         items: impl IntoIterator<Item = View<M>>,
     ) -> View<M> {
-        let rail = match mode {
-            WideNavigationRailMode::Collapsed => 0.,
-            WideNavigationRailMode::Expanded => 1.,
-        };
-        self.animated_wide_navigation_rail(
-            id,
-            name,
-            WideNavigationRailMotionFrame {
-                rail,
-                ..WideNavigationRailMotionFrame::default()
-            },
-            header,
-            items,
-        )
+        self.animated_wide_navigation_rail(id, name, static_rail_frame(mode), header, items)
+    }
+
+    /// Build a nonmodal rail whose contents scroll in a constrained height.
+    ///
+    /// Pass a finite height from the containing layout. Arrow focus reveals
+    /// destinations inside the rail, and accessibility can scroll the viewport
+    /// by a page. The viewport reserves `{id}-scroll`. Reuse all other IDs
+    /// when switching between modes.
+    pub fn scrollable_wide_navigation_rail<M>(
+        &self,
+        id: &str,
+        name: &str,
+        mode: WideNavigationRailMode,
+        header: Option<View<M>>,
+        items: impl IntoIterator<Item = View<M>>,
+    ) -> View<M> {
+        self.inline_wide_navigation_rail(id, name, static_rail_frame(mode), header, items, true)
     }
 
     /// Build the inline rail at its current motion fraction. The rail's layout
@@ -514,6 +519,33 @@ impl Theme {
         direction: LayoutDirection,
         item: NavigationRailItem<'_, M>,
     ) -> View<M> {
+        self.wide_navigation_rail_item(mode, direction, item, None)
+    }
+
+    /// Build a wide rail destination with a decorative badge on its icon.
+    ///
+    /// Keep the complete localized status in `item.accessible_name`. The
+    /// caller owns badge visibility and clears it when the status is read.
+    /// Collapsed destinations reserve space for scaled badge text even when
+    /// the badge is hidden. Use this builder consistently for a destination
+    /// so acknowledging its badge keeps the same hit target.
+    pub fn wide_navigation_rail_item_with_badge<M>(
+        &self,
+        mode: WideNavigationRailMode,
+        direction: LayoutDirection,
+        item: NavigationRailItem<'_, M>,
+        badge: BadgeContent<'_>,
+    ) -> View<M> {
+        self.wide_navigation_rail_item(mode, direction, item, Some(badge))
+    }
+
+    fn wide_navigation_rail_item<M>(
+        &self,
+        mode: WideNavigationRailMode,
+        direction: LayoutDirection,
+        item: NavigationRailItem<'_, M>,
+        badge: Option<BadgeContent<'_>>,
+    ) -> View<M> {
         let ItemAppearance {
             owner,
             indicator,
@@ -526,12 +558,36 @@ impl Theme {
             WideNavigationRailMode::Expanded => ink,
         };
         let icon = item.icon.view(VectorIconSize::Dp24, ink);
+        let icon = match (mode, badge) {
+            (_, None | Some(BadgeContent::Hidden)) => icon,
+            (WideNavigationRailMode::Collapsed, Some(content)) => self.navigation_badged_anchor(
+                icon,
+                content,
+                BadgedAnchorOptions {
+                    direction,
+                    ..Default::default()
+                },
+                Some((item.id, BadgeBoundary::Owner)),
+            ),
+            (WideNavigationRailMode::Expanded, Some(content)) => self.wide_rail_badged_anchor(
+                icon,
+                content,
+                direction,
+                item.id,
+                EXPANDED_ICON_LABEL_GAP,
+            ),
+        };
         let view = match mode {
             WideNavigationRailMode::Collapsed => {
+                let badge_aware = badge.is_some();
                 let mut row_style = Style::column()
                     .align(Align::Center)
                     .justify(Align::Center)
-                    .gap(COLLAPSED_ICON_LABEL_GAP);
+                    .gap(if badge_aware {
+                        0.
+                    } else {
+                        COLLAPSED_ICON_LABEL_GAP
+                    });
                 row_style.min_height = COLLAPSED_ITEM_MIN_HEIGHT;
                 let indicator = View::new(
                     indicator.styled(
@@ -549,7 +605,17 @@ impl Theme {
                     label_ink,
                     Length::Auto,
                 );
-                View::new(owner.styled(row_style)).children([indicator, label])
+                let view = View::new(owner.styled(row_style));
+                if badge_aware {
+                    let art_top_inset =
+                        (COLLAPSED_INDICATOR_HEIGHT - VectorIconSize::Dp24.dp()) / 2.;
+                    let headroom = badge_headroom(art_top_inset).without_interaction(None);
+                    let gap = space(Style::column().height(Length::Px(COLLAPSED_ICON_LABEL_GAP)));
+                    // Keep the indicator a direct child so it paints the owner's focus.
+                    view.children([headroom, indicator, gap, label])
+                } else {
+                    view.children([indicator, label])
+                }
             }
             WideNavigationRailMode::Expanded => {
                 let label_width = EXPANDED_MAX_WIDTH
@@ -637,6 +703,16 @@ struct ItemAppearance {
     indicator_style: Style,
     ink: Color,
     compact_ink: Color,
+}
+
+fn static_rail_frame(mode: WideNavigationRailMode) -> WideNavigationRailMotionFrame {
+    WideNavigationRailMotionFrame {
+        rail: match mode {
+            WideNavigationRailMode::Collapsed => 0.,
+            WideNavigationRailMode::Expanded => 1.,
+        },
+        ..WideNavigationRailMotionFrame::default()
+    }
 }
 
 fn unit_fraction(value: f32) -> f32 {
