@@ -130,6 +130,8 @@ use tooltip_demo::{TooltipDemo, TooltipEvent};
 use vertical_centered_slider_demo::{VerticalCenteredSliderDemo, VerticalCenteredSliderEvent};
 use wide_navigation_rail_demo::{WideRailDemo, WideRailEvent};
 
+const TYPOGRAPHY_SECTION: usize = 4;
+
 pub struct Gallery {
     pub section: usize,
     pub dark: bool,
@@ -1205,6 +1207,44 @@ impl Application for Gallery {
             selected,
             disabled: false,
         };
+        if self.section == TYPOGRAPHY_SECTION {
+            use surface_material::typography::{BODY_LARGE, BODY_MEDIUM, TITLE_MEDIUM_EMPHASIZED};
+
+            let text = |id, label, text_style| {
+                View::new(
+                    Node::new(Role::Text, label).id(id).text(label).styled(
+                        Style::default()
+                            .with_text_style(text_style)
+                            .foreground(t.on_container),
+                    ),
+                )
+            };
+            let sample = "Surface 繁體中文";
+            return t.page([
+                t.heading("font-weight-demo-title", "字重"),
+                t.row([
+                    t.tonal_button("font-weight-demo-back", "返回", Message::Section(3))
+                        .restore_focus_on_removal("font-weight-demo-show")
+                        .accessible_activation(),
+                    t.switch(
+                        "font-weight-demo-theme",
+                        "深色模式",
+                        choice(self.dark),
+                        Message::Theme,
+                    )
+                    .accessible_activation(),
+                ]),
+                t.card(
+                    "font-weight-demo",
+                    [
+                        text("font-weight-demo-regular-label", "一般", BODY_MEDIUM),
+                        text("font-weight-demo-regular", sample, BODY_LARGE),
+                        text("font-weight-demo-bold-label", "粗體", BODY_MEDIUM),
+                        text("font-weight-demo-bold", sample, TITLE_MEDIUM_EMPHASIZED),
+                    ],
+                ),
+            ]);
+        }
         if self.drawer_demo.visible() {
             return self.drawer_demo.view(&t, self.dark);
         }
@@ -1914,7 +1954,18 @@ impl Application for Gallery {
                 children.push(MenuDemo::show_submenus_button(&t));
             }
             _ => {
-                children.push(CardDemo::show_button(&t));
+                children.push(
+                    t.row([
+                        CardDemo::show_button(&t),
+                        t.tonal_button(
+                            "font-weight-demo-show",
+                            "字重",
+                            Message::Section(TYPOGRAPHY_SECTION),
+                        )
+                        .restore_focus_on_removal("font-weight-demo-back")
+                        .accessible_activation(),
+                    ]),
+                );
                 children.push(self.badge_demo.card(&t));
                 children.push(DividerDemo::show_button(&t));
                 let swatch = |id: &str, text: &str, background: Color, foreground: Color| {

@@ -2,32 +2,30 @@
 
 ## Choice
 
-The browser (wasm32) build bundles a subset of Noto Sans CJK TC. Native
-builds keep the full font. The subset is made at build time by
-`scripts/subset-font.py` and committed as
-`crates/surface-wgpu/assets/NotoSansCJKtc-Subset.otf`.
+The browser (wasm32) build bundles subsets of Noto Sans CJK TC Regular and
+Bold. Native builds keep the full fonts. `scripts/subset-font.py` generates
+the committed browser assets in `crates/surface-wgpu/assets/`.
 
-`TextSystem::default()` picks the face with a `cfg` on the target:
+`TextSystem::default()` picks the assets for the target:
 
-- `wasm32`: `NotoSansCJKtc-Subset.otf`
-- other targets: `NotoSansCJKtc-Regular.otf`
+- `wasm32`: `NotoSansCJKtc-Subset.otf` and `NotoSansCJKtc-Bold-Subset.otf`
+- other targets: `NotoSansCJKtc-Regular.otf` and `NotoSansCJKtc-Bold.otf`
 
-The subset face is loaded without a copy (`TextSystem::with_cjk_font`), so
-the font is no longer copied to the heap twice.
-
-Lazy loading and Unicode-range splitting are not used. The CJK font is about
-88% of the WASM binary and is already compressed CFF data, so brotli and gzip
-save little on it. Only a smaller font changes the download much.
+The font database borrows the embedded bytes. Both fonts load during
+`TextSystem::default()`.
 
 ## Sizes
 
 | File | Bytes |
 | --- | ---: |
 | `NotoSansCJKtc-Regular.otf` (full) | 16,435,884 |
-| `NotoSansCJKtc-Subset.otf` (browser) | 3,615,900 |
+| `NotoSansCJKtc-Bold.otf` (full) | 17,000,768 |
+| `NotoSansCJKtc-Subset.otf` (browser Regular) | 3,615,900 |
+| `NotoSansCJKtc-Bold-Subset.otf` (browser Bold) | 3,721,984 |
 
-Measured with `cargo build --release --target wasm32-unknown-unknown -p surface-showcase --lib`
-(raw `.wasm`, no `wasm-opt`, same toolchain for both builds):
+Historical Regular-only sizes used
+`cargo build --release --target wasm32-unknown-unknown -p surface-showcase --lib`
+with the same toolchain for both builds:
 
 | Build | Raw `.wasm` bytes |
 | --- | ---: |
@@ -48,18 +46,21 @@ The subset keeps:
 - the characters in `crates/surface-wgpu/assets/subset-extra.txt`
   (`简体汉语✓−×`, used by the tests and the browser IME check).
 
-Bopomofo `ㄅ` to `ㄩ` is in the set. The subset has 6,000 characters.
+Bopomofo `ㄅ` to `ㄩ` is in the set. The script requests 6,000 characters.
+Both generated fonts map the same 5,997 Unicode characters to glyphs.
 
 ## Regenerate
 
 ```sh
 python3 -m pip install fonttools==4.68.0
 python3 scripts/subset-font.py
+python3 -m pip install fonttools==4.66.1
+python3 scripts/subset-font.py --bold
 cap cargo xtask provenance
 ```
 
-The script must print `6000 characters, 3615900 bytes`. When the output
-changes, update the `sha256` and `bytes` of `NotoSansCJKtc-Subset.otf` in
+The expected sizes are 3,615,900 bytes for Regular and 3,721,984 bytes for
+Bold. When a generated asset changes, update its `sha256` and `bytes` in
 `docs/provenance.json` in the same change.
 
 ## Limit
@@ -67,7 +68,7 @@ changes, update the `sha256` and `bytes` of `NotoSansCJKtc-Subset.otf` in
 Characters outside the set draw as missing glyphs, but only in the browser
 build. For example `龘` (U+9F98) is in the full font and not in the subset.
 Native builds still draw it. Add a character to `subset-extra.txt` and
-regenerate when a browser page needs it.
+regenerate both subsets when a browser page needs it.
 
 ## Checks
 

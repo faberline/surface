@@ -18,8 +18,7 @@ mod text_alignment;
 
 /// A copy of the bundled font that claims weight 700 and half the units per em,
 /// so every glyph is twice as wide. It is built in memory for this test only.
-/// The real bundle has no bold face, so this is the only way to see whether a
-/// requested weight reaches the shaper.
+/// This verifies custom-family precedence without changing bundled font bytes.
 fn heavy_face() -> Vec<u8> {
     let mut bytes = include_bytes!("../assets/Tuffy.ttf").to_vec();
     let table = |bytes: &[u8], tag: &[u8; 4]| -> usize {
@@ -188,7 +187,7 @@ fn multiline_runtime_places_caret_and_preedit_in_the_trailing_row() {
 
 #[test]
 fn text_system_applies_line_height_and_weight() {
-    let mut text = TextSystem::default();
+    let mut text = TextSystem::with_cjk_font(include_bytes!("../assets/NotoSansCJKtc-Regular.otf"));
     let style = |line_height: Option<f32>, weight: u16| TextStyle {
         line_height,
         weight,
@@ -345,6 +344,14 @@ fn text_system_applies_line_height_and_weight() {
     // The default family and a family it does not own are unaffected.
     assert_eq!(in_family(&mut text, "Noto Sans CJK TC", 700), legacy);
     assert_eq!(in_family(&mut text, "No Such Family", 400), legacy);
+
+    // A caller-supplied default face still wins at the bundled Bold weight.
+    let mut bundled = TextSystem::default();
+    bundled.add_font(heavy_face());
+    assert_eq!(
+        bundled.measure_text("Surface", &style(None, 700), None),
+        heavy
+    );
 }
 
 fn in_family(text: &mut TextSystem, name: &str, weight: u16) -> (f32, f32) {
