@@ -113,8 +113,9 @@ pub use checkbox::{CheckboxMotion, CheckboxOptions, CheckboxPose};
 pub use chip::{ChipContent, ChipLeading, ChipOptions, ChipRemove, ChipStyle, ChipTrailing};
 pub use chip_group::ChipGridLayout;
 pub use command_menu::{
-    CommandMenuEntry, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions,
-    VerticalChoiceMenuGroup, VerticalCommandMenuGroup, VerticalMenuPalette, VerticalMenuSelection,
+    CommandMenuEntry, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, CommandMenuRow,
+    CommandMenuSubmenu, CommandMenuWithSubmenusOptions, VerticalChoiceMenuGroup,
+    VerticalCommandMenuGroup, VerticalMenuPalette, VerticalMenuSelection,
 };
 pub use components::{
     BadgedNavigationBarItem, ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind,

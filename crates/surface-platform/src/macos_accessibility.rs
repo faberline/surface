@@ -565,6 +565,16 @@ mod tests {
                             .text("Details"),
                     )
                     .disclosure_expanded(expanded),
+                    View::new(SurfaceNode::new(SurfaceRole::Menu, "Export choices")).children([
+                        View::new(
+                            SurfaceNode::new(SurfaceRole::MenuItem, "Export")
+                                .id("export")
+                                .text("Export")
+                                .submenu_expanded(expanded),
+                        )
+                        .on_press(*self)
+                        .accessible_activation(),
+                    ]),
                 ]
             });
             let status = self.notice.map(|message| {
@@ -2358,6 +2368,10 @@ mod tests {
             let disclosure = named(&view, "Details").1;
             assert_eq!(disclosure.is_expanded(), Some(open));
             assert_eq!(disclosure.has_popup(), None);
+            let submenu = named(&view, "Export").1;
+            assert_eq!(submenu.role(), Role::MenuItem);
+            assert_eq!(submenu.is_expanded(), Some(open));
+            assert_eq!(submenu.has_popup(), Some(HasPopup::Menu));
         }
     }
 

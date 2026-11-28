@@ -147,6 +147,7 @@ does not change application state.
 | `button_group` | Standard and Connected press groups with one row, five sizes, round or square shapes, and controlled selection |
 | `split_button` | Independent leading action and trailing disclosure with five sizes, four appearances, and an optional command menu |
 | `command_menu` | Baseline M3 commands anchored to a caller's button, with grouped rows, keyboard focus, and scrolling |
+| `command_menu_with_submenus` | Baseline command menu with first-level child menus |
 | `vertical_choice_menu` | Expressive Standard and Vibrant menus with named single-choice or multiple-choice groups |
 | `fab` | Small, regular and large; surface, primary, secondary and tertiary containers; disabled state; no elevation or ripple yet |
 | `expressive_fab` | Square icon action in three sizes with six palettes, lowered elevation, an exterior focus ring, and a clipped press ripple |
@@ -197,7 +198,7 @@ does not change application state.
 | `basic_dialog` / `basic_dialog_with_motion` | Measured Basic or alert dialog with a scrolling body, fixed actions, focus management and optional fade |
 | `full_screen_dialog` / `full_screen_dialog_with_motion` | Full viewport dialog with a fixed Close and Save header, scrolling body and optional transform from a floating action button |
 | `menu_at` / `menu_item` | Viewport popup, vertical keyboard navigation, disabled skip and dismiss |
-| `menu_item_with` | Menu item with optional leading glyph, trailing text, selected and disabled state; no submenus or checkmark yet |
+| `menu_item_with` | Menu item with optional leading glyph, trailing text, selected and disabled state |
 | `divider` | One-pixel semantic separator |
 | `decorative_divider` / `decorative_divider_with_weight` | Full, leading-inset, middle-inset and vertical Material lines. Regular is 1 dp. Heavy is 8 dp. Both use `outline_variant`. |
 | `divider_with` / `vertical_divider` | Earlier named semantic separators. |
@@ -1956,6 +1957,26 @@ Open **命令選單** in the Gallery's **浮層** tab. Try the bottom trigger
 with right-to-left layout and large text.
 [Material 3 Menu specifications](https://m3.material.io/components/menus/specs) ·
 [WAI menu keyboard guidance](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/#keyboard-interaction)
+
+### Baseline submenus
+
+Use `Theme::command_menu_with_submenus` for rows that open a child menu.
+Pass regular commands and separators as `CommandMenuRow::Entry` values.
+Give each `CommandMenuSubmenu` a stable row ID, a stable panel ID, and a
+localized name. Put commands and separators in the child panel.
+
+Measure each child with `advance(panel_id, row_id, &frame)`. Run that
+measurement while the parent menu is open so the submenu can open next
+to its visible row. Combine its `AnimationUpdate` with the parent update.
+Set `active_submenu` to the row ID on the open message. Clear it on the
+child's close message. Clear both open states on dismissal.
+
+Click a submenu row or press Enter to focus its first command. In a
+left-to-right menu, Right Arrow opens the child and Left Arrow closes it.
+A right-to-left menu mirrors these arrows. Escape closes the child and
+returns focus to its row. A second Escape closes the parent. Tab and
+outside clicks dismiss the whole menu.
+[WAI menu and submenu guidance](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/)
 
 ### Vertical Expressive command menus
 

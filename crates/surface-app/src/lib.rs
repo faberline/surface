@@ -102,6 +102,7 @@ pub struct View<M> {
     paint_contour: Option<ContourPainter>,
     text_input_paint: Option<editor_paint::Binding>,
     activate: Option<M>,
+    focus_after_activation: Option<String>,
     suppress_repeated_activation: bool,
     focus_disabled_menu_item: bool,
     input: Option<Rc<dyn Fn(String) -> M>>,
@@ -121,6 +122,7 @@ pub struct View<M> {
     accessible_step: Option<Rc<dyn Fn(bool) -> M>>,
     roving: Option<controls::RovingGroup>,
     dismiss: Option<M>,
+    modal_escape: Option<M>,
     modal_dismissal: ModalDismissal,
     block_application_shortcuts: bool,
     dismiss_on_tab: bool,
@@ -199,6 +201,7 @@ impl<M> View<M> {
             paint_contour: None,
             text_input_paint: None,
             activate: None,
+            focus_after_activation: None,
             suppress_repeated_activation: false,
             focus_disabled_menu_item: false,
             input: None,
@@ -218,6 +221,7 @@ impl<M> View<M> {
             accessible_step: None,
             roving: None,
             dismiss: None,
+            modal_escape: None,
             modal_dismissal: ModalDismissal::default(),
             block_application_shortcuts: false,
             dismiss_on_tab: false,
@@ -454,6 +458,16 @@ impl<M> View<M> {
     }
     pub fn on_press(mut self, message: M) -> Self {
         self.activate = Some(message);
+        self
+    }
+    /// Send a message when this control is activated, then focus `target` if
+    /// the message mounts it inside the active scope. Pointer, keyboard and
+    /// accessibility activation use the same path. Disabled controls cannot
+    /// activate. This method also preserves active text composition.
+    pub fn on_press_then_focus(mut self, message: M, target: impl Into<String>) -> Self {
+        self.activate = Some(message);
+        self.focus_after_activation = Some(target.into());
+        self.protect_composition_on_press = true;
         self
     }
     /// Ignore held Enter or Space repeats for this control's default press.
@@ -989,6 +1003,7 @@ impl<M> View<M> {
 
     /// Handle navigation from this focused control. The message may mount
     /// the named target. The runtime moves focus after the resulting rebuild.
+    /// A disabled menu item that accepts focus can still handle navigation.
     pub fn on_focus_navigation(
         self,
         handler: impl Fn(EditKey) -> Option<FocusNavigation<M>> + 'static,
@@ -1166,6 +1181,13 @@ impl<M> View<M> {
     /// The active modal still blocks interaction with the page behind it.
     pub fn modal_dismissal(mut self, policy: ModalDismissal) -> Self {
         self.modal_dismissal = policy;
+        self
+    }
+    /// Use this message for Escape while this view owns the active modal
+    /// scope. The configured `ModalDismissal` policy must allow Escape.
+    /// Outside presses continue to use the ordinary modal dismiss message.
+    pub fn modal_escape_with(mut self, message: M) -> Self {
+        self.modal_escape = Some(message);
         self
     }
 
@@ -1415,6 +1437,7 @@ pub enum AppError {
 }
 struct Binding<M> {
     activate: Option<M>,
+    focus_after_activation: Option<String>,
     suppress_repeated_activation: bool,
     // None is the ordinary path. Some remembers the authored Tab eligibility
     // before applying disabled, which still blocks every activation path.
@@ -1437,6 +1460,7 @@ struct Binding<M> {
     accessible_step: Option<Rc<dyn Fn(bool) -> M>>,
     roving: Option<controls::RovingGroup>,
     dismiss: Option<M>,
+    modal_escape: Option<M>,
     modal_dismissal: ModalDismissal,
     block_application_shortcuts: bool,
     dismiss_on_tab: bool,
@@ -1961,6 +1985,7 @@ impl<A: Application> Runtime<A> {
                 id,
                 Binding {
                     activate: view.activate,
+                    focus_after_activation: view.focus_after_activation,
                     suppress_repeated_activation: view.suppress_repeated_activation,
                     disabled_menu_tab_stop,
                     input: view.input,
@@ -1981,6 +2006,7 @@ impl<A: Application> Runtime<A> {
                     accessible_step: view.accessible_step,
                     roving: view.roving,
                     dismiss: view.dismiss,
+                    modal_escape: view.modal_escape,
                     modal_dismissal: view.modal_dismissal,
                     block_application_shortcuts: view.block_application_shortcuts,
                     dismiss_on_tab: view.dismiss_on_tab,
@@ -2540,11 +2566,22 @@ impl<A: Application> Runtime<A> {
             self.cancel_composition();
         }
         self.focused = Some(stable_id.to_owned());
-        let message = self.bindings.get(&id).and_then(|b| b.activate.clone());
+        let (message, focus_target) = self.bindings.get(&id).map_or((None, None), |binding| {
+            (
+                binding.activate.clone(),
+                binding.focus_after_activation.clone(),
+            )
+        });
         #[cfg(feature = "devtools")]
         self.trace_source(stable_id, trace::Handler::Press);
-        self.message(message)
-            .map(|changed| changed || focus_changed)
+        match (message, focus_target) {
+            (Some(message), Some(target)) => {
+                self.apply_focus_navigation(FocusNavigation { target, message })
+            }
+            (message, _) => self
+                .message(message)
+                .map(|changed| changed || focus_changed),
+        }
     }
     pub fn dispatch(&mut self, event: Event) -> Result<bool, AppError> {
         self.dispatch_with(event, Self::dispatch_observed_event)
