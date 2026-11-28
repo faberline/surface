@@ -1,0 +1,728 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 780f8daf44eaa7d26235027586ebd854443d7fef..d67c41290a096343fcdb60612288271f4247de26 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.84"
++version = "0.1.85"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 30d0a51ab5c97301217684acba91f6d75ec55a45..d8dc0f198cb72eff617f6b941536a549811e026a 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.84"
++version = "0.1.85"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/radio.rs b/crates/surface-material/src/radio.rs
+index 208a989425e7975ce74c2441ea33a9b908eb9719..349c50ff82545f2ad3f271c7e3040b3fee2de3bc 100644
+--- a/crates/surface-material/src/radio.rs
++++ b/crates/surface-material/src/radio.rs
+@@ -5,8 +5,8 @@ use surface::{
+     TextMeasurer, TextScaling,
+ };
+ use surface_app::{
+-    AnimationFrame, AnimationUpdate, CursorStyle, FrameInput, FramePress, FramePressPhase,
+-    ToggleMotion, ToggleSpring, View,
++    AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, FrameInput, FramePress,
++    FramePressPhase, SystemColorPair, ToggleMotion, ToggleSpring, View,
+ };
+ 
+ use crate::{
+@@ -174,6 +174,35 @@ impl Theme {
+         options: RadioOptions<'_>,
+         motion: &RadioMotion,
+         message: M,
++    ) -> View<M> {
++        self.radio_with_system_colors(options, motion, message, None, None)
++    }
++
++    /// Build one controlled radio using optional host colors for Forced Colors.
++    /// The existing builder and `RadioOptions` keep their normal appearance.
++    /// An available selected-item pair colors the checked indicator. An
++    /// available disabled text color replaces the disabled ink.
++    pub fn radio_with_options_and_display_contrast<M>(
++        &self,
++        options: RadioOptions<'_>,
++        motion: &RadioMotion,
++        message: M,
++        contrast: DisplayContrast,
++    ) -> View<M> {
++        let (selected_item, disabled_text) = match contrast {
++            DisplayContrast::Forced(colors) => (colors.selected_item, colors.disabled_text),
++            _ => (None, None),
++        };
++        self.radio_with_system_colors(options, motion, message, selected_item, disabled_text)
++    }
++
++    fn radio_with_system_colors<M>(
++        &self,
++        options: RadioOptions<'_>,
++        motion: &RadioMotion,
++        message: M,
++        selected_item: Option<SystemColorPair>,
++        disabled_text: Option<Color>,
+     ) -> View<M> {
+         let name = options
+             .name
+@@ -199,8 +228,8 @@ impl Theme {
+             node = node.reverse_row();
+         }
+         let view = View::new(node).children([
+-            self.radio_art(options, motion.pose(options)),
+-            self.radio_label(options, rtl),
++            self.radio_art(options, motion.pose(options), selected_item, disabled_text),
++            self.radio_label(options, rtl, disabled_text),
+         ]);
+         if options.state.disabled {
+             return view;
+@@ -239,7 +268,12 @@ impl Theme {
+         View::new(group).children(children).roving_radio_group(rtl)
+     }
+ 
+-    fn radio_label<M>(&self, options: RadioOptions<'_>, rtl: bool) -> View<M> {
++    fn radio_label<M>(
++        &self,
++        options: RadioOptions<'_>,
++        rtl: bool,
++        disabled_text: Option<Color>,
++    ) -> View<M> {
+         let scale = if options.text_scale > 0. && (options.text_scale * 24.).is_finite() {
+             options.text_scale
+         } else {
+@@ -249,7 +283,7 @@ impl Theme {
+         text.font_size *= scale;
+         text.line_height = text.line_height.map(|height| height * scale);
+         let color = if options.state.disabled {
+-            alpha(self.colors.on_surface, DISABLED_ALPHA)
++            disabled_text.unwrap_or_else(|| alpha(self.colors.on_surface, DISABLED_ALPHA))
+         } else {
+             self.colors.on_surface
+         };
+@@ -274,18 +308,30 @@ impl Theme {
+         .without_interaction(None)
+     }
+ 
+-    fn radio_art<M>(&self, options: RadioOptions<'_>, pose: RadioPose) -> View<M> {
++    fn radio_art<M>(
++        &self,
++        options: RadioOptions<'_>,
++        pose: RadioPose,
++        selected_item: Option<SystemColorPair>,
++        disabled_text: Option<Color>,
++    ) -> View<M> {
+         let colors = &self.colors;
+         let selected = options.state.selected;
+         let disabled = options.state.disabled;
+         let layer_alpha = pose.layer_alpha();
+         let dot_color = if disabled {
+-            alpha(colors.on_surface, DISABLED_ALPHA)
++            disabled_text.unwrap_or_else(|| alpha(colors.on_surface, DISABLED_ALPHA))
++        } else if selected {
++            selected_item.map_or(colors.primary, |pair| pair.foreground)
+         } else {
+             colors.primary
+         };
+         let ring_color = if selected || disabled {
+-            dot_color
++            if selected && !disabled {
++                selected_item.map_or(dot_color, |pair| pair.background)
++            } else {
++                dot_color
++            }
+         } else if layer_alpha != 0 {
+             colors.on_surface
+         } else {
+@@ -310,6 +356,11 @@ impl Theme {
+             )
+         };
+         let mut ring = circle().border(RING_STROKE, ring_color);
++        if selected && !disabled {
++            if let Some(pair) = selected_item {
++                ring = ring.background(pair.background);
++            }
++        }
+         if !disabled {
+             ring = ring.transition(STATE_CHANGE);
+         }
+diff --git a/crates/surface-material/tests/material_radio.rs b/crates/surface-material/tests/material_radio.rs
+index f66460839e4936e32ba5338d095d1696e0f08c51..5d5bb844288ac2384a4ab8093716ab5041aedaa5 100644
+--- a/crates/surface-material/tests/material_radio.rs
++++ b/crates/surface-material/tests/material_radio.rs
+@@ -1,7 +1,8 @@
+ use surface::{Color, ExtendedDisplayList, ExtendedPaintOp, Node, PaintOp, Rect, Role, Style};
+ use surface_app::{
+-    AccessibilityActivationResult, AnimationFrame, Application, EditKey, Event, FrameInput,
+-    FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, View,
++    AccessibilityActivationResult, AnimationFrame, Application, DisplayContrast, EditKey, Event,
++    FrameInput, FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime,
++    SystemColorPair, SystemContrastColors, View,
+ };
+ use surface_material::{
+     shape::LayoutDirection, ChoiceState, RadioGroupLayout, RadioGroupOptions, RadioMotion,
+@@ -27,6 +28,7 @@ struct Model {
+     orientation: RadioGroupLayout,
+     scale: f32,
+     theme: Theme,
++    contrast: DisplayContrast,
+     motions: [RadioMotion; 4],
+ }
+ 
+@@ -40,6 +42,7 @@ impl Default for Model {
+             orientation: RadioGroupLayout::Vertical,
+             scale: 1.,
+             theme: Theme::light(),
++            contrast: DisplayContrast::Normal,
+             motions: std::array::from_fn(|_| RadioMotion::new()),
+         }
+     }
+@@ -123,10 +126,11 @@ impl Application for Model {
+                     direction: self.direction,
+                 },
+                 self.motions.iter().enumerate().map(|(index, motion)| {
+-                    theme.radio_with_options(
++                    theme.radio_with_options_and_display_contrast(
+                         options(index, self.selected, self.direction, self.scale),
+                         motion,
+                         Message::Select(index),
++                        self.contrast,
+                     )
+                 }),
+             ),
+@@ -171,6 +175,21 @@ fn alpha(c: Color, a: u8) -> Color {
+     Color(c.0, c.1, c.2, a)
+ }
+ 
++fn text_color(list: &ExtendedDisplayList, text: &str) -> Option<Color> {
++    list.ops().iter().find_map(|op| match op {
++        ExtendedPaintOp::AlignedText(aligned) => match aligned.run() {
++            PaintOp::StyledText {
++                text: value, color, ..
++            } if value == text => Some(*color),
++            _ => None,
++        },
++        ExtendedPaintOp::Legacy(PaintOp::StyledText {
++            text: value, color, ..
++        }) if value == text => Some(*color),
++        _ => None,
++    })
++}
++
+ fn key(runtime: &mut Runtime<Model>, key: EditKey) {
+     runtime
+         .dispatch(Event::Edit {
+@@ -255,6 +274,70 @@ fn published_geometry_ink_and_semantics_in_both_palettes() {
+     }
+ }
+ 
++#[test]
++fn forced_selected_item_and_disabled_pairs_keep_radio_geometry_and_semantics() {
++    let canvas = SystemColorPair {
++        background: Color::rgb(255, 255, 255),
++        foreground: Color::rgb(0, 0, 0),
++    };
++    let button = SystemColorPair {
++        background: Color::rgb(0, 0, 0),
++        foreground: Color::rgb(255, 255, 255),
++    };
++    let highlight = SystemColorPair {
++        background: Color::rgb(123, 0, 60),
++        foreground: Color::rgb(255, 213, 228),
++    };
++    let selected = SystemColorPair {
++        background: Color::rgb(0, 90, 180),
++        foreground: Color::rgb(255, 255, 0),
++    };
++    let disabled = Color::rgb(100, 100, 100);
++    let contrast = DisplayContrast::Forced(
++        SystemContrastColors::new(canvas, button, highlight)
++            .with_selected_item(selected)
++            .with_disabled_text(disabled),
++    );
++    let model = Model {
++        selected: Some(0),
++        theme: Theme::from_forced_colors(
++            (canvas.background, canvas.foreground),
++            (button.background, button.foreground),
++            false,
++        ),
++        contrast,
++        ..Model::default()
++    };
++    let mut runtime = Runtime::new(model).unwrap();
++    let paint = render(&mut runtime, &mut TextSystem::default(), 600., 0.);
++    let selected_ring = bounds(&runtime, "home-ring");
++    let selected_dot = bounds(&runtime, "home-dot");
++    let disabled_ring = bounds(&runtime, "inactive-ring");
++    let disabled_dot = bounds(&runtime, "inactive-dot");
++
++    assert_eq!((selected_ring.width, selected_ring.height), (20., 20.));
++    assert_eq!((selected_dot.width, selected_dot.height), (10., 10.));
++    assert_eq!((disabled_ring.width, disabled_ring.height), (20., 20.));
++    assert_eq!((disabled_dot.width, disabled_dot.height), (0., 0.));
++    assert!(quad(&paint, selected_ring, selected.background, 10.));
++    assert!(quad(&paint, selected_dot, selected.foreground, 5.));
++    assert!(stroke(&paint, selected_ring, selected.background, 2.));
++    assert!(stroke(&paint, disabled_ring, disabled, 2.));
++    assert_eq!(text_color(&paint, "停用"), Some(disabled));
++
++    let accessibility = runtime.accessibility_frame().unwrap();
++    for (index, id) in IDS.iter().enumerate() {
++        let node = accessibility
++            .node(runtime.dom().by_id(id).unwrap())
++            .unwrap()
++            .node;
++        assert_eq!(node.role(), Role::Radio);
++        assert_eq!(node.is_checked(), Some(index == 0));
++        assert_eq!(node.is_disabled(), index == 1);
++        assert_eq!(bounds(&runtime, &format!("{id}-focus-ring")).width, 30.);
++    }
++}
++
+ #[test]
+ fn pointer_and_touch_share_the_target_and_cancel_or_checked_repeated_press_is_inert() {
+     let model = Model {
+diff --git a/docs/material.md b/docs/material.md
+index 6b5ab5345388c652aead9d740760ebcfe5ae2ed8..f144264292e934a6e0153b47850a8afbf4a23846 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -180,7 +180,7 @@ does not change application state.
+ | `checkbox_with` | Unchecked, checked and mixed; disabled state |
+ | `checkbox_with_options` | Controlled Material 3 checkbox with three states, disabled and error, a stable label and RTL |
+ | `radio` / `radio_group` | Controlled choice; arrows select and skip disabled choices; ring uses primary when selected, on-surface-variant when unselected, outline when disabled |
+-| `radio_with_options` / `radio_group_with_options` | Named Material 3 radio group with checked-first Tab entry, mirrored horizontal keys, retained focus and wrapping labels |
++| `radio_with_options` / `radio_with_options_and_display_contrast` / `radio_group_with_options` | Named Material 3 radio group with optional host Forced Colors pairs, checked-first Tab entry, mirrored horizontal keys, retained focus and wrapping labels |
+ | `switch` | Controlled on/off choice and disabled state |
+ | `switch_with_options` | Controlled Material 3 switch with three icon styles, RTL, press motion and a wrapping label |
+ | `segmented_button` / `segmented_group` | Controlled choice; arrows move focus, Enter/Space selects |
+@@ -279,6 +279,12 @@ from `animation_frame_with_press_detail` when the application opts
+ in to `observes_frame_input`. Apply the returned rebuild and frame flags.
+ Reduce Motion settles the dot to its target.
+ 
++When the host provides `DisplayContrast::Forced`, use
++`radio_with_options_and_display_contrast` and pass that value. A complete
++`SelectedItem` pair colors a checked indicator. A supplied `GrayText` color
++colors disabled ink. Missing optional colors keep the forced Theme fallback.
++The original `radio_with_options` keeps its existing colors.
++
+ Open `radio-demo-show` in the Gallery. Use the clear command to check
+ entry in each direction when no option is selected.
+ [Material 3 Radio button specification](https://m3.material.io/components/radio-button/specs)
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index 849f38ac4fb6e5197abd8c23304bd1c1fd9b3541..177ff12cabcac81ff3cd58381416bb2493ce7d12 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -202,7 +202,7 @@ pub const STEPS: &[&str] = &[
+     "M347", "M348", "M349", "M350", "M351", "M352", "M353", "M354", "M355", "M356", "M357", "M358",
+     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+-    "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392",
++    "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -356,7 +356,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_flexible_navigation_badges::run(env, chrome, &url).await?;
+     material_wide_navigation_badges::run(env, chrome, &url).await?;
+     material_adaptive_navigation_badges::run(env, chrome, &url).await?;
+-    material_snackbar::run_motion(env, chrome, &url).await
++    material_snackbar::run_motion(env, chrome, &url).await?;
++    material_radio::run_forced_colors(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -637,6 +638,7 @@ mod tests {
+                 super::material_wide_navigation_badges::STEPS.as_slice(),
+                 super::material_adaptive_navigation_badges::STEPS.as_slice(),
+                 super::material_snackbar::MOTION_STEPS.as_slice(),
++                super::material_radio::CONTRAST_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_radio.rs b/e2e/src/material_radio.rs
+index 9e7beb77466f6907403924713d761ffe3fd3fc43..9fbe0b13a1c0cc1e5ca8f102aad5a512d62c6a8f 100644
+--- a/e2e/src/material_radio.rs
++++ b/e2e/src/material_radio.rs
+@@ -8,6 +8,7 @@ use super::material_time_input::{
+     activate, ax, ax_property, ax_tree, bounds, contains, focus_projected, focused, near,
+     projected, resize, Raster,
+ };
++use super::material_web_contrast;
+ use super::{focus, point, state, until};
+ use crate::browser::{Chrome, Tab};
+ use crate::check::step;
+@@ -29,6 +30,7 @@ const MONTHLY: &str = "radio-demo-monthly";
+ const IDS: [&str; 4] = [DAILY, LOCKED, WEEKLY, MONTHLY];
+ const NAMES: [&str; 4] = ["每天", "即時通知", "每週一通知", "每月"];
+ const STEM: &str = "material-radio";
++pub(super) const CONTRAST_STEPS: [&str; 1] = ["M393"];
+ 
+ type Rect = [f64; 4];
+ type Rgb = [u8; 3];
+@@ -633,6 +635,179 @@ async fn compact(env: &Env, tab: &Tab, wide_label_height: f64) -> Result<Value>
+     }))
+ }
+ 
++fn system_rgb(value: &Value, name: &str) -> Result<Rgb> {
++    let rgba: [u8; 4] = serde_json::from_value(value.clone())
++        .with_context(|| format!("browser {name} system color"))?;
++    check_eq!(
++        rgba[3],
++        255,
++        format!("{name} system color is opaque for exact PNG proof")
++    );
++    Ok([rgba[0], rgba[1], rgba[2]])
++}
++
++async fn forced_colors(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
++    step(
++        CONTRAST_STEPS[0],
++        "radio indicators use the host selected-item pair in Forced Colors",
++    );
++    route(tab, url).await?;
++    let normal = state(tab).await?;
++    check_eq!(
++        normal["display_contrast"]["mode"],
++        "normal",
++        "normal mode is the control"
++    );
++    let normal_geometry = geometry(tab, WEEKLY, true, false).await?;
++    let normal_monthly_geometry = geometry(tab, MONTHLY, false, false).await?;
++    let normal_canvas = tab.canvas_box().await?;
++    let normal_image = capture(env, tab, "contrast-normal").await?;
++    let normal_model = selection(tab, Some(WEEKLY), 0).await?;
++    let normal_rgb = system_rgb(&normal_model["palette"]["primary"], "normal Primary")?;
++    let normal_dot =
++        normal_image.sample(center(normal_geometry.dot).0, center(normal_geometry.dot).1)?;
++    check_eq!(
++        normal_dot,
++        normal_rgb,
++        "normal radio keeps the authored Primary dot"
++    );
++
++    focus_projected(tab, WEEKLY).await?;
++    material_web_contrast::media(tab, true, false).await?;
++    let forced = material_web_contrast::contrast(tab, "forced").await?;
++    focused(tab, WEEKLY).await?;
++    selection(tab, Some(WEEKLY), 0).await?;
++    let css = material_web_contrast::palette_with_disabled(tab, &forced).await?;
++    let colors = &forced["system_colors"];
++    let before = geometry(tab, WEEKLY, true, false).await?;
++    tab.press("ArrowDown").await?;
++    let changed = selection(tab, Some(MONTHLY), 1).await?;
++    focused(tab, MONTHLY).await?;
++    let changed_ax = radio_tree(tab, Some(MONTHLY)).await?;
++    check_eq!(
++        ax_property(&changed_ax["nodes"][3], "focused"),
++        Some(&json!(true)),
++        "the new controlled selection keeps real AX focus"
++    );
++    let forced_geometry = geometry(tab, MONTHLY, true, false).await?;
++    let unchecked_geometry = geometry(tab, WEEKLY, false, false).await?;
++    let forced_canvas = tab.canvas_box().await?;
++    let forced_image = capture(env, tab, "contrast-forced").await?;
++    let selected_pair = &colors["selected_item"];
++    let selected_background = if selected_pair.is_object() {
++        system_rgb(&selected_pair["background"], "SelectedItem")?
++    } else {
++        system_rgb(&forced["theme"]["primary"], "forced fallback Primary")?
++    };
++    let selected_foreground = if selected_pair.is_object() {
++        system_rgb(&selected_pair["foreground"], "SelectedItemText")?
++    } else {
++        selected_background
++    };
++    if selected_pair.is_object() {
++        check!(
++            selected_background != selected_foreground,
++            "the resolved SelectedItem pair keeps the checked mark visible"
++        );
++    }
++    let (ring_x, _) = center(forced_geometry.ring);
++    let ring_rgb = forced_image.sample(ring_x, forced_geometry.ring[1] + 1.)?;
++    let dot_rgb =
++        forced_image.sample(center(forced_geometry.dot).0, center(forced_geometry.dot).1)?;
++    check_eq!(
++        ring_rgb,
++        selected_background,
++        "checked ring paints SelectedItem background"
++    );
++    check_eq!(
++        dot_rgb,
++        selected_foreground,
++        "checked dot paints SelectedItemText"
++    );
++    let focus_rgb = forced_image.sample(
++        center(forced_geometry.focus_ring).0,
++        forced_geometry.focus_ring[1] + 1.5,
++    )?;
++    check_eq!(
++        focus_rgb,
++        system_rgb(&forced["theme"]["focus"], "forced focus")?,
++        "the focused selected option keeps its visible system foreground ring"
++    );
++    let unchecked_ring = forced_image.sample(
++        center(unchecked_geometry.ring).0,
++        unchecked_geometry.ring[1] + 1.,
++    )?;
++    check_eq!(
++        unchecked_ring,
++        token(&changed, "on_surface_variant")?,
++        "the previously checked option paints its unchecked system ring"
++    );
++
++    let disabled_geometry = geometry(tab, LOCKED, false, false).await?;
++    let disabled_ink = forced_image.sample(
++        center(disabled_geometry.ring).0,
++        disabled_geometry.ring[1] + 1.,
++    )?;
++    if colors["disabled_text"].is_array() {
++        check_eq!(
++            disabled_ink,
++            system_rgb(&colors["disabled_text"], "GrayText")?,
++            "disabled ring uses GrayText when available"
++        );
++    } else {
++        check!(
++            disabled_ink != system_rgb(&forced["theme"]["surface"], "forced canvas")?,
++            "the authored disabled alpha remains visible when GrayText is unavailable"
++        );
++    }
++    let disabled_label_pixels = forced_image
++        .colors(disabled_geometry.label)?
++        .get(&disabled_ink)
++        .copied()
++        .unwrap_or_default();
++    check!(
++        disabled_label_pixels > 0,
++        "disabled label uses the same actual ink as its radio indicator"
++    );
++
++    check_eq!(
++        changed["requests"],
++        1,
++        "one projected arrow requests one controlled change"
++    );
++    check_eq!(
++        normal_geometry.row,
++        before.row,
++        "forced colors preserve the checked row target"
++    );
++    check_eq!(
++        normal_monthly_geometry.row,
++        forced_geometry.row,
++        "normal and forced colors preserve the changed row target"
++    );
++    check_eq!(
++        ax_property(&changed_ax["nodes"][1], "disabled"),
++        Some(&json!(true)),
++        "forced colors preserve the disabled radio state"
++    );
++    material_web_contrast::media(tab, false, false).await?;
++    let restored = material_web_contrast::contrast(tab, "normal").await?;
++    focused(tab, MONTHLY).await?;
++    selection(tab, Some(MONTHLY), 1).await?;
++    Ok(json!({
++        "normal":{"state":normal_model,"geometry":normal_geometry,"dot":normal_dot,"canvas":normal_canvas,
++            "capture":"material-radio-contrast-normal.png"},
++        "forced":{"preference":forced,"css_witness":css,"geometry":forced_geometry,
++            "canvas":forced_canvas,"unchecked_geometry":unchecked_geometry,"disabled_geometry":disabled_geometry,
++            "accessibility":changed_ax,"ring_rgb":ring_rgb,"dot_rgb":dot_rgb,
++            "unchecked_ring":unchecked_ring,"focus_rgb":focus_rgb,
++            "disabled_rgb":disabled_ink,"disabled_label_pixels":disabled_label_pixels,
++            "capture":"material-radio-contrast-forced.png"},
++        "input":{"selected":changed["selected"],"requests":changed["requests"],"focus":MONTHLY,
++            "accessibility":changed_ax},"restored_mode":restored["mode"],
++    }))
++}
++
+ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     let tab = chrome.page(960, 1844, 2.).await?;
+     tab.cdp(
+@@ -679,3 +854,26 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     env.write_json(&format!("browser-{STEM}.json"), &report)?;
+     result
+ }
++
++pub(super) async fn run_forced_colors(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 800, 2.).await?;
++    material_web_contrast::media(&tab, false, false).await?;
++    let result = forced_colors(env, &tab, url).await;
++    let errors = tab.errors();
++    let passed = result.is_ok() && errors.is_empty();
++    let report = match result {
++        Ok(forced_colors) => json!({
++            "browser":chrome.version,"forced_colors":forced_colors,"errors":errors,
++            "passed":passed,
++        }),
++        Err(error) => json!({
++            "browser":chrome.version,"failure":format!("{error:#}"),"errors":errors,
++            "passed":false,
++        }),
++    };
++    env.write_json("browser-material-radio-forced.json", &report)?;
++    if !passed {
++        anyhow::bail!("Radio forced-colors Browser proof failed: {report}");
++    }
++    Ok(())
++}
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index 9fdebcff56c2b926e4a258a6fa29514851d6742c..c752d0b7e535ceaa473893556fdea1b4b078e9da 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -1402,7 +1402,7 @@ impl Application for Gallery {
+             return self.checkbox_demo.view(&t, self.dark);
+         }
+         if self.radio_demo.visible() {
+-            return self.radio_demo.view(&t, self.dark);
++            return self.radio_demo.view(&t, self.dark, self.display_contrast);
+         }
+         if self.tabs_demo.visible() {
+             return self.tabs_demo.view(&t, self.dark);
+diff --git a/examples/material-gallery/src/radio_demo.rs b/examples/material-gallery/src/radio_demo.rs
+index ca891c80d694d1d94fd890b8f48527ed5c205a6f..5a1385536d194ad5439e1be26db7ad53e2b51391 100644
+--- a/examples/material-gallery/src/radio_demo.rs
++++ b/examples/material-gallery/src/radio_demo.rs
+@@ -1,5 +1,5 @@
+ use surface::{Align, Length, Node, Role, Style};
+-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, FramePress, View};
++use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, View};
+ use surface_material::{
+     shape::LayoutDirection, typography, ButtonKind, ChoiceState, RadioGroupLayout,
+     RadioGroupOptions, RadioMotion, RadioOptions, Theme,
+@@ -153,7 +153,12 @@ impl RadioDemo {
+             .accessible_activation()
+     }
+ 
+-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
++    pub(crate) fn view(
++        &self,
++        theme: &Theme,
++        dark: bool,
++        display_contrast: DisplayContrast,
++    ) -> View<Message> {
+         use RadioDemoEvent::*;
+         let event = Message::RadioDemo;
+         let direction = self.direction();
+@@ -199,10 +204,11 @@ impl RadioDemo {
+                 layout: self.layout(),
+             },
+             self.motions.iter().enumerate().map(|(index, motion)| {
+-                theme.radio_with_options(
++                theme.radio_with_options_and_display_contrast(
+                     options(index, self.selected, direction, scale),
+                     motion,
+                     event(Select(index)),
++                    display_contrast,
+                 )
+             }),
+         );

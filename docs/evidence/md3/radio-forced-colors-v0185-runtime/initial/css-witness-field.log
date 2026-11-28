@@ -1,0 +1,12 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0185-radio-browser-pilot.JrD98g23/run.79ygTNHV/guards/chrome)
+  [M282] named radio group, checked and disabled states, shared Tab stop and radio paint
+  [M283] arrows select and wrap, empty entry has first and last stops, trusted Space repeats stay inert
+  [M284] whole-row and label hits select once, with actual press paint and cancellation
+  [M285] 320 dp dark RTL paints wrapped 200% labels and mirrors horizontal arrows
+  [M393] radio indicators use the host selected-item pair in Forced Colors
+case material ... FAILED after 5.4s: Radio forced-colors Browser proof failed: {"browser":"Chrome/158.0.8127.37","failure":"the runtime receives the browser's actual SelectedItem pair: expected Null, got Object {\"background\": Array [Number(153), Number(200), Number(255), Number(255)], \"foreground\": Array [Number(59), Number(59), Number(59), Number(255)]}","errors":[],"passed":false}
+  last step: M393
+
+e2e result: 0 passed; 1 failed; 530 checks; artifacts in /private/tmp/surface-md3-v0185-radio-browser-pilot.JrD98g23/run.79ygTNHV/artifacts
+no case passed

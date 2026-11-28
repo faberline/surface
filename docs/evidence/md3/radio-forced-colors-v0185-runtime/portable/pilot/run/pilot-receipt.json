@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "source": {
+    "source_commit": "9613aea17633488a9d0876adbdd9b80e8760acf3",
+    "source_tree": "bfbc63f0101f8e5d56b2c8085974f0fe44d237a3",
+    "source_sha256": "69cb9ab70f01a41034ed3af932538c0a855427e91cba948f65a084d02d9a4ece",
+    "stock_manifest_sha256": "8b6e453370e8da958585306c463002884dcee9ec6da34527d98a44bdebeeae64",
+    "web_root": "/private/tmp/surface-md3-v0185-radio-forced.JNsmYjhN/build-r5/stock/web/release",
+    "verifier_kit": "/private/tmp/surface-md3-v0183-browser-stock.96NPmqar",
+    "verifier_files": {
+      "evidence_common.py": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+      "observe-focused-original.py": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+      "verify_radio_contrast.py": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46"
+    },
+    "runner_sha256": "03802475cddb9803fa2bc8259b2b1e6f1fddaac81a1dc76431e2eb761a5770d2"
+  },
+  "steps": [
+    "M282",
+    "M283",
+    "M284",
+    "M285",
+    "M393"
+  ],
+  "checks": 627,
+  "browser": "Chrome/158.0.8127.37",
+  "radio_contrast": {
+    "report_sha256": "b286f32a60eb8739563b74aff1fddd8a5dfee4cc3f9496efceac331432bc52bd",
+    "screenshots": {
+      "material-radio-contrast-normal.png": "3b856cd63d0ea49e6e259b918f6cdccd9958eda5dcf3c49abf7ff84ae3b9c6c3",
+      "material-radio-contrast-forced.png": "20dd5a6317c46e8a9976eded8c33b5e911feb041f25fdf15533ed73f94e29864"
+    },
+    "paint": {
+      "ring_rgb": [
+        153,
+        200,
+        255
+      ],
+      "dot_rgb": [
+        59,
+        59,
+        59
+      ],
+      "focus_rgb": [
+        255,
+        255,
+        255
+      ],
+      "unchecked_ring": [
+        255,
+        255,
+        255
+      ],
+      "disabled_rgb": [
+        63,
+        242,
+        63
+      ]
+    },
+    "disabled_label_pixels": 834,
+    "selected_item": {
+      "background": [
+        153,
+        200,
+        255,
+        255
+      ],
+      "foreground": [
+        59,
+        59,
+        59,
+        255
+      ]
+    },
+    "disabled_text": [
+      63,
+      242,
+      63,
+      255
+    ],
+    "selection": "radio-demo-monthly",
+    "mode_after_reset": "normal"
+  },
+  "headless_window": {
+    "chrome_samples": 56,
+    "visible_owned_windows": [],
+    "remaining_observed_processes": []
+  },
+  "pilot_runner_sha256": "8dc1bbfd8dad9b41efa08ce918113a4c8f8a1f06e0b433c17f954aaccc78e9c8",
+  "e2e_binary_sha256": "03802475cddb9803fa2bc8259b2b1e6f1fddaac81a1dc76431e2eb761a5770d2",
+  "pilot_patch_sha256": "e265d9586ee23a44c28819f5858c4b32e0f054964c242efc39717bd973026a88",
+  "report_sha256": "b286f32a60eb8739563b74aff1fddd8a5dfee4cc3f9496efceac331432bc52bd"
+}

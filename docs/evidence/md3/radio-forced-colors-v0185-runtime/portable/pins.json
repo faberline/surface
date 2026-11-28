@@ -1,0 +1,465 @@
+{
+  "browser": {
+    "config_sha256": "1bb1e822d63e2786226d614bbc7ce74c68577a3a0e9f7b5da312839701da4a37",
+    "original_run_root": "/private/tmp/surface-md3-v0185-radio-browser-stock.OGuY9cDj/run-r5",
+    "result": {
+      "adaptive_badges": {
+        "acknowledged_current": {
+          "adaptive-navigation-demo-explore": null,
+          "adaptive-navigation-demo-home": null,
+          "adaptive-navigation-demo-saved": null,
+          "adaptive-navigation-demo-settings": null,
+          "adaptive-navigation-demo-updates": "page"
+        },
+        "capture_readbacks": {
+          "acknowledged": {
+            "accessibility_current": {
+              "adaptive-navigation-demo-explore": null,
+              "adaptive-navigation-demo-home": null,
+              "adaptive-navigation-demo-saved": null,
+              "adaptive-navigation-demo-settings": null,
+              "adaptive-navigation-demo-updates": "page"
+            },
+            "badge_pixels": {
+              "error_pixels_by_owner": [
+                0,
+                0,
+                96,
+                0,
+                2220
+              ],
+              "error_rgb": [
+                255,
+                180,
+                171
+              ]
+            },
+            "canvas": [
+              0.0,
+              44.0,
+              840.0,
+              720.0
+            ],
+            "count_pixels": null,
+            "device_size": [
+              1680,
+              1528
+            ],
+            "navigation": [
+              744.0,
+              0.0,
+              96.0,
+              720.0
+            ],
+            "screenshot": "material-adaptive-navigation-badges-dark-rtl-200-cleared.png",
+            "sha256": "28590afc621d85c10bccf520dd780890fa1328e8d8ebf0925536c25e2e05c45b"
+          },
+          "dark_rtl_200": {
+            "accessibility_current": {
+              "adaptive-navigation-demo-explore": null,
+              "adaptive-navigation-demo-home": null,
+              "adaptive-navigation-demo-saved": "page",
+              "adaptive-navigation-demo-settings": null,
+              "adaptive-navigation-demo-updates": null
+            },
+            "badge_pixels": {
+              "error_pixels_by_owner": [
+                0,
+                0,
+                96,
+                5091,
+                2220
+              ],
+              "error_rgb": [
+                255,
+                180,
+                171
+              ]
+            },
+            "canvas": [
+              0.0,
+              44.0,
+              840.0,
+              720.0
+            ],
+            "count_pixels": {
+              "on_error_pixels": 725,
+              "on_error_rgb": [
+                105,
+                0,
+                5
+              ]
+            },
+            "device_size": [
+              1680,
+              1528
+            ],
+            "navigation": [
+              744.0,
+              0.0,
+              96.0,
+              720.0
+            ],
+            "screenshot": "material-adaptive-navigation-badges-dark-rtl-200-count.png",
+            "sha256": "f98402ac08ab56cb49d5e92a504e12f7cb198cd16ff960364fa58ed7e5ec14d5"
+          },
+          "light_medium": {
+            "accessibility_current": {
+              "adaptive-navigation-demo-explore": null,
+              "adaptive-navigation-demo-home": null,
+              "adaptive-navigation-demo-saved": "page",
+              "adaptive-navigation-demo-settings": null,
+              "adaptive-navigation-demo-updates": null
+            },
+            "badge_pixels": {
+              "error_pixels_by_owner": [
+                0,
+                0,
+                96,
+                1509,
+                715
+              ],
+              "error_rgb": [
+                186,
+                26,
+                26
+              ]
+            },
+            "canvas": [
+              0.0,
+              44.0,
+              600.0,
+              720.0
+            ],
+            "count_pixels": {
+              "on_error_pixels": 79,
+              "on_error_rgb": [
+                255,
+                255,
+                255
+              ]
+            },
+            "device_size": [
+              1200,
+              1528
+            ],
+            "navigation": [
+              0.0,
+              656.0,
+              600.0,
+              64.0
+            ],
+            "screenshot": "material-adaptive-navigation-badges-light-medium-600.png",
+            "sha256": "99013d0abeb765d86d90d72aaaedb030c6defc94b4f0ebb825175bfeece47f0c"
+          },
+          "light_rail": {
+            "accessibility_current": {
+              "adaptive-navigation-demo-explore": null,
+              "adaptive-navigation-demo-home": null,
+              "adaptive-navigation-demo-saved": "page",
+              "adaptive-navigation-demo-settings": null,
+              "adaptive-navigation-demo-updates": null
+            },
+            "badge_pixels": {
+              "error_pixels_by_owner": [
+                0,
+                0,
+                96,
+                1509,
+                715
+              ],
+              "error_rgb": [
+                186,
+                26,
+                26
+              ]
+            },
+            "canvas": [
+              0.0,
+              44.0,
+              840.0,
+              720.0
+            ],
+            "count_pixels": {
+              "on_error_pixels": 86,
+              "on_error_rgb": [
+                255,
+                255,
+                255
+              ]
+            },
+            "device_size": [
+              1680,
+              1528
+            ],
+            "navigation": [
+              0.0,
+              0.0,
+              96.0,
+              720.0
+            ],
+            "screenshot": "material-adaptive-navigation-badges-light-rail-840.png",
+            "sha256": "bff31e8cedd8aed4dc528c8f7f6af2ae8b936dea74ff319a67cc6fa7da7ef9e1"
+          }
+        },
+        "dark_palette": {
+          "error": [
+            255,
+            180,
+            171
+          ],
+          "on_error": [
+            105,
+            0,
+            5
+          ]
+        },
+        "initial_current": {
+          "adaptive-navigation-demo-explore": null,
+          "adaptive-navigation-demo-home": null,
+          "adaptive-navigation-demo-saved": "page",
+          "adaptive-navigation-demo-settings": null,
+          "adaptive-navigation-demo-updates": null
+        },
+        "report_sha256": "b5ec867864576255c2476bf194d3054913f7f3e4a0fb32ba4a51baeb0d31aa7a"
+      },
+      "browser": "Chrome/158.0.8127.37",
+      "checks": 32918,
+      "chrome_samples": 4958,
+      "headless_and_window_checks": "passed",
+      "material_steps": 392,
+      "pins": {
+        "build_files": 5,
+        "build_path": "/private/tmp/surface-md3-v0185-radio-forced.JNsmYjhN/build-r5",
+        "build_sha256": "8b6e453370e8da958585306c463002884dcee9ec6da34527d98a44bdebeeae64",
+        "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+        "config_path": "/private/tmp/surface-md3-v0185-radio-browser-stock.OGuY9cDj/config-r5.json",
+        "config_sha256": "1bb1e822d63e2786226d614bbc7ce74c68577a3a0e9f7b5da312839701da4a37",
+        "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+        "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+        "runner_sha256": "7ffcfcc066f546b3e98bfeb36c25dd32cfb42548b250972c28fa522066eb5540",
+        "snackbar_reader_sha256": "f74bc3b5443b528c5d5e28ea8e320f9c0c443a0f4f237217c6aeeedf5d14503c",
+        "source_commit": "9613aea17633488a9d0876adbdd9b80e8760acf3",
+        "source_files": 718,
+        "source_path": "/private/tmp/surface-md3-v0185-radio-forced.JNsmYjhN/clone",
+        "source_sha256": "69cb9ab70f01a41034ed3af932538c0a855427e91cba948f65a084d02d9a4ece",
+        "source_tree": "bfbc63f0101f8e5d56b2c8085974f0fe44d237a3",
+        "verifier_sha256": "3315f49a76a1e42f0d8f8610e9007f8577981669215199590dc93b22a2fbcf92",
+        "web_root": "/private/tmp/surface-md3-v0185-radio-forced.JNsmYjhN/build-r5/stock/web/release"
+      },
+      "radio_contrast": {
+        "disabled_label_pixels": 834,
+        "disabled_text": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "mode_after_reset": "normal",
+        "paint": {
+          "disabled_rgb": [
+            63,
+            242,
+            63
+          ],
+          "dot_rgb": [
+            59,
+            59,
+            59
+          ],
+          "focus_rgb": [
+            255,
+            255,
+            255
+          ],
+          "ring_rgb": [
+            153,
+            200,
+            255
+          ],
+          "unchecked_ring": [
+            255,
+            255,
+            255
+          ]
+        },
+        "report_sha256": "b286f32a60eb8739563b74aff1fddd8a5dfee4cc3f9496efceac331432bc52bd",
+        "screenshots": {
+          "material-radio-contrast-forced.png": "20dd5a6317c46e8a9976eded8c33b5e911feb041f25fdf15533ed73f94e29864",
+          "material-radio-contrast-normal.png": "3b856cd63d0ea49e6e259b918f6cdccd9958eda5dcf3c49abf7ff84ae3b9c6c3"
+        },
+        "selected_item": {
+          "background": [
+            153,
+            200,
+            255,
+            255
+          ],
+          "foreground": [
+            59,
+            59,
+            59,
+            255
+          ]
+        },
+        "selection": "radio-demo-monthly"
+      },
+      "snackbar_motion": {
+        "dark_fill": [
+          230,
+          224,
+          233
+        ],
+        "exit_progress": 0.6507763266563416,
+        "light_fill": [
+          50,
+          47,
+          53
+        ],
+        "report_sha256": "147d1109195c544371b7e9ab580d132594788c92adc5f0d739cf156c0ca595a0",
+        "screenshots": {
+          "material-snackbar-motion-dark-rtl-200.png": "78bd4ccf3584e280f29ed8949aa789381591935360791e7d33c947c4a4f25f60",
+          "material-snackbar-motion-light-exit.png": "15f22939d07be54732b5b116f0bb99625bffb7e42446ce523d0adb0412d49952",
+          "material-snackbar-motion-light-rest.png": "dd134e1dfc70341399f37acb9e2151a5520759c5712ea26b76ed6bba5fc3c97d"
+        }
+      }
+    }
+  },
+  "build": {
+    "build_logs": [
+      {
+        "name": "check.log",
+        "sha256": "37edc5c3764d7a0f086182b9104fd7dd4b99ecb18697289cdb0e8708609dde87"
+      },
+      {
+        "name": "native.log",
+        "sha256": "1bfdca99eb21c86d1c9c81a989c3c7364aee4293a92166290bbe938a458b6d5f"
+      },
+      {
+        "name": "web.log",
+        "sha256": "7e8c0a4dd190c43b8e17dd57e5dc09409775870ebc3c60fcc2472f650d80e929"
+      }
+    ],
+    "gpu_files": 23,
+    "gpu_logs": [
+      {
+        "name": "offscreen.log",
+        "sha256": "53ba5e56ec6d0f62ef760ccc7f88f24f1099a3558bd5ae03019867f0fc541ede"
+      },
+      {
+        "name": "text-selection.log",
+        "sha256": "1654397386423958407fce55b7221f3fb541208fc9e536556dea85bb5bc4f43a"
+      }
+    ],
+    "gpu_manifest_sha256": "0d343c0a223a8def6ecfb2c880f0028c4949858553c60cef814d8b3fa1e92f9c",
+    "native_binary_count": 2,
+    "native_manifest_sha256": "c6b7d8e9425167eb40b83e2a0fd880c5f7bd99bf3b3820fb049867f635f7bd6a",
+    "stock_files": 5,
+    "stock_manifest_sha256": "8b6e453370e8da958585306c463002884dcee9ec6da34527d98a44bdebeeae64"
+  },
+  "focused_logs": [
+    {
+      "name": "pilot-verification.log",
+      "sha256": "62389467d9db07acff6cb2f105e2166a71277a4d1714e81409da42f4cef154e8"
+    },
+    {
+      "name": "source-after-browser.log",
+      "sha256": "8bd1f96b77c9cf7355d06de821114abf08fc7364c33f8746f610488b1cf8a90f"
+    },
+    {
+      "name": "stock-after.log",
+      "sha256": "f647e3b76da3eecbf5a88e46788749c7d8e2359a2c092f9192d8938ec2ff952a"
+    },
+    {
+      "name": "source-inputs.log",
+      "sha256": "8bd1f96b77c9cf7355d06de821114abf08fc7364c33f8746f610488b1cf8a90f"
+    },
+    {
+      "name": "stock-inputs.log",
+      "sha256": "f647e3b76da3eecbf5a88e46788749c7d8e2359a2c092f9192d8938ec2ff952a"
+    }
+  ],
+  "native": {
+    "archive_sha256": "35849625e617cbf9a6cde326bfa3ac0ad231c57d785ba924a66a6a45a08cc166",
+    "binary_sha256": "c6b7d8e9425167eb40b83e2a0fd880c5f7bd99bf3b3820fb049867f635f7bd6a",
+    "config_sha256": "d3a42c4bbe54030a1cfff3fa1e4cf790b59a569bda833e17b8bdec53840e2d0e",
+    "result": {
+      "captures": 10,
+      "forced_colors": "generic light palette only; native preview does not supply selected_item",
+      "independent_gallery_processes": 8,
+      "transports": "Page.screenshot, CLI, MCP byte parity",
+      "window_samples": 26
+    }
+  },
+  "pilot": {
+    "archive_files": 234,
+    "archive_sha256": "c94e23469ae76add2323358eba05fc93646ae2068ec91a20d011e420d763debc",
+    "original_run_root": "/private/tmp/surface-md3-v0185-radio-browser-pilot.JrD98g23/run.GKCW6C5D",
+    "receipt_sha256": "b46b15750e6810acc031908392a3102acd720a5643ec67870415bc07d0245928",
+    "result": {
+      "disabled_label_pixels": 834,
+      "disabled_text": [
+        63,
+        242,
+        63,
+        255
+      ],
+      "mode_after_reset": "normal",
+      "paint": {
+        "disabled_rgb": [
+          63,
+          242,
+          63
+        ],
+        "dot_rgb": [
+          59,
+          59,
+          59
+        ],
+        "focus_rgb": [
+          255,
+          255,
+          255
+        ],
+        "ring_rgb": [
+          153,
+          200,
+          255
+        ],
+        "unchecked_ring": [
+          255,
+          255,
+          255
+        ]
+      },
+      "report_sha256": "b286f32a60eb8739563b74aff1fddd8a5dfee4cc3f9496efceac331432bc52bd",
+      "screenshots": {
+        "material-radio-contrast-forced.png": "20dd5a6317c46e8a9976eded8c33b5e911feb041f25fdf15533ed73f94e29864",
+        "material-radio-contrast-normal.png": "3b856cd63d0ea49e6e259b918f6cdccd9958eda5dcf3c49abf7ff84ae3b9c6c3"
+      },
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selection": "radio-demo-monthly"
+    }
+  },
+  "source": {
+    "bundle_sha256": "5c16d9d626db47ac7646fa8dc0f752a4e77cb064d2d8be89c9a20989fe3a6b59",
+    "commit": "9613aea17633488a9d0876adbdd9b80e8760acf3",
+    "files": 718,
+    "manifest_sha256": "69cb9ab70f01a41034ed3af932538c0a855427e91cba948f65a084d02d9a4ece",
+    "patch_sha256": "a7fb1fc37a8cf39b6289466c0894622c61fff389dd2060f4fb77421677a98e0d",
+    "tree": "bfbc63f0101f8e5d56b2c8085974f0fe44d237a3"
+  }
+}

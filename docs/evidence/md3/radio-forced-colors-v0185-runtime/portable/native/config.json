@@ -1,0 +1,10 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0185-radio-forced.JNsmYjhN/build-r5/native/SHA256SUMS",
+  "binary_sha256": "c6b7d8e9425167eb40b83e2a0fd880c5f7bd99bf3b3820fb049867f635f7bd6a",
+  "source": "/private/tmp/surface-md3-v0185-radio-forced.JNsmYjhN/clone",
+  "source_commit": "9613aea17633488a9d0876adbdd9b80e8760acf3",
+  "source_files": 718,
+  "source_manifest": "/private/tmp/surface-md3-v0185-radio-forced.JNsmYjhN/source-q85-r5.sha256",
+  "source_sha256": "69cb9ab70f01a41034ed3af932538c0a855427e91cba948f65a084d02d9a4ece",
+  "source_tree": "bfbc63f0101f8e5d56b2c8085974f0fe44d237a3"
+}

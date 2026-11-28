@@ -1,0 +1,10 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0185-radio-browser-pilot.JrD98g23/run.GKCW6C5D/guards/chrome)
+  [M282] named radio group, checked and disabled states, shared Tab stop and radio paint
+  [M283] arrows select and wrap, empty entry has first and last stops, trusted Space repeats stay inert
+  [M284] whole-row and label hits select once, with actual press paint and cancellation
+  [M285] 320 dp dark RTL paints wrapped 200% labels and mirrors horizontal arrows
+  [M393] radio indicators use the host selected-item pair in Forced Colors
+case material ... ok (5 steps, 627 checks, 7.9s)
+
+e2e result: 1 passed; 0 failed; 627 checks; artifacts in /private/tmp/surface-md3-v0185-radio-browser-pilot.JrD98g23/run.GKCW6C5D/artifacts
