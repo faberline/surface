@@ -1,0 +1,1 @@
+q76 main original attempt evidence. Requires Python 3.12 and Pillow. ZIP SHA and size are checked during collection, then full ZIP is omitted. Offline verification covers original receipts, logs, three typed reports and three independently decoded choice PNGs.

@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T19:36:29Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T19:36:29Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/ae5abd693da0d7965c2c6f75acc0a692067a26a8",
+  "message": "feat(material): add vertical choice menus (#252)\n\nSupport independently controlled check rows and named single-choice groups. Keep checked semantics on the web and expose native menu item marks.",
+  "node_id": "C_kwDOVhkn5doAKGFlNWFiZDY5M2RhMGQ3OTY1YzJjNmY3NWFjYzBhNjkyMDY3YTI2YTg",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/7827d91a1da5b7005ba413ae5742a5a56827d742",
+      "sha": "7827d91a1da5b7005ba413ae5742a5a56827d742",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/7827d91a1da5b7005ba413ae5742a5a56827d742"
+    }
+  ],
+  "sha": "ae5abd693da0d7965c2c6f75acc0a692067a26a8",
+  "tree": {
+    "sha": "b61630995f470772785605a944e3515a45b6d553",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/b61630995f470772785605a944e3515a45b6d553"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/ae5abd693da0d7965c2c6f75acc0a692067a26a8",
+  "verification": {
+    "payload": "tree b61630995f470772785605a944e3515a45b6d553\nparent 7827d91a1da5b7005ba413ae5742a5a56827d742\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795894589 +0800\ncommitter GitHub <noreply@github.com> 1795894589 +0800\n\nfeat(material): add vertical choice menus (#252)\n\nSupport independently controlled check rows and named single-choice groups. Keep checked semantics on the web and expose native menu item marks.",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrCy09CRC1aQ7uu5UhlAAA0P4QAAv4xkPChdZIxaOmE0d1N3Ky\nP8uhhNwaK75hKH3uvutBtcO9jslQstwpM9IcCUjGukjdnVcPztDS9aiNUumaLPZ+\npzMTeWzAkWDU5AHi5PADdw7PsUPtKr5RRMxccwwAwteeu9g/q2YBWlsuXikmwd5N\n0OurbZxYdvXmIsoKbLBfAJxjw5DsmpCy99ggDiw84UQaDoJxxWxzYWJbWtn3X9KU\n0DcU7i4bOFlGUZcBeZ6ekv5y7x8i+nlWMWRcbrQipLMMKk/gKh81Ra5Z34Gppt+W\npCvMNsMGW5/mtdM7/rgH+qPF6LYQSHvzH+2xqXjx8rGUPGvhwtJNzVmShm3MC4sr\npTNuWP4jbepMisNdZPuzlca75wHPqr1/he796dKLEf2V2NV5iNRY283vMOhtJHWc\nvYWLveTU9Q3K4wtaR9+IG+oU9XGe4ivWr1hz1pRBiVsi0Dkg2tFVxSTWcSwzA8sV\nlsSB6gQHUchaUjFdjmKTWvSRQnK776as3+9dZT3P6WNquRc8seXcT6hDctK221aK\npP6x14vqoSkvcFsQDA2xwXDGl8mySRdM6ViukoeCFUuKFGSMDnT6bYofNK8+anUY\nD0JsE4gsjBBq/tRz/oKj6F8YQO0/YIh4w+WjaejgockzanaNtVcrbMrwuGUEPIqA\nkw7HMaNzyspMSFpi3H2D\n=PM1j\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-28T19:36:29Z"
+  }
+}
