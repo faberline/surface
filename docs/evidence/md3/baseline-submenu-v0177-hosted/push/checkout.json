@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T19:36:45Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T19:36:45Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/49328d59f434ad33d92cf84925c7832be9092098",
+  "message": "feat(material): add baseline menu submenus\n\nKeep one active submenu branch per depth and expose keyboard navigation, focus restoration, and adaptive placement.",
+  "node_id": "C_kwDOVhkn5doAKDQ5MzI4ZDU5ZjQzNGFkMzNkOTJjZjg0OTI1Yzc4MzJiZTkwOTIwOTg",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/ae5abd693da0d7965c2c6f75acc0a692067a26a8",
+      "sha": "ae5abd693da0d7965c2c6f75acc0a692067a26a8",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/ae5abd693da0d7965c2c6f75acc0a692067a26a8"
+    }
+  ],
+  "sha": "49328d59f434ad33d92cf84925c7832be9092098",
+  "tree": {
+    "sha": "957b77b0c35e535f9c8191277bfc20673d937c60",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/957b77b0c35e535f9c8191277bfc20673d937c60"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/49328d59f434ad33d92cf84925c7832be9092098",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
