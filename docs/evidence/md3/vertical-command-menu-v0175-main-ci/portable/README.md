@@ -1,0 +1,1 @@
+q75 main original attempt proof. Python 3.12 and Pillow required. The original ZIP is verified by SHA and size, then omitted from the portable sealed subset. Offline readback verifies logs, reports and three PNG pixels. Disabled-row evidence covers trusted Enter/Space, not pointer click.

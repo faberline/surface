@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T18:54:21Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T18:54:21Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/7827d91a1da5b7005ba413ae5742a5a56827d742",
+  "message": "feat(material): add the expressive vertical command menu (#251)\n\nSupport grouped commands with measured rows, semantic scroll controls, and focusable disabled commands that do not activate or dismiss the menu.",
+  "node_id": "C_kwDOVhkn5doAKDc4MjdkOTFhMWRhNWI3MDA1YmE0MTNhZTU3NDJhNWE1NjgyN2Q3NDI",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/84e4193e2ed5782779dc7e71b328edc47a02329a",
+      "sha": "84e4193e2ed5782779dc7e71b328edc47a02329a",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/84e4193e2ed5782779dc7e71b328edc47a02329a"
+    }
+  ],
+  "sha": "7827d91a1da5b7005ba413ae5742a5a56827d742",
+  "tree": {
+    "sha": "a47ceb4426cd8bc6eb02f1792748fdced9524793",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/a47ceb4426cd8bc6eb02f1792748fdced9524793"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/7827d91a1da5b7005ba413ae5742a5a56827d742",
+  "verification": {
+    "payload": "tree a47ceb4426cd8bc6eb02f1792748fdced9524793\nparent 84e4193e2ed5782779dc7e71b328edc47a02329a\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795892061 +0800\ncommitter GitHub <noreply@github.com> 1795892061 +0800\n\nfeat(material): add the expressive vertical command menu (#251)\n\nSupport grouped commands with measured rows, semantic scroll controls, and focusable disabled commands that do not activate or dismiss the menu.",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrCyNdCRC1aQ7uu5UhlAAA1jIQADyuLeshRAi8z239erXBG0sH\nGAppt5l+m+JDcCzSVKpVFHEg6iTxjbpSSbklogF1a17Ql2UypGe1IuXOaKUfk+TV\nXBY241OS2MRaiKLq9NN2PXveG5VLRBEQkzF8YN2Cj+ylS1Ra5TFhrW1214vWhZoz\nkmYtjQThGTroxniRQEBMrEStI3hvNsJ6lTut1EJQLK7d53d9QmM7Sk4S6gkwNpEj\nrreweEgQbC4wU3Czl21uUdnZusefObTwSKqVKyj4wNY4Tkbi+ub3+VC21kySVPAu\n+qO+GsKkwm92NY5M3IHwblx8TZrmV2ovxAumj/6AgwgKmSLHNt+IL8TYUeX4a+lb\nOIREbqQOKUmLNUEnlohEK19r4U7b2NuWT22rHiZlmpxPCtXtfJzCbvYZHfyaAt1P\njP3sV+7leC4EithbjT+VtxA81/2HnR5AHMuVBlD8xcNZd8etdYhTVWan1m84jngX\nMMxdypdYJDIEGLFFrIVfA2Q3kpwDWp57vMrmq0sStICyUOoGfs+yHudKDHY6XXlm\nnW01ne5jT0XANj/xYBHYcqZT/yZequB6G/ZERbqZ9MvM8ZVHsF9Nud8sPm7uNhgz\nYDqx4zbMDVstSpHsmdDMylytseEdvBoeXg9XbM0sLyAOIbZp1AWGhehC0Oobyw3a\nmsGTfiph4Y3bNmlLyk3V\n=UZdv\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-28T18:54:21Z"
+  }
+}
