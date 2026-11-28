@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T22:20:28Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T22:20:28Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/f485278e74b598493dc9d143c057871c235f0b36",
+  "message": "feat(material): render Material Bold with a bundled CJK face",
+  "node_id": "C_kwDOVhkn5doAKGY0ODUyNzhlNzRiNTk4NDkzZGM5ZDE0M2MwNTc4NzFjMjM1ZjBiMzY",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/4601b370b3de5694292e45af5074ef999a35ef4d",
+      "sha": "4601b370b3de5694292e45af5074ef999a35ef4d",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/4601b370b3de5694292e45af5074ef999a35ef4d"
+    }
+  ],
+  "sha": "f485278e74b598493dc9d143c057871c235f0b36",
+  "tree": {
+    "sha": "08d94b8d63b42e7a34dab1f7ee16354ce58e2dda",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/08d94b8d63b42e7a34dab1f7ee16354ce58e2dda"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/f485278e74b598493dc9d143c057871c235f0b36",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
