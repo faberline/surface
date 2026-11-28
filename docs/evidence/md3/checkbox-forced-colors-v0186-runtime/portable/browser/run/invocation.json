@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "/private/tmp/surface-md3-v0186-checkbox-forced.91ms7iP6/build-r2/stock/debug/surface-e2e",
+    "--chrome",
+    "/private/tmp/surface-md3-v0186-checkbox-browser.k1yNRYiJ/run-r2/guards/chrome",
+    "--chrome-arg",
+    "--disable-updater-scheduler",
+    "--web-root",
+    "/private/tmp/surface-md3-v0186-checkbox-forced.91ms7iP6/build-r2/stock/web/release",
+    "--artifacts",
+    "/private/tmp/surface-md3-v0186-checkbox-browser.k1yNRYiJ/run-r2/artifacts",
+    "material"
+  ],
+  "inputs": {
+    "build_files": 5,
+    "build_path": "/private/tmp/surface-md3-v0186-checkbox-forced.91ms7iP6/build-r2",
+    "build_sha256": "542d01f194ce83fa114f8ffa66bd652e63563fa625bcae566038b144b9189c29",
+    "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+    "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+    "config_path": "/private/tmp/surface-md3-v0186-checkbox-browser.k1yNRYiJ/config-r2.json",
+    "config_sha256": "c730f97378abbf488e7a38174ea65ed667778ed50179449d62bda72dcce4291e",
+    "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+    "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+    "runner_sha256": "35fcc8225781c35da6f98d945d24b0c80b3a533f90df0bbf1386a53cb30b1344",
+    "snackbar_reader_sha256": "f74bc3b5443b528c5d5e28ea8e320f9c0c443a0f4f237217c6aeeedf5d14503c",
+    "source_commit": "b22e9b39327f25e05c94a2cd65d9148239d0e47b",
+    "source_files": 718,
+    "source_path": "/private/tmp/surface-md3-v0186-checkbox-forced.91ms7iP6/surface",
+    "source_sha256": "d3fced09277bc56890883ba932e31656505ffe196a3f31f480e0f4d45c893532",
+    "source_tree": "4eb696e4def01398b5c460c63e93471976f87f3a",
+    "verifier_sha256": "8fbd292940d4372d9249512d857755ead2ceb00c5c92d6d27b24d5d96252970a",
+    "web_root": "/private/tmp/surface-md3-v0186-checkbox-forced.91ms7iP6/build-r2/stock/web/release"
+  }
+}
