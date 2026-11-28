@@ -1,0 +1,759 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 99947bc1371fdef853acf3eb753976deb36907a9..3c99f576c8da6a450fbafd19044d67bf880690fe 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.94"
++version = "0.1.95"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 5eb375a244ec1e22a5075ffab0f50e0312f2b3ae..0787af87b0d11584607c3461992ec62efc3b8ad3 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.94"
++version = "0.1.95"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/tab_bar.rs b/crates/surface-material/src/tab_bar.rs
+index 257d1b711ce9b08b0b9fd35bd00c6536478ecf8c..1bbffe8365e90092c397decbb2157ec60d00a008 100644
+--- a/crates/surface-material/src/tab_bar.rs
++++ b/crates/surface-material/src/tab_bar.rs
+@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
+ use surface::{
+     Align, Color, Corners, Insets, Length, Node, Role, Style, TextAlignment, TextScaling,
+ };
+-use surface_app::{CursorStyle, Roving, View};
++use surface_app::{CursorStyle, DisplayContrast, Roving, View};
+ 
+ use crate::{
+     badge::badge_headroom_with_minimum, shape::LayoutDirection, typography, BadgeContent,
+@@ -118,6 +118,26 @@ impl Theme {
+         items: impl IntoIterator<Item = TabItem<'a, M>>,
+         motion: &TabBarMotion,
+         on_input: impl Fn(TabBarInput) -> M + 'static,
++    ) -> Option<View<M>> {
++        self.tab_bar_with_display_contrast(
++            options,
++            items,
++            motion,
++            on_input,
++            DisplayContrast::Normal,
++        )
++    }
++
++    /// Build a Material tab bar using the host's disabled text color when
++    /// Forced Colors provides one. Other states keep the normal tab palette.
++    /// The existing builder keeps its authored disabled ink.
++    pub fn tab_bar_with_display_contrast<'a, M>(
++        &self,
++        options: TabBarOptions<'a>,
++        items: impl IntoIterator<Item = TabItem<'a, M>>,
++        motion: &TabBarMotion,
++        on_input: impl Fn(TabBarInput) -> M + 'static,
++        contrast: DisplayContrast,
+     ) -> Option<View<M>> {
+         let items: Vec<_> = items.into_iter().collect();
+         let validation: Vec<_> = items.iter().map(|item| (item, false)).collect();
+@@ -125,7 +145,13 @@ impl Theme {
+             return None;
+         }
+         let entries = items.into_iter().map(|item| (item, None)).collect();
+-        self.build_tab_bar(options, entries, motion, on_input)
++        self.build_tab_bar(
++            options,
++            entries,
++            motion,
++            on_input,
++            forced_disabled_text(contrast),
++        )
+     }
+ 
+     /// Build a Material tab bar with optional decorative badges.
+@@ -142,6 +168,26 @@ impl Theme {
+         items: impl IntoIterator<Item = BadgedTabItem<'a, M>>,
+         motion: &TabBarMotion,
+         on_input: impl Fn(TabBarInput) -> M + 'static,
++    ) -> Option<View<M>> {
++        self.tab_bar_with_badges_and_display_contrast(
++            options,
++            items,
++            motion,
++            on_input,
++            DisplayContrast::Normal,
++        )
++    }
++
++    /// Build badged tabs using the host's disabled text color when Forced
++    /// Colors provides one. Badge names and all other tab colors stay caller
++    /// and theme controlled. The legacy badged builder is unchanged.
++    pub fn tab_bar_with_badges_and_display_contrast<'a, M>(
++        &self,
++        options: TabBarOptions<'a>,
++        items: impl IntoIterator<Item = BadgedTabItem<'a, M>>,
++        motion: &TabBarMotion,
++        on_input: impl Fn(TabBarInput) -> M + 'static,
++        contrast: DisplayContrast,
+     ) -> Option<View<M>> {
+         let items: Vec<_> = items.into_iter().collect();
+         let validation: Vec<_> = items.iter().map(|entry| (&entry.item, true)).collect();
+@@ -152,7 +198,13 @@ impl Theme {
+             .into_iter()
+             .map(|item| (item.item, Some(item.badge)))
+             .collect();
+-        self.build_tab_bar(options, entries, motion, on_input)
++        self.build_tab_bar(
++            options,
++            entries,
++            motion,
++            on_input,
++            forced_disabled_text(contrast),
++        )
+     }
+ 
+     fn build_tab_bar<'a, M>(
+@@ -161,6 +213,7 @@ impl Theme {
+         items: Vec<(TabItem<'a, M>, Option<BadgeContent<'a>>)>,
+         motion: &TabBarMotion,
+         on_input: impl Fn(TabBarInput) -> M + 'static,
++        disabled_text: Option<Color>,
+     ) -> Option<View<M>> {
+         let width = options.available_width;
+         let scrollable = options.layout == TabBarLayout::Scrollable;
+@@ -184,8 +237,8 @@ impl Theme {
+                 item,
+                 badge,
+                 motion,
+-                fixed_width,
+-                strip_height,
++                (fixed_width, strip_height),
++                disabled_text,
+             ));
+         }
+         if scrollable {
+@@ -284,9 +337,10 @@ impl Theme {
+         item: TabItem<'_, M>,
+         badge: Option<BadgeContent<'_>>,
+         motion: &TabBarMotion,
+-        fixed_width: f32,
+-        strip_height: f32,
++        cell_size: (f32, f32),
++        disabled_text: Option<Color>,
+     ) -> View<M> {
++        let (fixed_width, strip_height) = cell_size;
+         let selected = options.selected == Some(item.id);
+         let name = item
+             .name
+@@ -298,7 +352,7 @@ impl Theme {
+             self.colors.on_surface
+         };
+         let ink = if item.disabled {
+-            with_alpha(self.colors.on_surface, 97)
++            disabled_text.unwrap_or_else(|| with_alpha(self.colors.on_surface, 97))
+         } else if selected {
+             on
+         } else if motion.is_interacting(item.id) {
+@@ -482,6 +536,13 @@ fn tab_content<M>(
+         .without_interaction(None)
+ }
+ 
++fn forced_disabled_text(contrast: DisplayContrast) -> Option<Color> {
++    match contrast {
++        DisplayContrast::Forced(colors) => colors.disabled_text,
++        _ => None,
++    }
++}
++
+ fn valid_items<M>(options: TabBarOptions<'_>, items: &[(&TabItem<'_, M>, bool)]) -> bool {
+     if options.id.trim().is_empty()
+         || options.name.trim().is_empty()
+diff --git a/crates/surface-material/tests/tab_bar.rs b/crates/surface-material/tests/tab_bar.rs
+index 8f78c74c4bd3ea257e9e3a44adfe4dba49e60ba8..3dba116662ab27bbdcd7fac691b6f15af8ebec60 100644
+--- a/crates/surface-material/tests/tab_bar.rs
++++ b/crates/surface-material/tests/tab_bar.rs
+@@ -4,8 +4,8 @@ use surface::{
+ };
+ use surface_app::{
+     AccessibilityScrollDirection, AccessibilityScrollResult, AnimationFrame, AnimationUpdate,
+-    Application, EditKey, Event, FrameInput, FramePress, HorizontalDrag, InputAnimationUpdate,
+-    Queue, Runtime, View,
++    Application, DisplayContrast, EditKey, Event, FrameInput, FramePress, HorizontalDrag,
++    InputAnimationUpdate, Queue, Runtime, SystemColorPair, SystemContrastColors, View,
+ };
+ use surface_material::{
+     shape::LayoutDirection, BadgeContent, BadgedTabItem, SwipeableTabPanelOptions, TabActivation,
+@@ -282,6 +282,188 @@ fn alpha(color: Color, a: u8) -> Color {
+     Color(color.0, color.1, color.2, a)
+ }
+ 
++struct SystemInkFixture {
++    kind: TabBarKind,
++    badged: bool,
++    contrast: DisplayContrast,
++}
++
++impl Application for SystemInkFixture {
++    type Message = Message;
++
++    fn update(&mut self, _: Message) {}
++
++    fn view(&self) -> View<Message> {
++        let canvas = SystemColorPair {
++            background: Color::rgb(250, 249, 252),
++            foreground: Color::rgb(28, 23, 38),
++        };
++        let button = SystemColorPair {
++            background: Color::rgb(92, 35, 45),
++            foreground: Color::rgb(255, 232, 216),
++        };
++        let theme = Theme::from_forced_colors(
++            (canvas.background, canvas.foreground),
++            (button.background, button.foreground),
++            false,
++        );
++        let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
++        let options = TabBarOptions {
++            id: "system-tabs",
++            name: "Messages",
++            kind: self.kind,
++            layout: TabBarLayout::Fixed,
++            direction: LayoutDirection::LeftToRight,
++            available_width: 192.,
++            text_scale: 1.,
++            selected: Some("system-inbox"),
++            activation: TabActivation::Manual,
++        };
++        let items = [
++            TabItem {
++                id: "system-inbox",
++                label: "Inbox",
++                name: None,
++                icon: None,
++                disabled: false,
++                panel_id: "system-inbox-panel",
++                on_select: Message::Ignore,
++            },
++            TabItem {
++                id: "system-disabled",
++                label: "Disabled",
++                name: None,
++                icon: Some(icon),
++                disabled: true,
++                panel_id: "system-disabled-panel",
++                on_select: Message::Ignore,
++            },
++        ];
++        let motion = TabBarMotion::default();
++        let bar = if self.badged {
++            let items = items.into_iter().map(|item| BadgedTabItem {
++                badge: if item.id == "system-disabled" {
++                    BadgeContent::Dot
++                } else {
++                    BadgeContent::Hidden
++                },
++                item,
++            });
++            theme.tab_bar_with_badges_and_display_contrast(
++                options,
++                items,
++                &motion,
++                Message::Drag,
++                self.contrast,
++            )
++        } else {
++            theme.tab_bar_with_display_contrast(
++                options,
++                items,
++                &motion,
++                Message::Drag,
++                self.contrast,
++            )
++        }
++        .unwrap();
++        let panel = theme.tab_panel(
++            "system-inbox-panel",
++            "system-tabs",
++            "system-inbox",
++            TabPanelEntry::Panel,
++            theme.text("system-page-text", "Inbox contents"),
++        );
++        View::new(Node::new(Role::Group, "").styled(Style::column())).children([bar, panel])
++    }
++}
++
++fn system_ink_runtime(
++    kind: TabBarKind,
++    badged: bool,
++    disabled_text: Option<Color>,
++) -> (Runtime<SystemInkFixture>, ExtendedDisplayList) {
++    let canvas = SystemColorPair {
++        background: Color::rgb(250, 249, 252),
++        foreground: Color::rgb(28, 23, 38),
++    };
++    let button = SystemColorPair {
++        background: Color::rgb(92, 35, 45),
++        foreground: Color::rgb(255, 232, 216),
++    };
++    let highlight = SystemColorPair {
++        background: Color::rgb(63, 24, 97),
++        foreground: Color::rgb(237, 239, 254),
++    };
++    let colors = SystemContrastColors::new(canvas, button, highlight);
++    let colors = disabled_text.map_or(colors, |ink| colors.with_disabled_text(ink));
++    let contrast = DisplayContrast::Forced(colors);
++    let mut runtime = Runtime::new(SystemInkFixture {
++        kind,
++        badged,
++        contrast,
++    })
++    .unwrap();
++    let mut metrics = Metrics;
++    let display = runtime.render_extended(192., 180., &mut metrics).unwrap();
++    (runtime, display)
++}
++
++#[test]
++fn forced_disabled_tab_uses_host_ink_without_changing_plain_or_badged_geometry() {
++    let disabled_ink = Color::rgb(119, 56, 71);
++    for kind in [TabBarKind::Primary, TabBarKind::Secondary] {
++        for badged in [false, true] {
++            let (runtime, display) = system_ink_runtime(kind, badged, Some(disabled_ink));
++            let (fallback, _) = system_ink_runtime(kind, badged, None);
++            assert_eq!(
++                node(&fallback, "system-disabled-label").style().foreground,
++                alpha(Color::rgb(28, 23, 38), 97),
++                "missing host ink keeps the legacy disabled alpha"
++            );
++            assert_eq!(
++                node(&runtime, "system-disabled-label").style().foreground,
++                disabled_ink,
++                "the host disabled ink applies to the label"
++            );
++            assert!(node(&runtime, "system-disabled").is_disabled());
++            assert_eq!(
++                node(&runtime, "system-inbox").is_selected(),
++                Some(true),
++                "host paint leaves the selected state intact"
++            );
++            assert_eq!(
++                node(&runtime, "system-page-text").style().foreground,
++                Color::rgb(28, 23, 38),
++                "panel text keeps the Canvas foreground"
++            );
++            assert_eq!(
++                bounds(&runtime, "system-disabled"),
++                bounds(&fallback, "system-disabled"),
++                "the disabled tab geometry is unchanged"
++            );
++            assert_eq!(
++                bounds(&runtime, "system-disabled-label"),
++                bounds(&fallback, "system-disabled-label"),
++                "the label geometry is unchanged"
++            );
++            assert_eq!(
++                bounds(&runtime, "system-disabled-icon"),
++                bounds(&fallback, "system-disabled-icon"),
++                "the icon geometry is unchanged"
++            );
++            assert!(display.ops().iter().any(|op| matches!(
++                op,
++                ExtendedPaintOp::FillPath(path)
++                    if path.color() == disabled_ink
++                        && path.rect().intersect(bounds(&runtime, "system-disabled-icon")) == path.rect()
++            )), "the optional disabled icon uses the host ink");
++            if badged {
++                assert!(runtime.dom().by_id("system-disabled-badge").is_some());
++            }
++        }
++    }
++}
++
+ #[test]
+ fn fixed_geometry_paint_and_focus_are_distinct_for_both_kinds() {
+     for (kind, base_height, underline) in [
+diff --git a/docs/material.md b/docs/material.md
+index a54f68b81f65ced5f3ad9da9f3c49d7b74ec53bd..3a215917904cc5392642016f7003689a82dc5130 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -2347,6 +2347,12 @@ Call `advance` and return its frame update before drawing. Call
+ `observe_interaction` from the app's press-detail frame hook so labels
+ and icons use the current hover, focus and press colors.
+ 
++Use `Theme::tab_bar_with_display_contrast` to pass the host's current
++`DisplayContrast`. Use `Theme::tab_bar_with_badges_and_display_contrast`
++with badged items. In Forced Colors, an available system disabled text
++color paints disabled labels and icons. It works in fixed and scrollable
++bars. Pass the resolved colors to `Theme` for the other Tab states.
++
+ Place `Theme::tab_panel` just after its tab bar in the same parent.
+ Mount the active panel only. `TabPanelEntry::Panel` puts a text-first
+ panel in the Tab order. Use `TabPanelEntry::Contents` if its first
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index 28d5b72c29f6bc69a27bb28e41dd42371497bfd3..b3d370c0a963aa9e8d1a5eb521a8754e7ebd2378 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -206,6 +206,7 @@ pub const STEPS: &[&str] = &[
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
++    "M407", "M408",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -368,7 +369,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_tabs::run_badges(env, chrome, &url).await?;
+     material_badge_motion::run(env, chrome, &url).await?;
+     material_tabs::run_page_swipe(env, chrome, &url).await?;
+-    material_badge::run_short_labels(env, chrome, &url).await
++    material_badge::run_short_labels(env, chrome, &url).await?;
++    material_tabs::run_system_colors(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -658,6 +660,7 @@ mod tests {
+                 super::material_badge_motion::STEPS.as_slice(),
+                 super::material_tabs::SWIPE_STEPS.as_slice(),
+                 super::material_badge::SHORT_LABEL_STEPS.as_slice(),
++                super::material_tabs::SYSTEM_COLOR_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_tabs.rs b/e2e/src/material_tabs.rs
+index 2bb90043d3c3bf2c022423b8e5d520606fe2366e..8de5b70c59c6315c61e0ee46cfe170da5abcf59a 100644
+--- a/e2e/src/material_tabs.rs
++++ b/e2e/src/material_tabs.rs
+@@ -1101,3 +1101,144 @@ pub(super) async fn run_page_swipe(env: &Env, chrome: &Chrome, url: &str) -> Res
+     )?;
+     Ok(())
+ }
++
++pub(super) const SYSTEM_COLOR_STEPS: [&str; 2] = ["M407", "M408"];
++
++fn system_rgb(color: &Value) -> Result<Rgb> {
++    let [r, g, b, alpha]: [u8; 4] = serde_json::from_value(color.clone())?;
++    check_eq!(alpha, 255, "opaque resolved system ink");
++    Ok([r, g, b])
++}
++
++async fn system_color_tabs(env: &Env, tab: &Tab, profile: &str) -> Result<Value> {
++    use super::material_web_contrast::{contrast, media, palette_with_disabled};
++
++    let normal = demo(tab).await?["palette"].clone();
++    let tab_bounds = bounds(tab, LOCK).await?;
++    focus_projected(tab, OVERVIEW).await?;
++    focused(tab, OVERVIEW).await?;
++    media(tab, true, false).await?;
++    let system_appearance = contrast(tab, "forced").await?;
++    let css = palette_with_disabled(tab, &system_appearance).await?;
++    let gray = system_rgb(&css["disabled_text"]["rgba"])?;
++    let foreground = system_rgb(&css["pairs"]["canvas"]["foreground"])?;
++    let background = system_rgb(&css["pairs"]["canvas"]["background"])?;
++    focused(tab, OVERVIEW).await?;
++    let tree = ax_tree(tab).await?;
++    for name in ["鎖定", "私密"] {
++        let disabled = ax(&tree, "tab", name)?;
++        check_eq!(
++            ax_property(disabled, "disabled"),
++            Some(&json!(true)),
++            "disabled Tab semantics survive Forced Colors"
++        );
++    }
++    ax(&tree, "tabpanel", "總覽")?;
++    let selected_tab = ax(&tree, "tab", "總覽")?;
++    check_eq!(
++        ax_property(selected_tab, "selected"),
++        Some(&json!(true)),
++        "the current tab stays selected"
++    );
++
++    let frame = picture(env, tab, &format!("system-colors-{profile}")).await?;
++    let mut disabled_samples = Vec::new();
++    for id in [LOCK, "tabs-demo-private"] {
++        let label = bounds(tab, &part(id, "label")).await?;
++        let pixels = frame.colors(label)?.get(&gray).copied().unwrap_or_default();
++        check!(pixels > 8, "{id} visibly paints system GrayText");
++        disabled_samples.push(json!({"id":id,"label":label,"pixels":pixels}));
++    }
++    let ring = bounds(tab, &part(OVERVIEW, "focus-ring")).await?;
++    let ring_at = [ring[0] + 12., ring[1] + 1.5];
++    let focus_ink = frame.sample(ring_at[0], ring_at[1])?;
++    check_eq!(focus_ink, foreground, "focus outline paints CanvasText");
++    let mark = indicator(tab, 0).await?;
++    let mark_at = [middle(mark), mark[1] + mark[3] / 2.];
++    let mark_ink = frame.sample(mark_at[0], mark_at[1])?;
++    check_eq!(
++        mark_ink,
++        foreground,
++        "the active underline paints CanvasText"
++    );
++    let body = bounds(tab, "tabs-demo-overview-panel").await?;
++    let body_at = [right(body) - 6., bottom(body) - 6.];
++    let body_surface = frame.sample(body_at[0], body_at[1])?;
++    check_eq!(body_surface, background, "the linked panel paints Canvas");
++    let panel_label = bounds(tab, "tabs-demo-overview-panel-text").await?;
++    let panel_ink = frame
++        .colors(panel_label)?
++        .get(&foreground)
++        .copied()
++        .unwrap_or_default();
++    check!(panel_ink > 8, "the linked panel label paints CanvasText");
++    check_eq!(
++        bounds(tab, LOCK).await?,
++        tab_bounds,
++        "system colors preserve hit bounds"
++    );
++
++    super::click(tab, LOCK).await?;
++    select_state(tab, OVERVIEW, 0).await?;
++    media(tab, false, false).await?;
++    contrast(tab, "normal").await?;
++    check_eq!(
++        demo(tab).await?["palette"],
++        normal,
++        "restores the authored palette"
++    );
++    Ok(json!({
++        "file": format!("material-tabs-system-colors-{profile}.png"),
++        "canvas":tab.canvas_box().await?,
++        "viewport":[tab.eval("innerWidth").await?,tab.eval("innerHeight").await?],
++        "dpr":tab.eval("devicePixelRatio").await?,
++        "gray_text": gray, "canvas_foreground": foreground, "canvas_background": background,
++        "disabled": disabled_samples, "focus": ring_at, "underline": mark_at,
++        "panel": body_at, "panel_label": panel_label, "panel_label_pixels": panel_ink,
++    }))
++}
++
++pub(super) async fn run_system_colors(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let light = chrome.page(960, 1844, 2.).await?;
++    light.goto(url).await?;
++    crate::smoke::ready(&light, "gallery").await?;
++    super::material_badge::reveal(&light, SHOW).await?;
++    activate(&light, SHOW).await?;
++    until(&light, "s.tabs_demo.visible").await?;
++    resize(&light, 960, 800).await?;
++    step(
++        SYSTEM_COLOR_STEPS[0],
++        "fixed and scrollable Tabs use system disabled text, focus and selection paint",
++    );
++    let plain = system_color_tabs(env, &light, "wide-light").await?;
++    activate(&light, SCROLLABLE).await?;
++    until(&light, "s.tabs_demo.scrollable").await?;
++    let scrollable = system_color_tabs(env, &light, "scrollable-light").await?;
++
++    let compact = chrome.page(960, 1844, 2.).await?;
++    open_badges(&compact, url).await?;
++    activate(&compact, THEME).await?;
++    until(&compact, "s.dark").await?;
++    activate(&compact, RTL).await?;
++    activate(&compact, LARGE).await?;
++    until(&compact, "s.tabs_demo.rtl && s.tabs_demo.text_scale === 2").await?;
++    resize(&compact, 320, 960).await?;
++    step(
++        SYSTEM_COLOR_STEPS[1],
++        "badged compact dark RTL Tabs preserve system ink, focus and content",
++    );
++    let badged = system_color_tabs(env, &compact, "compact-dark-rtl-200").await?;
++    let errors = light.errors();
++    check!(
++        errors.is_empty() && compact.errors().is_empty(),
++        "no Browser errors"
++    );
++    env.write_json(
++        "browser-material-tab-system-colors.json",
++        &json!({
++            "browser":chrome.version, "steps":SYSTEM_COLOR_STEPS, "errors":errors,
++            "plain":plain, "scrollable":scrollable, "badged":badged,
++        }),
++    )?;
++    Ok(())
++}
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index d59b69792bf3b9095a4dfd82bb59365e83bbae24..61ba324c56bdc005075d84da541d5177f9fc030d 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -1415,7 +1415,7 @@ impl Application for Gallery {
+             return self.radio_demo.view(&t, self.dark, self.display_contrast);
+         }
+         if self.tabs_demo.visible() {
+-            return self.tabs_demo.view(&t, self.dark);
++            return self.tabs_demo.view(&t, self.dark, self.display_contrast);
+         }
+         if self.chip_demo.visible() {
+             return self.chip_demo.view(&t, self.dark);
+diff --git a/examples/material-gallery/src/tabs_demo.rs b/examples/material-gallery/src/tabs_demo.rs
+index 64a68f3f4cd3fda167d928f60eae4b5419bf837a..c271cf74d381ef40d474cbaf0a089139e0983ad8 100644
+--- a/examples/material-gallery/src/tabs_demo.rs
++++ b/examples/material-gallery/src/tabs_demo.rs
+@@ -1,7 +1,7 @@
+ use surface::{Align, Length, Node, Role, Style};
+ use surface_app::{
+-    AnimationFrame, AnimationUpdate, FrameInput, Queue, ScrollTarget, VerticalDrag,
+-    VerticalDragSession, View,
++    AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, Queue, ScrollTarget,
++    VerticalDrag, VerticalDragSession, View,
+ };
+ use surface_material::{
+     shape::LayoutDirection, BadgeContent, BadgedTabItem, ButtonKind, ChoiceState,
+@@ -381,7 +381,12 @@ impl TabsDemo {
+             .accessible_activation()
+     }
+ 
+-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
++    pub(crate) fn view(
++        &self,
++        theme: &Theme,
++        dark: bool,
++        contrast: DisplayContrast,
++    ) -> View<Message> {
+         use TabsDemoEvent::*;
+         let event = Message::TabsDemo;
+         let toggle = |id, label, selected, message| {
+@@ -443,9 +448,9 @@ impl TabsDemo {
+         )
+         .accessibility_scroll_pages()
+         .children([
+-            self.tabs(theme, 0),
++            self.tabs(theme, 0, contrast),
+             self.panel(theme, 0),
+-            self.tabs(theme, 1),
++            self.tabs(theme, 1, contrast),
+             self.panel(theme, 1),
+         ]);
+         View::new(
+@@ -466,7 +471,7 @@ impl TabsDemo {
+         .children([theme.heading("tabs-demo-title", "頁籤"), controls, content])
+     }
+ 
+-    fn tabs(&self, theme: &Theme, list: usize) -> View<Message> {
++    fn tabs(&self, theme: &Theme, list: usize, contrast: DisplayContrast) -> View<Message> {
+         let options = self.options(list);
+         let motion = &self.motions[list];
+         let on_input = move |input| Message::TabsDemo(TabsDemoEvent::Input { list, input });
+@@ -486,9 +491,17 @@ impl TabsDemo {
+             }
+         });
+         if self.badged {
+-            theme.tab_bar_with_badges(options, items, motion, on_input)
++            theme.tab_bar_with_badges_and_display_contrast(
++                options, items, motion, on_input, contrast,
++            )
+         } else {
+-            theme.tab_bar(options, items.map(|entry| entry.item), motion, on_input)
++            theme.tab_bar_with_display_contrast(
++                options,
++                items.map(|entry| entry.item),
++                motion,
++                on_input,
++                contrast,
++            )
+         }
+         .expect("the Gallery uses unique tab and panel IDs")
+     }

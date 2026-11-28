@@ -1,0 +1,106 @@
+{
+  "files": 138,
+  "summary": {
+    "source_files": 722,
+    "build": {
+      "workspace_check": {
+        "passed": 1666,
+        "ignored": 20,
+        "sha256": "313f9a80605bcc5d66e48ad31e7c76777c340c468a7472a62d3e0a1504d94fcc"
+      },
+      "metal": {
+        "offscreen.log": {
+          "passed": 16,
+          "ignored": 0,
+          "sha256": "59bf8a2b31a0bc4e3eff1f20e7eaefb1f22e7a8de810c060c9d84fb0ee215de7"
+        },
+        "text-selection.log": {
+          "passed": 2,
+          "ignored": 0,
+          "sha256": "9a712c114fa272ee1fb1d535881f17c3cdf48088e97b37a09d75db37efe3072d"
+        }
+      },
+      "stock_files": 5,
+      "gpu_files": 23,
+      "build_logs": [
+        {
+          "name": "check.log",
+          "sha256": "313f9a80605bcc5d66e48ad31e7c76777c340c468a7472a62d3e0a1504d94fcc"
+        },
+        {
+          "name": "native.log",
+          "sha256": "bab4ae905dbf385b9d2f35032174cd751820e333f474b5da0062c08490141fe0"
+        },
+        {
+          "name": "web.log",
+          "sha256": "762fca9a623d0d74f65ca678335dca95b5d44970d3c4b537de5f5e868b019c94"
+        }
+      ]
+    },
+    "native": {
+      "runs": 4,
+      "profiles": 2,
+      "screenshots": 12,
+      "visible_windows": 0,
+      "transports": [
+        "Page.screenshot",
+        "CLI",
+        "MCP"
+      ],
+      "scope": "keyboard tab selection and panel rendering; native pointer or touch swipe is not available"
+    },
+    "browser": {
+      "material_steps": 407,
+      "checks": 34497,
+      "browser": "Chrome/158.0.8127.37",
+      "tab_system_colors": {
+        "report_sha256": "e7a1566ccc90cd3bbcca145ada0066480684faf9a53f4de6b616e0ff40f5b974",
+        "frames": {
+          "plain": {
+            "sha256": "12797590318152cbe99bd3cc24368a08f1c6298b38ec45ad3b6bb117d052cedf",
+            "gray_text": [
+              63,
+              242,
+              63
+            ],
+            "disabled_pixels": [
+              285,
+              233
+            ],
+            "panel_text_pixels": 2074
+          },
+          "scrollable": {
+            "sha256": "cf2851575421e952d585582e2330671610a3c46c045b1a9eaae34dbfde5ea3a8",
+            "gray_text": [
+              63,
+              242,
+              63
+            ],
+            "disabled_pixels": [
+              285,
+              233
+            ],
+            "panel_text_pixels": 2074
+          },
+          "badged": {
+            "sha256": "a5ffa274505f1ce994f3b1942ab61bc8b57f23a6bb93ddc3fe4b85af8f6d33ca",
+            "gray_text": [
+              63,
+              242,
+              63
+            ],
+            "disabled_pixels": [
+              1555,
+              1335
+            ],
+            "panel_text_pixels": 11018
+          }
+        }
+      },
+      "chrome_samples": 5109,
+      "headless_cleanup": "passed",
+      "full_suite_receipt_sha256": "728b84d405e9372d7154235c1ec226a80a5f85063295dbf4f53d355b97e5391f"
+    },
+    "compiled_binaries_included": false
+  }
+}

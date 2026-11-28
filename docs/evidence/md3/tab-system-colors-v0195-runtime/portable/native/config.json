@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0195-tabs-system-ink-integrated.NkaZXLso/build-r5/native/SHA256SUMS",
+  "binary_sha256": "9cca426c9f3d00988533051bff110fe8fcb28509d2709caeae17f42888cb2500",
+  "source": "/private/tmp/surface-md3-v0195-tabs-system-ink-integrated.NkaZXLso/surface",
+  "source_commit": "f953d16c6bcd5311580506a1996d93497676304b",
+  "source_files": 722,
+  "source_tree": "8f2764adbe9feb68e6549b77153546f962b88c7b"
+}

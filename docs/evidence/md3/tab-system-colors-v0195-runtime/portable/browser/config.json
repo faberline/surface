@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0195-tabs-system-ink-integrated.NkaZXLso/build-r5/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0195-tabs-system-ink-integrated.NkaZXLso/build-r5",
+  "build_sha256": "9142c3e9329e98482fb056a90b96c9c5960e7087fda995de3fca019e63b377c9",
+  "runner": "/private/tmp/surface-md3-v0195-tabs-system-ink-integrated.NkaZXLso/build-r5/stock/debug/surface-e2e",
+  "runner_sha256": "e05a591402c229d5171ca6e025c6dece0fdd507be26d3216fbc2e9dfe6d2d115",
+  "source": "/private/tmp/surface-md3-v0195-tabs-system-ink-integrated.NkaZXLso/surface",
+  "source_commit": "f953d16c6bcd5311580506a1996d93497676304b",
+  "source_files": 722,
+  "source_manifest": "/private/tmp/surface-md3-v0195-tabs-system-ink-integrated.NkaZXLso/source-q95-r5.sha256",
+  "source_sha256": "7dc343bfedda8eccb8cc016795a8cacda25eb1010c111d2724e59fb0f3c9b77c",
+  "source_tree": "8f2764adbe9feb68e6549b77153546f962b88c7b",
+  "web_root": "/private/tmp/surface-md3-v0195-tabs-system-ink-integrated.NkaZXLso/build-r5/stock/web/release"
+}
