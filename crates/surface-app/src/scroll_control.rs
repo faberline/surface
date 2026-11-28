@@ -633,6 +633,16 @@ impl<A: Application> Runtime<A> {
                     changed = true;
                 }
             }
+            if self.bindings[&node].observe_scroll_geometry
+                && self
+                    .scroll_state
+                    .metrics
+                    .get(&key)
+                    .map_or((0., 0.), |previous| previous.offset)
+                    != offset
+            {
+                self.animation_request_next = true;
+            }
             metrics.insert(
                 key,
                 ScrollMetrics {

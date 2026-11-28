@@ -17,6 +17,7 @@ struct Example {
     content_height: f32,
     sticky: bool,
     opted_in: bool,
+    observes_scroll_geometry: bool,
     identified: bool,
     disabled: bool,
     modal: bool,
@@ -29,6 +30,7 @@ impl Default for Example {
             content_height: 260.,
             sticky: false,
             opted_in: true,
+            observes_scroll_geometry: false,
             identified: true,
             disabled: false,
             modal: false,
@@ -74,6 +76,9 @@ impl Application for Example {
             .children([block(280., self.content_height)]);
         if self.opted_in {
             viewport = viewport.accessibility_scroll_pages();
+        }
+        if self.observes_scroll_geometry {
+            viewport = viewport.observe_scroll_geometry();
         }
         let outer = View::new(
             Node::new(Role::Group, "Outer")
@@ -155,6 +160,22 @@ fn relative_pages_use_the_visible_size_and_leave_the_other_axis_and_parent_alone
     assert_eq!(runtime.scroll_metrics("pages").unwrap().offset, (0., 30.));
     assert_eq!(runtime.scroll_metrics("outer").unwrap(), outer);
     assert_eq!(runtime.focused(), Some("draft"));
+}
+
+#[test]
+fn scroll_observation_requests_one_follow_up_only_for_opted_in_offsets() {
+    for observes_scroll_geometry in [false, true] {
+        let mut runtime = start(Example {
+            observes_scroll_geometry,
+            ..Example::default()
+        });
+        assert!(!runtime.needs_frame());
+        page(&mut runtime, Down);
+        assert_eq!(runtime.scroll_metrics("pages").unwrap().offset, (0., 30.));
+        assert_eq!(runtime.needs_frame(), observes_scroll_geometry);
+        render(&mut runtime);
+        assert!(!runtime.needs_frame());
+    }
 }
 
 #[test]

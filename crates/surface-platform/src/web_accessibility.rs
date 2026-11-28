@@ -24,6 +24,19 @@ const ROOT: &str = "surface-accessibility";
 const TEXT_INPUT: &str = "surface-text-input";
 type EventListener = Closure<dyn FnMut(web_sys::Event)>;
 
+pub(super) fn defer_focus_check(proxy: &EventLoopProxy<UserEvent>) {
+    let Some(browser) = web_sys::window() else {
+        return;
+    };
+    // During blur the document can report the body before focusing another
+    // Surface control. Check at the next task, after the browser moves focus.
+    let proxy = proxy.clone();
+    let callback = Closure::once_into_js(move || {
+        let _ = proxy.send_event(UserEvent::VerifyWebFocus);
+    });
+    let _ = browser.set_timeout_with_callback(callback.unchecked_ref());
+}
+
 pub(crate) fn contains(element: &Element) -> bool {
     element
         .closest("#surface-accessibility")
@@ -116,7 +129,7 @@ impl WebAccessibility {
             let projecting_focus = Rc::clone(&bridge.projecting_focus);
             let callback = EventListener::new(move |event: web_sys::Event| {
                 if name == "focusout" {
-                    let _ = proxy.send_event(UserEvent::VerifyWebFocus);
+                    defer_focus_check(&proxy);
                     return;
                 }
                 let Some(element) = event

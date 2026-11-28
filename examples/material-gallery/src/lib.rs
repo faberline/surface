@@ -1909,6 +1909,7 @@ impl Application for Gallery {
                     DialogDemo::show_transform_button(&t),
                 ]));
                 children.push(MenuDemo::show_button(&t));
+                children.push(MenuDemo::show_vertical_button(&t));
             }
             _ => {
                 children.push(CardDemo::show_button(&t));
@@ -2141,7 +2142,7 @@ mod web {
         state["scroll_modal"] = s.scroll_modal_demo.inspect(&runtime);
         state["search_overlay"] = s.search_overlay_demo.inspect();
         state["dialog_demo"] = s.dialog_demo.inspect();
-        state["menu_demo"] = s.menu_demo.inspect();
+        state["menu_demo"] = s.menu_demo.inspect(&theme);
         state["navigation_bar"] = s.flexible_navigation_bar_demo.inspect(&theme);
         state["adaptive_navigation"] = s.adaptive_navigation_demo.inspect(&theme);
         state["switch_demo"] = s.switch_demo.inspect(&theme);
