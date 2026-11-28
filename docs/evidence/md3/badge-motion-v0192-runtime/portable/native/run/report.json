@@ -1,0 +1,346 @@
+{
+  "binary_sha256": "d5bb7730603843ae07e24c8fc82c242424db19d62278b670e3a52d543a76a782",
+  "config_sha256": "e15be064b91de481f53b1773225b1421bbcfa32b5145b9601377e4b1675c19d6",
+  "runs": {
+    "1": {
+      "compact-dark-rtl-200": {
+        "acknowledged_focus": "badge-motion-owner",
+        "acknowledged_name": "\u6536\u4ef6\u5323",
+        "captures": {
+          "acknowledged": {
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-acknowledged.png",
+              "scale": 1.0,
+              "sha256": "129fc71e466b429840caf13b97e552a144c3f5b5c015f133736f86bdd37317f9",
+              "width": 320
+            }
+          },
+          "visible": {
+            "badge_pixels": {
+              "bounds": {
+                "height": 32.0,
+                "width": 21.0,
+                "x": 15.0,
+                "y": 230.0
+              },
+              "index": 8,
+              "matching_pixels": 470,
+              "owner": {
+                "height": 48.0,
+                "width": 48.0,
+                "x": 24.0,
+                "y": 248.0
+              },
+              "rgba": [
+                255,
+                180,
+                171,
+                255
+              ],
+              "text": null
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-visible.png",
+              "scale": 1.0,
+              "sha256": "d3cf6f3e261ac1c06348d3676e63033a8f907b0a2b89cf340d83a46998e5d7fe",
+              "width": 320
+            }
+          }
+        },
+        "dark": true,
+        "initial_name": "\u6536\u4ef6\u5323\uff0c7 \u5247\u672a\u8b80",
+        "owner_bounds_after": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 24.0,
+          "y": 248.0
+        },
+        "owner_bounds_before": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 24.0,
+          "y": 248.0
+        },
+        "pid": 3439,
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 1,
+        "rtl": true,
+        "tab_focus_trace": [
+          "badge-motion-reopen",
+          "badge-motion-back",
+          "badge-motion-owner"
+        ],
+        "text_scale": 2,
+        "viewport": [
+          320,
+          580
+        ],
+        "window_samples": {
+          "compact-dark-rtl-200-acknowledged": 0,
+          "compact-dark-rtl-200-visible": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "acknowledged_focus": "badge-motion-owner",
+        "acknowledged_name": "\u6536\u4ef6\u5323",
+        "captures": {
+          "acknowledged": {
+            "screenshot": {
+              "format": "png",
+              "height": 620,
+              "name": "wide-light-acknowledged.png",
+              "scale": 1.0,
+              "sha256": "eb83ff1b520dbcd4890f8b82674765cff45f33c3c5df08e831b4c073194f2a2e",
+              "width": 640
+            }
+          },
+          "visible": {
+            "badge_pixels": {
+              "bounds": {
+                "height": 16.0,
+                "width": 16.0,
+                "x": 60.0,
+                "y": 102.0
+              },
+              "index": 8,
+              "matching_pixels": 142,
+              "owner": {
+                "height": 48.0,
+                "width": 48.0,
+                "x": 24.0,
+                "y": 104.0
+              },
+              "rgba": [
+                186,
+                26,
+                26,
+                255
+              ],
+              "text": null
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 620,
+              "name": "wide-light-visible.png",
+              "scale": 1.0,
+              "sha256": "9b0c731e51abf53f2f4842f7d98b6734826ba013309002e99fd0060d605fb8ea",
+              "width": 640
+            }
+          }
+        },
+        "dark": false,
+        "initial_name": "\u6536\u4ef6\u5323\uff0c7 \u5247\u672a\u8b80",
+        "owner_bounds_after": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 24.0,
+          "y": 104.0
+        },
+        "owner_bounds_before": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 24.0,
+          "y": 104.0
+        },
+        "pid": 3350,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 1,
+        "rtl": false,
+        "tab_focus_trace": [
+          "badge-motion-owner"
+        ],
+        "text_scale": 1,
+        "viewport": [
+          640,
+          620
+        ],
+        "window_samples": {
+          "ready": 0,
+          "wide-light-acknowledged": 0,
+          "wide-light-visible": 0
+        }
+      }
+    },
+    "2": {
+      "compact-dark-rtl-200": {
+        "acknowledged_focus": "badge-motion-owner",
+        "acknowledged_name": "\u6536\u4ef6\u5323",
+        "captures": {
+          "acknowledged": {
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-acknowledged.png",
+              "scale": 1.0,
+              "sha256": "129fc71e466b429840caf13b97e552a144c3f5b5c015f133736f86bdd37317f9",
+              "width": 320
+            }
+          },
+          "visible": {
+            "badge_pixels": {
+              "bounds": {
+                "height": 32.0,
+                "width": 21.0,
+                "x": 15.0,
+                "y": 230.0
+              },
+              "index": 8,
+              "matching_pixels": 470,
+              "owner": {
+                "height": 48.0,
+                "width": 48.0,
+                "x": 24.0,
+                "y": 248.0
+              },
+              "rgba": [
+                255,
+                180,
+                171,
+                255
+              ],
+              "text": null
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-visible.png",
+              "scale": 1.0,
+              "sha256": "d3cf6f3e261ac1c06348d3676e63033a8f907b0a2b89cf340d83a46998e5d7fe",
+              "width": 320
+            }
+          }
+        },
+        "dark": true,
+        "initial_name": "\u6536\u4ef6\u5323\uff0c7 \u5247\u672a\u8b80",
+        "owner_bounds_after": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 24.0,
+          "y": 248.0
+        },
+        "owner_bounds_before": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 24.0,
+          "y": 248.0
+        },
+        "pid": 3613,
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 2,
+        "rtl": true,
+        "tab_focus_trace": [
+          "badge-motion-reopen",
+          "badge-motion-back",
+          "badge-motion-owner"
+        ],
+        "text_scale": 2,
+        "viewport": [
+          320,
+          580
+        ],
+        "window_samples": {
+          "compact-dark-rtl-200-acknowledged": 0,
+          "compact-dark-rtl-200-visible": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "acknowledged_focus": "badge-motion-owner",
+        "acknowledged_name": "\u6536\u4ef6\u5323",
+        "captures": {
+          "acknowledged": {
+            "screenshot": {
+              "format": "png",
+              "height": 620,
+              "name": "wide-light-acknowledged.png",
+              "scale": 1.0,
+              "sha256": "eb83ff1b520dbcd4890f8b82674765cff45f33c3c5df08e831b4c073194f2a2e",
+              "width": 640
+            }
+          },
+          "visible": {
+            "badge_pixels": {
+              "bounds": {
+                "height": 16.0,
+                "width": 16.0,
+                "x": 60.0,
+                "y": 102.0
+              },
+              "index": 8,
+              "matching_pixels": 142,
+              "owner": {
+                "height": 48.0,
+                "width": 48.0,
+                "x": 24.0,
+                "y": 104.0
+              },
+              "rgba": [
+                186,
+                26,
+                26,
+                255
+              ],
+              "text": null
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 620,
+              "name": "wide-light-visible.png",
+              "scale": 1.0,
+              "sha256": "9b0c731e51abf53f2f4842f7d98b6734826ba013309002e99fd0060d605fb8ea",
+              "width": 640
+            }
+          }
+        },
+        "dark": false,
+        "initial_name": "\u6536\u4ef6\u5323\uff0c7 \u5247\u672a\u8b80",
+        "owner_bounds_after": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 24.0,
+          "y": 104.0
+        },
+        "owner_bounds_before": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 24.0,
+          "y": 104.0
+        },
+        "pid": 3533,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 2,
+        "rtl": false,
+        "tab_focus_trace": [
+          "badge-motion-owner"
+        ],
+        "text_scale": 1,
+        "viewport": [
+          640,
+          620
+        ],
+        "window_samples": {
+          "ready": 0,
+          "wide-light-acknowledged": 0,
+          "wide-light-visible": 0
+        }
+      }
+    }
+  },
+  "source_commit": "d9dead149d42edfa8d1337d3b1d981f9d6d6ec6b",
+  "source_files": 721,
+  "source_tree": "8e7669afbca2f9dada31f803646b12e0594e4288",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5",
+  "build_sha256": "081193fa3ee9b0e62a91356b71051cba4d9cb6bcd6e9f952e9a12f175f6dbcc5",
+  "runner": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5/stock/debug/surface-e2e",
+  "runner_sha256": "00ee3a07debde12564c03566950bb640f0d7d8fba1c14175c3c6466fdb92d3e4",
+  "source": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/surface",
+  "source_commit": "d9dead149d42edfa8d1337d3b1d981f9d6d6ec6b",
+  "source_files": 721,
+  "source_manifest": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/source-q92-r5.sha256",
+  "source_sha256": "b62f676be502a1717052c8a11cc73d7fe6591d5719b67c844ae1dfac6a21709b",
+  "source_tree": "8e7669afbca2f9dada31f803646b12e0594e4288",
+  "web_root": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5/stock/web/release"
+}

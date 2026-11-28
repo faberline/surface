@@ -1,0 +1,39 @@
+{
+  "argv": [
+    "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5/stock/debug/surface-e2e",
+    "--chrome",
+    "/private/tmp/surface-md3-v0192-badge-motion-browser.ptuh7d77/run-r5/guards/chrome",
+    "--chrome-arg",
+    "--disable-updater-scheduler",
+    "--web-root",
+    "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5/stock/web/release",
+    "--artifacts",
+    "/private/tmp/surface-md3-v0192-badge-motion-browser.ptuh7d77/run-r5/artifacts",
+    "material"
+  ],
+  "inputs": {
+    "badge_motion_reader_sha256": "fa3c6274e1d0de28b327f3d36d4cefd540bb93ab5d710abadefeeb34244fe612",
+    "build_files": 5,
+    "build_path": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5",
+    "build_sha256": "081193fa3ee9b0e62a91356b71051cba4d9cb6bcd6e9f952e9a12f175f6dbcc5",
+    "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+    "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+    "config_path": "/private/tmp/surface-md3-v0192-badge-motion-browser.ptuh7d77/config-r5.json",
+    "config_sha256": "a654c2bcbce4547f379d29423f09607839c56b8a4098f469c302d4d8e29eeb38",
+    "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+    "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+    "runner_sha256": "00ee3a07debde12564c03566950bb640f0d7d8fba1c14175c3c6466fdb92d3e4",
+    "snackbar_reader_sha256": "f74bc3b5443b528c5d5e28ea8e320f9c0c443a0f4f237217c6aeeedf5d14503c",
+    "source_commit": "d9dead149d42edfa8d1337d3b1d981f9d6d6ec6b",
+    "source_files": 721,
+    "source_path": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/surface",
+    "source_sha256": "b62f676be502a1717052c8a11cc73d7fe6591d5719b67c844ae1dfac6a21709b",
+    "source_tree": "8e7669afbca2f9dada31f803646b12e0594e4288",
+    "switch_drag_reader_sha256": "eb41afeb868c29270c728151bca0325d219bd605851b0373d42f92bac586ec9e",
+    "switch_reader_sha256": "a11bd95af4edd6ccba3daad0183a7cacde5d8dfcbc59277ce575fc2c9fa7dd60",
+    "tab_badges_reader_sha256": "df2ee0a8c60b1fb1c8bfd726c5a37aad778fc3204bd5ae6cc090a575e74ba88b",
+    "tooltip_motion_reader_sha256": "9f530a7384b331c2313a4093a3940a8759994ac134c2a2eb4bd934c5b103c289",
+    "verifier_sha256": "242d35e380fefa0d52e409d5d7723bbe74010ffc37633d3ad72b08dfff394c45",
+    "web_root": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5/stock/web/release"
+  }
+}

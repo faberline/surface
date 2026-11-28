@@ -1,0 +1,96 @@
+   Compiling surface-wgpu v0.1.92 (/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/surface/crates/surface-wgpu)
+    Finished `test` profile [unoptimized] target(s) in 2.92s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/it.rs (/tmp/cargo-target/surface-surface-md3-v0192-badge-motion-integrated.HuQhsBYa-surface/build/debug/deps/it-b85200bb0b765f9f)
+
+running 16 tests
+
+thread 'isolated_transform::gpu_offscreen_transform_groups_scale_crop_round_and_composite_in_device_pixels' (10271285) panicked at crates/surface-wgpu/tests/it/isolated_transform.rs:120:64:
+called `Result::unwrap()` on an `Err` value: NoAdapter
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'gpu_offscreen_bottom_corners_are_not_swapped' (10271278) panicked at crates/surface-wgpu/tests/it.rs:802:14:
+native GPU adapter is required: NoAdapter
+
+thread 'gpu_offscreen_paints_clips_rounding_text_and_order' (10271281) panicked at crates/surface-wgpu/tests/it.rs:431:14:
+native GPU adapter is required: NoAdapter
+
+thread 'gpu_offscreen_motion_animates_color_and_corners' (10271280) panicked at crates/surface-wgpu/tests/it.rs:1184:14:
+native GPU adapter is required: NoAdapter
+
+thread 'gpu_offscreen_raster_preserves_crop_clip_alpha_and_draw_order_in_both_formats' (10271283) panicked at crates/surface-wgpu/tests/it.rs:981:14:
+native GPU adapter is required: NoAdapter
+
+thread 'gpu_offscreen_capture_reads_rgba_in_both_formats' (10271279) panicked at crates/surface-wgpu/tests/it.rs:1061:14:
+native GPU adapter is required: NoAdapter
+
+thread 'gpu_offscreen_scaled_text_keeps_both_clipped_lines' (10271284) panicked at crates/surface-wgpu/tests/it.rs:597:14:
+native GPU adapter is required: NoAdapter
+
+thread 'full_screen_dialog_motion::gpu_offscreen_full_screen_fab_moves_and_clips_real_dialog_pixels' (10271277) panicked at crates/surface-wgpu/tests/it/full_screen_dialog_motion.rs:153:14:
+native GPU adapter is required: NoAdapter
+
+thread 'basic_dialog_motion::gpu_offscreen_basic_dialog_motion_blends_scrim_and_isolated_panel' (10271276) panicked at crates/surface-wgpu/tests/it/basic_dialog_motion.rs:149:14:
+native GPU adapter is required: NoAdapter
+
+thread 'gpu_offscreen_per_corner_shapes' (10271282) panicked at crates/surface-wgpu/tests/it.rs:670:14:
+native GPU adapter is required: NoAdapter
+test gpu_offscreen_motion_animates_color_and_corners ... FAILED
+test gpu_offscreen_paints_clips_rounding_text_and_order ... FAILED
+test gpu_offscreen_scaled_text_keeps_both_clipped_lines ... FAILED
+test gpu_offscreen_raster_preserves_crop_clip_alpha_and_draw_order_in_both_formats ... FAILED
+
+thread 'isolated_transform::gpu_offscreen_transform_identity_matches_direct_and_opacity_and_rejects_invalid_groups' (10271288) panicked at crates/surface-wgpu/tests/it/isolated_transform.rs:219:64:
+called `Result::unwrap()` on an `Err` value: NoAdapter
+test gpu_offscreen_per_corner_shapes ... FAILED
+
+thread 'list_ripple::gpu_offscreen_list_ripple_keeps_photo_focus_and_clip_in_order' (10271289) panicked at crates/surface-wgpu/tests/it/list_ripple.rs:111:14:
+native GPU adapter is required: NoAdapter
+
+thread 'opacity_group::gpu_offscreen_opacity_groups_reject_invalid_ranges' (10271292) panicked at crates/surface-wgpu/tests/it/opacity_group.rs:286:64:
+called `Result::unwrap()` on an `Err` value: NoAdapter
+test basic_dialog_motion::gpu_offscreen_basic_dialog_motion_blends_scrim_and_isolated_panel ... FAILED
+test isolated_transform::gpu_offscreen_transform_groups_scale_crop_round_and_composite_in_device_pixels ... FAILED
+test gpu_offscreen_capture_reads_rgba_in_both_formats ... FAILED
+
+thread 'opacity_group::gpu_offscreen_opacity_groups_composite_once_and_preserve_draw_lanes' (10271291) panicked at crates/surface-wgpu/tests/it/opacity_group.rs:192:14:
+native GPU adapter is required: NoAdapter
+test full_screen_dialog_motion::gpu_offscreen_full_screen_fab_moves_and_clips_real_dialog_pixels ... FAILED
+test gpu_offscreen_bottom_corners_are_not_swapped ... FAILED
+test isolated_transform::gpu_offscreen_transform_identity_matches_direct_and_opacity_and_rejects_invalid_groups ... FAILED
+
+thread 'text_alignment::gpu_offscreen_text_alignment_uses_each_visual_line' (10271293) panicked at crates/surface-wgpu/tests/it/text_alignment.rs:52:14:
+native GPU adapter is required: NoAdapter
+test opacity_group::gpu_offscreen_opacity_groups_reject_invalid_ranges ... FAILED
+test list_ripple::gpu_offscreen_list_ripple_keeps_photo_focus_and_clip_in_order ... FAILED
+test opacity_group::gpu_offscreen_opacity_groups_composite_once_and_preserve_draw_lanes ... FAILED
+
+thread 'loading_indicator::gpu_offscreen_loading_indicator_paints_each_shape_and_reduced_motion' (10271290) panicked at crates/surface-wgpu/tests/it/loading_indicator.rs:99:14:
+native GPU adapter is required: NoAdapter
+test text_alignment::gpu_offscreen_text_alignment_uses_each_visual_line ... FAILED
+test loading_indicator::gpu_offscreen_loading_indicator_paints_each_shape_and_reduced_motion ... FAILED
+
+failures:
+
+failures:
+    basic_dialog_motion::gpu_offscreen_basic_dialog_motion_blends_scrim_and_isolated_panel
+    full_screen_dialog_motion::gpu_offscreen_full_screen_fab_moves_and_clips_real_dialog_pixels
+    gpu_offscreen_bottom_corners_are_not_swapped
+    gpu_offscreen_capture_reads_rgba_in_both_formats
+    gpu_offscreen_motion_animates_color_and_corners
+    gpu_offscreen_paints_clips_rounding_text_and_order
+    gpu_offscreen_per_corner_shapes
+    gpu_offscreen_raster_preserves_crop_clip_alpha_and_draw_order_in_both_formats
+    gpu_offscreen_scaled_text_keeps_both_clipped_lines
+    isolated_transform::gpu_offscreen_transform_groups_scale_crop_round_and_composite_in_device_pixels
+    isolated_transform::gpu_offscreen_transform_identity_matches_direct_and_opacity_and_rejects_invalid_groups
+    list_ripple::gpu_offscreen_list_ripple_keeps_photo_focus_and_clip_in_order
+    loading_indicator::gpu_offscreen_loading_indicator_paints_each_shape_and_reduced_motion
+    opacity_group::gpu_offscreen_opacity_groups_composite_once_and_preserve_draw_lanes
+    opacity_group::gpu_offscreen_opacity_groups_reject_invalid_ranges
+    text_alignment::gpu_offscreen_text_alignment_uses_each_visual_line
+
+test result: FAILED. 0 passed; 16 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.13s
+
+error: test failed, to rerun pass `-p surface-wgpu --test it`

@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "source": {
+    "source_commit": "d9dead149d42edfa8d1337d3b1d981f9d6d6ec6b",
+    "source_tree": "8e7669afbca2f9dada31f803646b12e0594e4288",
+    "source_sha256": "b62f676be502a1717052c8a11cc73d7fe6591d5719b67c844ae1dfac6a21709b",
+    "stock_manifest_sha256": "081193fa3ee9b0e62a91356b71051cba4d9cb6bcd6e9f952e9a12f175f6dbcc5",
+    "web_root": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5/stock/web/release",
+    "verifier_kit": "/private/tmp/surface-md3-v0183-browser-stock.96NPmqar",
+    "verifier_files": {
+      "evidence_common.py": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+      "observe-focused-original.py": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+      "verify_badge_motion.py": "fa3c6274e1d0de28b327f3d36d4cefd540bb93ab5d710abadefeeb34244fe612"
+    },
+    "runner_sha256": "4428ffdee51f66ffe0aa9a2684f2f86fdaa9f667a2dbac5f6fccc9828847e4ba"
+  },
+  "steps": [
+    "M264",
+    "M265",
+    "M266",
+    "M381",
+    "M382",
+    "M401",
+    "M402"
+  ],
+  "checks": 966,
+  "browser": "Chrome/158.0.8127.37",
+  "badge_motion": {
+    "report_sha256": "1772e89c55590397970aa9266512699fb07ffdc7647a1f1c9610cba99a60b734",
+    "mid_fade_pixels": 214,
+    "reopened_pixel_difference": 0,
+    "cleared_pixels": 225,
+    "reduce_motion_cleared_pixels": 594,
+    "images": {
+      "light-full": "d953ea72db02c779b28e4d062f4dc6be11702d7acb0e9cdd4e86fea6bad64f2a",
+      "light-exit-mid": "0728332eb08f9f7d831f109f6134c155a3634e3d5cfb596ff42cca21a7fcb7db",
+      "light-reopened": "d953ea72db02c779b28e4d062f4dc6be11702d7acb0e9cdd4e86fea6bad64f2a",
+      "light-cleared": "ed27159b72d65e9d7e8855626c34faccdd34a20b0be380322405149100934991",
+      "dark-rtl-200-full": "4803a3e8cf842bfcd5ad7e376344ec73385ece6c6444cbcd91a010dcd3118e46",
+      "dark-rtl-200-cleared": "6fe132d629a574b1e065061c5be14a5573d89836950a1be9e7350e460af10a20"
+    }
+  },
+  "headless_window": {
+    "chrome_samples": 75,
+    "visible_owned_windows": [],
+    "remaining_observed_processes": []
+  },
+  "pilot_runner_sha256": "9bb6070cff60e845381743ba8f9c618f0c7b4ae24b4fd6994897b2fcbd73d9a9",
+  "e2e_binary_sha256": "4428ffdee51f66ffe0aa9a2684f2f86fdaa9f667a2dbac5f6fccc9828847e4ba",
+  "pilot_patch_sha256": "1684beeca9cdadce4c7cf162142745e73d01d2b7e31815020aa05b4176f61468",
+  "report_sha256": "1772e89c55590397970aa9266512699fb07ffdc7647a1f1c9610cba99a60b734"
+}

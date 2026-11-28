@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/build-r5/native/SHA256SUMS",
+  "binary_sha256": "d5bb7730603843ae07e24c8fc82c242424db19d62278b670e3a52d543a76a782",
+  "source": "/private/tmp/surface-md3-v0192-badge-motion-integrated.HuQhsBYa/surface",
+  "source_commit": "d9dead149d42edfa8d1337d3b1d981f9d6d6ec6b",
+  "source_files": 721,
+  "source_tree": "8e7669afbca2f9dada31f803646b12e0594e4288"
+}

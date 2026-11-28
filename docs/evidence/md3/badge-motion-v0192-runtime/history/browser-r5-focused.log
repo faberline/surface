@@ -1,0 +1,12 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0192-divider-badge-pilot.OV85i93b/run.WBt2v0yZ/guards/chrome)
+  [M264] wide light dividers paint the named layouts without adding focus or AX stops
+  [M265] 320 dp dark RTL and 200 percent text keep the four regular divider layouts visible
+  [M266] Heavy dividers paint eight dp in every layout before and after reflow
+  [M381] wide light divider compositions and modal sheet use forced color paint
+  [M382] compact dark RTL at 200 percent retains divider and sheet behavior
+  [M401] Badge acknowledgement fades, clears its name at once, and reverses on quick reopen
+  [M402] Dark RTL Badge clears immediately with reduced motion at 320 dp and 200% text
+case material ... ok (7 steps, 966 checks, 8.8s)
+
+e2e result: 1 passed; 0 failed; 966 checks; artifacts in /private/tmp/surface-md3-v0192-divider-badge-pilot.OV85i93b/run.WBt2v0yZ/artifacts

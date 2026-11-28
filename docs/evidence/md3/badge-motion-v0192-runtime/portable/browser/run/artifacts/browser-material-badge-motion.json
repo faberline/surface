@@ -1,0 +1,55 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M401",
+    "M402"
+  ],
+  "normal": {
+    "owner": [
+      24.0,
+      104.0,
+      48.0,
+      48.0
+    ],
+    "badge": [
+      60.0,
+      102.0,
+      16.0,
+      16.0
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      640.0,
+      620.0
+    ],
+    "mid_fade_changed_pixels": 214,
+    "cleared_changed_pixels": 225,
+    "reopened_pixels_match": true,
+    "normal_exit_removed_face": true,
+    "pointer_acknowledged": true
+  },
+  "reduced": {
+    "viewport": [
+      320,
+      580
+    ],
+    "direction": "rtl",
+    "text_scale": 2,
+    "reduced_motion": true,
+    "badge": [
+      15.0,
+      230.0,
+      21.0,
+      32.0
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      580.0
+    ],
+    "cleared_changed_pixels": 594
+  },
+  "errors": []
+}
