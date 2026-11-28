@@ -1,0 +1,10 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0189-switch-appkit-role.LEhbSHk2/build-r1/native/SHA256SUMS",
+  "binary_sha256": "4e88bde4de56eaa353f6770d801fa71bd22d4492361310121b1efac0531ba7be",
+  "source": "/private/tmp/surface-md3-v0189-switch-appkit-role.LEhbSHk2/surface",
+  "source_commit": "dfc4405143787a58c4fb1c35f8b0bcb2bd41422d",
+  "source_files": 718,
+  "source_manifest": "/private/tmp/surface-md3-v0189-switch-appkit-role.LEhbSHk2/source-q89-r1.sha256",
+  "source_sha256": "c57d1d908e6d6589a58ebdb78d1e06635af5de54aab902d4b1c0c91ff7dd9ac9",
+  "source_tree": "7b12f8f33011ecc0b0c5e849e9b9e7397ba45eb4"
+}

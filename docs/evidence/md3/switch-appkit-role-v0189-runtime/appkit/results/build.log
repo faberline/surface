@@ -1,0 +1,13 @@
+   Compiling objc-sys v0.3.5
+   Compiling objc2-encode v4.1.0
+   Compiling bitflags v2.13.2
+   Compiling foldhash v0.2.0
+   Compiling objc2 v0.5.3
+   Compiling uuid v1.23.1
+   Compiling accesskit v0.25.2
+   Compiling objc2-foundation v0.2.2
+   Compiling hashbrown v0.17.2
+   Compiling accesskit_consumer v0.39.2
+   Compiling objc2-app-kit v0.2.2
+   Compiling accesskit_macos v0.27.2 (/private/tmp/surface-md3-v0189-switch-appkit-evidence.E9XYneJY/probe/accesskit-macos)
+    Finished `test` profile [unoptimized] target(s) in 3.61s

@@ -1,0 +1,3 @@
+   Compiling accesskit_macos v0.27.2 (/private/tmp/surface-md3-v0189-switch-appkit-evidence.E9XYneJY/probe/accesskit-macos)
+    Finished `test` profile [unoptimized] target(s) in 0.25s
+     Running tests/menu_item_mark_char.rs (/tmp/cargo-target/surface-surface-md3-v0189-switch-appkit-evidence.E9XYneJY-accesskit-macos/build/debug/deps/menu_item_mark_char-62917a9bcd32a39b)

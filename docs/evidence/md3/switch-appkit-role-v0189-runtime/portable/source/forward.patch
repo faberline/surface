@@ -1,0 +1,207 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 307196c0f2e8f3218cc4d5fe484007abce27f914..4ba669e0ac6d12512ff195d82cf1f28d399a9a6d 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 0aa0ffe28edd8d09e84173569ad989d14393ff68..e45be4835003544f1e29225bbec92f59d6517569 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.88"
++version = "0.1.89"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/docs/material.md b/docs/material.md
+index 5efcb36cfbdde1f24ce3631b27f354336c9910ed..44267bd84de79773fac73640f3fe338b9be24636 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -342,6 +342,9 @@ the authored color transition again.
+ 
+ The host pairs follow the [CSS system color pairings](https://www.w3.org/TR/css-color-4/#css-system-colors).
+ 
++On macOS, Switch uses the AppKit button role and Switch subrole. It exposes
++the checked value as 0 or 1 and keeps Press available while enabled.
++
+ The Gallery's `switch-demo-show` opens a preview with all three icon
+ styles, disabled examples, dark mode, RTL, and 200% text.
+ [Material 3 Switch specifications](https://m3.material.io/components/switch/specs)
+diff --git a/docs/provenance.json b/docs/provenance.json
+index f7a67b1a6cd478952638ca1f005a3a1a83319145..b9c11f2b3266c7ed6465c6a51cc72ab6bf745d83 100644
+--- a/docs/provenance.json
++++ b/docs/provenance.json
+@@ -79,7 +79,7 @@
+     "archive_sha256": "123828ceeec755b05255e3976cb0852993202de98a0626c97dd8d34246991f84",
+     "license": "MIT OR Apache-2.0; node.rs includes Chromium BSD-licensed code",
+     "local_path": "third-party/accesskit-macos",
+-    "note": "The src/node.rs patch exposes the macOS scroll area role, checked ByPage actions, explicit expanded state, numeric AXValue 2 for mixed checkboxes and AXInvalid for controls with explicit invalid state. Numeric sliders and spin buttons keep AXValue and expose their optional formatted text as AXValueDescription. Current navigation pages expose AXARIACurrent. Checked menu radio and checkbox items expose AXMenuItemMarkChar while retaining their numeric AXValue. Progress indicators expose a read-only AXValue in the legacy AppKit settable query. Grids publish their rows and selected cells through AXRows and AXSelectedChildren. Grid cells with selection state expose read-only AXSelected. AXTabs follows scroll areas owned by a tab list and stops at nested tab lists and other semantic groups. The src/event.rs patch keeps the existing notification priority for mixed values, emits one value change when either slider value changes, and emits AXCurrentStateChanged when a retained node's public current value changes. The normalized crate manifest omits upstream integration tests and their dev dependency."
++    "note": "The src/node.rs patch exposes the macOS scroll area role, checked ByPage actions, explicit expanded state, numeric AXValue 2 for mixed checkboxes and AXInvalid for controls with explicit invalid state. Numeric sliders and spin buttons keep AXValue and expose their optional formatted text as AXValueDescription. Current navigation pages expose AXARIACurrent. Checked menu radio and checkbox items expose AXMenuItemMarkChar while retaining their numeric AXValue. Switches use AXButton with the AXSwitch subrole and numeric AXValue to match AppKit NSSwitch. Progress indicators expose a read-only AXValue in the legacy AppKit settable query. Grids publish their rows and selected cells through AXRows and AXSelectedChildren. Grid cells with selection state expose read-only AXSelected. AXTabs follows scroll areas owned by a tab list and stops at nested tab lists and other semantic groups. The src/event.rs patch keeps the existing notification priority for mixed values, emits one value change when either slider value changes, and emits AXCurrentStateChanged when a retained node's public current value changes. The normalized crate manifest omits upstream integration tests and their dev dependency."
+   },
+   "accesskit_winit": {
+     "repository": "https://github.com/AccessKit/accesskit",
+diff --git a/third-party/accesskit-macos/src/node.rs b/third-party/accesskit-macos/src/node.rs
+index bc288a00a413f88fd4ecb3c3a1da8831c961cdef..21200a3ed041022feaf649cbcc386d8e476e110e 100644
+--- a/third-party/accesskit-macos/src/node.rs
++++ b/third-party/accesskit-macos/src/node.rs
+@@ -97,7 +97,8 @@ fn ns_role(node: &NodeRef) -> &'static NSAccessibilityRole {
+             Role::LayoutTableCell => NSAccessibilityGroupRole,
+             Role::LayoutTableRow => NSAccessibilityGroupRole,
+             Role::LayoutTable => NSAccessibilityGroupRole,
+-            Role::Switch => NSAccessibilityCheckBoxRole,
++            // Match the AppKit NSSwitch role with its existing AXSwitch subrole.
++            Role::Switch => NSAccessibilityButtonRole,
+             Role::Menu => NSAccessibilityMenuRole,
+             Role::MultilineTextInput => NSAccessibilityTextAreaRole,
+             Role::DateInput | Role::DateTimeInput | Role::WeekInput | Role::MonthInput => {
+diff --git a/third-party/accesskit-macos/tests/menu_item_mark_char.rs b/third-party/accesskit-macos/tests/menu_item_mark_char.rs
+index a5f3dee29bbd7571bda3f8fffa8641e765a0f18c..982bc7f1cefbbf2581bc74f7a7be839ee213626a 100644
+--- a/third-party/accesskit-macos/tests/menu_item_mark_char.rs
++++ b/third-party/accesskit-macos/tests/menu_item_mark_char.rs
+@@ -67,9 +67,14 @@ fn check_mark(
+     let expected_role = match role {
+         Role::CheckBox => "AXCheckBox",
+         Role::RadioButton => "AXRadioButton",
++        Role::Switch => "AXButton",
+         _ => "AXMenuItem",
+     };
+     assert_eq!(ax_role.to_string(), expected_role);
++    if role == Role::Switch {
++        let subrole: Id<NSString> = unsafe { msg_send_id![item, accessibilitySubrole] };
++        assert_eq!(subrole.to_string(), "AXSwitch");
++    }
+     for selector in [
+         sel!(accessibilityAttributeNames),
+         sel!(accessibilityAttributeValue:),
+@@ -130,5 +135,21 @@ fn main() {
+             check_mark(&view, role, Some((Toggled::True, 1)), false, false, None);
+         }
+         check_mark(&view, Role::MenuItem, None, false, false, None);
++        check_mark(
++            &view,
++            Role::Switch,
++            Some((Toggled::False, 0)),
++            false,
++            false,
++            None,
++        );
++        check_mark(
++            &view,
++            Role::Switch,
++            Some((Toggled::True, 1)),
++            true,
++            false,
++            None,
++        );
+     });
+ }

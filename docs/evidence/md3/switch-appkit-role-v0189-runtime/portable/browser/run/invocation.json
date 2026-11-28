@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "/private/tmp/surface-md3-v0189-switch-appkit-role.LEhbSHk2/build-r1/stock/debug/surface-e2e",
+    "--chrome",
+    "/private/tmp/surface-md3-v0189-switch-browser.gp1WyvZS/run-r1/guards/chrome",
+    "--chrome-arg",
+    "--disable-updater-scheduler",
+    "--web-root",
+    "/private/tmp/surface-md3-v0189-switch-appkit-role.LEhbSHk2/build-r1/stock/web/release",
+    "--artifacts",
+    "/private/tmp/surface-md3-v0189-switch-browser.gp1WyvZS/run-r1/artifacts",
+    "material"
+  ],
+  "inputs": {
+    "build_files": 5,
+    "build_path": "/private/tmp/surface-md3-v0189-switch-appkit-role.LEhbSHk2/build-r1",
+    "build_sha256": "c6652a50d7eb98b74e6c8717a1420f3f52eb6490e62b69177fbd75ec82147f29",
+    "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+    "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+    "config_path": "/private/tmp/surface-md3-v0189-switch-browser.gp1WyvZS/config-r1.json",
+    "config_sha256": "b8106717f51d6d6ae61ded75c06244b2a02a6689a8f7a4b510ef1870f20da11e",
+    "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+    "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+    "runner_sha256": "85dd9622f3f52a65ea9e4422bb9efbd5afa2b6fa8e49efbcd8055d1b7ae2b969",
+    "snackbar_reader_sha256": "f74bc3b5443b528c5d5e28ea8e320f9c0c443a0f4f237217c6aeeedf5d14503c",
+    "source_commit": "dfc4405143787a58c4fb1c35f8b0bcb2bd41422d",
+    "source_files": 718,
+    "source_path": "/private/tmp/surface-md3-v0189-switch-appkit-role.LEhbSHk2/surface",
+    "source_sha256": "c57d1d908e6d6589a58ebdb78d1e06635af5de54aab902d4b1c0c91ff7dd9ac9",
+    "source_tree": "7b12f8f33011ecc0b0c5e849e9b9e7397ba45eb4",
+    "switch_drag_reader_sha256": "eb41afeb868c29270c728151bca0325d219bd605851b0373d42f92bac586ec9e",
+    "switch_reader_sha256": "a11bd95af4edd6ccba3daad0183a7cacde5d8dfcbc59277ce575fc2c9fa7dd60",
+    "verifier_sha256": "4f6830e7c02bac76b43f81c42e5a9f3a66cd50fa615b9d3bd75af498df21973c",
+    "web_root": "/private/tmp/surface-md3-v0189-switch-appkit-role.LEhbSHk2/build-r1/stock/web/release"
+  }
+}

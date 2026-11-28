@@ -1,0 +1,6 @@
+Surface checked=false disabled=false role=AXButton subrole=AXSwitch
+Surface checked=true disabled=false role=AXButton subrole=AXSwitch
+Surface checked=false disabled=true role=AXButton subrole=AXSwitch
+Surface checked=true disabled=true role=AXButton subrole=AXSwitch
+NSSwitch checked=false role=AXButton subrole=Some("AXSwitch") NSNumber=true value=0
+NSSwitch checked=true role=AXButton subrole=Some("AXSwitch") NSNumber=true value=1

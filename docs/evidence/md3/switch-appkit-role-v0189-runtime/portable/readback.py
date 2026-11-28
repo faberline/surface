@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""Portable integrity and source/runtime readback for q89 Switch evidence."""
+import argparse
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import re
+import runpy
+import subprocess
+import sys
+import tempfile
+
+HEX = re.compile(r"[0-9a-f]{64}\Z")
+
+
+def need(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def data(path):
+    return json.loads(Path(path).read_text())
+
+
+def rows(path, allow_dot=False):
+    found, names = {}, []
+    for line in Path(path).read_text().splitlines():
+        value, name = line.split("  ", 1)
+        if allow_dot:
+            name = name.removeprefix("./")
+        rel = PurePosixPath(name)
+        need(HEX.fullmatch(value) and not rel.is_absolute() and ".." not in rel.parts
+             and rel.as_posix() == name and name not in found, f"bad manifest row: {name}")
+        found[name] = value
+        names.append(name)
+    need(names == sorted(names) and names, f"empty or unsorted manifest: {path}")
+    return found
+
+
+def inventory(root, index, expected_sha):
+    root, index = Path(root).resolve(strict=True), Path(index).resolve(strict=True)
+    need(sha(index) == expected_sha, f"manifest digest differs: {index}")
+    members = rows(index)
+    for name, expected in members.items():
+        path = root / name
+        need(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(root)
+             and sha(path) == expected, f"manifest member differs: {name}")
+    actual = {path.relative_to(root).as_posix() for path in root.rglob("*")
+              if path.is_file() and path != index}
+    need(actual == set(members), f"manifest inventory differs: {root}")
+    return members
+
+
+def verify_source(root, pins):
+    source = root / "source"
+    manifest = source / "source.sha256"
+    bundle = source / "source.bundle"
+    patch = source / "forward.patch"
+    need(sha(manifest) == pins["source"]["manifest_sha256"]
+         and sha(bundle) == pins["source"]["bundle_sha256"]
+         and sha(patch) == pins["source"]["patch_sha256"], "source seals differ")
+    subprocess.run(["git", "bundle", "verify", str(bundle)], check=True,
+                   capture_output=True, text=True)
+    with tempfile.TemporaryDirectory(prefix="surface-q89-checkbox-source-", dir="/tmp") as tmp:
+        checkout = Path(tmp) / "source"
+        subprocess.run(["git", "clone", "--quiet", "--no-checkout", str(bundle), str(checkout)],
+                       check=True, capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(checkout), "switch", "--quiet", "--detach",
+                        pins["source"]["commit"]], check=True, capture_output=True, text=True)
+        commit, tree = subprocess.check_output(
+            ["git", "-C", str(checkout), "rev-parse", "HEAD", "HEAD^{tree}"], text=True).splitlines()
+        need((commit, tree) == (pins["source"]["commit"], pins["source"]["tree"]),
+             "bundled source commit/tree differs")
+        manifest_rows = rows(manifest)
+        need(len(manifest_rows) == pins["source"]["files"], "source file count differs")
+        for name, expected in manifest_rows.items():
+            path = checkout / name
+            need(path.is_file() and sha(path) == expected, f"source file differs: {name}")
+        actual = {path.relative_to(checkout).as_posix() for path in checkout.rglob("*")
+                  if path.is_file() and ".git" not in path.relative_to(checkout).parts}
+        need(actual == set(manifest_rows), "bundled source inventory differs")
+
+        base_commit = pins["source"]["base_commit"]
+        subprocess.run(["git", "-C", str(checkout), "switch", "--quiet", "--detach", base_commit],
+                       check=True, capture_output=True, text=True)
+        base_tree = subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD^{tree}"],
+                                            text=True).strip()
+        need(base_tree == pins["source"]["base_tree"], "synthetic base tree differs")
+        subprocess.run(["git", "-C", str(checkout), "apply", "--index", str(patch)],
+                       check=True, capture_output=True, text=True)
+        reconstructed = subprocess.check_output(["git", "-C", str(checkout), "write-tree"],
+                                                text=True).strip()
+        need(reconstructed == pins["source"]["tree"], "forward patch did not reconstruct exact tree")
+    return len(manifest_rows)
+
+
+def test_totals(path):
+    text = Path(path).read_text(errors="replace")
+    found = re.findall(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;",
+                       text, re.M)
+    need(found and all(state == "ok" and failed == "0" for state, _, failed, _ in found),
+         f"test log has a failure or no result: {path}")
+    return {"passed":sum(int(passed) for _, passed, _, _ in found),
+            "ignored":sum(int(ignored) for _, _, _, ignored in found), "sha256":sha(path)}
+
+
+def verify_build(root, pins):
+    build = root / "build"
+    need((build / "BUILD-COMPLETE").read_text().splitlines()
+         == [pins["source"]["tree"], pins["source"]["manifest_sha256"]],
+         "build marker differs from exact source")
+    need((build / "source-before.log").read_bytes() == (build / "source-after.log").read_bytes(),
+         "source changed during build")
+    need(sha(build / "stock.sha256") == pins["build"]["stock_manifest_sha256"],
+         "stock build manifest digest differs")
+    stock = rows(build / "stock.sha256")
+    need(len(stock) == pins["build"]["stock_files"]
+         and all(name.startswith("stock/") for name in stock), "stock manifest differs")
+    need(sha(build / "gpu.sha256") == pins["build"]["gpu_manifest_sha256"],
+         "Metal manifest digest differs")
+    gpu = inventory(build / "gpu", build / "gpu.sha256", pins["build"]["gpu_manifest_sha256"])
+    gpu_results = {}
+    for item in pins["build"]["metal_logs"]:
+        path = build / "gpu" / item["name"]
+        need(sha(path) == item["sha256"] == gpu[item["name"]], f"Metal log changed: {item['name']}")
+        result = test_totals(path)
+        need(result["passed"] > 0 and result["ignored"] == 0
+             and "Metal" in path.read_text(errors="replace"),
+             f"Metal test did not run as recorded: {item['name']}")
+        gpu_results[item["name"]] = result
+    check = test_totals(build / "logs/check.log")
+    for item in pins["build"]["logs"]:
+        need(sha(build / "logs" / item["name"]) == item["sha256"],
+             f"build log changed: {item['name']}")
+    need(not (build / "stock").exists(), "compiled Browser binaries must not be in the package")
+    return {"workspace_check":check,"metal":gpu_results,
+            "stock_files":len(stock),"gpu_files":len(gpu),
+            "build_logs":pins["build"]["logs"]}
+
+
+def verify_native(root, pins):
+    config = root / "native/config.json"
+    need(sha(config) == pins["native"]["config_sha256"], "native config digest differs")
+    cfg = data(config)
+    need((cfg["source_commit"], cfg["source_tree"], cfg["source_sha256"], cfg["binary_sha256"])
+         == (pins["source"]["commit"], pins["source"]["tree"],
+             pins["source"]["manifest_sha256"], pins["native"]["binary_sha256"]),
+         "native config does not bind the packaged source/build")
+    tool_dir = root / "native/tools"
+    sys.path.insert(0, str(tool_dir))
+    runner = runpy.run_path(str(tool_dir / "switch-native.py"))
+    result = runner["verify"](root / "native/run", sha(config), pins["native"]["archive_sha256"])
+    need(result == pins["native"]["result"], "native receipt differs on offline readback")
+    report = data(root / "native/run/report.json")
+    need(report["source_commit"] == pins["source"]["commit"]
+         and report["source_tree"] == pins["source"]["tree"]
+         and report["source_sha256"] == pins["source"]["manifest_sha256"]
+         and report["binary_sha256"] == pins["native"]["binary_sha256"],
+         "native run source/build identity differs")
+    return result
+
+
+def verify_browser(root, pins):
+    run, artifacts = root / "browser/run", root / "browser/run/artifacts"
+    need(sha(root / "browser/config.json") == pins["browser"]["config_sha256"],
+         "Browser config digest differs")
+    invocation = data(run / "invocation.json")
+    after = data(run / "inputs-after.json")
+    inputs = invocation["inputs"]
+    need(inputs == after and inputs["source_commit"] == pins["source"]["commit"]
+         and inputs["source_tree"] == pins["source"]["tree"]
+         and inputs["source_sha256"] == pins["source"]["manifest_sha256"],
+         "Browser source/build pins changed")
+    observation = data(run / "headless-window-observation.json")
+    need(observation["stock_exit"] == 0 and observation["problems"] == []
+         and observation["visible_owned_windows"] == []
+         and observation["remaining_observed_processes"] == [],
+         "headless Chrome cleanup evidence differs")
+    ledgers = sorted((run / "guard-ledger").glob("*.json"))
+    events = sorted(observation["guard_events"], key=lambda event:event["pid"])
+    ledger_rows = sorted((data(path) for path in ledgers), key=lambda event:event["pid"])
+    need(len(events) == 1 and events[0]["role"] == "chrome-primary"
+         and events[0]["allowed"] is True and ledger_rows == events,
+         "Chrome guard ledger differs")
+    log = (run / "runner.log").read_text(errors="replace")
+    steps = re.findall(r"^  \[(M\d+)\]", log, re.M)
+    expected = [f"M{i}" for i in range(1, 397) if i != 23]
+    need(steps == expected, "stock Browser log does not contain ordered M1–M396 except M23")
+    summary = re.findall(r"^case material \.\.\. ok \((\d+) steps, (\d+) checks,", log, re.M)
+    need(len(summary) == 1 and int(summary[0][0]) == len(expected), "Browser suite summary differs")
+    receipt = data(run / "verified-switch-drag-stock.json")
+    need(receipt["material_steps"] == len(expected)
+         and receipt == pins["browser"]["result"], "stock Browser receipt differs")
+    browser = receipt["browser"]
+    browser_tools = root / "browser/tools"
+    sys.path.insert(0, str(browser_tools))
+    browser_module = runpy.run_path(str(browser_tools / "browser.py"))
+    independently_checked = browser_module["verify_run"](
+        run, observation, pins["browser"]["source_build_inputs"],
+        Path(pins["browser"]["original_run_path"]))
+    need(independently_checked == json.loads(json.dumps(receipt)),
+         "full stock Browser verifier differs on offline readback")
+    need(sha(artifacts / "browser-material-switch-thumb-drag.json")
+         == pins["browser"]["drag_report_sha256"], "M396 report digest differs")
+    tools = root / "browser/tools"
+    sys.path.insert(0, str(tools))
+    reader = runpy.run_path(str(tools / "verify_switch_drag.py"))
+    drag = reader["verify_drag"](artifacts, browser)
+    need(drag == receipt["switch_drag"], "M396 original PNG/AX readback differs")
+    return {"material_steps":len(expected),"checks":receipt["checks"],"browser":browser,
+            "drag":drag,"chrome_samples":receipt["chrome_samples"],
+            "headless_cleanup":"passed","full_suite_receipt_sha256":sha(run / "verified-switch-drag-stock.json")}
+
+
+def verify_payload(root):
+    root = Path(root).resolve(strict=True)
+    pins = data(root / "pins.json")
+    source_files = verify_source(root, pins)
+    native_tools = root / "native/tools"
+    native_manifest = native_tools / "TEMPLATES.sha256"
+    need(sha(native_manifest) == pins["tools"]["native_manifest_sha256"],
+         "native tool manifest digest differs")
+    native_rows = rows(native_manifest)
+    for name in ("switch-native.py", "radio_native.py", "native_runtime.py",
+                 "gallery_transport.py", "render_helpers.py", "window_check.py"):
+        need(name in native_rows and sha(native_tools / name) == native_rows[name],
+             f"native readback tool differs: {name}")
+    browser_tools = root / "browser/tools"
+    browser_inputs = pins["browser"]["source_build_inputs"]
+    for name, key in (("browser.py", "verifier_sha256"),
+                      ("evidence_common.py", "common_helper_sha256"),
+                      ("observe-focused-original.py", "guard_sha256"),
+                      ("verify_snackbar_motion.py", "snackbar_reader_sha256"),
+                      ("verify_radio_contrast.py", "radio_reader_sha256"),
+                      ("verify_checkbox_contrast.py", "checkbox_reader_sha256"),
+                      ("verify_switch_contrast.py", "switch_reader_sha256"),
+                      ("verify_switch_drag.py", "switch_drag_reader_sha256")):
+        need(sha(browser_tools / name) == browser_inputs[key],
+             f"Browser readback tool differs: {name}")
+    build = verify_build(root, pins)
+    native = verify_native(root, pins)
+    browser = verify_browser(root, pins)
+    return {"source_files":source_files,"build":build,"native":native,"browser":browser,
+            "compiled_binaries_included":False}
+
+
+def verify_package(root, seal):
+    root = Path(root).resolve(strict=True)
+    need(HEX.fullmatch(seal or "") and sha(root / "SHA256SUMS") == seal,
+         "package seal differs")
+    file_count = len(inventory(root, root / "SHA256SUMS", seal))
+    return {"files":file_count,"summary":verify_payload(root)}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--seal", required=True)
+    args = parser.parse_args()
+    print(json.dumps(verify_package(args.root, args.seal), indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
