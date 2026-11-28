@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T17:21:06Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T17:21:06Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/84e4193e2ed5782779dc7e71b328edc47a02329a",
+  "message": "feat(material): add the adaptive navigation scaffold (#250)\n\nKeep the same caller-owned page and destination identities across compact, medium and wide layouts. Give the wide rail its own scrolling and keyboard reveal path.",
+  "node_id": "C_kwDOVhkn5doAKDg0ZTQxOTNlMmVkNTc4Mjc3OWRjN2U3MWIzMjhlZGM0N2EwMjMyOWE",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/160df74d7c26d2fd5ee25aff4133e423f492b505",
+      "sha": "160df74d7c26d2fd5ee25aff4133e423f492b505",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/160df74d7c26d2fd5ee25aff4133e423f492b505"
+    }
+  ],
+  "sha": "84e4193e2ed5782779dc7e71b328edc47a02329a",
+  "tree": {
+    "sha": "2532449d43fdce54448a5535cb6fcd5cb5ff6a79",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/2532449d43fdce54448a5535cb6fcd5cb5ff6a79"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/84e4193e2ed5782779dc7e71b328edc47a02329a",
+  "verification": {
+    "payload": "tree 2532449d43fdce54448a5535cb6fcd5cb5ff6a79\nparent 160df74d7c26d2fd5ee25aff4133e423f492b505\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795886466 +0800\ncommitter GitHub <noreply@github.com> 1795886466 +0800\n\nfeat(material): add the adaptive navigation scaffold (#250)\n\nKeep the same caller-owned page and destination identities across compact, medium and wide layouts. Give the wide rail its own scrolling and keyboard reveal path.",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrCw2CCRC1aQ7uu5UhlAAAqisQAFZTUoteI5A/JAlOAgMLdZv0\ngbyLC7OCCeCeAIXSwjkK72Rse8hcOWVJjTZ5M2eqU9yULP55s3D4EzAnOTQIh/Sy\nRGEIy/93TAWIyndtTzyZMoCw6GYFnqMJlmKrvCbK968KPXg3InGmQPb90yvjL42j\nnKA4wB9cwNzqldt4X0zIzxJlAVP6PzwZJrgmTZf73XXXW7W3PLbGAZfs4/lYgPK1\n0C/1SGqq8sszCKp2m7zKg6/f89FCueq+QQ8tr2GIC4IR5tu2DM4Df6UEb7wCLNMJ\nKkr6tjfU6th4hJ53EUQyTymP82YYbitOokh+halDo+6C/nm24VyKJE0Rk7Iyf2sS\nd/19h+2EXzYJNVN7NT3wq7WcaK0n9+wSBAcHblW2y9ay+1sZiq1dsL3s69IlCAtG\nLFbGk5MDbA6pCm7lvBiDzYuTorswSQ12yXg8coPTtYwxbE0uZ/SZXDzlIQQ4+HmP\n27kRnq1hBbjM5qURTOVKCKFgT7KVGG5wxj0xAASvTZvdBoYgYE05qJiyga/do+KX\n4ngrxkVjrNZZGfroYPMmxwdObQ0dhDizRVP+8nQzo1gNxqsqLp7H/IC23yEhIwCo\nEBMfF7xZHTlPrJSPdOoeDCY3wa3JT416JazzT3aIftcFFIS5spqrhGaxNVGQMCvb\nw9ZHEkJbbXlMzWASdBdg\n=2y6n\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-28T17:21:07Z"
+  }
+}
