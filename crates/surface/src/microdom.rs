@@ -935,15 +935,23 @@ impl Node {
         self.disclosure = false;
         self
     }
-    /// The open or closed state of a button, if declared.
+    /// Mark a menu item as the trigger for its child menu.
+    pub fn submenu_expanded(mut self, value: bool) -> Self {
+        if self.role == Role::MenuItem {
+            self.expanded = Some(value);
+            self.disclosure = false;
+        }
+        self
+    }
+    /// The authored expansion state of a button or submenu item.
     pub fn expanded_state(&self) -> Option<bool> {
-        if self.role == Role::Button {
+        if matches!(self.role, Role::Button | Role::MenuItem) {
             self.expanded
         } else {
             None
         }
     }
-    /// Whether this button opens a menu.
+    /// Whether this button or menu item opens a menu.
     pub fn has_menu_popup(&self) -> bool {
         !self.disclosure && self.expanded_state().is_some()
     }

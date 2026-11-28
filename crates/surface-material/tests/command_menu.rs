@@ -3,7 +3,7 @@ use surface_app::{AnimationFrame, AnimationUpdate, Application, EditKey, Event, 
 use surface_material::{
     shape::{self, LayoutDirection},
     ButtonKind, CommandMenuEntry, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions,
-    Theme, VectorIcon,
+    CommandMenuRow, CommandMenuSubmenu, CommandMenuWithSubmenusOptions, Theme, VectorIcon,
 };
 use surface_wgpu::TextSystem;
 
@@ -14,6 +14,8 @@ enum Message {
     Choose(u8),
     Background,
     HideTrigger,
+    OpenSubmenu,
+    CloseSubmenu,
 }
 
 struct Demo {
@@ -24,9 +26,13 @@ struct Demo {
     scale: f32,
     wrapped: bool,
     chosen: Option<u8>,
+    choices: usize,
     dismissed: usize,
     background: usize,
     measurement: CommandMenuMeasurement,
+    with_submenu: bool,
+    submenu_open: bool,
+    submenu_measurement: CommandMenuMeasurement,
 }
 
 impl Default for Demo {
@@ -39,9 +45,13 @@ impl Default for Demo {
             scale: 1.,
             wrapped: false,
             chosen: None,
+            choices: 0,
             dismissed: 0,
             background: 0,
             measurement: CommandMenuMeasurement::default(),
+            with_submenu: false,
+            submenu_open: false,
+            submenu_measurement: CommandMenuMeasurement::default(),
         }
     }
 }
@@ -54,17 +64,22 @@ impl Application for Demo {
             Message::Toggle => self.open = !self.open,
             Message::Dismiss => {
                 self.open = false;
+                self.submenu_open = false;
                 self.dismissed += 1;
             }
             Message::Choose(index) => {
                 self.open = false;
+                self.submenu_open = false;
                 self.chosen = Some(index);
+                self.choices += 1;
             }
             Message::Background => self.background += 1,
             Message::HideTrigger => {
                 self.hide = true;
                 self.open = false;
             }
+            Message::OpenSubmenu => self.submenu_open = true,
+            Message::CloseSubmenu => self.submenu_open = false,
         }
     }
 
@@ -73,7 +88,15 @@ impl Application for Demo {
     }
 
     fn animation_frame(&mut self, frame: AnimationFrame<'_>) -> AnimationUpdate {
-        self.measurement.advance("commands", "trigger", &frame)
+        let mut update = self.measurement.advance("commands", "trigger", &frame);
+        if self.with_submenu {
+            let child = self
+                .submenu_measurement
+                .advance("export-menu", "export", &frame);
+            update.rebuild |= child.rebuild;
+            update.request_next |= child.request_next;
+        }
+        update
     }
 
     fn view(&self) -> View<Message> {
@@ -124,6 +147,34 @@ impl Application for Demo {
             restore_focus_to: Some("after"),
         };
         let menu = (!self.hide).then(|| {
+            if self.with_submenu {
+                return theme.command_menu_with_submenus(
+                    CommandMenuWithSubmenusOptions {
+                        menu: options,
+                        active_submenu: self.submenu_open.then_some("export"),
+                    },
+                    open_button,
+                    [
+                        CommandMenuRow::Entry(item("first", ordinary, icon(), icon(), false, 1)),
+                        CommandMenuRow::Submenu(CommandMenuSubmenu {
+                            id: "export",
+                            panel_id: "export-menu",
+                            label: "匯出",
+                            leading_icon: None,
+                            preferred_width: 170.,
+                            entries: vec![
+                                item("pdf", "PDF", None, None, false, 4),
+                                item("plain-text", "純文字", None, None, true, 5),
+                            ],
+                            measurement: &self.submenu_measurement,
+                            on_open: Message::OpenSubmenu,
+                            on_close: Message::CloseSubmenu,
+                        }),
+                    ],
+                    Message::Dismiss,
+                    &self.measurement,
+                );
+            }
             theme.command_menu(
                 options,
                 open_button,
@@ -357,6 +408,105 @@ fn menu_dismissal_restores_focus_or_continues_tab_and_never_clicks_through() {
     assert_eq!(app.app().dismissed, 4);
     open(&mut app, viewport);
     app.apply(Message::HideTrigger).unwrap();
+    assert_eq!(app.focused(), Some("after"));
+}
+
+#[test]
+fn submenu_keys_and_escape_close_only_the_child_before_the_parent() {
+    for rtl in [false, true] {
+        let viewport = if rtl { (320., 420.) } else { (640., 600.) };
+        let mut app = Runtime::new(Demo {
+            rtl,
+            with_submenu: true,
+            ..Demo::default()
+        })
+        .unwrap();
+        open(&mut app, viewport);
+        assert_eq!(node(&app, "export").expanded_state(), Some(false));
+        assert!(node(&app, "export").has_menu_popup());
+        edit(&mut app, EditKey::Down);
+        assert_eq!(app.focused(), Some("export"));
+        let (open_key, close_key) = if rtl {
+            (EditKey::Left, EditKey::Right)
+        } else {
+            (EditKey::Right, EditKey::Left)
+        };
+        edit(&mut app, open_key);
+        settle(&mut app, viewport);
+        assert_eq!(app.focused(), Some("pdf"));
+        assert_eq!(node(&app, "export").expanded_state(), Some(true));
+        let child_id = app.dom().by_id("export-menu").unwrap();
+        let child = node(&app, "export-menu");
+        assert_eq!(child.role(), Role::Menu);
+        assert_eq!(child.name(), "匯出");
+        let command_rows = app.dom().by_id("commands-content").unwrap();
+        assert_eq!(child.parent(), Some(command_rows));
+        let child_bounds = bounds(&app, "export-menu");
+        let safe = Rect::new(8., 8., viewport.0 - 16., viewport.1 - 16.);
+        assert_eq!(child_bounds, child_bounds.intersect(safe));
+        if !rtl {
+            let trigger = bounds(&app, "export");
+            assert_eq!(child_bounds.x, trigger.x + trigger.width + 4.);
+        }
+        assert!(app.accessibility_frame().unwrap().node(child_id).is_some());
+        edit(&mut app, EditKey::Down);
+        assert_eq!(app.focused(), Some("plain-text"));
+        assert!(!app.dispatch(Event::Activate).unwrap());
+        assert_eq!(app.app().choices, 0);
+        edit(&mut app, close_key);
+        assert!(app.app().open);
+        assert!(!app.app().submenu_open);
+        assert_eq!(app.focused(), Some("export"));
+        app.dispatch(Event::Activate).unwrap();
+        assert_eq!(app.focused(), Some("pdf"));
+        app.dispatch(Event::Cancel).unwrap();
+        assert!(app.app().open);
+        assert_eq!(app.focused(), Some("export"));
+        app.dispatch(Event::Cancel).unwrap();
+        assert!(!app.app().open);
+        assert_eq!(app.focused(), Some("trigger"));
+    }
+}
+
+#[test]
+fn submenu_pointer_activation_and_dismissals_stay_inside_the_menu_scope() {
+    let viewport = (640., 600.);
+    let mut app = Runtime::new(Demo {
+        with_submenu: true,
+        ..Demo::default()
+    })
+    .unwrap();
+    open(&mut app, viewport);
+    let export_bounds = bounds(&app, "export");
+    click(&mut app, export_bounds);
+    assert_eq!(app.focused(), Some("pdf"));
+    settle(&mut app, viewport);
+    let disabled_bounds = bounds(&app, "plain-text");
+    click(&mut app, disabled_bounds);
+    assert!(app.app().submenu_open);
+    assert_eq!(app.app().choices, 0);
+    let child_bounds = bounds(&app, "pdf");
+    click(&mut app, child_bounds);
+    assert_eq!(app.app().chosen, Some(4));
+    assert_eq!(app.app().choices, 1);
+    assert_eq!(app.focused(), Some("trigger"));
+
+    open(&mut app, viewport);
+    click(&mut app, export_bounds);
+    settle(&mut app, viewport);
+    let outside = bounds(&app, "after");
+    click(&mut app, outside);
+    assert!(!app.app().open);
+    assert!(!app.app().submenu_open);
+    assert_eq!(app.app().dismissed, 1);
+    assert_eq!(app.app().background, 0);
+    assert_eq!(app.focused(), Some("trigger"));
+
+    open(&mut app, viewport);
+    click(&mut app, export_bounds);
+    tab(&mut app, false);
+    assert!(!app.app().open);
+    assert_eq!(app.app().dismissed, 2);
     assert_eq!(app.focused(), Some("after"));
 }
 

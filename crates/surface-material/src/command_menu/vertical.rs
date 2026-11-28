@@ -480,11 +480,11 @@ impl Theme {
             ))
         } else {
             item.leading_icon
-                .map(|icon| icon_view(leading_id(), icon, icon_ink, ICON_SIZE))
+                .map(|icon| icon_view(leading_id(), &icon, icon_ink, ICON_SIZE))
         };
         let trailing = item
             .trailing_icon
-            .map(|icon| icon_view(format!("{}-trailing", item.id), icon, icon_ink, ICON_SIZE));
+            .map(|icon| icon_view(format!("{}-trailing", item.id), &icon, icon_ink, ICON_SIZE));
         let mut row = Node::new(Role::Group, "").styled(
             Style::row()
                 .width(Length::Px(0.))
@@ -563,7 +563,7 @@ fn choice_leading<M>(id: String, icon: Option<VectorIcon>, checked: bool, ink: C
         icon
     };
     if let Some(artwork) = artwork {
-        return icon_view(id, artwork, ink, ICON_SIZE);
+        return icon_view(id, &artwork, ink, ICON_SIZE);
     }
     let edge = Length::Px(ICON_SIZE);
     View::new(

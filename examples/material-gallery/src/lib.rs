@@ -1911,6 +1911,7 @@ impl Application for Gallery {
                 children.push(MenuDemo::show_button(&t));
                 children.push(MenuDemo::show_vertical_button(&t));
                 children.push(MenuDemo::show_choices_button(&t));
+                children.push(MenuDemo::show_submenus_button(&t));
             }
             _ => {
                 children.push(CardDemo::show_button(&t));

@@ -1,5 +1,6 @@
 //! Baseline Material 3 menu for commands launched by a button.
 
+mod submenu;
 mod vertical;
 
 use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style, TextAlignment};
@@ -10,6 +11,7 @@ use crate::{
     shape::{self, LayoutDirection},
     typography, Elevation, Theme, VectorIcon,
 };
+pub use submenu::{CommandMenuRow, CommandMenuSubmenu, CommandMenuWithSubmenusOptions};
 pub use vertical::{
     VerticalChoiceMenuGroup, VerticalCommandMenuGroup, VerticalMenuPalette, VerticalMenuSelection,
 };
@@ -119,31 +121,16 @@ impl Theme {
     where
         M: 'a,
     {
-        let scope = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-scope", options.id))
-                .styled(Style::column()),
-        );
+        let scope = command_menu_scope(options.id);
         let Some(anchor) = measurement.anchor.filter(|_| options.open) else {
             return scope.children([trigger.menu_expanded(false)]);
         };
         let entries: Vec<_> = entries.into_iter().collect();
-        let first = entries.iter().find_map(|entry| match entry {
-            CommandMenuEntry::Item(item) => Some(item.id),
-            CommandMenuEntry::Separator { .. } => None,
-        });
+        let first = entries.iter().find_map(entry_id);
         let Some(first) = first else {
             return scope.children([trigger.menu_expanded(false)]);
         };
-        let minimum_height = 2. * OUTER_PADDING
-            + entries
-                .iter()
-                .map(|entry| match entry {
-                    CommandMenuEntry::Item(_) => MIN_ITEM_HEIGHT,
-                    CommandMenuEntry::Separator { .. } => 2. * SEPARATOR_SPACE + SEPARATOR_HEIGHT,
-                })
-                .sum::<f32>();
-        let desired_height = measurement.content_height.unwrap_or(0.).max(minimum_height);
+        let desired_height = desired_height(entries.iter().map(entry_height), measurement);
         let Some(layout) = place_menu(
             anchor,
             (options.preferred_width, desired_height),
@@ -151,7 +138,10 @@ impl Theme {
         ) else {
             return scope.children([trigger.menu_expanded(false)]);
         };
-        let menu = self.command_menu_panel(&options, entries, layout.bounds);
+        let rows = entries
+            .into_iter()
+            .map(|entry| self.flat_command_menu_row(entry, options.direction));
+        let menu = self.command_menu_panel(&options, rows, layout.bounds);
         scope
             .children([trigger.menu_expanded(true), menu])
             .modal_overlay_descendants(on_dismiss)
@@ -160,15 +150,12 @@ impl Theme {
             .dismiss_modal_on_tab()
     }
 
-    fn command_menu_panel<'a, M>(
+    fn command_menu_panel<M>(
         &self,
         options: &CommandMenuOptions<'_>,
-        entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
+        rows: impl IntoIterator<Item = View<M>>,
         bounds: Rect,
-    ) -> View<M>
-    where
-        M: 'a,
-    {
+    ) -> View<M> {
         let contents = View::new(
             Node::new(Role::Group, "")
                 .id(content_id(options.id))
@@ -176,10 +163,7 @@ impl Theme {
         )
         .children(
             std::iter::once(spacer(OUTER_PADDING))
-                .chain(entries.into_iter().map(|entry| match entry {
-                    CommandMenuEntry::Item(item) => self.command_menu_item(item, options.direction),
-                    CommandMenuEntry::Separator { id } => self.command_menu_separator(id),
-                }))
+                .chain(rows)
                 .chain(std::iter::once(spacer(OUTER_PADDING))),
         );
         let style = Style::column()
@@ -204,10 +188,31 @@ impl Theme {
         .accessibility_scroll_pages()
     }
 
+    fn flat_command_menu_row<M>(
+        &self,
+        entry: CommandMenuEntry<'_, M>,
+        direction: LayoutDirection,
+    ) -> View<M> {
+        match entry {
+            CommandMenuEntry::Item(item) => self.command_menu_item(item, direction),
+            CommandMenuEntry::Separator { id } => self.command_menu_separator(id),
+        }
+    }
+
     fn command_menu_item<M>(
         &self,
         item: CommandMenuItem<'_, M>,
         direction: LayoutDirection,
+    ) -> View<M> {
+        let row = self.command_menu_item_view(&item, direction, None);
+        bind_command_item(row, item.disabled, item.on_press)
+    }
+
+    fn command_menu_item_view<M>(
+        &self,
+        item: &CommandMenuItem<'_, M>,
+        direction: LayoutDirection,
+        submenu_expanded: Option<bool>,
     ) -> View<M> {
         let label_ink = self.colors.on_surface;
         let (label_ink, icon_ink) = if item.disabled {
@@ -228,6 +233,11 @@ impl Theme {
             .disabled(item.disabled)
             .focus_color(self.colors.secondary)
             .styled(style);
+        let control = if let Some(expanded) = submenu_expanded {
+            control.submenu_expanded(expanded)
+        } else {
+            control
+        };
         let (control, alignment) = match direction {
             LayoutDirection::LeftToRight => (control, TextAlignment::Left),
             LayoutDirection::RightToLeft => (control.reverse_row(), TextAlignment::Right),
@@ -248,14 +258,18 @@ impl Theme {
         .without_interaction(None);
         let leading = item
             .leading_icon
+            .as_ref()
             .map(|icon| icon_view(format!("{}-leading", item.id), icon, icon_ink, ICON_SIZE));
-        let trailing = item
-            .trailing_icon
-            .map(|icon| icon_view(format!("{}-trailing", item.id), icon, icon_ink, ICON_SIZE));
-        let control = View::new(control)
+        let trailing = if submenu_expanded.is_some() {
+            Some(submenu::chevron(item.id, direction, icon_ink))
+        } else {
+            item.trailing_icon
+                .as_ref()
+                .map(|icon| icon_view(format!("{}-trailing", item.id), icon, icon_ink, ICON_SIZE))
+        };
+        View::new(control)
             .children(leading.into_iter().chain([text]).chain(trailing))
-            .accessibility_scroll_into_view();
-        bind_command_item(control, item.disabled, item.on_press)
+            .accessibility_scroll_into_view()
     }
 
     fn command_menu_separator<M>(&self, id: &str) -> View<M> {
@@ -277,6 +291,33 @@ impl Theme {
     }
 }
 
+fn command_menu_scope<M>(menu_id: &str) -> View<M> {
+    View::new(
+        Node::new(Role::Group, "")
+            .id(format!("{menu_id}-scope"))
+            .styled(Style::column()),
+    )
+}
+
+fn entry_id<'a, M>(entry: &CommandMenuEntry<'a, M>) -> Option<&'a str> {
+    match entry {
+        CommandMenuEntry::Item(item) => Some(item.id),
+        CommandMenuEntry::Separator { .. } => None,
+    }
+}
+
+fn entry_height<M>(entry: &CommandMenuEntry<'_, M>) -> f32 {
+    match entry {
+        CommandMenuEntry::Item(_) => MIN_ITEM_HEIGHT,
+        CommandMenuEntry::Separator { .. } => 2. * SEPARATOR_SPACE + SEPARATOR_HEIGHT,
+    }
+}
+
+fn desired_height(rows: impl Iterator<Item = f32>, measurement: &CommandMenuMeasurement) -> f32 {
+    let minimum = 2. * OUTER_PADDING + rows.sum::<f32>();
+    measurement.content_height.unwrap_or(0.).max(minimum)
+}
+
 fn bind_command_item<M>(view: View<M>, disabled: bool, on_press: M) -> View<M> {
     if disabled {
         view.focus_disabled_menu_item()
@@ -296,7 +337,7 @@ fn spacer<M>(height: f32) -> View<M> {
     View::new(Node::new(Role::Group, "").styled(Style::column().height(Length::Px(height))))
 }
 
-fn icon_view<M>(id: String, icon: VectorIcon, ink: Color, size: f32) -> View<M> {
+fn icon_view<M>(id: String, icon: &VectorIcon, ink: Color, size: f32) -> View<M> {
     View::new(
         Node::new(Role::Group, "")
             .id(id)

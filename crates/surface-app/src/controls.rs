@@ -765,7 +765,13 @@ impl<A: Application> Runtime<A> {
                 ModalDismissal::Escape => matches!(input, ModalDismissInput::Escape),
                 ModalDismissal::ActionOnly => false,
             })
-            .and_then(|binding| binding.dismiss.clone());
+            .and_then(|binding| match input {
+                ModalDismissInput::Escape => binding
+                    .modal_escape
+                    .clone()
+                    .or_else(|| binding.dismiss.clone()),
+                ModalDismissInput::Outside => binding.dismiss.clone(),
+            });
         self.message(message).map(|_| true)
     }
     /// Deliver the top scope's opt-in dismiss message. Consume the key if
@@ -839,7 +845,7 @@ impl<A: Application> Runtime<A> {
             let id = self.stable(id).expect("slider has ID");
             return self.set_value(&id, value);
         }
-        if self.in_scope(id) && node.is_focusable() && !self.has_pending_composition() {
+        if self.in_scope(id) && self.focus_eligible(id) && !self.has_pending_composition() {
             if let Some(navigation) = self.bindings[&id]
                 .focus_navigation
                 .as_ref()
@@ -847,7 +853,10 @@ impl<A: Application> Runtime<A> {
             {
                 return self.apply_focus_navigation(navigation);
             }
-            if let Some(range) = node.accessibility_adjustable() {
+            if let Some(range) = node
+                .accessibility_adjustable()
+                .filter(|_| node.is_focusable())
+            {
                 let action = match key {
                     EditKey::Up => Some(AccessibilityAdjustment::Increment),
                     EditKey::Down => Some(AccessibilityAdjustment::Decrement),
