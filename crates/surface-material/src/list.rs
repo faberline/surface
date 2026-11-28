@@ -19,7 +19,7 @@ use crate::{
     date_picker::{button, disabled_ink, text},
     motion,
     shape::{self, LayoutDirection},
-    typography, Theme, VectorIcon,
+    typography, DividerKind, DividerLayout, Theme, VectorIcon,
 };
 
 const SLOT_GAP: f32 = 12.;
@@ -178,6 +178,19 @@ impl Theme {
         options: ListOptions<'a>,
         items: impl IntoIterator<Item = ListItem<'a, M>>,
     ) -> View<M> {
+        self.list_with_dividers(options, items, |_| None)
+    }
+
+    /// Build one list with optional decorative dividers between its rows.
+    /// Return a stable divider ID and layout for each row that needs a
+    /// divider below it. The final row has no divider. Dividers follow the
+    /// list direction and do not change its keyboard or accessibility order.
+    pub fn list_with_dividers<'a, M>(
+        &self,
+        options: ListOptions<'a>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
+        divider_after: impl FnMut(&str) -> Option<(&'a str, DividerKind)>,
+    ) -> View<M> {
         let interaction = match options.mode {
             ListMode::Passive => ListInteraction::Passive,
             ListMode::Action => ListInteraction::Action,
@@ -192,6 +205,7 @@ impl Theme {
                 interaction,
             },
             items,
+            divider_after,
         )
     }
 
@@ -216,6 +230,7 @@ impl Theme {
                 interaction: ListInteraction::MultiSelect(options.is_selected),
             },
             items,
+            |_| None,
         )
     }
 
@@ -225,19 +240,28 @@ impl Theme {
         name: &str,
         options: ListPresentation<'_>,
         items: impl IntoIterator<Item = ListItem<'a, M>>,
+        mut divider_after: impl FnMut(&str) -> Option<(&'a str, DividerKind)>,
     ) -> View<M> {
         let items: Vec<_> = items.into_iter().collect();
         let last = items.len().saturating_sub(1);
-        self.list_container(
-            id,
-            name,
-            options,
-            Length::Percent(1.),
-            items
-                .into_iter()
-                .enumerate()
-                .map(|(index, item)| self.list_row(options, item, index == 0, index == last)),
-        )
+        let rows = items.into_iter().enumerate().flat_map(|(index, item)| {
+            let divider = if index < last {
+                divider_after(item.id).map(|(id, kind)| {
+                    self.decorative_divider(
+                        id,
+                        DividerLayout::Horizontal {
+                            kind,
+                            direction: options.direction,
+                        },
+                    )
+                })
+            } else {
+                None
+            };
+            let row = self.list_row(options, item, index == 0, index == last);
+            std::iter::once(row).chain(divider)
+        });
+        self.list_container(id, name, options, Length::Percent(1.), rows)
     }
 
     fn list_container<M>(

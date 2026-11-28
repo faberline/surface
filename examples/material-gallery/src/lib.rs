@@ -2137,6 +2137,7 @@ mod web {
         });
         state["display_contrast"] = inspect_contrast(runtime.display_contrast(), &theme);
         state["lists"] = s.lists_demo.inspect(&runtime, &theme);
+        state["divider_demo"] = s.divider_demo.inspect(&theme);
         state["loading"] = s.loading_demo.inspect(&theme);
         state["scroll_field"] = s.scroll_field_demo.inspect(&runtime, &theme);
         state["scroll_choice"] = s.scroll_choice_demo.inspect(&runtime, &theme);

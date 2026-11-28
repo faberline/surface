@@ -2,7 +2,8 @@ use surface::{Align, Length, Node, Role, Style};
 use surface_app::View;
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChoiceState, DividerKind, DividerLayout,
-    DividerWeight, Theme,
+    DividerWeight, ListItem, ListLines, ListMode, ListOptions, ListStyle, SideSheetContent,
+    SideSheetEdge, SideSheetOptions, SideSheetPresentation, SideSheetStyle, Theme,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -18,6 +19,10 @@ pub enum DividerDemoEvent {
     ToggleDirection,
     ToggleLargeText,
     ToggleWeight,
+    OpenSheet,
+    DismissSheet,
+    ActivateRelated,
+    ActivateSheet,
 }
 
 #[derive(Default)]
@@ -26,6 +31,9 @@ pub(crate) struct DividerDemo {
     rtl: bool,
     large_text: bool,
     heavy: bool,
+    sheet_open: bool,
+    related_activations: usize,
+    sheet_activations: usize,
 }
 
 impl DividerDemo {
@@ -35,6 +43,7 @@ impl DividerDemo {
 
     pub(crate) fn leave(&mut self) {
         self.visible = false;
+        self.sheet_open = false;
     }
 
     pub(crate) fn text_scale(&self) -> f32 {
@@ -46,13 +55,20 @@ impl DividerDemo {
     }
 
     pub(crate) fn update(&mut self, event: DividerDemoEvent) {
-        use DividerDemoEvent::{Back, Show, ToggleDirection, ToggleLargeText, ToggleWeight};
+        use DividerDemoEvent::{
+            ActivateRelated, ActivateSheet, Back, DismissSheet, OpenSheet, Show, ToggleDirection,
+            ToggleLargeText, ToggleWeight,
+        };
         match event {
             Show => self.visible = true,
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
             ToggleWeight => self.heavy = !self.heavy,
+            OpenSheet => self.sheet_open = true,
+            DismissSheet => self.sheet_open = false,
+            ActivateRelated => self.related_activations += 1,
+            ActivateSheet => self.sheet_activations += 1,
         }
     }
 
@@ -70,7 +86,10 @@ impl DividerDemo {
     }
 
     pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
-        use DividerDemoEvent::{Back, ToggleDirection, ToggleLargeText, ToggleWeight};
+        use DividerDemoEvent::{
+            ActivateRelated, ActivateSheet, Back, DismissSheet, OpenSheet, ToggleDirection,
+            ToggleLargeText, ToggleWeight,
+        };
         let direction = if self.rtl {
             LayoutDirection::RightToLeft
         } else {
@@ -118,6 +137,104 @@ impl DividerDemo {
             ),
             theme.text("divider-demo-notes", "備註"),
         ]);
+        let item = |id, headline, event| ListItem {
+            id,
+            headline,
+            overline: None,
+            supporting: None,
+            leading: None,
+            trailing: None,
+            lines: ListLines::One,
+            disabled: false,
+            on_activate: Some(Message::DividerDemo(event)),
+        };
+        let named_heading = |id, label| {
+            View::new(
+                Node::new(Role::Heading, label).id(id).text(label).styled(
+                    Style::column()
+                        .with_text_style(typography::TITLE_MEDIUM)
+                        .foreground(theme.colors.on_surface),
+                ),
+            )
+        };
+        let related_list = theme.list_with_dividers(
+            ListOptions {
+                id: "divider-demo-related-list",
+                name: "相關項目",
+                style: ListStyle::Baseline,
+                mode: ListMode::Action,
+                direction,
+            },
+            [
+                item("divider-demo-related-a", "草稿設定", ActivateRelated),
+                item("divider-demo-related-b", "草稿版本", ActivateRelated),
+            ],
+            |id| {
+                (id == "divider-demo-related-a")
+                    .then_some(("divider-demo-related-rule", DividerKind::Inset))
+            },
+        );
+        let related =
+            View::new(Node::new(Role::Group, "相關項目範例").styled(Style::column().gap(8.)))
+                .children([
+                    named_heading("divider-demo-related-heading", "相關項目"),
+                    related_list,
+                ]);
+        let unrelated =
+            View::new(Node::new(Role::Group, "不相關項目範例").styled(Style::column().gap(8.)))
+                .children([
+                    named_heading("divider-demo-unrelated-heading", "其他內容"),
+                    theme.decorative_divider(
+                        "divider-demo-unrelated-divider",
+                        DividerLayout::Horizontal {
+                            kind: DividerKind::Full,
+                            direction,
+                        },
+                    ),
+                    theme.text("divider-demo-unrelated-copy", "這一區與上方草稿項目無關。"),
+                ]);
+        let heavy_break = View::new(
+            Node::new(Role::Group, "主要區段分隔線範例")
+                .id("divider-demo-heavy-break-group")
+                .styled(Style::column().gap(16.)),
+        )
+        .children([
+            named_heading("divider-demo-heavy-before", "目前工作"),
+            theme.decorative_divider_with_weight(
+                "divider-demo-heavy-major-break",
+                DividerLayout::Horizontal {
+                    kind: DividerKind::Full,
+                    direction,
+                },
+                DividerWeight::Heavy,
+            ),
+            named_heading("divider-demo-heavy-after", "封存工作"),
+        ]);
+        let composition = View::new(
+            Node::new(Role::Group, "清單與側邊面板中的分隔線")
+                .id("divider-demo-composition")
+                .styled(Style::column().gap(16.)),
+        )
+        .children([
+            named_heading("divider-demo-composition-heading", "清單與側邊面板"),
+            related,
+            unrelated,
+            heavy_break,
+            theme.text(
+                "divider-demo-activation-status",
+                format!(
+                    "清單操作 {} 次；面板操作 {} 次",
+                    self.related_activations, self.sheet_activations
+                ),
+            ),
+            theme
+                .tonal_button(
+                    "divider-demo-sheet-open",
+                    "開啟分隔線細節",
+                    Message::DividerDemo(OpenSheet),
+                )
+                .accessible_activation(),
+        ]);
         let toggle = |id, label, selected, event| {
             theme
                 .segmented_button(
@@ -131,33 +248,45 @@ impl DividerDemo {
                 )
                 .accessible_activation()
         };
-        theme.page([
-            theme.heading("divider-demo-title", "分隔線"),
-            control_row(vec![
-                theme
-                    .tonal_button(BACK, "返回", Message::DividerDemo(Back))
-                    .restore_focus_on_removal(SHOW)
-                    .accessible_activation(),
-                theme
-                    .switch(
-                        "divider-demo-theme",
-                        "深色",
-                        ChoiceState {
-                            selected: dark,
-                            disabled: false,
-                        },
-                        Message::Theme,
-                    )
-                    .accessible_activation(),
-                toggle("divider-demo-rtl", "右起", self.rtl, ToggleDirection),
-                toggle(
-                    "divider-demo-large-text",
-                    "大字",
-                    self.large_text,
-                    ToggleLargeText,
-                ),
-                toggle("divider-demo-weight", "粗線", self.heavy, ToggleWeight),
-            ]),
+        let controls = control_row(vec![
+            theme
+                .tonal_button(BACK, "返回", Message::DividerDemo(Back))
+                .restore_focus_on_removal(SHOW)
+                .accessible_activation(),
+            theme
+                .switch(
+                    "divider-demo-theme",
+                    "深色",
+                    ChoiceState {
+                        selected: dark,
+                        disabled: false,
+                    },
+                    Message::Theme,
+                )
+                .accessible_activation(),
+            toggle("divider-demo-rtl", "右起", self.rtl, ToggleDirection),
+            toggle(
+                "divider-demo-large-text",
+                "大字",
+                self.large_text,
+                ToggleLargeText,
+            ),
+            toggle("divider-demo-weight", "粗線", self.heavy, ToggleWeight),
+        ]);
+        let scroll = View::new(
+            Node::new(Role::Group, "分隔線範例")
+                .id("divider-demo-scroll")
+                .styled(Style {
+                    height: Length::Px(0.),
+                    min_height: 140.,
+                    max_height: Length::Percent(1.),
+                    grow: 1.,
+                    clip: true,
+                    ..Style::column()
+                }),
+        )
+        .accessibility_scroll_pages()
+        .children([
             sample(
                 "divider-demo-full-label",
                 "全寬",
@@ -174,6 +303,98 @@ impl DividerDemo {
                 horizontal("divider-demo-middle", DividerKind::MiddleInset),
             ),
             sample("divider-demo-vertical-label", "垂直", vertical),
-        ])
+            composition,
+        ]);
+        let body = View::new(
+            Node::new(Role::Group, "分隔線")
+                .id("divider-demo-body")
+                .styled(
+                    Style::column()
+                        .width(Length::Percent(1.))
+                        .height(Length::Percent(1.))
+                        .padding(28.)
+                        .gap(24.)
+                        .clip(true)
+                        .background(theme.colors.surface)
+                        .foreground(theme.colors.on_surface),
+                ),
+        )
+        .children([
+            theme.heading("divider-demo-title", "分隔線"),
+            controls,
+            scroll,
+        ]);
+        let sheet = theme.side_sheet(
+            SideSheetOptions {
+                id: "divider-demo-sheet-panel",
+                title: "分隔線細節",
+                close_label: "關閉分隔線細節",
+                restore_focus_to: "divider-demo-sheet-open",
+                presentation: SideSheetPresentation::Modal,
+                style: SideSheetStyle::Docked,
+                edge: SideSheetEdge::End,
+                direction,
+            },
+            self.sheet_open,
+            SideSheetContent {
+                body,
+                panel: View::new(
+                    Node::new(Role::Group, "分隔線細節面板").styled(Style::column().gap(12.)),
+                )
+                .children([
+                    theme.list_with_dividers(
+                        ListOptions {
+                            id: "divider-demo-sheet-list",
+                            name: "草稿細節",
+                            style: ListStyle::Baseline,
+                            mode: ListMode::Action,
+                            direction,
+                        },
+                        [
+                            item("divider-demo-sheet-item-a", "草稿名稱", ActivateSheet),
+                            item("divider-demo-sheet-item-b", "草稿位置", ActivateSheet),
+                        ],
+                        |id| {
+                            (id == "divider-demo-sheet-item-a")
+                                .then_some(("divider-demo-sheet-inset", DividerKind::Inset))
+                        },
+                    ),
+                    theme.decorative_divider_with_weight(
+                        "divider-demo-sheet-full",
+                        DividerLayout::Horizontal {
+                            kind: DividerKind::Full,
+                            direction,
+                        },
+                        DividerWeight::Regular,
+                    ),
+                    named_heading("divider-demo-sheet-unrelated-heading", "其他資料"),
+                    theme.text(
+                        "divider-demo-sheet-unrelated-copy",
+                        "此處內容與草稿設定無關。",
+                    ),
+                ]),
+                on_dismiss: Message::DividerDemo(DismissSheet),
+            },
+        );
+        View::new(
+            Node::new(Role::Window, "分隔線").id("surface-page").styled(
+                Style::column()
+                    .width(Length::Percent(1.))
+                    .height(Length::Percent(1.))
+                    .clip(true)
+                    .background(theme.colors.surface),
+            ),
+        )
+        .children([sheet])
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
+        serde_json::json!({
+            "sheet_open": self.sheet_open,
+            "related_activations": self.related_activations,
+            "sheet_activations": self.sheet_activations,
+            "outline_variant": theme.colors.outline_variant,
+        })
     }
 }

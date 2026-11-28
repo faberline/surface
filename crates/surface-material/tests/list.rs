@@ -7,8 +7,8 @@ use surface::{
 use surface_app::{AccessibilityActivationResult, Application, EditKey, Event, Runtime, View};
 use surface_material::{
     shape::{self, LayoutDirection},
-    typography, ListItem, ListLines, ListMode, ListOptions, ListStyle, MultiSelectListOptions,
-    Theme, VectorIcon,
+    typography, DividerKind, ListItem, ListLines, ListMode, ListOptions, ListStyle,
+    MultiSelectListOptions, Theme, VectorIcon,
 };
 
 #[derive(Clone)]
@@ -23,6 +23,7 @@ enum Message {
 struct App {
     mode: ListMode<'static>,
     checked: Option<BTreeSet<&'static str>>,
+    dividers: bool,
     style: ListStyle,
     rows: Vec<&'static str>,
     direction: LayoutDirection,
@@ -39,6 +40,7 @@ impl App {
             style,
             mode,
             checked: None,
+            dividers: false,
             rows: vec!["a", "b", "c"],
             direction: LayoutDirection::LeftToRight,
             scale: 1.,
@@ -136,16 +138,22 @@ impl Application for App {
                 items,
             )
         } else {
-            theme.list(
-                ListOptions {
-                    id: "list",
-                    name: "專案",
-                    style: self.style,
-                    mode: self.mode,
-                    direction: self.direction,
-                },
-                items,
-            )
+            let options = ListOptions {
+                id: "list",
+                name: "專案",
+                style: self.style,
+                mode: self.mode,
+                direction: self.direction,
+            };
+            if self.dividers {
+                theme.list_with_dividers(options, items, |id| match id {
+                    "a" => Some(("first-rule", DividerKind::Inset)),
+                    "c" => Some(("tail-rule", DividerKind::Full)),
+                    _ => None,
+                })
+            } else {
+                theme.list(options, items)
+            }
         };
         let boundary = |id| {
             View::new(
@@ -390,6 +398,43 @@ fn action_uses_one_named_button_and_keeps_gap_and_clipped_content_inert() {
     runtime.accessibility_activate(&press).unwrap();
     render(&mut runtime);
     assert_eq!(runtime.app().presses, ["a", "c"]);
+}
+
+#[test]
+fn decorative_divider_keeps_interactive_rows_in_one_named_list() {
+    let mut app = App::new(ListStyle::Baseline, ListMode::Action);
+    app.rows = vec!["a", "c"];
+    app.direction = LayoutDirection::RightToLeft;
+    app.dividers = true;
+    let mut runtime = runtime(app);
+    let first = bounds(&runtime, "a");
+    let rule = bounds(&runtime, "first-rule");
+    let last = bounds(&runtime, "c");
+    assert_eq!(rule.x, first.x);
+    assert_eq!(rule.width, first.width - 16.);
+    assert_eq!(rule.y, first.y + first.height);
+    assert_eq!(rule.height, 1.);
+    assert_eq!(last.y, rule.y + rule.height);
+    assert!(runtime.dom().by_id("tail-rule").is_none());
+
+    let frame = runtime.accessibility_frame().unwrap();
+    let list = id(&runtime, "list");
+    assert_eq!(frame.node(list).unwrap().node.name(), "專案");
+    for item in ["a", "c"] {
+        let row = node(&runtime, item).parent().unwrap();
+        assert_eq!(runtime.dom().get(row).unwrap().parent(), Some(list));
+    }
+    assert!(frame.node(id(&runtime, "first-rule")).is_none());
+
+    tap(&mut runtime, rule.x + 1., rule.y + 0.5);
+    assert!(runtime.app().presses.is_empty());
+    tab(&mut runtime, false, "before");
+    tab(&mut runtime, false, "a");
+    navigate(&mut runtime, EditKey::Down, "c");
+    assert!(runtime.dispatch(Event::Activate).unwrap());
+    render(&mut runtime);
+    assert_eq!(runtime.app().presses, ["c"]);
+    tab(&mut runtime, false, "after");
 }
 
 #[test]
