@@ -1,0 +1,20 @@
+{
+  "archive_download_url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15276258484/zip",
+  "created_at": "2026-11-28T18:50:30Z",
+  "digest": "sha256:a939e129cf543ec3eba63a3dd11d6bc293eee9038d8abb6333976fec80a5d51c",
+  "expired": false,
+  "expires_at": "2027-02-26T18:07:05Z",
+  "id": 15276258484,
+  "name": "surface-e2e-artifacts",
+  "node_id": "MDg6QXJ0aWZhY3QxNTI3NjI1ODQ4NA==",
+  "size_in_bytes": 80459556,
+  "updated_at": "2026-11-28T18:50:30Z",
+  "url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15276258484",
+  "workflow_run": {
+    "head_branch": "codex/md3-vertical-command-menu-v0175",
+    "head_repository_id": 1444489189,
+    "head_sha": "50340ea6a3eac988f6c2b0833cbcf3ce8e82f845",
+    "id": 46174087974,
+    "repository_id": 1444489189
+  }
+}

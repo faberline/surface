@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T18:07:00Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T18:07:00Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/50340ea6a3eac988f6c2b0833cbcf3ce8e82f845",
+  "message": "feat(material): add the expressive vertical command menu\n\nSupport grouped commands with measured rows, semantic scroll controls, and focusable disabled commands that do not activate or dismiss the menu.",
+  "node_id": "C_kwDOVhkn5doAKDUwMzQwZWE2YTNlYWM5ODhmNmMyYjA4MzNjYmNmM2NlOGU4MmY4NDU",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/84e4193e2ed5782779dc7e71b328edc47a02329a",
+      "sha": "84e4193e2ed5782779dc7e71b328edc47a02329a",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/84e4193e2ed5782779dc7e71b328edc47a02329a"
+    }
+  ],
+  "sha": "50340ea6a3eac988f6c2b0833cbcf3ce8e82f845",
+  "tree": {
+    "sha": "a47ceb4426cd8bc6eb02f1792748fdced9524793",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/a47ceb4426cd8bc6eb02f1792748fdced9524793"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/50340ea6a3eac988f6c2b0833cbcf3ce8e82f845",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "logs": {
+    "browser": "Chrome/158.0.8127.88",
+    "cases": {
+      "bridge-native": [
+        23,
+        92
+      ],
+      "bridge-native-compact": [
+        24,
+        93
+      ],
+      "bridge-web": [
+        24,
+        94
+      ],
+      "devtools-headless": [
+        3,
+        76
+      ],
+      "devtools-native": [
+        17,
+        192
+      ],
+      "ime": [
+        20,
+        77
+      ],
+      "material": [
+        371,
+        30597
+      ],
+      "smoke": [
+        19,
+        34
+      ]
+    },
+    "checks": 31255,
+    "rust_ignored": 20,
+    "rust_passed": 1584
+  },
+  "navigation": {
+    "adapter": {
+      "architecture": "swiftshader",
+      "isFallbackAdapter": true,
+      "vendor": "google"
+    },
+    "command_report_sha256": "0c59289713ba485bc6c7f456dc0b592b2d2c7bf7afc52fbdead1d44c40b2abc2",
+    "disabled_focus": true,
+    "pngs": {
+      "material-vertical-menu-dark-rtl.png": {
+        "group_rgb": [
+          99,
+          59,
+          72
+        ],
+        "sha256": "4ae0ad982161658ff7004d266b0bcf86896a16f52b98cde993fe2bc8297db776",
+        "size": [
+          640,
+          1048
+        ]
+      },
+      "material-vertical-menu-standard.png": {
+        "group_rgb": [
+          248,
+          242,
+          250
+        ],
+        "sha256": "8fb8e71f2a1d0e14238e3bc5da3207e5bc585c1813910184942d2b24d04f7fe5",
+        "size": [
+          1920,
+          2328
+        ]
+      },
+      "material-vertical-menu-vibrant.png": {
+        "group_rgb": [
+          255,
+          217,
+          227
+        ],
+        "sha256": "16708796413fb7672de547dde15a49ed470daa3d62db955aa5719597f1fb76ee",
+        "size": [
+          1920,
+          2328
+        ]
+      }
+    },
+    "pointer_command": {
+      "after_count": 2,
+      "before_count": 1,
+      "focus": "menu-demo-opener",
+      "last": "建立副本"
+    },
+    "scroll": [
+      0.0,
+      316.0
+    ],
+    "vertical_report_sha256": "093aad6ba89d2d889b26e36d66827aaa361fd948d81abad0c806c9a9be68f754"
+  },
+  "scope": "original ZIP verified at collection; ZIP omitted from portable subset",
+  "zip_sha256": "sha256:3ea41be310df26cbc86c334b658209654599fbd9d7fd71657e009e63ce6c57d9"
+}

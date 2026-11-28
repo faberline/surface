@@ -1,0 +1,1 @@
+q75 original attempt collector. Requires Python 3.12 and Pillow. Original ZIP digest and size are checked at collection; ZIP is omitted from the sealed portable package. Offline verification rechecks retained files, logs, typed reports, and three decoded PNGs. Disabled row evidence is trusted keyboard Enter/Space rejection; it is not a physical click assertion.
