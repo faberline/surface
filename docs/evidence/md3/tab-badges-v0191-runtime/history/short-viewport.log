@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/tmp/surface-md3-v0191-tabs-native.EESSaMsX/tabs_native.py", line 551, in <module>
+    main()
+  File "/tmp/surface-md3-v0191-tabs-native.EESSaMsX/tabs_native.py", line 527, in main
+    name: run_profile(config, name, repeat, folder)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/surface-md3-v0191-tabs-native.EESSaMsX/tabs_native.py", line 281, in run_profile
+    "all": badge_pixels(
+           ^^^^^^^^^^^^^
+  File "/tmp/surface-md3-v0191-tabs-native.EESSaMsX/tabs_native.py", line 165, in badge_pixels
+    owner = bounds(frame, owner_id)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/surface-md3-v0191-tabs-native.EESSaMsX/tabs_native.py", line 111, in bounds
+    require(rect["x"] >= -0.5 and rect["y"] >= -0.5
+  File "/private/tmp/surface-md3-v0191-tabs-native.EESSaMsX/gallery_transport.py", line 20, in require
+    raise RuntimeError(message)
+RuntimeError: tabs-demo-all is outside viewport: {'x': 208.0, 'y': 528.0, 'width': 96.0, 'height': 176.0}

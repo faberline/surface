@@ -1,0 +1,12 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0191-tab-badges-browser.5IHwK8G0/run.K2zpiDX1/guards/chrome)
+  [M286] fixed M3 tabs, linked AX panels, keyboard and both palettes
+  [M287] automatic activation, measured motion, Reduce Motion and press paint
+  [M288] scrollable LTR and RTL strip, wheel, touch and 200 percent focus reveal
+  [M289] restore Gallery focus when closing the tabs demonstration
+  [M399] optional Tab dot and count paint with one name and controlled keyboard selection
+case material ... FAILED after 7.7s: Chrome AX lacks tab named 最新活動
+  last step: M399
+
+e2e result: 0 passed; 1 failed; 408 checks; artifacts in /private/tmp/surface-md3-v0191-tab-badges-browser.5IHwK8G0/run.K2zpiDX1/artifacts
+no case passed

@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0191-tab-badges-integrated.h5JjmryW/build-r6/native/SHA256SUMS",
+  "binary_sha256": "0bbe28dcd09b6530d2691cea5da5a0369871b796812ce2369a2115d92012bb25",
+  "source": "/private/tmp/surface-md3-v0191-tab-badges-integrated.h5JjmryW/surface",
+  "source_commit": "7b95f28cf8a54934a080e0856e137bed9ed8a6c3",
+  "source_files": 719,
+  "source_tree": "bee8a9c84710ca1353c5e6fbb587885e61f16e95"
+}
