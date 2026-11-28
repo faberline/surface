@@ -1,0 +1,91 @@
+{
+  "files": 130,
+  "summary": {
+    "source_files": 722,
+    "build": {
+      "workspace_check": {
+        "passed": 1665,
+        "ignored": 20,
+        "sha256": "0e8df588aa561be9f0340648f3f871830a898967dfd287bee0d8fe52cea0a061"
+      },
+      "metal": {
+        "offscreen.log": {
+          "passed": 16,
+          "ignored": 0,
+          "sha256": "0c27eee72aba05bb3b3eeb9297c7474f91c915b4d8f40c8e41263f0cc5e13ad1"
+        },
+        "text-selection.log": {
+          "passed": 2,
+          "ignored": 0,
+          "sha256": "b8bab6f48e80cd150d2d15968794ee839e233cbb51413f2f0f53bad55278c85f"
+        }
+      },
+      "stock_files": 5,
+      "gpu_files": 23,
+      "build_logs": [
+        {
+          "name": "check.log",
+          "sha256": "0e8df588aa561be9f0340648f3f871830a898967dfd287bee0d8fe52cea0a061"
+        },
+        {
+          "name": "native.log",
+          "sha256": "9597520363c1653ea3c98942db1a65ed6f25acf4a276e01bc8836b25865bb761"
+        },
+        {
+          "name": "web.log",
+          "sha256": "e7642485c1abb339b18378c1462dc20b3f8df42d0deca87dc2d1269d209e2684"
+        }
+      ]
+    },
+    "native": {
+      "runs": 4,
+      "profiles": 2,
+      "screenshots": 8,
+      "visible_windows": 0,
+      "transports": [
+        "Page.screenshot",
+        "CLI",
+        "MCP"
+      ],
+      "scope": "headless Tab/Enter, badge text, owner name/focus/geometry, PNG parity",
+      "limits": [
+        "No spoken VoiceOver proof",
+        "No physical touch proof"
+      ]
+    },
+    "browser": {
+      "material_steps": 405,
+      "checks": 34315,
+      "browser": "Chrome/158.0.8127.37",
+      "badge_label": {
+        "report_sha256": "d7f8c2c50fc02f14315d665924db4b508c18edc1b3adf0aa622edca2bc2eee5c",
+        "frames": {
+          "light": {
+            "sha256": "66ce9e522e80497052f470d6c9dafcc598c0ff2621c85352e0c1e7ff7b8b7882",
+            "fill_pixels": 1805,
+            "ink_pixels": 175
+          },
+          "compact": {
+            "sha256": "661bd1fbdec92f107049a5bffd71ef95902ed278a94e5b771a7a871f954e8c30",
+            "fill_pixels": 7779,
+            "ink_pixels": 1075
+          },
+          "forced": {
+            "sha256": "d37989e9fd9963fa021091fb09ca62e40bf69580deca4bbbf362f84b46ddd5b7",
+            "fill_pixels": 7745,
+            "ink_pixels": 1067
+          },
+          "restored": {
+            "sha256": "661bd1fbdec92f107049a5bffd71ef95902ed278a94e5b771a7a871f954e8c30",
+            "fill_pixels": 7779,
+            "ink_pixels": 1075
+          }
+        }
+      },
+      "chrome_samples": 5072,
+      "headless_cleanup": "passed",
+      "full_suite_receipt_sha256": "149390316739f27a7e6dd905b1bb5ab0a51647492ebdc6f1ce72e59e9996dad4"
+    },
+    "compiled_binaries_included": false
+  }
+}

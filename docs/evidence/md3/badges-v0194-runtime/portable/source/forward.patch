@@ -1,0 +1,487 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 292b6751d65c806b75983c4b8ecbad169167284c..99947bc1371fdef853acf3eb753976deb36907a9 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.93"
++version = "0.1.94"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 904dde9b1ce758d0a38cfec87860fd1b65b44881..5eb375a244ec1e22a5075ffab0f50e0312f2b3ae 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.93"
++version = "0.1.94"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/badge.rs b/crates/surface-material/src/badge.rs
+index 6303c3ab8234a7ddbe5fac046bf7f8e8d641fdb2..2aa5977b1a6fd331dfed71dc6c62031791abbbcd 100644
+--- a/crates/surface-material/src/badge.rs
++++ b/crates/surface-material/src/badge.rs
+@@ -4,6 +4,7 @@
+ //! overlaps use the BadgedBox placement at the same revision.
+ //! <https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Badge.kt>
+ use std::borrow::Cow;
++use unicode_segmentation::UnicodeSegmentation;
+ 
+ use crate::{shape, shape::LayoutDirection, typography, BadgeMotion, Theme};
+ use surface::{
+@@ -86,6 +87,23 @@ pub struct BadgedAnchorOptions {
+ }
+ 
+ impl<'a> BadgeContent<'a> {
++    /// Create a Material-conformant label with at most four visible graphemes.
++    ///
++    /// The first line is trimmed before it is limited. A blank label becomes
++    /// a dot. This returns a borrowed prefix, so the input must stay alive for
++    /// as long as the badge. `Label` remains available for callers that need
++    /// the legacy, unrestricted label behavior.
++    pub fn localized_label(label: &'a str) -> Self {
++        let Some(line) = first_line(label) else {
++            return Self::Dot;
++        };
++        let end = line
++            .grapheme_indices(true)
++            .nth(4)
++            .map_or(line.len(), |(index, _)| index);
++        Self::Label(&line[..end])
++    }
++
+     pub(crate) fn label(self) -> Option<Cow<'a, str>> {
+         match self {
+             Self::Hidden | Self::Dot => None,
+diff --git a/crates/surface-material/tests/badged_anchor.rs b/crates/surface-material/tests/badged_anchor.rs
+index 32af22d6e8528449196f65c58e2efdc720d6adc2..6d72eedd76e4f8c5b86d0c6bc13e41f521dd6959 100644
+--- a/crates/surface-material/tests/badged_anchor.rs
++++ b/crates/surface-material/tests/badged_anchor.rs
+@@ -165,6 +165,53 @@ fn larger_localized_badge_text_stays_inside_the_face() {
+         && clip.y <= rect.y && clip.y + clip.height >= rect.y + rect.height)));
+ }
+ 
++#[test]
++fn localized_label_limits_four_extended_graphemes_and_keeps_first_line() {
++    assert_eq!(
++        BadgeContent::localized_label("通知更新中\nmore"),
++        BadgeContent::Label("通知更新")
++    );
++    assert_eq!(
++        BadgeContent::localized_label("e\u{301}abcd"),
++        BadgeContent::Label("e\u{301}abc")
++    );
++    assert_eq!(
++        BadgeContent::localized_label("👨‍👩‍👧‍👦abcd"),
++        BadgeContent::Label("👨‍👩‍👧‍👦abc")
++    );
++    assert_eq!(
++        BadgeContent::localized_label("abcde"),
++        BadgeContent::Label("abcd")
++    );
++    assert_eq!(BadgeContent::localized_label(" \n\t"), BadgeContent::Dot);
++    assert_eq!(
++        BadgeContent::localized_label("999+"),
++        BadgeContent::Label("999+")
++    );
++}
++
++#[test]
++fn localized_label_applies_four_graphemes_but_keeps_the_full_owner_name() {
++    let mut fonts = TextSystem::default();
++    let mut app = runtime(BadgedAnchorOptions::default());
++    app.apply(Message::Change(
++        BadgeContent::localized_label("通知更新中"),
++        1.,
++    ))
++    .unwrap();
++    let display = app.render(280., 240., &mut fonts).unwrap();
++
++    assert!(display.ops.iter().any(|op| matches!(op,
++        PaintOp::StyledText { text, .. } if text == "通知更新"
++    )));
++    let frame = app.accessibility_frame().unwrap();
++    let inbox = app.dom().by_id("inbox").unwrap();
++    assert_eq!(
++        frame.node(inbox).unwrap().node.name(),
++        "收件匣，1234 封未讀訊息"
++    );
++}
++
+ #[test]
+ fn anchored_badge_is_decorative_and_keeps_the_same_anchor_focus_and_action() {
+     let mut app = runtime(BadgedAnchorOptions::default());
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index 613d3f221eea60f5465a7e8ab58e2c0d7edae72f..28d5b72c29f6bc69a27bb28e41dd42371497bfd3 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -205,7 +205,7 @@ pub const STEPS: &[&str] = &[
+     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+-    "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404",
++    "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -367,7 +367,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_tooltip::run_motion(env, chrome, &url).await?;
+     material_tabs::run_badges(env, chrome, &url).await?;
+     material_badge_motion::run(env, chrome, &url).await?;
+-    material_tabs::run_page_swipe(env, chrome, &url).await
++    material_tabs::run_page_swipe(env, chrome, &url).await?;
++    material_badge::run_short_labels(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -656,6 +657,7 @@ mod tests {
+                 super::material_tabs::BADGE_STEPS.as_slice(),
+                 super::material_badge_motion::STEPS.as_slice(),
+                 super::material_tabs::SWIPE_STEPS.as_slice(),
++                super::material_badge::SHORT_LABEL_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_badge.rs b/e2e/src/material_badge.rs
+index 2da66168f133d9fa10bb2c0c5a653a54e925f428..701c4dda0a4c630315c02cb7e46de21d4004b2ca 100644
+--- a/e2e/src/material_badge.rs
++++ b/e2e/src/material_badge.rs
+@@ -765,3 +765,166 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     }
+     result
+ }
++
++pub(super) const SHORT_LABEL_STEPS: [&str; 2] = ["M405", "M406"];
++const SHORT_LABEL: &str = "本週新訊";
++const FULL_NOTICE: &str = "收件匣，本週新訊與提醒";
++
++async fn short_face(tab: &Tab) -> Result<Rect> {
++    let export = tab.eval_json("window.gallery.export_dom()").await?;
++    let dom = export["dom"]["nodes"].as_array().context("Badge DOM")?;
++    let matched: Vec<_> = dom
++        .iter()
++        .enumerate()
++        .filter(|(_, node)| node["text"] == SHORT_LABEL)
++        .collect();
++    check_eq!(
++        matched.len(),
++        1,
++        "the Badge paints exactly one four-character label"
++    );
++    check!(
++        dom.iter().all(|node| node["text"] != "本週新訊與提醒"),
++        "the full unread status is not authored as visible label text"
++    );
++    let index = matched.first().context("visible short Badge label")?.0;
++    let b = &export["layout"]["nodes"][index]["bounds"];
++    let [canvas_x, canvas_y, _, _] = tab.canvas_box().await?;
++    let num = |key: &str| b[key].as_f64().with_context(|| format!("badge {key}"));
++    Ok(Rect {
++        x: num("x")? + canvas_x,
++        y: num("y")? + canvas_y,
++        width: num("width")?,
++        height: num("height")?,
++    })
++}
++
++async fn short_label_paint(env: &Env, tab: &Tab, profile: &str) -> Result<Value> {
++    reveal(tab, PREVIEW).await?;
++    tab.settle().await?;
++    let owner = Rect::from_point(&point(tab, INBOX).await?);
++    let rect = short_face(tab).await?;
++    check!(
++        rect.width > 16. && rect.height >= 15.,
++        "the large Badge expands in width"
++    );
++    let (fill, ink) = colors(tab).await?;
++    let filename = format!("material-badge-short-label-{profile}.png");
++    let image = screenshot(env, tab, &filename).await?;
++    let fill_paint = image.scan(rect, fill, None);
++    let edge = rect.height / 2.;
++    let ink_probe = Rect {
++        x: rect.x + edge,
++        y: rect.y + 1.,
++        width: rect.width - 2. * edge,
++        height: rect.height - 2.,
++    };
++    check!(
++        ink_probe.width > 0. && ink_probe.height > 0.,
++        "the Badge has a text area"
++    );
++    let ink_paint = image.scan(ink_probe, ink, None);
++    let rtl = state(tab).await?["badges"]["rtl"] == true;
++    let midpoint = owner.x + owner.width / 2.;
++    check!(
++        if rtl {
++            rect.x < midpoint
++        } else {
++            rect.right() > midpoint
++        },
++        "the rendered label extends toward logical end"
++    );
++    check!(
++        fill_paint.pixels > 48,
++        "the four-character Badge background paints"
++    );
++    check!(
++        ink_paint.pixels > 12,
++        "the four-character Badge has visible text"
++    );
++    let tree = super::material_time_input::ax_tree(tab).await?;
++    super::material_time_input::ax(&tree, "button", FULL_NOTICE)?;
++    check!(
++        tree.iter()
++            .all(|node| node["ignored"] == true || node["name"]["value"] != SHORT_LABEL),
++        "only the owner exposes the status"
++    );
++    Ok(json!({
++        "file": filename,
++        "fill": fill,
++        "ink": ink,
++        "fill_pixels": fill_paint.pixels,
++        "ink_pixels": ink_paint.pixels,
++        "face": [rect.x, rect.y, rect.width, rect.height],
++        "ink_probe": [ink_probe.x, ink_probe.y, ink_probe.width, ink_probe.height],
++        "rtl": rtl,
++        "viewport": [tab.eval("innerWidth").await?, tab.eval("innerHeight").await?],
++        "device_pixel_ratio": tab.eval("devicePixelRatio").await?,
++        "owner": [owner.x, owner.y, owner.width, owner.height],
++        "accessible_name": FULL_NOTICE,
++        "label": SHORT_LABEL,
++    }))
++}
++
++pub(super) async fn run_short_labels(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 1444, 2.).await?;
++    tab.goto(url).await?;
++    crate::smoke::ready(&tab, "gallery").await?;
++    step(
++        SHORT_LABEL_STEPS[0],
++        "four visible CJK characters preserve the full owner status",
++    );
++    visible_click(&tab, "section-3").await?;
++    until(&tab, "s.section === 3 && !s.dark").await?;
++    kind(&tab, "material-label").await?;
++    let light = short_label_paint(env, &tab, "light").await?;
++    super::material_time_input::focus_projected(&tab, INBOX).await?;
++    tab.press("Enter").await?;
++    ready(&tab, "badge.kind === 'hidden'").await?;
++    super::material_time_input::focused(&tab, INBOX).await?;
++    let tree = super::material_time_input::ax_tree(&tab).await?;
++    super::material_time_input::ax(&tree, "button", "收件匣")?;
++
++    step(
++        SHORT_LABEL_STEPS[1],
++        "compact dark RTL short Badge uses the actual forced Canvas color pair",
++    );
++    super::material_time_input::activate(&tab, "theme").await?;
++    until(&tab, "s.dark").await?;
++    kind(&tab, "material-label").await?;
++    visible_click(&tab, "badge-direction").await?;
++    visible_click(&tab, "badge-scale").await?;
++    ready(&tab, "badge.rtl && badge.text_scale === 2").await?;
++    super::material_time_input::resize(&tab, 320, 800).await?;
++    let compact = short_label_paint(env, &tab, "dark-rtl-200").await?;
++    super::material_web_contrast::media(&tab, true, false).await?;
++    let forced_state = super::material_web_contrast::contrast(&tab, "forced").await?;
++    let css = super::material_web_contrast::palette(&tab, &forced_state).await?;
++    let forced = short_label_paint(env, &tab, "forced-rtl-200").await?;
++    check_eq!(
++        forced["fill"],
++        json!(opaque_rgb(&css["pairs"]["canvas"]["foreground"])?),
++        "badge background uses system CanvasText"
++    );
++    check_eq!(
++        forced["ink"],
++        json!(opaque_rgb(&css["pairs"]["canvas"]["background"])?),
++        "badge text uses system Canvas"
++    );
++    super::material_web_contrast::media(&tab, false, false).await?;
++    super::material_web_contrast::contrast(&tab, "normal").await?;
++    let restored = short_label_paint(env, &tab, "restored-rtl-200").await?;
++    check_eq!(restored["fill"], compact["fill"], "restores authored fill");
++    check_eq!(restored["ink"], compact["ink"], "restores authored ink");
++    let errors = tab.errors();
++    check!(errors.is_empty(), "no page errors");
++    env.write_json(
++        "browser-material-badge-short-label.json",
++        &json!({
++            "browser": chrome.version, "steps": SHORT_LABEL_STEPS, "errors": errors,
++            "light": light, "compact": compact, "forced": forced, "restored": restored,
++            "owner_focus_restored": true, "system_canvas": css["pairs"]["canvas"],
++        }),
++    )?;
++    Ok(())
++}
+diff --git a/examples/material-gallery/src/badge_demo.rs b/examples/material-gallery/src/badge_demo.rs
+index 255ac455fbc0c160f6f81b812703337df42fe149..fc869ddcb6ebff094d6afcb7c00f923035112be3 100644
+--- a/examples/material-gallery/src/badge_demo.rs
++++ b/examples/material-gallery/src/badge_demo.rs
+@@ -10,6 +10,7 @@ use crate::{rail_icons::Destination, Message};
+ pub(crate) const SECTION: usize = 3;
+ const INBOX: &str = "badge-inbox";
+ const SCROLL_OWNER: &str = "badge-scroll-owner";
++const SHORT_LABEL_STATUS: &str = "本週新訊與提醒";
+ 
+ #[derive(Clone, Copy, Default)]
+ pub enum BadgeMode {
+@@ -18,6 +19,7 @@ pub enum BadgeMode {
+     Dot,
+     Count,
+     Label,
++    MaterialLabel,
+ }
+ 
+ impl BadgeMode {
+@@ -28,6 +30,7 @@ impl BadgeMode {
+             Self::Dot => "dot",
+             Self::Count => "count",
+             Self::Label => "label",
++            Self::MaterialLabel => "material-label",
+         }
+     }
+ 
+@@ -37,6 +40,7 @@ impl BadgeMode {
+             Self::Dot => BadgeContent::Dot,
+             Self::Count => BadgeContent::Count(count),
+             Self::Label => BadgeContent::Label("新"),
++            Self::MaterialLabel => BadgeContent::localized_label(SHORT_LABEL_STATUS),
+         }
+     }
+ }
+@@ -99,6 +103,9 @@ impl BadgeDemo {
+                 self.count = self.count.saturating_add(1);
+                 self.presses = self.presses.saturating_add(1);
+                 self.selected = !self.selected;
++                if matches!(self.mode, BadgeMode::MaterialLabel) {
++                    self.mode = BadgeMode::Hidden;
++                }
+             }
+             BadgeEvent::PressScrollOwner => {
+                 self.scroll_presses = self.scroll_presses.saturating_add(1);
+@@ -249,6 +256,7 @@ impl BadgeDemo {
+             BadgeMode::Hidden => "收件匣".to_owned(),
+             BadgeMode::Dot | BadgeMode::Label => "收件匣，有新訊息".to_owned(),
+             BadgeMode::Count => format!("收件匣，{} 則未讀", self.count),
++            BadgeMode::MaterialLabel => format!("收件匣，{SHORT_LABEL_STATUS}"),
+         };
+         let button = theme
+             .icon_button(
+@@ -433,6 +441,11 @@ impl BadgeDemo {
+                 self.inbox(theme),
+                 self.navigation(theme),
+                 self.scroll_fixture(theme),
++                change(
++                    "badge-show-material-label",
++                    "四字標籤",
++                    BadgeEvent::Show(BadgeMode::MaterialLabel),
++                ),
+             ],
+         )
+     }

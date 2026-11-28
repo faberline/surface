@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0194-badge-label-integrated.mUfSjuod/build-r5/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0194-badge-label-integrated.mUfSjuod/build-r5",
+  "build_sha256": "7c2a1e2aabce68f498622144b501fe40eb70cc5789a1f60ff0faaeee849ad888",
+  "runner": "/private/tmp/surface-md3-v0194-badge-label-integrated.mUfSjuod/build-r5/stock/debug/surface-e2e",
+  "runner_sha256": "cbf208f1d9da91090e34c2539522d3f8965dee2ecb281be9bae0f06ec01f3b2d",
+  "source": "/private/tmp/surface-md3-v0194-badge-label-integrated.mUfSjuod/surface",
+  "source_commit": "eaf516d3c2650002b1bb978824b3abab3228cdf0",
+  "source_files": 722,
+  "source_manifest": "/private/tmp/surface-md3-v0194-badge-label-integrated.mUfSjuod/source-q94-r5.sha256",
+  "source_sha256": "e183e212bfad602c96d49b2526886c8d026d6d53fbff9fd86b9d2fa36dd3b8ff",
+  "source_tree": "406466951d90c09eb1f7ceaaa6fb4027ab8cefb4",
+  "web_root": "/private/tmp/surface-md3-v0194-badge-label-integrated.mUfSjuod/build-r5/stock/web/release"
+}
