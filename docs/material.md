@@ -147,6 +147,7 @@ does not change application state.
 | `button_group` | Standard and Connected press groups with one row, five sizes, round or square shapes, and controlled selection |
 | `split_button` | Independent leading action and trailing disclosure with five sizes, four appearances, and an optional command menu |
 | `command_menu` | Baseline M3 commands anchored to a caller's button, with grouped rows, keyboard focus, and scrolling |
+| `vertical_choice_menu` | Expressive Standard and Vibrant menus with named single-choice or multiple-choice groups |
 | `fab` | Small, regular and large; surface, primary, secondary and tertiary containers; disabled state; no elevation or ripple yet |
 | `expressive_fab` | Square icon action in three sizes with six palettes, lowered elevation, an exterior focus ring, and a clipped press ripple |
 | `extended_fab` | One named action with an optional icon, three sizes, six palettes, and scroll-driven expansion |
@@ -1975,6 +1976,27 @@ Open **直向分組選單** in the Gallery's **浮層** tab. Use **鮮明** to c
 the palette and **多區塊** to switch between layouts.
 [Google Menu specifications](https://m3.material.io/components/menus/specs) ·
 [Pinned Compose menu defaults](https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MenuDefaults.kt)
+
+### Selection in vertical Expressive menus
+
+Use `Theme::vertical_choice_menu` to add checked states to an anchored
+menu. Pass up to three `VerticalChoiceMenuGroup` values. Give each group a
+stable ID and a visible name. Use `VerticalMenuSelection::Commands` for
+ordinary actions. For `Single`, pass the stable ID of the selected row or
+`None`. For `Multiple`, pass the stable IDs of the checked rows.
+
+Keep the selection in application state. On an accepted single choice,
+store its ID as the group's selection. Invoking the current selection
+leaves it selected and sends no action. On a multiple choice, toggle that
+row's checked state and keep the menu open. Arrow keys change focus.
+Activation changes selection. Disabled choices keep their checked state
+and cannot send actions.
+
+Selected choices use a different shape and color and show a checkmark.
+Single choices expose a radio menu item with its checked state. Multiple
+choices expose a checkbox menu item. The checkmark has no separate action.
+Open **選取清單選項** in the Gallery's **浮層** tab to try both group types.
+[Material 3 Menu guidelines](https://m3.material.io/components/menus/guidelines)
 
 ## Dividers
 

@@ -1,4 +1,4 @@
-//! Grouped Expressive vertical commands.
+//! Grouped Expressive vertical commands and choices.
 //!
 //! Google M3 Menus Specs and Guidelines define the two color mappings and
 //! continuous scrolling layout. Geometry follows AndroidX SegmentedMenuTokens
@@ -17,7 +17,7 @@ use super::{
 use crate::{
     menu_layout::{place_menu, MenuAnchor, MenuLayout, MIN_ITEM_HEIGHT},
     shape::{self, LayoutDirection},
-    typography, Elevation, Theme,
+    typography, Elevation, Theme, VectorIcon,
 };
 
 const GROUP_GAP: f32 = 2.;
@@ -45,6 +45,50 @@ pub struct VerticalCommandMenuGroup<'a, M> {
     pub id: &'a str,
     pub label: Option<&'a str>,
     pub items: Vec<CommandMenuItem<'a, M>>,
+}
+
+/// The choice state of one vertical menu group, supplied by the caller.
+#[derive(Clone, Copy, Debug, Default)]
+pub enum VerticalMenuSelection<'a> {
+    #[default]
+    Commands,
+    /// At most one checked item. Pressing it again sends no change.
+    Single { selected_id: Option<&'a str> },
+    /// Independent choices. The menu stays open while the caller keeps it open.
+    Multiple { checked_ids: &'a [&'a str] },
+}
+
+/// A named group of commands or checkable items. Each item's message is
+/// delivered to the caller, which owns its values and any decision to close.
+pub struct VerticalChoiceMenuGroup<'a, M> {
+    pub id: &'a str,
+    pub label: &'a str,
+    pub mode: VerticalMenuSelection<'a>,
+    pub items: Vec<CommandMenuItem<'a, M>>,
+}
+
+struct MenuGroup<'a, M> {
+    id: &'a str,
+    label: Option<&'a str>,
+    mode: VerticalMenuSelection<'a>,
+    items: Vec<CommandMenuItem<'a, M>>,
+}
+
+#[derive(Clone, Copy)]
+enum RowMode {
+    Command,
+    Radio(bool),
+    Checkbox(bool),
+}
+
+impl VerticalMenuSelection<'_> {
+    fn row(self, id: &str) -> RowMode {
+        match self {
+            Self::Commands => RowMode::Command,
+            Self::Single { selected_id } => RowMode::Radio(selected_id == Some(id)),
+            Self::Multiple { checked_ids } => RowMode::Checkbox(checked_ids.contains(&id)),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -87,6 +131,8 @@ struct MenuColors {
     icon: Color,
     layer: Color,
     thumb: Color,
+    selected: (Color, Color),
+    disabled_selected: Option<(Color, Color)>,
 }
 
 #[derive(Clone, Copy)]
@@ -113,6 +159,65 @@ impl Theme {
         on_dismiss: M,
         measurement: &CommandMenuMeasurement,
     ) -> View<M> {
+        self.vertical_menu(
+            options,
+            palette,
+            trigger,
+            groups.into_iter().map(|group| MenuGroup {
+                id: group.id,
+                label: group.label,
+                mode: VerticalMenuSelection::Commands,
+                items: group.items,
+            }),
+            on_dismiss,
+            measurement,
+        )
+    }
+
+    /// Build an anchored Expressive menu from up to three nonempty groups.
+    /// Give each checkable group a nonblank localized label. Use distinct
+    /// stable IDs for groups and items.
+    ///
+    /// Unchecked single choices and enabled multiple choices send the item's
+    /// message through the normal menu action. Pressing the checked single
+    /// choice sends no message. The caller supplies the committed values and
+    /// decides whether an accepted action closes the menu.
+    ///
+    /// Checkable rows reserve a logical leading slot. A check replaces any
+    /// leading icon while the item is selected.
+    pub fn vertical_choice_menu<'a, M: 'a>(
+        &self,
+        options: CommandMenuOptions<'_>,
+        palette: VerticalMenuPalette,
+        trigger: View<M>,
+        groups: impl IntoIterator<Item = VerticalChoiceMenuGroup<'a, M>>,
+        on_dismiss: M,
+        measurement: &CommandMenuMeasurement,
+    ) -> View<M> {
+        self.vertical_menu(
+            options,
+            palette,
+            trigger,
+            groups.into_iter().map(|group| MenuGroup {
+                id: group.id,
+                label: Some(group.label),
+                mode: group.mode,
+                items: group.items,
+            }),
+            on_dismiss,
+            measurement,
+        )
+    }
+
+    fn vertical_menu<'a, M: 'a>(
+        &self,
+        options: CommandMenuOptions<'_>,
+        palette: VerticalMenuPalette,
+        trigger: View<M>,
+        groups: impl IntoIterator<Item = MenuGroup<'a, M>>,
+        on_dismiss: M,
+        measurement: &CommandMenuMeasurement,
+    ) -> View<M> {
         let scope = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{}-scope", options.id))
@@ -126,7 +231,12 @@ impl Theme {
             .filter(|group| !group.items.is_empty())
             .take(4)
             .collect();
-        if !(1..=3).contains(&groups.len()) {
+        if !(1..=3).contains(&groups.len())
+            || groups.iter().any(|group| {
+                !matches!(group.mode, VerticalMenuSelection::Commands)
+                    && group_label(group.label).is_none()
+            })
+        {
             return scope.children([trigger.menu_expanded(false)]);
         }
         let minimum = groups
@@ -154,6 +264,14 @@ impl Theme {
                 icon: self.colors.on_surface_variant,
                 layer: self.colors.on_surface,
                 thumb: self.colors.outline,
+                selected: (
+                    self.colors.tertiary_container,
+                    self.colors.on_tertiary_container,
+                ),
+                disabled_selected: Some((
+                    disabled_color(self.colors.tertiary_container),
+                    disabled_color(self.colors.on_tertiary_container),
+                )),
             },
             VerticalMenuPalette::Vibrant => MenuColors {
                 surface: self.colors.tertiary_container,
@@ -161,6 +279,10 @@ impl Theme {
                 icon: self.colors.on_tertiary_container,
                 layer: self.colors.on_tertiary_container,
                 thumb: self.colors.on_tertiary_container,
+                selected: (self.colors.tertiary, self.colors.on_tertiary),
+                // The Vibrant tokens give disabled ink opacity but no
+                // distinct disabled selected surface or ink role.
+                disabled_selected: None,
             },
         };
         let panel = self.vertical_menu_panel(&options, placement, groups, colors);
@@ -176,7 +298,7 @@ impl Theme {
         &self,
         options: &CommandMenuOptions<'_>,
         placement: VerticalPlacement,
-        groups: Vec<VerticalCommandMenuGroup<'_, M>>,
+        groups: Vec<MenuGroup<'_, M>>,
         colors: MenuColors,
     ) -> View<M> {
         let count = groups.len();
@@ -253,7 +375,7 @@ impl Theme {
 
     fn vertical_menu_group<M>(
         &self,
-        group: VerticalCommandMenuGroup<'_, M>,
+        group: MenuGroup<'_, M>,
         index: usize,
         count: usize,
         separated: bool,
@@ -289,9 +411,11 @@ impl Theme {
             .without_interaction(None)
         });
         let length = group.items.len();
+        let mode = group.mode;
         View::new(owner).children(heading.into_iter().chain(
             group.items.into_iter().enumerate().map(|(position, item)| {
-                self.vertical_menu_item(item, position, length, direction, colors)
+                let row = mode.row(item.id);
+                self.vertical_menu_item(item, row, position, length, direction, colors)
             }),
         ))
     }
@@ -299,19 +423,32 @@ impl Theme {
     fn vertical_menu_item<M>(
         &self,
         item: CommandMenuItem<'_, M>,
+        mode: RowMode,
         position: usize,
         count: usize,
         direction: LayoutDirection,
         colors: MenuColors,
     ) -> View<M> {
-        let corners = if count == 1 {
+        let checkable = !matches!(mode, RowMode::Command);
+        let checked = matches!(mode, RowMode::Radio(true) | RowMode::Checkbox(true));
+        let corners = if checked {
+            shape::MEDIUM
+        } else if count == 1 {
             shape::EXTRA_SMALL
         } else {
             position_corners(position, count, 12., 4.)
         };
-        let (label_ink, icon_ink) = if item.disabled {
-            let Color(r, g, b, _) = colors.label;
-            let ink = Color(r, g, b, 97);
+        let selected_colors = if checked && !item.disabled {
+            Some(colors.selected)
+        } else if checked {
+            colors.disabled_selected
+        } else {
+            None
+        };
+        let (label_ink, icon_ink) = if let Some((_, ink)) = selected_colors {
+            (ink, ink)
+        } else if item.disabled {
+            let ink = disabled_color(colors.label);
             (ink, ink)
         } else {
             (colors.label, colors.icon)
@@ -325,13 +462,26 @@ impl Theme {
                 .styled(
                     Style::column()
                         .grow(1.)
-                        .with_text_style(typography::BODY_LARGE)
+                        .with_text_style(if checkable {
+                            typography::LABEL_LARGE
+                        } else {
+                            typography::BODY_LARGE
+                        })
                         .foreground(label_ink),
                 ),
         );
-        let leading = item
-            .leading_icon
-            .map(|icon| icon_view(format!("{}-leading", item.id), icon, icon_ink, ICON_SIZE));
+        let leading_id = || format!("{}-leading", item.id);
+        let leading = if checkable {
+            Some(choice_leading(
+                leading_id(),
+                item.leading_icon,
+                checked,
+                icon_ink,
+            ))
+        } else {
+            item.leading_icon
+                .map(|icon| icon_view(leading_id(), icon, icon_ink, ICON_SIZE))
+        };
         let trailing = item
             .trailing_icon
             .map(|icon| icon_view(format!("{}-trailing", item.id), icon, icon_ink, ICON_SIZE));
@@ -359,27 +509,69 @@ impl Theme {
                 Node::new(Role::Group, "").styled(Style::row().width(Length::Px(FACE_PADDING))),
             )
         };
-        let face = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-face", item.id))
-                .styled(face),
-        )
-        .children([side(), interior, side()])
-        .without_interaction(None);
+        if let Some((surface, ink)) = selected_colors {
+            face = face.background(surface).state_layer(ink);
+        }
+        let mut face = Node::new(Role::Group, "")
+            .id(format!("{}-face", item.id))
+            .styled(face);
+        if checked {
+            face = face.state_layer_alphas(20, 26, 26);
+        }
+        let face = View::new(face)
+            .children([side(), interior, side()])
+            .without_interaction(None);
         let mut owner = Style::column().justify(Align::Center).corners(corners);
         owner.min_height = MIN_ITEM_HEIGHT;
-        let view = View::new(
-            Node::new(Role::MenuItem, item.label)
-                .id(item.id)
-                .disabled(item.disabled)
-                .focus_color(self.colors.secondary)
-                .focus_outline_width(3.)
-                .styled(owner),
-        )
-        .children([face])
-        .accessibility_scroll_into_view();
-        bind_command_item(view, item.disabled, item.on_press)
+        let node = Node::new(Role::MenuItem, item.label)
+            .id(item.id)
+            .disabled(item.disabled)
+            .focus_color(self.colors.secondary)
+            .focus_outline_width(3.)
+            .styled(owner);
+        let node = match mode {
+            RowMode::Command => node,
+            RowMode::Radio(checked) => node.menu_radio_checked(checked),
+            RowMode::Checkbox(checked) => node.checked(checked),
+        };
+        let view = View::new(node)
+            .children([face])
+            .accessibility_scroll_into_view();
+        if !item.disabled && matches!(mode, RowMode::Radio(true)) {
+            view
+        } else {
+            bind_command_item(view, item.disabled, item.on_press)
+        }
     }
+}
+
+fn disabled_color(Color(r, g, b, _): Color) -> Color {
+    Color(r, g, b, 97)
+}
+
+fn choice_leading<M>(id: String, icon: Option<VectorIcon>, checked: bool, ink: Color) -> View<M> {
+    let artwork = if checked {
+        VectorIcon::new([
+            [9., 16.2],
+            [4.8, 12.],
+            [3.4, 13.4],
+            [9., 19.],
+            [21., 7.],
+            [19.6, 5.6],
+        ])
+    } else {
+        icon
+    };
+    if let Some(artwork) = artwork {
+        return icon_view(id, artwork, ink, ICON_SIZE);
+    }
+    let edge = Length::Px(ICON_SIZE);
+    View::new(
+        Node::new(Role::Group, "")
+            .id(id)
+            .styled(Style::column().width(edge).height(edge)),
+    )
+    .without_interaction(None)
 }
 
 fn position_corners(index: usize, count: usize, outer: f32, inner: f32) -> Corners {

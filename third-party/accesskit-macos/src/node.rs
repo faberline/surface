@@ -407,6 +407,11 @@ impl NodeWrapper<'_> {
         self.0.value().map(Value::String).or(numeric)
     }
 
+    fn exposes_menu_item_mark_char(&self) -> bool {
+        matches!(self.0.role(), Role::MenuItemCheckBox | Role::MenuItemRadio)
+            && self.0.toggled().is_some()
+    }
+
     pub(crate) fn value_description(&self) -> Option<&str> {
         if matches!(self.0.role(), Role::Slider | Role::SpinButton)
             && self.0.numeric_value().is_some()
@@ -1179,6 +1184,14 @@ declare_class!(
             {
                 attributes = unsafe { attributes.arrayByAddingObject(current) };
             }
+            let mark_char = ns_string!("AXMenuItemMarkChar");
+            if self
+                .resolve(|node| NodeWrapper(node).exposes_menu_item_mark_char())
+                .unwrap_or(false)
+                && !unsafe { attributes.containsObject(mark_char) }
+            {
+                attributes = unsafe { attributes.arrayByAddingObject(mark_char) };
+            }
             attributes
         }
 
@@ -1209,6 +1222,12 @@ declare_class!(
                 }
                 if attr == ns_string!("AXARIACurrent") {
                     return NodeWrapper(node).aria_current_value().map(NSString::from_str);
+                }
+                if attr == ns_string!("AXMenuItemMarkChar") {
+                    // Core-AAM exposes a checkmark only for aria-checked=true.
+                    return (NodeWrapper(node).exposes_menu_item_mark_char()
+                        && node.toggled() == Some(Toggled::True))
+                        .then(|| NSString::from_str("✓"));
                 }
                 if attr == ns_string!("AXBrailleLabel") && node.has_braille_label() {
                     return Some(NSString::from_str(node.braille_label().unwrap()))
@@ -1426,13 +1445,18 @@ declare_class!(
                     return node.is_dialog();
                 }
                 if selector == sel!(accessibilityAttributeNames) {
-                    return node.data().invalid().is_some() || NodeWrapper(node).aria_current_value().is_some();
+                    let wrapper = NodeWrapper(node);
+                    return node.data().invalid().is_some()
+                        || wrapper.aria_current_value().is_some()
+                        || wrapper.exposes_menu_item_mark_char();
                 }
                 if selector == sel!(accessibilityAttributeValue:) {
+                    let wrapper = NodeWrapper(node);
                     return node.has_braille_label()
                         || node.has_braille_role_description()
                         || node.data().invalid().is_some()
-                        || NodeWrapper(node).aria_current_value().is_some()
+                        || wrapper.aria_current_value().is_some()
+                        || wrapper.exposes_menu_item_mark_char()
                         || node.has_html_id()
                 }
                 if selector == sel!(accessibilityURL) {
