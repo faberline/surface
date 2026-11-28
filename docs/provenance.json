@@ -47,6 +47,11 @@
         "sha256": "dce08bd4fd91aa8aa76ed8fea4b694c2dfb8550f67871e326843212ddbeb88b4",
         "bytes": 16435884
       },
+      "NotoSansCJKtc-Bold.otf": {
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/TraditionalChinese/NotoSansCJKtc-Bold.otf",
+        "sha256": "3ee160e5015106e3ec1a394301df54fa9bbbf8a251519984aec5c0abc50840c0",
+        "bytes": 17000768
+      },
       "Noto-CJK-LICENSE.txt": {
         "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE",
         "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
@@ -57,6 +62,12 @@
         "tool": "scripts/subset-font.py with fontTools 4.68.0",
         "sha256": "d9fc9c7881ee37d9ad62f09de8efe9c6538c1166c9fce47e25495ba17c328bc1",
         "bytes": 3615900
+      },
+      "NotoSansCJKtc-Bold-Subset.otf": {
+        "source": "NotoSansCJKtc-Bold.otf",
+        "tool": "scripts/subset-font.py --bold with fontTools 4.66.1",
+        "sha256": "27e5e28780935f0fd9e333b890984bd2a4c62b5d0c6a5226ef273e4f190a7d67",
+        "bytes": 3721984
       }
     }
   },

@@ -105,21 +105,22 @@ The theme uses these roles. `heading` uses Headline Large. `text` and
 Label Large. A size 16 label uses Body Large. A dialog title uses Headline
 Small. The checkbox mark stays a plain 12 pixel glyph.
 
+Surface bundles Noto Sans CJK TC Regular (400) and Bold (700). The native
+renderer uses the full fonts. The browser uses subsets with the same character
+coverage for both weights. The Gallery's Typography card shows the same Latin
+and Traditional Chinese text at both weights, at 16 pixels with a 24 pixel line
+height. Rebuild the browser Bold subset with `python3 scripts/subset-font.py --bold`
+and fontTools 4.66.1.
+
 Known limits:
 
 - Letter spacing is stored and exported but not rendered. glyphon 0.8 and
   cosmic-text 0.12 cannot apply it.
-- Only regular faces are bundled: Noto Sans CJK TC and Tuffy. Medium and
-  Bold roles with the default family render with the same regular face as
-  Regular roles. They get a heavier look only after `TextSystem::add_font`
-  registers a face named Tuffy that declares that weight.
-- Tuffy declares weight 500, but it is a separate typeface from Noto, not
-  Noto's Medium. cosmic-text 0.12.1 lets a family match a face only at the
-  exact weight that the face declares. If the default family honored that
-  number, every Medium and Bold role would switch typeface and change width.
-  So the bundled faces count as regular for the default family. This is a
-  deliberate choice. It is recorded here because it means the emphasized
-  roles are not visually distinct yet.
+- Medium (500) uses the regular face in the default family. The bundled
+  Tuffy face declares weight 500 and belongs to a separate typeface.
+  `TextSystem::add_font` can register a Tuffy face for a specific default
+  weight. `TextSystem::with_cjk_font` retains the single-face default for
+  callers that supply their own CJK bytes.
 - `FontFamily::Named` selects the face that carries the name, at the
   declared weight nearest to the request (the lighter one on a tie).
   `Named("Tuffy")` therefore draws with Tuffy, which the default family
@@ -130,9 +131,8 @@ Known limits:
   become a weight of the default family.
 - Brand and Plain are both the default family, and there is no per-locale
   scale.
-- The tests prove layout, paint and `TextSystem` behavior, including that a
-  named family changes measured widths. They do not prove how the text looks
-  in a browser or on a GPU.
+- The Rust tests check layout, paint and `TextSystem` behavior. They verify
+  weight selection and the effect of a named family on measured widths.
 
 All selected values belong to the application. A component receives the
 current value and returns messages through `update`. Rendering a view

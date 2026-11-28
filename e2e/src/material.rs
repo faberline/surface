@@ -148,6 +148,8 @@ mod material_time_scroll;
 mod material_toolbar;
 #[path = "material_tooltip.rs"]
 mod material_tooltip;
+#[path = "material_typography.rs"]
+mod material_typography;
 #[path = "material_vertical_centered_slider.rs"]
 mod material_vertical_centered_slider;
 #[path = "material_web_contrast.rs"]
@@ -194,6 +196,7 @@ pub const STEPS: &[&str] = &[
     "M347", "M348", "M349", "M350", "M351", "M352", "M353", "M354", "M355", "M356", "M357", "M358",
     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+    "M383", "M384",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -342,7 +345,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_choice_menu::run(env, chrome, &url).await?;
     material_command_menu_submenus::run(env, chrome, &url).await?;
     material_choice_menu_forced::run(env, chrome, &url).await?;
-    material_divider_composition::run(env, chrome, &url).await
+    material_divider_composition::run(env, chrome, &url).await?;
+    material_typography::run(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -618,6 +622,7 @@ mod tests {
                 submenu_menu.as_slice(),
                 forced_choice_menu.as_slice(),
                 super::material_divider_composition::STEPS.as_slice(),
+                super::material_typography::STEPS.as_slice(),
             ]
             .concat()
         ));

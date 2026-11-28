@@ -10,10 +10,15 @@ use surface::{FontFamily, Rect, TextAlignment, TextCluster, TextLayout, TextMeas
 /// with it, and `add_font` only widens the default family's weights for faces
 /// that carry this name.
 const DEFAULT_FAMILY: &str = "Tuffy";
+const CJK_FAMILY: &str = "Noto Sans CJK TC";
 #[cfg(target_arch = "wasm32")]
 const CJK_FONT: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Subset.otf");
 #[cfg(not(target_arch = "wasm32"))]
 const CJK_FONT: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Regular.otf");
+#[cfg(target_arch = "wasm32")]
+const CJK_BOLD: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Bold-Subset.otf");
+#[cfg(not(target_arch = "wasm32"))]
+const CJK_BOLD: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Bold.otf");
 
 /// Shared deterministic fonts and shaping for layout and both renderer hosts.
 ///
@@ -21,9 +26,9 @@ const CJK_FONT: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Regular.otf");
 /// `TextStyle` but cosmic-text 0.12 cannot apply it, so it does not change
 /// measurement or painting.
 ///
-/// Only regular faces are bundled, so a Medium or Bold request renders with a
-/// regular face. How a request reaches a face follows from how cosmic-text
-/// 0.12.1 matches faces. `FontSystem::get_font_matches` keeps every face with
+/// The default font database includes a CJK Bold face. How a request reaches
+/// a face follows from how cosmic-text 0.12.1 matches faces.
+/// `FontSystem::get_font_matches` keeps every face with
 /// the right style and stretch and orders them by weight distance. Family
 /// lookup then uses only faces at distance zero: `default_font_match_key`, the
 /// script fallbacks and the common fallbacks all filter on
@@ -40,16 +45,16 @@ const CJK_FONT: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Regular.otf");
 ///   default family.
 /// * `FontFamily::Default` keeps the shaping that text had before text styles
 ///   existed: regular text uses Noto Sans CJK TC for Latin and CJK alike. The
-///   bundled faces count as regular here. Tuffy declares weight 500, but it is
-///   a separate typeface from Noto, not Noto's Medium. Honoring that number
-///   would turn every Medium and Bold role into a switch of typeface. A face
+///   Bold requests use the same family's Bold face. Tuffy declares weight 500,
+///   but it is a separate typeface from Noto. A face
 ///   added with `add_font` joins the default family when it carries the name
-///   Tuffy, and then a request for its weight selects it.
+///   Tuffy, and then a request for its weight selects it. Otherwise a request
+///   nearest 700 selects the bundled Noto Bold. Weight 500 selects 400.
 pub struct TextSystem {
     pub(crate) fonts: FontSystem,
-    /// Sorted weights that the default family can draw. The bundled faces
-    /// count as regular, so this starts as `[400]`.
+    /// Sorted weights for the sans-serif alias, including the regular fallback.
     weights: Vec<u16>,
+    bundled_bold: bool,
 }
 impl TextSystem {
     /// Build the default font database with `cjk` as the CJK face, without copying it.
@@ -61,12 +66,19 @@ impl TextSystem {
         Self {
             fonts: FontSystem::new_with_locale_and_db("zh-TW".to_owned(), db),
             weights: vec![TextStyle::WEIGHT_REGULAR],
+            bundled_bold: false,
         }
     }
 }
 impl Default for TextSystem {
     fn default() -> Self {
-        Self::with_cjk_font(CJK_FONT)
+        let mut system = Self::with_cjk_font(CJK_FONT);
+        system
+            .fonts
+            .db_mut()
+            .load_font_source(glyphon::fontdb::Source::Binary(Arc::new(CJK_BOLD)));
+        system.bundled_bold = true;
+        system
     }
 }
 /// cosmic-text rejects a zero line height. Layout validation already refuses
@@ -111,11 +123,26 @@ impl TextSystem {
     /// The family and the exact face weight to hand to the shaper. See the
     /// type documentation for why the weight is resolved here.
     fn resolve<'a>(&self, family: &'a FontFamily, requested: u16) -> (Family<'a>, u16) {
-        let default_weight = || {
-            nearest(self.weights.iter().copied(), requested).unwrap_or(TextStyle::WEIGHT_REGULAR)
+        let default_face = || {
+            let weight = nearest(
+                self.weights
+                    .iter()
+                    .copied()
+                    .chain(self.bundled_bold.then_some(TextStyle::WEIGHT_BOLD)),
+                requested,
+            )
+            .unwrap_or(TextStyle::WEIGHT_REGULAR);
+            if self.bundled_bold
+                && weight == TextStyle::WEIGHT_BOLD
+                && !self.weights.contains(&weight)
+            {
+                (Family::Name(CJK_FAMILY), weight)
+            } else {
+                (Family::SansSerif, weight)
+            }
         };
         match family {
-            FontFamily::Default => (Family::SansSerif, default_weight()),
+            FontFamily::Default => default_face(),
             FontFamily::Named(name) => {
                 // cosmic-text only matches faces of normal style and stretch.
                 let own = self
@@ -125,10 +152,8 @@ impl TextSystem {
                     .filter(|face| face.style == Style::Normal && face.stretch == Stretch::Normal)
                     .filter(|face| face.families.iter().any(|(family, _)| family == name))
                     .map(|face| face.weight.0);
-                (
-                    Family::Name(name),
-                    nearest(own, requested).unwrap_or_else(default_weight),
-                )
+                nearest(own, requested)
+                    .map_or_else(default_face, |weight| (Family::Name(name), weight))
             }
         }
     }
@@ -265,6 +290,87 @@ impl TextSystem {
             line_height,
             text_len: text.len(),
             height,
+        }
+    }
+}
+
+#[cfg(test)]
+mod bundled_weight_tests {
+    use super::*;
+
+    fn faces(system: &mut TextSystem, text: &str, weight: u16) -> Vec<(String, u16, u16)> {
+        let style = TextStyle {
+            weight,
+            ..TextStyle::new(18.)
+        };
+        let buffer = system.buffer(text, &style, None);
+        buffer
+            .layout_runs()
+            .flat_map(|run| run.glyphs.iter())
+            .map(|glyph| {
+                let face = system
+                    .fonts
+                    .db()
+                    .face(glyph.font_id)
+                    .expect("resolved face");
+                (face.families[0].0.clone(), face.weight.0, glyph.glyph_id)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn bundled_default_bold_selects_real_cjk_face_without_changing_regular() {
+        let sample = "Surface 繁體中文";
+        let mut bundled = TextSystem::default();
+        let mut legacy = TextSystem::with_cjk_font(CJK_FONT);
+        let regular = faces(&mut bundled, sample, 400);
+        assert!(!regular.is_empty());
+        assert_eq!(regular, faces(&mut legacy, sample, 400));
+        assert_eq!(regular, faces(&mut bundled, sample, 500));
+        assert_eq!(regular, faces(&mut bundled, sample, 550));
+        let bold = faces(&mut bundled, sample, 700);
+        assert!(!bold.is_empty());
+        assert!(
+            bold.iter()
+                .all(|(family, weight, glyph)| family == CJK_FAMILY
+                    && *weight == 700
+                    && *glyph != 0),
+            "{bold:?}"
+        );
+        assert_eq!(bold, faces(&mut bundled, sample, 900));
+        assert_eq!(
+            bundled.resolve(&FontFamily::Named("Missing Family".into()), 700),
+            bundled.resolve(&FontFamily::Default, 700)
+        );
+        let named = TextStyle {
+            weight: 700,
+            family: FontFamily::Named(CJK_FAMILY.to_owned()),
+            ..TextStyle::new(18.)
+        };
+        let default_bold = TextStyle {
+            weight: 700,
+            ..TextStyle::new(18.)
+        };
+        assert_eq!(
+            bundled.measure_text(sample, &named, Some(80.)),
+            bundled.measure_text(sample, &default_bold, Some(80.))
+        );
+        assert_eq!(
+            bundled.measure_text(sample, &TextStyle::new(18.), None),
+            legacy.measure_text(sample, &TextStyle::new(18.), None)
+        );
+        let current = bundled.text_layout_styled(sample, &TextStyle::new(18.), None);
+        let old = legacy.text_layout_styled(sample, &TextStyle::new(18.), None);
+        assert_eq!(current.height, old.height);
+        assert_eq!(current.line_height, old.line_height);
+        assert_eq!(current.clusters.len(), old.clusters.len());
+        for (a, b) in current.clusters.iter().zip(&old.clusters) {
+            assert_eq!(a.bytes, b.bytes);
+            assert_eq!(
+                [a.bounds.x, a.bounds.y, a.bounds.width, a.bounds.height],
+                [b.bounds.x, b.bounds.y, b.bounds.width, b.bounds.height]
+            );
+            assert_eq!(a.rtl, b.rtl);
         }
     }
 }
