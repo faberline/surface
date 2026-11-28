@@ -1,0 +1,18 @@
+{"event": "semantic-activate", "target": "section-1"}
+{"event": "tab-focus", "focus_trace": ["app-bar-demo-show", "search-overlay-demo-show", "toolbar-demo-show", "carousel-demo-show"], "target": "carousel-demo-show"}
+{"event": "enter", "focus_after": "carousel-demo-back", "target": "carousel-demo-show"}
+{"event": "tab-focus", "focus_trace": ["carousel-theme"], "target": "carousel-theme"}
+{"event": "enter", "focus_after": "carousel-theme", "target": "carousel-theme"}
+{"event": "tab-focus", "focus_trace": ["carousel-direction"], "target": "carousel-direction"}
+{"event": "enter", "focus_after": "carousel-direction", "target": "carousel-direction"}
+{"event": "tab-focus", "focus_trace": ["carousel-large-text"], "target": "carousel-large-text"}
+{"event": "enter", "focus_after": "carousel-large-text", "target": "carousel-large-text"}
+{"event": "tab-focus", "focus_trace": ["carousel-card-0", "carousel-card-1", "carousel-show-all", "carousel-multi-browse", "carousel-uncontained", "carousel-mixed", "carousel-hero-start", "carousel-hero-center"], "target": "carousel-hero-center"}
+{"event": "enter", "focus_after": "carousel-hero-center", "target": "carousel-hero-center"}
+{"event": "tab-focus", "focus_trace": ["carousel-full-screen", "carousel-demo-back", "carousel-theme", "carousel-direction", "carousel-large-text", "carousel-card-0", "carousel-card-1", "carousel-hero-next"], "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 2, "from_position": 1, "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 3, "from_position": 2, "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 4, "from_position": 3, "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 5, "from_position": 4, "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 6, "from_position": 5, "target": "carousel-hero-next"}
+{"event": "enter", "target": "carousel-hero-prev"}

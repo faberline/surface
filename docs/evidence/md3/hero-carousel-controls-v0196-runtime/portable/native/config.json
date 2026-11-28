@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0196-hero-carousel-integrated.6CLYVtp7/build-r9/native/SHA256SUMS",
+  "binary_sha256": "45248226ab14a30f5cb23b51f9532341a47fcee803af07dcce604fd962c3a10f",
+  "source": "/private/tmp/surface-md3-v0196-hero-carousel-integrated.6CLYVtp7/surface",
+  "source_commit": "f022865217f676f662781b8a885c534383d1fb93",
+  "source_files": 722,
+  "source_tree": "17c6329ab85aa3f27bb7a916d1b6b4b7d5e9a66e"
+}

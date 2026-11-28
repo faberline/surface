@@ -1,0 +1,8 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0196-hero-carousel-browser.D6iJkXE9/run.yE9jWID8/guards/chrome)
+  [M409] Hero Start owns its named, focusable navigation actions
+case material ... FAILED after 1.5s: Tab did not reach the Hero Next action
+  last step: M409
+
+e2e result: 0 passed; 1 failed; 34 checks; artifacts in /private/tmp/surface-md3-v0196-hero-carousel-browser.D6iJkXE9/run.yE9jWID8/artifacts
+no case passed

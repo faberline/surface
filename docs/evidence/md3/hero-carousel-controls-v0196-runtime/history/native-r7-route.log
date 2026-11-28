@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/tmp/surface-md3-v0196-hero-carousel-native.cu7n4Yz6/hero_carousel_native.py", line 537, in <module>
+    main()
+  File "/tmp/surface-md3-v0196-hero-carousel-native.cu7n4Yz6/hero_carousel_native.py", line 515, in main
+    profile: run_profile(config, profile, repeat, out)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/surface-md3-v0196-hero-carousel-native.cu7n4Yz6/hero_carousel_native.py", line 251, in run_profile
+    frame = configure_route(
+            ^^^^^^^^^^^^^^^^
+  File "/tmp/surface-md3-v0196-hero-carousel-native.cu7n4Yz6/hero_carousel_native.py", line 171, in configure_route
+    enter_by_tab(app, SECTION, events)
+  File "/tmp/surface-md3-v0196-hero-carousel-native.cu7n4Yz6/hero_carousel_native.py", line 128, in enter_by_tab
+    trace = focus_by_tab(app, stable_id)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/surface-md3-v0196-hero-carousel-native.cu7n4Yz6/native_runtime.py", line 112, in focus_by_tab
+    raise RuntimeError(f"Tab did not reach {target}: {steps!r}")
+RuntimeError: Tab did not reach section-1: ['theme', 'section-0', 'check', 'enabled', 'radio-0', 'segment-0', 'volume', 'scroll-field-demo-show', 'scroll-choice-demo-show', 'scroll-loop-numeric-show', 'scroll-loop-choice-show', 'scroll-pair-demo-show', 'scroll-popup-demo-show', 'scroll-modal-demo-show', 'switch-demo-show', 'checkbox-demo-show', 'radio-demo-show', 'tabs-demo-show', 'tabs-demo-badges-show', 'chip-demo-show', 'icon-button-demo-show', 'slider-demo-show', 'slider-forms-demo-show', 'range-slider-demo-show', 'vertical-centered-slider-demo-show', 'slider-inset-demo-show', 'button-demo-show', 'segmented-demo-show', 'outlined-text-field-demo-show', 'filled-text-field-demo-show', 'text-field-adornments-demo-show', 'text-field-counter-demo-show', 'multiline-text-field-demo-show', 'text-field-placeholder-demo-show', 'tabs-demo-swipe-show', 'theme']

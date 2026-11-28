@@ -1,0 +1,908 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 3c99f576c8da6a450fbafd19044d67bf880690fe..899bd4ec46e336b29ed061815eb1894556097b06 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.95"
++version = "0.1.96"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 0787af87b0d11584607c3461992ec62efc3b8ad3..f1cbb134d374f40f1e256785195521a3b1d2425d 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.95"
++version = "0.1.96"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/carousel.rs b/crates/surface-material/src/carousel.rs
+index 75543db1f040864e72efb3aaa79838f73e627a40..5b820f259bdca7d3e70fb87578abdeeef3f780f4 100644
+--- a/crates/surface-material/src/carousel.rs
++++ b/crates/surface-material/src/carousel.rs
+@@ -8,8 +8,8 @@ use surface_app::{
+ };
+ 
+ use crate::{
+-    shape, shape::LayoutDirection, CarouselInput, CarouselLayout, CarouselSlot, CarouselState,
+-    Theme,
++    shape, shape::LayoutDirection, ButtonKind, CarouselInput, CarouselLayout, CarouselSlot,
++    CarouselState, Theme,
+ };
+ 
+ const MIN_ACTION_SIZE: f32 = 48.;
+@@ -75,6 +75,19 @@ pub struct CarouselItem<M> {
+     pub disabled: bool,
+ }
+ 
++/// Stable IDs and localized labels for optional Hero carousel controls.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct CarouselControlOptions<'a> {
++    /// Stable ID for the Previous button.
++    pub previous_id: &'a str,
++    /// Localized visible and accessible name for the Previous button.
++    pub previous_label: &'a str,
++    /// Stable ID for the Next button.
++    pub next_id: &'a str,
++    /// Localized visible and accessible name for the Next button.
++    pub next_label: &'a str,
++}
++
+ impl Theme {
+     /// Build a carousel using its current viewport geometry and state.
+     ///
+@@ -180,6 +193,99 @@ impl Theme {
+         }
+     }
+ 
++    /// Build a Hero carousel with optional previous and next buttons.
++    ///
++    /// The named buttons sit below the carousel viewport. Their order mirrors
++    /// in horizontal RTL; vertical carousels keep previous above next. They
++    /// stay visible and use caller-owned localized labels. Disabled items are
++    /// skipped. Keep the IDs stable and distinct from item and viewport IDs.
++    /// Focus moves to the other button if the activated button becomes
++    /// disabled at an endpoint. Other carousel kinds use `carousel` unchanged.
++    ///
++    /// [Material 3 desktop carousel guidance](https://m3.material.io/foundations/desktop/components)
++    pub fn carousel_with_controls<M>(
++        &self,
++        options: CarouselOptions<'_>,
++        layout: &CarouselLayout,
++        state: &CarouselState,
++        items: Vec<CarouselItem<M>>,
++        controls: CarouselControlOptions<'_>,
++        on_input: impl Fn(CarouselInput) -> M + 'static,
++    ) -> View<M> {
++        if !matches!(
++            layout.kind,
++            CarouselKind::HeroStart | CarouselKind::HeroCenter
++        ) {
++            return self.carousel(options, layout, state, items, on_input);
++        }
++        let count = layout.item_count();
++        let mut enabled = items
++            .iter()
++            .take(count)
++            .enumerate()
++            .filter_map(|(index, item)| (!item.disabled).then_some(index));
++        let current = state.target_index(layout).unwrap_or(0);
++        let previous = enabled.clone().rfind(|index| *index < current);
++        let next = enabled.find(|index| *index > current);
++        let callback = Rc::new(on_input);
++        let track_callback = callback.clone();
++        let track = CarouselOptions {
++            name: "",
++            ..options
++        };
++        let carousel = self.carousel(track, layout, state, items, move |input| {
++            track_callback(input)
++        });
++        let previous_message = previous.map(|index| callback(CarouselInput::GoTo(index)));
++        let next_message = next.map(|index| callback(CarouselInput::GoTo(index)));
++
++        let previous_button = self
++            .button_with_optional(
++                controls.previous_id,
++                controls.previous_label,
++                ButtonKind::Outlined,
++                previous.is_none(),
++                previous_message,
++            )
++            .restore_focus_on_removal(controls.next_id)
++            .accessible_activation()
++            .protect_composition_on_press();
++        let next_button = self
++            .button_with_optional(
++                controls.next_id,
++                controls.next_label,
++                ButtonKind::Outlined,
++                next.is_none(),
++                next_message,
++            )
++            .restore_focus_on_removal(controls.previous_id)
++            .accessible_activation()
++            .protect_composition_on_press();
++        let children = if layout.physical_sign() < 0. {
++            [next_button, previous_button]
++        } else {
++            [previous_button, next_button]
++        };
++        let (width, _) = layout.viewport();
++        let direction = if layout.orientation == CarouselOrientation::Horizontal {
++            Style::row().wrap(true)
++        } else {
++            Style::column().align(Align::Start)
++        };
++        let controls_view = View::new(
++            Node::new(Role::Group, "")
++                .id(format!("{}-navigation", options.id))
++                .styled(direction.width(Length::Px(width)).padding(6.).gap(8.)),
++        )
++        .children(children);
++        View::new(
++            Node::new(Role::Group, options.name)
++                .id(format!("{}-with-controls", options.id))
++                .styled(Style::column().width(Length::Px(width))),
++        )
++        .children([carousel, controls_view])
++    }
++
+     fn carousel_item<M>(
+         &self,
+         item: CarouselItem<M>,
+diff --git a/crates/surface-material/src/components.rs b/crates/surface-material/src/components.rs
+index 169a5b3cf5f7816271368a49adc7b98d161d46a2..ff7069f526506229f9a4a7a02d179b6f359321cd 100644
+--- a/crates/surface-material/src/components.rs
++++ b/crates/surface-material/src/components.rs
+@@ -233,6 +233,17 @@ impl Theme {
+         kind: ButtonKind,
+         disabled: bool,
+         message: M,
++    ) -> View<M> {
++        self.button_with_optional(id, text, kind, disabled, Some(message))
++    }
++
++    pub(crate) fn button_with_optional<M>(
++        &self,
++        id: &str,
++        text: &str,
++        kind: ButtonKind,
++        disabled: bool,
++        message: Option<M>,
+     ) -> View<M> {
+         let (background, foreground) = match kind {
+             ButtonKind::Filled => (self.primary, self.on_primary),
+@@ -260,7 +271,7 @@ impl Theme {
+             .foreground(self.primary)
+             .corners(shape::FULL);
+         touch.min_width = 80.;
+-        let mut view = View::new(
++        let view = View::new(
+             Node::new(Role::Button, text)
+                 .id(id)
+                 .disabled(disabled)
+@@ -270,12 +281,16 @@ impl Theme {
+             text,
+             if disabled { self.outline } else { foreground },
+             14.,
+-        )])])
+-        .on_press(message);
+-        if !disabled {
+-            view = view.cursor(CursorStyle::Pointer);
++        )])]);
++        let view = match message {
++            Some(message) => view.on_press(message),
++            None => view,
++        };
++        if disabled {
++            view
++        } else {
++            view.cursor(CursorStyle::Pointer)
+         }
+-        view
+     }
+     /// A floating action button. `name` is the accessible name; `icon` is a
+     /// short text glyph (there is no icon system yet).
+diff --git a/crates/surface-material/src/lib.rs b/crates/surface-material/src/lib.rs
+index 415c6230702a26062466e785fd40768d6eb39d8d..3d8422966011894f647787c2c056ad83f7cfe94c 100644
+--- a/crates/surface-material/src/lib.rs
++++ b/crates/surface-material/src/lib.rs
+@@ -110,7 +110,9 @@ pub use button_group::{
+ };
+ pub use button_group_motion::ButtonGroupMotion;
+ pub use card::{CardAction, CardContent, CardInteraction, MaterialCardOptions};
+-pub use carousel::{CarouselItem, CarouselKind, CarouselOptions, CarouselOrientation};
++pub use carousel::{
++    CarouselControlOptions, CarouselItem, CarouselKind, CarouselOptions, CarouselOrientation,
++};
+ pub use carousel_layout::{CarouselLayout, CarouselSlot};
+ pub use carousel_state::{CarouselInput, CarouselState};
+ pub use checkbox::{CheckboxMotion, CheckboxOptions, CheckboxPose};
+diff --git a/crates/surface-material/tests/carousel.rs b/crates/surface-material/tests/carousel.rs
+index 09b835f024efcaa82b9dfe1ef0ff01f832456059..71c0c120c9c5264e694b7ad3dbc0363128d7cebd 100644
+--- a/crates/surface-material/tests/carousel.rs
++++ b/crates/surface-material/tests/carousel.rs
+@@ -2,8 +2,8 @@ use surface::{Length, Node, Rect, Role, Style, TextMeasurer};
+ use surface_app::{Application, EditKey, Event, HorizontalDrag, Runtime, VerticalDrag, View};
+ use surface_material::{
+     shape::{self, LayoutDirection},
+-    CarouselInput, CarouselItem, CarouselKind, CarouselLayout, CarouselOptions,
+-    CarouselOrientation, CarouselState, Theme,
++    CarouselControlOptions, CarouselInput, CarouselItem, CarouselKind, CarouselLayout,
++    CarouselOptions, CarouselOrientation, CarouselState, Theme,
+ };
+ 
+ fn options(kind: CarouselKind) -> CarouselOptions<'static> {
+@@ -259,6 +259,9 @@ fn wheel_settles_drag_cancels_and_explicit_targets_survive_shared_offsets() {
+ struct Demo {
+     state: CarouselState,
+     direction: LayoutDirection,
++    kind: CarouselKind,
++    controls: Option<CarouselControlOptions<'static>>,
++    disable_all: bool,
+     presses: usize,
+ }
+ 
+@@ -266,11 +269,12 @@ struct Demo {
+ enum Message {
+     Scroll(CarouselInput),
+     Press,
++    DisableAll(bool),
+ }
+ 
+ impl Demo {
+     fn config(&self) -> CarouselOptions<'static> {
+-        let mut config = options(CarouselKind::MultiBrowse);
++        let mut config = options(self.kind);
+         config.direction = self.direction;
+         config
+     }
+@@ -286,6 +290,7 @@ impl Application for Demo {
+                 self.state.apply(input, &layout);
+             }
+             Message::Press => self.presses += 1,
++            Message::DisableAll(disabled) => self.disable_all = disabled,
+         }
+     }
+ 
+@@ -306,16 +311,22 @@ impl Application for Demo {
+                     ),
+                 ),
+                 on_activate: Message::Press,
+-                disabled: index == 1,
++                disabled: self.disable_all || index == 1,
+             })
+             .collect();
+-        View::new(Node::new(Role::Window, "Projects")).children([Theme::dark().carousel(
+-            config,
+-            &layout,
+-            &self.state,
+-            items,
+-            Message::Scroll,
+-        )])
++        let carousel = if let Some(controls) = self.controls {
++            Theme::dark().carousel_with_controls(
++                config,
++                &layout,
++                &self.state,
++                items,
++                controls,
++                Message::Scroll,
++            )
++        } else {
++            Theme::dark().carousel(config, &layout, &self.state, items, Message::Scroll)
++        };
++        View::new(Node::new(Role::Window, "Projects")).children([carousel])
+     }
+ }
+ 
+@@ -344,6 +355,9 @@ fn keyboard_reveals_offscreen_items_without_activating_and_mirrors_rtl() {
+         let mut runtime = Runtime::new(Demo {
+             state: CarouselState::default(),
+             direction,
++            kind: CarouselKind::MultiBrowse,
++            controls: None,
++            disable_all: false,
+             presses: 0,
+         })
+         .unwrap();
+@@ -387,3 +401,111 @@ fn keyboard_reveals_offscreen_items_without_activating_and_mirrors_rtl() {
+         assert_eq!(runtime.focused(), Some("item-2"));
+     }
+ }
++
++fn hero_demo(direction: LayoutDirection) -> Demo {
++    Demo {
++        state: CarouselState::default(),
++        direction,
++        kind: CarouselKind::HeroStart,
++        controls: Some(CarouselControlOptions {
++            previous_id: "hero-prev",
++            previous_label: "Previous project",
++            next_id: "hero-next",
++            next_label: "Next project",
++        }),
++        disable_all: false,
++        presses: 0,
++    }
++}
++
++fn hero_control<'a>(runtime: &'a Runtime<Demo>, id: &str) -> &'a Node {
++    let dom = runtime.dom();
++    dom.get(dom.by_id(id).unwrap()).unwrap()
++}
++
++#[test]
++fn hero_controls_skip_disabled_items_disable_at_ends_and_transfer_focus() {
++    let mut runtime = Runtime::new(hero_demo(LayoutDirection::LeftToRight)).unwrap();
++    runtime.render(320., 300., &mut Metrics).unwrap();
++    assert!(hero_control(&runtime, "hero-prev").is_disabled());
++    assert!(runtime.activate("hero-prev").is_err());
++    assert!(!hero_control(&runtime, "hero-next").is_disabled());
++    assert_eq!(
++        hero_control(&runtime, "hero-prev").name(),
++        "Previous project"
++    );
++    assert_eq!(hero_control(&runtime, "hero-next").name(), "Next project");
++
++    runtime.activate("hero-next").unwrap();
++    assert_eq!(
++        runtime
++            .app()
++            .state
++            .target_index(&CarouselLayout::new(runtime.app().config(), &[1.; 6],)),
++        Some(2),
++        "next skips disabled item 1"
++    );
++    assert_eq!(runtime.focused(), Some("hero-next"));
++
++    for _ in 0..3 {
++        runtime.activate("hero-next").unwrap();
++    }
++    assert_eq!(runtime.focused(), Some("hero-prev"));
++    let layout = CarouselLayout::new(runtime.app().config(), &[1.; 6]);
++    assert_eq!(runtime.app().state.target_index(&layout), Some(5));
++    assert!(!hero_control(&runtime, "hero-prev").is_disabled());
++    assert!(hero_control(&runtime, "hero-next").is_disabled());
++
++    runtime.activate("hero-prev").unwrap();
++    let layout = CarouselLayout::new(runtime.app().config(), &[1.; 6]);
++    assert_eq!(runtime.app().state.target_index(&layout), Some(4));
++    assert_eq!(runtime.focused(), Some("hero-prev"));
++}
++
++#[test]
++fn unavailable_control_fallback_does_not_keep_keyboard_focus() {
++    let mut runtime = Runtime::new(hero_demo(LayoutDirection::LeftToRight)).unwrap();
++    runtime.render(320., 300., &mut Metrics).unwrap();
++    runtime.activate("hero-next").unwrap();
++    assert_eq!(runtime.focused(), Some("hero-next"));
++    runtime.apply(Message::DisableAll(true)).unwrap();
++    assert!(hero_control(&runtime, "hero-prev").is_disabled());
++    assert!(hero_control(&runtime, "hero-next").is_disabled());
++    assert_eq!(runtime.focused(), None);
++}
++
++#[test]
++fn hero_control_order_mirrors_horizontally_and_nonhero_has_no_controls() {
++    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
++        let mut runtime = Runtime::new(hero_demo(direction)).unwrap();
++        runtime.render(320., 300., &mut Metrics).unwrap();
++        runtime
++            .apply(Message::Scroll(CarouselInput::GoTo(2)))
++            .unwrap();
++        let (first, second) = if direction == LayoutDirection::LeftToRight {
++            ("hero-prev", "hero-next")
++        } else {
++            ("hero-next", "hero-prev")
++        };
++        runtime.render(320., 300., &mut Metrics).unwrap();
++        let id = runtime.dom().by_id(first).unwrap();
++        let target = runtime
++            .accessibility_frame()
++            .unwrap()
++            .focus_target(id)
++            .unwrap();
++        runtime.accessibility_focus(&target).unwrap();
++        assert_eq!(runtime.focused(), Some(first));
++        runtime
++            .dispatch(Event::FocusNext { reverse: false })
++            .unwrap();
++        assert_eq!(runtime.focused(), Some(second));
++    }
++
++    let mut demo = hero_demo(LayoutDirection::LeftToRight);
++    demo.kind = CarouselKind::MultiBrowse;
++    let mut runtime = Runtime::new(demo).unwrap();
++    runtime.render(320., 300., &mut Metrics).unwrap();
++    assert!(runtime.dom().by_id("hero-prev").is_none());
++    assert!(runtime.dom().by_id("hero-next").is_none());
++}
+diff --git a/docs/material.md b/docs/material.md
+index 3a215917904cc5392642016f7003689a82dc5130..4665f709a04b746d9d6aa9671d120c1d91bef350 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -1646,6 +1646,15 @@ Horizontal carousels inside a scrolling page let the page keep vertical
+ wheel input. Offer a separate action that opens the complete vertical
+ list. The Gallery list returns focus to the control that opened it.
+ 
++Use `Theme::carousel_with_controls` for HeroStart or HeroCenter when the
++layout needs visible Previous and Next actions. Supply stable, distinct
++control IDs and localized labels in `CarouselControlOptions`. The buttons
++sit below the viewport, mirror their order in horizontal RTL, skip disabled
++items, and disable at the ends. They send `CarouselInput::GoTo`, so the
++application's `CarouselState::advance` keeps control of settling. Focus
++moves to the other action when one becomes disabled. Other carousel kinds
++keep the original `Theme::carousel` view.
++
+ In Material Gallery, choose 動作, then 輪播. Use the layout chips to
+ switch among all six arrangements. Art inside the cards has a rectangular
+ clip. Rounded descendant clips and photo rendering remain open.
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index b3d370c0a963aa9e8d1a5eb521a8754e7ebd2378..e24fd5278e1106f5df982b6bab91b443fda565ca 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -206,7 +206,7 @@ pub const STEPS: &[&str] = &[
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
+-    "M407", "M408",
++    "M407", "M408", "M409", "M410",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -370,7 +370,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_badge_motion::run(env, chrome, &url).await?;
+     material_tabs::run_page_swipe(env, chrome, &url).await?;
+     material_badge::run_short_labels(env, chrome, &url).await?;
+-    material_tabs::run_system_colors(env, chrome, &url).await
++    material_tabs::run_system_colors(env, chrome, &url).await?;
++    material_carousel::run_hero_controls(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -661,6 +662,7 @@ mod tests {
+                 super::material_tabs::SWIPE_STEPS.as_slice(),
+                 super::material_badge::SHORT_LABEL_STEPS.as_slice(),
+                 super::material_tabs::SYSTEM_COLOR_STEPS.as_slice(),
++                super::material_carousel::HERO_CONTROL_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_carousel.rs b/e2e/src/material_carousel.rs
+index 9b9fbe827256868938a2bf493b6db5a7016e5dbf..d21eceb6ec28f72deee348e779ac67ee2612de0d 100644
+--- a/e2e/src/material_carousel.rs
++++ b/e2e/src/material_carousel.rs
+@@ -13,11 +13,12 @@ use std::io::BufReader;
+ use std::time::Duration;
+ 
+ const TRACK: &str = "carousel-track";
+-const PREV: &str = "carousel-prev";
+-const NEXT: &str = "carousel-next";
++const PREV: &str = "carousel-hero-prev";
++const NEXT: &str = "carousel-hero-next";
+ const SHOW_ALL: &str = "carousel-show-all";
+ const LIST_BACK: &str = "carousel-show-all-back";
+ const COUNT: usize = 6;
++pub(super) const HERO_CONTROL_STEPS: [&str; 2] = ["M409", "M410"];
+ type Rect = [f64; 4];
+ 
+ fn card(index: usize) -> String {
+@@ -928,3 +929,216 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     }
+     result
+ }
++
++async fn hero_actions(tab: &Tab) -> Result<[bool; 2]> {
++    use super::material_time_input::{ax, ax_property, ax_tree};
++
++    let tree = ax_tree(tab).await?;
++    let previous = ax(&tree, "button", "上一張")?;
++    let next = ax(&tree, "button", "下一張")?;
++    let disabled = |button| ax_property(button, "disabled") == Some(&json!(true));
++    Ok([disabled(previous), disabled(next)])
++}
++
++async fn focus_next_hero_action(tab: &Tab) -> Result<()> {
++    let mut trace = Vec::new();
++    for _ in 0..COUNT + 8 {
++        tab.press("Tab").await?;
++        tab.settle().await?;
++        let runtime = state(tab).await?["focused"].clone();
++        let projected_id = tab
++            .eval("document.activeElement?.dataset?.surfaceId ?? document.activeElement?.id ?? ''")
++            .await?;
++        check!(
++            runtime != PREV && projected_id != PREV,
++            "Tab skips disabled Previous"
++        );
++        if runtime == NEXT {
++            return focused(tab, NEXT).await;
++        }
++        trace.push([runtime, projected_id]);
++    }
++    bail!("Tab did not reach the Hero Next action: {trace:?}")
++}
++
++async fn hero_focus_paint(env: &Env, tab: &Tab, label: &str) -> Result<Value> {
++    use super::material_time_input::Raster;
++
++    let [x, y, w, h] = bounds(tab, NEXT).await?;
++    check!(w >= 48. && h >= 40., "Next has a standard button face");
++    let sample = [x + w / 3., y - 4., w / 3., 6.];
++    let before = env.artifact(&format!("material-carousel-hero-{label}-unfocused.png"));
++    tab.screenshot(&before).await?;
++    let base = Raster::read(tab, before).await?.colors(sample)?;
++
++    focus_next_hero_action(tab).await?;
++    tab.settle().await?;
++    let after = env.artifact(&format!("material-carousel-hero-{label}-focused.png"));
++    tab.screenshot(&after).await?;
++    let focused = Raster::read(tab, after).await?.colors(sample)?;
++    check!(
++        focused != base,
++        "keyboard focus changes the actual outline pixels"
++    );
++    Ok(json!({
++        "canvas":tab.canvas_box().await?,"sample":sample,"button":[x,y,w,h],
++        "viewport":[tab.eval("innerWidth").await?,tab.eval("innerHeight").await?],
++        "dpr":tab.eval("devicePixelRatio").await?,
++    }))
++}
++
++async fn hero_controls_light(env: &Env, tab: &Tab) -> Result<Value> {
++    use super::material_time_input::{ax, ax_tree};
++
++    let tree = ax_tree(tab).await?;
++    for label in ["上一張", "下一張"] {
++        check!(
++            ax(&tree, "button", label).is_err(),
++            "Multi Browse has no Hero actions"
++        );
++    }
++    choice(tab, "hero-start").await?;
++    start_of_track(tab).await?;
++    let prev = bounds(tab, PREV).await?;
++    let next = bounds(tab, NEXT).await?;
++    let track = bounds(tab, TRACK).await?;
++    check!(
++        center(prev, 0) < center(next, 0),
++        "left-to-right action order"
++    );
++    check!(
++        prev[1] >= track[1] + track[3],
++        "controls follow the Hero viewport"
++    );
++    check_eq!(
++        hero_actions(tab).await?,
++        [true, false],
++        "only Next at the start"
++    );
++    let paint = hero_focus_paint(env, tab, "light-ltr").await?;
++    let initial = offset(tab).await?;
++    let actions = changes(tab).await?;
++    tab.press("Enter").await?;
++    selected(tab, 1).await?;
++    focused(tab, NEXT).await?;
++    check!(offset(tab).await? > initial, "Enter advances one Hero card");
++    check_eq!(
++        hero_actions(tab).await?,
++        [false, false],
++        "both actions between ends"
++    );
++    click(tab, PREV).await?;
++    selected(tab, 0).await?;
++    check!(
++        near(offset(tab).await?, initial),
++        "pointer Previous returns to start"
++    );
++
++    focus(tab, &card(0)).await?;
++    tab.press("End").await?;
++    selected(tab, COUNT - 1).await?;
++    check_eq!(
++        hero_actions(tab).await?,
++        [false, true],
++        "only Previous at the end"
++    );
++    click(tab, NEXT).await?;
++    selected(tab, COUNT - 1).await?;
++    focus(tab, &card(COUNT - 1)).await?;
++    tab.press("ArrowLeft").await?;
++    selected(tab, COUNT - 2).await?;
++    focus(tab, NEXT).await?;
++    tab.press("Enter").await?;
++    selected(tab, COUNT - 1).await?;
++    focused(tab, PREV).await?;
++    check_eq!(
++        changes(tab).await?,
++        actions,
++        "the controls never activate a card"
++    );
++    Ok(json!({"paint":paint,"focus_at_end":PREV,"active_at_end":COUNT-1}))
++}
++
++async fn hero_controls_compact(env: &Env, tab: &Tab) -> Result<Value> {
++    choice(tab, "hero-center").await?;
++    click(tab, "carousel-direction").await?;
++    click(tab, "carousel-large-text").await?;
++    click(tab, "carousel-theme").await?;
++    until(tab, "s.dark").await?;
++    ready(tab, "d.rtl && d.text_scale === 2").await?;
++    resize(tab, 320, 760).await?;
++    start_of_track(tab).await?;
++    let prev = bounds(tab, PREV).await?;
++    let next = bounds(tab, NEXT).await?;
++    let scroll = bounds(tab, "carousel-demo-scroll").await?;
++    for face in [prev, next] {
++        check!(
++            face.into_iter()
++                .zip(intersect(scroll, face))
++                .all(|(a, b)| near(a, b)),
++            "the compact action is fully visible at 200% text"
++        );
++    }
++    check!(
++        center(next, 0) < center(prev, 0),
++        "right-to-left action order"
++    );
++    let paint = hero_focus_paint(env, tab, "compact-dark-rtl").await?;
++    super::material_list_corners::reduced_motion(tab, true).await?;
++    ready(tab, "d.reduced_motion").await?;
++    pin_clock(tab).await?;
++    let before = offset(tab).await?;
++    let activations = changes(tab).await?;
++    tab.press("Enter").await?;
++    selected(tab, 1).await?;
++    focused(tab, NEXT).await?;
++    let after = offset(tab).await?;
++    check!(
++        after > before,
++        "logical Next advances in RTL on a frozen clock"
++    );
++    click(tab, PREV).await?;
++    selected(tab, 0).await?;
++    check!(
++        near(offset(tab).await?, before),
++        "logical Previous returns in RTL"
++    );
++    check_eq!(
++        changes(tab).await?,
++        activations,
++        "no item activation in the compact view"
++    );
++    resume_clock(tab).await?;
++    Ok(json!({"paint":paint,"offsets":[before,after],"focus_after_next":NEXT}))
++}
++
++pub(super) async fn run_hero_controls(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let light = chrome.page(960, 804, 2.).await?;
++    light.goto(url).await?;
++    open_gallery(&light).await?;
++    step(
++        HERO_CONTROL_STEPS[0],
++        "Hero Start owns its named, focusable navigation actions",
++    );
++    let wide = hero_controls_light(env, &light).await?;
++
++    let dark = chrome.page(960, 804, 2.).await?;
++    dark.goto(url).await?;
++    open_gallery(&dark).await?;
++    step(
++        HERO_CONTROL_STEPS[1],
++        "Hero Center mirrors its actions at 320 dp and 200% text",
++    );
++    let compact = hero_controls_compact(env, &dark).await?;
++    let errors = [light.errors(), dark.errors()];
++    check!(
++        errors.iter().all(|log| log.is_empty()),
++        "no Hero action page errors"
++    );
++    env.write_json(
++        "browser-material-hero-controls.json",
++        &json!({
++            "browser":chrome.version,"wide":wide,"compact":compact,"errors":errors
++        }),
++    )
++}
+diff --git a/examples/material-gallery/src/carousel_demo.rs b/examples/material-gallery/src/carousel_demo.rs
+index 9c0f2b45b667605bb489bcd33e5a3380052f7946..477590407a210102b773b5d45433712d476d9455 100644
+--- a/examples/material-gallery/src/carousel_demo.rs
++++ b/examples/material-gallery/src/carousel_demo.rs
+@@ -1,8 +1,9 @@
+ use surface::{Align, Color, Length, Node, Role, Style};
+ use surface_app::{AnimationFrame, AnimationUpdate, View};
+ use surface_material::{
+-    shape::LayoutDirection, ButtonKind, CarouselInput, CarouselItem, CarouselKind, CarouselLayout,
+-    CarouselOptions, CarouselOrientation, CarouselState, ChipKind, ChoiceState, Theme,
++    shape::LayoutDirection, ButtonKind, CarouselControlOptions, CarouselInput, CarouselItem,
++    CarouselKind, CarouselLayout, CarouselOptions, CarouselOrientation, CarouselState, ChipKind,
++    ChoiceState, Theme,
+ };
+ 
+ use crate::Message;
+@@ -42,7 +43,6 @@ pub enum CarouselEvent {
+     Direction,
+     TextScale,
+     Input(CarouselInput),
+-    Step(i32),
+     OpenList,
+     CloseList,
+     Activate(usize),
+@@ -187,15 +187,6 @@ impl CarouselDemo {
+             }
+             CarouselEvent::TextScale => self.large_text = !self.large_text,
+             CarouselEvent::Input(input) => self.send(input),
+-            CarouselEvent::Step(delta) => {
+-                let target = self
+-                    .state
+-                    .target_index(&self.layout())
+-                    .unwrap_or(0)
+-                    .saturating_add_signed(delta as isize)
+-                    .min(TITLES.len() - 1);
+-                self.send(CarouselInput::GoTo(target));
+-            }
+             CarouselEvent::OpenList => {
+                 self.send(CarouselInput::Focus(self.active()));
+                 self.show_all = true;
+@@ -242,9 +233,19 @@ impl CarouselDemo {
+             })
+             .collect();
+         let layout = CarouselLayout::for_items(options, &items);
+-        let track = theme.carousel(options, &layout, &self.state, items, |input| {
+-            app(CarouselEvent::Input(input))
+-        });
++        let track = theme.carousel_with_controls(
++            options,
++            &layout,
++            &self.state,
++            items,
++            CarouselControlOptions {
++                previous_id: "carousel-hero-prev",
++                previous_label: "上一張",
++                next_id: "carousel-hero-next",
++                next_label: "下一張",
++            },
++            |input| app(CarouselEvent::Input(input)),
++        );
+         Self::page(theme, "carousel-demo-page", "風景輪播").children([
+             self.header(theme, dark),
+             View::new(
+@@ -316,28 +317,7 @@ impl CarouselDemo {
+ 
+     fn controls(&self, theme: &Theme) -> View<Message> {
+         let active = self.active();
+-        let mut controls = vec![
+-            theme
+-                .button_with(
+-                    "carousel-prev",
+-                    "上一張",
+-                    ButtonKind::Outlined,
+-                    active == 0,
+-                    app(CarouselEvent::Step(-1)),
+-                )
+-                .restore_focus_on_removal("carousel-next")
+-                .accessible_activation(),
+-            theme
+-                .button_with(
+-                    "carousel-next",
+-                    "下一張",
+-                    ButtonKind::Outlined,
+-                    active + 1 == TITLES.len(),
+-                    app(CarouselEvent::Step(1)),
+-                )
+-                .restore_focus_on_removal("carousel-prev")
+-                .accessible_activation(),
+-        ];
++        let mut controls = Vec::new();
+         if self.kind != CarouselKind::FullScreen {
+             controls.push(
+                 theme

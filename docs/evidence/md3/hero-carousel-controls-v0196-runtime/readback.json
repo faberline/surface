@@ -1,0 +1,101 @@
+{
+  "files": 155,
+  "summary": {
+    "source_files": 722,
+    "build": {
+      "workspace_check": {
+        "passed": 1669,
+        "ignored": 20,
+        "sha256": "26926ac81a49fe73eb81a222f9d4b3e3e7ecbf8caf7617c6caf0f755f68945e2"
+      },
+      "metal": {
+        "offscreen.log": {
+          "passed": 16,
+          "ignored": 0,
+          "sha256": "a5d58d4dca62f050b192072bf3e7da73fe6cbc755b467d17e6aa26e00db2b3a1"
+        },
+        "text-selection.log": {
+          "passed": 2,
+          "ignored": 0,
+          "sha256": "399e7d95dd4f73afac289ae65bc7a3643bf9d5b78a91a1c1df55cadb603e745c"
+        }
+      },
+      "stock_files": 5,
+      "gpu_files": 23,
+      "build_logs": [
+        {
+          "name": "check.log",
+          "sha256": "26926ac81a49fe73eb81a222f9d4b3e3e7ecbf8caf7617c6caf0f755f68945e2"
+        },
+        {
+          "name": "native.log",
+          "sha256": "f61e7aaf34857df14968926976587137bee8cef50b0e05764c14da1e81767494"
+        },
+        {
+          "name": "web.log",
+          "sha256": "86bc76e1bba5443307635a25ab204e9b63be933e74365b7bb00c06c11f3886eb"
+        }
+      ]
+    },
+    "native": {
+      "runs": 4,
+      "profiles": 2,
+      "screenshots": 12,
+      "visible_windows": 0,
+      "transports": [
+        "Page.screenshot",
+        "CLI",
+        "MCP"
+      ],
+      "repeat_png_parity": "byte-identical",
+      "scope": "native Tab and Enter, Hero control semantics, focus, endpoint state, layout, and PNG paint",
+      "offline_archive": true,
+      "external_input_check": "archive stage must verify reconstructed source bundle and native binary manifest",
+      "limits": [
+        "No browser WebGPU proof",
+        "No physical pointer or touch proof",
+        "No spoken VoiceOver proof"
+      ]
+    },
+    "browser": {
+      "material_steps": 409,
+      "checks": 34601,
+      "browser": "Chrome/158.0.8127.37",
+      "hero_carousel": {
+        "report_sha256": "5560e15357effd53f3a3cb8fb32de4e0ce7aa834b85852eed483e7be9d34b38a",
+        "frames": {
+          "wide": {
+            "originals": {
+              "unfocused": "1e2ed51297fa6a0b7ce120cd63d341a1e06a9661862513cb6960e11da6d12914",
+              "focused": "63040fe0d5e6d87a504ed95780181a8c8d2a68fe01cd78d5782b1ba9fb40cff1"
+            },
+            "outline_pixels_changed": 216,
+            "probe_px": [
+              241,
+              720,
+              295,
+              732
+            ]
+          },
+          "compact": {
+            "originals": {
+              "unfocused": "b3ed92ed26117335351a2caf5c0dc5bc90307d5bc47924651e550fb29325eb6e",
+              "focused": "552bfeb783f242370cd4599b76160720f934f5e48d751c8d46779f86e55a1e30"
+            },
+            "outline_pixels_changed": 288,
+            "probe_px": [
+              84,
+              716,
+              156,
+              728
+            ]
+          }
+        }
+      },
+      "chrome_samples": 5126,
+      "headless_cleanup": "passed",
+      "full_suite_receipt_sha256": "48ce41bd0195afe34576ec9c112c74f1be8a982079778de09bea49fdf4b19327"
+    },
+    "compiled_binaries_included": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0196-hero-carousel-integrated.6CLYVtp7/build-r9/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0196-hero-carousel-integrated.6CLYVtp7/build-r9",
+  "build_sha256": "adf5db46c127f7736ff1f2ec8f423170bd0f1d34e191eb52a7537a79ba95bbf4",
+  "runner": "/private/tmp/surface-md3-v0196-hero-carousel-integrated.6CLYVtp7/build-r9/stock/debug/surface-e2e",
+  "runner_sha256": "f4ea4668ce3af62855a2944ad84d81ad94d72ac2f10f64ece4eea4fe1d2b0ecc",
+  "source": "/private/tmp/surface-md3-v0196-hero-carousel-integrated.6CLYVtp7/surface",
+  "source_commit": "f022865217f676f662781b8a885c534383d1fb93",
+  "source_files": 722,
+  "source_manifest": "/private/tmp/surface-md3-v0196-hero-carousel-integrated.6CLYVtp7/source-q96-r9.sha256",
+  "source_sha256": "e833dfa30ac89264d02d44b7a5ccb5996edab20213ddd5a1473e3c11b5a76b2f",
+  "source_tree": "17c6329ab85aa3f27bb7a916d1b6b4b7d5e9a66e",
+  "web_root": "/private/tmp/surface-md3-v0196-hero-carousel-integrated.6CLYVtp7/build-r9/stock/web/release"
+}
