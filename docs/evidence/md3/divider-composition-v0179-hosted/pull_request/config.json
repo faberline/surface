@@ -1,0 +1,16 @@
+{
+  "base": "da121d8a016d670662cd1e44d8255123e217affd",
+  "branch": "codex/md3-divider-composition-v0179",
+  "browser_job_id": 141123675296,
+  "build_job_id": 141123675082,
+  "checkout": "4dde37ca623696c521740c19b6008a881a548362",
+  "event": "pull_request",
+  "head": "bfdc86bb7bdc1b8d68d230f3a40ee7105bf9ed8a",
+  "head_tree": "efdd0133b8b0a055bf0e7e422620bf72c9d83602",
+  "pr_number": 255,
+  "run_attempt": 1,
+  "run_id": 46191685704,
+  "source_files": 708,
+  "source_manifest_sha256": "2a2c879731dd5089723fe16f34bdde2b5830aeca83ebb3248d729586c69ce58b",
+  "source_tree": "efdd0133b8b0a055bf0e7e422620bf72c9d83602"
+}
