@@ -134,6 +134,7 @@ pub struct View<M> {
     focus_navigation: Option<controls::FocusNavigationHandler<M>>,
     context: Option<context::ContextHandler<M>>,
     stick: bool,
+    observe_scroll_geometry: bool,
     horizontal_touch_scroll: bool,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
@@ -230,6 +231,7 @@ impl<M> View<M> {
             focus_navigation: None,
             context: None,
             stick: false,
+            observe_scroll_geometry: false,
             horizontal_touch_scroll: false,
             vertical_scroll: None,
             horizontal_scroll: None,
@@ -1027,6 +1029,15 @@ impl<M> View<M> {
         self
     }
 
+    /// Request a follow-up frame after the window viewport changes or layout
+    /// applies a new scroll offset. The application's frame callback can then
+    /// read the updated geometry. Offset changes need a clipped view with a
+    /// stable ID.
+    pub fn observe_scroll_geometry(mut self) -> Self {
+        self.observe_scroll_geometry = true;
+        self
+    }
+
     /// Let a clipped view with a stable ID take part of a vertical wheel or
     /// trackpad scroll. Return `None` to leave the whole delta with the view.
     /// Only the enabled scroll target in the current interaction scope receives
@@ -1439,6 +1450,7 @@ struct Binding<M> {
     focus_navigation: Option<controls::FocusNavigationHandler<M>>,
     context: Option<context::ContextHandler<M>>,
     stick: bool,
+    observe_scroll_geometry: bool,
     horizontal_touch_scroll: bool,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
@@ -1900,6 +1912,7 @@ impl<A: Application> Runtime<A> {
                 || view.dismiss.is_some()
                 || view.modal_layer.is_some_and(ModalLayer::is_retiring)
                 || view.stick
+                || view.observe_scroll_geometry
                 || view.horizontal_touch_scroll
                 || view.vertical_scroll.is_some()
                 || view.horizontal_scroll.is_some()
@@ -1981,6 +1994,7 @@ impl<A: Application> Runtime<A> {
                     focus_navigation: view.focus_navigation,
                     context: view.context,
                     stick: view.stick,
+                    observe_scroll_geometry: view.observe_scroll_geometry,
                     horizontal_touch_scroll: view.horizontal_touch_scroll,
                     vertical_scroll: view.vertical_scroll,
                     horizontal_scroll: view.horizontal_scroll,
@@ -2159,8 +2173,20 @@ impl<A: Application> Runtime<A> {
             (display_dom, decorations, computed) =
                 self.layout_editing(width, height, text_scale, measurer)?;
         }
+        let viewport_changed = self.layout_viewport != Some((width, height));
+        if viewport_changed
+            && self.layout_viewport.is_some()
+            && self
+                .bindings
+                .values()
+                .any(|binding| binding.observe_scroll_geometry)
+        {
+            // The frame callback ran before the new layout. Let it observe
+            // the resized geometry even if the scroll offset did not change.
+            self.animation_request_next = true;
+        }
         if self.focused != self.layout_focus
-            || self.layout_viewport != Some((width, height))
+            || viewport_changed
             || self.layout_text_scale != text_scale
         {
             if let Some(focused) = self.focused_node() {

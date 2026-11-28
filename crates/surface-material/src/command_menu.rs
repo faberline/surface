@@ -1,5 +1,7 @@
 //! Baseline Material 3 menu for commands launched by a button.
 
+mod vertical;
+
 use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style, TextAlignment};
 use surface_app::{AnimationFrame, AnimationUpdate, CursorStyle, Roving, View};
 
@@ -8,6 +10,7 @@ use crate::{
     shape::{self, LayoutDirection},
     typography, Elevation, Theme, VectorIcon,
 };
+pub use vertical::{VerticalCommandMenuGroup, VerticalMenuPalette};
 
 const OUTER_PADDING: f32 = 8.;
 const ITEM_SPACE: f32 = 12.;
@@ -52,6 +55,7 @@ pub struct CommandMenuItem<'a, M> {
 pub struct CommandMenuMeasurement {
     anchor: Option<MenuAnchor>,
     content_height: Option<f32>,
+    vertical: Option<vertical::VerticalMenuGeometry>,
 }
 
 impl CommandMenuMeasurement {
@@ -73,6 +77,7 @@ impl CommandMenuMeasurement {
                 .and_then(|id| layout.nodes.get(id.index()))
                 .map(|node| node.bounds.height)
                 .filter(|height| height.is_finite() && *height > 0.);
+            self.vertical = vertical::VerticalMenuGeometry::measure(menu_id, frame.dom, layout);
         }
         let changed = previous != *self;
         AnimationUpdate {
@@ -241,22 +246,14 @@ impl Theme {
         .without_interaction(None);
         let leading = item
             .leading_icon
-            .map(|icon| icon_view(format!("{}-leading", item.id), icon, icon_ink));
+            .map(|icon| icon_view(format!("{}-leading", item.id), icon, icon_ink, ICON_SIZE));
         let trailing = item
             .trailing_icon
-            .map(|icon| icon_view(format!("{}-trailing", item.id), icon, icon_ink));
+            .map(|icon| icon_view(format!("{}-trailing", item.id), icon, icon_ink, ICON_SIZE));
         let control = View::new(control)
             .children(leading.into_iter().chain([text]).chain(trailing))
             .accessibility_scroll_into_view();
-        if item.disabled {
-            control.focus_disabled_menu_item()
-        } else {
-            control
-                .on_press(item.on_press)
-                .accessible_activation()
-                .suppress_repeated_activation()
-                .cursor(CursorStyle::Pointer)
-        }
+        bind_command_item(control, item.disabled, item.on_press)
     }
 
     fn command_menu_separator<M>(&self, id: &str) -> View<M> {
@@ -278,6 +275,17 @@ impl Theme {
     }
 }
 
+fn bind_command_item<M>(view: View<M>, disabled: bool, on_press: M) -> View<M> {
+    if disabled {
+        view.focus_disabled_menu_item()
+    } else {
+        view.on_press(on_press)
+            .accessible_activation()
+            .suppress_repeated_activation()
+            .cursor(CursorStyle::Pointer)
+    }
+}
+
 fn content_id(menu_id: &str) -> String {
     format!("{menu_id}-content")
 }
@@ -286,19 +294,16 @@ fn spacer<M>(height: f32) -> View<M> {
     View::new(Node::new(Role::Group, "").styled(Style::column().height(Length::Px(height))))
 }
 
-fn icon_view<M>(id: String, icon: VectorIcon, ink: Color) -> View<M> {
+fn icon_view<M>(id: String, icon: VectorIcon, ink: Color, size: f32) -> View<M> {
     View::new(
         Node::new(Role::Group, "")
             .id(id)
             .styled(
                 Style::column()
-                    .width(Length::Px(ICON_SIZE))
-                    .height(Length::Px(ICON_SIZE)),
+                    .width(Length::Px(size))
+                    .height(Length::Px(size)),
             )
-            .fill_contour(
-                icon.contour_dp(ICON_SIZE, ink)
-                    .expect("validated icon contour"),
-            ),
+            .fill_contour(icon.contour_dp(size, ink).expect("validated icon contour")),
     )
     .without_interaction(None)
 }

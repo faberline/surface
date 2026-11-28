@@ -1255,9 +1255,7 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
             WindowEvent::Focused(false) => {
                 #[cfg(target_arch = "wasm32")]
-                {
-                    let _ = self.proxy.send_event(UserEvent::VerifyWebFocus);
-                }
+                web_accessibility::defer_focus_check(&self.proxy);
                 #[cfg(not(target_arch = "wasm32"))]
                 {
                     self.reset_pointer_route();

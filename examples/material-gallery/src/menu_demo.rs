@@ -2,7 +2,8 @@ use surface::{Align, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChoiceState, CommandMenuEntry, CommandMenuItem,
-    CommandMenuMeasurement, CommandMenuOptions, Theme,
+    CommandMenuMeasurement, CommandMenuOptions, Theme, VerticalCommandMenuGroup,
+    VerticalMenuPalette,
 };
 
 use crate::{
@@ -13,6 +14,7 @@ use crate::{
 
 pub(crate) const SECTION: usize = 2;
 const SHOW: &str = "menu-demo-show";
+const SHOW_VERTICAL: &str = "menu-demo-vertical-show";
 const BACK: &str = "menu-demo-back";
 const OPENER: &str = "menu-demo-opener";
 const MENU: &str = "menu-demo-panel";
@@ -22,10 +24,13 @@ const FOOTER_CLEARANCE: f32 = 8.;
 #[derive(Clone)]
 pub enum MenuDemoEvent {
     Show,
+    ShowVertical,
     Back,
     ToggleDirection,
     ToggleLargeText,
     ToggleBottomAnchor,
+    ToggleGroups,
+    ToggleVibrant,
     ToggleOpen,
     Dismiss,
     Choose(&'static str),
@@ -40,7 +45,11 @@ pub(crate) struct MenuDemo {
     rtl: bool,
     large_text: bool,
     bottom_anchor: bool,
+    vertical: bool,
+    grouped: bool,
+    vibrant: bool,
     last: Option<&'static str>,
+    commands_executed: usize,
     outside_actions: usize,
 }
 
@@ -66,15 +75,22 @@ impl MenuDemo {
     pub(crate) fn update(&mut self, event: MenuDemoEvent) {
         use MenuDemoEvent::*;
         match event {
-            Show => self.visible = true,
+            Show | ShowVertical => {
+                self.visible = true;
+                self.vertical = matches!(event, ShowVertical);
+                self.grouped = self.vertical;
+            }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
             ToggleBottomAnchor => self.bottom_anchor = !self.bottom_anchor,
+            ToggleGroups => self.grouped = !self.grouped,
+            ToggleVibrant => self.vibrant = !self.vibrant,
             ToggleOpen => self.open = !self.open,
             Dismiss => self.open = false,
             Choose(label) => {
                 self.last = Some(label);
+                self.commands_executed += 1;
                 self.open = false;
             }
             OpenList => self.outside_actions += 1,
@@ -106,6 +122,19 @@ impl MenuDemo {
             .accessible_activation()
     }
 
+    pub(crate) fn show_vertical_button(theme: &Theme) -> View<Message> {
+        theme
+            .button_with(
+                SHOW_VERTICAL,
+                "直向分組選單",
+                ButtonKind::Outlined,
+                false,
+                Message::MenuDemo(MenuDemoEvent::ShowVertical),
+            )
+            .restore_focus_on_removal(BACK)
+            .accessible_activation()
+    }
+
     pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
         use MenuDemoEvent::*;
         let direction = if self.rtl {
@@ -122,17 +151,15 @@ impl MenuDemo {
                 Message::MenuDemo(ToggleOpen),
             )
             .accessible_activation();
-        let item = |id, label, leading_icon, trailing_icon, disabled| {
-            CommandMenuEntry::Item(CommandMenuItem {
-                id,
-                label,
-                leading_icon,
-                trailing_icon,
-                disabled,
-                on_press: Message::MenuDemo(Choose(label)),
-            })
+        let item = |id, label, leading_icon, trailing_icon, disabled| CommandMenuItem {
+            id,
+            label,
+            leading_icon,
+            trailing_icon,
+            disabled,
+            on_press: Message::MenuDemo(Choose(label)),
         };
-        let entries = [
+        let first = [
             item(
                 "menu-demo-inbox",
                 "移到收件匣",
@@ -154,9 +181,8 @@ impl MenuDemo {
                 Some(rail_icons::search().clone()),
                 false,
             ),
-            CommandMenuEntry::Separator {
-                id: "menu-demo-divider",
-            },
+        ];
+        let second = [
             item(
                 "menu-demo-rename",
                 "重新命名目前選取的檔案",
@@ -166,23 +192,77 @@ impl MenuDemo {
             ),
             item("menu-demo-copy", "建立副本", None, None, false),
             item("menu-demo-export", "匯出檔案", None, None, false),
-            item("menu-demo-details", "顯示詳細資料", None, None, false),
         ];
-        let menu = theme.command_menu(
-            CommandMenuOptions {
-                id: MENU,
-                label: "檔案動作",
-                trigger_id: OPENER,
-                open: self.open,
-                direction,
-                preferred_width: 240.,
-                restore_focus_to: Some(OPENER),
-            },
-            trigger,
-            entries,
-            Message::MenuDemo(Dismiss),
-            &self.measurement,
-        );
+        let details = item("menu-demo-details", "顯示詳細資料", None, None, false);
+        let options = CommandMenuOptions {
+            id: MENU,
+            label: "檔案動作",
+            trigger_id: OPENER,
+            open: self.open,
+            direction,
+            preferred_width: 240.,
+            restore_focus_to: Some(OPENER),
+        };
+        let menu = if self.vertical {
+            let groups = if self.grouped {
+                vec![
+                    VerticalCommandMenuGroup {
+                        id: "menu-demo-file-group",
+                        label: Some("檔案"),
+                        items: Vec::from(first),
+                    },
+                    VerticalCommandMenuGroup {
+                        id: "menu-demo-copy-group",
+                        label: Some("整理"),
+                        items: Vec::from(second),
+                    },
+                    VerticalCommandMenuGroup {
+                        id: "menu-demo-info-group",
+                        label: Some("資訊"),
+                        items: vec![details],
+                    },
+                ]
+            } else {
+                vec![VerticalCommandMenuGroup {
+                    id: "menu-demo-file-group",
+                    label: None,
+                    items: first.into_iter().chain(second).chain([details]).collect(),
+                }]
+            };
+            let palette = if self.vibrant {
+                VerticalMenuPalette::Vibrant
+            } else {
+                VerticalMenuPalette::Standard
+            };
+            theme.vertical_command_menu(
+                options,
+                palette,
+                trigger,
+                groups,
+                Message::MenuDemo(Dismiss),
+                &self.measurement,
+            )
+        } else {
+            let entries = first
+                .into_iter()
+                .map(CommandMenuEntry::Item)
+                .chain([CommandMenuEntry::Separator {
+                    id: "menu-demo-divider",
+                }])
+                .chain(
+                    second
+                        .into_iter()
+                        .chain([details])
+                        .map(CommandMenuEntry::Item),
+                );
+            theme.command_menu(
+                options,
+                trigger,
+                entries,
+                Message::MenuDemo(Dismiss),
+                &self.measurement,
+            )
+        };
         let toggle = |id, label, selected, event| {
             theme
                 .segmented_button(
@@ -196,38 +276,52 @@ impl MenuDemo {
                 )
                 .accessible_activation()
         };
+        let mut toggles = vec![
+            theme
+                .tonal_button(BACK, "返回", Message::MenuDemo(Back))
+                .restore_focus_on_removal(if self.vertical { SHOW_VERTICAL } else { SHOW })
+                .accessible_activation(),
+            theme
+                .switch(
+                    "menu-demo-theme",
+                    "深色",
+                    ChoiceState {
+                        selected: dark,
+                        disabled: false,
+                    },
+                    Message::Theme,
+                )
+                .accessible_activation(),
+            toggle("menu-demo-rtl", "右起", self.rtl, ToggleDirection),
+            toggle(
+                "menu-demo-large-text",
+                "大字",
+                self.large_text,
+                ToggleLargeText,
+            ),
+            toggle(
+                "menu-demo-bottom",
+                "底部入口",
+                self.bottom_anchor,
+                ToggleBottomAnchor,
+            ),
+        ];
+        if self.vertical {
+            toggles.extend([
+                toggle("menu-demo-groups", "多區塊", self.grouped, ToggleGroups),
+                toggle("menu-demo-vibrant", "鮮明", self.vibrant, ToggleVibrant),
+            ]);
+        }
         let controls = [
-            theme.heading("menu-demo-title", "命令選單"),
-            control_row(vec![
-                theme
-                    .tonal_button(BACK, "返回", Message::MenuDemo(Back))
-                    .restore_focus_on_removal(SHOW)
-                    .accessible_activation(),
-                theme
-                    .switch(
-                        "menu-demo-theme",
-                        "深色",
-                        ChoiceState {
-                            selected: dark,
-                            disabled: false,
-                        },
-                        Message::Theme,
-                    )
-                    .accessible_activation(),
-                toggle("menu-demo-rtl", "右起", self.rtl, ToggleDirection),
-                toggle(
-                    "menu-demo-large-text",
-                    "大字",
-                    self.large_text,
-                    ToggleLargeText,
-                ),
-                toggle(
-                    "menu-demo-bottom",
-                    "底部入口",
-                    self.bottom_anchor,
-                    ToggleBottomAnchor,
-                ),
-            ]),
+            theme.heading(
+                "menu-demo-title",
+                if self.vertical {
+                    "直向分組選單"
+                } else {
+                    "命令選單"
+                },
+            ),
+            control_row(toggles),
         ];
         let list = theme
             .button_with(
@@ -279,14 +373,23 @@ impl MenuDemo {
     }
 
     #[cfg(target_arch = "wasm32")]
-    pub(crate) fn inspect(&self) -> serde_json::Value {
+    pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
         serde_json::json!({
             "visible": self.visible,
             "open": self.open,
             "rtl": self.rtl,
             "text_scale": self.text_scale(),
             "bottom_anchor": self.bottom_anchor,
+            "vertical": self.vertical,
+            "grouped": self.grouped,
+            "vibrant": self.vibrant,
+            "palette": if self.vibrant {
+                [theme.colors.tertiary_container, theme.colors.on_tertiary_container]
+            } else {
+                [theme.colors.surface_container_low, theme.colors.on_surface]
+            },
             "last": self.last,
+            "commands_executed": self.commands_executed,
             "outside_actions": self.outside_actions,
         })
     }

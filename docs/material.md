@@ -1956,6 +1956,26 @@ with right-to-left layout and large text.
 [Material 3 Menu specifications](https://m3.material.io/components/menus/specs) ·
 [WAI menu keyboard guidance](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/#keyboard-interaction)
 
+### Vertical Expressive command menus
+
+Use `Theme::vertical_command_menu` with the same button, options, and
+measurement as the Baseline menu. Pass `VerticalMenuPalette::Standard`
+for a surface-colored menu or `VerticalMenuPalette::Vibrant` for a
+tertiary-colored menu. Pass one to three `VerticalCommandMenuGroup`
+values. Give each group a stable ID. Set its optional label to name
+the group and show its heading.
+
+When all groups fit, the menu uses 2 dp gaps. In a short viewport,
+it removes the gaps and scrolls inside the popup. A visible thumb
+shows the scroll position. The trigger, groups, and commands keep
+the same IDs through resize. Arrow keys, Home, and End move through
+the groups. The application handles each command and dismissal.
+
+Open **直向分組選單** in the Gallery's **浮層** tab. Use **鮮明** to change
+the palette and **多區塊** to switch between layouts.
+[Google Menu specifications](https://m3.material.io/components/menus/specs) ·
+[Pinned Compose menu defaults](https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MenuDefaults.kt)
+
 ## Dividers
 
 Use `Theme::decorative_divider` to separate adjacent content with a 1 dp
