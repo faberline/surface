@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T21:27:16Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T21:27:16Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/da121d8a016d670662cd1e44d8255123e217affd",
+  "message": "fix(material): use selected system colors in vertical choice menus (#254)\n\nKeep controlled choice state and focus during contrast changes.",
+  "node_id": "C_kwDOVhkn5doAKGRhMTIxZDhhMDE2ZDY3MDY2MmNkMWU0NGQ4MjU1MTIzZTIxN2FmZmQ",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/dace9161355a468d51881a5306e29b952dafe15d",
+      "sha": "dace9161355a468d51881a5306e29b952dafe15d",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/dace9161355a468d51881a5306e29b952dafe15d"
+    }
+  ],
+  "sha": "da121d8a016d670662cd1e44d8255123e217affd",
+  "tree": {
+    "sha": "0de7289a17faab38a240c387a8534471fb9d8906",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/0de7289a17faab38a240c387a8534471fb9d8906"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/da121d8a016d670662cd1e44d8255123e217affd",
+  "verification": {
+    "payload": "tree 0de7289a17faab38a240c387a8534471fb9d8906\nparent dace9161355a468d51881a5306e29b952dafe15d\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795901236 +0800\ncommitter GitHub <noreply@github.com> 1795901236 +0800\n\nfix(material): use selected system colors in vertical choice menus (#254)\n\nKeep controlled choice state and focus during contrast changes.",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrC0c0CRC1aQ7uu5UhlAAAMZ0QAGCtHYfP9SkjXO+1XSy4FVHj\n+vb/mDLJw+rptG3nerCngGK2nBjan2mvNA27erU6jLWZ1OTKErCKP01PL2sB2X6X\nKdMVOJbi+5sADkUmQm9lpj2XbwFTFLoPInTCZDkNMWafbHnd1x9Rmq1EkRzdYi4T\ndnMqZAwBikDb2uL3Yf2/CEYtkjjvXq7phPhRmJvGt14XvwriPfkK7hD2vuVcGNRG\no5RHQJ39d8Tq8Xq0T9P3qv1J4173G60sGx24IZNqO25L5rEsG2ms94vZpyAKESiz\nK+yLfJt1EqEyraf3LMPxWB+6b7DWJ6HZ6sCcOXDNuU6zqDOdpF80+TwOUrvj3D2R\nTxssuiogxYhTSiHyw3Bv/wj7RUvHO88BGuqSP7OsnY5z4JINS0vuqBbALj8j9Co5\n4oy9ZbKHA3TNmq4Scy6DXOImYlKCxbgX8FO3lLjXFb/CCyewpZOAThrsXd30n6vz\nFfdUY/2ta6Z+pbr98lpGTGzr8XNTzkyQ3cPrWwcxhS4RofS91XP8zZ8jJWAeC+4h\nSF0oIOv38oeoUk+DIx7nLwx1M4NTl6ifhBjwsreicmthmvAZegcrEo7+tjUbAaFP\n+yBSeZ6bjh5eeZJEGPlkmtpiILFDwV+0fpYx/bIWCUotqmlEucbDB3rfRRdhLJg+\naCMo1Ub2V7VTkRfD3Swq\n=Gl/K\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-28T21:27:16Z"
+  }
+}

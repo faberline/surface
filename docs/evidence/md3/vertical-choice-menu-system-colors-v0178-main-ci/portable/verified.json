@@ -1,0 +1,521 @@
+{
+  "logs": {
+    "browser": "Chrome/158.0.8127.88",
+    "cases": {
+      "bridge-native": [
+        23,
+        92
+      ],
+      "bridge-native-compact": [
+        24,
+        93
+      ],
+      "bridge-web": [
+        24,
+        94
+      ],
+      "devtools-headless": [
+        3,
+        76
+      ],
+      "devtools-native": [
+        17,
+        192
+      ],
+      "ime": [
+        20,
+        77
+      ],
+      "material": [
+        379,
+        31274
+      ],
+      "smoke": [
+        19,
+        34
+      ]
+    },
+    "checks": 31932,
+    "rust_ignored": 20,
+    "rust_passed": 1600
+  },
+  "navigation": {
+    "forced_choice": {
+      "browser": "Chrome/158.0.8127.88",
+      "css_button": {
+        "background": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "foreground": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "css_canvas": {
+        "background": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "foreground": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "highlight": {
+        "background": [
+          5,
+          0,
+          73,
+          204
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "images": {
+        "standard": {
+          "actual_palette": [
+            [
+              25,
+              103,
+              210,
+              255
+            ],
+            [
+              255,
+              255,
+              255,
+              255
+            ]
+          ],
+          "canvas": [
+            0.0,
+            44.0,
+            960.0,
+            1120.0
+          ],
+          "rows": {
+            "menu-demo-choice-kind": {
+              "face": [
+                32.0,
+                574.0,
+                232.0,
+                44.0
+              ],
+              "fill": [
+                25,
+                103,
+                210
+              ],
+              "mark": [
+                48.0,
+                586.0,
+                20.0,
+                20.0
+              ],
+              "mark_pixels": 106
+            },
+            "menu-demo-choice-recent": {
+              "face": [
+                32.0,
+                258.0,
+                232.0,
+                44.0
+              ],
+              "fill": [
+                25,
+                103,
+                210
+              ],
+              "mark": [
+                48.0,
+                270.0,
+                20.0,
+                20.0
+              ],
+              "mark_pixels": 106
+            }
+          },
+          "sha256": "f7f96d6c1bc3fae40786e608f4fe41bd57b02e1d6578633f38d027bad49e91f4",
+          "size": [
+            1920,
+            2328
+          ]
+        },
+        "vibrant": {
+          "actual_palette": [
+            [
+              25,
+              103,
+              210,
+              255
+            ],
+            [
+              255,
+              255,
+              255,
+              255
+            ]
+          ],
+          "canvas": [
+            0.0,
+            44.0,
+            960.0,
+            1120.0
+          ],
+          "rows": {
+            "menu-demo-choice-kind": {
+              "face": [
+                32.0,
+                574.0,
+                232.0,
+                44.0
+              ],
+              "fill": [
+                25,
+                103,
+                210
+              ],
+              "mark": [
+                48.0,
+                586.0,
+                20.0,
+                20.0
+              ],
+              "mark_pixels": 106
+            },
+            "menu-demo-choice-recent": {
+              "face": [
+                32.0,
+                258.0,
+                232.0,
+                44.0
+              ],
+              "fill": [
+                25,
+                103,
+                210
+              ],
+              "mark": [
+                48.0,
+                270.0,
+                20.0,
+                20.0
+              ],
+              "mark_pixels": 106
+            }
+          },
+          "sha256": "f7f96d6c1bc3fae40786e608f4fe41bd57b02e1d6578633f38d027bad49e91f4",
+          "size": [
+            1920,
+            2328
+          ]
+        }
+      },
+      "normal_palettes": {
+        "standard": [
+          [
+            255,
+            217,
+            227,
+            255
+          ],
+          [
+            49,
+            16,
+            29,
+            255
+          ]
+        ],
+        "vibrant": [
+          [
+            126,
+            82,
+            96,
+            255
+          ],
+          [
+            255,
+            255,
+            255,
+            255
+          ]
+        ]
+      },
+      "report_sha256": "146a3c4e929e4cab9aad8c2ff977999b9a583f08d2e4ff2152953475dc6c82ce",
+      "restored_palettes": {
+        "standard": [
+          [
+            255,
+            217,
+            227,
+            255
+          ],
+          [
+            49,
+            16,
+            29,
+            255
+          ]
+        ],
+        "vibrant": [
+          [
+            126,
+            82,
+            96,
+            255
+          ],
+          [
+            255,
+            255,
+            255,
+            255
+          ]
+        ]
+      },
+      "selected_item": {
+        "background": [
+          25,
+          103,
+          210,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "selected_item_equals_highlight": false
+    },
+    "images": {
+      "material-choice-menu-compact-dark-rtl.png": {
+        "samples": [
+          {
+            "canvas_point": [
+              287.0,
+              209.0
+            ],
+            "label": "leading corner",
+            "rgb": [
+              99,
+              59,
+              72
+            ]
+          },
+          {
+            "canvas_point": [
+              282.0,
+              211.0
+            ],
+            "label": "inside corner",
+            "rgb": [
+              239,
+              184,
+              200
+            ]
+          },
+          {
+            "canvas_point": [
+              172.0,
+              212.0
+            ],
+            "label": "selected face",
+            "rgb": [
+              239,
+              184,
+              200
+            ]
+          }
+        ],
+        "sha256": "3a62c079a043c39fdb43b65fc723a2fb1c613cdd4254f6c9fad6d9b899a1b8d3",
+        "size": [
+          640,
+          1048
+        ]
+      },
+      "material-choice-menu-standard.png": {
+        "samples": [
+          {
+            "canvas_point": [
+              148.0,
+              310.0
+            ],
+            "label": "selected face",
+            "rgb": [
+              255,
+              217,
+              227
+            ]
+          }
+        ],
+        "sha256": "3031a2c32272f0b518942bee2ad9f9d7181731b8c0678c1ca0e63dc1d7798882",
+        "size": [
+          1920,
+          2328
+        ]
+      },
+      "material-choice-menu-vibrant.png": {
+        "samples": [
+          {
+            "canvas_point": [
+              148.0,
+              624.0
+            ],
+            "label": "selected face",
+            "rgb": [
+              126,
+              82,
+              96
+            ]
+          }
+        ],
+        "sha256": "132061c8d344571556ccacc7caebab0a4399154cadb231461ca05572b25bf004",
+        "size": [
+          1920,
+          2328
+        ]
+      }
+    },
+    "m373_disabled_mouse": {
+      "changes": 0,
+      "checked": [
+        "menu-demo-choice-kind",
+        "menu-demo-choice-locked"
+      ],
+      "density": "menu-demo-choice-comfortable",
+      "focus": "menu-demo-choice-owner",
+      "open": true,
+      "sort": "menu-demo-choice-recent"
+    },
+    "m374_scroll": [
+      0.0,
+      300.0
+    ],
+    "m375_rtl_leading_corner": {
+      "checked_after_escape": [
+        "menu-demo-choice-kind",
+        "menu-demo-choice-locked"
+      ],
+      "corner_rgb": [
+        99,
+        59,
+        72
+      ],
+      "focus_after_escape": "menu-demo-opener",
+      "group_rgb": [
+        99,
+        59,
+        72
+      ],
+      "id": "menu-demo-choice-size",
+      "inner_rgb": [
+        239,
+        184,
+        200
+      ],
+      "selected_face_rgb": [
+        239,
+        184,
+        200
+      ]
+    },
+    "reports": {
+      "browser-material-choice-menu.json": "a6cbce7b86d0a7f0f1be37af92316d07f90c5b27724907015c8ab508533885d0",
+      "browser-material-command-menu-submenus.json": "376d4e94d4a9e3e2f2318c41588a7f4b2c1c6257db779b1c150bc9979f2e73e4",
+      "browser-material-command-menu.json": "6b74685bf98c1221e86e71bb381a32c0964e69237340d192a0097927d5b6f0f2",
+      "browser-material-vertical-menu.json": "093aad6ba89d2d889b26e36d66827aaa361fd948d81abad0c806c9a9be68f754"
+    },
+    "submenus": {
+      "browser": "Chrome/158.0.8127.88",
+      "compact_child": [
+        84.0,
+        340.0,
+        208.0,
+        112.0
+      ],
+      "compact_parent": [
+        52.0,
+        280.0,
+        240.0,
+        64.0
+      ],
+      "screenshots": {
+        "material-command-menu-submenu-dark-rtl.png": {
+          "canvas": [
+            0.0,
+            44.0,
+            320.0,
+            480.0
+          ],
+          "child_bounds": [
+            84.0,
+            340.0,
+            208.0,
+            112.0
+          ],
+          "child_surface_rgb": [
+            33,
+            31,
+            36
+          ],
+          "edge_probe_matches": [
+            3840,
+            1552,
+            1552
+          ],
+          "sha256": "a801d834680aa4cbcb5408b87a76dd878c6bf87bb43eade104b8d68fc2ea7acf",
+          "size": [
+            640,
+            1048
+          ]
+        },
+        "material-command-menu-submenu.png": {
+          "canvas": [
+            0.0,
+            44.0,
+            960.0,
+            800.0
+          ],
+          "child_bounds": [
+            272.0,
+            232.0,
+            208.0,
+            112.0
+          ],
+          "child_surface_rgb": [
+            242,
+            236,
+            244
+          ],
+          "edge_probe_matches": [
+            3840,
+            1552,
+            1552
+          ],
+          "sha256": "36ced0465040aa656bd70d2efac1b06b4fcebf9842b24a16c6d9cd449ee6e5ff",
+          "size": [
+            1920,
+            1688
+          ]
+        }
+      },
+      "sha256": "376d4e94d4a9e3e2f2318c41588a7f4b2c1c6257db779b1c150bc9979f2e73e4"
+    }
+  },
+  "scope": "original ZIP verified at collection; ZIP omitted from portable subset",
+  "zip_sha256": "sha256:5b40a3a733468908d0d481340b25242cad62093b5184b71670b8e4774f552991"
+}
