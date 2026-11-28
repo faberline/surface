@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0193-tab-page-swipe.O7nr8Zgt/build-r10/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0193-tab-page-swipe.O7nr8Zgt/build-r10",
+  "build_sha256": "697edb25280ee99a0c7413fc71b1caf8bf377aaa47f1aa1445c47ff04209582a",
+  "runner": "/private/tmp/surface-md3-v0193-tab-page-swipe.O7nr8Zgt/build-r10/stock/debug/surface-e2e",
+  "runner_sha256": "b5c21f5062c6b106e3a5710be8d24de07eb50e0267a39f260cb00bd066ae67b8",
+  "source": "/private/tmp/surface-md3-v0193-tab-page-swipe.O7nr8Zgt/surface",
+  "source_commit": "e94c84429572e8970f633d9b4fbc6b491bc513cf",
+  "source_files": 722,
+  "source_manifest": "/private/tmp/surface-md3-v0193-tab-page-swipe.O7nr8Zgt/source-q93-r10.sha256",
+  "source_sha256": "a24236eea6fdade583d50e911329d81fe660d4f00bdc80b1eee57d7a10731145",
+  "source_tree": "6b9f6b025590efc77040def5554a6a4c136ffb8c",
+  "web_root": "/private/tmp/surface-md3-v0193-tab-page-swipe.O7nr8Zgt/build-r10/stock/web/release"
+}

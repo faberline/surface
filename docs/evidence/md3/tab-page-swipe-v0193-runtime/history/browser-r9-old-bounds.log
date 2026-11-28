@@ -1,0 +1,9 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0193-tab-page-swipe-browser.3weORlIl/run.Wi7QTOif/guards/chrome)
+  [M403] fixed Primary page follows a trusted drag and shows a passive preview
+  [M404] fixed Secondary RTL swipe skips disabled content and honors Reduce Motion
+case material ... FAILED after 3.8s: the rendered page uses its expected container color
+  last step: M404
+
+e2e result: 0 passed; 1 failed; 300 checks; artifacts in /private/tmp/surface-md3-v0193-tab-page-swipe-browser.3weORlIl/run.Wi7QTOif/artifacts
+no case passed

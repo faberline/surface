@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/tmp/surface-md3-v0193-tab-page-swipe-native.WRr7fC1Z/tab_page_swipe_native.py", line 387, in <module>
+    main()
+  File "/tmp/surface-md3-v0193-tab-page-swipe-native.WRr7fC1Z/tab_page_swipe_native.py", line 367, in main
+    profile: run_profile(config, profile, repeat, folder)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/surface-md3-v0193-tab-page-swipe-native.WRr7fC1Z/tab_page_swipe_native.py", line 251, in run_profile
+    save(f"{profile_name}-initial", initial, (PRIMARY_PANEL, UNREAD_PANEL))
+  File "/tmp/surface-md3-v0193-tab-page-swipe-native.WRr7fC1Z/tab_page_swipe_native.py", line 248, in save
+    probes = [panel_sample(frame, path, panel_id) for panel_id in panel_ids]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/surface-md3-v0193-tab-page-swipe-native.WRr7fC1Z/tab_page_swipe_native.py", line 185, in panel_sample
+    require(actual == background, f"panel background pixel differs for {target}: {actual} != {background}")
+  File "/private/tmp/surface-md3-v0193-tab-page-swipe-native.WRr7fC1Z/gallery_transport.py", line 20, in require
+    raise RuntimeError(message)
+RuntimeError: panel background pixel differs for tabs-demo-unread-panel: [20, 18, 24, 255] != [99, 59, 72, 255]

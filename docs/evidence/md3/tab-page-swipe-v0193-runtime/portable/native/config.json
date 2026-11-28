@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0193-tab-page-swipe.O7nr8Zgt/build-r10/native/SHA256SUMS",
+  "binary_sha256": "314fcec3d2849087ccce3fb198ddb0b9fe25ba893795488e67e270e6f91c34e5",
+  "source": "/private/tmp/surface-md3-v0193-tab-page-swipe.O7nr8Zgt/surface",
+  "source_commit": "e94c84429572e8970f633d9b4fbc6b491bc513cf",
+  "source_files": 722,
+  "source_tree": "6b9f6b025590efc77040def5554a6a4c136ffb8c"
+}

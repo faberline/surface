@@ -1,0 +1,8 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0193-tab-page-swipe-browser.3weORlIl/run.F2eDcS3h/guards/chrome)
+  [M403] fixed Primary page follows a trusted drag and shows a passive preview
+case material ... FAILED after 1.7s: real panel ID
+  last step: M403
+
+e2e result: 0 passed; 1 failed; 26 checks; artifacts in /private/tmp/surface-md3-v0193-tab-page-swipe-browser.3weORlIl/run.F2eDcS3h/artifacts
+no case passed

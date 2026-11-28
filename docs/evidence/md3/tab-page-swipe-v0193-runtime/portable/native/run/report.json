@@ -1,0 +1,1441 @@
+{
+  "binary_sha256": "314fcec3d2849087ccce3fb198ddb0b9fe25ba893795488e67e270e6f91c34e5",
+  "config_sha256": "6a6f739c02a5bb946223bfcea8ffe9e6e6763233481f3cbefc0460f1e8458505",
+  "native_gesture_support": false,
+  "runs": {
+    "1": {
+      "compact-dark-rtl-200": {
+        "captures": {
+          "compact-dark-rtl-200-initial": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 120.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 360.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-overview-panel",
+                "rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ],
+                "sample": [
+                  246,
+                  450
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 176.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 680.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-unread-panel",
+                "rgba": [
+                  99,
+                  59,
+                  72,
+                  255
+                ],
+                "sample": [
+                  246,
+                  812
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 960,
+              "name": "compact-dark-rtl-200-initial.png",
+              "scale": 1.0,
+              "sha256": "1670db71b20b60c3ca0bc7c35921c534dba326d201ba8ce95c8a48c449c1fb83",
+              "width": 320
+            },
+            "state": {
+              "focused": "tabs-demo-large",
+              "panels": [
+                "tabs-demo-overview-panel",
+                "tabs-demo-unread-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": true
+                }
+              }
+            }
+          },
+          "compact-dark-rtl-200-primary-selected": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 120.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 360.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-activity-panel",
+                "rgba": [
+                  99,
+                  59,
+                  72,
+                  255
+                ],
+                "sample": [
+                  246,
+                  450
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 176.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 680.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-unread-panel",
+                "rgba": [
+                  99,
+                  59,
+                  72,
+                  255
+                ],
+                "sample": [
+                  246,
+                  812
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 960,
+              "name": "compact-dark-rtl-200-primary-selected.png",
+              "scale": 1.0,
+              "sha256": "c209826fd2ad1ad4984d3dad766ab627a1161384776bdad76d637403dd80af29",
+              "width": 320
+            },
+            "state": {
+              "focused": "tabs-demo-activity",
+              "panels": [
+                "tabs-demo-activity-panel",
+                "tabs-demo-unread-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": true
+                }
+              }
+            }
+          },
+          "compact-dark-rtl-200-secondary-selected": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 120.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 360.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-activity-panel",
+                "rgba": [
+                  99,
+                  59,
+                  72,
+                  255
+                ],
+                "sample": [
+                  246,
+                  450
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 128.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 680.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-all-panel",
+                "rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ],
+                "sample": [
+                  246,
+                  776
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 960,
+              "name": "compact-dark-rtl-200-secondary-selected.png",
+              "scale": 1.0,
+              "sha256": "a0af87a95fd614242afc887f984b03ec4237681f87a2c00aa86f436672d70fc7",
+              "width": 320
+            },
+            "state": {
+              "focused": "tabs-demo-all",
+              "panels": [
+                "tabs-demo-activity-panel",
+                "tabs-demo-all-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": false
+                }
+              }
+            }
+          }
+        },
+        "keyboard": {
+          "primary_direction": "left",
+          "primary_tab_trace": [
+            "tabs-demo-scrollable",
+            "tabs-demo-automatic",
+            "tabs-demo-overview"
+          ],
+          "secondary_direction": "right",
+          "secondary_tab_trace": [
+            "tabs-demo-activity-panel",
+            "tabs-demo-unread"
+          ]
+        },
+        "pid": 54226,
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 1,
+        "window_samples": {
+          "compact-dark-rtl-200-initial": 0,
+          "compact-dark-rtl-200-primary-selected": 0,
+          "compact-dark-rtl-200-secondary-selected": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "captures": {
+          "wide-light-initial": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 100.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 204.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-overview-panel",
+                "rgba": [
+                  233,
+                  221,
+                  255,
+                  255
+                ],
+                "sample": [
+                  592,
+                  279
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 104.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 376.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-unread-panel",
+                "rgba": [
+                  255,
+                  217,
+                  227,
+                  255
+                ],
+                "sample": [
+                  592,
+                  454
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-initial.png",
+              "scale": 1.0,
+              "sha256": "98deb07b0674c5f6b57ad90dbba23fffb0fec58ed05d386037a9c4eede2eed95",
+              "width": 960
+            },
+            "state": {
+              "focused": "tabs-demo-back",
+              "panels": [
+                "tabs-demo-overview-panel",
+                "tabs-demo-unread-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": true
+                }
+              }
+            }
+          },
+          "wide-light-primary-selected": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 100.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 204.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-activity-panel",
+                "rgba": [
+                  255,
+                  217,
+                  227,
+                  255
+                ],
+                "sample": [
+                  592,
+                  279
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 104.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 376.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-unread-panel",
+                "rgba": [
+                  255,
+                  217,
+                  227,
+                  255
+                ],
+                "sample": [
+                  592,
+                  454
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-primary-selected.png",
+              "scale": 1.0,
+              "sha256": "89ef39002bbc8cd43ce489f4880de4c3e00a54b548905e6fb7a51cb05a7a51f4",
+              "width": 960
+            },
+            "state": {
+              "focused": "tabs-demo-activity",
+              "panels": [
+                "tabs-demo-activity-panel",
+                "tabs-demo-unread-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": true
+                }
+              }
+            }
+          },
+          "wide-light-secondary-selected": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 100.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 204.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-activity-panel",
+                "rgba": [
+                  255,
+                  217,
+                  227,
+                  255
+                ],
+                "sample": [
+                  592,
+                  279
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 104.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 376.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-all-panel",
+                "rgba": [
+                  233,
+                  221,
+                  255,
+                  255
+                ],
+                "sample": [
+                  592,
+                  454
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-secondary-selected.png",
+              "scale": 1.0,
+              "sha256": "cded2b06b15d298ce3801e6bcffc615e725a3b476f09bab93b9f86e59f87049e",
+              "width": 960
+            },
+            "state": {
+              "focused": "tabs-demo-all",
+              "panels": [
+                "tabs-demo-activity-panel",
+                "tabs-demo-all-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": false
+                }
+              }
+            }
+          }
+        },
+        "keyboard": {
+          "primary_direction": "right",
+          "primary_tab_trace": [
+            "tabs-demo-theme",
+            "tabs-demo-rtl",
+            "tabs-demo-large",
+            "tabs-demo-scrollable",
+            "tabs-demo-automatic",
+            "tabs-demo-overview"
+          ],
+          "secondary_direction": "left",
+          "secondary_tab_trace": [
+            "tabs-demo-activity-panel",
+            "tabs-demo-unread"
+          ]
+        },
+        "pid": 54047,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 1,
+        "window_samples": {
+          "ready": 0,
+          "wide-light-initial": 0,
+          "wide-light-primary-selected": 0,
+          "wide-light-secondary-selected": 0
+        }
+      }
+    },
+    "2": {
+      "compact-dark-rtl-200": {
+        "captures": {
+          "compact-dark-rtl-200-initial": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 120.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 360.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-overview-panel",
+                "rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ],
+                "sample": [
+                  246,
+                  450
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 176.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 680.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-unread-panel",
+                "rgba": [
+                  99,
+                  59,
+                  72,
+                  255
+                ],
+                "sample": [
+                  246,
+                  812
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 960,
+              "name": "compact-dark-rtl-200-initial.png",
+              "scale": 1.0,
+              "sha256": "1670db71b20b60c3ca0bc7c35921c534dba326d201ba8ce95c8a48c449c1fb83",
+              "width": 320
+            },
+            "state": {
+              "focused": "tabs-demo-large",
+              "panels": [
+                "tabs-demo-overview-panel",
+                "tabs-demo-unread-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": true
+                }
+              }
+            }
+          },
+          "compact-dark-rtl-200-primary-selected": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 120.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 360.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-activity-panel",
+                "rgba": [
+                  99,
+                  59,
+                  72,
+                  255
+                ],
+                "sample": [
+                  246,
+                  450
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 176.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 680.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-unread-panel",
+                "rgba": [
+                  99,
+                  59,
+                  72,
+                  255
+                ],
+                "sample": [
+                  246,
+                  812
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 960,
+              "name": "compact-dark-rtl-200-primary-selected.png",
+              "scale": 1.0,
+              "sha256": "c209826fd2ad1ad4984d3dad766ab627a1161384776bdad76d637403dd80af29",
+              "width": 320
+            },
+            "state": {
+              "focused": "tabs-demo-activity",
+              "panels": [
+                "tabs-demo-activity-panel",
+                "tabs-demo-unread-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": true
+                }
+              }
+            }
+          },
+          "compact-dark-rtl-200-secondary-selected": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 120.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 360.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-activity-panel",
+                "rgba": [
+                  99,
+                  59,
+                  72,
+                  255
+                ],
+                "sample": [
+                  246,
+                  450
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 128.0,
+                  "width": 288.0,
+                  "x": 16.0,
+                  "y": 680.0
+                },
+                "decoded_png": [
+                  320,
+                  960
+                ],
+                "panel": "tabs-demo-all-panel",
+                "rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ],
+                "sample": [
+                  246,
+                  776
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 960,
+              "name": "compact-dark-rtl-200-secondary-selected.png",
+              "scale": 1.0,
+              "sha256": "a0af87a95fd614242afc887f984b03ec4237681f87a2c00aa86f436672d70fc7",
+              "width": 320
+            },
+            "state": {
+              "focused": "tabs-demo-all",
+              "panels": [
+                "tabs-demo-activity-panel",
+                "tabs-demo-all-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": false
+                }
+              }
+            }
+          }
+        },
+        "keyboard": {
+          "primary_direction": "left",
+          "primary_tab_trace": [
+            "tabs-demo-scrollable",
+            "tabs-demo-automatic",
+            "tabs-demo-overview"
+          ],
+          "secondary_direction": "right",
+          "secondary_tab_trace": [
+            "tabs-demo-activity-panel",
+            "tabs-demo-unread"
+          ]
+        },
+        "pid": 54546,
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 2,
+        "window_samples": {
+          "compact-dark-rtl-200-initial": 0,
+          "compact-dark-rtl-200-primary-selected": 0,
+          "compact-dark-rtl-200-secondary-selected": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "captures": {
+          "wide-light-initial": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 100.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 204.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-overview-panel",
+                "rgba": [
+                  233,
+                  221,
+                  255,
+                  255
+                ],
+                "sample": [
+                  592,
+                  279
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 104.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 376.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-unread-panel",
+                "rgba": [
+                  255,
+                  217,
+                  227,
+                  255
+                ],
+                "sample": [
+                  592,
+                  454
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-initial.png",
+              "scale": 1.0,
+              "sha256": "98deb07b0674c5f6b57ad90dbba23fffb0fec58ed05d386037a9c4eede2eed95",
+              "width": 960
+            },
+            "state": {
+              "focused": "tabs-demo-back",
+              "panels": [
+                "tabs-demo-overview-panel",
+                "tabs-demo-unread-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": true
+                }
+              }
+            }
+          },
+          "wide-light-primary-selected": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 100.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 204.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-activity-panel",
+                "rgba": [
+                  255,
+                  217,
+                  227,
+                  255
+                ],
+                "sample": [
+                  592,
+                  279
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 104.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 376.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-unread-panel",
+                "rgba": [
+                  255,
+                  217,
+                  227,
+                  255
+                ],
+                "sample": [
+                  592,
+                  454
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-primary-selected.png",
+              "scale": 1.0,
+              "sha256": "89ef39002bbc8cd43ce489f4880de4c3e00a54b548905e6fb7a51cb05a7a51f4",
+              "width": 960
+            },
+            "state": {
+              "focused": "tabs-demo-activity",
+              "panels": [
+                "tabs-demo-activity-panel",
+                "tabs-demo-unread-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": true
+                }
+              }
+            }
+          },
+          "wide-light-secondary-selected": {
+            "panel_pixels": [
+              {
+                "bounds": {
+                  "height": 100.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 204.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-activity-panel",
+                "rgba": [
+                  255,
+                  217,
+                  227,
+                  255
+                ],
+                "sample": [
+                  592,
+                  279
+                ]
+              },
+              {
+                "bounds": {
+                  "height": 104.0,
+                  "width": 720.0,
+                  "x": 16.0,
+                  "y": 376.0
+                },
+                "decoded_png": [
+                  960,
+                  800
+                ],
+                "panel": "tabs-demo-all-panel",
+                "rgba": [
+                  233,
+                  221,
+                  255,
+                  255
+                ],
+                "sample": [
+                  592,
+                  454
+                ]
+              }
+            ],
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-secondary-selected.png",
+              "scale": 1.0,
+              "sha256": "cded2b06b15d298ce3801e6bcffc615e725a3b476f09bab93b9f86e59f87049e",
+              "width": 960
+            },
+            "state": {
+              "focused": "tabs-demo-all",
+              "panels": [
+                "tabs-demo-activity-panel",
+                "tabs-demo-all-panel"
+              ],
+              "tabs": {
+                "tabs-demo-activity": {
+                  "disabled": false,
+                  "id": "tabs-demo-activity",
+                  "name": "\u6700\u65b0\u6d3b\u52d5",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-all": {
+                  "disabled": false,
+                  "id": "tabs-demo-all",
+                  "name": "\u5168\u90e8",
+                  "role": "Tab",
+                  "selected": true
+                },
+                "tabs-demo-lock": {
+                  "disabled": true,
+                  "id": "tabs-demo-lock",
+                  "name": "\u9396\u5b9a",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-overview": {
+                  "disabled": false,
+                  "id": "tabs-demo-overview",
+                  "name": "\u7e3d\u89bd",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-private": {
+                  "disabled": true,
+                  "id": "tabs-demo-private",
+                  "name": "\u79c1\u5bc6",
+                  "role": "Tab",
+                  "selected": false
+                },
+                "tabs-demo-unread": {
+                  "disabled": false,
+                  "id": "tabs-demo-unread",
+                  "name": "\u5c1a\u672a\u95b1\u8b80",
+                  "role": "Tab",
+                  "selected": false
+                }
+              }
+            }
+          }
+        },
+        "keyboard": {
+          "primary_direction": "right",
+          "primary_tab_trace": [
+            "tabs-demo-theme",
+            "tabs-demo-rtl",
+            "tabs-demo-large",
+            "tabs-demo-scrollable",
+            "tabs-demo-automatic",
+            "tabs-demo-overview"
+          ],
+          "secondary_direction": "left",
+          "secondary_tab_trace": [
+            "tabs-demo-activity-panel",
+            "tabs-demo-unread"
+          ]
+        },
+        "pid": 54372,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 2,
+        "window_samples": {
+          "ready": 0,
+          "wide-light-initial": 0,
+          "wide-light-primary-selected": 0,
+          "wide-light-secondary-selected": 0
+        }
+      }
+    }
+  },
+  "source_commit": "e94c84429572e8970f633d9b4fbc6b491bc513cf",
+  "source_files": 722,
+  "source_tree": "6b9f6b025590efc77040def5554a6a4c136ffb8c",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}
