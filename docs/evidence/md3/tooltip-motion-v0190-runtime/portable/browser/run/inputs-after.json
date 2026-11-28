@@ -1,0 +1,23 @@
+{
+  "build_files": 5,
+  "build_path": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/build-r3",
+  "build_sha256": "bc80d72932edcbc4848d0275ca4ed120757941dffd53696d1ecdb74890e6ce8b",
+  "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+  "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+  "config_path": "/private/tmp/surface-md3-v0190-tooltip-browser-qa.9JkPbrwB/config-r3.json",
+  "config_sha256": "3729c68eaa210abcd24771218ce730f27288a339cb7d3c94912fc5ff9a725670",
+  "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+  "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+  "runner_sha256": "8d3c81e2a3c5fce84a750be9e8d30d4eefec149519627927bfd72dedda31aa0c",
+  "snackbar_reader_sha256": "f74bc3b5443b528c5d5e28ea8e320f9c0c443a0f4f237217c6aeeedf5d14503c",
+  "source_commit": "e285c6a9899ef2eea5b2d604ccdbb0e21a21bb7b",
+  "source_files": 719,
+  "source_path": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/surface",
+  "source_sha256": "81b49eccec9ee0a6be6171940d114eeab8e3087714f67c7e5929387f3899c3a9",
+  "source_tree": "e66ff6b5de445a0558e2c1e25539d93204cd500b",
+  "switch_drag_reader_sha256": "eb41afeb868c29270c728151bca0325d219bd605851b0373d42f92bac586ec9e",
+  "switch_reader_sha256": "a11bd95af4edd6ccba3daad0183a7cacde5d8dfcbc59277ce575fc2c9fa7dd60",
+  "tooltip_motion_reader_sha256": "9f530a7384b331c2313a4093a3940a8759994ac134c2a2eb4bd934c5b103c289",
+  "verifier_sha256": "40909a9cfe68d907b384547f0767db951f880503a0ad6a1b330700e1b3692794",
+  "web_root": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/build-r3/stock/web/release"
+}

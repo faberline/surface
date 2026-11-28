@@ -1,0 +1,12 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0190-tooltip-browser-qa.9JkPbrwB/run.sYlkGilm/guards/chrome)
+  [M69] passive tooltip waits 500 ms, describes its owner, and dismisses without stealing focus
+  [M70] rich tooltip has a nonmodal action, returns focus, and leaves outside actions live
+  [M71] dark 320 dp RTL tooltips flip at the top, clamp at both edges, and wrap text at 200%
+  [M72] trusted touch tap, long press, cancellation, and moved contact have distinct actions
+  [M397] plain and rich tooltip scale and fade while exit retires help and focus immediately
+case material ... FAILED after 38.5s: M397 rich motion: projected rich trigger focus 2: timed out after 30s waiting for `(s => s.focused === "tooltip-demo-rich")(JSON.parse(window.gallery.inspect()))`
+  last step: M397
+
+e2e result: 0 passed; 1 failed; 257 checks; artifacts in /private/tmp/surface-md3-v0190-tooltip-browser-qa.9JkPbrwB/run.sYlkGilm/artifacts
+no case passed

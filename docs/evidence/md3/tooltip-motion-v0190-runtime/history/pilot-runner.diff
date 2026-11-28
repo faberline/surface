@@ -1,0 +1,87 @@
+diff --git a/e2e/src/main.rs b/e2e/src/main.rs
+index 4710aa28b9503de74243664e1d74980166247ab6..6ed21d3f52425c8c6a7304cf8e3f8175234d99f5 100644
+--- a/e2e/src/main.rs
++++ b/e2e/src/main.rs
+@@ -192,6 +192,9 @@ fn expected_steps(suite: &str) -> &'static [&'static str] {
+     match suite {
+         "smoke" => smoke::STEPS,
+         "ime" => ime::STEPS,
++        "material" if std::env::var_os("SURFACE_TOOLTIP_MOTION_PILOT").is_some() => {
++            &["M69", "M70", "M71", "M72", "M397", "M398"]
++        }
+         "material" => material::STEPS,
+         "bridge-native" => bridge::NATIVE_STEPS,
+         "bridge-native-compact" => bridge::NATIVE_OVERFLOW_STEPS,
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index 29db8477166f22892ef3c9548a456fe3f107c277..626f96af60ce8ecb24c592dd665bf324fe24c05a 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -257,6 +257,10 @@ async fn focus(tab: &Tab, id: &str, host: &str) -> Result<()> {
+ 
+ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     let (_server, url) = env.serve("material-gallery")?;
++    if std::env::var_os("SURFACE_TOOLTIP_MOTION_PILOT").is_some() {
++        material_tooltip::run(env, chrome, &url).await?;
++        return material_tooltip::run_motion(env, chrome, &url).await;
++    }
+     let tab = chrome.page(1100, 1100, 2.0).await?;
+     tab.goto(&url).await?;
+     let result = journey(env, chrome, &tab).await;
+diff --git a/e2e/src/material_tooltip.rs b/e2e/src/material_tooltip.rs
+index 649f3025fab61ffeec1e9f368efd767c68549ed2..df03ac51dd75c6e90fa81e67f542580090167b9b 100644
+--- a/e2e/src/material_tooltip.rs
++++ b/e2e/src/material_tooltip.rs
+@@ -751,7 +751,7 @@ async fn simple_motion(env: &Env, tab: &Tab) -> Result<Value> {
+ 
+ async fn rich_motion(tab: &Tab) -> Result<Value> {
+     move_over(tab, BODY).await?;
+-    focus(tab, RICH).await?;
++    focus(tab, RICH).await.context("projected rich trigger focus 1")?;
+     shown(tab, RICH).await?;
+     advance(tab, 2050).await?;
+     ready(tab, "d.motion_opacity === 1").await?;
+@@ -760,7 +760,7 @@ async fn rich_motion(tab: &Tab) -> Result<Value> {
+     focused(tab, ACTION).await?;
+     tab.press("Escape").await?;
+     hidden(tab).await?;
+-    focused(tab, RICH).await?;
++    focused(tab, RICH).await.context("rich anchor expected after action or reopen 1")?;
+     tab.wait_for(&format!(
+         "{} === null && {} === null",
+         projected(ACTION),
+@@ -775,7 +775,7 @@ async fn rich_motion(tab: &Tab) -> Result<Value> {
+     .await?;
+     let closing = tooltip(tab).await?;
+     focus(tab, BODY).await?;
+-    focus(tab, RICH).await?;
++    focus(tab, RICH).await.context("projected rich trigger focus 2")?;
+     shown(tab, RICH).await?;
+     let reopened = tooltip(tab).await?;
+     let opacity = |state: &Value| state["motion_opacity"].as_f64().unwrap_or_default();
+@@ -805,7 +805,7 @@ async fn rich_motion(tab: &Tab) -> Result<Value> {
+         1,
+         "one named dialog remains through the visual reversal"
+     );
+-    focused(tab, RICH).await?;
++    focused(tab, RICH).await.context("rich anchor expected after action or reopen 2")?;
+     Ok(
+         json!({"popup":popup,"closing":closing,"reopened":reopened,"updated":updated,"focus_restored_to":RICH}),
+     )
+@@ -860,7 +860,16 @@ pub(super) async fn run_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<
+     let plain = simple_motion(env, &tab)
+         .await
+         .context("M397 plain motion")?;
+-    let rich = rich_motion(&tab).await.context("M397 rich motion")?;
++    let rich_result = rich_motion(&tab).await;
++    if let Err(error) = &rich_result {
++        let dump = json!({"error":format!("{error:#}"),"state":state(&tab).await.ok(),
++            "dom":dom(&tab).await.ok(),
++            "active":tab.eval("document.activeElement?.outerHTML").await.ok(),
++            "errors":tab.errors()});
++        let _ = env.write_json("tooltip-motion-diagnostic.json", &dump);
++        let _ = capture(env, &tab, "motion-diagnostic").await;
++    }
++    let rich = rich_result.context("M397 rich motion")?;
+     let errors = tab.errors();
+     check!(
+         errors.is_empty(),

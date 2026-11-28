@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/build-r3/native/SHA256SUMS",
+  "binary_sha256": "0aa3ab8b2d24f5be1e21381563ce9cb6c64271874f46bf255d431330e7b09d96",
+  "source": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/surface",
+  "source_commit": "e285c6a9899ef2eea5b2d604ccdbb0e21a21bb7b",
+  "source_files": 719,
+  "source_tree": "e66ff6b5de445a0558e2c1e25539d93204cd500b"
+}

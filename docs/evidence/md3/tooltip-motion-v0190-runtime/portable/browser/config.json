@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/build-r3/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/build-r3",
+  "build_sha256": "bc80d72932edcbc4848d0275ca4ed120757941dffd53696d1ecdb74890e6ce8b",
+  "runner": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/build-r3/stock/debug/surface-e2e",
+  "runner_sha256": "8d3c81e2a3c5fce84a750be9e8d30d4eefec149519627927bfd72dedda31aa0c",
+  "source": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/surface",
+  "source_commit": "e285c6a9899ef2eea5b2d604ccdbb0e21a21bb7b",
+  "source_files": 719,
+  "source_manifest": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/source-q90-r3.sha256",
+  "source_sha256": "81b49eccec9ee0a6be6171940d114eeab8e3087714f67c7e5929387f3899c3a9",
+  "source_tree": "e66ff6b5de445a0558e2c1e25539d93204cd500b",
+  "web_root": "/private/tmp/surface-md3-v0190-tooltip-motion.SrLAHIre/build-r3/stock/web/release"
+}

@@ -1,0 +1,35 @@
+{
+  "error": "projected rich trigger focus 2: timed out after 30s waiting for `(s => s.focused === \"tooltip-demo-rich\")(JSON.parse(window.gallery.inspect()))`",
+  "active": "<div role=\"button\" aria-label=\"查看項目\" data-surface-id=\"tooltip-demo-body-action\" data-surface-node=\"30\" tabindex=\"-1\" data-surface-action=\"press\"><div><span>查看項目</span></div></div>",
+  "focused": "tooltip-demo-body-action",
+  "tooltip": {
+    "actions": 0,
+    "active": null,
+    "body_actions": 0,
+    "caret": true,
+    "copies": 0,
+    "exiting": true,
+    "motion_opacity": 0.3650393486022949,
+    "motion_owner": "tooltip-demo-rich",
+    "motion_scale": 0.9204408526420592,
+    "motion_target_open": false,
+    "plain_surface": [
+      50,
+      47,
+      53,
+      255
+    ],
+    "retiring_owner": "tooltip-demo-rich",
+    "rich_surface": [
+      242,
+      236,
+      244,
+      255
+    ],
+    "rtl": false,
+    "shown": false,
+    "side": null,
+    "text_scale": 1.0,
+    "top": false
+  }
+}
