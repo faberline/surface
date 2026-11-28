@@ -1299,7 +1299,7 @@ impl Application for Gallery {
             return self.dialog_demo.view(&t, self.dark);
         }
         if self.menu_demo.visible() {
-            return self.menu_demo.view(&t, self.dark);
+            return self.menu_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.flexible_navigation_bar_demo.visible() {
             return self.flexible_navigation_bar_demo.view(&t, self.dark);
@@ -2061,6 +2061,7 @@ mod web {
                     "canvas": pair(colors.canvas),
                     "button": pair(colors.button),
                     "highlight": pair(colors.highlight),
+                    "selected_item": colors.selected_item.map(pair),
                     "disabled_text": colors.disabled_text,
                     "field": colors.field.map(pair),
                 })),
@@ -2144,7 +2145,7 @@ mod web {
         state["scroll_modal"] = s.scroll_modal_demo.inspect(&runtime);
         state["search_overlay"] = s.search_overlay_demo.inspect();
         state["dialog_demo"] = s.dialog_demo.inspect();
-        state["menu_demo"] = s.menu_demo.inspect(&theme);
+        state["menu_demo"] = s.menu_demo.inspect(&theme, runtime.display_contrast());
         state["navigation_bar"] = s.flexible_navigation_bar_demo.inspect(&theme);
         state["adaptive_navigation"] = s.adaptive_navigation_demo.inspect(&theme);
         state["switch_demo"] = s.switch_demo.inspect(&theme);

@@ -28,8 +28,10 @@ pub struct SystemContrastColors {
     pub canvas: SystemColorPair,
     /// Button face and its text.
     pub button: SystemColorPair,
-    /// Selected background and its text.
+    /// Text selection background and its text.
     pub highlight: SystemColorPair,
+    /// Selected item background and its text, when the host can resolve both.
+    pub selected_item: Option<SystemColorPair>,
     /// Input field face and its text, when the host can resolve both.
     pub field: Option<SystemColorPair>,
     /// System disabled text ink, when the host can resolve it.
@@ -46,8 +48,17 @@ impl SystemContrastColors {
             canvas,
             button,
             highlight,
+            selected_item: None,
             field: None,
             disabled_text: None,
+        }
+    }
+
+    /// Attach the complete system selected-item pair without changing either color.
+    pub const fn with_selected_item(self, selected_item: SystemColorPair) -> Self {
+        Self {
+            selected_item: Some(selected_item),
+            ..self
         }
     }
 

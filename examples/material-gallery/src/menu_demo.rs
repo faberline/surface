@@ -1,11 +1,11 @@
 mod choices;
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChoiceState, CommandMenuEntry, CommandMenuItem,
     CommandMenuMeasurement, CommandMenuOptions, CommandMenuRow, CommandMenuSubmenu,
-    CommandMenuWithSubmenusOptions, Theme, VerticalCommandMenuGroup, VerticalMenuPalette,
+    CommandMenuWithSubmenusOptions, Theme, VerticalCommandMenuGroup,
 };
 
 use crate::{
@@ -212,7 +212,12 @@ impl MenuDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use MenuDemoEvent::*;
         let direction = if self.rtl {
             LayoutDirection::RightToLeft
@@ -280,11 +285,7 @@ impl MenuDemo {
             preferred_width: 240.,
             restore_focus_to: Some(OPENER),
         };
-        let palette = if self.vibrant {
-            VerticalMenuPalette::Vibrant
-        } else {
-            VerticalMenuPalette::Standard
-        };
+        let appearance = choices::appearance(self.vibrant, contrast);
         let menu = if self.preview == MenuPreview::Submenus {
             let child_entries = vec![
                 CommandMenuEntry::Item(item("menu-demo-export-pdf", "匯出 PDF", None, None, false)),
@@ -318,7 +319,7 @@ impl MenuDemo {
             )
         } else if self.preview == MenuPreview::Choices {
             self.choices
-                .menu(theme, options, palette, trigger, &self.measurement)
+                .menu(theme, options, appearance, trigger, &self.measurement)
         } else if self.preview == MenuPreview::Vertical {
             let groups = if self.grouped {
                 vec![
@@ -347,7 +348,7 @@ impl MenuDemo {
             };
             theme.vertical_command_menu(
                 options,
-                palette,
+                appearance.palette,
                 trigger,
                 groups,
                 Message::MenuDemo(Dismiss),
@@ -500,7 +501,7 @@ impl MenuDemo {
     }
 
     #[cfg(target_arch = "wasm32")]
-    pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
+    pub(crate) fn inspect(&self, theme: &Theme, contrast: DisplayContrast) -> serde_json::Value {
         serde_json::json!({
             "visible": self.visible(),
             "open": self.open,
@@ -519,7 +520,7 @@ impl MenuDemo {
             "commands_executed": self.commands_executed,
             "outside_actions": self.outside_actions,
             "choice": (self.preview == MenuPreview::Choices)
-                .then(|| self.choices.inspect(theme, self.vibrant)),
+                .then(|| self.choices.inspect(theme, choices::appearance(self.vibrant, contrast))),
             "submenus": self.preview == MenuPreview::Submenus,
             "active_submenu": self.active_submenu,
             "submenu_exported": self.last == Some("匯出 PDF"),

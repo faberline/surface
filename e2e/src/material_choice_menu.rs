@@ -151,7 +151,7 @@ impl Selection {
 type Rect = [f64; 4];
 type Rgb = [u8; 3];
 
-async fn route(tab: &Tab, url: &str) -> Result<()> {
+pub(super) async fn route(tab: &Tab, url: &str) -> Result<()> {
     tab.goto(url).await?;
     crate::smoke::ready(tab, "gallery").await?;
     resize(tab, 960, 2400).await?;

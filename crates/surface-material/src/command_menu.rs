@@ -13,7 +13,8 @@ use crate::{
 };
 pub use submenu::{CommandMenuRow, CommandMenuSubmenu, CommandMenuWithSubmenusOptions};
 pub use vertical::{
-    VerticalChoiceMenuGroup, VerticalCommandMenuGroup, VerticalMenuPalette, VerticalMenuSelection,
+    VerticalChoiceMenuAppearance, VerticalChoiceMenuGroup, VerticalCommandMenuGroup,
+    VerticalMenuPalette, VerticalMenuSelection,
 };
 
 const OUTER_PADDING: f32 = 8.;

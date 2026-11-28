@@ -149,6 +149,7 @@ does not change application state.
 | `command_menu` | Baseline M3 commands anchored to a caller's button, with grouped rows, keyboard focus, and scrolling |
 | `command_menu_with_submenus` | Baseline command menu with first-level child menus |
 | `vertical_choice_menu` | Expressive Standard and Vibrant menus with named single-choice or multiple-choice groups |
+| `vertical_choice_menu_with_appearance` | Expressive choice menus with optional system colors for checked rows |
 | `fab` | Small, regular and large; surface, primary, secondary and tertiary containers; disabled state; no elevation or ripple yet |
 | `expressive_fab` | Square icon action in three sizes with six palettes, lowered elevation, an exterior focus ring, and a clipped press ripple |
 | `extended_fab` | One named action with an optional icon, three sizes, six palettes, and scroll-driven expansion |
@@ -2018,6 +2019,14 @@ Single choices expose a radio menu item with its checked state. Multiple
 choices expose a checkbox menu item. The checkmark has no separate action.
 Open **選取清單選項** in the Gallery's **浮層** tab to try both group types.
 [Material 3 Menu guidelines](https://m3.material.io/components/menus/guidelines)
+
+Use `vertical_choice_menu_with_appearance` when the host supplies a
+system selection pair. Pass it in `VerticalChoiceMenuAppearance` as
+`selected_item`. The menu uses the pair on enabled checked rows. The Web
+host supplies the `SelectedItem` background and `SelectedItemText` ink
+when the browser resolves both colors. When the pair is absent, the menu
+uses its Standard or Vibrant palette.
+[W3C system colors](https://www.w3.org/TR/css-color-4/#css-system-colors)
 
 ## Dividers
 

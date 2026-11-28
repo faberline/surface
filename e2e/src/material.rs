@@ -24,6 +24,8 @@ mod material_checkbox;
 mod material_chips;
 #[path = "material_choice_menu.rs"]
 mod material_choice_menu;
+#[path = "material_choice_menu_forced.rs"]
+mod material_choice_menu_forced;
 #[path = "material_command_menu.rs"]
 mod material_command_menu;
 #[path = "material_command_menu_submenus.rs"]
@@ -189,7 +191,7 @@ pub const STEPS: &[&str] = &[
     "M335", "M336", "M337", "M338", "M339", "M340", "M341", "M342", "M343", "M344", "M345", "M346",
     "M347", "M348", "M349", "M350", "M351", "M352", "M353", "M354", "M355", "M356", "M357", "M358",
     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
-    "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379",
+    "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -336,7 +338,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_adaptive_navigation_scaffold::run(env, chrome, &url).await?;
     material_command_menu::run_vertical(env, chrome, &url).await?;
     material_choice_menu::run(env, chrome, &url).await?;
-    material_command_menu_submenus::run(env, chrome, &url).await
+    material_command_menu_submenus::run(env, chrome, &url).await?;
+    material_choice_menu_forced::run(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -598,6 +601,7 @@ mod tests {
         let vertical_menu = super::material_command_menu::VERTICAL_STEPS;
         let choice_menu = super::material_choice_menu::STEPS;
         let submenu_menu = super::material_command_menu_submenus::STEPS;
+        let forced_choice_menu = super::material_choice_menu_forced::STEPS;
         assert!(super::STEPS.ends_with(
             &[
                 placeholder.as_slice(),
@@ -609,6 +613,7 @@ mod tests {
                 vertical_menu.as_slice(),
                 choice_menu.as_slice(),
                 submenu_menu.as_slice(),
+                forced_choice_menu.as_slice(),
             ]
             .concat()
         ));
