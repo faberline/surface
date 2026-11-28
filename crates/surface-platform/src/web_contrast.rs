@@ -49,14 +49,38 @@ fn with_field_css(
     background: Option<&str>,
     foreground: Option<&str>,
 ) -> SystemContrastColors {
+    with_optional_pair_css(colors, background, foreground, |colors, pair| {
+        colors.with_field(pair)
+    })
+}
+
+fn with_selected_item_css(
+    colors: SystemContrastColors,
+    background: Option<&str>,
+    foreground: Option<&str>,
+) -> SystemContrastColors {
+    with_optional_pair_css(colors, background, foreground, |colors, pair| {
+        colors.with_selected_item(pair)
+    })
+}
+
+fn with_optional_pair_css(
+    colors: SystemContrastColors,
+    background: Option<&str>,
+    foreground: Option<&str>,
+    attach: impl FnOnce(SystemContrastColors, SystemColorPair) -> SystemContrastColors,
+) -> SystemContrastColors {
     let pair = background
         .and_then(css_color)
         .zip(foreground.and_then(css_color));
     pair.map_or(colors, |(background, foreground)| {
-        colors.with_field(SystemColorPair {
-            background,
-            foreground,
-        })
+        attach(
+            colors,
+            SystemColorPair {
+                background,
+                foreground,
+            },
+        )
     })
 }
 
@@ -91,7 +115,9 @@ mod browser {
         Document, Event, EventTarget, HtmlCanvasElement, HtmlElement, MediaQueryList, Window,
     };
 
-    use super::{css_color, preference, with_field_css, SystemContrastColors};
+    use super::{
+        css_color, preference, with_field_css, with_selected_item_css, SystemContrastColors,
+    };
 
     const FORCED: &str = "(forced-colors: active)";
     const MORE: &str = "(prefers-contrast: more)";
@@ -103,6 +129,7 @@ mod browser {
         ("highlight", "Highlight", "HighlightText"),
     ];
     const FIELD: (&str, &str, &str) = ("field", "Field", "FieldText");
+    const SELECTED_ITEM: (&str, &str, &str) = ("selected-item", "SelectedItem", "SelectedItemText");
 
     pub(crate) struct DisplayContrastWatch {
         window: Window,
@@ -267,6 +294,7 @@ mod browser {
     struct ColorProbe {
         root: HtmlElement,
         pairs: [HtmlElement; 3],
+        selected_item: Option<HtmlElement>,
         field: Option<HtmlElement>,
         gray_text_supported: bool,
         scheme: String,
@@ -316,6 +344,7 @@ mod browser {
                 pair(highlight, required)?,
             ];
             let field = pair(FIELD, "data-surface-optional-system-pair").ok();
+            let selected_item = pair(SELECTED_ITEM, "data-surface-optional-system-pair").ok();
             let parent = canvas
                 .parent_element()
                 .or_else(|| document.body().map(Into::into))
@@ -324,6 +353,7 @@ mod browser {
             Ok(Self {
                 root,
                 pairs,
+                selected_item,
                 field,
                 gray_text_supported,
                 scheme,
@@ -363,6 +393,18 @@ mod browser {
                 .and_then(|style| style.get_property_value("color").ok())
                 .and_then(|color| css_color(&color));
             let colors = gray_text.map_or(colors, |ink| colors.with_disabled_text(ink));
+            let selected_style = self
+                .selected_item
+                .as_ref()
+                .filter(|element| element.is_connected())
+                .and_then(|element| window.get_computed_style(element).ok().flatten());
+            let read_selected =
+                |property| selected_style.as_ref()?.get_property_value(property).ok();
+            let colors = with_selected_item_css(
+                colors,
+                read_selected("background-color").as_deref(),
+                read_selected("color").as_deref(),
+            );
             let field_style = self
                 .field
                 .as_ref()
@@ -509,5 +551,39 @@ mod tests {
         );
         assert_ne!(initial, updated);
         assert_eq!(unavailable, base);
+    }
+
+    #[test]
+    fn selected_item_probe_requires_both_halves_and_preserves_highlight() {
+        let base = base_colors_with_gray_text();
+        assert_eq!(base.selected_item, None);
+        let background = Some("rgb(71, 29, 113)");
+        let foreground = Some("rgb(243, 239, 255)");
+        let valid = with_selected_item_css(base, background, foreground);
+        assert_eq!(
+            valid,
+            base.with_selected_item(SystemColorPair {
+                background: Color::rgb(71, 29, 113),
+                foreground: Color::rgb(243, 239, 255),
+            })
+        );
+        for (background, foreground) in [
+            (None, None),
+            (None, Some("rgb(243, 239, 255)")),
+            (Some("rgb(71, 29, 113)"), None),
+            (Some("SelectedItem"), Some("rgb(243, 239, 255)")),
+            (Some("rgb(71, 29, 113)"), Some("SelectedItemText")),
+            (Some("rgb(71, 29)"), Some("rgb(243, 239, 255)")),
+            (Some("rgb(71, 29, 113)"), Some("rgb(243, 239, 256)")),
+        ] {
+            assert_eq!(
+                with_selected_item_css(base, background, foreground),
+                base,
+                "{background:?}, {foreground:?}"
+            );
+        }
+        assert_eq!(valid.highlight, base.highlight);
+        assert_eq!(valid.field, base.field);
+        assert_eq!(valid.disabled_text, base.disabled_text);
     }
 }

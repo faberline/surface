@@ -8,7 +8,7 @@ use surface::{
     Align, Color, ComputedDom, Corners, Insets, Length, MicroDom, Node, Rect, Role, Style,
     TextAlignment,
 };
-use surface_app::{Roving, View};
+use surface_app::{Roving, SystemColorPair, View};
 
 use super::{
     bind_command_item, content_id, icon_view, CommandMenuItem, CommandMenuMeasurement,
@@ -38,6 +38,14 @@ pub enum VerticalMenuPalette {
     #[default]
     Standard,
     Vibrant,
+}
+
+/// Colors for an Expressive choice menu.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct VerticalChoiceMenuAppearance {
+    pub palette: VerticalMenuPalette,
+    /// The host pair for enabled checked rows, when it supplies one.
+    pub selected_item: Option<SystemColorPair>,
 }
 
 /// One optional named heading and its ordered commands.
@@ -161,7 +169,7 @@ impl Theme {
     ) -> View<M> {
         self.vertical_menu(
             options,
-            palette,
+            self.vertical_menu_colors(palette),
             trigger,
             groups.into_iter().map(|group| MenuGroup {
                 id: group.id,
@@ -194,9 +202,38 @@ impl Theme {
         on_dismiss: M,
         measurement: &CommandMenuMeasurement,
     ) -> View<M> {
+        self.vertical_choice_menu_with_appearance(
+            options,
+            VerticalChoiceMenuAppearance {
+                palette,
+                selected_item: None,
+            },
+            trigger,
+            groups,
+            on_dismiss,
+            measurement,
+        )
+    }
+
+    /// Build an Expressive choice menu with a host selection color pair.
+    /// The pair colors the face and content of enabled checked rows.
+    /// The palette supplies the group, command, focus, and disabled colors.
+    pub fn vertical_choice_menu_with_appearance<'a, M: 'a>(
+        &self,
+        options: CommandMenuOptions<'_>,
+        appearance: VerticalChoiceMenuAppearance,
+        trigger: View<M>,
+        groups: impl IntoIterator<Item = VerticalChoiceMenuGroup<'a, M>>,
+        on_dismiss: M,
+        measurement: &CommandMenuMeasurement,
+    ) -> View<M> {
+        let mut colors = self.vertical_menu_colors(appearance.palette);
+        if let Some(pair) = appearance.selected_item {
+            colors.selected = (pair.background, pair.foreground);
+        }
         self.vertical_menu(
             options,
-            palette,
+            colors,
             trigger,
             groups.into_iter().map(|group| MenuGroup {
                 id: group.id,
@@ -212,7 +249,7 @@ impl Theme {
     fn vertical_menu<'a, M: 'a>(
         &self,
         options: CommandMenuOptions<'_>,
-        palette: VerticalMenuPalette,
+        colors: MenuColors,
         trigger: View<M>,
         groups: impl IntoIterator<Item = MenuGroup<'a, M>>,
         on_dismiss: M,
@@ -257,7 +294,17 @@ impl Theme {
             return scope.children([trigger.menu_expanded(false)]);
         };
         let first = groups[0].items[0].id;
-        let colors = match palette {
+        let panel = self.vertical_menu_panel(&options, placement, groups, colors);
+        scope
+            .children([trigger.menu_expanded(true), panel])
+            .modal_overlay_descendants(on_dismiss)
+            .modal_initial_focus(first)
+            .modal_focus_fallback(options.restore_focus_to.unwrap_or(options.trigger_id))
+            .dismiss_modal_on_tab()
+    }
+
+    fn vertical_menu_colors(&self, palette: VerticalMenuPalette) -> MenuColors {
+        match palette {
             VerticalMenuPalette::Standard => MenuColors {
                 surface: self.colors.surface_container_low,
                 label: self.colors.on_surface,
@@ -284,14 +331,7 @@ impl Theme {
                 // distinct disabled selected surface or ink role.
                 disabled_selected: None,
             },
-        };
-        let panel = self.vertical_menu_panel(&options, placement, groups, colors);
-        scope
-            .children([trigger.menu_expanded(true), panel])
-            .modal_overlay_descendants(on_dismiss)
-            .modal_initial_focus(first)
-            .modal_focus_fallback(options.restore_focus_to.unwrap_or(options.trigger_id))
-            .dismiss_modal_on_tab()
+        }
     }
 
     fn vertical_menu_panel<M>(

@@ -114,8 +114,8 @@ pub use chip::{ChipContent, ChipLeading, ChipOptions, ChipRemove, ChipStyle, Chi
 pub use chip_group::ChipGridLayout;
 pub use command_menu::{
     CommandMenuEntry, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, CommandMenuRow,
-    CommandMenuSubmenu, CommandMenuWithSubmenusOptions, VerticalChoiceMenuGroup,
-    VerticalCommandMenuGroup, VerticalMenuPalette, VerticalMenuSelection,
+    CommandMenuSubmenu, CommandMenuWithSubmenusOptions, VerticalChoiceMenuAppearance,
+    VerticalChoiceMenuGroup, VerticalCommandMenuGroup, VerticalMenuPalette, VerticalMenuSelection,
 };
 pub use components::{
     BadgedNavigationBarItem, ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind,

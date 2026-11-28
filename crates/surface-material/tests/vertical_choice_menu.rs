@@ -1,12 +1,13 @@
 use surface::{Color, ExtendedPaintOp, Node, Rect, Role, Style};
 use surface_app::{
     AccessibilityActivationResult, AnimationFrame, AnimationUpdate, Application, EditKey, Event,
-    Key, KeyPress, Modifiers, Runtime, View,
+    Key, KeyPress, Modifiers, Runtime, SystemColorPair, View,
 };
 use surface_material::{
     shape::{self, LayoutDirection},
     typography, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, Theme,
-    VerticalChoiceMenuGroup, VerticalMenuPalette, VerticalMenuSelection,
+    VerticalChoiceMenuAppearance, VerticalChoiceMenuGroup, VerticalMenuPalette,
+    VerticalMenuSelection,
 };
 use surface_wgpu::TextSystem;
 
@@ -22,6 +23,7 @@ struct Fixture {
     rtl: bool,
     large: bool,
     mode: VerticalMenuPalette,
+    selected_item: Option<SystemColorPair>,
     commands: bool,
     missing_name: bool,
     sort: &'static str,
@@ -38,6 +40,7 @@ impl Default for Fixture {
             rtl: false,
             large: false,
             mode: VerticalMenuPalette::Standard,
+            selected_item: None,
             commands: false,
             missing_name: false,
             sort: "sort-old",
@@ -132,7 +135,7 @@ impl Application for Fixture {
                 ],
             }
         };
-        let menu = theme.vertical_choice_menu(
+        let menu = theme.vertical_choice_menu_with_appearance(
             CommandMenuOptions {
                 id: "choices",
                 label: "視圖設定",
@@ -146,7 +149,10 @@ impl Application for Fixture {
                 preferred_width: 240.,
                 restore_focus_to: None,
             },
-            self.mode,
+            VerticalChoiceMenuAppearance {
+                palette: self.mode,
+                selected_item: self.selected_item,
+            },
             theme.button("trigger", "開啟", Message::Open),
             [
                 VerticalChoiceMenuGroup {
@@ -424,6 +430,54 @@ fn both_palettes_paint_a_stable_logical_leading_check() {
             matches!(op, ExtendedPaintOp::FillPath(path)
                 if path.color() == ink && path.rect().intersect(mark) == path.rect())
         }));
+    }
+}
+
+#[test]
+fn host_selection_colors_only_paint_enabled_checked_rows() {
+    let pair = SystemColorPair {
+        background: Color::rgb(41, 16, 93),
+        foreground: Color::rgb(248, 215, 173),
+    };
+    for palette in [VerticalMenuPalette::Standard, VerticalMenuPalette::Vibrant] {
+        let mut runtime = Runtime::new(Fixture {
+            mode: palette,
+            selected_item: Some(pair),
+            commands: true,
+            checked: vec!["check-disabled", "check-pins"],
+            ..Fixture::default()
+        })
+        .unwrap();
+        open(&mut runtime, 720., 760.);
+        for id in ["sort-old", "check-pins"] {
+            let face = format!("{id}-face");
+            let label = format!("{id}-label");
+            assert_eq!(node(&runtime, &face).style().background, pair.background);
+            assert_eq!(node(&runtime, &label).style().foreground, pair.foreground);
+        }
+        let theme = runtime.app().theme();
+        let normal = match palette {
+            VerticalMenuPalette::Standard => theme.colors.on_surface,
+            VerticalMenuPalette::Vibrant => theme.colors.on_tertiary_container,
+        };
+        for id in ["sort-new", "report", "check-recent"] {
+            assert_eq!(
+                node(&runtime, &format!("{id}-face")).style().background,
+                Color::TRANSPARENT
+            );
+            assert_eq!(
+                node(&runtime, &format!("{id}-label")).style().foreground,
+                normal
+            );
+        }
+        assert_ne!(
+            node(&runtime, "check-disabled-face").style().background,
+            pair.background
+        );
+        assert_eq!(
+            node(&runtime, "check-disabled-label").style().foreground.3,
+            97
+        );
     }
 }
 

@@ -1,7 +1,8 @@
-use surface_app::View;
+use surface_app::{DisplayContrast, View};
 use surface_material::{
-    CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, Theme, VerticalChoiceMenuGroup,
-    VerticalMenuPalette, VerticalMenuSelection,
+    CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, Theme,
+    VerticalChoiceMenuAppearance, VerticalChoiceMenuGroup, VerticalMenuPalette,
+    VerticalMenuSelection,
 };
 
 use super::MenuDemoEvent;
@@ -15,6 +16,22 @@ const COMPACT: &str = "menu-demo-choice-compact";
 const KIND: &str = "menu-demo-choice-kind";
 const SIZE: &str = "menu-demo-choice-size";
 const LOCKED: &str = "menu-demo-choice-locked";
+
+pub(super) fn appearance(vibrant: bool, contrast: DisplayContrast) -> VerticalChoiceMenuAppearance {
+    let palette = if vibrant {
+        VerticalMenuPalette::Vibrant
+    } else {
+        VerticalMenuPalette::Standard
+    };
+    let selected_item = match contrast {
+        DisplayContrast::Forced(colors) => colors.selected_item,
+        _ => None,
+    };
+    VerticalChoiceMenuAppearance {
+        palette,
+        selected_item,
+    }
+}
 
 #[derive(Clone)]
 pub enum MenuChoice {
@@ -100,7 +117,7 @@ impl MenuChoices {
         &self,
         theme: &Theme,
         options: CommandMenuOptions<'_>,
-        palette: VerticalMenuPalette,
+        appearance: VerticalChoiceMenuAppearance,
         trigger: View<Message>,
         measurement: &CommandMenuMeasurement,
     ) -> View<Message> {
@@ -114,9 +131,9 @@ impl MenuChoices {
             on_press: Message::MenuDemo(MenuDemoEvent::ChangeChoice(choice)),
         };
         let checked: Vec<_> = self.checked().collect();
-        theme.vertical_choice_menu(
+        theme.vertical_choice_menu_with_appearance(
             options,
-            palette,
+            appearance,
             trigger,
             [
                 VerticalChoiceMenuGroup {
@@ -161,18 +178,27 @@ impl MenuChoices {
     }
 
     #[cfg(target_arch = "wasm32")]
-    pub(super) fn inspect(&self, theme: &Theme, vibrant: bool) -> serde_json::Value {
+    pub(super) fn inspect(
+        &self,
+        theme: &Theme,
+        appearance: VerticalChoiceMenuAppearance,
+    ) -> serde_json::Value {
         let colors = &theme.colors;
+        let palette = match appearance.selected_item {
+            Some(pair) => [pair.background, pair.foreground],
+            None => match appearance.palette {
+                VerticalMenuPalette::Vibrant => [colors.tertiary, colors.on_tertiary],
+                VerticalMenuPalette::Standard => {
+                    [colors.tertiary_container, colors.on_tertiary_container]
+                }
+            },
+        };
         serde_json::json!({
             "sort": self.sort(),
             "density": self.density(),
             "checked": self.checked().collect::<Vec<_>>(),
             "changes": self.changes,
-            "palette": if vibrant {
-                [colors.tertiary, colors.on_tertiary]
-            } else {
-                [colors.tertiary_container, colors.on_tertiary_container]
-            },
+            "palette": palette,
         })
     }
 }

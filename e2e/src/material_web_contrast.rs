@@ -141,12 +141,14 @@ pub(super) const CSS_WITNESS: &str = r#"(() => {
             pairs[key] = measured.pair;
         }
         const field = sample("Field", "FieldText");
+        const selectedItem = sample("SelectedItem", "SelectedItemText");
         const disabled = owner.createElement("span");
         disabled.style.setProperty("color", "GrayText", "important");
         witness.appendChild(disabled);
         const grayCss = disabled.style.getPropertyValue("color")
             ? view.getComputedStyle(disabled).getPropertyValue("color") : null;
         return {scheme,pairs,raw,field:field?.pair ?? null,field_raw:field?.raw ?? null,
+            selected_item:selectedItem?.pair ?? null,selected_item_raw:selectedItem?.raw ?? null,
             disabled_text: grayCss === null ? null : {css: grayCss, rgba: rgba(grayCss)} };
     } finally {
         witness.remove();
@@ -211,8 +213,9 @@ pub(super) async fn palette_with_disabled(tab: &Tab, appearance: &Value) -> Resu
     check_eq!(
         appearance["system_colors"],
         json!({"canvas":pairs["canvas"],"button":pairs["button"],"highlight":pairs["highlight"],
-            "field":css["field"],"disabled_text":css["disabled_text"]["rgba"]}),
-        "required pairs and optional Field and GrayText match independent browser measurements"
+            "selected_item":css["selected_item"],"field":css["field"],
+            "disabled_text":css["disabled_text"]["rgba"]}),
+        "required pairs and optional SelectedItem, Field and GrayText match independent browser measurements"
     );
     for (role, source) in [
         ("surface", &pairs["canvas"]["background"]),
@@ -260,16 +263,18 @@ pub(super) async fn hidden_probe(tab: &Tab, has_field: bool) -> Result<()> {
         .cdp(
             "DOM.querySelectorAll",
             json!({"nodeId":node_id,
-                "selector":"[data-surface-system-colors], [data-surface-system-pair], [data-surface-optional-system-pair='field']"}),
+                "selector":"[data-surface-system-colors], [data-surface-system-pair], [data-surface-optional-system-pair]"}),
         )
         .await?;
     let probes = nodes["nodeIds"]
         .as_array()
         .context("hidden probe DOM nodes")?;
+    let colors = state(tab).await?["display_contrast"]["system_colors"].clone();
+    let has_selected_item = colors["selected_item"].is_object();
     check_eq!(
         probes.len(),
-        4 + usize::from(has_field),
-        "one hidden DOM root owns three required samples and the resolved optional Field sample"
+        4 + usize::from(has_field) + usize::from(has_selected_item),
+        "one hidden DOM root owns three required samples and each resolved optional pair"
     );
     let tree = ax_tree(tab).await?;
     for node in probes {
