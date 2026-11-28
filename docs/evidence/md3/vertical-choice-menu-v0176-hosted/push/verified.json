@@ -1,0 +1,184 @@
+{
+  "artifact_digest": "sha256:e54eb9ce59383d7c20d9f012be7278d4b2ab741e2469e198fec00d31e4ba06b7",
+  "choice_menu": {
+    "images": {
+      "material-choice-menu-compact-dark-rtl.png": {
+        "samples": [
+          {
+            "canvas_point": [
+              287.0,
+              209.0
+            ],
+            "label": "leading corner",
+            "rgb": [
+              99,
+              59,
+              72
+            ]
+          },
+          {
+            "canvas_point": [
+              282.0,
+              211.0
+            ],
+            "label": "inside corner",
+            "rgb": [
+              239,
+              184,
+              200
+            ]
+          },
+          {
+            "canvas_point": [
+              172.0,
+              212.0
+            ],
+            "label": "selected face",
+            "rgb": [
+              239,
+              184,
+              200
+            ]
+          }
+        ],
+        "sha256": "3a62c079a043c39fdb43b65fc723a2fb1c613cdd4254f6c9fad6d9b899a1b8d3",
+        "size": [
+          640,
+          1048
+        ]
+      },
+      "material-choice-menu-standard.png": {
+        "samples": [
+          {
+            "canvas_point": [
+              148.0,
+              310.0
+            ],
+            "label": "selected face",
+            "rgb": [
+              255,
+              217,
+              227
+            ]
+          }
+        ],
+        "sha256": "3031a2c32272f0b518942bee2ad9f9d7181731b8c0678c1ca0e63dc1d7798882",
+        "size": [
+          1920,
+          2328
+        ]
+      },
+      "material-choice-menu-vibrant.png": {
+        "samples": [
+          {
+            "canvas_point": [
+              148.0,
+              624.0
+            ],
+            "label": "selected face",
+            "rgb": [
+              126,
+              82,
+              96
+            ]
+          }
+        ],
+        "sha256": "132061c8d344571556ccacc7caebab0a4399154cadb231461ca05572b25bf004",
+        "size": [
+          1920,
+          2328
+        ]
+      }
+    },
+    "m373_disabled_mouse": {
+      "changes": 0,
+      "checked": [
+        "menu-demo-choice-kind",
+        "menu-demo-choice-locked"
+      ],
+      "density": "menu-demo-choice-comfortable",
+      "focus": "menu-demo-choice-owner",
+      "open": true,
+      "sort": "menu-demo-choice-recent"
+    },
+    "m374_scroll": [
+      0.0,
+      300.0
+    ],
+    "m375_rtl_leading_corner": {
+      "checked_after_escape": [
+        "menu-demo-choice-kind",
+        "menu-demo-choice-locked"
+      ],
+      "corner_rgb": [
+        99,
+        59,
+        72
+      ],
+      "focus_after_escape": "menu-demo-opener",
+      "group_rgb": [
+        99,
+        59,
+        72
+      ],
+      "id": "menu-demo-choice-size",
+      "inner_rgb": [
+        239,
+        184,
+        200
+      ],
+      "selected_face_rgb": [
+        239,
+        184,
+        200
+      ]
+    },
+    "reports": {
+      "browser-material-choice-menu.json": "a6cbce7b86d0a7f0f1be37af92316d07f90c5b27724907015c8ab508533885d0",
+      "browser-material-command-menu.json": "409f749a9e22ff9c06557a4f4580864ca3c3bda6f70eed87f6a47395705a2795",
+      "browser-material-vertical-menu.json": "093aad6ba89d2d889b26e36d66827aaa361fd948d81abad0c806c9a9be68f754"
+    }
+  },
+  "config_sha256": "bd109233c29da80ad3379e644a6705b05a93f60e8acd3825207ffa0c2b545539",
+  "logs": {
+    "browser": "Chrome/158.0.8127.88",
+    "cases": {
+      "bridge-native": [
+        23,
+        92
+      ],
+      "bridge-native-compact": [
+        24,
+        93
+      ],
+      "bridge-web": [
+        24,
+        94
+      ],
+      "devtools-headless": [
+        3,
+        76
+      ],
+      "devtools-native": [
+        17,
+        192
+      ],
+      "ime": [
+        20,
+        77
+      ],
+      "material": [
+        374,
+        30965
+      ],
+      "smoke": [
+        19,
+        34
+      ]
+    },
+    "checks": 31623,
+    "rust_ignored": 20,
+    "rust_passed": 1591
+  },
+  "scope": "original GitHub artifact ZIP verified during collection; ZIP omitted from portable copy"
+}

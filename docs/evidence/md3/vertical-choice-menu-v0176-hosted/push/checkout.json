@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T18:54:58Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T18:54:58Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/481e45064c69c152b5ffc1696c8eedb2cbbda7e5",
+  "message": "feat(material): add vertical choice menus\n\nSupport independently controlled check rows and named single-choice groups. Keep checked semantics on the web and expose native menu item marks.",
+  "node_id": "C_kwDOVhkn5doAKDQ4MWU0NTA2NGM2OWMxNTJiNWZmYzE2OTZjOGVlZGIyY2JiZGE3ZTU",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/7827d91a1da5b7005ba413ae5742a5a56827d742",
+      "sha": "7827d91a1da5b7005ba413ae5742a5a56827d742",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/7827d91a1da5b7005ba413ae5742a5a56827d742"
+    }
+  ],
+  "sha": "481e45064c69c152b5ffc1696c8eedb2cbbda7e5",
+  "tree": {
+    "sha": "b61630995f470772785605a944e3515a45b6d553",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/b61630995f470772785605a944e3515a45b6d553"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/481e45064c69c152b5ffc1696c8eedb2cbbda7e5",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
