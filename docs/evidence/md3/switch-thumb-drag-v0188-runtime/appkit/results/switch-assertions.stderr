@@ -1,0 +1,2 @@
+NSSwitch checked=false role=AXButton subrole=Some("AXSwitch") NSNumber=true value=0
+NSSwitch checked=true role=AXButton subrole=Some("AXSwitch") NSNumber=true value=1

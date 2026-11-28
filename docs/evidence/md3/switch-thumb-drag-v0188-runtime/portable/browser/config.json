@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0188-switch-thumb-drag.xnudb03v/build-r5/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0188-switch-thumb-drag.xnudb03v/build-r5",
+  "build_sha256": "5416583920e34229b08a8ef895c6e13f0547a856daa2e517944b3733e1d6a17b",
+  "runner": "/private/tmp/surface-md3-v0188-switch-thumb-drag.xnudb03v/build-r5/stock/debug/surface-e2e",
+  "runner_sha256": "c47fa5ab33ce48703ddc6688f0394a9a9f493569bca375ef6c84413cfbaa81d6",
+  "source": "/private/tmp/surface-md3-v0188-switch-thumb-drag.xnudb03v/surface",
+  "source_commit": "c58198dff77e4f109ff09e3b1905b3457811dcd9",
+  "source_files": 718,
+  "source_manifest": "/private/tmp/surface-md3-v0188-switch-thumb-drag.xnudb03v/source-q88-r5.sha256",
+  "source_sha256": "1578e0cb80de652d2d41158f8b3081bdbc569bb8c83e327f49f7f189a09b7d36",
+  "source_tree": "a6c648e1512142c3022f7b82d5241868529ced86",
+  "web_root": "/private/tmp/surface-md3-v0188-switch-thumb-drag.xnudb03v/build-r5/stock/web/release"
+}

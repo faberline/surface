@@ -1,0 +1,8 @@
+Repository: faberline/surface
+Commit: c58198dff77e4f109ff09e3b1905b3457811dcd9
+Tree: a6c648e1512142c3022f7b82d5241868529ced86
+Source path: third-party/accesskit-macos
+Vendor copy: vendor/accesskit-macos (unmodified exact copy)
+Lock provenance: copied from /tmp/surface-md3-macos-menu-mark-test.Y4rUMpK6/source/third-party/accesskit-macos/Cargo.lock
+Lock SHA-256: 1f4fd82e49595b9727076ed73b3490571c7b470d274e02983803eaadd5bc4d12
+Runtime status: not run; no build or GUI launch was performed by this task.

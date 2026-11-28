@@ -1,0 +1,18 @@
+{
+  "probe_executable_sha256": "aeec0ab151254860c468770b756f161741cbbcff97e16c6fb6c952cbe7203402",
+  "assertions": "passed",
+  "build_receipt_sha256": "db584671b43b08211e1911dbd03ffe73054e42c808247abe838d8ecaf5c7d195",
+  "monitor": "CoreGraphics owner PID",
+  "test_owned_visible_window_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "exited": true,
+  "system_comparison": "detached native NSSwitch"
+}

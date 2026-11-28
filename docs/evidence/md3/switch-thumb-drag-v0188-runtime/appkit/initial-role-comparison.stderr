@@ -1,0 +1,6 @@
+
+thread 'main' (9747567) panicked at tests/switch_accessibility.rs:115:5:
+assertion `left == right` failed
+  left: "AXButton"
+ right: "AXCheckBox"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
