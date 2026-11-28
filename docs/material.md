@@ -172,6 +172,7 @@ does not change application state.
 | `navigation_bar` / `navigation_bar_item` | Baseline 80 dp bar with a 64 × 32 dp active indicator and arrow-key focus. Destination builders also support vector icons and badges. |
 | `flexible_navigation_bar` | Compact Expressive bar with three to five equal destinations, Tab focus and labels that grow with text |
 | `horizontal_flexible_navigation_bar` | Medium Expressive bar with fixed hit cells and leading icons beside labels |
+| `flexible_navigation_bar_with_badges` / `horizontal_flexible_navigation_bar_with_badges` | The same two bars with app-owned status badges on destination icons |
 | `progress-indicators` | Linear determinate and indeterminate; light and dark; phase set by the application; no circular variant, no rotation or motion yet |
 | `loading_indicator_with_motion` | Default and Contained Expressive indicators with a seven-shape morph, clockwise spin, Reduce Motion, and named indeterminate progress |
 | `icon_button_with_options` | Standalone vector commands and controlled toggles in Standard, Filled, Tonal, and Outlined styles. Five sizes, three widths, and two resting shapes. |
@@ -398,6 +399,18 @@ Container. Large labels wrap inside the pill and grow the bar.
 
 Open **橫向導覽列** in the same tab. Resize across 600 dp to see the
 layout switch while the current page and destination IDs stay the same.
+
+Use `Theme::flexible_navigation_bar_with_badges` and
+`Theme::horizontal_flexible_navigation_bar_with_badges` to attach badges to
+the same icons. Wrap each `NavigationRailItem` in a
+`BadgedFlexibleNavigationBarItem` with Hidden, Dot, Label or Count content.
+Put the complete localized status in the destination's accessible name.
+The badge shares the destination's pointer target and has no separate Tab
+stop. Reuse each item ID when the app switches between the two bars.
+
+Open **徽章導覽** to try both layouts with badges and large text. Choose a
+destination to clear its unread badge and status from its accessible name.
+
 [Material 3 Navigation Bar specifications](https://m3.material.io/components/navigation-bar/specs) ·
 [Material 3 Navigation Bar guidelines](https://m3.material.io/components/navigation-bar/guidelines) ·
 [Accessibility](https://m3.material.io/components/navigation-bar/accessibility)
