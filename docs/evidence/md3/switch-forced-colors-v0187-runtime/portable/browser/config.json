@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0187-switch-forced.B1Ao8QcM/build-r2/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0187-switch-forced.B1Ao8QcM/build-r2",
+  "build_sha256": "3925fbb2e0d63781fb5fc530bed0abb5d4d9c63cc0523a8b5b94b7d6ef6bb2c4",
+  "runner": "/private/tmp/surface-md3-v0187-switch-forced.B1Ao8QcM/build-r2/stock/debug/surface-e2e",
+  "runner_sha256": "ea3f3578d69a83ccfb46f44f9a1ceb7d7c8686af38b0489fb2edd1ed2d97994f",
+  "source": "/private/tmp/surface-md3-v0187-switch-forced.B1Ao8QcM/surface",
+  "source_commit": "c660bfe4489e03da51b94231cc4e3c34878edf27",
+  "source_files": 718,
+  "source_manifest": "/private/tmp/surface-md3-v0187-switch-forced.B1Ao8QcM/source-q87-r2.sha256",
+  "source_sha256": "c2a6cce03cc981ab5d5fe9bf331db871b07f1ae6da37d2843a7fd6506624209f",
+  "source_tree": "3fcc8f46f3d69a4f3defa6add9e6f2af7f417ea9",
+  "web_root": "/private/tmp/surface-md3-v0187-switch-forced.B1Ao8QcM/build-r2/stock/web/release"
+}

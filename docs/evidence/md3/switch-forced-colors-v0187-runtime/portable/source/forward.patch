@@ -1,0 +1,1024 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 8477fb79caeab54fa845acc43181aa1b00fd8368..ccf878673ca787f23dd8d2534f83443ff45c1841 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 1def7aaf657e1d90d469bd17bd25d09689847c23..c62f5ea959234b75af5dc74f665b56d00af9aa99 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.86"
++version = "0.1.87"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/switch.rs b/crates/surface-material/src/switch.rs
+index b9563092223bcefaa6721c24e904a02903aecaeb..90d6d3f1c8a011c49e35134897641525019bb2c0 100644
+--- a/crates/surface-material/src/switch.rs
++++ b/crates/surface-material/src/switch.rs
+@@ -2,8 +2,8 @@
+ 
+ use surface::{Align, Color, Insets, Length, Node, Role, Style, TextAlignment, TextScaling};
+ use surface_app::{
+-    AnimationFrame, AnimationUpdate, CursorStyle, FrameInput, FramePress, FramePressPhase,
+-    SpatialMotion, View,
++    AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, FrameInput, FramePress,
++    FramePressPhase, SpatialMotion, SystemContrastColors, View,
+ };
+ 
+ use crate::{
+@@ -195,6 +195,37 @@ impl Theme {
+         motion: &SwitchMotion,
+         on_change: impl Fn(bool) -> M,
+     ) -> View<M> {
++        self.switch_with_contrast(options, motion, on_change, DisplayContrast::Normal)
++    }
++
++    /// Build a switch that uses the host's resolved colors in Forced Colors mode.
++    ///
++    /// Selected switches use the optional SelectedItem pair. Unselected switches
++    /// use the Canvas pair. If SelectedItem is unavailable, Canvas remains the
++    /// fallback and handle position continues to show the checked state. Disabled
++    /// labels and unselected outlines use GrayText when the host supplies it.
++    /// The original builder keeps its authored colors.
++    pub fn switch_with_options_and_display_contrast<M>(
++        &self,
++        options: SwitchOptions<'_>,
++        motion: &SwitchMotion,
++        on_change: impl Fn(bool) -> M,
++        contrast: DisplayContrast,
++    ) -> View<M> {
++        self.switch_with_contrast(options, motion, on_change, contrast)
++    }
++
++    fn switch_with_contrast<M>(
++        &self,
++        options: SwitchOptions<'_>,
++        motion: &SwitchMotion,
++        on_change: impl Fn(bool) -> M,
++        contrast: DisplayContrast,
++    ) -> View<M> {
++        let forced = match contrast {
++            DisplayContrast::Forced(colors) => Some(colors),
++            _ => None,
++        };
+         let name = options
+             .name
+             .filter(|name| !name.trim().is_empty())
+@@ -226,7 +257,13 @@ impl Theme {
+         let mut typography = typography::BODY_LARGE;
+         typography.font_size *= scale;
+         typography.line_height = typography.line_height.map(|height| height * scale);
+-        let label_color = if options.state.disabled {
++        let label_color = if let Some(colors) = forced {
++            if options.state.disabled {
++                colors.disabled_text.unwrap_or(colors.canvas.foreground)
++            } else {
++                colors.canvas.foreground
++            }
++        } else if options.state.disabled {
+             alpha(self.colors.on_surface, DISABLED_MARK_ALPHA)
+         } else {
+             self.colors.on_surface
+@@ -250,8 +287,10 @@ impl Theme {
+                 .shrink_to_fit_width(),
+         )
+         .without_interaction(None);
+-        let view =
+-            View::new(root).children([label, self.switch_art(options, motion.pose(options))]);
++        let view = View::new(root).children([
++            label,
++            self.switch_art(options, motion.pose(options), forced),
++        ]);
+         if options.state.disabled {
+             view
+         } else {
+@@ -262,22 +301,28 @@ impl Theme {
+         }
+     }
+ 
+-    fn switch_art<M>(&self, options: SwitchOptions<'_>, pose: SwitchPose) -> View<M> {
+-        let colors = self.switch_colors(options.state, pose);
++    fn switch_art<M>(
++        &self,
++        options: SwitchOptions<'_>,
++        pose: SwitchPose,
++        forced: Option<SystemContrastColors>,
++    ) -> View<M> {
++        let colors = self.switch_colors(options.state, pose, forced);
+         let center = if options.direction == LayoutDirection::RightToLeft {
+             TRACK_WIDTH - pose.center
+         } else {
+             pose.center
+         };
++        let mut track_style = art_at(FOCUS_INSET, FOCUS_INSET, TRACK_WIDTH, TRACK_HEIGHT)
++            .background(colors.track)
++            .border(OUTLINE, colors.outline);
++        if forced.is_none() {
++            track_style = track_style.transition(STATE_CHANGE);
++        }
+         let track = View::new(
+             Node::new(Role::Group, "")
+                 .id(format!("{}-track", options.id))
+-                .styled(
+-                    art_at(FOCUS_INSET, FOCUS_INSET, TRACK_WIDTH, TRACK_HEIGHT)
+-                        .background(colors.track)
+-                        .border(OUTLINE, colors.outline)
+-                        .transition(STATE_CHANGE),
+-                ),
++                .styled(track_style),
+         );
+         let state_layer = View::new(
+             Node::new(Role::Group, "")
+@@ -285,19 +330,21 @@ impl Theme {
+                 .styled(centered_art(center, STATE_LAYER).state_layer(colors.layer))
+                 .state_layer_alphas(20, 26, 26),
+         );
++        let mut handle_style = centered_art(center, pose.diameter).background(colors.handle);
++        if forced.is_none() {
++            handle_style = handle_style.transition(STATE_CHANGE);
++        }
+         let handle = View::new(
+             Node::new(Role::Group, "")
+                 .id(format!("{}-handle", options.id))
+-                .styled(
+-                    centered_art(center, pose.diameter)
+-                        .background(colors.handle)
+-                        .transition(STATE_CHANGE),
+-                )
+-                .box_shadows(self.elevation(if options.state.disabled {
+-                    Elevation::Level0
+-                } else {
+-                    Elevation::Level1
+-                })),
++                .styled(handle_style)
++                .box_shadows(
++                    self.elevation(if options.state.disabled || forced.is_some() {
++                        Elevation::Level0
++                    } else {
++                        Elevation::Level1
++                    }),
++                ),
+         );
+         let icon = options.icons.at(options.state.selected).and_then(|icon| {
+             // During the first part of an icon-bearing transition the full
+@@ -316,7 +363,7 @@ impl Theme {
+                 .styled(art_at(0., 0., VISUAL_WIDTH, VISUAL_HEIGHT).border(
+                     FOCUS_STROKE,
+                     if pose.focused {
+-                        self.colors.secondary
++                        forced.map_or(self.colors.secondary, |colors| colors.canvas.foreground)
+                     } else {
+                         Color::TRANSPARENT
+                     },
+@@ -338,8 +385,44 @@ impl Theme {
+         .without_interaction(None)
+     }
+ 
+-    fn switch_colors(&self, state: ChoiceState, pose: SwitchPose) -> SwitchColors {
++    fn switch_colors(
++        &self,
++        state: ChoiceState,
++        pose: SwitchPose,
++        forced: Option<SystemContrastColors>,
++    ) -> SwitchColors {
+         let colors = &self.colors;
++        if let Some(host) = forced {
++            let canvas = host.canvas;
++            let gray = host.disabled_text.unwrap_or(canvas.foreground);
++            if state.selected {
++                if let Some(selected) = host.selected_item {
++                    return SwitchColors {
++                        track: selected.background,
++                        outline: Color::TRANSPARENT,
++                        handle: selected.foreground,
++                        icon: selected.background,
++                        layer: Color::TRANSPARENT,
++                    };
++                }
++            }
++            if state.disabled {
++                return SwitchColors {
++                    track: canvas.background,
++                    outline: gray,
++                    handle: gray,
++                    icon: canvas.background,
++                    layer: Color::TRANSPARENT,
++                };
++            }
++            return SwitchColors {
++                track: canvas.background,
++                outline: canvas.foreground,
++                handle: canvas.foreground,
++                icon: canvas.background,
++                layer: Color::TRANSPARENT,
++            };
++        }
+         match (state.disabled, state.selected) {
+             (true, true) => SwitchColors {
+                 track: alpha(colors.on_surface, DISABLED_TRACK_ALPHA),
+diff --git a/crates/surface-material/tests/material_switch.rs b/crates/surface-material/tests/material_switch.rs
+index 2670dc159f596266c50ec0ec0e54d96d79e61394..c7d42d89f2ba6d7d525b5a8cfa915bb916a6c7de 100644
+--- a/crates/surface-material/tests/material_switch.rs
++++ b/crates/surface-material/tests/material_switch.rs
+@@ -3,8 +3,9 @@ use surface::{
+     TextAlignment,
+ };
+ use surface_app::{
+-    AccessibilityActivationResult, AnimationFrame, AppError, Application, Event, FrameInput,
+-    FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, View,
++    AccessibilityActivationResult, AnimationFrame, AppError, Application, DisplayContrast, Event,
++    FrameInput, FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime,
++    SystemColorPair, SystemContrastColors, View,
+ };
+ use surface_material::{
+     shape::LayoutDirection, ChoiceState, Elevation, SwitchIcons, SwitchMotion, SwitchOptions,
+@@ -27,6 +28,7 @@ enum Message {
+     Change(bool),
+     Authored(bool),
+     Enabled(bool),
++    Contrast(DisplayContrast),
+     Noop,
+ }
+ 
+@@ -37,6 +39,7 @@ struct Model {
+     rtl: bool,
+     enlarged: bool,
+     accept: bool,
++    contrast: Option<DisplayContrast>,
+     messages: Vec<bool>,
+     icons: [VectorIcon; 2],
+     motion: SwitchMotion,
+@@ -51,6 +54,7 @@ impl Default for Model {
+             rtl: false,
+             enlarged: false,
+             accept: true,
++            contrast: None,
+             messages: Vec::new(),
+             icons: [
+                 VectorIcon::new([[2., 2.], [22., 2.], [2., 22.]]).unwrap(),
+@@ -113,6 +117,7 @@ impl Application for Model {
+             }
+             Message::Authored(checked) => self.choice.selected = checked,
+             Message::Enabled(enabled) => self.choice.disabled = !enabled,
++            Message::Contrast(contrast) => self.contrast = Some(contrast),
+             Message::Noop => (),
+         }
+     }
+@@ -159,10 +164,18 @@ impl Application for Model {
+             self.rtl,
+             self.enlarged,
+         );
+-        View::new(Node::new(Role::Window, "Settings")).children([
+-            theme.switch_with_options(options, &self.motion, Message::Change),
+-            theme.button("after", "返回", Message::Noop),
+-        ])
++        let switch = if let Some(contrast) = self.contrast {
++            theme.switch_with_options_and_display_contrast(
++                options,
++                &self.motion,
++                Message::Change,
++                contrast,
++            )
++        } else {
++            theme.switch_with_options(options, &self.motion, Message::Change)
++        };
++        View::new(Node::new(Role::Window, "Settings"))
++            .children([switch, theme.button("after", "返回", Message::Noop)])
+     }
+ }
+ 
+@@ -199,6 +212,16 @@ fn quad(list: &ExtendedDisplayList, bounds: Rect, ink: Color, radius: f32) -> bo
+     })
+ }
+ 
++fn stroke(list: &ExtendedDisplayList, bounds: Rect, ink: Color, width: f32) -> bool {
++    list.ops().iter().any(|op| {
++        matches!(
++            op,
++            ExtendedPaintOp::Legacy(PaintOp::Stroke { rect, color, width: stroke_width, .. })
++                if *rect == bounds && *color == ink && *stroke_width == width
++        )
++    })
++}
++
+ #[test]
+ fn exact_off_on_and_three_icon_configurations_keep_the_same_track() {
+     for dark in [false, true] {
+@@ -292,6 +315,285 @@ fn exact_off_on_and_three_icon_configurations_keep_the_same_track() {
+     }
+ }
+ 
++fn host_colors(
++    selected_item: Option<SystemColorPair>,
++) -> (DisplayContrast, SystemColorPair, SystemColorPair, Color) {
++    let canvas = SystemColorPair {
++        background: Color::rgb(12, 24, 36),
++        foreground: Color::rgb(240, 232, 224),
++    };
++    let selected = SystemColorPair {
++        background: Color::rgb(32, 88, 144),
++        foreground: Color::rgb(252, 240, 220),
++    };
++    let disabled = Color::rgb(168, 176, 184);
++    let button = SystemColorPair {
++        background: Color::rgb(48, 52, 56),
++        foreground: Color::rgb(244, 244, 244),
++    };
++    let highlight = SystemColorPair {
++        background: Color::rgb(80, 32, 112),
++        foreground: Color::rgb(255, 255, 255),
++    };
++    let mut colors =
++        SystemContrastColors::new(canvas, button, highlight).with_disabled_text(disabled);
++    if let Some(selected) = selected_item {
++        colors = colors.with_selected_item(selected);
++    }
++    (DisplayContrast::Forced(colors), canvas, selected, disabled)
++}
++
++#[test]
++fn forced_palette_pairs_switch_art_and_keeps_disabled_state_and_legacy_paint() {
++    let (_, canvas, selected, disabled_ink) = host_colors(None);
++    let (forced, _, _, _) = host_colors(Some(selected));
++    let mut text = TextSystem::default();
++
++    let mut selected_runtime = Runtime::new(Model {
++        config: 1,
++        choice: ChoiceState {
++            selected: true,
++            disabled: false,
++        },
++        contrast: Some(forced),
++        ..Model::default()
++    })
++    .unwrap();
++    let selected_list = paint(&mut selected_runtime, &mut text, 0.);
++    let track = bounds(&selected_runtime, TRACK);
++    let handle = bounds(&selected_runtime, HANDLE);
++    let icon = bounds(&selected_runtime, ICON);
++    assert_eq!((track.width, track.height), (52., 32.));
++    assert_eq!((handle.width, handle.height), (24., 24.));
++    assert_eq!(track_center(&selected_runtime), 36.);
++    assert!(quad(&selected_list, track, selected.background, 16.));
++    assert!(quad(&selected_list, handle, selected.foreground, 12.));
++    assert_eq!(
++        node(&selected_runtime, TRACK).style().border_color,
++        Color::TRANSPARENT
++    );
++    assert!(selected_list.ops().iter().any(|op| matches!(
++        op,
++        ExtendedPaintOp::FillPath(path)
++            if path.color() == selected.background && path.rect().intersect(icon) == path.rect()
++    )));
++    assert_eq!(
++        node(&selected_runtime, LABEL).style().foreground,
++        canvas.foreground
++    );
++    assert_eq!(node(&selected_runtime, TRACK).style().transition, None);
++    assert_eq!(node(&selected_runtime, HANDLE).style().transition, None);
++    assert_eq!(
++        node(&selected_runtime, LAYER).style().state_layer,
++        Color::TRANSPARENT
++    );
++    selected_runtime
++        .dispatch(Event::FocusNext { reverse: false })
++        .unwrap();
++    let focused = paint(&mut selected_runtime, &mut text, 4.);
++    assert_eq!(selected_runtime.focused(), Some(ID));
++    assert_eq!(
++        node(&selected_runtime, RING).style().border_color,
++        canvas.foreground
++    );
++    assert!(stroke(
++        &focused,
++        bounds(&selected_runtime, RING),
++        canvas.foreground,
++        3.
++    ));
++
++    let mut off_runtime = Runtime::new(Model {
++        config: 2,
++        choice: ChoiceState::default(),
++        contrast: Some(forced),
++        ..Model::default()
++    })
++    .unwrap();
++    let off_list = paint(&mut off_runtime, &mut text, 0.);
++    let off_track = bounds(&off_runtime, TRACK);
++    let off_handle = bounds(&off_runtime, HANDLE);
++    let off_icon = bounds(&off_runtime, ICON);
++    assert!(quad(&off_list, off_track, canvas.background, 16.));
++    assert!(quad(&off_list, off_handle, canvas.foreground, 12.));
++    assert!(off_list.ops().iter().any(|op| matches!(
++        op,
++        ExtendedPaintOp::FillPath(path)
++            if path.color() == canvas.background && path.rect().intersect(off_icon) == path.rect()
++    )));
++    assert_eq!(
++        node(&off_runtime, TRACK).style().border_color,
++        canvas.foreground
++    );
++
++    for selected_state in [false, true] {
++        let mut disabled_runtime = Runtime::new(Model {
++            config: 2,
++            choice: ChoiceState {
++                selected: selected_state,
++                disabled: true,
++            },
++            contrast: Some(forced),
++            ..Model::default()
++        })
++        .unwrap();
++        let list = paint(&mut disabled_runtime, &mut text, 0.);
++        let track = bounds(&disabled_runtime, TRACK);
++        let handle = bounds(&disabled_runtime, HANDLE);
++        let icon = bounds(&disabled_runtime, ICON);
++        assert_eq!(
++            node(&disabled_runtime, LABEL).style().foreground,
++            disabled_ink
++        );
++        assert_eq!(
++            node(&disabled_runtime, ID).is_checked(),
++            Some(selected_state)
++        );
++        assert!(disabled_runtime
++            .accessibility_frame()
++            .unwrap()
++            .node(disabled_runtime.dom().by_id(ID).unwrap())
++            .unwrap()
++            .node
++            .is_disabled());
++        assert!(disabled_runtime
++            .accessibility_frame()
++            .unwrap()
++            .activation_target(disabled_runtime.dom().by_id(ID).unwrap())
++            .is_none());
++        if selected_state {
++            assert!(quad(&list, track, selected.background, 16.));
++            assert!(quad(&list, handle, selected.foreground, 12.));
++            assert_eq!(
++                node(&disabled_runtime, TRACK).style().border_color,
++                Color::TRANSPARENT
++            );
++            assert!(list.ops().iter().any(|op| matches!(
++                op,
++                ExtendedPaintOp::FillPath(path)
++                    if path.color() == selected.background && path.rect().intersect(icon) == path.rect()
++            )));
++        } else {
++            assert!(quad(&list, track, canvas.background, 16.));
++            assert!(quad(&list, handle, disabled_ink, 12.));
++            assert_eq!(
++                node(&disabled_runtime, TRACK).style().border_color,
++                disabled_ink
++            );
++            assert!(list.ops().iter().any(|op| matches!(
++                op,
++                ExtendedPaintOp::FillPath(path)
++                    if path.color() == canvas.background && path.rect().intersect(icon) == path.rect()
++            )));
++        }
++        assert_eq!(
++            node(&disabled_runtime, HANDLE).box_shadow_layers(),
++            Theme::light().elevation(Elevation::Level0)
++        );
++    }
++
++    let no_gray = DisplayContrast::Forced(SystemContrastColors::new(
++        canvas,
++        SystemColorPair {
++            background: Color::rgb(48, 52, 56),
++            foreground: Color::rgb(244, 244, 244),
++        },
++        SystemColorPair {
++            background: Color::rgb(80, 32, 112),
++            foreground: Color::rgb(255, 255, 255),
++        },
++    ));
++    let mut fallback = Runtime::new(Model {
++        choice: ChoiceState {
++            selected: false,
++            disabled: true,
++        },
++        contrast: Some(no_gray),
++        ..Model::default()
++    })
++    .unwrap();
++    paint(&mut fallback, &mut text, 0.);
++    assert_eq!(node(&fallback, LABEL).style().foreground, canvas.foreground);
++    assert_eq!(
++        node(&fallback, TRACK).style().border_color,
++        canvas.foreground
++    );
++
++    let mut legacy = Runtime::new(Model {
++        config: 1,
++        choice: ChoiceState {
++            selected: true,
++            disabled: false,
++        },
++        ..Model::default()
++    })
++    .unwrap();
++    let legacy_list = paint(&mut legacy, &mut text, 0.);
++    assert!(quad(
++        &legacy_list,
++        bounds(&legacy, TRACK),
++        Theme::light().colors.primary,
++        16.
++    ));
++    assert!(quad(
++        &legacy_list,
++        bounds(&legacy, HANDLE),
++        Theme::light().colors.on_primary,
++        12.
++    ));
++}
++
++#[test]
++fn missing_selected_pair_uses_canvas_and_live_palette_change_keeps_motion() {
++    let (forced, canvas, _, _) = host_colors(None);
++    let mut runtime = Runtime::new(Model {
++        config: 1,
++        contrast: Some(DisplayContrast::Normal),
++        ..Model::default()
++    })
++    .unwrap();
++    let mut text = TextSystem::default();
++    paint(&mut runtime, &mut text, 0.);
++    runtime.apply(Message::Authored(true)).unwrap();
++    paint(&mut runtime, &mut text, 10.);
++    paint(&mut runtime, &mut text, 45.);
++    let mid = track_center(&runtime);
++    assert!(mid > 16. && mid < 36.);
++
++    runtime.apply(Message::Contrast(forced)).unwrap();
++    let list = paint(&mut runtime, &mut text, 45.);
++    assert_eq!(track_center(&runtime), mid);
++    assert!(quad(&list, bounds(&runtime, TRACK), canvas.background, 16.));
++    let handle = bounds(&runtime, HANDLE);
++    assert!(handle.width > 16. && handle.width < 24.);
++    assert!(quad(&list, handle, canvas.foreground, handle.width / 2.));
++    assert!(list.ops().iter().any(|op| matches!(
++        op,
++        ExtendedPaintOp::FillPath(path)
++            if path.color() == canvas.background && path.rect().intersect(bounds(&runtime, ICON)) == path.rect()
++    )));
++    assert_eq!(node(&runtime, TRACK).style().transition, None);
++    paint(&mut runtime, &mut text, 600.);
++    assert_eq!(track_center(&runtime), 36.);
++
++    runtime
++        .apply(Message::Contrast(DisplayContrast::Normal))
++        .unwrap();
++    paint(&mut runtime, &mut text, 600.);
++    assert!(node(&runtime, TRACK).style().transition.is_some());
++    let restored = paint(&mut runtime, &mut text, 1200.);
++    assert!(quad(
++        &restored,
++        bounds(&runtime, TRACK),
++        Theme::light().colors.primary,
++        16.
++    ));
++    assert_eq!(track_center(&runtime), 36.);
++    runtime.apply(Message::Authored(false)).unwrap();
++    paint(&mut runtime, &mut text, 1210.);
++    assert!(node(&runtime, TRACK).style().transition.is_some());
++}
++
+ #[test]
+ fn one_stable_switch_exposes_author_owned_value_and_one_action_per_key_or_ax_press() {
+     let mut runtime = Runtime::new(Model {
+diff --git a/docs/material.md b/docs/material.md
+index 3b49063a5d914e77d298e853f6760f05a13d06cf..2cb607cd948d5b2c0ae0b6caf4ff775da427e128 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -183,6 +183,7 @@ does not change application state.
+ | `radio_with_options` / `radio_with_options_and_display_contrast` / `radio_group_with_options` | Named Material 3 radio group with optional host Forced Colors pairs, checked-first Tab entry, mirrored horizontal keys, retained focus and wrapping labels |
+ | `switch` | Controlled on/off choice and disabled state |
+ | `switch_with_options` | Controlled Material 3 switch with three icon styles, RTL, press motion and a wrapping label |
++| `switch_with_options_and_display_contrast` | The same switch with host Canvas, SelectedItem and GrayText colors in Forced Colors mode |
+ | `segmented_button` / `segmented_group` | Controlled choice; arrows move focus, Enter/Space selects |
+ | `scroll_field` | Inline finite numeric values with three sizes, a snap-to-center wheel, direct entry and validation |
+ | `scroll_choice_field` | Inline finite text choices with stable IDs, qualified labels and direct-entry completion |
+@@ -316,6 +317,20 @@ rebuild and next-frame flags as you would for other retained motion.
+ Reduce Motion goes directly to the current endpoint. The earlier
+ `Theme::switch` API stays available.
+ 
++Pass the host's current `DisplayContrast` to
++`switch_with_options_and_display_contrast` when the switch must follow a
++forced system palette. A selected switch uses the optional
++`SelectedItem`/`SelectedItemText` pair. An unselected switch uses the
++host's `Canvas`/`CanvasText` pair. If the selected pair is missing, both
++states use the Canvas pair and the handle position still shows the value.
++Disabled labels and unselected outlines use `GrayText` when the host
++provides it. The original `switch_with_options` method keeps its authored
++theme colors. Forced colors use host colors without color interpolation.
++`SwitchMotion` keeps the handle's spatial motion. Returning to normal uses
++the authored color transition again.
++
++The host pairs follow the [CSS system color pairings](https://www.w3.org/TR/css-color-4/#css-system-colors).
++
+ The Gallery's `switch-demo-show` opens a preview with all three icon
+ styles, disabled examples, dark mode, RTL, and 200% text.
+ [Material 3 Switch specifications](https://m3.material.io/components/switch/specs)
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index ea0b3b2af466931b303c0b097160d8944556d4a5..86633946eb7768795157e3d1678b78e6464d85e4 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -203,6 +203,7 @@ pub const STEPS: &[&str] = &[
+     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
++    "M395",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -358,7 +359,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_adaptive_navigation_badges::run(env, chrome, &url).await?;
+     material_snackbar::run_motion(env, chrome, &url).await?;
+     material_radio::run_forced_colors(env, chrome, &url).await?;
+-    material_checkbox::run_forced_colors(env, chrome, &url).await
++    material_checkbox::run_forced_colors(env, chrome, &url).await?;
++    material_switch::run_forced_colors(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -641,6 +643,7 @@ mod tests {
+                 super::material_snackbar::MOTION_STEPS.as_slice(),
+                 super::material_radio::CONTRAST_STEPS.as_slice(),
+                 super::material_checkbox::CONTRAST_STEPS.as_slice(),
++                super::material_switch::CONTRAST_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_switch.rs b/e2e/src/material_switch.rs
+index 4aed52f99811038b7af4595d5bd9a4578bc2d41a..c66726224ad4060817b164c7eca9450805751a50 100644
+--- a/e2e/src/material_switch.rs
++++ b/e2e/src/material_switch.rs
+@@ -8,7 +8,7 @@ use super::material_time_input::{
+     activate, ax, ax_property, ax_tree, bounds, contains, focus_projected, focused, near,
+     projected, resize, Raster,
+ };
+-use super::{focus, point, state, until};
++use super::{focus, material_web_contrast, point, state, until};
+ use crate::browser::{Chrome, Tab};
+ use crate::check::step;
+ use crate::{check, check_eq, Env};
+@@ -31,6 +31,7 @@ const AFTER_SPACE: [bool; 5] = [true, true, false, false, true];
+ const AFTER_CLICK: [bool; 5] = [true, false, false, false, true];
+ const AFTER_LABEL: [bool; 5] = [true, false, true, false, true];
+ const STEM: &str = "material-switch";
++pub(super) const CONTRAST_STEPS: [&str; 1] = ["M395"];
+ 
+ type Rect = [f64; 4];
+ type Rgb = [u8; 3];
+@@ -512,3 +513,182 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     env.write_json(&format!("browser-{STEM}.json"), &report)?;
+     result
+ }
++
++async fn forced_colors(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
++    step(
++        CONTRAST_STEPS[0],
++        "switches use resolved forced-color pairs and keep checked states and focus",
++    );
++    route(tab, url).await?;
++    let normal = material_web_contrast::contrast(tab, "normal").await?;
++    values(tab, INITIAL, 0).await?;
++    let normal_on = geometry(tab, SELECTED, true, 24., true, false).await?;
++    let (normal_x, normal_y) = (normal_on.track[0] + 10., center(normal_on.track).1);
++    let normal_frame = capture(env, tab, "contrast-normal").await?;
++    let normal_track = normal_frame.sample(normal_x, normal_y)?;
++    check_eq!(
++        normal_track,
++        token(&normal["theme"], "primary")?,
++        "normal selected track uses Primary"
++    );
++
++    focus_projected(tab, PLAIN).await?;
++    material_web_contrast::media(tab, true, false).await?;
++    let forced = material_web_contrast::contrast(tab, "forced").await?;
++    let css = material_web_contrast::palette_with_disabled(tab, &forced).await?;
++    let system = &forced["system_colors"];
++    let canvas = &system["canvas"];
++    let selected = &system["selected_item"];
++    let active = if selected.is_object() {
++        selected
++    } else {
++        canvas
++    };
++    let canvas_bg = token(canvas, "background")?;
++    let canvas_fg = token(canvas, "foreground")?;
++    let selected_bg = token(active, "background")?;
++    let selected_fg = token(active, "foreground")?;
++    let disabled_ink = if system["disabled_text"].is_array() {
++        let [r, g, b, alpha]: [u8; 4] =
++            serde_json::from_value(system["disabled_text"].clone()).context("resolved GrayText")?;
++        check_eq!(alpha, 255, "GrayText is opaque");
++        [r, g, b]
++    } else {
++        canvas_fg
++    };
++    check!(
++        canvas_bg != canvas_fg && selected_bg != selected_fg,
++        "both system pairs keep contrasting faces and marks"
++    );
++    focused(tab, PLAIN).await?;
++    values(tab, INITIAL, 0).await?;
++    let nodes = switch_nodes(tab, INITIAL).await?;
++    let plain = geometry(tab, PLAIN, false, 16., false, false).await?;
++    let on = geometry(tab, SELECTED, true, 24., true, false).await?;
++    let off = geometry(tab, BOTH, false, 24., true, false).await?;
++    let disabled_off = geometry(tab, DISABLED_OFF, false, 24., true, false).await?;
++    let disabled_on = geometry(tab, DISABLED_ON, true, 24., true, false).await?;
++    check_eq!(on.row, normal_on.row, "contrast preserves the switch row");
++    check_eq!(on.track, normal_on.track, "contrast preserves the track");
++    check_eq!(
++        on.handle,
++        normal_on.handle,
++        "contrast preserves handle geometry"
++    );
++    let focus_ring = bounds(tab, &format!("{PLAIN}-focus-ring")).await?;
++    let forced_canvas = tab.canvas_box().await?;
++    let frame = capture(env, tab, "forced").await?;
++    let focus_ink = frame.sample(center(focus_ring).0, focus_ring[1] + 1.5)?;
++    check_eq!(focus_ink, canvas_fg, "focus uses its own CanvasText ring");
++    let mut paint = Vec::new();
++    for (id, layout, checked, disabled) in [
++        (PLAIN, &plain, false, false),
++        (SELECTED, &on, true, false),
++        (BOTH, &off, false, false),
++        (DISABLED_OFF, &disabled_off, false, true),
++        (DISABLED_ON, &disabled_on, true, true),
++    ] {
++        let (face, handle) = if checked && selected.is_object() {
++            (selected_bg, selected_fg)
++        } else if disabled {
++            (canvas_bg, disabled_ink)
++        } else {
++            (canvas_bg, canvas_fg)
++        };
++        let offset = if checked { 10. } else { 42. };
++        let track_paint = frame.sample(layout.track[0] + offset, center(layout.track).1)?;
++        check_eq!(
++            track_paint,
++            face,
++            format!("{id} track uses its paired background")
++        );
++        let handle_pixels = frame
++            .colors(layout.handle)?
++            .get(&handle)
++            .copied()
++            .unwrap_or_default();
++        check!(handle_pixels > 100, "{id} paints the paired handle");
++        let icon_pixels = if let Some(icon) = layout.icon {
++            let pixels = frame.colors(icon)?.get(&face).copied().unwrap_or_default();
++            check!(
++                pixels > 12,
++                "{id} paints the matching icon against its handle"
++            );
++            Some(pixels)
++        } else {
++            None
++        };
++        if disabled && (!checked || !selected.is_object()) {
++            let outline = frame.sample(center(layout.track).0, layout.track[1] + 0.75)?;
++            check_eq!(
++                outline,
++                disabled_ink,
++                format!("{id} uses disabled outline ink")
++            );
++        }
++        let label_pixels = if disabled {
++            let pixels = frame
++                .colors(layout.label)?
++                .get(&disabled_ink)
++                .copied()
++                .unwrap_or_default();
++            check!(pixels > 12, "{id} paints the disabled label ink");
++            Some(pixels)
++        } else {
++            None
++        };
++        paint.push(json!({"id":id,"layout":layout,"track":track_paint,"handle":handle,
++            "handle_pixels":handle_pixels,"icon_pixels":icon_pixels,"disabled_label_pixels":label_pixels}));
++    }
++
++    tab.press("Enter").await?;
++    let changed = values(tab, AFTER_SPACE, 1).await?;
++    focused(tab, PLAIN).await?;
++    let selected_nodes = switch_nodes(tab, AFTER_SPACE).await?;
++    material_web_contrast::media(tab, false, false).await?;
++    let restored = material_web_contrast::contrast(tab, "normal").await?;
++    values(tab, AFTER_SPACE, 1).await?;
++    focused(tab, PLAIN).await?;
++    let after = geometry(tab, PLAIN, true, 24., false, false).await?;
++    let restored_frame = capture(env, tab, "contrast-restored").await?;
++    check_eq!(
++        restored_frame.sample(after.track[0] + 10., center(after.track).1)?,
++        token(&restored["theme"], "primary")?,
++        "returning to normal restores the authored selected paint"
++    );
++    Ok(json!({
++        "normal":{"preference":normal,"layout":normal_on,"track":normal_track,
++            "capture":"material-switch-contrast-normal.png"},
++        "forced":{"preference":forced,"css_witness":css,"nodes":nodes,"paint":paint,
++            "focus_ring":focus_ring,"focus_ink":focus_ink,"canvas":forced_canvas,
++            "selected_pair_present":selected.is_object(),"capture":"material-switch-forced.png"},
++        "activation":{"state":changed,"nodes":selected_nodes,"focused":PLAIN},
++        "restored":{"preference":restored,"layout":after,"focused":PLAIN,
++            "capture":"material-switch-contrast-restored.png"}
++    }))
++}
++
++pub(super) async fn run_forced_colors(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 800, 2.).await?;
++    material_web_contrast::media(&tab, false, false).await?;
++    let result = forced_colors(env, &tab, url).await;
++    let errors = tab.errors();
++    let passed = result.is_ok() && errors.is_empty();
++    let report = match result {
++        Ok(proof) => {
++            json!({"browser":chrome.version,"forced_colors":proof,"errors":errors,"passed":passed})
++        }
++        Err(error) => {
++            let _ = tab
++                .screenshot(&env.artifact("material-switch-forced-failure.png"))
++                .await;
++            json!({"browser":chrome.version,"failure":format!("{error:#}"),"errors":errors,"passed":passed})
++        }
++    };
++    env.write_json("browser-material-switch-forced.json", &report)?;
++    anyhow::ensure!(
++        passed,
++        "Switch forced-colors Browser proof failed: {report}"
++    );
++    Ok(())
++}
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index 9f26d3b87cb8ab915076093a48b766593182813f..9613238d9c22c0b646f6090f873ab8c633bf4849 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -1396,7 +1396,7 @@ impl Application for Gallery {
+             return self.divider_demo.view(&t, self.dark);
+         }
+         if self.switch_demo.visible() {
+-            return self.switch_demo.view(&t, self.dark);
++            return self.switch_demo.view(&t, self.dark, self.display_contrast);
+         }
+         if self.checkbox_demo.visible() {
+             return self
+diff --git a/examples/material-gallery/src/switch_demo.rs b/examples/material-gallery/src/switch_demo.rs
+index 77103db116ba265a092f7b1babb338fa5050ea2d..6507cffbbe418bf89014531d86e0356668d7f441 100644
+--- a/examples/material-gallery/src/switch_demo.rs
++++ b/examples/material-gallery/src/switch_demo.rs
+@@ -1,7 +1,7 @@
+ use std::sync::OnceLock;
+ 
+ use surface::{Align, Length, Node, Role, Style};
+-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, FramePress, View};
++use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, View};
+ use surface_material::{
+     shape::LayoutDirection, ButtonKind, ChoiceState, SwitchIcons, SwitchMotion, SwitchOptions,
+     Theme, VectorIcon,
+@@ -134,7 +134,12 @@ impl SwitchDemo {
+             .accessible_activation()
+     }
+ 
+-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
++    pub(crate) fn view(
++        &self,
++        theme: &Theme,
++        dark: bool,
++        contrast: DisplayContrast,
++    ) -> View<Message> {
+         use SwitchDemoEvent::*;
+         let event = Message::SwitchDemo;
+         let direction = self.direction();
+@@ -181,10 +186,11 @@ impl SwitchDemo {
+         )
+         .accessibility_scroll_pages()
+         .children(self.motions.iter().enumerate().map(|(index, motion)| {
+-            theme.switch_with_options(
++            theme.switch_with_options_and_display_contrast(
+                 options(index, self.checked[index], direction, scale),
+                 motion,
+                 move |checked| event(Set(index, checked)),
++                contrast,
+             )
+         }));
+         View::new(

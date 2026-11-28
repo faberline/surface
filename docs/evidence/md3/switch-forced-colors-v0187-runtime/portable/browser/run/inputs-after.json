@@ -1,0 +1,21 @@
+{
+  "build_files": 5,
+  "build_path": "/private/tmp/surface-md3-v0187-switch-forced.B1Ao8QcM/build-r2",
+  "build_sha256": "3925fbb2e0d63781fb5fc530bed0abb5d4d9c63cc0523a8b5b94b7d6ef6bb2c4",
+  "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+  "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+  "config_path": "/private/tmp/surface-md3-v0187-switch-browser.4bE6uj4x/config-r2.json",
+  "config_sha256": "e6d3a4d830760c54ef0f6e3baf86d3598411f083ba609e4fe961e43bf81f386e",
+  "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+  "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+  "runner_sha256": "ea3f3578d69a83ccfb46f44f9a1ceb7d7c8686af38b0489fb2edd1ed2d97994f",
+  "snackbar_reader_sha256": "f74bc3b5443b528c5d5e28ea8e320f9c0c443a0f4f237217c6aeeedf5d14503c",
+  "source_commit": "c660bfe4489e03da51b94231cc4e3c34878edf27",
+  "source_files": 718,
+  "source_path": "/private/tmp/surface-md3-v0187-switch-forced.B1Ao8QcM/surface",
+  "source_sha256": "c2a6cce03cc981ab5d5fe9bf331db871b07f1ae6da37d2843a7fd6506624209f",
+  "source_tree": "3fcc8f46f3d69a4f3defa6add9e6f2af7f417ea9",
+  "switch_reader_sha256": "a11bd95af4edd6ccba3daad0183a7cacde5d8dfcbc59277ce575fc2c9fa7dd60",
+  "verifier_sha256": "6f42986815cc3be29a6f2ce978747b609adfaa8739b7fdeef5a3e0aea93f38ff",
+  "web_root": "/private/tmp/surface-md3-v0187-switch-forced.B1Ao8QcM/build-r2/stock/web/release"
+}
