@@ -426,6 +426,9 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>) -
             SurfaceRole::Tab => Role::Tab,
             SurfaceRole::TabList => Role::TabList,
             SurfaceRole::Menu => Role::Menu,
+            SurfaceRole::MenuItem if authored.menu_radio_checked_state().is_some() => {
+                Role::MenuItemRadio
+            }
             SurfaceRole::MenuItem if authored.is_checked().is_some() => Role::MenuItemCheckBox,
             SurfaceRole::MenuItem => Role::MenuItem,
             SurfaceRole::Dialog => Role::Dialog,
@@ -482,7 +485,7 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>) -
         node.set_has_popup(HasPopup::Menu);
     }
     if let Some(value) = authored.is_checked() {
-        node.set_toggled(if authored.is_mixed() {
+        node.set_toggled(if role != Role::MenuItemRadio && authored.is_mixed() {
             Toggled::Mixed
         } else {
             value.into()
@@ -821,6 +824,100 @@ mod tests {
             .action(&mut runtime, request(Action::Click, copy))
             .unwrap());
         assert_eq!(runtime.app().0, 1);
+    }
+
+    #[test]
+    fn radio_menu_items_project_boolean_values_and_activate_like_other_menu_items() {
+        struct Menu(bool);
+
+        impl Application for Menu {
+            type Message = bool;
+
+            fn update(&mut self, selected_first: bool) {
+                self.0 = selected_first;
+            }
+
+            fn view(&self) -> View<bool> {
+                let item = |id, label| {
+                    SurfaceNode::new(SurfaceRole::MenuItem, label)
+                        .id(id)
+                        .styled(Style::row().height(Length::Px(32.)))
+                };
+                let radio = |id, label, checked, message| {
+                    View::new(item(id, label).menu_radio_checked(checked).mixed(true))
+                        .on_press(message)
+                        .accessible_activation()
+                };
+                let group = View::new(
+                    SurfaceNode::new(SurfaceRole::Group, "Paper").styled(Style::column()),
+                )
+                .children([
+                    radio("a4", "A4", self.0, true),
+                    radio("letter", "Letter", !self.0, false),
+                    View::new(
+                        item("legal", "Legal")
+                            .menu_radio_checked(false)
+                            .disabled(true),
+                    )
+                    .on_press(false)
+                    .accessible_activation()
+                    .focus_disabled_menu_item(),
+                ]);
+                View::new(SurfaceNode::new(SurfaceRole::Window, "Desktop")).children([View::new(
+                    SurfaceNode::new(SurfaceRole::Menu, "Print").styled(Style::column()),
+                )
+                .children([
+                    View::new(item("print", "Print now").selected(true)),
+                    View::new(item("collate", "Collate").checked(false).mixed(true)),
+                    group,
+                ])])
+            }
+        }
+
+        let mut runtime = Runtime::new(Menu(true)).unwrap();
+        let mut tree = Tree::default();
+        let projected = update(&mut runtime, &mut tree);
+        let plain = named(&projected, "Print now").1;
+        assert_eq!(plain.role(), Role::MenuItem);
+        assert_eq!(plain.toggled(), None);
+        assert_eq!(plain.is_selected(), Some(true));
+        let checkbox = named(&projected, "Collate").1;
+        assert_eq!(checkbox.role(), Role::MenuItemCheckBox);
+        assert_eq!(checkbox.toggled(), Some(Toggled::Mixed));
+        let (a4_id, a4) = named(&projected, "A4");
+        let (letter_id, letter) = named(&projected, "Letter");
+        let (_, legal) = named(&projected, "Legal");
+        let group = named(&projected, "Paper").1;
+        assert_eq!(group.role(), Role::Group);
+        assert!(group.children().contains(&a4_id));
+        assert!(group.children().contains(&letter_id));
+        for (item, value) in [
+            (a4, Toggled::True),
+            (letter, Toggled::False),
+            (legal, Toggled::False),
+        ] {
+            assert_eq!(item.role(), Role::MenuItemRadio);
+            assert_eq!(item.toggled(), Some(value));
+            assert!(item.supports_action(Action::Focus));
+        }
+        assert!(letter.supports_action(Action::Click));
+        assert!(legal.is_disabled());
+        assert!(!legal.supports_action(Action::Click));
+        assert!(tree
+            .action(
+                &mut runtime,
+                ActionRequest {
+                    action: Action::Click,
+                    target_tree: TreeId::ROOT,
+                    target_node: letter_id,
+                    data: None,
+                },
+            )
+            .unwrap());
+        assert!(!runtime.app().0);
+        let updated = update(&mut runtime, &mut tree);
+        assert_eq!(named(&updated, "A4").1.toggled(), Some(Toggled::False));
+        assert_eq!(named(&updated, "Letter").1.toggled(), Some(Toggled::True));
     }
 
     #[test]

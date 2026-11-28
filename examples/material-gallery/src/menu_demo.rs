@@ -1,3 +1,5 @@
+mod choices;
+
 use surface::{Align, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, View};
 use surface_material::{
@@ -11,10 +13,12 @@ use crate::{
     scroll_field_demo::control_row,
     Message,
 };
+use choices::MenuChoices;
 
 pub(crate) const SECTION: usize = 2;
 const SHOW: &str = "menu-demo-show";
 const SHOW_VERTICAL: &str = "menu-demo-vertical-show";
+const SHOW_CHOICES: &str = "menu-demo-choice-show";
 const BACK: &str = "menu-demo-back";
 const OPENER: &str = "menu-demo-opener";
 const MENU: &str = "menu-demo-panel";
@@ -25,6 +29,7 @@ const FOOTER_CLEARANCE: f32 = 8.;
 pub enum MenuDemoEvent {
     Show,
     ShowVertical,
+    ShowChoices,
     Back,
     ToggleDirection,
     ToggleLargeText,
@@ -34,18 +39,28 @@ pub enum MenuDemoEvent {
     ToggleOpen,
     Dismiss,
     Choose(&'static str),
+    ChangeChoice(choices::MenuChoice),
     OpenList,
+}
+
+#[derive(Default, PartialEq, Eq)]
+enum MenuPreview {
+    #[default]
+    Hidden,
+    Commands,
+    Vertical,
+    Choices,
 }
 
 #[derive(Default)]
 pub(crate) struct MenuDemo {
     measurement: CommandMenuMeasurement,
-    visible: bool,
+    preview: MenuPreview,
+    choices: MenuChoices,
     open: bool,
     rtl: bool,
     large_text: bool,
     bottom_anchor: bool,
-    vertical: bool,
     grouped: bool,
     vibrant: bool,
     last: Option<&'static str>,
@@ -55,11 +70,11 @@ pub(crate) struct MenuDemo {
 
 impl MenuDemo {
     pub(crate) fn visible(&self) -> bool {
-        self.visible
+        self.preview != MenuPreview::Hidden
     }
 
     pub(crate) fn leave(&mut self) {
-        self.visible = false;
+        self.preview = MenuPreview::Hidden;
         self.open = false;
         self.measurement = CommandMenuMeasurement::default();
     }
@@ -75,11 +90,9 @@ impl MenuDemo {
     pub(crate) fn update(&mut self, event: MenuDemoEvent) {
         use MenuDemoEvent::*;
         match event {
-            Show | ShowVertical => {
-                self.visible = true;
-                self.vertical = matches!(event, ShowVertical);
-                self.grouped = self.vertical;
-            }
+            Show => self.show(MenuPreview::Commands),
+            ShowVertical => self.show(MenuPreview::Vertical),
+            ShowChoices => self.show(MenuPreview::Choices),
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
@@ -93,12 +106,22 @@ impl MenuDemo {
                 self.commands_executed += 1;
                 self.open = false;
             }
+            ChangeChoice(choice) => {
+                if self.choices.change(choice) {
+                    self.open = false;
+                }
+            }
             OpenList => self.outside_actions += 1,
         }
     }
 
+    fn show(&mut self, preview: MenuPreview) {
+        self.grouped = preview == MenuPreview::Vertical;
+        self.preview = preview;
+    }
+
     pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
-        if !self.visible {
+        if !self.visible() {
             return AnimationUpdate::default();
         }
         let mut update = self.measurement.advance(MENU, OPENER, frame);
@@ -130,6 +153,19 @@ impl MenuDemo {
                 ButtonKind::Outlined,
                 false,
                 Message::MenuDemo(MenuDemoEvent::ShowVertical),
+            )
+            .restore_focus_on_removal(BACK)
+            .accessible_activation()
+    }
+
+    pub(crate) fn show_choices_button(theme: &Theme) -> View<Message> {
+        theme
+            .button_with(
+                SHOW_CHOICES,
+                "選取清單選項",
+                ButtonKind::Outlined,
+                false,
+                Message::MenuDemo(MenuDemoEvent::ShowChoices),
             )
             .restore_focus_on_removal(BACK)
             .accessible_activation()
@@ -203,7 +239,15 @@ impl MenuDemo {
             preferred_width: 240.,
             restore_focus_to: Some(OPENER),
         };
-        let menu = if self.vertical {
+        let palette = if self.vibrant {
+            VerticalMenuPalette::Vibrant
+        } else {
+            VerticalMenuPalette::Standard
+        };
+        let menu = if self.preview == MenuPreview::Choices {
+            self.choices
+                .menu(theme, options, palette, trigger, &self.measurement)
+        } else if self.preview == MenuPreview::Vertical {
             let groups = if self.grouped {
                 vec![
                     VerticalCommandMenuGroup {
@@ -228,11 +272,6 @@ impl MenuDemo {
                     label: None,
                     items: first.into_iter().chain(second).chain([details]).collect(),
                 }]
-            };
-            let palette = if self.vibrant {
-                VerticalMenuPalette::Vibrant
-            } else {
-                VerticalMenuPalette::Standard
             };
             theme.vertical_command_menu(
                 options,
@@ -279,7 +318,11 @@ impl MenuDemo {
         let mut toggles = vec![
             theme
                 .tonal_button(BACK, "返回", Message::MenuDemo(Back))
-                .restore_focus_on_removal(if self.vertical { SHOW_VERTICAL } else { SHOW })
+                .restore_focus_on_removal(match self.preview {
+                    MenuPreview::Vertical => SHOW_VERTICAL,
+                    MenuPreview::Choices => SHOW_CHOICES,
+                    _ => SHOW,
+                })
                 .accessible_activation(),
             theme
                 .switch(
@@ -306,19 +349,29 @@ impl MenuDemo {
                 ToggleBottomAnchor,
             ),
         ];
-        if self.vertical {
-            toggles.extend([
-                toggle("menu-demo-groups", "多區塊", self.grouped, ToggleGroups),
-                toggle("menu-demo-vibrant", "鮮明", self.vibrant, ToggleVibrant),
-            ]);
+        if self.preview == MenuPreview::Vertical {
+            toggles.push(toggle(
+                "menu-demo-groups",
+                "多區塊",
+                self.grouped,
+                ToggleGroups,
+            ));
+        }
+        if matches!(self.preview, MenuPreview::Vertical | MenuPreview::Choices) {
+            toggles.push(toggle(
+                "menu-demo-vibrant",
+                "鮮明",
+                self.vibrant,
+                ToggleVibrant,
+            ));
         }
         let controls = [
             theme.heading(
                 "menu-demo-title",
-                if self.vertical {
-                    "直向分組選單"
-                } else {
-                    "命令選單"
+                match self.preview {
+                    MenuPreview::Vertical => "直向分組選單",
+                    MenuPreview::Choices => "選取清單選項",
+                    _ => "命令選單",
                 },
             ),
             control_row(toggles),
@@ -375,12 +428,12 @@ impl MenuDemo {
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
         serde_json::json!({
-            "visible": self.visible,
+            "visible": self.visible(),
             "open": self.open,
             "rtl": self.rtl,
             "text_scale": self.text_scale(),
             "bottom_anchor": self.bottom_anchor,
-            "vertical": self.vertical,
+            "vertical": self.preview == MenuPreview::Vertical,
             "grouped": self.grouped,
             "vibrant": self.vibrant,
             "palette": if self.vibrant {
@@ -391,13 +444,15 @@ impl MenuDemo {
             "last": self.last,
             "commands_executed": self.commands_executed,
             "outside_actions": self.outside_actions,
+            "choice": (self.preview == MenuPreview::Choices)
+                .then(|| self.choices.inspect(theme, self.vibrant)),
         })
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{BACK, MENU, OPENER, SECTION, SHOW};
+    use super::{BACK, MENU, OPENER, SECTION, SHOW, SHOW_CHOICES};
     use crate::{Gallery, Message};
     use surface::{Rect, TextMeasurer};
     use surface_app::{EditKey, Event, Runtime};
@@ -444,6 +499,52 @@ mod tests {
 
     fn height_edge(rect: Rect) -> f32 {
         rect.y + rect.height
+    }
+
+    #[test]
+    fn choice_preview_commits_single_and_multiple_items_independently() {
+        let viewport = (960., 1120.);
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        draw(&mut runtime, viewport);
+        runtime.apply(Message::Section(SECTION)).unwrap();
+        assert!(runtime.activate(SHOW_CHOICES).unwrap());
+        draw(&mut runtime, viewport);
+
+        let checked = |runtime: &Runtime<Gallery>, id| {
+            let id = runtime.dom().by_id(id).unwrap();
+            runtime.dom().get(id).unwrap().is_checked()
+        };
+        let recent = "menu-demo-choice-recent";
+        let name = "menu-demo-choice-name";
+        let comfortable = "menu-demo-choice-comfortable";
+        let kind = "menu-demo-choice-kind";
+        let size = "menu-demo-choice-size";
+        assert!(runtime.activate(OPENER).unwrap());
+        draw(&mut runtime, viewport);
+        assert_eq!(runtime.focused(), Some(recent));
+        assert_eq!(checked(&runtime, recent), Some(true));
+        assert_eq!(checked(&runtime, name), Some(false));
+        assert!(runtime.activate(name).unwrap());
+        draw(&mut runtime, viewport);
+        assert!(runtime.dom().by_id(MENU).is_none());
+        assert_eq!(runtime.focused(), Some(OPENER));
+
+        assert!(runtime.activate(OPENER).unwrap());
+        draw(&mut runtime, viewport);
+        assert_eq!(runtime.focused(), Some(recent));
+        assert_eq!(checked(&runtime, recent), Some(false));
+        assert_eq!(checked(&runtime, name), Some(true));
+        assert_eq!(checked(&runtime, comfortable), Some(true));
+        assert!(runtime.activate(size).unwrap());
+        draw(&mut runtime, viewport);
+        assert_eq!(checked(&runtime, size), Some(true));
+        assert_eq!(checked(&runtime, kind), Some(true));
+        assert!(runtime.activate(kind).unwrap());
+        draw(&mut runtime, viewport);
+        assert_eq!(checked(&runtime, size), Some(true));
+        assert_eq!(checked(&runtime, kind), Some(false));
+        assert_eq!(checked(&runtime, name), Some(true));
+        assert!(runtime.dom().by_id(MENU).is_some());
     }
 
     #[test]

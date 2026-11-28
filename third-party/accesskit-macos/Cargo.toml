@@ -28,6 +28,12 @@ default-target = "x86_64-apple-darwin"
 name = "accesskit_macos"
 path = "src/lib.rs"
 
+# AppKit needs the process main thread, outside the default test harness.
+[[test]]
+name = "menu_item_mark_char"
+path = "tests/menu_item_mark_char.rs"
+harness = false
+
 [dependencies.accesskit]
 version = "0.25.2"
 

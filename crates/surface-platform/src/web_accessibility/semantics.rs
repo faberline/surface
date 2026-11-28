@@ -76,7 +76,7 @@ pub(super) fn element(
             };
             element.set_attribute("aria-checked", checked)?;
         }
-        Some("radio" | "switch") => {
+        Some("radio" | "switch" | "menuitemradio") => {
             let checked = node.is_checked().or(node.is_selected()).unwrap_or(false);
             set_bool(&element, "aria-checked", checked)?;
         }
@@ -202,6 +202,7 @@ fn aria_role(node: &Node) -> Option<&'static str> {
         Role::Tab => "tab",
         Role::TabList => "tablist",
         Role::Menu => "menu",
+        Role::MenuItem if node.menu_radio_checked_state().is_some() => "menuitemradio",
         Role::MenuItem if node.is_checked().is_some() => "menuitemcheckbox",
         Role::MenuItem => "menuitem",
         Role::Dialog => "dialog",
@@ -224,4 +225,26 @@ fn bool_value(value: bool) -> &'static str {
 
 fn set_bool(element: &Element, attribute: &str, value: bool) -> Result<(), JsValue> {
     element.set_attribute(attribute, bool_value(value))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn menu_radio_role_requires_explicit_opt_in_and_keeps_unchecked_items() {
+        let command = Node::new(Role::MenuItem, "Paper");
+        assert_eq!(aria_role(&command), Some("menuitem"));
+        assert_eq!(aria_role(&command.clone().selected(true)), Some("menuitem"));
+        for checked in [false, true] {
+            assert_eq!(
+                aria_role(&command.clone().checked(checked)),
+                Some("menuitemcheckbox")
+            );
+            assert_eq!(
+                aria_role(&command.clone().menu_radio_checked(checked)),
+                Some("menuitemradio")
+            );
+        }
+    }
 }

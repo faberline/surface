@@ -233,6 +233,8 @@ pub struct Node {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     invalid: bool,
     pub(crate) checked: Option<bool>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    menu_radio: bool,
     #[serde(default)]
     selected: Option<bool>,
     #[serde(default)]
@@ -326,6 +328,7 @@ impl Node {
             disabled: false,
             invalid: false,
             checked: None,
+            menu_radio: false,
             selected: None,
             mixed: false,
             range: None,
@@ -962,6 +965,27 @@ impl Node {
         self.checked = Some(value);
         self
     }
+    /// Expose a menu item as a radio choice with an explicit checked state.
+    ///
+    /// The item keeps its menu keyboard and activation behavior. Callers
+    /// manage which item is checked. Other roles ignore this builder.
+    pub fn menu_radio_checked(mut self, value: bool) -> Self {
+        if self.role == Role::MenuItem {
+            self.menu_radio = true;
+            self.checked = Some(value);
+        }
+        self
+    }
+
+    /// The checked state of a menu item authored as a radio choice.
+    pub fn menu_radio_checked_state(&self) -> Option<bool> {
+        if self.role == Role::MenuItem && self.menu_radio {
+            self.checked
+        } else {
+            None
+        }
+    }
+
     pub fn selected(mut self, value: bool) -> Self {
         self.selected = Some(value);
         self

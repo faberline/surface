@@ -10,7 +10,9 @@ use crate::{
     shape::{self, LayoutDirection},
     typography, Elevation, Theme, VectorIcon,
 };
-pub use vertical::{VerticalCommandMenuGroup, VerticalMenuPalette};
+pub use vertical::{
+    VerticalChoiceMenuGroup, VerticalCommandMenuGroup, VerticalMenuPalette, VerticalMenuSelection,
+};
 
 const OUTER_PADDING: f32 = 8.;
 const ITEM_SPACE: f32 = 12.;
