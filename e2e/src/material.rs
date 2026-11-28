@@ -40,6 +40,8 @@ mod material_date_range_picker;
 mod material_dialog;
 #[path = "material_divider.rs"]
 mod material_divider;
+#[path = "material_divider_composition.rs"]
+mod material_divider_composition;
 #[path = "material_docked_date_picker.rs"]
 mod material_docked_date_picker;
 #[path = "material_drawer.rs"]
@@ -191,7 +193,7 @@ pub const STEPS: &[&str] = &[
     "M335", "M336", "M337", "M338", "M339", "M340", "M341", "M342", "M343", "M344", "M345", "M346",
     "M347", "M348", "M349", "M350", "M351", "M352", "M353", "M354", "M355", "M356", "M357", "M358",
     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
-    "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380",
+    "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -339,7 +341,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_command_menu::run_vertical(env, chrome, &url).await?;
     material_choice_menu::run(env, chrome, &url).await?;
     material_command_menu_submenus::run(env, chrome, &url).await?;
-    material_choice_menu_forced::run(env, chrome, &url).await
+    material_choice_menu_forced::run(env, chrome, &url).await?;
+    material_divider_composition::run(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -614,6 +617,7 @@ mod tests {
                 choice_menu.as_slice(),
                 submenu_menu.as_slice(),
                 forced_choice_menu.as_slice(),
+                super::material_divider_composition::STEPS.as_slice(),
             ]
             .concat()
         ));

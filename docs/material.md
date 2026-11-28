@@ -2031,10 +2031,11 @@ uses its Standard or Vibrant palette.
 ## Dividers
 
 Use `Theme::decorative_divider` to separate adjacent content with a 1 dp
-line. For an 8 dp line, pass `DividerWeight::Heavy` to
+line. Use an inset divider between related content. Use a full divider between
+unrelated content or major regions. For an 8 dp line, pass `DividerWeight::Heavy` to
 `Theme::decorative_divider_with_weight`. Both weights draw with
 `outline_variant` and support the same `DividerLayout` values.
-[Google Material layout specs](https://m3.material.io/components/divider/specs) · [Google Material Heavy style](https://github.com/material-components/material-components-android/blob/6061a69915d04f11230dbf6f417bc27d9c3056ad/docs/components/Divider.md#adding-heavy-divider)
+[Google Material layout specs](https://m3.material.io/components/divider/specs) · [Google Material divider guidance](https://github.com/material-components/material-components-android/blob/master/docs/components/Divider.md)
 
 For horizontal lines, `Full` spans the parent. `Inset` leaves 16 dp at
 the leading edge and follows the layout direction. `MiddleInset` leaves
@@ -2042,10 +2043,15 @@ the leading edge and follows the layout direction. `MiddleInset` leaves
 Use headings to label content groups. Decorative lines stay out of the
 focus order and accessibility tree. The existing semantic separator
 builders remain available for callers that need a separator role.
+Give Heavy dividers 16 dp of caller-side space above and below. This marks a
+major break without making the line part of the divider's own geometry.
 
 Open **分隔線** in the Gallery's **色彩** tab. Toggle **粗線** to compare both
 weights in the same layout. The scene supports light and dark colors,
-right-to-left layout and 200% text.
+right-to-left layout and 200% text. The composition also shows named Baseline
+lists, a modal SideSheet, an inset between related rows, a full divider before
+unrelated content, and a Heavy major break. Open the sheet to inspect its
+list and divider examples. Closing it returns focus to the opener.
 
 ## Dialogs
 
