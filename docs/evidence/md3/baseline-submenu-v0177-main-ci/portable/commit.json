@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T20:30:59Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T20:30:59Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/dace9161355a468d51881a5306e29b952dafe15d",
+  "message": "feat(material): add baseline menu submenus (#253)\n\nKeep one active submenu branch per depth and expose keyboard navigation, focus restoration, and adaptive placement.",
+  "node_id": "C_kwDOVhkn5doAKGRhY2U5MTYxMzU1YTQ2OGQ1MTg4MWE1MzA2ZTI5Yjk1MmRhZmUxNWQ",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/ae5abd693da0d7965c2c6f75acc0a692067a26a8",
+      "sha": "ae5abd693da0d7965c2c6f75acc0a692067a26a8",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/ae5abd693da0d7965c2c6f75acc0a692067a26a8"
+    }
+  ],
+  "sha": "dace9161355a468d51881a5306e29b952dafe15d",
+  "tree": {
+    "sha": "957b77b0c35e535f9c8191277bfc20673d937c60",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/957b77b0c35e535f9c8191277bfc20673d937c60"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/dace9161355a468d51881a5306e29b952dafe15d",
+  "verification": {
+    "payload": "tree 957b77b0c35e535f9c8191277bfc20673d937c60\nparent ae5abd693da0d7965c2c6f75acc0a692067a26a8\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795897859 +0800\ncommitter GitHub <noreply@github.com> 1795897859 +0800\n\nfeat(material): add baseline menu submenus (#253)\n\nKeep one active submenu branch per depth and expose keyboard navigation, focus restoration, and adaptive placement.",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrCzoDCRC1aQ7uu5UhlAAASb4QAAvDdbuNvS75o3wPsIdf0+K8\nth67wmkUHJlhTlJ00ohgRpYtEDyPr1cvC/t68XZC5NpxU2uJ5pHJgE4iQ8dSNMzC\nGksm062DLL12jO528evmGMXxO9i5yELFzjYGOR6vIAZLLr77izHA+MEA1EWBVKBq\n4nUby8pYUzxF6+2YZRBPM8DZ/bsulYJrf+ay9mlv/Pn8qRgjMWtFBuVVJFA9oj9D\n/mtIeVRZE0+QspCeKrK92BD+g38KegJ73r55CU8z39yAnHbDlRh6GEZkd3/qSoiQ\nQMqgYzwCwYQVEJoiEAvaRwUgd68/ekCOGu8IO7Kq/xPt6a14eVDzIcGwravMzx8z\nOgdXmZF7YYTr3tEqpv4Wz7iGqoQ8uZE/of2Xw5pV4tVGd9CsI6ynp51q9lPzU5TY\nDdDiM1IqC3giUb+V6GdEt1jRSnkroohUOvZnLWSk+sIKhELA/fNQpPDC3oOa4i3g\nnlvQ+Trk3C1Gk/lZ4tht/jzSKEZgKPVBEgHy4Qi/z5Vpr2ZVFL2yhIciZjt+fnMq\nT5x0xVb8XXFzKZlodcSXcujBZ0VBO1IteUHG5l3GpB7Gk+H5ip8sitY1AgN+nUKU\npX5aTNK/STHTB9QEkYNFwvGkXSnZY8PFsY8MwYH7ZUw5gWmYkNnC9Ms0tFu5axXF\nSLdtVawkdPst7EFguQDX\n=L+q7\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-28T20:31:00Z"
+  }
+}
