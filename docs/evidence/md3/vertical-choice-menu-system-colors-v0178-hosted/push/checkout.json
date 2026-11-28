@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T20:31:08Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T20:31:08Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/86f3284f416bb928f58330457f7ff6353bc29217",
+  "message": "fix(material): use selected system colors in vertical choice menus\n\nKeep controlled choice state and focus during contrast changes.",
+  "node_id": "C_kwDOVhkn5doAKDg2ZjMyODRmNDE2YmI5MjhmNTgzMzA0NTdmN2ZmNjM1M2JjMjkyMTc",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/dace9161355a468d51881a5306e29b952dafe15d",
+      "sha": "dace9161355a468d51881a5306e29b952dafe15d",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/dace9161355a468d51881a5306e29b952dafe15d"
+    }
+  ],
+  "sha": "86f3284f416bb928f58330457f7ff6353bc29217",
+  "tree": {
+    "sha": "0de7289a17faab38a240c387a8534471fb9d8906",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/0de7289a17faab38a240c387a8534471fb9d8906"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/86f3284f416bb928f58330457f7ff6353bc29217",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
