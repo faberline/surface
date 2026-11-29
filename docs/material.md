@@ -219,6 +219,7 @@ does not change application state.
 | `search_overlay` / `search_overlay_with_motion` | Contained or Divided Search with adaptive Docked or Full-screen layout, named editor and suggestions, and optional expand and collapse motion |
 | `snackbar` / `snackbar_with` | Nonmodal status, optional text action and optional Close icon. Measured inline and stacked layouts use the same action IDs in both directions. |
 | `badge` / `badged_anchor` | Passive dot, short label or count. An attached badge follows the logical top trailing edge of its anchor. |
+| `badged_anchor_with_motion` | Retained decorative badge fade with Material Fast Effects and Reduce Motion |
 
 The short `button`, `tonal_button`, `disabled_button` and `checkbox`
 methods call the same implementations. Button and chip containers paint

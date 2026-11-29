@@ -23,6 +23,7 @@ async fn route(tab: &Tab, url: &str) -> Result<()> {
     resize(tab, 960, 960).await?;
     activate(tab, "section-3").await?;
     until(tab, "s.section === 3").await?;
+    super::material_badge::reveal(tab, "divider-demo-show").await?;
     activate(tab, "divider-demo-show").await?;
     focused(tab, "divider-demo-back").await
 }

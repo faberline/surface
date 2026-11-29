@@ -643,6 +643,7 @@ impl Application for Gallery {
     }
     fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
         let tabs = self.tabs_demo.viewport_changed(width);
+        let badge_motion_viewport = self.badge_demo.viewport_changed(width, height);
         let chips = self.chip_demo.viewport_changed(width);
         let icon_buttons = self.icon_button_demo.viewport_changed(width, height);
         let buttons = self.button_demo.viewport_changed(width, height);
@@ -700,6 +701,7 @@ impl Application for Gallery {
         let tooltip = self.tooltip_demo.viewport_changed(width, height);
         (self.section == wide_navigation_rail_demo::SECTION && (inline || modal))
             || wide_navigation_badges
+            || (self.badge_demo.motion_route() && badge_motion_viewport)
             || (self.drawer_demo.visible() && drawer)
             || (self.progress_demo.visible() && progress)
             || (self.loading_demo.visible() && loading)
@@ -880,6 +882,7 @@ impl Application for Gallery {
         update
     }
     fn animation_frame(&mut self, frame: AnimationFrame<'_>) -> AnimationUpdate {
+        let badge_motion = self.badge_demo.frame(&frame);
         let tabs = self.tabs_demo.frame(&frame, self.queue.as_ref());
         let chips = self.chip_demo.frame(&frame);
         self.card_demo.frame(&frame);
@@ -929,7 +932,8 @@ impl Application for Gallery {
                 || dialog.rebuild
                 || menu.rebuild
                 || list_expand.rebuild
-                || list_reorder.rebuild,
+                || list_reorder.rebuild
+                || badge_motion.rebuild,
             request_next: chips.request_next
                 || tabs.request_next
                 || inline.request_next
@@ -951,7 +955,8 @@ impl Application for Gallery {
                 || dialog.request_next
                 || menu.request_next
                 || list_expand.request_next
-                || list_reorder.request_next,
+                || list_reorder.request_next
+                || badge_motion.request_next,
         }
     }
     fn update(&mut self, m: Message) {
@@ -1236,6 +1241,9 @@ impl Application for Gallery {
     }
     fn view(&self) -> View<Message> {
         let t = self.effective_theme();
+        if self.section == badge_demo::SECTION && self.badge_demo.motion_route() {
+            return self.badge_demo.motion_view(&t, self.dark);
+        }
         let choice = |selected| ChoiceState {
             selected,
             disabled: false,
@@ -2245,6 +2253,7 @@ mod web {
         state["menu_demo"] = s.menu_demo.inspect(&theme, runtime.display_contrast());
         state["navigation_bar"] = s.flexible_navigation_bar_demo.inspect(&theme);
         state["navigation_badges"] = s.flexible_navigation_badge_demo.inspect(&theme);
+        state["badge_motion"] = s.badge_demo.inspect_motion();
         state["wide_navigation_badges"] = s.wide_navigation_badge_demo.inspect();
         state["adaptive_navigation"] = s.adaptive_navigation_demo.inspect(&theme);
         state["switch_demo"] = s.switch_demo.inspect(&theme);

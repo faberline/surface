@@ -5,7 +5,7 @@
 //! <https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Badge.kt>
 use std::borrow::Cow;
 
-use crate::{shape, shape::LayoutDirection, typography, Theme};
+use crate::{shape, shape::LayoutDirection, typography, BadgeMotion, Theme};
 use surface::{
     Align, Insets, Length, MeasuredGroupLayout, Node, OverlayHorizontalEdge, Rect, Role, Style,
     TextMeasurer, TextScaling,
@@ -29,6 +29,25 @@ enum BadgePlacement {
     Navigation,
     TabIcon,
     BesideNavigationLabel { gap: f32 },
+}
+
+enum BadgeFace<'a> {
+    Unnamed,
+    Named(&'a str),
+    Animated {
+        id: &'a str,
+        motion: &'a BadgeMotion,
+        viewport: Rect,
+    },
+}
+
+impl BadgeFace<'_> {
+    fn id(&self) -> Option<&str> {
+        match self {
+            Self::Unnamed => None,
+            Self::Named(id) | Self::Animated { id, .. } => Some(id),
+        }
+    }
 }
 
 impl BadgePlacement {
@@ -191,7 +210,39 @@ impl Theme {
             options,
             None,
             BadgePlacement::Standalone,
+            BadgeFace::Unnamed,
+        )
+    }
+
+    /// Compose an animated decorative badge with an existing owner.
+    ///
+    /// Advance the retained motion on every frame with the app's desired
+    /// badge. The owner supplies the localized accessible name and handles
+    /// its own actions. Give the badge a unique stable ID and pass the
+    /// viewport in logical pixels.
+    ///
+    /// The transition changes opacity. The badge uses the same size and
+    /// placement as [Self::badged_anchor]. Use extended display lists for
+    /// animated paint.
+    pub fn badged_anchor_with_motion<M>(
+        &self,
+        anchor: View<M>,
+        badge_id: &str,
+        options: BadgedAnchorOptions,
+        viewport: Rect,
+        motion: &BadgeMotion,
+    ) -> View<M> {
+        self.anchored_badge(
+            anchor,
+            motion.content(),
+            options,
             None,
+            BadgePlacement::Standalone,
+            BadgeFace::Animated {
+                id: badge_id,
+                motion,
+                viewport,
+            },
         )
     }
 
@@ -218,7 +269,7 @@ impl Theme {
             options,
             Some((owner_id, boundary)),
             BadgePlacement::Standalone,
-            None,
+            BadgeFace::Unnamed,
         )
     }
 
@@ -235,7 +286,7 @@ impl Theme {
             options,
             clearance,
             BadgePlacement::Navigation,
-            None,
+            BadgeFace::Unnamed,
         )
     }
 
@@ -253,7 +304,7 @@ impl Theme {
             options,
             Some((owner_id, BadgeBoundary::Owner)),
             BadgePlacement::TabIcon,
-            Some(badge_id),
+            BadgeFace::Named(badge_id),
         )
     }
 
@@ -276,7 +327,7 @@ impl Theme {
             BadgePlacement::BesideNavigationLabel {
                 gap: icon_label_gap,
             },
-            None,
+            BadgeFace::Unnamed,
         )
     }
 
@@ -287,7 +338,7 @@ impl Theme {
         options: BadgedAnchorOptions,
         clearance: Option<(&str, BadgeBoundary)>,
         placement: BadgePlacement,
-        badge_id: Option<&str>,
+        face: BadgeFace<'_>,
     ) -> View<M> {
         let row = Node::new(Role::Group, "").styled(Style::row().align(Align::Start));
         let row = match options.direction {
@@ -334,14 +385,21 @@ impl Theme {
                 OverlayHorizontalEdge::Left
             }
         };
-        let mut face = Node::new(Role::Group, "");
-        if let Some(id) = badge_id {
-            face = face.id(id);
-        }
-        let face = if let Some((owner, boundary)) = clearance {
-            face.fit_absolute_overlay(owner, edge, boundary)
-        } else {
-            face
+        let node = Node::new(Role::Group, "");
+        let node = match face.id() {
+            Some(id) => node.id(id),
+            None => node,
+        };
+        let node = match clearance {
+            Some((owner, boundary)) => node.fit_absolute_overlay(owner, edge, boundary),
+            None => node,
+        };
+        let badge = self.badge_view(node, label.as_deref(), Some(inset));
+        let badge = match face {
+            BadgeFace::Animated {
+                motion, viewport, ..
+            } => badge.paint_subtree_transform(motion.painter(viewport)),
+            _ => badge,
         };
 
         // A zero-sized sibling follows the measured anchor's edge inside a
@@ -351,7 +409,7 @@ impl Theme {
             .height(Length::Px(0.));
         lane.z_index = 1;
         let lane = View::new(Node::new(Role::Group, "").styled(lane))
-            .children([self.badge_view(face, label.as_deref(), Some(inset))])
+            .children([badge])
             .without_interaction(None);
         View::new(row).children([anchor, lane])
     }
