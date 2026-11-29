@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, FramePress, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, CheckValue, CheckboxMotion, CheckboxOptions,
     ChoiceState, Theme,
@@ -38,6 +38,8 @@ pub enum CheckboxDemoEvent {
     ToggleDirection,
     ToggleLargeText,
     Set(usize, CheckValue),
+    ShowErrors,
+    SetError(usize, CheckValue),
 }
 
 pub(crate) struct CheckboxDemo {
@@ -47,6 +49,9 @@ pub(crate) struct CheckboxDemo {
     values: [bool; 2],
     consent: bool,
     requests: usize,
+    errors_visible: bool,
+    error_values: [CheckValue; 3],
+    error_motions: [CheckboxMotion; 3],
     motions: [CheckboxMotion; IDS.len()],
 }
 
@@ -59,6 +64,13 @@ impl Default for CheckboxDemo {
             values: [true, false],
             consent: false,
             requests: 0,
+            errors_visible: false,
+            error_values: [
+                CheckValue::Unchecked,
+                CheckValue::Checked,
+                CheckValue::Mixed,
+            ],
+            error_motions: std::array::from_fn(|_| CheckboxMotion::new()),
             motions: std::array::from_fn(|_| CheckboxMotion::new()),
         }
     }
@@ -118,6 +130,22 @@ impl CheckboxDemo {
         match event {
             Show => self.visible = true,
             Back => self.leave(),
+            ShowErrors => {
+                self.errors_visible = !self.errors_visible;
+                if self.errors_visible {
+                    self.error_values = [
+                        CheckValue::Unchecked,
+                        CheckValue::Checked,
+                        CheckValue::Mixed,
+                    ];
+                    self.error_motions = std::array::from_fn(|_| CheckboxMotion::new());
+                }
+            }
+            SetError(index, value) => {
+                if let Some(current) = self.error_values.get_mut(index) {
+                    *current = value;
+                }
+            }
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
             Set(index, value) => {
@@ -149,6 +177,19 @@ impl CheckboxDemo {
             let direction = self.direction();
             let scale = self.text_scale();
             let values = self.values();
+            if self.errors_visible {
+                for (index, motion) in self.error_motions.iter_mut().enumerate() {
+                    let next = motion.advance(
+                        error_options(index, self.error_values[index], direction, scale),
+                        frame,
+                        input,
+                        press,
+                        hovered,
+                    );
+                    result.rebuild |= next.rebuild;
+                    result.request_next |= next.request_next;
+                }
+            }
             for (index, motion) in self.motions.iter_mut().enumerate() {
                 let next = motion.advance(
                     options(index, values[index], direction, scale),
@@ -177,7 +218,12 @@ impl CheckboxDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        display_contrast: DisplayContrast,
+    ) -> View<Message> {
         use CheckboxDemoEvent::*;
         let event = Message::CheckboxDemo;
         let direction = self.direction();
@@ -212,10 +258,11 @@ impl CheckboxDemo {
             ),
         ]);
         let render = |index| {
-            theme.checkbox_with_options(
+            theme.checkbox_with_options_and_display_contrast(
                 options(index, values[index], direction, scale),
                 &self.motions[index],
                 move |value| event(Set(index, value)),
+                display_contrast,
             )
         };
         let documents = View::new(
@@ -244,6 +291,33 @@ impl CheckboxDemo {
             )
         });
 
+        let error_show = theme
+            .button(
+                "checkbox-demo-errors-show",
+                "錯誤狀態範例",
+                event(ShowErrors),
+            )
+            .accessible_activation();
+        let errors = (0..3).flat_map(|index| {
+            let checkbox = theme.checkbox_with_options_and_display_contrast(
+                error_options(index, self.error_values[index], direction, scale),
+                &self.error_motions[index],
+                move |value| event(SetError(index, value)),
+                display_contrast,
+            );
+            let hint = View::new(
+                Node::new(Role::Text, ERROR_TEXTS[index])
+                    .id(ERROR_HINTS[index])
+                    .text(ERROR_TEXTS[index])
+                    .styled(
+                        Style::default()
+                            .with_text_style(typography::BODY_MEDIUM)
+                            .foreground(theme.colors.error),
+                    )
+                    .shrink_to_fit_width(),
+            );
+            [checkbox, hint]
+        });
         let mut column = Style::column()
             .width(Length::Percent(1.))
             .height(Length::Px(0.))
@@ -258,7 +332,17 @@ impl CheckboxDemo {
                 .styled(column),
         )
         .accessibility_scroll_pages()
-        .children([documents, render(CONSENT)].into_iter().chain(error_help));
+        .children(if self.errors_visible {
+            std::iter::once(error_show)
+                .chain(errors)
+                .collect::<Vec<_>>()
+        } else {
+            [documents, render(CONSENT)]
+                .into_iter()
+                .chain(error_help)
+                .chain(std::iter::once(error_show))
+                .collect::<Vec<_>>()
+        });
 
         View::new(
             Node::new(Role::Window, "Material gallery")
@@ -295,6 +379,8 @@ impl CheckboxDemo {
             "text_scale": self.text_scale(),
             "values": values,
             "requests": self.requests,
+            "errors_visible": self.errors_visible,
+            "error_values": self.error_values.map(|value| match value { CheckValue::Unchecked => "unchecked", CheckValue::Checked => "checked", CheckValue::Mixed => "mixed" }),
             "palette": {
                 "surface": theme.colors.surface,
                 "on_surface": theme.colors.on_surface,
@@ -306,6 +392,42 @@ impl CheckboxDemo {
                 "on_error": theme.colors.on_error,
             },
         })
+    }
+}
+
+const ERROR_IDS: [&str; 3] = [
+    "checkbox-error-unchecked",
+    "checkbox-error-checked",
+    "checkbox-error-mixed",
+];
+const ERROR_HINTS: [&str; 3] = [
+    "checkbox-error-unchecked-hint",
+    "checkbox-error-checked-hint",
+    "checkbox-error-mixed-hint",
+];
+const ERROR_LABELS: [&str; 3] = ["未選取錯誤", "已選取錯誤", "部分選取錯誤"];
+const ERROR_TEXTS: [&str; 3] = [
+    "請確認未選取項目。",
+    "請確認已選取項目。",
+    "請確認部分選取項目。",
+];
+
+fn error_options(
+    index: usize,
+    value: CheckValue,
+    direction: LayoutDirection,
+    text_scale: f32,
+) -> CheckboxOptions<'static> {
+    CheckboxOptions {
+        id: ERROR_IDS[index],
+        label: ERROR_LABELS[index],
+        name: None,
+        value,
+        disabled: false,
+        error: true,
+        error_description: Some(ERROR_HINTS[index]),
+        direction,
+        text_scale,
     }
 }
 

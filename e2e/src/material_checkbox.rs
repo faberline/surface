@@ -8,7 +8,7 @@ use super::material_time_input::{
     activate, ax, ax_property, ax_tree, bounds, contains, focus_projected, focused, near,
     projected, resize, Raster,
 };
-use super::{focus, point, state, until};
+use super::{focus, material_web_contrast, point, state, until};
 use crate::browser::{Chrome, Tab};
 use crate::check::step;
 use crate::{check, check_eq, Env};
@@ -43,6 +43,7 @@ const CHILD_OFF: [&str; 5] = [MIXED, OFF, ON, MIXED, OFF];
 const ALL_OFF: [&str; 5] = [OFF, OFF, OFF, MIXED, OFF];
 const ACCEPTED: [&str; 5] = [OFF, OFF, OFF, MIXED, ON];
 const STEM: &str = "material-checkbox";
+pub(super) const CONTRAST_STEPS: [&str; 1] = ["M394"];
 
 type Rect = [f64; 4];
 type Rgb = [u8; 3];
@@ -659,4 +660,289 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     }
     env.write_json(&format!("browser-{STEM}.json"), &report)?;
     result
+}
+
+fn forced_rgb(value: &Value, name: &str) -> Result<Rgb> {
+    let channels: [u8; 4] = serde_json::from_value(value.clone())
+        .with_context(|| format!("{name} resolved system color"))?;
+    check_eq!(channels[3], 255, format!("{name} is opaque"));
+    Ok([channels[0], channels[1], channels[2]])
+}
+
+async fn forced_colors(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
+    step(
+        CONTRAST_STEPS[0],
+        "checkbox marks use forced selected-item and disabled ink while keeping states",
+    );
+    route(tab, url).await?;
+    let normal = state(tab).await?;
+    check_eq!(
+        normal["display_contrast"]["mode"],
+        "normal",
+        "normal control mode"
+    );
+    let normal_geometry = geometry(tab, NOTES, false).await?;
+    let normal_canvas = tab.canvas_box().await?;
+    let normal_frame = capture(env, tab, "contrast-normal").await?;
+    let normal_fill = forced_rgb(
+        &normal["display_contrast"]["theme"]["primary"],
+        "normal Primary",
+    )?;
+    let normal_fill_pixels = normal_frame
+        .colors(normal_geometry.art)?
+        .get(&normal_fill)
+        .copied()
+        .unwrap_or_default();
+    check!(
+        normal_fill_pixels > 100,
+        "the normal checked box uses Primary"
+    );
+    focus_projected(tab, NOTES).await?;
+    material_web_contrast::media(tab, true, false).await?;
+    let forced = material_web_contrast::contrast(tab, "forced").await?;
+    focused(tab, NOTES).await?;
+    let css = material_web_contrast::palette_with_disabled(tab, &forced).await?;
+    let nodes = checkbox_nodes(tab, START).await?;
+    let forced_canvas = tab.canvas_box().await?;
+    let frame = capture(env, tab, "forced").await?;
+    let checked = geometry(tab, NOTES, false).await?;
+    let mixed = geometry(tab, ALL, false).await?;
+    let disabled = geometry(tab, LOCKED, false).await?;
+    let unchecked_error = geometry(tab, CONSENT, false).await?;
+    let selected_pair = &forced["system_colors"]["selected_item"];
+    let (selected_background, selected_foreground) = if selected_pair.is_object() {
+        (
+            forced_rgb(&selected_pair["background"], "SelectedItem")?,
+            forced_rgb(&selected_pair["foreground"], "SelectedItemText")?,
+        )
+    } else {
+        (
+            forced_rgb(&forced["theme"]["primary"], "forced Primary fallback")?,
+            forced_rgb(&forced["theme"]["on_primary"], "forced On Primary fallback")?,
+        )
+    };
+    check!(
+        selected_background != selected_foreground,
+        "selected pair has visible contrast"
+    );
+    let mut mark_pixels = Vec::new();
+    for (id, layout) in [(NOTES, &checked), (ALL, &mixed)] {
+        let background_pixels = frame
+            .colors(layout.art)?
+            .get(&selected_background)
+            .copied()
+            .unwrap_or_default();
+        let foreground_pixels = frame
+            .colors(layout.art)?
+            .get(&selected_foreground)
+            .copied()
+            .unwrap_or_default();
+        check!(
+            background_pixels > 100,
+            "{id} box paints the selected face: {background_pixels}"
+        );
+        check!(
+            foreground_pixels > 4,
+            "{id} mark paints the selected ink: {foreground_pixels}"
+        );
+        mark_pixels
+            .push(json!({"id":id,"face_pixels":background_pixels,"mark_pixels":foreground_pixels}));
+    }
+    let disabled_outline = frame.sample(center(disabled.art).0, disabled.art[1] + 1.)?;
+    let disabled_text = &forced["system_colors"]["disabled_text"];
+    if disabled_text.is_array() {
+        check_eq!(
+            disabled_outline,
+            forced_rgb(disabled_text, "GrayText")?,
+            "disabled mixed outline uses GrayText"
+        );
+    } else {
+        check!(
+            disabled_outline != forced_rgb(&forced["theme"]["surface"], "forced Canvas")?,
+            "the disabled fallback still paints"
+        );
+    }
+    let disabled_label_pixels = frame
+        .colors(disabled.label)?
+        .get(&disabled_outline)
+        .copied()
+        .unwrap_or_default();
+    check!(
+        disabled_label_pixels > 0,
+        "disabled label shares its outline ink"
+    );
+    let focus_ring = frame.sample(center(checked.ring).0, checked.ring[1] + 1.5)?;
+    check_eq!(
+        focus_ring,
+        forced_rgb(&forced["theme"]["focus"], "forced focus")?,
+        "the checked control keeps a separate visible focus ring"
+    );
+    check_eq!(
+        ax_property(&nodes[3], "checked"),
+        Some(&json!("mixed")),
+        "disabled checkbox keeps its mixed accessibility state"
+    );
+    check_eq!(
+        ax_property(&nodes[3], "disabled"),
+        Some(&json!(true)),
+        "forced colors keeps the disabled accessibility state"
+    );
+    let help = validation(tab, &nodes[4], true).await?;
+    let error_outline = frame.sample(center(unchecked_error.art).0, unchecked_error.art[1] + 1.)?;
+    check_eq!(
+        error_outline,
+        forced_rgb(&forced["theme"]["error"], "forced error")?,
+        "unchecked error keeps its forced Theme error outline"
+    );
+    let unchecked = geometry(tab, ATTACHMENTS, false).await?;
+    let unchecked_ink = frame.sample(center(unchecked.art).0, unchecked.art[1] + 1.)?;
+    check_eq!(
+        unchecked_ink,
+        forced_rgb(&forced["theme"]["on_surface"], "forced unchecked outline")?,
+        "unchecked non-error box keeps the Theme outline fallback"
+    );
+    check_eq!(
+        normal_geometry.row,
+        checked.row,
+        "forced colors preserve row geometry"
+    );
+    material_web_contrast::media(tab, false, false).await?;
+    let restored = material_web_contrast::contrast(tab, "normal").await?;
+    focused(tab, NOTES).await?;
+    Ok(json!({
+        "normal":{"mode":normal["display_contrast"]["mode"],"geometry":normal_geometry,
+            "canvas":normal_canvas,"fill":normal_fill,"fill_pixels":normal_fill_pixels,
+            "capture":"material-checkbox-contrast-normal.png"},
+        "forced":{"preference":forced,"css_witness":css,"nodes":nodes,
+            "geometry":{"checked":checked,"mixed":mixed,"disabled":disabled,"error":unchecked_error,
+                "unchecked":unchecked},
+            "canvas":forced_canvas,"marks":mark_pixels,
+            "paint":{"selected_background":selected_background,"selected_foreground":selected_foreground,
+                "disabled_label_pixels":disabled_label_pixels,"disabled_outline":disabled_outline,"focus_ring":focus_ring,
+                "error_outline":error_outline,"unchecked_outline":unchecked_ink},
+            "error_description":help,"capture":"material-checkbox-forced.png"},
+        "restored_mode":restored["mode"]
+    }))
+}
+
+pub(super) async fn run_forced_colors(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 800, 2.).await?;
+    material_web_contrast::media(&tab, false, false).await?;
+    let result = forced_colors(env, &tab, url).await;
+    let errors = tab.errors();
+    let passed = result.is_ok() && errors.is_empty();
+    let report = match result {
+        Ok(proof) => {
+            json!({"browser":chrome.version,"forced_colors":proof,"errors":errors,"passed":passed})
+        }
+        Err(error) => {
+            json!({"browser":chrome.version,"failure":format!("{error:#}"),"errors":errors,"passed":false})
+        }
+    };
+    env.write_json("browser-material-checkbox-forced.json", &report)?;
+    if !passed {
+        anyhow::bail!("Checkbox forced-colors Browser proof failed: {report}");
+    }
+    Ok(())
+}
+
+pub(super) const ERROR_VARIANT_STEPS: [&str; 2] = ["M395", "M396"];
+
+async fn error_variant_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Result<Value> {
+    let ids = [
+        "checkbox-error-unchecked",
+        "checkbox-error-checked",
+        "checkbox-error-mixed",
+    ];
+    let names = ["未選取錯誤", "已選取錯誤", "部分選取錯誤"];
+    let hints = [
+        "請確認未選取項目。",
+        "請確認已選取項目。",
+        "請確認部分選取項目。",
+    ];
+    let values = ["false", "true", "mixed"];
+    let palette = state(tab).await?["checkbox_demo"]["palette"].clone();
+    let error = token(&palette, "error")?;
+    let on_error = token(&palette, "on_error")?;
+    let raster = capture(env, tab, &format!("errors-{profile}")).await?;
+    let canvas = tab.canvas_box().await?;
+    let dpr = tab.eval("devicePixelRatio").await?;
+    let tree = ax_tree(tab).await?;
+    let mut rows = Vec::new();
+    for index in 0..3 {
+        let layout = geometry(tab, ids[index], rtl).await?;
+        let node = ax(&tree, "checkbox", names[index])?;
+        check_eq!(
+            ax_property(node, "checked"),
+            Some(&json!(values[index])),
+            "error checkbox value"
+        );
+        check!(
+            matches!(ax_property(node, "invalid"), Some(v) if v == &json!(true) || v == &json!("true")),
+            "error is exposed"
+        );
+        check_eq!(
+            node["description"]["value"],
+            hints[index],
+            "linked explanation"
+        );
+        let colors = raster.colors(layout.art)?;
+        let fill = colors.get(&error).copied().unwrap_or_default();
+        let mark = colors.get(&on_error).copied().unwrap_or_default();
+        check!(fill > 20, "Error paint is present");
+        if index > 0 {
+            check!(mark > 5, "On Error check or dash is present");
+        } else {
+            let (x, _) = center(layout.art);
+            let y = layout.art[1];
+            check_eq!(raster.sample(x, y + 0.5)?, error, "outer Error stroke");
+            check_eq!(raster.sample(x, y + 1.5)?, error, "inner Error stroke");
+            check!(raster.sample(x, y + 2.5)? != error, "two dp Error stroke");
+        }
+        rows.push(json!({"id":ids[index],"layout":layout,"node":node,"error_pixels":fill,"on_error_pixels":mark}));
+    }
+    focus_projected(tab, ids[0]).await?;
+    tab.press("Space").await?;
+    until(tab, "s.checkbox_demo.error_values[0] === 'checked'").await?;
+    focused(tab, ids[0]).await?;
+    Ok(
+        json!({"profile":profile,"rows":rows,"error":error,"on_error":on_error,
+        "canvas":canvas,"dpr":dpr,
+        "capture":format!("material-checkbox-errors-{profile}.png"),"after_space":state(tab).await?["checkbox_demo"]["error_values"]}),
+    )
+}
+
+pub(super) async fn run_error_variants(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 1844, 2.).await?;
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}),
+    )
+    .await?;
+    route(&tab, url).await?;
+    activate(&tab, "checkbox-demo-errors-show").await?;
+    until(&tab, "s.checkbox_demo.errors_visible").await?;
+    step(
+        ERROR_VARIANT_STEPS[0],
+        "all checkbox error states expose labels and paint in light mode",
+    );
+    let light = error_variant_profile(env, &tab, "wide-light", false).await?;
+    activate(&tab, "checkbox-demo-errors-show").await?;
+    activate(&tab, "checkbox-demo-errors-show").await?;
+    activate(&tab, THEME).await?;
+    activate(&tab, RTL).await?;
+    activate(&tab, LARGE).await?;
+    resize(&tab, 320, 960).await?;
+    until(
+        &tab,
+        "s.dark && s.checkbox_demo.rtl && s.checkbox_demo.text_scale === 2",
+    )
+    .await?;
+    step(
+        ERROR_VARIANT_STEPS[1],
+        "checkbox error states remain visible in compact dark RTL at 200 percent",
+    );
+    let dark = error_variant_profile(env, &tab, "compact-dark-rtl-200", true).await?;
+    check!(tab.errors().is_empty(), "checkbox error page has no errors");
+    env.write_json("browser-material-checkbox-error-variants.json", &json!({"browser":chrome.version,"steps":ERROR_VARIANT_STEPS,"light":light,"dark":dark,"errors":tab.errors()}))
 }

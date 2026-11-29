@@ -252,6 +252,11 @@ the stable ID of visible help in `error_description`. The checkbox
 exposes the invalid state and its description. The disabled state
 stays readable and rejects activation.
 
+Use `checkbox_with_options_and_display_contrast` to pass the host's display
+contrast. In Forced Colors, a resolved selected-item pair colors checked
+and mixed boxes and their marks. Disabled controls use the resolved disabled
+ink. The theme still supplies the unchecked outline and error colors.
+
 Open `checkbox-demo-show` in the Gallery to try one mixed parent,
 its child controls, a disabled row and a check that has error help.
 [Material 3 Checkbox specifications](https://m3.material.io/components/checkbox/specs)
