@@ -1,0 +1,20 @@
+{
+  "archive_download_url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15293663451/zip",
+  "created_at": "2026-11-29T03:40:05Z",
+  "digest": "sha256:1c9e9cb9ceb13deae3bf13286b0fd7a90ec0b06777b9fbf16a14a6b662e55df8",
+  "expired": false,
+  "expires_at": "2027-02-27T02:33:22Z",
+  "id": 15293663451,
+  "name": "surface-e2e-artifacts",
+  "node_id": "MDg6QXJ0aWZhY3QxNTI5MzY2MzQ1MQ==",
+  "size_in_bytes": 83629695,
+  "updated_at": "2026-11-29T03:40:05Z",
+  "url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15293663451",
+  "workflow_run": {
+    "head_branch": "codex/md3-snackbar-motion-v0184",
+    "head_repository_id": 1444489189,
+    "head_sha": "948a334946171313f628de011cc925b66f6fff10",
+    "id": 46216345784,
+    "repository_id": 1444489189
+  }
+}
