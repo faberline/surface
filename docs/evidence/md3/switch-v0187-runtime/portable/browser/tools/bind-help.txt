@@ -1,0 +1,11 @@
+usage: bind_config.py [-h] --source SOURCE --source-manifest SOURCE_MANIFEST
+                      --build BUILD --output OUTPUT
+
+Create dynamic clean-source and stock-build pins for the q86 Browser kit.
+
+options:
+  -h, --help            show this help message and exit
+  --source SOURCE
+  --source-manifest SOURCE_MANIFEST
+  --build BUILD
+  --output OUTPUT

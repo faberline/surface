@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/build-r1/stock/debug/surface-e2e",
+    "--chrome",
+    "/private/tmp/surface-md3-v0187-switch-browser.ryRKdMPt/run-r1/guards/chrome",
+    "--chrome-arg",
+    "--disable-updater-scheduler",
+    "--web-root",
+    "/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/build-r1/stock/web/release",
+    "--artifacts",
+    "/private/tmp/surface-md3-v0187-switch-browser.ryRKdMPt/run-r1/artifacts",
+    "material"
+  ],
+  "inputs": {
+    "build_files": 5,
+    "build_path": "/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/build-r1",
+    "build_sha256": "0da8ffebf193eb13510f3c418bfa460db5797de5a5cf7f9cd41ed194ad5e6327",
+    "checkbox_errors_reader_sha256": "b83c9d05ac80063ed174dbe8e867dfb0d99ae010b4337fa0bd0f2452e9b9be5e",
+    "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+    "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+    "config_path": "/private/tmp/surface-md3-v0187-switch-browser.ryRKdMPt/config-r1.json",
+    "config_sha256": "722b7be56ca16f34db533897131a1c5b8e82826d8b5ea3084075bc198bc4c91c",
+    "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+    "radio_journey_sha256": "fb6adeb2425f6d8a8dbae255709e07a64e6aa65c1bbe61b199768784655b599e",
+    "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+    "runner_sha256": "869c225a444a9e0e92dc5d388e75107e4762172254bd5e6c99c3051cf002dba7",
+    "snackbar_reader_sha256": "e19c6535215162914a6c2e94e53f5827dd8fa8bf1919ae848c1b201f380a0929",
+    "source_commit": "963a73171e744d66b8777b81d6915f6bee76f1c0",
+    "source_files": 718,
+    "source_path": "/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/surface",
+    "source_sha256": "ed615a1bddc1d6b18581a725b7624b00b07bac21b612a48aabf67ffb45679f43",
+    "source_tree": "6590fcf377706f76f186b38839ee97d4fc1b20a2",
+    "switch_contrast_reader_sha256": "a11bd95af4edd6ccba3daad0183a7cacde5d8dfcbc59277ce575fc2c9fa7dd60",
+    "switch_drag_reader_sha256": "8e68069e6c8ccf8f8d7489d254aab009cee5859cd11ded35f1a80562781e1430",
+    "verifier_sha256": "0567540424232be6b251cd1f7ccc85bb63e36f0de77955b93eaa18dbb109a4de",
+    "web_root": "/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/build-r1/stock/web/release"
+  }
+}

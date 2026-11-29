@@ -1,0 +1,23 @@
+   Compiling surface-material v0.1.87 (/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/surface/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 5.24s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/material_switch.rs (/tmp/cargo-target/surface-surface-md3-v0187-switch-family.UAj7gguK-surface/build/debug/deps/material_switch-be31358a295a644b)
+
+running 13 tests
+test opt_in_drag_keeps_one_switch_accessibility_action_and_taps ... ok
+test dragged_release_respects_a_checked_value_the_caller_already_accepted ... ok
+test one_stable_switch_exposes_author_owned_value_and_one_action_per_key_or_ax_press ... ok
+test disabled_has_off_and_on_paint_but_no_focus_or_action ... ok
+test missing_selected_pair_uses_canvas_and_live_palette_change_keeps_motion ... ok
+test opt_in_drag_cancel_vertical_motion_and_label_drag_do_not_request_a_value ... ok
+test compact_rtl_200_percent_wraps_a_stable_full_label_after_the_fixed_track ... ok
+test forced_palette_pairs_switch_art_and_keeps_disabled_state_and_legacy_paint ... ok
+test authored_changes_animate_and_reverse_but_reduce_motion_snaps_to_exact_value ... ok
+test pointer_and_touch_press_grow_to_28_without_changing_the_target ... ok
+test opt_in_thumb_drag_previews_and_requests_only_a_midpoint_crossing ... ok
+test stretched_rows_share_the_logical_trailing_edge_with_short_long_and_empty_labels ... ok
+test exact_off_on_and_three_icon_configurations_keep_the_same_track ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+

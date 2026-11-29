@@ -1,0 +1,2213 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 8477fb7..ccf8786 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.86"
++version = "0.1.87"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 1def7aa..c62f5ea 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.86"
++version = "0.1.87"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/lib.rs b/crates/surface-material/src/lib.rs
+index 6df3fb6..d880eb5 100644
+--- a/crates/surface-material/src/lib.rs
++++ b/crates/surface-material/src/lib.rs
+@@ -231,7 +231,9 @@ pub use standard_slider::{
+     RangeSliderChange, RangeSliderOptions, RangeSliderThumb, SliderInsetIcon, StandardSliderMode,
+     StandardSliderOptions, StandardSliderSize,
+ };
+-pub use switch::{SwitchIcons, SwitchMotion, SwitchOptions, SwitchPose};
++pub use switch::{
++    SwitchDragEvent, SwitchDragState, SwitchIcons, SwitchMotion, SwitchOptions, SwitchPose,
++};
+ pub use tab_bar::{
+     TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem,
+     TabPanelEntry,
+diff --git a/crates/surface-material/src/switch.rs b/crates/surface-material/src/switch.rs
+index b956309..683d790 100644
+--- a/crates/surface-material/src/switch.rs
++++ b/crates/surface-material/src/switch.rs
+@@ -1,9 +1,12 @@
+ //! Material 3 switches with independently controlled state and retained motion.
+ 
+-use surface::{Align, Color, Insets, Length, Node, Role, Style, TextAlignment, TextScaling};
++use std::{cell::Cell, rc::Rc};
++
++use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style, TextAlignment, TextScaling};
+ use surface_app::{
+-    AnimationFrame, AnimationUpdate, CursorStyle, FrameInput, FramePress, FramePressPhase,
+-    SpatialMotion, View,
++    AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, FrameInput, FramePress,
++    FramePressPhase, HorizontalDrag, HorizontalDragSession, SpatialMotion, SystemContrastColors,
++    View,
+ };
+ 
+ use crate::{
+@@ -78,6 +81,55 @@ pub struct SwitchPose {
+     pub pressed: bool,
+ }
+ 
++/// A pointer-drag update that asks the application to rebuild the switch.
++///
++/// These updates preview the handle. They do not request a checked value.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum SwitchDragEvent {
++    Moved,
++    Settled,
++    Cancelled,
++}
++
++#[derive(Clone, Copy, Debug)]
++struct DragOrigin {
++    track_x: f32,
++}
++
++/// Retain one drag state per opt-in switch ID.
++///
++/// Pass this state to one of the `switch_with_options_and_drag` builders.
++/// The switch keeps the handle preview here while the application owns the
++/// checked value. `SwitchMotion` remains independent and unchanged.
++#[derive(Default)]
++pub struct SwitchDragState {
++    session: HorizontalDragSession,
++    origin: Rc<Cell<Option<DragOrigin>>>,
++    preview_center: Rc<Cell<Option<f32>>>,
++}
++
++impl SwitchDragState {
++    pub fn new() -> Self {
++        Self::default()
++    }
++
++    /// Return the logical handle center while a drag preview is active.
++    pub fn preview_center(&self) -> Option<f32> {
++        self.preview_center.get()
++    }
++
++    /// Clear a preview when its owning switch leaves the view.
++    pub fn reset(&self) {
++        self.origin.set(None);
++        self.preview_center.set(None);
++    }
++}
++
++struct SwitchDragBinding<M> {
++    preview_center: Option<f32>,
++    bind_thumb: Box<dyn FnOnce(View<M>) -> View<M>>,
++}
++
+ impl SwitchPose {
+     fn rest(options: SwitchOptions<'_>) -> Self {
+         let selected = options.state.selected;
+@@ -195,6 +247,167 @@ impl Theme {
+         motion: &SwitchMotion,
+         on_change: impl Fn(bool) -> M,
+     ) -> View<M> {
++        self.switch_with_contrast(options, motion, on_change, DisplayContrast::Normal, None)
++    }
++
++    /// Build a switch that uses the host's resolved colors in Forced Colors mode.
++    ///
++    /// Selected switches use the optional SelectedItem pair. Unselected switches
++    /// use the Canvas pair. If SelectedItem is unavailable, Canvas remains the
++    /// fallback and handle position continues to show the checked state. Disabled
++    /// labels and unselected outlines use GrayText when the host supplies it.
++    /// The original builder keeps its authored colors.
++    pub fn switch_with_options_and_display_contrast<M>(
++        &self,
++        options: SwitchOptions<'_>,
++        motion: &SwitchMotion,
++        on_change: impl Fn(bool) -> M,
++        contrast: DisplayContrast,
++    ) -> View<M> {
++        self.switch_with_contrast(options, motion, on_change, contrast, None)
++    }
++
++    /// Build a switch whose visible thumb can be dragged horizontally.
++    ///
++    /// Retain one `SwitchDragState` per stable switch ID. The checked value
++    /// stays caller-owned. `on_drag` asks the application to rebuild the
++    /// preview; `on_change` runs once only when release crosses the midpoint.
++    /// A tap on the track, label, or thumb keeps the normal switch behavior.
++    pub fn switch_with_options_and_drag<M: 'static>(
++        &self,
++        options: SwitchOptions<'_>,
++        motion: &SwitchMotion,
++        drag: &SwitchDragState,
++        on_change: impl Fn(bool) -> M + 'static,
++        on_drag: impl Fn(SwitchDragEvent) -> M + 'static,
++    ) -> View<M> {
++        self.switch_with_drag_contrast(
++            options,
++            motion,
++            drag,
++            on_change,
++            on_drag,
++            DisplayContrast::Normal,
++        )
++    }
++
++    /// Build a draggable switch that also uses the host's resolved colors.
++    pub fn switch_with_options_and_drag_and_display_contrast<M: 'static>(
++        &self,
++        options: SwitchOptions<'_>,
++        motion: &SwitchMotion,
++        drag: &SwitchDragState,
++        on_change: impl Fn(bool) -> M + 'static,
++        on_drag: impl Fn(SwitchDragEvent) -> M + 'static,
++        contrast: DisplayContrast,
++    ) -> View<M> {
++        self.switch_with_drag_contrast(options, motion, drag, on_change, on_drag, contrast)
++    }
++
++    fn switch_with_drag_contrast<M: 'static>(
++        &self,
++        options: SwitchOptions<'_>,
++        motion: &SwitchMotion,
++        drag: &SwitchDragState,
++        on_change: impl Fn(bool) -> M + 'static,
++        on_drag: impl Fn(SwitchDragEvent) -> M + 'static,
++        contrast: DisplayContrast,
++    ) -> View<M> {
++        if options.state.disabled {
++            drag.reset();
++            return self.switch_with_contrast(options, motion, on_change, contrast, None);
++        }
++
++        let initial_center = motion.pose(options).center;
++        let rtl = options.direction == LayoutDirection::RightToLeft;
++        let selected = options.state.selected;
++        let origin = drag.origin.clone();
++        let preview_center = drag.preview_center.clone();
++        let change = Rc::new(on_change);
++        let drag_notice = Rc::new(on_drag);
++        let change_on_release = change.clone();
++        let notice_on_drag = drag_notice.clone();
++        let update = move |event: HorizontalDrag, handle: Rect| {
++            let physical_start = if rtl {
++                TRACK_WIDTH - initial_center
++            } else {
++                initial_center
++            };
++            let start = origin.get().unwrap_or_else(|| {
++                let track_x = handle.x + handle.width * 0.5 - physical_start;
++                let value = DragOrigin { track_x };
++                origin.set(Some(value));
++                value
++            });
++            let center_at = |delta_x: f32| {
++                let physical = (handle.x + handle.width * 0.5 + delta_x - start.track_x)
++                    .clamp(OFF_CENTER, TRACK_WIDTH - OFF_CENTER);
++                if rtl {
++                    TRACK_WIDTH - physical
++                } else {
++                    physical
++                }
++            };
++            match event {
++                HorizontalDrag::Move { delta_x } => {
++                    preview_center.set(Some(center_at(delta_x)));
++                    notice_on_drag(SwitchDragEvent::Moved)
++                }
++                HorizontalDrag::End { delta_x, .. } => {
++                    let logical = center_at(delta_x);
++                    let physical = if rtl { TRACK_WIDTH - logical } else { logical };
++                    origin.set(None);
++                    preview_center.set(None);
++                    let midpoint = TRACK_WIDTH * 0.5;
++                    let checked = if physical > midpoint {
++                        !rtl
++                    } else if physical < midpoint {
++                        rtl
++                    } else {
++                        selected
++                    };
++                    if checked != selected {
++                        change_on_release(checked)
++                    } else {
++                        notice_on_drag(SwitchDragEvent::Settled)
++                    }
++                }
++                HorizontalDrag::Cancel => {
++                    origin.set(None);
++                    preview_center.set(None);
++                    notice_on_drag(SwitchDragEvent::Cancelled)
++                }
++                _ => notice_on_drag(SwitchDragEvent::Settled),
++            }
++        };
++        let session = drag.session.clone();
++        let binding = SwitchDragBinding {
++            preview_center: drag.preview_center(),
++            bind_thumb: Box::new(move |thumb| {
++                thumb.on_horizontal_drag_with_bounds(session, update)
++            }),
++        };
++        self.switch_with_contrast(
++            options,
++            motion,
++            move |checked| change(checked),
++            contrast,
++            Some(binding),
++        )
++    }
++
++    fn switch_with_contrast<M>(
++        &self,
++        options: SwitchOptions<'_>,
++        motion: &SwitchMotion,
++        on_change: impl Fn(bool) -> M,
++        contrast: DisplayContrast,
++        drag: Option<SwitchDragBinding<M>>,
++    ) -> View<M> {
++        let forced = match contrast {
++            DisplayContrast::Forced(colors) => Some(colors),
++            _ => None,
++        };
+         let name = options
+             .name
+             .filter(|name| !name.trim().is_empty())
+@@ -226,7 +439,13 @@ impl Theme {
+         let mut typography = typography::BODY_LARGE;
+         typography.font_size *= scale;
+         typography.line_height = typography.line_height.map(|height| height * scale);
+-        let label_color = if options.state.disabled {
++        let label_color = if let Some(colors) = forced {
++            if options.state.disabled {
++                colors.disabled_text.unwrap_or(colors.canvas.foreground)
++            } else {
++                colors.canvas.foreground
++            }
++        } else if options.state.disabled {
+             alpha(self.colors.on_surface, DISABLED_MARK_ALPHA)
+         } else {
+             self.colors.on_surface
+@@ -250,8 +469,13 @@ impl Theme {
+                 .shrink_to_fit_width(),
+         )
+         .without_interaction(None);
+-        let view =
+-            View::new(root).children([label, self.switch_art(options, motion.pose(options))]);
++        let mut pose = motion.pose(options);
++        if let Some(center) = drag.as_ref().and_then(|binding| binding.preview_center) {
++            pose.center = center;
++            pose.diameter = PRESSED_DIAMETER;
++            pose.pressed = true;
++        }
++        let view = View::new(root).children([label, self.switch_art(options, pose, forced, drag)]);
+         if options.state.disabled {
+             view
+         } else {
+@@ -262,53 +486,73 @@ impl Theme {
+         }
+     }
+ 
+-    fn switch_art<M>(&self, options: SwitchOptions<'_>, pose: SwitchPose) -> View<M> {
+-        let colors = self.switch_colors(options.state, pose);
++    fn switch_art<M>(
++        &self,
++        options: SwitchOptions<'_>,
++        pose: SwitchPose,
++        forced: Option<SystemContrastColors>,
++        drag: Option<SwitchDragBinding<M>>,
++    ) -> View<M> {
++        let draggable = drag.is_some();
++        let colors = self.switch_colors(options.state, pose, forced);
+         let center = if options.direction == LayoutDirection::RightToLeft {
+             TRACK_WIDTH - pose.center
+         } else {
+             pose.center
+         };
++        let mut track_style = art_at(FOCUS_INSET, FOCUS_INSET, TRACK_WIDTH, TRACK_HEIGHT)
++            .background(colors.track)
++            .border(OUTLINE, colors.outline);
++        if forced.is_none() {
++            track_style = track_style.transition(STATE_CHANGE);
++        }
+         let track = View::new(
+             Node::new(Role::Group, "")
+                 .id(format!("{}-track", options.id))
+-                .styled(
+-                    art_at(FOCUS_INSET, FOCUS_INSET, TRACK_WIDTH, TRACK_HEIGHT)
+-                        .background(colors.track)
+-                        .border(OUTLINE, colors.outline)
+-                        .transition(STATE_CHANGE),
+-                ),
+-        );
++                .styled(track_style),
++        )
++        .without_interaction(None);
+         let state_layer = View::new(
+             Node::new(Role::Group, "")
+                 .id(format!("{}-state-layer", options.id))
+                 .styled(centered_art(center, STATE_LAYER).state_layer(colors.layer))
+                 .state_layer_alphas(20, 26, 26),
+-        );
++        )
++        .without_interaction(None);
++        let mut handle_style = centered_art(center, pose.diameter).background(colors.handle);
++        if forced.is_none() {
++            handle_style = handle_style.transition(STATE_CHANGE);
++        }
+         let handle = View::new(
+             Node::new(Role::Group, "")
+                 .id(format!("{}-handle", options.id))
+-                .styled(
+-                    centered_art(center, pose.diameter)
+-                        .background(colors.handle)
+-                        .transition(STATE_CHANGE),
+-                )
+-                .box_shadows(self.elevation(if options.state.disabled {
+-                    Elevation::Level0
+-                } else {
+-                    Elevation::Level1
+-                })),
++                .styled(handle_style)
++                .box_shadows(
++                    self.elevation(if options.state.disabled || forced.is_some() {
++                        Elevation::Level0
++                    } else {
++                        Elevation::Level1
++                    }),
++                ),
+         );
++        let handle = if let Some(drag) = drag {
++            (drag.bind_thumb)(handle)
++        } else {
++            handle.without_interaction(None)
++        };
+         let icon = options.icons.at(options.state.selected).and_then(|icon| {
+             // During the first part of an icon-bearing transition the full
+             // square may not yet fit in the circle. Keep the path inside it.
+             let size = ICON_SIZE.min(pose.diameter * std::f32::consts::FRAC_1_SQRT_2);
+-            Some(View::new(
+-                Node::new(Role::Group, "")
+-                    .id(format!("{}-icon", options.id))
+-                    .styled(centered_art(center, size))
+-                    .fill_contour(icon.contour_dp(size, colors.icon)?),
+-            ))
++            Some(
++                View::new(
++                    Node::new(Role::Group, "")
++                        .id(format!("{}-icon", options.id))
++                        .styled(centered_art(center, size))
++                        .fill_contour(icon.contour_dp(size, colors.icon)?),
++                )
++                .without_interaction(None),
++            )
+         });
+         let focus_ring = View::new(
+             Node::new(Role::Group, "")
+@@ -316,13 +560,14 @@ impl Theme {
+                 .styled(art_at(0., 0., VISUAL_WIDTH, VISUAL_HEIGHT).border(
+                     FOCUS_STROKE,
+                     if pose.focused {
+-                        self.colors.secondary
++                        forced.map_or(self.colors.secondary, |colors| colors.canvas.foreground)
+                     } else {
+                         Color::TRANSPARENT
+                     },
+                 )),
+-        );
+-        View::new(
++        )
++        .without_interaction(None);
++        let artwork = View::new(
+             Node::new(Role::Group, "").styled(
+                 Style::column()
+                     .width(Length::Px(VISUAL_WIDTH))
+@@ -334,12 +579,52 @@ impl Theme {
+                 .into_iter()
+                 .chain(icon)
+                 .chain([focus_ring]),
+-        )
+-        .without_interaction(None)
++        );
++        if draggable {
++            artwork
++        } else {
++            artwork.without_interaction(None)
++        }
+     }
+ 
+-    fn switch_colors(&self, state: ChoiceState, pose: SwitchPose) -> SwitchColors {
++    fn switch_colors(
++        &self,
++        state: ChoiceState,
++        pose: SwitchPose,
++        forced: Option<SystemContrastColors>,
++    ) -> SwitchColors {
+         let colors = &self.colors;
++        if let Some(host) = forced {
++            let canvas = host.canvas;
++            let gray = host.disabled_text.unwrap_or(canvas.foreground);
++            if state.selected {
++                if let Some(selected) = host.selected_item {
++                    return SwitchColors {
++                        track: selected.background,
++                        outline: Color::TRANSPARENT,
++                        handle: selected.foreground,
++                        icon: selected.background,
++                        layer: Color::TRANSPARENT,
++                    };
++                }
++            }
++            if state.disabled {
++                return SwitchColors {
++                    track: canvas.background,
++                    outline: gray,
++                    handle: gray,
++                    icon: canvas.background,
++                    layer: Color::TRANSPARENT,
++                };
++            }
++            return SwitchColors {
++                track: canvas.background,
++                outline: canvas.foreground,
++                handle: canvas.foreground,
++                icon: canvas.background,
++                layer: Color::TRANSPARENT,
++            };
++        }
+         match (state.disabled, state.selected) {
+             (true, true) => SwitchColors {
+                 track: alpha(colors.on_surface, DISABLED_TRACK_ALPHA),
+diff --git a/crates/surface-material/tests/material_switch.rs b/crates/surface-material/tests/material_switch.rs
+index 2670dc1..6a00920 100644
+--- a/crates/surface-material/tests/material_switch.rs
++++ b/crates/surface-material/tests/material_switch.rs
+@@ -3,12 +3,13 @@ use surface::{
+     TextAlignment,
+ };
+ use surface_app::{
+-    AccessibilityActivationResult, AnimationFrame, AppError, Application, Event, FrameInput,
+-    FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, View,
++    AccessibilityActivationResult, AnimationFrame, AppError, Application, DisplayContrast, Event,
++    FrameInput, FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime,
++    SystemColorPair, SystemContrastColors, View,
+ };
+ use surface_material::{
+-    shape::LayoutDirection, ChoiceState, Elevation, SwitchIcons, SwitchMotion, SwitchOptions,
+-    Theme, VectorIcon,
++    shape::LayoutDirection, ChoiceState, Elevation, SwitchDragEvent, SwitchDragState, SwitchIcons,
++    SwitchMotion, SwitchOptions, Theme, VectorIcon,
+ };
+ use surface_wgpu::TextSystem;
+ 
+@@ -27,6 +28,8 @@ enum Message {
+     Change(bool),
+     Authored(bool),
+     Enabled(bool),
++    Contrast(DisplayContrast),
++    Drag(SwitchDragEvent),
+     Noop,
+ }
+ 
+@@ -37,6 +40,10 @@ struct Model {
+     rtl: bool,
+     enlarged: bool,
+     accept: bool,
++    contrast: Option<DisplayContrast>,
++    drag_enabled: bool,
++    drag: SwitchDragState,
++    drag_events: Vec<SwitchDragEvent>,
+     messages: Vec<bool>,
+     icons: [VectorIcon; 2],
+     motion: SwitchMotion,
+@@ -51,6 +58,10 @@ impl Default for Model {
+             rtl: false,
+             enlarged: false,
+             accept: true,
++            contrast: None,
++            drag_enabled: false,
++            drag: SwitchDragState::new(),
++            drag_events: Vec::new(),
+             messages: Vec::new(),
+             icons: [
+                 VectorIcon::new([[2., 2.], [22., 2.], [2., 22.]]).unwrap(),
+@@ -113,6 +124,8 @@ impl Application for Model {
+             }
+             Message::Authored(checked) => self.choice.selected = checked,
+             Message::Enabled(enabled) => self.choice.disabled = !enabled,
++            Message::Contrast(contrast) => self.contrast = Some(contrast),
++            Message::Drag(event) => self.drag_events.push(event),
+             Message::Noop => (),
+         }
+     }
+@@ -159,10 +172,37 @@ impl Application for Model {
+             self.rtl,
+             self.enlarged,
+         );
+-        View::new(Node::new(Role::Window, "Settings")).children([
+-            theme.switch_with_options(options, &self.motion, Message::Change),
+-            theme.button("after", "返回", Message::Noop),
+-        ])
++        let switch = if self.drag_enabled {
++            if let Some(contrast) = self.contrast {
++                theme.switch_with_options_and_drag_and_display_contrast(
++                    options,
++                    &self.motion,
++                    &self.drag,
++                    Message::Change,
++                    Message::Drag,
++                    contrast,
++                )
++            } else {
++                theme.switch_with_options_and_drag(
++                    options,
++                    &self.motion,
++                    &self.drag,
++                    Message::Change,
++                    Message::Drag,
++                )
++            }
++        } else if let Some(contrast) = self.contrast {
++            theme.switch_with_options_and_display_contrast(
++                options,
++                &self.motion,
++                Message::Change,
++                contrast,
++            )
++        } else {
++            theme.switch_with_options(options, &self.motion, Message::Change)
++        };
++        View::new(Node::new(Role::Window, "Settings"))
++            .children([switch, theme.button("after", "返回", Message::Noop)])
+     }
+ }
+ 
+@@ -199,6 +239,16 @@ fn quad(list: &ExtendedDisplayList, bounds: Rect, ink: Color, radius: f32) -> bo
+     })
+ }
+ 
++fn stroke(list: &ExtendedDisplayList, bounds: Rect, ink: Color, width: f32) -> bool {
++    list.ops().iter().any(|op| {
++        matches!(
++            op,
++            ExtendedPaintOp::Legacy(PaintOp::Stroke { rect, color, width: stroke_width, .. })
++                if *rect == bounds && *color == ink && *stroke_width == width
++        )
++    })
++}
++
+ #[test]
+ fn exact_off_on_and_three_icon_configurations_keep_the_same_track() {
+     for dark in [false, true] {
+@@ -292,6 +342,285 @@ fn exact_off_on_and_three_icon_configurations_keep_the_same_track() {
+     }
+ }
+ 
++fn host_colors(
++    selected_item: Option<SystemColorPair>,
++) -> (DisplayContrast, SystemColorPair, SystemColorPair, Color) {
++    let canvas = SystemColorPair {
++        background: Color::rgb(12, 24, 36),
++        foreground: Color::rgb(240, 232, 224),
++    };
++    let selected = SystemColorPair {
++        background: Color::rgb(32, 88, 144),
++        foreground: Color::rgb(252, 240, 220),
++    };
++    let disabled = Color::rgb(168, 176, 184);
++    let button = SystemColorPair {
++        background: Color::rgb(48, 52, 56),
++        foreground: Color::rgb(244, 244, 244),
++    };
++    let highlight = SystemColorPair {
++        background: Color::rgb(80, 32, 112),
++        foreground: Color::rgb(255, 255, 255),
++    };
++    let mut colors =
++        SystemContrastColors::new(canvas, button, highlight).with_disabled_text(disabled);
++    if let Some(selected) = selected_item {
++        colors = colors.with_selected_item(selected);
++    }
++    (DisplayContrast::Forced(colors), canvas, selected, disabled)
++}
++
++#[test]
++fn forced_palette_pairs_switch_art_and_keeps_disabled_state_and_legacy_paint() {
++    let (_, canvas, selected, disabled_ink) = host_colors(None);
++    let (forced, _, _, _) = host_colors(Some(selected));
++    let mut text = TextSystem::default();
++
++    let mut selected_runtime = Runtime::new(Model {
++        config: 1,
++        choice: ChoiceState {
++            selected: true,
++            disabled: false,
++        },
++        contrast: Some(forced),
++        ..Model::default()
++    })
++    .unwrap();
++    let selected_list = paint(&mut selected_runtime, &mut text, 0.);
++    let track = bounds(&selected_runtime, TRACK);
++    let handle = bounds(&selected_runtime, HANDLE);
++    let icon = bounds(&selected_runtime, ICON);
++    assert_eq!((track.width, track.height), (52., 32.));
++    assert_eq!((handle.width, handle.height), (24., 24.));
++    assert_eq!(track_center(&selected_runtime), 36.);
++    assert!(quad(&selected_list, track, selected.background, 16.));
++    assert!(quad(&selected_list, handle, selected.foreground, 12.));
++    assert_eq!(
++        node(&selected_runtime, TRACK).style().border_color,
++        Color::TRANSPARENT
++    );
++    assert!(selected_list.ops().iter().any(|op| matches!(
++        op,
++        ExtendedPaintOp::FillPath(path)
++            if path.color() == selected.background && path.rect().intersect(icon) == path.rect()
++    )));
++    assert_eq!(
++        node(&selected_runtime, LABEL).style().foreground,
++        canvas.foreground
++    );
++    assert_eq!(node(&selected_runtime, TRACK).style().transition, None);
++    assert_eq!(node(&selected_runtime, HANDLE).style().transition, None);
++    assert_eq!(
++        node(&selected_runtime, LAYER).style().state_layer,
++        Color::TRANSPARENT
++    );
++    selected_runtime
++        .dispatch(Event::FocusNext { reverse: false })
++        .unwrap();
++    let focused = paint(&mut selected_runtime, &mut text, 4.);
++    assert_eq!(selected_runtime.focused(), Some(ID));
++    assert_eq!(
++        node(&selected_runtime, RING).style().border_color,
++        canvas.foreground
++    );
++    assert!(stroke(
++        &focused,
++        bounds(&selected_runtime, RING),
++        canvas.foreground,
++        3.
++    ));
++
++    let mut off_runtime = Runtime::new(Model {
++        config: 2,
++        choice: ChoiceState::default(),
++        contrast: Some(forced),
++        ..Model::default()
++    })
++    .unwrap();
++    let off_list = paint(&mut off_runtime, &mut text, 0.);
++    let off_track = bounds(&off_runtime, TRACK);
++    let off_handle = bounds(&off_runtime, HANDLE);
++    let off_icon = bounds(&off_runtime, ICON);
++    assert!(quad(&off_list, off_track, canvas.background, 16.));
++    assert!(quad(&off_list, off_handle, canvas.foreground, 12.));
++    assert!(off_list.ops().iter().any(|op| matches!(
++        op,
++        ExtendedPaintOp::FillPath(path)
++            if path.color() == canvas.background && path.rect().intersect(off_icon) == path.rect()
++    )));
++    assert_eq!(
++        node(&off_runtime, TRACK).style().border_color,
++        canvas.foreground
++    );
++
++    for selected_state in [false, true] {
++        let mut disabled_runtime = Runtime::new(Model {
++            config: 2,
++            choice: ChoiceState {
++                selected: selected_state,
++                disabled: true,
++            },
++            contrast: Some(forced),
++            ..Model::default()
++        })
++        .unwrap();
++        let list = paint(&mut disabled_runtime, &mut text, 0.);
++        let track = bounds(&disabled_runtime, TRACK);
++        let handle = bounds(&disabled_runtime, HANDLE);
++        let icon = bounds(&disabled_runtime, ICON);
++        assert_eq!(
++            node(&disabled_runtime, LABEL).style().foreground,
++            disabled_ink
++        );
++        assert_eq!(
++            node(&disabled_runtime, ID).is_checked(),
++            Some(selected_state)
++        );
++        assert!(disabled_runtime
++            .accessibility_frame()
++            .unwrap()
++            .node(disabled_runtime.dom().by_id(ID).unwrap())
++            .unwrap()
++            .node
++            .is_disabled());
++        assert!(disabled_runtime
++            .accessibility_frame()
++            .unwrap()
++            .activation_target(disabled_runtime.dom().by_id(ID).unwrap())
++            .is_none());
++        if selected_state {
++            assert!(quad(&list, track, selected.background, 16.));
++            assert!(quad(&list, handle, selected.foreground, 12.));
++            assert_eq!(
++                node(&disabled_runtime, TRACK).style().border_color,
++                Color::TRANSPARENT
++            );
++            assert!(list.ops().iter().any(|op| matches!(
++                op,
++                ExtendedPaintOp::FillPath(path)
++                    if path.color() == selected.background && path.rect().intersect(icon) == path.rect()
++            )));
++        } else {
++            assert!(quad(&list, track, canvas.background, 16.));
++            assert!(quad(&list, handle, disabled_ink, 12.));
++            assert_eq!(
++                node(&disabled_runtime, TRACK).style().border_color,
++                disabled_ink
++            );
++            assert!(list.ops().iter().any(|op| matches!(
++                op,
++                ExtendedPaintOp::FillPath(path)
++                    if path.color() == canvas.background && path.rect().intersect(icon) == path.rect()
++            )));
++        }
++        assert_eq!(
++            node(&disabled_runtime, HANDLE).box_shadow_layers(),
++            Theme::light().elevation(Elevation::Level0)
++        );
++    }
++
++    let no_gray = DisplayContrast::Forced(SystemContrastColors::new(
++        canvas,
++        SystemColorPair {
++            background: Color::rgb(48, 52, 56),
++            foreground: Color::rgb(244, 244, 244),
++        },
++        SystemColorPair {
++            background: Color::rgb(80, 32, 112),
++            foreground: Color::rgb(255, 255, 255),
++        },
++    ));
++    let mut fallback = Runtime::new(Model {
++        choice: ChoiceState {
++            selected: false,
++            disabled: true,
++        },
++        contrast: Some(no_gray),
++        ..Model::default()
++    })
++    .unwrap();
++    paint(&mut fallback, &mut text, 0.);
++    assert_eq!(node(&fallback, LABEL).style().foreground, canvas.foreground);
++    assert_eq!(
++        node(&fallback, TRACK).style().border_color,
++        canvas.foreground
++    );
++
++    let mut legacy = Runtime::new(Model {
++        config: 1,
++        choice: ChoiceState {
++            selected: true,
++            disabled: false,
++        },
++        ..Model::default()
++    })
++    .unwrap();
++    let legacy_list = paint(&mut legacy, &mut text, 0.);
++    assert!(quad(
++        &legacy_list,
++        bounds(&legacy, TRACK),
++        Theme::light().colors.primary,
++        16.
++    ));
++    assert!(quad(
++        &legacy_list,
++        bounds(&legacy, HANDLE),
++        Theme::light().colors.on_primary,
++        12.
++    ));
++}
++
++#[test]
++fn missing_selected_pair_uses_canvas_and_live_palette_change_keeps_motion() {
++    let (forced, canvas, _, _) = host_colors(None);
++    let mut runtime = Runtime::new(Model {
++        config: 1,
++        contrast: Some(DisplayContrast::Normal),
++        ..Model::default()
++    })
++    .unwrap();
++    let mut text = TextSystem::default();
++    paint(&mut runtime, &mut text, 0.);
++    runtime.apply(Message::Authored(true)).unwrap();
++    paint(&mut runtime, &mut text, 10.);
++    paint(&mut runtime, &mut text, 45.);
++    let mid = track_center(&runtime);
++    assert!(mid > 16. && mid < 36.);
++
++    runtime.apply(Message::Contrast(forced)).unwrap();
++    let list = paint(&mut runtime, &mut text, 45.);
++    assert_eq!(track_center(&runtime), mid);
++    assert!(quad(&list, bounds(&runtime, TRACK), canvas.background, 16.));
++    let handle = bounds(&runtime, HANDLE);
++    assert!(handle.width > 16. && handle.width < 24.);
++    assert!(quad(&list, handle, canvas.foreground, handle.width / 2.));
++    assert!(list.ops().iter().any(|op| matches!(
++        op,
++        ExtendedPaintOp::FillPath(path)
++            if path.color() == canvas.background && path.rect().intersect(bounds(&runtime, ICON)) == path.rect()
++    )));
++    assert_eq!(node(&runtime, TRACK).style().transition, None);
++    paint(&mut runtime, &mut text, 600.);
++    assert_eq!(track_center(&runtime), 36.);
++
++    runtime
++        .apply(Message::Contrast(DisplayContrast::Normal))
++        .unwrap();
++    paint(&mut runtime, &mut text, 600.);
++    assert!(node(&runtime, TRACK).style().transition.is_some());
++    let restored = paint(&mut runtime, &mut text, 1200.);
++    assert!(quad(
++        &restored,
++        bounds(&runtime, TRACK),
++        Theme::light().colors.primary,
++        16.
++    ));
++    assert_eq!(track_center(&runtime), 36.);
++    runtime.apply(Message::Authored(false)).unwrap();
++    paint(&mut runtime, &mut text, 1210.);
++    assert!(node(&runtime, TRACK).style().transition.is_some());
++}
++
+ #[test]
+ fn one_stable_switch_exposes_author_owned_value_and_one_action_per_key_or_ax_press() {
+     let mut runtime = Runtime::new(Model {
+@@ -422,6 +751,237 @@ fn pointer_and_touch_press_grow_to_28_without_changing_the_target() {
+     assert_eq!(node(&runtime, ID).is_checked(), Some(false));
+ }
+ 
++#[test]
++fn opt_in_thumb_drag_previews_and_requests_only_a_midpoint_crossing() {
++    let mut runtime = Runtime::new(Model {
++        drag_enabled: true,
++        ..Model::default()
++    })
++    .unwrap();
++    let mut text = TextSystem::default();
++    paint(&mut runtime, &mut text, 0.);
++    let handle = bounds(&runtime, HANDLE);
++    let (x, y) = center(handle);
++
++    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
++    runtime
++        .dispatch(Event::PointerMove { x: x + 20., y })
++        .unwrap();
++    paint(&mut runtime, &mut text, 16.);
++    assert_eq!(runtime.app().drag.preview_center(), Some(36.));
++    assert_eq!(track_center(&runtime), 36.);
++    assert_eq!(bounds(&runtime, HANDLE).width, 28.);
++    assert_eq!(node(&runtime, ID).is_checked(), Some(false));
++    assert!(runtime.app().messages.is_empty());
++    assert_eq!(runtime.app().drag_events, [SwitchDragEvent::Moved]);
++
++    runtime
++        .dispatch(Event::PointerUp { x: x + 20., y })
++        .unwrap();
++    assert_eq!(runtime.app().messages, [true]);
++    assert_eq!(runtime.app().drag.preview_center(), None);
++    paint(&mut runtime, &mut text, 300.);
++    paint(&mut runtime, &mut text, 700.);
++    assert_eq!(track_center(&runtime), 36.);
++
++    let mut midpoint = Runtime::new(Model {
++        drag_enabled: true,
++        ..Model::default()
++    })
++    .unwrap();
++    paint(&mut midpoint, &mut text, 0.);
++    let (x, y) = center(bounds(&midpoint, HANDLE));
++    midpoint.dispatch(Event::PointerDown { x, y }).unwrap();
++    midpoint
++        .dispatch(Event::PointerMove { x: x + 10., y })
++        .unwrap();
++    paint(&mut midpoint, &mut text, 16.);
++    assert_eq!(midpoint.app().drag.preview_center(), Some(26.));
++    midpoint
++        .dispatch(Event::PointerUp { x: x + 10., y })
++        .unwrap();
++    assert!(midpoint.app().messages.is_empty());
++    assert_eq!(
++        midpoint.app().drag_events,
++        [SwitchDragEvent::Moved, SwitchDragEvent::Settled]
++    );
++    assert_eq!(midpoint.app().drag.preview_center(), None);
++
++    let mut rtl = Runtime::new(Model {
++        rtl: true,
++        drag_enabled: true,
++        ..Model::default()
++    })
++    .unwrap();
++    paint(&mut rtl, &mut text, 0.);
++    let (x, y) = center(bounds(&rtl, HANDLE));
++    rtl.dispatch(Event::PointerDown { x, y }).unwrap();
++    rtl.dispatch(Event::PointerMove { x: x - 20., y }).unwrap();
++    paint(&mut rtl, &mut text, 16.);
++    assert_eq!(rtl.app().drag.preview_center(), Some(36.));
++    assert_eq!(track_center(&rtl), 16.);
++    rtl.dispatch(Event::PointerUp { x: x - 20., y }).unwrap();
++    assert_eq!(rtl.app().messages, [true]);
++}
++
++#[test]
++fn opt_in_drag_cancel_vertical_motion_and_label_drag_do_not_request_a_value() {
++    let mut runtime = Runtime::new(Model {
++        drag_enabled: true,
++        ..Model::default()
++    })
++    .unwrap();
++    let mut text = TextSystem::default();
++    paint(&mut runtime, &mut text, 0.);
++    let (x, y) = center(bounds(&runtime, HANDLE));
++    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
++    runtime
++        .dispatch(Event::PointerMove { x: x + 16., y })
++        .unwrap();
++    paint(&mut runtime, &mut text, 16.);
++    assert_eq!(runtime.app().drag.preview_center(), Some(32.));
++    runtime.cancel_pointer().unwrap();
++    paint(&mut runtime, &mut text, 32.);
++    assert_eq!(runtime.app().drag.preview_center(), None);
++    assert_eq!(
++        runtime.app().drag_events,
++        [SwitchDragEvent::Moved, SwitchDragEvent::Cancelled]
++    );
++    assert!(runtime.app().messages.is_empty());
++    assert_eq!(node(&runtime, ID).is_checked(), Some(false));
++    let drag_event_count = runtime.app().drag_events.len();
++
++    let (x, y) = center(bounds(&runtime, HANDLE));
++    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
++    runtime
++        .dispatch(Event::PointerMove { x, y: y + 40. })
++        .unwrap();
++    runtime
++        .dispatch(Event::PointerUp { x, y: y + 40. })
++        .unwrap();
++    assert!(runtime.app().messages.is_empty());
++    assert_eq!(runtime.app().drag.preview_center(), None);
++
++    let (x, y) = center(bounds(&runtime, LABEL));
++    let row = bounds(&runtime, ID);
++    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
++    runtime
++        .dispatch(Event::PointerMove {
++            x: row.x + row.width + 24.,
++            y,
++        })
++        .unwrap();
++    runtime
++        .dispatch(Event::PointerUp {
++            x: row.x + row.width + 24.,
++            y,
++        })
++        .unwrap();
++    assert_eq!(runtime.app().drag_events.len(), drag_event_count);
++    assert!(runtime.app().messages.is_empty());
++
++    let mut disabled = Runtime::new(Model {
++        drag_enabled: true,
++        choice: ChoiceState {
++            selected: false,
++            disabled: true,
++        },
++        ..Model::default()
++    })
++    .unwrap();
++    paint(&mut disabled, &mut text, 0.);
++    let (x, y) = center(bounds(&disabled, HANDLE));
++    disabled.dispatch(Event::PointerDown { x, y }).unwrap();
++    disabled
++        .dispatch(Event::PointerMove { x: x + 20., y })
++        .unwrap();
++    disabled
++        .dispatch(Event::PointerUp { x: x + 20., y })
++        .unwrap();
++    assert!(disabled.app().messages.is_empty());
++    assert!(disabled.app().drag_events.is_empty());
++    assert_eq!(disabled.app().drag.preview_center(), None);
++}
++
++#[test]
++fn opt_in_drag_keeps_one_switch_accessibility_action_and_taps() {
++    let mut runtime = Runtime::new(Model {
++        drag_enabled: true,
++        ..Model::default()
++    })
++    .unwrap();
++    let mut text = TextSystem::default();
++    paint(&mut runtime, &mut text, 0.);
++    let id = runtime.dom().by_id(ID).unwrap();
++    let frame = runtime.accessibility_frame().unwrap();
++    assert_eq!(frame.node(id).unwrap().node.role(), Role::Switch);
++    let thumb = runtime.dom().by_id(HANDLE).unwrap();
++    assert!(frame.focus_target(id).is_some());
++    assert!(frame.activation_target(id).is_some());
++    assert!(frame.focus_target(thumb).is_none());
++    assert!(frame.activation_target(thumb).is_none());
++    runtime
++        .dispatch(Event::FocusNext { reverse: false })
++        .unwrap();
++    assert_eq!(runtime.focused(), Some(ID));
++    runtime.dispatch(Event::Activate).unwrap();
++    paint(&mut runtime, &mut text, 16.);
++    assert_eq!(runtime.app().messages, [true]);
++    assert_eq!(node(&runtime, ID).is_checked(), Some(true));
++
++    let (x, y) = center(bounds(&runtime, LABEL));
++    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
++    runtime.dispatch(Event::PointerUp { x, y }).unwrap();
++    paint(&mut runtime, &mut text, 32.);
++    assert_eq!(runtime.app().messages, [true, false]);
++    assert_eq!(runtime.app().drag_events, []);
++
++    paint(&mut runtime, &mut text, 600.);
++    let (x, y) = center(bounds(&runtime, HANDLE));
++    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
++    runtime.dispatch(Event::PointerUp { x, y }).unwrap();
++    paint(&mut runtime, &mut text, 616.);
++    assert_eq!(runtime.app().messages, [true, false, true]);
++    assert_eq!(runtime.app().drag_events, []);
++}
++
++#[test]
++fn dragged_release_respects_a_checked_value_the_caller_already_accepted() {
++    let mut runtime = Runtime::new(Model {
++        drag_enabled: true,
++        ..Model::default()
++    })
++    .unwrap();
++    let mut text = TextSystem::default();
++    paint(&mut runtime, &mut text, 0.);
++    let (x, y) = center(bounds(&runtime, HANDLE));
++    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
++    let near_selected = x + 16.;
++    runtime
++        .dispatch(Event::PointerMove {
++            x: near_selected,
++            y,
++        })
++        .unwrap();
++    paint(&mut runtime, &mut text, 16.);
++    assert_eq!(runtime.app().drag.preview_center(), Some(32.));
++    assert_eq!(node(&runtime, ID).is_checked(), Some(false));
++
++    runtime.apply(Message::Authored(true)).unwrap();
++    paint(&mut runtime, &mut text, 32.);
++    assert_eq!(node(&runtime, ID).is_checked(), Some(true));
++    runtime
++        .dispatch(Event::PointerUp {
++            x: near_selected,
++            y,
++        })
++        .unwrap();
++    paint(&mut runtime, &mut text, 48.);
++    assert_eq!(runtime.app().drag.preview_center(), None);
++    assert_eq!(node(&runtime, ID).is_checked(), Some(true));
++    assert!(runtime.app().messages.is_empty());
++}
++
+ #[test]
+ fn disabled_has_off_and_on_paint_but_no_focus_or_action() {
+     let mut text = TextSystem::default();
+diff --git a/docs/material-coverage.json b/docs/material-coverage.json
+index ded8437..7f7f52d 100644
+--- a/docs/material-coverage.json
++++ b/docs/material-coverage.json
+@@ -325,9 +325,9 @@
+       "spec": "https://m3.material.io/components/switch/overview",
+       "status": "partial",
+       "variant_review": "Reviewed the three Baseline icon configurations against the 2026-11-19 Google Switch specification and DSDB 41.1.12. The review covers the 52 × 32 dp track, 16/24/28 dp handle sizes, state layer and exterior focus ring.",
+-      "desktop_evidence": "The headless native Gallery replay checks keyboard state and PNG parity across Page.screenshot, CLI and MCP.",
+-      "web_evidence": "Material Gallery M274 through M277 exercise the Chrome accessibility tree, activation, inactive targets, hover and press geometry, cancellation and 320 dp dark RTL at 200% text.",
+-      "implemented": "Additive M3 builder with no icon, selected icon or icons in both states. Controlled checked state, disabled colors, a unified named switch target, logical placement, wrapping text, fixed focus ring, state layers, reversible spatial motion and Reduce Motion. Drag to select, live native screen-reader speech and system high contrast remain open."
++      "desktop_evidence": "The headless native Gallery replay checks keyboard state and PNG parity across Page.screenshot, CLI and MCP. The detached AppKit probe compares the role, subrole and numeric state with NSSwitch. Enabled accessibility press sends one click action. Disabled press sends no action.",
++      "web_evidence": "Material Gallery M274 through M277 exercise the Chrome accessibility tree, activation, inactive targets, hover and press geometry, cancellation and 320 dp dark RTL at 200% text. M397 samples the resolved forced-color pairs and checks focus and the checked state. M398 checks mouse and touch drag preview, release, cancellation and logical direction.",
++      "implemented": "Additive M3 builder with no icon, selected icon or icons in both states. Controlled checked state, disabled colors, a unified named switch target, logical placement, wrapping text, fixed focus ring, state layers, reversible spatial motion and Reduce Motion. Opt-in thumb drag previews the value and commits on release. The browser supports resolved forced colors. Live native screen-reader speech, physical touch and native system high contrast remain open."
+     },
+     {
+       "id": "tabs",
+diff --git a/docs/material.md b/docs/material.md
+index 3b49063..44267bd 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -183,6 +183,7 @@ does not change application state.
+ | `radio_with_options` / `radio_with_options_and_display_contrast` / `radio_group_with_options` | Named Material 3 radio group with optional host Forced Colors pairs, checked-first Tab entry, mirrored horizontal keys, retained focus and wrapping labels |
+ | `switch` | Controlled on/off choice and disabled state |
+ | `switch_with_options` | Controlled Material 3 switch with three icon styles, RTL, press motion and a wrapping label |
++| `switch_with_options_and_display_contrast` | The same switch with host Canvas, SelectedItem and GrayText colors in Forced Colors mode |
+ | `segmented_button` / `segmented_group` | Controlled choice; arrows move focus, Enter/Space selects |
+ | `scroll_field` | Inline finite numeric values with three sizes, a snap-to-center wheel, direct entry and validation |
+ | `scroll_choice_field` | Inline finite text choices with stable IDs, qualified labels and direct-entry completion |
+@@ -316,6 +317,34 @@ rebuild and next-frame flags as you would for other retained motion.
+ Reduce Motion goes directly to the current endpoint. The earlier
+ `Theme::switch` API stays available.
+ 
++To let the user drag the thumb, retain a `SwitchDragState` per stable switch
++ID and use `switch_with_options_and_drag`. Use
++`switch_with_options_and_drag_and_display_contrast` when the switch also uses
++host colors. Keep the checked value in the application. `on_drag` receives
++`Moved`, `Settled`, or `Cancelled` so the application can rebuild the handle
++preview. `on_change` runs once only when release leaves the thumb across the
++track midpoint. Releasing on the midpoint keeps the current value. The handle
++alone starts a horizontal drag, so the label remains a normal switch target and
++vertical scrolling can still claim a vertical gesture. Drag previews do not add
++an accessibility node or keyboard action.
++
++Pass the host's current `DisplayContrast` to
++`switch_with_options_and_display_contrast` when the switch must follow a
++forced system palette. A selected switch uses the optional
++`SelectedItem`/`SelectedItemText` pair. An unselected switch uses the
++host's `Canvas`/`CanvasText` pair. If the selected pair is missing, both
++states use the Canvas pair and the handle position still shows the value.
++Disabled labels and unselected outlines use `GrayText` when the host
++provides it. The original `switch_with_options` method keeps its authored
++theme colors. Forced colors use host colors without color interpolation.
++`SwitchMotion` keeps the handle's spatial motion. Returning to normal uses
++the authored color transition again.
++
++The host pairs follow the [CSS system color pairings](https://www.w3.org/TR/css-color-4/#css-system-colors).
++
++On macOS, Switch uses the AppKit button role and Switch subrole. It exposes
++the checked value as 0 or 1 and keeps Press available while enabled.
++
+ The Gallery's `switch-demo-show` opens a preview with all three icon
+ styles, disabled examples, dark mode, RTL, and 200% text.
+ [Material 3 Switch specifications](https://m3.material.io/components/switch/specs)
+diff --git a/docs/provenance.json b/docs/provenance.json
+index f7a67b1..b9c11f2 100644
+--- a/docs/provenance.json
++++ b/docs/provenance.json
+@@ -79,7 +79,7 @@
+     "archive_sha256": "123828ceeec755b05255e3976cb0852993202de98a0626c97dd8d34246991f84",
+     "license": "MIT OR Apache-2.0; node.rs includes Chromium BSD-licensed code",
+     "local_path": "third-party/accesskit-macos",
+-    "note": "The src/node.rs patch exposes the macOS scroll area role, checked ByPage actions, explicit expanded state, numeric AXValue 2 for mixed checkboxes and AXInvalid for controls with explicit invalid state. Numeric sliders and spin buttons keep AXValue and expose their optional formatted text as AXValueDescription. Current navigation pages expose AXARIACurrent. Checked menu radio and checkbox items expose AXMenuItemMarkChar while retaining their numeric AXValue. Progress indicators expose a read-only AXValue in the legacy AppKit settable query. Grids publish their rows and selected cells through AXRows and AXSelectedChildren. Grid cells with selection state expose read-only AXSelected. AXTabs follows scroll areas owned by a tab list and stops at nested tab lists and other semantic groups. The src/event.rs patch keeps the existing notification priority for mixed values, emits one value change when either slider value changes, and emits AXCurrentStateChanged when a retained node's public current value changes. The normalized crate manifest omits upstream integration tests and their dev dependency."
++    "note": "The src/node.rs patch exposes the macOS scroll area role, checked ByPage actions, explicit expanded state, numeric AXValue 2 for mixed checkboxes and AXInvalid for controls with explicit invalid state. Numeric sliders and spin buttons keep AXValue and expose their optional formatted text as AXValueDescription. Current navigation pages expose AXARIACurrent. Checked menu radio and checkbox items expose AXMenuItemMarkChar while retaining their numeric AXValue. Switches use AXButton with the AXSwitch subrole and numeric AXValue to match AppKit NSSwitch. Progress indicators expose a read-only AXValue in the legacy AppKit settable query. Grids publish their rows and selected cells through AXRows and AXSelectedChildren. Grid cells with selection state expose read-only AXSelected. AXTabs follows scroll areas owned by a tab list and stops at nested tab lists and other semantic groups. The src/event.rs patch keeps the existing notification priority for mixed values, emits one value change when either slider value changes, and emits AXCurrentStateChanged when a retained node's public current value changes. The normalized crate manifest omits upstream integration tests and their dev dependency."
+   },
+   "accesskit_winit": {
+     "repository": "https://github.com/AccessKit/accesskit",
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index 49ab56b..b478e26 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -203,7 +203,7 @@ pub const STEPS: &[&str] = &[
+     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+-    "M395", "M396",
++    "M395", "M396", "M397", "M398",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -360,7 +360,9 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_radio::run_forced_colors(env, chrome, &url).await?;
+     material_snackbar::run_motion(env, chrome, &url).await?;
+     material_checkbox::run_forced_colors(env, chrome, &url).await?;
+-    material_checkbox::run_error_variants(env, chrome, &url).await
++    material_checkbox::run_error_variants(env, chrome, &url).await?;
++    material_switch::run_forced_colors(env, chrome, &url).await?;
++    material_switch::run_thumb_drag(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -644,6 +646,8 @@ mod tests {
+                 super::material_snackbar::MOTION_STEPS.as_slice(),
+                 super::material_checkbox::CONTRAST_STEPS.as_slice(),
+                 super::material_checkbox::ERROR_VARIANT_STEPS.as_slice(),
++                super::material_switch::CONTRAST_STEPS.as_slice(),
++                super::material_switch::DRAG_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_switch.rs b/e2e/src/material_switch.rs
+index 4aed52f..cf1a1fb 100644
+--- a/e2e/src/material_switch.rs
++++ b/e2e/src/material_switch.rs
+@@ -8,7 +8,7 @@ use super::material_time_input::{
+     activate, ax, ax_property, ax_tree, bounds, contains, focus_projected, focused, near,
+     projected, resize, Raster,
+ };
+-use super::{focus, point, state, until};
++use super::{focus, material_web_contrast, point, state, until};
+ use crate::browser::{Chrome, Tab};
+ use crate::check::step;
+ use crate::{check, check_eq, Env};
+@@ -31,6 +31,23 @@ const AFTER_SPACE: [bool; 5] = [true, true, false, false, true];
+ const AFTER_CLICK: [bool; 5] = [true, false, false, false, true];
+ const AFTER_LABEL: [bool; 5] = [true, false, true, false, true];
+ const STEM: &str = "material-switch";
++pub(super) const CONTRAST_STEPS: [&str; 1] = ["M397"];
++pub(super) const DRAG_STEPS: [&str; 1] = ["M398"];
++const DRAG_TRACE: &str = r#"
++    (() => {
++        window.switchDragContacts = [];
++        const canvas = document.getElementById('surface');
++        for (const kind of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
++            document.addEventListener(kind, event => {
++                if (event.target !== canvas) return;
++                window.switchDragContacts.push({
++                    kind, id: event.pointerId, device: event.pointerType,
++                    trusted: event.isTrusted, buttons: event.buttons,
++                });
++            }, {capture: true, passive: true});
++        }
++    })()
++"#;
+ 
+ type Rect = [f64; 4];
+ type Rgb = [u8; 3];
+@@ -223,6 +240,88 @@ async fn capture(env: &Env, tab: &Tab, name: &str) -> Result<Raster> {
+     Raster::read(tab, path).await
+ }
+ 
++async fn mouse_input(tab: &Tab, kind: &str, point: (f64, f64), held: bool) -> Result<()> {
++    tab.cdp(
++        "Input.dispatchMouseEvent",
++        json!({
++            "type": kind,
++            "x": point.0,
++            "y": point.1,
++            "button": if kind == "mouseMoved" { "none" } else { "left" },
++            "buttons": u8::from(held),
++            "clickCount": 1,
++            "pointerType": "mouse",
++        }),
++    )
++    .await?;
++    Ok(())
++}
++
++async fn touch_input(tab: &Tab, kind: &str, point: Option<(f64, f64)>) -> Result<()> {
++    let touch_points = point.map_or_else(
++        || json!([]),
++        |(x, y)| json!([{"x":x,"y":y,"id":1,"force":1.0}]),
++    );
++    tab.cdp(
++        "Input.dispatchTouchEvent",
++        json!({"type":kind,"touchPoints":touch_points}),
++    )
++    .await?;
++    Ok(())
++}
++
++async fn handle_center(tab: &Tab, id: &str) -> Result<(f64, f64)> {
++    Ok(center(bounds(tab, &format!("{id}-handle")).await?))
++}
++
++fn canvas_point(canvas: [f64; 4], track: Rect, x: f64, y: f64) -> (f64, f64) {
++    (canvas[0] + track[0] + x, canvas[1] + track[1] + y)
++}
++
++async fn drag_preview(
++    tab: &Tab,
++    id: &str,
++    initial: (f64, f64),
++    expected: [bool; 5],
++    changes: u32,
++    midpoint: f64,
++    moving_right: bool,
++) -> Result<((f64, f64), Vec<Value>)> {
++    if moving_right {
++        tab.wait_for(&format!("(() => {{const h=window.gallery.control_bounds({:?}+'-handle');return h[0]+h[2]/2>{midpoint};}})()", id)).await?;
++    } else {
++        tab.wait_for(&format!("(() => {{const h=window.gallery.control_bounds({:?}+'-handle');return h[0]+h[2]/2<{midpoint};}})()", id)).await?;
++    }
++    let after = handle_center(tab, id).await?;
++    check!(
++        if moving_right {
++            after.0 > initial.0
++        } else {
++            after.0 < initial.0
++        },
++        "{id} thumb preview follows the physical drag direction: {initial:?} -> {after:?}"
++    );
++    values(tab, expected, changes).await?;
++    let nodes = switch_nodes(tab, expected).await?;
++    Ok((after, nodes))
++}
++
++async fn assert_trusted_sequence(tab: &Tab, device: &str, sequence: &[&str]) -> Result<Value> {
++    let trace = tab.eval("window.switchDragContacts").await?;
++    let events = trace.as_array().context("expected switch pointer trace")?;
++    let mut next = 0;
++    for event in events.iter().filter(|event| event["device"] == device) {
++        if next < sequence.len() && event["trusted"] == true && event["kind"] == sequence[next] {
++            next += 1;
++        }
++    }
++    check!(
++        next == sequence.len(),
++        "trusted {device} pointer events include {sequence:?} in order: {trace}"
++    );
++    Ok(trace)
++}
++
+ async fn semantics(env: &Env, tab: &Tab) -> Result<Value> {
+     let before = values(tab, INITIAL, 0).await?;
+     let plain = geometry(tab, PLAIN, false, 16., false, false).await?;
+@@ -512,3 +611,493 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     env.write_json(&format!("browser-{STEM}.json"), &report)?;
+     result
+ }
++
++pub(super) async fn run_thumb_drag(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    step(
++        DRAG_STEPS[0],
++        "mouse and touch drag preview the switch thumb, commit once on release, and honor RTL",
++    );
++    let tab = chrome.page(960, 1844, 2.).await?;
++    tab.cdp(
++        "Emulation.setEmulatedMedia",
++        json!({"features":[{"name":"prefers-reduced-motion","value":"no-preference"}]}),
++    )
++    .await?;
++    let mut report = json!({"browser":chrome.version,"steps":DRAG_STEPS});
++    let result: Result<()> = async {
++        route(&tab, url).await.context("M398 route")?;
++        values(&tab, INITIAL, 0).await?;
++        tab.eval(DRAG_TRACE).await?;
++
++        // A drag that stays on the off side must not change the controlled value.
++        let off = geometry(&tab, PLAIN, false, 16., false, false).await?;
++        let track = off.track;
++        let canvas = tab.canvas_box().await?;
++        let threshold = track[0] + track[2] / 2.;
++        let start = canvas_point(canvas, track, 16., track[3] / 2.);
++        let same_side = canvas_point(canvas, track, 23., track[3] / 2.);
++        mouse_input(&tab, "mouseMoved", start, false).await?;
++        mouse_input(&tab, "mousePressed", start, true).await?;
++        mouse_input(&tab, "mouseMoved", same_side, true).await?;
++        values(&tab, INITIAL, 0).await?;
++        let same_side_preview = handle_center(&tab, PLAIN).await?;
++        check!(
++            center(off.handle).0 < same_side_preview.0 && same_side_preview.0 < threshold,
++            "an LTR thumb stays on the off side of the midpoint"
++        );
++        mouse_input(&tab, "mouseReleased", same_side, false).await?;
++        values(&tab, INITIAL, 0).await?;
++        switch_nodes(&tab, INITIAL).await?;
++
++        // Moving only on the vertical axis must not flip a horizontal switch.
++        let vertical_start = handle_center(&tab, PLAIN).await?;
++        let vertical_press = (canvas[0] + vertical_start.0, canvas[1] + vertical_start.1);
++        let vertical_move = (vertical_press.0, vertical_press.1 + 10.);
++        mouse_input(&tab, "mouseMoved", vertical_press, false).await?;
++        mouse_input(&tab, "mousePressed", vertical_press, true).await?;
++        mouse_input(&tab, "mouseMoved", vertical_move, true).await?;
++        values(&tab, INITIAL, 0).await?;
++        switch_nodes(&tab, INITIAL).await?;
++        mouse_input(&tab, "mouseReleased", vertical_move, false).await?;
++        values(&tab, INITIAL, 0).await?;
++
++        // Crossing the midpoint previews the new position. State and AX change
++        // only once, after the real mouse release.
++        let ltr_start = handle_center(&tab, PLAIN).await?;
++        let ltr_target = canvas_point(canvas, track, 30., track[3] / 2.);
++        mouse_input(&tab, "mouseMoved", (canvas[0] + ltr_start.0, canvas[1] + ltr_start.1), false).await?;
++        mouse_input(&tab, "mousePressed", (canvas[0] + ltr_start.0, canvas[1] + ltr_start.1), true).await?;
++        mouse_input(&tab, "mouseMoved", ltr_target, true).await?;
++        let (ltr_preview, ltr_nodes) =
++            drag_preview(&tab, PLAIN, ltr_start, INITIAL, 0, threshold, true).await?;
++        mouse_input(&tab, "mouseReleased", ltr_target, false).await?;
++        let on_state = [true, true, false, false, true];
++        let on = values(&tab, on_state, 1).await?;
++        let ltr_committed = geometry(&tab, PLAIN, true, 24., false, false).await?;
++        check_eq!(ltr_committed.track, off.track, "drag keeps the LTR track in place");
++        switch_nodes(&tab, on_state).await?;
++
++        // Starting on the on side and staying there also leaves the value alone.
++        let same_on_start = handle_center(&tab, PLAIN).await?;
++        let same_on_target = canvas_point(canvas, track, 29., track[3] / 2.);
++        mouse_input(&tab, "mouseMoved", (canvas[0] + same_on_start.0, canvas[1] + same_on_start.1), false).await?;
++        mouse_input(&tab, "mousePressed", (canvas[0] + same_on_start.0, canvas[1] + same_on_start.1), true).await?;
++        mouse_input(&tab, "mouseMoved", same_on_target, true).await?;
++        values(&tab, on_state, 1).await?;
++        mouse_input(&tab, "mouseReleased", same_on_target, false).await?;
++        values(&tab, on_state, 1).await?;
++
++        // Touch cancellation returns the thumb without committing. A second
++        // touch crosses back and commits once on touchEnd.
++        tab.cdp(
++            "Emulation.setTouchEmulationEnabled",
++            json!({"enabled":true,"maxTouchPoints":1}),
++        )
++        .await?;
++        let touch_on_start = handle_center(&tab, PLAIN).await?;
++        let touch_from_on = (canvas[0] + touch_on_start.0, canvas[1] + touch_on_start.1);
++        let touch_off_target = canvas_point(canvas, track, 20., track[3] / 2.);
++        touch_input(&tab, "touchStart", Some(touch_from_on)).await?;
++        touch_input(&tab, "touchMove", Some(touch_off_target)).await?;
++        let (cancel_preview, _) = drag_preview(
++            &tab,
++            PLAIN,
++            touch_on_start,
++            on_state,
++            1,
++            threshold,
++            false,
++        )
++        .await?;
++        touch_input(&tab, "touchCancel", None).await?;
++        values(&tab, on_state, 1).await?;
++        let cancel_return = geometry(&tab, PLAIN, true, 24., false, false).await?;
++
++        let touch_on_start = handle_center(&tab, PLAIN).await?;
++        let touch_on_point = (canvas[0] + touch_on_start.0, canvas[1] + touch_on_start.1);
++        touch_input(&tab, "touchStart", Some(touch_on_point)).await?;
++        touch_input(&tab, "touchMove", Some(touch_off_target)).await?;
++        let (touch_preview, _) = drag_preview(
++            &tab,
++            PLAIN,
++            touch_on_start,
++            on_state,
++            1,
++            threshold,
++            false,
++        )
++        .await?;
++        touch_input(&tab, "touchEnd", None).await?;
++        let off_state = INITIAL;
++        let off_after_touch = values(&tab, off_state, 2).await?;
++        let touch_committed = geometry(&tab, PLAIN, false, 16., false, false).await?;
++        switch_nodes(&tab, off_state).await?;
++        tab.cdp(
++            "Emulation.setTouchEmulationEnabled",
++            json!({"enabled":false}),
++        )
++        .await?;
++
++        // Disabled switches never start a value change, even if the pointer
++        // travels across their full track.
++        let disabled = geometry(&tab, DISABLED_ON, true, 24., true, false).await?;
++        let disabled_start = handle_center(&tab, DISABLED_ON).await?;
++        let disabled_track = disabled.track;
++        let disabled_track_threshold = disabled_track[0] + disabled_track[2] / 2.;
++        let disabled_canvas = tab.canvas_box().await?;
++        let disabled_from = (
++            disabled_canvas[0] + disabled_start.0,
++            disabled_canvas[1] + disabled_start.1,
++        );
++        let disabled_to = canvas_point(
++            disabled_canvas,
++            disabled_track,
++            18.,
++            disabled_track[3] / 2.,
++        );
++        mouse_input(&tab, "mouseMoved", disabled_from, false).await?;
++        mouse_input(&tab, "mousePressed", disabled_from, true).await?;
++        mouse_input(&tab, "mouseMoved", disabled_to, true).await?;
++        values(&tab, off_state, 2).await?;
++        switch_nodes(&tab, off_state).await?;
++        mouse_input(&tab, "mouseReleased", disabled_to, false).await?;
++        values(&tab, off_state, 2).await?;
++
++        let mouse_trace = assert_trusted_sequence(
++            &tab,
++            "mouse",
++            &["pointerdown", "pointermove", "pointerup"],
++        )
++        .await?;
++        let touch_trace = assert_trusted_sequence(
++            &tab,
++            "touch",
++            &[
++                "pointerdown",
++                "pointermove",
++                "pointercancel",
++                "pointerdown",
++                "pointermove",
++                "pointerup",
++            ],
++        )
++        .await?;
++
++        // A final touch proves the physical direction reverses in dark RTL at
++        // 200% text. The focused switch remains the runtime target on the canvas.
++        for setting in [THEME, RTL, LARGE] {
++            activate(&tab, setting).await?;
++        }
++        until(&tab, "s.dark && s.switch_demo.rtl && s.switch_demo.text_scale === 2").await?;
++        resize(&tab, 320, 640).await?;
++        let rtl_off = geometry(&tab, BOTH, false, 24., true, true).await?;
++        check!(
++            center(rtl_off.handle).0 > center(rtl_off.track).0,
++            "RTL keeps the unchecked thumb on the physical right"
++        );
++        focus_projected(&tab, BOTH).await?;
++        let rtl_canvas = tab.canvas_box().await?;
++        let rtl_threshold = rtl_off.track[0] + rtl_off.track[2] / 2.;
++        let rtl_start = handle_center(&tab, BOTH).await?;
++        let rtl_from = (rtl_canvas[0] + rtl_start.0, rtl_canvas[1] + rtl_start.1);
++        let rtl_to = canvas_point(rtl_canvas, rtl_off.track, 23., rtl_off.track[3] / 2.);
++        tab.cdp(
++            "Emulation.setTouchEmulationEnabled",
++            json!({"enabled":true,"maxTouchPoints":1}),
++        )
++        .await?;
++        touch_input(&tab, "touchStart", Some(rtl_from)).await?;
++        touch_input(&tab, "touchMove", Some(rtl_to)).await?;
++        let rtl_expected = [false, true, false, false, true];
++        let (rtl_preview, rtl_nodes) = drag_preview(
++            &tab,
++            BOTH,
++            rtl_start,
++            rtl_expected,
++            2,
++            rtl_threshold,
++            false,
++        )
++        .await?;
++        touch_input(&tab, "touchEnd", None).await?;
++        let rtl_on_state = [false, true, true, false, true];
++        let rtl_state = values(&tab, rtl_on_state, 3).await?;
++        let rtl_selected = geometry(&tab, BOTH, true, 24., true, true).await?;
++        check!(
++            center(rtl_selected.handle).0 < center(rtl_off.handle).0,
++            "RTL moves the checked thumb to the physical left"
++        );
++        switch_nodes(&tab, rtl_on_state).await?;
++        until(&tab, &format!("s.focused === {BOTH:?}")).await?;
++        let focus_host = tab.eval("document.activeElement?.id ?? null").await?;
++        let frame = capture(env, &tab, "thumb-drag-compact-dark-rtl-200").await?;
++        let label_colors = frame.colors(rtl_selected.label)?;
++        let background = label_colors
++            .iter()
++            .max_by_key(|(_, count)| *count)
++            .map(|(color, _)| *color)
++            .context("compact RTL label pixels")?;
++        let luminance = |[r, g, b]: Rgb| {
++            let channel = |value: u8| {
++                let value = f64::from(value) / 255.;
++                if value <= 0.04045 { value / 12.92 } else { ((value + 0.055) / 1.055).powf(2.4) }
++            };
++            0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
++        };
++        let bg_luminance = luminance(background);
++        let readable_pixels: usize = label_colors
++            .iter()
++            .filter(|(color, _)| {
++                let foreground = luminance(**color);
++                let (light, dark) = if foreground >= bg_luminance {
++                    (foreground, bg_luminance)
++                } else {
++                    (bg_luminance, foreground)
++                };
++                (light + 0.05) / (dark + 0.05) >= 4.5
++            })
++            .map(|(_, count)| *count)
++            .sum();
++        check!(
++            readable_pixels >= 32,
++            "the compact RTL label keeps readable dark-theme ink in the original PNG: {readable_pixels} pixels"
++        );
++        check!(
++            contains([0., 0., 320., 640.], rtl_selected.label),
++            "the full large RTL switch label remains inside the compact viewport"
++        );
++        let rtl_touch_trace = assert_trusted_sequence(
++            &tab,
++            "touch",
++            &[
++                "pointerdown",
++                "pointermove",
++                "pointercancel",
++                "pointerdown",
++                "pointermove",
++                "pointerup",
++                "pointerdown",
++                "pointermove",
++                "pointerup",
++            ],
++        )
++        .await?;
++        check!(tab.errors().is_empty(), "no page errors: {:?}", tab.errors());
++        report["ltr"] = json!({
++            "initial":INITIAL,"same_side":same_side_preview,"vertical_motion":"unchanged",
++            "preview":ltr_preview,"preview_nodes":ltr_nodes,"committed":on_state,"changes":1,
++            "same_on_side":"unchanged","touch_cancel_preview":cancel_preview,
++            "touch_cancel_return":cancel_return,"touch_preview":touch_preview,
++            "touch_committed":off_state,"changes_after_touch":2,
++            "disabled":"unchanged","mouse_trace":mouse_trace,"touch_trace":touch_trace,
++            "states":{"mouse":on,"touch":off_after_touch},
++            "geometries":{"ltr_off":off,"ltr_on":ltr_committed,"touch_off":touch_committed},
++            "disabled_geometry":disabled,"disabled_midpoint":disabled_track_threshold,
++        });
++        report["rtl"] = json!({
++            "viewport":[320,640],"canvas":rtl_canvas,"dark":true,"text_scale":2,"before":rtl_off,
++            "preview":rtl_preview,"preview_nodes":rtl_nodes,"committed":rtl_on_state,
++            "changes":3,"selected":rtl_selected,"focus":"switch-demo-both-icons",
++            "active_element":focus_host,"readable_label_pixels":readable_pixels,
++            "capture":"material-switch-thumb-drag-compact-dark-rtl-200.png",
++            "touch_trace":rtl_touch_trace,"state":rtl_state,
++        });
++        Ok(())
++    }
++    .await;
++    let _ = tab
++        .cdp(
++            "Emulation.setTouchEmulationEnabled",
++            json!({"enabled":false}),
++        )
++        .await;
++    report["errors"] = json!(tab.errors());
++    if let Err(error) = &result {
++        report["failure"] = json!(format!("{error:#}"));
++        report["state_at_failure"] = state(&tab).await.unwrap_or(Value::Null);
++        let _ = tab
++            .screenshot(&env.artifact("material-switch-thumb-drag-failure.png"))
++            .await;
++    }
++    env.write_json("browser-material-switch-thumb-drag.json", &report)?;
++    result
++}
++
++async fn forced_colors(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
++    step(
++        CONTRAST_STEPS[0],
++        "switches use resolved forced-color pairs and keep checked states and focus",
++    );
++    route(tab, url).await?;
++    let normal = material_web_contrast::contrast(tab, "normal").await?;
++    values(tab, INITIAL, 0).await?;
++    let normal_on = geometry(tab, SELECTED, true, 24., true, false).await?;
++    let (normal_x, normal_y) = (normal_on.track[0] + 10., center(normal_on.track).1);
++    let normal_frame = capture(env, tab, "contrast-normal").await?;
++    let normal_track = normal_frame.sample(normal_x, normal_y)?;
++    check_eq!(
++        normal_track,
++        token(&normal["theme"], "primary")?,
++        "normal selected track uses Primary"
++    );
++
++    focus_projected(tab, PLAIN).await?;
++    material_web_contrast::media(tab, true, false).await?;
++    let forced = material_web_contrast::contrast(tab, "forced").await?;
++    let css = material_web_contrast::palette_with_disabled(tab, &forced).await?;
++    let system = &forced["system_colors"];
++    let canvas = &system["canvas"];
++    let selected = &system["selected_item"];
++    let active = if selected.is_object() {
++        selected
++    } else {
++        canvas
++    };
++    let canvas_bg = token(canvas, "background")?;
++    let canvas_fg = token(canvas, "foreground")?;
++    let selected_bg = token(active, "background")?;
++    let selected_fg = token(active, "foreground")?;
++    let disabled_ink = if system["disabled_text"].is_array() {
++        let [r, g, b, alpha]: [u8; 4] =
++            serde_json::from_value(system["disabled_text"].clone()).context("resolved GrayText")?;
++        check_eq!(alpha, 255, "GrayText is opaque");
++        [r, g, b]
++    } else {
++        canvas_fg
++    };
++    check!(
++        canvas_bg != canvas_fg && selected_bg != selected_fg,
++        "both system pairs keep contrasting faces and marks"
++    );
++    focused(tab, PLAIN).await?;
++    values(tab, INITIAL, 0).await?;
++    let nodes = switch_nodes(tab, INITIAL).await?;
++    let plain = geometry(tab, PLAIN, false, 16., false, false).await?;
++    let on = geometry(tab, SELECTED, true, 24., true, false).await?;
++    let off = geometry(tab, BOTH, false, 24., true, false).await?;
++    let disabled_off = geometry(tab, DISABLED_OFF, false, 24., true, false).await?;
++    let disabled_on = geometry(tab, DISABLED_ON, true, 24., true, false).await?;
++    check_eq!(on.row, normal_on.row, "contrast preserves the switch row");
++    check_eq!(on.track, normal_on.track, "contrast preserves the track");
++    check_eq!(
++        on.handle,
++        normal_on.handle,
++        "contrast preserves handle geometry"
++    );
++    let focus_ring = bounds(tab, &format!("{PLAIN}-focus-ring")).await?;
++    let forced_canvas = tab.canvas_box().await?;
++    let frame = capture(env, tab, "forced").await?;
++    let focus_ink = frame.sample(center(focus_ring).0, focus_ring[1] + 1.5)?;
++    check_eq!(focus_ink, canvas_fg, "focus uses its own CanvasText ring");
++    let mut paint = Vec::new();
++    for (id, layout, checked, disabled) in [
++        (PLAIN, &plain, false, false),
++        (SELECTED, &on, true, false),
++        (BOTH, &off, false, false),
++        (DISABLED_OFF, &disabled_off, false, true),
++        (DISABLED_ON, &disabled_on, true, true),
++    ] {
++        let (face, handle) = if checked && selected.is_object() {
++            (selected_bg, selected_fg)
++        } else if disabled {
++            (canvas_bg, disabled_ink)
++        } else {
++            (canvas_bg, canvas_fg)
++        };
++        let offset = if checked { 10. } else { 42. };
++        let track_paint = frame.sample(layout.track[0] + offset, center(layout.track).1)?;
++        check_eq!(
++            track_paint,
++            face,
++            format!("{id} track uses its paired background")
++        );
++        let handle_pixels = frame
++            .colors(layout.handle)?
++            .get(&handle)
++            .copied()
++            .unwrap_or_default();
++        check!(handle_pixels > 100, "{id} paints the paired handle");
++        let icon_pixels = if let Some(icon) = layout.icon {
++            let pixels = frame.colors(icon)?.get(&face).copied().unwrap_or_default();
++            check!(
++                pixels > 12,
++                "{id} paints the matching icon against its handle"
++            );
++            Some(pixels)
++        } else {
++            None
++        };
++        if disabled && (!checked || !selected.is_object()) {
++            let outline = frame.sample(center(layout.track).0, layout.track[1] + 0.75)?;
++            check_eq!(
++                outline,
++                disabled_ink,
++                format!("{id} uses disabled outline ink")
++            );
++        }
++        let label_pixels = if disabled {
++            let pixels = frame
++                .colors(layout.label)?
++                .get(&disabled_ink)
++                .copied()
++                .unwrap_or_default();
++            check!(pixels > 12, "{id} paints the disabled label ink");
++            Some(pixels)
++        } else {
++            None
++        };
++        paint.push(json!({"id":id,"layout":layout,"track":track_paint,"handle":handle,
++            "handle_pixels":handle_pixels,"icon_pixels":icon_pixels,"disabled_label_pixels":label_pixels}));
++    }
++
++    tab.press("Enter").await?;
++    let changed = values(tab, AFTER_SPACE, 1).await?;
++    focused(tab, PLAIN).await?;
++    let selected_nodes = switch_nodes(tab, AFTER_SPACE).await?;
++    material_web_contrast::media(tab, false, false).await?;
++    let restored = material_web_contrast::contrast(tab, "normal").await?;
++    values(tab, AFTER_SPACE, 1).await?;
++    focused(tab, PLAIN).await?;
++    let after = geometry(tab, PLAIN, true, 24., false, false).await?;
++    let restored_frame = capture(env, tab, "contrast-restored").await?;
++    check_eq!(
++        restored_frame.sample(after.track[0] + 10., center(after.track).1)?,
++        token(&restored["theme"], "primary")?,
++        "returning to normal restores the authored selected paint"
++    );
++    Ok(json!({
++        "normal":{"preference":normal,"layout":normal_on,"track":normal_track,
++            "capture":"material-switch-contrast-normal.png"},
++        "forced":{"preference":forced,"css_witness":css,"nodes":nodes,"paint":paint,
++            "focus_ring":focus_ring,"focus_ink":focus_ink,"canvas":forced_canvas,
++            "selected_pair_present":selected.is_object(),"capture":"material-switch-forced.png"},
++        "activation":{"state":changed,"nodes":selected_nodes,"focused":PLAIN},
++        "restored":{"preference":restored,"layout":after,"focused":PLAIN,
++            "capture":"material-switch-contrast-restored.png"}
++    }))
++}
++
++pub(super) async fn run_forced_colors(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 800, 2.).await?;
++    material_web_contrast::media(&tab, false, false).await?;
++    let result = forced_colors(env, &tab, url).await;
++    let errors = tab.errors();
++    let passed = result.is_ok() && errors.is_empty();
++    let report = match result {
++        Ok(proof) => {
++            json!({"browser":chrome.version,"forced_colors":proof,"errors":errors,"passed":passed})
++        }
++        Err(error) => {
++            let _ = tab
++                .screenshot(&env.artifact("material-switch-forced-failure.png"))
++                .await;
++            json!({"browser":chrome.version,"failure":format!("{error:#}"),"errors":errors,"passed":passed})
++        }
++    };
++    env.write_json("browser-material-switch-forced.json", &report)?;
++    anyhow::ensure!(
++        passed,
++        "Switch forced-colors Browser proof failed: {report}"
++    );
++    Ok(())
++}
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index 9f26d3b..9613238 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -1396,7 +1396,7 @@ impl Application for Gallery {
+             return self.divider_demo.view(&t, self.dark);
+         }
+         if self.switch_demo.visible() {
+-            return self.switch_demo.view(&t, self.dark);
++            return self.switch_demo.view(&t, self.dark, self.display_contrast);
+         }
+         if self.checkbox_demo.visible() {
+             return self
+diff --git a/examples/material-gallery/src/switch_demo.rs b/examples/material-gallery/src/switch_demo.rs
+index 77103db..91adb6d 100644
+--- a/examples/material-gallery/src/switch_demo.rs
++++ b/examples/material-gallery/src/switch_demo.rs
+@@ -1,10 +1,10 @@
+ use std::sync::OnceLock;
+ 
+ use surface::{Align, Length, Node, Role, Style};
+-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, FramePress, View};
++use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, View};
+ use surface_material::{
+-    shape::LayoutDirection, ButtonKind, ChoiceState, SwitchIcons, SwitchMotion, SwitchOptions,
+-    Theme, VectorIcon,
++    shape::LayoutDirection, ButtonKind, ChoiceState, SwitchDragEvent, SwitchDragState, SwitchIcons,
++    SwitchMotion, SwitchOptions, Theme, VectorIcon,
+ };
+ 
+ use crate::{scroll_field_demo::control_row, Message};
+@@ -35,6 +35,7 @@ pub enum SwitchDemoEvent {
+     ToggleDirection,
+     ToggleLargeText,
+     Set(usize, bool),
++    Drag(usize, SwitchDragEvent),
+ }
+ 
+ pub(crate) struct SwitchDemo {
+@@ -44,6 +45,9 @@ pub(crate) struct SwitchDemo {
+     checked: [bool; IDS.len()],
+     changes: usize,
+     motions: [SwitchMotion; IDS.len()],
++    drags: [SwitchDragState; IDS.len()],
++    drag_updates: usize,
++    drag_cancellations: usize,
+ }
+ 
+ impl Default for SwitchDemo {
+@@ -55,6 +59,9 @@ impl Default for SwitchDemo {
+             checked: [false, true, false, false, true],
+             changes: 0,
+             motions: std::array::from_fn(|_| SwitchMotion::new()),
++            drags: std::array::from_fn(|_| SwitchDragState::new()),
++            drag_updates: 0,
++            drag_cancellations: 0,
+         }
+     }
+ }
+@@ -67,6 +74,9 @@ impl SwitchDemo {
+     pub(crate) fn leave(&mut self) {
+         self.visible = false;
+         self.motions = std::array::from_fn(|_| SwitchMotion::new());
++        for drag in &self.drags {
++            drag.reset();
++        }
+     }
+ 
+     pub(crate) fn text_scale(&self) -> f32 {
+@@ -96,6 +106,13 @@ impl SwitchDemo {
+                 self.checked[index] = checked;
+                 self.changes += 1;
+             }
++            Drag(_, SwitchDragEvent::Moved | SwitchDragEvent::Settled) => {
++                self.drag_updates += 1;
++            }
++            Drag(_, SwitchDragEvent::Cancelled) => {
++                self.drag_updates += 1;
++                self.drag_cancellations += 1;
++            }
+             Set(_, _) => {}
+         }
+     }
+@@ -134,7 +151,12 @@ impl SwitchDemo {
+             .accessible_activation()
+     }
+ 
+-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
++    pub(crate) fn view(
++        &self,
++        theme: &Theme,
++        dark: bool,
++        contrast: DisplayContrast,
++    ) -> View<Message> {
+         use SwitchDemoEvent::*;
+         let event = Message::SwitchDemo;
+         let direction = self.direction();
+@@ -181,11 +203,24 @@ impl SwitchDemo {
+         )
+         .accessibility_scroll_pages()
+         .children(self.motions.iter().enumerate().map(|(index, motion)| {
+-            theme.switch_with_options(
+-                options(index, self.checked[index], direction, scale),
+-                motion,
+-                move |checked| event(Set(index, checked)),
+-            )
++            let switch_options = options(index, self.checked[index], direction, scale);
++            if index < FIRST_DISABLED {
++                theme.switch_with_options_and_drag_and_display_contrast(
++                    switch_options,
++                    motion,
++                    &self.drags[index],
++                    move |checked| event(Set(index, checked)),
++                    move |drag| event(Drag(index, drag)),
++                    contrast,
++                )
++            } else {
++                theme.switch_with_options_and_display_contrast(
++                    switch_options,
++                    motion,
++                    move |checked| event(Set(index, checked)),
++                    contrast,
++                )
++            }
+         }));
+         View::new(
+             Node::new(Role::Window, "Material gallery")
+@@ -211,12 +246,14 @@ impl SwitchDemo {
+ 
+     #[cfg(target_arch = "wasm32")]
+     pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
+-        serde_json::json!({
++        let mut state = serde_json::json!({
+             "visible": self.visible,
+             "rtl": self.rtl,
+             "text_scale": self.text_scale(),
+             "checked": self.checked,
+             "changes": self.changes,
++            "drag_updates": self.drag_updates,
++            "drag_cancellations": self.drag_cancellations,
+             "palette": {
+                 "surface": theme.colors.surface,
+                 "primary": theme.colors.primary,
+@@ -225,7 +262,13 @@ impl SwitchDemo {
+                 "surface_container_highest": theme.colors.surface_container_highest,
+                 "secondary": theme.colors.secondary,
+             },
+-        })
++        });
++        state["drag_preview_centers"] = serde_json::json!(self
++            .drags
++            .iter()
++            .map(SwitchDragState::preview_center)
++            .collect::<Vec<_>>());
++        state
+     }
+ }
+ 
+@@ -384,4 +427,35 @@ mod tests {
+         assert!(track.x + track.width < label.x);
+         assert!(label.height > hit.height.min(48.));
+     }
++
++    #[test]
++    fn gallery_switch_drag_previews_before_requesting_the_controlled_value() {
++        let mut runtime = route();
++        let handle_id = format!("{}-handle", IDS[0]);
++        let (x, y) = {
++            let handle = bounds(&runtime, &handle_id);
++            (handle.x + handle.width / 2., handle.y + handle.height / 2.)
++        };
++        runtime.dispatch(Event::PointerDown { x, y }).unwrap();
++        runtime
++            .dispatch(Event::PointerMove { x: x + 20., y })
++            .unwrap();
++        render(&mut runtime, 960., 800.);
++        assert_eq!(
++            runtime.app().switch_demo.drags[0].preview_center(),
++            Some(36.)
++        );
++        assert!(!runtime.app().switch_demo.checked[0]);
++        assert_eq!(runtime.app().switch_demo.changes, 0);
++        assert_eq!(runtime.app().switch_demo.drag_updates, 1);
++        assert_eq!(bounds(&runtime, &handle_id).width, 28.);
++
++        runtime
++            .dispatch(Event::PointerUp { x: x + 20., y })
++            .unwrap();
++        render(&mut runtime, 960., 800.);
++        assert_eq!(runtime.app().switch_demo.drags[0].preview_center(), None);
++        assert!(runtime.app().switch_demo.checked[0]);
++        assert_eq!(runtime.app().switch_demo.changes, 1);
++    }
+ }
+diff --git a/third-party/accesskit-macos/src/node.rs b/third-party/accesskit-macos/src/node.rs
+index bc288a0..21200a3 100644
+--- a/third-party/accesskit-macos/src/node.rs
++++ b/third-party/accesskit-macos/src/node.rs
+@@ -97,7 +97,8 @@ fn ns_role(node: &NodeRef) -> &'static NSAccessibilityRole {
+             Role::LayoutTableCell => NSAccessibilityGroupRole,
+             Role::LayoutTableRow => NSAccessibilityGroupRole,
+             Role::LayoutTable => NSAccessibilityGroupRole,
+-            Role::Switch => NSAccessibilityCheckBoxRole,
++            // Match the AppKit NSSwitch role with its existing AXSwitch subrole.
++            Role::Switch => NSAccessibilityButtonRole,
+             Role::Menu => NSAccessibilityMenuRole,
+             Role::MultilineTextInput => NSAccessibilityTextAreaRole,
+             Role::DateInput | Role::DateTimeInput | Role::WeekInput | Role::MonthInput => {
+diff --git a/third-party/accesskit-macos/tests/menu_item_mark_char.rs b/third-party/accesskit-macos/tests/menu_item_mark_char.rs
+index a5f3dee..982bc7f 100644
+--- a/third-party/accesskit-macos/tests/menu_item_mark_char.rs
++++ b/third-party/accesskit-macos/tests/menu_item_mark_char.rs
+@@ -67,9 +67,14 @@ fn check_mark(
+     let expected_role = match role {
+         Role::CheckBox => "AXCheckBox",
+         Role::RadioButton => "AXRadioButton",
++        Role::Switch => "AXButton",
+         _ => "AXMenuItem",
+     };
+     assert_eq!(ax_role.to_string(), expected_role);
++    if role == Role::Switch {
++        let subrole: Id<NSString> = unsafe { msg_send_id![item, accessibilitySubrole] };
++        assert_eq!(subrole.to_string(), "AXSwitch");
++    }
+     for selector in [
+         sel!(accessibilityAttributeNames),
+         sel!(accessibilityAttributeValue:),
+@@ -130,5 +135,21 @@ fn main() {
+             check_mark(&view, role, Some((Toggled::True, 1)), false, false, None);
+         }
+         check_mark(&view, Role::MenuItem, None, false, false, None);
++        check_mark(
++            &view,
++            Role::Switch,
++            Some((Toggled::False, 0)),
++            false,
++            false,
++            None,
++        );
++        check_mark(
++            &view,
++            Role::Switch,
++            Some((Toggled::True, 1)),
++            true,
++            false,
++            None,
++        );
+     });
+ }

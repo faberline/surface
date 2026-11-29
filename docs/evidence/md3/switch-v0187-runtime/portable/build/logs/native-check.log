@@ -1,0 +1,9 @@
+    Checking accesskit_macos v0.27.2 (/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/surface/third-party/accesskit-macos)
+    Checking surface-material v0.1.87 (/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/surface/crates/surface-material)
+    Checking accesskit_winit v0.34.2 (/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/surface/third-party/accesskit-winit)
+    Checking surface-platform v0.1.87 (/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/surface/crates/surface-platform)
+    Checking surface-e2e v0.1.87 (/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/surface/e2e)
+    Checking surface-material-gallery v0.1.87 (/private/tmp/surface-md3-v0187-switch-family.UAj7gguK/surface/examples/material-gallery)
+    Finished `dev` profile [unoptimized] target(s) in 27.25s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
