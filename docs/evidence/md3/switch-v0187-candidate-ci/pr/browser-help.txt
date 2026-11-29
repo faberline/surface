@@ -1,0 +1,17 @@
+usage: browser.py [-h] --config CONFIG --config-sha256 CONFIG_SHA256
+                  [--chrome CHROME] [--out OUT] [--timeout TIMEOUT]
+                  (--check-inputs | --run | --verify)
+
+Run and read q86 Checkbox checks with the guarded q85 Radio/Snackbar stock
+suite.
+
+options:
+  -h, --help            show this help message and exit
+  --config CONFIG
+  --config-sha256 CONFIG_SHA256
+  --chrome CHROME
+  --out OUT
+  --timeout TIMEOUT
+  --check-inputs
+  --run
+  --verify

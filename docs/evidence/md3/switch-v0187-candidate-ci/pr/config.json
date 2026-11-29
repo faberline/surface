@@ -1,0 +1,17 @@
+{
+  "pr_number": 263,
+  "branch": "codex/md3-switch-v0187",
+  "event": "pull_request",
+  "run_id": 46245602099,
+  "run_attempt": 1,
+  "build_job_id": 141291926215,
+  "browser_job_id": 141291926410,
+  "head": "963a73171e744d66b8777b81d6915f6bee76f1c0",
+  "base": "c12ff5dc82ee3a7cec6d07f445dc5768f87241c0",
+  "push_parent": "c12ff5dc82ee3a7cec6d07f445dc5768f87241c0",
+  "checkout": "a2c1b530604ee4e40bbc14037efb76392bdd2c15",
+  "checkout_tree": "6590fcf377706f76f186b38839ee97d4fc1b20a2",
+  "source_tree": "6590fcf377706f76f186b38839ee97d4fc1b20a2",
+  "source_files": 718,
+  "source_manifest_sha256": "ed615a1bddc1d6b18581a725b7624b00b07bac21b612a48aabf67ffb45679f43"
+}

@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T08:02:54Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "committer": {
+    "date": "2026-11-29T08:02:54Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/963a73171e744d66b8777b81d6915f6bee76f1c0",
+  "message": "feat(material): add Switch forced colors and thumb dragging",
+  "node_id": "C_kwDOVhkn5doAKDk2M2E3MzE3MWU3NDRkNjZiODc3N2I4MWQ2OTE1ZjZiZWU3NmYxYzA",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/c12ff5dc82ee3a7cec6d07f445dc5768f87241c0",
+      "sha": "c12ff5dc82ee3a7cec6d07f445dc5768f87241c0",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/c12ff5dc82ee3a7cec6d07f445dc5768f87241c0"
+    }
+  ],
+  "sha": "963a73171e744d66b8777b81d6915f6bee76f1c0",
+  "tree": {
+    "sha": "6590fcf377706f76f186b38839ee97d4fc1b20a2",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/6590fcf377706f76f186b38839ee97d4fc1b20a2"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/963a73171e744d66b8777b81d6915f6bee76f1c0",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
