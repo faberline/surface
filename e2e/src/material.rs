@@ -203,7 +203,7 @@ pub const STEPS: &[&str] = &[
     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
-    "M395", "M396", "M397", "M398", "M399", "M400",
+    "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -363,7 +363,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_checkbox::run_error_variants(env, chrome, &url).await?;
     material_switch::run_forced_colors(env, chrome, &url).await?;
     material_switch::run_thumb_drag(env, chrome, &url).await?;
-    material_tooltip::run_motion(env, chrome, &url).await
+    material_tooltip::run_motion(env, chrome, &url).await?;
+    material_tabs::run_badges(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -650,6 +651,7 @@ mod tests {
                 super::material_switch::CONTRAST_STEPS.as_slice(),
                 super::material_switch::DRAG_STEPS.as_slice(),
                 super::material_tooltip::MOTION_STEPS.as_slice(),
+                super::material_tabs::BADGE_STEPS.as_slice(),
             ]
             .concat()
         ));

@@ -251,7 +251,14 @@ impl TabBarMotion {
             let tab_bounds = layout.nodes[tab.index()].bounds;
             let (center, width) = match options.kind {
                 TabBarKind::Primary => {
-                    let Some(content) = frame.dom.by_id(&member(key, "content")) else {
+                    // A text-only tab can put a badge beside its label. Measure
+                    // the label for the indicator so badge changes keep its width.
+                    let part = if frame.dom.by_id(&member(key, "icon")).is_some() {
+                        "content"
+                    } else {
+                        "label"
+                    };
+                    let Some(content) = frame.dom.by_id(&member(key, part)) else {
                         continue;
                     };
                     let content = layout.nodes[content.index()].bounds;

@@ -1,14 +1,17 @@
 use surface::{Align, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, Queue, View};
 use surface_material::{
-    shape::LayoutDirection, ButtonKind, ChoiceState, TabActivation, TabBarInput, TabBarKind,
-    TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry, Theme, VectorIcon,
+    shape::LayoutDirection, BadgeContent, BadgedTabItem, ButtonKind, ChoiceState, TabActivation,
+    TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry,
+    Theme, VectorIcon,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
 
 pub(crate) const SECTION: usize = 0;
 const SHOW: &str = "tabs-demo-show";
+const SHOW_BADGES: &str = "tabs-demo-badges-show";
+const BADGED_TABS: [usize; 2] = [2, 0];
 const BACK: &str = "tabs-demo-back";
 const LISTS: [&str; 2] = ["tabs-demo-primary", "tabs-demo-secondary"];
 const LOCKED: usize = 1;
@@ -70,6 +73,7 @@ const BODY: [[&str; TOTAL]; 2] = [
 #[derive(Clone)]
 pub enum TabsDemoEvent {
     Show,
+    ShowBadges,
     Back,
     ToggleDirection,
     ToggleLargeText,
@@ -82,6 +86,8 @@ pub enum TabsDemoEvent {
 
 pub(crate) struct TabsDemo {
     visible: bool,
+    badged: bool,
+    badge_pending: [bool; 2],
     rtl: bool,
     large_text: bool,
     scrollable: bool,
@@ -98,6 +104,8 @@ impl Default for TabsDemo {
     fn default() -> Self {
         Self {
             visible: false,
+            badged: false,
+            badge_pending: [false; 2],
             rtl: false,
             large_text: false,
             scrollable: false,
@@ -157,7 +165,11 @@ impl TabsDemo {
     pub(crate) fn update(&mut self, event: TabsDemoEvent, queue: Option<&Queue<Message>>) {
         use TabsDemoEvent::*;
         match event {
-            Show => self.visible = true,
+            Show | ShowBadges => {
+                self.visible = true;
+                self.badged = matches!(event, ShowBadges);
+                self.badge_pending = [self.badged; 2];
+            }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
@@ -176,6 +188,9 @@ impl TabsDemo {
             {
                 self.selected[list] = index;
                 self.requests[list] += 1;
+                if index == BADGED_TABS[list] {
+                    self.badge_pending[list] = false;
+                }
             }
             Select { .. } => {}
             Input { list, input } if list < LISTS.len() => {
@@ -258,13 +273,21 @@ impl TabsDemo {
     }
 
     pub(crate) fn show_button(theme: &Theme) -> View<Message> {
+        Self::launch_button(theme, SHOW, "頁籤範例", TabsDemoEvent::Show)
+    }
+
+    pub(crate) fn show_badges_button(theme: &Theme) -> View<Message> {
+        Self::launch_button(theme, SHOW_BADGES, "通知頁籤", TabsDemoEvent::ShowBadges)
+    }
+
+    fn launch_button(theme: &Theme, id: &str, label: &str, event: TabsDemoEvent) -> View<Message> {
         theme
             .button_with(
-                SHOW,
-                "頁籤範例",
+                id,
+                label,
                 ButtonKind::Outlined,
                 false,
-                Message::TabsDemo(TabsDemoEvent::Show),
+                Message::TabsDemo(event),
             )
             .restore_focus_on_removal(BACK)
             .accessible_activation()
@@ -289,7 +312,7 @@ impl TabsDemo {
         let controls = control_row(vec![
             theme
                 .tonal_button(BACK, "返回", event(Back))
-                .restore_focus_on_removal(SHOW)
+                .restore_focus_on_removal(if self.badged { SHOW_BADGES } else { SHOW })
                 .accessible_activation(),
             toggle("tabs-demo-theme", "深色", dark, Message::Theme),
             toggle("tabs-demo-rtl", "右起", self.rtl, event(ToggleDirection)),
@@ -350,22 +373,41 @@ impl TabsDemo {
     }
 
     fn tabs(&self, theme: &Theme, list: usize) -> View<Message> {
-        theme
-            .tab_bar(
-                self.options(list),
-                (0..self.count()).map(|index| TabItem {
+        let options = self.options(list);
+        let motion = &self.motions[list];
+        let on_input = move |input| Message::TabsDemo(TabsDemoEvent::Input { list, input });
+        let items = (0..self.count()).map(|index| {
+            let (badge, name) = self.badge(list, index);
+            BadgedTabItem {
+                item: TabItem {
                     id: TAB_IDS[list][index],
                     label: LABELS[list][index],
-                    name: None,
+                    name,
                     icon: (index == 2 || index == 3).then(|| self.icon.clone()),
                     disabled: index == LOCKED,
                     panel_id: PANEL_IDS[list][index],
                     on_select: Message::TabsDemo(TabsDemoEvent::Select { list, index }),
-                }),
-                &self.motions[list],
-                move |input| Message::TabsDemo(TabsDemoEvent::Input { list, input }),
-            )
-            .expect("the Gallery uses unique tab and panel IDs")
+                },
+                badge,
+            }
+        });
+        if self.badged {
+            theme.tab_bar_with_badges(options, items, motion, on_input)
+        } else {
+            theme.tab_bar(options, items.map(|entry| entry.item), motion, on_input)
+        }
+        .expect("the Gallery uses unique tab and panel IDs")
+    }
+
+    fn badge(&self, list: usize, index: usize) -> (BadgeContent<'static>, Option<&'static str>) {
+        if !self.badge_pending[list] || BADGED_TABS[list] != index {
+            return (BadgeContent::Hidden, None);
+        }
+        if list == 0 {
+            (BadgeContent::Dot, Some("最新活動，有更新"))
+        } else {
+            (BadgeContent::Count(7), Some("全部，7 則新訊息"))
+        }
     }
 
     fn panel(&self, theme: &Theme, list: usize) -> View<Message> {
@@ -407,6 +449,8 @@ impl TabsDemo {
     pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
         serde_json::json!({
             "visible": self.visible,
+            "badged": self.badged,
+            "badge_pending": self.badge_pending,
             "rtl": self.rtl,
             "text_scale": self.text_scale(),
             "scrollable": self.scrollable,
@@ -425,6 +469,7 @@ impl TabsDemo {
                 "on_surface_variant": theme.colors.on_surface_variant,
                 "primary": theme.colors.primary,
                 "secondary": theme.colors.secondary,
+                "error": theme.colors.error,
             },
         })
     }

@@ -1580,6 +1580,7 @@ impl Application for Gallery {
                             CheckboxDemo::show_button(&t),
                             RadioDemo::show_button(&t),
                             TabsDemo::show_button(&t),
+                            TabsDemo::show_badges_button(&t),
                             ChipDemo::show_button(&t),
                             IconButtonDemo::show_button(&t),
                             SliderDemo::show_button(&t),

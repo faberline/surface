@@ -583,3 +583,233 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     env.write_json("material-tabs.json", &report)?;
     result
 }
+
+const SHOW_BADGES: &str = "tabs-demo-badges-show";
+const ALL: &str = "tabs-demo-all";
+const ACTIVITY_STATUS: &str = "最新活動，有更新";
+const ALL_STATUS: &str = "全部，7 則新訊息";
+pub(super) const BADGE_STEPS: [&str; 2] = ["M401", "M402"];
+
+async fn open_badges(tab: &Tab, url: &str) -> Result<()> {
+    tab.goto(url).await?;
+    crate::smoke::ready(tab, "gallery").await?;
+    activate(tab, SHOW_BADGES).await?;
+    until(tab, "s.tabs_demo.visible && s.tabs_demo.badged").await?;
+    focused(tab, BACK).await?;
+    Ok(())
+}
+
+async fn badge_link(tab: &Tab, id: &str) -> Result<Value> {
+    tab.eval(&format!(
+        "(() => {{
+           const tab = {};
+           return [tab?.id, tab?.getAttribute('aria-controls')];
+        }})()",
+        projected(id)
+    ))
+    .await
+}
+
+async fn badge_paint(
+    env: &Env,
+    tab: &Tab,
+    name: &str,
+    owner: &str,
+    status: &str,
+    rtl: bool,
+) -> Result<Value> {
+    let id = part(owner, "badge");
+    let badge = bounds(tab, &id).await?;
+    let cell = bounds(tab, owner).await?;
+    let label = bounds(tab, &part(owner, "label")).await?;
+    let canvas = tab.canvas_box().await?;
+    check!(
+        contains([0., 0., canvas[2], canvas[3]], badge) && contains(cell, badge),
+        "the badge fits the visible tab target"
+    );
+    if owner == ACTIVITY {
+        let icon = bounds(tab, &part(owner, "icon")).await?;
+        check!(
+            near(bottom(badge) - icon[1], 6.) && bottom(badge) < label[1] + 1.,
+            "the stacked badge overlaps the icon by 6 dp and leaves the text clear"
+        );
+        check!(near(badge[2], 6.) && near(badge[3], 6.), "the dot is 6 dp");
+    } else {
+        let gap = if rtl {
+            label[0] - right(badge)
+        } else {
+            badge[0] - right(label)
+        };
+        check!(
+            (gap - 4.).abs() <= 1.,
+            "the inline badge leaves 4 dp before pixel rounding"
+        );
+        check!(
+            badge[3] >= if rtl { 24. } else { 16. },
+            "the count fits its text scale"
+        );
+    }
+    let tree = ax_tree(tab).await?;
+    let entry = ax(&tree, "tab", status)?;
+    let named = tree
+        .iter()
+        .filter(|node| node["ignored"] == false && node["name"]["value"] == status)
+        .count();
+    check_eq!(named, 1, "the notification has one accessible owner");
+    check_eq!(
+        tab.eval(&format!("{} === null", projected(&id))).await?,
+        true,
+        "the decorative badge supplies no own accessible target"
+    );
+    let frame = picture(env, tab, name).await?;
+    let expected = ink(&demo(tab).await?, "error")?;
+    let sample = [
+        if owner == ACTIVITY {
+            middle(badge)
+        } else {
+            badge[0] + 2.5
+        },
+        badge[1] + badge[3] / 2.,
+    ];
+    let paint = frame.sample(sample[0], sample[1])?;
+    check_eq!(
+        paint,
+        expected,
+        "the real WebGPU badge uses the Material error role"
+    );
+    Ok(
+        json!({"owner":owner,"badge":badge,"cell":cell,"label":label,"canvas":canvas,
+        "sample":sample,"paint":paint,"expected":expected,"accessible_name":entry["name"]["value"],
+        "screenshot":format!("material-tabs-{name}.png")}),
+    )
+}
+
+async fn cleared_badge(tab: &Tab, owner: &str, name: &str, before: &Value) -> Result<()> {
+    let id = part(owner, "badge");
+    tab.wait_for(&format!(
+        "window.gallery.control_bounds({})?.length !== 4",
+        crate::browser::js(&id)
+    ))
+    .await?;
+    tab.wait_for(&format!(
+        "{}?.getAttribute('aria-label') === {}",
+        projected(owner),
+        crate::browser::js(name)
+    ))
+    .await
+    .context("updated Tab name reached the browser accessibility projection")?;
+    tab.settle().await?;
+    let tree = ax_tree(tab).await?;
+    let entry = ax(&tree, "tab", name)?;
+    check_eq!(
+        ax_property(entry, "selected"),
+        Some(&json!(true)),
+        "the selected tab keeps its role"
+    );
+    check_eq!(
+        badge_link(tab, owner).await?,
+        *before,
+        "clearing the badge preserves the tab and linked panel identities"
+    );
+    until(tab, &format!("s.focused === {}", crate::browser::js(owner))).await
+}
+
+pub(super) async fn run_badges(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 1844, 2.).await?;
+    step(
+        BADGE_STEPS[0],
+        "optional Tab dot and count paint with one name and controlled keyboard selection",
+    );
+    open_badges(&tab, url).await?;
+    resize(&tab, 960, 800).await?;
+    let light_dot = badge_paint(
+        env,
+        &tab,
+        "badge-dot-light",
+        ACTIVITY,
+        ACTIVITY_STATUS,
+        false,
+    )
+    .await?;
+    let light_count = badge_paint(env, &tab, "badge-count-light", ALL, ALL_STATUS, false).await?;
+    let activity_link = badge_link(&tab, ACTIVITY).await?;
+    focus_projected(&tab, OVERVIEW).await?;
+    tab.press("ArrowRight").await?;
+    focused(&tab, ACTIVITY).await?;
+    check_eq!(
+        demo(&tab).await?["badge_pending"],
+        json!([true, true]),
+        "moving focus does not clear notifications"
+    );
+    tab.press("Enter").await?;
+    until(
+        &tab,
+        "s.tabs_demo.selected[0] === 'tabs-demo-activity' && !s.tabs_demo.badge_pending[0]",
+    )
+    .await?;
+    cleared_badge(&tab, ACTIVITY, "最新活動", &activity_link).await?;
+    focused(&tab, ACTIVITY).await?;
+    check_eq!(
+        demo(&tab).await?["requests"],
+        json!([1, 0]),
+        "one selection changes the owning panel"
+    );
+    let errors = tab.errors();
+    check!(
+        errors.is_empty(),
+        "light Tab badge route has no Chrome errors"
+    );
+
+    let compact = chrome.page(960, 1844, 2.).await?;
+    step(
+        BADGE_STEPS[1],
+        "dark 320 dp RTL with 200% text keeps a badge and accepts one pointer selection",
+    );
+    open_badges(&compact, url).await?;
+    activate(&compact, THEME).await?;
+    until(&compact, "s.dark").await?;
+    activate(&compact, RTL).await?;
+    activate(&compact, LARGE).await?;
+    until(&compact, "s.tabs_demo.rtl && s.tabs_demo.text_scale === 2").await?;
+    resize(&compact, 320, 800).await?;
+    let dark_count = badge_paint(
+        env,
+        &compact,
+        "badge-count-dark-rtl-200",
+        ALL,
+        ALL_STATUS,
+        true,
+    )
+    .await?;
+    let all_link = badge_link(&compact, ALL).await?;
+    super::click(&compact, &part(ALL, "badge")).await?;
+    until(
+        &compact,
+        "s.tabs_demo.selected[1] === 'tabs-demo-all' && !s.tabs_demo.badge_pending[1]",
+    )
+    .await?;
+    cleared_badge(&compact, ALL, "全部", &all_link).await?;
+    // Trusted pointer input keeps browser focus on the canvas. The shared
+    // runtime still owns keyboard traversal from the selected tab.
+    compact.press("Tab").await?;
+    until(&compact, "s.focused === 'tabs-demo-read-message'").await?;
+    compact.press("Enter").await?;
+    until(&compact, "s.tabs_demo.opened === 1").await?;
+    check_eq!(
+        demo(&compact).await?["requests"],
+        json!([0, 1]),
+        "a press on the decorative badge belongs to the tab"
+    );
+    let errors = compact.errors();
+    check!(
+        errors.is_empty(),
+        "compact Tab badge route has no Chrome errors"
+    );
+    env.write_json(
+        "browser-material-tabs-badges.json",
+        &json!({"browser":chrome.version,"steps":BADGE_STEPS,"light":{"dot":light_dot,
+        "count":light_count,"cleared":ACTIVITY,"selection_requests":1},
+        "compact":{"width":320,"text_scale":2,"rtl":true,"count":dark_count,"cleared":ALL,
+        "selection_requests":1,"content_activations":1},"errors":errors}),
+    )
+}
