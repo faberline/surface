@@ -1,0 +1,20 @@
+{
+  "archive_download_url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15289118361/zip",
+  "created_at": "2026-11-29T01:27:08Z",
+  "digest": "sha256:70c5ba308af7c868f5cb96e5a51e7eb74f7254f0dddf69089dcd20e4b66cd2d2",
+  "expired": false,
+  "expires_at": "2027-02-27T00:34:02Z",
+  "id": 15289118361,
+  "name": "surface-e2e-artifacts",
+  "node_id": "MDg6QXJ0aWZhY3QxNTI4OTExODM2MQ==",
+  "size_in_bytes": 82544657,
+  "updated_at": "2026-11-29T01:27:08Z",
+  "url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15289118361",
+  "workflow_run": {
+    "head_branch": "main",
+    "head_repository_id": 1444489189,
+    "head_sha": "1aae265b61eff02644060cb386d9102fe42312f1",
+    "id": 46206997868,
+    "repository_id": 1444489189
+  }
+}
