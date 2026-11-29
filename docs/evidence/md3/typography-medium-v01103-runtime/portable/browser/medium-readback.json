@@ -1,0 +1,23 @@
+{
+  "report_sha256": "4675b6cdce8ac13c95901f60c7ff19412cff9aa0b8fd0f944a6c1aad536be9b0",
+  "profiles": {
+    "light": {
+      "file": "material-typography-font-weight-wide-light.png",
+      "sha256": "033f10300f1064709c36ed9a15fc293449b97c8e30933e9e0ae15edbebd0c666",
+      "ink_pixels": {
+        "regular": 1224,
+        "medium": 1737,
+        "bold": 2247
+      }
+    },
+    "dark": {
+      "file": "material-typography-font-weight-compact-dark.png",
+      "sha256": "3602d0c8bf6590cee11f7d863aea490d45f87a43896b99f656a79c531236f400",
+      "ink_pixels": {
+        "regular": 1229,
+        "medium": 1746,
+        "bold": 2256
+      }
+    }
+  }
+}

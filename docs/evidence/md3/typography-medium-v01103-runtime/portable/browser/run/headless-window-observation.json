@@ -1,0 +1,67 @@
+{
+  "guard_events": [
+    {
+      "allowed": true,
+      "argv": [
+        "--remote-debugging-port=49815",
+        "--remote-debugging-address=127.0.0.1",
+        "--user-data-dir=/private/tmp/surface-md3-v01103-medium.JiYieap7/browser/run-r6/tmp/.tmpJNCkCj",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-background-networking",
+        "--disable-default-apps",
+        "--disable-dev-shm-usage",
+        "--disable-extensions",
+        "--disable-sync",
+        "--disable-translate",
+        "--metrics-recording-only",
+        "--mute-audio",
+        "--no-sandbox",
+        "--headless=new",
+        "--disable-updater-scheduler"
+      ],
+      "pid": 30258,
+      "ppid": 30239,
+      "profile": "/private/tmp/surface-md3-v01103-medium.JiYieap7/browser/run-r6/tmp/.tmpJNCkCj",
+      "role": "chrome-primary"
+    }
+  ],
+  "interval_seconds": 0.05,
+  "launch_observations": {
+    "chrome-bridge": {
+      "detached_samples": 0,
+      "pids": [],
+      "samples": 0
+    },
+    "chrome-primary": {
+      "detached_samples": 0,
+      "pids": [
+        30258
+      ],
+      "samples": 4954
+    },
+    "native": {
+      "detached_samples": 0,
+      "pids": [],
+      "samples": 0
+    }
+  },
+  "method": "CoreGraphics on-screen owner PIDs filtered to the verified private process family",
+  "observations": {
+    "chrome": {
+      "pids": [
+        30258
+      ],
+      "samples": 4954
+    },
+    "native_gallery": {
+      "detached_samples": 0,
+      "pids": [],
+      "samples": 0
+    }
+  },
+  "problems": [],
+  "remaining_observed_processes": [],
+  "stock_exit": 0,
+  "visible_owned_windows": []
+}

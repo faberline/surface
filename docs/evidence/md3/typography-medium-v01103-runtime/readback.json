@@ -1,0 +1,63 @@
+{
+  "build": {
+    "workspace_tests": 1674,
+    "workspace_ignored": 20,
+    "wasm_checks": 3,
+    "metal_tests": [
+      "basic_dialog_motion::gpu_offscreen_basic_dialog_motion_blends_scrim_and_isolated_panel",
+      "full_screen_dialog_motion::gpu_offscreen_full_screen_fab_moves_and_clips_real_dialog_pixels",
+      "gpu_offscreen_bottom_corners_are_not_swapped",
+      "gpu_offscreen_capture_reads_rgba_in_both_formats",
+      "gpu_offscreen_motion_animates_color_and_corners",
+      "gpu_offscreen_paints_clips_rounding_text_and_order",
+      "gpu_offscreen_per_corner_shapes",
+      "gpu_offscreen_raster_preserves_crop_clip_alpha_and_draw_order_in_both_formats",
+      "gpu_offscreen_scaled_text_keeps_both_clipped_lines",
+      "isolated_transform::gpu_offscreen_transform_groups_scale_crop_round_and_composite_in_device_pixels",
+      "isolated_transform::gpu_offscreen_transform_identity_matches_direct_and_opacity_and_rejects_invalid_groups",
+      "list_ripple::gpu_offscreen_list_ripple_keeps_photo_focus_and_clip_in_order",
+      "loading_indicator::gpu_offscreen_loading_indicator_paints_each_shape_and_reduced_motion",
+      "opacity_group::gpu_offscreen_opacity_groups_composite_once_and_preserve_draw_lanes",
+      "opacity_group::gpu_offscreen_opacity_groups_reject_invalid_ranges",
+      "paired_selection_matches_single_draw_references_at_fractional_clip_edges",
+      "right_aligned_wrapped_selection_agrees_with_shaped_geometry",
+      "text_alignment::gpu_offscreen_text_alignment_uses_each_visual_line"
+    ],
+    "focused_font_tests": 2
+  },
+  "native": {
+    "captures": 4,
+    "transport_pngs": 12,
+    "window_samples": 8,
+    "reaped_children": 4,
+    "scope": "headless screenshots; no physical display or VoiceOver claim"
+  },
+  "browser": {
+    "material_steps": 417,
+    "checks": 35292,
+    "headless": "passed",
+    "font_weight": {
+      "report_sha256": "4675b6cdce8ac13c95901f60c7ff19412cff9aa0b8fd0f944a6c1aad536be9b0",
+      "profiles": {
+        "light": {
+          "file": "material-typography-font-weight-wide-light.png",
+          "sha256": "033f10300f1064709c36ed9a15fc293449b97c8e30933e9e0ae15edbebd0c666",
+          "ink_pixels": {
+            "regular": 1224,
+            "medium": 1737,
+            "bold": 2247
+          }
+        },
+        "dark": {
+          "file": "material-typography-font-weight-compact-dark.png",
+          "sha256": "3602d0c8bf6590cee11f7d863aea490d45f87a43896b99f656a79c531236f400",
+          "ink_pixels": {
+            "regular": 1229,
+            "medium": 1746,
+            "bold": 2256
+          }
+        }
+      }
+    }
+  }
+}
