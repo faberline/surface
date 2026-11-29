@@ -42,20 +42,29 @@ The test used macOS 27.2.1, Apple M1 Max, Metal, and a 2× display.
   over its video slot.
 - The example handled a split drag, scroll, and slot hide and show. A
   window resize stopped at the configured minimum of 650 × 360 points.
+- A temporary display mode change took the same window from 2× to 1× and
+  back to 2×. The 920 × 640-point window kept the 718 × 588-point video
+  frame and clip. The captures showed the playback control over moving
+  video at each scale. The display returned to its original mode.
 - Launch Services opened files on launch and while the app was running,
-  including a Unicode path. An AppKit drag test double went through
-  a real window and delivered two paths at logical point (137, 88).
+  including a Unicode path. A pointer drag from Finder delivered a movie
+  at the expected window point (400, 250). A drop on the app's Dock icon
+  opened a second movie. An AppKit test double also delivered two paths in
+  order through the native window at (137, 88).
 - A native menu item changed the sidebar width. Cmd+Q and menu Quit both
   reached the close hook and honored a veto. After the veto was cleared,
   menu Quit ran app cleanup once.
-- The View menu opened fullscreen. The fullscreen shortcut was not
-  verified on the test Mac.
+- The View menu opened fullscreen. In a signed test app, two AppKit
+  Cmd+Shift+F events reached the Surface shortcut handler. The window
+  entered fullscreen and then returned to 920 × 640 points.
+- The workspace check passed 1,664 tests, native checks, and WebAssembly
+  checks on the rebased branch.
 - The GPU script passed all 18 tests on Metal. The two separate GPU
   text-selection tests also passed.
 
-The Finder menu and Dock drop did not run. The Finder-to-window drag stopped
-before mouse-down when the windows changed position. The trackpad pinch and
-the move between displays with different scale factors did not run.
+The Finder Open With menu needs a separate check. The physical trackpad
+pinch did not run. The headless tests verified the pinch handler and
+node-local coordinates.
 
 ## Offscreen capture
 
