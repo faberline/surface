@@ -13,7 +13,9 @@ use crate::{
 };
 
 mod motion;
+mod page_swipe;
 pub use motion::{TabBarInput, TabBarMotion};
+pub use page_swipe::{SwipeableTabPanelOptions, TabPageSwipe, TabPageSwipeInput};
 
 const MIN_TARGET: f32 = 48.;
 const SCROLL_CELL_MIN: f32 = 90.;

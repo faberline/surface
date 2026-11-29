@@ -2354,6 +2354,29 @@ meaningful child can take focus. The hosts name the panel from its tab.
 On Web, each inactive tab has an empty hidden target with the same ID
 that its panel uses when mounted.
 
+### Swipe between pages
+
+Keep one `TabPageSwipe` for each fixed tab bar that supports page swipes.
+Mount the selected page with `Theme::swipeable_tab_panel` directly after
+its tab bar. Pass the tab and panel IDs, the panel entry policy and an
+optional focus fallback in `SwipeableTabPanelOptions`.
+
+Forward each `TabPageSwipeInput` to `TabPageSwipe::apply` with the
+selected tab ID, layout direction and the tab IDs in order. Include
+each tab's disabled flag. A completed swipe returns one enabled tab
+ID. Set that ID in your app to accept it. Call `advance` from the
+animation hook and use the returned frame update.
+
+Build the preview from the tab ID that Surface passes to the preview
+closure. Use distinct IDs for its content. The preview is only painted.
+It has no focus targets or actions. A short or canceled swipe returns
+the active page to rest. Reduce Motion skips the movement. If the page
+needs vertical touch scrolling, give its vertical scroll area a
+vertical drag handler.
+
+Open **滑動頁籤** in the Material Gallery to try a fixed bar with page
+swipes.
+
 [Material 3 Tabs](https://m3.material.io/components/tabs/specs) ·
 [WAI Tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
 

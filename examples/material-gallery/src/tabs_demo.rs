@@ -1,9 +1,12 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, Queue, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, FrameInput, Queue, ScrollTarget, VerticalDrag,
+    VerticalDragSession, View,
+};
 use surface_material::{
-    shape::LayoutDirection, BadgeContent, BadgedTabItem, ButtonKind, ChoiceState, TabActivation,
-    TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry,
-    Theme, VectorIcon,
+    shape::LayoutDirection, BadgeContent, BadgedTabItem, ButtonKind, ChoiceState,
+    SwipeableTabPanelOptions, TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion,
+    TabBarOptions, TabItem, TabPageSwipe, TabPageSwipeInput, TabPanelEntry, Theme, VectorIcon,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -11,8 +14,10 @@ use crate::{scroll_field_demo::control_row, Message};
 pub(crate) const SECTION: usize = 0;
 const SHOW: &str = "tabs-demo-show";
 const SHOW_BADGES: &str = "tabs-demo-badges-show";
+const SHOW_SWIPE: &str = "tabs-demo-swipe-show";
 const BADGED_TABS: [usize; 2] = [2, 0];
 const BACK: &str = "tabs-demo-back";
+const PAGE_VIEWPORT: &str = "tabs-demo-preview";
 const LISTS: [&str; 2] = ["tabs-demo-primary", "tabs-demo-secondary"];
 const LOCKED: usize = 1;
 const TOTAL: usize = 5;
@@ -74,19 +79,35 @@ const BODY: [[&str; TOTAL]; 2] = [
 pub enum TabsDemoEvent {
     Show,
     ShowBadges,
+    ShowSwipe,
     Back,
     ToggleDirection,
     ToggleLargeText,
     ToggleScrollable,
     ToggleActivation,
-    Select { list: usize, index: usize },
-    Input { list: usize, input: TabBarInput },
+    Select {
+        list: usize,
+        index: usize,
+    },
+    Input {
+        list: usize,
+        input: TabBarInput,
+    },
+    PageSwipe {
+        list: usize,
+        input: TabPageSwipeInput,
+    },
+    PagePan {
+        list: usize,
+        drag: VerticalDrag,
+    },
     OpenMessage,
 }
 
 pub(crate) struct TabsDemo {
     visible: bool,
     badged: bool,
+    swipeable: bool,
     badge_pending: [bool; 2],
     rtl: bool,
     large_text: bool,
@@ -97,6 +118,10 @@ pub(crate) struct TabsDemo {
     requests: [usize; 2],
     opened: usize,
     motions: [TabBarMotion; 2],
+    swipes: [TabPageSwipe; 2],
+    vertical_sessions: [VerticalDragSession; 2],
+    vertical_start: [Option<f32>; 2],
+    vertical_position: f32,
     icon: VectorIcon,
 }
 
@@ -105,6 +130,7 @@ impl Default for TabsDemo {
         Self {
             visible: false,
             badged: false,
+            swipeable: false,
             badge_pending: [false; 2],
             rtl: false,
             large_text: false,
@@ -115,6 +141,10 @@ impl Default for TabsDemo {
             requests: [0; 2],
             opened: 0,
             motions: std::array::from_fn(|_| TabBarMotion::default()),
+            swipes: std::array::from_fn(|_| TabPageSwipe::default()),
+            vertical_sessions: std::array::from_fn(|_| VerticalDragSession::default()),
+            vertical_start: [None; 2],
+            vertical_position: 0.,
             icon: VectorIcon::new([
                 [12., 2.],
                 [19., 9.],
@@ -137,6 +167,10 @@ impl TabsDemo {
     pub(crate) fn leave(&mut self) {
         self.visible = false;
         self.motions = std::array::from_fn(|_| TabBarMotion::default());
+        self.swipes = std::array::from_fn(|_| TabPageSwipe::default());
+        self.vertical_sessions = std::array::from_fn(|_| VerticalDragSession::default());
+        self.vertical_start = [None; 2];
+        self.vertical_position = 0.;
     }
 
     pub(crate) fn text_scale(&self) -> f32 {
@@ -165,10 +199,16 @@ impl TabsDemo {
     pub(crate) fn update(&mut self, event: TabsDemoEvent, queue: Option<&Queue<Message>>) {
         use TabsDemoEvent::*;
         match event {
-            Show | ShowBadges => {
+            Show | ShowBadges | ShowSwipe => {
                 self.visible = true;
                 self.badged = matches!(event, ShowBadges);
+                self.swipeable = matches!(event, ShowSwipe);
                 self.badge_pending = [self.badged; 2];
+                if self.swipeable {
+                    self.scrollable = false;
+                    self.selected = [0, 2];
+                    self.requests = [0, 0];
+                }
             }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
@@ -200,8 +240,40 @@ impl TabsDemo {
                 }
             }
             Input { .. } => {}
+            PageSwipe { list, input } if self.swipeable && list < LISTS.len() => {
+                let options = self.options(list);
+                let tabs = (0..self.count()).map(|index| (TAB_IDS[list][index], index == LOCKED));
+                let selected = TAB_IDS[list][self.selected[list]];
+                if let Some(id) = self.swipes[list].apply(input, selected, options.direction, tabs)
+                {
+                    let index = TAB_IDS[list]
+                        .iter()
+                        .position(|candidate| *candidate == id)
+                        .expect("the swipe uses a Gallery tab ID");
+                    self.update(Select { list, index }, queue);
+                }
+            }
+            PageSwipe { .. } => {}
+            PagePan { list, drag } if self.swipeable && list < LISTS.len() => {
+                if let Some(queue) = queue {
+                    self.pan_page(list, drag, queue);
+                }
+            }
+            PagePan { .. } => {}
             OpenMessage => self.opened += 1,
         }
+    }
+
+    fn pan_page(&mut self, list: usize, drag: VerticalDrag, queue: &Queue<Message>) {
+        let start = &mut self.vertical_start[list];
+        let current = self.vertical_position;
+        let y = match drag {
+            VerticalDrag::Move { delta_y } => *start.get_or_insert(current) - delta_y,
+            VerticalDrag::End { delta_y, .. } => start.take().unwrap_or(current) - delta_y,
+            VerticalDrag::Cancel => start.take().unwrap_or(current),
+            _ => return,
+        };
+        queue.scroll_to(PAGE_VIEWPORT, ScrollTarget::Offset { x: 0., y });
     }
 
     fn options(&self, list: usize) -> TabBarOptions<'static> {
@@ -244,11 +316,23 @@ impl TabsDemo {
         };
         let mut result = AnimationUpdate::default();
         if self.visible {
+            if let Some(page) = frame
+                .dom
+                .by_id(PAGE_VIEWPORT)
+                .and_then(|id| frame.dom.get(id).ok())
+            {
+                self.vertical_position = page.style().scroll_y;
+            }
             for list in 0..LISTS.len() {
                 let options = self.options(list);
                 let update = self.motions[list].advance(options, frame, queue);
                 result.rebuild |= update.rebuild;
                 result.request_next |= update.request_next;
+                if self.swipeable {
+                    let page = self.swipes[list].advance(frame, TAB_IDS[list][self.selected[list]]);
+                    result.rebuild |= page.rebuild;
+                    result.request_next |= page.request_next;
+                }
             }
         }
         result
@@ -278,6 +362,10 @@ impl TabsDemo {
 
     pub(crate) fn show_badges_button(theme: &Theme) -> View<Message> {
         Self::launch_button(theme, SHOW_BADGES, "通知頁籤", TabsDemoEvent::ShowBadges)
+    }
+
+    pub(crate) fn show_swipe_button(theme: &Theme) -> View<Message> {
+        Self::launch_button(theme, SHOW_SWIPE, "滑動頁籤", TabsDemoEvent::ShowSwipe)
     }
 
     fn launch_button(theme: &Theme, id: &str, label: &str, event: TabsDemoEvent) -> View<Message> {
@@ -312,7 +400,13 @@ impl TabsDemo {
         let controls = control_row(vec![
             theme
                 .tonal_button(BACK, "返回", event(Back))
-                .restore_focus_on_removal(if self.badged { SHOW_BADGES } else { SHOW })
+                .restore_focus_on_removal(if self.swipeable {
+                    SHOW_SWIPE
+                } else if self.badged {
+                    SHOW_BADGES
+                } else {
+                    SHOW
+                })
                 .accessible_activation(),
             toggle("tabs-demo-theme", "深色", dark, Message::Theme),
             toggle("tabs-demo-rtl", "右起", self.rtl, event(ToggleDirection)),
@@ -344,7 +438,7 @@ impl TabsDemo {
         column.max_width = Length::Px(720.);
         let content = View::new(
             Node::new(Role::Group, "工作區")
-                .id("tabs-demo-preview")
+                .id(PAGE_VIEWPORT)
                 .styled(column),
         )
         .accessibility_scroll_pages()
@@ -412,15 +506,69 @@ impl TabsDemo {
 
     fn panel(&self, theme: &Theme, list: usize) -> View<Message> {
         let index = self.selected[list];
+        let id = PANEL_IDS[list][index];
+        let tab_id = TAB_IDS[list][index];
+        let entry = if list == 0 {
+            TabPanelEntry::Panel
+        } else {
+            TabPanelEntry::Contents
+        };
+        let content = self.panel_content(theme, list, index, false);
+        if self.swipeable && self.options(list).layout == TabBarLayout::Fixed {
+            theme
+                .swipeable_tab_panel(
+                    SwipeableTabPanelOptions {
+                        id,
+                        tablist_id: LISTS[list],
+                        tab_id,
+                        entry,
+                        focus_fallback: None,
+                    },
+                    &self.swipes[list],
+                    content,
+                    |preview| {
+                        let index = TAB_IDS[list]
+                            .iter()
+                            .position(|id| *id == preview)
+                            .expect("the swipe preview uses a Gallery tab ID");
+                        self.panel_content(theme, list, index, true)
+                    },
+                    move |input| Message::TabsDemo(TabsDemoEvent::PageSwipe { list, input }),
+                )
+                .on_vertical_drag(self.vertical_sessions[list].clone(), move |drag| {
+                    Message::TabsDemo(TabsDemoEvent::PagePan { list, drag })
+                })
+        } else {
+            theme.tab_panel(id, LISTS[list], tab_id, entry, content)
+        }
+    }
+
+    fn panel_content(
+        &self,
+        theme: &Theme,
+        list: usize,
+        index: usize,
+        preview: bool,
+    ) -> View<Message> {
         let panel_id = PANEL_IDS[list][index];
-        let body_style = Style::column()
+        let background = if !self.swipeable {
+            theme.colors.surface_container_low
+        } else if index == 0 {
+            theme.colors.primary_container
+        } else {
+            theme.colors.tertiary_container
+        };
+        let mut body_style = Style::column()
             .width(Length::Percent(1.))
             .padding(12.)
             .gap(8.)
             .align(Align::Start)
-            .background(theme.colors.surface_container_low);
+            .background(background);
+        if self.swipeable {
+            body_style.min_height = 100.;
+        }
         let mut body = Vec::with_capacity(2);
-        if list != 0 {
+        if list != 0 && !preview {
             body.push(
                 theme
                     .tonal_button(
@@ -431,18 +579,13 @@ impl TabsDemo {
                     .accessible_activation(),
             );
         }
-        body.push(theme.text(&format!("{panel_id}-text"), BODY[list][index]));
-        theme.tab_panel(
-            panel_id,
-            LISTS[list],
-            TAB_IDS[list][index],
-            if list == 0 {
-                TabPanelEntry::Panel
-            } else {
-                TabPanelEntry::Contents
-            },
-            View::new(Node::new(Role::Group, "").styled(body_style)).children(body),
-        )
+        let text_id = if preview {
+            format!("{panel_id}-preview-text")
+        } else {
+            format!("{panel_id}-text")
+        };
+        body.push(theme.text(&text_id, BODY[list][index]));
+        View::new(Node::new(Role::Group, "").styled(body_style)).children(body)
     }
 
     #[cfg(target_arch = "wasm32")]
@@ -450,6 +593,9 @@ impl TabsDemo {
         serde_json::json!({
             "visible": self.visible,
             "badged": self.badged,
+            "swipeable": self.swipeable,
+            "swipe_previews": self.swipes.each_ref().map(TabPageSwipe::preview_tab),
+            "swipe_offsets": self.swipes.each_ref().map(TabPageSwipe::offset),
             "badge_pending": self.badge_pending,
             "rtl": self.rtl,
             "text_scale": self.text_scale(),
@@ -470,6 +616,8 @@ impl TabsDemo {
                 "primary": theme.colors.primary,
                 "secondary": theme.colors.secondary,
                 "error": theme.colors.error,
+                "primary_container": theme.colors.primary_container,
+                "tertiary_container": theme.colors.tertiary_container,
             },
         })
     }

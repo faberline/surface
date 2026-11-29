@@ -1604,6 +1604,7 @@ impl Application for Gallery {
                             TextFieldCounterDemo::show_button(&t),
                             MultilineTextFieldDemo::show_button(&t),
                             TextFieldPlaceholderDemo::show_button(&t),
+                            TabsDemo::show_swipe_button(&t),
                         ],
                     ),
                 );
