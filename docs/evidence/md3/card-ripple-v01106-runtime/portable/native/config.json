@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/build-r4/native/SHA256SUMS",
+  "binary_sha256": "6d3ec72ce42c2310742eb95bf9da1989fc960d2af06e1fc5fc8c73f64c9a512a",
+  "source": "/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/surface",
+  "source_commit": "32c2dab4729ae142cae8d998462b7ffe6cb14859",
+  "source_files": 726,
+  "source_tree": "6f90f8e4237e443173ef2914a780851c26061d80"
+}

@@ -1,0 +1,459 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 7b925ee255016a4928f623c368f2f2fdba8b4d41..9cc4e85dbd4d7965d6329bdb6ce6f7d60462948d 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3920,7 +3920,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3950,7 +3950,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3962,7 +3962,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4476,7 +4476,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5452,7 +5452,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.105"
++version = "0.1.106"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 883394973b4f082e3c2cb55c073fb72c4a70f526..2d1abba72bf4d62abed57244789c15c8a8f5541f 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.105"
++version = "0.1.106"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/card.rs b/crates/surface-material/src/card.rs
+index 34c7718931717109b804bae8fae86628d183f167..6d79f3d919a28ba77291a8e5f41b4a7a32508409 100644
+--- a/crates/surface-material/src/card.rs
++++ b/crates/surface-material/src/card.rs
+@@ -134,11 +134,13 @@ impl Theme {
+             .focus_color(Color::TRANSPARENT)
+             .box_shadows(self.elevation(card_elevation(options.kind, state)));
+         if actionable && !options.disabled && state == CardInteraction::Rest {
+-            node = node.interaction_box_shadows(
+-                Some(self.elevation(card_elevation(options.kind, CardInteraction::Hovered))),
+-                None,
+-                None,
+-            );
++            node = node
++                .press_ripple_to(format!("{id}-state"))
++                .interaction_box_shadows(
++                    Some(self.elevation(card_elevation(options.kind, CardInteraction::Hovered))),
++                    None,
++                    None,
++                );
+         }
+         if let Some(value) = selected {
+             node = node.checked(value);
+diff --git a/crates/surface-material/tests/cards.rs b/crates/surface-material/tests/cards.rs
+index 0d5ac838022eb94cef1ffd6109b97a767836cc7c..4a4dae0429af9d252218fbb0dfded0e664d6e26f 100644
+--- a/crates/surface-material/tests/cards.rs
++++ b/crates/surface-material/tests/cards.rs
+@@ -1,5 +1,6 @@
+ use surface::{
+-    Color, DisplayList, Length, MicroDom, Node, NodeId, PaintOp, Rect, Role, Style, TextMeasurer,
++    Color, DisplayList, ExtendedPaintOp, Length, MicroDom, Node, NodeId, PaintOp, Rect, Role,
++    Style, TextMeasurer,
+ };
+ use surface_app::{AccessibilityActivationResult, Application, Event, Runtime, View};
+ use surface_material::{
+@@ -345,6 +346,109 @@ fn material_card_states_use_distinct_levels_and_layers_in_both_palettes() {
+     }
+ }
+ 
++#[test]
++fn actionable_rest_cards_route_a_bounded_ripple_to_their_own_state_layer() {
++    for dark in [false, true] {
++        for kind in KINDS {
++            let mut r = runtime(dark, move |t| {
++                t.page([t.material_action_card(
++                    material_options(kind),
++                    content(),
++                    CardAction::Press(()),
++                )])
++            });
++            r.set_time(0.);
++            r.render_extended(400., 550., &mut Metrics).unwrap();
++            let owner = by_id(r.dom(), "material");
++            let target = by_id(r.dom(), "material-state");
++            assert_eq!(r.dom().press_ripple_paint_target(owner), Some(target));
++            let area = bounds(&r, "material-state");
++            let ink = r.dom().get(target).unwrap().style().state_layer;
++            r.dispatch(Event::PointerDown {
++                x: area.x + 16.,
++                y: area.y + 20.,
++            })
++            .unwrap();
++            r.render_extended(400., 550., &mut Metrics).unwrap();
++            r.set_time(50.);
++            let paint = r.render_extended(400., 550., &mut Metrics).unwrap();
++            let waves: Vec<_> = paint
++                .ops()
++                .iter()
++                .filter_map(|op| match op {
++                    ExtendedPaintOp::FillPath(path)
++                        if path.color().0 == ink.0
++                            && path.color().1 == ink.1
++                            && path.color().2 == ink.2
++                            && path.color().3 > 0
++                            && path.color().3 <= 31 =>
++                    {
++                        Some(path)
++                    }
++                    _ => None,
++                })
++                .collect();
++            assert_eq!(waves.len(), 1);
++            let wave = waves[0];
++            assert!(wave.rect().width < area.width);
++            assert!(wave.points().iter().all(|point| {
++                point[0] >= area.x
++                    && point[0] <= area.x + area.width
++                    && point[1] >= area.y
++                    && point[1] <= area.y + area.height
++            }));
++            assert!(wave.points().iter().all(|point| {
++                let cx = point[0].clamp(area.x + 12., area.x + area.width - 12.);
++                let cy = point[1].clamp(area.y + 12., area.y + area.height - 12.);
++                (point[0] - cx).hypot(point[1] - cy) <= 12.1
++            }));
++            assert!(!paint.ops().iter().any(|op| matches!(op,
++                ExtendedPaintOp::Legacy(PaintOp::Shape { rect, color, .. } | PaintOp::Quad { rect, color, .. })
++                if *rect == area && *color == wave.color())));
++            r.cancel_pointer().unwrap();
++            r.set_reduced_motion(true);
++            r.dispatch(Event::PointerDown {
++                x: area.x + 16.,
++                y: area.y + 20.,
++            })
++            .unwrap();
++            let reduced = r.render_extended(400., 550., &mut Metrics).unwrap();
++            assert!(reduced.ops().iter().any(|op| matches!(op,
++                ExtendedPaintOp::Legacy(PaintOp::Shape { rect, color, .. } | PaintOp::Quad { rect, color, .. })
++                if *rect == area && color.0 == ink.0 && color.1 == ink.1 && color.2 == ink.2 && color.3 == 31)));
++            assert!(!reduced.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path)
++                if path.color().0 == ink.0 && path.color().1 == ink.1 && path.color().2 == ink.2 && path.color().3 > 0 && path.color().3 <= 31)));
++        }
++    }
++}
++
++#[test]
++fn passive_disabled_and_controlled_cards_do_not_offer_the_rest_ripple() {
++    for (passive, disabled, interaction) in [
++        (true, false, CardInteraction::Rest),
++        (false, true, CardInteraction::Rest),
++        (false, false, CardInteraction::Pressed),
++        (false, false, CardInteraction::Dragged),
++    ] {
++        let mut r = runtime(false, move |t| {
++            let options = MaterialCardOptions {
++                disabled,
++                interaction,
++                ..material_options(CardKind::Filled)
++            };
++            let card = if passive {
++                t.material_card(options, content(), Vec::<View<()>>::new())
++            } else {
++                t.material_action_card(options, content(), CardAction::Press(()))
++            };
++            t.page([card])
++        });
++        r.render_extended(400., 550., &mut Metrics).unwrap();
++        let owner = by_id(r.dom(), "material");
++        assert_eq!(r.dom().press_ripple_paint_target(owner), None);
++    }
++}
++
+ #[derive(Clone, Copy)]
+ enum CardMessage {
+     Select,
+diff --git a/docs/material.md b/docs/material.md
+index 4d67399aee231e6dbdab2b8c8a133097556ee7fd..f55534084d990606d485de8c6e0fd9e83445f345 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -1609,8 +1609,10 @@ Set `restore_focus_to` for a control that can take focus if the card
+ or an action becomes unavailable.
+ 
+ An actionable card in `CardInteraction::Rest` uses live hover, press
+-and focus feedback. A caller can set `CardInteraction::Dragged` during
+-captured drag. The Gallery moves a card between two slots. The Move
++and focus feedback. A pointer press starts a ripple inside its rounded
++surface. Reduced Motion uses a static pressed layer. A caller can set
++`CardInteraction::Dragged` during captured drag. The Gallery moves a card
++between two slots. The Move
+ button performs the same operation with a click or the keyboard.
+ Cancelling a drag restores the original position.
+ 
+@@ -1618,6 +1620,7 @@ In Material Gallery, choose 色彩, then 卡片. Switch among all three
+ variants and try the whole-card action, selection and reorder.
+ 
+ [Material 3 card guidelines](https://m3.material.io/components/cards/guidelines) ·
++[Pinned Material Android card styles](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/lib/java/com/google/android/material/card/res/values/styles.xml) ·
+ [Official Compose card guide](https://developer.android.com/develop/ui/compose/components/card)
+ 
+ ## Carousels
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index 413afa6f4569ccfe6453b09ad75b12e22c0cc1df..3c9fe663ea133d340ffdd2f1bb5209cfdd81f692 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -207,7 +207,7 @@ pub const STEPS: &[&str] = &[
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
+     "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416", "M417", "M418",
+-    "M419", "M420",
++    "M419", "M420", "M421", "M422",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -377,7 +377,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_badge::run_app_bar_badges(env, chrome, &url).await?;
+     material_tabs::run_label_fitting(env, chrome, &url).await?;
+     material_snackbar::run_keyboard_feedback(env, chrome, &url).await?;
+-    material_checkbox::run_error_variants(env, chrome, &url).await
++    material_checkbox::run_error_variants(env, chrome, &url).await?;
++    material_card::run_ripple(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -674,6 +675,7 @@ mod tests {
+                 super::material_tabs::LABEL_FITTING_STEPS.as_slice(),
+                 super::material_snackbar::KEYBOARD_STEPS.as_slice(),
+                 super::material_checkbox::ERROR_VARIANT_STEPS.as_slice(),
++                super::material_card::RIPPLE_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_card.rs b/e2e/src/material_card.rs
+index 83f147954c25b3c6949cba5df9c8b9f51c1cc8cd..3be28194541ea6b1391494595c10cacc406e12f0 100644
+--- a/e2e/src/material_card.rs
++++ b/e2e/src/material_card.rs
+@@ -788,3 +788,128 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     }
+     result
+ }
++
++pub(super) const RIPPLE_STEPS: [&str; 2] = ["M421", "M422"];
++
++async fn card_clock(tab: &Tab, elapsed: u32) -> Result<()> {
++    tab.eval(&format!("window.cardRippleTime = {elapsed}"))
++        .await?;
++    tab.settle().await
++}
++
++async fn card_press(tab: &Tab, x: f64, y: f64) -> Result<()> {
++    let canvas = tab.canvas_box().await?;
++    tab.mouse_move(canvas[0] + x, canvas[1] + y).await?;
++    tab.settle().await?;
++    tab.mouse_down().await?;
++    tab.wait_for(&format!(
++        "JSON.parse(window.gallery.export_dom()).interaction.pressed === {}",
++        js(PRIMARY)
++    ))
++    .await?;
++    tab.settle().await
++}
++
++async fn card_ripple_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
++    variant(tab, "filled").await?;
++    if compact {
++        select(tab, "card-direction", "d.rtl").await?;
++        select(tab, "card-large-text", "d.text_scale === 2").await?;
++        click(tab, "card-theme").await?;
++        until(tab, "s.dark").await?;
++        resize(tab, 320, 960).await?;
++    }
++    super::material_list_corners::reduced_motion(tab, compact).await?;
++    let card = reveal(tab, PRIMARY).await?;
++    let [x, y, w, h] = card;
++    let near = [x + 8., y + h / 2.];
++    let far = [x + w - 8., y + h / 2.];
++    let corner = [x + 1., y + 1.];
++    let label = if compact {
++        "compact-dark-rtl-200"
++    } else {
++        "wide-light"
++    };
++    tab.mouse_move(1., 1.).await?;
++    tab.settle().await?;
++    let baseline = Image::capture(env, tab, &format!("ripple-{label}-baseline")).await?;
++    let before = [
++        baseline.pixel(near[0], near[1])?,
++        baseline.pixel(far[0], far[1])?,
++        baseline.pixel(corner[0], corner[1])?,
++    ];
++    let activations = cards(tab).await?["activations"]
++        .as_u64()
++        .context("card activation count")?;
++    tab.eval("(() => { const start = Math.ceil(performance.now()); window.cardRippleTime = 0; Object.defineProperty(performance, 'now', {configurable:true,value:() => start + window.cardRippleTime}); })()").await?;
++    card_press(tab, near[0], near[1]).await?;
++    card_clock(tab, if compact { 0 } else { 46 }).await?;
++    let early = Image::capture(env, tab, &format!("ripple-{label}-early")).await?;
++    let early_pixels = [
++        early.pixel(near[0], near[1])?,
++        early.pixel(far[0], far[1])?,
++        early.pixel(corner[0], corner[1])?,
++    ];
++    card_clock(tab, 300).await?;
++    let held = Image::capture(env, tab, &format!("ripple-{label}-held")).await?;
++    let held_pixels = [
++        held.pixel(near[0], near[1])?,
++        held.pixel(far[0], far[1])?,
++        held.pixel(corner[0], corner[1])?,
++    ];
++    check!(
++        distance(early_pixels[0], before[0]) >= 5 && distance(held_pixels[1], before[1]) >= 5,
++        "pressed card paints both sampled areas"
++    );
++    check!(
++        distance(early_pixels[2], before[2]) <= 4 && distance(held_pixels[2], before[2]) <= 4,
++        "ripple stays inside the rounded corner"
++    );
++    if compact {
++        check!(
++            distance(early_pixels[1], before[1]) >= 5 && early_pixels == held_pixels,
++            "Reduce Motion keeps an immediate static press"
++        );
++    } else {
++        check!(
++            distance(early_pixels[1], before[1]) <= 4
++                && distance(early_pixels[1], held_pixels[1]) >= 5,
++            "off-center ripple reaches the far area only as it expands"
++        );
++    }
++    check_eq!(
++        cards(tab).await?["activations"],
++        json!(activations),
++        "held press does not activate"
++    );
++    tab.mouse_up().await?;
++    ready(tab, &format!("d.activations === {}", activations + 1)).await?;
++    tab.eval("delete performance.now").await?;
++    Ok(
++        json!({"profile":label,"card":card,"canvas":tab.canvas_box().await?,"dpr":tab.eval("devicePixelRatio").await?,
++        "near":near,"far":far,"corner":corner,"baseline":before,"early":early_pixels,"held":held_pixels,
++        "early_ms":if compact {0} else {46},"held_ms":300,"reduced_motion":compact,"activations_before":activations,"activations_after":activations+1,
++        "images":[format!("material-card-ripple-{label}-baseline.png"),format!("material-card-ripple-{label}-early.png"),format!("material-card-ripple-{label}-held.png")]}),
++    )
++}
++
++pub(super) async fn run_ripple(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 804, 2.).await?;
++    tab.goto(url).await?;
++    open_gallery(&tab).await?;
++    step(
++        RIPPLE_STEPS[0],
++        "off-center card press expands within the rounded surface",
++    );
++    let wide = card_ripple_profile(env, &tab, false).await?;
++    tab.goto(url).await?;
++    open_gallery(&tab).await?;
++    step(
++        RIPPLE_STEPS[1],
++        "compact dark card uses a static reduced-motion press",
++    );
++    let compact = card_ripple_profile(env, &tab, true).await?;
++    let errors = tab.errors();
++    check!(errors.is_empty(), "card ripple page errors: {errors:?}");
++    env.write_json("browser-material-card-ripple.json", &json!({"browser":chrome.version,"steps":RIPPLE_STEPS,"wide":wide,"compact":compact,"errors":errors}))
++}

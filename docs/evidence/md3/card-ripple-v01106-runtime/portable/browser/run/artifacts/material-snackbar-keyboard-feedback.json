@@ -1,0 +1,48 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M417",
+    "M418"
+  ],
+  "first": "gallery-snackbar-1",
+  "second": "gallery-snackbar-2",
+  "outside_escape_kept_open": true,
+  "action_escape": true,
+  "close_escape": true,
+  "focus_restored": "snackbar-show-undo",
+  "passive_message": "變更已儲存",
+  "inline_after_expiry": "變更已儲存",
+  "inline_before_bounds": [
+    52.0,
+    700.0,
+    856.0,
+    24.0
+  ],
+  "inline_after_bounds": [
+    52.0,
+    700.0,
+    856.0,
+    24.0
+  ],
+  "canvas": [
+    0.0,
+    44.0,
+    960.0,
+    760.0
+  ],
+  "dpr": 2,
+  "state": {
+    "acted": 0,
+    "dismissed": 2,
+    "expired": 1,
+    "id": null,
+    "motion_progress": 0.0,
+    "pending": 0,
+    "presented_id": null,
+    "rtl": false,
+    "text_scale": 1.0,
+    "view_id": null,
+    "visible": null
+  },
+  "errors": []
+}

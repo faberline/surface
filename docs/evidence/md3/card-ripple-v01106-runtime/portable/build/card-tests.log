@@ -1,0 +1,24 @@
+   Compiling surface v0.1.106 (/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/surface/crates/surface)
+   Compiling surface-app v0.1.106 (/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/surface/crates/surface-app)
+   Compiling surface-wgpu v0.1.106 (/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/surface/crates/surface-wgpu)
+   Compiling surface-material v0.1.106 (/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/surface/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 8.21s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/cards.rs (/tmp/cargo-target/surface-surface-md3-v01106-card-ripple.2b9g8Wci-surface/build/debug/deps/cards-7742c2b4005de556)
+
+running 11 tests
+test existing_cards_are_unchanged ... ok
+test disabled_action_card_sends_nothing ... ok
+test card_with_is_a_group_named_by_the_caller ... ok
+test action_card_is_a_button_and_sends_the_message ... ok
+test kinds_are_different_surfaces ... ok
+test passive_card_wraps_large_rtl_content_and_keeps_distinct_tab_stops ... ok
+test kinds_use_the_m3_container_tokens ... ok
+test material_toggle_has_one_accessible_action_and_keeps_live_feedback_above_content ... ok
+test passive_disabled_and_controlled_cards_do_not_offer_the_rest_ripple ... ok
+test actionable_rest_cards_route_a_bounded_ripple_to_their_own_state_layer ... ok
+test material_card_states_use_distinct_levels_and_layers_in_both_palettes ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

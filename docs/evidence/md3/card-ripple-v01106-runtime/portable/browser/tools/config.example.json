@@ -1,0 +1,15 @@
+{
+  "source": "/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/surface",
+  "source_commit": "3f0be2187f53845474ce05103703bcb9425f56ed",
+  "source_tree": "e6af9bdd419069977ca5a6fa84751f58e102a69e",
+  "source_manifest": "/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/source-q106-r3.sha256",
+  "source_sha256": "3ec234e65009d01a48dec32ba41a02286e32c462936a5abe7fcfc08ad995e7c0",
+  "source_files": 726,
+  "build_root": "REPLACE_WITH_BUILD_ROOT",
+  "build_manifest": "REPLACE_WITH_STOCK_SHA256SUMS",
+  "build_sha256": "REPLACE_WITH_BUILD_MANIFEST_SHA256",
+  "build_files": 0,
+  "runner": "REPLACE_WITH_STOCK_E2E_BINARY",
+  "runner_sha256": "REPLACE_WITH_RUNNER_SHA256",
+  "web_root": "REPLACE_WITH_STOCK_WEB_RELEASE_ROOT"
+}

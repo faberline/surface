@@ -1,0 +1,470 @@
+{
+  "source_manifest_sha256": "033a664471ed8b8ace146c7621882a04620dc3c269d1841fed763442fff6e38b",
+  "gallery_sha256": "ef3d6546878cc878d5e0acaa0ff3059f08c9a5108928b018c7059a79cbc2f610",
+  "cli_sha256": "0474c4222167bfb8a02ea1bb1f1d6fd4e487f614cd295a9d70a1ad805be3a252",
+  "headless_renderer": "WGPU native macOS",
+  "scope": "Settled Reduce Motion screenshots and keyboard; held ripple uses Browser evidence.",
+  "desktop": {
+    "captures": {
+      "light-elevated": {
+        "file": "light-elevated.png",
+        "sha256": "1cde0334028d5cde291b2f4be3c9664463a686e93453acad3d4e3fbac8a59f6f",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "onscreen_windows": 0,
+        "card_bounds": {
+          "x": 208.0,
+          "y": 306.0,
+          "width": 544.0,
+          "height": 148.0
+        },
+        "surface_rgb": [
+          253,
+          247,
+          255
+        ],
+        "face_rgb": [
+          248,
+          242,
+          250
+        ],
+        "edge_rgb": [
+          248,
+          242,
+          250
+        ],
+        "shadow_rgb": [
+          [
+            207,
+            203,
+            209
+          ],
+          [
+            236,
+            230,
+            238
+          ],
+          [
+            247,
+            241,
+            249
+          ],
+          [
+            252,
+            246,
+            254
+          ]
+        ]
+      },
+      "light-filled": {
+        "file": "light-filled.png",
+        "sha256": "ae3f7dd264c70df620e3b385874f16083a814466e1d671be1b3053cbb816f375",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "onscreen_windows": 0,
+        "card_bounds": {
+          "x": 208.0,
+          "y": 306.0,
+          "width": 544.0,
+          "height": 148.0
+        },
+        "surface_rgb": [
+          253,
+          247,
+          255
+        ],
+        "face_rgb": [
+          230,
+          224,
+          233
+        ],
+        "edge_rgb": [
+          230,
+          224,
+          233
+        ],
+        "shadow_rgb": [
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            253,
+            247,
+            255
+          ]
+        ]
+      },
+      "light-outlined": {
+        "file": "light-outlined.png",
+        "sha256": "ad5239b60e692b2339f1c9110d177428d54af63e9e81a3fe68b9a3e91b3eae5a",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "onscreen_windows": 0,
+        "card_bounds": {
+          "x": 208.0,
+          "y": 306.0,
+          "width": 544.0,
+          "height": 148.0
+        },
+        "surface_rgb": [
+          253,
+          247,
+          255
+        ],
+        "face_rgb": [
+          253,
+          247,
+          255
+        ],
+        "edge_rgb": [
+          202,
+          196,
+          207
+        ],
+        "shadow_rgb": [
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            253,
+            247,
+            255
+          ]
+        ]
+      },
+      "dark-elevated": {
+        "file": "dark-elevated.png",
+        "sha256": "554ce6be465763bb1f662a8c10f54aebe0d5bf0fdaec7e952bb29080d832489a",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "onscreen_windows": 0,
+        "card_bounds": {
+          "x": 208.0,
+          "y": 306.0,
+          "width": 544.0,
+          "height": 148.0
+        },
+        "surface_rgb": [
+          20,
+          18,
+          24
+        ],
+        "face_rgb": [
+          29,
+          27,
+          32
+        ],
+        "edge_rgb": [
+          29,
+          27,
+          32
+        ],
+        "shadow_rgb": [
+          [
+            16,
+            14,
+            20
+          ],
+          [
+            19,
+            17,
+            23
+          ],
+          [
+            20,
+            18,
+            23
+          ],
+          [
+            20,
+            18,
+            24
+          ]
+        ]
+      },
+      "dark-filled": {
+        "file": "dark-filled.png",
+        "sha256": "c140cf2e102a17158fd8223e7d71c3a175ebcd33fa5ede8460b5d7457382a5d3",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "onscreen_windows": 0,
+        "card_bounds": {
+          "x": 208.0,
+          "y": 306.0,
+          "width": 544.0,
+          "height": 148.0
+        },
+        "surface_rgb": [
+          20,
+          18,
+          24
+        ],
+        "face_rgb": [
+          54,
+          52,
+          58
+        ],
+        "edge_rgb": [
+          54,
+          52,
+          58
+        ],
+        "shadow_rgb": [
+          [
+            20,
+            18,
+            24
+          ],
+          [
+            20,
+            18,
+            24
+          ],
+          [
+            20,
+            18,
+            24
+          ],
+          [
+            20,
+            18,
+            24
+          ]
+        ]
+      },
+      "dark-outlined": {
+        "file": "dark-outlined.png",
+        "sha256": "da9ec612af393e30d9a93001420337a205e5bacb4ec57e58b36e1c3916ec9ac8",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "onscreen_windows": 0,
+        "card_bounds": {
+          "x": 208.0,
+          "y": 306.0,
+          "width": 544.0,
+          "height": 148.0
+        },
+        "surface_rgb": [
+          20,
+          18,
+          24
+        ],
+        "face_rgb": [
+          20,
+          18,
+          24
+        ],
+        "edge_rgb": [
+          73,
+          69,
+          78
+        ],
+        "shadow_rgb": [
+          [
+            20,
+            18,
+            24
+          ],
+          [
+            20,
+            18,
+            24
+          ],
+          [
+            20,
+            18,
+            24
+          ],
+          [
+            20,
+            18,
+            24
+          ]
+        ]
+      }
+    },
+    "keyboard": {
+      "toggle_checked": [
+        false,
+        true,
+        false
+      ],
+      "move_y_before_and_after": [
+        [
+          122.0,
+          306.0
+        ],
+        [
+          286.0,
+          122.0
+        ],
+        [
+          122.0,
+          306.0
+        ]
+      ],
+      "disabled_activation": [
+        "card-primary",
+        "card-disabled"
+      ],
+      "disabled_tab_cycle": [
+        "card-nested-action",
+        "card-move",
+        "card-demo-back",
+        "card-theme",
+        "card-direction",
+        "card-large-text",
+        "card-elevated",
+        "card-filled",
+        "card-outlined",
+        "card-toggle-mode",
+        "card-disable"
+      ],
+      "nested_tab": [
+        "card-demo-back",
+        "card-theme",
+        "card-direction",
+        "card-large-text",
+        "card-elevated",
+        "card-filled",
+        "card-outlined",
+        "card-toggle-mode",
+        "card-disable",
+        "card-nested-action"
+      ],
+      "toggle_tab": [
+        "card-disable",
+        "card-nested-action",
+        "card-move",
+        "card-primary"
+      ],
+      "move_tab": [
+        "card-demo-back",
+        "card-theme",
+        "card-direction",
+        "card-large-text",
+        "card-elevated",
+        "card-filled",
+        "card-outlined",
+        "card-toggle-mode",
+        "card-disable",
+        "card-nested-action",
+        "card-move"
+      ],
+      "focus_restored": "card-demo-show"
+    },
+    "primary_title_height": 28.0,
+    "onscreen_windows": 0,
+    "process_reaped": true
+  },
+  "compact": {
+    "title_height": 56.0,
+    "tab_to_primary": [
+      "card-elevated",
+      "card-filled",
+      "card-outlined",
+      "card-toggle-mode",
+      "card-disable",
+      "card-nested-action",
+      "card-move",
+      "card-primary"
+    ],
+    "capture": {
+      "file": "dark-rtl-200.png",
+      "sha256": "41176fc81ddacdf1fdfe23b2fe5930aebffd55e4505c4cbb07b2ff9153a2b344",
+      "format": "png",
+      "width": 320,
+      "height": 800,
+      "scale": 1.0,
+      "transport_parity": true,
+      "onscreen_windows": 0,
+      "card_bounds": {
+        "x": 16.0,
+        "y": 564.0,
+        "width": 288.0,
+        "height": 236.0
+      },
+      "surface_rgb": [
+        20,
+        18,
+        24
+      ],
+      "face_rgb": [
+        29,
+        27,
+        32
+      ],
+      "edge_rgb": [
+        203,
+        194,
+        219
+      ],
+      "shadow_rgb": [
+        [
+          16,
+          14,
+          20
+        ],
+        [
+          19,
+          17,
+          23
+        ],
+        [
+          20,
+          18,
+          23
+        ],
+        [
+          20,
+          18,
+          24
+        ]
+      ]
+    },
+    "onscreen_windows": 0,
+    "process_reaped": true
+  }
+}

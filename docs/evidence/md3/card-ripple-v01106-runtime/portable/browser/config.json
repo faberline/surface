@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/build-r4/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/build-r4",
+  "build_sha256": "b5cbc5eaf33b873fdbe71858c91de1680e6b4668f25d1323d33a33ea1d8c0bd5",
+  "runner": "/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/build-r4/stock/debug/surface-e2e",
+  "runner_sha256": "39754328378fb05bc3dae0661df8a3593789b9d79a4c7d09d7d723699dd47ff2",
+  "source": "/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/surface",
+  "source_commit": "32c2dab4729ae142cae8d998462b7ffe6cb14859",
+  "source_files": 726,
+  "source_manifest": "/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/source-q106-r4.sha256",
+  "source_sha256": "033a664471ed8b8ace146c7621882a04620dc3c269d1841fed763442fff6e38b",
+  "source_tree": "6f90f8e4237e443173ef2914a780851c26061d80",
+  "web_root": "/private/tmp/surface-md3-v01106-card-ripple.2b9g8Wci/build-r4/stock/web/release"
+}
