@@ -1,0 +1,16 @@
+{
+  "base": "6a20ce81b0405fdedc24ff47460b94aeae29ccf9",
+  "branch": "codex/md3-snackbar-motion-v0184",
+  "browser_job_id": 141243408947,
+  "build_job_id": 141243409122,
+  "checkout": "ea11da53f14ab6dcd93a412026879e1b9458e124",
+  "checkout_tree": "5576611b4683602aea281b6f68eb73c6f0bd91d4",
+  "event": "main",
+  "head": "42dc700f9471ba5b9e208901e004882ca20c2fff",
+  "pr_number": 260,
+  "run_attempt": 1,
+  "run_id": 46229984379,
+  "source_files": 718,
+  "source_manifest_sha256": "e164ecccda44735d55214a28433877624f770dc27433d22f066615c4a3bc59b2",
+  "source_tree": "5576611b4683602aea281b6f68eb73c6f0bd91d4"
+}
