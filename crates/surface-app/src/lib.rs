@@ -17,6 +17,7 @@ mod editor_paint;
 mod focus_scroll;
 mod frame_input;
 mod frame_paint;
+mod gesture_input;
 mod grid_navigation;
 mod keys;
 mod motion;
@@ -55,6 +56,7 @@ pub use editor_paint::{TextInputBoundaryMotion, TextInputLabelMotion};
 pub use frame_input::{
     FrameInput, FramePress, FramePressPhase, InputAnimationUpdate, TouchContact,
 };
+pub use gesture_input::{GesturePhase, MagnifyInput, ScrollInput};
 pub use keys::{Key, KeyPress, Modifiers, Shortcut, TextAction};
 pub use motion::{SpatialMotion, ToggleMotion, ToggleSpring};
 #[cfg(feature = "devtools")]
@@ -140,6 +142,7 @@ pub struct View<M> {
     horizontal_touch_scroll: bool,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
+    gestures: gesture_input::Bindings<M>,
     cursor: Option<CursorStyle>,
     drag_bindings: captured_drag::Bindings<M>,
     accessible_activation: bool,
@@ -240,6 +243,7 @@ impl<M> View<M> {
             horizontal_touch_scroll: false,
             vertical_scroll: None,
             horizontal_scroll: None,
+            gestures: gesture_input::Bindings::default(),
             cursor: None,
             drag_bindings: captured_drag::Bindings::default(),
             accessible_activation: false,
@@ -1092,6 +1096,17 @@ impl<M> View<M> {
         self.horizontal_scroll = Some(Rc::new(handler));
         self
     }
+    /// Handle trackpad magnify input over this node. The node needs a stable ID.
+    pub fn on_magnify(mut self, handler: impl Fn(MagnifyInput) -> Option<M> + 'static) -> Self {
+        self.gestures.magnify = Some(Rc::new(handler));
+        self
+    }
+    /// Handle wheel input over this node, including modifier keys. Return
+    /// `None` to use the ordinary scroll route. The node needs a stable ID.
+    pub fn on_scroll_input(mut self, handler: impl Fn(ScrollInput) -> Option<M> + 'static) -> Self {
+        self.gestures.scroll = Some(Rc::new(handler));
+        self
+    }
     /// Pan a named, clipped viewport with a primary touch when it overflows
     /// horizontally. A vertical gesture can scroll the nearest ordinary
     /// outer scroll container. A custom vertical scroll handler reserves
@@ -1494,6 +1509,7 @@ struct Binding<M> {
     horizontal_touch_scroll: bool,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
+    gestures: gesture_input::Bindings<M>,
     cursor: Option<CursorStyle>,
     drag_bindings: captured_drag::Bindings<M>,
     accessible_activation: bool,
@@ -1575,6 +1591,8 @@ pub struct Runtime<A: Application> {
     touch_cancelled: bool,
     scroll: BTreeMap<String, (f32, f32)>,
     scroll_state: scroll_control::State,
+    has_scroll_input_handler: bool,
+    magnify_burst: Option<gesture_input::MagnifyBurst>,
     editors: BTreeMap<String, TextEditor>,
     text_geometry: BTreeMap<String, editing_runtime::EditingGeometry>,
     editor_motion: editor_paint::EditorMotions,
@@ -1626,6 +1644,8 @@ impl<A: Application> Runtime<A> {
             touch_cancelled: false,
             scroll: BTreeMap::new(),
             scroll_state: scroll_control::State::default(),
+            has_scroll_input_handler: false,
+            magnify_burst: None,
             editors: BTreeMap::new(),
             text_geometry: BTreeMap::new(),
             editor_motion: editor_paint::EditorMotions::default(),
@@ -1728,6 +1748,7 @@ impl<A: Application> Runtime<A> {
 
     /// Cancel a pointer sequence without invoking a destination or dismissal.
     pub fn cancel_pointer(&mut self) -> Result<bool, AppError> {
+        self.magnify_burst = None;
         let rollback = self.cancel_touch_scroll();
         let touch_changed = self.cancel_touch_contact();
         let changed = self.cancel_press_ripple()
@@ -1765,6 +1786,7 @@ impl<A: Application> Runtime<A> {
     pub fn pointer_geometry_changed(&mut self) -> Result<bool, AppError> {
         self.pointer_geometry_current = false;
         self.discard_wheel_burst();
+        self.magnify_burst = None;
         let ripple_changed = self.cancel_press_ripple();
         let pointer_changed = self.pointer_position.take().is_some();
         let cancelled = if self.touch.is_some()
@@ -1895,6 +1917,7 @@ impl<A: Application> Runtime<A> {
         prepared: Option<PreparedView<A::Message>>,
     ) -> Result<(), AppError> {
         self.discard_wheel_burst();
+        self.magnify_burst = None;
         if !self.app.observes_frame_input() {
             self.press_observation.clear_application();
         }
@@ -1956,6 +1979,7 @@ impl<A: Application> Runtime<A> {
                 || view.horizontal_touch_scroll
                 || view.vertical_scroll.is_some()
                 || view.horizontal_scroll.is_some()
+                || !view.gestures.is_empty()
                 || view.slider_pair.is_some()
                 || view.accessible_scroll
                 || view.accessible_scroll_pages
@@ -2043,6 +2067,7 @@ impl<A: Application> Runtime<A> {
                     horizontal_touch_scroll: view.horizontal_touch_scroll,
                     vertical_scroll: view.vertical_scroll,
                     horizontal_scroll: view.horizontal_scroll,
+                    gestures: view.gestures,
                     cursor: view.cursor,
                     drag_bindings: view.drag_bindings,
                     accessible_activation: view.accessible_activation,
@@ -2117,6 +2142,10 @@ impl<A: Application> Runtime<A> {
             .and_then(|id| self.dom.get(id).ok())
             .map(Node::role);
         self.dom = prepared.dom;
+        self.has_scroll_input_handler = prepared
+            .bindings
+            .values()
+            .any(|binding| binding.gestures.scroll.is_some());
         self.bindings = prepared.bindings;
         self.paint_bindings = prepared.paint_bindings;
         self.reconcile_editors();
@@ -2196,6 +2225,7 @@ impl<A: Application> Runtime<A> {
         self.set_viewport(width, height)?;
         if width.is_finite() && height.is_finite() && width > 0. && height > 0. {
             self.replay_wheel_burst(width, height, measurer)?;
+            self.replay_magnify_burst(width, height, measurer)?;
             self.animate_application()?;
         }
         let text_scale = self.app.text_scale();
@@ -2922,7 +2952,11 @@ impl<A: Application> Runtime<A> {
                 y,
                 delta_x,
                 delta_y,
-            } => self.dispatch_wheel((x, y), (delta_x, delta_y)),
+            } => self.dispatch_wheel(ScrollInput {
+                position: (x, y),
+                delta: (delta_x, delta_y),
+                modifiers: Modifiers::default(),
+            }),
         }
     }
 }

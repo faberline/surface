@@ -5,8 +5,24 @@ use wgpu::util::DeviceExt;
 
 use super::{corner_array, RasterSpace};
 
-const CACHE_ENTRIES: usize = 64;
-const CACHE_BYTES: usize = 8 * 1024 * 1024;
+/// Limits for raster textures retained between frames.
+/// An image that exceeds the limit can still be reused within its frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RasterCacheLimits {
+    /// Maximum number of textures to retain.
+    pub entries: usize,
+    /// Maximum combined source pixel bytes to retain.
+    pub bytes: usize,
+}
+
+impl Default for RasterCacheLimits {
+    fn default() -> Self {
+        Self {
+            entries: 64,
+            bytes: 8 * 1024 * 1024,
+        }
+    }
+}
 
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
@@ -52,7 +68,7 @@ impl Instance {
 pub(super) struct Frame {
     instances: Vec<Instance>,
     textures: Vec<wgpu::BindGroup>,
-    oversized: Vec<CachedTexture>,
+    transient: Vec<CachedTexture>,
 }
 
 impl Frame {
@@ -79,19 +95,19 @@ impl Frame {
         queue: &wgpu::Queue,
         image: &RasterImage,
     ) -> wgpu::BindGroup {
-        if image.rgba8().len() <= CACHE_BYTES {
+        if pipeline.limits.entries > 0 && image.rgba8().len() <= pipeline.limits.bytes {
             return pipeline.binding(device, queue, image);
         }
         if let Some(entry) = self
-            .oversized
+            .transient
             .iter()
             .find(|entry| entry.image.shares_pixels(image))
         {
             return entry.binding.clone();
         }
-        // Share larger assets during one frame without admitting them to the LRU.
+        // Share uncached assets during one frame.
         let binding = pipeline.upload(device, queue, image);
-        self.oversized.push(CachedTexture {
+        self.transient.push(CachedTexture {
             image: image.clone(),
             binding: binding.clone(),
         });
@@ -134,12 +150,17 @@ pub(super) struct Pipeline {
     render: wgpu::RenderPipeline,
     texture_layout: wgpu::BindGroupLayout,
     source_format: wgpu::TextureFormat,
+    limits: RasterCacheLimits,
     cache: VecDeque<CachedTexture>,
     cached_bytes: usize,
 }
 
 impl Pipeline {
-    pub(super) fn new(device: &wgpu::Device, format: wgpu::TextureFormat) -> Self {
+    pub(super) fn new(
+        device: &wgpu::Device,
+        format: wgpu::TextureFormat,
+        limits: RasterCacheLimits,
+    ) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("Surface raster images"),
             source: wgpu::ShaderSource::Wgsl(include_str!("raster.wgsl").into()),
@@ -199,6 +220,7 @@ impl Pipeline {
             } else {
                 wgpu::TextureFormat::Rgba8Unorm
             },
+            limits,
             cache: VecDeque::new(),
             cached_bytes: 0,
         }
@@ -223,8 +245,10 @@ impl Pipeline {
 
         let binding = self.upload(device, queue, image);
         let bytes = image.rgba8().len();
-        debug_assert!(bytes <= CACHE_BYTES);
-        while self.cache.len() >= CACHE_ENTRIES || self.cached_bytes + bytes > CACHE_BYTES {
+        debug_assert!(self.limits.entries > 0 && bytes <= self.limits.bytes);
+        while self.cache.len() >= self.limits.entries
+            || self.cached_bytes > self.limits.bytes - bytes
+        {
             let entry = self.cache.pop_front().expect("cache exceeds limits");
             self.cached_bytes -= entry.image.rgba8().len();
         }
@@ -299,7 +323,11 @@ mod tests {
                 .await
                 .unwrap();
             eprintln!("GPU evidence: {:?}", adapter.get_info());
-            let mut pipeline = Pipeline::new(&renderer.device, wgpu::TextureFormat::Rgba8Unorm);
+            let limits = RasterCacheLimits::default();
+            assert_eq!(limits.entries, 64);
+            assert_eq!(limits.bytes, 8 * 1024 * 1024);
+            let mut pipeline =
+                Pipeline::new(&renderer.device, wgpu::TextureFormat::Rgba8Unorm, limits);
             let bind = |pipeline: &mut Pipeline, image: &RasterImage| {
                 pipeline.binding(&renderer.device, &renderer.queue, image)
             };
@@ -307,20 +335,20 @@ mod tests {
             let first = RasterImage::new(1, 1, vec![20, 80, 120, 255]).unwrap();
             let first_binding = bind(&mut pipeline, &first);
             assert_eq!(first_binding, bind(&mut pipeline, &first.clone()));
-            for value in 0..CACHE_ENTRIES as u8 {
+            for value in 0..limits.entries as u8 {
                 let image = RasterImage::new(1, 1, vec![value, 0, 0, 255]).unwrap();
                 bind(&mut pipeline, &image);
             }
-            assert_eq!(pipeline.cache.len(), CACHE_ENTRIES);
-            assert_eq!(pipeline.cached_bytes, CACHE_ENTRIES * 4);
+            assert_eq!(pipeline.cache.len(), limits.entries);
+            assert_eq!(pipeline.cached_bytes, limits.entries * 4);
             assert_ne!(first_binding, bind(&mut pipeline, &first));
 
-            let a = RasterImage::new(1024, 1024, vec![0; CACHE_BYTES / 2]).unwrap();
-            let b = RasterImage::new(1024, 1024, vec![255; CACHE_BYTES / 2]).unwrap();
+            let a = RasterImage::new(1024, 1024, vec![0; limits.bytes / 2]).unwrap();
+            let b = RasterImage::new(1024, 1024, vec![255; limits.bytes / 2]).unwrap();
             let a_binding = bind(&mut pipeline, &a);
             let b_binding = bind(&mut pipeline, &b);
             assert_eq!(pipeline.cache.len(), 2);
-            assert_eq!(pipeline.cached_bytes, CACHE_BYTES);
+            assert_eq!(pipeline.cached_bytes, limits.bytes);
             assert_eq!(a_binding, bind(&mut pipeline, &a));
             bind(&mut pipeline, &first);
             // Accessing A made B the least recently used texture.
@@ -338,16 +366,98 @@ mod tests {
                 binding,
                 frame_binding(&mut frame, &mut pipeline, &oversized.clone())
             );
-            assert_eq!(frame.oversized.len(), 1);
+            assert_eq!(frame.transient.len(), 1);
             assert_ne!(
                 binding,
                 frame_binding(&mut Frame::default(), &mut pipeline, &oversized)
             );
             assert_eq!(pipeline.cache.len(), 2);
-            assert_eq!(pipeline.cached_bytes, CACHE_BYTES);
+            assert_eq!(pipeline.cached_bytes, limits.bytes);
+
+            for limits in [
+                RasterCacheLimits {
+                    entries: 0,
+                    ..limits
+                },
+                RasterCacheLimits { bytes: 0, ..limits },
+            ] {
+                let mut pipeline =
+                    Pipeline::new(&renderer.device, wgpu::TextureFormat::Rgba8Unorm, limits);
+                let mut frame = Frame::default();
+                let binding = frame_binding(&mut frame, &mut pipeline, &first);
+                assert_eq!(binding, frame_binding(&mut frame, &mut pipeline, &first));
+                let mut next_frame = Frame::default();
+                assert_ne!(
+                    binding,
+                    frame_binding(&mut next_frame, &mut pipeline, &first)
+                );
+                assert!(pipeline.cache.is_empty());
+                assert_eq!(pipeline.cached_bytes, 0);
+            }
             eprintln!("Raster cache: 64 bindings and 8 MiB cap, oversized binding reused within one frame");
             renderer.queue.submit([]);
             renderer.device.poll(wgpu::Maintain::Wait);
+        });
+    }
+
+    #[test]
+    #[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
+    fn gpu_offscreen_raster_cache_custom_limits_keep_thumbnail_bindings_between_frames() {
+        use surface::{Corners, ExtendedDisplayList, ExtendedPaintOp, Rect};
+
+        const COUNT: u32 = 70;
+        const SIDE: u32 = 320;
+        let viewport = Rect::new(0., 0., COUNT as f32, 1.);
+        let thumbnails = (0..COUNT)
+            .map(|index| {
+                let bytes = [index as u8, 40, 80, 255].repeat((SIDE * SIDE) as usize);
+                let image = RasterImage::new(SIDE, SIDE, bytes).unwrap();
+                let rect = Rect::new(index as f32, 0., 1., 1.);
+                ExtendedPaintOp::Raster(
+                    RasterPaint::new(image, rect, viewport, Corners::default()).unwrap(),
+                )
+            })
+            .collect();
+        let frame = ExtendedDisplayList::new(viewport, thumbnails);
+        let limits = RasterCacheLimits {
+            entries: 128,
+            bytes: 32 * 1024 * 1024,
+        };
+
+        pollster::block_on(async {
+            let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+                backends: wgpu::Backends::PRIMARY,
+                ..Default::default()
+            });
+            let adapter = Renderer::request(&instance, None)
+                .await
+                .expect("native GPU adapter is required");
+            eprintln!("GPU evidence: {:?}", adapter.get_info());
+            let mut renderer = Renderer::new_with_raster_cache_limits(
+                &adapter,
+                wgpu::TextureFormat::Rgba8Unorm,
+                limits,
+            )
+            .await
+            .unwrap();
+
+            let first_frame = renderer.capture_extended(&frame, COUNT, 1, 1.).unwrap();
+            let pipeline = renderer.raster_pipeline.as_ref().unwrap();
+            assert_eq!(pipeline.cache.len(), COUNT as usize);
+            assert_eq!(pipeline.cached_bytes, (COUNT * SIDE * SIDE * 4) as usize);
+            let first_bindings: Vec<_> = pipeline
+                .cache
+                .iter()
+                .map(|entry| entry.binding.clone())
+                .collect();
+
+            let second_frame = renderer.capture_extended(&frame, COUNT, 1, 1.).unwrap();
+            assert_eq!(first_frame, second_frame);
+            let pipeline = renderer.raster_pipeline.as_ref().unwrap();
+            assert_eq!(pipeline.cache.len(), COUNT as usize);
+            for (entry, binding) in pipeline.cache.iter().zip(first_bindings) {
+                assert_eq!(entry.binding, binding, "a texture was uploaded again");
+            }
         });
     }
 }

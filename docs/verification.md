@@ -1,5 +1,73 @@
 # Framework verification
 
+## macOS media viewer
+
+Run the example on a Mac with a Metal adapter. Give it a local movie
+that AVPlayer can play.
+
+```sh
+cap cargo run --locked -p surface-platform --example media_viewer -- /absolute/path/movie.mp4
+```
+
+- Click Play over the video. Check that the video moves beside the media
+  list. Click Pause and check that it stops.
+- Resize the window and change the split width. Scroll the slot partly out
+  of view. Check that the video stays aligned and crops at the scroll edge.
+  Move the window to a display with a different scale factor and repeat.
+  Hide the slot, then show it again.
+- Check zoom input over the slot. Pinch and hold Command while scrolling.
+  Use ordinary scrolling to move the surrounding pane.
+- Package the example in a macOS app bundle with movie document types
+  declared in its Info.plist. In Finder, choose Open With for one movie
+  while the app is closed. Repeat with a different movie while it runs.
+  Drop a movie onto the Dock icon and then onto the window. Check the path
+  and, for the window drop, the point in logical pixels.
+- Check the minimum window size and titlebar. Enter and leave fullscreen
+  with Cmd+Shift+F. Choose a custom menu item and check the app
+  message. Check that Cmd+Q and menu Quit each reach the close hook.
+  Exercise both a veto and an allowed quit. Confirm app cleanup once.
+- Run `sh scripts/check-gpu.sh` on the Mac. The raster tests cover
+  default eviction and reuse of 70 thumbnails with 128 entries and 32 MiB.
+  Use a window capture to check native video. The offscreen capture tests
+  check pixels that Surface renders.
+
+Refs #266, #267, #268, #269, and #270.
+
+### Mac run on 2026-11-29
+
+The test used macOS 27.2.1, Apple M1 Max, Metal, and a 2× display.
+
+- The Surface example showed moving video through a partly transparent
+  playback control. It received the playback click and a Command-wheel event
+  over its video slot.
+- The example handled a split drag, scroll, and slot hide and show. A
+  window resize stopped at the configured minimum of 650 × 360 points.
+- A temporary display mode change took the same window from 2× to 1× and
+  back to 2×. The 920 × 640-point window kept the 718 × 588-point video
+  frame and clip. The captures showed the playback control over moving
+  video at each scale. The display returned to its original mode.
+- Launch Services opened files on launch and while the app was running,
+  including a Unicode path. A pointer drag from Finder delivered a movie
+  at the expected window point (400, 250). A drop on the app's Dock icon
+  opened a second movie. An AppKit test double also delivered two paths in
+  order through the native window at (137, 88).
+- A native menu item changed the sidebar width. Cmd+Q and menu Quit both
+  reached the close hook and honored a veto. After the veto was cleared,
+  menu Quit ran app cleanup once.
+- The View menu opened fullscreen. In a signed test app, two AppKit
+  Cmd+Shift+F events reached the Surface shortcut handler. The window
+  entered fullscreen and then returned to 920 × 640 points.
+- The workspace check passed 1,665 tests, native checks, and WebAssembly
+  checks. The wheel regression test verifies that a declining handler can
+  leave the pointer without losing a queued scroll on the same parent.
+- The GPU script passed all 18 tests on Metal. The two separate GPU
+  text-selection tests also passed.
+
+Finder Open With opened the expected movie in the running app. The
+cold-start run used Launch Services and delivered the file before the
+first window. The physical trackpad pinch did not run. The headless
+tests verified the pinch handler and node-local coordinates.
+
 ## Offscreen capture
 
 `Renderer::capture(list, width, height, scale)` renders a display list into an
