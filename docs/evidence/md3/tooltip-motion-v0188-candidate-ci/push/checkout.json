@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T10:19:45Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "committer": {
+    "date": "2026-11-29T10:19:45Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/1fe803066feeebcdb8fd720b5dd0db5e6063015f",
+  "message": "feat(material): animate plain and rich Tooltips",
+  "node_id": "C_kwDOVhkn5doAKDFmZTgwMzA2NmZlZWViY2RiOGZkNzIwYjVkZDBkYjVlNjA2MzAxNWY",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/87d3d45f5628acffb97d92fa5620c83c1e8c38ac",
+      "sha": "87d3d45f5628acffb97d92fa5620c83c1e8c38ac",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/87d3d45f5628acffb97d92fa5620c83c1e8c38ac"
+    }
+  ],
+  "sha": "1fe803066feeebcdb8fd720b5dd0db5e6063015f",
+  "tree": {
+    "sha": "a018a7f7334d7bf08def1f888a78c1ca1eed4c2c",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/a018a7f7334d7bf08def1f888a78c1ca1eed4c2c"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/1fe803066feeebcdb8fd720b5dd0db5e6063015f",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
