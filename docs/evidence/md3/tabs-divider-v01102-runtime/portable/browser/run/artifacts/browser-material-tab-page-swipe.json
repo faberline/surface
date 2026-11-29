@@ -1,0 +1,185 @@
+{
+  "steps": [
+    "M403",
+    "M404"
+  ],
+  "primary": {
+    "preview": {
+      "bounds": [
+        16.0,
+        204.0,
+        720.0,
+        100.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        800.0
+      ],
+      "points": [
+        [
+          124.0,
+          289.0
+        ],
+        [
+          628.0,
+          289.0
+        ]
+      ],
+      "samples": [
+        [
+          233,
+          221,
+          255
+        ],
+        [
+          255,
+          217,
+          227
+        ]
+      ],
+      "roles": [
+        "primary_container",
+        "tertiary_container"
+      ],
+      "expected": [
+        [
+          233,
+          221,
+          255
+        ],
+        [
+          255,
+          217,
+          227
+        ]
+      ],
+      "screenshot": "material-tab-page-swipe-light-preview.png"
+    },
+    "arrived": {
+      "bounds": [
+        16.0,
+        204.0,
+        720.0,
+        100.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        800.0
+      ],
+      "points": [
+        [
+          124.0,
+          289.0
+        ],
+        [
+          628.0,
+          289.0
+        ]
+      ],
+      "samples": [
+        [
+          255,
+          217,
+          227
+        ],
+        [
+          255,
+          217,
+          227
+        ]
+      ],
+      "roles": [
+        "tertiary_container",
+        "tertiary_container"
+      ],
+      "expected": [
+        [
+          255,
+          217,
+          227
+        ],
+        [
+          255,
+          217,
+          227
+        ]
+      ],
+      "screenshot": "material-tab-page-swipe-light-arrived.png"
+    },
+    "cancelled": true,
+    "end_limit": true,
+    "vertical_pan": {
+      "start_y": 204.0,
+      "end_y": 140.0
+    }
+  },
+  "secondary": {
+    "arrived": {
+      "bounds": [
+        16.0,
+        680.0,
+        288.0,
+        128.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        320.0,
+        960.0
+      ],
+      "points": [
+        [
+          59.199999999999996,
+          793.0
+        ],
+        [
+          260.79999999999995,
+          793.0
+        ]
+      ],
+      "samples": [
+        [
+          77,
+          61,
+          117
+        ],
+        [
+          77,
+          61,
+          117
+        ]
+      ],
+      "roles": [
+        "primary_container",
+        "primary_container"
+      ],
+      "expected": [
+        [
+          77,
+          61,
+          117
+        ],
+        [
+          77,
+          61,
+          117
+        ]
+      ],
+      "screenshot": "material-tab-page-swipe-dark-rtl-200-arrived.png"
+    },
+    "selection": [
+      "tabs-demo-overview",
+      "tabs-demo-all"
+    ],
+    "keyboard_action": true
+  },
+  "browser": "Chrome/158.0.8127.37",
+  "errors": [
+    [],
+    []
+  ]
+}

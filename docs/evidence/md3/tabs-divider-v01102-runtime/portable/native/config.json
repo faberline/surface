@@ -1,0 +1,10 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/build-r6/native/SHA256SUMS",
+  "binary_sha256": "b603fe061c5c9a4509ab71c2e1848b25c9b27a1cc8d1c95f21fa4d4770b72dbd",
+  "source": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/surface",
+  "source_commit": "a53332e0bd324b787adebb672d28d0f1ee935e86",
+  "source_files": 723,
+  "source_manifest": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/source-q102-r6.sha256",
+  "source_sha256": "0405bd386d9c08d08e4790b9d4b56941cdcc2c4169d355650349a4370bc6cb2d",
+  "source_tree": "a9298be877589f960993dfcb9e2db51f16592cd9"
+}

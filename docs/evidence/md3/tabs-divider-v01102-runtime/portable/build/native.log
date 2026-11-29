@@ -1,0 +1,5 @@
+   Compiling surface-material-gallery v0.1.102 (/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/surface/examples/material-gallery)
+   Compiling surface-e2e v0.1.102 (/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/surface/e2e)
+    Finished `dev` profile [unoptimized] target(s) in 29.94s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

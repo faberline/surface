@@ -1,0 +1,10 @@
+/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/browser/browser.py:365: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  counters.append((Counter(cropped.getdata()), size))
+/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/browser/browser.py:293: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  counter = Counter(crop.getdata())
+{
+  "status": "PASS",
+  "steps": 417,
+  "checks": 35264,
+  "run": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/browser/run-r6"
+}

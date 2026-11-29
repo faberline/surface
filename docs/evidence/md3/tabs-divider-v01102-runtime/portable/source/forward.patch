@@ -1,0 +1,245 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index d85330fa4f86a1e3d19be92b7a71c2a17d621e58..d61bb42a667012f3e6cdf4979f9a96ac0968774f 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3920,7 +3920,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3950,7 +3950,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3962,7 +3962,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4476,7 +4476,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5452,7 +5452,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.101"
++version = "0.1.102"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index e58f322828a6750ad7df941b96505969e36617aa..f9cd61670b1bc514f9a0967869ac0336f329a5c7 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.101"
++version = "0.1.102"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/tab_bar.rs b/crates/surface-material/src/tab_bar.rs
+index f4fe7e4c1126c16b0e9b11a5425b116d96b36e77..97458806568b35ab32949de6f7ade7161863d669 100644
+--- a/crates/surface-material/src/tab_bar.rs
++++ b/crates/surface-material/src/tab_bar.rs
+@@ -408,7 +408,7 @@ impl Theme {
+         let divider = View::new(
+             Node::new(Role::Group, "")
+                 .id(member(options.id, "divider"))
+-                .styled(bottom_overlay(1.).background(self.colors.surface_variant)),
++                .styled(bottom_overlay(1.).background(self.colors.outline_variant)),
+         )
+         .without_interaction(None);
+         Some(
+diff --git a/crates/surface-material/tests/tab_bar.rs b/crates/surface-material/tests/tab_bar.rs
+index 70ea3dd6ec2b725d67398443f8527bfee85b6b7d..84835641d1872e3357417f9652c09b714261df71 100644
+--- a/crates/surface-material/tests/tab_bar.rs
++++ b/crates/surface-material/tests/tab_bar.rs
+@@ -519,6 +519,12 @@ fn fixed_geometry_paint_and_focus_are_distinct_for_both_kinds() {
+         app.short_labels = true;
+         app.dark = kind == TabBarKind::Secondary;
+         let expected = app.theme();
++        if !app.dark {
++            assert_ne!(
++                expected.colors.outline_variant,
++                expected.colors.surface_variant
++            );
++        }
+         let mut runtime = make(app);
+         assert_eq!(node(&runtime, "tabs").role(), Role::TabList);
+         assert_eq!(node(&runtime, "tabs").name(), "Messages");
+@@ -526,7 +532,7 @@ fn fixed_geometry_paint_and_focus_are_distinct_for_both_kinds() {
+         assert_eq!(bounds(&runtime, "tabs-divider").height, 1.);
+         assert_eq!(
+             node(&runtime, "tabs-divider").style().background,
+-            expected.colors.surface_variant
++            expected.colors.outline_variant
+         );
+         assert_eq!(
+             node(&runtime, "tabs").style().background,
+diff --git a/e2e/src/material_tabs.rs b/e2e/src/material_tabs.rs
+index dceeca9b2c150791ef59c5b265efa3a05eb0d9f6..6ac6f2ea2e92b27cb9c0dbfca4cb105d46b45106 100644
+--- a/e2e/src/material_tabs.rs
++++ b/e2e/src/material_tabs.rs
+@@ -193,6 +193,8 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool) -> Result<Value> {
+     let unread = bounds(tab, UNREAD).await?;
+     let marks = [indicator(tab, 0).await?, indicator(tab, 1).await?];
+     let divider = bounds(tab, &part(PRIMARY, "divider")).await?;
++    let secondary_divider = bounds(tab, &part(SECONDARY, "divider")).await?;
++    let all = bounds(tab, "tabs-demo-all").await?;
+     let icon_a = bounds(tab, &part(ACTIVITY, "icon")).await?;
+     let icon_b = bounds(tab, &part(UNREAD, "icon")).await?;
+     let label_a = bounds(tab, &part(ACTIVITY, "label")).await?;
+@@ -234,10 +236,6 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool) -> Result<Value> {
+         near(bottom(marks[0]), bottom(top)) && near(bottom(marks[1]), bottom(low)),
+         "both marks hug the bottom"
+     );
+-    check!(
+-        near(divider[2], top[2]) && near(divider[3], 1.),
+-        "one 1 dp strip divider"
+-    );
+     let capture = if dark { "fixed-dark" } else { "fixed-light" };
+     let raster = picture(env, tab, capture).await?;
+     let primary = ink(&model, "primary")?;
+@@ -248,11 +246,28 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool) -> Result<Value> {
+             "primary-colored indicator PNG"
+         );
+     }
+-    check_eq!(
+-        raster.sample(middle(cells[1]), divider[1] + 0.5)?,
+-        ink(&model, "surface_variant")?,
+-        "divider PNG"
+-    );
++    let divider_color = ink(&model, "outline_variant")?;
++    let surface_variant = ink(&model, "surface_variant")?;
++    if !dark {
++        check!(
++            divider_color != surface_variant,
++            "light palette distinguishes the divider role"
++        );
++    }
++    let mut divider_samples = Vec::new();
++    for (strip, bounds, cell) in [(top, divider, cells[1]), (low, secondary_divider, all)] {
++        check!(
++            near(bounds[2], strip[2]) && near(bounds[3], 1.),
++            "one 1 dp strip divider"
++        );
++        let point = [middle(cell), bounds[1] + 0.5];
++        check_eq!(
++            raster.sample(point[0], point[1])?,
++            divider_color,
++            "Outline variant divider PNG"
++        );
++        divider_samples.push(json!({"point": point, "rect": bounds}));
++    }
+     check_eq!(
+         raster.sample(middle(cells[1]), cells[1][1] + 4.)?,
+         ink(&model, "surface")?,
+@@ -271,7 +286,9 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool) -> Result<Value> {
+         );
+     }
+     Ok(
+-        json!({"capture": capture, "bars": [top, low], "cells": cells, "marks": marks, "divider": divider}),
++        json!({"capture": capture, "bars": [top, low], "cells": cells, "marks": marks, "divider": divider,
++            "divider_samples":divider_samples,"outline_variant":divider_color,"surface_variant":surface_variant,
++            "canvas":tab.canvas_box().await?,"dpr":tab.eval("devicePixelRatio").await?}),
+     )
+ }
+ 
+diff --git a/examples/material-gallery/src/tabs_demo.rs b/examples/material-gallery/src/tabs_demo.rs
+index 913b6b254b8f607ba8ef75bde113fd797ccb72a9..8d1b47d1ec16d440bccef14091cc0b971808140a 100644
+--- a/examples/material-gallery/src/tabs_demo.rs
++++ b/examples/material-gallery/src/tabs_demo.rs
+@@ -747,6 +747,7 @@ impl TabsDemo {
+             "palette": {
+                 "surface": theme.colors.surface,
+                 "surface_variant": theme.colors.surface_variant,
++                "outline_variant": theme.colors.outline_variant,
+                 "on_surface": theme.colors.on_surface,
+                 "on_surface_variant": theme.colors.on_surface_variant,
+                 "primary": theme.colors.primary,

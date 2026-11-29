@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/build-r6/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/build-r6",
+  "build_sha256": "cc3bf950ea2677596e431ad209cb5dedd0c6f536a0b831377408350eb8ceebed",
+  "runner": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/build-r6/stock/debug/surface-e2e",
+  "runner_sha256": "7a4af59aa290889816bb2801b6f72133a9b3048ad227cbc4c131c60bd3191dd6",
+  "source": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/surface",
+  "source_commit": "a53332e0bd324b787adebb672d28d0f1ee935e86",
+  "source_files": 723,
+  "source_manifest": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/source-q102-r6.sha256",
+  "source_sha256": "0405bd386d9c08d08e4790b9d4b56941cdcc2c4169d355650349a4370bc6cb2d",
+  "source_tree": "a9298be877589f960993dfcb9e2db51f16592cd9",
+  "web_root": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/build-r6/stock/web/release"
+}
