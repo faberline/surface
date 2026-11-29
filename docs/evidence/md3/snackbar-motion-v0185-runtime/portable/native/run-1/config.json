@@ -1,0 +1,10 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/build-r1/native/SHA256SUMS",
+  "binary_sha256": "1f7354f29dc32d0ee69030b88ea833de0bdf7da78382e0af16d6527c0dc9e321",
+  "source": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/surface",
+  "source_commit": "42dc700f9471ba5b9e208901e004882ca20c2fff",
+  "source_files": 718,
+  "source_manifest": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/source-q84-r1.sha256",
+  "source_sha256": "e164ecccda44735d55214a28433877624f770dc27433d22f066615c4a3bc59b2",
+  "source_tree": "5576611b4683602aea281b6f68eb73c6f0bd91d4"
+}

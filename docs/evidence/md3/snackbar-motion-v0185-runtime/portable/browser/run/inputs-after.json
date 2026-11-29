@@ -1,0 +1,20 @@
+{
+  "build_files": 5,
+  "build_path": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/build-r1",
+  "build_sha256": "3011804d9d8e24c37f49ae61124ecee0978a1741ef36ce38d54fc56c8849dac2",
+  "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+  "config_path": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/browser/config-r1.json",
+  "config_sha256": "0fc3d3027f79ab8bf3d7f2502c4191352f017fab7ebb4a17ce039afa1529fce0",
+  "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+  "radio_journey_sha256": "fb6adeb2425f6d8a8dbae255709e07a64e6aa65c1bbe61b199768784655b599e",
+  "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+  "runner_sha256": "aee2391860306c4b45aacf91e567f6092ba8dd917ac6d79f29f068b2f3ca4d50",
+  "snackbar_reader_sha256": "e19c6535215162914a6c2e94e53f5827dd8fa8bf1919ae848c1b201f380a0929",
+  "source_commit": "42dc700f9471ba5b9e208901e004882ca20c2fff",
+  "source_files": 718,
+  "source_path": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/surface",
+  "source_sha256": "e164ecccda44735d55214a28433877624f770dc27433d22f066615c4a3bc59b2",
+  "source_tree": "5576611b4683602aea281b6f68eb73c6f0bd91d4",
+  "verifier_sha256": "a35ae7ba8d7fcd2c2451835ab11d8248533b29eb6c1432ec746a9049ef154542",
+  "web_root": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/build-r1/stock/web/release"
+}

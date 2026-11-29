@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/build-r1/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/build-r1",
+  "build_sha256": "3011804d9d8e24c37f49ae61124ecee0978a1741ef36ce38d54fc56c8849dac2",
+  "runner": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/build-r1/stock/debug/surface-e2e",
+  "runner_sha256": "aee2391860306c4b45aacf91e567f6092ba8dd917ac6d79f29f068b2f3ca4d50",
+  "source": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/surface",
+  "source_commit": "42dc700f9471ba5b9e208901e004882ca20c2fff",
+  "source_files": 718,
+  "source_manifest": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/source-q84-r1.sha256",
+  "source_sha256": "e164ecccda44735d55214a28433877624f770dc27433d22f066615c4a3bc59b2",
+  "source_tree": "5576611b4683602aea281b6f68eb73c6f0bd91d4",
+  "web_root": "/private/tmp/surface-md3-snackbar-after-radio-v0185.okDyDfTh/build-r1/stock/web/release"
+}
