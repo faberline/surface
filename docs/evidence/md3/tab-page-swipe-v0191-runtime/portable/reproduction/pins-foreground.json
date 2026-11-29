@@ -1,0 +1,14 @@
+{
+  "source": "/tmp/surface-q91-tabs-order-scratch",
+  "source_manifest": "/tmp/surface-q91-foreground-evidence-kit/source.sha256",
+  "source_manifest_sha256": "6cc39307bd15269e1465cbdd09b4cd71dceb145478a278d0b26ca6c47886f258",
+  "source_files": 729,
+  "head": "a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9",
+  "tree": "dea43b705fb118653a7341e104104cfc5536095f",
+  "parent": "499dd3979b2bf0a715bc04a290c626f85a9634c0",
+  "build_root": "/tmp/surface-q91-foreground-build",
+  "parent_tree": "152995458477230601b6cdd53b2f4751e284094a",
+  "parent_parent": "4f4b2d354f173a4e902c99110b8edcd961bc2e3f",
+  "branch": "codex/md3-tab-page-swipe-v0191-foreground-candidate",
+  "build_script_sha256": "49631f2352013ed3193a080cc7b203f96321d29bcab955baecefa9501f3a8ac6"
+}

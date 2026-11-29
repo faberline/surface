@@ -1,0 +1,5 @@
+   Compiling surface-e2e v0.1.91 (/private/tmp/surface-q91-tabs-order-scratch/e2e)
+   Compiling surface-material-gallery v0.1.91 (/private/tmp/surface-q91-tabs-order-scratch/examples/material-gallery)
+    Finished `dev` profile [unoptimized] target(s) in 30.38s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

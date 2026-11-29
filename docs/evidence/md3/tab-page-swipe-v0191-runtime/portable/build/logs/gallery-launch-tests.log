@@ -1,0 +1,18 @@
+   Compiling accesskit_macos v0.27.2 (/private/tmp/surface-q91-tabs-order-scratch/third-party/accesskit-macos)
+   Compiling surface-wgpu v0.1.91 (/private/tmp/surface-q91-tabs-order-scratch/crates/surface-wgpu)
+   Compiling accesskit_winit v0.34.2 (/private/tmp/surface-q91-tabs-order-scratch/third-party/accesskit-winit)
+   Compiling surface-material v0.1.91 (/private/tmp/surface-q91-tabs-order-scratch/crates/surface-material)
+   Compiling surface-platform v0.1.91 (/private/tmp/surface-q91-tabs-order-scratch/crates/surface-platform)
+   Compiling surface-material-gallery v0.1.91 (/private/tmp/surface-q91-tabs-order-scratch/examples/material-gallery)
+    Finished `test` profile [unoptimized] target(s) in 15.25s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (/tmp/cargo-target/surface-surface-q91-tabs-order-scratch/build/debug/deps/surface_material_gallery-8fb2918f1a105af2)
+
+running 3 tests
+test slider_inset_demo::tests::keyboard_relocates_the_regular_glyph_then_changes_only_the_minimum_contour ... ok
+test slider_inset_demo::tests::both_orientations_show_m_l_xl_and_keep_short_track_stop_and_names ... ok
+test slider_inset_demo::tests::compact_dark_rtl_scroll_reveals_the_active_vertical_glyph_and_large_focus_label ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 55 filtered out; finished in 0.05s
+
