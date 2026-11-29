@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T02:31:21Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T02:31:21Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/6b457797089cc5092d23ebde2709028e436b9317",
+  "message": "feat(material): preserve badges across adaptive navigation layouts (#259)",
+  "node_id": "C_kwDOVhkn5doAKDZiNDU3Nzk3MDg5Y2M1MDkyZDIzZWJkZTI3MDkwMjhlNDM2YjkzMTc",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/2f635bf68293bd0d35b574731c58930a43c8e1aa",
+      "sha": "2f635bf68293bd0d35b574731c58930a43c8e1aa",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/2f635bf68293bd0d35b574731c58930a43c8e1aa"
+    }
+  ],
+  "sha": "6b457797089cc5092d23ebde2709028e436b9317",
+  "tree": {
+    "sha": "aeceb044df4b3721be433a5e29fa01ee3a322d64",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/aeceb044df4b3721be433a5e29fa01ee3a322d64"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/6b457797089cc5092d23ebde2709028e436b9317",
+  "verification": {
+    "payload": "tree aeceb044df4b3721be433a5e29fa01ee3a322d64\nparent 2f635bf68293bd0d35b574731c58930a43c8e1aa\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795919481 +0800\ncommitter GitHub <noreply@github.com> 1795919481 +0800\n\nfeat(material): preserve badges across adaptive navigation layouts (#259)",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrC455CRC1aQ7uu5UhlAAA+GYQAIV4rgHmhLo48qCVcs6M/fAw\n9AahBRdZQPZoq6azmK9BxC//CdbSKyPGX7H3et+U+VEfj7yn6wKukImH4Ogzo+Xa\n800PDQxMGkxOvpyjVGvXGCcBCQe41gOLyTCKDihnZh1skTRSYIr8eWH1hMRk8YTZ\nc+4//4fJJ6czUPWPpoti4aUyxcHILudlQqH/Q22hu4hlZ/U6wuHe0zalbmyV0CDh\nyB1QIWqHttj8lbRNG4WGLwmkraqEHtwDkU9ZMBcl1+AZ8BT5XA169QsN3saauLzV\nwlCh1mmW/ex1alPQY8LBw4xPu5Em6fAZjcNNWyTcEXIboZPNnmhyhi4SFhkysj4/\nsjfaGEjkme4NLv0fJFDUVTr/voghzCuNJVSVtOmgk36CQy905HIZOZhDMlFvYgPS\nxhgq6Tj1JEJBol5WNIACdA/miRbAkfXy1m+90Y3jT6rCEcGS4wxmFwsC/tu/YFLp\n0VV2uFpzMaZ+Znf9wFg0hJNS5A1QM11aTtQudL6c2xGUC8NPDEh4zvm9MxkdwDMc\nd5nP4j3ReQW4LVrOnlgvbUD3GKcQOlUQGsCa7Ghp7DIUOhDWteLyFp0x/u6qG8n5\nlY4nmRMNtkwgz7xZlgw8kKb4otYZwtKbB1C112x6sAVQfX6m92FgkFQq75xcN3Je\nLb6oQpXlEqbI+CqflYpF\n=bYfW\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-29T02:31:21Z"
+  }
+}

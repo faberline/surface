@@ -1,0 +1,16 @@
+{
+  "pr_number": 259,
+  "branch": "codex/md3-adaptive-navigation-badges-v0183",
+  "event": "main",
+  "run_id": 46216189063,
+  "run_attempt": 1,
+  "build_job_id": 141200729783,
+  "browser_job_id": 141200729584,
+  "head": "02618b22ffb3ac421613b9e664225e1f42790e68",
+  "base": "2f635bf68293bd0d35b574731c58930a43c8e1aa",
+  "checkout": "6b457797089cc5092d23ebde2709028e436b9317",
+  "checkout_tree": "aeceb044df4b3721be433a5e29fa01ee3a322d64",
+  "source_tree": "aeceb044df4b3721be433a5e29fa01ee3a322d64",
+  "source_files": 717,
+  "source_manifest_sha256": "b9827cb30b943903dacd4f3851d13792a49c1761db3a5879a5ed5c4d31a88557"
+}
