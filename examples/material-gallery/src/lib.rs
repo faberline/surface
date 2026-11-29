@@ -1402,7 +1402,7 @@ impl Application for Gallery {
             return self.checkbox_demo.view(&t, self.dark);
         }
         if self.radio_demo.visible() {
-            return self.radio_demo.view(&t, self.dark);
+            return self.radio_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.tabs_demo.visible() {
             return self.tabs_demo.view(&t, self.dark);

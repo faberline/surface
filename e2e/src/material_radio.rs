@@ -8,6 +8,7 @@ use super::material_time_input::{
     activate, ax, ax_property, ax_tree, bounds, contains, focus_projected, focused, near,
     projected, resize, Raster,
 };
+use super::material_web_contrast;
 use super::{focus, point, state, until};
 use crate::browser::{Chrome, Tab};
 use crate::check::step;
@@ -29,6 +30,7 @@ const MONTHLY: &str = "radio-demo-monthly";
 const IDS: [&str; 4] = [DAILY, LOCKED, WEEKLY, MONTHLY];
 const NAMES: [&str; 4] = ["每天", "即時通知", "每週一通知", "每月"];
 const STEM: &str = "material-radio";
+pub(super) const CONTRAST_STEPS: [&str; 1] = ["M391"];
 
 type Rect = [f64; 4];
 type Rgb = [u8; 3];
@@ -633,6 +635,179 @@ async fn compact(env: &Env, tab: &Tab, wide_label_height: f64) -> Result<Value> 
     }))
 }
 
+fn system_rgb(value: &Value, name: &str) -> Result<Rgb> {
+    let rgba: [u8; 4] = serde_json::from_value(value.clone())
+        .with_context(|| format!("browser {name} system color"))?;
+    check_eq!(
+        rgba[3],
+        255,
+        format!("{name} system color is opaque for exact PNG proof")
+    );
+    Ok([rgba[0], rgba[1], rgba[2]])
+}
+
+async fn forced_colors(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
+    step(
+        CONTRAST_STEPS[0],
+        "radio indicators use the host selected-item pair in Forced Colors",
+    );
+    route(tab, url).await?;
+    let normal = state(tab).await?;
+    check_eq!(
+        normal["display_contrast"]["mode"],
+        "normal",
+        "normal mode is the control"
+    );
+    let normal_geometry = geometry(tab, WEEKLY, true, false).await?;
+    let normal_monthly_geometry = geometry(tab, MONTHLY, false, false).await?;
+    let normal_canvas = tab.canvas_box().await?;
+    let normal_image = capture(env, tab, "contrast-normal").await?;
+    let normal_model = selection(tab, Some(WEEKLY), 0).await?;
+    let normal_rgb = system_rgb(&normal_model["palette"]["primary"], "normal Primary")?;
+    let normal_dot =
+        normal_image.sample(center(normal_geometry.dot).0, center(normal_geometry.dot).1)?;
+    check_eq!(
+        normal_dot,
+        normal_rgb,
+        "normal radio keeps the authored Primary dot"
+    );
+
+    focus_projected(tab, WEEKLY).await?;
+    material_web_contrast::media(tab, true, false).await?;
+    let forced = material_web_contrast::contrast(tab, "forced").await?;
+    focused(tab, WEEKLY).await?;
+    selection(tab, Some(WEEKLY), 0).await?;
+    let css = material_web_contrast::palette_with_disabled(tab, &forced).await?;
+    let colors = &forced["system_colors"];
+    let before = geometry(tab, WEEKLY, true, false).await?;
+    tab.press("ArrowDown").await?;
+    let changed = selection(tab, Some(MONTHLY), 1).await?;
+    focused(tab, MONTHLY).await?;
+    let changed_ax = radio_tree(tab, Some(MONTHLY)).await?;
+    check_eq!(
+        ax_property(&changed_ax["nodes"][3], "focused"),
+        Some(&json!(true)),
+        "the new controlled selection keeps real AX focus"
+    );
+    let forced_geometry = geometry(tab, MONTHLY, true, false).await?;
+    let unchecked_geometry = geometry(tab, WEEKLY, false, false).await?;
+    let forced_canvas = tab.canvas_box().await?;
+    let forced_image = capture(env, tab, "contrast-forced").await?;
+    let selected_pair = &colors["selected_item"];
+    let selected_background = if selected_pair.is_object() {
+        system_rgb(&selected_pair["background"], "SelectedItem")?
+    } else {
+        system_rgb(&forced["theme"]["primary"], "forced fallback Primary")?
+    };
+    let selected_foreground = if selected_pair.is_object() {
+        system_rgb(&selected_pair["foreground"], "SelectedItemText")?
+    } else {
+        selected_background
+    };
+    if selected_pair.is_object() {
+        check!(
+            selected_background != selected_foreground,
+            "the resolved SelectedItem pair keeps the checked mark visible"
+        );
+    }
+    let (ring_x, _) = center(forced_geometry.ring);
+    let ring_rgb = forced_image.sample(ring_x, forced_geometry.ring[1] + 1.)?;
+    let dot_rgb =
+        forced_image.sample(center(forced_geometry.dot).0, center(forced_geometry.dot).1)?;
+    check_eq!(
+        ring_rgb,
+        selected_background,
+        "checked ring paints SelectedItem background"
+    );
+    check_eq!(
+        dot_rgb,
+        selected_foreground,
+        "checked dot paints SelectedItemText"
+    );
+    let focus_rgb = forced_image.sample(
+        center(forced_geometry.focus_ring).0,
+        forced_geometry.focus_ring[1] + 1.5,
+    )?;
+    check_eq!(
+        focus_rgb,
+        system_rgb(&forced["theme"]["focus"], "forced focus")?,
+        "the focused selected option keeps its visible system foreground ring"
+    );
+    let unchecked_ring = forced_image.sample(
+        center(unchecked_geometry.ring).0,
+        unchecked_geometry.ring[1] + 1.,
+    )?;
+    check_eq!(
+        unchecked_ring,
+        token(&changed, "on_surface_variant")?,
+        "the previously checked option paints its unchecked system ring"
+    );
+
+    let disabled_geometry = geometry(tab, LOCKED, false, false).await?;
+    let disabled_ink = forced_image.sample(
+        center(disabled_geometry.ring).0,
+        disabled_geometry.ring[1] + 1.,
+    )?;
+    if colors["disabled_text"].is_array() {
+        check_eq!(
+            disabled_ink,
+            system_rgb(&colors["disabled_text"], "GrayText")?,
+            "disabled ring uses GrayText when available"
+        );
+    } else {
+        check!(
+            disabled_ink != system_rgb(&forced["theme"]["surface"], "forced canvas")?,
+            "the authored disabled alpha remains visible when GrayText is unavailable"
+        );
+    }
+    let disabled_label_pixels = forced_image
+        .colors(disabled_geometry.label)?
+        .get(&disabled_ink)
+        .copied()
+        .unwrap_or_default();
+    check!(
+        disabled_label_pixels > 0,
+        "disabled label uses the same actual ink as its radio indicator"
+    );
+
+    check_eq!(
+        changed["requests"],
+        1,
+        "one projected arrow requests one controlled change"
+    );
+    check_eq!(
+        normal_geometry.row,
+        before.row,
+        "forced colors preserve the checked row target"
+    );
+    check_eq!(
+        normal_monthly_geometry.row,
+        forced_geometry.row,
+        "normal and forced colors preserve the changed row target"
+    );
+    check_eq!(
+        ax_property(&changed_ax["nodes"][1], "disabled"),
+        Some(&json!(true)),
+        "forced colors preserve the disabled radio state"
+    );
+    material_web_contrast::media(tab, false, false).await?;
+    let restored = material_web_contrast::contrast(tab, "normal").await?;
+    focused(tab, MONTHLY).await?;
+    selection(tab, Some(MONTHLY), 1).await?;
+    Ok(json!({
+        "normal":{"state":normal_model,"geometry":normal_geometry,"dot":normal_dot,"canvas":normal_canvas,
+            "capture":"material-radio-contrast-normal.png"},
+        "forced":{"preference":forced,"css_witness":css,"geometry":forced_geometry,
+            "canvas":forced_canvas,"unchecked_geometry":unchecked_geometry,"disabled_geometry":disabled_geometry,
+            "accessibility":changed_ax,"ring_rgb":ring_rgb,"dot_rgb":dot_rgb,
+            "unchecked_ring":unchecked_ring,"focus_rgb":focus_rgb,
+            "disabled_rgb":disabled_ink,"disabled_label_pixels":disabled_label_pixels,
+            "capture":"material-radio-contrast-forced.png"},
+        "input":{"selected":changed["selected"],"requests":changed["requests"],"focus":MONTHLY,
+            "accessibility":changed_ax},"restored_mode":restored["mode"],
+    }))
+}
+
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 1844, 2.).await?;
     tab.cdp(
@@ -678,4 +853,27 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     }
     env.write_json(&format!("browser-{STEM}.json"), &report)?;
     result
+}
+
+pub(super) async fn run_forced_colors(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 800, 2.).await?;
+    material_web_contrast::media(&tab, false, false).await?;
+    let result = forced_colors(env, &tab, url).await;
+    let errors = tab.errors();
+    let passed = result.is_ok() && errors.is_empty();
+    let report = match result {
+        Ok(forced_colors) => json!({
+            "browser":chrome.version,"forced_colors":forced_colors,"errors":errors,
+            "passed":passed,
+        }),
+        Err(error) => json!({
+            "browser":chrome.version,"failure":format!("{error:#}"),"errors":errors,
+            "passed":false,
+        }),
+    };
+    env.write_json("browser-material-radio-forced.json", &report)?;
+    if !passed {
+        anyhow::bail!("Radio forced-colors Browser proof failed: {report}");
+    }
+    Ok(())
 }
