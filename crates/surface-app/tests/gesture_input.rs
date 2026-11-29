@@ -1,0 +1,210 @@
+use surface::{Length, Node, Role, Style, TextMeasurer};
+use surface_app::{
+    Application, Event, GesturePhase, MagnifyInput, Modifiers, Runtime, ScrollInput, View,
+};
+
+#[derive(Clone)]
+enum Message {
+    Zoom(MagnifyInput),
+    Scroll(ScrollInput),
+}
+
+#[derive(Default)]
+struct App {
+    zoom: Vec<MagnifyInput>,
+    wheel: Vec<ScrollInput>,
+    remove_viewer_on_zoom: bool,
+    unclipped: bool,
+}
+
+impl Application for App {
+    type Message = Message;
+
+    fn update(&mut self, message: Message) {
+        match message {
+            Message::Zoom(input) => self.zoom.push(input),
+            Message::Scroll(input) => self.wheel.push(input),
+        }
+    }
+
+    fn view(&self) -> View<Message> {
+        let spacer = View::new(
+            Node::new(Role::Group, "spacer").styled(Style::column().height(Length::Px(20.))),
+        );
+        let viewer = (!self.remove_viewer_on_zoom || self.zoom.is_empty()).then(|| {
+            View::new(
+                Node::new(Role::Group, "viewer")
+                    .id("viewer")
+                    .styled(Style::column().height(Length::Px(200.))),
+            )
+            .on_magnify(|input| Some(Message::Zoom(input)))
+            .on_scroll_input(|input| input.modifiers.meta.then_some(Message::Scroll(input)))
+        });
+        let scroll = View::new(
+            Node::new(Role::Group, "scroller").id("scroller").styled(
+                Style::column()
+                    .width(Length::Px(100.))
+                    .height(Length::Px(100.))
+                    .clip(!self.unclipped),
+            ),
+        )
+        .children(viewer);
+        View::new(Node::new(Role::Window, "Test").styled(Style::column().padding(10.)))
+            .children([spacer, scroll])
+    }
+}
+
+struct Metrics;
+
+impl TextMeasurer for Metrics {
+    fn measure(&mut self, _: &str, _: f32, _: Option<f32>) -> (f32, f32) {
+        (0., 0.)
+    }
+}
+
+fn render(runtime: &mut Runtime<App>) {
+    runtime.render(320., 240., &mut Metrics).unwrap();
+}
+
+fn runtime(app: App) -> Runtime<App> {
+    let mut runtime = Runtime::new(app).unwrap();
+    render(&mut runtime);
+    runtime
+}
+
+#[test]
+fn magnify_uses_local_geometry_and_keeps_consecutive_samples() {
+    let mut runtime = runtime(App::default());
+    let start = MagnifyInput {
+        position: (30., 45.),
+        delta: 0.15,
+        phase: GesturePhase::Started,
+    };
+    let moved = MagnifyInput {
+        position: (33., 51.),
+        delta: -0.06,
+        phase: GesturePhase::Moved,
+    };
+    let ended = MagnifyInput {
+        delta: 0.,
+        phase: GesturePhase::Ended,
+        ..moved
+    };
+    assert!(!runtime
+        .dispatch_magnify(MagnifyInput {
+            position: (30., 145.),
+            ..start
+        })
+        .unwrap());
+    assert!(!runtime
+        .dispatch_magnify(MagnifyInput {
+            delta: f64::NAN,
+            ..start
+        })
+        .unwrap());
+    assert!(runtime.dispatch_magnify(start).unwrap());
+    assert!(runtime.dispatch_magnify(moved).unwrap());
+    assert!(runtime.dispatch_magnify(ended).unwrap());
+    render(&mut runtime);
+    assert_eq!(
+        runtime.app().zoom,
+        [
+            MagnifyInput {
+                position: (20., 15.),
+                ..start
+            },
+            MagnifyInput {
+                position: (23., 21.),
+                ..moved
+            },
+            MagnifyInput {
+                position: (23., 21.),
+                ..ended
+            },
+        ],
+    );
+}
+
+#[test]
+fn magnify_does_not_deliver_queued_input_to_a_removed_node() {
+    let mut runtime = runtime(App {
+        remove_viewer_on_zoom: true,
+        ..App::default()
+    });
+    let input = MagnifyInput {
+        position: (30., 45.),
+        delta: 0.1,
+        phase: GesturePhase::Moved,
+    };
+    assert!(runtime.dispatch_magnify(input).unwrap());
+    runtime.dispatch_magnify(input).unwrap();
+    render(&mut runtime);
+    assert_eq!(runtime.app().zoom.len(), 1);
+}
+
+#[test]
+fn command_wheel_consumes_while_plain_wheel_falls_back() {
+    let mut runtime = runtime(App::default());
+    let command = ScrollInput {
+        position: (30., 45.),
+        delta: (0., 12.),
+        modifiers: Modifiers {
+            meta: true,
+            ..Modifiers::default()
+        },
+    };
+    assert!(runtime.dispatch_scroll_input(command).unwrap());
+    assert!(runtime
+        .dispatch(Event::Scroll {
+            x: command.position.0,
+            y: command.position.1,
+            delta_x: 0.,
+            delta_y: 8.,
+        })
+        .unwrap());
+    assert!(runtime.dispatch_scroll_input(command).unwrap());
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroller").unwrap().offset, (0., 8.));
+    assert_eq!(
+        runtime.app().wheel,
+        [
+            ScrollInput {
+                position: (20., 15.),
+                ..command
+            },
+            ScrollInput {
+                position: (20., 23.),
+                ..command
+            },
+        ],
+    );
+}
+
+#[test]
+fn wheel_handler_can_live_on_a_non_scrolling_media_slot() {
+    let mut runtime = runtime(App {
+        unclipped: true,
+        ..App::default()
+    });
+    let input = ScrollInput {
+        position: (40., 50.),
+        delta: (0., -12.),
+        modifiers: Modifiers::default(),
+    };
+    assert!(!runtime.dispatch_scroll_input(input).unwrap());
+    let command = ScrollInput {
+        modifiers: Modifiers {
+            meta: true,
+            ..Modifiers::default()
+        },
+        ..input
+    };
+    assert!(runtime.dispatch_scroll_input(command).unwrap());
+    assert_eq!(
+        runtime.app().wheel,
+        [ScrollInput {
+            position: (30., 20.),
+            ..command
+        }],
+    );
+}

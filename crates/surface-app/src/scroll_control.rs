@@ -1,5 +1,5 @@
 //! Scroll control: stick to bottom, scroll-to requests and read-only metrics.
-use crate::{AppError, Application, Queue, Runtime};
+use crate::{AppError, Application, Queue, Runtime, ScrollInput};
 use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
 use surface::{scroll_extent, ComputedDom, NodeId, Role, TextMeasurer};
 
@@ -104,10 +104,11 @@ pub(crate) struct State {
 
 #[derive(Clone, Copy)]
 struct WheelRoute {
-    hit: NodeId,
+    hit: Option<NodeId>,
     editor: Option<NodeId>,
     horizontal: Option<NodeId>,
     vertical: Option<NodeId>,
+    gesture: Option<NodeId>,
 }
 
 #[derive(PartialEq, Eq)]
@@ -121,15 +122,21 @@ struct WheelOwner {
 }
 
 struct WheelSample {
-    delta: (f32, f32),
+    input: ScrollInput,
     now_ms: Option<f64>,
 }
 
 struct WheelBurst {
     point: (f32, f32),
     scope: Option<String>,
-    route: [Option<WheelOwner>; 3],
+    route: WheelOwners,
     pending: Vec<WheelSample>,
+}
+
+#[derive(PartialEq, Eq)]
+struct WheelOwners {
+    scroll: [Option<WheelOwner>; 3],
+    gesture: Option<WheelOwner>,
 }
 
 impl<M> Queue<M> {
@@ -166,22 +173,24 @@ fn finite(target: ScrollTarget) -> bool {
 }
 
 impl<A: Application> Runtime<A> {
-    pub(crate) fn dispatch_wheel(
-        &mut self,
-        point: (f32, f32),
-        delta: (f32, f32),
-    ) -> Result<bool, AppError> {
-        if !delta.0.is_finite() || !delta.1.is_finite() {
+    pub(crate) fn dispatch_wheel(&mut self, input: ScrollInput) -> Result<bool, AppError> {
+        let point = input.position;
+        let delta = input.delta;
+        if !point.0.is_finite()
+            || !point.1.is_finite()
+            || !delta.0.is_finite()
+            || !delta.1.is_finite()
+        {
             return Ok(false);
         }
         let sample = WheelSample {
-            delta,
+            input,
             now_ms: self.input_time_ms(),
         };
         let scope = self.active_scope_root().and_then(|id| self.stable(id));
         if self.computed.is_none() {
             return Ok(self.scroll_state.wheel_burst.as_mut().is_some_and(|burst| {
-                if burst.point != point
+                if (burst.route.gesture.is_none() && burst.point != point)
                     || burst.scope != scope
                     || burst.pending.len() >= PENDING_WHEEL_LIMIT
                 {
@@ -230,22 +239,9 @@ impl<A: Application> Runtime<A> {
             {
                 break;
             }
-            let scale = self.app.text_scale();
-            let scale = if scale.is_finite() && scale > 0. {
-                scale
-            } else {
-                1.
-            };
-            let (_, _, mut computed) = self.layout_editing(width, height, scale, measurer)?;
-            let pending_scroll = !self.queue.2.borrow().is_empty();
-            if pending_scroll && self.apply_scroll_control(&computed)? {
-                (_, _, computed) = self.layout_editing(width, height, scale, measurer)?;
-            }
-            self.dom
-                .apply_modal_layers(&mut computed.paint_order, &self.modal_layers);
-            self.computed = Some(computed);
+            self.layout_for_input(width, height, measurer)?;
             let Some(route) = self
-                .wheel_route(burst.point)
+                .wheel_route(sample.input.position)
                 .filter(|route| self.wheel_owners(*route) == burst.route)
             else {
                 self.computed = None;
@@ -256,8 +252,35 @@ impl<A: Application> Runtime<A> {
         Ok(())
     }
 
+    pub(crate) fn layout_for_input(
+        &mut self,
+        width: f32,
+        height: f32,
+        measurer: &mut impl TextMeasurer,
+    ) -> Result<(), AppError> {
+        let scale = self.app.text_scale();
+        let scale = if scale.is_finite() && scale > 0. {
+            scale
+        } else {
+            1.
+        };
+        let (_, _, mut computed) = self.layout_editing(width, height, scale, measurer)?;
+        let pending_scroll = !self.queue.2.borrow().is_empty();
+        if pending_scroll && self.apply_scroll_control(&computed)? {
+            (_, _, computed) = self.layout_editing(width, height, scale, measurer)?;
+        }
+        self.dom
+            .apply_modal_layers(&mut computed.paint_order, &self.modal_layers);
+        self.computed = Some(computed);
+        Ok(())
+    }
+
     fn wheel_route(&self, point: (f32, f32)) -> Option<WheelRoute> {
         let computed = self.computed.as_ref()?;
+        let gesture = self
+            .has_scroll_input_handler
+            .then(|| self.gesture_target(point, |bindings| bindings.scroll.is_some()))
+            .flatten();
         let editor = self.multiline_scroll_at(computed, point);
         let hit = editor.or_else(|| {
             computed
@@ -266,24 +289,27 @@ impl<A: Application> Runtime<A> {
                 .rev()
                 .copied()
                 .find(|&id| self.scroll_region_at(computed, id, point))
-        })?;
-        let horizontal = self
-            .scroll_ancestors_at(computed, hit, point)
-            .find(|id| self.bindings[id].horizontal_scroll.is_some());
+        });
+        hit.or(gesture)?;
+        let horizontal = hit.and_then(|hit| {
+            self.scroll_ancestors_at(computed, hit, point)
+                .find(|id| self.bindings[id].horizontal_scroll.is_some())
+        });
         Some(WheelRoute {
             hit,
             editor,
             horizontal,
             vertical: if editor.is_some() || horizontal.is_some() {
-                self.vertical_wheel_target(computed, hit, point)
+                hit.and_then(|hit| self.vertical_wheel_target(computed, hit, point))
             } else {
                 None
             },
+            gesture,
         })
     }
 
-    fn wheel_owners(&self, route: WheelRoute) -> [Option<WheelOwner>; 3] {
-        [Some(route.hit), route.horizontal, route.vertical].map(|id| {
+    fn wheel_owners(&self, route: WheelRoute) -> WheelOwners {
+        let owner = |id: Option<NodeId>| {
             let id = id?;
             let node = self.dom.get(id).ok()?;
             let binding = self.bindings.get(&id)?;
@@ -295,7 +321,11 @@ impl<A: Application> Runtime<A> {
                 observes_vertical: binding.vertical_scroll.is_some(),
                 scrolls_editor: route.editor == Some(id),
             })
-        })
+        };
+        WheelOwners {
+            scroll: [route.hit, route.horizontal, route.vertical].map(owner),
+            gesture: owner(route.gesture),
+        }
     }
 
     fn dispatch_wheel_route(
@@ -303,13 +333,29 @@ impl<A: Application> Runtime<A> {
         route: WheelRoute,
         mut sample: WheelSample,
     ) -> Result<bool, AppError> {
-        let target = route.hit;
-        let delta = sample.delta;
+        if let Some(id) = route.gesture {
+            let input = ScrollInput {
+                position: self.gesture_local_point(id, sample.input.position),
+                ..sample.input
+            };
+            let handler = self.bindings[&id]
+                .gestures
+                .scroll
+                .as_ref()
+                .expect("gesture target has a scroll input handler");
+            if let Some(message) = handler(input) {
+                return self.message(Some(message));
+            }
+        }
+        let Some(target) = route.hit else {
+            return Ok(false);
+        };
+        let delta = sample.input.delta;
         if let Some(editor) = route.editor.filter(|_| delta.1 != 0.) {
-            sample.delta.1 = self.scroll_multiline(editor, delta.1);
+            sample.input.delta.1 = self.scroll_multiline(editor, delta.1);
         }
         if route.editor.is_some() || route.horizontal.is_some() {
-            let inner = sample.delta.1 != delta.1;
+            let inner = sample.input.delta.1 != delta.1;
             let outer = self.dispatch_split_wheel(route.horizontal, route.vertical, sample)?;
             if inner {
                 self.computed = None;
@@ -336,7 +382,7 @@ impl<A: Application> Runtime<A> {
         sample: WheelSample,
     ) -> Result<bool, AppError> {
         let computed = self.computed.as_ref().expect("wheel has current geometry");
-        let delta = sample.delta;
+        let delta = sample.input.delta;
         let horizontal_result = horizontal
             .filter(|&id| delta.0 != 0. && self.dom.get(id).is_ok_and(|node| !node.is_disabled()))
             .map(|id| {

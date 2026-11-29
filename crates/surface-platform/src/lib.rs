@@ -7,6 +7,7 @@ mod cursor;
 mod devtools;
 #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
 mod headless;
+mod host_config;
 #[cfg(any(target_arch = "wasm32", test))]
 mod host_style;
 #[cfg(not(target_arch = "wasm32"))]
@@ -16,6 +17,12 @@ mod key_route;
 mod keyboard;
 #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
 mod macos_accessibility;
+#[cfg(target_os = "macos")]
+mod macos_file_open;
+#[cfg(target_os = "macos")]
+mod macos_layer;
+#[cfg(target_os = "macos")]
+mod macos_menu;
 mod motion;
 #[cfg(not(target_arch = "wasm32"))]
 mod pointer_route;
@@ -38,8 +45,13 @@ mod web_pointer_capture;
 pub use clipboard::{Clipboard, ClipboardError};
 #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
 pub use headless::run_headless_runtime;
+#[cfg(target_os = "macos")]
+pub use host_config::{FileOpenRequest, NativeMenu, NativeMenuItem, TitlebarStyle};
+pub use host_config::{HostConfig, RasterCacheLimits};
+#[cfg(target_os = "macos")]
+pub use macos_layer::NativeLayerSlot;
 use std::{cell::RefCell, rc::Rc, sync::Arc};
-use surface_app::{Application, Event, Runtime};
+use surface_app::{Application, Event, Runtime, ScrollInput};
 use surface_wgpu::Renderer;
 pub use wake::WakeHandle;
 #[cfg(target_arch = "wasm32")]
@@ -112,6 +124,9 @@ struct Gpu {
     surface: wgpu::Surface<'static>,
     renderer: Renderer,
     config: wgpu::SurfaceConfiguration,
+    clear: wgpu::Color,
+    #[cfg(target_os = "macos")]
+    composition: Option<macos_layer::Composition>,
 }
 
 #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
@@ -121,11 +136,32 @@ struct PresentedFrame {
     scale: f32,
 }
 impl Gpu {
-    async fn new(window: Arc<Window>) -> Result<Self, HostError> {
+    async fn new(
+        window: Arc<Window>,
+        cache: RasterCacheLimits,
+        #[cfg(target_os = "macos")] slot: Option<NativeLayerSlot>,
+    ) -> Result<Self, HostError> {
         let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::default());
-        let surface = instance
-            .create_surface(window.clone())
-            .map_err(|e| HostError(e.to_string()))?;
+        #[cfg(target_os = "macos")]
+        let composition = slot
+            .map(|slot| macos_layer::Composition::new(&window, slot))
+            .transpose()?;
+        #[cfg(target_os = "macos")]
+        let native_layer = composition.is_some();
+        #[cfg(not(target_os = "macos"))]
+        let native_layer = false;
+        let window_surface = || {
+            instance
+                .create_surface(window.clone())
+                .map_err(|e| HostError(e.to_string()))
+        };
+        #[cfg(target_os = "macos")]
+        let surface = match &composition {
+            Some(composition) => composition.surface(&instance)?,
+            None => window_surface()?,
+        };
+        #[cfg(not(target_os = "macos"))]
+        let surface = window_surface()?;
         let adapter = Renderer::request(&instance, Some(&surface))
             .await
             .map_err(|e| HostError(e.to_string()))?;
@@ -134,15 +170,25 @@ impl Gpu {
             .get_default_config(&adapter, size.width.max(1), size.height.max(1))
             .ok_or_else(|| HostError("no surface configuration".to_owned()))?;
         // Prefer a non-sRGB target: Material color bytes then map directly to pixels.
-        if let Some(format) = surface
-            .get_capabilities(&adapter)
-            .formats
-            .iter()
-            .find(|f| !f.is_srgb())
-        {
+        let capabilities = surface.get_capabilities(&adapter);
+        if let Some(format) = capabilities.formats.iter().find(|f| !f.is_srgb()) {
             config.format = *format;
         }
-        let renderer = Renderer::new(&adapter, config.format)
+        let clear = if native_layer {
+            // wgpu 24's Metal backend uses this mode to make CAMetalLayer
+            // non-opaque. Core Animation blends the premultiplied render target.
+            let mode = wgpu::CompositeAlphaMode::PostMultiplied;
+            if !capabilities.alpha_modes.contains(&mode) {
+                return Err(HostError::new(
+                    "the native layer needs a transparent Metal surface",
+                ));
+            }
+            config.alpha_mode = mode;
+            wgpu::Color::TRANSPARENT
+        } else {
+            wgpu::Color::BLACK
+        };
+        let renderer = Renderer::new_with_raster_cache_limits(&adapter, config.format, cache)
             .await
             .map_err(|e| HostError(e.to_string()))?;
         surface.configure(&renderer.device, &config);
@@ -150,6 +196,9 @@ impl Gpu {
             surface,
             renderer,
             config,
+            clear,
+            #[cfg(target_os = "macos")]
+            composition,
         })
     }
     fn resize(&mut self, width: u32, height: u32) {
@@ -179,6 +228,12 @@ unsafe impl Send for SendProxy {}
 unsafe impl Sync for SendProxy {}
 enum UserEvent {
     Wake,
+    #[cfg(not(target_arch = "wasm32"))]
+    ToggleFullscreen,
+    #[cfg(target_os = "macos")]
+    MacMenu(macos_menu::MenuAction),
+    #[cfg(target_os = "macos")]
+    MacFileOpen(FileOpenRequest),
     #[cfg(target_os = "macos")]
     MacDisplayOptionsChanged,
     #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
@@ -214,7 +269,11 @@ impl From<accesskit_winit::Event> for UserEvent {
 }
 struct Host<A: Application> {
     runtime: Rc<RefCell<Runtime<A>>>,
-    options: Options,
+    config: HostConfig<A::Message>,
+    #[cfg(target_os = "macos")]
+    native_menu: Option<macos_menu::Menu<A::Message>>,
+    #[cfg(target_os = "macos")]
+    file_open: Option<macos_file_open::MacFileOpen>,
     gpu: Option<Gpu>,
     window: Option<Arc<Window>>,
     #[cfg_attr(
@@ -801,6 +860,10 @@ impl<A: Application> Host<A> {
         if size.width == 0 || size.height == 0 {
             return;
         }
+        #[cfg(target_os = "macos")]
+        if let Some(composition) = &gpu.composition {
+            composition.resize(f64::from(scale));
+        }
         if gpu.config.width != size.width || gpu.config.height != size.height {
             gpu.resize(size.width, size.height);
         }
@@ -847,12 +910,25 @@ impl<A: Application> Host<A> {
         let view = frame.texture.create_view(&Default::default());
         #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
         let present_start = self.trace.as_ref().map(|t| t.clock.now_ms());
-        if let Err(error) =
-            gpu.renderer
-                .render_extended(&list, &view, size.width, size.height, scale)
-        {
+        if let Err(error) = gpu.renderer.render_extended_with_clear(
+            &list,
+            &view,
+            size.width,
+            size.height,
+            scale,
+            gpu.clear,
+        ) {
             self.fail(event_loop, error);
             return;
+        }
+        #[cfg(target_os = "macos")]
+        if let Some(composition) = &gpu.composition {
+            composition.update(
+                &self.runtime.borrow(),
+                size.width as f32 / scale,
+                size.height as f32 / scale,
+                scale,
+            );
         }
         frame.present();
         #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
@@ -882,7 +958,7 @@ impl<A: Application> Host<A> {
                 status.set_text_content(Some("Ready · Rust / WASM / WebGPU"));
             }
         }
-        if let Some(limit) = self.options.close_after_frames {
+        if let Some(limit) = self.config.options.close_after_frames {
             if self.frames >= limit {
                 event_loop.exit();
             } else {
@@ -921,7 +997,27 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         }
         let attributes = Window::default_attributes()
             .with_title(self.runtime.borrow().app().title())
-            .with_inner_size(LogicalSize::new(self.options.width, self.options.height));
+            .with_inner_size(LogicalSize::new(
+                self.config.options.width,
+                self.config.options.height,
+            ));
+        #[cfg(not(target_arch = "wasm32"))]
+        let attributes = if let Some((width, height)) = self.config.min_inner_size {
+            attributes.with_min_inner_size(LogicalSize::new(width, height))
+        } else {
+            attributes
+        };
+        #[cfg(target_os = "macos")]
+        let attributes = {
+            use winit::platform::macos::WindowAttributesExtMacOS;
+            match self.config.titlebar {
+                TitlebarStyle::Standard => attributes,
+                TitlebarStyle::FullSizeContent => attributes
+                    .with_title_hidden(true)
+                    .with_titlebar_transparent(true)
+                    .with_fullsize_content_view(true),
+            }
+        };
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
         let attributes = attributes.with_visible(false);
         #[cfg(target_arch = "wasm32")]
@@ -948,6 +1044,32 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         };
         self.window = Some(window.clone());
+        #[cfg(target_os = "macos")]
+        if let Some(file_open) = &mut self.file_open {
+            let proxy = self.proxy.clone();
+            if let Err(error) = file_open.watch_drops(&window, move |paths, position| {
+                let _ = proxy.send_event(UserEvent::MacFileOpen(FileOpenRequest::Drop {
+                    paths,
+                    position,
+                }));
+            }) {
+                self.fail(event_loop, error);
+                return;
+            }
+        }
+        #[cfg(target_os = "macos")]
+        if let Some(menus) = self.config.native_menus.take() {
+            let proxy = self.proxy.clone();
+            match macos_menu::Menu::install(menus, move |action| {
+                let _ = proxy.send_event(UserEvent::MacMenu(action));
+            }) {
+                Ok(menu) => self.native_menu = Some(menu),
+                Err(error) => {
+                    self.fail(event_loop, error);
+                    return;
+                }
+            }
+        }
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
         {
             self.accessibility_adapter = Some(accesskit_winit::Adapter::with_event_loop_proxy(
@@ -1010,7 +1132,12 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             self.refresh_web_display_contrast();
         }
         #[cfg(not(target_arch = "wasm32"))]
-        match pollster::block_on(Gpu::new(window)) {
+        match pollster::block_on(Gpu::new(
+            window,
+            self.config.raster_cache,
+            #[cfg(target_os = "macos")]
+            self.config.native_layer.take(),
+        )) {
             Ok(gpu) => {
                 self.gpu = Some(gpu);
                 #[cfg(feature = "devtools")]
@@ -1024,8 +1151,9 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         #[cfg(target_arch = "wasm32")]
         {
             let proxy = self.proxy.clone();
+            let cache = self.config.raster_cache;
             wasm_bindgen_futures::spawn_local(async move {
-                let result = Gpu::new(window).await.map(Box::new);
+                let result = Gpu::new(window, cache).await.map(Box::new);
                 let _ = proxy.send_event(UserEvent::Ready(result));
             });
         }
@@ -1033,6 +1161,46 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
     fn user_event(&mut self, event_loop: &ActiveEventLoop, event: UserEvent) {
         match event {
             UserEvent::Wake => self.wake_app(event_loop),
+            #[cfg(not(target_arch = "wasm32"))]
+            UserEvent::ToggleFullscreen => {
+                if let Some(window) = self.window.as_ref().filter(|_| !self.closing) {
+                    let fullscreen = window
+                        .fullscreen()
+                        .is_none()
+                        .then_some(winit::window::Fullscreen::Borderless(None));
+                    window.set_fullscreen(fullscreen);
+                }
+            }
+            #[cfg(target_os = "macos")]
+            UserEvent::MacMenu(macos_menu::MenuAction::Quit) => self.close_requested(event_loop),
+            #[cfg(target_os = "macos")]
+            UserEvent::MacMenu(macos_menu::MenuAction::Item(index)) => {
+                if let Some(message) = self
+                    .native_menu
+                    .as_ref()
+                    .filter(|_| !self.closing)
+                    .and_then(|menu| menu.message(index))
+                {
+                    self.dispatch_input(event_loop, |runtime| {
+                        runtime.apply(message)?;
+                        Ok(true)
+                    });
+                }
+            }
+            #[cfg(target_os = "macos")]
+            UserEvent::MacFileOpen(request) => {
+                let handler = self
+                    .config
+                    .file_open
+                    .as_ref()
+                    .filter(|_| !self.closing)
+                    .cloned();
+                if let Some(handler) = handler {
+                    self.dispatch_input(event_loop, |runtime| {
+                        host_config::dispatch_file_open(runtime, &handler, request)
+                    });
+                }
+            }
             #[cfg(target_arch = "wasm32")]
             UserEvent::WebDisplayContrast => self.refresh_web_display_contrast(),
             #[cfg(target_os = "macos")]
@@ -1233,15 +1401,29 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                         (-p.x as f32 / s, -p.y as f32 / s)
                     }
                 };
-                self.input(
-                    event_loop,
-                    Event::Scroll {
-                        x: self.pointer.0,
-                        y: self.pointer.1,
-                        delta_x: dx,
-                        delta_y: dy,
-                    },
-                );
+                let scroll = ScrollInput {
+                    position: self.pointer,
+                    delta: (dx, dy),
+                    modifiers: self.mods,
+                };
+                self.dispatch_input(event_loop, |runtime| runtime.dispatch_scroll_input(scroll));
+            }
+            #[cfg(target_os = "macos")]
+            WindowEvent::PinchGesture { delta, phase, .. } => {
+                use surface_app::{GesturePhase, MagnifyInput};
+                use winit::event::TouchPhase;
+                let phase = match phase {
+                    TouchPhase::Started => GesturePhase::Started,
+                    TouchPhase::Moved => GesturePhase::Moved,
+                    TouchPhase::Ended => GesturePhase::Ended,
+                    TouchPhase::Cancelled => GesturePhase::Cancelled,
+                };
+                let magnify = MagnifyInput {
+                    position: self.pointer,
+                    delta,
+                    phase,
+                };
+                self.dispatch_input(event_loop, |runtime| runtime.dispatch_magnify(magnify));
             }
             #[cfg(target_arch = "wasm32")]
             WindowEvent::ModifiersChanged(m) => {
@@ -1305,6 +1487,29 @@ pub fn run_with_wake<A: Application>(
     options: Options,
     build: impl FnOnce(WakeHandle) -> Result<Rc<RefCell<Runtime<A>>>, HostError>,
 ) -> Result<(), HostError> {
+    run_with_host_config(HostConfig::new(options), |wake, _| build(wake))
+}
+
+/// A handle to request native window changes from the running app.
+#[derive(Clone)]
+pub struct WindowControls {
+    #[cfg(not(target_arch = "wasm32"))]
+    proxy: EventLoopProxy<UserEvent>,
+}
+
+impl WindowControls {
+    /// Enter or leave borderless fullscreen on the window's current monitor.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn toggle_fullscreen(&self) {
+        let _ = self.proxy.send_event(UserEvent::ToggleFullscreen);
+    }
+}
+
+/// Start the Surface event loop with optional host capabilities.
+pub fn run_with_host_config<A: Application>(
+    config: HostConfig<A::Message>,
+    build: impl FnOnce(WakeHandle, WindowControls) -> Result<Rc<RefCell<Runtime<A>>>, HostError>,
+) -> Result<(), HostError> {
     let event_loop = EventLoop::<UserEvent>::with_user_event()
         .build()
         .map_err(|e| HostError(e.to_string()))?;
@@ -1313,7 +1518,20 @@ pub fn run_with_wake<A: Application>(
         // The loop is gone after exit; a late wake is then ignored.
         let _ = proxy.send_wake();
     });
-    let runtime = build(wake.clone())?;
+    let controls = WindowControls {
+        #[cfg(not(target_arch = "wasm32"))]
+        proxy: event_loop.create_proxy(),
+    };
+    let runtime = build(wake.clone(), controls)?;
+    #[cfg(target_os = "macos")]
+    let file_open = if config.file_open.is_some() {
+        let proxy = event_loop.create_proxy();
+        Some(macos_file_open::MacFileOpen::install(move |paths| {
+            let _ = proxy.send_event(UserEvent::MacFileOpen(FileOpenRequest::System(paths)));
+        })?)
+    } else {
+        None
+    };
     #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
     let trace = trace_file::TraceFile::from_env_value(std::env::var_os(trace_file::ENV))
         .map_err(HostError)?;
@@ -1339,7 +1557,11 @@ pub fn run_with_wake<A: Application>(
     };
     let host = Host {
         runtime,
-        options,
+        config,
+        #[cfg(target_os = "macos")]
+        native_menu: None,
+        #[cfg(target_os = "macos")]
+        file_open,
         gpu: None,
         window: None,
         proxy: event_loop.create_proxy(),
@@ -1402,6 +1624,10 @@ pub fn run_with_wake<A: Application>(
             trace.finish();
         }
         host.gpu = None;
+        #[cfg(target_os = "macos")]
+        if let Some(mut file_open) = host.file_open.take() {
+            file_open.unwatch_drops();
+        }
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
         {
             host.accessibility_adapter = None;
@@ -1415,7 +1641,7 @@ pub fn run_with_wake<A: Application>(
         if let Some(error) = host.error {
             return Err(error);
         }
-        if let Some(expected) = host.options.close_after_frames {
+        if let Some(expected) = host.config.options.close_after_frames {
             if host.frames < expected {
                 return Err(HostError(format!(
                     "smoke run closed after {} of {expected} frames",

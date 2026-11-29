@@ -6,6 +6,7 @@ mod text;
 use glyphon::{
     Cache, Resolution, SwashCache, TextArea, TextAtlas, TextBounds, TextRenderer, Viewport,
 };
+pub use raster::RasterCacheLimits;
 use std::borrow::Cow;
 use surface::{
     Color, Corners, DisplayList, ExtendedDisplayList, ExtendedPaintOp, PaintOp, PathFill,
@@ -259,6 +260,7 @@ pub struct Renderer {
     pipeline: wgpu::RenderPipeline,
     path_pipeline: Option<path::Pipeline>,
     raster_pipeline: Option<raster::Pipeline>,
+    raster_cache_limits: RasterCacheLimits,
     opacity_compositor: Option<opacity::Compositor>,
     atlas: TextAtlas,
     viewport: Viewport,
@@ -284,6 +286,16 @@ impl Renderer {
     pub async fn new(
         adapter: &wgpu::Adapter,
         format: wgpu::TextureFormat,
+    ) -> Result<Self, RenderError> {
+        Self::new_with_raster_cache_limits(adapter, format, RasterCacheLimits::default()).await
+    }
+
+    /// Create a renderer with app-specific limits for cached raster textures.
+    /// A zero entry or byte limit disables reuse across frames.
+    pub async fn new_with_raster_cache_limits(
+        adapter: &wgpu::Adapter,
+        format: wgpu::TextureFormat,
+        raster_cache_limits: RasterCacheLimits,
     ) -> Result<Self, RenderError> {
         let (device, queue) = adapter
             .request_device(
@@ -355,6 +367,7 @@ impl Renderer {
             pipeline,
             path_pipeline: None,
             raster_pipeline: None,
+            raster_cache_limits,
             opacity_compositor: None,
             atlas,
             viewport,
@@ -495,6 +508,7 @@ impl Renderer {
             width,
             height,
             scale,
+            wgpu::Color::BLACK,
         )
     }
 
@@ -506,6 +520,19 @@ impl Renderer {
         width: u32,
         height: u32,
         scale: f32,
+    ) -> Result<(), ExtendedRenderError> {
+        self.render_extended_with_clear(list, target, width, height, scale, wgpu::Color::BLACK)
+    }
+
+    /// Paint the display list over the supplied clear color.
+    pub fn render_extended_with_clear(
+        &mut self,
+        list: &ExtendedDisplayList,
+        target: &wgpu::TextureView,
+        width: u32,
+        height: u32,
+        scale: f32,
+        clear: wgpu::Color,
     ) -> Result<(), ExtendedRenderError> {
         opacity::validate(list.ops())?;
         let format = self.format;
@@ -575,6 +602,7 @@ impl Renderer {
             width,
             height,
             scale,
+            clear,
         )
     }
 
@@ -585,6 +613,7 @@ impl Renderer {
         width: u32,
         height: u32,
         scale: f32,
+        clear: wgpu::Color,
     ) -> Result<(), E> {
         if width == 0 || height == 0 || !scale.is_finite() || scale <= 0. {
             return Err(RenderError::Dimensions.into());
@@ -660,9 +689,9 @@ impl Renderer {
                     continue;
                 }
                 RenderOp::Raster(paint) => {
-                    let pipeline = self
-                        .raster_pipeline
-                        .get_or_insert_with(|| raster::Pipeline::new(&self.device, self.format));
+                    let pipeline = self.raster_pipeline.get_or_insert_with(|| {
+                        raster::Pipeline::new(&self.device, self.format, self.raster_cache_limits)
+                    });
                     if let Some(index) =
                         rasters.push(paint, space, pipeline, &self.device, &self.queue)
                     {
@@ -795,7 +824,7 @@ impl Renderer {
                     if composite.is_some() {
                         wgpu::LoadOp::Load
                     } else {
-                        wgpu::LoadOp::Clear(wgpu::Color::BLACK)
+                        wgpu::LoadOp::Clear(clear)
                     },
                     draws,
                     composite,
