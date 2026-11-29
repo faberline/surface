@@ -1,0 +1,28 @@
+diff --git a/e2e/src/main.rs b/e2e/src/main.rs
+index 4710aa28b9503de74243664e1d74980166247ab6..4109b2a58ec9be0b3f7f89b79b534db69c2016b3 100644
+--- a/e2e/src/main.rs
++++ b/e2e/src/main.rs
+@@ -192,6 +192,9 @@ fn expected_steps(suite: &str) -> &'static [&'static str] {
+     match suite {
+         "smoke" => smoke::STEPS,
+         "ime" => ime::STEPS,
++        "material" if std::env::var_os("SURFACE_SNACKBAR_KEYBOARD_PILOT").is_some() => {
++            &["M417", "M418"]
++        }
+         "material" => material::STEPS,
+         "bridge-native" => bridge::NATIVE_STEPS,
+         "bridge-native-compact" => bridge::NATIVE_OVERFLOW_STEPS,
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index ace08b6c26cdfd9730dfe01c2b8f1403586ba515..14108a33c610b363628f6af0cc49213bb7f2846a 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -260,6 +260,9 @@ async fn focus(tab: &Tab, id: &str, host: &str) -> Result<()> {
+ 
+ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     let (_server, url) = env.serve("material-gallery")?;
++    if std::env::var_os("SURFACE_SNACKBAR_KEYBOARD_PILOT").is_some() {
++        return material_snackbar::run_keyboard_feedback(env, chrome, &url).await;
++    }
+     let tab = chrome.page(1100, 1100, 2.0).await?;
+     tab.goto(&url).await?;
+     let result = journey(env, chrome, &tab).await;

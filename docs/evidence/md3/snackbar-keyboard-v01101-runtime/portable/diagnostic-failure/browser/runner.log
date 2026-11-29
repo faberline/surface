@@ -1,0 +1,8 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.OotTLen0/guards/chrome)
+  [M417] Snackbar shortcut and Escape keep actions untouched
+case material ... FAILED after 31.5s: timed out after 30s waiting for `document.activeElement === document.querySelector("#surface-accessibility [data-surface-id=\"snackbar-show-undo\"]")`
+  last step: M417
+
+e2e result: 0 passed; 1 failed; 13 checks; artifacts in /private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.OotTLen0/artifacts
+no case passed

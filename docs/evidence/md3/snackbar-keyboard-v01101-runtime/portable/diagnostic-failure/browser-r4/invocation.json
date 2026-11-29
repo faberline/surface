@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.n0aRCMAX/surface-e2e",
+    "--chrome",
+    "/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.n0aRCMAX/guards/chrome",
+    "--chrome-arg",
+    "--disable-updater-scheduler",
+    "--web-root",
+    "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/build-r4/stock/web/release",
+    "--artifacts",
+    "/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.n0aRCMAX/artifacts",
+    "material"
+  ],
+  "suite_arguments": [
+    "material"
+  ],
+  "expected_steps": [
+    "M417",
+    "M418"
+  ],
+  "inputs": {
+    "source_commit": "54f12b392de175054cdb050d4cdbc844e416eff3",
+    "source_tree": "009f7543694051fff55aead372f9453fdc4ae11d",
+    "source_sha256": "00ca738feec565446258f341e1a2793515c0a1a8b069be904610a5c74185a4fb",
+    "stock_manifest_sha256": "2552408c51bf7eb59df839fead4d01d543252c23d1d0766235553df53a37d101",
+    "web_root": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/build-r4/stock/web/release",
+    "verifier_kit": "/private/tmp/surface-md3-v0183-browser-stock.96NPmqar",
+    "verifier_files": {
+      "evidence_common.py": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+      "observe-focused-original.py": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+      "verify_snackbar_keyboard.py": "e0d8ae8ef7042e7ad49b75b06961275f6fabe5de432b4ea228d6298c21be40a9"
+    },
+    "runner_sha256": "e6969143fcfacf9f118282dec629e7d1f3289f3b688296beb343db4f4ddd52eb"
+  },
+  "pilot_runner_sha256": "a28531bea33624135a036d3624ef8d5e11108f045b194569bc0b54d5e7f76ab7",
+  "e2e_binary_sha256": "e6969143fcfacf9f118282dec629e7d1f3289f3b688296beb343db4f4ddd52eb"
+}

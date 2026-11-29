@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/pilot_runner.py", line 117, in <module>
+    snackbar_keyboard = verify_snackbar_keyboard(artifacts, versions[0])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.nVHCz8J3/verify_snackbar_keyboard.py", line 47, in verify_snackbar_keyboard
+    require(canvas[2:] == [960, 804] and scale == 2, "Snackbar profile differs")
+  File "/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.nVHCz8J3/evidence_common.py", line 21, in require
+    raise ValueError(message)
+ValueError: Snackbar profile differs

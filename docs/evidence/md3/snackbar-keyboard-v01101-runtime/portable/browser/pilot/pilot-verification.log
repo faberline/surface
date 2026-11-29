@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "receipt": "/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.5V4v18tS/pilot-receipt.json",
+  "steps": [
+    "M417",
+    "M418"
+  ],
+  "checks": 47,
+  "snackbar_keyboard": {
+    "report_sha256": "05219c57a86732f29eac86a331eecf86cc37a4590b0bd522f93cad64b2efa6f4",
+    "originals": {
+      "material-snackbar-shortcut-action.png": "bf6898c7c6b5dac305e736c231a1d22d38e4a657aeaf3050af3b85b353e7cf63",
+      "material-snackbar-inline-before.png": "deb522309363a65f03e6b4553e8eaf0a75ebeb33427c15ed5461d377deed24eb",
+      "material-snackbar-inline-after.png": "569b5f31c76fa7c77be49c083e1c798475181ba3f6c4b7cce2b7ae73d1c78771"
+    },
+    "viewport_pixels": [
+      1920,
+      1608
+    ],
+    "inline_ink_box": [
+      105,
+      1498,
+      263,
+      1530
+    ],
+    "same_inline_text_pixels": true
+  }
+}

@@ -1,0 +1,531 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 8419813accf9e867b0fba88b1e4e9213a86c6785..d85330fa4f86a1e3d19be92b7a71c2a17d621e58 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3920,7 +3920,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3950,7 +3950,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3962,7 +3962,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4476,7 +4476,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5452,7 +5452,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.100"
++version = "0.1.101"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 91386f2176eaab3bb6728b68a089a1e7cf451989..e58f322828a6750ad7df941b96505969e36617aa 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.100"
++version = "0.1.101"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/snackbar.rs b/crates/surface-material/src/snackbar.rs
+index 831da014694fb0a04abfb6f29a460f059f323f87..4714c83c8d18daf5c30e5c016f0f7639010fe188 100644
+--- a/crates/surface-material/src/snackbar.rs
++++ b/crates/surface-material/src/snackbar.rs
+@@ -78,6 +78,34 @@ impl Theme {
+         action: Option<(&str, M)>,
+         dismiss: Option<(&str, M)>,
+         options: SnackbarOptions<'_>,
++    ) -> View<M> {
++        self.snackbar_with_controls(id, message, action, dismiss, options, |view| view)
++    }
++
++    /// Enable Escape dismissal only while an action or close control has focus.
++    /// The application remains responsible for removing the Snackbar.
++    pub fn snackbar_with_escape<M>(
++        &self,
++        id: &str,
++        message: &str,
++        action: Option<(&str, M)>,
++        dismiss: Option<(&str, M)>,
++        options: SnackbarOptions<'_>,
++        on_escape: impl Fn() -> M,
++    ) -> View<M> {
++        self.snackbar_with_controls(id, message, action, dismiss, options, |view| {
++            view.on_cancel_within(on_escape())
++        })
++    }
++
++    fn snackbar_with_controls<M>(
++        &self,
++        id: &str,
++        message: &str,
++        action: Option<(&str, M)>,
++        dismiss: Option<(&str, M)>,
++        options: SnackbarOptions<'_>,
++        decorate: impl Fn(View<M>) -> View<M>,
+     ) -> View<M> {
+         let mut surface = Style::column()
+             .width(Length::Percent(1.))
+@@ -106,13 +134,13 @@ impl Theme {
+         )];
+         if let Some((label, message)) = action {
+             let ink = self.colors.inverse_primary;
+-            children.push(control(
++            children.push(decorate(control(
+                 format!("{id}-action"),
+                 label,
+                 ink,
+                 message,
+                 options,
+-            ));
++            )));
+             // The button owns the accessible label. This leaf only paints it
+             // at the measured center of the larger hit target.
+             children.push(
+@@ -128,13 +156,13 @@ impl Theme {
+         }
+         if let Some((label, message)) = dismiss {
+             let ink = self.colors.inverse_on_surface;
+-            children.push(control(
++            children.push(decorate(control(
+                 format!("{id}-dismiss"),
+                 label,
+                 ink,
+                 message,
+                 options,
+-            ));
++            )));
+             children.push(
+                 View::new(Node::new(Role::Group, "").fill_contour(
+                     FillContour::new(CLOSE_ICON, ink).expect("valid close icon contour"),
+diff --git a/crates/surface-platform/src/keyboard.rs b/crates/surface-platform/src/keyboard.rs
+index 502b6d696c656d1e8db63f991219d7c35ed405bd..2ba7aae4dd2d767f6cf7099e58a34e2dd30c75c9 100644
+--- a/crates/surface-platform/src/keyboard.rs
++++ b/crates/surface-platform/src/keyboard.rs
+@@ -10,6 +10,8 @@ impl<A: Application> Host<A> {
+         if self.web_input.as_ref().is_some_and(|input| input.focused()) {
+             return;
+         }
++        #[cfg(target_arch = "wasm32")]
++        let focus_before = self.runtime.borrow().focused().map(str::to_owned);
+         // The app's key handler runs before the field (#103).
+         let step = key_route::native_key(
+             &mut self.runtime.borrow_mut(),
+@@ -21,6 +23,18 @@ impl<A: Application> Host<A> {
+         match step {
+             NativeStep::Ignore | NativeStep::Field(FieldAction::Nothing) => {}
+             NativeStep::Consumed => {
++                #[cfg(target_arch = "wasm32")]
++                if let Some(tree) = &mut self.web_accessibility {
++                    // A handled canvas shortcut can move focus into the Web tree.
++                    if self
++                        .runtime
++                        .borrow()
++                        .focused()
++                        .is_some_and(|focus| Some(focus) != focus_before.as_deref())
++                    {
++                        tree.follow_focus(true);
++                    }
++                }
+                 if let Some(window) = &self.window {
+                     window.request_redraw();
+                 }
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index c8cbb3f0d9e5c550a4f8c4954b3b6b5c7dd6353b..ace08b6c26cdfd9730dfe01c2b8f1403586ba515 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -206,7 +206,7 @@ pub const STEPS: &[&str] = &[
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
+-    "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416",
++    "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416", "M417", "M418",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -374,7 +374,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_carousel::run_hero_controls(env, chrome, &url).await?;
+     material_tabs::run_icon_only(env, chrome, &url).await?;
+     material_badge::run_app_bar_badges(env, chrome, &url).await?;
+-    material_tabs::run_label_fitting(env, chrome, &url).await
++    material_tabs::run_label_fitting(env, chrome, &url).await?;
++    material_snackbar::run_keyboard_feedback(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -669,6 +670,7 @@ mod tests {
+                 super::material_tabs::ICON_ONLY_STEPS.as_slice(),
+                 super::material_badge::APP_BAR_BADGE_STEPS.as_slice(),
+                 super::material_tabs::LABEL_FITTING_STEPS.as_slice(),
++                super::material_snackbar::KEYBOARD_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_date_picker.rs b/e2e/src/material_date_picker.rs
+index 0903acc78ce6f3eeac815abeab8f56288003f5a9..8ec43763a0ca7d153de6da9501381a6cecef1d4f 100644
+--- a/e2e/src/material_date_picker.rs
++++ b/e2e/src/material_date_picker.rs
+@@ -43,7 +43,8 @@ async fn reload(tab: &Tab, url: &str) -> Result<()> {
+     resize(tab, 1100, 880).await?;
+     click(tab, "section-2").await?;
+     until(tab, "s.section === 2").await?;
+-    click(tab, "date-picker-demo-show").await?;
++    // The Gallery controls above can move this switch to the viewport edge.
++    super::material_badge::visible_click(tab, "date-picker-demo-show").await?;
+     until(tab, "s.date_picker.visible").await
+ }
+ 
+diff --git a/e2e/src/material_snackbar.rs b/e2e/src/material_snackbar.rs
+index 8370d904bd747c1e1ad0194fec4b37c3260de3bc..e1bd7c34716cb43fcd4da70dccff5074354f3921 100644
+--- a/e2e/src/material_snackbar.rs
++++ b/e2e/src/material_snackbar.rs
+@@ -579,3 +579,102 @@ pub(super) async fn run_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<
+             "state":state(&tab).await?["snackbar"], "errors":tab.errors()}),
+     )
+ }
++
++pub(super) const KEYBOARD_STEPS: [&str; 2] = ["M417", "M418"];
++
++pub(super) async fn run_keyboard_feedback(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 804, 2.).await?;
++    tab.goto(url).await?;
++    crate::smoke::ready(&tab, "gallery").await?;
++    visible_click(&tab, "section-2").await?;
++    until(&tab, "s.section === 2").await?;
++    pin_clock(&tab).await?;
++    step(
++        KEYBOARD_STEPS[0],
++        "Snackbar shortcut and Escape keep actions untouched",
++    );
++    let first = show(&tab, SHOW_UNDO, "undo").await?;
++    project(&tab, SHOW_UNDO).await?;
++    tab.press("Escape").await?;
++    ready(
++        &tab,
++        "r.visible === 'undo' && r.dismissed === 0 && r.acted === 0",
++    )
++    .await?;
++    tab.press("Alt+G").await?;
++    projected_focus(&tab, &format!("{first}-action")).await?;
++    tab.settle().await?;
++    tab.screenshot(&env.artifact("material-snackbar-shortcut-action.png"))
++        .await?;
++    tab.press("Escape").await?;
++    ready(
++        &tab,
++        "r.visible === null && r.dismissed === 1 && r.acted === 0",
++    )
++    .await?;
++    projected_focus(&tab, SHOW_UNDO).await?;
++    let second = show(&tab, SHOW_UNDO, "undo").await?;
++    tab.wait_for("document.activeElement === document.querySelector('canvas')")
++        .await?;
++    tab.press("Alt+G").await?;
++    projected_focus(&tab, &format!("{second}-action")).await?;
++    tab.press("Tab").await?;
++    projected_focus(&tab, &format!("{second}-dismiss")).await?;
++    tab.press("Escape").await?;
++    ready(
++        &tab,
++        "r.visible === null && r.dismissed === 2 && r.acted === 0",
++    )
++    .await?;
++    projected_focus(&tab, SHOW_UNDO).await?;
++
++    step(
++        KEYBOARD_STEPS[1],
++        "Passive Snackbar retains equivalent inline feedback after expiry",
++    );
++    let id = show(&tab, SHOW_TEXT, "text").await?;
++    let inline = element("snackbar-inline-feedback");
++    let status = element(&format!("{id}-text"));
++    tab.wait_for(&format!(
++        "{inline}?.textContent === {} && {status}?.textContent === {inline}.textContent",
++        js(TEXT_MESSAGE)
++    ))
++    .await?;
++    let inline_position = point(&tab, "snackbar-inline-feedback").await?.b;
++    tab.screenshot(&env.artifact("material-snackbar-inline-before.png"))
++        .await?;
++    tab.eval("window.snackbarClock.elapsed += 4100").await?;
++    tab.settle().await?;
++    ready(
++        &tab,
++        "r.visible === null && r.expired === 1 && r.acted === 0",
++    )
++    .await?;
++    tab.eval("window.snackbarClock.elapsed += 250").await?;
++    ready(&tab, "r.presented_id === null").await?;
++    tab.wait_for(&format!(
++        "{status} === null && {inline}?.textContent === {}",
++        js(TEXT_MESSAGE)
++    ))
++    .await?;
++    tab.screenshot(&env.artifact("material-snackbar-inline-after.png"))
++        .await?;
++    check!(
++        tab.errors().is_empty(),
++        "Snackbar keyboard page errors: {:?}",
++        tab.errors()
++    );
++    env.write_json(
++        "material-snackbar-keyboard-feedback.json",
++        &json!({
++            "browser":chrome.version,"steps":KEYBOARD_STEPS,"first":first,"second":second,
++            "outside_escape_kept_open":true,"action_escape":true,"close_escape":true,
++            "focus_restored":SHOW_UNDO,"passive_message":TEXT_MESSAGE,
++            "inline_after_expiry":tab.eval(&format!("{inline}.textContent")).await?,
++            "inline_before_bounds":inline_position,
++            "inline_after_bounds":point(&tab, "snackbar-inline-feedback").await?.b,
++            "canvas":tab.canvas_box().await?,"dpr":tab.eval("devicePixelRatio").await?,
++            "state":state(&tab).await?["snackbar"],"errors":tab.errors()
++        }),
++    )
++}
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index 1fb08cfb92ece5be225dca3660861973b7b3221d..714952b2695c80abf40ae5feaa5a4ca7bddd45fe 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -118,7 +118,7 @@ use split_demo::{SplitDemo, SplitEvent};
+ use surface::{Color, Node, RangeValue, Role, Style};
+ use surface_app::{
+     AnimationFrame, AnimationUpdate, Application, DisplayContrast, FrameInput, FramePress,
+-    InputAnimationUpdate, Queue, SystemColorPair, View,
++    InputAnimationUpdate, Key, Modifiers, Queue, SystemColorPair, View,
+ };
+ use surface_material::{
+     ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind, FabColor, FabSize,
+@@ -2136,7 +2136,19 @@ impl Application for Gallery {
+         if self.section == modal_wide_navigation_rail_demo::SECTION {
+             children.extend(self.modal_wide_rail_demo.layer(&t));
+         }
+-        t.page(children)
++        let page = t.page(children);
++        if let Some(target) = self.snackbar_demo.shortcut_target() {
++            page.focus_shortcut_within(
++                Key::Character("g".into()),
++                Modifiers {
++                    alt: true,
++                    ..Modifiers::default()
++                },
++                target,
++            )
++        } else {
++            page
++        }
+     }
+ }
+ 
+diff --git a/examples/material-gallery/src/snackbar_demo.rs b/examples/material-gallery/src/snackbar_demo.rs
+index e77e6d080c201b26f68f546edd74e57e8197f0e2..a40bea6954e6b0e0aabce53c66f25fdc030b3ec0 100644
+--- a/examples/material-gallery/src/snackbar_demo.rs
++++ b/examples/material-gallery/src/snackbar_demo.rs
+@@ -74,6 +74,7 @@ pub(crate) struct SnackbarDemo {
+     acted: u32,
+     dismissed: u32,
+     expired: u32,
++    saved_feedback: bool,
+ }
+ 
+ impl SnackbarDemo {
+@@ -116,7 +117,10 @@ impl SnackbarDemo {
+ 
+     pub(crate) fn update(&mut self, event: SnackbarEvent) {
+         match event {
+-            SnackbarEvent::ShowText => self.show(Sample::Text),
++            SnackbarEvent::ShowText => {
++                self.saved_feedback = true;
++                self.show(Sample::Text);
++            }
+             SnackbarEvent::ShowUndo => self.show(Sample::Undo),
+             SnackbarEvent::ShowLong => self.show(Sample::Long),
+             SnackbarEvent::Direction => self.rtl = !self.rtl,
+@@ -187,37 +191,44 @@ impl SnackbarDemo {
+                 .button(id, label, Message::Snackbar(event))
+                 .accessible_activation()
+         };
+-        theme.card(
+-            "snackbar-card",
+-            [
+-                theme.text("snackbar-heading", "短訊息"),
+-                theme.row([
+-                    show(Sample::Text, "顯示通知", SnackbarEvent::ShowText),
+-                    show(Sample::Undo, "可復原通知", SnackbarEvent::ShowUndo),
+-                    show(Sample::Long, "顯示長通知", SnackbarEvent::ShowLong),
+-                ]),
+-                theme.row([
+-                    toggle(
+-                        "snackbar-direction",
+-                        if self.rtl {
+-                            "由左至右"
+-                        } else {
+-                            "由右至左"
+-                        },
+-                        SnackbarEvent::Direction,
+-                    ),
+-                    toggle(
+-                        "snackbar-scale",
+-                        if self.large_text {
+-                            "一般文字"
+-                        } else {
+-                            "放大文字"
+-                        },
+-                        SnackbarEvent::TextScale,
+-                    ),
+-                ]),
+-            ],
+-        )
++        let mut children = vec![
++            theme.text("snackbar-heading", "短訊息（有操作時，按 Alt+G 移到通知）"),
++            theme.row([
++                show(Sample::Text, "顯示通知", SnackbarEvent::ShowText),
++                show(Sample::Undo, "可復原通知", SnackbarEvent::ShowUndo),
++                show(Sample::Long, "顯示長通知", SnackbarEvent::ShowLong),
++            ]),
++            theme.row([
++                toggle(
++                    "snackbar-direction",
++                    if self.rtl {
++                        "由左至右"
++                    } else {
++                        "由右至左"
++                    },
++                    SnackbarEvent::Direction,
++                ),
++                toggle(
++                    "snackbar-scale",
++                    if self.large_text {
++                        "一般文字"
++                    } else {
++                        "放大文字"
++                    },
++                    SnackbarEvent::TextScale,
++                ),
++            ]),
++        ];
++        if self.saved_feedback {
++            children.insert(2, theme.text("snackbar-inline-feedback", "變更已儲存"));
++        }
++        theme.card("snackbar-card", children)
++    }
++
++    pub(crate) fn shortcut_target(&self) -> Option<String> {
++        let (id, sample) = self.current()?;
++        sample.action()?;
++        Some(format!("{}-action", Self::view_id(id)))
+     }
+ 
+     pub(crate) fn layer(&self, theme: &Theme) -> Option<View<Message>> {
+@@ -228,7 +239,7 @@ impl SnackbarDemo {
+         let dismiss = action
+             .as_ref()
+             .map(|_| ("關閉通知", Message::Snackbar(SnackbarEvent::Dismiss(id))));
+-        let snackbar = theme.snackbar_with(
++        let snackbar = theme.snackbar_with_escape(
+             &Self::view_id(id),
+             sample.message(),
+             action,
+@@ -242,6 +253,7 @@ impl SnackbarDemo {
+                 action_on_new_line: false,
+                 restore_focus_to: Some(sample.trigger()),
+             },
++            move || Message::Snackbar(SnackbarEvent::Dismiss(id)),
+         );
+         let progress = self.motion.progress();
+         let (snackbar, bottom) = if let Some(start) = self.retiring_from {

@@ -1,0 +1,7 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.5V4v18tS/guards/chrome)
+  [M417] Snackbar shortcut and Escape keep actions untouched
+  [M418] Passive Snackbar retains equivalent inline feedback after expiry
+case material ... ok (2 steps, 47 checks, 1.9s)
+
+e2e result: 1 passed; 0 failed; 47 checks; artifacts in /private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run.5V4v18tS/artifacts

@@ -1,0 +1,10 @@
+{
+  "source": {
+    "commit": "1d9632f01d74ce4cf4211d9e6611901a27f3cae0",
+    "tree": "ed4020c8157906ecf45ad90bf27a429648bf80ba",
+    "files": 723,
+    "base_commit": "6dfc6c898b1badd9e9e278fa5a1e2d6f3a0f0c82",
+    "base_tree": "a70afa7c4d1564feec5d6f73ef51ee6c76b06abd"
+  },
+  "stock_run": "/private/tmp/surface-md3-v01101-snackbar-browser.J5zJvdLT/run-r8"
+}

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/tmp/surface-md3-v01101-snackbar-native.Pjxmvsgq/snackbar_native.py", line 348, in <module>
+    main()
+  File "/tmp/surface-md3-v01101-snackbar-native.Pjxmvsgq/snackbar_native.py", line 324, in main
+    runs[name] = run_profile(plan, name, dark, opener)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/surface-md3-v01101-snackbar-native.Pjxmvsgq/snackbar_native.py", line 179, in run_profile
+    exit_motion = observe_motion(app, panel, wait_for_removal=True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/surface-md3-v01101-snackbar-native.Pjxmvsgq/snackbar_native.py", line 115, in observe_motion
+    raise RuntimeError(f"Snackbar did not {'leave' if wait_for_removal else 'settle'}")
+RuntimeError: Snackbar did not leave

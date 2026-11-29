@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/build-r8/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/build-r8",
+  "build_sha256": "93dd7b91e298fee1c1ce1666f905508606f94653bfad390d45b356a159b73f69",
+  "runner": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/build-r8/stock/debug/surface-e2e",
+  "runner_sha256": "8390b71450256b3e50cc06c92cbc27f2f98cffc6f6241adaa18cfba36b67bfc0",
+  "source": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/surface",
+  "source_commit": "1d9632f01d74ce4cf4211d9e6611901a27f3cae0",
+  "source_files": 723,
+  "source_manifest": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/source-q101-r8.sha256",
+  "source_sha256": "6c24ef0ca09a599c98e3a9ff160c2c032df57633070018d716a7a8e68277a650",
+  "source_tree": "ed4020c8157906ecf45ad90bf27a429648bf80ba",
+  "web_root": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/build-r8/stock/web/release"
+}

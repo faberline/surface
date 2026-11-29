@@ -1,0 +1,10 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/build-r8/native/SHA256SUMS",
+  "binary_sha256": "a47aae0d131880261f8a9792dcdbe730ccb4ecc2ffef2931ecc00ebd0642c971",
+  "source": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/surface",
+  "source_commit": "1d9632f01d74ce4cf4211d9e6611901a27f3cae0",
+  "source_files": 723,
+  "source_manifest": "/private/tmp/surface-md3-v01101-snackbar.FFbrtpzy/source-q101-r8.sha256",
+  "source_sha256": "6c24ef0ca09a599c98e3a9ff160c2c032df57633070018d716a7a8e68277a650",
+  "source_tree": "ed4020c8157906ecf45ad90bf27a429648bf80ba"
+}
