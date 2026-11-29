@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T08:02:23Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T08:02:23Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/c12ff5dc82ee3a7cec6d07f445dc5768f87241c0",
+  "message": "feat(material): add Checkbox forced colors and error states (#262)\n\n* feat(material): add forced colors for checkboxes\n\n* feat(material): demonstrate all Checkbox error states\n\n---------\n\nCo-authored-by: Surface Development <surface-dev@users.noreply.github.com>",
+  "node_id": "C_kwDOVhkn5doAKGMxMmZmNWRjODJlZTNhN2NlYzZkMDdmNDQ1ZGM1NzY4Zjg3MjQxYzA",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/ea11da53f14ab6dcd93a412026879e1b9458e124",
+      "sha": "ea11da53f14ab6dcd93a412026879e1b9458e124",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/ea11da53f14ab6dcd93a412026879e1b9458e124"
+    }
+  ],
+  "sha": "c12ff5dc82ee3a7cec6d07f445dc5768f87241c0",
+  "tree": {
+    "sha": "cc901f3106452523f57e8d3819b5983946b4f72b",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/cc901f3106452523f57e8d3819b5983946b4f72b"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/c12ff5dc82ee3a7cec6d07f445dc5768f87241c0",
+  "verification": {
+    "payload": "tree cc901f3106452523f57e8d3819b5983946b4f72b\nparent ea11da53f14ab6dcd93a412026879e1b9458e124\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795939343 +0800\ncommitter GitHub <noreply@github.com> 1795939343 +0800\n\nfeat(material): add Checkbox forced colors and error states (#262)\n\n* feat(material): add forced colors for checkboxes\n\n* feat(material): demonstrate all Checkbox error states\n\n---------\n\nCo-authored-by: Surface Development <surface-dev@users.noreply.github.com>",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrC9wPCRC1aQ7uu5UhlAAAtu4QAKJ32NSj/nMjn3ovyD/tNFni\nH3sMN7OEO+zOgJtDFth9XmXmebrBaEhPCIdQHNlpTbdkok3Z8if7StZs/BpGFr4R\noUD5MzeelyN0LNA4ZvKXW82m9HmHXJ6ERP4DvmxUjxSWdB7rOtYoetL+mPEF2zGK\nWuWGk5lvCpaHQr4+Rnw9uIqfEEW6XQMw6NHt0BrcaEAQjgXUTAqMkukB2WSGjZv7\nJdUYPLZ/tPqBbWvc0juY/jL13cdn/LzYfiDB7r8TZ+/N6cA697ucX7/vr62Vj4M5\nBzLy0nt0F+h+eA/YJQ99Z2uUCxhAG0yE36dAARCtkvIvBYTG7b2hjDyIbVm3EMqO\nhjAkiWBzketRfqOpKxeohqTNduHuILjbNw6hN7AGVNjVOlREOh2blCuL6wr/VP2k\nUK2bILyazIPQK5t5LcOOTvj/lfiZU6Z5ICZYAcrX1v/ckdoK+EvaUEhfyUt8plry\nxSDpDkIYtuBStl3FDeTGCUNjmER/T0ldPUp09/eHk2T0RhCA6oiyWO4Ykzbj8C6I\nRXQ/u2rHgvbhqDjVF8uMF5/WtgHEOLnPia+vkF0NBMNQuWcgW0eHxWq4lHf/OTtQ\nd9hM4jbBRUNvrAOLMzN4t62GvBBI5dKRorYkuNyLfyHGaDraHQrapcLIBzoihmTY\nh1S6a8IMwoYjU7LlrE9r\n=93zI\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-29T08:02:24Z"
+  }
+}
