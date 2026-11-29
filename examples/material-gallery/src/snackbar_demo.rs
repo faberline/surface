@@ -2,8 +2,8 @@ use std::time::Duration;
 use surface::{Align, Insets, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, View};
 use surface_material::{
-    motion, shape::LayoutDirection, SnackbarDuration, SnackbarId, SnackbarOptions, SnackbarQueue,
-    Theme,
+    shape::LayoutDirection, SnackbarDuration, SnackbarId, SnackbarMotion, SnackbarOptions,
+    SnackbarQueue, Theme,
 };
 
 use crate::Message;
@@ -65,8 +65,10 @@ impl Sample {
 pub(crate) struct SnackbarDemo {
     queue: SnackbarQueue<Sample>,
     now: Duration,
-    appeared: Duration,
-    progress: f32,
+    motion: SnackbarMotion,
+    presented: Option<(SnackbarId, Sample)>,
+    panel_height: Option<f32>,
+    retiring_from: Option<f32>,
     rtl: bool,
     large_text: bool,
     acted: u32,
@@ -92,18 +94,27 @@ impl SnackbarDemo {
         );
     }
 
-    fn restart_if_changed(&mut self, previous: Option<SnackbarId>) -> bool {
-        let next = self.current().map(|(id, _)| id);
-        if previous == next {
-            return false;
+    fn sync_presentation(&mut self) {
+        let current = self.current();
+        match current {
+            Some((id, _)) if self.presented.is_none_or(|(previous, _)| id != previous) => {
+                self.presented = current;
+                self.motion = SnackbarMotion::default();
+                self.panel_height = None;
+                self.retiring_from = None;
+            }
+            None if !self.motion.should_mount(false) => {
+                self.presented = None;
+                self.retiring_from = None;
+            }
+            None if self.retiring_from.is_none() => {
+                self.retiring_from = Some(self.motion.progress());
+            }
+            _ => {}
         }
-        self.appeared = self.now;
-        self.progress = 0.;
-        true
     }
 
     pub(crate) fn update(&mut self, event: SnackbarEvent) {
-        let previous = self.current().map(|(id, _)| id);
         match event {
             SnackbarEvent::ShowText => self.show(Sample::Text),
             SnackbarEvent::ShowUndo => self.show(Sample::Undo),
@@ -121,7 +132,7 @@ impl SnackbarDemo {
                 }
             }
         }
-        self.restart_if_changed(previous);
+        self.sync_presentation();
     }
 
     pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
@@ -135,24 +146,29 @@ impl SnackbarDemo {
         if self.queue.expire(self.now).is_some() {
             self.expired = self.expired.saturating_add(1);
         }
-        let changed = self.restart_if_changed(previous);
-        if self.current().is_none() {
-            return AnimationUpdate {
-                rebuild: changed,
-                request_next: false,
-            };
+        let current = self.current().map(|(id, _)| id);
+        self.sync_presentation();
+        let mut measurement_changed = false;
+        if let Some((id, _)) = self.presented {
+            let height = frame
+                .dom
+                .by_id(&Self::view_id(id))
+                .and_then(|node| frame.layout?.nodes.get(node.index()))
+                .map(|node| node.bounds.height)
+                .filter(|height| height.is_finite() && *height > 0.);
+            if let Some(height) = height {
+                measurement_changed = self.panel_height != Some(height);
+                self.panel_height = Some(height);
+            }
         }
-        let elapsed = self.now.saturating_sub(self.appeared).as_secs_f32() * 1000.;
-        let progress = if frame.reduced_motion || time.is_none() {
-            1.
-        } else {
-            (elapsed / motion::duration::SHORT3).min(1.)
-        };
-        let moved = progress != self.progress;
-        self.progress = progress;
+        let motion = self.motion.advance(frame, current.is_some());
+        self.sync_presentation();
         AnimationUpdate {
-            rebuild: changed || moved,
-            request_next: time.is_some() && (progress < 1. || self.queue.deadline().is_some()),
+            rebuild: previous != current
+                || motion.rebuild
+                || (measurement_changed && motion.request_next),
+            request_next: motion.request_next
+                || (time.is_some() && self.queue.deadline().is_some()),
         }
     }
 
@@ -205,7 +221,7 @@ impl SnackbarDemo {
     }
 
     pub(crate) fn layer(&self, theme: &Theme) -> Option<View<Message>> {
-        let (id, sample) = self.current()?;
+        let (id, sample) = self.presented?;
         let action = sample
             .action()
             .map(|label| (label, Message::Snackbar(SnackbarEvent::Act(id))));
@@ -227,12 +243,24 @@ impl SnackbarDemo {
                 restore_focus_to: Some(sample.trigger()),
             },
         );
-        let progress = motion::easing::STANDARD_DECELERATE.sample(self.progress);
+        let progress = self.motion.progress();
+        let (snackbar, bottom) = if let Some(start) = self.retiring_from {
+            let hidden = -(self.panel_height.unwrap_or(68.) + 12.);
+            let shown = 4. + 12. * start;
+            let fraction = (progress / start).min(1.);
+            (
+                snackbar.without_interaction(Some(sample.trigger())),
+                hidden + (shown - hidden) * fraction,
+            )
+        } else {
+            // Keep the live status visible while its small entrance settles.
+            (snackbar, 4. + 12. * progress)
+        };
         let style = Style::column().align(Align::Center).fixed(Insets {
             left: Length::Px(16.),
             right: Length::Px(16.),
             top: Length::Auto,
-            bottom: Length::Px(4. + 12. * progress),
+            bottom: Length::Px(bottom),
         });
         Some(
             View::new(Node::new(Role::Group, "").id("snackbar-host").styled(style))
@@ -251,6 +279,8 @@ impl SnackbarDemo {
             "acted": self.acted,
             "dismissed": self.dismissed,
             "expired": self.expired,
+            "presented_id": self.presented.map(|(id, _)| Self::view_id(id)),
+            "motion_progress": self.motion.progress(),
             "rtl": self.rtl,
             "text_scale": text_scale,
         })

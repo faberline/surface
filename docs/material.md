@@ -335,8 +335,14 @@ The visual reference is [Material 3 Snackbar](https://m3.material.io/components/
 The Snackbar sizes, inverse colors, typography and action layout follow the
 [AndroidX Snackbar](https://android.googlesource.com/platform/frameworks/support/+/3a4444a5b801bb899ca38bb982b83be53c169090/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Snackbar.kt).
 The [AndroidX host](https://android.googlesource.com/platform/frameworks/support/+/3a4444a5b801bb899ca38bb982b83be53c169090/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/SnackbarHost.kt)
-defines the timing reference. The Gallery adds a short entrance animation.
-It settles immediately with Reduce Motion.
+provides the reference for the message lifecycle. Surface's optional
+`SnackbarMotion` tracks the displayed fraction of one message. Call `advance`
+on host animation frames and use `progress` to position its view. Rebuild as
+soon as the app dismisses the message. Call `without_interaction` with the
+optional focus target on any view kept for exit paint. Remove that view when
+`should_mount(false)` returns false. A replacement message starts its own
+track. The Gallery slides the message from and toward the lower edge and
+settles immediately with Reduce Motion.
 
 ## Badges
 

@@ -60,6 +60,7 @@ mod search_overlay;
 pub mod shape;
 mod side_sheet;
 mod snackbar;
+mod snackbar_motion;
 mod snackbar_state;
 mod split_button;
 mod split_button_layout;
@@ -214,6 +215,7 @@ pub use side_sheet::{
     SideSheetStyle,
 };
 pub use snackbar::SnackbarOptions;
+pub use snackbar_motion::SnackbarMotion;
 pub use snackbar_state::{SnackbarDuration, SnackbarId, SnackbarQueue};
 pub use split_button::{
     SplitButtonAppearance, SplitButtonContent, SplitButtonLeading, SplitButtonMenu,
