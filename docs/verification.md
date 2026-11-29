@@ -57,14 +57,16 @@ The test used macOS 27.2.1, Apple M1 Max, Metal, and a 2× display.
 - The View menu opened fullscreen. In a signed test app, two AppKit
   Cmd+Shift+F events reached the Surface shortcut handler. The window
   entered fullscreen and then returned to 920 × 640 points.
-- The workspace check passed 1,664 tests, native checks, and WebAssembly
-  checks on the rebased branch.
+- The workspace check passed 1,665 tests, native checks, and WebAssembly
+  checks. The wheel regression test verifies that a declining handler can
+  leave the pointer without losing a queued scroll on the same parent.
 - The GPU script passed all 18 tests on Metal. The two separate GPU
   text-selection tests also passed.
 
-The Finder Open With menu needs a separate check. The physical trackpad
-pinch did not run. The headless tests verified the pinch handler and
-node-local coordinates.
+Finder Open With opened the expected movie in the running app. The
+cold-start run used Launch Services and delivered the file before the
+first window. The physical trackpad pinch did not run. The headless
+tests verified the pinch handler and node-local coordinates.
 
 ## Offscreen capture
 
