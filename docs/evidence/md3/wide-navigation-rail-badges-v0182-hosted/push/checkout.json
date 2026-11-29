@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T23:41:46Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T00:34:43Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/dfaa933aaccdbb6e1a2281d146777b59646697e6",
+  "message": "feat(material): add badges to wide navigation rails",
+  "node_id": "C_kwDOVhkn5doAKGRmYWE5MzNhYWNjZGJiNmUxYTIyODFkMTQ2Nzc3YjU5NjQ2Njk3ZTY",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/1aae265b61eff02644060cb386d9102fe42312f1",
+      "sha": "1aae265b61eff02644060cb386d9102fe42312f1",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/1aae265b61eff02644060cb386d9102fe42312f1"
+    }
+  ],
+  "sha": "dfaa933aaccdbb6e1a2281d146777b59646697e6",
+  "tree": {
+    "sha": "6f6ac718805d6a0526d07459d8e3de9c05008ea0",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/6f6ac718805d6a0526d07459d8e3de9c05008ea0"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/dfaa933aaccdbb6e1a2281d146777b59646697e6",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
