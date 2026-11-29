@@ -1,0 +1,13 @@
+{
+  "runs": 6,
+  "profiles": 3,
+  "screenshots": 30,
+  "visible_windows": 0,
+  "window_samples": 36,
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ],
+  "scope": "headless reduced-motion, focused tooltip semantics and native transport parity"
+}

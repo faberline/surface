@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0188-tooltip-motion-uxog0bte/build-r1/native/SHA256SUMS",
+  "binary_sha256": "fee3ee1e812b12de697ae65edb50c3a198768eb46071a7e2939eec9705226adc",
+  "source": "/private/tmp/surface-md3-v0188-tooltip-motion-uxog0bte/surface-isolated",
+  "source_commit": "1fe803066feeebcdb8fd720b5dd0db5e6063015f",
+  "source_files": 719,
+  "source_tree": "a018a7f7334d7bf08def1f888a78c1ca1eed4c2c"
+}

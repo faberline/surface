@@ -1,0 +1,793 @@
+{
+  "binary_sha256": "fee3ee1e812b12de697ae65edb50c3a198768eb46071a7e2939eec9705226adc",
+  "config_sha256": "cdaaca39e2e0d241762f39463b99931afd6fabc85c9fd45614b867d737855143",
+  "runs": {
+    "1": {
+      "compact-dark-rtl-200": {
+        "captures": {
+          "baseline": {
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-baseline.png",
+              "scale": 1.0,
+              "sha256": "01102798226f59a0e33fb04e87b17474fcd4f90b547064b456ea5dc70a0caa82",
+              "width": 320
+            }
+          },
+          "plain": {
+            "paint": {
+              "bounds": {
+                "height": 72.0,
+                "width": 200.0,
+                "x": 104.0,
+                "y": 60.0
+              },
+              "matching_pixels": 10294,
+              "surface_rgba": [
+                230,
+                224,
+                233,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-plain-focused.png",
+              "scale": 1.0,
+              "sha256": "19f8addafae340dea7baad7a50b7cbd7b6fa6d77de524aa95b130e0e921a17a2",
+              "width": 320
+            }
+          },
+          "rich_action": {
+            "paint": {
+              "bounds": {
+                "height": 208.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 60.0
+              },
+              "matching_pixels": 50394,
+              "surface_rgba": [
+                33,
+                31,
+                36,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-rich-action.png",
+              "scale": 1.0,
+              "sha256": "0827cd086504dafe59778b9ae5da659a7a738142ffec43f278b7c862cda51674",
+              "width": 320
+            }
+          },
+          "rich_closed": {
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-rich-closed.png",
+              "scale": 1.0,
+              "sha256": "2d1e7bb75a2cddadb6e956b36590b0d3ee4ea8658422457fbb254371f74f8b9b",
+              "width": 320
+            }
+          },
+          "rich_reopened": {
+            "paint": {
+              "bounds": {
+                "height": 208.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 60.0
+              },
+              "matching_pixels": 51186,
+              "surface_rgba": [
+                33,
+                31,
+                36,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-rich-reopened.png",
+              "scale": 1.0,
+              "sha256": "69ad65cae622b34ce9015e87cc3ef4e5b623f41f5de31ae0939f738bb049cb3b",
+              "width": 320
+            }
+          }
+        },
+        "focus": {
+          "escape_restored": "tooltip-demo-rich",
+          "plain": "tooltip-demo-plain",
+          "reopened": "tooltip-demo-rich",
+          "rich_action": "tooltip-demo-action"
+        },
+        "pid": 94390,
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 1,
+        "retired_action_error": "missing_node",
+        "tab_trace": [
+          "tooltip-demo-bottom",
+          "tooltip-demo-start",
+          "tooltip-demo-center",
+          "tooltip-demo-end",
+          "tooltip-demo-caret",
+          "tooltip-demo-body-action",
+          "tooltip-demo-plain"
+        ],
+        "visible_window_samples": {
+          "compact-dark-rtl-200-baseline": 0,
+          "compact-dark-rtl-200-plain-focused": 0,
+          "compact-dark-rtl-200-rich-action": 0,
+          "compact-dark-rtl-200-rich-closed": 0,
+          "compact-dark-rtl-200-rich-reopened": 0,
+          "ready": 0
+        }
+      },
+      "wide-dark": {
+        "captures": {
+          "baseline": {
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-baseline.png",
+              "scale": 1.0,
+              "sha256": "d6b7c582f001a6790c3c72462fa8a031d5346ce946093b0721c23d1e105af61a",
+              "width": 960
+            }
+          },
+          "plain": {
+            "paint": {
+              "bounds": {
+                "height": 24.0,
+                "width": 136.0,
+                "x": 368.0,
+                "y": 716.0
+              },
+              "matching_pixels": 1530,
+              "surface_rgba": [
+                230,
+                224,
+                233,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-plain-focused.png",
+              "scale": 1.0,
+              "sha256": "07ec58c501c199bebf43265bf54d5de93cfe618da308e20755a7776ec8ba4dfd",
+              "width": 960
+            }
+          },
+          "rich_action": {
+            "paint": {
+              "bounds": {
+                "height": 128.0,
+                "width": 312.0,
+                "x": 368.0,
+                "y": 612.0
+              },
+              "matching_pixels": 31813,
+              "surface_rgba": [
+                33,
+                31,
+                36,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-rich-action.png",
+              "scale": 1.0,
+              "sha256": "11cfdb1f4559e7e2eb6ae976ee9cbf74b58ac7243029d2bdd3e085baa95836eb",
+              "width": 960
+            }
+          },
+          "rich_closed": {
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-rich-closed.png",
+              "scale": 1.0,
+              "sha256": "9be1ebbfa5c64724779d47c08ebeaf08c6a6cdb8c080d1b0c9969e967003082b",
+              "width": 960
+            }
+          },
+          "rich_reopened": {
+            "paint": {
+              "bounds": {
+                "height": 128.0,
+                "width": 312.0,
+                "x": 368.0,
+                "y": 612.0
+              },
+              "matching_pixels": 32381,
+              "surface_rgba": [
+                33,
+                31,
+                36,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-rich-reopened.png",
+              "scale": 1.0,
+              "sha256": "af5a449d8c4ab20861dc1a795c4a9387721766e89d5abdeae2d44639695b4cad",
+              "width": 960
+            }
+          }
+        },
+        "focus": {
+          "escape_restored": "tooltip-demo-rich",
+          "plain": "tooltip-demo-plain",
+          "reopened": "tooltip-demo-rich",
+          "rich_action": "tooltip-demo-action"
+        },
+        "pid": 94158,
+        "profile": "wide-dark",
+        "reaped": true,
+        "repeat": 1,
+        "retired_action_error": "missing_node",
+        "tab_trace": [
+          "tooltip-demo-rtl",
+          "tooltip-demo-scale",
+          "tooltip-demo-top",
+          "tooltip-demo-bottom",
+          "tooltip-demo-start",
+          "tooltip-demo-center",
+          "tooltip-demo-end",
+          "tooltip-demo-caret",
+          "tooltip-demo-body-action",
+          "tooltip-demo-plain"
+        ],
+        "visible_window_samples": {
+          "ready": 0,
+          "wide-dark-baseline": 0,
+          "wide-dark-plain-focused": 0,
+          "wide-dark-rich-action": 0,
+          "wide-dark-rich-closed": 0,
+          "wide-dark-rich-reopened": 0
+        }
+      },
+      "wide-light": {
+        "captures": {
+          "baseline": {
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-baseline.png",
+              "scale": 1.0,
+              "sha256": "10f55537e7e9146277cebc12d408e42d67ba70da8890ac91e98059dc4b03b44e",
+              "width": 960
+            }
+          },
+          "plain": {
+            "paint": {
+              "bounds": {
+                "height": 24.0,
+                "width": 136.0,
+                "x": 368.0,
+                "y": 716.0
+              },
+              "matching_pixels": 1530,
+              "surface_rgba": [
+                50,
+                47,
+                53,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-plain-focused.png",
+              "scale": 1.0,
+              "sha256": "ef94f47b7b9ccaa09d431eb698391132fa556a25a02f3cef3835dd4688b0f7d5",
+              "width": 960
+            }
+          },
+          "rich_action": {
+            "paint": {
+              "bounds": {
+                "height": 128.0,
+                "width": 312.0,
+                "x": 368.0,
+                "y": 612.0
+              },
+              "matching_pixels": 31829,
+              "surface_rgba": [
+                242,
+                236,
+                244,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-rich-action.png",
+              "scale": 1.0,
+              "sha256": "170f6b7f4dc6cb1e25a9d21122149bd1a4db91bf59117e5a5e5f50bd1b654591",
+              "width": 960
+            }
+          },
+          "rich_closed": {
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-rich-closed.png",
+              "scale": 1.0,
+              "sha256": "feaf50f8971ea81bc6129962c9a447fd5385f734efc20892938315c0a4f414e0",
+              "width": 960
+            }
+          },
+          "rich_reopened": {
+            "paint": {
+              "bounds": {
+                "height": 128.0,
+                "width": 312.0,
+                "x": 368.0,
+                "y": 612.0
+              },
+              "matching_pixels": 32397,
+              "surface_rgba": [
+                242,
+                236,
+                244,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-rich-reopened.png",
+              "scale": 1.0,
+              "sha256": "5472d6c0db2266f6391e29d0d85ad6a951f00c69d35c6bca6ae2e1df5d81b847",
+              "width": 960
+            }
+          }
+        },
+        "focus": {
+          "escape_restored": "tooltip-demo-rich",
+          "plain": "tooltip-demo-plain",
+          "reopened": "tooltip-demo-rich",
+          "rich_action": "tooltip-demo-action"
+        },
+        "pid": 93923,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 1,
+        "retired_action_error": "missing_node",
+        "tab_trace": [
+          "theme",
+          "tooltip-demo-rtl",
+          "tooltip-demo-scale",
+          "tooltip-demo-top",
+          "tooltip-demo-bottom",
+          "tooltip-demo-start",
+          "tooltip-demo-center",
+          "tooltip-demo-end",
+          "tooltip-demo-caret",
+          "tooltip-demo-body-action",
+          "tooltip-demo-plain"
+        ],
+        "visible_window_samples": {
+          "ready": 0,
+          "wide-light-baseline": 0,
+          "wide-light-plain-focused": 0,
+          "wide-light-rich-action": 0,
+          "wide-light-rich-closed": 0,
+          "wide-light-rich-reopened": 0
+        }
+      }
+    },
+    "2": {
+      "compact-dark-rtl-200": {
+        "captures": {
+          "baseline": {
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-baseline.png",
+              "scale": 1.0,
+              "sha256": "01102798226f59a0e33fb04e87b17474fcd4f90b547064b456ea5dc70a0caa82",
+              "width": 320
+            }
+          },
+          "plain": {
+            "paint": {
+              "bounds": {
+                "height": 72.0,
+                "width": 200.0,
+                "x": 104.0,
+                "y": 60.0
+              },
+              "matching_pixels": 10294,
+              "surface_rgba": [
+                230,
+                224,
+                233,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-plain-focused.png",
+              "scale": 1.0,
+              "sha256": "19f8addafae340dea7baad7a50b7cbd7b6fa6d77de524aa95b130e0e921a17a2",
+              "width": 320
+            }
+          },
+          "rich_action": {
+            "paint": {
+              "bounds": {
+                "height": 208.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 60.0
+              },
+              "matching_pixels": 50394,
+              "surface_rgba": [
+                33,
+                31,
+                36,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-rich-action.png",
+              "scale": 1.0,
+              "sha256": "0827cd086504dafe59778b9ae5da659a7a738142ffec43f278b7c862cda51674",
+              "width": 320
+            }
+          },
+          "rich_closed": {
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-rich-closed.png",
+              "scale": 1.0,
+              "sha256": "2d1e7bb75a2cddadb6e956b36590b0d3ee4ea8658422457fbb254371f74f8b9b",
+              "width": 320
+            }
+          },
+          "rich_reopened": {
+            "paint": {
+              "bounds": {
+                "height": 208.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 60.0
+              },
+              "matching_pixels": 51186,
+              "surface_rgba": [
+                33,
+                31,
+                36,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 580,
+              "name": "compact-dark-rtl-200-rich-reopened.png",
+              "scale": 1.0,
+              "sha256": "69ad65cae622b34ce9015e87cc3ef4e5b623f41f5de31ae0939f738bb049cb3b",
+              "width": 320
+            }
+          }
+        },
+        "focus": {
+          "escape_restored": "tooltip-demo-rich",
+          "plain": "tooltip-demo-plain",
+          "reopened": "tooltip-demo-rich",
+          "rich_action": "tooltip-demo-action"
+        },
+        "pid": 95033,
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 2,
+        "retired_action_error": "missing_node",
+        "tab_trace": [
+          "tooltip-demo-bottom",
+          "tooltip-demo-start",
+          "tooltip-demo-center",
+          "tooltip-demo-end",
+          "tooltip-demo-caret",
+          "tooltip-demo-body-action",
+          "tooltip-demo-plain"
+        ],
+        "visible_window_samples": {
+          "compact-dark-rtl-200-baseline": 0,
+          "compact-dark-rtl-200-plain-focused": 0,
+          "compact-dark-rtl-200-rich-action": 0,
+          "compact-dark-rtl-200-rich-closed": 0,
+          "compact-dark-rtl-200-rich-reopened": 0,
+          "ready": 0
+        }
+      },
+      "wide-dark": {
+        "captures": {
+          "baseline": {
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-baseline.png",
+              "scale": 1.0,
+              "sha256": "d6b7c582f001a6790c3c72462fa8a031d5346ce946093b0721c23d1e105af61a",
+              "width": 960
+            }
+          },
+          "plain": {
+            "paint": {
+              "bounds": {
+                "height": 24.0,
+                "width": 136.0,
+                "x": 368.0,
+                "y": 716.0
+              },
+              "matching_pixels": 1530,
+              "surface_rgba": [
+                230,
+                224,
+                233,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-plain-focused.png",
+              "scale": 1.0,
+              "sha256": "07ec58c501c199bebf43265bf54d5de93cfe618da308e20755a7776ec8ba4dfd",
+              "width": 960
+            }
+          },
+          "rich_action": {
+            "paint": {
+              "bounds": {
+                "height": 128.0,
+                "width": 312.0,
+                "x": 368.0,
+                "y": 612.0
+              },
+              "matching_pixels": 31813,
+              "surface_rgba": [
+                33,
+                31,
+                36,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-rich-action.png",
+              "scale": 1.0,
+              "sha256": "11cfdb1f4559e7e2eb6ae976ee9cbf74b58ac7243029d2bdd3e085baa95836eb",
+              "width": 960
+            }
+          },
+          "rich_closed": {
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-rich-closed.png",
+              "scale": 1.0,
+              "sha256": "9be1ebbfa5c64724779d47c08ebeaf08c6a6cdb8c080d1b0c9969e967003082b",
+              "width": 960
+            }
+          },
+          "rich_reopened": {
+            "paint": {
+              "bounds": {
+                "height": 128.0,
+                "width": 312.0,
+                "x": 368.0,
+                "y": 612.0
+              },
+              "matching_pixels": 32381,
+              "surface_rgba": [
+                33,
+                31,
+                36,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-dark-rich-reopened.png",
+              "scale": 1.0,
+              "sha256": "af5a449d8c4ab20861dc1a795c4a9387721766e89d5abdeae2d44639695b4cad",
+              "width": 960
+            }
+          }
+        },
+        "focus": {
+          "escape_restored": "tooltip-demo-rich",
+          "plain": "tooltip-demo-plain",
+          "reopened": "tooltip-demo-rich",
+          "rich_action": "tooltip-demo-action"
+        },
+        "pid": 94832,
+        "profile": "wide-dark",
+        "reaped": true,
+        "repeat": 2,
+        "retired_action_error": "missing_node",
+        "tab_trace": [
+          "tooltip-demo-rtl",
+          "tooltip-demo-scale",
+          "tooltip-demo-top",
+          "tooltip-demo-bottom",
+          "tooltip-demo-start",
+          "tooltip-demo-center",
+          "tooltip-demo-end",
+          "tooltip-demo-caret",
+          "tooltip-demo-body-action",
+          "tooltip-demo-plain"
+        ],
+        "visible_window_samples": {
+          "ready": 0,
+          "wide-dark-baseline": 0,
+          "wide-dark-plain-focused": 0,
+          "wide-dark-rich-action": 0,
+          "wide-dark-rich-closed": 0,
+          "wide-dark-rich-reopened": 0
+        }
+      },
+      "wide-light": {
+        "captures": {
+          "baseline": {
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-baseline.png",
+              "scale": 1.0,
+              "sha256": "10f55537e7e9146277cebc12d408e42d67ba70da8890ac91e98059dc4b03b44e",
+              "width": 960
+            }
+          },
+          "plain": {
+            "paint": {
+              "bounds": {
+                "height": 24.0,
+                "width": 136.0,
+                "x": 368.0,
+                "y": 716.0
+              },
+              "matching_pixels": 1530,
+              "surface_rgba": [
+                50,
+                47,
+                53,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-plain-focused.png",
+              "scale": 1.0,
+              "sha256": "ef94f47b7b9ccaa09d431eb698391132fa556a25a02f3cef3835dd4688b0f7d5",
+              "width": 960
+            }
+          },
+          "rich_action": {
+            "paint": {
+              "bounds": {
+                "height": 128.0,
+                "width": 312.0,
+                "x": 368.0,
+                "y": 612.0
+              },
+              "matching_pixels": 31829,
+              "surface_rgba": [
+                242,
+                236,
+                244,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-rich-action.png",
+              "scale": 1.0,
+              "sha256": "170f6b7f4dc6cb1e25a9d21122149bd1a4db91bf59117e5a5e5f50bd1b654591",
+              "width": 960
+            }
+          },
+          "rich_closed": {
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-rich-closed.png",
+              "scale": 1.0,
+              "sha256": "feaf50f8971ea81bc6129962c9a447fd5385f734efc20892938315c0a4f414e0",
+              "width": 960
+            }
+          },
+          "rich_reopened": {
+            "paint": {
+              "bounds": {
+                "height": 128.0,
+                "width": 312.0,
+                "x": 368.0,
+                "y": 612.0
+              },
+              "matching_pixels": 32397,
+              "surface_rgba": [
+                242,
+                236,
+                244,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 800,
+              "name": "wide-light-rich-reopened.png",
+              "scale": 1.0,
+              "sha256": "5472d6c0db2266f6391e29d0d85ad6a951f00c69d35c6bca6ae2e1df5d81b847",
+              "width": 960
+            }
+          }
+        },
+        "focus": {
+          "escape_restored": "tooltip-demo-rich",
+          "plain": "tooltip-demo-plain",
+          "reopened": "tooltip-demo-rich",
+          "rich_action": "tooltip-demo-action"
+        },
+        "pid": 94580,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 2,
+        "retired_action_error": "missing_node",
+        "tab_trace": [
+          "theme",
+          "tooltip-demo-rtl",
+          "tooltip-demo-scale",
+          "tooltip-demo-top",
+          "tooltip-demo-bottom",
+          "tooltip-demo-start",
+          "tooltip-demo-center",
+          "tooltip-demo-end",
+          "tooltip-demo-caret",
+          "tooltip-demo-body-action",
+          "tooltip-demo-plain"
+        ],
+        "visible_window_samples": {
+          "ready": 0,
+          "wide-light-baseline": 0,
+          "wide-light-plain-focused": 0,
+          "wide-light-rich-action": 0,
+          "wide-light-rich-closed": 0,
+          "wide-light-rich-reopened": 0
+        }
+      }
+    }
+  },
+  "source_commit": "1fe803066feeebcdb8fd720b5dd0db5e6063015f",
+  "source_tree": "a018a7f7334d7bf08def1f888a78c1ca1eed4c2c",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}

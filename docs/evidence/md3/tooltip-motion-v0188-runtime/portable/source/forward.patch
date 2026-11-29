@@ -1,0 +1,1496 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index ccf8786..307196c 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.87"
++version = "0.1.88"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index c62f5ea..0aa0ffe 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.87"
++version = "0.1.88"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-app/src/editor_paint.rs b/crates/surface-app/src/editor_paint.rs
+index f7cdbe2..e9a6537 100644
+--- a/crates/surface-app/src/editor_paint.rs
++++ b/crates/surface-app/src/editor_paint.rs
+@@ -92,6 +92,7 @@ pub(crate) struct Binding {
+ #[derive(Default)]
+ pub(crate) struct PaintBindings {
+     pub(crate) retained_contours: Vec<(NodeId, ContourPainter)>,
++    pub(crate) subtree_transforms: Vec<(NodeId, crate::PaintTransformPainter)>,
+     pub(crate) text_inputs: Vec<(NodeId, Binding)>,
+ }
+ 
+diff --git a/crates/surface-app/src/frame_paint.rs b/crates/surface-app/src/frame_paint.rs
+index 859de0b..8e82f10 100644
+--- a/crates/surface-app/src/frame_paint.rs
++++ b/crates/surface-app/src/frame_paint.rs
+@@ -1,4 +1,4 @@
+-use crate::DisplayContrast;
++use crate::{controls::descendant, DisplayContrast, PaintTransformPainter};
+ use std::{collections::BTreeMap, ops::Range};
+ use surface::{
+     ComputedDom, DisplayList, ExtendedDisplayList, InteractionState, MicroDom, NodeId,
+@@ -15,7 +15,7 @@ pub(crate) fn selection_colors(contrast: DisplayContrast) -> Option<TextSelectio
+     })
+ }
+ 
+-pub(crate) fn modal_panel_effect(
++pub(crate) fn group_effect(
+     viewport: Rect,
+     opacity: Option<f32>,
+     transform: Option<PaintTransform>,
+@@ -38,9 +38,52 @@ pub(crate) fn modal_panel_effect(
+     (opacity < 1.).then_some(PaintGroupEffect::Opacity(opacity))
+ }
+ 
++fn subtree_range(dom: &MicroDom, layout: &ComputedDom, root: NodeId) -> Option<Range<usize>> {
++    let mut indexes = layout
++        .paint_order
++        .iter()
++        .copied()
++        .enumerate()
++        .filter_map(|(index, id)| descendant(dom, id, root).then_some(index));
++    let start = indexes.next()?;
++    let mut end = start + 1;
++    for index in indexes {
++        if index != end {
++            return None;
++        }
++        end += 1;
++    }
++    Some(start..end)
++}
++
++pub(crate) fn extend_subtree_groups(
++    dom: &MicroDom,
++    layout: &ComputedDom,
++    transforms: &[(NodeId, PaintTransformPainter)],
++    groups: &mut Vec<(Range<usize>, PaintGroupEffect)>,
++) {
++    for (root, paint) in transforms {
++        let Some(effect) = group_effect(layout.viewport, None, paint()) else {
++            continue;
++        };
++        let Some(range) = subtree_range(dom, layout, *root) else {
++            continue;
++        };
++        let overlaps = groups
++            .iter()
++            .any(|(other, _)| range.start < other.end && other.start < range.end);
++        if !overlaps {
++            groups.push((range, effect));
++        }
++    }
++    if !transforms.is_empty() {
++        groups.sort_unstable_by_key(|(range, _)| range.start);
++    }
++}
++
+ /// Compile one completed runtime frame into the caller's display list format.
+ pub(crate) trait FramePaint {
+-    const PANEL_EFFECTS: bool = false;
++    const PAINT_GROUPS: bool = false;
+ 
+     fn compile(
+         dom: &MicroDom,
+@@ -49,7 +92,7 @@ pub(crate) trait FramePaint {
+         decorations: &BTreeMap<NodeId, TextDecoration>,
+         interaction: InteractionState,
+         selection: Option<TextSelectionColors>,
+-        panel_effects: &[(Range<usize>, PaintGroupEffect)],
++        paint_groups: &[(Range<usize>, PaintGroupEffect)],
+     ) -> Self;
+ 
+     #[cfg(feature = "devtools")]
+@@ -64,7 +107,7 @@ impl FramePaint for DisplayList {
+         decorations: &BTreeMap<NodeId, TextDecoration>,
+         interaction: InteractionState,
+         _selection: Option<TextSelectionColors>,
+-        _panel_effects: &[(Range<usize>, PaintGroupEffect)],
++        _paint_groups: &[(Range<usize>, PaintGroupEffect)],
+     ) -> Self {
+         Self::compile_with_interaction(dom, layout, focused, decorations, interaction)
+     }
+@@ -76,7 +119,7 @@ impl FramePaint for DisplayList {
+ }
+ 
+ impl FramePaint for ExtendedDisplayList {
+-    const PANEL_EFFECTS: bool = true;
++    const PAINT_GROUPS: bool = true;
+ 
+     fn compile(
+         dom: &MicroDom,
+@@ -85,9 +128,9 @@ impl FramePaint for ExtendedDisplayList {
+         decorations: &BTreeMap<NodeId, TextDecoration>,
+         interaction: InteractionState,
+         selection: Option<TextSelectionColors>,
+-        panel_effects: &[(Range<usize>, PaintGroupEffect)],
++        paint_groups: &[(Range<usize>, PaintGroupEffect)],
+     ) -> Self {
+-        if !panel_effects.is_empty() {
++        if !paint_groups.is_empty() {
+             return Self::compile_with_paint_groups(
+                 dom,
+                 layout,
+@@ -95,7 +138,7 @@ impl FramePaint for ExtendedDisplayList {
+                 decorations,
+                 interaction,
+                 selection,
+-                panel_effects,
++                paint_groups,
+             );
+         }
+         match selection {
+@@ -116,3 +159,64 @@ impl FramePaint for ExtendedDisplayList {
+         self.ops().len()
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use surface::{Node, Role};
++
++    use super::*;
++
++    #[test]
++    fn subtree_transform_preserves_other_groups_and_requires_contiguous_paint() {
++        let mut dom = MicroDom::new(Node::new(Role::Window, ""));
++        let root = dom.root();
++        let group = dom.append(root, Node::new(Role::Group, "")).unwrap();
++        let child = dom.append(group, Node::new(Role::Text, "")).unwrap();
++        let sibling = dom.append(root, Node::new(Role::Group, "")).unwrap();
++        let viewport = Rect {
++            x: 0.,
++            y: 0.,
++            width: 100.,
++            height: 100.,
++        };
++        let mut layout = ComputedDom {
++            viewport,
++            nodes: Vec::new(),
++            paint_order: vec![root, group, child, sibling],
++        };
++        let transform = PaintTransform {
++            source: viewport,
++            destination: Rect {
++                x: 10.,
++                y: 10.,
++                width: 80.,
++                height: 80.,
++            },
++            clip: viewport,
++            radius: 0.,
++            opacity: 0.5,
++        };
++        let transforms: Vec<(_, PaintTransformPainter)> =
++            vec![(group, Box::new(move || Some(transform)))];
++        let sibling_effect = (3..4, PaintGroupEffect::Opacity(0.25));
++        let mut groups = vec![sibling_effect.clone()];
++        extend_subtree_groups(&dom, &layout, &transforms, &mut groups);
++        assert_eq!(
++            groups,
++            [
++                (1..3, PaintGroupEffect::Transform(transform)),
++                sibling_effect
++            ]
++        );
++
++        let existing = (2..3, PaintGroupEffect::Opacity(0.25));
++        let mut groups = vec![existing.clone()];
++        extend_subtree_groups(&dom, &layout, &transforms, &mut groups);
++        assert_eq!(groups, [existing]);
++
++        layout.paint_order.swap(2, 3);
++        let mut groups = Vec::new();
++        extend_subtree_groups(&dom, &layout, &transforms, &mut groups);
++        assert!(groups.is_empty());
++    }
++}
+diff --git a/crates/surface-app/src/lib.rs b/crates/surface-app/src/lib.rs
+index 9408d9a..6f46502 100644
+--- a/crates/surface-app/src/lib.rs
++++ b/crates/surface-app/src/lib.rs
+@@ -77,7 +77,7 @@ use surface::{
+ };
+ 
+ type ContourPainter = Box<dyn Fn() -> FillContour>;
+-type ModalTransformPainter = Box<dyn Fn() -> Option<PaintTransform>>;
++type PaintTransformPainter = Box<dyn Fn() -> Option<PaintTransform>>;
+ 
+ #[derive(Clone, Copy)]
+ enum SingleLineVerticalPlacement {
+@@ -154,7 +154,8 @@ pub struct View<M> {
+     modal_layer: Option<ModalLayer>,
+     modal_descendants_only: bool,
+     modal_panel_opacity: Option<Box<dyn Fn() -> f32>>,
+-    modal_panel_transform: Option<ModalTransformPainter>,
++    modal_panel_transform: Option<PaintTransformPainter>,
++    subtree_transform: Option<PaintTransformPainter>,
+ }
+ struct InteractionSuppression {
+     focus_fallback: Option<String>,
+@@ -254,6 +255,7 @@ impl<M> View<M> {
+             modal_descendants_only: false,
+             modal_panel_opacity: None,
+             modal_panel_transform: None,
++            subtree_transform: None,
+         }
+     }
+     /// Paint a node-local contour from retained state on each rendered frame.
+@@ -1177,6 +1179,20 @@ impl<M> View<M> {
+         self.modal_panel_transform = Some(Box::new(transform));
+         self
+     }
++
++    /// Transform the paint of a contiguous nonmodal subtree in an extended display list.
++    ///
++    /// The callback leaves layout, hit testing, focus, and accessibility unchanged.
++    /// Return `None` to leave the paint at its authored position. A split subtree or
++    /// one overlapping another paint group leaves the existing paint order intact.
++    pub fn paint_subtree_transform(
++        mut self,
++        transform: impl Fn() -> Option<PaintTransform> + 'static,
++    ) -> Self {
++        self.subtree_transform = Some(Box::new(transform));
++        self
++    }
++
+     /// Set which implicit inputs send this modal's dismiss message.
+     /// The active modal still blocks interaction with the page behind it.
+     pub fn modal_dismissal(mut self, policy: ModalDismissal) -> Self {
+@@ -1492,7 +1508,7 @@ struct Binding<M> {
+     modal_layer: Option<ModalLayer>,
+     modal_descendants_only: bool,
+     modal_panel_opacity: Option<Box<dyn Fn() -> f32>>,
+-    modal_panel_transform: Option<ModalTransformPainter>,
++    modal_panel_transform: Option<PaintTransformPainter>,
+ }
+ 
+ impl<M> Binding<M> {
+@@ -1978,6 +1994,9 @@ impl<A: Application> Runtime<A> {
+             if let Some(paint) = view.paint_contour {
+                 paint_bindings.retained_contours.push((id, paint));
+             }
++            if let Some(transform) = view.subtree_transform {
++                paint_bindings.subtree_transforms.push((id, transform));
++            }
+             if let Some(paint) = view.text_input_paint {
+                 paint_bindings.text_inputs.push((id, paint));
+             }
+@@ -2274,13 +2293,13 @@ impl<A: Application> Runtime<A> {
+                 self.layout_editing(width, height, text_scale, measurer)?;
+         }
+         let editor_paint = self.resolve_text_input_paint(&mut computed, measurer);
+-        let mut panel_effects = Vec::new();
++        let mut paint_groups = Vec::new();
+         let viewport = computed.viewport;
+         self.dom.apply_modal_layers_with_panel_ranges(
+             &mut computed.paint_order,
+             &self.modal_layers,
+             |panel, range| {
+-                if !P::PANEL_EFFECTS {
++                if !P::PAINT_GROUPS {
+                     return;
+                 }
+                 let binding = &self.bindings[&panel];
+@@ -2292,12 +2311,19 @@ impl<A: Application> Runtime<A> {
+                     .modal_panel_transform
+                     .as_ref()
+                     .and_then(|paint| paint());
+-                if let Some(effect) = frame_paint::modal_panel_effect(viewport, opacity, transform)
+-                {
+-                    panel_effects.push((range, effect));
++                if let Some(effect) = frame_paint::group_effect(viewport, opacity, transform) {
++                    paint_groups.push((range, effect));
+                 }
+             },
+         );
++        if P::PAINT_GROUPS {
++            frame_paint::extend_subtree_groups(
++                &self.dom,
++                &computed,
++                &self.paint_bindings.subtree_transforms,
++                &mut paint_groups,
++            );
++        }
+         #[cfg(feature = "devtools")]
+         self.trace_span(
+             start,
+@@ -2327,7 +2353,7 @@ impl<A: Application> Runtime<A> {
+             &decorations,
+             interaction,
+             frame_paint::selection_colors(self.display_contrast),
+-            &panel_effects,
++            &paint_groups,
+         );
+         #[cfg(feature = "devtools")]
+         self.trace_paint(start, list.len());
+diff --git a/crates/surface-material/src/lib.rs b/crates/surface-material/src/lib.rs
+index d880eb5..6386a1b 100644
+--- a/crates/surface-material/src/lib.rs
++++ b/crates/surface-material/src/lib.rs
+@@ -82,6 +82,7 @@ mod tokens;
+ mod toolbar;
+ mod toolbar_scroll;
+ mod tooltip;
++mod tooltip_motion;
+ mod tooltip_state;
+ pub mod typography;
+ mod vector_icon;
+@@ -264,6 +265,7 @@ pub use toolbar::{
+ };
+ pub use toolbar_scroll::{ToolbarScroll, ToolbarScrollBehavior};
+ pub use tooltip::{place_tooltip, TooltipKind, TooltipOptions, TooltipPlacement, TooltipSide};
++pub use tooltip_motion::TooltipMotion;
+ pub use tooltip_state::{TooltipInput, TooltipState, TooltipUpdate};
+ pub use vector_icon::VectorIcon;
+ pub use wide_navigation_rail::{
+diff --git a/crates/surface-material/src/tooltip.rs b/crates/surface-material/src/tooltip.rs
+index 501a706..e1149b3 100644
+--- a/crates/surface-material/src/tooltip.rs
++++ b/crates/surface-material/src/tooltip.rs
+@@ -5,6 +5,8 @@ use surface_app::View;
+ 
+ use crate::{shape, shape::LayoutDirection, typography, Elevation, Theme};
+ 
++use super::tooltip_motion::TooltipMotion;
++
+ const GAP: f32 = 4.;
+ const MIN_WIDTH: f32 = 40.;
+ const MIN_HEIGHT: f32 = 24.;
+@@ -120,14 +122,70 @@ impl Theme {
+     /// [Material 3 tooltips](https://m3.material.io/components/tooltips/overview)
+     /// [Compose tooltip layout](https://android.googlesource.com/platform/frameworks/support/+/ffbddbd1295b99a57b395a5dcfb86af31f451492/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt)
+     pub fn plain_tooltip<M>(&self, options: TooltipOptions<'_>) -> View<M> {
+-        self.tooltip_view(TooltipKind::Plain, options, None)
++        self.tooltip_view(TooltipKind::Plain, options, None).0
++    }
++
++    /// Build a plain tooltip with reversible Material entrance and exit motion.
++    ///
++    /// Advance `motion` on every animation frame. Keep the returned view
++    /// mounted while `motion.should_mount(open)` is true. A closed view is
++    /// retained as paint only, so it has no input, focus or accessibility.
++    /// The scale uses Fast Spatial from 0.8 to 1.0. Opacity uses Fast Effects
++    /// from zero to one. Reduced Motion settles both tracks at once.
++    pub fn plain_tooltip_with_motion<M>(
++        &self,
++        options: TooltipOptions<'_>,
++        open: bool,
++        motion: &TooltipMotion,
++    ) -> Option<View<M>> {
++        self.tooltip_view_with_motion(TooltipKind::Plain, options, None, open, motion)
+     }
+ 
+     /// Build a rich tooltip. A tooltip with an action is a named nonmodal
+     /// dialog. It puts the supplied action in the normal focus order and
+     /// returns focus to the caller's target when the focused action leaves.
+     pub fn rich_tooltip<M>(&self, options: TooltipOptions<'_>, action: Option<View<M>>) -> View<M> {
+-        self.tooltip_view(TooltipKind::Rich, options, action)
++        self.tooltip_view(TooltipKind::Rich, options, action).0
++    }
++
++    /// Build a rich tooltip with reversible Material entrance and exit motion.
++    ///
++    /// During exit, its action and dialog semantics retire at once. Only its
++    /// measured paint remains until the motion ends. Keep `motion` and the
++    /// stable tooltip ID across rebuilds. A new active anchor replaces the
++    /// old popup instead of retaining two tooltip surfaces.
++    pub fn rich_tooltip_with_motion<M>(
++        &self,
++        options: TooltipOptions<'_>,
++        action: Option<View<M>>,
++        open: bool,
++        motion: &TooltipMotion,
++    ) -> Option<View<M>> {
++        self.tooltip_view_with_motion(TooltipKind::Rich, options, action, open, motion)
++    }
++
++    fn tooltip_view_with_motion<M>(
++        &self,
++        kind: TooltipKind,
++        options: TooltipOptions<'_>,
++        action: Option<View<M>>,
++        open: bool,
++        motion: &TooltipMotion,
++    ) -> Option<View<M>> {
++        if !motion.should_mount(open) {
++            return None;
++        }
++        let (tooltip, placement) = self.tooltip_view(kind, options, action);
++        let tooltip = if let Some(placement) = placement {
++            tooltip.paint_subtree_transform(motion.painter(placement.bounds, options.viewport))
++        } else {
++            tooltip
++        };
++        Some(if open {
++            tooltip
++        } else {
++            tooltip.without_interaction(Some(options.restore_focus_to))
++        })
+     }
+ 
+     fn tooltip_view<M>(
+@@ -135,9 +193,9 @@ impl Theme {
+         kind: TooltipKind,
+         options: TooltipOptions<'_>,
+         action: Option<View<M>>,
+-    ) -> View<M> {
++    ) -> (View<M>, Option<TooltipPlacement>) {
+         let Some(anchor) = visible_anchor(options.anchor, options.viewport) else {
+-            return View::new(Node::new(Role::Group, ""));
++            return (View::new(Node::new(Role::Group, "")), None);
+         };
+         let (background, foreground, corners, elevation) = match kind {
+             TooltipKind::Plain => (
+@@ -220,13 +278,14 @@ impl Theme {
+             surface = surface.tab_index(-1);
+         }
+         let tooltip = View::new(surface).children(std::iter::once(content).chain(caret));
+-        if placement.is_none() {
++        let tooltip = if placement.is_none() {
+             tooltip.without_interaction(interactive.then_some(options.restore_focus_to))
+         } else if interactive {
+             tooltip.restore_focus_in_subtree_on_removal(options.restore_focus_to)
+         } else {
+             tooltip
+-        }
++        };
++        (tooltip, placement)
+     }
+ 
+     fn tooltip_content<M>(
+diff --git a/crates/surface-material/src/tooltip_motion.rs b/crates/surface-material/src/tooltip_motion.rs
+new file mode 100644
+index 0000000..516c8ca
+--- /dev/null
++++ b/crates/surface-material/src/tooltip_motion.rs
+@@ -0,0 +1,179 @@
++use std::{cell::Cell, rc::Rc};
++
++use surface::{PaintTransform, Rect};
++use surface_app::{AnimationFrame, AnimationUpdate, ToggleMotion, ToggleSpring};
++
++/// Reversible paint motion for a tooltip.
++///
++/// Keep the same instance while the tooltip opens and closes. The caller
++/// keeps the view mounted until `should_mount` returns false. A closed view
++/// paints only; it no longer takes input, focus or accessibility actions.
++pub struct TooltipMotion {
++    spatial: ToggleMotion,
++    effects: ToggleMotion,
++    scale: Rc<Cell<f32>>,
++    opacity: Rc<Cell<f32>>,
++}
++
++impl Default for TooltipMotion {
++    fn default() -> Self {
++        Self::new(false)
++    }
++}
++
++impl TooltipMotion {
++    /// Start at rest in the requested state.
++    pub fn new(open: bool) -> Self {
++        Self {
++            spatial: ToggleMotion::new(open),
++            effects: ToggleMotion::new(open),
++            scale: Rc::new(Cell::new(if open { 1. } else { 0.8 })),
++            opacity: Rc::new(Cell::new(if open { 1. } else { 0. })),
++        }
++    }
++
++    /// Keep live content while open and inert paint until a closing motion ends.
++    pub fn should_mount(&self, open: bool) -> bool {
++        open || self.opacity.get() > 0.
++    }
++
++    /// Advance the scale and opacity tracks. Reduced Motion and a missing
++    /// clock settle to the target. A reversal starts from the current pose.
++    pub fn advance(&mut self, frame: &AnimationFrame<'_>, open: bool) -> AnimationUpdate {
++        let was_painted = self.opacity.get() > 0.;
++        let snap = frame.reduced_motion || (!open && !was_painted);
++        let (spatial, spatial_next) =
++            self.spatial
++                .sample(open, frame.now_ms, snap, ToggleSpring::StandardFastSpatial);
++        let (opacity, effects_next) =
++            self.effects
++                .sample(open, frame.now_ms, snap, ToggleSpring::StandardFastEffects);
++        self.scale.set(0.8 + spatial * 0.2);
++        self.opacity.set(opacity);
++        AnimationUpdate {
++            rebuild: !open && was_painted && opacity == 0.,
++            request_next: spatial_next || effects_next,
++        }
++    }
++
++    /// Make a paint transform around the measured tooltip center.
++    pub(super) fn painter(
++        &self,
++        bounds: Rect,
++        clip: Rect,
++    ) -> impl Fn() -> Option<PaintTransform> + 'static {
++        let scale = self.scale.clone();
++        let opacity = self.opacity.clone();
++        move || {
++            let scale = scale.get();
++            let opacity = opacity.get();
++            if scale == 1. && opacity == 1. {
++                return None;
++            }
++            // Preserve the caret and the whole elevation shadow. The transform
++            // scales this paint group around the tooltip's layout center.
++            let center_x = bounds.x + bounds.width / 2.;
++            let center_y = bounds.y + bounds.height / 2.;
++            Some(PaintTransform {
++                source: clip,
++                destination: Rect::new(
++                    center_x + (clip.x - center_x) * scale,
++                    center_y + (clip.y - center_y) * scale,
++                    clip.width * scale,
++                    clip.height * scale,
++                ),
++                clip,
++                radius: 0.,
++                opacity,
++            })
++        }
++    }
++
++    /// Current scale, from 0.8 to 1.0.
++    pub fn scale(&self) -> f32 {
++        self.scale.get()
++    }
++
++    /// Current opacity, from zero to one.
++    pub fn opacity(&self) -> f32 {
++        self.opacity.get()
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use surface::{MicroDom, Node, Role};
++
++    fn frame(
++        dom: &surface::MicroDom,
++        now_ms: Option<f64>,
++        reduced_motion: bool,
++    ) -> AnimationFrame<'_> {
++        AnimationFrame {
++            now_ms,
++            reduced_motion,
++            dom,
++            layout: None,
++        }
++    }
++
++    #[test]
++    fn enters_with_material_scale_and_effect_tracks_and_settles() {
++        let dom = MicroDom::new(Node::new(Role::Window, ""));
++        let mut motion = TooltipMotion::default();
++        assert!(motion.should_mount(true));
++        let start = motion.advance(&frame(&dom, Some(0.), false), true);
++        assert!(start.request_next);
++        assert_eq!(motion.scale(), 0.8);
++        assert_eq!(motion.opacity(), 0.);
++        let end = motion.advance(&frame(&dom, Some(1000.), false), true);
++        assert!(!end.request_next);
++        assert_eq!(motion.scale(), 1.);
++        assert_eq!(motion.opacity(), 1.);
++    }
++
++    #[test]
++    fn exit_is_reversible_and_reduced_motion_retires_without_a_frame() {
++        let dom = MicroDom::new(Node::new(Role::Window, ""));
++        let mut motion = TooltipMotion::new(true);
++        let exit = motion.advance(&frame(&dom, Some(10.), false), false);
++        assert!(exit.request_next);
++        assert!(motion.should_mount(false));
++        let mid = motion.advance(&frame(&dom, Some(24.), false), false);
++        assert!(mid.request_next);
++        let scale = motion.scale();
++        let opacity = motion.opacity();
++        let reverse = motion.advance(&frame(&dom, Some(24.), false), true);
++        assert!(reverse.request_next);
++        assert!((motion.scale() - scale).abs() < 1e-6);
++        assert!((motion.opacity() - opacity).abs() < 1e-6);
++        motion.advance(&frame(&dom, Some(124.), false), true);
++        assert!(motion.scale() > scale);
++        assert!(motion.opacity() > opacity);
++
++        let close = motion.advance(&frame(&dom, Some(125.), true), false);
++        assert!(close.rebuild);
++        assert!(!close.request_next);
++        assert!(!motion.should_mount(false));
++        assert_eq!(motion.scale(), 0.8);
++        assert_eq!(motion.opacity(), 0.);
++    }
++
++    #[test]
++    fn painter_scales_about_center_and_clips_to_the_viewport() {
++        let motion = TooltipMotion::new(false);
++        let bounds = Rect::new(10., 20., 100., 40.);
++        let clip = Rect::new(0., 0., 200., 160.);
++        let transform = (motion.painter(bounds, clip))().unwrap();
++        assert_eq!(transform.source, clip);
++        let destination = transform.destination;
++        assert!((destination.x - 12.).abs() < 1e-5);
++        assert!((destination.y - 8.).abs() < 1e-5);
++        assert_eq!((destination.width, destination.height), (160., 128.));
++        assert!((TooltipMotion::new(true).painter(bounds, clip))().is_none());
++        assert_eq!(transform.clip, clip);
++        assert_eq!(transform.opacity, 0.);
++        assert!(transform.is_valid());
++    }
++}
+diff --git a/crates/surface-material/tests/tooltip.rs b/crates/surface-material/tests/tooltip.rs
+index 45d2337..4456f40 100644
+--- a/crates/surface-material/tests/tooltip.rs
++++ b/crates/surface-material/tests/tooltip.rs
+@@ -3,7 +3,7 @@ use surface_app::{AccessibilityScrollDirection, Application, Event, Runtime, Vie
+ use surface_material::{
+     place_tooltip,
+     shape::{self, LayoutDirection},
+-    typography, Elevation, Theme, TooltipKind, TooltipOptions, TooltipSide,
++    typography, Elevation, Theme, TooltipKind, TooltipMotion, TooltipOptions, TooltipSide,
+ };
+ 
+ const OWNER: &str = "tooltip-anchor";
+@@ -199,11 +199,11 @@ impl TextMeasurer for Metrics {
+     }
+ }
+ 
+-fn render(runtime: &mut Runtime<Demo>, width: f32, height: f32) {
++fn render<A: Application>(runtime: &mut Runtime<A>, width: f32, height: f32) {
+     runtime.render(width, height, &mut Metrics).unwrap();
+ }
+ 
+-fn bounds(runtime: &Runtime<Demo>, id: &str) -> Rect {
++fn bounds<A: Application>(runtime: &Runtime<A>, id: &str) -> Rect {
+     runtime.computed().unwrap().nodes[runtime.dom().by_id(id).unwrap().index()].bounds
+ }
+ 
+@@ -366,3 +366,88 @@ fn narrow_rtl_large_text_stays_bounded_and_lets_the_rich_action_scroll_into_view
+     let action = bounds(&runtime, ACTION);
+     assert_eq!(tip.intersect(action), action);
+ }
++
++struct MotionDemo {
++    open: bool,
++    motion: TooltipMotion,
++}
++
++#[derive(Clone, Copy)]
++enum MotionMessage {
++    Owner,
++    Close,
++}
++
++impl Application for MotionDemo {
++    type Message = MotionMessage;
++
++    fn update(&mut self, message: Self::Message) {
++        match message {
++            MotionMessage::Owner => {}
++            MotionMessage::Close => self.open = false,
++        }
++    }
++
++    fn view(&self) -> View<Self::Message> {
++        let owner = View::new(
++            Node::new(Role::Button, "Share")
++                .id(OWNER)
++                .styled(Style::row().width(Length::Px(48.)).height(Length::Px(48.))),
++        )
++        .on_press(MotionMessage::Owner)
++        .accessible_activation();
++        let action = View::new(
++            Node::new(Role::Button, "Apply")
++                .id(ACTION)
++                .styled(Style::row().width(Length::Px(48.)).height(Length::Px(48.))),
++        )
++        .on_press(MotionMessage::Close)
++        .accessible_activation();
++        let popup = Theme::light()
++            .rich_tooltip_with_motion(
++                TooltipOptions {
++                    id: SURFACE,
++                    text: BODY,
++                    title: Some(TITLE),
++                    anchor: Rect::new(132., 120., 48., 48.),
++                    viewport: Rect::new(0., 0., 320., 240.),
++                    preferred: TooltipSide::Above,
++                    direction: LayoutDirection::LeftToRight,
++                    caret: true,
++                    restore_focus_to: OWNER,
++                    measured_size: Some((160., 96.)),
++                },
++                Some(action),
++                self.open,
++                &self.motion,
++            )
++            .into_iter();
++        View::new(Node::new(Role::Window, "Work")).children([owner].into_iter().chain(popup))
++    }
++}
++
++#[test]
++fn motion_exit_keeps_measured_paint_but_retires_action_and_restores_focus() {
++    let mut runtime = Runtime::new(MotionDemo {
++        open: true,
++        motion: TooltipMotion::new(true),
++    })
++    .unwrap();
++    render(&mut runtime, 320., 240.);
++    let measured = bounds(&runtime, SURFACE);
++    runtime.activate(OWNER).unwrap();
++    runtime
++        .dispatch(Event::FocusNext { reverse: false })
++        .unwrap();
++    assert_eq!(runtime.focused(), Some(ACTION));
++
++    runtime.apply(MotionMessage::Close).unwrap();
++    render(&mut runtime, 320., 240.);
++    assert_eq!(bounds(&runtime, SURFACE), measured);
++    assert_eq!(runtime.focused(), Some(OWNER));
++    let frame = runtime.accessibility_frame().unwrap();
++    assert!(frame
++        .activation_target(runtime.dom().by_id(ACTION).unwrap())
++        .is_none());
++    assert!(runtime.dom().by_id(SURFACE).is_some());
++}
+diff --git a/docs/material-coverage.json b/docs/material-coverage.json
+index 7f7f52d..44b735a 100644
+--- a/docs/material-coverage.json
++++ b/docs/material-coverage.json
+@@ -363,10 +363,10 @@
+       "id": "tooltips",
+       "spec": "https://m3.material.io/components/tooltips/overview",
+       "status": "partial",
+-      "variant_review": "pending",
+-      "desktop_evidence": "Headless macOS Metal verifies plain and actionable rich tooltips in light and 320 dp dark RTL at 200% text. It checks focus, edge placement, caret, and real paint. Repeat runs produced identical PNGs across Page.screenshot, CLI and MCP. AccessKit tests verify the description link and help property. https://github.com/faberline/surface/tree/03da3b33ea66171ae9474e98d437db6760c9a824/docs/evidence/md3/tooltips-v0.1.10",
+-      "web_evidence": "Headless Chrome WebGPU M69–M72 verify delayed hover, pointer across the gap, Escape and rearm, the browser accessibility description, nonmodal action focus, 320 dp RTL 200% paint and trusted touch long press without a release click.",
+-      "implemented": "Anchored plain and rich tooltips with caller-owned state, optional caret and title, automatic vertical flip and viewport clamp, focus and hover persistence, touch long press suppression and dismissal. Tooltip transitions, physical device touch and live screen-reader speech remain open.",
++      "variant_review": "Reviewed anchored plain and rich tooltips with optional title, action and caret. The AndroidX Material 3 comparison covers the anchor gap, minimum size, caret size, and separate scale and opacity motion. https://developer.android.com/develop/ui/compose/components/tooltip https://android.googlesource.com/platform/frameworks/support/+/c4cb9c1561c1d4315d2a5836b3ed88d1bd039514/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt",
++      "desktop_evidence": "Headless macOS Metal verifies plain and actionable rich tooltips in light and 320 dp dark RTL at 200% text. It checks focus, edge placement, caret, and real paint. Repeat runs produced identical PNGs across Page.screenshot, CLI and MCP. AccessKit tests verify the description link and help property. https://github.com/faberline/surface/tree/03da3b33ea66171ae9474e98d437db6760c9a824/docs/evidence/md3/tooltips-v0.1.10 The headless motion Gallery checks settled plain and rich tooltips, focus return, and Reduce Motion in three profiles.",
++      "web_evidence": "Headless Chrome WebGPU M69–M72 verify delayed hover, pointer across the gap, Escape and rearm, the browser accessibility description, nonmodal action focus, 320 dp RTL 200% paint and trusted touch long press without a release click. M399 samples plain tooltip entry, exit and the cleared pixels. It also checks rich tooltip focus return and reversal. M400 checks Reduce Motion in the 320 dp dark right-to-left profile.",
++      "implemented": "Anchored plain and rich tooltips with caller-owned state, optional caret and title, automatic vertical flip and viewport clamp, focus and hover persistence, touch long press suppression and dismissal. Optional motion uses Fast Spatial and Fast Effects. It retains paint during exit and removes interaction and accessibility immediately. Reduce Motion settles directly. Physical device touch and live screen-reader speech remain open.",
+       "unit_evidence": "Placement, layout, Runtime input and accessibility tests cover measurement, focus fallback, description scope, timing, cancellation and regular tap preservation."
+     }
+   ],
+diff --git a/docs/material.md b/docs/material.md
+index 44267bd..f1b3351 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -1875,11 +1875,22 @@ activation. Escape dismisses transient content after IME and modal
+ handling. The caller can use `cancel_transient` to dismiss even when
+ the hovered anchor did not take focus.
+ 
++For optional entrance and exit motion, keep one `TooltipMotion` with the
++stable tooltip ID. Call `advance` from the animation-frame hook. Build with
++`plain_tooltip_with_motion` or `rich_tooltip_with_motion`, and keep the
++returned view mounted while `should_mount` is true. Render with
++`Runtime::render_extended` so the isolated paint transform is applied.
++Closing removes the action and accessibility subtree at once. The measured
++popup remains inert while it fades and scales from 1 to 0.8. Reduced Motion
++settles the motion immediately. Reuse the same motion when the popup opens
++again so a reversal continues from its current pose.
++
+ In Material Gallery, choose 浮層, then 提示泡泡. Try both anchors at the
+ top and bottom, with and without the caret.
+ 
+ [Material 3 Tooltips](https://m3.material.io/components/tooltips/specs) ·
+ [Pinned Compose layout](https://android.googlesource.com/platform/frameworks/support/+/ffbddbd1295b99a57b395a5dcfb86af31f451492/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt) ·
++[Pinned Compose motion](https://android.googlesource.com/platform/frameworks/support/+/c4cb9c1561c1d4315d2a5836b3ed88d1bd039514/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt) ·
+ [W3C hover and focus guidance](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
+ 
+ ## Toolbars
+@@ -2264,11 +2275,10 @@ with the `STANDARD` easing. Components that use it include:
+ - the segmented button container;
+ - the chip container;
+ - the slider active fill and thumb;
+-- the tab active indicator;
+ - the Expressive list row's shape and colors.
+ 
+-The tab indicator exists only while its tab is selected. It is added
+-and removed, so it appears at once. Its transition has no visible effect.
++TabBarMotion keeps one painted indicator and animates its measured position
++and width when the app changes the selection.
+ 
+ Only `background`, `foreground`, `border_color`, `state_layer` and the
+ corners are blended. A color is blended per channel, alpha included, in
+@@ -2304,11 +2314,11 @@ Known motion gaps:
+ - Hover and press state-layer opacity does not animate. Paint picks that
+   opacity from the interaction state, so it jumps. Only a change to the
+   `state_layer` color style is blended.
+-- Enter and exit animations are missing. A node that first appears, or a
+-  dialog or menu that opens, shows its final style at once. A removed node
+-  disappears at once.
+-- Native hosts have no OS reduced-motion query. A native app can set
+-  `SURFACE_REDUCED_MOTION=1`. Only the browser follows the OS setting.
++- Dialog, Snackbar and Tooltip have their own enter and exit motion.
++  Wider use across components remains open.
++- The macOS host reads and observes the AppKit Reduce Motion setting.
++  The browser follows `prefers-reduced-motion`. The headless native host
++  settles movement. Native apps can also set `SURFACE_REDUCED_MOTION=1`.
+ - The Material emphasized path easing is a path curve. Surface uses the
+   androidx cubic approximation of it.
+ - `STATE_CHANGE` uses a shared duration and easing. Radial ripple and shape
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index b478e26..346198a 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -203,7 +203,7 @@ pub const STEPS: &[&str] = &[
+     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+-    "M395", "M396", "M397", "M398",
++    "M395", "M396", "M397", "M398", "M399", "M400",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -362,7 +362,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_checkbox::run_forced_colors(env, chrome, &url).await?;
+     material_checkbox::run_error_variants(env, chrome, &url).await?;
+     material_switch::run_forced_colors(env, chrome, &url).await?;
+-    material_switch::run_thumb_drag(env, chrome, &url).await
++    material_switch::run_thumb_drag(env, chrome, &url).await?;
++    material_tooltip::run_motion(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -648,6 +649,7 @@ mod tests {
+                 super::material_checkbox::ERROR_VARIANT_STEPS.as_slice(),
+                 super::material_switch::CONTRAST_STEPS.as_slice(),
+                 super::material_switch::DRAG_STEPS.as_slice(),
++                super::material_tooltip::MOTION_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_tooltip.rs b/e2e/src/material_tooltip.rs
+index 50f9458..c0344da 100644
+--- a/e2e/src/material_tooltip.rs
++++ b/e2e/src/material_tooltip.rs
+@@ -1,6 +1,6 @@
+ //! Material tooltips through Chrome WebGPU and trusted pointer and keyboard input.
+ 
+-use super::{click, point, state, until};
++use super::{click, material_time_input::Raster, point, state, until};
+ use crate::browser::{js, Chrome, Tab};
+ use crate::check::step;
+ use crate::ime::find_node;
+@@ -18,6 +18,7 @@ const RICH_POPUP: &str = "tooltip-demo-rich-popup";
+ const BODY: &str = "tooltip-demo-body-action";
+ const ACTION: &str = "tooltip-demo-action";
+ const DESCRIPTION: &str = "複製目前所選的文字。";
++pub(super) const MOTION_STEPS: [&str; 2] = ["M399", "M400"];
+ 
+ type Rect = [f64; 4];
+ 
+@@ -604,6 +605,7 @@ async fn journey(env: &Env, chrome: &Chrome, url: &str, tab: &Tab) -> Result<()>
+ 
+ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     let tab = chrome.page(960, 804, 2.).await?;
++    motion_preference(&tab, true).await?;
+     tab.goto(url).await?;
+     let result = journey(env, chrome, url, &tab).await;
+     if let Err(error) = &result {
+@@ -615,3 +617,272 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     }
+     result
+ }
++
++async fn motion_preference(tab: &Tab, reduced: bool) -> Result<()> {
++    tab.cdp(
++        "Emulation.setEmulatedMedia",
++        json!({"features":[{"name":"prefers-reduced-motion",
++            "value":if reduced {"reduce"} else {"no-preference"}}]}),
++    )
++    .await?;
++    tab.wait_for(&format!(
++        "matchMedia('(prefers-reduced-motion: reduce)').matches === {reduced}"
++    ))
++    .await
++}
++
++async fn motion_png(env: &Env, tab: &Tab, name: &str) -> Result<Raster> {
++    capture(env, tab, name).await?;
++    Raster::read(tab, env.artifact(&format!("material-tooltip-{name}.png"))).await
++}
++
++fn span_changed(before: &Raster, after: &Raster, [x, y, width, height]: Rect) -> Result<usize> {
++    let row = y + height / 2.;
++    let mut changed = 0;
++    for at in 0..width.floor() as u32 {
++        let x = x + f64::from(at) + 0.5;
++        let baseline = before.sample(x, row)?;
++        let current = after.sample(x, row)?;
++        if baseline
++            .into_iter()
++            .zip(current)
++            .any(|(a, b)| a.abs_diff(b) > 4)
++        {
++            changed += 1;
++        }
++    }
++    Ok(changed)
++}
++
++async fn simple_motion(env: &Env, tab: &Tab) -> Result<Value> {
++    focus(tab, BODY).await?;
++    pin_clock(tab).await?;
++    let baseline = motion_png(env, tab, "motion-baseline").await?;
++    move_over(tab, PLAIN).await?;
++    advance(tab, 499).await?;
++    hidden(tab).await?;
++    advance(tab, 500).await?;
++    shown(tab, PLAIN).await?;
++    ready(
++        tab,
++        &format!("d.motion_target_open && d.motion_owner === {}", js(PLAIN)),
++    )
++    .await?;
++    let root_id = tab.eval(&format!("{}?.id", projected(PLAIN_POPUP))).await?;
++    check!(
++        root_id.is_string(),
++        "the entering tooltip has a real AX identity"
++    );
++    advance(tab, 535).await?;
++    ready(tab, "d.motion_scale > 0.8 && d.motion_scale < 1 && d.motion_opacity > 0 && d.motion_opacity < 1").await?;
++    let entering = tooltip(tab).await?;
++    let area = position(tab, PLAIN, PLAIN_POPUP, "above").await?;
++    let canvas = tab.canvas_box().await?;
++    let entry = motion_png(env, tab, "motion-plain-entering").await?;
++    let entered_span = span_changed(&baseline, &entry, area)?;
++    description(tab).await?;
++    advance(tab, 1000).await?;
++    ready(tab, "d.motion_scale === 1 && d.motion_opacity === 1").await?;
++    check_eq!(
++        bounds(tab, PLAIN_POPUP).await?,
++        area,
++        "paint motion preserves layout bounds"
++    );
++    check_eq!(
++        tab.eval(&format!("{}?.id", projected(PLAIN_POPUP))).await?,
++        root_id,
++        "paint frames preserve the AX tooltip identity"
++    );
++    let visible_count = tab
++        .eval("document.querySelectorAll('#surface-accessibility [role=tooltip]').length")
++        .await?;
++    check_eq!(
++        visible_count,
++        1,
++        "one tooltip describes the control through the entrance"
++    );
++    focused(tab, BODY).await?;
++    let shown = motion_png(env, tab, "motion-plain-shown").await?;
++    let shown_span = span_changed(&baseline, &shown, area)?;
++    check!(
++        entered_span > 8 && entered_span < shown_span,
++        "the original WebGPU entry shows a shorter painted tooltip than the end"
++    );
++    tab.press("Escape").await?;
++    hidden(tab).await?;
++    ready(
++        tab,
++        &format!("d.exiting && d.retiring_owner === {}", js(PLAIN)),
++    )
++    .await?;
++    tab.wait_for(&format!(
++        "{} === null && {}?.getAttribute('aria-describedby') === null",
++        projected(PLAIN_POPUP),
++        projected(PLAIN)
++    ))
++    .await?;
++    focused(tab, BODY).await?;
++    advance(tab, 1035).await?;
++    ready(
++        tab,
++        "d.exiting && d.motion_opacity > 0 && d.motion_opacity < 1",
++    )
++    .await?;
++    let fading = tooltip(tab).await?;
++    let leaving = motion_png(env, tab, "motion-plain-leaving").await?;
++    let leaving_span = span_changed(&baseline, &leaving, area)?;
++    check!(
++        leaving_span > 8,
++        "retiring paint is visible after its accessible relationship leaves"
++    );
++    advance(tab, 1500).await?;
++    ready(tab, "!d.exiting && d.motion_owner === null").await?;
++    let cleared = motion_png(env, tab, "motion-plain-cleared").await?;
++    let cleared_span = span_changed(&baseline, &cleared, area)?;
++    check_eq!(cleared_span, 0, "no tooltip pixels remain at the end");
++    Ok(
++        json!({"area":area,"canvas":canvas,"entry":entering,"retired":fading,"stable_ax_id":root_id,
++        "changed_spans":{"entering":entered_span,"shown":shown_span,"leaving":leaving_span,"cleared":cleared_span},
++        "screenshots":{"baseline":"material-tooltip-motion-baseline.png",
++            "entering":"material-tooltip-motion-plain-entering.png","shown":"material-tooltip-motion-plain-shown.png",
++            "leaving":"material-tooltip-motion-plain-leaving.png","cleared":"material-tooltip-motion-plain-cleared.png"}}),
++    )
++}
++
++async fn rich_motion(tab: &Tab) -> Result<Value> {
++    move_over(tab, BODY).await?;
++    focus(tab, RICH).await?;
++    shown(tab, RICH).await?;
++    advance(tab, 2050).await?;
++    ready(tab, "d.motion_opacity === 1").await?;
++    let popup = position(tab, RICH, RICH_POPUP, "above").await?;
++    tab.press("Tab").await?;
++    focused(tab, ACTION).await?;
++    tab.press("Escape").await?;
++    hidden(tab).await?;
++    focused(tab, RICH).await?;
++    tab.wait_for(&format!(
++        "{} === null && {} === null",
++        projected(ACTION),
++        projected(RICH_POPUP)
++    ))
++    .await?;
++    advance(tab, 2085).await?;
++    ready(
++        tab,
++        "d.exiting && d.motion_opacity > 0 && d.motion_opacity < 1",
++    )
++    .await?;
++    let closing = tooltip(tab).await?;
++    tab.press("Enter").await?;
++    shown(tab, RICH).await?;
++    let reopened = tooltip(tab).await?;
++    let opacity = |state: &Value| state["motion_opacity"].as_f64().unwrap_or_default();
++    check!(
++        opacity(&reopened) > 0. && (opacity(&reopened) - opacity(&closing)).abs() < 0.05,
++        "reopening reverses from the sampled closing frame"
++    );
++    check_eq!(
++        reopened["motion_owner"],
++        json!(RICH),
++        "only the rich tooltip owns this motion"
++    );
++    advance(tab, 2160).await?;
++    let updated = tooltip(tab).await?;
++    check!(
++        opacity(&updated) > opacity(&reopened),
++        "the reopened tooltip moves back toward opacity"
++    );
++    check_eq!(
++        bounds(tab, RICH_POPUP).await?,
++        popup,
++        "reversal keeps the measured popup"
++    );
++    check_eq!(
++        tab.eval("document.querySelectorAll('#surface-accessibility [role=dialog]').length")
++            .await?,
++        1,
++        "one named dialog remains through the visual reversal"
++    );
++    focused(tab, RICH).await?;
++    Ok(
++        json!({"popup":popup,"closing":closing,"reopened":reopened,"updated":updated,"focus_restored_to":RICH}),
++    )
++}
++
++async fn compact_reduced(env: &Env, tab: &Tab) -> Result<Value> {
++    select(tab, "tooltip-demo-scale", "d.text_scale === 2").await?;
++    select(tab, "tooltip-demo-rtl", "d.rtl").await?;
++    click(tab, "theme").await?;
++    until(tab, "s.dark").await?;
++    select(tab, "tooltip-demo-top", "d.top").await?;
++    resize(tab, 320, 580).await?;
++    pin_clock(tab).await?;
++    focus(tab, RICH).await?;
++    shown(tab, RICH).await?;
++    advance(tab, 35).await?;
++    ready(tab, "d.motion_opacity > 0 && d.motion_opacity < 1").await?;
++    motion_preference(tab, true).await?;
++    ready(tab, "d.motion_scale === 1 && d.motion_opacity === 1").await?;
++    let popup = position(tab, RICH, RICH_POPUP, "below").await?;
++    let original =
++        surface_pixel(env, tab, "motion-dark-rtl-reduced", popup, "rich_surface").await?;
++    let canvas = tab.canvas_box().await?;
++    tab.press("Tab").await?;
++    focused(tab, ACTION).await?;
++    tab.press("Escape").await?;
++    hidden(tab).await?;
++    ready(
++        tab,
++        "!d.exiting && d.motion_owner === null && d.motion_opacity === 0",
++    )
++    .await?;
++    focused(tab, RICH).await?;
++    tab.wait_for(&format!("{} === null", projected(RICH_POPUP)))
++        .await?;
++    Ok(
++        json!({"viewport":[320,580],"canvas":canvas,"popup":popup,"surface":original,
++              "screenshot":"material-tooltip-motion-dark-rtl-reduced.png",
++              "focus_restored_to":RICH,"snapped":true}),
++    )
++}
++
++pub(super) async fn run_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 804, 2.).await?;
++    motion_preference(&tab, false).await?;
++    tab.goto(url).await?;
++    start_gallery(&tab).await?;
++    step(
++        MOTION_STEPS[0],
++        "plain and rich tooltip scale and fade while exit retires help and focus immediately",
++    );
++    let plain = simple_motion(env, &tab)
++        .await
++        .context("M399 plain motion")?;
++    let rich = rich_motion(&tab).await.context("M399 rich motion")?;
++    let errors = tab.errors();
++    check!(
++        errors.is_empty(),
++        "Tooltip motion page has no errors: {errors:?}"
++    );
++
++    let compact = chrome.page(960, 804, 2.).await?;
++    motion_preference(&compact, false).await?;
++    compact.goto(url).await?;
++    start_gallery(&compact).await?;
++    step(
++        MOTION_STEPS[1],
++        "dark 320 dp RTL at 200% text snaps the measured rich tooltip with Reduce Motion",
++    );
++    let reduced = compact_reduced(env, &compact).await.context("M400")?;
++    let errors = compact.errors();
++    check!(
++        errors.is_empty(),
++        "Reduced Motion page has no errors: {errors:?}"
++    );
++    env.write_json(
++        "browser-material-tooltip-motion.json",
++        &json!({"browser":chrome.version,"steps":MOTION_STEPS,
++                           "plain":plain,"rich":rich,"reduced":reduced,"errors":errors}),
++    )
++}
+diff --git a/examples/material-gallery/src/tooltip_demo.rs b/examples/material-gallery/src/tooltip_demo.rs
+index c5dfb25..5c7f545 100644
+--- a/examples/material-gallery/src/tooltip_demo.rs
++++ b/examples/material-gallery/src/tooltip_demo.rs
+@@ -1,8 +1,8 @@
+ use surface::{Align, Length, Node, Rect, Role, Style};
+ use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, InputAnimationUpdate, View};
+ use surface_material::{
+-    shape::LayoutDirection, ButtonKind, ChoiceState, Theme, TooltipInput, TooltipOptions,
+-    TooltipSide, TooltipState,
++    shape::LayoutDirection, ButtonKind, ChoiceState, Theme, TooltipInput, TooltipMotion,
++    TooltipOptions, TooltipSide, TooltipState,
+ };
+ 
+ use crate::Message;
+@@ -54,6 +54,8 @@ pub(crate) struct TooltipDemo {
+     popup: Option<Rect>,
+     measured_size: Option<(f32, f32)>,
+     state: TooltipState,
++    exit_anchor: Option<&'static str>,
++    motion: TooltipMotion,
+     copies: usize,
+     actions: usize,
+     body_actions: usize,
+@@ -73,6 +75,8 @@ impl Default for TooltipDemo {
+             popup: None,
+             measured_size: None,
+             state: TooltipState::default(),
++            exit_anchor: None,
++            motion: TooltipMotion::default(),
+             copies: 0,
+             actions: 0,
+             body_actions: 0,
+@@ -88,6 +92,8 @@ impl TooltipDemo {
+     pub(crate) fn leave(&mut self) {
+         self.visible = false;
+         self.state = TooltipState::default();
++        self.exit_anchor = None;
++        self.motion = TooltipMotion::default();
+         self.invalidate_layout();
+     }
+ 
+@@ -95,12 +101,17 @@ impl TooltipDemo {
+         self.anchors = [None; 2];
+         self.popup = None;
+         self.measured_size = None;
++        if self.exit_anchor.take().is_some() {
++            self.motion = TooltipMotion::default();
++        }
+     }
+ 
+     pub(crate) fn dismiss(&mut self) -> bool {
++        let prior = self.state.active().and_then(anchor_id);
+         let dismissed = self.state.dismiss();
+-        self.popup = None;
+-        self.measured_size = None;
++        if dismissed {
++            self.exit_anchor = prior;
++        }
+         dismissed
+     }
+ 
+@@ -176,6 +187,7 @@ impl TooltipDemo {
+                             || active_rect.is_some_and(|anchor| gap_contains(anchor, popup, point))
+                     })
+             });
++        let previous = self.state.active().and_then(anchor_id);
+         let update = self.state.update(TooltipInput {
+             now_ms: frame.now_ms,
+             hovered_anchor: hover,
+@@ -186,11 +198,20 @@ impl TooltipDemo {
+             touch_started_ms: input.touch.and_then(|contact| contact.started_ms),
+             touch_cancelled: input.touch_cancelled,
+         });
++        let current = self.state.active().and_then(anchor_id);
+         if update.changed {
+-            self.popup = None;
+-            self.measured_size = None;
++            if let Some(anchor) = current {
++                let prior_owner = previous.or(self.exit_anchor.take());
++                if prior_owner != Some(anchor) {
++                    self.popup = None;
++                    self.measured_size = None;
++                    self.motion = TooltipMotion::default();
++                }
++            } else {
++                self.exit_anchor = previous;
++            }
+             rebuild = true;
+-        } else if self.state.active().is_some() {
++        } else if current.is_some() {
+             if let Some(bounds) = self.popup {
+                 let size = (bounds.width, bounds.height);
+                 if self.measured_size != Some(size) {
+@@ -199,10 +220,18 @@ impl TooltipDemo {
+                 }
+             }
+         }
++        let motion_update = self.motion.advance(frame, current.is_some());
++        if current.is_none() && self.exit_anchor.is_some() && self.motion.opacity() == 0. {
++            self.exit_anchor = None;
++            self.popup = None;
++            self.measured_size = None;
++            rebuild = true;
++        }
+         InputAnimationUpdate {
+             animation: AnimationUpdate {
+                 rebuild,
+-                request_next: update.request_next
++                request_next: motion_update.request_next
++                    || update.request_next
+                     || self.anchors.iter().all(Option::is_none)
+                     || (self.state.active().is_some() && self.measured_size.is_none()),
+             },
+@@ -248,13 +277,25 @@ impl TooltipDemo {
+             TooltipEvent::Caret => {
+                 self.caret = !self.caret;
+                 self.measured_size = None;
++                if self.exit_anchor.take().is_some() {
++                    self.motion = TooltipMotion::default();
++                }
+             }
+             TooltipEvent::Copy => {
+                 self.copies += 1;
+             }
+             TooltipEvent::OpenRich => {
++                let prior_owner = self
++                    .state
++                    .active()
++                    .and_then(anchor_id)
++                    .or(self.exit_anchor.take());
+                 self.state.activate(RICH);
+-                self.measured_size = None;
++                if prior_owner != Some(RICH) {
++                    self.popup = None;
++                    self.measured_size = None;
++                    self.motion = TooltipMotion::default();
++                }
+             }
+             TooltipEvent::Action => {
+                 self.actions += 1;
+@@ -421,7 +462,9 @@ impl TooltipDemo {
+     }
+ 
+     fn popup(&self, theme: &Theme) -> Option<View<Message>> {
+-        let anchor = self.state.active()?;
++        let active = self.state.active();
++        let anchor = active.or(self.exit_anchor)?;
++        let open = active.is_some();
+         let rich = anchor == RICH;
+         let options = TooltipOptions {
+             id: popup_id(anchor),
+@@ -439,22 +482,26 @@ impl TooltipDemo {
+             restore_focus_to: anchor,
+             measured_size: self.measured_size,
+         };
+-        Some(if rich {
+-            theme.rich_tooltip(
++        if rich {
++            theme.rich_tooltip_with_motion(
+                 options,
+                 Some(
+                     theme
+                         .tonal_button(ACTION, "查看選項", app(TooltipEvent::Action))
+                         .accessible_activation(),
+                 ),
++                open,
++                &self.motion,
+             )
+         } else {
+-            theme.plain_tooltip(options)
+-        })
++            theme.plain_tooltip_with_motion(options, open, &self.motion)
++        }
+     }
+ 
+     #[cfg(target_arch = "wasm32")]
+     pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
++        let motion_target_open = self.state.active().is_some();
++        let motion_owner = self.state.active().or(self.exit_anchor);
+         let placement = self.state.active().and_then(|anchor| {
+             surface_material::place_tooltip(
+                 self.anchor_rect(anchor)?,
+@@ -471,6 +518,10 @@ impl TooltipDemo {
+             }),
+             "top": self.top, "rtl": self.rtl, "text_scale": self.text_scale(), "caret": self.caret,
+             "copies": self.copies, "actions": self.actions, "body_actions": self.body_actions,
++            "exiting": self.exit_anchor.is_some(), "motion_target_open": motion_target_open,
++            "motion_owner": motion_owner, "retiring_owner": self.exit_anchor,
++            "motion_scale": self.motion.scale(),
++            "motion_opacity": self.motion.opacity(),
+             "plain_surface": theme.colors.inverse_surface, "rich_surface": theme.colors.surface_container,
+         })
+     }
+@@ -492,6 +543,14 @@ fn popup_id(anchor: &str) -> &'static str {
+     }
+ }
+ 
++fn anchor_id(anchor: &str) -> Option<&'static str> {
++    match anchor {
++        PLAIN => Some(PLAIN),
++        RICH => Some(RICH),
++        _ => None,
++    }
++}
++
+ fn choice(selected: bool) -> ChoiceState {
+     ChoiceState {
+         selected,

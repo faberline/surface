@@ -1,0 +1,9 @@
+   Compiling surface-app v0.1.88 (/private/tmp/surface-md3-v0188-tooltip-motion-uxog0bte/surface-isolated/crates/surface-app)
+    Finished `test` profile [unoptimized] target(s) in 1.97s
+     Running unittests src/lib.rs (/tmp/cargo-target/surface-surface-md3-v0188-tooltip-motion-uxog0bte-surface-isolated/build/debug/deps/surface_app-3b2d4cb32f626d30)
+
+running 1 test
+test frame_paint::tests::subtree_transform_preserves_other_groups_and_requires_contiguous_paint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+

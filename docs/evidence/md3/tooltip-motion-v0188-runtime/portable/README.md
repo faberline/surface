@@ -1,0 +1,5 @@
+# Surface v0.1.88 Tooltip runtime verification
+
+Source `1fe803066feeebcdb8fd720b5dd0db5e6063015f` / tree `a018a7f7334d7bf08def1f888a78c1ca1eed4c2c`, based on q87 `87d3d45f5628acffb97d92fa5620c83c1e8c38ac`. The browser receipt passed 399 Material steps and 33911 checks. It retains 25 original PNGs referenced by the Tooltip and inherited readers, plus all typed JSON reports. Native replay retained 30 original screenshots across two repeats, with three equal screenshot transports and zero visible windows. Build receipts include the 18 named Metal tests. Original binary manifests were checked against the build output during staging. The package keeps manifests, logs, Metal PNGs, and build markers, but omits compiled executables and Wasm. Offline readback checks the preserved manifests and logs; it cannot rehash omitted binaries.
+
+The records cover local headless builds, native runtime and Browser WebGPU. The portable check is `python3.12 -E -B readback.py --root . --seal <SHA256SUMS-sha256>`.

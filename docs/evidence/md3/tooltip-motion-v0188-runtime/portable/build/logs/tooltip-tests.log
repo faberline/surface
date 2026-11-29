@@ -1,0 +1,18 @@
+   Compiling surface-app v0.1.88 (/private/tmp/surface-md3-v0188-tooltip-motion-uxog0bte/surface-isolated/crates/surface-app)
+   Compiling surface-material v0.1.88 (/private/tmp/surface-md3-v0188-tooltip-motion-uxog0bte/surface-isolated/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 5.83s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/tooltip.rs (/tmp/cargo-target/surface-surface-md3-v0188-tooltip-motion-uxog0bte-surface-isolated/build/debug/deps/tooltip-aeda4deecc9522c5)
+
+running 7 tests
+test placement_centers_and_flips_with_a_four_dp_gap ... ok
+test placement_respects_the_available_rect_even_when_neither_side_fits ... ok
+test motion_exit_keeps_measured_paint_but_retires_action_and_restores_focus ... ok
+test narrow_rtl_large_text_stays_bounded_and_lets_the_rich_action_scroll_into_view ... ok
+test rich_action_is_nonmodal_and_restores_its_anchor_after_dismissal ... ok
+test plain_layout_has_material_tokens_without_moving_owner_focus ... ok
+test passive_rich_and_plain_widths_are_capped_and_flip_when_near_the_top ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
