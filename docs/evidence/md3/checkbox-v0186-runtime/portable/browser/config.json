@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/build-r1/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/build-r1",
+  "build_sha256": "d1617908d5e0551ed6cdba8367cd0cd5de3961d1ddfd1cdf61e2888073bd78cd",
+  "runner": "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/build-r1/stock/debug/surface-e2e",
+  "runner_sha256": "58ddbd68807fe317467c1312fabc879b2d83958d04b6066d91ba36e7b98e19ab",
+  "source": "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/surface",
+  "source_commit": "2886285c995ae779c845036669a1dfcb375029e9",
+  "source_files": 718,
+  "source_manifest": "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/source-q86-r1.sha256",
+  "source_sha256": "272154df159b60e030dc78e322024b66e7bcdfbebd7276d2852209c3cdf74c65",
+  "source_tree": "cc901f3106452523f57e8d3819b5983946b4f72b",
+  "web_root": "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/build-r1/stock/web/release"
+}

@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/build-r1/stock/debug/surface-e2e",
+    "--chrome",
+    "/private/tmp/surface-md3-v0186-combined-checkbox-browser.rAayAoVg/run-r1/guards/chrome",
+    "--chrome-arg",
+    "--disable-updater-scheduler",
+    "--web-root",
+    "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/build-r1/stock/web/release",
+    "--artifacts",
+    "/private/tmp/surface-md3-v0186-combined-checkbox-browser.rAayAoVg/run-r1/artifacts",
+    "material"
+  ],
+  "inputs": {
+    "build_files": 5,
+    "build_path": "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/build-r1",
+    "build_sha256": "d1617908d5e0551ed6cdba8367cd0cd5de3961d1ddfd1cdf61e2888073bd78cd",
+    "checkbox_errors_reader_sha256": "b83c9d05ac80063ed174dbe8e867dfb0d99ae010b4337fa0bd0f2452e9b9be5e",
+    "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+    "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+    "config_path": "/private/tmp/surface-md3-v0186-combined-checkbox-browser.rAayAoVg/config-r1.json",
+    "config_sha256": "ee923e0edc709cdca950044b16fe31158226655a43dbf7215c4387bd68f820d8",
+    "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+    "radio_journey_sha256": "fb6adeb2425f6d8a8dbae255709e07a64e6aa65c1bbe61b199768784655b599e",
+    "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+    "runner_sha256": "58ddbd68807fe317467c1312fabc879b2d83958d04b6066d91ba36e7b98e19ab",
+    "snackbar_reader_sha256": "e19c6535215162914a6c2e94e53f5827dd8fa8bf1919ae848c1b201f380a0929",
+    "source_commit": "2886285c995ae779c845036669a1dfcb375029e9",
+    "source_files": 718,
+    "source_path": "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/surface",
+    "source_sha256": "272154df159b60e030dc78e322024b66e7bcdfbebd7276d2852209c3cdf74c65",
+    "source_tree": "cc901f3106452523f57e8d3819b5983946b4f72b",
+    "verifier_sha256": "c169f3d402e8feef341783adb81273d088d307afcd20f25537bf3be4ebb88213",
+    "web_root": "/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/build-r1/stock/web/release"
+  }
+}

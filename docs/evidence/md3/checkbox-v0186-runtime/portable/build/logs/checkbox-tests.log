@@ -1,0 +1,19 @@
+   Compiling surface v0.1.86 (/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/surface/crates/surface)
+   Compiling surface-app v0.1.86 (/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/surface/crates/surface-app)
+   Compiling surface-wgpu v0.1.86 (/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/surface/crates/surface-wgpu)
+   Compiling surface-material v0.1.86 (/private/tmp/surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX/surface/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 10.21s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/material_checkbox.rs (/tmp/cargo-target/surface-surface-md3-checkbox-after-snackbar-v0186.J7WYI1VX-surface/build/debug/deps/material_checkbox-2f7af89b7752d5f9)
+
+running 6 tests
+test controlled_mixed_requests_checked_once_without_key_repeat_and_keeps_focus ... ok
+test label_mouse_and_art_touch_share_one_target_and_cancellation_preserves_value ... ok
+test mark_grows_and_reverses_while_accessible_state_updates_and_reduced_motion_snaps ... ok
+test popup_free_compact_rtl_wrap_does_not_scale_the_art_or_add_a_focus_stop ... ok
+test forced_colors_pair_disabled_ink_and_error_fallback_preserve_checkbox_contract ... ok
+test three_states_and_error_or_disabled_have_exact_material_ink_and_sizes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
