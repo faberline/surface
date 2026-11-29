@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T12:46:07Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "committer": {
+    "date": "2026-11-29T12:46:07Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/de4de63dbdce648b0e12bee05e3e3846b41ee36c",
+  "message": "feat(material): add optional Tabs badges",
+  "node_id": "C_kwDOVhkn5doAKGRlNGRlNjNkYmRjZTY0OGIwZTEyYmVlMDVlM2UzODQ2YjQxZWUzNmM",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/2c4836bb077a97d2374c6ec07e351d02a2c04742",
+      "sha": "2c4836bb077a97d2374c6ec07e351d02a2c04742",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/2c4836bb077a97d2374c6ec07e351d02a2c04742"
+    }
+  ],
+  "sha": "de4de63dbdce648b0e12bee05e3e3846b41ee36c",
+  "tree": {
+    "sha": "2c4b7b146847d7b52fd487f1ec4cb81eb0892ed8",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/2c4b7b146847d7b52fd487f1ec4cb81eb0892ed8"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/de4de63dbdce648b0e12bee05e3e3846b41ee36c",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
