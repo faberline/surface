@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T16:55:59Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T16:55:59Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/4f4b2d354f173a4e902c99110b8edcd961bc2e3f",
+  "message": "feat(platform): add macOS media viewer capabilities (#272)\n\n* feat(platform): add macOS media viewer capabilities\n\nRefs #266\nRefs #267\nRefs #268\nRefs #269\nRefs #270\n\nExpose a native video layer slot, magnify and wheel input, file open callbacks, configurable raster cache limits, and native window and menu controls. Keep existing host and renderer entry points compatible.\n\nAdd a runnable macOS example and record the local tests and remaining real-device checks in docs/verification.md.\n\n* docs(platform): record Mac media viewer acceptance\n\n* fix(app): preserve scroll fallback during wheel replay\n\n* docs(platform): record Finder and wheel replay verification",
+  "node_id": "C_kwDOVhkn5doAKDRmNGIyZDM1NGYxNzNhNGU5MDJjOTkxMTBiOGVkY2Q5NjFiYzJlM2Y",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/9824615e6e6e3078c4da944f95a46ca64e9a30bc",
+      "sha": "9824615e6e6e3078c4da944f95a46ca64e9a30bc",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/9824615e6e6e3078c4da944f95a46ca64e9a30bc"
+    }
+  ],
+  "sha": "4f4b2d354f173a4e902c99110b8edcd961bc2e3f",
+  "tree": {
+    "sha": "a7d7692da2602aee0ea85294a4015cef93d57729",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/a7d7692da2602aee0ea85294a4015cef93d57729"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/4f4b2d354f173a4e902c99110b8edcd961bc2e3f",
+  "verification": {
+    "payload": "tree a7d7692da2602aee0ea85294a4015cef93d57729\nparent 9824615e6e6e3078c4da944f95a46ca64e9a30bc\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795971359 +0800\ncommitter GitHub <noreply@github.com> 1795971359 +0800\n\nfeat(platform): add macOS media viewer capabilities (#272)\n\n* feat(platform): add macOS media viewer capabilities\n\nRefs #266\nRefs #267\nRefs #268\nRefs #269\nRefs #270\n\nExpose a native video layer slot, magnify and wheel input, file open callbacks, configurable raster cache limits, and native window and menu controls. Keep existing host and renderer entry points compatible.\n\nAdd a runnable macOS example and record the local tests and remaining real-device checks in docs/verification.md.\n\n* docs(platform): record Mac media viewer acceptance\n\n* fix(app): preserve scroll fallback during wheel replay\n\n* docs(platform): record Finder and wheel replay verification",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDFkfCRC1aQ7uu5UhlAAA1esQAFnay0sMH3N3lq444oJHCKz+\nTG6UW/Ded4DWCdMDkca/falqLEvEh20Ug96zwG2+uX8BzGIipBKOD4UsgryS1zBI\ncuJBXeLm0fiqjgB4u182QSTnwrsFDFc2WaLh/Ida+6jaUv2tZ0k7Ixrwfkr4oYPW\n/A0juhuI/kYkEr+4nOFf1WTt40AGDPX/Rj7rlxPyS6tfDuGdpq4QlE/s0L50Kx5M\ny9MtwIYEfor9vJUHEQ3sANrtG2e6M8y2ZiwEE0EMpiuA8QhWbs1Tz3HKXUehzJbQ\nV1esYTZjCRDGrCZZYFB9BZZgZz5wP8lSDQljoyxlqVdw8qAKgmWOdHLbitjC03I3\nFguw8uZoAiQf2xHnc+jC+utHUd+6suWDxiEpwkKiLjqEbC7kjiBoA23x9EyPjuVr\n3JCpIx6Y36W1W8qdAyg0LxgvDW82FIvr3yzwlOC/8Yl8UT5TXPHUkLc9UZfaj/1V\nfvvazXcV4ehs8MvC6CeCzZ7O2zeUk3B8oBplrMjKYkuicHmjjNB6RaKD8dRT2lQM\nlEZnaZTOtHK43pdUgDZ17gi886PKRNS855tPEMIOll0eHGgfZGR6yMCjNGlvFyWE\nYVBnl2oVcaUMENM1MPrTlmD4TcZxkjb4a3mniFLtF2yWVi5xEi4ISOQu2OGawfDC\nazk1E3fv2Rgp8I0ka9fa\n=l2sC\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-29T16:56:00Z"
+  }
+}

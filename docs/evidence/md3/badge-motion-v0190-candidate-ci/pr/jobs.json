@@ -1,0 +1,253 @@
+{
+  "jobs": [
+    {
+      "check_run_url": "https://api.github.com/repos/faberline/surface/check-runs/141430903493",
+      "completed_at": "2026-11-29T17:36:36Z",
+      "conclusion": "success",
+      "created_at": "2026-11-29T17:29:47Z",
+      "head_branch": "codex/md3-badge-motion-v0190-reanchored",
+      "head_sha": "ce406bdba28599fda0e95f7e2fb5c0dc6f455b35",
+      "html_url": "https://github.com/faberline/surface/actions/runs/46289897321/job/141430903493",
+      "id": 141430903493,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "build-and-behavior",
+      "node_id": "CR_kwDOVhkn5c8AAAAg7fBSxQ",
+      "run_attempt": 1,
+      "run_id": 46289897321,
+      "run_url": "https://api.github.com/repos/faberline/surface/actions/runs/46289897321",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000079646,
+      "runner_name": "GitHub Actions 1000079646",
+      "started_at": "2026-11-29T17:29:49Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-11-29T17:29:50Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-11-29T17:29:49Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:29:52Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "started_at": "2026-11-29T17:29:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:30:01Z",
+          "conclusion": "success",
+          "name": "Run dtolnay/rust-toolchain@1.96.1",
+          "number": 3,
+          "started_at": "2026-11-29T17:29:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:30:07Z",
+          "conclusion": "success",
+          "name": "Run sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev",
+          "number": 4,
+          "started_at": "2026-11-29T17:30:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:30:15Z",
+          "conclusion": "success",
+          "name": "Run cargo xtask provenance",
+          "number": 5,
+          "started_at": "2026-11-29T17:30:07Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:30:18Z",
+          "conclusion": "success",
+          "name": "Run cargo fmt --all --check",
+          "number": 6,
+          "started_at": "2026-11-29T17:30:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:31:51Z",
+          "conclusion": "success",
+          "name": "Run cargo clippy --locked --workspace --all-targets --all-features -- -D warnings",
+          "number": 7,
+          "started_at": "2026-11-29T17:30:18Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:36:01Z",
+          "conclusion": "success",
+          "name": "Run cargo test --locked --workspace --all-features",
+          "number": 8,
+          "started_at": "2026-11-29T17:31:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:36:30Z",
+          "conclusion": "success",
+          "name": "Run cargo check --locked --target wasm32-unknown-unknown -p surface-showcase -p surface-material-gallery --all-features --lib",
+          "number": 9,
+          "started_at": "2026-11-29T17:36:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:36:34Z",
+          "conclusion": "success",
+          "name": "Run cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --all-features --lib --test consumer_contract",
+          "number": 10,
+          "started_at": "2026-11-29T17:36:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:36:34Z",
+          "conclusion": "success",
+          "name": "Run cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --no-default-features --lib --test consumer_contract",
+          "number": 11,
+          "started_at": "2026-11-29T17:36:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:36:34Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 22,
+          "started_at": "2026-11-29T17:36:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:36:34Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 23,
+          "started_at": "2026-11-29T17:36:34Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/faberline/surface/actions/jobs/141430903493",
+      "workflow_name": "Rust"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/faberline/surface/check-runs/141430903826",
+      "completed_at": "2026-11-29T18:41:22Z",
+      "conclusion": "success",
+      "created_at": "2026-11-29T17:29:48Z",
+      "head_branch": "codex/md3-badge-motion-v0190-reanchored",
+      "head_sha": "ce406bdba28599fda0e95f7e2fb5c0dc6f455b35",
+      "html_url": "https://github.com/faberline/surface/actions/runs/46289897321/job/141430903826",
+      "id": 141430903826,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "browser-e2e",
+      "node_id": "CR_kwDOVhkn5c8AAAAg7fBUEg",
+      "run_attempt": 1,
+      "run_id": 46289897321,
+      "run_url": "https://api.github.com/repos/faberline/surface/actions/runs/46289897321",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000079647,
+      "runner_name": "GitHub Actions 1000079647",
+      "started_at": "2026-11-29T17:29:49Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-11-29T17:29:50Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-11-29T17:29:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:29:52Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "started_at": "2026-11-29T17:29:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:30:02Z",
+          "conclusion": "success",
+          "name": "Run dtolnay/rust-toolchain@1.96.1",
+          "number": 3,
+          "started_at": "2026-11-29T17:29:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:30:10Z",
+          "conclusion": "success",
+          "name": "Run sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev xvfb libxkbcommon-x11-0 mesa-vulkan-drivers libvulkan1",
+          "number": 4,
+          "started_at": "2026-11-29T17:30:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:31:43Z",
+          "conclusion": "success",
+          "name": "Install wasm-bindgen CLI",
+          "number": 5,
+          "started_at": "2026-11-29T17:30:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:31:44Z",
+          "conclusion": "success",
+          "name": "Install wasm-opt",
+          "number": 6,
+          "started_at": "2026-11-29T17:31:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T17:31:52Z",
+          "conclusion": "success",
+          "name": "Run browser-actions/setup-chrome@v1",
+          "number": 7,
+          "started_at": "2026-11-29T17:31:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T18:41:16Z",
+          "conclusion": "success",
+          "name": "Run surface-e2e",
+          "number": 8,
+          "started_at": "2026-11-29T17:31:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T18:41:21Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4",
+          "number": 9,
+          "started_at": "2026-11-29T18:41:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T18:41:21Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 18,
+          "started_at": "2026-11-29T18:41:21Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-11-29T18:41:21Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 19,
+          "started_at": "2026-11-29T18:41:21Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/faberline/surface/actions/jobs/141430903826",
+      "workflow_name": "Rust"
+    }
+  ],
+  "total_count": 2
+}

@@ -1,0 +1,17 @@
+{
+  "base": "4f4b2d354f173a4e902c99110b8edcd961bc2e3f",
+  "branch": "codex/md3-badge-motion-v0190-reanchored",
+  "browser_job_id": 141430903826,
+  "build_job_id": 141430903493,
+  "checkout": "575881183ba6ba92a4548b09f23bed4981a40aa5",
+  "checkout_tree": "152995458477230601b6cdd53b2f4751e284094a",
+  "event": "pull_request",
+  "head": "ce406bdba28599fda0e95f7e2fb5c0dc6f455b35",
+  "pr_number": 273,
+  "push_parent": "4f4b2d354f173a4e902c99110b8edcd961bc2e3f",
+  "run_attempt": 1,
+  "run_id": 46289897321,
+  "source_files": 728,
+  "source_manifest_sha256": "f282dc17ed95f5b75f06c5b15a68e63e4c41db9e3146e2f0b9803a00b1308adb",
+  "source_tree": "152995458477230601b6cdd53b2f4751e284094a"
+}

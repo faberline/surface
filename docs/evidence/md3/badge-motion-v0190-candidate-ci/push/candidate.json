@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T17:03:59Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T17:03:59Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/ce406bdba28599fda0e95f7e2fb5c0dc6f455b35",
+  "message": "feat(material): add Badge acknowledgement motion",
+  "node_id": "C_kwDOVhkn5doAKGNlNDA2YmRiYTI4NTk5ZmRhMGU5NWY3ZTJmYjVjMGRjNmY0NTViMzU",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/4f4b2d354f173a4e902c99110b8edcd961bc2e3f",
+      "sha": "4f4b2d354f173a4e902c99110b8edcd961bc2e3f",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/4f4b2d354f173a4e902c99110b8edcd961bc2e3f"
+    }
+  ],
+  "sha": "ce406bdba28599fda0e95f7e2fb5c0dc6f455b35",
+  "tree": {
+    "sha": "152995458477230601b6cdd53b2f4751e284094a",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/152995458477230601b6cdd53b2f4751e284094a"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/ce406bdba28599fda0e95f7e2fb5c0dc6f455b35",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
