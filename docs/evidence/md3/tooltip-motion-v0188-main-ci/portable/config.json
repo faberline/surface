@@ -1,0 +1,16 @@
+{
+  "base": "87d3d45f5628acffb97d92fa5620c83c1e8c38ac",
+  "branch": "codex/md3-tooltip-v0188",
+  "browser_job_id": 141349600963,
+  "build_job_id": 141349601244,
+  "checkout": "2c4836bb077a97d2374c6ec07e351d02a2c04742",
+  "checkout_tree": "a018a7f7334d7bf08def1f888a78c1ca1eed4c2c",
+  "event": "main",
+  "head": "1fe803066feeebcdb8fd720b5dd0db5e6063015f",
+  "pr_number": 264,
+  "run_attempt": 1,
+  "run_id": 46263951669,
+  "source_files": 719,
+  "source_manifest_sha256": "8f29ef65011959d0b80594fc401459b084e6fe947f1fe8b09f337f9a330ab6a7",
+  "source_tree": "a018a7f7334d7bf08def1f888a78c1ca1eed4c2c"
+}
