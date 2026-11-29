@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0198-app-bar-badge-integrated.xLoK4w9F/build-r7/native/SHA256SUMS",
+  "binary_sha256": "f5ee192efe4c9ae78e34e40f7f36b63e276d0c1dff882ddca3eba84fc95418a0",
+  "source": "/private/tmp/surface-md3-v0198-app-bar-badge-integrated.xLoK4w9F/surface",
+  "source_commit": "b662e348878545ca15a3d3f89b6a17cb9ed2d6e0",
+  "source_files": 723,
+  "source_tree": "c4def34510d17dc06720d7a1c13a3f17daa88ec7"
+}

@@ -1,0 +1,8 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0198-app-bar-badge-browser.dxSjDHVB/run.l33XMUUg/guards/chrome)
+  [M413] App bar badges keep the real icon and one named owner per action
+case material ... FAILED after 2.0s: the count preserves at least 80 percent of the Inbox icon paint
+  last step: M413
+
+e2e result: 0 passed; 1 failed; 41 checks; artifacts in /private/tmp/surface-md3-v0198-app-bar-badge-browser.dxSjDHVB/run.l33XMUUg/artifacts
+no case passed

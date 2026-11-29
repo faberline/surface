@@ -1,0 +1,7 @@
+{"event": "semantic-activate", "target": "section-1"}
+{"event": "tab-focus", "focus_trace": ["app-bar-demo-show", "search-overlay-demo-show", "toolbar-demo-show", "carousel-demo-show", "button-group-demo-show", "split-demo-show", "extended-fab-demo-show", "fab-demo-show", "fab-menu-demo-show", "wide-navigation-badges-demo-show", "app-bar-badge-demo-show"], "target": "app-bar-badge-demo-show"}
+{"event": "enter", "focus_after": "app-bar-badge-demo-back", "target": "app-bar-badge-demo-show"}
+{"event": "tab-focus", "focus_trace": ["app-bar-badge-demo-theme", "app-bar-badge-demo-rtl", "app-bar-badge-demo-large", "app-bar-badge-demo-reset", "app-bar-badge-demo-activity", "app-bar-badge-demo-inbox"], "target": "app-bar-badge-demo-inbox"}
+{"event": "enter", "target": "app-bar-badge-demo-inbox"}
+{"event": "tab-focus", "focus_trace": ["app-bar-badge-demo-back", "app-bar-badge-demo-theme", "app-bar-badge-demo-rtl", "app-bar-badge-demo-large", "app-bar-badge-demo-reset", "app-bar-badge-demo-activity"], "target": "app-bar-badge-demo-activity"}
+{"event": "enter", "target": "app-bar-badge-demo-activity"}

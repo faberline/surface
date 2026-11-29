@@ -1,0 +1,7 @@
+case material ...
+browser: Chrome/158.0.8127.37 ([BROWSER_RUN]/guards/chrome)
+  [M413] App bar badges keep the real icon and one named owner per action
+  [M414] 320 dp dark RTL at 200% retains both badge actions and independent focus
+case material ... ok (2 steps, 101 checks, 3.1s)
+
+e2e result: 1 passed; 0 failed; 101 checks; artifacts in [BROWSER_RUN]/artifacts

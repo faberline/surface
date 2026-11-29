@@ -1,0 +1,26 @@
+{
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "candidate_source": {
+    "commit": "b662e348878545ca15a3d3f89b6a17cb9ed2d6e0",
+    "tree": "c4def34510d17dc06720d7a1c13a3f17daa88ec7"
+  },
+  "q97_base": {
+    "commit": "0db9dc867da16ac8c10f80d1d9651230e194d6f3",
+    "tree": "328fe27e26b988de7350a3780492d4d090feffb7"
+  },
+  "prior_evidence_reference": {
+    "package_path": "source/prior-q97-evidence-reference",
+    "path": "/private/tmp/surface-md3-v0197-evidence-preview/local-proof-pins.txt",
+    "sha256": "3e665285afd79003a4ebcb0f28c94cbc0b4248cf561bcfcb9e96bb8b23da0bf1"
+  },
+  "original_failure_record": {
+    "package_path": "browser/failure/original-failure-record",
+    "sha256": "c77f75f843f2485aac8efe882f81d03a74a401990c1dd5fcf9c48b5250e1e043",
+    "source_path": "/private/tmp/surface-md3-v0198-app-bar-badge-browser.dxSjDHVB/run.l33XMUUg/runner.log"
+  },
+  "evidence_scope": "q98 App bar Badge Gallery composition with full M1-M414 stock Browser suite",
+  "coverage_decision": "NOT_MADE",
+  "completion_claim": false,
+  "ledger_update_included": false,
+  "review_note": "A supplied original failure record is preserved."
+}

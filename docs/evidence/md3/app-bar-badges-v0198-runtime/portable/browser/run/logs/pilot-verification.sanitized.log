@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "receipt": "[BROWSER_RUN]/pilot-receipt.json",
+  "steps": [
+    "M413",
+    "M414"
+  ],
+  "checks": 101,
+  "app_bar_badges": {
+    "report_sha256": "7b24d4d9b416f7a77ab4df9c2ee3eb265e037ed34e1c9c7de759ff2be14b9ea3",
+    "frames": {
+      "wide": {
+        "originals": {
+          "material-app-bar-badges-light-pending.png": "d0267b73e6fec285df745ccdec94d3d0aa7218dc208319e7c615e94813544392",
+          "material-app-bar-badges-light-dot.png": "2e279d097ec076f95cf6911a9aad72b72b26762876c6e6357d4e18754646281a",
+          "material-app-bar-badges-light-cleared.png": "fb286f7bbe83ce73be4ac8d587f89b158886c4544fe7be0760f46258ff5d5152"
+        },
+        "count_ink_pixels": 67,
+        "dot_px": 88,
+        "action_icon_pixels": [
+          559,
+          602
+        ]
+      },
+      "compact": {
+        "originals": {
+          "material-app-bar-badges-dark-rtl-200-pending.png": "5474321e24a99db93085ee7e5a739742f01439b8df122c16d09a777202ca92a1",
+          "material-app-bar-badges-dark-rtl-200-dot.png": "99b6b82b38ce0eb02fe994779cd6847a6b7ebff9ecdcc86a4186843883e44735",
+          "material-app-bar-badges-dark-rtl-200-cleared.png": "96f98268e36daee9da938ff2a4a6375080043deb1f99a52ac9222724ede6ab27"
+        },
+        "count_ink_pixels": 701,
+        "dot_px": 88,
+        "action_icon_pixels": [
+          601,
+          602
+        ]
+      }
+    }
+  }
+}

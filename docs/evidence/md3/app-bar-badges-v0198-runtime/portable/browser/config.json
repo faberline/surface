@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0198-app-bar-badge-integrated.xLoK4w9F/build-r7/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0198-app-bar-badge-integrated.xLoK4w9F/build-r7",
+  "build_sha256": "91f508f5cb7aef54c5fa2a9e5de18cc82af404ab426c8a8d02a56a0b90de57df",
+  "runner": "/private/tmp/surface-md3-v0198-app-bar-badge-integrated.xLoK4w9F/build-r7/stock/debug/surface-e2e",
+  "runner_sha256": "dfac8cf7e7534d3dfa156947734ad048a423bebff8d9e196f4470cdc502de933",
+  "source": "/private/tmp/surface-md3-v0198-app-bar-badge-integrated.xLoK4w9F/surface",
+  "source_commit": "b662e348878545ca15a3d3f89b6a17cb9ed2d6e0",
+  "source_files": 723,
+  "source_manifest": "/private/tmp/surface-md3-v0198-app-bar-badge-integrated.xLoK4w9F/source-q98-r7.sha256",
+  "source_sha256": "860c2e0bb5363d7b1fa5d5b39ad35e25d66595ac007a4491ab0d13aaec4b1bed",
+  "source_tree": "c4def34510d17dc06720d7a1c13a3f17daa88ec7",
+  "web_root": "/private/tmp/surface-md3-v0198-app-bar-badge-integrated.xLoK4w9F/build-r7/stock/web/release"
+}

@@ -1,0 +1,839 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 99fd62d3646227428ff754b564ae0cf1a310f6e7..8b5fcf8908f3c4b9eb9ebb01cfbea32f70a1dccb 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.97"
++version = "0.1.98"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index de2e1629770e63115657b48601be9660726c4cb6..78d232327748080e3f297419d2acae84201ab934 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.97"
++version = "0.1.98"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/docs/material.md b/docs/material.md
+index a31efa4629fb13dc14d0b3e56c9d450c91704d96..4d67399aee231e6dbdab2b8c8a133097556ee7fd 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -2009,8 +2009,19 @@ can close the view and restore focus to the trigger. A contextual app bar
+ uses the Small layout with a selection title and actions supplied by the
+ application.
+ 
++For a vector action with a badge, build a named 48 dp icon button with
++`Theme::icon_button_with_options`, then wrap it in
++`Theme::badged_anchor`. Pass the app bar's layout direction and 12 dp top
++and end insets for 24 dp artwork centered in the target. The badge does
++not add layout space. Put the full localized count or status in the
++button's accessible name. Reserve space at the logical trailing edge when
++a count badge can extend beyond its target. The Gallery example shows a
++count badge and a dot in the app bar.
++
+ In Material Gallery, choose 動作, then 頂部應用列. Try the search and
+ selection actions and scroll the content with each scroll setting.
++Choose 應用列通知徽章 to compare a capped count and a dot in light, dark,
++left-to-right and right-to-left layouts.
+ 
+ [Material 3 App Bars](https://m3.material.io/components/app-bars/overview) ·
+ [MDC 1.14.0 app bars](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/TopAppBar.md) ·
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index c015f29dd9c38f3f7737fa51863cb34053cf6b5a..36f847ded28d57232daafbd8de9b45247a791177 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -206,7 +206,7 @@ pub const STEPS: &[&str] = &[
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
+-    "M407", "M408", "M409", "M410", "M411", "M412",
++    "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -372,7 +372,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_badge::run_short_labels(env, chrome, &url).await?;
+     material_tabs::run_system_colors(env, chrome, &url).await?;
+     material_carousel::run_hero_controls(env, chrome, &url).await?;
+-    material_tabs::run_icon_only(env, chrome, &url).await
++    material_tabs::run_icon_only(env, chrome, &url).await?;
++    material_badge::run_app_bar_badges(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -665,6 +666,7 @@ mod tests {
+                 super::material_tabs::SYSTEM_COLOR_STEPS.as_slice(),
+                 super::material_carousel::HERO_CONTROL_STEPS.as_slice(),
+                 super::material_tabs::ICON_ONLY_STEPS.as_slice(),
++                super::material_badge::APP_BAR_BADGE_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_badge.rs b/e2e/src/material_badge.rs
+index 701c4dda0a4c630315c02cb7e46de21d4004b2ca..d9e4b55d9276b0bb7ac5e911644f7e7e0553626a 100644
+--- a/e2e/src/material_badge.rs
++++ b/e2e/src/material_badge.rs
+@@ -14,6 +14,10 @@ const NAVIGATION: &str = "badge-navigation";
+ const NAV_INBOX: &str = "badge-nav-1";
+ const SCROLL: &str = "badge-scroll";
+ const SCROLL_OWNER: &str = "badge-scroll-owner";
++const APP_BAR_BADGE_SHOW: &str = "app-bar-badge-demo-show";
++const APP_BAR: &str = "app-bar-badge-demo-bar";
++const APP_BAR_INBOX: &str = "app-bar-badge-demo-inbox";
++const APP_BAR_ACTIVITY: &str = "app-bar-badge-demo-activity";
+ 
+ async fn ready(tab: &Tab, condition: &str) -> Result<()> {
+     until(tab, &format!("(badge => {condition})(s.badges)")).await?;
+@@ -105,6 +109,10 @@ impl Rect {
+             self.height,
+         ]
+     }
++
++    fn array(self) -> [f64; 4] {
++        [self.x, self.y, self.width, self.height]
++    }
+ }
+ 
+ #[derive(Default)]
+@@ -928,3 +936,219 @@ pub(super) async fn run_short_labels(env: &Env, chrome: &Chrome, url: &str) -> R
+     )?;
+     Ok(())
+ }
++
++pub(super) const APP_BAR_BADGE_STEPS: [&str; 2] = ["M413", "M414"];
++
++async fn open_app_bar_badges(tab: &Tab, url: &str) -> Result<()> {
++    tab.goto(url).await?;
++    crate::smoke::ready(tab, "gallery").await?;
++    visible_click(tab, "section-1").await?;
++    until(tab, "s.section === 1").await?;
++    visible_click(tab, APP_BAR_BADGE_SHOW).await?;
++    until(tab, "s.app_bar_badges.visible").await
++}
++
++async fn app_bar_count_text(tab: &Tab) -> Result<Rect> {
++    let snap = tab.eval_json("window.gallery.export_dom()").await?;
++    let nodes = snap["dom"]["nodes"].as_array().context("App bar DOM")?;
++    let matches: Vec<_> = nodes
++        .iter()
++        .enumerate()
++        .filter(|(_, n)| n["text"] == "999+")
++        .collect();
++    check_eq!(
++        matches.len(),
++        1,
++        "the capped count occupies one visible text node"
++    );
++    let bounds = &snap["layout"]["nodes"][matches[0].0]["bounds"];
++    let [canvas_x, canvas_y, _, _] = tab.canvas_box().await?;
++    let number = |key: &str| bounds[key].as_f64().with_context(|| format!("count {key}"));
++    Ok(Rect {
++        x: canvas_x + number("x")?,
++        y: canvas_y + number("y")?,
++        width: number("width")?,
++        height: number("height")?,
++    })
++}
++
++fn badge_at_trailing_edge(badge: Rect, icon: Rect, rtl: bool) -> bool {
++    let center = icon.x + icon.width / 2.;
++    badge.y <= icon.y + 2.
++        && if rtl {
++            badge.x < center
++        } else {
++            badge.right() > center
++        }
++}
++
++async fn app_bar_badge_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Result<Value> {
++    use super::material_time_input::{ax, ax_tree, focus_projected, focused};
++
++    let model = state(tab).await?["app_bar_badges"].clone();
++    let inbox_name = model["inbox_name"].as_str().context("Inbox owner name")?;
++    let activity_name = model["activity_name"]
++        .as_str()
++        .context("Activity owner name")?;
++    check!(
++        inbox_name.contains("1,234"),
++        "the Inbox exposes the full localized count"
++    );
++    check_eq!(
++        model["count_label"],
++        "999+",
++        "the owner and visible cap are separate values"
++    );
++    let tree = ax_tree(tab).await?;
++    ax(&tree, "button", inbox_name)?;
++    ax(&tree, "button", activity_name)?;
++    check!(
++        tree.iter()
++            .all(|node| node["ignored"] == true || node["name"]["value"] != "999+"),
++        "the badge has no separate named Chrome accessibility node"
++    );
++
++    let bar = Rect::from_point(&point(tab, APP_BAR).await?);
++    let inbox = Rect::from_point(&point(tab, APP_BAR_INBOX).await?);
++    let activity = Rect::from_point(&point(tab, APP_BAR_ACTIVITY).await?);
++    let icon = Rect::from_point(&point(tab, &format!("{APP_BAR_INBOX}-icon")).await?);
++    let activity_icon = Rect::from_point(&point(tab, &format!("{APP_BAR_ACTIVITY}-icon")).await?);
++    for target in [inbox, activity] {
++        check_eq!(
++            [target.width, target.height],
++            [48., 48.],
++            "the App bar action keeps a 48 dp target"
++        );
++    }
++    for art in [icon, activity_icon] {
++        check_eq!(
++            [art.width, art.height],
++            [24., 24.],
++            "the App bar artwork stays 24 dp"
++        );
++    }
++    let count_text = app_bar_count_text(tab).await?;
++    check!(
++        count_text.x >= bar.x + 4. && count_text.right() <= bar.right() - 4.,
++        "the whole capped text remains inside the App bar"
++    );
++    let count_area = Rect {
++        x: count_text.x - 4.,
++        y: count_text.y - 4.,
++        width: count_text.width + 8.,
++        height: count_text.height + 8.,
++    };
++    let fill = opaque_rgb(&model["error"])?;
++    let ink = opaque_rgb(&model["on_error"])?;
++    let icon_color = opaque_rgb(&model["on_surface_variant"])?;
++    let pending_name = format!("material-app-bar-badges-{profile}-pending.png");
++    let pending = screenshot(env, tab, &pending_name).await?;
++    let paint = pending.scan(count_area, fill, None);
++    let count = paint.bounds.context("visible count background")?;
++    let text_pixels = pending.scan(count_text, ink, None).pixels;
++    check!(
++        paint.pixels > 48 && text_pixels > 12 && badge_at_trailing_edge(count, icon, rtl),
++        "the real capped count and its ink paint at the icon's upper trailing edge"
++    );
++    let with_badge = pending.scan(icon, icon_color, None).pixels;
++
++    focus_projected(tab, APP_BAR_INBOX).await?;
++    tab.press("Enter").await?;
++    until(tab, "!s.app_bar_badges.inbox_pending && s.app_bar_badges.inbox_acks === 1 && s.app_bar_badges.activity_pending").await?;
++    focused(tab, APP_BAR_INBOX).await?;
++    let cleared = state(tab).await?["app_bar_badges"]["inbox_name"]
++        .as_str()
++        .context("cleared Inbox name")?
++        .to_owned();
++    let tree = ax_tree(tab).await?;
++    ax(&tree, "button", &cleared)?;
++    check!(
++        ax(&tree, "button", inbox_name).is_err(),
++        "acknowledgement clears the old owner name"
++    );
++    ax(&tree, "button", activity_name)?;
++    let dot_name = format!("material-app-bar-badges-{profile}-dot.png");
++    let dot_image = screenshot(env, tab, &dot_name).await?;
++    let dot = dot_image
++        .scan(bar, fill, None)
++        .bounds
++        .context("remaining Activity dot")?;
++    dot_size(dot)?;
++    check!(
++        badge_at_trailing_edge(dot, activity_icon, rtl),
++        "the visible dot follows its own icon"
++    );
++
++    click(tab, APP_BAR_ACTIVITY).await?;
++    until(tab, "!s.app_bar_badges.activity_pending && s.app_bar_badges.activity_acks === 1 && s.app_bar_badges.inbox_acks === 1").await?;
++    let clear_name = format!("material-app-bar-badges-{profile}-cleared.png");
++    let clear = screenshot(env, tab, &clear_name).await?;
++    check_eq!(
++        clear.scan(bar, fill, None).pixels,
++        0,
++        "both badges clear on their own actions"
++    );
++    let original_ink = clear.scan(icon, icon_color, None).pixels;
++    check!(
++        original_ink > 20 && with_badge * 5 >= original_ink * 4,
++        "the count preserves at least 80 percent of the Inbox icon paint"
++    );
++    for (id, before) in [(APP_BAR_INBOX, inbox), (APP_BAR_ACTIVITY, activity)] {
++        check_eq!(
++            Rect::from_point(&point(tab, id).await?).array(),
++            before.array(),
++            "acknowledgement preserves the original action geometry"
++        );
++    }
++    Ok(json!({
++        "files":[pending_name,dot_name,clear_name],"bar":bar.array(),"count_area":count_area.array(),
++        "count_text":count_text.array(),"count":count.array(),"dot":dot.array(),"icon":icon.array(),
++        "fill":fill,"ink":ink,"icon_color":icon_color,"count_fill_pixels":paint.pixels,
++        "count_ink_pixels":text_pixels,"before_icon_pixels":with_badge,"after_icon_pixels":original_ink,
++        "inbox_name":inbox_name,"cleared_name":cleared,"rtl":rtl,
++        "viewport":[tab.eval("innerWidth").await?,tab.eval("innerHeight").await?],
++        "dpr":tab.eval("devicePixelRatio").await?,
++    }))
++}
++
++pub(super) async fn run_app_bar_badges(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    use super::material_time_input::resize;
++
++    let light = chrome.page(960, 1844, 2.).await?;
++    open_app_bar_badges(&light, url).await?;
++    resize(&light, 960, 800).await?;
++    step(
++        APP_BAR_BADGE_STEPS[0],
++        "App bar badges keep the real icon and one named owner per action",
++    );
++    let wide = app_bar_badge_profile(env, &light, "light", false).await?;
++
++    let dark = chrome.page(960, 1844, 2.).await?;
++    open_app_bar_badges(&dark, url).await?;
++    for button in [
++        "app-bar-badge-demo-theme",
++        "app-bar-badge-demo-rtl",
++        "app-bar-badge-demo-large",
++    ] {
++        visible_click(&dark, button).await?;
++    }
++    until(
++        &dark,
++        "s.dark && s.app_bar_badges.rtl && s.app_bar_badges.large_text",
++    )
++    .await?;
++    resize(&dark, 320, 960).await?;
++    step(
++        APP_BAR_BADGE_STEPS[1],
++        "320 dp dark RTL at 200% retains both badge actions and independent focus",
++    );
++    let compact = app_bar_badge_profile(env, &dark, "dark-rtl-200", true).await?;
++    let errors = [light.errors(), dark.errors()];
++    check!(
++        errors.iter().all(|log| log.is_empty()),
++        "no App bar Badge page errors"
++    );
++    env.write_json("browser-material-app-bar-badges.json", &json!({
++        "browser":chrome.version,"steps":APP_BAR_BADGE_STEPS,"wide":wide,"compact":compact,"errors":errors,
++    }))
++}
+diff --git a/examples/material-gallery/src/app_bar_badge_demo.rs b/examples/material-gallery/src/app_bar_badge_demo.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..361edf5162714f141e0025ba470a828f564affec
+--- /dev/null
++++ b/examples/material-gallery/src/app_bar_badge_demo.rs
+@@ -0,0 +1,311 @@
++use surface::{Length, Node, Role, Style};
++use surface_app::View;
++use surface_material::{
++    shape::LayoutDirection, AppBarContent, AppBarKind, AppBarOptions, BadgeContent,
++    BadgedAnchorOptions, ButtonKind, ChoiceState, IconButtonKind, IconButtonOptions,
++    IconButtonShape, IconButtonSize, IconButtonWidth, MaterialIcon, Theme,
++};
++
++use crate::{rail_icons, scroll_field_demo::control_row, Message};
++
++pub(crate) const SECTION: usize = 1;
++const SHOW: &str = "app-bar-badge-demo-show";
++const BACK: &str = "app-bar-badge-demo-back";
++const BAR: &str = "app-bar-badge-demo-bar";
++const INBOX: &str = "app-bar-badge-demo-inbox";
++const ACTIVITY: &str = "app-bar-badge-demo-activity";
++const THEME: &str = "app-bar-badge-demo-theme";
++const RTL: &str = "app-bar-badge-demo-rtl";
++const LARGE: &str = "app-bar-badge-demo-large";
++const RESET: &str = "app-bar-badge-demo-reset";
++const COUNT_CLEARANCE_DP: f32 = 48.;
++
++#[derive(Clone)]
++pub enum AppBarBadgeEvent {
++    Show,
++    Back,
++    ToggleDirection,
++    ToggleLargeText,
++    AcknowledgeInbox,
++    AcknowledgeActivity,
++    Reset,
++}
++
++pub(crate) struct AppBarBadgeDemo {
++    visible: bool,
++    rtl: bool,
++    large_text: bool,
++    inbox_pending: bool,
++    activity_pending: bool,
++    inbox_acks: usize,
++    activity_acks: usize,
++}
++
++impl Default for AppBarBadgeDemo {
++    fn default() -> Self {
++        Self {
++            visible: false,
++            rtl: false,
++            large_text: false,
++            inbox_pending: true,
++            activity_pending: true,
++            inbox_acks: 0,
++            activity_acks: 0,
++        }
++    }
++}
++
++impl AppBarBadgeDemo {
++    pub(crate) fn visible(&self) -> bool {
++        self.visible
++    }
++
++    pub(crate) fn leave(&mut self) {
++        self.visible = false;
++    }
++
++    pub(crate) fn text_scale(&self) -> f32 {
++        if self.large_text {
++            2.
++        } else {
++            1.
++        }
++    }
++
++    pub(crate) fn show_button(theme: &Theme) -> View<Message> {
++        theme
++            .button_with(
++                SHOW,
++                "應用列通知徽章",
++                ButtonKind::Outlined,
++                false,
++                app(AppBarBadgeEvent::Show),
++            )
++            .restore_focus_on_removal(BACK)
++            .accessible_activation()
++    }
++
++    pub(crate) fn update(&mut self, event: AppBarBadgeEvent) {
++        match event {
++            AppBarBadgeEvent::Show => {
++                self.visible = true;
++                self.inbox_pending = true;
++                self.activity_pending = true;
++                self.inbox_acks = 0;
++                self.activity_acks = 0;
++            }
++            AppBarBadgeEvent::Back => self.leave(),
++            AppBarBadgeEvent::ToggleDirection => self.rtl = !self.rtl,
++            AppBarBadgeEvent::ToggleLargeText => self.large_text = !self.large_text,
++            AppBarBadgeEvent::AcknowledgeInbox if self.inbox_pending => {
++                self.inbox_pending = false;
++                self.inbox_acks += 1;
++            }
++            AppBarBadgeEvent::AcknowledgeActivity if self.activity_pending => {
++                self.activity_pending = false;
++                self.activity_acks += 1;
++            }
++            AppBarBadgeEvent::AcknowledgeInbox | AppBarBadgeEvent::AcknowledgeActivity => {}
++            AppBarBadgeEvent::Reset => {
++                self.inbox_pending = true;
++                self.activity_pending = true;
++            }
++        }
++    }
++
++    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
++        let direction = self.direction();
++        let app_bar = theme.app_bar(
++            AppBarOptions {
++                id: BAR,
++                title: "通知",
++                subtitle: None,
++                kind: AppBarKind::Small,
++                direction,
++                collapse: 0.,
++                scrolled: false,
++            },
++            self.bar_content(theme, direction),
++        );
++        let controls = control_row(vec![
++            theme
++                .tonal_button(BACK, "返回", app(AppBarBadgeEvent::Back))
++                .restore_focus_on_removal(SHOW)
++                .accessible_activation(),
++            theme.switch(
++                THEME,
++                "深色",
++                ChoiceState {
++                    selected: dark,
++                    disabled: false,
++                },
++                Message::Theme,
++            ),
++            theme
++                .segmented_button(
++                    RTL,
++                    "右至左",
++                    ChoiceState {
++                        selected: self.rtl,
++                        disabled: false,
++                    },
++                    app(AppBarBadgeEvent::ToggleDirection),
++                )
++                .accessible_activation(),
++            theme
++                .segmented_button(
++                    LARGE,
++                    "大字",
++                    ChoiceState {
++                        selected: self.large_text,
++                        disabled: false,
++                    },
++                    app(AppBarBadgeEvent::ToggleLargeText),
++                )
++                .accessible_activation(),
++            theme
++                .tonal_button(RESET, "重設徽章", app(AppBarBadgeEvent::Reset))
++                .accessible_activation(),
++        ]);
++        View::new(
++            Node::new(Role::Window, "應用列通知徽章")
++                .id("app-bar-badge-demo-page")
++                .styled(
++                    Style::column()
++                        .width(Length::Percent(1.))
++                        .height(Length::Percent(1.))
++                        .background(theme.colors.surface),
++                ),
++        )
++        .children([app_bar, controls])
++    }
++
++    fn direction(&self) -> LayoutDirection {
++        if self.rtl {
++            LayoutDirection::RightToLeft
++        } else {
++            LayoutDirection::LeftToRight
++        }
++    }
++
++    fn bar_content(&self, theme: &Theme, direction: LayoutDirection) -> AppBarContent<Message> {
++        let inbox_name = self.inbox_name();
++        let activity_name = self.activity_name();
++        let inbox = theme
++            .icon_button_with_options(
++                IconButtonOptions {
++                    id: INBOX,
++                    name: &inbox_name,
++                    description: None,
++                    kind: IconButtonKind::Standard,
++                    size: IconButtonSize::Small,
++                    width: IconButtonWidth::Default,
++                    shape: IconButtonShape::Round,
++                    disabled: false,
++                },
++                MaterialIcon::Command(rail_icons::Destination::Inbox.icon()),
++                app(AppBarBadgeEvent::AcknowledgeInbox),
++            )
++            .expect("valid Gallery icon button");
++        let inbox = theme.badged_anchor(
++            inbox,
++            if self.inbox_pending {
++                BadgeContent::Count(1234)
++            } else {
++                BadgeContent::Hidden
++            },
++            BadgedAnchorOptions {
++                direction,
++                top_inset: 12.,
++                end_inset: 4.,
++            },
++        );
++        let activity = theme
++            .icon_button_with_options(
++                IconButtonOptions {
++                    id: ACTIVITY,
++                    name: &activity_name,
++                    description: None,
++                    kind: IconButtonKind::Standard,
++                    size: IconButtonSize::Small,
++                    width: IconButtonWidth::Default,
++                    shape: IconButtonShape::Round,
++                    disabled: false,
++                },
++                MaterialIcon::Command(rail_icons::more()),
++                app(AppBarBadgeEvent::AcknowledgeActivity),
++            )
++            .expect("valid Gallery icon button");
++        let activity = theme.badged_anchor(
++            activity,
++            if self.activity_pending {
++                BadgeContent::Dot
++            } else {
++                BadgeContent::Hidden
++            },
++            BadgedAnchorOptions {
++                direction,
++                top_inset: 12.,
++                end_inset: 12.,
++            },
++        );
++        // Reserve the trailing space used by the offset count at large text
++        // sizes. The offset keeps most of the Inbox artwork visible.
++        let count_clearance = View::new(
++            Node::new(Role::Group, "")
++                .id("app-bar-badge-demo-count-clearance")
++                .styled(Style::row().width(Length::Px(COUNT_CLEARANCE_DP))),
++        )
++        .without_interaction(None);
++        AppBarContent {
++            leading: None,
++            actions: vec![activity, inbox, count_clearance],
++            search: None,
++        }
++    }
++
++    fn inbox_name(&self) -> String {
++        if self.inbox_pending {
++            "收件匣，1,234 封未讀訊息".to_owned()
++        } else {
++            "收件匣".to_owned()
++        }
++    }
++
++    fn activity_name(&self) -> String {
++        if self.activity_pending {
++            "最新活動，有新的通知".to_owned()
++        } else {
++            "最新活動".to_owned()
++        }
++    }
++
++    #[cfg(target_arch = "wasm32")]
++    pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
++        let rgba = |color: surface::Color| [color.0, color.1, color.2, color.3];
++        serde_json::json!({
++            "visible": self.visible,
++            "rtl": self.rtl,
++            "large_text": self.large_text,
++            "text_scale": self.text_scale(),
++            "inbox_pending": self.inbox_pending,
++            "activity_pending": self.activity_pending,
++            "inbox_acks": self.inbox_acks,
++            "activity_acks": self.activity_acks,
++            "inbox_name": self.inbox_name(),
++            "activity_name": self.activity_name(),
++            "count_input": 1234,
++            "count_label": self.inbox_pending.then_some("999+"),
++            "count_clearance_dp": COUNT_CLEARANCE_DP,
++            "button_ids": [INBOX, ACTIVITY],
++            "icon_ids": [format!("{INBOX}-icon"), format!("{ACTIVITY}-icon")],
++            "error": rgba(theme.colors.error),
++            "on_error": rgba(theme.colors.on_error),
++            "on_surface_variant": rgba(theme.colors.on_surface_variant),
++        })
++    }
++}
++
++fn app(event: AppBarBadgeEvent) -> Message {
++    Message::AppBarBadge(event)
++}
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index d3565080d4168876a77306b0fabb8df9c235dd8e..9f55c4afc9afce8e6150f9db05acc18d12676263 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -1,4 +1,5 @@
+ mod adaptive_navigation_demo;
++mod app_bar_badge_demo;
+ mod app_bar_demo;
+ mod badge_demo;
+ mod bottom_sheet_demo;
+@@ -63,6 +64,7 @@ mod wide_navigation_badge_demo;
+ mod wide_navigation_rail_demo;
+ 
+ use adaptive_navigation_demo::{AdaptiveNavigationDemo, AdaptiveNavigationDemoEvent};
++use app_bar_badge_demo::{AppBarBadgeDemo, AppBarBadgeEvent};
+ use app_bar_demo::{AppBarDemo, AppBarEvent};
+ use badge_demo::{BadgeDemo, BadgeEvent};
+ use bottom_sheet_demo::{BottomSheetDemo, BottomSheetEvent};
+@@ -220,6 +222,7 @@ pub struct Gallery {
+     card_demo: CardDemo,
+     carousel_demo: CarouselDemo,
+     app_bar_demo: AppBarDemo,
++    app_bar_badge_demo: AppBarBadgeDemo,
+     toolbar_demo: ToolbarDemo,
+     tooltip_demo: TooltipDemo,
+ }
+@@ -307,6 +310,7 @@ impl Default for Gallery {
+             card_demo: CardDemo::default(),
+             carousel_demo: CarouselDemo::default(),
+             app_bar_demo: AppBarDemo::default(),
++            app_bar_badge_demo: AppBarBadgeDemo::default(),
+             toolbar_demo: ToolbarDemo::default(),
+             tooltip_demo: TooltipDemo::default(),
+         }
+@@ -425,6 +429,7 @@ pub enum Message {
+     Card(CardEvent),
+     Carousel(CarouselEvent),
+     AppBar(AppBarEvent),
++    AppBarBadge(AppBarBadgeEvent),
+     Toolbar(ToolbarEvent),
+     Tooltip(TooltipEvent),
+     Nav(usize),
+@@ -566,6 +571,9 @@ impl Application for Gallery {
+         if self.app_bar_demo.visible() {
+             return self.app_bar_demo.text_scale();
+         }
++        if self.app_bar_badge_demo.visible() {
++            return self.app_bar_badge_demo.text_scale();
++        }
+         if self.toolbar_demo.visible() {
+             return self.toolbar_demo.text_scale();
+         }
+@@ -1048,6 +1056,9 @@ impl Application for Gallery {
+                 if i != app_bar_demo::SECTION {
+                     self.app_bar_demo.leave();
+                 }
++                if i != app_bar_badge_demo::SECTION {
++                    self.app_bar_badge_demo.leave();
++                }
+                 if i != search_overlay_demo::SECTION {
+                     self.search_overlay_demo.leave();
+                 }
+@@ -1195,6 +1206,7 @@ impl Application for Gallery {
+             Message::Card(event) => self.card_demo.update(event),
+             Message::Carousel(event) => self.carousel_demo.update(event),
+             Message::AppBar(event) => self.app_bar_demo.update(event),
++            Message::AppBarBadge(event) => self.app_bar_badge_demo.update(event),
+             Message::SearchOverlay(event) => self.search_overlay_demo.update(event),
+             Message::DialogDemo(event) => self.dialog_demo.update(event),
+             Message::MenuDemo(event) => self.menu_demo.update(event),
+@@ -1373,6 +1385,9 @@ impl Application for Gallery {
+         if self.app_bar_demo.visible() {
+             return self.app_bar_demo.view(&t, self.dark);
+         }
++        if self.app_bar_badge_demo.visible() {
++            return self.app_bar_badge_demo.view(&t, self.dark);
++        }
+         if self.search_overlay_demo.visible() {
+             return self.search_overlay_demo.view(&t, self.dark);
+         }
+@@ -1622,6 +1637,7 @@ impl Application for Gallery {
+                     FabDemo::show_button(&t),
+                     FabMenuDemo::show_button(&t),
+                     WideNavigationBadgeDemo::show_button(&t),
++                    AppBarBadgeDemo::show_button(&t),
+                 ]));
+                 let nav_items = [
+                     ("nav-home", "Home", "H"),
+@@ -2241,6 +2257,7 @@ mod web {
+             "toolbar": s.toolbar_demo.inspect(&theme),
+             "tooltip": s.tooltip_demo.inspect(&theme)
+         });
++        state["app_bar_badges"] = s.app_bar_badge_demo.inspect(&theme);
+         state["display_contrast"] = inspect_contrast(runtime.display_contrast(), &theme);
+         state["lists"] = s.lists_demo.inspect(&runtime, &theme);
+         state["divider_demo"] = s.divider_demo.inspect(&theme);

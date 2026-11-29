@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "source": {
+    "source_commit": "b662e348878545ca15a3d3f89b6a17cb9ed2d6e0",
+    "source_tree": "c4def34510d17dc06720d7a1c13a3f17daa88ec7",
+    "source_sha256": "860c2e0bb5363d7b1fa5d5b39ad35e25d66595ac007a4491ab0d13aaec4b1bed",
+    "stock_manifest_sha256": "91f508f5cb7aef54c5fa2a9e5de18cc82af404ab426c8a8d02a56a0b90de57df",
+    "web_root": "/private/tmp/surface-md3-v0198-app-bar-badge-integrated.xLoK4w9F/build-r7/stock/web/release",
+    "verifier_kit": "/private/tmp/surface-md3-v0183-browser-stock.96NPmqar",
+    "verifier_files": {
+      "evidence_common.py": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+      "observe-focused-original.py": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+      "verify_app_bar_badges.py": "6a7edf023e9927df901aafb964df07b25f69100ece16c61ae572bb8422a712e6"
+    },
+    "runner_sha256": "5362b56f8b8ba88419685454345b38d97ef9678473254c4581c384a56b9df763"
+  },
+  "steps": [
+    "M413",
+    "M414"
+  ],
+  "checks": 101,
+  "browser": "Chrome/158.0.8127.37",
+  "app_bar_badges": {
+    "report_sha256": "7b24d4d9b416f7a77ab4df9c2ee3eb265e037ed34e1c9c7de759ff2be14b9ea3",
+    "frames": {
+      "wide": {
+        "originals": {
+          "material-app-bar-badges-light-pending.png": "d0267b73e6fec285df745ccdec94d3d0aa7218dc208319e7c615e94813544392",
+          "material-app-bar-badges-light-dot.png": "2e279d097ec076f95cf6911a9aad72b72b26762876c6e6357d4e18754646281a",
+          "material-app-bar-badges-light-cleared.png": "fb286f7bbe83ce73be4ac8d587f89b158886c4544fe7be0760f46258ff5d5152"
+        },
+        "count_ink_pixels": 67,
+        "dot_px": 88,
+        "action_icon_pixels": [
+          559,
+          602
+        ]
+      },
+      "compact": {
+        "originals": {
+          "material-app-bar-badges-dark-rtl-200-pending.png": "5474321e24a99db93085ee7e5a739742f01439b8df122c16d09a777202ca92a1",
+          "material-app-bar-badges-dark-rtl-200-dot.png": "99b6b82b38ce0eb02fe994779cd6847a6b7ebff9ecdcc86a4186843883e44735",
+          "material-app-bar-badges-dark-rtl-200-cleared.png": "96f98268e36daee9da938ff2a4a6375080043deb1f99a52ac9222724ede6ab27"
+        },
+        "count_ink_pixels": 701,
+        "dot_px": 88,
+        "action_icon_pixels": [
+          601,
+          602
+        ]
+      }
+    }
+  },
+  "headless_window": {
+    "chrome_samples": 21,
+    "visible_owned_windows": [],
+    "remaining_observed_processes": []
+  },
+  "pilot_runner_sha256": "b01b13add17bf38f49e0ca794869d83b8d8f640c03415de445a5a5b70f1a038c",
+  "e2e_binary_sha256": "5362b56f8b8ba88419685454345b38d97ef9678473254c4581c384a56b9df763",
+  "pilot_patch_sha256": "314ab311371159716fbb545ef44dc8d115554f5ec6eb65acf4a6d1e81c28714d",
+  "report_sha256": "7b24d4d9b416f7a77ab4df9c2ee3eb265e037ed34e1c9c7de759ff2be14b9ea3"
+}
