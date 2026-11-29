@@ -120,7 +120,9 @@ async fn panel_links(tab: &Tab, selected: [&str; 2]) -> Result<Vec<Value>> {
                 }};
             }})()"
         )).await?;
-        let target = link["target"].as_str().context("real panel ID")?;
+        let target = link["target"]
+            .as_str()
+            .with_context(|| format!("real panel ID for {id}: {link}"))?;
         check!(
             ids.insert(target.to_owned()),
             "a distinct target for each tab"
@@ -812,4 +814,295 @@ pub(super) async fn run_badges(env: &Env, chrome: &Chrome, url: &str) -> Result<
         "compact":{"width":320,"text_scale":2,"rtl":true,"count":dark_count,"cleared":ALL,
         "selection_requests":1,"content_activations":1},"errors":errors}),
     )
+}
+
+pub(super) const SWIPE_STEPS: [&str; 2] = ["M405", "M406"];
+const SHOW_SWIPE: &str = "tabs-demo-swipe-show";
+
+async fn open_swipe(tab: &Tab, url: &str) -> Result<()> {
+    tab.goto(url).await?;
+    crate::smoke::ready(tab, "gallery").await?;
+    super::material_badge::reveal(tab, SHOW_SWIPE).await?;
+    activate(tab, SHOW_SWIPE).await?;
+    until(tab, "s.tabs_demo.visible && s.tabs_demo.swipeable").await?;
+    tab.settle().await
+}
+
+async fn page_swipe_frame(
+    env: &Env,
+    tab: &Tab,
+    label: &str,
+    viewport: Rect,
+    expected: [&str; 2],
+) -> Result<Value> {
+    tab.settle().await?;
+    let path = env.artifact(&format!("material-tab-page-swipe-{label}.png"));
+    tab.screenshot(&path).await?;
+    let raster = Raster::read(tab, path).await?;
+    let model = demo(tab).await?;
+    let canvas = tab.canvas_box().await?;
+    let points =
+        [0.15, 0.85].map(|fraction| [viewport[0] + viewport[2] * fraction, bottom(viewport) - 15.]);
+    let [left, right] = points.map(|[x, y]| raster.sample(x, y));
+    let actual = [left?, right?];
+    let colors = [ink(&model, expected[0])?, ink(&model, expected[1])?];
+    for (pixel, expected) in actual.into_iter().zip(colors) {
+        check!(
+            pixel
+                .iter()
+                .zip(expected)
+                .all(|(actual, expected)| actual.abs_diff(expected) <= 2),
+            "rendered panel color {pixel:?} differs from {expected:?} in {label} at {viewport:?}"
+        );
+    }
+    Ok(json!({
+        "bounds": viewport, "canvas": canvas, "points": points,
+        "samples": actual, "roles": expected, "expected": colors,
+        "screenshot": format!("material-tab-page-swipe-{label}.png"),
+    }))
+}
+
+async fn vertical_page_pan(tab: &Tab) -> Result<Value> {
+    resize(tab, 960, 350).await?;
+    let area = part(PRIMARY, "page-viewport");
+    let hit = point(tab, &area).await?;
+    let rect = bounds(tab, &area).await?;
+    let start_y = hit.canvas[1] + (bottom(rect) - 6.).min(hit.canvas[3] - 12.);
+    check!(
+        start_y - hit.canvas[1] > rect[1] + 40.,
+        "the short viewport has a visible vertical pan start"
+    );
+    touch(tab, "touchStart", Some((hit.x, start_y))).await?;
+    touch(tab, "touchMove", Some((hit.x, start_y - 64.))).await?;
+    touch(tab, "touchEnd", None).await?;
+    tab.wait_for(&format!(
+        "window.gallery.control_bounds({})[1] < {}",
+        crate::browser::js(&area),
+        rect[1] - 30.,
+    ))
+    .await?;
+    select_state(tab, OVERVIEW, 0).await?;
+    let after = bounds(tab, &area).await?[1];
+    resize(tab, 960, 800).await?;
+    Ok(json!({"start_y":rect[1], "end_y":after}))
+}
+
+async fn primary_page_swipe(env: &Env, tab: &Tab) -> Result<Value> {
+    let id = part(PRIMARY, "page-viewport");
+    let hit = point(tab, &id).await?;
+    let rect = bounds(tab, &id).await?;
+    let start_x = hit.canvas[0] + rect[0] + rect[2] * 0.8;
+    let end_x = hit.canvas[0] + rect[0] + rect[2] * 0.35;
+    tab.mouse_move(start_x, hit.y).await?;
+    tab.mouse_down().await?;
+    tab.mouse_move(end_x, hit.y).await?;
+    until(
+        tab,
+        "s.tabs_demo.swipe_previews[0] === 'tabs-demo-activity'",
+    )
+    .await?;
+    select_state(tab, OVERVIEW, 0).await?;
+    panel_links(tab, [OVERVIEW, UNREAD])
+        .await
+        .context("selected panel remains linked during the passive preview")?;
+    let preview = page_swipe_frame(
+        env,
+        tab,
+        "light-preview",
+        rect,
+        ["primary_container", "tertiary_container"],
+    )
+    .await?;
+    tab.mouse_up().await?;
+    select_state(tab, ACTIVITY, 1).await?;
+    until(
+        tab,
+        "s.tabs_demo.swipe_offsets[0] === 0 && s.tabs_demo.swipe_previews[0] === null",
+    )
+    .await?;
+    panel_links(tab, [ACTIVITY, UNREAD])
+        .await
+        .context("linked panels after Primary release")?;
+    let arrived = page_swipe_frame(
+        env,
+        tab,
+        "light-arrived",
+        rect,
+        ["tertiary_container", "tertiary_container"],
+    )
+    .await?;
+
+    tab.mouse_move(start_x, hit.y).await?;
+    tab.mouse_down().await?;
+    tab.mouse_move(end_x, hit.y).await?;
+    tab.mouse_up().await?;
+    select_state(tab, ACTIVITY, 1).await?;
+    check_eq!(
+        demo(tab).await?["swipe_previews"][0],
+        Value::Null,
+        "no next page past the end"
+    );
+
+    let start = (end_x, hit.y);
+    touch(tab, "touchStart", Some(start)).await?;
+    touch(tab, "touchMove", Some((start_x, hit.y))).await?;
+    until(
+        tab,
+        "s.tabs_demo.swipe_previews[0] === 'tabs-demo-overview'",
+    )
+    .await?;
+    touch(tab, "touchCancel", None).await?;
+    until(tab, "s.tabs_demo.swipe_offsets[0] === 0").await?;
+    select_state(tab, ACTIVITY, 1).await?;
+    Ok(json!({"preview":preview, "arrived":arrived, "cancelled":true, "end_limit":true}))
+}
+
+async fn secondary_page_swipe(env: &Env, tab: &Tab) -> Result<Value> {
+    activate(tab, THEME).await?;
+    until(tab, "s.dark").await?;
+    activate(tab, RTL).await?;
+    activate(tab, LARGE).await?;
+    until(tab, "s.tabs_demo.rtl && s.tabs_demo.text_scale === 2").await?;
+    reduced_motion(tab, true).await?;
+    tab.settle().await?;
+    resize(tab, 320, 960).await?;
+    let id = part(SECONDARY, "page-viewport");
+    let hit = point(tab, &id).await?;
+    let rect = bounds(tab, &id).await?;
+    let start_x = hit.canvas[0] + rect[0] + rect[2] * 0.73;
+    let end_x = hit.canvas[0] + rect[0] + rect[2] * 0.27;
+    let y = hit.canvas[1] + rect[1] + rect[3] - 16.;
+
+    touch(tab, "touchStart", Some((start_x, y - 54.))).await?;
+    touch(tab, "touchMove", Some((start_x - 10., y))).await?;
+    touch(tab, "touchEnd", None).await?;
+    check_eq!(
+        demo(tab).await?["requests"],
+        json!([0, 0]),
+        "vertical gesture leaves tabs intact"
+    );
+
+    touch(tab, "touchStart", Some((start_x, y))).await?;
+    touch(tab, "touchMove", Some((end_x, y))).await?;
+    tab.settle().await?;
+    let before_release = demo(tab).await?;
+    check_eq!(
+        before_release["requests"],
+        json!([0, 0]),
+        "no selection during the drag"
+    );
+    check_eq!(
+        before_release["swipe_previews"],
+        json!([null, null]),
+        "Reduced Motion has no preview"
+    );
+    check!(
+        [0, 1]
+            .into_iter()
+            .all(|index| before_release["swipe_offsets"][index].as_f64() == Some(0.)),
+        "Reduced Motion has no travel"
+    );
+    touch(tab, "touchEnd", None).await?;
+    until(
+        tab,
+        "s.tabs_demo.selected[1] === 'tabs-demo-all' && s.tabs_demo.requests[1] === 1",
+    )
+    .await?;
+    tab.settle().await?;
+    let after_release = demo(tab).await?;
+    check_eq!(
+        after_release["requests"],
+        json!([0, 1]),
+        "one accepted RTL release"
+    );
+    check!(
+        [0, 1]
+            .into_iter()
+            .all(|index| after_release["swipe_offsets"][index].as_f64() == Some(0.)),
+        "the accepted panel snaps"
+    );
+    panel_links(tab, [OVERVIEW, ALL]).await?;
+    let arrived_rect = bounds(tab, &id).await?;
+    let arrived = page_swipe_frame(
+        env,
+        tab,
+        "dark-rtl-200-arrived",
+        arrived_rect,
+        ["primary_container", "primary_container"],
+    )
+    .await?;
+
+    focus_projected(tab, ALL).await?;
+    tab.press("Tab").await?;
+    focused(tab, "tabs-demo-read-message").await?;
+    tab.press("Enter").await?;
+    until(tab, "s.tabs_demo.opened === 1").await?;
+    Ok(json!({"arrived":arrived, "selection":after_release["selected"], "keyboard_action":true}))
+}
+
+pub(super) async fn run_page_swipe(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 1844, 2.).await?;
+    open_swipe(&tab, url).await?;
+    resize(&tab, 960, 800).await?;
+    step(
+        SWIPE_STEPS[0],
+        "fixed Primary page follows a trusted drag and shows a passive preview",
+    );
+    panel_links(&tab, [OVERVIEW, UNREAD])
+        .await
+        .context("initial linked panels")?;
+    let primary_result = primary_page_swipe(env, &tab).await;
+    if primary_result.is_err() {
+        let _ = tab
+            .screenshot(&env.artifact("material-tab-page-swipe-primary-failure.png"))
+            .await;
+        let _ = env.write_json(
+            "material-tab-page-swipe-primary-state.json",
+            &demo(&tab).await.unwrap_or(Value::Null),
+        );
+    }
+    let mut primary = primary_result?;
+
+    // Complete the primary swipe's animation frame waits before opening
+    // another page, which puts the primary page in the background.
+    let pan_tab = chrome.page(960, 1844, 2.).await?;
+    open_swipe(&pan_tab, url).await?;
+    let vertical_pan = vertical_page_pan(&pan_tab).await.context("vertical pan")?;
+    primary["vertical_pan"] = vertical_pan;
+
+    let compact = chrome.page(960, 1844, 2.).await?;
+    open_swipe(&compact, url).await?;
+    step(
+        SWIPE_STEPS[1],
+        "fixed Secondary RTL swipe skips disabled content and honors Reduce Motion",
+    );
+    let secondary_result = secondary_page_swipe(env, &compact).await;
+    if secondary_result.is_err() {
+        let _ = compact
+            .screenshot(&env.artifact("material-tab-page-swipe-secondary-failure.png"))
+            .await;
+        let _ = env.write_json(
+            "material-tab-page-swipe-secondary-state.json",
+            &demo(&compact).await.unwrap_or(Value::Null),
+        );
+    }
+    let secondary = secondary_result?;
+    let mut primary_errors = tab.errors();
+    primary_errors.extend(pan_tab.errors());
+    let errors = [primary_errors, compact.errors()];
+    check!(
+        errors.iter().all(|errors| errors.is_empty()),
+        "no page errors"
+    );
+    env.write_json(
+        "browser-material-tab-page-swipe.json",
+        &json!({
+            "steps": SWIPE_STEPS,
+            "primary": primary,
+            "secondary": secondary,
+            "browser": chrome.version,
+            "errors": errors,
+        }),
+    )?;
+    Ok(())
 }

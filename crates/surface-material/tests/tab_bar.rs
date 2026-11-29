@@ -4,12 +4,13 @@ use surface::{
 };
 use surface_app::{
     AccessibilityScrollDirection, AccessibilityScrollResult, AnimationFrame, AnimationUpdate,
-    Application, EditKey, Event, FrameInput, FramePress, InputAnimationUpdate, Queue, Runtime,
-    View,
+    Application, EditKey, Event, FrameInput, FramePress, HorizontalDrag, InputAnimationUpdate,
+    Queue, Runtime, View,
 };
 use surface_material::{
-    shape::LayoutDirection, BadgeContent, BadgedTabItem, TabActivation, TabBarInput, TabBarKind,
-    TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry, Theme, VectorIcon,
+    shape::LayoutDirection, BadgeContent, BadgedTabItem, SwipeableTabPanelOptions, TabActivation,
+    TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPageSwipe,
+    TabPageSwipeInput, TabPanelEntry, Theme, VectorIcon,
 };
 
 const KEYS: [&str; 4] = ["inbox", "disabled", "archive", "labels"];
@@ -25,6 +26,7 @@ const LABELS: [&str; 4] = ["A", "Disabled", "Archive labels", "所有已保存�
 enum Message {
     Select(&'static str),
     Drag(TabBarInput),
+    Swipe(TabPageSwipeInput),
     Ignore,
 }
 
@@ -34,6 +36,7 @@ struct App {
     activation: TabActivation,
     direction: LayoutDirection,
     motion: TabBarMotion,
+    swipe: Option<TabPageSwipe>,
     dark: bool,
     width: f32,
     scale: f32,
@@ -105,6 +108,18 @@ impl Application for App {
                 self.motion
                     .apply(self.options(), input, self.queue.as_ref().unwrap())
             }
+            Message::Swipe(input) => {
+                if let Some(swipe) = &mut self.swipe {
+                    let choices = KEYS
+                        .into_iter()
+                        .enumerate()
+                        .map(|(index, id)| (id, index == 1));
+                    if let Some(id) = swipe.apply(input, self.selected, self.direction, choices) {
+                        self.selected = id;
+                        self.requests += 1;
+                    }
+                }
+            }
             Message::Ignore => {}
         }
     }
@@ -119,16 +134,33 @@ impl Application for App {
         let bar = theme
             .tab_bar(self.options(), self.items(), &self.motion, Message::Drag)
             .unwrap();
-        View::new(Node::new(Role::Group, "").styled(Style::column())).children([
-            button("before", "Before"),
-            bar,
+        let panel = if let Some(swipe) = &self.swipe {
+            theme.swipeable_tab_panel(
+                SwipeableTabPanelOptions {
+                    id: PANELS[selected],
+                    tablist_id: "tabs",
+                    tab_id: self.selected,
+                    entry: self.panel_entry,
+                    focus_fallback: None,
+                },
+                swipe,
+                content,
+                |_| button("swipe-preview-only", "Swipe preview"),
+                Message::Swipe,
+            )
+        } else {
             theme.tab_panel(
                 PANELS[selected],
                 "tabs",
                 self.selected,
                 self.panel_entry,
                 content,
-            ),
+            )
+        };
+        View::new(Node::new(Role::Group, "").styled(Style::column())).children([
+            button("before", "Before"),
+            bar,
+            panel,
             button("after", "After"),
         ])
     }
@@ -152,10 +184,16 @@ impl Application for App {
         let motion = self
             .motion
             .advance(options, &frame, self.queue.as_ref().unwrap());
+        let swipe = self
+            .swipe
+            .as_mut()
+            .map_or_else(AnimationUpdate::default, |swipe| {
+                swipe.advance(&frame, self.selected)
+            });
         InputAnimationUpdate {
             animation: AnimationUpdate {
-                rebuild: appearance || motion.rebuild,
-                ..motion
+                rebuild: appearance || motion.rebuild || swipe.rebuild,
+                request_next: motion.request_next || swipe.request_next,
             },
             suppress_touch_activation: false,
         }
@@ -191,6 +229,7 @@ fn new(kind: TabBarKind, layout: TabBarLayout, direction: LayoutDirection) -> Ap
         activation: TabActivation::Manual,
         direction,
         motion: TabBarMotion::default(),
+        swipe: None,
         dark: false,
         width: 384.,
         scale: 1.,
@@ -1072,4 +1111,39 @@ fn tick_badged(runtime: &mut Runtime<BadgedFixture>) {
     runtime
         .render_extended(runtime.app().width, 220., &mut Metrics)
         .unwrap();
+}
+
+#[test]
+fn fixed_page_swipe_keeps_the_accessible_link_during_a_passive_preview() {
+    let mut app = new(
+        TabBarKind::Primary,
+        TabBarLayout::Fixed,
+        LayoutDirection::LeftToRight,
+    );
+    app.swipe = Some(TabPageSwipe::default());
+    let mut runtime = make(app);
+    let verify = |runtime: &Runtime<App>| {
+        let frame = runtime.accessibility_frame().unwrap();
+        let selected = runtime.dom().by_id("inbox").unwrap();
+        let panel = runtime.dom().by_id("panel-inbox").unwrap();
+        let other = runtime.dom().by_id("archive").unwrap();
+        assert_eq!(frame.tab_panel_tab(panel), Some(selected));
+        assert_eq!(frame.lazy_tab_panel(other), Some("panel-archive"));
+    };
+    verify(&runtime);
+    runtime
+        .apply(Message::Swipe(TabPageSwipeInput {
+            drag: HorizontalDrag::Move { delta_x: -120. },
+            width: 384.,
+        }))
+        .unwrap();
+    tick(&mut runtime, 16.);
+    verify(&runtime);
+    assert_eq!(runtime.app().requests, 0);
+    let preview = runtime.dom().by_id("swipe-preview-only").unwrap();
+    assert!(runtime
+        .accessibility_frame()
+        .unwrap()
+        .node(preview)
+        .is_none());
 }
