@@ -5,6 +5,8 @@ use surface_app::View;
 
 use crate::{shape, shape::LayoutDirection, typography, Elevation, Theme};
 
+use super::tooltip_motion::TooltipMotion;
+
 const GAP: f32 = 4.;
 const MIN_WIDTH: f32 = 40.;
 const MIN_HEIGHT: f32 = 24.;
@@ -120,14 +122,70 @@ impl Theme {
     /// [Material 3 tooltips](https://m3.material.io/components/tooltips/overview)
     /// [Compose tooltip layout](https://android.googlesource.com/platform/frameworks/support/+/ffbddbd1295b99a57b395a5dcfb86af31f451492/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt)
     pub fn plain_tooltip<M>(&self, options: TooltipOptions<'_>) -> View<M> {
-        self.tooltip_view(TooltipKind::Plain, options, None)
+        self.tooltip_view(TooltipKind::Plain, options, None).0
+    }
+
+    /// Build a plain tooltip with reversible Material entrance and exit motion.
+    ///
+    /// Advance `motion` on every animation frame. Keep the returned view
+    /// mounted while `motion.should_mount(open)` is true. A closed view is
+    /// retained as paint only, so it has no input, focus or accessibility.
+    /// The scale uses Fast Spatial from 0.8 to 1.0. Opacity uses Fast Effects
+    /// from zero to one. Reduced Motion settles both tracks at once.
+    pub fn plain_tooltip_with_motion<M>(
+        &self,
+        options: TooltipOptions<'_>,
+        open: bool,
+        motion: &TooltipMotion,
+    ) -> Option<View<M>> {
+        self.tooltip_view_with_motion(TooltipKind::Plain, options, None, open, motion)
     }
 
     /// Build a rich tooltip. A tooltip with an action is a named nonmodal
     /// dialog. It puts the supplied action in the normal focus order and
     /// returns focus to the caller's target when the focused action leaves.
     pub fn rich_tooltip<M>(&self, options: TooltipOptions<'_>, action: Option<View<M>>) -> View<M> {
-        self.tooltip_view(TooltipKind::Rich, options, action)
+        self.tooltip_view(TooltipKind::Rich, options, action).0
+    }
+
+    /// Build a rich tooltip with reversible Material entrance and exit motion.
+    ///
+    /// During exit, its action and dialog semantics retire at once. Only its
+    /// measured paint remains until the motion ends. Keep `motion` and the
+    /// stable tooltip ID across rebuilds. A new active anchor replaces the
+    /// old popup instead of retaining two tooltip surfaces.
+    pub fn rich_tooltip_with_motion<M>(
+        &self,
+        options: TooltipOptions<'_>,
+        action: Option<View<M>>,
+        open: bool,
+        motion: &TooltipMotion,
+    ) -> Option<View<M>> {
+        self.tooltip_view_with_motion(TooltipKind::Rich, options, action, open, motion)
+    }
+
+    fn tooltip_view_with_motion<M>(
+        &self,
+        kind: TooltipKind,
+        options: TooltipOptions<'_>,
+        action: Option<View<M>>,
+        open: bool,
+        motion: &TooltipMotion,
+    ) -> Option<View<M>> {
+        if !motion.should_mount(open) {
+            return None;
+        }
+        let (tooltip, placement) = self.tooltip_view(kind, options, action);
+        let tooltip = if let Some(placement) = placement {
+            tooltip.paint_subtree_transform(motion.painter(placement.bounds, options.viewport))
+        } else {
+            tooltip
+        };
+        Some(if open {
+            tooltip
+        } else {
+            tooltip.without_interaction(Some(options.restore_focus_to))
+        })
     }
 
     fn tooltip_view<M>(
@@ -135,9 +193,9 @@ impl Theme {
         kind: TooltipKind,
         options: TooltipOptions<'_>,
         action: Option<View<M>>,
-    ) -> View<M> {
+    ) -> (View<M>, Option<TooltipPlacement>) {
         let Some(anchor) = visible_anchor(options.anchor, options.viewport) else {
-            return View::new(Node::new(Role::Group, ""));
+            return (View::new(Node::new(Role::Group, "")), None);
         };
         let (background, foreground, corners, elevation) = match kind {
             TooltipKind::Plain => (
@@ -220,13 +278,14 @@ impl Theme {
             surface = surface.tab_index(-1);
         }
         let tooltip = View::new(surface).children(std::iter::once(content).chain(caret));
-        if placement.is_none() {
+        let tooltip = if placement.is_none() {
             tooltip.without_interaction(interactive.then_some(options.restore_focus_to))
         } else if interactive {
             tooltip.restore_focus_in_subtree_on_removal(options.restore_focus_to)
         } else {
             tooltip
-        }
+        };
+        (tooltip, placement)
     }
 
     fn tooltip_content<M>(

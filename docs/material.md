@@ -1875,11 +1875,22 @@ activation. Escape dismisses transient content after IME and modal
 handling. The caller can use `cancel_transient` to dismiss even when
 the hovered anchor did not take focus.
 
+For optional entrance and exit motion, keep one `TooltipMotion` with the
+stable tooltip ID. Call `advance` from the animation-frame hook. Build with
+`plain_tooltip_with_motion` or `rich_tooltip_with_motion`, and keep the
+returned view mounted while `should_mount` is true. Render with
+`Runtime::render_extended` so the isolated paint transform is applied.
+Closing removes the action and accessibility subtree at once. The measured
+popup remains inert while it fades and scales from 1 to 0.8. Reduced Motion
+settles the motion immediately. Reuse the same motion when the popup opens
+again so a reversal continues from its current pose.
+
 In Material Gallery, choose 浮層, then 提示泡泡. Try both anchors at the
 top and bottom, with and without the caret.
 
 [Material 3 Tooltips](https://m3.material.io/components/tooltips/specs) ·
 [Pinned Compose layout](https://android.googlesource.com/platform/frameworks/support/+/ffbddbd1295b99a57b395a5dcfb86af31f451492/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt) ·
+[Pinned Compose motion](https://android.googlesource.com/platform/frameworks/support/+/c4cb9c1561c1d4315d2a5836b3ed88d1bd039514/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt) ·
 [W3C hover and focus guidance](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
 
 ## Toolbars
@@ -2264,11 +2275,10 @@ with the `STANDARD` easing. Components that use it include:
 - the segmented button container;
 - the chip container;
 - the slider active fill and thumb;
-- the tab active indicator;
 - the Expressive list row's shape and colors.
 
-The tab indicator exists only while its tab is selected. It is added
-and removed, so it appears at once. Its transition has no visible effect.
+TabBarMotion keeps one painted indicator and animates its measured position
+and width when the app changes the selection.
 
 Only `background`, `foreground`, `border_color`, `state_layer` and the
 corners are blended. A color is blended per channel, alpha included, in
@@ -2304,11 +2314,11 @@ Known motion gaps:
 - Hover and press state-layer opacity does not animate. Paint picks that
   opacity from the interaction state, so it jumps. Only a change to the
   `state_layer` color style is blended.
-- Enter and exit animations are missing. A node that first appears, or a
-  dialog or menu that opens, shows its final style at once. A removed node
-  disappears at once.
-- Native hosts have no OS reduced-motion query. A native app can set
-  `SURFACE_REDUCED_MOTION=1`. Only the browser follows the OS setting.
+- Dialog, Snackbar and Tooltip have their own enter and exit motion.
+  Wider use across components remains open.
+- The macOS host reads and observes the AppKit Reduce Motion setting.
+  The browser follows `prefers-reduced-motion`. The headless native host
+  settles movement. Native apps can also set `SURFACE_REDUCED_MOTION=1`.
 - The Material emphasized path easing is a path curve. Surface uses the
   androidx cubic approximation of it.
 - `STATE_CHANGE` uses a shared duration and easing. Radial ripple and shape

@@ -77,7 +77,7 @@ use surface::{
 };
 
 type ContourPainter = Box<dyn Fn() -> FillContour>;
-type ModalTransformPainter = Box<dyn Fn() -> Option<PaintTransform>>;
+type PaintTransformPainter = Box<dyn Fn() -> Option<PaintTransform>>;
 
 #[derive(Clone, Copy)]
 enum SingleLineVerticalPlacement {
@@ -154,7 +154,8 @@ pub struct View<M> {
     modal_layer: Option<ModalLayer>,
     modal_descendants_only: bool,
     modal_panel_opacity: Option<Box<dyn Fn() -> f32>>,
-    modal_panel_transform: Option<ModalTransformPainter>,
+    modal_panel_transform: Option<PaintTransformPainter>,
+    subtree_transform: Option<PaintTransformPainter>,
 }
 struct InteractionSuppression {
     focus_fallback: Option<String>,
@@ -254,6 +255,7 @@ impl<M> View<M> {
             modal_descendants_only: false,
             modal_panel_opacity: None,
             modal_panel_transform: None,
+            subtree_transform: None,
         }
     }
     /// Paint a node-local contour from retained state on each rendered frame.
@@ -1177,6 +1179,20 @@ impl<M> View<M> {
         self.modal_panel_transform = Some(Box::new(transform));
         self
     }
+
+    /// Transform the paint of a contiguous nonmodal subtree in an extended display list.
+    ///
+    /// The callback leaves layout, hit testing, focus, and accessibility unchanged.
+    /// Return `None` to leave the paint at its authored position. A split subtree or
+    /// one overlapping another paint group leaves the existing paint order intact.
+    pub fn paint_subtree_transform(
+        mut self,
+        transform: impl Fn() -> Option<PaintTransform> + 'static,
+    ) -> Self {
+        self.subtree_transform = Some(Box::new(transform));
+        self
+    }
+
     /// Set which implicit inputs send this modal's dismiss message.
     /// The active modal still blocks interaction with the page behind it.
     pub fn modal_dismissal(mut self, policy: ModalDismissal) -> Self {
@@ -1492,7 +1508,7 @@ struct Binding<M> {
     modal_layer: Option<ModalLayer>,
     modal_descendants_only: bool,
     modal_panel_opacity: Option<Box<dyn Fn() -> f32>>,
-    modal_panel_transform: Option<ModalTransformPainter>,
+    modal_panel_transform: Option<PaintTransformPainter>,
 }
 
 impl<M> Binding<M> {
@@ -1978,6 +1994,9 @@ impl<A: Application> Runtime<A> {
             if let Some(paint) = view.paint_contour {
                 paint_bindings.retained_contours.push((id, paint));
             }
+            if let Some(transform) = view.subtree_transform {
+                paint_bindings.subtree_transforms.push((id, transform));
+            }
             if let Some(paint) = view.text_input_paint {
                 paint_bindings.text_inputs.push((id, paint));
             }
@@ -2274,13 +2293,13 @@ impl<A: Application> Runtime<A> {
                 self.layout_editing(width, height, text_scale, measurer)?;
         }
         let editor_paint = self.resolve_text_input_paint(&mut computed, measurer);
-        let mut panel_effects = Vec::new();
+        let mut paint_groups = Vec::new();
         let viewport = computed.viewport;
         self.dom.apply_modal_layers_with_panel_ranges(
             &mut computed.paint_order,
             &self.modal_layers,
             |panel, range| {
-                if !P::PANEL_EFFECTS {
+                if !P::PAINT_GROUPS {
                     return;
                 }
                 let binding = &self.bindings[&panel];
@@ -2292,12 +2311,19 @@ impl<A: Application> Runtime<A> {
                     .modal_panel_transform
                     .as_ref()
                     .and_then(|paint| paint());
-                if let Some(effect) = frame_paint::modal_panel_effect(viewport, opacity, transform)
-                {
-                    panel_effects.push((range, effect));
+                if let Some(effect) = frame_paint::group_effect(viewport, opacity, transform) {
+                    paint_groups.push((range, effect));
                 }
             },
         );
+        if P::PAINT_GROUPS {
+            frame_paint::extend_subtree_groups(
+                &self.dom,
+                &computed,
+                &self.paint_bindings.subtree_transforms,
+                &mut paint_groups,
+            );
+        }
         #[cfg(feature = "devtools")]
         self.trace_span(
             start,
@@ -2327,7 +2353,7 @@ impl<A: Application> Runtime<A> {
             &decorations,
             interaction,
             frame_paint::selection_colors(self.display_contrast),
-            &panel_effects,
+            &paint_groups,
         );
         #[cfg(feature = "devtools")]
         self.trace_paint(start, list.len());

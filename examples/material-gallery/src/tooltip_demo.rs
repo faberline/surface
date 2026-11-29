@@ -1,8 +1,8 @@
 use surface::{Align, Length, Node, Rect, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, InputAnimationUpdate, View};
 use surface_material::{
-    shape::LayoutDirection, ButtonKind, ChoiceState, Theme, TooltipInput, TooltipOptions,
-    TooltipSide, TooltipState,
+    shape::LayoutDirection, ButtonKind, ChoiceState, Theme, TooltipInput, TooltipMotion,
+    TooltipOptions, TooltipSide, TooltipState,
 };
 
 use crate::Message;
@@ -54,6 +54,8 @@ pub(crate) struct TooltipDemo {
     popup: Option<Rect>,
     measured_size: Option<(f32, f32)>,
     state: TooltipState,
+    exit_anchor: Option<&'static str>,
+    motion: TooltipMotion,
     copies: usize,
     actions: usize,
     body_actions: usize,
@@ -73,6 +75,8 @@ impl Default for TooltipDemo {
             popup: None,
             measured_size: None,
             state: TooltipState::default(),
+            exit_anchor: None,
+            motion: TooltipMotion::default(),
             copies: 0,
             actions: 0,
             body_actions: 0,
@@ -88,6 +92,8 @@ impl TooltipDemo {
     pub(crate) fn leave(&mut self) {
         self.visible = false;
         self.state = TooltipState::default();
+        self.exit_anchor = None;
+        self.motion = TooltipMotion::default();
         self.invalidate_layout();
     }
 
@@ -95,12 +101,17 @@ impl TooltipDemo {
         self.anchors = [None; 2];
         self.popup = None;
         self.measured_size = None;
+        if self.exit_anchor.take().is_some() {
+            self.motion = TooltipMotion::default();
+        }
     }
 
     pub(crate) fn dismiss(&mut self) -> bool {
+        let prior = self.state.active().and_then(anchor_id);
         let dismissed = self.state.dismiss();
-        self.popup = None;
-        self.measured_size = None;
+        if dismissed {
+            self.exit_anchor = prior;
+        }
         dismissed
     }
 
@@ -176,6 +187,7 @@ impl TooltipDemo {
                             || active_rect.is_some_and(|anchor| gap_contains(anchor, popup, point))
                     })
             });
+        let previous = self.state.active().and_then(anchor_id);
         let update = self.state.update(TooltipInput {
             now_ms: frame.now_ms,
             hovered_anchor: hover,
@@ -186,11 +198,20 @@ impl TooltipDemo {
             touch_started_ms: input.touch.and_then(|contact| contact.started_ms),
             touch_cancelled: input.touch_cancelled,
         });
+        let current = self.state.active().and_then(anchor_id);
         if update.changed {
-            self.popup = None;
-            self.measured_size = None;
+            if let Some(anchor) = current {
+                let prior_owner = previous.or(self.exit_anchor.take());
+                if prior_owner != Some(anchor) {
+                    self.popup = None;
+                    self.measured_size = None;
+                    self.motion = TooltipMotion::default();
+                }
+            } else {
+                self.exit_anchor = previous;
+            }
             rebuild = true;
-        } else if self.state.active().is_some() {
+        } else if current.is_some() {
             if let Some(bounds) = self.popup {
                 let size = (bounds.width, bounds.height);
                 if self.measured_size != Some(size) {
@@ -199,10 +220,18 @@ impl TooltipDemo {
                 }
             }
         }
+        let motion_update = self.motion.advance(frame, current.is_some());
+        if current.is_none() && self.exit_anchor.is_some() && self.motion.opacity() == 0. {
+            self.exit_anchor = None;
+            self.popup = None;
+            self.measured_size = None;
+            rebuild = true;
+        }
         InputAnimationUpdate {
             animation: AnimationUpdate {
                 rebuild,
-                request_next: update.request_next
+                request_next: motion_update.request_next
+                    || update.request_next
                     || self.anchors.iter().all(Option::is_none)
                     || (self.state.active().is_some() && self.measured_size.is_none()),
             },
@@ -248,13 +277,25 @@ impl TooltipDemo {
             TooltipEvent::Caret => {
                 self.caret = !self.caret;
                 self.measured_size = None;
+                if self.exit_anchor.take().is_some() {
+                    self.motion = TooltipMotion::default();
+                }
             }
             TooltipEvent::Copy => {
                 self.copies += 1;
             }
             TooltipEvent::OpenRich => {
+                let prior_owner = self
+                    .state
+                    .active()
+                    .and_then(anchor_id)
+                    .or(self.exit_anchor.take());
                 self.state.activate(RICH);
-                self.measured_size = None;
+                if prior_owner != Some(RICH) {
+                    self.popup = None;
+                    self.measured_size = None;
+                    self.motion = TooltipMotion::default();
+                }
             }
             TooltipEvent::Action => {
                 self.actions += 1;
@@ -421,7 +462,9 @@ impl TooltipDemo {
     }
 
     fn popup(&self, theme: &Theme) -> Option<View<Message>> {
-        let anchor = self.state.active()?;
+        let active = self.state.active();
+        let anchor = active.or(self.exit_anchor)?;
+        let open = active.is_some();
         let rich = anchor == RICH;
         let options = TooltipOptions {
             id: popup_id(anchor),
@@ -439,22 +482,26 @@ impl TooltipDemo {
             restore_focus_to: anchor,
             measured_size: self.measured_size,
         };
-        Some(if rich {
-            theme.rich_tooltip(
+        if rich {
+            theme.rich_tooltip_with_motion(
                 options,
                 Some(
                     theme
                         .tonal_button(ACTION, "查看選項", app(TooltipEvent::Action))
                         .accessible_activation(),
                 ),
+                open,
+                &self.motion,
             )
         } else {
-            theme.plain_tooltip(options)
-        })
+            theme.plain_tooltip_with_motion(options, open, &self.motion)
+        }
     }
 
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
+        let motion_target_open = self.state.active().is_some();
+        let motion_owner = self.state.active().or(self.exit_anchor);
         let placement = self.state.active().and_then(|anchor| {
             surface_material::place_tooltip(
                 self.anchor_rect(anchor)?,
@@ -471,6 +518,10 @@ impl TooltipDemo {
             }),
             "top": self.top, "rtl": self.rtl, "text_scale": self.text_scale(), "caret": self.caret,
             "copies": self.copies, "actions": self.actions, "body_actions": self.body_actions,
+            "exiting": self.exit_anchor.is_some(), "motion_target_open": motion_target_open,
+            "motion_owner": motion_owner, "retiring_owner": self.exit_anchor,
+            "motion_scale": self.motion.scale(),
+            "motion_opacity": self.motion.opacity(),
             "plain_surface": theme.colors.inverse_surface, "rich_surface": theme.colors.surface_container,
         })
     }
@@ -489,6 +540,14 @@ fn popup_id(anchor: &str) -> &'static str {
     match anchor {
         RICH => RICH_POPUP,
         _ => PLAIN_POPUP,
+    }
+}
+
+fn anchor_id(anchor: &str) -> Option<&'static str> {
+    match anchor {
+        PLAIN => Some(PLAIN),
+        RICH => Some(RICH),
+        _ => None,
     }
 }
 

@@ -92,6 +92,7 @@ pub(crate) struct Binding {
 #[derive(Default)]
 pub(crate) struct PaintBindings {
     pub(crate) retained_contours: Vec<(NodeId, ContourPainter)>,
+    pub(crate) subtree_transforms: Vec<(NodeId, crate::PaintTransformPainter)>,
     pub(crate) text_inputs: Vec<(NodeId, Binding)>,
 }
 
