@@ -436,6 +436,14 @@ when labels wrap. The compact bar needs at least 56 dp per destination.
 Open **自適應導覽** in the Gallery's **色彩** tab. Resize the window with
 focus in the draft field to try all three layouts.
 
+Use `Theme::adaptive_navigation_scaffold_with_badges` to keep the same
+badge content on a destination in the compact bar, horizontal bar and
+collapsed wide rail. Pass each item as a `BadgedFlexibleNavigationBarItem`
+and include the full localized status in that destination's accessible name.
+The caller clears its badge after it handles the destination. Keep the page
+ID and the destination IDs stable during resize. Open **自適應導覽徽章** in
+the Gallery to try the same count and label in all three layouts.
+
 ## Navigation drawers
 
 Build destinations with `Theme::navigation_drawer_item_with_icon`. Give

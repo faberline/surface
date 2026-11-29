@@ -2005,6 +2005,7 @@ impl Application for Gallery {
                         .restore_focus_on_removal("font-weight-demo-back")
                         .accessible_activation(),
                         FlexibleNavigationBadgeDemo::show_button(&t),
+                        AdaptiveNavigationDemo::show_badges_button(&t),
                     ]),
                 );
                 children.push(self.badge_demo.card(&t));
