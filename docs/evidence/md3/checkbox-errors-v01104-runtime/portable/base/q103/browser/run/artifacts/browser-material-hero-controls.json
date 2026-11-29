@@ -1,0 +1,68 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "wide": {
+    "paint": {
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        760.0
+      ],
+      "sample": [
+        120.66666666666667,
+        316.0,
+        26.666666666666668,
+        6.0
+      ],
+      "button": [
+        94.0,
+        320.0,
+        80.0,
+        48.0
+      ],
+      "viewport": [
+        960,
+        804
+      ],
+      "dpr": 2
+    },
+    "focus_at_end": "carousel-hero-prev",
+    "active_at_end": 5
+  },
+  "compact": {
+    "paint": {
+      "canvas": [
+        0.0,
+        44.0,
+        320.0,
+        760.0
+      ],
+      "sample": [
+        42.0,
+        314.0,
+        36.0,
+        6.0
+      ],
+      "button": [
+        6.0,
+        318.0,
+        108.0,
+        48.0
+      ],
+      "viewport": [
+        320,
+        804
+      ],
+      "dpr": 2
+    },
+    "offsets": [
+      0.0,
+      168.0
+    ],
+    "focus_after_next": "carousel-hero-next"
+  },
+  "errors": [
+    [],
+    []
+  ]
+}

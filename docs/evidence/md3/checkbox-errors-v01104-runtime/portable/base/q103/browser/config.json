@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v01103-medium.JiYieap7/build-r6/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v01103-medium.JiYieap7/build-r6",
+  "build_sha256": "42f1dbb55ef28300e2fe6e34453c7de4da69621c1c80d23d715c80d25a5cf34e",
+  "runner": "/private/tmp/surface-md3-v01103-medium.JiYieap7/build-r6/stock/debug/surface-e2e",
+  "runner_sha256": "ba76f53a3d68c734a6b80d0e504a5b4169e131ffe0ff296e2fb5898d18574f44",
+  "source": "/private/tmp/surface-md3-v01103-medium.JiYieap7/surface",
+  "source_commit": "616b4f9b330ce436a2c687d8e4775ad443f1337a",
+  "source_files": 725,
+  "source_manifest": "/private/tmp/surface-md3-v01103-medium.JiYieap7/source-q103-r6.sha256",
+  "source_sha256": "5b6bd18af142430cf36a3c8fb0471ff064f94d74d66ce47fdacb826268fd57e5",
+  "source_tree": "1180c5c0aa50b50b2f6e127bcff49c7e9823826c",
+  "web_root": "/private/tmp/surface-md3-v01103-medium.JiYieap7/build-r6/stock/web/release"
+}

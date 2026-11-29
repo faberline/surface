@@ -1,0 +1,449 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 65101cdba069ee159ed8098b74a3827d8ed4aded..90479f6443948563cc511da01061210fd46f545c 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3920,7 +3920,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3950,7 +3950,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3962,7 +3962,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4476,7 +4476,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5452,7 +5452,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.103"
++version = "0.1.104"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 6f302bc19d468eb2b8556259c15ee6fda28f9e10..24aeacd2cefb8e3162489d8c5f8cff38df070619 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.103"
++version = "0.1.104"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index ace08b6c26cdfd9730dfe01c2b8f1403586ba515..413afa6f4569ccfe6453b09ad75b12e22c0cc1df 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -207,6 +207,7 @@ pub const STEPS: &[&str] = &[
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
+     "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416", "M417", "M418",
++    "M419", "M420",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -375,7 +376,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_tabs::run_icon_only(env, chrome, &url).await?;
+     material_badge::run_app_bar_badges(env, chrome, &url).await?;
+     material_tabs::run_label_fitting(env, chrome, &url).await?;
+-    material_snackbar::run_keyboard_feedback(env, chrome, &url).await
++    material_snackbar::run_keyboard_feedback(env, chrome, &url).await?;
++    material_checkbox::run_error_variants(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -671,6 +673,7 @@ mod tests {
+                 super::material_badge::APP_BAR_BADGE_STEPS.as_slice(),
+                 super::material_tabs::LABEL_FITTING_STEPS.as_slice(),
+                 super::material_snackbar::KEYBOARD_STEPS.as_slice(),
++                super::material_checkbox::ERROR_VARIANT_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_checkbox.rs b/e2e/src/material_checkbox.rs
+index 58c194f485476b0bccbe85b74ab89b0d0a1d6685..d2cd048523927ef5c24a5b0275e9960abfb4bfa7 100644
+--- a/e2e/src/material_checkbox.rs
++++ b/e2e/src/material_checkbox.rs
+@@ -845,3 +845,104 @@ pub(super) async fn run_forced_colors(env: &Env, chrome: &Chrome, url: &str) ->
+     }
+     Ok(())
+ }
++
++pub(super) const ERROR_VARIANT_STEPS: [&str; 2] = ["M419", "M420"];
++
++async fn error_variant_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Result<Value> {
++    let ids = [
++        "checkbox-error-unchecked",
++        "checkbox-error-checked",
++        "checkbox-error-mixed",
++    ];
++    let names = ["未選取錯誤", "已選取錯誤", "部分選取錯誤"];
++    let hints = [
++        "請確認未選取項目。",
++        "請確認已選取項目。",
++        "請確認部分選取項目。",
++    ];
++    let values = ["false", "true", "mixed"];
++    let palette = state(tab).await?["checkbox_demo"]["palette"].clone();
++    let error = token(&palette, "error")?;
++    let on_error = token(&palette, "on_error")?;
++    let raster = capture(env, tab, &format!("errors-{profile}")).await?;
++    let canvas = tab.canvas_box().await?;
++    let dpr = tab.eval("devicePixelRatio").await?;
++    let tree = ax_tree(tab).await?;
++    let mut rows = Vec::new();
++    for index in 0..3 {
++        let layout = geometry(tab, ids[index], rtl).await?;
++        let node = ax(&tree, "checkbox", names[index])?;
++        check_eq!(
++            ax_property(node, "checked"),
++            Some(&json!(values[index])),
++            "error checkbox value"
++        );
++        check!(
++            matches!(ax_property(node, "invalid"), Some(v) if v == &json!(true) || v == &json!("true")),
++            "error is exposed"
++        );
++        check_eq!(
++            node["description"]["value"],
++            hints[index],
++            "linked explanation"
++        );
++        let colors = raster.colors(layout.art)?;
++        let fill = colors.get(&error).copied().unwrap_or_default();
++        let mark = colors.get(&on_error).copied().unwrap_or_default();
++        check!(fill > 20, "Error paint is present");
++        if index > 0 {
++            check!(mark > 5, "On Error check or dash is present");
++        } else {
++            let (x, _) = center(layout.art);
++            let y = layout.art[1];
++            check_eq!(raster.sample(x, y + 0.5)?, error, "outer Error stroke");
++            check_eq!(raster.sample(x, y + 1.5)?, error, "inner Error stroke");
++            check!(raster.sample(x, y + 2.5)? != error, "two dp Error stroke");
++        }
++        rows.push(json!({"id":ids[index],"layout":layout,"node":node,"error_pixels":fill,"on_error_pixels":mark}));
++    }
++    focus_projected(tab, ids[0]).await?;
++    tab.press("Space").await?;
++    until(tab, "s.checkbox_demo.error_values[0] === 'checked'").await?;
++    focused(tab, ids[0]).await?;
++    Ok(
++        json!({"profile":profile,"rows":rows,"error":error,"on_error":on_error,
++        "canvas":canvas,"dpr":dpr,
++        "capture":format!("material-checkbox-errors-{profile}.png"),"after_space":state(tab).await?["checkbox_demo"]["error_values"]}),
++    )
++}
++
++pub(super) async fn run_error_variants(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 1844, 2.).await?;
++    tab.cdp(
++        "Emulation.setEmulatedMedia",
++        json!({"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}),
++    )
++    .await?;
++    route(&tab, url).await?;
++    activate(&tab, "checkbox-demo-errors-show").await?;
++    until(&tab, "s.checkbox_demo.errors_visible").await?;
++    step(
++        ERROR_VARIANT_STEPS[0],
++        "all checkbox error states expose labels and paint in light mode",
++    );
++    let light = error_variant_profile(env, &tab, "wide-light", false).await?;
++    activate(&tab, "checkbox-demo-errors-show").await?;
++    activate(&tab, "checkbox-demo-errors-show").await?;
++    activate(&tab, THEME).await?;
++    activate(&tab, RTL).await?;
++    activate(&tab, LARGE).await?;
++    resize(&tab, 320, 960).await?;
++    until(
++        &tab,
++        "s.dark && s.checkbox_demo.rtl && s.checkbox_demo.text_scale === 2",
++    )
++    .await?;
++    step(
++        ERROR_VARIANT_STEPS[1],
++        "checkbox error states remain visible in compact dark RTL at 200 percent",
++    );
++    let dark = error_variant_profile(env, &tab, "compact-dark-rtl-200", true).await?;
++    check!(tab.errors().is_empty(), "checkbox error page has no errors");
++    env.write_json("browser-material-checkbox-error-variants.json", &json!({"browser":chrome.version,"steps":ERROR_VARIANT_STEPS,"light":light,"dark":dark,"errors":tab.errors()}))
++}
+diff --git a/examples/material-gallery/src/checkbox_demo.rs b/examples/material-gallery/src/checkbox_demo.rs
+index 75fc7950a6b6b9c564f3e85902c019aae4a5b4f0..5010af8fe79e9ec43da5d12243ebda98dee57ccf 100644
+--- a/examples/material-gallery/src/checkbox_demo.rs
++++ b/examples/material-gallery/src/checkbox_demo.rs
+@@ -38,6 +38,8 @@ pub enum CheckboxDemoEvent {
+     ToggleDirection,
+     ToggleLargeText,
+     Set(usize, CheckValue),
++    ShowErrors,
++    SetError(usize, CheckValue),
+ }
+ 
+ pub(crate) struct CheckboxDemo {
+@@ -47,6 +49,9 @@ pub(crate) struct CheckboxDemo {
+     values: [bool; 2],
+     consent: bool,
+     requests: usize,
++    errors_visible: bool,
++    error_values: [CheckValue; 3],
++    error_motions: [CheckboxMotion; 3],
+     motions: [CheckboxMotion; IDS.len()],
+ }
+ 
+@@ -59,6 +64,13 @@ impl Default for CheckboxDemo {
+             values: [true, false],
+             consent: false,
+             requests: 0,
++            errors_visible: false,
++            error_values: [
++                CheckValue::Unchecked,
++                CheckValue::Checked,
++                CheckValue::Mixed,
++            ],
++            error_motions: std::array::from_fn(|_| CheckboxMotion::new()),
+             motions: std::array::from_fn(|_| CheckboxMotion::new()),
+         }
+     }
+@@ -118,6 +130,22 @@ impl CheckboxDemo {
+         match event {
+             Show => self.visible = true,
+             Back => self.leave(),
++            ShowErrors => {
++                self.errors_visible = !self.errors_visible;
++                if self.errors_visible {
++                    self.error_values = [
++                        CheckValue::Unchecked,
++                        CheckValue::Checked,
++                        CheckValue::Mixed,
++                    ];
++                    self.error_motions = std::array::from_fn(|_| CheckboxMotion::new());
++                }
++            }
++            SetError(index, value) => {
++                if let Some(current) = self.error_values.get_mut(index) {
++                    *current = value;
++                }
++            }
+             ToggleDirection => self.rtl = !self.rtl,
+             ToggleLargeText => self.large_text = !self.large_text,
+             Set(index, value) => {
+@@ -149,6 +177,19 @@ impl CheckboxDemo {
+             let direction = self.direction();
+             let scale = self.text_scale();
+             let values = self.values();
++            if self.errors_visible {
++                for (index, motion) in self.error_motions.iter_mut().enumerate() {
++                    let next = motion.advance(
++                        error_options(index, self.error_values[index], direction, scale),
++                        frame,
++                        input,
++                        press,
++                        hovered,
++                    );
++                    result.rebuild |= next.rebuild;
++                    result.request_next |= next.request_next;
++                }
++            }
+             for (index, motion) in self.motions.iter_mut().enumerate() {
+                 let next = motion.advance(
+                     options(index, values[index], direction, scale),
+@@ -250,6 +291,33 @@ impl CheckboxDemo {
+             )
+         });
+ 
++        let error_show = theme
++            .button(
++                "checkbox-demo-errors-show",
++                "錯誤狀態範例",
++                event(ShowErrors),
++            )
++            .accessible_activation();
++        let errors = (0..3).flat_map(|index| {
++            let checkbox = theme.checkbox_with_options_and_display_contrast(
++                error_options(index, self.error_values[index], direction, scale),
++                &self.error_motions[index],
++                move |value| event(SetError(index, value)),
++                display_contrast,
++            );
++            let hint = View::new(
++                Node::new(Role::Text, ERROR_TEXTS[index])
++                    .id(ERROR_HINTS[index])
++                    .text(ERROR_TEXTS[index])
++                    .styled(
++                        Style::default()
++                            .with_text_style(typography::BODY_MEDIUM)
++                            .foreground(theme.colors.error),
++                    )
++                    .shrink_to_fit_width(),
++            );
++            [checkbox, hint]
++        });
+         let mut column = Style::column()
+             .width(Length::Percent(1.))
+             .height(Length::Px(0.))
+@@ -264,7 +332,17 @@ impl CheckboxDemo {
+                 .styled(column),
+         )
+         .accessibility_scroll_pages()
+-        .children([documents, render(CONSENT)].into_iter().chain(error_help));
++        .children(if self.errors_visible {
++            std::iter::once(error_show)
++                .chain(errors)
++                .collect::<Vec<_>>()
++        } else {
++            [documents, render(CONSENT)]
++                .into_iter()
++                .chain(error_help)
++                .chain(std::iter::once(error_show))
++                .collect::<Vec<_>>()
++        });
+ 
+         View::new(
+             Node::new(Role::Window, "Material gallery")
+@@ -301,6 +379,8 @@ impl CheckboxDemo {
+             "text_scale": self.text_scale(),
+             "values": values,
+             "requests": self.requests,
++            "errors_visible": self.errors_visible,
++            "error_values": self.error_values.map(|value| match value { CheckValue::Unchecked => "unchecked", CheckValue::Checked => "checked", CheckValue::Mixed => "mixed" }),
+             "palette": {
+                 "surface": theme.colors.surface,
+                 "on_surface": theme.colors.on_surface,
+@@ -315,6 +395,42 @@ impl CheckboxDemo {
+     }
+ }
+ 
++const ERROR_IDS: [&str; 3] = [
++    "checkbox-error-unchecked",
++    "checkbox-error-checked",
++    "checkbox-error-mixed",
++];
++const ERROR_HINTS: [&str; 3] = [
++    "checkbox-error-unchecked-hint",
++    "checkbox-error-checked-hint",
++    "checkbox-error-mixed-hint",
++];
++const ERROR_LABELS: [&str; 3] = ["未選取錯誤", "已選取錯誤", "部分選取錯誤"];
++const ERROR_TEXTS: [&str; 3] = [
++    "請確認未選取項目。",
++    "請確認已選取項目。",
++    "請確認部分選取項目。",
++];
++
++fn error_options(
++    index: usize,
++    value: CheckValue,
++    direction: LayoutDirection,
++    text_scale: f32,
++) -> CheckboxOptions<'static> {
++    CheckboxOptions {
++        id: ERROR_IDS[index],
++        label: ERROR_LABELS[index],
++        name: None,
++        value,
++        disabled: false,
++        error: true,
++        error_description: Some(ERROR_HINTS[index]),
++        direction,
++        text_scale,
++    }
++}
++
+ fn options(
+     index: usize,
+     value: CheckValue,

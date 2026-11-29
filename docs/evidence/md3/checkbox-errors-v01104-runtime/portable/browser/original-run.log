@@ -1,0 +1,10 @@
+/tmp/surface-md3-v01104-browser.IHkcanHN/browser.py:369: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  counters.append((Counter(cropped.getdata()), size))
+/tmp/surface-md3-v01104-browser.IHkcanHN/browser.py:297: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  counter = Counter(crop.getdata())
+{
+  "status": "PASS",
+  "steps": 419,
+  "checks": 35458,
+  "run": "/private/tmp/surface-md3-v01104-browser.IHkcanHN/run-r6"
+}

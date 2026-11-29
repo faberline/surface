@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/build-r6/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/build-r6",
+  "build_sha256": "92b4c51d83d35775598282de854557ed06d2df3a332b818b1448acd41bf96be9",
+  "runner": "/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/build-r6/stock/debug/surface-e2e",
+  "runner_sha256": "588c952f1601e3cfe26c6d35e0b0d6f377635c2b90db5fcd3e24edfa1d9328ea",
+  "source": "/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface",
+  "source_commit": "851f454964026717000511489b2bc451f2026937",
+  "source_files": 725,
+  "source_manifest": "/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/source-q104-r6.sha256",
+  "source_sha256": "7c619048d378c5a54459d7e79475f314c3d34d22ee8ea6698ed54712beb7091b",
+  "source_tree": "1d41341c96ec60eb2cbc9f21f5f1e02dc287894b",
+  "web_root": "/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/build-r6/stock/web/release"
+}

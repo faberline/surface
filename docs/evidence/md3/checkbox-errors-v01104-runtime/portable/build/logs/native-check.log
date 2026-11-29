@@ -1,0 +1,10 @@
+    Checking surface v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface)
+    Checking surface-e2e v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/e2e)
+    Checking surface-app v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface-app)
+    Checking surface-wgpu v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface-wgpu)
+    Checking surface-platform v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface-platform)
+    Checking surface-material v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface-material)
+    Checking surface-material-gallery v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/examples/material-gallery)
+    Finished `dev` profile [unoptimized] target(s) in 36.87s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

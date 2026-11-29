@@ -1,0 +1,11 @@
+{
+  "source": {
+    "commit": "a53332e0bd324b787adebb672d28d0f1ee935e86",
+    "tree": "a9298be877589f960993dfcb9e2db51f16592cd9",
+    "files": 723,
+    "base_commit": "1d9632f01d74ce4cf4211d9e6611901a27f3cae0",
+    "base_tree": "ed4020c8157906ecf45ad90bf27a429648bf80ba"
+  },
+  "stock_run": "/private/tmp/surface-md3-v01102-tab-divider.5MAwn4gB/browser/run-r6",
+  "base_package_seal": "9c92caf14c1f1f0f54b5bec690eeb98d4007f6620a9eaa3be03a37bcfe7295ea"
+}

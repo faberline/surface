@@ -1,0 +1,11 @@
+{
+  "seal": "64676d2b37f1dbd0aef4ae948c5f27e782eb3600fbd0dd2d1025c46ae48f3d7d",
+  "result": {
+    "profiles": 2,
+    "independent_processes": 4,
+    "capture_poses": 8,
+    "transport_originals": 24,
+    "zero_window_samples": 12,
+    "scope": "DOM and screenshot checks; no real VoiceOver or system contrast claim"
+  }
+}

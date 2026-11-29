@@ -1,0 +1,10 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/build-r6/native/SHA256SUMS",
+  "binary_sha256": "720d7d14ae87768d5c7cd89aece29b8ce5b91330ec888dfbe3d49c631c278166",
+  "source": "/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface",
+  "source_commit": "851f454964026717000511489b2bc451f2026937",
+  "source_files": 725,
+  "source_manifest": "/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/source-q104-r6.sha256",
+  "source_sha256": "7c619048d378c5a54459d7e79475f314c3d34d22ee8ea6698ed54712beb7091b",
+  "source_tree": "1d41341c96ec60eb2cbc9f21f5f1e02dc287894b"
+}

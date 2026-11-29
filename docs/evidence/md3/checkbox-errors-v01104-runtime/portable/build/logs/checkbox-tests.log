@@ -1,0 +1,19 @@
+   Compiling surface v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface)
+   Compiling accesskit_macos v0.27.2 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/third-party/accesskit-macos)
+   Compiling accesskit_winit v0.34.2 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/third-party/accesskit-winit)
+   Compiling surface-app v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface-app)
+   Compiling surface-wgpu v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface-wgpu)
+   Compiling surface-material v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface-material)
+   Compiling surface-platform v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/crates/surface-platform)
+   Compiling surface-material-gallery v0.1.104 (/private/tmp/surface-md3-v01104-checkbox-errors.O3Xv7kQQ/surface/examples/material-gallery)
+    Finished `test` profile [unoptimized] target(s) in 18.00s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (/tmp/cargo-target/surface-surface-md3-v01104-checkbox-errors.O3Xv7kQQ-surface/build/debug/deps/surface_material_gallery-e5ee1cbadeeef510)
+
+running 2 tests
+test checkbox_demo::tests::compact_rtl_error_has_visible_help_and_a_reachable_wrapped_label ... ok
+test checkbox_demo::tests::checked_children_control_the_parent_without_changing_the_locked_row ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.03s
+
