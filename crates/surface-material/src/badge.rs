@@ -100,6 +100,7 @@ pub(crate) fn badge_headroom<M>(art_top_inset: f32) -> View<M> {
         .styled(Style::default().with_text_style(typography::LABEL_SMALL));
     View::new(Node::new(Role::Group, "").measured_group(BadgeHeadroom { art_top_inset }))
         .children([View::new(label)])
+        .without_interaction(None)
 }
 
 #[derive(Debug)]

@@ -1,8 +1,8 @@
-use surface::{Length, Node, NodeId, Rect, Role, Style};
+use surface::{Length, Node, NodeId, PaintOp, Rect, Role, Style};
 use surface_app::{Application, EditKey, Event, ImeEvent, Key, KeyPress, Modifiers, Runtime, View};
 use surface_material::{
-    shape::LayoutDirection, AdaptiveNavigationScaffoldOptions, ChoiceState, NavigationRailItem,
-    Theme, VectorIcon,
+    shape::LayoutDirection, AdaptiveNavigationScaffoldOptions, BadgeContent,
+    BadgedFlexibleNavigationBarItem, ChoiceState, NavigationRailItem, Theme, VectorIcon,
 };
 use surface_wgpu::TextSystem;
 
@@ -26,6 +26,8 @@ struct Page {
     height: f32,
     direction: LayoutDirection,
     enlarged: bool,
+    badged: bool,
+    inbox_badge: BadgeContent<'static>,
     selected: usize,
     calls: Vec<usize>,
     draft: String,
@@ -39,6 +41,8 @@ impl Default for Page {
             height: 720.,
             direction: LayoutDirection::LeftToRight,
             enlarged: false,
+            badged: false,
+            inbox_badge: BadgeContent::Count(1200),
             selected: 0,
             calls: Vec::new(),
             draft: "先走後".into(),
@@ -75,35 +79,57 @@ impl Page {
             ),
         ])
         .accessibility_scroll_pages();
-        theme.adaptive_navigation_scaffold(
-            AdaptiveNavigationScaffoldOptions {
-                id: SHELL,
-                navigation_id: NAV,
-                name: "主要導覽",
-                available_width: self.width,
-                available_height: self.height,
-                direction: self.direction,
-            },
-            page,
-            ITEMS[..count]
-                .iter()
-                .enumerate()
-                .map(|(index, id)| NavigationRailItem {
-                    id,
-                    label: if index == 4 && !self.enlarged {
-                        "設定"
-                    } else {
-                        LABELS[index]
-                    },
-                    accessible_name: if index == 4 { "個人設定" } else { "" },
-                    icon: &self.icon,
-                    state: ChoiceState {
-                        selected: self.selected == index,
-                        disabled: index == 1,
-                    },
-                    message: Message::Select(index),
+        let options = AdaptiveNavigationScaffoldOptions {
+            id: SHELL,
+            navigation_id: NAV,
+            name: "主要導覽",
+            available_width: self.width,
+            available_height: self.height,
+            direction: self.direction,
+        };
+        let items = ITEMS[..count]
+            .iter()
+            .enumerate()
+            .map(|(index, id)| NavigationRailItem {
+                id,
+                label: if index == 4 && !self.enlarged {
+                    "設定"
+                } else {
+                    LABELS[index]
+                },
+                accessible_name: if index == 4 {
+                    "個人設定"
+                } else if index == 2 && self.badged && self.inbox_badge != BadgeContent::Hidden {
+                    "收藏，1,200 則未讀"
+                } else {
+                    ""
+                },
+                icon: &self.icon,
+                state: ChoiceState {
+                    selected: self.selected == index,
+                    disabled: index == 1,
+                },
+                message: Message::Select(index),
+            })
+            .collect::<Vec<_>>();
+        if self.badged {
+            theme.adaptive_navigation_scaffold_with_badges(
+                options,
+                page,
+                items.into_iter().enumerate().map(|(index, item)| {
+                    BadgedFlexibleNavigationBarItem {
+                        item,
+                        badge: if index == 2 {
+                            self.inbox_badge
+                        } else {
+                            BadgeContent::Hidden
+                        },
+                    }
                 }),
-        )
+            )
+        } else {
+            theme.adaptive_navigation_scaffold(options, page, items)
+        }
     }
 }
 
@@ -115,6 +141,9 @@ impl Application for Page {
             Message::Select(index) => {
                 self.calls.push(index);
                 self.selected = index;
+                if self.badged && index == 2 {
+                    self.inbox_badge = BadgeContent::Hidden;
+                }
             }
             Message::Edit(value) => self.draft = value,
         }
@@ -171,33 +200,60 @@ fn arrow_down(runtime: &mut Runtime<Page>) {
         .unwrap());
 }
 
+fn has_error_badge(display: &surface::DisplayList) -> bool {
+    display.ops.iter().any(|op| match op {
+        PaintOp::Shape { color, .. } | PaintOp::Quad { color, .. } => {
+            *color == Theme::light().colors.error
+        }
+        _ => false,
+    })
+}
+
+fn error_badge_bounds(display: &surface::DisplayList) -> Rect {
+    display
+        .ops
+        .iter()
+        .find_map(|op| match op {
+            PaintOp::Shape { rect, color, .. } | PaintOp::Quad { rect, color, .. }
+                if *color == Theme::light().colors.error =>
+            {
+                Some(*rect)
+            }
+            _ => None,
+        })
+        .expect("visible badge face")
+}
+
 #[test]
 fn rejects_invalid_size_or_destination_count_without_losing_supported_breakpoints() {
-    for (width, height, count, valid) in [
-        (f32::NAN, 720., 5, false),
-        (840., f32::INFINITY, 5, false),
-        (840., 63., 5, false),
-        (840., 720., 2, false),
-        (840., 720., 6, false),
-        (279., 720., 5, false),
-        (280., 720., 5, true),
-        (599., 720., 3, true),
-        (600., 720., 5, true),
-        (839., 720., 5, true),
-        (840., 720., 5, true),
-        (1600., 720., 4, true),
-    ] {
-        assert_eq!(
-            Page {
-                width,
-                height,
-                ..Page::default()
-            }
-            .scaffold(count)
-            .is_some(),
-            valid,
-            "{width} × {height} with {count} destinations"
-        );
+    for badged in [false, true] {
+        for (width, height, count, valid) in [
+            (f32::NAN, 720., 5, false),
+            (840., f32::INFINITY, 5, false),
+            (840., 63., 5, false),
+            (840., 720., 2, false),
+            (840., 720., 6, false),
+            (279., 720., 5, false),
+            (280., 720., 5, true),
+            (599., 720., 3, true),
+            (600., 720., 5, true),
+            (839., 720., 5, true),
+            (840., 720., 5, true),
+            (1600., 720., 4, true),
+        ] {
+            assert_eq!(
+                Page {
+                    width,
+                    height,
+                    badged,
+                    ..Page::default()
+                }
+                .scaffold(count)
+                .is_some(),
+                valid,
+                "badged={badged}: {width} × {height} with {count} destinations"
+            );
+        }
     }
 }
 
@@ -308,6 +364,92 @@ fn resize_retains_distinct_current_page_and_focus_and_never_activates_on_its_own
 }
 
 #[test]
+fn badged_scaffold_keeps_owner_name_selection_focus_and_geometry_across_breakpoints() {
+    let mut fonts = TextSystem::default();
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut runtime = Runtime::new(Page {
+            badged: true,
+            selected: 2,
+            direction,
+            ..Page::default()
+        })
+        .unwrap();
+        render(&mut runtime, &mut fonts, 839., 720.);
+
+        for _ in 0..8 {
+            if runtime.focused() == Some("saved") {
+                break;
+            }
+            runtime
+                .dispatch(Event::FocusNext { reverse: false })
+                .unwrap();
+        }
+        assert_eq!(runtime.focused(), Some("saved"));
+        assert!(runtime.app().calls.is_empty());
+
+        let mut bounds_by_width = Vec::new();
+        for width in [840., 839., 599., 600., 840.] {
+            let display = runtime.render(width, 720., &mut fonts).unwrap();
+            assert_eq!(runtime.focused(), Some("saved"));
+            assert_eq!(runtime.app().selected, 2);
+            assert!(runtime.app().calls.is_empty());
+
+            let owner = rect(&runtime, "saved");
+            let badge = error_badge_bounds(&display);
+            assert!(badge.x >= owner.x && badge.y >= owner.y);
+            assert!(badge.x + badge.width <= owner.x + owner.width);
+            assert!(badge.y + badge.height <= owner.y + owner.height);
+            assert!(display
+                .ops
+                .iter()
+                .any(|op| matches!(op, PaintOp::StyledText { text, .. } if text == "999+")));
+
+            let frame = runtime.accessibility_frame().unwrap();
+            let saved_id = id(&runtime, "saved");
+            let saved = frame.node(saved_id).unwrap().node;
+            assert_eq!(saved.role(), Role::Button);
+            assert_eq!(saved.name(), "收藏，1,200 則未讀");
+            assert_eq!(saved.is_current_page(), Some(true));
+            assert_eq!(
+                frame.children(saved_id).count(),
+                0,
+                "badge has no AX child at {width} dp"
+            );
+            bounds_by_width.push((width, owner));
+        }
+
+        let frame = runtime.accessibility_frame().unwrap();
+        let focus = frame.focus_target(id(&runtime, "saved")).unwrap();
+        let enter = KeyPress::new(Key::Enter, Modifiers::default());
+        assert!(runtime
+            .accessibility_key(&focus, &enter, Event::Activate)
+            .unwrap());
+        let display = runtime.render(840., 720., &mut fonts).unwrap();
+        assert_eq!(runtime.focused(), Some("saved"));
+        assert_eq!(runtime.app().calls, [2]);
+        assert_eq!(runtime.app().selected, 2);
+        assert!(!has_error_badge(&display));
+        let frame = runtime.accessibility_frame().unwrap();
+        let saved_id = id(&runtime, "saved");
+        let saved = frame.node(saved_id).unwrap().node;
+        assert_eq!(saved.name(), "收藏");
+        assert_eq!(saved.is_current_page(), Some(true));
+        assert_eq!(frame.children(saved_id).count(), 0);
+
+        for (width, before) in bounds_by_width {
+            let display = runtime.render(width, 720., &mut fonts).unwrap();
+            assert_eq!(runtime.focused(), Some("saved"));
+            assert_eq!(rect(&runtime, "saved"), before);
+            assert!(!has_error_badge(&display));
+            let frame = runtime.accessibility_frame().unwrap();
+            let saved = frame.node(id(&runtime, "saved")).unwrap().node;
+            assert_eq!(saved.name(), "收藏");
+            assert_eq!(saved.is_current_page(), Some(true));
+        }
+    }
+}
+
+#[test]
 fn short_rtl_rail_scrolls_to_focused_destinations_without_moving_the_page() {
     let mut fonts = TextSystem::default();
     let mut runtime = Runtime::new(Page {
@@ -355,7 +497,11 @@ fn short_rtl_rail_scrolls_to_focused_destinations_without_moving_the_page() {
 #[test]
 fn resizing_during_editor_composition_keeps_the_same_focused_page_and_draft() {
     let mut fonts = TextSystem::default();
-    let mut runtime = Runtime::new(Page::default()).unwrap();
+    let mut runtime = Runtime::new(Page {
+        badged: true,
+        ..Page::default()
+    })
+    .unwrap();
     render(&mut runtime, &mut fonts, 839., 720.);
     tap(&mut runtime, EDITOR);
     runtime
@@ -371,7 +517,7 @@ fn resizing_during_editor_composition_keeps_the_same_focused_page_and_draft() {
             selection: None,
         }))
         .unwrap();
-    for width in [840., 839., 599.] {
+    for width in [840., 839., 600., 599.] {
         render(&mut runtime, &mut fonts, width, 720.);
         let editor = runtime.input_snapshot().unwrap();
         assert_eq!(editor.id, EDITOR);

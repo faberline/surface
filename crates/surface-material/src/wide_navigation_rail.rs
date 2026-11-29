@@ -609,7 +609,7 @@ impl Theme {
                 if badge_aware {
                     let art_top_inset =
                         (COLLAPSED_INDICATOR_HEIGHT - VectorIconSize::Dp24.dp()) / 2.;
-                    let headroom = badge_headroom(art_top_inset).without_interaction(None);
+                    let headroom = badge_headroom(art_top_inset);
                     let gap = space(Style::column().height(Length::Px(COLLAPSED_ICON_LABEL_GAP)));
                     // Keep the indicator a direct child so it paints the owner's focus.
                     view.children([headroom, indicator, gap, label])

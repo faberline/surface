@@ -1,14 +1,16 @@
 use surface::{Align, Length, Node, Role, Style};
 use surface_app::View;
 use surface_material::{
-    shape::LayoutDirection, typography, AdaptiveNavigationScaffoldOptions, ButtonKind, ChoiceState,
-    NavigationRailItem, TextFieldOptions, Theme,
+    shape::LayoutDirection, typography, AdaptiveNavigationScaffoldOptions, BadgeContent,
+    BadgedFlexibleNavigationBarItem, ButtonKind, ChoiceState, NavigationRailItem, TextFieldOptions,
+    Theme,
 };
 
 use crate::{flexible_navigation_bar_demo::icon, scroll_field_demo::control_row, Message};
 
 pub(crate) const SECTION: usize = 3;
 const SHOW: &str = "adaptive-navigation-demo-show";
+const SHOW_BADGES: &str = "adaptive-navigation-badges-demo-show";
 const BACK: &str = "adaptive-navigation-demo-back";
 const SCAFFOLD: &str = "adaptive-navigation-demo-scaffold";
 const NAVIGATION: &str = "adaptive-navigation-demo-bar";
@@ -30,10 +32,13 @@ const CONTENT: [[&str; 3]; 5] = [
     ["通知", "語言", "隱私"],
 ];
 const DISABLED: usize = 1;
+const UPDATES: usize = 3;
+const UNREAD_COUNT: u32 = 1234;
 
 #[derive(Clone)]
 pub enum AdaptiveNavigationDemoEvent {
     Show,
+    ShowBadges,
     Back,
     ToggleDirection,
     ToggleLargeText,
@@ -49,6 +54,8 @@ pub(crate) struct AdaptiveNavigationDemo {
     selected: usize,
     activations: usize,
     draft: String,
+    badge_mode: bool,
+    updates_acknowledged: bool,
 }
 
 impl Default for AdaptiveNavigationDemo {
@@ -61,6 +68,8 @@ impl Default for AdaptiveNavigationDemo {
             selected: 0,
             activations: 0,
             draft: String::new(),
+            badge_mode: false,
+            updates_acknowledged: false,
         }
     }
 }
@@ -90,13 +99,24 @@ impl AdaptiveNavigationDemo {
     pub(crate) fn update(&mut self, event: AdaptiveNavigationDemoEvent) {
         use AdaptiveNavigationDemoEvent::*;
         match event {
-            Show => self.visible = true,
+            Show => {
+                self.visible = true;
+                self.badge_mode = false;
+            }
+            ShowBadges => {
+                self.visible = true;
+                self.badge_mode = true;
+                self.updates_acknowledged = false;
+            }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
             Choose(index) if index < IDS.len() && index != DISABLED => {
                 self.selected = index;
                 self.activations += 1;
+                if self.badge_mode && index == UPDATES {
+                    self.updates_acknowledged = true;
+                }
             }
             Choose(_) => {}
             Edit(value) => self.draft = value,
@@ -116,6 +136,43 @@ impl AdaptiveNavigationDemo {
             .accessible_activation()
     }
 
+    pub(crate) fn show_badges_button(theme: &Theme) -> View<Message> {
+        theme
+            .button_with(
+                SHOW_BADGES,
+                "自適應導覽徽章",
+                ButtonKind::Outlined,
+                false,
+                Message::AdaptiveNavigationDemo(AdaptiveNavigationDemoEvent::ShowBadges),
+            )
+            .restore_focus_on_removal(BACK)
+            .accessible_activation()
+    }
+
+    fn badge(&self, index: usize) -> BadgeContent<'static> {
+        if !self.badge_mode {
+            return BadgeContent::Hidden;
+        }
+        match index {
+            2 => BadgeContent::Dot,
+            UPDATES if !self.updates_acknowledged => BadgeContent::Count(UNREAD_COUNT),
+            4 => BadgeContent::Label("新"),
+            _ => BadgeContent::Hidden,
+        }
+    }
+
+    fn accessible_name(&self, index: usize) -> &'static str {
+        if !self.badge_mode {
+            return LABELS[index];
+        }
+        match index {
+            2 => "收藏，有新項目",
+            UPDATES if !self.updates_acknowledged => "最新消息，1,234 則未讀",
+            4 => "設定，有新功能",
+            _ => LABELS[index],
+        }
+    }
+
     pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
         use AdaptiveNavigationDemoEvent::*;
         let event = Message::AdaptiveNavigationDemo;
@@ -127,7 +184,7 @@ impl AdaptiveNavigationDemo {
         let controls = control_row(vec![
             theme
                 .tonal_button(BACK, "返回", event(Back))
-                .restore_focus_on_removal(SHOW)
+                .restore_focus_on_removal(if self.badge_mode { SHOW_BADGES } else { SHOW })
                 .accessible_activation(),
             theme
                 .segmented_button(
@@ -210,15 +267,29 @@ impl AdaptiveNavigationDemo {
             .map(|(index, id)| NavigationRailItem {
                 id,
                 label: LABELS[index],
-                accessible_name: LABELS[index],
+                accessible_name: self.accessible_name(index),
                 icon: icon(index, self.selected == index),
                 state: ChoiceState {
                     selected: self.selected == index,
                     disabled: index == DISABLED,
                 },
                 message: event(Choose(index)),
-            });
-        let scaffold = theme.adaptive_navigation_scaffold(options, page, items);
+            })
+            .collect::<Vec<_>>();
+        let scaffold = if self.badge_mode {
+            theme.adaptive_navigation_scaffold_with_badges(
+                options,
+                page,
+                items.into_iter().enumerate().map(|(index, item)| {
+                    BadgedFlexibleNavigationBarItem {
+                        item,
+                        badge: self.badge(index),
+                    }
+                }),
+            )
+        } else {
+            theme.adaptive_navigation_scaffold(options, page, items)
+        };
         View::new(
             Node::new(Role::Window, "自適應導覽")
                 .id("adaptive-navigation-demo")
@@ -244,10 +315,27 @@ impl AdaptiveNavigationDemo {
             "selected": IDS[self.selected],
             "activations": self.activations,
             "draft": self.draft,
+            "badges_enabled": self.badge_mode,
+            "unread_count": if self.badge_mode && !self.updates_acknowledged { UNREAD_COUNT } else { 0 },
+            "accessible_names": (0..IDS.len())
+                .map(|index| self.accessible_name(index))
+                .collect::<Vec<_>>(),
+            "badge_contents": (0..IDS.len())
+                .map(|index| match self.badge(index) {
+                    BadgeContent::Hidden => "hidden",
+                    BadgeContent::Dot => "dot",
+                    BadgeContent::Label(label) => label,
+                    BadgeContent::Count(_) => "999+",
+                })
+                .collect::<Vec<_>>(),
             "palette": {
                 "bar": theme.colors.surface_container,
                 "rail": theme.colors.surface,
                 "selected": theme.colors.secondary_container,
+            },
+            "badge_palette": {
+                "error": theme.colors.error,
+                "on_error": theme.colors.on_error,
             },
         })
     }
