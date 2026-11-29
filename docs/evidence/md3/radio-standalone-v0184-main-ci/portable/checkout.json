@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T03:30:48Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T03:30:48Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/6a20ce81b0405fdedc24ff47460b94aeae29ccf9",
+  "message": "feat(material): add forced colors for radio buttons (#261)\n\nCo-authored-by: Surface Development <surface-dev@users.noreply.github.com>",
+  "node_id": "C_kwDOVhkn5doAKDZhMjBjZTgxYjA0MDVmZGVkYzI0ZmY0NzQ2MGI5NGFlYWUyOWNjZjk",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/6b457797089cc5092d23ebde2709028e436b9317",
+      "sha": "6b457797089cc5092d23ebde2709028e436b9317",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/6b457797089cc5092d23ebde2709028e436b9317"
+    }
+  ],
+  "sha": "6a20ce81b0405fdedc24ff47460b94aeae29ccf9",
+  "tree": {
+    "sha": "c0561a2c520ffaeafe04ea7c9bdabcc3613e8712",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/c0561a2c520ffaeafe04ea7c9bdabcc3613e8712"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/6a20ce81b0405fdedc24ff47460b94aeae29ccf9",
+  "verification": {
+    "payload": "tree c0561a2c520ffaeafe04ea7c9bdabcc3613e8712\nparent 6b457797089cc5092d23ebde2709028e436b9317\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795923048 +0800\ncommitter GitHub <noreply@github.com> 1795923048 +0800\n\nfeat(material): add forced colors for radio buttons (#261)\n\nCo-authored-by: Surface Development <surface-dev@users.noreply.github.com>",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrC5xoCRC1aQ7uu5UhlAAAdykQAAe2YDO4/2s3a8sWEgvktvVk\nzL6+ojdtZb/mqY6AC4+TjZyhnsRRZPqhZDDUq5V7Ix9dNHsVxu/oGj890Jwbgc+S\nwEBC7GmLMg/iyurHzMJjNoEi6MXWESeKNFLW5vJQCy4O92whLr+h5m3byPIf5tAH\nWCsiaU2cNFjNC5ODQ6kyhpHncjt9vq3usiCMqTC4ptUOz4X13NZhmlcbZ8V+7mJ1\nOaikqK3jLJ+dsouv+imwqXOTW6zOrCdRd6ce1OiZJ+gVWiN7zHvtgBP+akNldybz\niSSTvLGX1yjkqpNPgFsv1lBNEdxhSTua0ClynplQmFXOTHJFIsUsNjT3imST8PV3\n0e2TDQ/C/YXA3run1N+hU3I/chjeVR+krhcSV6qXkLbwXO1TMgjhZz9M2z5ezK/z\nche7cthcGhvyV1EIv7UvhA2dGmgnJ0mQ+iPz2eokvkN7k8BHB9/NkQ+v5YuQZjFZ\nyMGSBbwfTxTgEcMuQcKkjC3zAzgDNjjMIF7uj2eDCM0a0LDNa29a7dhatyrVbw4r\nCwLaLVqN7ERp/xIgmZugNofsHaVlX7ZrwDk2/MGETMcKlH7l9pbPIwdz2Ts+D2T9\nD7keCsAG5ggtf9ge2XF46nbdb+RZa+FRUAeRcxkGz7q19K3Z1av2GqRY9vHNwGXR\nDr3Lw5vKGK9gt1g8c6RH\n=amNz\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-29T03:30:48Z"
+  }
+}
