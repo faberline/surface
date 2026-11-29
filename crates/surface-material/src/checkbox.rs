@@ -3,8 +3,8 @@
 use surface::{Align, Color, Corners, FillContour, Insets, Length, Node, Role, Style};
 use surface::{TextAlignment, TextScaling};
 use surface_app::{
-    AnimationFrame, AnimationUpdate, CursorStyle, FrameInput, FramePress, FramePressPhase,
-    ToggleMotion, ToggleSpring, View,
+    AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, FrameInput, FramePress,
+    FramePressPhase, SystemColorPair, ToggleMotion, ToggleSpring, View,
 };
 
 use crate::{
@@ -202,6 +202,36 @@ impl Theme {
         motion: &CheckboxMotion,
         on_change: impl Fn(CheckValue) -> M,
     ) -> View<M> {
+        self.checkbox_with_system_colors(options, motion, on_change, None, None)
+    }
+
+    /// Build a checkbox with host colors for Forced Colors. The existing
+    /// builder keeps its authored appearance. A selected-item pair colors an
+    /// enabled checked or mixed box; disabled text colors disabled ink.
+    /// Error keeps the Theme error pair, and unchecked boxes keep the Theme
+    /// outline fallback. The original builder remains unchanged.
+    pub fn checkbox_with_options_and_display_contrast<M>(
+        &self,
+        options: CheckboxOptions<'_>,
+        motion: &CheckboxMotion,
+        on_change: impl Fn(CheckValue) -> M,
+        contrast: DisplayContrast,
+    ) -> View<M> {
+        let (selected_item, disabled_text) = match contrast {
+            DisplayContrast::Forced(colors) => (colors.selected_item, colors.disabled_text),
+            _ => (None, None),
+        };
+        self.checkbox_with_system_colors(options, motion, on_change, selected_item, disabled_text)
+    }
+
+    fn checkbox_with_system_colors<M>(
+        &self,
+        options: CheckboxOptions<'_>,
+        motion: &CheckboxMotion,
+        on_change: impl Fn(CheckValue) -> M,
+        selected_item: Option<SystemColorPair>,
+        disabled_text: Option<Color>,
+    ) -> View<M> {
         let name = options
             .name
             .filter(|name| !name.trim().is_empty())
@@ -242,7 +272,7 @@ impl Theme {
         typography.font_size *= scale;
         typography.line_height = typography.line_height.map(|height| height * scale);
         let label_color = if options.disabled {
-            alpha(self.colors.on_surface, DISABLED_ALPHA)
+            disabled_text.unwrap_or_else(|| alpha(self.colors.on_surface, DISABLED_ALPHA))
         } else {
             self.colors.on_surface
         };
@@ -265,8 +295,10 @@ impl Theme {
                 .shrink_to_fit_width(),
         )
         .without_interaction(None);
-        let view =
-            View::new(root).children([self.checkbox_art(options, motion.pose(options)), label]);
+        let view = View::new(root).children([
+            self.checkbox_art(options, motion.pose(options), selected_item, disabled_text),
+            label,
+        ]);
         if options.disabled {
             view
         } else {
@@ -282,8 +314,14 @@ impl Theme {
         }
     }
 
-    fn checkbox_art<M>(&self, options: CheckboxOptions<'_>, pose: CheckboxPose) -> View<M> {
-        let colors = self.checkbox_colors(options, pose);
+    fn checkbox_art<M>(
+        &self,
+        options: CheckboxOptions<'_>,
+        pose: CheckboxPose,
+        selected_item: Option<SystemColorPair>,
+        disabled_text: Option<Color>,
+    ) -> View<M> {
+        let colors = self.checkbox_colors(options, pose, selected_item, disabled_text);
         let layer = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{}-state-layer", options.id))
@@ -337,10 +375,16 @@ impl Theme {
         .without_interaction(None)
     }
 
-    fn checkbox_colors(&self, options: CheckboxOptions<'_>, pose: CheckboxPose) -> CheckboxColors {
+    fn checkbox_colors(
+        &self,
+        options: CheckboxOptions<'_>,
+        pose: CheckboxPose,
+        selected_item: Option<SystemColorPair>,
+        disabled_text: Option<Color>,
+    ) -> CheckboxColors {
         let colors = &self.colors;
         let (accent, unselected, mark, layer) = if options.disabled {
-            let dim = alpha(colors.on_surface, DISABLED_ALPHA);
+            let dim = disabled_text.unwrap_or_else(|| alpha(colors.on_surface, DISABLED_ALPHA));
             (dim, dim, colors.surface, Color::TRANSPARENT)
         } else if options.error {
             (colors.error, colors.error, colors.on_error, colors.error)
@@ -355,7 +399,12 @@ impl Theme {
             } else {
                 colors.on_surface
             };
-            (colors.primary, unselected, colors.on_primary, layer)
+            let (accent, mark) = selected_item
+                .filter(|_| options.selected())
+                .map_or((colors.primary, colors.on_primary), |pair| {
+                    (pair.background, pair.foreground)
+                });
+            (accent, unselected, mark, layer)
         };
         if options.selected() {
             CheckboxColors {

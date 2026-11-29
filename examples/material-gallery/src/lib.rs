@@ -1399,7 +1399,9 @@ impl Application for Gallery {
             return self.switch_demo.view(&t, self.dark);
         }
         if self.checkbox_demo.visible() {
-            return self.checkbox_demo.view(&t, self.dark);
+            return self
+                .checkbox_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.radio_demo.visible() {
             return self.radio_demo.view(&t, self.dark, self.display_contrast);

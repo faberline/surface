@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, FramePress, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, CheckValue, CheckboxMotion, CheckboxOptions,
     ChoiceState, Theme,
@@ -177,7 +177,12 @@ impl CheckboxDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        display_contrast: DisplayContrast,
+    ) -> View<Message> {
         use CheckboxDemoEvent::*;
         let event = Message::CheckboxDemo;
         let direction = self.direction();
@@ -212,10 +217,11 @@ impl CheckboxDemo {
             ),
         ]);
         let render = |index| {
-            theme.checkbox_with_options(
+            theme.checkbox_with_options_and_display_contrast(
                 options(index, values[index], direction, scale),
                 &self.motions[index],
                 move |value| event(Set(index, value)),
+                display_contrast,
             )
         };
         let documents = View::new(

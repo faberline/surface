@@ -2,8 +2,9 @@ use surface::{
     Color, ExtendedDisplayList, ExtendedPaintOp, Node, PaintOp, Rect, Role, Style, TextAlignment,
 };
 use surface_app::{
-    AccessibilityActivationResult, AnimationFrame, Application, Event, FrameInput, FramePress,
-    InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, View,
+    AccessibilityActivationResult, AnimationFrame, Application, DisplayContrast, Event, FrameInput,
+    FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, SystemColorPair,
+    SystemContrastColors, View,
 };
 use surface_material::{
     shape::LayoutDirection, CheckValue, CheckboxMotion, CheckboxOptions, Theme,
@@ -32,6 +33,7 @@ struct Model {
     accept: bool,
     changes: Vec<CheckValue>,
     motion: CheckboxMotion,
+    contrast: DisplayContrast,
 }
 
 impl Default for Model {
@@ -52,6 +54,7 @@ impl Default for Model {
             accept: true,
             changes: Vec::new(),
             motion: CheckboxMotion::new(),
+            contrast: DisplayContrast::Normal,
         }
     }
 }
@@ -97,8 +100,12 @@ impl Application for Model {
 
     fn view(&self) -> View<Message> {
         View::new(Node::new(Role::Window, "Settings").styled(Style::column())).children([
-            self.theme
-                .checkbox_with_options(self.options, &self.motion, Message::Change),
+            self.theme.checkbox_with_options_and_display_contrast(
+                self.options,
+                &self.motion,
+                Message::Change,
+                self.contrast,
+            ),
             View::new(Node::new(Role::Text, "").id(ERROR).text("請確認通知選項")),
             self.theme.button(
                 "author-mixed",
@@ -431,4 +438,121 @@ fn popup_free_compact_rtl_wrap_does_not_scale_the_art_or_add_a_focus_stop() {
         .dispatch(Event::FocusNext { reverse: false })
         .unwrap();
     assert_eq!(runtime.focused(), Some("author-mixed"));
+}
+
+#[test]
+fn forced_colors_pair_disabled_ink_and_error_fallback_preserve_checkbox_contract() {
+    let canvas = SystemColorPair {
+        background: Color(0, 0, 0, 255),
+        foreground: Color(255, 255, 255, 255),
+    };
+    let button = SystemColorPair {
+        background: Color(24, 24, 24, 255),
+        foreground: Color(255, 255, 255, 255),
+    };
+    let selected = SystemColorPair {
+        background: Color(0, 90, 180, 255),
+        foreground: Color(255, 255, 0, 255),
+    };
+    let disabled_ink = Color(160, 160, 160, 255);
+    let contrast = DisplayContrast::Forced(
+        SystemContrastColors::new(
+            canvas,
+            button,
+            SystemColorPair {
+                background: Color(255, 255, 0, 255),
+                foreground: Color(0, 0, 0, 255),
+            },
+        )
+        .with_selected_item(selected)
+        .with_disabled_text(disabled_ink),
+    );
+    for value in [CheckValue::Checked, CheckValue::Mixed] {
+        let mut model = Model {
+            theme: Theme::from_forced_colors(
+                (canvas.background, canvas.foreground),
+                (button.background, button.foreground),
+                true,
+            ),
+            contrast,
+            ..Model::default()
+        };
+        model.options.value = value;
+        let mut runtime = Runtime::new(model).unwrap();
+        let list = paint(&mut runtime, &mut TextSystem::default(), 0.);
+        let art = bounds(&runtime, BOX);
+        assert!(quad(&list, art, selected.background, 2.));
+        let mark = list
+            .ops()
+            .iter()
+            .find_map(|op| match op {
+                ExtendedPaintOp::FillPath(path) => Some(path),
+                _ => None,
+            })
+            .expect("selected checkbox has a mark");
+        assert_eq!(mark.color(), selected.foreground);
+        let frame = runtime.accessibility_frame().unwrap();
+        let id = runtime.dom().by_id(ID).unwrap();
+        let node = frame.node(id).unwrap().node;
+        assert_eq!(node.role(), Role::Checkbox);
+        assert_eq!(node.is_checked(), Some(true));
+        assert_eq!(node.is_mixed(), value == CheckValue::Mixed);
+        assert!(frame.activation_target(id).is_some());
+    }
+
+    let mut disabled = Model {
+        theme: Theme::from_forced_colors(
+            (canvas.background, canvas.foreground),
+            (button.background, button.foreground),
+            true,
+        ),
+        contrast,
+        ..Model::default()
+    };
+    disabled.options.value = CheckValue::Mixed;
+    disabled.options.disabled = true;
+    let mut runtime = Runtime::new(disabled).unwrap();
+    let list = paint(&mut runtime, &mut TextSystem::default(), 0.);
+    let art = bounds(&runtime, BOX);
+    assert!(quad(&list, art, disabled_ink, 2.));
+    let mark = list
+        .ops()
+        .iter()
+        .find_map(|op| match op {
+            ExtendedPaintOp::FillPath(path) => Some(path),
+            _ => None,
+        })
+        .expect("disabled mixed checkbox retains its dash");
+    assert_eq!(mark.color(), canvas.background);
+    let frame = runtime.accessibility_frame().unwrap();
+    let id = runtime.dom().by_id(ID).unwrap();
+    let node = frame.node(id).unwrap().node;
+    assert!(node.is_mixed());
+    assert!(node.is_disabled());
+    assert!(frame.activation_target(id).is_none());
+
+    let mut error = Model {
+        theme: Theme::from_forced_colors(
+            (canvas.background, canvas.foreground),
+            (button.background, button.foreground),
+            true,
+        ),
+        contrast,
+        ..Model::default()
+    };
+    error.options.value = CheckValue::Checked;
+    error.options.error = true;
+    let mut runtime = Runtime::new(error).unwrap();
+    let list = paint(&mut runtime, &mut TextSystem::default(), 0.);
+    let colors = &runtime.app().theme.colors;
+    assert!(quad(&list, bounds(&runtime, BOX), colors.error, 2.));
+    let mark = list
+        .ops()
+        .iter()
+        .find_map(|op| match op {
+            ExtendedPaintOp::FillPath(path) => Some(path),
+            _ => None,
+        })
+        .expect("error checkbox retains its checked mark");
+    assert_eq!(mark.color(), colors.on_error);
 }
