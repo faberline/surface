@@ -1,0 +1,89 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M411",
+    "M412"
+  ],
+  "fixed": {
+    "file": "material-tabs-icon-only-fixed-light.png",
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      800.0
+    ],
+    "viewport": [
+      960,
+      844
+    ],
+    "dpr": 2,
+    "icon": [
+      604.0,
+      140.0,
+      24.0,
+      24.0
+    ],
+    "primary": [
+      101,
+      85,
+      143
+    ],
+    "icon_pixels": 470,
+    "indicator": [
+      616.0,
+      174.5
+    ],
+    "focus": [
+      508.0,
+      129.5
+    ],
+    "focus_ink": [
+      98,
+      91,
+      113
+    ]
+  },
+  "scroll": {
+    "file": "material-tabs-icon-only-scroll-dark-rtl-200.png",
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      960.0
+    ],
+    "viewport": [
+      320,
+      1004
+    ],
+    "dpr": 2,
+    "icon": [
+      49.0,
+      236.0,
+      24.0,
+      24.0
+    ],
+    "primary": [
+      207,
+      189,
+      254
+    ],
+    "icon_pixels": 340,
+    "indicator": [
+      61.0,
+      270.5
+    ],
+    "focus": [
+      28.0,
+      225.5
+    ],
+    "focus_ink": [
+      203,
+      194,
+      219
+    ]
+  },
+  "errors": [
+    [],
+    []
+  ]
+}

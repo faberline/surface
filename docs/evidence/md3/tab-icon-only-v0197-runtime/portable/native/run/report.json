@@ -1,0 +1,322 @@
+{
+  "binary_sha256": "3ea4e579120f63e434bb6647ba0b11988cc882a4ef1883e215799f657bd03024",
+  "config_sha256": "5e744c0d316301bd7ecaf00bb9fb778878869adcb2f64aaa903e973060f54553",
+  "runs": {
+    "1": {
+      "compact-dark-rtl-200": {
+        "active_panel": "tabs-demo-activity-panel",
+        "captures": {
+          "activity": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-activity-panel.png",
+            "scale": 1.0,
+            "sha256": "481c061c3257d6a9d53de74b5f186a7b70f58b296caec3ca1d1dbcf8cda4a75d",
+            "width": 320
+          },
+          "initial": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-initial.png",
+            "scale": 1.0,
+            "sha256": "d87b28c76d6442000569536e4d57cf624b47d7700cdc1c17d21f027e05cc85ff",
+            "width": 320
+          }
+        },
+        "dark": true,
+        "disabled_skip_checked": true,
+        "enter_selected": "tabs-demo-activity",
+        "event_log": "logs/compact-dark-rtl-200-repeat-1.events.jsonl",
+        "focus_trace": [
+          {
+            "target": "tabs-demo-overview"
+          },
+          {
+            "target": "tabs-demo-activity"
+          }
+        ],
+        "gallery_log": "logs/compact-dark-rtl-200-repeat-1.gallery.log",
+        "pid": 89911,
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 1,
+        "rtl": true,
+        "scrollable": true,
+        "semantics": {
+          "disabled_lock": true,
+          "icon_dp": 24,
+          "label_nodes_absent": true,
+          "panel_links": [
+            "tabs-demo-overview-panel",
+            "tabs-demo-unread-panel"
+          ],
+          "primary": "\u5de5\u4f5c\u5340\u9801\u7c64",
+          "primary_names": [
+            "\u7e3d\u89bd",
+            "\u9396\u5b9a",
+            "\u6700\u65b0\u6d3b\u52d5",
+            "\u6210\u54e1\u7ba1\u7406",
+            "\u641c\u5c0b\u6b77\u53f2\u8a18\u9304"
+          ],
+          "rtl_mirror": true,
+          "secondary": "\u8a0a\u606f\u9801\u7c64",
+          "secondary_names": [
+            "\u5168\u90e8",
+            "\u79c1\u5bc6",
+            "\u5c1a\u672a\u95b1\u8b80",
+            "\u63d0\u53ca\u6211\u7684\u8a0a\u606f",
+            "\u5df2\u5c01\u5b58\u7684\u9805\u76ee"
+          ],
+          "target_height_dp": 48,
+          "visible_primary_tabs": 5
+        },
+        "text_scale": 2,
+        "viewport": [
+          320,
+          960
+        ],
+        "window_samples": {
+          "compact-dark-rtl-200-activity-panel": 0,
+          "compact-dark-rtl-200-initial": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "active_panel": "tabs-demo-activity-panel",
+        "captures": {
+          "activity": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-activity-panel.png",
+            "scale": 1.0,
+            "sha256": "2346c0c68a65f06f5486103ffe46add53c29b831b016c8629924e17947c270b7",
+            "width": 960
+          },
+          "initial": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-initial.png",
+            "scale": 1.0,
+            "sha256": "57ee8f490f1d1750d6bd36d986446b266e1911f77fe4147d0d58433ddcd57050",
+            "width": 960
+          }
+        },
+        "dark": false,
+        "disabled_skip_checked": true,
+        "enter_selected": "tabs-demo-activity",
+        "event_log": "logs/wide-light-repeat-1.events.jsonl",
+        "focus_trace": [
+          {
+            "target": "tabs-demo-overview"
+          },
+          {
+            "target": "tabs-demo-activity"
+          }
+        ],
+        "gallery_log": "logs/wide-light-repeat-1.gallery.log",
+        "pid": 89526,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 1,
+        "rtl": false,
+        "scrollable": false,
+        "semantics": {
+          "disabled_lock": true,
+          "icon_dp": 24,
+          "label_nodes_absent": true,
+          "panel_links": [
+            "tabs-demo-overview-panel",
+            "tabs-demo-unread-panel"
+          ],
+          "primary": "\u5de5\u4f5c\u5340\u9801\u7c64",
+          "primary_names": [
+            "\u7e3d\u89bd",
+            "\u9396\u5b9a",
+            "\u6700\u65b0\u6d3b\u52d5"
+          ],
+          "rtl_mirror": false,
+          "secondary": "\u8a0a\u606f\u9801\u7c64",
+          "secondary_names": [
+            "\u5168\u90e8",
+            "\u79c1\u5bc6",
+            "\u5c1a\u672a\u95b1\u8b80"
+          ],
+          "target_height_dp": 48,
+          "visible_primary_tabs": 3
+        },
+        "text_scale": 1,
+        "viewport": [
+          960,
+          800
+        ],
+        "window_samples": {
+          "ready": 0,
+          "wide-light-activity-panel": 0,
+          "wide-light-initial": 0
+        }
+      }
+    },
+    "2": {
+      "compact-dark-rtl-200": {
+        "active_panel": "tabs-demo-activity-panel",
+        "captures": {
+          "activity": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-activity-panel.png",
+            "scale": 1.0,
+            "sha256": "481c061c3257d6a9d53de74b5f186a7b70f58b296caec3ca1d1dbcf8cda4a75d",
+            "width": 320
+          },
+          "initial": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-initial.png",
+            "scale": 1.0,
+            "sha256": "d87b28c76d6442000569536e4d57cf624b47d7700cdc1c17d21f027e05cc85ff",
+            "width": 320
+          }
+        },
+        "dark": true,
+        "disabled_skip_checked": true,
+        "enter_selected": "tabs-demo-activity",
+        "event_log": "logs/compact-dark-rtl-200-repeat-2.events.jsonl",
+        "focus_trace": [
+          {
+            "target": "tabs-demo-overview"
+          },
+          {
+            "target": "tabs-demo-activity"
+          }
+        ],
+        "gallery_log": "logs/compact-dark-rtl-200-repeat-2.gallery.log",
+        "pid": 90629,
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 2,
+        "rtl": true,
+        "scrollable": true,
+        "semantics": {
+          "disabled_lock": true,
+          "icon_dp": 24,
+          "label_nodes_absent": true,
+          "panel_links": [
+            "tabs-demo-overview-panel",
+            "tabs-demo-unread-panel"
+          ],
+          "primary": "\u5de5\u4f5c\u5340\u9801\u7c64",
+          "primary_names": [
+            "\u7e3d\u89bd",
+            "\u9396\u5b9a",
+            "\u6700\u65b0\u6d3b\u52d5",
+            "\u6210\u54e1\u7ba1\u7406",
+            "\u641c\u5c0b\u6b77\u53f2\u8a18\u9304"
+          ],
+          "rtl_mirror": true,
+          "secondary": "\u8a0a\u606f\u9801\u7c64",
+          "secondary_names": [
+            "\u5168\u90e8",
+            "\u79c1\u5bc6",
+            "\u5c1a\u672a\u95b1\u8b80",
+            "\u63d0\u53ca\u6211\u7684\u8a0a\u606f",
+            "\u5df2\u5c01\u5b58\u7684\u9805\u76ee"
+          ],
+          "target_height_dp": 48,
+          "visible_primary_tabs": 5
+        },
+        "text_scale": 2,
+        "viewport": [
+          320,
+          960
+        ],
+        "window_samples": {
+          "compact-dark-rtl-200-activity-panel": 0,
+          "compact-dark-rtl-200-initial": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "active_panel": "tabs-demo-activity-panel",
+        "captures": {
+          "activity": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-activity-panel.png",
+            "scale": 1.0,
+            "sha256": "2346c0c68a65f06f5486103ffe46add53c29b831b016c8629924e17947c270b7",
+            "width": 960
+          },
+          "initial": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-initial.png",
+            "scale": 1.0,
+            "sha256": "57ee8f490f1d1750d6bd36d986446b266e1911f77fe4147d0d58433ddcd57050",
+            "width": 960
+          }
+        },
+        "dark": false,
+        "disabled_skip_checked": true,
+        "enter_selected": "tabs-demo-activity",
+        "event_log": "logs/wide-light-repeat-2.events.jsonl",
+        "focus_trace": [
+          {
+            "target": "tabs-demo-overview"
+          },
+          {
+            "target": "tabs-demo-activity"
+          }
+        ],
+        "gallery_log": "logs/wide-light-repeat-2.gallery.log",
+        "pid": 90293,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 2,
+        "rtl": false,
+        "scrollable": false,
+        "semantics": {
+          "disabled_lock": true,
+          "icon_dp": 24,
+          "label_nodes_absent": true,
+          "panel_links": [
+            "tabs-demo-overview-panel",
+            "tabs-demo-unread-panel"
+          ],
+          "primary": "\u5de5\u4f5c\u5340\u9801\u7c64",
+          "primary_names": [
+            "\u7e3d\u89bd",
+            "\u9396\u5b9a",
+            "\u6700\u65b0\u6d3b\u52d5"
+          ],
+          "rtl_mirror": false,
+          "secondary": "\u8a0a\u606f\u9801\u7c64",
+          "secondary_names": [
+            "\u5168\u90e8",
+            "\u79c1\u5bc6",
+            "\u5c1a\u672a\u95b1\u8b80"
+          ],
+          "target_height_dp": 48,
+          "visible_primary_tabs": 3
+        },
+        "text_scale": 1,
+        "viewport": [
+          960,
+          800
+        ],
+        "window_samples": {
+          "ready": 0,
+          "wide-light-activity-panel": 0,
+          "wide-light-initial": 0
+        }
+      }
+    }
+  },
+  "source_commit": "0db9dc867da16ac8c10f80d1d9651230e194d6f3",
+  "source_files": 722,
+  "source_tree": "328fe27e26b988de7350a3780492d4d090feffb7",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}

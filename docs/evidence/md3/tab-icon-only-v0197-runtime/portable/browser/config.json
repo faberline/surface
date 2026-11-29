@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0197-icon-only-tabs-integrated.owi2069r/build-r8/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0197-icon-only-tabs-integrated.owi2069r/build-r8",
+  "build_sha256": "707786d41bbfe4557a35dd76a39015194a0a7e7d59b286a61ff3378e69a6260d",
+  "runner": "/private/tmp/surface-md3-v0197-icon-only-tabs-integrated.owi2069r/build-r8/stock/debug/surface-e2e",
+  "runner_sha256": "8022b8522cc3b1eb86b6f59fae01d3cd395dffcf67affa3196a6ff202950a22c",
+  "source": "/private/tmp/surface-md3-v0197-icon-only-tabs-integrated.owi2069r/surface",
+  "source_commit": "0db9dc867da16ac8c10f80d1d9651230e194d6f3",
+  "source_files": 722,
+  "source_manifest": "/private/tmp/surface-md3-v0197-icon-only-tabs-integrated.owi2069r/source-q97-r8.sha256",
+  "source_sha256": "967e30029517696487d0bb09d05b348aeda86b96e32f37b62a1a990c2fc570dd",
+  "source_tree": "328fe27e26b988de7350a3780492d4d090feffb7",
+  "web_root": "/private/tmp/surface-md3-v0197-icon-only-tabs-integrated.owi2069r/build-r8/stock/web/release"
+}

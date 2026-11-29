@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0197-icon-only-tabs-integrated.owi2069r/build-r8/native/SHA256SUMS",
+  "binary_sha256": "3ea4e579120f63e434bb6647ba0b11988cc882a4ef1883e215799f657bd03024",
+  "source": "/private/tmp/surface-md3-v0197-icon-only-tabs-integrated.owi2069r/surface",
+  "source_commit": "0db9dc867da16ac8c10f80d1d9651230e194d6f3",
+  "source_files": 722,
+  "source_tree": "328fe27e26b988de7350a3780492d4d090feffb7"
+}

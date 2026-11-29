@@ -1,0 +1,90 @@
+{
+  "files": 155,
+  "summary": {
+    "source_files": 722,
+    "build": {
+      "workspace_check": {
+        "passed": 1672,
+        "ignored": 20,
+        "sha256": "097c4abee8213705aaac970d51d51418b6c69acb0df188902444fbb00ca1dffb"
+      },
+      "metal": {
+        "offscreen.log": {
+          "passed": 16,
+          "ignored": 0,
+          "sha256": "6fb55f5280be395c5d15d72a3ca7e9023fa852dc2ca721159c6580d07d200f7b"
+        },
+        "text-selection.log": {
+          "passed": 2,
+          "ignored": 0,
+          "sha256": "33d0ea2fea38483356ea143285375c04a44dbbe6f8cbb0fe945dd1df3d597de3"
+        }
+      },
+      "stock_files": 5,
+      "gpu_files": 23,
+      "build_logs": [
+        {
+          "name": "check.log",
+          "sha256": "097c4abee8213705aaac970d51d51418b6c69acb0df188902444fbb00ca1dffb"
+        },
+        {
+          "name": "native.log",
+          "sha256": "6829d0b4ecdc802b28bdd0ed8f28b517124214c835eeef3ab14fc6e876b93bd2"
+        },
+        {
+          "name": "web.log",
+          "sha256": "ad030532957961df10558ce87d783bb52032f3715e141dd3764e13bf31933962"
+        }
+      ]
+    },
+    "native": {
+      "runs": 4,
+      "profiles": 2,
+      "screenshots": 8,
+      "visible_windows": 0,
+      "transports": [
+        "Page.screenshot",
+        "CLI",
+        "MCP"
+      ],
+      "repeat_png_parity": "byte-identical",
+      "offline_archive": true,
+      "limits": [
+        "No browser WebGPU proof",
+        "No spoken VoiceOver proof"
+      ]
+    },
+    "browser": {
+      "material_steps": 411,
+      "checks": 34822,
+      "browser": "Chrome/158.0.8127.37",
+      "icon_only_tabs": {
+        "report_sha256": "944e4d82df9935e433f71ffa2f71e081e5fd220d5f8d80569eacd7b9366ca566",
+        "frames": {
+          "fixed": {
+            "sha256": "05c85f579598622a12f40274c795af7cfb9568023b2970efd38c48985ae1e051",
+            "icon_pixels": 470,
+            "primary": [
+              101,
+              85,
+              143
+            ]
+          },
+          "scroll": {
+            "sha256": "e6613c2c111fce548b1ba0959b645ee7fe501d9e5d9f1072e3c32f65f1eac3fd",
+            "icon_pixels": 340,
+            "primary": [
+              207,
+              189,
+              254
+            ]
+          }
+        }
+      },
+      "chrome_samples": 5137,
+      "headless_cleanup": "passed",
+      "full_suite_receipt_sha256": "6002383c67301c5dbc6f9d32d717079b91e06afb426b914a919991e6ecf03cbb"
+    },
+    "compiled_binaries_included": false
+  }
+}

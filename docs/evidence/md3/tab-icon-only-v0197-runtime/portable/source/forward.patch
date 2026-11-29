@@ -1,0 +1,923 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 899bd4ec46e336b29ed061815eb1894556097b06..99fd62d3646227428ff754b564ae0cf1a310f6e7 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.96"
++version = "0.1.97"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index f1cbb134d374f40f1e256785195521a3b1d2425d..de2e1629770e63115657b48601be9660726c4cb6 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.96"
++version = "0.1.97"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/tab_bar.rs b/crates/surface-material/src/tab_bar.rs
+index 1bbffe8365e90092c397decbb2157ec60d00a008..3a9735e354f06ec3766ef03167c48a6d16fe11bf 100644
+--- a/crates/surface-material/src/tab_bar.rs
++++ b/crates/surface-material/src/tab_bar.rs
+@@ -84,6 +84,34 @@ pub struct TabItem<'a, M> {
+     pub on_select: M,
+ }
+ 
++impl<'a, M> TabItem<'a, M> {
++    /// Build an icon-only tab with a localized accessible name.
++    ///
++    /// Use a simple, recognizable icon. The visible label is empty by design;
++    /// the name is still announced as the tab's accessible name.
++    pub fn icon_only(
++        id: &'a str,
++        name: &'a str,
++        icon: &VectorIcon,
++        panel_id: &'a str,
++        on_select: M,
++    ) -> Self {
++        Self {
++            id,
++            label: "",
++            name: Some(name),
++            icon: Some(icon.clone()),
++            disabled: false,
++            panel_id,
++            on_select,
++        }
++    }
++
++    fn is_icon_only(&self) -> bool {
++        self.label.is_empty() && self.name.is_some() && self.icon.is_some()
++    }
++}
++
+ /// One tab with an optional decorative status badge.
+ ///
+ /// Put the badge meaning in `item.name` once when it should be announced.
+@@ -221,8 +249,10 @@ impl Theme {
+         if !scrollable && fixed_width < MIN_TARGET {
+             return None;
+         }
+-        let has_icon = items.iter().any(|(item, _)| item.icon.is_some());
+-        let strip_height = if has_icon && options.kind == TabBarKind::Primary {
++        let has_labeled_icon = items
++            .iter()
++            .any(|(item, _)| item.icon.is_some() && !item.label.is_empty());
++        let strip_height = if has_labeled_icon && options.kind == TabBarKind::Primary {
+             64.
+         } else {
+             MIN_TARGET
+@@ -431,25 +461,29 @@ fn tab_content<M>(
+     ink: Color,
+     badge: Option<BadgeContent<'_>>,
+ ) -> View<M> {
+-    let scale = if options.text_scale > 0. && (options.text_scale * 20.).is_finite() {
+-        options.text_scale
+-    } else {
+-        1.
+-    };
+-    let mut typography = typography::TITLE_SMALL;
+-    typography.font_size *= scale;
+-    typography.line_height = typography.line_height.map(|height| height * scale);
+-    typography.letter_spacing *= scale;
+-    let label = View::new(
+-        Node::new(Role::Text, "")
+-            .id(member(item.id, "label"))
+-            .text(item.label)
+-            .text_alignment(TextAlignment::Center)
+-            .styled(Style::column().with_text_style(typography).foreground(ink))
+-            .text_scaling(TextScaling::Fixed)
+-            .shrink_to_fit_width(),
+-    );
+-    let has_primary_icon = options.kind == TabBarKind::Primary && item.icon.is_some();
++    let icon_only = item.is_icon_only();
++    let label = (!icon_only).then(|| {
++        let scale = if options.text_scale > 0. && (options.text_scale * 20.).is_finite() {
++            options.text_scale
++        } else {
++            1.
++        };
++        let mut typography = typography::TITLE_SMALL;
++        typography.font_size *= scale;
++        typography.line_height = typography.line_height.map(|height| height * scale);
++        typography.letter_spacing *= scale;
++        View::new(
++            Node::new(Role::Text, "")
++                .id(member(item.id, "label"))
++                .text(item.label)
++                .text_alignment(TextAlignment::Center)
++                .styled(Style::column().with_text_style(typography).foreground(ink))
++                .text_scaling(TextScaling::Fixed)
++                .shrink_to_fit_width(),
++        )
++    });
++    let stacked = icon_only || options.kind == TabBarKind::Primary;
++    let badge_on_icon = stacked && item.icon.is_some();
+     let mut icon = item.icon.as_ref().map(|icon| {
+         View::new(
+             Node::new(Role::Group, "")
+@@ -469,7 +503,7 @@ fn tab_content<M>(
+     let badge_label = badge
+         .filter(|content| *content != BadgeContent::Hidden)
+         .and_then(BadgeContent::label);
+-    let inline_badge = (!has_primary_icon)
++    let inline_badge = (!badge_on_icon)
+         .then(|| {
+             badge
+                 .filter(|content| *content != BadgeContent::Hidden)
+@@ -480,7 +514,7 @@ fn tab_content<M>(
+                 })
+         })
+         .flatten();
+-    if has_primary_icon {
++    if badge_on_icon {
+         if let Some(content) = badge.filter(|content| *content != BadgeContent::Hidden) {
+             icon = icon.map(|icon| {
+                 theme.tab_icon_badged_anchor(
+@@ -504,8 +538,10 @@ fn tab_content<M>(
+             children.push(icon);
+             children.push(spacer_width(8.));
+         }
+-        children.push(label);
+-        children.push(spacer_width(4.));
++        if let Some(label) = label {
++            children.push(label);
++            children.push(spacer_width(4.));
++        }
+         children.push(badge);
+         let node = Node::new(Role::Group, "")
+             .id(member(item.id, "content"))
+@@ -515,24 +551,26 @@ fn tab_content<M>(
+             .children(children)
+             .without_interaction(None);
+     }
+-    let mut style = match options.kind {
+-        TabBarKind::Primary => Style::column().gap(if badge.is_some() && has_primary_icon {
++    let mut style = if stacked {
++        Style::column().gap(if badge.is_some() && badge_on_icon {
+             6.
+         } else {
+             4.
+-        }),
+-        TabBarKind::Secondary => Style::row().gap(8.),
++        })
++    } else {
++        Style::row().gap(8.)
+     };
+     style.max_width = Length::Percent(1.);
+     let node = Node::new(Role::Group, "")
+         .id(member(item.id, "content"))
+         .styled(style.align(Align::Center).justify(Align::Center))
+         .shrink_to_fit_width();
+-    let headroom = (badge.is_some() && has_primary_icon)
++    let headroom = (badge.is_some() && badge_on_icon)
+         .then(|| badge_headroom_with_minimum::<M>(0., 2.))
+         .into_iter();
++    let children = headroom.chain(icon).chain(label);
+     View::new(logical_node(node, options.direction))
+-        .children(headroom.chain(icon).chain([label]))
++        .children(children)
+         .without_interaction(None)
+ }
+ 
+@@ -563,7 +601,10 @@ fn valid_items<M>(options: TabBarOptions<'_>, items: &[(&TabItem<'_, M>, bool)])
+     items.iter().all(|(item, reserve_badge_id)| {
+         !item.id.trim().is_empty()
+             && !item.panel_id.trim().is_empty()
+-            && !item.label.trim().is_empty()
++            && ((!item.label.trim().is_empty())
++                || (item.label.is_empty()
++                    && item.name.is_some_and(|name| !name.trim().is_empty())
++                    && item.icon.is_some()))
+             && keys.insert(item.id.to_owned())
+             && keys.insert(item.panel_id.to_owned())
+             && ["content", "label", "focus-ring"]
+diff --git a/crates/surface-material/tests/tab_bar.rs b/crates/surface-material/tests/tab_bar.rs
+index 3dba116662ab27bbdcd7fac691b6f15af8ebec60..d8d15804df186129a8a98f285315607bdfb58c14 100644
+--- a/crates/surface-material/tests/tab_bar.rs
++++ b/crates/surface-material/tests/tab_bar.rs
+@@ -535,6 +535,148 @@ fn fixed_geometry_paint_and_focus_are_distinct_for_both_kinds() {
+     }
+ }
+ 
++struct IconOnlyFixture {
++    motion: TabBarMotion,
++    kind: TabBarKind,
++    badge: Option<BadgeContent<'static>>,
++}
++
++impl Application for IconOnlyFixture {
++    type Message = Message;
++
++    fn update(&mut self, _: Message) {}
++
++    fn view(&self) -> View<Message> {
++        let theme = Theme::light();
++        let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
++        let item = TabItem::icon_only(
++            "icon-tab",
++            "首頁",
++            &icon,
++            "icon-panel",
++            Message::Select("inbox"),
++        );
++        let options = TabBarOptions {
++            id: "icon-tabs",
++            name: "Sections",
++            kind: self.kind,
++            layout: TabBarLayout::Fixed,
++            direction: LayoutDirection::LeftToRight,
++            available_width: 96.,
++            text_scale: 1.,
++            selected: Some("icon-tab"),
++            activation: TabActivation::Manual,
++        };
++        if let Some(badge) = self.badge {
++            theme.tab_bar_with_badges(
++                options,
++                [BadgedTabItem { item, badge }],
++                &self.motion,
++                Message::Drag,
++            )
++        } else {
++            theme.tab_bar(options, [item], &self.motion, Message::Drag)
++        }
++        .unwrap()
++    }
++}
++
++#[test]
++fn named_icon_only_tab_uses_one_tab_node_and_a_48_dp_strip() {
++    let mut runtime = Runtime::new(IconOnlyFixture {
++        motion: TabBarMotion::default(),
++        kind: TabBarKind::Primary,
++        badge: None,
++    })
++    .unwrap();
++    runtime.render(120., 80., &mut Metrics).unwrap();
++
++    assert_eq!(node(&runtime, "icon-tab").role(), Role::Tab);
++    assert_eq!(node(&runtime, "icon-tab").name(), "首頁");
++    assert_eq!(node(&runtime, "icon-tab").is_selected(), Some(true));
++    assert_eq!(bounds(&runtime, "icon-tabs-strip").height, 48.);
++    assert_eq!(bounds(&runtime, "icon-tab").height, 48.);
++    assert_eq!(bounds(&runtime, "icon-tab-icon").width, 24.);
++    assert!(runtime.dom().by_id("icon-tab-label").is_none());
++}
++
++#[test]
++fn secondary_icon_only_badge_keeps_the_icon_target_and_one_accessible_name() {
++    let mut runtime = Runtime::new(IconOnlyFixture {
++        motion: TabBarMotion::default(),
++        kind: TabBarKind::Secondary,
++        badge: Some(BadgeContent::Dot),
++    })
++    .unwrap();
++    runtime.render(120., 80., &mut Metrics).unwrap();
++
++    let icon = bounds(&runtime, "icon-tab-icon");
++    let badge = bounds(&runtime, "icon-tab-badge");
++    assert_eq!((icon.width, icon.height), (24., 24.));
++    assert_eq!((badge.width, badge.height), (6., 6.));
++    assert!(badge.x >= icon.x + icon.width / 2.);
++    assert_eq!(node(&runtime, "icon-tab").name(), "首頁");
++    assert!(runtime.dom().by_id("icon-tab-label").is_none());
++    let id = runtime.dom().by_id("icon-tab-badge").unwrap();
++    assert!(runtime.accessibility_frame().unwrap().node(id).is_none());
++}
++
++#[test]
++fn icon_only_validation_requires_its_name_and_icon_and_keeps_duplicate_ids_blocked() {
++    let theme = Theme::light();
++    let motion = TabBarMotion::default();
++    let options = TabBarOptions {
++        id: "validation-tabs",
++        name: "Sections",
++        kind: TabBarKind::Primary,
++        layout: TabBarLayout::Fixed,
++        direction: LayoutDirection::LeftToRight,
++        available_width: 144.,
++        text_scale: 1.,
++        selected: Some("one"),
++        activation: TabActivation::Manual,
++    };
++    let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
++    for name in ["", "   "] {
++        let item = TabItem {
++            id: "one",
++            label: "",
++            name: Some(name),
++            icon: Some(icon.clone()),
++            disabled: false,
++            panel_id: "panel-one",
++            on_select: Message::Select("inbox"),
++        };
++        assert!(theme
++            .tab_bar(options, [item], &motion, Message::Drag)
++            .is_none());
++    }
++    let missing_icon = TabItem {
++        id: "one",
++        label: "",
++        name: Some("Home"),
++        icon: None,
++        disabled: false,
++        panel_id: "panel-one",
++        on_select: Message::Select("inbox"),
++    };
++    assert!(theme
++        .tab_bar(options, [missing_icon], &motion, Message::Drag)
++        .is_none());
++
++    let one = TabItem::icon_only("one", "Home", &icon, "panel-one", Message::Select("inbox"));
++    let duplicate = TabItem::icon_only(
++        "one",
++        "Search",
++        &icon,
++        "panel-two",
++        Message::Select("archive"),
++    );
++    assert!(theme
++        .tab_bar(options, [one, duplicate], &motion, Message::Drag)
++        .is_none());
++}
++
+ #[test]
+ fn manual_and_automatic_selection_keep_one_tab_stop_and_the_active_panel() {
+     for activation in [TabActivation::Manual, TabActivation::Automatic] {
+diff --git a/docs/material.md b/docs/material.md
+index 4665f709a04b746d9d6aa9671d120c1d91bef350..a31efa4629fb13dc14d0b3e56c9d450c91704d96 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -2356,6 +2356,15 @@ Call `advance` and return its frame update before drawing. Call
+ `observe_interaction` from the app's press-detail frame hook so labels
+ and icons use the current hover, focus and press colors.
+ 
++Use `TabItem::icon_only(id, name, icon, panel_id, on_select)` for a tab with
++no visible label. Give it a short localized `name`; assistive technology
++announces that name. Use caution: an icon may not clearly communicate its
++meaning alone. The catalog asks for simple, recognizable icons. The tab uses
++a 48 dp minimum target. The catalog lists 24 dp icon artwork, 48 dp label-only
++tabs, and 64 dp icon-and-label tabs. Its 48 dp icon-only target is an
++implementation inference from the minimum target, not a separately listed
++catalog size.
++
+ Use `Theme::tab_bar_with_display_contrast` to pass the host's current
+ `DisplayContrast`. Use `Theme::tab_bar_with_badges_and_display_contrast`
+ with badged items. In Forced Colors, an available system disabled text
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index e24fd5278e1106f5df982b6bab91b443fda565ca..c015f29dd9c38f3f7737fa51863cb34053cf6b5a 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -206,7 +206,7 @@ pub const STEPS: &[&str] = &[
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
+-    "M407", "M408", "M409", "M410",
++    "M407", "M408", "M409", "M410", "M411", "M412",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -371,7 +371,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_tabs::run_page_swipe(env, chrome, &url).await?;
+     material_badge::run_short_labels(env, chrome, &url).await?;
+     material_tabs::run_system_colors(env, chrome, &url).await?;
+-    material_carousel::run_hero_controls(env, chrome, &url).await
++    material_carousel::run_hero_controls(env, chrome, &url).await?;
++    material_tabs::run_icon_only(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -663,6 +664,7 @@ mod tests {
+                 super::material_badge::SHORT_LABEL_STEPS.as_slice(),
+                 super::material_tabs::SYSTEM_COLOR_STEPS.as_slice(),
+                 super::material_carousel::HERO_CONTROL_STEPS.as_slice(),
++                super::material_tabs::ICON_ONLY_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_tabs.rs b/e2e/src/material_tabs.rs
+index 8de5b70c59c6315c61e0ee46cfe170da5abcf59a..4902924321b783b31e76163b8e7282217a603ad6 100644
+--- a/e2e/src/material_tabs.rs
++++ b/e2e/src/material_tabs.rs
+@@ -15,6 +15,7 @@ use crate::check::step;
+ use crate::{check, check_eq, Env};
+ 
+ const SHOW: &str = "tabs-demo-show";
++const SHOW_ICONS: &str = "tabs-demo-icons-show";
+ const BACK: &str = "tabs-demo-back";
+ const THEME: &str = "tabs-demo-theme";
+ const RTL: &str = "tabs-demo-rtl";
+@@ -1103,6 +1104,7 @@ pub(super) async fn run_page_swipe(env: &Env, chrome: &Chrome, url: &str) -> Res
+ }
+ 
+ pub(super) const SYSTEM_COLOR_STEPS: [&str; 2] = ["M407", "M408"];
++pub(super) const ICON_ONLY_STEPS: [&str; 2] = ["M411", "M412"];
+ 
+ fn system_rgb(color: &Value) -> Result<Rgb> {
+     let [r, g, b, alpha]: [u8; 4] = serde_json::from_value(color.clone())?;
+@@ -1242,3 +1244,161 @@ pub(super) async fn run_system_colors(env: &Env, chrome: &Chrome, url: &str) ->
+     )?;
+     Ok(())
+ }
++
++async fn open_icon_tabs(tab: &Tab, url: &str) -> Result<()> {
++    tab.goto(url).await?;
++    crate::smoke::ready(tab, "gallery").await?;
++    super::material_badge::reveal(tab, SHOW_ICONS).await?;
++    activate(tab, SHOW_ICONS).await?;
++    until(tab, "s.tabs_demo.visible && s.tabs_demo.icon_only").await
++}
++
++async fn icon_only_paint(env: &Env, tab: &Tab, id: &str, profile: &str) -> Result<Value> {
++    let model = demo(tab).await?;
++    let icon = bounds(tab, &part(id, "icon")).await?;
++    let tab_face = bounds(tab, id).await?;
++    let mark = indicator(tab, 0).await?;
++    check!(
++        near(icon[2], 24.) && near(icon[3], 24.),
++        "the vector icon stays 24 dp"
++    );
++    check!(
++        near(tab_face[3], 48.),
++        "the icon-only target stays 48 dp tall"
++    );
++    check!(
++        near(mark[2], 24.) && near(mark[3], 3.),
++        "the Primary indicator follows the icon"
++    );
++    let label = part(id, "label");
++    let has_label = tab
++        .eval(&format!(
++            "JSON.parse(window.gallery.export_dom()).dom.nodes.some(n => n.stable_id === {})",
++            crate::browser::js(&label),
++        ))
++        .await?;
++    check_eq!(has_label, false, "the tab has no visible label node");
++    let image = picture(env, tab, profile).await?;
++    let primary = ink(&model, "primary")?;
++    let icon_pixels = image
++        .colors(icon)?
++        .get(&primary)
++        .copied()
++        .unwrap_or_default();
++    check!(
++        icon_pixels > 20,
++        "the selected icon uses Primary ink in the original PNG"
++    );
++    let indicator_at = [middle(mark), mark[1] + 1.5];
++    check_eq!(
++        image.sample(indicator_at[0], indicator_at[1])?,
++        primary,
++        "the indicator paints Primary ink"
++    );
++    let ring = bounds(tab, &part(id, "focus-ring")).await?;
++    let focus_at = [ring[0] + 12., ring[1] + 1.5];
++    let focus = ink(&model, "secondary")?;
++    check_eq!(
++        image.sample(focus_at[0], focus_at[1])?,
++        focus,
++        "the keyboard focus ring paints Secondary ink"
++    );
++    Ok(json!({
++        "file":format!("material-tabs-{profile}.png"),"canvas":tab.canvas_box().await?,
++        "viewport":[tab.eval("innerWidth").await?,tab.eval("innerHeight").await?],
++        "dpr":tab.eval("devicePixelRatio").await?,"icon":icon,"primary":primary,
++        "icon_pixels":icon_pixels,"indicator":indicator_at,"focus":focus_at,"focus_ink":focus,
++    }))
++}
++
++pub(super) async fn run_icon_only(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let light = chrome.page(960, 1844, 2.).await?;
++    open_icon_tabs(&light, url).await?;
++    resize(&light, 960, 800).await?;
++    reduced_motion(&light, true).await?;
++    step(
++        ICON_ONLY_STEPS[0],
++        "icon-only fixed Tabs paint recognizable icons with named linked panels",
++    );
++    select_state(&light, OVERVIEW, 0).await?;
++    panel_links(&light, [OVERVIEW, UNREAD]).await?;
++    for id in [PRIMARY, SECONDARY] {
++        check!(
++            near(bounds(&light, &part(id, "strip")).await?[3], 48.),
++            "both fixed variants use the 48 dp target"
++        );
++    }
++    focus_projected(&light, OVERVIEW).await?;
++    light.press("ArrowRight").await?;
++    focused(&light, ACTIVITY).await?;
++    select_state(&light, OVERVIEW, 0).await?;
++    light.press("Enter").await?;
++    select_state(&light, ACTIVITY, 1).await?;
++    focused(&light, ACTIVITY).await?;
++    panel_links(&light, [ACTIVITY, UNREAD]).await?;
++    let fixed = icon_only_paint(env, &light, ACTIVITY, "icon-only-fixed-light").await?;
++    super::click(&light, OVERVIEW).await?;
++    select_state(&light, OVERVIEW, 2).await?;
++    activate(&light, BACK).await?;
++    focused(&light, SHOW_ICONS).await?;
++
++    let dark = chrome.page(960, 1844, 2.).await?;
++    open_icon_tabs(&dark, url).await?;
++    activate(&dark, THEME).await?;
++    until(&dark, "s.dark").await?;
++    activate(&dark, RTL).await?;
++    activate(&dark, LARGE).await?;
++    activate(&dark, SCROLLABLE).await?;
++    until(
++        &dark,
++        "s.tabs_demo.rtl && s.tabs_demo.text_scale === 2 && s.tabs_demo.scrollable",
++    )
++    .await?;
++    resize(&dark, 320, 960).await?;
++    reduced_motion(&dark, true).await?;
++    step(
++        ICON_ONLY_STEPS[1],
++        "icon-only scrollable Tabs mirror and reveal focus at 320 dp and 200% text",
++    );
++    // After resizing, the selected tab can be clipped until keyboard entry
++    // scrolls it into view. Start from the adjacent real control.
++    focus_projected(&dark, AUTOMATIC).await?;
++    dark.press("Tab").await?;
++    focused(&dark, OVERVIEW).await?;
++    let viewport = bounds(&dark, &part(PRIMARY, "scroll")).await?;
++    let entry = bounds(&dark, OVERVIEW).await?;
++    check!(
++        entry[0] >= viewport[0] - 1. && right(entry) <= right(viewport) + 1.,
++        "Tab reveals the selected entry after resizing"
++    );
++    dark.press("ArrowLeft").await?;
++    focused(&dark, ACTIVITY).await?;
++    dark.press("End").await?;
++    focused(&dark, HISTORY).await?;
++    select_state(&dark, OVERVIEW, 0).await?;
++    dark.press("Enter").await?;
++    select_state(&dark, HISTORY, 1).await?;
++    focused(&dark, HISTORY).await?;
++    let end = bounds(&dark, HISTORY).await?;
++    check!(
++        end[0] >= viewport[0] - 1. && right(end) <= right(viewport) + 1.,
++        "the logical last tab is fully revealed"
++    );
++    let tree = ax_tree(&dark).await?;
++    let history = ax(&tree, "tab", "搜尋歷史記錄")?;
++    check_eq!(
++        ax_property(history, "selected"),
++        Some(&json!(true)),
++        "the icon-only tab is selected in Chrome AX"
++    );
++    ax(&tree, "tabpanel", "搜尋歷史記錄")?;
++    let scroll = icon_only_paint(env, &dark, HISTORY, "icon-only-scroll-dark-rtl-200").await?;
++    let errors = [light.errors(), dark.errors()];
++    check!(
++        errors.iter().all(|log| log.is_empty()),
++        "no icon-only Tab page errors"
++    );
++    env.write_json("browser-material-tab-icon-only.json", &json!({
++        "browser":chrome.version,"steps":ICON_ONLY_STEPS,"fixed":fixed,"scroll":scroll,"errors":errors,
++    }))
++}
+diff --git a/examples/material-gallery/src/icon_button_demo.rs b/examples/material-gallery/src/icon_button_demo.rs
+index 40d99d5f53fe13cfff650b4c3f48c4d15d9b07e2..08345b25c8f69486ffea6922406df9319a22a95e 100644
+--- a/examples/material-gallery/src/icon_button_demo.rs
++++ b/examples/material-gallery/src/icon_button_demo.rs
+@@ -463,7 +463,7 @@ fn star_outline() -> &'static VectorIcon {
+     })
+ }
+ 
+-fn lock() -> &'static VectorIcon {
++pub(crate) fn lock() -> &'static VectorIcon {
+     static ICON: OnceLock<VectorIcon> = OnceLock::new();
+     ICON.get_or_init(|| {
+         let outline = [
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index 61ba324c56bdc005075d84da541d5177f9fc030d..d3565080d4168876a77306b0fabb8df9c235dd8e 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -1605,6 +1605,7 @@ impl Application for Gallery {
+                             MultilineTextFieldDemo::show_button(&t),
+                             TextFieldPlaceholderDemo::show_button(&t),
+                             TabsDemo::show_swipe_button(&t),
++                            TabsDemo::show_icons_button(&t),
+                         ],
+                     ),
+                 );
+diff --git a/examples/material-gallery/src/tabs_demo.rs b/examples/material-gallery/src/tabs_demo.rs
+index c271cf74d381ef40d474cbaf0a089139e0983ad8..8ef6d030c87273998ecc2aa27b983b50b4876223 100644
+--- a/examples/material-gallery/src/tabs_demo.rs
++++ b/examples/material-gallery/src/tabs_demo.rs
+@@ -1,3 +1,4 @@
++use std::sync::OnceLock;
+ use surface::{Align, Length, Node, Role, Style};
+ use surface_app::{
+     AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, Queue, ScrollTarget,
+@@ -9,12 +10,13 @@ use surface_material::{
+     TabBarOptions, TabItem, TabPageSwipe, TabPageSwipeInput, TabPanelEntry, Theme, VectorIcon,
+ };
+ 
+-use crate::{scroll_field_demo::control_row, Message};
++use crate::{icon_button_demo::lock, rail_icons, scroll_field_demo::control_row, Message};
+ 
+ pub(crate) const SECTION: usize = 0;
+ const SHOW: &str = "tabs-demo-show";
+ const SHOW_BADGES: &str = "tabs-demo-badges-show";
+ const SHOW_SWIPE: &str = "tabs-demo-swipe-show";
++const SHOW_ICONS: &str = "tabs-demo-icons-show";
+ const BADGED_TABS: [usize; 2] = [2, 0];
+ const BACK: &str = "tabs-demo-back";
+ const PAGE_VIEWPORT: &str = "tabs-demo-preview";
+@@ -80,6 +82,7 @@ pub enum TabsDemoEvent {
+     Show,
+     ShowBadges,
+     ShowSwipe,
++    ShowIcons,
+     Back,
+     ToggleDirection,
+     ToggleLargeText,
+@@ -108,6 +111,7 @@ pub(crate) struct TabsDemo {
+     visible: bool,
+     badged: bool,
+     swipeable: bool,
++    icon_only: bool,
+     badge_pending: [bool; 2],
+     rtl: bool,
+     large_text: bool,
+@@ -131,6 +135,7 @@ impl Default for TabsDemo {
+             visible: false,
+             badged: false,
+             swipeable: false,
++            icon_only: false,
+             badge_pending: [false; 2],
+             rtl: false,
+             large_text: false,
+@@ -199,12 +204,13 @@ impl TabsDemo {
+     pub(crate) fn update(&mut self, event: TabsDemoEvent, queue: Option<&Queue<Message>>) {
+         use TabsDemoEvent::*;
+         match event {
+-            Show | ShowBadges | ShowSwipe => {
++            Show | ShowBadges | ShowSwipe | ShowIcons => {
+                 self.visible = true;
+                 self.badged = matches!(event, ShowBadges);
+                 self.swipeable = matches!(event, ShowSwipe);
++                self.icon_only = matches!(event, ShowIcons);
+                 self.badge_pending = [self.badged; 2];
+-                if self.swipeable {
++                if self.swipeable || self.icon_only {
+                     self.scrollable = false;
+                     self.selected = [0, 2];
+                     self.requests = [0, 0];
+@@ -368,6 +374,10 @@ impl TabsDemo {
+         Self::launch_button(theme, SHOW_SWIPE, "滑動頁籤", TabsDemoEvent::ShowSwipe)
+     }
+ 
++    pub(crate) fn show_icons_button(theme: &Theme) -> View<Message> {
++        Self::launch_button(theme, SHOW_ICONS, "圖示頁籤", TabsDemoEvent::ShowIcons)
++    }
++
+     fn launch_button(theme: &Theme, id: &str, label: &str, event: TabsDemoEvent) -> View<Message> {
+         theme
+             .button_with(
+@@ -407,6 +417,8 @@ impl TabsDemo {
+                 .tonal_button(BACK, "返回", event(Back))
+                 .restore_focus_on_removal(if self.swipeable {
+                     SHOW_SWIPE
++                } else if self.icon_only {
++                    SHOW_ICONS
+                 } else if self.badged {
+                     SHOW_BADGES
+                 } else {
+@@ -477,18 +489,33 @@ impl TabsDemo {
+         let on_input = move |input| Message::TabsDemo(TabsDemoEvent::Input { list, input });
+         let items = (0..self.count()).map(|index| {
+             let (badge, name) = self.badge(list, index);
+-            BadgedTabItem {
+-                item: TabItem {
+-                    id: TAB_IDS[list][index],
+-                    label: LABELS[list][index],
++            let id = TAB_IDS[list][index];
++            let label = LABELS[list][index];
++            let panel_id = PANEL_IDS[list][index];
++            let on_select = Message::TabsDemo(TabsDemoEvent::Select { list, index });
++            let item = if self.icon_only {
++                TabItem {
++                    disabled: index == LOCKED,
++                    ..TabItem::icon_only(
++                        id,
++                        label,
++                        self.destination_icon(list, index),
++                        panel_id,
++                        on_select,
++                    )
++                }
++            } else {
++                TabItem {
++                    id,
++                    label,
+                     name,
+                     icon: (index == 2 || index == 3).then(|| self.icon.clone()),
+                     disabled: index == LOCKED,
+-                    panel_id: PANEL_IDS[list][index],
+-                    on_select: Message::TabsDemo(TabsDemoEvent::Select { list, index }),
+-                },
+-                badge,
+-            }
++                    panel_id,
++                    on_select,
++                }
++            };
++            BadgedTabItem { item, badge }
+         });
+         if self.badged {
+             theme.tab_bar_with_badges_and_display_contrast(
+@@ -506,6 +533,23 @@ impl TabsDemo {
+         .expect("the Gallery uses unique tab and panel IDs")
+     }
+ 
++    fn destination_icon(&self, list: usize, index: usize) -> &VectorIcon {
++        use rail_icons::Destination;
++
++        match (list, index) {
++            (_, LOCKED) => lock(),
++            (0, 0) => Destination::Home.icon(),
++            (0, 2) => &self.icon,
++            (0, 3) => people_icon(),
++            (0, 4) => rail_icons::search(),
++            (1, 0) => list_icon(),
++            (1, 2) => Destination::Inbox.icon(),
++            (1, 3) => mention_icon(),
++            (1, 4) => Destination::Archive.icon(),
++            _ => unreachable!("known Gallery tab"),
++        }
++    }
++
+     fn badge(&self, list: usize, index: usize) -> (BadgeContent<'static>, Option<&'static str>) {
+         if !self.badge_pending[list] || BADGED_TABS[list] != index {
+             return (BadgeContent::Hidden, None);
+@@ -607,6 +651,7 @@ impl TabsDemo {
+             "visible": self.visible,
+             "badged": self.badged,
+             "swipeable": self.swipeable,
++            "icon_only": self.icon_only,
+             "swipe_previews": self.swipes.each_ref().map(TabPageSwipe::preview_tab),
+             "swipe_offsets": self.swipes.each_ref().map(TabPageSwipe::offset),
+             "badge_pending": self.badge_pending,
+@@ -635,3 +680,50 @@ impl TabsDemo {
+         })
+     }
+ }
++
++fn people_icon() -> &'static VectorIcon {
++    static PEOPLE: OnceLock<VectorIcon> = OnceLock::new();
++    PEOPLE.get_or_init(|| {
++        let head = [
++            [10., 3.],
++            [14., 3.],
++            [17., 6.],
++            [17., 9.],
++            [14., 12.],
++            [10., 12.],
++            [7., 9.],
++            [7., 6.],
++        ];
++        let body = [
++            [9., 14.],
++            [15., 14.],
++            [20., 18.],
++            [20., 21.],
++            [4., 21.],
++            [4., 18.],
++        ];
++        VectorIcon::from_contours(
++            [head.as_slice(), body.as_slice()].map(|part| part.iter().copied()),
++        )
++        .expect("valid people icon")
++    })
++}
++
++fn list_icon() -> &'static VectorIcon {
++    static LIST: OnceLock<VectorIcon> = OnceLock::new();
++    LIST.get_or_init(|| {
++        VectorIcon::from_contours(
++            [5., 11., 17.].map(|y| [[3., y], [21., y], [21., y + 2.], [3., y + 2.]]),
++        )
++        .expect("valid list icon")
++    })
++}
++
++fn mention_icon() -> &'static VectorIcon {
++    static MENTION: OnceLock<VectorIcon> = OnceLock::new();
++    MENTION.get_or_init(|| {
++        let bubble = [[3., 4.], [21., 4.], [21., 17.], [10., 17.], [3., 22.]];
++        let body = [[6., 7.], [18., 7.], [18., 14.], [9., 14.], [6., 17.]];
++        VectorIcon::from_contours([bubble, body]).expect("valid message icon")
++    })
++}
