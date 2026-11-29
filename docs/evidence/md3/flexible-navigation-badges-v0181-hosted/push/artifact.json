@@ -1,0 +1,20 @@
+{
+  "archive_download_url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15287490161/zip",
+  "created_at": "2026-11-29T00:02:36Z",
+  "digest": "sha256:72cdba4007a973ea39cd8f5ca1093e30474845baffb1ab25730c31c838731133",
+  "expired": false,
+  "expires_at": "2027-02-26T23:23:20Z",
+  "id": 15287490161,
+  "name": "surface-e2e-artifacts",
+  "node_id": "MDg6QXJ0aWZhY3QxNTI4NzQ5MDE2MQ==",
+  "size_in_bytes": 82545570,
+  "updated_at": "2026-11-29T00:02:36Z",
+  "url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15287490161",
+  "workflow_run": {
+    "head_branch": "codex/md3-flexible-nav-badges-v0181",
+    "head_repository_id": 1444489189,
+    "head_sha": "4203ba1ec681eff3f0a56e87aee47b2596584157",
+    "id": 46201360828,
+    "repository_id": 1444489189
+  }
+}

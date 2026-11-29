@@ -1,0 +1,16 @@
+{
+  "attempt1_browser_job_id": 141154072703,
+  "attempt1_build_job_id": 141154072924,
+  "attempt2_browser_job_id": 141161782621,
+  "attempt2_build_job_id": 141161782896,
+  "base": "15fe1b69f9e09de612f47a95fb5a5a61bbf55337",
+  "branch": "codex/md3-flexible-nav-badges-v0181",
+  "checkout": "8dfadae34375f2f702dfe5aed2e5bca99182f6a8",
+  "head": "4203ba1ec681eff3f0a56e87aee47b2596584157",
+  "head_tree": "7003aaa98b356de153c57cdcfc195cc0f7ef476d",
+  "pr_number": 257,
+  "run_id": 46201366821,
+  "source_files": 714,
+  "source_manifest_sha256": "dfc49a42c1aebd7e1aed300fdf1495857fbd42eded398426d0f894a17a1d951c",
+  "source_tree": "7003aaa98b356de153c57cdcfc195cc0f7ef476d"
+}

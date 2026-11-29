@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-28T23:23:15Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-28T23:23:15Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/4203ba1ec681eff3f0a56e87aee47b2596584157",
+  "message": "feat(material): add badges to flexible navigation bars",
+  "node_id": "C_kwDOVhkn5doAKDQyMDNiYTFlYzY4MWVmZjNmMGE1NmU4N2FlZTQ3YjI1OTY1ODQxNTc",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/15fe1b69f9e09de612f47a95fb5a5a61bbf55337",
+      "sha": "15fe1b69f9e09de612f47a95fb5a5a61bbf55337",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/15fe1b69f9e09de612f47a95fb5a5a61bbf55337"
+    }
+  ],
+  "sha": "4203ba1ec681eff3f0a56e87aee47b2596584157",
+  "tree": {
+    "sha": "7003aaa98b356de153c57cdcfc195cc0f7ef476d",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/7003aaa98b356de153c57cdcfc195cc0f7ef476d"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/4203ba1ec681eff3f0a56e87aee47b2596584157",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
