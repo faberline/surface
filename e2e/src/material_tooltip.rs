@@ -1,6 +1,6 @@
 //! Material tooltips through Chrome WebGPU and trusted pointer and keyboard input.
 
-use super::{click, point, state, until};
+use super::{click, material_time_input::Raster, point, state, until};
 use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
 use crate::ime::find_node;
@@ -18,6 +18,7 @@ const RICH_POPUP: &str = "tooltip-demo-rich-popup";
 const BODY: &str = "tooltip-demo-body-action";
 const ACTION: &str = "tooltip-demo-action";
 const DESCRIPTION: &str = "複製目前所選的文字。";
+pub(super) const MOTION_STEPS: [&str; 2] = ["M399", "M400"];
 
 type Rect = [f64; 4];
 
@@ -604,6 +605,7 @@ async fn journey(env: &Env, chrome: &Chrome, url: &str, tab: &Tab) -> Result<()>
 
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 804, 2.).await?;
+    motion_preference(&tab, true).await?;
     tab.goto(url).await?;
     let result = journey(env, chrome, url, &tab).await;
     if let Err(error) = &result {
@@ -614,4 +616,273 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let _ = capture(env, &tab, "failure").await;
     }
     result
+}
+
+async fn motion_preference(tab: &Tab, reduced: bool) -> Result<()> {
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion",
+            "value":if reduced {"reduce"} else {"no-preference"}}]}),
+    )
+    .await?;
+    tab.wait_for(&format!(
+        "matchMedia('(prefers-reduced-motion: reduce)').matches === {reduced}"
+    ))
+    .await
+}
+
+async fn motion_png(env: &Env, tab: &Tab, name: &str) -> Result<Raster> {
+    capture(env, tab, name).await?;
+    Raster::read(tab, env.artifact(&format!("material-tooltip-{name}.png"))).await
+}
+
+fn span_changed(before: &Raster, after: &Raster, [x, y, width, height]: Rect) -> Result<usize> {
+    let row = y + height / 2.;
+    let mut changed = 0;
+    for at in 0..width.floor() as u32 {
+        let x = x + f64::from(at) + 0.5;
+        let baseline = before.sample(x, row)?;
+        let current = after.sample(x, row)?;
+        if baseline
+            .into_iter()
+            .zip(current)
+            .any(|(a, b)| a.abs_diff(b) > 4)
+        {
+            changed += 1;
+        }
+    }
+    Ok(changed)
+}
+
+async fn simple_motion(env: &Env, tab: &Tab) -> Result<Value> {
+    focus(tab, BODY).await?;
+    pin_clock(tab).await?;
+    let baseline = motion_png(env, tab, "motion-baseline").await?;
+    move_over(tab, PLAIN).await?;
+    advance(tab, 499).await?;
+    hidden(tab).await?;
+    advance(tab, 500).await?;
+    shown(tab, PLAIN).await?;
+    ready(
+        tab,
+        &format!("d.motion_target_open && d.motion_owner === {}", js(PLAIN)),
+    )
+    .await?;
+    let root_id = tab.eval(&format!("{}?.id", projected(PLAIN_POPUP))).await?;
+    check!(
+        root_id.is_string(),
+        "the entering tooltip has a real AX identity"
+    );
+    advance(tab, 535).await?;
+    ready(tab, "d.motion_scale > 0.8 && d.motion_scale < 1 && d.motion_opacity > 0 && d.motion_opacity < 1").await?;
+    let entering = tooltip(tab).await?;
+    let area = position(tab, PLAIN, PLAIN_POPUP, "above").await?;
+    let canvas = tab.canvas_box().await?;
+    let entry = motion_png(env, tab, "motion-plain-entering").await?;
+    let entered_span = span_changed(&baseline, &entry, area)?;
+    description(tab).await?;
+    advance(tab, 1000).await?;
+    ready(tab, "d.motion_scale === 1 && d.motion_opacity === 1").await?;
+    check_eq!(
+        bounds(tab, PLAIN_POPUP).await?,
+        area,
+        "paint motion preserves layout bounds"
+    );
+    check_eq!(
+        tab.eval(&format!("{}?.id", projected(PLAIN_POPUP))).await?,
+        root_id,
+        "paint frames preserve the AX tooltip identity"
+    );
+    let visible_count = tab
+        .eval("document.querySelectorAll('#surface-accessibility [role=tooltip]').length")
+        .await?;
+    check_eq!(
+        visible_count,
+        1,
+        "one tooltip describes the control through the entrance"
+    );
+    focused(tab, BODY).await?;
+    let shown = motion_png(env, tab, "motion-plain-shown").await?;
+    let shown_span = span_changed(&baseline, &shown, area)?;
+    check!(
+        entered_span > 8 && entered_span < shown_span,
+        "the original WebGPU entry shows a shorter painted tooltip than the end"
+    );
+    tab.press("Escape").await?;
+    hidden(tab).await?;
+    ready(
+        tab,
+        &format!("d.exiting && d.retiring_owner === {}", js(PLAIN)),
+    )
+    .await?;
+    tab.wait_for(&format!(
+        "{} === null && {}?.getAttribute('aria-describedby') === null",
+        projected(PLAIN_POPUP),
+        projected(PLAIN)
+    ))
+    .await?;
+    focused(tab, BODY).await?;
+    advance(tab, 1035).await?;
+    ready(
+        tab,
+        "d.exiting && d.motion_opacity > 0 && d.motion_opacity < 1",
+    )
+    .await?;
+    let fading = tooltip(tab).await?;
+    let leaving = motion_png(env, tab, "motion-plain-leaving").await?;
+    let leaving_span = span_changed(&baseline, &leaving, area)?;
+    check!(
+        leaving_span > 8,
+        "retiring paint is visible after its accessible relationship leaves"
+    );
+    advance(tab, 1500).await?;
+    ready(tab, "!d.exiting && d.motion_owner === null").await?;
+    let cleared = motion_png(env, tab, "motion-plain-cleared").await?;
+    let cleared_span = span_changed(&baseline, &cleared, area)?;
+    check_eq!(cleared_span, 0, "no tooltip pixels remain at the end");
+    Ok(
+        json!({"area":area,"canvas":canvas,"entry":entering,"retired":fading,"stable_ax_id":root_id,
+        "changed_spans":{"entering":entered_span,"shown":shown_span,"leaving":leaving_span,"cleared":cleared_span},
+        "screenshots":{"baseline":"material-tooltip-motion-baseline.png",
+            "entering":"material-tooltip-motion-plain-entering.png","shown":"material-tooltip-motion-plain-shown.png",
+            "leaving":"material-tooltip-motion-plain-leaving.png","cleared":"material-tooltip-motion-plain-cleared.png"}}),
+    )
+}
+
+async fn rich_motion(tab: &Tab) -> Result<Value> {
+    move_over(tab, BODY).await?;
+    focus(tab, RICH).await?;
+    shown(tab, RICH).await?;
+    advance(tab, 2050).await?;
+    ready(tab, "d.motion_opacity === 1").await?;
+    let popup = position(tab, RICH, RICH_POPUP, "above").await?;
+    tab.press("Tab").await?;
+    focused(tab, ACTION).await?;
+    tab.press("Escape").await?;
+    hidden(tab).await?;
+    focused(tab, RICH).await?;
+    tab.wait_for(&format!(
+        "{} === null && {} === null",
+        projected(ACTION),
+        projected(RICH_POPUP)
+    ))
+    .await?;
+    advance(tab, 2085).await?;
+    ready(
+        tab,
+        "d.exiting && d.motion_opacity > 0 && d.motion_opacity < 1",
+    )
+    .await?;
+    let closing = tooltip(tab).await?;
+    tab.press("Enter").await?;
+    shown(tab, RICH).await?;
+    let reopened = tooltip(tab).await?;
+    let opacity = |state: &Value| state["motion_opacity"].as_f64().unwrap_or_default();
+    check!(
+        opacity(&reopened) > 0. && (opacity(&reopened) - opacity(&closing)).abs() < 0.05,
+        "reopening reverses from the sampled closing frame"
+    );
+    check_eq!(
+        reopened["motion_owner"],
+        json!(RICH),
+        "only the rich tooltip owns this motion"
+    );
+    advance(tab, 2160).await?;
+    let updated = tooltip(tab).await?;
+    check!(
+        opacity(&updated) > opacity(&reopened),
+        "the reopened tooltip moves back toward opacity"
+    );
+    check_eq!(
+        bounds(tab, RICH_POPUP).await?,
+        popup,
+        "reversal keeps the measured popup"
+    );
+    check_eq!(
+        tab.eval("document.querySelectorAll('#surface-accessibility [role=dialog]').length")
+            .await?,
+        1,
+        "one named dialog remains through the visual reversal"
+    );
+    focused(tab, RICH).await?;
+    Ok(
+        json!({"popup":popup,"closing":closing,"reopened":reopened,"updated":updated,"focus_restored_to":RICH}),
+    )
+}
+
+async fn compact_reduced(env: &Env, tab: &Tab) -> Result<Value> {
+    select(tab, "tooltip-demo-scale", "d.text_scale === 2").await?;
+    select(tab, "tooltip-demo-rtl", "d.rtl").await?;
+    click(tab, "theme").await?;
+    until(tab, "s.dark").await?;
+    select(tab, "tooltip-demo-top", "d.top").await?;
+    resize(tab, 320, 580).await?;
+    pin_clock(tab).await?;
+    focus(tab, RICH).await?;
+    shown(tab, RICH).await?;
+    advance(tab, 35).await?;
+    ready(tab, "d.motion_opacity > 0 && d.motion_opacity < 1").await?;
+    motion_preference(tab, true).await?;
+    ready(tab, "d.motion_scale === 1 && d.motion_opacity === 1").await?;
+    let popup = position(tab, RICH, RICH_POPUP, "below").await?;
+    let original =
+        surface_pixel(env, tab, "motion-dark-rtl-reduced", popup, "rich_surface").await?;
+    let canvas = tab.canvas_box().await?;
+    tab.press("Tab").await?;
+    focused(tab, ACTION).await?;
+    tab.press("Escape").await?;
+    hidden(tab).await?;
+    ready(
+        tab,
+        "!d.exiting && d.motion_owner === null && d.motion_opacity === 0",
+    )
+    .await?;
+    focused(tab, RICH).await?;
+    tab.wait_for(&format!("{} === null", projected(RICH_POPUP)))
+        .await?;
+    Ok(
+        json!({"viewport":[320,580],"canvas":canvas,"popup":popup,"surface":original,
+              "screenshot":"material-tooltip-motion-dark-rtl-reduced.png",
+              "focus_restored_to":RICH,"snapped":true}),
+    )
+}
+
+pub(super) async fn run_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    motion_preference(&tab, false).await?;
+    tab.goto(url).await?;
+    start_gallery(&tab).await?;
+    step(
+        MOTION_STEPS[0],
+        "plain and rich tooltip scale and fade while exit retires help and focus immediately",
+    );
+    let plain = simple_motion(env, &tab)
+        .await
+        .context("M399 plain motion")?;
+    let rich = rich_motion(&tab).await.context("M399 rich motion")?;
+    let errors = tab.errors();
+    check!(
+        errors.is_empty(),
+        "Tooltip motion page has no errors: {errors:?}"
+    );
+
+    let compact = chrome.page(960, 804, 2.).await?;
+    motion_preference(&compact, false).await?;
+    compact.goto(url).await?;
+    start_gallery(&compact).await?;
+    step(
+        MOTION_STEPS[1],
+        "dark 320 dp RTL at 200% text snaps the measured rich tooltip with Reduce Motion",
+    );
+    let reduced = compact_reduced(env, &compact).await.context("M400")?;
+    let errors = compact.errors();
+    check!(
+        errors.is_empty(),
+        "Reduced Motion page has no errors: {errors:?}"
+    );
+    env.write_json(
+        "browser-material-tooltip-motion.json",
+        &json!({"browser":chrome.version,"steps":MOTION_STEPS,
+                           "plain":plain,"rich":rich,"reduced":reduced,"errors":errors}),
+    )
 }

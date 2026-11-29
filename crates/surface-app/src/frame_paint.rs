@@ -1,4 +1,4 @@
-use crate::DisplayContrast;
+use crate::{controls::descendant, DisplayContrast, PaintTransformPainter};
 use std::{collections::BTreeMap, ops::Range};
 use surface::{
     ComputedDom, DisplayList, ExtendedDisplayList, InteractionState, MicroDom, NodeId,
@@ -15,7 +15,7 @@ pub(crate) fn selection_colors(contrast: DisplayContrast) -> Option<TextSelectio
     })
 }
 
-pub(crate) fn modal_panel_effect(
+pub(crate) fn group_effect(
     viewport: Rect,
     opacity: Option<f32>,
     transform: Option<PaintTransform>,
@@ -38,9 +38,52 @@ pub(crate) fn modal_panel_effect(
     (opacity < 1.).then_some(PaintGroupEffect::Opacity(opacity))
 }
 
+fn subtree_range(dom: &MicroDom, layout: &ComputedDom, root: NodeId) -> Option<Range<usize>> {
+    let mut indexes = layout
+        .paint_order
+        .iter()
+        .copied()
+        .enumerate()
+        .filter_map(|(index, id)| descendant(dom, id, root).then_some(index));
+    let start = indexes.next()?;
+    let mut end = start + 1;
+    for index in indexes {
+        if index != end {
+            return None;
+        }
+        end += 1;
+    }
+    Some(start..end)
+}
+
+pub(crate) fn extend_subtree_groups(
+    dom: &MicroDom,
+    layout: &ComputedDom,
+    transforms: &[(NodeId, PaintTransformPainter)],
+    groups: &mut Vec<(Range<usize>, PaintGroupEffect)>,
+) {
+    for (root, paint) in transforms {
+        let Some(effect) = group_effect(layout.viewport, None, paint()) else {
+            continue;
+        };
+        let Some(range) = subtree_range(dom, layout, *root) else {
+            continue;
+        };
+        let overlaps = groups
+            .iter()
+            .any(|(other, _)| range.start < other.end && other.start < range.end);
+        if !overlaps {
+            groups.push((range, effect));
+        }
+    }
+    if !transforms.is_empty() {
+        groups.sort_unstable_by_key(|(range, _)| range.start);
+    }
+}
+
 /// Compile one completed runtime frame into the caller's display list format.
 pub(crate) trait FramePaint {
-    const PANEL_EFFECTS: bool = false;
+    const PAINT_GROUPS: bool = false;
 
     fn compile(
         dom: &MicroDom,
@@ -49,7 +92,7 @@ pub(crate) trait FramePaint {
         decorations: &BTreeMap<NodeId, TextDecoration>,
         interaction: InteractionState,
         selection: Option<TextSelectionColors>,
-        panel_effects: &[(Range<usize>, PaintGroupEffect)],
+        paint_groups: &[(Range<usize>, PaintGroupEffect)],
     ) -> Self;
 
     #[cfg(feature = "devtools")]
@@ -64,7 +107,7 @@ impl FramePaint for DisplayList {
         decorations: &BTreeMap<NodeId, TextDecoration>,
         interaction: InteractionState,
         _selection: Option<TextSelectionColors>,
-        _panel_effects: &[(Range<usize>, PaintGroupEffect)],
+        _paint_groups: &[(Range<usize>, PaintGroupEffect)],
     ) -> Self {
         Self::compile_with_interaction(dom, layout, focused, decorations, interaction)
     }
@@ -76,7 +119,7 @@ impl FramePaint for DisplayList {
 }
 
 impl FramePaint for ExtendedDisplayList {
-    const PANEL_EFFECTS: bool = true;
+    const PAINT_GROUPS: bool = true;
 
     fn compile(
         dom: &MicroDom,
@@ -85,9 +128,9 @@ impl FramePaint for ExtendedDisplayList {
         decorations: &BTreeMap<NodeId, TextDecoration>,
         interaction: InteractionState,
         selection: Option<TextSelectionColors>,
-        panel_effects: &[(Range<usize>, PaintGroupEffect)],
+        paint_groups: &[(Range<usize>, PaintGroupEffect)],
     ) -> Self {
-        if !panel_effects.is_empty() {
+        if !paint_groups.is_empty() {
             return Self::compile_with_paint_groups(
                 dom,
                 layout,
@@ -95,7 +138,7 @@ impl FramePaint for ExtendedDisplayList {
                 decorations,
                 interaction,
                 selection,
-                panel_effects,
+                paint_groups,
             );
         }
         match selection {
@@ -114,5 +157,66 @@ impl FramePaint for ExtendedDisplayList {
     #[cfg(feature = "devtools")]
     fn len(&self) -> usize {
         self.ops().len()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use surface::{Node, Role};
+
+    use super::*;
+
+    #[test]
+    fn subtree_transform_preserves_other_groups_and_requires_contiguous_paint() {
+        let mut dom = MicroDom::new(Node::new(Role::Window, ""));
+        let root = dom.root();
+        let group = dom.append(root, Node::new(Role::Group, "")).unwrap();
+        let child = dom.append(group, Node::new(Role::Text, "")).unwrap();
+        let sibling = dom.append(root, Node::new(Role::Group, "")).unwrap();
+        let viewport = Rect {
+            x: 0.,
+            y: 0.,
+            width: 100.,
+            height: 100.,
+        };
+        let mut layout = ComputedDom {
+            viewport,
+            nodes: Vec::new(),
+            paint_order: vec![root, group, child, sibling],
+        };
+        let transform = PaintTransform {
+            source: viewport,
+            destination: Rect {
+                x: 10.,
+                y: 10.,
+                width: 80.,
+                height: 80.,
+            },
+            clip: viewport,
+            radius: 0.,
+            opacity: 0.5,
+        };
+        let transforms: Vec<(_, PaintTransformPainter)> =
+            vec![(group, Box::new(move || Some(transform)))];
+        let sibling_effect = (3..4, PaintGroupEffect::Opacity(0.25));
+        let mut groups = vec![sibling_effect.clone()];
+        extend_subtree_groups(&dom, &layout, &transforms, &mut groups);
+        assert_eq!(
+            groups,
+            [
+                (1..3, PaintGroupEffect::Transform(transform)),
+                sibling_effect
+            ]
+        );
+
+        let existing = (2..3, PaintGroupEffect::Opacity(0.25));
+        let mut groups = vec![existing.clone()];
+        extend_subtree_groups(&dom, &layout, &transforms, &mut groups);
+        assert_eq!(groups, [existing]);
+
+        layout.paint_order.swap(2, 3);
+        let mut groups = Vec::new();
+        extend_subtree_groups(&dom, &layout, &transforms, &mut groups);
+        assert!(groups.is_empty());
     }
 }

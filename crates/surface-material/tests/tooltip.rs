@@ -3,7 +3,7 @@ use surface_app::{AccessibilityScrollDirection, Application, Event, Runtime, Vie
 use surface_material::{
     place_tooltip,
     shape::{self, LayoutDirection},
-    typography, Elevation, Theme, TooltipKind, TooltipOptions, TooltipSide,
+    typography, Elevation, Theme, TooltipKind, TooltipMotion, TooltipOptions, TooltipSide,
 };
 
 const OWNER: &str = "tooltip-anchor";
@@ -199,11 +199,11 @@ impl TextMeasurer for Metrics {
     }
 }
 
-fn render(runtime: &mut Runtime<Demo>, width: f32, height: f32) {
+fn render<A: Application>(runtime: &mut Runtime<A>, width: f32, height: f32) {
     runtime.render(width, height, &mut Metrics).unwrap();
 }
 
-fn bounds(runtime: &Runtime<Demo>, id: &str) -> Rect {
+fn bounds<A: Application>(runtime: &Runtime<A>, id: &str) -> Rect {
     runtime.computed().unwrap().nodes[runtime.dom().by_id(id).unwrap().index()].bounds
 }
 
@@ -365,4 +365,89 @@ fn narrow_rtl_large_text_stays_bounded_and_lets_the_rich_action_scroll_into_view
     assert_eq!(runtime.focused(), Some(ACTION));
     let action = bounds(&runtime, ACTION);
     assert_eq!(tip.intersect(action), action);
+}
+
+struct MotionDemo {
+    open: bool,
+    motion: TooltipMotion,
+}
+
+#[derive(Clone, Copy)]
+enum MotionMessage {
+    Owner,
+    Close,
+}
+
+impl Application for MotionDemo {
+    type Message = MotionMessage;
+
+    fn update(&mut self, message: Self::Message) {
+        match message {
+            MotionMessage::Owner => {}
+            MotionMessage::Close => self.open = false,
+        }
+    }
+
+    fn view(&self) -> View<Self::Message> {
+        let owner = View::new(
+            Node::new(Role::Button, "Share")
+                .id(OWNER)
+                .styled(Style::row().width(Length::Px(48.)).height(Length::Px(48.))),
+        )
+        .on_press(MotionMessage::Owner)
+        .accessible_activation();
+        let action = View::new(
+            Node::new(Role::Button, "Apply")
+                .id(ACTION)
+                .styled(Style::row().width(Length::Px(48.)).height(Length::Px(48.))),
+        )
+        .on_press(MotionMessage::Close)
+        .accessible_activation();
+        let popup = Theme::light()
+            .rich_tooltip_with_motion(
+                TooltipOptions {
+                    id: SURFACE,
+                    text: BODY,
+                    title: Some(TITLE),
+                    anchor: Rect::new(132., 120., 48., 48.),
+                    viewport: Rect::new(0., 0., 320., 240.),
+                    preferred: TooltipSide::Above,
+                    direction: LayoutDirection::LeftToRight,
+                    caret: true,
+                    restore_focus_to: OWNER,
+                    measured_size: Some((160., 96.)),
+                },
+                Some(action),
+                self.open,
+                &self.motion,
+            )
+            .into_iter();
+        View::new(Node::new(Role::Window, "Work")).children([owner].into_iter().chain(popup))
+    }
+}
+
+#[test]
+fn motion_exit_keeps_measured_paint_but_retires_action_and_restores_focus() {
+    let mut runtime = Runtime::new(MotionDemo {
+        open: true,
+        motion: TooltipMotion::new(true),
+    })
+    .unwrap();
+    render(&mut runtime, 320., 240.);
+    let measured = bounds(&runtime, SURFACE);
+    runtime.activate(OWNER).unwrap();
+    runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    assert_eq!(runtime.focused(), Some(ACTION));
+
+    runtime.apply(MotionMessage::Close).unwrap();
+    render(&mut runtime, 320., 240.);
+    assert_eq!(bounds(&runtime, SURFACE), measured);
+    assert_eq!(runtime.focused(), Some(OWNER));
+    let frame = runtime.accessibility_frame().unwrap();
+    assert!(frame
+        .activation_target(runtime.dom().by_id(ACTION).unwrap())
+        .is_none());
+    assert!(runtime.dom().by_id(SURFACE).is_some());
 }
