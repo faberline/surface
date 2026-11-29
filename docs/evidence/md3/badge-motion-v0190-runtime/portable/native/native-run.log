@@ -1,0 +1,12 @@
+{
+  "runs": 4,
+  "profiles": 2,
+  "screenshots": 8,
+  "visible_windows": 0,
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ],
+  "scope": "headless focus, acknowledgement, owner name, geometry, and screenshot parity"
+}

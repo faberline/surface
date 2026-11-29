@@ -1,0 +1,17 @@
+{
+  "runs": 11,
+  "steps_per_run": [
+    351,
+    352,
+    353
+  ],
+  "checks_per_run": 575,
+  "checks_total": 6325,
+  "chrome_samples": 1458,
+  "visible_windows": 0,
+  "run_survivors": 0,
+  "targeted_duplicate_occurrences": 0,
+  "runner_sha256": "84b51754d0ef6bb06b039c824bbe8ae0b5e0fd4400e3a49f871a06b15ad46026",
+  "original_failure_runner_log_sha256": "c4a04743d3aeb72bdc6b6edc177143abbddd1f796d44a268fcb39126cb9ee314",
+  "scope": "targeted tests with duplicate diagnostics use exact q90 R2 product and stock web assets"
+}

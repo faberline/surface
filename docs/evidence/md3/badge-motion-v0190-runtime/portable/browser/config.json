@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/build-fresh1/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/build-fresh1",
+  "build_sha256": "8c2a8a8d63c2ba69091edae77c9981423315d230cf779d8f9eecce86f80ae549",
+  "runner": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/build-fresh1/stock/debug/surface-e2e",
+  "runner_sha256": "301eb0f3b3a66bc5cb95b08a0e347108ed5cc9421c867ca1cab261c578fea310",
+  "source": "/private/tmp/surface-md3-v0190-badge-motion-after-265/candidate-precommit/surface",
+  "source_commit": "7394bff906317ea827e4a245a520e335342c49e4",
+  "source_files": 721,
+  "source_manifest": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/source-q90-fresh1.sha256",
+  "source_sha256": "4ca130b1a4ea8dd05c621ceb34143612a30439ca6fbc5c1bafd85f3d6a900ab7",
+  "source_tree": "b7cabdec9ea915905c2975b646a0fb85aca51134",
+  "web_root": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/build-fresh1/stock/web/release"
+}

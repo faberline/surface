@@ -1,0 +1,835 @@
+{
+  "browser": {
+    "badge_motion_report_sha256": "e8d2285d244545109cf039c9eaebe07b7cfd42abe8771db3966607bce2d13418",
+    "config_sha256": "abd8be0307588ff78f9684689bbc5888ad99386f87d692d32cde7a539767a942",
+    "original_run_path": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/browser/run-fresh1",
+    "result": {
+      "adaptive_badges": {
+        "acknowledged_current": {
+          "adaptive-navigation-demo-explore": null,
+          "adaptive-navigation-demo-home": null,
+          "adaptive-navigation-demo-saved": null,
+          "adaptive-navigation-demo-settings": null,
+          "adaptive-navigation-demo-updates": "page"
+        },
+        "capture_readbacks": {
+          "acknowledged": {
+            "accessibility_current": {
+              "adaptive-navigation-demo-explore": null,
+              "adaptive-navigation-demo-home": null,
+              "adaptive-navigation-demo-saved": null,
+              "adaptive-navigation-demo-settings": null,
+              "adaptive-navigation-demo-updates": "page"
+            },
+            "badge_pixels": {
+              "error_pixels_by_owner": [
+                0,
+                0,
+                96,
+                0,
+                2220
+              ],
+              "error_rgb": [
+                255,
+                180,
+                171
+              ]
+            },
+            "canvas": [
+              0.0,
+              44.0,
+              840.0,
+              720.0
+            ],
+            "count_pixels": null,
+            "device_size": [
+              1680,
+              1528
+            ],
+            "navigation": [
+              744.0,
+              0.0,
+              96.0,
+              720.0
+            ],
+            "screenshot": "material-adaptive-navigation-badges-dark-rtl-200-cleared.png",
+            "sha256": "28590afc621d85c10bccf520dd780890fa1328e8d8ebf0925536c25e2e05c45b"
+          },
+          "dark_rtl_200": {
+            "accessibility_current": {
+              "adaptive-navigation-demo-explore": null,
+              "adaptive-navigation-demo-home": null,
+              "adaptive-navigation-demo-saved": "page",
+              "adaptive-navigation-demo-settings": null,
+              "adaptive-navigation-demo-updates": null
+            },
+            "badge_pixels": {
+              "error_pixels_by_owner": [
+                0,
+                0,
+                96,
+                5091,
+                2220
+              ],
+              "error_rgb": [
+                255,
+                180,
+                171
+              ]
+            },
+            "canvas": [
+              0.0,
+              44.0,
+              840.0,
+              720.0
+            ],
+            "count_pixels": {
+              "on_error_pixels": 725,
+              "on_error_rgb": [
+                105,
+                0,
+                5
+              ]
+            },
+            "device_size": [
+              1680,
+              1528
+            ],
+            "navigation": [
+              744.0,
+              0.0,
+              96.0,
+              720.0
+            ],
+            "screenshot": "material-adaptive-navigation-badges-dark-rtl-200-count.png",
+            "sha256": "f98402ac08ab56cb49d5e92a504e12f7cb198cd16ff960364fa58ed7e5ec14d5"
+          },
+          "light_medium": {
+            "accessibility_current": {
+              "adaptive-navigation-demo-explore": null,
+              "adaptive-navigation-demo-home": null,
+              "adaptive-navigation-demo-saved": "page",
+              "adaptive-navigation-demo-settings": null,
+              "adaptive-navigation-demo-updates": null
+            },
+            "badge_pixels": {
+              "error_pixels_by_owner": [
+                0,
+                0,
+                96,
+                1509,
+                715
+              ],
+              "error_rgb": [
+                186,
+                26,
+                26
+              ]
+            },
+            "canvas": [
+              0.0,
+              44.0,
+              600.0,
+              720.0
+            ],
+            "count_pixels": {
+              "on_error_pixels": 79,
+              "on_error_rgb": [
+                255,
+                255,
+                255
+              ]
+            },
+            "device_size": [
+              1200,
+              1528
+            ],
+            "navigation": [
+              0.0,
+              656.0,
+              600.0,
+              64.0
+            ],
+            "screenshot": "material-adaptive-navigation-badges-light-medium-600.png",
+            "sha256": "99013d0abeb765d86d90d72aaaedb030c6defc94b4f0ebb825175bfeece47f0c"
+          },
+          "light_rail": {
+            "accessibility_current": {
+              "adaptive-navigation-demo-explore": null,
+              "adaptive-navigation-demo-home": null,
+              "adaptive-navigation-demo-saved": "page",
+              "adaptive-navigation-demo-settings": null,
+              "adaptive-navigation-demo-updates": null
+            },
+            "badge_pixels": {
+              "error_pixels_by_owner": [
+                0,
+                0,
+                96,
+                1509,
+                715
+              ],
+              "error_rgb": [
+                186,
+                26,
+                26
+              ]
+            },
+            "canvas": [
+              0.0,
+              44.0,
+              840.0,
+              720.0
+            ],
+            "count_pixels": {
+              "on_error_pixels": 86,
+              "on_error_rgb": [
+                255,
+                255,
+                255
+              ]
+            },
+            "device_size": [
+              1680,
+              1528
+            ],
+            "navigation": [
+              0.0,
+              0.0,
+              96.0,
+              720.0
+            ],
+            "screenshot": "material-adaptive-navigation-badges-light-rail-840.png",
+            "sha256": "bff31e8cedd8aed4dc528c8f7f6af2ae8b936dea74ff319a67cc6fa7da7ef9e1"
+          }
+        },
+        "dark_palette": {
+          "error": [
+            255,
+            180,
+            171
+          ],
+          "on_error": [
+            105,
+            0,
+            5
+          ]
+        },
+        "initial_current": {
+          "adaptive-navigation-demo-explore": null,
+          "adaptive-navigation-demo-home": null,
+          "adaptive-navigation-demo-saved": "page",
+          "adaptive-navigation-demo-settings": null,
+          "adaptive-navigation-demo-updates": null
+        },
+        "report_sha256": "b5ec867864576255c2476bf194d3054913f7f3e4a0fb32ba4a51baeb0d31aa7a"
+      },
+      "badge_motion": {
+        "cleared_pixels": 214,
+        "images": {
+          "dark-rtl-200-cleared": "87141577fc0a7aafbe947329fe0fc0d934bd81d634459b9f026b650f137f871a",
+          "dark-rtl-200-full": "e56d1da4ff767ea14463badea881200401d55f6cd307b218ba7d4efdb62013af",
+          "light-cleared": "26258672ae78e4cbec3738160488756e961358f0207080026bb46a789a3e2117",
+          "light-exit-mid": "66381ad51bd7aa9ac1e4febda48e1e8634938bca7a47cbe71933a4efc4f9e5cd",
+          "light-full": "478c154335137593b4c80f787a8f405ce2f090deb19b1e1fb2e141b7921bfa3a",
+          "light-reopened": "478c154335137593b4c80f787a8f405ce2f090deb19b1e1fb2e141b7921bfa3a"
+        },
+        "mid_fade_pixels": 214,
+        "reduce_motion_cleared_pixels": 594,
+        "reopened_pixel_difference": 0,
+        "report_sha256": "e8d2285d244545109cf039c9eaebe07b7cfd42abe8771db3966607bce2d13418"
+      },
+      "browser": "Chrome/158.0.8127.37",
+      "checkbox_contrast": {
+        "accessibility_nodes": 5,
+        "disabled_label_pixels": 1188,
+        "disabled_outline": [
+          63,
+          242,
+          63
+        ],
+        "error_outline": [
+          255,
+          255,
+          255
+        ],
+        "focus_ring": [
+          255,
+          255,
+          255
+        ],
+        "normal_primary_pixels": 1114,
+        "outline_pixels": {
+          "disabled_outline": 1176,
+          "error_outline": 476,
+          "focus_ring": 1420,
+          "unchecked_outline": 476
+        },
+        "report_sha256": "aa021c15fddb11c07045e911a8ec84302bad3169e5b53343680452ffe3695d99",
+        "restored_mode": "normal",
+        "screenshots": {
+          "material-checkbox-contrast-normal.png": "b104e89e6fbbd9a6e81c871930a81e815883dabe52f09e0f9a2b3e6c1d899b59",
+          "material-checkbox-forced.png": "3cc3e122511ca7d84c493bd9a042d57bdd68fa0e3b9a48e880c8b875ea6c7204"
+        },
+        "selected_item": {
+          "background": [
+            153,
+            200,
+            255,
+            255
+          ],
+          "foreground": [
+            59,
+            59,
+            59,
+            255
+          ]
+        },
+        "selected_item_fallback_used": false,
+        "selected_marks": {
+          "checked": {
+            "face_pixels": 1114,
+            "mark_pixels": 102
+          },
+          "mixed": {
+            "face_pixels": 1176,
+            "mark_pixels": 88
+          }
+        },
+        "unchecked_outline": [
+          255,
+          255,
+          255
+        ]
+      },
+      "checkbox_errors": {
+        "profiles": {
+          "dark": {
+            "canvas": [
+              0.0,
+              44.0,
+              320.0,
+              960.0
+            ],
+            "dpr": 2,
+            "png": "material-checkbox-errors-compact-dark-rtl-200.png",
+            "rows": [
+              {
+                "error_pixels": 476,
+                "id": "checkbox-error-unchecked",
+                "on_error_pixels": 0
+              },
+              {
+                "error_pixels": 1114,
+                "id": "checkbox-error-checked",
+                "on_error_pixels": 102
+              },
+              {
+                "error_pixels": 1176,
+                "id": "checkbox-error-mixed",
+                "on_error_pixels": 88
+              }
+            ],
+            "sha256": "d39f5b38774190c70a67cea8686e80d9def4287e5e4876cad71e114eb8425ecf"
+          },
+          "light": {
+            "canvas": [
+              0.0,
+              44.0,
+              960.0,
+              800.0
+            ],
+            "dpr": 2,
+            "png": "material-checkbox-errors-wide-light.png",
+            "rows": [
+              {
+                "error_pixels": 476,
+                "id": "checkbox-error-unchecked",
+                "on_error_pixels": 0
+              },
+              {
+                "error_pixels": 1114,
+                "id": "checkbox-error-checked",
+                "on_error_pixels": 102
+              },
+              {
+                "error_pixels": 1176,
+                "id": "checkbox-error-mixed",
+                "on_error_pixels": 88
+              }
+            ],
+            "sha256": "4a6b65df09fb0aa254ae71a826961b74ba62172263e2e5576b90fad8f6c34a28"
+          }
+        },
+        "report_sha256": "c5008685b31453a5e512f5a4a94d76ae49bfd19766e755fbad85f5ebfbbbca2e"
+      },
+      "checks": 34068,
+      "chrome_samples": 4867,
+      "headless_and_window_checks": "passed",
+      "material_steps": 403,
+      "pins": {
+        "badge_motion_reader_sha256": "cfae3199a991506293e986e8e3dd0cccfb63c5744f674a169246df6521d7fdbc",
+        "build_files": 5,
+        "build_path": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/build-fresh1",
+        "build_sha256": "8c2a8a8d63c2ba69091edae77c9981423315d230cf779d8f9eecce86f80ae549",
+        "checkbox_errors_reader_sha256": "b83c9d05ac80063ed174dbe8e867dfb0d99ae010b4337fa0bd0f2452e9b9be5e",
+        "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+        "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+        "config_path": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/browser/config-fresh1.json",
+        "config_sha256": "abd8be0307588ff78f9684689bbc5888ad99386f87d692d32cde7a539767a942",
+        "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+        "radio_journey_sha256": "fb6adeb2425f6d8a8dbae255709e07a64e6aa65c1bbe61b199768784655b599e",
+        "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+        "runner_sha256": "301eb0f3b3a66bc5cb95b08a0e347108ed5cc9421c867ca1cab261c578fea310",
+        "snackbar_reader_sha256": "e19c6535215162914a6c2e94e53f5827dd8fa8bf1919ae848c1b201f380a0929",
+        "source_commit": "7394bff906317ea827e4a245a520e335342c49e4",
+        "source_files": 721,
+        "source_path": "/private/tmp/surface-md3-v0190-badge-motion-after-265/candidate-precommit/surface",
+        "source_sha256": "4ca130b1a4ea8dd05c621ceb34143612a30439ca6fbc5c1bafd85f3d6a900ab7",
+        "source_tree": "b7cabdec9ea915905c2975b646a0fb85aca51134",
+        "switch_contrast_reader_sha256": "a11bd95af4edd6ccba3daad0183a7cacde5d8dfcbc59277ce575fc2c9fa7dd60",
+        "switch_drag_reader_sha256": "8e68069e6c8ccf8f8d7489d254aab009cee5859cd11ded35f1a80562781e1430",
+        "tab_badges_reader_sha256": "2822418116f2d306766bc00dbbbe32257a75a306fc9fe5cf7cca25490825a4b7",
+        "tooltip_reader_sha256": "5ad7837af3b613ba3b782a01c4771e4db96a52b52097ede597759d77a5711c72",
+        "verifier_sha256": "06f484ea318b2f216513f1c0a2e288d05c20e1f9e658e337dd1a5c2b8391426b",
+        "web_root": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/build-fresh1/stock/web/release"
+      },
+      "radio_contrast": {
+        "disabled_label_pixels": 834,
+        "disabled_text": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "mode_after_reset": "normal",
+        "paint": {
+          "disabled_rgb": [
+            63,
+            242,
+            63
+          ],
+          "dot_rgb": [
+            59,
+            59,
+            59
+          ],
+          "focus_rgb": [
+            255,
+            255,
+            255
+          ],
+          "ring_rgb": [
+            153,
+            200,
+            255
+          ],
+          "unchecked_ring": [
+            255,
+            255,
+            255
+          ]
+        },
+        "report_sha256": "b286f32a60eb8739563b74aff1fddd8a5dfee4cc3f9496efceac331432bc52bd",
+        "screenshots": {
+          "material-radio-contrast-forced.png": "20dd5a6317c46e8a9976eded8c33b5e911feb041f25fdf15533ed73f94e29864",
+          "material-radio-contrast-normal.png": "3b856cd63d0ea49e6e259b918f6cdccd9958eda5dcf3c49abf7ff84ae3b9c6c3"
+        },
+        "selected_item": {
+          "background": [
+            153,
+            200,
+            255,
+            255
+          ],
+          "foreground": [
+            59,
+            59,
+            59,
+            255
+          ]
+        },
+        "selection": "radio-demo-monthly"
+      },
+      "radio_journey": {
+        "disabled_request_count": 8,
+        "images": {
+          "material-radio-compact-dark-rtl-200.png": {
+            "dot_rgb": [
+              207,
+              189,
+              254
+            ],
+            "sha256": "a7ecd187c860c9901acb3fb90a55ac4d8896adc41af064dce0614a8468c8a549",
+            "size": [
+              640,
+              1368
+            ]
+          },
+          "material-radio-wide-focused.png": {
+            "dot_rgb": [
+              101,
+              85,
+              143
+            ],
+            "sha256": "655ad2c4302b3329640e391bce724164eba51092ba4598171d2983fd7e407c8d",
+            "size": [
+              1920,
+              1688
+            ]
+          }
+        },
+        "report_sha256": "d0d1e6a7461fc9bca0fccea2f65fec4a5876a9f79adf71dccb72626373c292a6"
+      },
+      "snackbar_motion": {
+        "dark_fill": [
+          230,
+          224,
+          233
+        ],
+        "exit_progress": 0.6507763266563416,
+        "light_fill": [
+          50,
+          47,
+          53
+        ],
+        "report_sha256": "4f4563a770a257a74ef249df9a41da6af7f08a7bfea8de87072471cc9f9a9697",
+        "screenshots": {
+          "material-snackbar-motion-dark-rtl-200.png": "78bd4ccf3584e280f29ed8949aa789381591935360791e7d33c947c4a4f25f60",
+          "material-snackbar-motion-light-exit.png": "15f22939d07be54732b5b116f0bb99625bffb7e42446ce523d0adb0412d49952",
+          "material-snackbar-motion-light-rest.png": "dd134e1dfc70341399f37acb9e2151a5520759c5712ea26b76ed6bba5fc3c97d"
+        }
+      },
+      "switch_contrast": {
+        "accessibility_nodes": 5,
+        "disabled_ink": [
+          63,
+          242,
+          63
+        ],
+        "focus_ring": [
+          255,
+          255,
+          255
+        ],
+        "handle_pixels": {
+          "switch-demo-both-icons": 1632,
+          "switch-demo-disabled-off": 1632,
+          "switch-demo-disabled-on": 1520,
+          "switch-demo-plain": 732,
+          "switch-demo-selected-icon": 1520
+        },
+        "keyboard_changes": 1,
+        "report_sha256": "3f3e52acab6b81ac1cae5e751b52fa0c7580e71edb45afce99093c59524dca3a",
+        "screenshots": {
+          "material-switch-contrast-normal.png": "0b1d97357ebc818724ed0fb4982a3ced70d4c758942f0cc5769dd6a48d16adf3",
+          "material-switch-contrast-restored.png": "6817747fc412a1dde10eb99b5dedfdd8331ccc68ae9f77f61e01f9ab56151645",
+          "material-switch-forced.png": "bcc11ea89b1f9fc4e46f6badaf19f48116f92b7202682637c984701014c3a678"
+        },
+        "selected_pair": {
+          "background": [
+            153,
+            200,
+            255,
+            255
+          ],
+          "foreground": [
+            59,
+            59,
+            59,
+            255
+          ]
+        }
+      },
+      "switch_drag": {
+        "changes": 3,
+        "checked": [
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        "focus": "switch-demo-both-icons",
+        "readable_label_pixels": 18037,
+        "report_sha256": "27aef28f398003014d7ba90601f3d76a885f86f93f0a514767920e731c1aefd2",
+        "screenshot_sha256": "08d89148dff47b4236194c4e356d48984beacd5680eab5a34ae78901609f8ad5",
+        "viewport": [
+          320,
+          640
+        ]
+      },
+      "tab_badges": {
+        "images": {
+          "material-tabs-badge-count-dark-rtl-200.png": {
+            "device_pixel": [
+              437,
+              1320
+            ],
+            "paint": [
+              255,
+              180,
+              171
+            ],
+            "sha256": "12cea5223f7bade1bb4359be90379ed90624bedb9ed286085e5dca41911b7784"
+          },
+          "material-tabs-badge-count-light.png": {
+            "device_pixel": [
+              293,
+              684
+            ],
+            "paint": [
+              186,
+              26,
+              26
+            ],
+            "sha256": "9919ac2b02b7e628762754c88ccb06acae1ba888c041c73df5e18e77ebeb0a7b"
+          },
+          "material-tabs-badge-dot-light.png": {
+            "device_pixel": [
+              1250,
+              382
+            ],
+            "paint": [
+              186,
+              26,
+              26
+            ],
+            "sha256": "9919ac2b02b7e628762754c88ccb06acae1ba888c041c73df5e18e77ebeb0a7b"
+          }
+        },
+        "keyboard_cleared": "tabs-demo-activity",
+        "pointer_cleared": "tabs-demo-all",
+        "report_sha256": "b5643b0b36e3e60520b423c00ad966a8d2cc3d7f56c2b4bb40226e7eb3795ddc"
+      },
+      "tooltip_motion": {
+        "compact_rgb": [
+          33,
+          31,
+          36
+        ],
+        "images": {
+          "material-tooltip-motion-baseline.png": "b803b14c38e60a663430e7ebe9fa61b4e6a9bd9dce2b1833f826a973133de691",
+          "material-tooltip-motion-dark-rtl-reduced.png": "7deab519995926cba86508a772662d67fcf1f2e7502127f3e4950b3318ffc81a",
+          "material-tooltip-motion-plain-cleared.png": "b803b14c38e60a663430e7ebe9fa61b4e6a9bd9dce2b1833f826a973133de691",
+          "material-tooltip-motion-plain-entering.png": "4c480a2663dd1c7cc39475a1ce88a90fca101baef196d191d5092e7a15a28ac0",
+          "material-tooltip-motion-plain-leaving.png": "b53db6d8b2e3fea16b566ffb83d760494b81d014fd2e7446b133b36c9f09828e",
+          "material-tooltip-motion-plain-shown.png": "6e391f2329708b1ead772306d2d4211d9f2f54f35c50a275b3f19bb9ed23c11d"
+        },
+        "paint_spans": {
+          "cleared": 0,
+          "entering": 120,
+          "leaving": 122,
+          "shown": 136
+        },
+        "report_sha256": "21a8389bb44b7c562fdeb3e276001551768961f486063996a8d3131faae594a6",
+        "rich_focus_restored_to": "tooltip-demo-rich"
+      }
+    },
+    "source_build_inputs": {
+      "badge_motion_reader_sha256": "cfae3199a991506293e986e8e3dd0cccfb63c5744f674a169246df6521d7fdbc",
+      "build_files": 5,
+      "build_path": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/build-fresh1",
+      "build_sha256": "8c2a8a8d63c2ba69091edae77c9981423315d230cf779d8f9eecce86f80ae549",
+      "checkbox_errors_reader_sha256": "b83c9d05ac80063ed174dbe8e867dfb0d99ae010b4337fa0bd0f2452e9b9be5e",
+      "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+      "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+      "config_path": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/browser/config-fresh1.json",
+      "config_sha256": "abd8be0307588ff78f9684689bbc5888ad99386f87d692d32cde7a539767a942",
+      "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+      "radio_journey_sha256": "fb6adeb2425f6d8a8dbae255709e07a64e6aa65c1bbe61b199768784655b599e",
+      "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+      "runner_sha256": "301eb0f3b3a66bc5cb95b08a0e347108ed5cc9421c867ca1cab261c578fea310",
+      "snackbar_reader_sha256": "e19c6535215162914a6c2e94e53f5827dd8fa8bf1919ae848c1b201f380a0929",
+      "source_commit": "7394bff906317ea827e4a245a520e335342c49e4",
+      "source_files": 721,
+      "source_path": "/private/tmp/surface-md3-v0190-badge-motion-after-265/candidate-precommit/surface",
+      "source_sha256": "4ca130b1a4ea8dd05c621ceb34143612a30439ca6fbc5c1bafd85f3d6a900ab7",
+      "source_tree": "b7cabdec9ea915905c2975b646a0fb85aca51134",
+      "switch_contrast_reader_sha256": "a11bd95af4edd6ccba3daad0183a7cacde5d8dfcbc59277ce575fc2c9fa7dd60",
+      "switch_drag_reader_sha256": "8e68069e6c8ccf8f8d7489d254aab009cee5859cd11ded35f1a80562781e1430",
+      "tab_badges_reader_sha256": "2822418116f2d306766bc00dbbbe32257a75a306fc9fe5cf7cca25490825a4b7",
+      "tooltip_reader_sha256": "5ad7837af3b613ba3b782a01c4771e4db96a52b52097ede597759d77a5711c72",
+      "verifier_sha256": "06f484ea318b2f216513f1c0a2e288d05c20e1f9e658e337dd1a5c2b8391426b",
+      "web_root": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/build-fresh1/stock/web/release"
+    }
+  },
+  "build": {
+    "build_script_sha256": "f9439d4fc4d606715fa88615f2a0bd5cdd9f46f63db46e3723c13812545e7e13",
+    "gpu_files": 23,
+    "gpu_manifest_sha256": "da947db8b510a048e481a096fe525fda368b2d542ee2bb730f2858208b8b32cc",
+    "logs": [
+      {
+        "name": "badge-motion-tests.log",
+        "sha256": "1880700c1bbc1db4aa60831a7b6097b341e346ece34b4b741137b0d94b884d03"
+      },
+      {
+        "name": "badge-tests.log",
+        "sha256": "432840d264579ce8d0a714a77d635896c30ce8af05c39069d330572097282738"
+      },
+      {
+        "name": "check.log",
+        "sha256": "40e5b19f2bc71a19f826dab4b7ec36e2728746e7e12ede994d829e4799bf43b2"
+      },
+      {
+        "name": "fmt.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "native-check.log",
+        "sha256": "9bfe03eeaad28777bfe82c024d13b3a79e8284963d9f205f585f49a37c9b1aff"
+      },
+      {
+        "name": "native.log",
+        "sha256": "bc554cd95010596fa801a2acf95cdfaa899d62bb7ce4d05cad6772fdf8334db2"
+      },
+      {
+        "name": "source-after.log",
+        "sha256": "88a672fb1721e8ee25444044410fcb670340ad489da7469828245f7ddf41931f"
+      },
+      {
+        "name": "source-before.log",
+        "sha256": "88a672fb1721e8ee25444044410fcb670340ad489da7469828245f7ddf41931f"
+      },
+      {
+        "name": "wasm-check.log",
+        "sha256": "1f71f29995189571c02ae154641a636a125356289b9a861fba1a717d3c2eb0a0"
+      },
+      {
+        "name": "web.log",
+        "sha256": "be7ae66adb3148182f3ff0b84b15627d18a1592ecdcc2ecd8398d45fadc89aa3"
+      }
+    ],
+    "metal_logs": [
+      {
+        "name": "offscreen.log",
+        "sha256": "e5f347713b1fb1114dc3c52a1100392ae2b2812fb8a96cce26e8f77209e983ec",
+        "tests": {
+          "ignored": 0,
+          "passed": 16,
+          "sha256": "e5f347713b1fb1114dc3c52a1100392ae2b2812fb8a96cce26e8f77209e983ec"
+        }
+      },
+      {
+        "name": "text-selection.log",
+        "sha256": "3d861259cdadcfac1ec6312e1adf7588042ec01384160263be8399e95c260dd0",
+        "tests": {
+          "ignored": 0,
+          "passed": 2,
+          "sha256": "3d861259cdadcfac1ec6312e1adf7588042ec01384160263be8399e95c260dd0"
+        }
+      }
+    ],
+    "metal_summaries": [
+      [
+        [
+          "16",
+          "0",
+          "0",
+          "0",
+          "8"
+        ]
+      ],
+      [
+        [
+          "2",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    ],
+    "metal_test_names": [
+      "basic_dialog_motion::gpu_offscreen_basic_dialog_motion_blends_scrim_and_isolated_panel",
+      "full_screen_dialog_motion::gpu_offscreen_full_screen_fab_moves_and_clips_real_dialog_pixels",
+      "gpu_offscreen_bottom_corners_are_not_swapped",
+      "gpu_offscreen_capture_reads_rgba_in_both_formats",
+      "gpu_offscreen_motion_animates_color_and_corners",
+      "gpu_offscreen_paints_clips_rounding_text_and_order",
+      "gpu_offscreen_per_corner_shapes",
+      "gpu_offscreen_raster_preserves_crop_clip_alpha_and_draw_order_in_both_formats",
+      "gpu_offscreen_scaled_text_keeps_both_clipped_lines",
+      "isolated_transform::gpu_offscreen_transform_groups_scale_crop_round_and_composite_in_device_pixels",
+      "isolated_transform::gpu_offscreen_transform_identity_matches_direct_and_opacity_and_rejects_invalid_groups",
+      "list_ripple::gpu_offscreen_list_ripple_keeps_photo_focus_and_clip_in_order",
+      "loading_indicator::gpu_offscreen_loading_indicator_paints_each_shape_and_reduced_motion",
+      "opacity_group::gpu_offscreen_opacity_groups_composite_once_and_preserve_draw_lanes",
+      "opacity_group::gpu_offscreen_opacity_groups_reject_invalid_ranges",
+      "paired_selection_matches_single_draw_references_at_fractional_clip_edges",
+      "right_aligned_wrapped_selection_agrees_with_shaped_geometry",
+      "text_alignment::gpu_offscreen_text_alignment_uses_each_visual_line"
+    ],
+    "native_manifest_sha256": "ee52fd612aae91144217b500f5320479ea8a6a06015a2a86979ae2a2d930261d",
+    "stock_files": 5,
+    "stock_manifest_sha256": "8c2a8a8d63c2ba69091edae77c9981423315d230cf779d8f9eecce86f80ae549",
+    "workspace_check": {
+      "ignored": 20,
+      "passed": 1659,
+      "sha256": "40e5b19f2bc71a19f826dab4b7ec36e2728746e7e12ede994d829e4799bf43b2"
+    }
+  },
+  "failed_attempt": {
+    "failed_step": "M351",
+    "headless_observation_sha256": "7870b252bb99b222c712ea506ebbbda9728c66840a2c783cd1b1798f005a23aa",
+    "historical_source_commit": "2a9cc7d2cf8618572057ed165f867b8d99f8ca55",
+    "historical_source_tree": "9c5650bfcc4f094eab78c1ccdee7bee5beb9fb7c",
+    "invocation_sha256": "b3121153b45468b041aa04b799db7f29c8eb4c951e2da5af80f33c4b6b138d7c",
+    "outcome": "historical pre-reanchor M351 failure; not evidence for or against this candidate",
+    "passed_steps_before_failure": 349,
+    "runner_log_sha256": "c4a04743d3aeb72bdc6b6edc177143abbddd1f796d44a268fcb39126cb9ee314"
+  },
+  "native": {
+    "archive_sha256": "4f5db03fc09f6f07a3012e5152a689ab659579949502b7d80dd32ca2cef366e3",
+    "binary_sha256": "ee52fd612aae91144217b500f5320479ea8a6a06015a2a86979ae2a2d930261d",
+    "config_sha256": "29409d91943ae6692617eda720aeed22f3c6dd888810e9686025362d5ba6d37b",
+    "result": {
+      "profiles": 2,
+      "runs": 4,
+      "scope": "headless focus, acknowledgement, owner name, geometry, and screenshot parity",
+      "screenshots": 8,
+      "transports": [
+        "Page.screenshot",
+        "CLI",
+        "MCP"
+      ],
+      "visible_windows": 0
+    }
+  },
+  "pre_reanchor_m351_history": {
+    "original_failure_sha256": "c4a04743d3aeb72bdc6b6edc177143abbddd1f796d44a268fcb39126cb9ee314",
+    "readme_sha256": "e58992cd5e0bbb321ab0511384184ea990c49b8973576d20491b875407aeddae",
+    "summary": {
+      "checks_per_run": 575,
+      "checks_total": 6325,
+      "chrome_samples": 1458,
+      "original_failure_runner_log_sha256": "c4a04743d3aeb72bdc6b6edc177143abbddd1f796d44a268fcb39126cb9ee314",
+      "run_survivors": 0,
+      "runner_sha256": "84b51754d0ef6bb06b039c824bbe8ae0b5e0fd4400e3a49f871a06b15ad46026",
+      "runs": 11,
+      "scope": "targeted tests with duplicate diagnostics use exact q90 R2 product and stock web assets",
+      "steps_per_run": [
+        351,
+        352,
+        353
+      ],
+      "targeted_duplicate_occurrences": 0,
+      "visible_windows": 0
+    },
+    "summary_sha256": "e181127bb3182ee5150322e455ead7adf6c66cf0fc1d4c727a1b4134cdc1c130"
+  },
+  "source": {
+    "base_commit": "9824615e6e6e3078c4da944f95a46ca64e9a30bc",
+    "base_tree": "2c4b7b146847d7b52fd487f1ec4cb81eb0892ed8",
+    "bundle_sha256": "e99ca9aaa8b36b4928c311db8e7734f5296304262fee3b8369dc169fc988841f",
+    "commit": "7394bff906317ea827e4a245a520e335342c49e4",
+    "files": 721,
+    "manifest_sha256": "4ca130b1a4ea8dd05c621ceb34143612a30439ca6fbc5c1bafd85f3d6a900ab7",
+    "patch_sha256": "d40b034035079aa3178d744fb5f60bd42344d2400def2d71ee02a9aee770bde8",
+    "tree": "b7cabdec9ea915905c2975b646a0fb85aca51134"
+  },
+  "tools": {
+    "browser_manifest_sha256": "5c15c32dffe063e29441e65ad240e60c80ae7447987269cf5bcb364cada742b4",
+    "native_manifest_sha256": "494fbd5a739aeae23bd1ee0dec31a0dd78b559439876959b9e24d08e9892a8e1"
+  }
+}

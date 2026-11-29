@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0190-badge-motion-after-265/runtime-kit/build-fresh1/native/SHA256SUMS",
+  "binary_sha256": "ee52fd612aae91144217b500f5320479ea8a6a06015a2a86979ae2a2d930261d",
+  "source": "/private/tmp/surface-md3-v0190-badge-motion-after-265/candidate-precommit/surface",
+  "source_commit": "7394bff906317ea827e4a245a520e335342c49e4",
+  "source_files": 721,
+  "source_tree": "b7cabdec9ea915905c2975b646a0fb85aca51134"
+}

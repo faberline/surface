@@ -1,0 +1,26 @@
+   Compiling surface v0.1.90 (/private/tmp/surface-md3-v0190-badge-motion-after-265/candidate-precommit/surface/crates/surface)
+   Compiling surface-app v0.1.90 (/private/tmp/surface-md3-v0190-badge-motion-after-265/candidate-precommit/surface/crates/surface-app)
+   Compiling surface-wgpu v0.1.90 (/private/tmp/surface-md3-v0190-badge-motion-after-265/candidate-precommit/surface/crates/surface-wgpu)
+   Compiling surface-material v0.1.90 (/private/tmp/surface-md3-v0190-badge-motion-after-265/candidate-precommit/surface/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 8.93s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/badge.rs (/tmp/cargo-target/surface-surface-md3-v0190-badge-motion-after-265-fresh1/build/debug/deps/badge-bb71517c70131d97)
+
+running 4 tests
+test badges_keep_content_width_in_a_stretched_column ... ok
+test empty_label_is_a_dot_and_missing_names_have_nonempty_fallbacks ... ok
+test dot_has_size_color_and_a_readable_status_name ... ok
+test text_badge_uses_readable_label_tokens_and_expands_for_long_text ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/badged_anchor.rs (/tmp/cargo-target/surface-surface-md3-v0190-badge-motion-after-265-fresh1/build/debug/deps/badged_anchor-e81f314d0061eb74)
+
+running 3 tests
+test anchored_badge_is_decorative_and_keeps_the_same_anchor_focus_and_action ... ok
+test larger_localized_badge_text_stays_inside_the_face ... ok
+test anchored_badge_follows_the_artwork_and_preserves_flow_in_both_directions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,12 @@
+   Compiling surface-material v0.1.90 (/private/tmp/surface-md3-v0190-badge-motion-after-265/candidate-precommit/surface/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 4.45s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (/tmp/cargo-target/surface-surface-md3-v0190-badge-motion-after-265-fresh1/build/debug/deps/surface_material-90ae481e7dc00cce)
+
+running 2 tests
+test badge_motion::tests::fade_keeps_the_previous_content_and_reverses_at_the_current_opacity ... ok
+test badge_motion::tests::reduced_motion_removes_the_retained_badge_immediately ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 121 filtered out; finished in 0.00s
+
