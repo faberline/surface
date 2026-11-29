@@ -3,12 +3,13 @@ use surface::{
     TextAlignment,
 };
 use surface_app::{
-    AccessibilityActivationResult, AnimationFrame, AppError, Application, Event, FrameInput,
-    FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, View,
+    AccessibilityActivationResult, AnimationFrame, AppError, Application, DisplayContrast, Event,
+    FrameInput, FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime,
+    SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
-    shape::LayoutDirection, ChoiceState, Elevation, SwitchIcons, SwitchMotion, SwitchOptions,
-    Theme, VectorIcon,
+    shape::LayoutDirection, ChoiceState, Elevation, SwitchDragEvent, SwitchDragState, SwitchIcons,
+    SwitchMotion, SwitchOptions, Theme, VectorIcon,
 };
 use surface_wgpu::TextSystem;
 
@@ -27,6 +28,8 @@ enum Message {
     Change(bool),
     Authored(bool),
     Enabled(bool),
+    Contrast(DisplayContrast),
+    Drag(SwitchDragEvent),
     Noop,
 }
 
@@ -37,6 +40,10 @@ struct Model {
     rtl: bool,
     enlarged: bool,
     accept: bool,
+    contrast: Option<DisplayContrast>,
+    drag_enabled: bool,
+    drag: SwitchDragState,
+    drag_events: Vec<SwitchDragEvent>,
     messages: Vec<bool>,
     icons: [VectorIcon; 2],
     motion: SwitchMotion,
@@ -51,6 +58,10 @@ impl Default for Model {
             rtl: false,
             enlarged: false,
             accept: true,
+            contrast: None,
+            drag_enabled: false,
+            drag: SwitchDragState::new(),
+            drag_events: Vec::new(),
             messages: Vec::new(),
             icons: [
                 VectorIcon::new([[2., 2.], [22., 2.], [2., 22.]]).unwrap(),
@@ -113,6 +124,8 @@ impl Application for Model {
             }
             Message::Authored(checked) => self.choice.selected = checked,
             Message::Enabled(enabled) => self.choice.disabled = !enabled,
+            Message::Contrast(contrast) => self.contrast = Some(contrast),
+            Message::Drag(event) => self.drag_events.push(event),
             Message::Noop => (),
         }
     }
@@ -159,10 +172,37 @@ impl Application for Model {
             self.rtl,
             self.enlarged,
         );
-        View::new(Node::new(Role::Window, "Settings")).children([
-            theme.switch_with_options(options, &self.motion, Message::Change),
-            theme.button("after", "返回", Message::Noop),
-        ])
+        let switch = if self.drag_enabled {
+            if let Some(contrast) = self.contrast {
+                theme.switch_with_options_and_drag_and_display_contrast(
+                    options,
+                    &self.motion,
+                    &self.drag,
+                    Message::Change,
+                    Message::Drag,
+                    contrast,
+                )
+            } else {
+                theme.switch_with_options_and_drag(
+                    options,
+                    &self.motion,
+                    &self.drag,
+                    Message::Change,
+                    Message::Drag,
+                )
+            }
+        } else if let Some(contrast) = self.contrast {
+            theme.switch_with_options_and_display_contrast(
+                options,
+                &self.motion,
+                Message::Change,
+                contrast,
+            )
+        } else {
+            theme.switch_with_options(options, &self.motion, Message::Change)
+        };
+        View::new(Node::new(Role::Window, "Settings"))
+            .children([switch, theme.button("after", "返回", Message::Noop)])
     }
 }
 
@@ -195,6 +235,16 @@ fn quad(list: &ExtendedDisplayList, bounds: Rect, ink: Color, radius: f32) -> bo
         matches!(
             op, ExtendedPaintOp::Legacy(PaintOp::Quad { rect, color, radius: r, .. })
                 if *rect == bounds && *color == ink && *r == radius
+        )
+    })
+}
+
+fn stroke(list: &ExtendedDisplayList, bounds: Rect, ink: Color, width: f32) -> bool {
+    list.ops().iter().any(|op| {
+        matches!(
+            op,
+            ExtendedPaintOp::Legacy(PaintOp::Stroke { rect, color, width: stroke_width, .. })
+                if *rect == bounds && *color == ink && *stroke_width == width
         )
     })
 }
@@ -290,6 +340,285 @@ fn exact_off_on_and_three_icon_configurations_keep_the_same_track() {
             }
         }
     }
+}
+
+fn host_colors(
+    selected_item: Option<SystemColorPair>,
+) -> (DisplayContrast, SystemColorPair, SystemColorPair, Color) {
+    let canvas = SystemColorPair {
+        background: Color::rgb(12, 24, 36),
+        foreground: Color::rgb(240, 232, 224),
+    };
+    let selected = SystemColorPair {
+        background: Color::rgb(32, 88, 144),
+        foreground: Color::rgb(252, 240, 220),
+    };
+    let disabled = Color::rgb(168, 176, 184);
+    let button = SystemColorPair {
+        background: Color::rgb(48, 52, 56),
+        foreground: Color::rgb(244, 244, 244),
+    };
+    let highlight = SystemColorPair {
+        background: Color::rgb(80, 32, 112),
+        foreground: Color::rgb(255, 255, 255),
+    };
+    let mut colors =
+        SystemContrastColors::new(canvas, button, highlight).with_disabled_text(disabled);
+    if let Some(selected) = selected_item {
+        colors = colors.with_selected_item(selected);
+    }
+    (DisplayContrast::Forced(colors), canvas, selected, disabled)
+}
+
+#[test]
+fn forced_palette_pairs_switch_art_and_keeps_disabled_state_and_legacy_paint() {
+    let (_, canvas, selected, disabled_ink) = host_colors(None);
+    let (forced, _, _, _) = host_colors(Some(selected));
+    let mut text = TextSystem::default();
+
+    let mut selected_runtime = Runtime::new(Model {
+        config: 1,
+        choice: ChoiceState {
+            selected: true,
+            disabled: false,
+        },
+        contrast: Some(forced),
+        ..Model::default()
+    })
+    .unwrap();
+    let selected_list = paint(&mut selected_runtime, &mut text, 0.);
+    let track = bounds(&selected_runtime, TRACK);
+    let handle = bounds(&selected_runtime, HANDLE);
+    let icon = bounds(&selected_runtime, ICON);
+    assert_eq!((track.width, track.height), (52., 32.));
+    assert_eq!((handle.width, handle.height), (24., 24.));
+    assert_eq!(track_center(&selected_runtime), 36.);
+    assert!(quad(&selected_list, track, selected.background, 16.));
+    assert!(quad(&selected_list, handle, selected.foreground, 12.));
+    assert_eq!(
+        node(&selected_runtime, TRACK).style().border_color,
+        Color::TRANSPARENT
+    );
+    assert!(selected_list.ops().iter().any(|op| matches!(
+        op,
+        ExtendedPaintOp::FillPath(path)
+            if path.color() == selected.background && path.rect().intersect(icon) == path.rect()
+    )));
+    assert_eq!(
+        node(&selected_runtime, LABEL).style().foreground,
+        canvas.foreground
+    );
+    assert_eq!(node(&selected_runtime, TRACK).style().transition, None);
+    assert_eq!(node(&selected_runtime, HANDLE).style().transition, None);
+    assert_eq!(
+        node(&selected_runtime, LAYER).style().state_layer,
+        Color::TRANSPARENT
+    );
+    selected_runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    let focused = paint(&mut selected_runtime, &mut text, 4.);
+    assert_eq!(selected_runtime.focused(), Some(ID));
+    assert_eq!(
+        node(&selected_runtime, RING).style().border_color,
+        canvas.foreground
+    );
+    assert!(stroke(
+        &focused,
+        bounds(&selected_runtime, RING),
+        canvas.foreground,
+        3.
+    ));
+
+    let mut off_runtime = Runtime::new(Model {
+        config: 2,
+        choice: ChoiceState::default(),
+        contrast: Some(forced),
+        ..Model::default()
+    })
+    .unwrap();
+    let off_list = paint(&mut off_runtime, &mut text, 0.);
+    let off_track = bounds(&off_runtime, TRACK);
+    let off_handle = bounds(&off_runtime, HANDLE);
+    let off_icon = bounds(&off_runtime, ICON);
+    assert!(quad(&off_list, off_track, canvas.background, 16.));
+    assert!(quad(&off_list, off_handle, canvas.foreground, 12.));
+    assert!(off_list.ops().iter().any(|op| matches!(
+        op,
+        ExtendedPaintOp::FillPath(path)
+            if path.color() == canvas.background && path.rect().intersect(off_icon) == path.rect()
+    )));
+    assert_eq!(
+        node(&off_runtime, TRACK).style().border_color,
+        canvas.foreground
+    );
+
+    for selected_state in [false, true] {
+        let mut disabled_runtime = Runtime::new(Model {
+            config: 2,
+            choice: ChoiceState {
+                selected: selected_state,
+                disabled: true,
+            },
+            contrast: Some(forced),
+            ..Model::default()
+        })
+        .unwrap();
+        let list = paint(&mut disabled_runtime, &mut text, 0.);
+        let track = bounds(&disabled_runtime, TRACK);
+        let handle = bounds(&disabled_runtime, HANDLE);
+        let icon = bounds(&disabled_runtime, ICON);
+        assert_eq!(
+            node(&disabled_runtime, LABEL).style().foreground,
+            disabled_ink
+        );
+        assert_eq!(
+            node(&disabled_runtime, ID).is_checked(),
+            Some(selected_state)
+        );
+        assert!(disabled_runtime
+            .accessibility_frame()
+            .unwrap()
+            .node(disabled_runtime.dom().by_id(ID).unwrap())
+            .unwrap()
+            .node
+            .is_disabled());
+        assert!(disabled_runtime
+            .accessibility_frame()
+            .unwrap()
+            .activation_target(disabled_runtime.dom().by_id(ID).unwrap())
+            .is_none());
+        if selected_state {
+            assert!(quad(&list, track, selected.background, 16.));
+            assert!(quad(&list, handle, selected.foreground, 12.));
+            assert_eq!(
+                node(&disabled_runtime, TRACK).style().border_color,
+                Color::TRANSPARENT
+            );
+            assert!(list.ops().iter().any(|op| matches!(
+                op,
+                ExtendedPaintOp::FillPath(path)
+                    if path.color() == selected.background && path.rect().intersect(icon) == path.rect()
+            )));
+        } else {
+            assert!(quad(&list, track, canvas.background, 16.));
+            assert!(quad(&list, handle, disabled_ink, 12.));
+            assert_eq!(
+                node(&disabled_runtime, TRACK).style().border_color,
+                disabled_ink
+            );
+            assert!(list.ops().iter().any(|op| matches!(
+                op,
+                ExtendedPaintOp::FillPath(path)
+                    if path.color() == canvas.background && path.rect().intersect(icon) == path.rect()
+            )));
+        }
+        assert_eq!(
+            node(&disabled_runtime, HANDLE).box_shadow_layers(),
+            Theme::light().elevation(Elevation::Level0)
+        );
+    }
+
+    let no_gray = DisplayContrast::Forced(SystemContrastColors::new(
+        canvas,
+        SystemColorPair {
+            background: Color::rgb(48, 52, 56),
+            foreground: Color::rgb(244, 244, 244),
+        },
+        SystemColorPair {
+            background: Color::rgb(80, 32, 112),
+            foreground: Color::rgb(255, 255, 255),
+        },
+    ));
+    let mut fallback = Runtime::new(Model {
+        choice: ChoiceState {
+            selected: false,
+            disabled: true,
+        },
+        contrast: Some(no_gray),
+        ..Model::default()
+    })
+    .unwrap();
+    paint(&mut fallback, &mut text, 0.);
+    assert_eq!(node(&fallback, LABEL).style().foreground, canvas.foreground);
+    assert_eq!(
+        node(&fallback, TRACK).style().border_color,
+        canvas.foreground
+    );
+
+    let mut legacy = Runtime::new(Model {
+        config: 1,
+        choice: ChoiceState {
+            selected: true,
+            disabled: false,
+        },
+        ..Model::default()
+    })
+    .unwrap();
+    let legacy_list = paint(&mut legacy, &mut text, 0.);
+    assert!(quad(
+        &legacy_list,
+        bounds(&legacy, TRACK),
+        Theme::light().colors.primary,
+        16.
+    ));
+    assert!(quad(
+        &legacy_list,
+        bounds(&legacy, HANDLE),
+        Theme::light().colors.on_primary,
+        12.
+    ));
+}
+
+#[test]
+fn missing_selected_pair_uses_canvas_and_live_palette_change_keeps_motion() {
+    let (forced, canvas, _, _) = host_colors(None);
+    let mut runtime = Runtime::new(Model {
+        config: 1,
+        contrast: Some(DisplayContrast::Normal),
+        ..Model::default()
+    })
+    .unwrap();
+    let mut text = TextSystem::default();
+    paint(&mut runtime, &mut text, 0.);
+    runtime.apply(Message::Authored(true)).unwrap();
+    paint(&mut runtime, &mut text, 10.);
+    paint(&mut runtime, &mut text, 45.);
+    let mid = track_center(&runtime);
+    assert!(mid > 16. && mid < 36.);
+
+    runtime.apply(Message::Contrast(forced)).unwrap();
+    let list = paint(&mut runtime, &mut text, 45.);
+    assert_eq!(track_center(&runtime), mid);
+    assert!(quad(&list, bounds(&runtime, TRACK), canvas.background, 16.));
+    let handle = bounds(&runtime, HANDLE);
+    assert!(handle.width > 16. && handle.width < 24.);
+    assert!(quad(&list, handle, canvas.foreground, handle.width / 2.));
+    assert!(list.ops().iter().any(|op| matches!(
+        op,
+        ExtendedPaintOp::FillPath(path)
+            if path.color() == canvas.background && path.rect().intersect(bounds(&runtime, ICON)) == path.rect()
+    )));
+    assert_eq!(node(&runtime, TRACK).style().transition, None);
+    paint(&mut runtime, &mut text, 600.);
+    assert_eq!(track_center(&runtime), 36.);
+
+    runtime
+        .apply(Message::Contrast(DisplayContrast::Normal))
+        .unwrap();
+    paint(&mut runtime, &mut text, 600.);
+    assert!(node(&runtime, TRACK).style().transition.is_some());
+    let restored = paint(&mut runtime, &mut text, 1200.);
+    assert!(quad(
+        &restored,
+        bounds(&runtime, TRACK),
+        Theme::light().colors.primary,
+        16.
+    ));
+    assert_eq!(track_center(&runtime), 36.);
+    runtime.apply(Message::Authored(false)).unwrap();
+    paint(&mut runtime, &mut text, 1210.);
+    assert!(node(&runtime, TRACK).style().transition.is_some());
 }
 
 #[test]
@@ -420,6 +749,237 @@ fn pointer_and_touch_press_grow_to_28_without_changing_the_target() {
     paint(&mut runtime, &mut text, 1700.);
     assert_eq!(runtime.app().messages, [true, false]);
     assert_eq!(node(&runtime, ID).is_checked(), Some(false));
+}
+
+#[test]
+fn opt_in_thumb_drag_previews_and_requests_only_a_midpoint_crossing() {
+    let mut runtime = Runtime::new(Model {
+        drag_enabled: true,
+        ..Model::default()
+    })
+    .unwrap();
+    let mut text = TextSystem::default();
+    paint(&mut runtime, &mut text, 0.);
+    let handle = bounds(&runtime, HANDLE);
+    let (x, y) = center(handle);
+
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    runtime
+        .dispatch(Event::PointerMove { x: x + 20., y })
+        .unwrap();
+    paint(&mut runtime, &mut text, 16.);
+    assert_eq!(runtime.app().drag.preview_center(), Some(36.));
+    assert_eq!(track_center(&runtime), 36.);
+    assert_eq!(bounds(&runtime, HANDLE).width, 28.);
+    assert_eq!(node(&runtime, ID).is_checked(), Some(false));
+    assert!(runtime.app().messages.is_empty());
+    assert_eq!(runtime.app().drag_events, [SwitchDragEvent::Moved]);
+
+    runtime
+        .dispatch(Event::PointerUp { x: x + 20., y })
+        .unwrap();
+    assert_eq!(runtime.app().messages, [true]);
+    assert_eq!(runtime.app().drag.preview_center(), None);
+    paint(&mut runtime, &mut text, 300.);
+    paint(&mut runtime, &mut text, 700.);
+    assert_eq!(track_center(&runtime), 36.);
+
+    let mut midpoint = Runtime::new(Model {
+        drag_enabled: true,
+        ..Model::default()
+    })
+    .unwrap();
+    paint(&mut midpoint, &mut text, 0.);
+    let (x, y) = center(bounds(&midpoint, HANDLE));
+    midpoint.dispatch(Event::PointerDown { x, y }).unwrap();
+    midpoint
+        .dispatch(Event::PointerMove { x: x + 10., y })
+        .unwrap();
+    paint(&mut midpoint, &mut text, 16.);
+    assert_eq!(midpoint.app().drag.preview_center(), Some(26.));
+    midpoint
+        .dispatch(Event::PointerUp { x: x + 10., y })
+        .unwrap();
+    assert!(midpoint.app().messages.is_empty());
+    assert_eq!(
+        midpoint.app().drag_events,
+        [SwitchDragEvent::Moved, SwitchDragEvent::Settled]
+    );
+    assert_eq!(midpoint.app().drag.preview_center(), None);
+
+    let mut rtl = Runtime::new(Model {
+        rtl: true,
+        drag_enabled: true,
+        ..Model::default()
+    })
+    .unwrap();
+    paint(&mut rtl, &mut text, 0.);
+    let (x, y) = center(bounds(&rtl, HANDLE));
+    rtl.dispatch(Event::PointerDown { x, y }).unwrap();
+    rtl.dispatch(Event::PointerMove { x: x - 20., y }).unwrap();
+    paint(&mut rtl, &mut text, 16.);
+    assert_eq!(rtl.app().drag.preview_center(), Some(36.));
+    assert_eq!(track_center(&rtl), 16.);
+    rtl.dispatch(Event::PointerUp { x: x - 20., y }).unwrap();
+    assert_eq!(rtl.app().messages, [true]);
+}
+
+#[test]
+fn opt_in_drag_cancel_vertical_motion_and_label_drag_do_not_request_a_value() {
+    let mut runtime = Runtime::new(Model {
+        drag_enabled: true,
+        ..Model::default()
+    })
+    .unwrap();
+    let mut text = TextSystem::default();
+    paint(&mut runtime, &mut text, 0.);
+    let (x, y) = center(bounds(&runtime, HANDLE));
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    runtime
+        .dispatch(Event::PointerMove { x: x + 16., y })
+        .unwrap();
+    paint(&mut runtime, &mut text, 16.);
+    assert_eq!(runtime.app().drag.preview_center(), Some(32.));
+    runtime.cancel_pointer().unwrap();
+    paint(&mut runtime, &mut text, 32.);
+    assert_eq!(runtime.app().drag.preview_center(), None);
+    assert_eq!(
+        runtime.app().drag_events,
+        [SwitchDragEvent::Moved, SwitchDragEvent::Cancelled]
+    );
+    assert!(runtime.app().messages.is_empty());
+    assert_eq!(node(&runtime, ID).is_checked(), Some(false));
+    let drag_event_count = runtime.app().drag_events.len();
+
+    let (x, y) = center(bounds(&runtime, HANDLE));
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    runtime
+        .dispatch(Event::PointerMove { x, y: y + 40. })
+        .unwrap();
+    runtime
+        .dispatch(Event::PointerUp { x, y: y + 40. })
+        .unwrap();
+    assert!(runtime.app().messages.is_empty());
+    assert_eq!(runtime.app().drag.preview_center(), None);
+
+    let (x, y) = center(bounds(&runtime, LABEL));
+    let row = bounds(&runtime, ID);
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    runtime
+        .dispatch(Event::PointerMove {
+            x: row.x + row.width + 24.,
+            y,
+        })
+        .unwrap();
+    runtime
+        .dispatch(Event::PointerUp {
+            x: row.x + row.width + 24.,
+            y,
+        })
+        .unwrap();
+    assert_eq!(runtime.app().drag_events.len(), drag_event_count);
+    assert!(runtime.app().messages.is_empty());
+
+    let mut disabled = Runtime::new(Model {
+        drag_enabled: true,
+        choice: ChoiceState {
+            selected: false,
+            disabled: true,
+        },
+        ..Model::default()
+    })
+    .unwrap();
+    paint(&mut disabled, &mut text, 0.);
+    let (x, y) = center(bounds(&disabled, HANDLE));
+    disabled.dispatch(Event::PointerDown { x, y }).unwrap();
+    disabled
+        .dispatch(Event::PointerMove { x: x + 20., y })
+        .unwrap();
+    disabled
+        .dispatch(Event::PointerUp { x: x + 20., y })
+        .unwrap();
+    assert!(disabled.app().messages.is_empty());
+    assert!(disabled.app().drag_events.is_empty());
+    assert_eq!(disabled.app().drag.preview_center(), None);
+}
+
+#[test]
+fn opt_in_drag_keeps_one_switch_accessibility_action_and_taps() {
+    let mut runtime = Runtime::new(Model {
+        drag_enabled: true,
+        ..Model::default()
+    })
+    .unwrap();
+    let mut text = TextSystem::default();
+    paint(&mut runtime, &mut text, 0.);
+    let id = runtime.dom().by_id(ID).unwrap();
+    let frame = runtime.accessibility_frame().unwrap();
+    assert_eq!(frame.node(id).unwrap().node.role(), Role::Switch);
+    let thumb = runtime.dom().by_id(HANDLE).unwrap();
+    assert!(frame.focus_target(id).is_some());
+    assert!(frame.activation_target(id).is_some());
+    assert!(frame.focus_target(thumb).is_none());
+    assert!(frame.activation_target(thumb).is_none());
+    runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    assert_eq!(runtime.focused(), Some(ID));
+    runtime.dispatch(Event::Activate).unwrap();
+    paint(&mut runtime, &mut text, 16.);
+    assert_eq!(runtime.app().messages, [true]);
+    assert_eq!(node(&runtime, ID).is_checked(), Some(true));
+
+    let (x, y) = center(bounds(&runtime, LABEL));
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+    paint(&mut runtime, &mut text, 32.);
+    assert_eq!(runtime.app().messages, [true, false]);
+    assert_eq!(runtime.app().drag_events, []);
+
+    paint(&mut runtime, &mut text, 600.);
+    let (x, y) = center(bounds(&runtime, HANDLE));
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+    paint(&mut runtime, &mut text, 616.);
+    assert_eq!(runtime.app().messages, [true, false, true]);
+    assert_eq!(runtime.app().drag_events, []);
+}
+
+#[test]
+fn dragged_release_respects_a_checked_value_the_caller_already_accepted() {
+    let mut runtime = Runtime::new(Model {
+        drag_enabled: true,
+        ..Model::default()
+    })
+    .unwrap();
+    let mut text = TextSystem::default();
+    paint(&mut runtime, &mut text, 0.);
+    let (x, y) = center(bounds(&runtime, HANDLE));
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    let near_selected = x + 16.;
+    runtime
+        .dispatch(Event::PointerMove {
+            x: near_selected,
+            y,
+        })
+        .unwrap();
+    paint(&mut runtime, &mut text, 16.);
+    assert_eq!(runtime.app().drag.preview_center(), Some(32.));
+    assert_eq!(node(&runtime, ID).is_checked(), Some(false));
+
+    runtime.apply(Message::Authored(true)).unwrap();
+    paint(&mut runtime, &mut text, 32.);
+    assert_eq!(node(&runtime, ID).is_checked(), Some(true));
+    runtime
+        .dispatch(Event::PointerUp {
+            x: near_selected,
+            y,
+        })
+        .unwrap();
+    paint(&mut runtime, &mut text, 48.);
+    assert_eq!(runtime.app().drag.preview_center(), None);
+    assert_eq!(node(&runtime, ID).is_checked(), Some(true));
+    assert!(runtime.app().messages.is_empty());
 }
 
 #[test]

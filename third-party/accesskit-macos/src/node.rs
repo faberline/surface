@@ -97,7 +97,8 @@ fn ns_role(node: &NodeRef) -> &'static NSAccessibilityRole {
             Role::LayoutTableCell => NSAccessibilityGroupRole,
             Role::LayoutTableRow => NSAccessibilityGroupRole,
             Role::LayoutTable => NSAccessibilityGroupRole,
-            Role::Switch => NSAccessibilityCheckBoxRole,
+            // Match the AppKit NSSwitch role with its existing AXSwitch subrole.
+            Role::Switch => NSAccessibilityButtonRole,
             Role::Menu => NSAccessibilityMenuRole,
             Role::MultilineTextInput => NSAccessibilityTextAreaRole,
             Role::DateInput | Role::DateTimeInput | Role::WeekInput | Role::MonthInput => {

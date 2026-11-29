@@ -231,7 +231,9 @@ pub use standard_slider::{
     RangeSliderChange, RangeSliderOptions, RangeSliderThumb, SliderInsetIcon, StandardSliderMode,
     StandardSliderOptions, StandardSliderSize,
 };
-pub use switch::{SwitchIcons, SwitchMotion, SwitchOptions, SwitchPose};
+pub use switch::{
+    SwitchDragEvent, SwitchDragState, SwitchIcons, SwitchMotion, SwitchOptions, SwitchPose,
+};
 pub use tab_bar::{
     TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem,
     TabPanelEntry,

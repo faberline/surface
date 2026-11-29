@@ -67,9 +67,14 @@ fn check_mark(
     let expected_role = match role {
         Role::CheckBox => "AXCheckBox",
         Role::RadioButton => "AXRadioButton",
+        Role::Switch => "AXButton",
         _ => "AXMenuItem",
     };
     assert_eq!(ax_role.to_string(), expected_role);
+    if role == Role::Switch {
+        let subrole: Id<NSString> = unsafe { msg_send_id![item, accessibilitySubrole] };
+        assert_eq!(subrole.to_string(), "AXSwitch");
+    }
     for selector in [
         sel!(accessibilityAttributeNames),
         sel!(accessibilityAttributeValue:),
@@ -130,5 +135,21 @@ fn main() {
             check_mark(&view, role, Some((Toggled::True, 1)), false, false, None);
         }
         check_mark(&view, Role::MenuItem, None, false, false, None);
+        check_mark(
+            &view,
+            Role::Switch,
+            Some((Toggled::False, 0)),
+            false,
+            false,
+            None,
+        );
+        check_mark(
+            &view,
+            Role::Switch,
+            Some((Toggled::True, 1)),
+            true,
+            false,
+            None,
+        );
     });
 }

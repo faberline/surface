@@ -1,10 +1,10 @@
 use std::sync::OnceLock;
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, FramePress, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, View};
 use surface_material::{
-    shape::LayoutDirection, ButtonKind, ChoiceState, SwitchIcons, SwitchMotion, SwitchOptions,
-    Theme, VectorIcon,
+    shape::LayoutDirection, ButtonKind, ChoiceState, SwitchDragEvent, SwitchDragState, SwitchIcons,
+    SwitchMotion, SwitchOptions, Theme, VectorIcon,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -35,6 +35,7 @@ pub enum SwitchDemoEvent {
     ToggleDirection,
     ToggleLargeText,
     Set(usize, bool),
+    Drag(usize, SwitchDragEvent),
 }
 
 pub(crate) struct SwitchDemo {
@@ -44,6 +45,9 @@ pub(crate) struct SwitchDemo {
     checked: [bool; IDS.len()],
     changes: usize,
     motions: [SwitchMotion; IDS.len()],
+    drags: [SwitchDragState; IDS.len()],
+    drag_updates: usize,
+    drag_cancellations: usize,
 }
 
 impl Default for SwitchDemo {
@@ -55,6 +59,9 @@ impl Default for SwitchDemo {
             checked: [false, true, false, false, true],
             changes: 0,
             motions: std::array::from_fn(|_| SwitchMotion::new()),
+            drags: std::array::from_fn(|_| SwitchDragState::new()),
+            drag_updates: 0,
+            drag_cancellations: 0,
         }
     }
 }
@@ -67,6 +74,9 @@ impl SwitchDemo {
     pub(crate) fn leave(&mut self) {
         self.visible = false;
         self.motions = std::array::from_fn(|_| SwitchMotion::new());
+        for drag in &self.drags {
+            drag.reset();
+        }
     }
 
     pub(crate) fn text_scale(&self) -> f32 {
@@ -95,6 +105,13 @@ impl SwitchDemo {
             Set(index, checked) if index < FIRST_DISABLED && self.checked[index] != checked => {
                 self.checked[index] = checked;
                 self.changes += 1;
+            }
+            Drag(_, SwitchDragEvent::Moved | SwitchDragEvent::Settled) => {
+                self.drag_updates += 1;
+            }
+            Drag(_, SwitchDragEvent::Cancelled) => {
+                self.drag_updates += 1;
+                self.drag_cancellations += 1;
             }
             Set(_, _) => {}
         }
@@ -134,7 +151,12 @@ impl SwitchDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use SwitchDemoEvent::*;
         let event = Message::SwitchDemo;
         let direction = self.direction();
@@ -181,11 +203,24 @@ impl SwitchDemo {
         )
         .accessibility_scroll_pages()
         .children(self.motions.iter().enumerate().map(|(index, motion)| {
-            theme.switch_with_options(
-                options(index, self.checked[index], direction, scale),
-                motion,
-                move |checked| event(Set(index, checked)),
-            )
+            let switch_options = options(index, self.checked[index], direction, scale);
+            if index < FIRST_DISABLED {
+                theme.switch_with_options_and_drag_and_display_contrast(
+                    switch_options,
+                    motion,
+                    &self.drags[index],
+                    move |checked| event(Set(index, checked)),
+                    move |drag| event(Drag(index, drag)),
+                    contrast,
+                )
+            } else {
+                theme.switch_with_options_and_display_contrast(
+                    switch_options,
+                    motion,
+                    move |checked| event(Set(index, checked)),
+                    contrast,
+                )
+            }
         }));
         View::new(
             Node::new(Role::Window, "Material gallery")
@@ -211,12 +246,14 @@ impl SwitchDemo {
 
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
-        serde_json::json!({
+        let mut state = serde_json::json!({
             "visible": self.visible,
             "rtl": self.rtl,
             "text_scale": self.text_scale(),
             "checked": self.checked,
             "changes": self.changes,
+            "drag_updates": self.drag_updates,
+            "drag_cancellations": self.drag_cancellations,
             "palette": {
                 "surface": theme.colors.surface,
                 "primary": theme.colors.primary,
@@ -225,7 +262,13 @@ impl SwitchDemo {
                 "surface_container_highest": theme.colors.surface_container_highest,
                 "secondary": theme.colors.secondary,
             },
-        })
+        });
+        state["drag_preview_centers"] = serde_json::json!(self
+            .drags
+            .iter()
+            .map(SwitchDragState::preview_center)
+            .collect::<Vec<_>>());
+        state
     }
 }
 
@@ -383,5 +426,36 @@ mod tests {
         assert_eq!(handle.x + handle.width / 2. - track.x, 36.);
         assert!(track.x + track.width < label.x);
         assert!(label.height > hit.height.min(48.));
+    }
+
+    #[test]
+    fn gallery_switch_drag_previews_before_requesting_the_controlled_value() {
+        let mut runtime = route();
+        let handle_id = format!("{}-handle", IDS[0]);
+        let (x, y) = {
+            let handle = bounds(&runtime, &handle_id);
+            (handle.x + handle.width / 2., handle.y + handle.height / 2.)
+        };
+        runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+        runtime
+            .dispatch(Event::PointerMove { x: x + 20., y })
+            .unwrap();
+        render(&mut runtime, 960., 800.);
+        assert_eq!(
+            runtime.app().switch_demo.drags[0].preview_center(),
+            Some(36.)
+        );
+        assert!(!runtime.app().switch_demo.checked[0]);
+        assert_eq!(runtime.app().switch_demo.changes, 0);
+        assert_eq!(runtime.app().switch_demo.drag_updates, 1);
+        assert_eq!(bounds(&runtime, &handle_id).width, 28.);
+
+        runtime
+            .dispatch(Event::PointerUp { x: x + 20., y })
+            .unwrap();
+        render(&mut runtime, 960., 800.);
+        assert_eq!(runtime.app().switch_demo.drags[0].preview_center(), None);
+        assert!(runtime.app().switch_demo.checked[0]);
+        assert_eq!(runtime.app().switch_demo.changes, 1);
     }
 }
