@@ -27,6 +27,7 @@ async fn route(tab: &Tab, url: &str) -> Result<()> {
     resize(tab, 960, 960).await?;
     activate(tab, "section-3").await?;
     until(tab, "s.section === 3").await?;
+    super::material_badge::reveal(tab, SHOW).await?;
     activate(tab, SHOW).await?;
     focused(tab, BACK).await
 }

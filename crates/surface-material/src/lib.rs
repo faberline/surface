@@ -7,6 +7,7 @@ mod app_bar;
 mod app_bar_scroll;
 mod app_bar_search;
 mod badge;
+mod badge_motion;
 mod baseline_segmented_button;
 mod basic_dialog;
 mod bottom_sheet;
@@ -92,6 +93,7 @@ pub use app_bar::{AppBarContent, AppBarKind, AppBarOptions};
 pub use app_bar_scroll::{AppBarScroll, AppBarScrollBehavior, AppBarScrollUpdate};
 pub use app_bar_search::{AppBarSearchContent, AppBarSearchOptions};
 pub use badge::{BadgeBoundary, BadgeContent, BadgedAnchorOptions};
+pub use badge_motion::BadgeMotion;
 pub use baseline_segmented_button::{
     BaselineSegmentedButtonOptions, BaselineSegmentedItem, BaselineSegmentedSelection,
 };

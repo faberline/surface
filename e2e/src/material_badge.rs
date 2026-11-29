@@ -28,7 +28,7 @@ fn element(id: &str) -> String {
     format!("document.querySelector({})", js(selector(id)))
 }
 
-async fn reveal(tab: &Tab, id: &str) -> Result<()> {
+pub(super) async fn reveal(tab: &Tab, id: &str) -> Result<()> {
     let target = point(tab, id).await?;
     if target.b[1] < 8. || target.b[1] + target.b[3] > target.canvas[3] - 8. {
         let scale = tab.eval("devicePixelRatio").await?;
@@ -53,7 +53,7 @@ async fn reveal(tab: &Tab, id: &str) -> Result<()> {
     .await
 }
 
-async fn visible_click(tab: &Tab, id: &str) -> Result<()> {
+pub(super) async fn visible_click(tab: &Tab, id: &str) -> Result<()> {
     reveal(tab, id).await?;
     click(tab, id).await
 }

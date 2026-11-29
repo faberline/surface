@@ -1,8 +1,9 @@
-use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface::{Align, Length, Node, Rect, Role, Style};
+use surface_app::{AnimationFrame, AnimationUpdate, View};
 use surface_material::{
-    shape::LayoutDirection, BadgeBoundary, BadgeContent, BadgedAnchorOptions,
-    BadgedNavigationBarItem, ChoiceState, IconButtonKind, NavigationBarIcon, Theme,
+    shape::LayoutDirection, BadgeBoundary, BadgeContent, BadgeMotion, BadgedAnchorOptions,
+    BadgedNavigationBarItem, ChoiceState, IconButtonKind, IconButtonOptions, IconButtonShape,
+    IconButtonSize, IconButtonWidth, MaterialIcon, NavigationBarIcon, Theme,
 };
 
 use crate::{rail_icons::Destination, Message};
@@ -49,6 +50,10 @@ pub enum BadgeEvent {
     PressInbox,
     PressScrollOwner,
     SelectDestination(usize),
+    ShowMotion,
+    BackMotion,
+    AcknowledgeMotion,
+    ReopenMotion,
 }
 
 pub(crate) struct BadgeDemo {
@@ -60,6 +65,10 @@ pub(crate) struct BadgeDemo {
     nav: usize,
     rtl: bool,
     large_text: bool,
+    motion_route: bool,
+    motion_acknowledged: bool,
+    motion: BadgeMotion,
+    viewport: Rect,
 }
 
 impl Default for BadgeDemo {
@@ -73,6 +82,10 @@ impl Default for BadgeDemo {
             nav: 0,
             rtl: false,
             large_text: false,
+            motion_route: false,
+            motion_acknowledged: false,
+            motion: BadgeMotion::new(BadgeContent::Count(7)),
+            viewport: Rect::new(0., 0., 960., 800.),
         }
     }
 }
@@ -92,7 +105,131 @@ impl BadgeDemo {
                 self.scroll_presses = self.scroll_presses.saturating_add(1);
             }
             BadgeEvent::SelectDestination(index) => self.nav = index,
+            BadgeEvent::ShowMotion => {
+                self.motion_route = true;
+                self.motion_acknowledged = false;
+            }
+            BadgeEvent::BackMotion => self.motion_route = false,
+            BadgeEvent::AcknowledgeMotion => self.motion_acknowledged = true,
+            BadgeEvent::ReopenMotion => self.motion_acknowledged = false,
         }
+    }
+
+    pub(crate) fn motion_route(&self) -> bool {
+        self.motion_route
+    }
+
+    pub(crate) fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
+        let changed = self.viewport.width != width || self.viewport.height != height;
+        self.viewport = Rect::new(0., 0., width, height);
+        changed
+    }
+
+    pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
+        if !self.motion_route {
+            return AnimationUpdate::default();
+        }
+        let content = if self.motion_acknowledged {
+            BadgeContent::Hidden
+        } else {
+            BadgeContent::Count(7)
+        };
+        self.motion.advance(frame, content)
+    }
+
+    pub(crate) fn motion_view(&self, theme: &Theme, dark: bool) -> View<Message> {
+        let name = if self.motion_acknowledged {
+            "收件匣".to_owned()
+        } else {
+            "收件匣，7 則未讀".to_owned()
+        };
+        let anchor = theme
+            .icon_button_with_options(
+                IconButtonOptions {
+                    id: "badge-motion-owner",
+                    name: &name,
+                    description: None,
+                    kind: IconButtonKind::Tonal,
+                    size: IconButtonSize::Small,
+                    width: IconButtonWidth::Default,
+                    shape: IconButtonShape::Round,
+                    disabled: false,
+                },
+                MaterialIcon::Command(Destination::Inbox.icon()),
+                Message::Badge(if self.motion_acknowledged {
+                    BadgeEvent::ReopenMotion
+                } else {
+                    BadgeEvent::AcknowledgeMotion
+                }),
+            )
+            .expect("valid Badge motion owner icon button")
+            .accessible_activation();
+        let animated = theme.badged_anchor_with_motion(
+            anchor,
+            "badge-motion-face",
+            BadgedAnchorOptions {
+                direction: self.direction(),
+                ..Default::default()
+            },
+            self.viewport,
+            &self.motion,
+        );
+        theme.card(
+            "badge-motion-card",
+            [
+                theme.text("badge-motion-heading", "徽章淡出"),
+                theme.text("badge-motion-help", "按 Enter 或點選收件匣來確認新訊息。"),
+                animated,
+                theme.row([theme
+                    .switch(
+                        "theme",
+                        "深色模式",
+                        ChoiceState {
+                            selected: dark,
+                            disabled: false,
+                        },
+                        Message::Theme,
+                    )
+                    .accessible_activation()]),
+                theme.row([theme
+                    .tonal_button(
+                        "badge-motion-direction",
+                        if self.rtl {
+                            "由左至右"
+                        } else {
+                            "由右至左"
+                        },
+                        Message::Badge(BadgeEvent::Direction),
+                    )
+                    .accessible_activation()]),
+                theme.row([theme
+                    .tonal_button(
+                        "badge-motion-scale",
+                        if self.large_text {
+                            "一般文字"
+                        } else {
+                            "放大文字"
+                        },
+                        Message::Badge(BadgeEvent::Scale),
+                    )
+                    .accessible_activation()]),
+                theme.row([theme
+                    .tonal_button(
+                        "badge-motion-reopen",
+                        "重新顯示",
+                        Message::Badge(BadgeEvent::ReopenMotion),
+                    )
+                    .accessible_activation()]),
+                theme.row([theme
+                    .tonal_button(
+                        "badge-motion-back",
+                        "返回",
+                        Message::Badge(BadgeEvent::BackMotion),
+                    )
+                    .restore_focus_on_removal("badge-motion-demo-show")
+                    .accessible_activation()]),
+            ],
+        )
     }
 
     pub(crate) fn large_text(&self) -> bool {
@@ -257,6 +394,7 @@ impl BadgeDemo {
             "badge-card",
             [
                 theme.text("badge-heading", "徽章"),
+                change("badge-motion-demo-show", "徽章淡出", BadgeEvent::ShowMotion),
                 theme.row([
                     theme.badge("badge-standalone-dot", "有新訊息", None),
                     theme.badge("badge-standalone-label", "有新內容", Some("新")),
@@ -319,6 +457,18 @@ impl BadgeDemo {
             "text_scale": text_scale,
             "error": theme.colors.error,
             "on_error": theme.colors.on_error,
+        })
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn inspect_motion(&self) -> serde_json::Value {
+        serde_json::json!({
+            "visible": self.motion_route,
+            "acknowledged": self.motion_acknowledged,
+            "opacity": self.motion.opacity(),
+            "owner": "badge-motion-owner",
+            "badge": "badge-motion-face",
+            "name": if self.motion_acknowledged { "收件匣" } else { "收件匣，7 則未讀" },
         })
     }
 }
