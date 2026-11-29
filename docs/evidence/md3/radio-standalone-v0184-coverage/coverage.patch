@@ -1,0 +1,21 @@
+diff --git a/docs/material-coverage.json b/docs/material-coverage.json
+index 782b3f6b1075e8e17a739bbd83418becc04fc4db..eb3b871361b89e5340a39140b90e34527d4ed7d0 100644
+--- a/docs/material-coverage.json
++++ b/docs/material-coverage.json
+@@ -275,11 +275,12 @@
+     {
+       "id": "radio-button",
+       "spec": "https://m3.material.io/components/radio-button/overview",
+-      "status": "partial",
++      "status": "complete",
+       "variant_review": "Reviewed Google's November 19 Radio button specifications and DSDB 41.1.12 for unchecked, checked and disabled configurations, interaction colors, artwork, state layer and focus ring.",
+-      "desktop_evidence": "Two native headless Metal Gallery replays cover controlled selection, Tab in both directions, disabled choices, and 320 dp RTL with 200% text. Page.screenshot, CLI and MCP produce identical PNGs.",
+-      "web_evidence": "Material Gallery M282 through M285 check Chrome group and radio semantics, bidirectional Tab, four arrow keys, one controlled request, pointer cancellation, horizontal layout, and 320 dp dark RTL with 200% text.",
+-      "implemented": "Opt-in named group and radio option with one target, 20 dp art, 40 dp state layer, exterior focus, retained dot motion, RTL and wrapping labels. Four arrows select with wrap and skip disabled items. Tab enters the checked option or falls back to the first or last enabled row based on direction. Live screen-reader speech and system high contrast remain open."
++      "desktop_evidence": "Two headless Metal replays cover light, dark, compact dark RTL at 200% text and generic contrast. The three screenshot transports reproduce 12 captures. Live VoiceOver remains outside this evidence. https://github.com/faberline/surface/tree/1797f053a702b6a8f5f322ec56c3f22bd14c8873/docs/evidence/md3/radio-standalone-v0184-runtime",
++      "web_evidence": "Chrome WebGPU M282–M285 check names, one Tab stop, arrow keys, pointers, disabled rejection, visible selected pixels and 320 dp layout. M391 checks live Forced Colors and restored normal paint. https://github.com/faberline/surface/tree/1797f053a702b6a8f5f322ec56c3f22bd14c8873/docs/evidence/md3/radio-standalone-v0184-runtime",
++      "implemented": "Named controlled radio groups support visible labels, a 20 dp mark, a 40 dp state layer, a 48 dp target and an exterior focus ring. Arrows wrap and skip disabled options. The default Tab stop follows the selection. The forced palette reads available selected and disabled text colors from the host.",
++      "unit_evidence": "Radio tests check geometry, colors, disabled options, directional navigation and checked-state changes."
+     },
+     {
+       "id": "scroll-fields",
