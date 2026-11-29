@@ -1,0 +1,403 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M415",
+    "M416"
+  ],
+  "wide": [
+    {
+      "id": "tabs-demo-overview",
+      "tab": [
+        16.0,
+        168.0,
+        144.0,
+        124.0
+      ],
+      "label": [
+        60.0,
+        224.0,
+        56.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-lock",
+      "tab": [
+        160.0,
+        168.0,
+        144.0,
+        124.0
+      ],
+      "label": [
+        204.0,
+        224.0,
+        56.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-activity",
+      "tab": [
+        304.0,
+        168.0,
+        144.0,
+        124.0
+      ],
+      "label": [
+        320.0,
+        224.0,
+        112.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-people",
+      "tab": [
+        448.0,
+        168.0,
+        144.0,
+        124.0
+      ],
+      "label": [
+        464.0,
+        224.0,
+        112.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-history",
+      "tab": [
+        592.0,
+        168.0,
+        144.0,
+        124.0
+      ],
+      "label": [
+        608.0,
+        204.0,
+        112.0,
+        80.0
+      ]
+    },
+    {
+      "id": "tabs-demo-all",
+      "tab": [
+        16.0,
+        388.0,
+        144.0,
+        96.0
+      ],
+      "label": [
+        76.0,
+        416.0,
+        56.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-private",
+      "tab": [
+        160.0,
+        388.0,
+        144.0,
+        96.0
+      ],
+      "label": [
+        220.0,
+        416.0,
+        56.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-unread",
+      "tab": [
+        304.0,
+        388.0,
+        144.0,
+        96.0
+      ],
+      "label": [
+        344.0,
+        396.0,
+        96.0,
+        80.0
+      ]
+    },
+    {
+      "id": "tabs-demo-mentions",
+      "tab": [
+        448.0,
+        388.0,
+        144.0,
+        96.0
+      ],
+      "label": [
+        488.0,
+        396.0,
+        96.0,
+        80.0
+      ]
+    },
+    {
+      "id": "tabs-demo-archived",
+      "tab": [
+        592.0,
+        388.0,
+        144.0,
+        96.0
+      ],
+      "label": [
+        632.0,
+        396.0,
+        96.0,
+        80.0
+      ]
+    }
+  ],
+  "compact": [
+    {
+      "id": "tabs-demo-overview",
+      "tab": [
+        214.0,
+        224.0,
+        90.0,
+        84.0
+      ],
+      "label": [
+        231.0,
+        260.0,
+        56.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-lock",
+      "tab": [
+        124.0,
+        224.0,
+        90.0,
+        84.0
+      ],
+      "label": [
+        141.0,
+        260.0,
+        56.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-activity",
+      "tab": [
+        -4.0,
+        224.0,
+        128.0,
+        84.0
+      ],
+      "label": [
+        4.0,
+        260.0,
+        112.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-people",
+      "tab": [
+        -132.0,
+        224.0,
+        128.0,
+        84.0
+      ],
+      "label": [
+        -124.0,
+        260.0,
+        112.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-history",
+      "tab": [
+        -316.0,
+        224.0,
+        184.0,
+        84.0
+      ],
+      "label": [
+        -308.0,
+        260.0,
+        168.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-all",
+      "tab": [
+        148.0,
+        452.0,
+        104.0,
+        56.0
+      ],
+      "label": [
+        156.0,
+        460.0,
+        56.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-private",
+      "tab": [
+        44.0,
+        452.0,
+        104.0,
+        56.0
+      ],
+      "label": [
+        52.0,
+        460.0,
+        56.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-unread",
+      "tab": [
+        -116.0,
+        452.0,
+        160.0,
+        56.0
+      ],
+      "label": [
+        -108.0,
+        460.0,
+        112.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-mentions",
+      "tab": [
+        -332.0,
+        452.0,
+        216.0,
+        56.0
+      ],
+      "label": [
+        -324.0,
+        460.0,
+        168.0,
+        40.0
+      ]
+    },
+    {
+      "id": "tabs-demo-archived",
+      "tab": [
+        -548.0,
+        452.0,
+        216.0,
+        56.0
+      ],
+      "label": [
+        -540.0,
+        460.0,
+        168.0,
+        40.0
+      ]
+    }
+  ],
+  "wide_picture": {
+    "id": "tabs-demo-overview",
+    "file": "material-tabs-fitting-wide-light-200.png",
+    "pixels": 2046,
+    "color": [
+      101,
+      85,
+      143
+    ],
+    "label": [
+      60.0,
+      224.0,
+      56.0,
+      40.0
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      800.0
+    ],
+    "dpr": 2
+  },
+  "compact_picture": {
+    "id": "tabs-demo-history",
+    "file": "material-tabs-fitting-compact-dark-rtl-200.png",
+    "pixels": 6028,
+    "color": [
+      207,
+      189,
+      254
+    ],
+    "label": [
+      24.0,
+      260.0,
+      168.0,
+      40.0
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      960.0
+    ],
+    "dpr": 2
+  },
+  "offscreen_relation": {
+    "role": "tab",
+    "id": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+    "panel": "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+    "reverse": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577"
+  },
+  "errors": [],
+  "offscreen_navigation": {
+    "viewport": [
+      16.0,
+      224.0,
+      288.0,
+      84.0
+    ],
+    "before_focus": [
+      546.0,
+      224.0,
+      90.0,
+      84.0
+    ],
+    "after_focus": [
+      214.0,
+      224.0,
+      90.0,
+      84.0
+    ],
+    "before_press": [
+      546.0,
+      224.0,
+      90.0,
+      84.0
+    ],
+    "after_press": [
+      214.0,
+      224.0,
+      90.0,
+      84.0
+    ],
+    "disabled_proxy": {
+      "disabled": "true",
+      "tabindex": null,
+      "action": null
+    },
+    "final_selected": "tabs-demo-history",
+    "final_requests": 3
+  }
+}

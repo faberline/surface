@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized] target(s) in 0.42s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/extended_fab.rs (/tmp/cargo-target/surface-surface-md3-v01107-extended-fab-ripple.KP0FwOXr-surface/build/debug/deps/extended_fab-34d0f750b8a2df73)
+
+running 6 tests
+test lowered_shadows_follow_interaction_and_disabled_stays_flat ... ok
+test fading_label_is_clipped_to_the_face_during_a_width_change ... ok
+test pointer_keyboard_and_accessibility_use_one_action_with_exact_feedback ... ok
+test compact_large_fab_contains_the_wrapped_chinese_label_and_icon ... ok
+test collapse_keeps_identity_and_hidden_exit_cannot_take_input ... ok
+test exact_size_and_palette_tokens_in_light_and_dark ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

@@ -1,0 +1,3727 @@
+{
+  "source_manifest_sha256": "319235d9260f2e6760cedcde70b5a86570e44e1b08195956258f2de639b41350",
+  "gallery_sha256": "165ce399c74d811a01dc2e4b4c98a6cdf019c454af9078454672ec906e9a4db0",
+  "cli_sha256": "1c5352499fc734a8debe7822a98244b282244207c391b7e93a0b931c0edcdc4e",
+  "headless_renderer": "WGPU native macOS",
+  "desktop": {
+    "matrix": [
+      {
+        "theme": "light",
+        "palette": "tonal-primary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tonal-primary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tonal-primary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tonal-secondary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tonal-secondary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tonal-secondary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tonal-tertiary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tonal-tertiary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tonal-tertiary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "primary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "primary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "primary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "secondary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "secondary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "secondary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tertiary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tertiary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "light",
+        "palette": "tertiary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tonal-primary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tonal-primary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tonal-primary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tonal-secondary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tonal-secondary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tonal-secondary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tonal-tertiary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tonal-tertiary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tonal-tertiary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "primary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "primary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "primary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "secondary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "secondary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "secondary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tertiary",
+        "size": "small",
+        "expanded": {
+          "hit": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 784.0,
+            "y": 728.0,
+            "width": 160.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 800.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": {
+            "x": 832.0,
+            "y": 744.0,
+            "width": 96.0,
+            "height": 24.0
+          },
+          "radius": 16
+        },
+        "collapsed": {
+          "hit": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "face": {
+            "x": 888.0,
+            "y": 728.0,
+            "width": 56.0,
+            "height": 56.0
+          },
+          "icon": {
+            "x": 904.0,
+            "y": 744.0,
+            "width": 24.0,
+            "height": 24.0
+          },
+          "label": null,
+          "radius": 16
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tertiary",
+        "size": "medium",
+        "expanded": {
+          "hit": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 720.0,
+            "y": 704.0,
+            "width": 224.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 746.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": {
+            "x": 786.0,
+            "y": 730.0,
+            "width": 132.0,
+            "height": 28.0
+          },
+          "radius": 20
+        },
+        "collapsed": {
+          "hit": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "face": {
+            "x": 864.0,
+            "y": 704.0,
+            "width": 80.0,
+            "height": 80.0
+          },
+          "icon": {
+            "x": 890.0,
+            "y": 730.0,
+            "width": 28.0,
+            "height": 28.0
+          },
+          "label": null,
+          "radius": 20
+        }
+      },
+      {
+        "theme": "dark",
+        "palette": "tertiary",
+        "size": "large",
+        "expanded": {
+          "hit": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 692.0,
+            "y": 688.0,
+            "width": 252.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 720.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": {
+            "x": 772.0,
+            "y": 720.0,
+            "width": 144.0,
+            "height": 32.0
+          },
+          "radius": 28
+        },
+        "collapsed": {
+          "hit": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "face": {
+            "x": 848.0,
+            "y": 688.0,
+            "width": 96.0,
+            "height": 96.0
+          },
+          "icon": {
+            "x": 878.0,
+            "y": 718.0,
+            "width": 36.0,
+            "height": 36.0
+          },
+          "label": null,
+          "radius": 28
+        }
+      }
+    ],
+    "palette_images": [
+      {
+        "file": "light-tonal-primary.png",
+        "sha256": "7c9c45d944bfde5528bb8a528c3cea24996f7339a0c123d0a31ee6835ae6886b",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            233,
+            221,
+            255
+          ],
+          "corner": [
+            245,
+            239,
+            247
+          ],
+          "inside": [
+            233,
+            221,
+            255
+          ],
+          "ink": [
+            32,
+            16,
+            71
+          ],
+          "shadow": [
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ]
+          ]
+        }
+      },
+      {
+        "file": "light-tonal-secondary.png",
+        "sha256": "d9acfa352d1337c3d3b0fb75fad8e022f685bf8e0e7dceef673105d18ea640f0",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            232,
+            222,
+            248
+          ],
+          "corner": [
+            245,
+            239,
+            247
+          ],
+          "inside": [
+            232,
+            222,
+            248
+          ],
+          "ink": [
+            30,
+            25,
+            43
+          ],
+          "shadow": [
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ]
+          ]
+        }
+      },
+      {
+        "file": "light-tonal-tertiary.png",
+        "sha256": "eb5c177b79fdf2bde70af8b453c027221e6085e2f2978b424a23adda6d76e3fa",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            255,
+            217,
+            227
+          ],
+          "corner": [
+            245,
+            239,
+            247
+          ],
+          "inside": [
+            255,
+            217,
+            227
+          ],
+          "ink": [
+            49,
+            16,
+            29
+          ],
+          "shadow": [
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ]
+          ]
+        }
+      },
+      {
+        "file": "light-primary.png",
+        "sha256": "731fd4ce7a00488b7461a12df0d37c9d5b79d54542604cfeb987ec66044fcb33",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            101,
+            85,
+            143
+          ],
+          "corner": [
+            245,
+            239,
+            247
+          ],
+          "inside": [
+            101,
+            85,
+            143
+          ],
+          "ink": [
+            255,
+            255,
+            255
+          ],
+          "shadow": [
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ]
+          ]
+        }
+      },
+      {
+        "file": "light-secondary.png",
+        "sha256": "4b61599b902217fa6517e9f02755908239c1a0bddc26062af172d94cf233f80b",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            98,
+            91,
+            113
+          ],
+          "corner": [
+            245,
+            239,
+            247
+          ],
+          "inside": [
+            98,
+            91,
+            113
+          ],
+          "ink": [
+            255,
+            255,
+            255
+          ],
+          "shadow": [
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ]
+          ]
+        }
+      },
+      {
+        "file": "light-tertiary.png",
+        "sha256": "f4bfb49f9af3b96b69caa6e526c253bd971bbb7b1946b283b89b272976681667",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            126,
+            82,
+            96
+          ],
+          "corner": [
+            245,
+            239,
+            247
+          ],
+          "inside": [
+            126,
+            82,
+            96
+          ],
+          "ink": [
+            255,
+            255,
+            255
+          ],
+          "shadow": [
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              192,
+              188,
+              194
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              210,
+              205,
+              212
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              221,
+              215,
+              223
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              228,
+              222,
+              229
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              234,
+              229,
+              236
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ],
+            [
+              246,
+              240,
+              248
+            ]
+          ]
+        }
+      },
+      {
+        "file": "dark-tonal-primary.png",
+        "sha256": "2f6d19158d3e50bce127b7ce32ee9a44d71a1c7e49ec83395b3803f48b6fe2e1",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            77,
+            61,
+            117
+          ],
+          "corner": [
+            20,
+            18,
+            24
+          ],
+          "inside": [
+            77,
+            61,
+            117
+          ],
+          "ink": [
+            233,
+            221,
+            255
+          ],
+          "shadow": [
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ]
+          ]
+        }
+      },
+      {
+        "file": "dark-tonal-secondary.png",
+        "sha256": "d137288dd10a10822fb4d4d9bc3dccf17b52f6f5124116529b03ac484fb271a0",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            74,
+            68,
+            88
+          ],
+          "corner": [
+            20,
+            18,
+            24
+          ],
+          "inside": [
+            74,
+            68,
+            88
+          ],
+          "ink": [
+            232,
+            222,
+            248
+          ],
+          "shadow": [
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ]
+          ]
+        }
+      },
+      {
+        "file": "dark-tonal-tertiary.png",
+        "sha256": "aefd1d7b10fbe70a4b7be1fa37400d13a4260dfe4853b3b3281884a336994333",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            99,
+            59,
+            72
+          ],
+          "corner": [
+            20,
+            18,
+            24
+          ],
+          "inside": [
+            99,
+            59,
+            72
+          ],
+          "ink": [
+            255,
+            217,
+            227
+          ],
+          "shadow": [
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ]
+          ]
+        }
+      },
+      {
+        "file": "dark-primary.png",
+        "sha256": "b5a3d2149ff1d3e157774b66528b6f175089ae1af85560f1bf80a930ecbe4fa0",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            207,
+            189,
+            254
+          ],
+          "corner": [
+            20,
+            18,
+            24
+          ],
+          "inside": [
+            207,
+            189,
+            254
+          ],
+          "ink": [
+            54,
+            39,
+            93
+          ],
+          "shadow": [
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ]
+          ]
+        }
+      },
+      {
+        "file": "dark-secondary.png",
+        "sha256": "b7d4bee9a9e50ccacff00bd75712401a759d160186673e2b52be3612d192fad9",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            203,
+            194,
+            219
+          ],
+          "corner": [
+            20,
+            18,
+            24
+          ],
+          "inside": [
+            203,
+            194,
+            219
+          ],
+          "ink": [
+            51,
+            45,
+            65
+          ],
+          "shadow": [
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ]
+          ]
+        }
+      },
+      {
+        "file": "dark-tertiary.png",
+        "sha256": "852b4c22ef231cb7d01f1da10e50fe0d624a49ee74c2925c4272d81b0a59cad0",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true,
+        "paint": {
+          "fill": [
+            239,
+            184,
+            200
+          ],
+          "corner": [
+            20,
+            18,
+            24
+          ],
+          "inside": [
+            239,
+            184,
+            200
+          ],
+          "ink": [
+            74,
+            37,
+            50
+          ],
+          "shadow": [
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              15,
+              13,
+              19
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              16,
+              15,
+              20
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              26,
+              24,
+              28
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              25,
+              29
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              27,
+              26,
+              30
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ],
+            [
+              29,
+              27,
+              32
+            ]
+          ]
+        }
+      }
+    ],
+    "lowered": {
+      "file": "light-lowered.png",
+      "sha256": "7e1565b3508ac68de27ce6fad73f3c1c3b5db04460690f78ba968d244e34ebdb",
+      "format": "png",
+      "width": 960,
+      "height": 800,
+      "scale": 1.0,
+      "transport_parity": true,
+      "paint": {
+        "fill": [
+          233,
+          221,
+          255
+        ],
+        "corner": [
+          252,
+          246,
+          254
+        ],
+        "inside": [
+          233,
+          221,
+          255
+        ],
+        "ink": [
+          32,
+          16,
+          71
+        ],
+        "shadow": [
+          [
+            207,
+            203,
+            209
+          ],
+          [
+            207,
+            203,
+            209
+          ],
+          [
+            207,
+            203,
+            209
+          ],
+          [
+            236,
+            230,
+            238
+          ],
+          [
+            236,
+            230,
+            238
+          ],
+          [
+            236,
+            230,
+            238
+          ],
+          [
+            247,
+            241,
+            249
+          ],
+          [
+            247,
+            241,
+            249
+          ],
+          [
+            247,
+            241,
+            249
+          ],
+          [
+            248,
+            242,
+            250
+          ],
+          [
+            248,
+            242,
+            250
+          ],
+          [
+            248,
+            242,
+            250
+          ],
+          [
+            248,
+            242,
+            250
+          ],
+          [
+            248,
+            242,
+            250
+          ],
+          [
+            248,
+            242,
+            250
+          ],
+          [
+            248,
+            242,
+            250
+          ],
+          [
+            248,
+            242,
+            250
+          ],
+          [
+            248,
+            242,
+            250
+          ]
+        ]
+      }
+    },
+    "centered_layout": {
+      "hit": {
+        "x": 400.0,
+        "y": 728.0,
+        "width": 160.0,
+        "height": 56.0
+      },
+      "face": {
+        "x": 400.0,
+        "y": 728.0,
+        "width": 160.0,
+        "height": 56.0
+      },
+      "icon": {
+        "x": 416.0,
+        "y": 744.0,
+        "width": 24.0,
+        "height": 24.0
+      },
+      "label": {
+        "x": 448.0,
+        "y": 744.0,
+        "width": 96.0,
+        "height": 24.0
+      },
+      "radius": 16
+    },
+    "actions": {
+      "activations": 4,
+      "focus_fallback": "extended-fab-toggle-visibility",
+      "focus_shot": {
+        "file": "desktop-focus.png",
+        "sha256": "dc88ea4f70d5ccf84e22748566ef5a4c6143216f0b86562dcd5763d5f6e3b00b",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true
+      },
+      "hide_shot": {
+        "file": "desktop-hidden.png",
+        "sha256": "ef1b52cd6d2b3e506db981a1a60d62f30f2981393879cd7161368282f48a7c1f",
+        "format": "png",
+        "width": 960,
+        "height": 800,
+        "scale": 1.0,
+        "transport_parity": true
+      }
+    },
+    "onscreen_windows": {
+      "before": 0,
+      "after": 0
+    },
+    "process_reaped": true
+  },
+  "compact": {
+    "label_height_before_scale": 32.0,
+    "expanded": {
+      "hit": {
+        "x": 16.0,
+        "y": 652.0,
+        "width": 288.0,
+        "height": 132.0
+      },
+      "face": {
+        "x": 16.0,
+        "y": 652.0,
+        "width": 288.0,
+        "height": 132.0
+      },
+      "icon": {
+        "x": 240.0,
+        "y": 700.0,
+        "width": 36.0,
+        "height": 36.0
+      },
+      "label": {
+        "x": 44.0,
+        "y": 654.0,
+        "width": 180.0,
+        "height": 128.0
+      },
+      "radius": 28
+    },
+    "collapsed": {
+      "hit": {
+        "x": 16.0,
+        "y": 688.0,
+        "width": 96.0,
+        "height": 96.0
+      },
+      "face": {
+        "x": 16.0,
+        "y": 688.0,
+        "width": 96.0,
+        "height": 96.0
+      },
+      "icon": {
+        "x": 46.0,
+        "y": 718.0,
+        "width": 36.0,
+        "height": 36.0
+      },
+      "label": null,
+      "radius": 28
+    },
+    "text_only": {
+      "hit": {
+        "x": 16.0,
+        "y": 652.0,
+        "width": 288.0,
+        "height": 132.0
+      },
+      "face": {
+        "x": 16.0,
+        "y": 652.0,
+        "width": 288.0,
+        "height": 132.0
+      },
+      "icon": null,
+      "label": {
+        "x": 44.0,
+        "y": 654.0,
+        "width": 232.0,
+        "height": 128.0
+      },
+      "radius": 28
+    },
+    "expanded_image": {
+      "file": "dark-rtl-200-large.png",
+      "sha256": "9e13f0bb6cb5bfec16cae7dd00cecaa9b602d3b8096b44d031f47755a52ef899",
+      "format": "png",
+      "width": 320,
+      "height": 800,
+      "scale": 1.0,
+      "transport_parity": true,
+      "label_line_height": 64.0,
+      "label_ink_per_line": [
+        1801,
+        1888
+      ],
+      "label_ink_past_contour": 0
+    },
+    "collapsed_image": {
+      "file": "dark-rtl-200-collapsed.png",
+      "sha256": "d05fcb636dc6ace8de8ed4ce862ce50191aa45fbcdb879c1536a3e1f79fe466a",
+      "format": "png",
+      "width": 320,
+      "height": 800,
+      "scale": 1.0,
+      "transport_parity": true
+    },
+    "text_only_image": {
+      "file": "dark-rtl-200-text-only.png",
+      "sha256": "2614b2a02edef93d78e4ec3117256d8060bd4d831bce8528f11c82fd0807f742",
+      "format": "png",
+      "width": 320,
+      "height": 800,
+      "scale": 1.0,
+      "transport_parity": true,
+      "label_line_height": 64.0,
+      "label_ink_per_line": [
+        2503,
+        1186
+      ],
+      "label_ink_past_contour": 0
+    },
+    "onscreen_windows": {
+      "before": 0,
+      "after": 0
+    },
+    "process_reaped": true
+  }
+}

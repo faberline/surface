@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v01107-extended-fab-ripple.KP0FwOXr/build-r3/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v01107-extended-fab-ripple.KP0FwOXr/build-r3",
+  "build_sha256": "79d23f549ec14001b3846fbbc69610781ba8ca997c02c0d0dcabf8314d286a1d",
+  "runner": "/private/tmp/surface-md3-v01107-extended-fab-ripple.KP0FwOXr/build-r3/stock/debug/surface-e2e",
+  "runner_sha256": "f8697415487974aa2e689676906122c96108b2f28a537f0c85f219bef5b8ceea",
+  "source": "/private/tmp/surface-md3-v01107-extended-fab-ripple.KP0FwOXr/surface",
+  "source_commit": "d3ba601f0b12c6372347efae56d51e9581628687",
+  "source_files": 726,
+  "source_manifest": "/private/tmp/surface-md3-v01107-extended-fab-ripple.KP0FwOXr/source-q107-r3.sha256",
+  "source_sha256": "319235d9260f2e6760cedcde70b5a86570e44e1b08195956258f2de639b41350",
+  "source_tree": "c1315d72519ad5c2e4578e58e7b7718ce5ce5b4a",
+  "web_root": "/private/tmp/surface-md3-v01107-extended-fab-ripple.KP0FwOXr/build-r3/stock/web/release"
+}

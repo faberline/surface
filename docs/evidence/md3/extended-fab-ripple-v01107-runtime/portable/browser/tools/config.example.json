@@ -1,0 +1,15 @@
+{
+  "source": "/tmp/surface-md3-v01107-extended-fab-ripple.KP0FwOXr/surface",
+  "source_commit": "fdadc5ab5392fdcdafc4b9380d3e9e8b5effadcc",
+  "source_tree": "90a650d70825e5e566454b0b7ee2f18901056deb",
+  "source_manifest": "/tmp/surface-md3-v01107-extended-fab-ripple.KP0FwOXr/source-q107-r1.sha256",
+  "source_sha256": "003d88b7e9148339e8341bbc423cf8865cf9001709beb59ea8f972f0c5eda26e",
+  "source_files": 726,
+  "build_root": "REPLACE_WITH_BUILD_ROOT",
+  "build_manifest": "REPLACE_WITH_STOCK_SHA256SUMS",
+  "build_sha256": "REPLACE_WITH_BUILD_MANIFEST_SHA256",
+  "build_files": 0,
+  "runner": "REPLACE_WITH_STOCK_E2E_BINARY",
+  "runner_sha256": "REPLACE_WITH_RUNNER_SHA256",
+  "web_root": "REPLACE_WITH_STOCK_WEB_RELEASE_ROOT"
+}
