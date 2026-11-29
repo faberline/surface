@@ -17,6 +17,7 @@ mod extended_fab_demo;
 mod fab_demo;
 mod fab_menu_demo;
 mod filled_text_field_demo;
+mod flexible_navigation_badge_demo;
 mod flexible_navigation_bar_demo;
 mod icon_button_demo;
 mod list_actions_demo;
@@ -79,6 +80,9 @@ use extended_fab_demo::{ExtendedFabDemo, ExtendedFabEvent};
 use fab_demo::{FabDemo, FabEvent};
 use fab_menu_demo::{FabMenuDemo, FabMenuEvent};
 use filled_text_field_demo::{FilledTextFieldDemo, FilledTextFieldDemoEvent};
+use flexible_navigation_badge_demo::{
+    FlexibleNavigationBadgeDemo, FlexibleNavigationBadgeDemoEvent,
+};
 use flexible_navigation_bar_demo::{FlexibleNavigationBarDemo, FlexibleNavigationBarDemoEvent};
 use icon_button_demo::{IconButtonDemo, IconButtonDemoEvent};
 use list_actions_demo::{ListActionsDemo, ListActionsEvent};
@@ -197,6 +201,7 @@ pub struct Gallery {
     search_overlay_demo: SearchOverlayDemo,
     dialog_demo: DialogDemo,
     menu_demo: MenuDemo,
+    flexible_navigation_badge_demo: FlexibleNavigationBadgeDemo,
     flexible_navigation_bar_demo: FlexibleNavigationBarDemo,
     adaptive_navigation_demo: AdaptiveNavigationDemo,
     lists_demo: ListsDemo,
@@ -282,6 +287,7 @@ impl Default for Gallery {
             search_overlay_demo: SearchOverlayDemo::default(),
             dialog_demo: DialogDemo::default(),
             menu_demo: MenuDemo::default(),
+            flexible_navigation_badge_demo: FlexibleNavigationBadgeDemo::default(),
             flexible_navigation_bar_demo: FlexibleNavigationBarDemo::default(),
             adaptive_navigation_demo: AdaptiveNavigationDemo::default(),
             lists_demo: ListsDemo::default(),
@@ -399,6 +405,7 @@ pub enum Message {
     SearchOverlay(SearchOverlayDemoEvent),
     DialogDemo(DialogDemoEvent),
     MenuDemo(MenuDemoEvent),
+    FlexibleNavigationBadgeDemo(FlexibleNavigationBadgeDemoEvent),
     FlexibleNavigationBarDemo(FlexibleNavigationBarDemoEvent),
     AdaptiveNavigationDemo(AdaptiveNavigationDemoEvent),
     Lists(ListsEvent),
@@ -517,6 +524,9 @@ impl Application for Gallery {
         }
         if self.menu_demo.visible() {
             return self.menu_demo.text_scale();
+        }
+        if self.flexible_navigation_badge_demo.visible() {
+            return self.flexible_navigation_badge_demo.text_scale();
         }
         if self.flexible_navigation_bar_demo.visible() {
             return self.flexible_navigation_bar_demo.text_scale();
@@ -664,6 +674,8 @@ impl Application for Gallery {
         let search_overlay = self.search_overlay_demo.viewport_changed(width, height);
         let dialog = self.dialog_demo.viewport_changed(width, height);
         let flexible_navigation_bar = self.flexible_navigation_bar_demo.viewport_changed(width);
+        let flexible_navigation_badges =
+            self.flexible_navigation_badge_demo.viewport_changed(width);
         let adaptive_navigation = self
             .adaptive_navigation_demo
             .viewport_changed(width, height);
@@ -701,6 +713,7 @@ impl Application for Gallery {
             || scroll_modal
             || search_overlay
             || dialog
+            || flexible_navigation_badges
             || flexible_navigation_bar
             || adaptive_navigation
             || tabs
@@ -1026,6 +1039,9 @@ impl Application for Gallery {
                 if i != menu_demo::SECTION {
                     self.menu_demo.leave();
                 }
+                if i != flexible_navigation_badge_demo::SECTION {
+                    self.flexible_navigation_badge_demo.leave();
+                }
                 if i != flexible_navigation_bar_demo::SECTION {
                     self.flexible_navigation_bar_demo.leave();
                 }
@@ -1163,6 +1179,9 @@ impl Application for Gallery {
             Message::SearchOverlay(event) => self.search_overlay_demo.update(event),
             Message::DialogDemo(event) => self.dialog_demo.update(event),
             Message::MenuDemo(event) => self.menu_demo.update(event),
+            Message::FlexibleNavigationBadgeDemo(event) => {
+                self.flexible_navigation_badge_demo.update(event)
+            }
             Message::FlexibleNavigationBarDemo(event) => {
                 self.flexible_navigation_bar_demo.update(event)
             }
@@ -1340,6 +1359,9 @@ impl Application for Gallery {
         }
         if self.menu_demo.visible() {
             return self.menu_demo.view(&t, self.dark, self.display_contrast);
+        }
+        if self.flexible_navigation_badge_demo.visible() {
+            return self.flexible_navigation_badge_demo.view(&t, self.dark);
         }
         if self.flexible_navigation_bar_demo.visible() {
             return self.flexible_navigation_bar_demo.view(&t, self.dark);
@@ -1964,6 +1986,7 @@ impl Application for Gallery {
                         )
                         .restore_focus_on_removal("font-weight-demo-back")
                         .accessible_activation(),
+                        FlexibleNavigationBadgeDemo::show_button(&t),
                     ]),
                 );
                 children.push(self.badge_demo.card(&t));
@@ -2199,6 +2222,7 @@ mod web {
         state["dialog_demo"] = s.dialog_demo.inspect();
         state["menu_demo"] = s.menu_demo.inspect(&theme, runtime.display_contrast());
         state["navigation_bar"] = s.flexible_navigation_bar_demo.inspect(&theme);
+        state["navigation_badges"] = s.flexible_navigation_badge_demo.inspect(&theme);
         state["adaptive_navigation"] = s.adaptive_navigation_demo.inspect(&theme);
         state["switch_demo"] = s.switch_demo.inspect(&theme);
         state["checkbox_demo"] = s.checkbox_demo.inspect(&theme);

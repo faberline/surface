@@ -54,6 +54,8 @@ mod material_fab;
 mod material_fab_menu;
 #[path = "material_filled_text_field.rs"]
 mod material_filled_text_field;
+#[path = "material_flexible_navigation_badges.rs"]
+mod material_flexible_navigation_badges;
 #[path = "material_flexible_navigation_bar.rs"]
 mod material_flexible_navigation_bar;
 #[path = "material_horizontal_navigation_bar.rs"]
@@ -196,7 +198,7 @@ pub const STEPS: &[&str] = &[
     "M347", "M348", "M349", "M350", "M351", "M352", "M353", "M354", "M355", "M356", "M357", "M358",
     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
-    "M383", "M384",
+    "M383", "M384", "M385", "M386",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -346,7 +348,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_command_menu_submenus::run(env, chrome, &url).await?;
     material_choice_menu_forced::run(env, chrome, &url).await?;
     material_divider_composition::run(env, chrome, &url).await?;
-    material_typography::run(env, chrome, &url).await
+    material_typography::run(env, chrome, &url).await?;
+    material_flexible_navigation_badges::run(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -623,6 +626,7 @@ mod tests {
                 forced_choice_menu.as_slice(),
                 super::material_divider_composition::STEPS.as_slice(),
                 super::material_typography::STEPS.as_slice(),
+                super::material_flexible_navigation_badges::STEPS.as_slice(),
             ]
             .concat()
         ));

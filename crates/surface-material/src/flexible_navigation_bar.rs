@@ -1,19 +1,21 @@
 //! Compact and medium Material 3 Expressive navigation bars.
 
 use surface::{
-    Align, Color, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
+    Align, Color, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
     TextMeasurer, TextStyle,
 };
 use surface_app::{CursorStyle, View};
 
 use crate::{
     adaptive::WindowWidthSizeClass,
+    badge::badge_headroom,
     components::navigation_indicator,
     motion::STATE_CHANGE,
     shape::{self, LayoutDirection},
     typography,
     vector_icon::VectorIconSize,
-    ChoiceState, Elevation, NavigationRailItem, Theme,
+    BadgeBoundary, BadgeContent, BadgedAnchorOptions, ChoiceState, Elevation, NavigationRailItem,
+    Theme,
 };
 
 const MIN_HEIGHT: f32 = 64.;
@@ -39,6 +41,12 @@ pub struct FlexibleNavigationBarOptions<'a> {
     pub direction: LayoutDirection,
 }
 
+/// An application-owned destination and its decorative badge.
+pub struct BadgedFlexibleNavigationBarItem<'a, M> {
+    pub item: NavigationRailItem<'a, M>,
+    pub badge: BadgeContent<'a>,
+}
+
 impl Theme {
     /// Build a compact Expressive bar with vertical icon and label stacks.
     ///
@@ -56,11 +64,20 @@ impl Theme {
         options: FlexibleNavigationBarOptions<'_>,
         items: impl IntoIterator<Item = NavigationRailItem<'a, M>>,
     ) -> Option<View<M>> {
+        self.compact_flexible_bar(options, items, |item| (item, None))
+    }
+
+    fn compact_flexible_bar<'a, M: 'a, Item>(
+        &self,
+        options: FlexibleNavigationBarOptions<'_>,
+        items: impl IntoIterator<Item = Item>,
+        split: impl FnMut(Item) -> (NavigationRailItem<'a, M>, Option<BadgeContent<'a>>),
+    ) -> Option<View<M>> {
         let width = options.available_width;
         if WindowWidthSizeClass::from_dp(width) != Some(WindowWidthSizeClass::Compact) {
             return None;
         }
-        let items: Vec<_> = items.into_iter().take(6).collect();
+        let items: Vec<_> = items.into_iter().take(6).map(split).collect();
         if !(3..=5).contains(&items.len()) || width < INDICATOR_WIDTH * items.len() as f32 {
             return None;
         }
@@ -69,11 +86,15 @@ impl Theme {
         let fraction = 1. / items.len() as f32;
         let label_width = width * fraction - 2. * LABEL_INSET;
         Some(
-            View::new(bar).children(
-                items
-                    .into_iter()
-                    .map(|item| self.flexible_navigation_destination(item, fraction, label_width)),
-            ),
+            View::new(bar).children(items.into_iter().map(|(item, badge)| {
+                self.flexible_navigation_destination(
+                    item,
+                    fraction,
+                    label_width,
+                    badge,
+                    options.direction,
+                )
+            })),
         )
     }
 
@@ -89,23 +110,50 @@ impl Theme {
         options: FlexibleNavigationBarOptions<'_>,
         items: impl IntoIterator<Item = NavigationRailItem<'a, M>>,
     ) -> Option<View<M>> {
+        self.horizontal_flexible_bar(options, items, |item| (item, None))
+    }
+
+    fn horizontal_flexible_bar<'a, M: 'a, Item>(
+        &self,
+        options: FlexibleNavigationBarOptions<'_>,
+        items: impl IntoIterator<Item = Item>,
+        split: impl FnMut(Item) -> (NavigationRailItem<'a, M>, Option<BadgeContent<'a>>),
+    ) -> Option<View<M>> {
         if WindowWidthSizeClass::from_dp(options.available_width)
             != Some(WindowWidthSizeClass::Medium)
         {
             return None;
         }
-        let items: Vec<_> = items.into_iter().take(6).collect();
+        let items: Vec<_> = items.into_iter().take(6).map(split).collect();
         if !(3..=5).contains(&items.len()) {
             return None;
         }
         let bar = self.flexible_bar_node(&options, Align::Center);
         Some(
-            View::new(bar).children(
-                items
-                    .into_iter()
-                    .map(|item| self.horizontal_flexible_destination(item, options.direction)),
-            ),
+            View::new(bar).children(items.into_iter().map(|(item, badge)| {
+                self.horizontal_flexible_destination(item, options.direction, badge)
+            })),
         )
+    }
+
+    /// Compact flexible bar with application-owned decorative badge states.
+    /// Put the full localized status in each item's accessible name.
+    pub fn flexible_navigation_bar_with_badges<'a, M: 'a>(
+        &self,
+        options: FlexibleNavigationBarOptions<'_>,
+        items: impl IntoIterator<Item = BadgedFlexibleNavigationBarItem<'a, M>>,
+    ) -> Option<View<M>> {
+        self.compact_flexible_bar(options, items, |entry| (entry.item, Some(entry.badge)))
+    }
+
+    /// Medium flexible bar with application-owned decorative badge states.
+    /// Put the full localized status in each item's accessible name.
+    pub fn horizontal_flexible_navigation_bar_with_badges<'a, M: 'a>(
+        &self,
+        options: FlexibleNavigationBarOptions<'_>,
+        items: impl IntoIterator<Item = BadgedFlexibleNavigationBarItem<'a, M>>,
+    ) -> Option<View<M>> {
+        self.horizontal_flexible_bar(options, items, |entry| (entry.item, Some(entry.badge)))
     }
 
     fn flexible_bar_node(
@@ -133,9 +181,25 @@ impl Theme {
         item: NavigationRailItem<'_, M>,
         width_fraction: f32,
         label_width: f32,
+        badge: Option<BadgeContent<'_>>,
+        direction: LayoutDirection,
     ) -> View<M> {
         let (icon_ink, label_ink, caption) =
             self.flexible_destination_ink(item.state, self.colors.secondary);
+        let art = item.icon.view(VectorIconSize::Dp24, icon_ink);
+        let art = if let Some(content) = badge {
+            self.navigation_badged_anchor(
+                art,
+                content,
+                BadgedAnchorOptions {
+                    direction,
+                    ..Default::default()
+                },
+                Some((item.id, BadgeBoundary::Owner)),
+            )
+        } else {
+            art
+        };
         let indicator = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{}-indicator", item.id))
@@ -145,7 +209,7 @@ impl Theme {
                 )
                 .state_layer_alphas(20, 26, 26),
         )
-        .children([item.icon.view(VectorIconSize::Dp24, icon_ink)])
+        .children([art])
         .without_interaction(None);
         let label = View::new(
             Node::new(Role::Text, "")
@@ -165,13 +229,17 @@ impl Theme {
             Style::column()
                 .align(Align::Center)
                 .width(Length::Percent(width_fraction)),
-            [
-                spacer(VERTICAL_PADDING),
-                indicator,
-                spacer(LABEL_GAP),
-                label,
-                spacer(VERTICAL_PADDING),
-            ],
+            badge
+                .is_some()
+                .then(|| badge_headroom(4.))
+                .into_iter()
+                .chain([
+                    spacer(VERTICAL_PADDING),
+                    indicator,
+                    spacer(LABEL_GAP),
+                    label,
+                    spacer(VERTICAL_PADDING),
+                ]),
         )
     }
 
@@ -179,6 +247,7 @@ impl Theme {
         &self,
         item: NavigationRailItem<'_, M>,
         direction: LayoutDirection,
+        badge: Option<BadgeContent<'_>>,
     ) -> View<M> {
         let (icon_ink, label_ink, caption) =
             self.flexible_destination_ink(item.state, self.colors.on_secondary_container);
@@ -226,21 +295,80 @@ impl Theme {
                         .transition(STATE_CHANGE),
                 )
                 .state_layer_alphas(20, 26, 26)
-                .measured_group(HorizontalPill { direction }),
+                .measured_group(HorizontalPill {
+                    direction,
+                    badged: badge.is_some(),
+                }),
         )
         .children([icon, label])
         .without_interaction(None);
+        // The measured pill must keep leaf children. Position a separate,
+        // non-painting badge anchor over its icon in a normal flow wrapper.
+        // The wrapper remains present for Hidden so badge updates do not
+        // change the destination's geometry.
+        let indicator = if let Some(content) = badge {
+            let inset = match direction {
+                LayoutDirection::LeftToRight => Insets {
+                    left: Length::Px(HORIZONTAL_PILL_INSET),
+                    top: Length::Px(HORIZONTAL_PILL_Y_PADDING),
+                    ..Insets::default()
+                },
+                LayoutDirection::RightToLeft => Insets {
+                    right: Length::Px(HORIZONTAL_PILL_INSET),
+                    top: Length::Px(HORIZONTAL_PILL_Y_PADDING),
+                    ..Insets::default()
+                },
+            };
+            let anchor = View::new(
+                Node::new(Role::Group, "").styled(
+                    Style::default()
+                        .width(Length::Px(HORIZONTAL_ICON_SIZE))
+                        .height(Length::Px(HORIZONTAL_ICON_SIZE)),
+                ),
+            );
+            let overlay = View::new(
+                Node::new(Role::Group, "").styled(
+                    Style::default()
+                        .width(Length::Px(HORIZONTAL_ICON_SIZE))
+                        .height(Length::Px(HORIZONTAL_ICON_SIZE))
+                        .absolute(inset),
+                ),
+            )
+            .children([self.navigation_badged_anchor(
+                anchor,
+                content,
+                BadgedAnchorOptions {
+                    direction,
+                    ..Default::default()
+                },
+                Some((item.id, BadgeBoundary::Owner)),
+            )])
+            .without_interaction(None);
+            View::new(
+                Node::new(Role::Group, "")
+                    .shrink_to_fit_width()
+                    .styled(Style::column().align(Align::Start)),
+            )
+            .children([indicator, overlay])
+            .without_interaction(None)
+        } else {
+            indicator
+        };
         self.flexible_destination_button(
             item,
             Style::column()
                 .align(Align::Center)
                 .justify(Align::Center)
                 .width(Length::Px(HORIZONTAL_CELL_WIDTH)),
-            [
-                spacer(HORIZONTAL_BAR_Y_PADDING),
-                indicator,
-                spacer(HORIZONTAL_BAR_Y_PADDING),
-            ],
+            badge
+                .is_some()
+                .then(|| badge_headroom(0.))
+                .into_iter()
+                .chain([
+                    spacer(HORIZONTAL_BAR_Y_PADDING),
+                    indicator,
+                    spacer(HORIZONTAL_BAR_Y_PADDING),
+                ]),
         )
     }
 
@@ -307,6 +435,7 @@ fn physical_row(node: Node, direction: LayoutDirection) -> Node {
 #[derive(Debug)]
 struct HorizontalPill {
     direction: LayoutDirection,
+    badged: bool,
 }
 
 impl MeasuredGroupLayout for HorizontalPill {
@@ -328,7 +457,8 @@ impl MeasuredGroupLayout for HorizontalPill {
         let text_height = label_height(text, &styles, text_width, fonts);
         (
             HORIZONTAL_ART_WIDTH + text_width,
-            HORIZONTAL_ICON_SIZE.max(text_height) + 2. * HORIZONTAL_PILL_Y_PADDING,
+            HORIZONTAL_ICON_SIZE.max(text_height + if self.badged { 4. } else { 0. })
+                + 2. * HORIZONTAL_PILL_Y_PADDING,
         )
     }
 
@@ -359,13 +489,21 @@ impl MeasuredGroupLayout for HorizontalPill {
         vec![
             Rect::new(
                 icon_x,
-                (height - HORIZONTAL_ICON_SIZE) / 2.,
+                if self.badged {
+                    HORIZONTAL_PILL_Y_PADDING
+                } else {
+                    (height - HORIZONTAL_ICON_SIZE) / 2.
+                },
                 HORIZONTAL_ICON_SIZE,
                 HORIZONTAL_ICON_SIZE,
             ),
             Rect::new(
                 label_x,
-                (height - text_height) / 2.,
+                if self.badged {
+                    HORIZONTAL_PILL_Y_PADDING + 4.
+                } else {
+                    (height - text_height) / 2.
+                },
                 text_width,
                 text_height,
             ),
