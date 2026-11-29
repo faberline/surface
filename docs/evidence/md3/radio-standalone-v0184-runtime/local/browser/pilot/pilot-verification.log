@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "receipt": "/private/tmp/surface-md3-radio-standalone-v0184.dZo78RE8/browser/run.Bq7AEPXm/pilot-receipt.json",
+  "steps": [
+    "M282",
+    "M283",
+    "M284",
+    "M285",
+    "M391"
+  ],
+  "checks": 627,
+  "radio_contrast": {
+    "report_sha256": "b286f32a60eb8739563b74aff1fddd8a5dfee4cc3f9496efceac331432bc52bd",
+    "screenshots": {
+      "material-radio-contrast-normal.png": "3b856cd63d0ea49e6e259b918f6cdccd9958eda5dcf3c49abf7ff84ae3b9c6c3",
+      "material-radio-contrast-forced.png": "20dd5a6317c46e8a9976eded8c33b5e911feb041f25fdf15533ed73f94e29864"
+    },
+    "paint": {
+      "ring_rgb": [
+        153,
+        200,
+        255
+      ],
+      "dot_rgb": [
+        59,
+        59,
+        59
+      ],
+      "focus_rgb": [
+        255,
+        255,
+        255
+      ],
+      "unchecked_ring": [
+        255,
+        255,
+        255
+      ],
+      "disabled_rgb": [
+        63,
+        242,
+        63
+      ]
+    },
+    "disabled_label_pixels": 834,
+    "selected_item": {
+      "background": [
+        153,
+        200,
+        255,
+        255
+      ],
+      "foreground": [
+        59,
+        59,
+        59,
+        255
+      ]
+    },
+    "disabled_text": [
+      63,
+      242,
+      63,
+      255
+    ],
+    "selection": "radio-demo-monthly",
+    "mode_after_reset": "normal"
+  }
+}

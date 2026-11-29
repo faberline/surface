@@ -1,0 +1,19 @@
+{
+  "build_files": 5,
+  "build_path": "/private/tmp/surface-md3-radio-standalone-v0184.dZo78RE8/build-r1",
+  "build_sha256": "5aff2a02dc050c5d67e523597b1c8f339d1bae51e688dc69467ed1eded45e85f",
+  "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+  "config_path": "/private/tmp/surface-md3-radio-standalone-v0184.dZo78RE8/browser/config-r1.json",
+  "config_sha256": "a8619c29f22c36c35e467ca2f636c63a0a0945f39e0c5c0e2cfd385aa60c495a",
+  "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+  "radio_journey_sha256": "fb6adeb2425f6d8a8dbae255709e07a64e6aa65c1bbe61b199768784655b599e",
+  "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+  "runner_sha256": "42e997b788a0bca8dabb6172093313a1e6f94f386a3d4047523a808fe11257b1",
+  "source_commit": "d24f4513875bcd4d90c64b18e2f0ffd6763edf5b",
+  "source_files": 717,
+  "source_path": "/private/tmp/surface-md3-radio-standalone-v0184.dZo78RE8/surface",
+  "source_sha256": "ca830afed3ebf7c42b1401adfb7fe194d9eb9f1c4e96ada6db92eea12ee4e4dd",
+  "source_tree": "c0561a2c520ffaeafe04ea7c9bdabcc3613e8712",
+  "verifier_sha256": "e0d204793079b94d3b22c7af4f3bf2c110da6805d0290cd295cd537a17e04600",
+  "web_root": "/private/tmp/surface-md3-radio-standalone-v0184.dZo78RE8/build-r1/stock/web/release"
+}

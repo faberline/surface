@@ -1,0 +1,16 @@
+{
+  "base": "6b457797089cc5092d23ebde2709028e436b9317",
+  "branch": "codex/md3-radio-standalone-v0184",
+  "browser_job_id": 141203558333,
+  "build_job_id": 141203558662,
+  "checkout": "d24f4513875bcd4d90c64b18e2f0ffd6763edf5b",
+  "checkout_tree": "c0561a2c520ffaeafe04ea7c9bdabcc3613e8712",
+  "event": "push",
+  "head": "d24f4513875bcd4d90c64b18e2f0ffd6763edf5b",
+  "pr_number": 261,
+  "run_attempt": 1,
+  "run_id": 46217096201,
+  "source_files": 717,
+  "source_manifest_sha256": "ca830afed3ebf7c42b1401adfb7fe194d9eb9f1c4e96ada6db92eea12ee4e4dd",
+  "source_tree": "c0561a2c520ffaeafe04ea7c9bdabcc3613e8712"
+}

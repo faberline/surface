@@ -1,0 +1,29 @@
+diff --git a/e2e/src/main.rs b/e2e/src/main.rs
+index 4710aa28b9503de74243664e1d74980166247ab6..4a0a122fb103967ba6e3004a026b211dac35be5a 100644
+--- a/e2e/src/main.rs
++++ b/e2e/src/main.rs
+@@ -192,6 +192,9 @@ fn expected_steps(suite: &str) -> &'static [&'static str] {
+     match suite {
+         "smoke" => smoke::STEPS,
+         "ime" => ime::STEPS,
++        "material" if std::env::var_os("SURFACE_RADIO_PILOT").is_some() => {
++            &["M282", "M283", "M284", "M285", "M391"]
++        }
+         "material" => material::STEPS,
+         "bridge-native" => bridge::NATIVE_STEPS,
+         "bridge-native-compact" => bridge::NATIVE_OVERFLOW_STEPS,
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index 06b3b8c3026d15d008a42b8737fe79562dd8dfa5..f488507c157497b235ddfbb3edfe148855783de0 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -256,6 +256,10 @@ async fn focus(tab: &Tab, id: &str, host: &str) -> Result<()> {
+ 
+ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     let (_server, url) = env.serve("material-gallery")?;
++    if std::env::var_os("SURFACE_RADIO_PILOT").is_some() {
++        material_radio::run(env, chrome, &url).await?;
++        return material_radio::run_forced_colors(env, chrome, &url).await;
++    }
+     let tab = chrome.page(1100, 1100, 2.0).await?;
+     tab.goto(&url).await?;
+     let result = journey(env, chrome, &tab).await;

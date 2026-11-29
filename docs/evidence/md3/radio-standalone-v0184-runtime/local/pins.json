@@ -1,0 +1,10 @@
+{
+  "source": {
+    "commit": "d24f4513875bcd4d90c64b18e2f0ffd6763edf5b",
+    "tree": "c0561a2c520ffaeafe04ea7c9bdabcc3613e8712",
+    "files": 717,
+    "base_commit": "6b457797089cc5092d23ebde2709028e436b9317",
+    "base_tree": "aeceb044df4b3721be433a5e29fa01ee3a322d64"
+  },
+  "stock_run": "/private/tmp/surface-md3-radio-standalone-v0184.dZo78RE8/browser/run-r1"
+}

@@ -1,0 +1,10 @@
+{
+  "source": "/tmp/surface-md3-radio-standalone-v0184.dZo78RE8/surface",
+  "source_commit": "d24f4513875bcd4d90c64b18e2f0ffd6763edf5b",
+  "source_tree": "c0561a2c520ffaeafe04ea7c9bdabcc3613e8712",
+  "source_files": 717,
+  "source_manifest": "/tmp/surface-md3-radio-standalone-v0184.dZo78RE8/source-radio-r1.sha256",
+  "source_sha256": "ca830afed3ebf7c42b1401adfb7fe194d9eb9f1c4e96ada6db92eea12ee4e4dd",
+  "binary_manifest": "REPLACE_WITH_BUILD_NATIVE_SHA256SUMS",
+  "binary_sha256": "REPLACE_WITH_BINARY_MANIFEST_SHA256"
+}

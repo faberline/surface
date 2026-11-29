@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T02:41:44Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "committer": {
+    "date": "2026-11-29T02:41:44Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/d24f4513875bcd4d90c64b18e2f0ffd6763edf5b",
+  "message": "feat(material): add forced colors for radio buttons",
+  "node_id": "C_kwDOVhkn5doAKGQyNGY0NTEzODc1YmNkNGQ5MGM2NGIxOGUyZjBmZmQ2NzYzZWRmNWI",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/6b457797089cc5092d23ebde2709028e436b9317",
+      "sha": "6b457797089cc5092d23ebde2709028e436b9317",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/6b457797089cc5092d23ebde2709028e436b9317"
+    }
+  ],
+  "sha": "d24f4513875bcd4d90c64b18e2f0ffd6763edf5b",
+  "tree": {
+    "sha": "c0561a2c520ffaeafe04ea7c9bdabcc3613e8712",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/c0561a2c520ffaeafe04ea7c9bdabcc3613e8712"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/d24f4513875bcd4d90c64b18e2f0ffd6763edf5b",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}

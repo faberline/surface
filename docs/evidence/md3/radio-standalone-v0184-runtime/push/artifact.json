@@ -1,0 +1,20 @@
+{
+  "archive_download_url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15293268568/zip",
+  "created_at": "2026-11-29T03:24:06Z",
+  "digest": "sha256:4f47ae6b7f989c11fc7683609f8fcab80852b7553fcdf061238ea5b4ef74f03e",
+  "expired": false,
+  "expires_at": "2027-02-27T02:43:10Z",
+  "id": 15293268568,
+  "name": "surface-e2e-artifacts",
+  "node_id": "MDg6QXJ0aWZhY3QxNTI5MzI2ODU2OA==",
+  "size_in_bytes": 83391924,
+  "updated_at": "2026-11-29T03:24:06Z",
+  "url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15293268568",
+  "workflow_run": {
+    "head_branch": "codex/md3-radio-standalone-v0184",
+    "head_repository_id": 1444489189,
+    "head_sha": "d24f4513875bcd4d90c64b18e2f0ffd6763edf5b",
+    "id": 46217096201,
+    "repository_id": 1444489189
+  }
+}
