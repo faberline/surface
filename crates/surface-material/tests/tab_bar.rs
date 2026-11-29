@@ -8,8 +8,8 @@ use surface_app::{
     View,
 };
 use surface_material::{
-    shape::LayoutDirection, TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion,
-    TabBarOptions, TabItem, TabPanelEntry, Theme, VectorIcon,
+    shape::LayoutDirection, BadgeContent, BadgedTabItem, TabActivation, TabBarInput, TabBarKind,
+    TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry, Theme, VectorIcon,
 };
 
 const KEYS: [&str; 4] = ["inbox", "disabled", "archive", "labels"];
@@ -712,4 +712,364 @@ fn fixed_rejects_undersized_targets_and_preserves_legacy_builders() {
     assert_eq!(bounds(&legacy, "legacy-tab").height, 48.);
     assert!(legacy.activate("legacy-tab").unwrap());
     assert_eq!(legacy.app().0, 1);
+}
+
+struct BadgedFixture {
+    kind: TabBarKind,
+    direction: LayoutDirection,
+    width: f32,
+    scale: f32,
+    label: &'static str,
+    icon: bool,
+    motion: TabBarMotion,
+    badge: BadgeContent<'static>,
+    name: Option<&'static str>,
+    disabled: bool,
+}
+
+impl Application for BadgedFixture {
+    type Message = Message;
+
+    fn text_scale(&self) -> f32 {
+        self.scale
+    }
+
+    fn update(&mut self, _: Message) {}
+
+    fn view(&self) -> View<Message> {
+        let theme = Theme::light();
+        let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
+        let item = TabItem {
+            id: "one",
+            label: self.label,
+            name: self.name,
+            icon: (self.kind == TabBarKind::Primary && self.icon).then_some(icon),
+            disabled: self.disabled,
+            panel_id: "panel-one",
+            on_select: Message::Select("inbox"),
+        };
+        let options = TabBarOptions {
+            id: "badged-tabs",
+            name: "Messages",
+            kind: self.kind,
+            layout: TabBarLayout::Fixed,
+            direction: self.direction,
+            available_width: self.width,
+            text_scale: self.scale,
+            selected: Some("one"),
+            activation: TabActivation::Manual,
+        };
+        View::new(Node::new(Role::Group, "").styled(Style::column())).children([
+            theme
+                .tab_bar_with_badges(
+                    options,
+                    [BadgedTabItem {
+                        item,
+                        badge: self.badge,
+                    }],
+                    &self.motion,
+                    Message::Drag,
+                )
+                .unwrap(),
+            theme.tab_panel(
+                "panel-one",
+                "badged-tabs",
+                "one",
+                TabPanelEntry::Panel,
+                View::new(Node::new(Role::Text, "").text("Page")),
+            ),
+        ])
+    }
+}
+
+#[test]
+fn primary_icon_badge_uses_the_tab_name_and_stays_decorative() {
+    let app = BadgedFixture {
+        kind: TabBarKind::Primary,
+        direction: LayoutDirection::LeftToRight,
+        width: 160.,
+        scale: 1.,
+        label: "Inbox",
+        icon: true,
+        motion: TabBarMotion::default(),
+        badge: BadgeContent::Count(123),
+        name: Some("Inbox, 123 unread messages"),
+        disabled: false,
+    };
+    let mut runtime = Runtime::new(app).unwrap();
+    tick_badged(&mut runtime);
+
+    let tab = runtime.dom().by_id("one").unwrap();
+    let badge = runtime.dom().by_id("one-badge").unwrap();
+    let frame = runtime.accessibility_frame().unwrap();
+    assert_eq!(
+        frame.node(tab).unwrap().node.name(),
+        "Inbox, 123 unread messages"
+    );
+    assert!(frame.node(badge).is_none());
+    assert!(frame.activation_target(badge).is_none());
+    assert!(frame.focus_target(badge).is_none());
+    let icon_bounds = bounds(&runtime, "one-icon");
+    let badge_bounds = bounds(&runtime, "one-badge");
+    assert_eq!(icon_bounds.width, 24.);
+    assert!(
+        (badge_bounds.y + badge_bounds.height - icon_bounds.y - 6.).abs() < 1.1,
+        "icon top overlap {icon_bounds:?} {badge_bounds:?}"
+    );
+    assert_eq!(node(&runtime, "one").is_selected(), Some(true));
+    assert!(runtime.dom().by_id("panel-one").is_some());
+}
+
+#[test]
+fn primary_count_reserves_headroom_without_moving_the_icon_or_label_at_two_hundred_percent() {
+    let make_runtime = |badge| {
+        let app = BadgedFixture {
+            kind: TabBarKind::Primary,
+            direction: LayoutDirection::LeftToRight,
+            width: 160.,
+            scale: 2.,
+            label: "A",
+            icon: true,
+            motion: TabBarMotion::default(),
+            badge,
+            name: Some("A, 9999 unread messages"),
+            disabled: false,
+        };
+        let mut runtime = Runtime::new(app).unwrap();
+        tick_badged(&mut runtime);
+        runtime
+    };
+    let hidden = make_runtime(BadgeContent::Hidden);
+    let counted = make_runtime(BadgeContent::Count(9999));
+    for id in ["one", "one-content", "one-icon", "one-label"] {
+        assert_eq!(bounds(&hidden, id), bounds(&counted, id), "{id}");
+    }
+    let tab = bounds(&counted, "one");
+    let badge = bounds(&counted, "one-badge");
+    assert_eq!(badge.intersect(tab), badge);
+    assert!(badge.height >= 24.);
+    let label_overlap = badge.intersect(bounds(&counted, "one-label"));
+    assert!(label_overlap.width == 0. || label_overlap.height == 0.);
+    assert!(counted.dom().by_id("one-badge").is_some());
+}
+
+#[test]
+fn primary_text_only_badge_centers_inline_and_preserves_label_width() {
+    let make_runtime = |badge, name| {
+        let app = BadgedFixture {
+            kind: TabBarKind::Primary,
+            direction: LayoutDirection::LeftToRight,
+            width: 160.,
+            scale: 1.,
+            label: "Inbox",
+            icon: false,
+            motion: TabBarMotion::default(),
+            badge,
+            name,
+            disabled: false,
+        };
+        let mut runtime = Runtime::new(app).unwrap();
+        tick_badged(&mut runtime);
+        runtime
+    };
+    let hidden = make_runtime(BadgeContent::Hidden, Some("Inbox"));
+    let counted = make_runtime(BadgeContent::Count(123), Some("Inbox, 123 unread messages"));
+    let tab = bounds(&counted, "one");
+    let label = bounds(&counted, "one-label");
+    let badge = bounds(&counted, "one-badge");
+    let content = bounds(&counted, "one-content");
+    assert_eq!(tab, bounds(&hidden, "one"));
+    assert!((label.width - bounds(&hidden, "one-label").width).abs() <= 1.);
+    assert!((badge.y + badge.height / 2. - label.y - label.height / 2.).abs() <= 1.);
+    assert!((content.x + content.width / 2. - tab.x - tab.width / 2.).abs() <= 1.);
+    assert!((badge.x - label.x - label.width - 4.).abs() <= 1.);
+    assert_eq!(badge.intersect(tab), badge);
+}
+
+#[test]
+fn secondary_badge_keeps_a_four_dp_label_gap_in_both_directions() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let app = BadgedFixture {
+            kind: TabBarKind::Secondary,
+            direction,
+            width: 160.,
+            scale: 1.,
+            label: "Inbox",
+            icon: false,
+            motion: TabBarMotion::default(),
+            badge: BadgeContent::Count(123),
+            name: Some("Inbox, 123 unread messages"),
+            disabled: false,
+        };
+        let mut runtime = Runtime::new(app).unwrap();
+        tick_badged(&mut runtime);
+        let label = bounds(&runtime, "one-label");
+        let badge = bounds(&runtime, "one-badge");
+        let gap = match direction {
+            LayoutDirection::LeftToRight => badge.x - (label.x + label.width),
+            LayoutDirection::RightToLeft => label.x - (badge.x + badge.width),
+        };
+        assert!(
+            (gap - 4.).abs() <= 1.,
+            "direction {direction:?}: {gap}, {label:?} {badge:?}"
+        );
+        let badge_node = runtime.dom().by_id("one-badge").unwrap();
+        let frame = runtime.accessibility_frame().unwrap();
+        assert!(frame.node(badge_node).is_none());
+        assert_eq!(
+            frame
+                .node(runtime.dom().by_id("one").unwrap())
+                .unwrap()
+                .node
+                .name(),
+            "Inbox, 123 unread messages"
+        );
+    }
+}
+
+#[test]
+fn hidden_badge_has_no_node_and_disabled_tab_stays_disabled() {
+    let app = BadgedFixture {
+        kind: TabBarKind::Secondary,
+        direction: LayoutDirection::LeftToRight,
+        width: 160.,
+        scale: 1.,
+        label: "Inbox",
+        icon: false,
+        motion: TabBarMotion::default(),
+        badge: BadgeContent::Hidden,
+        name: Some("Inbox"),
+        disabled: true,
+    };
+    let mut runtime = Runtime::new(app).unwrap();
+    tick_badged(&mut runtime);
+    assert!(runtime.dom().by_id("one-badge").is_none());
+    assert!(node(&runtime, "one").is_disabled());
+    assert_eq!(node(&runtime, "one").name(), "Inbox");
+    assert!(runtime.dom().by_id("panel-one").is_some());
+    let id = runtime.dom().by_id("one").unwrap();
+    assert!(runtime
+        .accessibility_frame()
+        .unwrap()
+        .activation_target(id)
+        .is_none());
+    assert!(matches!(
+        runtime.activate("one"),
+        Err(surface_app::AppError::MissingControl(id)) if id == "one"
+    ));
+}
+
+#[test]
+fn generated_badge_id_collisions_reject_the_bar() {
+    let theme = Theme::light();
+    let motion = TabBarMotion::default();
+    let options = TabBarOptions {
+        id: "collision-tabs",
+        name: "Messages",
+        kind: TabBarKind::Secondary,
+        layout: TabBarLayout::Fixed,
+        direction: LayoutDirection::LeftToRight,
+        available_width: 192.,
+        text_scale: 1.,
+        selected: Some("one"),
+        activation: TabActivation::Manual,
+    };
+    let items = [
+        BadgedTabItem {
+            item: TabItem {
+                id: "one",
+                label: "One",
+                name: None,
+                icon: None,
+                disabled: false,
+                panel_id: "panel-one",
+                on_select: Message::Ignore,
+            },
+            badge: BadgeContent::Dot,
+        },
+        BadgedTabItem {
+            item: TabItem {
+                id: "one-badge",
+                label: "Two",
+                name: None,
+                icon: None,
+                disabled: false,
+                panel_id: "panel-two",
+                on_select: Message::Ignore,
+            },
+            badge: BadgeContent::Hidden,
+        },
+    ];
+    assert!(theme
+        .tab_bar_with_badges(options, items, &motion, Message::Drag)
+        .is_none());
+}
+
+#[test]
+fn secondary_dot_is_painted_without_a_separate_accessibility_node() {
+    let app = BadgedFixture {
+        kind: TabBarKind::Secondary,
+        direction: LayoutDirection::LeftToRight,
+        width: 160.,
+        scale: 1.,
+        label: "Inbox",
+        icon: false,
+        motion: TabBarMotion::default(),
+        badge: BadgeContent::Dot,
+        name: Some("Inbox, new messages"),
+        disabled: false,
+    };
+    let mut runtime = Runtime::new(app).unwrap();
+    tick_badged(&mut runtime);
+    assert!(runtime.dom().by_id("one-badge").is_some());
+    assert_eq!(bounds(&runtime, "one-badge").width, 6.);
+    let frame = runtime.accessibility_frame().unwrap();
+    assert!(frame
+        .node(runtime.dom().by_id("one-badge").unwrap())
+        .is_none());
+    assert_eq!(
+        frame
+            .node(runtime.dom().by_id("one").unwrap())
+            .unwrap()
+            .node
+            .name(),
+        "Inbox, new messages"
+    );
+}
+
+#[test]
+fn secondary_count_fits_a_narrow_rtl_tab_at_two_hundred_percent() {
+    let app = BadgedFixture {
+        kind: TabBarKind::Secondary,
+        direction: LayoutDirection::RightToLeft,
+        width: 96.,
+        scale: 2.,
+        label: "A",
+        icon: false,
+        motion: TabBarMotion::default(),
+        badge: BadgeContent::Count(123),
+        name: Some("A, 123 unread messages"),
+        disabled: false,
+    };
+    let mut runtime = Runtime::new(app).unwrap();
+    tick_badged(&mut runtime);
+    let tab = bounds(&runtime, "one");
+    let label = bounds(&runtime, "one-label");
+    let badge = bounds(&runtime, "one-badge");
+    assert_eq!(tab.width, 96.);
+    assert_eq!(label.intersect(tab), label);
+    assert_eq!(badge.intersect(tab), badge);
+    let overlap = label.intersect(badge);
+    assert!(overlap.width == 0. || overlap.height == 0.);
+    assert!(
+        (label.x - badge.x - badge.width - 4.).abs() <= 1.,
+        "compact label gap {label:?} {badge:?}"
+    );
+}
+
+fn tick_badged(runtime: &mut Runtime<BadgedFixture>) {
+    runtime.set_time(0.);
+    runtime
+        .render_extended(runtime.app().width, 220., &mut Metrics)
+        .unwrap();
 }

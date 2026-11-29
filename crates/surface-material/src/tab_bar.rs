@@ -7,7 +7,10 @@ use surface::{
 };
 use surface_app::{CursorStyle, Roving, View};
 
-use crate::{shape::LayoutDirection, typography, Theme, VectorIcon};
+use crate::{
+    badge::badge_headroom_with_minimum, shape::LayoutDirection, typography, BadgeContent,
+    BadgedAnchorOptions, Theme, VectorIcon,
+};
 
 mod motion;
 pub use motion::{TabBarInput, TabBarMotion};
@@ -79,6 +82,15 @@ pub struct TabItem<'a, M> {
     pub on_select: M,
 }
 
+/// One tab with an optional decorative status badge.
+///
+/// Put the badge meaning in `item.name` once when it should be announced.
+/// The badge itself has no separate accessibility node or action.
+pub struct BadgedTabItem<'a, M> {
+    pub item: TabItem<'a, M>,
+    pub badge: BadgeContent<'a>,
+}
+
 /// Where Tab goes after leaving the single tab bar entry stop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TabPanelEntry {
@@ -106,16 +118,55 @@ impl Theme {
         on_input: impl Fn(TabBarInput) -> M + 'static,
     ) -> Option<View<M>> {
         let items: Vec<_> = items.into_iter().collect();
-        if !valid_items(options, &items) {
+        let validation: Vec<_> = items.iter().map(|item| (item, false)).collect();
+        if !valid_items(options, &validation) {
             return None;
         }
+        let entries = items.into_iter().map(|item| (item, None)).collect();
+        self.build_tab_bar(options, entries, motion, on_input)
+    }
+
+    /// Build a Material tab bar with optional decorative badges.
+    ///
+    /// Keep `item.name` as the tab's single localized accessible name. Add
+    /// the badge meaning there when it should be announced. Primary icon tabs
+    /// place the badge over the artwork. Text-only Primary tabs keep the label
+    /// centered and place the badge beside it with a 4 dp gap. Secondary tabs
+    /// place it after the label with a 4 dp gap. Hidden badges keep the original
+    /// layout.
+    pub fn tab_bar_with_badges<'a, M>(
+        &self,
+        options: TabBarOptions<'a>,
+        items: impl IntoIterator<Item = BadgedTabItem<'a, M>>,
+        motion: &TabBarMotion,
+        on_input: impl Fn(TabBarInput) -> M + 'static,
+    ) -> Option<View<M>> {
+        let items: Vec<_> = items.into_iter().collect();
+        let validation: Vec<_> = items.iter().map(|entry| (&entry.item, true)).collect();
+        if !valid_items(options, &validation) {
+            return None;
+        }
+        let entries = items
+            .into_iter()
+            .map(|item| (item.item, Some(item.badge)))
+            .collect();
+        self.build_tab_bar(options, entries, motion, on_input)
+    }
+
+    fn build_tab_bar<'a, M>(
+        &self,
+        options: TabBarOptions<'a>,
+        items: Vec<(TabItem<'a, M>, Option<BadgeContent<'a>>)>,
+        motion: &TabBarMotion,
+        on_input: impl Fn(TabBarInput) -> M + 'static,
+    ) -> Option<View<M>> {
         let width = options.available_width;
         let scrollable = options.layout == TabBarLayout::Scrollable;
         let fixed_width = width / items.len() as f32;
         if !scrollable && fixed_width < MIN_TARGET {
             return None;
         }
-        let has_icon = items.iter().any(|item| item.icon.is_some());
+        let has_icon = items.iter().any(|(item, _)| item.icon.is_some());
         let strip_height = if has_icon && options.kind == TabBarKind::Primary {
             64.
         } else {
@@ -125,8 +176,15 @@ impl Theme {
         if scrollable {
             strip_children.push(spacer());
         }
-        for item in items {
-            strip_children.push(self.tab_cell(options, item, motion, fixed_width, strip_height));
+        for (item, badge) in items {
+            strip_children.push(self.tab_cell(
+                options,
+                item,
+                badge,
+                motion,
+                fixed_width,
+                strip_height,
+            ));
         }
         if scrollable {
             strip_children.push(spacer());
@@ -222,6 +280,7 @@ impl Theme {
         &self,
         options: TabBarOptions<'_>,
         item: TabItem<'_, M>,
+        badge: Option<BadgeContent<'_>>,
         motion: &TabBarMotion,
         fixed_width: f32,
         strip_height: f32,
@@ -246,7 +305,7 @@ impl Theme {
             self.colors.on_surface_variant
         };
         let layer = if selected { on } else { self.colors.on_surface };
-        let content = tab_content(options, &item, ink);
+        let content = tab_content(self, options, &item, ink, badge);
         let mut style = Style::column()
             .padding(8.)
             .align(Align::Center)
@@ -309,7 +368,13 @@ impl Theme {
     }
 }
 
-fn tab_content<M>(options: TabBarOptions<'_>, item: &TabItem<'_, M>, ink: Color) -> View<M> {
+fn tab_content<M>(
+    theme: &Theme,
+    options: TabBarOptions<'_>,
+    item: &TabItem<'_, M>,
+    ink: Color,
+    badge: Option<BadgeContent<'_>>,
+) -> View<M> {
     let scale = if options.text_scale > 0. && (options.text_scale * 20.).is_finite() {
         options.text_scale
     } else {
@@ -328,7 +393,8 @@ fn tab_content<M>(options: TabBarOptions<'_>, item: &TabItem<'_, M>, ink: Color)
             .text_scaling(TextScaling::Fixed)
             .shrink_to_fit_width(),
     );
-    let icon = item.icon.as_ref().map(|icon| {
+    let has_primary_icon = options.kind == TabBarKind::Primary && item.icon.is_some();
+    let mut icon = item.icon.as_ref().map(|icon| {
         View::new(
             Node::new(Role::Group, "")
                 .id(member(item.id, "icon"))
@@ -343,8 +409,62 @@ fn tab_content<M>(options: TabBarOptions<'_>, item: &TabItem<'_, M>, ink: Color)
                 ),
         )
     });
+    let badge_id = member(item.id, "badge");
+    let badge_label = badge
+        .filter(|content| *content != BadgeContent::Hidden)
+        .and_then(BadgeContent::label);
+    let inline_badge = (!has_primary_icon)
+        .then(|| {
+            badge
+                .filter(|content| *content != BadgeContent::Hidden)
+                .map(|_| {
+                    theme
+                        .badge::<M>(&badge_id, "", badge_label.as_deref())
+                        .without_interaction(None)
+                })
+        })
+        .flatten();
+    if has_primary_icon {
+        if let Some(content) = badge.filter(|content| *content != BadgeContent::Hidden) {
+            icon = icon.map(|icon| {
+                theme.tab_icon_badged_anchor(
+                    icon,
+                    &badge_id,
+                    item.id,
+                    content,
+                    BadgedAnchorOptions {
+                        direction: options.direction,
+                        ..Default::default()
+                    },
+                )
+            });
+        }
+    }
+    if let Some(badge) = inline_badge {
+        let mut style = Style::row().align(Align::Center).justify(Align::Center);
+        style.max_width = Length::Percent(1.);
+        let mut children = Vec::with_capacity(5);
+        if let Some(icon) = icon {
+            children.push(icon);
+            children.push(spacer_width(8.));
+        }
+        children.push(label);
+        children.push(spacer_width(4.));
+        children.push(badge);
+        let node = Node::new(Role::Group, "")
+            .id(member(item.id, "content"))
+            .styled(style)
+            .shrink_to_fit_width();
+        return View::new(logical_node(node, options.direction))
+            .children(children)
+            .without_interaction(None);
+    }
     let mut style = match options.kind {
-        TabBarKind::Primary => Style::column().gap(4.),
+        TabBarKind::Primary => Style::column().gap(if badge.is_some() && has_primary_icon {
+            6.
+        } else {
+            4.
+        }),
         TabBarKind::Secondary => Style::row().gap(8.),
     };
     style.max_width = Length::Percent(1.);
@@ -352,12 +472,15 @@ fn tab_content<M>(options: TabBarOptions<'_>, item: &TabItem<'_, M>, ink: Color)
         .id(member(item.id, "content"))
         .styled(style.align(Align::Center).justify(Align::Center))
         .shrink_to_fit_width();
+    let headroom = (badge.is_some() && has_primary_icon)
+        .then(|| badge_headroom_with_minimum::<M>(0., 2.))
+        .into_iter();
     View::new(logical_node(node, options.direction))
-        .children(icon.into_iter().chain([label]))
+        .children(headroom.chain(icon).chain([label]))
         .without_interaction(None)
 }
 
-fn valid_items<M>(options: TabBarOptions<'_>, items: &[TabItem<'_, M>]) -> bool {
+fn valid_items<M>(options: TabBarOptions<'_>, items: &[(&TabItem<'_, M>, bool)]) -> bool {
     if options.id.trim().is_empty()
         || options.name.trim().is_empty()
         || !options.available_width.is_finite()
@@ -365,7 +488,7 @@ fn valid_items<M>(options: TabBarOptions<'_>, items: &[TabItem<'_, M>]) -> bool 
         || items.is_empty()
         || options
             .selected
-            .is_some_and(|id| !items.iter().any(|item| item.id == id))
+            .is_some_and(|id| !items.iter().any(|(item, _)| item.id == id))
     {
         return false;
     }
@@ -374,7 +497,7 @@ fn valid_items<M>(options: TabBarOptions<'_>, items: &[TabItem<'_, M>]) -> bool 
         .map(|suffix| member(options.id, suffix))
         .chain([options.id.to_owned()])
         .collect();
-    items.iter().all(|item| {
+    items.iter().all(|(item, reserve_badge_id)| {
         !item.id.trim().is_empty()
             && !item.panel_id.trim().is_empty()
             && !item.label.trim().is_empty()
@@ -383,12 +506,18 @@ fn valid_items<M>(options: TabBarOptions<'_>, items: &[TabItem<'_, M>]) -> bool 
             && ["content", "label", "focus-ring"]
                 .into_iter()
                 .chain(item.icon.as_ref().map(|_| "icon"))
+                .chain(reserve_badge_id.then_some("badge"))
                 .all(|suffix| keys.insert(member(item.id, suffix)))
     })
 }
 
 fn spacer<M>() -> View<M> {
     View::new(Node::new(Role::Group, "").styled(Style::column().width(Length::Px(SCROLL_EDGE))))
+        .without_interaction(None)
+}
+
+fn spacer_width<M>(width: f32) -> View<M> {
+    View::new(Node::new(Role::Group, "").styled(Style::row().width(Length::Px(width))))
         .without_interaction(None)
 }
 

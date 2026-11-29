@@ -236,8 +236,8 @@ pub use switch::{
     SwitchDragEvent, SwitchDragState, SwitchIcons, SwitchMotion, SwitchOptions, SwitchPose,
 };
 pub use tab_bar::{
-    TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem,
-    TabPanelEntry,
+    BadgedTabItem, TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion,
+    TabBarOptions, TabItem, TabPanelEntry,
 };
 pub use text_field_adornments::{
     TextFieldAdornments, TextFieldAffix, TextFieldAppearance, TextFieldTrailingAction,

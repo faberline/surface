@@ -190,6 +190,7 @@ does not change application state.
 | `segment` | Position-aware segment: round outer ends, square inner edges, check mark when selected; single or multi select owned by the application |
 | `tab` / `tabs` | Controlled selection, selected underline and manual keyboard activation |
 | `tab_bar` / `tab_panel` | Primary and Secondary bars, fixed and scrollable layouts, controlled selection, a measured indicator and named panels |
+| `tab_bar_with_badges` / `BadgedTabItem` | The same tabs with decorative status badges and one caller-owned accessible tab name |
 | `chip` | Assist, suggestion, filter and input; input removal has its own action |
 | `chip_with_options` | Flat and elevated Assist, Filter and Suggestion, plus Input with one or two named actions |
 | `chip_in_grid` / `chip_grid` | Measured rows and one Tab entry, with arrows between the individual actions |

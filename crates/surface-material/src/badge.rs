@@ -27,6 +27,7 @@ const NAVIGATION_LABEL_VERTICAL_OVERLAP: f32 = 4.;
 enum BadgePlacement {
     Standalone,
     Navigation,
+    TabIcon,
     BesideNavigationLabel { gap: f32 },
 }
 
@@ -35,6 +36,7 @@ impl BadgePlacement {
         match self {
             Self::Standalone => (LABEL_HORIZONTAL_OVERLAP, LABEL_VERTICAL_OVERLAP),
             Self::Navigation => (LABEL_HORIZONTAL_OVERLAP, NAVIGATION_LABEL_VERTICAL_OVERLAP),
+            Self::TabIcon => (LABEL_HORIZONTAL_OVERLAP, 6.),
             Self::BesideNavigationLabel { gap } => (gap, NAVIGATION_LABEL_VERTICAL_OVERLAP),
         }
     }
@@ -65,7 +67,7 @@ pub struct BadgedAnchorOptions {
 }
 
 impl<'a> BadgeContent<'a> {
-    fn label(self) -> Option<Cow<'a, str>> {
+    pub(crate) fn label(self) -> Option<Cow<'a, str>> {
         match self {
             Self::Hidden | Self::Dot => None,
             Self::Label(label) => first_line(label).map(Cow::Borrowed),
@@ -93,19 +95,27 @@ fn artwork_inset(inset: f32) -> f32 {
 }
 
 pub(crate) fn badge_headroom<M>(art_top_inset: f32) -> View<M> {
+    badge_headroom_with_minimum(art_top_inset, 0.)
+}
+
+pub(crate) fn badge_headroom_with_minimum<M>(art_top_inset: f32, minimum: f32) -> View<M> {
     // An empty label gives layout the same scaled typography as a real
     // badge without producing ink or a second accessible label.
     let label = Node::new(Role::Group, "")
         .text("")
         .styled(Style::default().with_text_style(typography::LABEL_SMALL));
-    View::new(Node::new(Role::Group, "").measured_group(BadgeHeadroom { art_top_inset }))
-        .children([View::new(label)])
-        .without_interaction(None)
+    View::new(Node::new(Role::Group, "").measured_group(BadgeHeadroom {
+        art_top_inset,
+        minimum: minimum.max(0.),
+    }))
+    .children([View::new(label)])
+    .without_interaction(None)
 }
 
 #[derive(Debug)]
 struct BadgeHeadroom {
     art_top_inset: f32,
+    minimum: f32,
 }
 
 impl MeasuredGroupLayout for BadgeHeadroom {
@@ -117,10 +127,12 @@ impl MeasuredGroupLayout for BadgeHeadroom {
     ) -> (f32, f32) {
         let line_height = children[0].style().text_style().line_height_px();
         let headroom = if line_height > LABEL_SIZE {
-            (line_height - NAVIGATION_LABEL_VERTICAL_OVERLAP - self.art_top_inset).max(0.)
+            (line_height - NAVIGATION_LABEL_VERTICAL_OVERLAP - self.art_top_inset)
+                .max(0.)
+                .max(self.minimum)
         } else {
             // The standard center-aligned item has room at its default size.
-            0.
+            self.minimum
         };
         (0., headroom)
     }
@@ -173,7 +185,14 @@ impl Theme {
         content: BadgeContent<'_>,
         options: BadgedAnchorOptions,
     ) -> View<M> {
-        self.anchored_badge(anchor, content, options, None, BadgePlacement::Standalone)
+        self.anchored_badge(
+            anchor,
+            content,
+            options,
+            None,
+            BadgePlacement::Standalone,
+            None,
+        )
     }
 
     /// Place a badge inside the visible clip at the top and logical end.
@@ -199,6 +218,7 @@ impl Theme {
             options,
             Some((owner_id, boundary)),
             BadgePlacement::Standalone,
+            None,
         )
     }
 
@@ -215,6 +235,25 @@ impl Theme {
             options,
             clearance,
             BadgePlacement::Navigation,
+            None,
+        )
+    }
+
+    pub(crate) fn tab_icon_badged_anchor<M>(
+        &self,
+        anchor: View<M>,
+        badge_id: &str,
+        owner_id: &str,
+        content: BadgeContent<'_>,
+        options: BadgedAnchorOptions,
+    ) -> View<M> {
+        self.anchored_badge(
+            anchor,
+            content,
+            options,
+            Some((owner_id, BadgeBoundary::Owner)),
+            BadgePlacement::TabIcon,
+            Some(badge_id),
         )
     }
 
@@ -237,6 +276,7 @@ impl Theme {
             BadgePlacement::BesideNavigationLabel {
                 gap: icon_label_gap,
             },
+            None,
         )
     }
 
@@ -247,6 +287,7 @@ impl Theme {
         options: BadgedAnchorOptions,
         clearance: Option<(&str, BadgeBoundary)>,
         placement: BadgePlacement,
+        badge_id: Option<&str>,
     ) -> View<M> {
         let row = Node::new(Role::Group, "").styled(Style::row().align(Align::Start));
         let row = match options.direction {
@@ -293,7 +334,10 @@ impl Theme {
                 OverlayHorizontalEdge::Left
             }
         };
-        let face = Node::new(Role::Group, "");
+        let mut face = Node::new(Role::Group, "");
+        if let Some(id) = badge_id {
+            face = face.id(id);
+        }
         let face = if let Some((owner, boundary)) = clearance {
             face.fit_absolute_overlay(owner, edge, boundary)
         } else {
