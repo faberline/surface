@@ -183,6 +183,7 @@ does not change application state.
 | `radio_with_options` / `radio_with_options_and_display_contrast` / `radio_group_with_options` | Named Material 3 radio group with optional host Forced Colors pairs, checked-first Tab entry, mirrored horizontal keys, retained focus and wrapping labels |
 | `switch` | Controlled on/off choice and disabled state |
 | `switch_with_options` | Controlled Material 3 switch with three icon styles, RTL, press motion and a wrapping label |
+| `switch_with_options_and_display_contrast` | The same switch with host Canvas, SelectedItem and GrayText colors in Forced Colors mode |
 | `segmented_button` / `segmented_group` | Controlled choice; arrows move focus, Enter/Space selects |
 | `scroll_field` | Inline finite numeric values with three sizes, a snap-to-center wheel, direct entry and validation |
 | `scroll_choice_field` | Inline finite text choices with stable IDs, qualified labels and direct-entry completion |
@@ -315,6 +316,34 @@ input, press and hover state to `SwitchMotion::advance`. Apply its
 rebuild and next-frame flags as you would for other retained motion.
 Reduce Motion goes directly to the current endpoint. The earlier
 `Theme::switch` API stays available.
+
+To let the user drag the thumb, retain a `SwitchDragState` per stable switch
+ID and use `switch_with_options_and_drag`. Use
+`switch_with_options_and_drag_and_display_contrast` when the switch also uses
+host colors. Keep the checked value in the application. `on_drag` receives
+`Moved`, `Settled`, or `Cancelled` so the application can rebuild the handle
+preview. `on_change` runs once only when release leaves the thumb across the
+track midpoint. Releasing on the midpoint keeps the current value. The handle
+alone starts a horizontal drag, so the label remains a normal switch target and
+vertical scrolling can still claim a vertical gesture. Drag previews do not add
+an accessibility node or keyboard action.
+
+Pass the host's current `DisplayContrast` to
+`switch_with_options_and_display_contrast` when the switch must follow a
+forced system palette. A selected switch uses the optional
+`SelectedItem`/`SelectedItemText` pair. An unselected switch uses the
+host's `Canvas`/`CanvasText` pair. If the selected pair is missing, both
+states use the Canvas pair and the handle position still shows the value.
+Disabled labels and unselected outlines use `GrayText` when the host
+provides it. The original `switch_with_options` method keeps its authored
+theme colors. Forced colors use host colors without color interpolation.
+`SwitchMotion` keeps the handle's spatial motion. Returning to normal uses
+the authored color transition again.
+
+The host pairs follow the [CSS system color pairings](https://www.w3.org/TR/css-color-4/#css-system-colors).
+
+On macOS, Switch uses the AppKit button role and Switch subrole. It exposes
+the checked value as 0 or 1 and keeps Press available while enabled.
 
 The Gallery's `switch-demo-show` opens a preview with all three icon
 styles, disabled examples, dark mode, RTL, and 200% text.

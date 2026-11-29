@@ -1396,7 +1396,7 @@ impl Application for Gallery {
             return self.divider_demo.view(&t, self.dark);
         }
         if self.switch_demo.visible() {
-            return self.switch_demo.view(&t, self.dark);
+            return self.switch_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.checkbox_demo.visible() {
             return self
