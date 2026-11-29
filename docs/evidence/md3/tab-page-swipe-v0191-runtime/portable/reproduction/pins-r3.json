@@ -1,0 +1,14 @@
+{
+  "build_output": "build-r3",
+  "head": "500b1df2898fee796f5c20ee5f44a4be5fae03a4",
+  "note": "Docs-only q91 successor. Runtime/browser evidence must be regenerated for these exact pins.",
+  "parent": "499dd3979b2bf0a715bc04a290c626f85a9634c0",
+  "parent_parent": "4f4b2d354f173a4e902c99110b8edcd961bc2e3f",
+  "parent_tree": "152995458477230601b6cdd53b2f4751e284094a",
+  "revision": "r3",
+  "source": "/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface",
+  "source_files": 729,
+  "source_manifest": "/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/runtime-kit/source-q91-r3.sha256",
+  "source_manifest_sha256": "e8630156dc0cacf8a49025615cbd4034caeda95f69a06093831fee341f71b4d8",
+  "tree": "6162449f6007de6730816c235f895d662fe36f23"
+}

@@ -1,0 +1,12 @@
+    Checking surface v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface)
+    Checking accesskit_macos v0.27.2 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/third-party/accesskit-macos)
+    Checking accesskit_winit v0.34.2 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/third-party/accesskit-winit)
+    Checking surface-e2e v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/e2e)
+    Checking surface-app v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface-app)
+    Checking surface-wgpu v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface-wgpu)
+    Checking surface-platform v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface-platform)
+    Checking surface-material v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface-material)
+    Checking surface-material-gallery v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/examples/material-gallery)
+    Finished `dev` profile [unoptimized] target(s) in 32.69s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

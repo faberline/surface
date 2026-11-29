@@ -1,0 +1,1146 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 491d552..476d1e5 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3866,7 +3866,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3876,7 +3876,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3889,7 +3889,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3899,7 +3899,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3907,7 +3907,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3920,7 +3920,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3931,7 +3931,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3944,7 +3944,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3976,7 +3976,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3988,7 +3988,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4502,7 +4502,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5478,7 +5478,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.89"
++version = "0.1.90"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index e45be48..1ddcfd8 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.89"
++version = "0.1.90"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/badge.rs b/crates/surface-material/src/badge.rs
+index 02a560a..6303c3a 100644
+--- a/crates/surface-material/src/badge.rs
++++ b/crates/surface-material/src/badge.rs
+@@ -5,7 +5,7 @@
+ //! <https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Badge.kt>
+ use std::borrow::Cow;
+ 
+-use crate::{shape, shape::LayoutDirection, typography, Theme};
++use crate::{shape, shape::LayoutDirection, typography, BadgeMotion, Theme};
+ use surface::{
+     Align, Insets, Length, MeasuredGroupLayout, Node, OverlayHorizontalEdge, Rect, Role, Style,
+     TextMeasurer, TextScaling,
+@@ -31,6 +31,25 @@ enum BadgePlacement {
+     BesideNavigationLabel { gap: f32 },
+ }
+ 
++enum BadgeFace<'a> {
++    Unnamed,
++    Named(&'a str),
++    Animated {
++        id: &'a str,
++        motion: &'a BadgeMotion,
++        viewport: Rect,
++    },
++}
++
++impl BadgeFace<'_> {
++    fn id(&self) -> Option<&str> {
++        match self {
++            Self::Unnamed => None,
++            Self::Named(id) | Self::Animated { id, .. } => Some(id),
++        }
++    }
++}
++
+ impl BadgePlacement {
+     fn label_overlap(self) -> (f32, f32) {
+         match self {
+@@ -191,7 +210,39 @@ impl Theme {
+             options,
+             None,
+             BadgePlacement::Standalone,
++            BadgeFace::Unnamed,
++        )
++    }
++
++    /// Compose an animated decorative badge with an existing owner.
++    ///
++    /// Advance the retained motion on every frame with the app's desired
++    /// badge. The owner supplies the localized accessible name and handles
++    /// its own actions. Give the badge a unique stable ID and pass the
++    /// viewport in logical pixels.
++    ///
++    /// The transition changes opacity. The badge uses the same size and
++    /// placement as [Self::badged_anchor]. Use extended display lists for
++    /// animated paint.
++    pub fn badged_anchor_with_motion<M>(
++        &self,
++        anchor: View<M>,
++        badge_id: &str,
++        options: BadgedAnchorOptions,
++        viewport: Rect,
++        motion: &BadgeMotion,
++    ) -> View<M> {
++        self.anchored_badge(
++            anchor,
++            motion.content(),
++            options,
+             None,
++            BadgePlacement::Standalone,
++            BadgeFace::Animated {
++                id: badge_id,
++                motion,
++                viewport,
++            },
+         )
+     }
+ 
+@@ -218,7 +269,7 @@ impl Theme {
+             options,
+             Some((owner_id, boundary)),
+             BadgePlacement::Standalone,
+-            None,
++            BadgeFace::Unnamed,
+         )
+     }
+ 
+@@ -235,7 +286,7 @@ impl Theme {
+             options,
+             clearance,
+             BadgePlacement::Navigation,
+-            None,
++            BadgeFace::Unnamed,
+         )
+     }
+ 
+@@ -253,7 +304,7 @@ impl Theme {
+             options,
+             Some((owner_id, BadgeBoundary::Owner)),
+             BadgePlacement::TabIcon,
+-            Some(badge_id),
++            BadgeFace::Named(badge_id),
+         )
+     }
+ 
+@@ -276,7 +327,7 @@ impl Theme {
+             BadgePlacement::BesideNavigationLabel {
+                 gap: icon_label_gap,
+             },
+-            None,
++            BadgeFace::Unnamed,
+         )
+     }
+ 
+@@ -287,7 +338,7 @@ impl Theme {
+         options: BadgedAnchorOptions,
+         clearance: Option<(&str, BadgeBoundary)>,
+         placement: BadgePlacement,
+-        badge_id: Option<&str>,
++        face: BadgeFace<'_>,
+     ) -> View<M> {
+         let row = Node::new(Role::Group, "").styled(Style::row().align(Align::Start));
+         let row = match options.direction {
+@@ -334,14 +385,21 @@ impl Theme {
+                 OverlayHorizontalEdge::Left
+             }
+         };
+-        let mut face = Node::new(Role::Group, "");
+-        if let Some(id) = badge_id {
+-            face = face.id(id);
+-        }
+-        let face = if let Some((owner, boundary)) = clearance {
+-            face.fit_absolute_overlay(owner, edge, boundary)
+-        } else {
+-            face
++        let node = Node::new(Role::Group, "");
++        let node = match face.id() {
++            Some(id) => node.id(id),
++            None => node,
++        };
++        let node = match clearance {
++            Some((owner, boundary)) => node.fit_absolute_overlay(owner, edge, boundary),
++            None => node,
++        };
++        let badge = self.badge_view(node, label.as_deref(), Some(inset));
++        let badge = match face {
++            BadgeFace::Animated {
++                motion, viewport, ..
++            } => badge.paint_subtree_transform(motion.painter(viewport)),
++            _ => badge,
+         };
+ 
+         // A zero-sized sibling follows the measured anchor's edge inside a
+@@ -351,7 +409,7 @@ impl Theme {
+             .height(Length::Px(0.));
+         lane.z_index = 1;
+         let lane = View::new(Node::new(Role::Group, "").styled(lane))
+-            .children([self.badge_view(face, label.as_deref(), Some(inset))])
++            .children([badge])
+             .without_interaction(None);
+         View::new(row).children([anchor, lane])
+     }
+diff --git a/crates/surface-material/src/badge_motion.rs b/crates/surface-material/src/badge_motion.rs
+new file mode 100644
+index 0000000..7374d90
+--- /dev/null
++++ b/crates/surface-material/src/badge_motion.rs
+@@ -0,0 +1,173 @@
++//! Retained paint for a decorative Material badge.
++
++use std::{cell::Cell, rc::Rc};
++
++use surface::{PaintTransform, Rect};
++use surface_app::{AnimationFrame, AnimationUpdate, ToggleMotion, ToggleSpring};
++
++use crate::BadgeContent;
++
++/// Animate a decorative badge with Material Standard Fast Effects.
++///
++/// The application supplies the badge content each frame. It also supplies
++/// the localized name of the badge owner. When the app clears a badge,
++/// update that name at once. The old visual content remains while it fades.
++pub struct BadgeMotion {
++    track: ToggleMotion,
++    opacity: Rc<Cell<f32>>,
++    content: OwnedContent,
++}
++
++impl Default for BadgeMotion {
++    fn default() -> Self {
++        Self::new(BadgeContent::Hidden)
++    }
++}
++
++impl BadgeMotion {
++    /// Start at rest with the supplied content.
++    pub fn new(content: BadgeContent<'_>) -> Self {
++        let visible = content != BadgeContent::Hidden;
++        Self {
++            track: ToggleMotion::new(visible),
++            opacity: Rc::new(Cell::new(if visible { 1. } else { 0. })),
++            content: OwnedContent::from(content),
++        }
++    }
++
++    /// Sample the desired content and request a redraw while it animates.
++    ///
++    /// Keep this state beside its owner across rebuilds. A hidden badge
++    /// retains its last visual content until it becomes transparent. Reduce
++    /// Motion settles the transition on the current frame.
++    pub fn advance(
++        &mut self,
++        frame: &AnimationFrame<'_>,
++        content: BadgeContent<'_>,
++    ) -> AnimationUpdate {
++        let visible = content != BadgeContent::Hidden;
++        let snap = frame.reduced_motion || (!visible && self.opacity.get() == 0.);
++        let (opacity, request_next) = self.track.sample(
++            visible,
++            frame.now_ms,
++            snap,
++            ToggleSpring::StandardFastEffects,
++        );
++        self.opacity.set(opacity);
++
++        let rebuild = (visible || opacity == 0.) && content != self.content();
++        if rebuild {
++            self.content = OwnedContent::from(content);
++        }
++        AnimationUpdate {
++            rebuild,
++            request_next,
++        }
++    }
++
++    /// The currently painted opacity.
++    pub fn opacity(&self) -> f32 {
++        self.opacity.get()
++    }
++
++    pub(crate) fn content(&self) -> BadgeContent<'_> {
++        self.content.borrow()
++    }
++
++    pub(crate) fn painter(&self, viewport: Rect) -> impl Fn() -> Option<PaintTransform> + 'static {
++        let opacity = self.opacity.clone();
++        move || {
++            let opacity = opacity.get();
++            (opacity != 1.).then_some(PaintTransform {
++                source: viewport,
++                destination: viewport,
++                clip: viewport,
++                radius: 0.,
++                opacity,
++            })
++        }
++    }
++}
++
++enum OwnedContent {
++    Hidden,
++    Dot,
++    Label(String),
++    Count(u32),
++}
++
++impl OwnedContent {
++    fn borrow(&self) -> BadgeContent<'_> {
++        match self {
++            Self::Hidden => BadgeContent::Hidden,
++            Self::Dot => BadgeContent::Dot,
++            Self::Label(text) => BadgeContent::Label(text),
++            Self::Count(value) => BadgeContent::Count(*value),
++        }
++    }
++}
++
++impl From<BadgeContent<'_>> for OwnedContent {
++    fn from(content: BadgeContent<'_>) -> Self {
++        match content {
++            BadgeContent::Hidden => Self::Hidden,
++            BadgeContent::Dot => Self::Dot,
++            BadgeContent::Label(text) => Self::Label(text.to_owned()),
++            BadgeContent::Count(value) => Self::Count(value),
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use surface::{MicroDom, Node, Role};
++
++    fn frame(dom: &MicroDom, time: f64, reduced_motion: bool) -> AnimationFrame<'_> {
++        AnimationFrame {
++            now_ms: Some(time),
++            reduced_motion,
++            dom,
++            layout: None,
++        }
++    }
++
++    #[test]
++    fn fade_keeps_the_previous_content_and_reverses_at_the_current_opacity() {
++        let dom = MicroDom::new(Node::new(Role::Window, ""));
++        let mut motion = BadgeMotion::new(BadgeContent::Count(42));
++        let viewport = Rect::new(0., 0., 320., 640.);
++        let paint = motion.painter(viewport);
++        assert!(paint().is_none());
++
++        let fade = motion.advance(&frame(&dom, 10., false), BadgeContent::Hidden);
++        assert!(!fade.rebuild && fade.request_next);
++        let fade = motion.advance(&frame(&dom, 45., false), BadgeContent::Hidden);
++        assert!(!fade.rebuild && fade.request_next);
++        assert_eq!(motion.content(), BadgeContent::Count(42));
++        let before = paint().unwrap();
++        assert_eq!(before.source, viewport);
++        assert_eq!(before.destination, viewport);
++        assert!((0. ..1.).contains(&before.opacity));
++
++        let reopen = motion.advance(&frame(&dom, 45., false), BadgeContent::Dot);
++        assert!(reopen.rebuild && reopen.request_next);
++        assert_eq!(motion.content(), BadgeContent::Dot);
++        assert!((motion.opacity() - before.opacity).abs() < 1e-6);
++        let settled = motion.advance(&frame(&dom, 800., false), BadgeContent::Dot);
++        assert!(!settled.rebuild && !settled.request_next);
++        assert!(paint().is_none());
++    }
++
++    #[test]
++    fn reduced_motion_removes_the_retained_badge_immediately() {
++        let dom = MicroDom::new(Node::new(Role::Window, ""));
++        let mut motion = BadgeMotion::new(BadgeContent::Dot);
++        motion.advance(&frame(&dom, 0., false), BadgeContent::Hidden);
++        motion.advance(&frame(&dom, 35., false), BadgeContent::Hidden);
++        let reduced = motion.advance(&frame(&dom, 35., true), BadgeContent::Hidden);
++        assert!(reduced.rebuild && !reduced.request_next);
++        assert_eq!(motion.content(), BadgeContent::Hidden);
++        assert_eq!(motion.opacity(), 0.);
++    }
++}
+diff --git a/crates/surface-material/src/lib.rs b/crates/surface-material/src/lib.rs
+index 2c83fa5..9aa8639 100644
+--- a/crates/surface-material/src/lib.rs
++++ b/crates/surface-material/src/lib.rs
+@@ -7,6 +7,7 @@ mod app_bar;
+ mod app_bar_scroll;
+ mod app_bar_search;
+ mod badge;
++mod badge_motion;
+ mod baseline_segmented_button;
+ mod basic_dialog;
+ mod bottom_sheet;
+@@ -92,6 +93,7 @@ pub use app_bar::{AppBarContent, AppBarKind, AppBarOptions};
+ pub use app_bar_scroll::{AppBarScroll, AppBarScrollBehavior, AppBarScrollUpdate};
+ pub use app_bar_search::{AppBarSearchContent, AppBarSearchOptions};
+ pub use badge::{BadgeBoundary, BadgeContent, BadgedAnchorOptions};
++pub use badge_motion::BadgeMotion;
+ pub use baseline_segmented_button::{
+     BaselineSegmentedButtonOptions, BaselineSegmentedItem, BaselineSegmentedSelection,
+ };
+diff --git a/docs/material.md b/docs/material.md
+index 16e2f23..a54f68b 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -219,6 +219,7 @@ does not change application state.
+ | `search_overlay` / `search_overlay_with_motion` | Contained or Divided Search with adaptive Docked or Full-screen layout, named editor and suggestions, and optional expand and collapse motion |
+ | `snackbar` / `snackbar_with` | Nonmodal status, optional text action and optional Close icon. Measured inline and stacked layouts use the same action IDs in both directions. |
+ | `badge` / `badged_anchor` | Passive dot, short label or count. An attached badge follows the logical top trailing edge of its anchor. |
++| `badged_anchor_with_motion` | Retained decorative badge fade with Material Fast Effects and Reduce Motion |
+ 
+ The short `button`, `tonal_button`, `disabled_button` and `checkbox`
+ methods call the same implementations. Button and chip containers paint
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index 5c3add4..c675dab 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -10,6 +10,8 @@ mod material_adaptive_navigation_scaffold;
+ mod material_app_bar;
+ #[path = "material_badge.rs"]
+ mod material_badge;
++#[path = "material_badge_motion.rs"]
++mod material_badge_motion;
+ #[path = "material_bottom_sheet.rs"]
+ mod material_bottom_sheet;
+ #[path = "material_button_group.rs"]
+@@ -203,7 +205,7 @@ pub const STEPS: &[&str] = &[
+     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+-    "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402",
++    "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -364,7 +366,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_switch::run_forced_colors(env, chrome, &url).await?;
+     material_switch::run_thumb_drag(env, chrome, &url).await?;
+     material_tooltip::run_motion(env, chrome, &url).await?;
+-    material_tabs::run_badges(env, chrome, &url).await
++    material_tabs::run_badges(env, chrome, &url).await?;
++    material_badge_motion::run(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -652,6 +655,7 @@ mod tests {
+                 super::material_switch::DRAG_STEPS.as_slice(),
+                 super::material_tooltip::MOTION_STEPS.as_slice(),
+                 super::material_tabs::BADGE_STEPS.as_slice(),
++                super::material_badge_motion::STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_badge.rs b/e2e/src/material_badge.rs
+index 7c77a01..2da6616 100644
+--- a/e2e/src/material_badge.rs
++++ b/e2e/src/material_badge.rs
+@@ -28,7 +28,7 @@ fn element(id: &str) -> String {
+     format!("document.querySelector({})", js(selector(id)))
+ }
+ 
+-async fn reveal(tab: &Tab, id: &str) -> Result<()> {
++pub(super) async fn reveal(tab: &Tab, id: &str) -> Result<()> {
+     let target = point(tab, id).await?;
+     if target.b[1] < 8. || target.b[1] + target.b[3] > target.canvas[3] - 8. {
+         let scale = tab.eval("devicePixelRatio").await?;
+@@ -53,7 +53,7 @@ async fn reveal(tab: &Tab, id: &str) -> Result<()> {
+     .await
+ }
+ 
+-async fn visible_click(tab: &Tab, id: &str) -> Result<()> {
++pub(super) async fn visible_click(tab: &Tab, id: &str) -> Result<()> {
+     reveal(tab, id).await?;
+     click(tab, id).await
+ }
+diff --git a/e2e/src/material_badge_motion.rs b/e2e/src/material_badge_motion.rs
+new file mode 100644
+index 0000000..4e6cf0b
+--- /dev/null
++++ b/e2e/src/material_badge_motion.rs
+@@ -0,0 +1,279 @@
++//! Optional Badge acknowledgement motion in the WebGPU Gallery.
++
++use super::{click, material_badge::visible_click, state, until};
++use crate::browser::{Chrome, Tab};
++use crate::check::step;
++use crate::{check, check_eq, Env};
++use anyhow::{Context, Result};
++use serde_json::{json, Value};
++
++use super::material_time_input::{ax_tree, focus_projected, focused, resize, Raster};
++
++pub(super) const STEPS: [&str; 2] = ["M403", "M404"];
++const OWNER: &str = "badge-motion-owner";
++const FACE: &str = "badge-motion-face";
++
++async fn ready(tab: &Tab, condition: &str) -> Result<()> {
++    until(tab, &format!("(d => {condition})(s.badge_motion)")).await?;
++    tab.settle().await
++}
++
++async fn pin_clock(tab: &Tab) -> Result<()> {
++    tab.eval(
++        "(() => {
++          const start = Math.ceil(performance.now());
++          window.badgeMotionElapsed = 0;
++          Object.defineProperty(performance, 'now', {
++            configurable: true, value: () => start + window.badgeMotionElapsed,
++          });
++        })()",
++    )
++    .await?;
++    Ok(())
++}
++
++async fn advance(tab: &Tab, ms: u32) -> Result<()> {
++    tab.eval(&format!("window.badgeMotionElapsed = {ms}"))
++        .await?;
++    tab.settle().await
++}
++
++async fn face_bounds(tab: &Tab) -> Result<[f64; 4]> {
++    let exported = tab.eval_json("window.gallery.export_dom()").await?;
++    let nodes = exported["dom"]["nodes"].as_array().context("DOM nodes")?;
++    let index = nodes
++        .iter()
++        .position(|node| node["stable_id"] == FACE)
++        .context("Badge face layout identity")?;
++    let layout = exported["layout"]["nodes"]
++        .as_array()
++        .context("layout nodes")?
++        .get(index)
++        .context("Badge face geometry")?;
++    Ok([
++        layout["bounds"]["x"].as_f64().context("face x")?,
++        layout["bounds"]["y"].as_f64().context("face y")?,
++        layout["bounds"]["width"].as_f64().context("face width")?,
++        layout["bounds"]["height"].as_f64().context("face height")?,
++    ])
++}
++
++async fn face_present(tab: &Tab) -> Result<bool> {
++    let exported = tab.eval_json("window.gallery.export_dom()").await?;
++    Ok(exported["dom"]["nodes"]
++        .as_array()
++        .context("DOM nodes")?
++        .iter()
++        .any(|node| node["stable_id"] == FACE))
++}
++
++async fn capture(env: &Env, tab: &Tab, label: &str) -> Result<Raster> {
++    tab.settle().await?;
++    let path = env.artifact(&format!("material-badge-motion-{label}.png"));
++    tab.screenshot(&path).await?;
++    Raster::read(tab, path).await
++}
++
++fn changed(before: &Raster, after: &Raster, [x, y, w, h]: [f64; 4]) -> Result<usize> {
++    let mut changed = 0;
++    for row in 0..h.ceil() as u32 {
++        for column in 0..w.ceil() as u32 {
++            let x = x + f64::from(column) + 0.5;
++            let y = y + f64::from(row) + 0.5;
++            if before.sample(x, y)? != after.sample(x, y)? {
++                changed += 1;
++            }
++        }
++    }
++    Ok(changed)
++}
++
++async fn owner_ax_name(tab: &Tab) -> Result<String> {
++    let expected = state(tab).await?["badge_motion"]["name"]
++        .as_str()
++        .context("expected owner name")?
++        .to_owned();
++    let tree = ax_tree(tab).await?;
++    check_eq!(
++        tab.eval(&format!(
++            "{} === null",
++            super::material_time_input::projected(FACE)
++        ))
++        .await?,
++        true,
++        "the badge face stays decorative"
++    );
++    tree.iter()
++        .find(|node| {
++            node["ignored"] == false
++                && node["role"]["value"] == "button"
++                && node["name"]["value"] == json!(expected)
++        })
++        .and_then(|node| node["name"]["value"].as_str())
++        .map(str::to_owned)
++        .context("Badge owner in Chrome accessibility tree")
++}
++
++async fn setup(tab: &Tab) -> Result<()> {
++    crate::smoke::ready(tab, "gallery").await?;
++    resize(tab, 640, 620).await?;
++    visible_click(tab, "section-3").await?;
++    until(tab, "s.section === 3").await?;
++    visible_click(tab, "badge-motion-demo-show").await?;
++    ready(tab, "d.visible && !d.acknowledged").await?;
++    Ok(())
++}
++
++async fn normal(env: &Env, tab: &Tab) -> Result<Value> {
++    step(
++        "M403",
++        "Badge acknowledgement fades, clears its name at once, and reverses on quick reopen",
++    );
++    setup(tab).await?;
++    pin_clock(tab).await?;
++    focus_projected(tab, OWNER).await?;
++    let owner_before = super::material_time_input::bounds(tab, OWNER).await?;
++    let face_before = face_bounds(tab).await?;
++    let canvas = tab.canvas_box().await?;
++    let full = capture(env, tab, "light-full").await?;
++    tab.press("Enter").await?;
++    ready(tab, "d.acknowledged && d.opacity === 1").await?;
++    focused(tab, OWNER).await?;
++    check_eq!(
++        super::material_time_input::bounds(tab, OWNER).await?,
++        owner_before,
++        "acknowledgement keeps owner geometry"
++    );
++    check_eq!(
++        owner_ax_name(tab).await?,
++        "收件匣".to_owned(),
++        "owner name clears immediately"
++    );
++    advance(tab, 36).await?;
++    ready(tab, "d.opacity > 0 && d.opacity < 1").await?;
++    let middle_bounds = face_bounds(tab).await?;
++    check_eq!(middle_bounds, face_before, "fading keeps the badge bounds");
++    let middle = capture(env, tab, "light-exit-mid").await?;
++    let middle_delta = changed(&full, &middle, face_before)?;
++    check!(
++        middle_delta > 0,
++        "WebGPU pixels change during Badge fade: {middle_delta}"
++    );
++    advance(tab, 68).await?;
++    ready(tab, "d.opacity > 0 && d.opacity < 1").await?;
++    let at_reopen = state(tab).await?["badge_motion"]["opacity"]
++        .as_f64()
++        .context("opacity")?;
++    tab.press("Enter").await?;
++    ready(
++        tab,
++        &format!("!d.acknowledged && d.opacity >= {}", at_reopen - 0.001),
++    )
++    .await?;
++    check_eq!(
++        owner_ax_name(tab).await?,
++        "收件匣，7 則未讀".to_owned(),
++        "reopen restores the accessible count"
++    );
++    focused(tab, OWNER).await?;
++    advance(tab, 800).await?;
++    ready(tab, "!d.acknowledged && d.opacity === 1").await?;
++    let reopened = capture(env, tab, "light-reopened").await?;
++    check!(
++        changed(&full, &reopened, face_before)? <= 2,
++        "reopened Badge returns to its original paint"
++    );
++    // A trusted pointer activation uses the same owner action and clears the AX name immediately.
++    click(tab, OWNER).await?;
++    ready(tab, "d.acknowledged").await?;
++    check_eq!(
++        owner_ax_name(tab).await?,
++        "收件匣".to_owned(),
++        "pointer acknowledgement clears the name"
++    );
++    advance(tab, 1600).await?;
++    ready(tab, "d.opacity === 0").await?;
++    check!(
++        !face_present(tab).await?,
++        "the decorative face leaves the DOM after the fade"
++    );
++    let cleared = capture(env, tab, "light-cleared").await?;
++    let cleared_delta = changed(&reopened, &cleared, face_before)?;
++    check!(
++        cleared_delta > 0,
++        "acknowledgement removes the painted badge"
++    );
++    tab.eval("delete performance.now").await?;
++    Ok(
++        json!({"owner":owner_before,"badge":face_before,"canvas":canvas,
++        "mid_fade_changed_pixels":middle_delta,"cleared_changed_pixels":cleared_delta,
++        "reopened_pixels_match":changed(&full,&reopened,face_before)? <= 2,
++        "normal_exit_removed_face":!face_present(tab).await?,"pointer_acknowledged":true}),
++    )
++}
++
++async fn reduced(env: &Env, url: &str, tab: &Tab) -> Result<Value> {
++    step(
++        "M404",
++        "Dark RTL Badge clears immediately with reduced motion at 320 dp and 200% text",
++    );
++    tab.goto(url).await?;
++    setup(tab).await?;
++    click(tab, "theme").await?;
++    until(tab, "s.dark").await?;
++    click(tab, "badge-motion-direction").await?;
++    until(tab, "s.badges.rtl").await?;
++    click(tab, "badge-motion-scale").await?;
++    until(tab, "s.badges.text_scale === 2").await?;
++    resize(tab, 320, 580).await?;
++    tab.cdp(
++        "Emulation.setEmulatedMedia",
++        json!({"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}),
++    )
++    .await?;
++    tab.wait_for("matchMedia('(prefers-reduced-motion: reduce)').matches")
++        .await?;
++    pin_clock(tab).await?;
++    ready(tab, "!d.acknowledged && d.opacity === 1").await?;
++    focus_projected(tab, OWNER).await?;
++    let before = face_bounds(tab).await?;
++    let canvas = tab.canvas_box().await?;
++    let image = capture(env, tab, "dark-rtl-200-full").await?;
++    tab.press("Enter").await?;
++    ready(tab, "d.acknowledged && d.opacity === 0").await?;
++    check_eq!(
++        owner_ax_name(tab).await?,
++        "收件匣".to_owned(),
++        "reduced-motion owner name clears immediately"
++    );
++    focused(tab, OWNER).await?;
++    tab.settle().await?;
++    let after = capture(env, tab, "dark-rtl-200-cleared").await?;
++    let delta = changed(&image, &after, before)?;
++    check!(delta > 0, "reduced motion removes badge pixels at once");
++    tab.eval("delete performance.now").await?;
++    Ok(
++        json!({"viewport":[320,580],"direction":"rtl","text_scale":2,"reduced_motion":true,
++        "badge":before,"canvas":canvas,"cleared_changed_pixels":delta}),
++    )
++}
++
++pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(640, 664, 2.).await?;
++    tab.cdp(
++        "Emulation.setEmulatedMedia",
++        json!({"features":[{"name":"prefers-reduced-motion","value":"no-preference"}]}),
++    )
++    .await?;
++    tab.goto(url).await?;
++    let normal = normal(env, &tab).await?;
++    let reduced = reduced(env, url, &tab).await?;
++    let errors = tab.errors();
++    check!(errors.is_empty(), "Badge motion page errors: {errors:?}");
++    env.write_json(
++        "browser-material-badge-motion.json",
++        &json!({
++            "browser":chrome.version,"steps":STEPS,"normal":normal,"reduced":reduced,"errors":errors
++        }),
++    )
++}
+diff --git a/e2e/src/material_divider.rs b/e2e/src/material_divider.rs
+index 8c16365..ab9a27f 100644
+--- a/e2e/src/material_divider.rs
++++ b/e2e/src/material_divider.rs
+@@ -27,6 +27,7 @@ async fn route(tab: &Tab, url: &str) -> Result<()> {
+     resize(tab, 960, 960).await?;
+     activate(tab, "section-3").await?;
+     until(tab, "s.section === 3").await?;
++    super::material_badge::reveal(tab, SHOW).await?;
+     activate(tab, SHOW).await?;
+     focused(tab, BACK).await
+ }
+diff --git a/e2e/src/material_divider_composition.rs b/e2e/src/material_divider_composition.rs
+index 43f644d..e0f29e7 100644
+--- a/e2e/src/material_divider_composition.rs
++++ b/e2e/src/material_divider_composition.rs
+@@ -23,6 +23,7 @@ async fn route(tab: &Tab, url: &str) -> Result<()> {
+     resize(tab, 960, 960).await?;
+     activate(tab, "section-3").await?;
+     until(tab, "s.section === 3").await?;
++    super::material_badge::reveal(tab, "divider-demo-show").await?;
+     activate(tab, "divider-demo-show").await?;
+     focused(tab, "divider-demo-back").await
+ }
+diff --git a/examples/material-gallery/src/badge_demo.rs b/examples/material-gallery/src/badge_demo.rs
+index 913a73b..dce792c 100644
+--- a/examples/material-gallery/src/badge_demo.rs
++++ b/examples/material-gallery/src/badge_demo.rs
+@@ -1,8 +1,9 @@
+-use surface::{Align, Length, Node, Role, Style};
+-use surface_app::View;
++use surface::{Align, Length, Node, Rect, Role, Style};
++use surface_app::{AnimationFrame, AnimationUpdate, View};
+ use surface_material::{
+-    shape::LayoutDirection, BadgeBoundary, BadgeContent, BadgedAnchorOptions,
+-    BadgedNavigationBarItem, ChoiceState, IconButtonKind, NavigationBarIcon, Theme,
++    shape::LayoutDirection, BadgeBoundary, BadgeContent, BadgeMotion, BadgedAnchorOptions,
++    BadgedNavigationBarItem, ChoiceState, IconButtonKind, IconButtonOptions, IconButtonShape,
++    IconButtonSize, IconButtonWidth, MaterialIcon, NavigationBarIcon, Theme,
+ };
+ 
+ use crate::{rail_icons::Destination, Message};
+@@ -49,6 +50,10 @@ pub enum BadgeEvent {
+     PressInbox,
+     PressScrollOwner,
+     SelectDestination(usize),
++    ShowMotion,
++    BackMotion,
++    AcknowledgeMotion,
++    ReopenMotion,
+ }
+ 
+ pub(crate) struct BadgeDemo {
+@@ -60,6 +65,10 @@ pub(crate) struct BadgeDemo {
+     nav: usize,
+     rtl: bool,
+     large_text: bool,
++    motion_route: bool,
++    motion_acknowledged: bool,
++    motion: BadgeMotion,
++    viewport: Rect,
+ }
+ 
+ impl Default for BadgeDemo {
+@@ -73,6 +82,10 @@ impl Default for BadgeDemo {
+             nav: 0,
+             rtl: false,
+             large_text: false,
++            motion_route: false,
++            motion_acknowledged: false,
++            motion: BadgeMotion::new(BadgeContent::Count(7)),
++            viewport: Rect::new(0., 0., 960., 800.),
+         }
+     }
+ }
+@@ -92,9 +105,133 @@ impl BadgeDemo {
+                 self.scroll_presses = self.scroll_presses.saturating_add(1);
+             }
+             BadgeEvent::SelectDestination(index) => self.nav = index,
++            BadgeEvent::ShowMotion => {
++                self.motion_route = true;
++                self.motion_acknowledged = false;
++            }
++            BadgeEvent::BackMotion => self.motion_route = false,
++            BadgeEvent::AcknowledgeMotion => self.motion_acknowledged = true,
++            BadgeEvent::ReopenMotion => self.motion_acknowledged = false,
+         }
+     }
+ 
++    pub(crate) fn motion_route(&self) -> bool {
++        self.motion_route
++    }
++
++    pub(crate) fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
++        let changed = self.viewport.width != width || self.viewport.height != height;
++        self.viewport = Rect::new(0., 0., width, height);
++        changed
++    }
++
++    pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
++        if !self.motion_route {
++            return AnimationUpdate::default();
++        }
++        let content = if self.motion_acknowledged {
++            BadgeContent::Hidden
++        } else {
++            BadgeContent::Count(7)
++        };
++        self.motion.advance(frame, content)
++    }
++
++    pub(crate) fn motion_view(&self, theme: &Theme, dark: bool) -> View<Message> {
++        let name = if self.motion_acknowledged {
++            "收件匣".to_owned()
++        } else {
++            "收件匣，7 則未讀".to_owned()
++        };
++        let anchor = theme
++            .icon_button_with_options(
++                IconButtonOptions {
++                    id: "badge-motion-owner",
++                    name: &name,
++                    description: None,
++                    kind: IconButtonKind::Tonal,
++                    size: IconButtonSize::Small,
++                    width: IconButtonWidth::Default,
++                    shape: IconButtonShape::Round,
++                    disabled: false,
++                },
++                MaterialIcon::Command(Destination::Inbox.icon()),
++                Message::Badge(if self.motion_acknowledged {
++                    BadgeEvent::ReopenMotion
++                } else {
++                    BadgeEvent::AcknowledgeMotion
++                }),
++            )
++            .expect("valid Badge motion owner icon button")
++            .accessible_activation();
++        let animated = theme.badged_anchor_with_motion(
++            anchor,
++            "badge-motion-face",
++            BadgedAnchorOptions {
++                direction: self.direction(),
++                ..Default::default()
++            },
++            self.viewport,
++            &self.motion,
++        );
++        theme.card(
++            "badge-motion-card",
++            [
++                theme.text("badge-motion-heading", "徽章淡出"),
++                theme.text("badge-motion-help", "按 Enter 或點選收件匣來確認新訊息。"),
++                animated,
++                theme.row([theme
++                    .switch(
++                        "theme",
++                        "深色模式",
++                        ChoiceState {
++                            selected: dark,
++                            disabled: false,
++                        },
++                        Message::Theme,
++                    )
++                    .accessible_activation()]),
++                theme.row([theme
++                    .tonal_button(
++                        "badge-motion-direction",
++                        if self.rtl {
++                            "由左至右"
++                        } else {
++                            "由右至左"
++                        },
++                        Message::Badge(BadgeEvent::Direction),
++                    )
++                    .accessible_activation()]),
++                theme.row([theme
++                    .tonal_button(
++                        "badge-motion-scale",
++                        if self.large_text {
++                            "一般文字"
++                        } else {
++                            "放大文字"
++                        },
++                        Message::Badge(BadgeEvent::Scale),
++                    )
++                    .accessible_activation()]),
++                theme.row([theme
++                    .tonal_button(
++                        "badge-motion-reopen",
++                        "重新顯示",
++                        Message::Badge(BadgeEvent::ReopenMotion),
++                    )
++                    .accessible_activation()]),
++                theme.row([theme
++                    .tonal_button(
++                        "badge-motion-back",
++                        "返回",
++                        Message::Badge(BadgeEvent::BackMotion),
++                    )
++                    .restore_focus_on_removal("badge-motion-demo-show")
++                    .accessible_activation()]),
++            ],
++        )
++    }
++
+     pub(crate) fn large_text(&self) -> bool {
+         self.large_text
+     }
+@@ -257,6 +394,7 @@ impl BadgeDemo {
+             "badge-card",
+             [
+                 theme.text("badge-heading", "徽章"),
++                change("badge-motion-demo-show", "徽章淡出", BadgeEvent::ShowMotion),
+                 theme.row([
+                     theme.badge("badge-standalone-dot", "有新訊息", None),
+                     theme.badge("badge-standalone-label", "有新內容", Some("新")),
+@@ -321,4 +459,16 @@ impl BadgeDemo {
+             "on_error": theme.colors.on_error,
+         })
+     }
++
++    #[cfg(target_arch = "wasm32")]
++    pub(crate) fn inspect_motion(&self) -> serde_json::Value {
++        serde_json::json!({
++            "visible": self.motion_route,
++            "acknowledged": self.motion_acknowledged,
++            "opacity": self.motion.opacity(),
++            "owner": "badge-motion-owner",
++            "badge": "badge-motion-face",
++            "name": if self.motion_acknowledged { "收件匣" } else { "收件匣，7 則未讀" },
++        })
++    }
+ }
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index 81b62d1..9be9537 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -643,6 +643,7 @@ impl Application for Gallery {
+     }
+     fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
+         let tabs = self.tabs_demo.viewport_changed(width);
++        let badge_motion_viewport = self.badge_demo.viewport_changed(width, height);
+         let chips = self.chip_demo.viewport_changed(width);
+         let icon_buttons = self.icon_button_demo.viewport_changed(width, height);
+         let buttons = self.button_demo.viewport_changed(width, height);
+@@ -700,6 +701,7 @@ impl Application for Gallery {
+         let tooltip = self.tooltip_demo.viewport_changed(width, height);
+         (self.section == wide_navigation_rail_demo::SECTION && (inline || modal))
+             || wide_navigation_badges
++            || (self.badge_demo.motion_route() && badge_motion_viewport)
+             || (self.drawer_demo.visible() && drawer)
+             || (self.progress_demo.visible() && progress)
+             || (self.loading_demo.visible() && loading)
+@@ -880,6 +882,7 @@ impl Application for Gallery {
+         update
+     }
+     fn animation_frame(&mut self, frame: AnimationFrame<'_>) -> AnimationUpdate {
++        let badge_motion = self.badge_demo.frame(&frame);
+         let tabs = self.tabs_demo.frame(&frame, self.queue.as_ref());
+         let chips = self.chip_demo.frame(&frame);
+         self.card_demo.frame(&frame);
+@@ -929,7 +932,8 @@ impl Application for Gallery {
+                 || dialog.rebuild
+                 || menu.rebuild
+                 || list_expand.rebuild
+-                || list_reorder.rebuild,
++                || list_reorder.rebuild
++                || badge_motion.rebuild,
+             request_next: chips.request_next
+                 || tabs.request_next
+                 || inline.request_next
+@@ -951,7 +955,8 @@ impl Application for Gallery {
+                 || dialog.request_next
+                 || menu.request_next
+                 || list_expand.request_next
+-                || list_reorder.request_next,
++                || list_reorder.request_next
++                || badge_motion.request_next,
+         }
+     }
+     fn update(&mut self, m: Message) {
+@@ -1236,6 +1241,9 @@ impl Application for Gallery {
+     }
+     fn view(&self) -> View<Message> {
+         let t = self.effective_theme();
++        if self.section == badge_demo::SECTION && self.badge_demo.motion_route() {
++            return self.badge_demo.motion_view(&t, self.dark);
++        }
+         let choice = |selected| ChoiceState {
+             selected,
+             disabled: false,
+@@ -2245,6 +2253,7 @@ mod web {
+         state["menu_demo"] = s.menu_demo.inspect(&theme, runtime.display_contrast());
+         state["navigation_bar"] = s.flexible_navigation_bar_demo.inspect(&theme);
+         state["navigation_badges"] = s.flexible_navigation_badge_demo.inspect(&theme);
++        state["badge_motion"] = s.badge_demo.inspect_motion();
+         state["wide_navigation_badges"] = s.wide_navigation_badge_demo.inspect();
+         state["adaptive_navigation"] = s.adaptive_navigation_demo.inspect(&theme);
+         state["switch_demo"] = s.switch_demo.inspect(&theme);

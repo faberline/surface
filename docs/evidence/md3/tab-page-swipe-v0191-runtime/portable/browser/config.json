@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/runtime-kit/build-r3/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/runtime-kit/build-r3",
+  "build_sha256": "b57c1926c368523aeac6a80ae7dddbeed025db5c8a701c6460ef01fb9c62a0fe",
+  "runner": "/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/runtime-kit/build-r3/stock/debug/surface-e2e",
+  "runner_sha256": "cd6eb7973acc5a369d33b6a5282204e1751aae42d15b296f3e2dfba23c650e09",
+  "source": "/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface",
+  "source_commit": "500b1df2898fee796f5c20ee5f44a4be5fae03a4",
+  "source_files": 729,
+  "source_manifest": "/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/runtime-kit/source-q91-r3.sha256",
+  "source_sha256": "e8630156dc0cacf8a49025615cbd4034caeda95f69a06093831fee341f71b4d8",
+  "source_tree": "6162449f6007de6730816c235f895d662fe36f23",
+  "web_root": "/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/runtime-kit/build-r3/stock/web/release"
+}

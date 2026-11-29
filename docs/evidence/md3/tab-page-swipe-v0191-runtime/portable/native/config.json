@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/runtime-kit/build-r3/native/SHA256SUMS",
+  "binary_sha256": "c792ec3bc3e31edb2fcc4fadea29f7f24707692163d5619ba40f290bcde77308",
+  "source": "/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface",
+  "source_commit": "500b1df2898fee796f5c20ee5f44a4be5fae03a4",
+  "source_files": 729,
+  "source_tree": "6162449f6007de6730816c235f895d662fe36f23"
+}

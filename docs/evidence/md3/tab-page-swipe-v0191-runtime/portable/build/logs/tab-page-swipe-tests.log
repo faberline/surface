@@ -1,0 +1,13 @@
+   Compiling surface-material v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 5.98s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (/tmp/cargo-target/surface-md3-v0191-coverage-successor/build/debug/deps/surface_material-3af504176fdde941)
+
+running 3 tests
+test tab_bar::page_swipe::tests::reduced_motion_keeps_the_gesture_but_has_no_travel ... ok
+test tab_bar::page_swipe::tests::preview_keeps_selection_and_release_skips_disabled_tabs ... ok
+test tab_bar::page_swipe::tests::rtl_cancel_rejected_short_and_edge_drags_keep_the_same_page ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 0.00s
+

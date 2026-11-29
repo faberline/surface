@@ -1,0 +1,31 @@
+   Compiling surface v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface)
+   Compiling surface-app v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface-app)
+   Compiling surface-wgpu v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface-wgpu)
+   Compiling surface-material v0.1.91 (/private/tmp/surface-md3-v0191-coverage-successor.f_aox2kv/surface/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 10.98s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/tab_bar.rs (/tmp/cargo-target/surface-md3-v0191-coverage-successor/build/debug/deps/tab_bar-277478cf20433346)
+
+running 18 tests
+test generated_badge_id_collisions_reject_the_bar ... ok
+test hidden_badge_has_no_node_and_disabled_tab_stays_disabled ... ok
+test captured_touch_scroll_previews_cancels_and_releases_without_activating ... ok
+test fixed_page_swipe_keeps_the_accessible_link_during_a_passive_preview ... ok
+test fixed_rejects_undersized_targets_and_preserves_legacy_builders ... ok
+test accessibility_pages_and_reveals_without_activating_or_moving_focus ... ok
+test fixed_geometry_paint_and_focus_are_distinct_for_both_kinds ... ok
+test both_kinds_keep_wrapped_fixed_labels_inside_equal_cells_at_200_percent ... ok
+test secondary_dot_is_painted_without_a_separate_accessibility_node ... ok
+test secondary_count_fits_a_narrow_rtl_tab_at_two_hundred_percent ... ok
+test primary_text_only_badge_centers_inline_and_preserves_label_width ... ok
+test secondary_badge_keeps_a_four_dp_label_gap_in_both_directions ... ok
+test primary_icon_badge_uses_the_tab_name_and_stays_decorative ... ok
+test focus_reveal_and_physical_wheel_use_a_real_bounded_scroller_in_both_directions ... ok
+test primary_count_reserves_headroom_without_moving_the_icon_or_label_at_two_hundred_percent ... ok
+test exact_interaction_ink_and_selected_pointer_feedback_never_repeat_selection ... ok
+test manual_and_automatic_selection_keep_one_tab_stop_and_the_active_panel ... ok
+test indicator_retargets_in_place_while_semantics_update_immediately ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

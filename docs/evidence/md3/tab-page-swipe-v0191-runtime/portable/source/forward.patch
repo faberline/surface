@@ -1,0 +1,1501 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 476d1e5..bf27e34 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3866,7 +3866,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3876,7 +3876,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3889,7 +3889,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3899,7 +3899,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3907,7 +3907,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3920,7 +3920,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3931,7 +3931,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3944,7 +3944,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3976,7 +3976,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3988,7 +3988,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4502,7 +4502,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5478,7 +5478,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.90"
++version = "0.1.91"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 1ddcfd8..325ed15 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.90"
++version = "0.1.91"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/lib.rs b/crates/surface-material/src/lib.rs
+index 9aa8639..415c623 100644
+--- a/crates/surface-material/src/lib.rs
++++ b/crates/surface-material/src/lib.rs
+@@ -238,8 +238,8 @@ pub use switch::{
+     SwitchDragEvent, SwitchDragState, SwitchIcons, SwitchMotion, SwitchOptions, SwitchPose,
+ };
+ pub use tab_bar::{
+-    BadgedTabItem, TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion,
+-    TabBarOptions, TabItem, TabPanelEntry,
++    BadgedTabItem, SwipeableTabPanelOptions, TabActivation, TabBarInput, TabBarKind, TabBarLayout,
++    TabBarMotion, TabBarOptions, TabItem, TabPageSwipe, TabPageSwipeInput, TabPanelEntry,
+ };
+ pub use text_field_adornments::{
+     TextFieldAdornments, TextFieldAffix, TextFieldAppearance, TextFieldTrailingAction,
+diff --git a/crates/surface-material/src/tab_bar.rs b/crates/surface-material/src/tab_bar.rs
+index 46eebb3..257d1b7 100644
+--- a/crates/surface-material/src/tab_bar.rs
++++ b/crates/surface-material/src/tab_bar.rs
+@@ -13,7 +13,9 @@ use crate::{
+ };
+ 
+ mod motion;
++mod page_swipe;
+ pub use motion::{TabBarInput, TabBarMotion};
++pub use page_swipe::{SwipeableTabPanelOptions, TabPageSwipe, TabPageSwipeInput};
+ 
+ const MIN_TARGET: f32 = 48.;
+ const SCROLL_CELL_MIN: f32 = 90.;
+diff --git a/crates/surface-material/src/tab_bar/page_swipe.rs b/crates/surface-material/src/tab_bar/page_swipe.rs
+new file mode 100644
+index 0000000..d9aea51
+--- /dev/null
++++ b/crates/surface-material/src/tab_bar/page_swipe.rs
+@@ -0,0 +1,413 @@
++//! A captured horizontal gesture for a fixed tab bar's page area.
++
++use surface::{Insets, Length, Node, Role, Style};
++use surface_app::{
++    AnimationFrame, AnimationUpdate, HorizontalDrag, HorizontalDragSession, SpatialMotion, View,
++};
++
++use super::{TabPanelEntry, Theme};
++use crate::shape::LayoutDirection;
++
++const TURN_FRACTION: f32 = 0.25;
++const MAX_TURN_DISTANCE: f32 = 96.;
++const MIN_FLICK_DISTANCE: f32 = 28.;
++const FLICK_SPEED: f32 = 600.;
++
++/// The horizontal gesture and the page area's width when the press began.
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub struct TabPageSwipeInput {
++    pub drag: HorizontalDrag,
++    pub width: f32,
++}
++
++/// Accessible identity of the active panel and its fixed tab bar.
++#[derive(Clone, Copy, Debug)]
++pub struct SwipeableTabPanelOptions<'a> {
++    pub id: &'a str,
++    pub tablist_id: &'a str,
++    pub tab_id: &'a str,
++    pub entry: TabPanelEntry,
++    /// A stable focus target if an outgoing page control is removed.
++    /// By default focus returns to the outgoing page's tab.
++    pub focus_fallback: Option<&'a str>,
++}
++
++#[derive(Default)]
++struct PagePose {
++    offset: f32,
++    neighbor: Option<String>,
++}
++
++struct PageDrag {
++    selected: String,
++    direction: LayoutDirection,
++    width: f32,
++}
++
++struct PendingTurn {
++    from: String,
++    to: String,
++    incoming: f32,
++}
++
++/// Retain one controller for a fixed tab bar's page area.
++///
++/// A drag can show one passive preview. The application owns selection and
++/// accepts a request by updating its selected ID. A short or canceled drag
++/// returns the current panel to rest. Reduced Motion skips visual travel.
++#[derive(Default)]
++pub struct TabPageSwipe {
++    session: HorizontalDragSession,
++    gesture: Option<PageDrag>,
++    current: Option<String>,
++    pose: PagePose,
++    settle: Option<SpatialMotion>,
++    pending: Option<PendingTurn>,
++    reduced_motion: bool,
++}
++
++impl TabPageSwipe {
++    /// The visible neighbor to draw as a passive preview, if any.
++    pub fn preview_tab(&self) -> Option<&str> {
++        self.pose.neighbor.as_deref()
++    }
++
++    /// Physical horizontal offset of the active page, in page widths.
++    pub fn offset(&self) -> f32 {
++        self.pose.offset
++    }
++
++    /// Forward an input from the page area. Supply the tab IDs and disabled
++    /// flags in authored order. A qualifying release requests one enabled tab.
++    pub fn apply<'a>(
++        &mut self,
++        input: TabPageSwipeInput,
++        selected: &'a str,
++        direction: LayoutDirection,
++        tabs: impl IntoIterator<Item = (&'a str, bool)>,
++    ) -> Option<&'a str> {
++        if matches!(input.drag, HorizontalDrag::Cancel) {
++            self.gesture = None;
++            self.return_to_rest();
++            return None;
++        }
++        if self.pending.is_some()
++            || !input.width.is_finite()
++            || input.width <= 0.
++            || self.current.as_deref().is_some_and(|id| id != selected)
++        {
++            return None;
++        }
++        let gesture = self.gesture.get_or_insert_with(|| PageDrag {
++            selected: selected.to_owned(),
++            direction,
++            width: input.width,
++        });
++        if (gesture.selected.as_str(), gesture.direction, gesture.width)
++            != (selected, direction, input.width)
++        {
++            self.gesture = None;
++            self.return_to_rest();
++            return None;
++        }
++        let (delta, velocity) = match input.drag {
++            HorizontalDrag::Move { delta_x } => (delta_x, None),
++            HorizontalDrag::End {
++                delta_x,
++                velocity_x,
++            } => (delta_x, Some(velocity_x)),
++            _ => return None,
++        };
++        let toward_next = (delta < 0.) == (direction == LayoutDirection::LeftToRight);
++        let neighbor = (delta.is_finite() && delta != 0.)
++            .then(|| destination(tabs, selected, toward_next))
++            .flatten();
++        let fraction = (delta / input.width).clamp(-1., 1.);
++        match velocity {
++            None => {
++                self.settle = None;
++                if !self.reduced_motion {
++                    self.pose = match neighbor {
++                        Some(id) => PagePose {
++                            offset: fraction,
++                            neighbor: Some(id.to_owned()),
++                        },
++                        None => PagePose::default(),
++                    };
++                }
++                None
++            }
++            Some(velocity) => {
++                self.gesture = None;
++                let threshold = (input.width * TURN_FRACTION).min(MAX_TURN_DISTANCE);
++                let flick = delta.abs() >= MIN_FLICK_DISTANCE
++                    && velocity.is_finite()
++                    && velocity.signum() == delta.signum()
++                    && velocity.abs() >= FLICK_SPEED;
++                let accepted = neighbor.filter(|_| delta.abs() >= threshold || flick);
++                if let Some(id) = accepted {
++                    self.pending = Some(PendingTurn {
++                        from: selected.to_owned(),
++                        to: id.to_owned(),
++                        incoming: fraction - fraction.signum(),
++                    });
++                } else {
++                    self.return_to_rest();
++                }
++                accepted
++            }
++        }
++    }
++
++    /// Settle after a release and track the app's accepted selection.
++    /// Call this from the application's animation hook.
++    pub fn advance(&mut self, frame: &AnimationFrame<'_>, selected: &str) -> AnimationUpdate {
++        let prior = self.pose.offset;
++        let prior_neighbor = self.pose.neighbor.is_some();
++        let clock = frame
++            .now_ms
++            .filter(|now| now.is_finite() && !frame.reduced_motion);
++        self.reduced_motion = clock.is_none();
++        if let Some(turn) = self.pending.take() {
++            if selected == turn.to {
++                self.pose = PagePose {
++                    offset: turn.incoming,
++                    neighbor: None,
++                };
++                self.return_to_rest();
++            } else if selected == turn.from {
++                self.return_to_rest();
++            } else {
++                self.clear_motion();
++            }
++        } else if self.current.as_deref().is_some_and(|old| old != selected) {
++            self.clear_motion();
++        }
++        if self.current.as_deref() != Some(selected) {
++            self.current = Some(selected.to_owned());
++        }
++        if let Some((now, motion)) = clock.zip(self.settle.as_mut()) {
++            motion.aim(0., now);
++            let (offset, more) = motion.advance(now);
++            if more && offset.signum() == f64::from(self.pose.offset).signum() {
++                self.pose.offset = offset as f32;
++            } else {
++                self.pose = PagePose::default();
++                self.settle = None;
++            }
++        } else if clock.is_none() {
++            self.pose = PagePose::default();
++            self.settle = None;
++        }
++        AnimationUpdate {
++            rebuild: prior != self.pose.offset || prior_neighbor != self.pose.neighbor.is_some(),
++            request_next: self.settle.is_some(),
++        }
++    }
++
++    fn return_to_rest(&mut self) {
++        self.settle =
++            (self.pose.offset != 0.).then(|| SpatialMotion::new(f64::from(self.pose.offset)));
++    }
++
++    fn clear_motion(&mut self) {
++        self.gesture = None;
++        self.pose = PagePose::default();
++        self.settle = None;
++    }
++}
++
++fn destination<'a>(
++    tabs: impl IntoIterator<Item = (&'a str, bool)>,
++    selected: &str,
++    toward_next: bool,
++) -> Option<&'a str> {
++    let mut prior = None;
++    let mut found = false;
++    for (id, disabled) in tabs {
++        if id == selected {
++            if disabled {
++                return None;
++            }
++            if !toward_next {
++                return prior;
++            }
++            found = true;
++        } else if !disabled {
++            if found {
++                return Some(id);
++            }
++            prior = Some(id);
++        }
++    }
++    None
++}
++
++impl Theme {
++    /// Mount one active tab panel and capture horizontal swipes inside its page.
++    ///
++    /// Use with a fixed Primary or Secondary tab bar. Keep this viewport in
++    /// normal flow. The optional preview is paint-only and must use distinct
++    /// IDs from the active page. The app can build it from the ID passed to
++    /// `preview`. Nested captured controls keep their own drag binding.
++    /// If the page needs vertical touch panning, add
++    /// [`View::on_vertical_drag`] to the returned view and forward it to the
++    /// page's vertical scroll owner. Wheel and keyboard input stay with the
++    /// normal runtime routes.
++    pub fn swipeable_tab_panel<M>(
++        &self,
++        options: SwipeableTabPanelOptions<'_>,
++        swipe: &TabPageSwipe,
++        content: View<M>,
++        preview: impl FnOnce(&str) -> View<M>,
++        on_input: impl Fn(TabPageSwipeInput) -> M + 'static,
++    ) -> View<M> {
++        let style = Style::column().width(Length::Percent(1.));
++        let active = View::new(
++            Node::new(Role::Group, "")
++                .styled(style.clone())
++                .slide_horizontally(swipe.offset()),
++        )
++        .children([content]);
++        let neighbor = swipe.preview_tab().map(|id| {
++            View::new(
++                Node::new(Role::Group, "")
++                    .styled(style.clone().absolute(Insets {
++                        left: Length::Px(0.),
++                        top: Length::Px(0.),
++                        ..Insets::default()
++                    }))
++                    .slide_horizontally(swipe.offset() - swipe.offset().signum()),
++            )
++            .children([preview(id)])
++            .without_interaction(None)
++        });
++        let viewport = View::new(
++            Node::new(Role::Group, "")
++                .id(format!("{}-page-viewport", options.tablist_id))
++                .styled(style.clip(swipe.offset() != 0.)),
++        )
++        .children(std::iter::once(active).chain(neighbor));
++        // The panel must stay a direct sibling of its TabList. Only its
++        // content moves, so its accessible name, ID and focus do not move.
++        self.tab_panel(
++            options.id,
++            options.tablist_id,
++            options.tab_id,
++            options.entry,
++            viewport,
++        )
++        .restore_focus_in_subtree_on_removal(options.focus_fallback.unwrap_or(options.tab_id))
++        .on_horizontal_drag_with_bounds(swipe.session.clone(), move |drag, bounds| {
++            on_input(TabPageSwipeInput {
++                drag,
++                width: bounds.width,
++            })
++        })
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use surface::{MicroDom, Node, Role};
++
++    use super::*;
++
++    const TABS: [(&str, bool); 4] = [
++        ("first", false),
++        ("paused", true),
++        ("second", false),
++        ("last", false),
++    ];
++
++    fn input(drag: HorizontalDrag) -> TabPageSwipeInput {
++        TabPageSwipeInput { drag, width: 320. }
++    }
++
++    fn frame(dom: &MicroDom, now: f64, reduced_motion: bool) -> AnimationFrame<'_> {
++        AnimationFrame {
++            now_ms: Some(now),
++            reduced_motion,
++            dom,
++            layout: None,
++        }
++    }
++
++    #[test]
++    fn preview_keeps_selection_and_release_skips_disabled_tabs() {
++        let dom = MicroDom::new(Node::new(Role::Window, ""));
++        let mut swipe = TabPageSwipe::default();
++        let dir = LayoutDirection::LeftToRight;
++        swipe.advance(&frame(&dom, 0., false), "first");
++        let moving = input(HorizontalDrag::Move { delta_x: -96. });
++        assert_eq!(swipe.apply(moving, "first", dir, TABS), None);
++        assert_eq!(swipe.preview_tab(), Some("second"));
++        assert_eq!(swipe.offset(), -0.3);
++        let release = input(HorizontalDrag::End {
++            delta_x: -96.,
++            velocity_x: 0.,
++        });
++        assert_eq!(swipe.apply(release, "first", dir, TABS), Some("second"));
++        assert_eq!(swipe.apply(release, "first", dir, TABS), None);
++        let settling = swipe.advance(&frame(&dom, 10., false), "second");
++        assert!(settling.rebuild && settling.request_next);
++        assert_eq!(swipe.preview_tab(), None);
++        assert_eq!(swipe.offset(), 0.7);
++        swipe.advance(&frame(&dom, 300., false), "second");
++        assert_eq!(swipe.offset(), 0.);
++    }
++
++    #[test]
++    fn rtl_cancel_rejected_short_and_edge_drags_keep_the_same_page() {
++        let dom = MicroDom::new(Node::new(Role::Window, ""));
++        let mut swipe = TabPageSwipe::default();
++        let dir = LayoutDirection::RightToLeft;
++        swipe.advance(&frame(&dom, 0., false), "first");
++        let previous = input(HorizontalDrag::Move { delta_x: -120. });
++        swipe.apply(previous, "first", dir, TABS);
++        assert_eq!(swipe.preview_tab(), None);
++        let next = input(HorizontalDrag::Move { delta_x: 42. });
++        swipe.apply(next, "first", dir, TABS);
++        assert_eq!(swipe.preview_tab(), Some("second"));
++        assert_eq!(
++            swipe.apply(input(HorizontalDrag::Cancel), "first", dir, TABS),
++            None
++        );
++        swipe.advance(&frame(&dom, 10., false), "first");
++        swipe.advance(&frame(&dom, 300., false), "first");
++        assert_eq!(swipe.offset(), 0.);
++        let opposing_flick = input(HorizontalDrag::End {
++            delta_x: 42.,
++            velocity_x: -700.,
++        });
++        assert_eq!(swipe.apply(opposing_flick, "first", dir, TABS), None);
++        let valid_flick = input(HorizontalDrag::End {
++            delta_x: 42.,
++            velocity_x: 700.,
++        });
++        assert_eq!(swipe.apply(valid_flick, "first", dir, TABS), Some("second"));
++        swipe.advance(&frame(&dom, 320., false), "first");
++        assert_eq!(swipe.offset(), 0.);
++        assert_eq!(swipe.preview_tab(), None);
++    }
++
++    #[test]
++    fn reduced_motion_keeps_the_gesture_but_has_no_travel() {
++        let dom = MicroDom::new(Node::new(Role::Window, ""));
++        let mut swipe = TabPageSwipe::default();
++        let dir = LayoutDirection::RightToLeft;
++        swipe.advance(&frame(&dom, 0., true), "second");
++        let moving = input(HorizontalDrag::Move { delta_x: -104. });
++        swipe.apply(moving, "second", dir, TABS);
++        assert_eq!(swipe.preview_tab(), None);
++        assert_eq!(swipe.offset(), 0.);
++        let release = input(HorizontalDrag::End {
++            delta_x: -104.,
++            velocity_x: 0.,
++        });
++        assert_eq!(swipe.apply(release, "second", dir, TABS), Some("first"));
++        let settled = swipe.advance(&frame(&dom, 12., true), "first");
++        assert_eq!(swipe.offset(), 0.);
++        assert!(!settled.request_next);
++    }
++}
+diff --git a/crates/surface-material/tests/tab_bar.rs b/crates/surface-material/tests/tab_bar.rs
+index 6a9a7a7..8f78c74 100644
+--- a/crates/surface-material/tests/tab_bar.rs
++++ b/crates/surface-material/tests/tab_bar.rs
+@@ -4,12 +4,13 @@ use surface::{
+ };
+ use surface_app::{
+     AccessibilityScrollDirection, AccessibilityScrollResult, AnimationFrame, AnimationUpdate,
+-    Application, EditKey, Event, FrameInput, FramePress, InputAnimationUpdate, Queue, Runtime,
+-    View,
++    Application, EditKey, Event, FrameInput, FramePress, HorizontalDrag, InputAnimationUpdate,
++    Queue, Runtime, View,
+ };
+ use surface_material::{
+-    shape::LayoutDirection, BadgeContent, BadgedTabItem, TabActivation, TabBarInput, TabBarKind,
+-    TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry, Theme, VectorIcon,
++    shape::LayoutDirection, BadgeContent, BadgedTabItem, SwipeableTabPanelOptions, TabActivation,
++    TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPageSwipe,
++    TabPageSwipeInput, TabPanelEntry, Theme, VectorIcon,
+ };
+ 
+ const KEYS: [&str; 4] = ["inbox", "disabled", "archive", "labels"];
+@@ -25,6 +26,7 @@ const LABELS: [&str; 4] = ["A", "Disabled", "Archive labels", "所有已保存
+ enum Message {
+     Select(&'static str),
+     Drag(TabBarInput),
++    Swipe(TabPageSwipeInput),
+     Ignore,
+ }
+ 
+@@ -34,6 +36,7 @@ struct App {
+     activation: TabActivation,
+     direction: LayoutDirection,
+     motion: TabBarMotion,
++    swipe: Option<TabPageSwipe>,
+     dark: bool,
+     width: f32,
+     scale: f32,
+@@ -105,6 +108,18 @@ impl Application for App {
+                 self.motion
+                     .apply(self.options(), input, self.queue.as_ref().unwrap())
+             }
++            Message::Swipe(input) => {
++                if let Some(swipe) = &mut self.swipe {
++                    let choices = KEYS
++                        .into_iter()
++                        .enumerate()
++                        .map(|(index, id)| (id, index == 1));
++                    if let Some(id) = swipe.apply(input, self.selected, self.direction, choices) {
++                        self.selected = id;
++                        self.requests += 1;
++                    }
++                }
++            }
+             Message::Ignore => {}
+         }
+     }
+@@ -119,16 +134,33 @@ impl Application for App {
+         let bar = theme
+             .tab_bar(self.options(), self.items(), &self.motion, Message::Drag)
+             .unwrap();
+-        View::new(Node::new(Role::Group, "").styled(Style::column())).children([
+-            button("before", "Before"),
+-            bar,
++        let panel = if let Some(swipe) = &self.swipe {
++            theme.swipeable_tab_panel(
++                SwipeableTabPanelOptions {
++                    id: PANELS[selected],
++                    tablist_id: "tabs",
++                    tab_id: self.selected,
++                    entry: self.panel_entry,
++                    focus_fallback: None,
++                },
++                swipe,
++                content,
++                |_| button("swipe-preview-only", "Swipe preview"),
++                Message::Swipe,
++            )
++        } else {
+             theme.tab_panel(
+                 PANELS[selected],
+                 "tabs",
+                 self.selected,
+                 self.panel_entry,
+                 content,
+-            ),
++            )
++        };
++        View::new(Node::new(Role::Group, "").styled(Style::column())).children([
++            button("before", "Before"),
++            bar,
++            panel,
+             button("after", "After"),
+         ])
+     }
+@@ -152,10 +184,16 @@ impl Application for App {
+         let motion = self
+             .motion
+             .advance(options, &frame, self.queue.as_ref().unwrap());
++        let swipe = self
++            .swipe
++            .as_mut()
++            .map_or_else(AnimationUpdate::default, |swipe| {
++                swipe.advance(&frame, self.selected)
++            });
+         InputAnimationUpdate {
+             animation: AnimationUpdate {
+-                rebuild: appearance || motion.rebuild,
+-                ..motion
++                rebuild: appearance || motion.rebuild || swipe.rebuild,
++                request_next: motion.request_next || swipe.request_next,
+             },
+             suppress_touch_activation: false,
+         }
+@@ -191,6 +229,7 @@ fn new(kind: TabBarKind, layout: TabBarLayout, direction: LayoutDirection) -> Ap
+         activation: TabActivation::Manual,
+         direction,
+         motion: TabBarMotion::default(),
++        swipe: None,
+         dark: false,
+         width: 384.,
+         scale: 1.,
+@@ -1073,3 +1112,38 @@ fn tick_badged(runtime: &mut Runtime<BadgedFixture>) {
+         .render_extended(runtime.app().width, 220., &mut Metrics)
+         .unwrap();
+ }
++
++#[test]
++fn fixed_page_swipe_keeps_the_accessible_link_during_a_passive_preview() {
++    let mut app = new(
++        TabBarKind::Primary,
++        TabBarLayout::Fixed,
++        LayoutDirection::LeftToRight,
++    );
++    app.swipe = Some(TabPageSwipe::default());
++    let mut runtime = make(app);
++    let verify = |runtime: &Runtime<App>| {
++        let frame = runtime.accessibility_frame().unwrap();
++        let selected = runtime.dom().by_id("inbox").unwrap();
++        let panel = runtime.dom().by_id("panel-inbox").unwrap();
++        let other = runtime.dom().by_id("archive").unwrap();
++        assert_eq!(frame.tab_panel_tab(panel), Some(selected));
++        assert_eq!(frame.lazy_tab_panel(other), Some("panel-archive"));
++    };
++    verify(&runtime);
++    runtime
++        .apply(Message::Swipe(TabPageSwipeInput {
++            drag: HorizontalDrag::Move { delta_x: -120. },
++            width: 384.,
++        }))
++        .unwrap();
++    tick(&mut runtime, 16.);
++    verify(&runtime);
++    assert_eq!(runtime.app().requests, 0);
++    let preview = runtime.dom().by_id("swipe-preview-only").unwrap();
++    assert!(runtime
++        .accessibility_frame()
++        .unwrap()
++        .node(preview)
++        .is_none());
++}
+diff --git a/docs/material-coverage.json b/docs/material-coverage.json
+index 0301871..0e46271 100644
+--- a/docs/material-coverage.json
++++ b/docs/material-coverage.json
+@@ -188,10 +188,10 @@
+       "spec": "https://m3.material.io/components/badges/overview",
+       "status": "partial",
+       "variant_review": "pending",
+-      "desktop_evidence": "Native Metal Gallery covers light, dark and 320 dp dark RTL at 200% text. It verifies AppKit names and focus, the full count, and matching Page.screenshot, CLI and MCP PNGs. https://github.com/faberline/surface/tree/7c9f394e4a9e303d04c0919fb0d0bac96c8d8632/docs/evidence/md3/badges-v0.1.3 Ten headless native PNGs reproduce across both repeats and all three screenshot transports. They include light Compact and Medium layouts and dark RTL at 200% text. Invoking Inbox by Tab and Enter clears its unread name and badge paint and preserves focus. https://github.com/faberline/surface/tree/69e9886676be828acd93d64b1c4252227c4d5d82/docs/evidence/md3/flexible-navigation-badges-v0181-runtime Both wide rail modes produced headless native PNGs at light and dark settings, including 320 dp RTL with 200% text. Tab, ArrowDown and Enter clear the unread count and its accessible name while the same destination retains focus. https://github.com/faberline/surface/tree/5a601f57c703fdf780702c4dd06b6c080ff1f0fa/docs/evidence/md3/wide-navigation-rail-badges-v0182-runtime Two additional headless native replays use the adaptive scaffold at 599, 600, 839 and 840 dp in light mode and 320 dp dark RTL at 200% text. They reproduce twelve original PNGs through Page.screenshot, CLI and MCP, including keyboard acknowledgement and count removal. https://github.com/faberline/surface/tree/393354ccf526105b6087b7ea3286c1f04b464e2d/docs/evidence/md3/adaptive-navigation-badges-v0183-runtime",
+-      "web_evidence": "Chrome WebGPU M32–M35 cover badge paint, count updates, keyboard and pointer input, RTL, 200% text, navigation selection, visible icon ink and clipping. See the v0.1.3 evidence. Expressive navigation M385–M386 check the 599/600 dp change, RTL at 200% text, pixel containment, the full accessibility name and update after acknowledgement. M387–M388 check the short rail viewport, icon badge and expanded label pixels, the full Chrome accessible count and no separate badge node, selection after pointer input, and cleared status. M389–M390 verify focus and current page across both breakpoints and use Enter to clear the count. Original light and dark RTL PNGs corroborate Error and On Error pixels. The accessibility tree reports the full localized count on its destination, and the projection records the current page.",
+-      "implemented": "Standalone dot or label, attached hidden, dot, localized label and count states, mirrored placement and optional owner or clip clearance. Badged navigation items preserve selection, focus and hit targets across badge updates and leave room for icons with large text. Live VoiceOver speech and physical touch remain unverified. The Compact and Medium Expressive navigation builders cap visual counts at 999+ and keep the full localized name on the destination. The Gallery clears its own unread state on activation. The standalone wide rail now supports badges in both modes. It reserves space for scaled text in the collapsed rail and positions expanded badge text before the destination label. The application supplies and clears the localized status. The adaptive scaffold accepts the same badge data in both bars and the wide rail. The destination ID, accessible name and application-owned selection persist across layouts. Animated badge presentation remains open.",
+-      "unit_evidence": "Badge, badged_anchor, navigation_badge and absolute_overlay_fit tests cover geometry, tokens, focus, input, scroll range and DOM compatibility. The flexible navigation badge tests check geometry, decorative semantics, badge updates, disabled owners and compatibility with the existing unbadged builders. Wide rail tests cover collapsed and expanded geometry, large text, decorative semantics, stable owner position, 999+ text and disabled badge hits. Adaptive scaffold tests verify each layout, decorative accessibility, disabled keyboard skip, stable destination and page IDs, retained editor composition and selection across breakpoints."
++      "desktop_evidence": "Native Metal Gallery covers light, dark and 320 dp dark RTL at 200% text. It verifies AppKit names and focus, the full count, and matching Page.screenshot, CLI and MCP PNGs. https://github.com/faberline/surface/tree/7c9f394e4a9e303d04c0919fb0d0bac96c8d8632/docs/evidence/md3/badges-v0.1.3 Ten headless native PNGs reproduce across both repeats and all three screenshot transports. They include light Compact and Medium layouts and dark RTL at 200% text. Invoking Inbox by Tab and Enter clears its unread name and badge paint and preserves focus. https://github.com/faberline/surface/tree/69e9886676be828acd93d64b1c4252227c4d5d82/docs/evidence/md3/flexible-navigation-badges-v0181-runtime Both wide rail modes produced headless native PNGs at light and dark settings, including 320 dp RTL with 200% text. Tab, ArrowDown and Enter clear the unread count and its accessible name while the same destination retains focus. https://github.com/faberline/surface/tree/5a601f57c703fdf780702c4dd06b6c080ff1f0fa/docs/evidence/md3/wide-navigation-rail-badges-v0182-runtime Two additional headless native replays use the adaptive scaffold at 599, 600, 839 and 840 dp in light mode and 320 dp dark RTL at 200% text. They reproduce twelve original PNGs through Page.screenshot, CLI and MCP, including keyboard acknowledgement and count removal. https://github.com/faberline/surface/tree/393354ccf526105b6087b7ea3286c1f04b464e2d/docs/evidence/md3/adaptive-navigation-badges-v0183-runtime The Badge motion candidate on the #272 main revision used four headless native runs to check retained keyboard focus, owner position and name, and clearing in both light and dark RTL at 200% text. Eight original PNGs match across Page.screenshot, CLI and MCP. https://github.com/faberline/surface/tree/b7f20772e9b63bf80379c4106a1dba2dc7067215/docs/evidence/md3/badge-motion-v0190-runtime",
++      "web_evidence": "Chrome WebGPU M32–M35 cover badge paint, count updates, keyboard and pointer input, RTL, 200% text, navigation selection, visible icon ink and clipping. See the v0.1.3 evidence. Expressive navigation M385–M386 check the 599/600 dp change, RTL at 200% text, pixel containment, the full accessibility name and update after acknowledgement. M387–M388 check the short rail viewport, icon badge and expanded label pixels, the full Chrome accessible count and no separate badge node, selection after pointer input, and cleared status. M389–M390 verify focus and current page across both breakpoints and use Enter to clear the count. Original light and dark RTL PNGs corroborate Error and On Error pixels. The accessibility tree reports the full localized count on its destination, and the projection records the current page. On the Badge motion candidate based on #272 main, M403 checked the painted exit fade, rapid reversal to the same pixels, immediate owner-name updates, and keyboard and pointer acknowledgement. M404 checked immediate clearing under Reduce Motion in compact dark RTL at 200% text. https://github.com/faberline/surface/tree/b7f20772e9b63bf80379c4106a1dba2dc7067215/docs/evidence/md3/badge-motion-v0190-runtime",
++      "implemented": "Standalone dot or label, attached hidden, dot, localized label and count states, mirrored placement and optional owner or clip clearance. Badged navigation items preserve selection, focus and hit targets across badge updates and leave room for icons with large text. Live VoiceOver speech and physical touch remain unverified. The Compact and Medium Expressive navigation builders cap visual counts at 999+ and keep the full localized name on the destination. The Gallery clears its own unread state on activation. The standalone wide rail now supports badges in both modes. It reserves space for scaled text in the collapsed rail and positions expanded badge text before the destination label. The application supplies and clears the localized status. The adaptive scaffold accepts the same badge data in both bars and the wide rail. The destination ID, accessible name and application-owned selection persist across layouts. Opt-in decorative attached BadgeMotion fades the badge while the owner supplies its accessible name and actions. Native animated paint remains unverified.",
++      "unit_evidence": "Badge, badged_anchor, navigation_badge and absolute_overlay_fit tests cover geometry, tokens, focus, input, scroll range and DOM compatibility. The flexible navigation badge tests check geometry, decorative semantics, badge updates, disabled owners and compatibility with the existing unbadged builders. Wide rail tests cover collapsed and expanded geometry, large text, decorative semantics, stable owner position, 999+ text and disabled badge hits. Adaptive scaffold tests verify each layout, decorative accessibility, disabled keyboard skip, stable destination and page IDs, retained editor composition and selection across breakpoints. BadgeMotion tests cover retained content, reversal and reduced-motion clearing."
+     },
+     {
+       "id": "cards",
+@@ -333,11 +333,11 @@
+       "id": "tabs",
+       "spec": "https://m3.material.io/components/tabs/overview",
+       "status": "partial",
+-      "variant_review": "Reviewed the Primary and Secondary anatomy and optional badges in the Android Material components documentation. https://github.com/material-components/material-components-android/blob/01531388117b6d3c77161ae5f72341eb42bad995/docs/components/Tabs.md#anatomy",
+-      "desktop_evidence": "The dedicated headless Gallery route exercises fixed and scrollable tabs, manual selection, active panel focus, and dark RTL at 320 dp with 200% text. The native replay compares Page.screenshot, CLI and MCP. The headless badge Gallery checks a light Primary dot and a dark right-to-left Secondary count at 200% text.",
+-      "web_evidence": "Material Gallery M286 through M289 exercise stable tab and panel links, hidden inactive content, manual and automatic activation, actual indicator paint and motion, wheel and touch scrolling, and keyboard reveal. M401 and M402 check optional dot and count paint, the single accessible tab name, explicit selection, and clearing in light and dark layouts.",
+-      "implemented": "Additive Primary and Secondary builders with fixed and scrollable bars, named controlled tabs and panels, optional vector icons, wrapped labels, disabled and interactive states, and distinct indicators. Includes retained motion with Reduce Motion and accessibility reveal and paging. The optional badge builder keeps the meaning in the tab name and has no separate focus stop. Page-swipe integration, system high contrast and live screen-reader speech remain open.",
+-      "unit_evidence": "Material Runtime tests cover fixed size, exact icon and mark geometry, RTL, selection, animation, focus, scrolling and accessibility actions. Frame and host tests exercise scope, stable panel links, lazy targets and macOS enumeration inside a scroll area."
++      "variant_review": "Reviewed the Primary and Secondary anatomy and optional badges in the Android Material components documentation. https://github.com/material-components/material-components-android/blob/01531388117b6d3c77161ae5f72341eb42bad995/docs/components/Tabs.md#anatomy Android Developers documents horizontal content swipes for fixed Primary and Secondary tabs. https://developer.android.com/reference/kotlin/androidx/compose/material3/PrimaryTabRow.composable https://developer.android.com/reference/kotlin/androidx/compose/material3/SecondaryTabRow.composable",
++      "desktop_evidence": "The dedicated headless Gallery route exercises fixed and scrollable tabs, manual selection, active panel focus, and dark RTL at 320 dp with 200% text. The native page-swipe harness captures settled initial, Primary-selected and Secondary-selected panels in two profiles; it checks keyboard selection, panel roles and independent pixel samples, with repeated PNG parity across Page.screenshot, CLI and MCP. Native pointer and touch swipes are not available. The headless badge Gallery checks a light Primary dot and a dark right-to-left Secondary count at 200% text. See the `docs/evidence/md3/tab-page-swipe-v0191-runtime` archive linked from the release and PR for replay instructions and original captures.",
++      "web_evidence": "Material Gallery M286 through M289 exercise stable tab and panel links, hidden inactive content, manual and automatic activation, actual indicator paint and motion, wheel and touch scrolling, and keyboard reveal. M401 and M402 check optional dot and count paint, the single accessible tab name, explicit selection, and clearing in light and dark layouts. M405 checks trusted mouse preview, unchanged selection during preview, cancellation, accepted Primary selection, the end limit and vertical pan. M406 checks RTL touch selection, disabled-tab skipping, nested vertical scrolling, Reduced Motion, one controlled commit, keyboard action and original WebGPU panel paint. See the `docs/evidence/md3/tab-page-swipe-v0191-runtime` archive linked from the release and PR for replay instructions and original captures.",
++      "implemented": "Additive Primary and Secondary builders with fixed and scrollable bars, named controlled tabs and panels, optional vector icons, wrapped labels, disabled and interactive states, and distinct indicators. Includes retained motion with Reduce Motion and accessibility reveal and paging. The optional badge builder keeps the meaning in the tab name and has no separate focus stop. Opt-in fixed tabs support horizontal page swipes with paint-only previews, cancellation, controlled selection, disabled-tab skip and logical direction. Native physical touch, system high contrast and live screen-reader speech remain open.",
++      "unit_evidence": "Material Runtime tests cover fixed size, exact icon and mark geometry, RTL, selection, animation, focus, scrolling and accessibility actions. Frame and host tests exercise scope, stable panel links, lazy targets and macOS enumeration inside a scroll area. The page swipe controller tests an accepted request, a canceled drag and reduced-motion behavior."
+     },
+     {
+       "id": "text-fields",
+diff --git a/docs/material.md b/docs/material.md
+index a54f68b..b2d9d5a 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -2354,6 +2354,29 @@ meaningful child can take focus. The hosts name the panel from its tab.
+ On Web, each inactive tab has an empty hidden target with the same ID
+ that its panel uses when mounted.
+ 
++### Swipe between pages
++
++Keep one `TabPageSwipe` for each fixed tab bar that supports page swipes.
++Mount the selected page with `Theme::swipeable_tab_panel` directly after
++its tab bar. Pass the tab and panel IDs, the panel entry policy and an
++optional focus fallback in `SwipeableTabPanelOptions`.
++
++Forward each `TabPageSwipeInput` to `TabPageSwipe::apply` with the
++selected tab ID, layout direction and the tab IDs in order. Include
++each tab's disabled flag. A completed swipe returns one enabled tab
++ID. Set that ID in your app to accept it. Call `advance` from the
++animation hook and use the returned frame update.
++
++Build the preview from the tab ID that Surface passes to the preview
++closure. Use distinct IDs for its content. The preview is only painted.
++It has no focus targets or actions. A short or canceled swipe returns
++the active page to rest. Reduce Motion skips the movement. If the page
++needs vertical touch scrolling, give its vertical scroll area a
++vertical drag handler.
++
++Open **滑動頁籤** in the Material Gallery to try a fixed bar with page
++swipes.
++
+ [Material 3 Tabs](https://m3.material.io/components/tabs/specs) ·
+ [WAI Tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
+ 
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index c675dab..e1ca014 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -205,7 +205,7 @@ pub const STEPS: &[&str] = &[
+     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+-    "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404",
++    "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -367,7 +367,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_switch::run_thumb_drag(env, chrome, &url).await?;
+     material_tooltip::run_motion(env, chrome, &url).await?;
+     material_tabs::run_badges(env, chrome, &url).await?;
+-    material_badge_motion::run(env, chrome, &url).await
++    material_badge_motion::run(env, chrome, &url).await?;
++    material_tabs::run_page_swipe(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -656,6 +657,7 @@ mod tests {
+                 super::material_tooltip::MOTION_STEPS.as_slice(),
+                 super::material_tabs::BADGE_STEPS.as_slice(),
+                 super::material_badge_motion::STEPS.as_slice(),
++                super::material_tabs::SWIPE_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_tabs.rs b/e2e/src/material_tabs.rs
+index bb991b0..855d1da 100644
+--- a/e2e/src/material_tabs.rs
++++ b/e2e/src/material_tabs.rs
+@@ -120,7 +120,9 @@ async fn panel_links(tab: &Tab, selected: [&str; 2]) -> Result<Vec<Value>> {
+                 }};
+             }})()"
+         )).await?;
+-        let target = link["target"].as_str().context("real panel ID")?;
++        let target = link["target"]
++            .as_str()
++            .with_context(|| format!("real panel ID for {id}: {link}"))?;
+         check!(
+             ids.insert(target.to_owned()),
+             "a distinct target for each tab"
+@@ -813,3 +815,289 @@ pub(super) async fn run_badges(env: &Env, chrome: &Chrome, url: &str) -> Result<
+         "selection_requests":1,"content_activations":1},"errors":errors}),
+     )
+ }
++
++pub(super) const SWIPE_STEPS: [&str; 2] = ["M405", "M406"];
++const SHOW_SWIPE: &str = "tabs-demo-swipe-show";
++
++async fn open_swipe(tab: &Tab, url: &str) -> Result<()> {
++    tab.goto(url).await?;
++    crate::smoke::ready(tab, "gallery").await?;
++    super::material_badge::reveal(tab, SHOW_SWIPE).await?;
++    activate(tab, SHOW_SWIPE).await?;
++    until(tab, "s.tabs_demo.visible && s.tabs_demo.swipeable").await?;
++    tab.settle().await
++}
++
++async fn page_swipe_frame(
++    env: &Env,
++    tab: &Tab,
++    label: &str,
++    viewport: Rect,
++    expected: [&str; 2],
++) -> Result<Value> {
++    tab.settle().await?;
++    let path = env.artifact(&format!("material-tab-page-swipe-{label}.png"));
++    tab.screenshot(&path).await?;
++    let raster = Raster::read(tab, path).await?;
++    let model = demo(tab).await?;
++    let canvas = tab.canvas_box().await?;
++    let points =
++        [0.15, 0.85].map(|fraction| [viewport[0] + viewport[2] * fraction, bottom(viewport) - 15.]);
++    let [left, right] = points.map(|[x, y]| raster.sample(x, y));
++    let actual = [left?, right?];
++    let colors = [ink(&model, expected[0])?, ink(&model, expected[1])?];
++    for (pixel, expected) in actual.into_iter().zip(colors) {
++        check!(
++            pixel
++                .iter()
++                .zip(expected)
++                .all(|(actual, expected)| actual.abs_diff(expected) <= 2),
++            "rendered panel color {pixel:?} differs from {expected:?} in {label} at {viewport:?}"
++        );
++    }
++    Ok(json!({
++        "bounds": viewport, "canvas": canvas, "points": points,
++        "samples": actual, "roles": expected, "expected": colors,
++        "screenshot": format!("material-tab-page-swipe-{label}.png"),
++    }))
++}
++
++async fn vertical_page_pan(tab: &Tab) -> Result<Value> {
++    resize(tab, 960, 350).await?;
++    let area = part(PRIMARY, "page-viewport");
++    let hit = point(tab, &area).await?;
++    let rect = bounds(tab, &area).await?;
++    let start_y = hit.canvas[1] + (bottom(rect) - 6.).min(hit.canvas[3] - 12.);
++    check!(
++        start_y - hit.canvas[1] > rect[1] + 40.,
++        "the short viewport has a visible vertical pan start"
++    );
++    touch(tab, "touchStart", Some((hit.x, start_y))).await?;
++    touch(tab, "touchMove", Some((hit.x, start_y - 64.))).await?;
++    touch(tab, "touchEnd", None).await?;
++    tab.wait_for(&format!(
++        "window.gallery.control_bounds({})[1] < {}",
++        crate::browser::js(&area),
++        rect[1] - 30.,
++    ))
++    .await?;
++    select_state(tab, OVERVIEW, 0).await?;
++    let after = bounds(tab, &area).await?[1];
++    resize(tab, 960, 800).await?;
++    Ok(json!({"start_y":rect[1], "end_y":after}))
++}
++
++async fn primary_page_swipe(env: &Env, tab: &Tab) -> Result<Value> {
++    let id = part(PRIMARY, "page-viewport");
++    let hit = point(tab, &id).await?;
++    let rect = bounds(tab, &id).await?;
++    let start_x = hit.canvas[0] + rect[0] + rect[2] * 0.8;
++    let end_x = hit.canvas[0] + rect[0] + rect[2] * 0.35;
++    tab.mouse_move(start_x, hit.y).await?;
++    tab.mouse_down().await?;
++    tab.mouse_move(end_x, hit.y).await?;
++    until(
++        tab,
++        "s.tabs_demo.swipe_previews[0] === 'tabs-demo-activity'",
++    )
++    .await?;
++    select_state(tab, OVERVIEW, 0).await?;
++    panel_links(tab, [OVERVIEW, UNREAD])
++        .await
++        .context("selected panel remains linked during the passive preview")?;
++    let preview = page_swipe_frame(
++        env,
++        tab,
++        "light-preview",
++        rect,
++        ["primary_container", "tertiary_container"],
++    )
++    .await?;
++    tab.mouse_up().await?;
++    select_state(tab, ACTIVITY, 1).await?;
++    until(
++        tab,
++        "s.tabs_demo.swipe_offsets[0] === 0 && s.tabs_demo.swipe_previews[0] === null",
++    )
++    .await?;
++    panel_links(tab, [ACTIVITY, UNREAD])
++        .await
++        .context("linked panels after Primary release")?;
++    let arrived = page_swipe_frame(
++        env,
++        tab,
++        "light-arrived",
++        rect,
++        ["tertiary_container", "tertiary_container"],
++    )
++    .await?;
++
++    tab.mouse_move(start_x, hit.y).await?;
++    tab.mouse_down().await?;
++    tab.mouse_move(end_x, hit.y).await?;
++    tab.mouse_up().await?;
++    select_state(tab, ACTIVITY, 1).await?;
++    check_eq!(
++        demo(tab).await?["swipe_previews"][0],
++        Value::Null,
++        "no next page past the end"
++    );
++
++    let start = (end_x, hit.y);
++    touch(tab, "touchStart", Some(start)).await?;
++    touch(tab, "touchMove", Some((start_x, hit.y))).await?;
++    until(
++        tab,
++        "s.tabs_demo.swipe_previews[0] === 'tabs-demo-overview'",
++    )
++    .await?;
++    touch(tab, "touchCancel", None).await?;
++    until(tab, "s.tabs_demo.swipe_offsets[0] === 0").await?;
++    select_state(tab, ACTIVITY, 1).await?;
++    Ok(json!({"preview":preview, "arrived":arrived, "cancelled":true, "end_limit":true}))
++}
++
++async fn secondary_page_swipe(env: &Env, tab: &Tab) -> Result<Value> {
++    activate(tab, THEME).await?;
++    until(tab, "s.dark").await?;
++    activate(tab, RTL).await?;
++    activate(tab, LARGE).await?;
++    until(tab, "s.tabs_demo.rtl && s.tabs_demo.text_scale === 2").await?;
++    reduced_motion(tab, true).await?;
++    tab.settle().await?;
++    resize(tab, 320, 960).await?;
++    let id = part(SECONDARY, "page-viewport");
++    let hit = point(tab, &id).await?;
++    let rect = bounds(tab, &id).await?;
++    let start_x = hit.canvas[0] + rect[0] + rect[2] * 0.73;
++    let end_x = hit.canvas[0] + rect[0] + rect[2] * 0.27;
++    let y = hit.canvas[1] + rect[1] + rect[3] - 16.;
++
++    touch(tab, "touchStart", Some((start_x, y - 54.))).await?;
++    touch(tab, "touchMove", Some((start_x - 10., y))).await?;
++    touch(tab, "touchEnd", None).await?;
++    check_eq!(
++        demo(tab).await?["requests"],
++        json!([0, 0]),
++        "vertical gesture leaves tabs intact"
++    );
++
++    touch(tab, "touchStart", Some((start_x, y))).await?;
++    touch(tab, "touchMove", Some((end_x, y))).await?;
++    tab.settle().await?;
++    let before_release = demo(tab).await?;
++    check_eq!(
++        before_release["requests"],
++        json!([0, 0]),
++        "no selection during the drag"
++    );
++    check_eq!(
++        before_release["swipe_previews"],
++        json!([null, null]),
++        "Reduced Motion has no preview"
++    );
++    check!(
++        [0, 1]
++            .into_iter()
++            .all(|index| before_release["swipe_offsets"][index].as_f64() == Some(0.)),
++        "Reduced Motion has no travel"
++    );
++    touch(tab, "touchEnd", None).await?;
++    until(
++        tab,
++        "s.tabs_demo.selected[1] === 'tabs-demo-all' && s.tabs_demo.requests[1] === 1",
++    )
++    .await?;
++    tab.settle().await?;
++    let after_release = demo(tab).await?;
++    check_eq!(
++        after_release["requests"],
++        json!([0, 1]),
++        "one accepted RTL release"
++    );
++    check!(
++        [0, 1]
++            .into_iter()
++            .all(|index| after_release["swipe_offsets"][index].as_f64() == Some(0.)),
++        "the accepted panel snaps"
++    );
++    panel_links(tab, [OVERVIEW, ALL]).await?;
++    let arrived_rect = bounds(tab, &id).await?;
++    let arrived = page_swipe_frame(
++        env,
++        tab,
++        "dark-rtl-200-arrived",
++        arrived_rect,
++        ["primary_container", "primary_container"],
++    )
++    .await?;
++
++    focus_projected(tab, ALL).await?;
++    tab.press("Tab").await?;
++    focused(tab, "tabs-demo-read-message").await?;
++    tab.press("Enter").await?;
++    until(tab, "s.tabs_demo.opened === 1").await?;
++    Ok(json!({"arrived":arrived, "selection":after_release["selected"], "keyboard_action":true}))
++}
++
++pub(super) async fn run_page_swipe(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 1844, 2.).await?;
++    open_swipe(&tab, url).await?;
++    resize(&tab, 960, 800).await?;
++    step(
++        SWIPE_STEPS[0],
++        "fixed Primary page follows a trusted drag and shows a passive preview",
++    );
++    let pan_tab = chrome.page(960, 1844, 2.).await?;
++    open_swipe(&pan_tab, url).await?;
++    let vertical_pan = vertical_page_pan(&pan_tab).await.context("vertical pan")?;
++    panel_links(&tab, [OVERVIEW, UNREAD])
++        .await
++        .context("initial linked panels")?;
++    let primary_result = primary_page_swipe(env, &tab).await;
++    if primary_result.is_err() {
++        let _ = tab
++            .screenshot(&env.artifact("material-tab-page-swipe-primary-failure.png"))
++            .await;
++        let _ = env.write_json(
++            "material-tab-page-swipe-primary-state.json",
++            &demo(&tab).await.unwrap_or(Value::Null),
++        );
++    }
++    let mut primary = primary_result?;
++    primary["vertical_pan"] = vertical_pan;
++
++    let compact = chrome.page(960, 1844, 2.).await?;
++    open_swipe(&compact, url).await?;
++    step(
++        SWIPE_STEPS[1],
++        "fixed Secondary RTL swipe skips disabled content and honors Reduce Motion",
++    );
++    let secondary_result = secondary_page_swipe(env, &compact).await;
++    if secondary_result.is_err() {
++        let _ = compact
++            .screenshot(&env.artifact("material-tab-page-swipe-secondary-failure.png"))
++            .await;
++        let _ = env.write_json(
++            "material-tab-page-swipe-secondary-state.json",
++            &demo(&compact).await.unwrap_or(Value::Null),
++        );
++    }
++    let secondary = secondary_result?;
++    let errors = [tab.errors(), compact.errors()];
++    check!(
++        errors.iter().all(|errors| errors.is_empty()),
++        "no page errors"
++    );
++    env.write_json(
++        "browser-material-tab-page-swipe.json",
++        &json!({
++            "steps": SWIPE_STEPS,
++            "primary": primary,
++            "secondary": secondary,
++            "browser": chrome.version,
++            "errors": errors,
++        }),
++    )?;
++    Ok(())
++}
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index 9be9537..d59b697 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -1604,6 +1604,7 @@ impl Application for Gallery {
+                             TextFieldCounterDemo::show_button(&t),
+                             MultilineTextFieldDemo::show_button(&t),
+                             TextFieldPlaceholderDemo::show_button(&t),
++                            TabsDemo::show_swipe_button(&t),
+                         ],
+                     ),
+                 );
+diff --git a/examples/material-gallery/src/tabs_demo.rs b/examples/material-gallery/src/tabs_demo.rs
+index f647ce9..64a68f3 100644
+--- a/examples/material-gallery/src/tabs_demo.rs
++++ b/examples/material-gallery/src/tabs_demo.rs
+@@ -1,9 +1,12 @@
+ use surface::{Align, Length, Node, Role, Style};
+-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, Queue, View};
++use surface_app::{
++    AnimationFrame, AnimationUpdate, FrameInput, Queue, ScrollTarget, VerticalDrag,
++    VerticalDragSession, View,
++};
+ use surface_material::{
+-    shape::LayoutDirection, BadgeContent, BadgedTabItem, ButtonKind, ChoiceState, TabActivation,
+-    TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry,
+-    Theme, VectorIcon,
++    shape::LayoutDirection, BadgeContent, BadgedTabItem, ButtonKind, ChoiceState,
++    SwipeableTabPanelOptions, TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion,
++    TabBarOptions, TabItem, TabPageSwipe, TabPageSwipeInput, TabPanelEntry, Theme, VectorIcon,
+ };
+ 
+ use crate::{scroll_field_demo::control_row, Message};
+@@ -11,8 +14,10 @@ use crate::{scroll_field_demo::control_row, Message};
+ pub(crate) const SECTION: usize = 0;
+ const SHOW: &str = "tabs-demo-show";
+ const SHOW_BADGES: &str = "tabs-demo-badges-show";
++const SHOW_SWIPE: &str = "tabs-demo-swipe-show";
+ const BADGED_TABS: [usize; 2] = [2, 0];
+ const BACK: &str = "tabs-demo-back";
++const PAGE_VIEWPORT: &str = "tabs-demo-preview";
+ const LISTS: [&str; 2] = ["tabs-demo-primary", "tabs-demo-secondary"];
+ const LOCKED: usize = 1;
+ const TOTAL: usize = 5;
+@@ -74,19 +79,35 @@ const BODY: [[&str; TOTAL]; 2] = [
+ pub enum TabsDemoEvent {
+     Show,
+     ShowBadges,
++    ShowSwipe,
+     Back,
+     ToggleDirection,
+     ToggleLargeText,
+     ToggleScrollable,
+     ToggleActivation,
+-    Select { list: usize, index: usize },
+-    Input { list: usize, input: TabBarInput },
++    Select {
++        list: usize,
++        index: usize,
++    },
++    Input {
++        list: usize,
++        input: TabBarInput,
++    },
++    PageSwipe {
++        list: usize,
++        input: TabPageSwipeInput,
++    },
++    PagePan {
++        list: usize,
++        drag: VerticalDrag,
++    },
+     OpenMessage,
+ }
+ 
+ pub(crate) struct TabsDemo {
+     visible: bool,
+     badged: bool,
++    swipeable: bool,
+     badge_pending: [bool; 2],
+     rtl: bool,
+     large_text: bool,
+@@ -97,6 +118,10 @@ pub(crate) struct TabsDemo {
+     requests: [usize; 2],
+     opened: usize,
+     motions: [TabBarMotion; 2],
++    swipes: [TabPageSwipe; 2],
++    vertical_sessions: [VerticalDragSession; 2],
++    vertical_start: [Option<f32>; 2],
++    vertical_position: f32,
+     icon: VectorIcon,
+ }
+ 
+@@ -105,6 +130,7 @@ impl Default for TabsDemo {
+         Self {
+             visible: false,
+             badged: false,
++            swipeable: false,
+             badge_pending: [false; 2],
+             rtl: false,
+             large_text: false,
+@@ -115,6 +141,10 @@ impl Default for TabsDemo {
+             requests: [0; 2],
+             opened: 0,
+             motions: std::array::from_fn(|_| TabBarMotion::default()),
++            swipes: std::array::from_fn(|_| TabPageSwipe::default()),
++            vertical_sessions: std::array::from_fn(|_| VerticalDragSession::default()),
++            vertical_start: [None; 2],
++            vertical_position: 0.,
+             icon: VectorIcon::new([
+                 [12., 2.],
+                 [19., 9.],
+@@ -137,6 +167,10 @@ impl TabsDemo {
+     pub(crate) fn leave(&mut self) {
+         self.visible = false;
+         self.motions = std::array::from_fn(|_| TabBarMotion::default());
++        self.swipes = std::array::from_fn(|_| TabPageSwipe::default());
++        self.vertical_sessions = std::array::from_fn(|_| VerticalDragSession::default());
++        self.vertical_start = [None; 2];
++        self.vertical_position = 0.;
+     }
+ 
+     pub(crate) fn text_scale(&self) -> f32 {
+@@ -165,10 +199,16 @@ impl TabsDemo {
+     pub(crate) fn update(&mut self, event: TabsDemoEvent, queue: Option<&Queue<Message>>) {
+         use TabsDemoEvent::*;
+         match event {
+-            Show | ShowBadges => {
++            Show | ShowBadges | ShowSwipe => {
+                 self.visible = true;
+                 self.badged = matches!(event, ShowBadges);
++                self.swipeable = matches!(event, ShowSwipe);
+                 self.badge_pending = [self.badged; 2];
++                if self.swipeable {
++                    self.scrollable = false;
++                    self.selected = [0, 2];
++                    self.requests = [0, 0];
++                }
+             }
+             Back => self.leave(),
+             ToggleDirection => self.rtl = !self.rtl,
+@@ -200,10 +240,42 @@ impl TabsDemo {
+                 }
+             }
+             Input { .. } => {}
++            PageSwipe { list, input } if self.swipeable && list < LISTS.len() => {
++                let options = self.options(list);
++                let tabs = (0..self.count()).map(|index| (TAB_IDS[list][index], index == LOCKED));
++                let selected = TAB_IDS[list][self.selected[list]];
++                if let Some(id) = self.swipes[list].apply(input, selected, options.direction, tabs)
++                {
++                    let index = TAB_IDS[list]
++                        .iter()
++                        .position(|candidate| *candidate == id)
++                        .expect("the swipe uses a Gallery tab ID");
++                    self.update(Select { list, index }, queue);
++                }
++            }
++            PageSwipe { .. } => {}
++            PagePan { list, drag } if self.swipeable && list < LISTS.len() => {
++                if let Some(queue) = queue {
++                    self.pan_page(list, drag, queue);
++                }
++            }
++            PagePan { .. } => {}
+             OpenMessage => self.opened += 1,
+         }
+     }
+ 
++    fn pan_page(&mut self, list: usize, drag: VerticalDrag, queue: &Queue<Message>) {
++        let start = &mut self.vertical_start[list];
++        let current = self.vertical_position;
++        let y = match drag {
++            VerticalDrag::Move { delta_y } => *start.get_or_insert(current) - delta_y,
++            VerticalDrag::End { delta_y, .. } => start.take().unwrap_or(current) - delta_y,
++            VerticalDrag::Cancel => start.take().unwrap_or(current),
++            _ => return,
++        };
++        queue.scroll_to(PAGE_VIEWPORT, ScrollTarget::Offset { x: 0., y });
++    }
++
+     fn options(&self, list: usize) -> TabBarOptions<'static> {
+         TabBarOptions {
+             id: LISTS[list],
+@@ -244,11 +316,23 @@ impl TabsDemo {
+         };
+         let mut result = AnimationUpdate::default();
+         if self.visible {
++            if let Some(page) = frame
++                .dom
++                .by_id(PAGE_VIEWPORT)
++                .and_then(|id| frame.dom.get(id).ok())
++            {
++                self.vertical_position = page.style().scroll_y;
++            }
+             for list in 0..LISTS.len() {
+                 let options = self.options(list);
+                 let update = self.motions[list].advance(options, frame, queue);
+                 result.rebuild |= update.rebuild;
+                 result.request_next |= update.request_next;
++                if self.swipeable {
++                    let page = self.swipes[list].advance(frame, TAB_IDS[list][self.selected[list]]);
++                    result.rebuild |= page.rebuild;
++                    result.request_next |= page.request_next;
++                }
+             }
+         }
+         result
+@@ -280,6 +364,10 @@ impl TabsDemo {
+         Self::launch_button(theme, SHOW_BADGES, "通知頁籤", TabsDemoEvent::ShowBadges)
+     }
+ 
++    pub(crate) fn show_swipe_button(theme: &Theme) -> View<Message> {
++        Self::launch_button(theme, SHOW_SWIPE, "滑動頁籤", TabsDemoEvent::ShowSwipe)
++    }
++
+     fn launch_button(theme: &Theme, id: &str, label: &str, event: TabsDemoEvent) -> View<Message> {
+         theme
+             .button_with(
+@@ -312,7 +400,13 @@ impl TabsDemo {
+         let controls = control_row(vec![
+             theme
+                 .tonal_button(BACK, "返回", event(Back))
+-                .restore_focus_on_removal(if self.badged { SHOW_BADGES } else { SHOW })
++                .restore_focus_on_removal(if self.swipeable {
++                    SHOW_SWIPE
++                } else if self.badged {
++                    SHOW_BADGES
++                } else {
++                    SHOW
++                })
+                 .accessible_activation(),
+             toggle("tabs-demo-theme", "深色", dark, Message::Theme),
+             toggle("tabs-demo-rtl", "右起", self.rtl, event(ToggleDirection)),
+@@ -344,7 +438,7 @@ impl TabsDemo {
+         column.max_width = Length::Px(720.);
+         let content = View::new(
+             Node::new(Role::Group, "工作區")
+-                .id("tabs-demo-preview")
++                .id(PAGE_VIEWPORT)
+                 .styled(column),
+         )
+         .accessibility_scroll_pages()
+@@ -412,15 +506,69 @@ impl TabsDemo {
+ 
+     fn panel(&self, theme: &Theme, list: usize) -> View<Message> {
+         let index = self.selected[list];
++        let id = PANEL_IDS[list][index];
++        let tab_id = TAB_IDS[list][index];
++        let entry = if list == 0 {
++            TabPanelEntry::Panel
++        } else {
++            TabPanelEntry::Contents
++        };
++        let content = self.panel_content(theme, list, index, false);
++        if self.swipeable && self.options(list).layout == TabBarLayout::Fixed {
++            theme
++                .swipeable_tab_panel(
++                    SwipeableTabPanelOptions {
++                        id,
++                        tablist_id: LISTS[list],
++                        tab_id,
++                        entry,
++                        focus_fallback: None,
++                    },
++                    &self.swipes[list],
++                    content,
++                    |preview| {
++                        let index = TAB_IDS[list]
++                            .iter()
++                            .position(|id| *id == preview)
++                            .expect("the swipe preview uses a Gallery tab ID");
++                        self.panel_content(theme, list, index, true)
++                    },
++                    move |input| Message::TabsDemo(TabsDemoEvent::PageSwipe { list, input }),
++                )
++                .on_vertical_drag(self.vertical_sessions[list].clone(), move |drag| {
++                    Message::TabsDemo(TabsDemoEvent::PagePan { list, drag })
++                })
++        } else {
++            theme.tab_panel(id, LISTS[list], tab_id, entry, content)
++        }
++    }
++
++    fn panel_content(
++        &self,
++        theme: &Theme,
++        list: usize,
++        index: usize,
++        preview: bool,
++    ) -> View<Message> {
+         let panel_id = PANEL_IDS[list][index];
+-        let body_style = Style::column()
++        let background = if !self.swipeable {
++            theme.colors.surface_container_low
++        } else if index == 0 {
++            theme.colors.primary_container
++        } else {
++            theme.colors.tertiary_container
++        };
++        let mut body_style = Style::column()
+             .width(Length::Percent(1.))
+             .padding(12.)
+             .gap(8.)
+             .align(Align::Start)
+-            .background(theme.colors.surface_container_low);
++            .background(background);
++        if self.swipeable {
++            body_style.min_height = 100.;
++        }
+         let mut body = Vec::with_capacity(2);
+-        if list != 0 {
++        if list != 0 && !preview {
+             body.push(
+                 theme
+                     .tonal_button(
+@@ -431,18 +579,13 @@ impl TabsDemo {
+                     .accessible_activation(),
+             );
+         }
+-        body.push(theme.text(&format!("{panel_id}-text"), BODY[list][index]));
+-        theme.tab_panel(
+-            panel_id,
+-            LISTS[list],
+-            TAB_IDS[list][index],
+-            if list == 0 {
+-                TabPanelEntry::Panel
+-            } else {
+-                TabPanelEntry::Contents
+-            },
+-            View::new(Node::new(Role::Group, "").styled(body_style)).children(body),
+-        )
++        let text_id = if preview {
++            format!("{panel_id}-preview-text")
++        } else {
++            format!("{panel_id}-text")
++        };
++        body.push(theme.text(&text_id, BODY[list][index]));
++        View::new(Node::new(Role::Group, "").styled(body_style)).children(body)
+     }
+ 
+     #[cfg(target_arch = "wasm32")]
+@@ -450,6 +593,9 @@ impl TabsDemo {
+         serde_json::json!({
+             "visible": self.visible,
+             "badged": self.badged,
++            "swipeable": self.swipeable,
++            "swipe_previews": self.swipes.each_ref().map(TabPageSwipe::preview_tab),
++            "swipe_offsets": self.swipes.each_ref().map(TabPageSwipe::offset),
+             "badge_pending": self.badge_pending,
+             "rtl": self.rtl,
+             "text_scale": self.text_scale(),
+@@ -470,6 +616,8 @@ impl TabsDemo {
+                 "primary": theme.colors.primary,
+                 "secondary": theme.colors.secondary,
+                 "error": theme.colors.error,
++                "primary_container": theme.colors.primary_container,
++                "tertiary_container": theme.colors.tertiary_container,
+             },
+         })
+     }
