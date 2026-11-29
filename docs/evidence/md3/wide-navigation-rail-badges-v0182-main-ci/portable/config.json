@@ -1,0 +1,16 @@
+{
+  "pr_number": 258,
+  "branch": "codex/md3-wide-navigation-badges-v0182",
+  "event": "main",
+  "run_id": 46212030944,
+  "run_attempt": 1,
+  "build_job_id": 141187659337,
+  "browser_job_id": 141187659496,
+  "head": "dfaa933aaccdbb6e1a2281d146777b59646697e6",
+  "base": "1aae265b61eff02644060cb386d9102fe42312f1",
+  "checkout": "2f635bf68293bd0d35b574731c58930a43c8e1aa",
+  "checkout_tree": "6f6ac718805d6a0526d07459d8e3de9c05008ea0",
+  "source_tree": "6f6ac718805d6a0526d07459d8e3de9c05008ea0",
+  "source_files": 716,
+  "source_manifest_sha256": "d20b709ec510a19886da2947259d989f25603d90242c8eaf8e48f9ac36fedfec"
+}

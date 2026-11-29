@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T01:37:25Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T01:37:25Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/2f635bf68293bd0d35b574731c58930a43c8e1aa",
+  "message": "feat(material): add badges to wide navigation rails (#258)",
+  "node_id": "C_kwDOVhkn5doAKDJmNjM1YmY2ODI5M2JkMGQzNWI1NzQ3MzFjNTg5MzBhNDNjOGUxYWE",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/1aae265b61eff02644060cb386d9102fe42312f1",
+      "sha": "1aae265b61eff02644060cb386d9102fe42312f1",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/1aae265b61eff02644060cb386d9102fe42312f1"
+    }
+  ],
+  "sha": "2f635bf68293bd0d35b574731c58930a43c8e1aa",
+  "tree": {
+    "sha": "6f6ac718805d6a0526d07459d8e3de9c05008ea0",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/6f6ac718805d6a0526d07459d8e3de9c05008ea0"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/2f635bf68293bd0d35b574731c58930a43c8e1aa",
+  "verification": {
+    "payload": "tree 6f6ac718805d6a0526d07459d8e3de9c05008ea0\nparent 1aae265b61eff02644060cb386d9102fe42312f1\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795916245 +0800\ncommitter GitHub <noreply@github.com> 1795916245 +0800\n\nfeat(material): add badges to wide navigation rails (#258)",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrC4HVCRC1aQ7uu5UhlAAAgHAQAE0xOXbsoAAp3fMB8Ad0aLN5\nx44/qbcyqG45yQdOC2xAHP2UVTqUdrNKHXR7fsXIhmN+UwnN16PCg1U52cdJgomz\nLMDskwx/BRGD1ccK5UHbxp/4YD1MR4kC2oEHWqUpjfmIlRiOifEy+tMANivjNXDK\nmMVkmdkeoZxOeXtIuFzUO0AKQSnBZhtFCFMyvNBoT/F/xsYWzogMwjvhiejOwcOv\n1PZX9s3l4IX0XYZdAYghT0UjmjdEO20aV9pOiLBjBJR4rE+dffQe6lQz/Ln5iB7n\nEzewER0KgsCVGyi+9pGGjKbWsqlp/yGvdmjiglKgu4keq58c1Wzp1SY5JH5XccaL\nUw5bvRrX6Rv+j1bC96bRo8gLR+SpAJokgiBLoXEUU/A276tERTKLZRlvdrr9XhiJ\nkPbd/V52MHVxj7GTjrwJJP98+FeZ+ZR21dC6o0vvlOZtoRPgNpDk/S2OnPKCUDc3\noopNa2wn45vfOs0biK/n6LTX9he40/DoiD9ui8wmfoR7QzYw/iE+nW3H/k4bEYYA\nczZkT4C8eXR5UPY1eSswCpfHF3kdwQyX6PH9veFuEZs7B3bm+SdRX7fL6k+0ckd3\nKE8B/uBFOpynAn0dtVHgZW3gleCXCT+2Q9JN6B/yhBNo4ORGxGMAXWbJrIi5xyuS\n+kqBgUDmVz379qIYZ1AH\n=qBuF\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-29T01:37:25Z"
+  }
+}
