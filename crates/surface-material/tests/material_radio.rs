@@ -1,7 +1,8 @@
 use surface::{Color, ExtendedDisplayList, ExtendedPaintOp, Node, PaintOp, Rect, Role, Style};
 use surface_app::{
-    AccessibilityActivationResult, AnimationFrame, Application, EditKey, Event, FrameInput,
-    FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, View,
+    AccessibilityActivationResult, AnimationFrame, Application, DisplayContrast, EditKey, Event,
+    FrameInput, FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime,
+    SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     shape::LayoutDirection, ChoiceState, RadioGroupLayout, RadioGroupOptions, RadioMotion,
@@ -27,6 +28,7 @@ struct Model {
     orientation: RadioGroupLayout,
     scale: f32,
     theme: Theme,
+    contrast: DisplayContrast,
     motions: [RadioMotion; 4],
 }
 
@@ -40,6 +42,7 @@ impl Default for Model {
             orientation: RadioGroupLayout::Vertical,
             scale: 1.,
             theme: Theme::light(),
+            contrast: DisplayContrast::Normal,
             motions: std::array::from_fn(|_| RadioMotion::new()),
         }
     }
@@ -123,10 +126,11 @@ impl Application for Model {
                     direction: self.direction,
                 },
                 self.motions.iter().enumerate().map(|(index, motion)| {
-                    theme.radio_with_options(
+                    theme.radio_with_options_and_display_contrast(
                         options(index, self.selected, self.direction, self.scale),
                         motion,
                         Message::Select(index),
+                        self.contrast,
                     )
                 }),
             ),
@@ -169,6 +173,21 @@ fn stroke(list: &ExtendedDisplayList, rect: Rect, color: Color, width: f32) -> b
 
 fn alpha(c: Color, a: u8) -> Color {
     Color(c.0, c.1, c.2, a)
+}
+
+fn text_color(list: &ExtendedDisplayList, text: &str) -> Option<Color> {
+    list.ops().iter().find_map(|op| match op {
+        ExtendedPaintOp::AlignedText(aligned) => match aligned.run() {
+            PaintOp::StyledText {
+                text: value, color, ..
+            } if value == text => Some(*color),
+            _ => None,
+        },
+        ExtendedPaintOp::Legacy(PaintOp::StyledText {
+            text: value, color, ..
+        }) if value == text => Some(*color),
+        _ => None,
+    })
 }
 
 fn key(runtime: &mut Runtime<Model>, key: EditKey) {
@@ -252,6 +271,70 @@ fn published_geometry_ink_and_semantics_in_both_palettes() {
                 LONG_LABEL
             );
         }
+    }
+}
+
+#[test]
+fn forced_selected_item_and_disabled_pairs_keep_radio_geometry_and_semantics() {
+    let canvas = SystemColorPair {
+        background: Color::rgb(255, 255, 255),
+        foreground: Color::rgb(0, 0, 0),
+    };
+    let button = SystemColorPair {
+        background: Color::rgb(0, 0, 0),
+        foreground: Color::rgb(255, 255, 255),
+    };
+    let highlight = SystemColorPair {
+        background: Color::rgb(123, 0, 60),
+        foreground: Color::rgb(255, 213, 228),
+    };
+    let selected = SystemColorPair {
+        background: Color::rgb(0, 90, 180),
+        foreground: Color::rgb(255, 255, 0),
+    };
+    let disabled = Color::rgb(100, 100, 100);
+    let contrast = DisplayContrast::Forced(
+        SystemContrastColors::new(canvas, button, highlight)
+            .with_selected_item(selected)
+            .with_disabled_text(disabled),
+    );
+    let model = Model {
+        selected: Some(0),
+        theme: Theme::from_forced_colors(
+            (canvas.background, canvas.foreground),
+            (button.background, button.foreground),
+            false,
+        ),
+        contrast,
+        ..Model::default()
+    };
+    let mut runtime = Runtime::new(model).unwrap();
+    let paint = render(&mut runtime, &mut TextSystem::default(), 600., 0.);
+    let selected_ring = bounds(&runtime, "home-ring");
+    let selected_dot = bounds(&runtime, "home-dot");
+    let disabled_ring = bounds(&runtime, "inactive-ring");
+    let disabled_dot = bounds(&runtime, "inactive-dot");
+
+    assert_eq!((selected_ring.width, selected_ring.height), (20., 20.));
+    assert_eq!((selected_dot.width, selected_dot.height), (10., 10.));
+    assert_eq!((disabled_ring.width, disabled_ring.height), (20., 20.));
+    assert_eq!((disabled_dot.width, disabled_dot.height), (0., 0.));
+    assert!(quad(&paint, selected_ring, selected.background, 10.));
+    assert!(quad(&paint, selected_dot, selected.foreground, 5.));
+    assert!(stroke(&paint, selected_ring, selected.background, 2.));
+    assert!(stroke(&paint, disabled_ring, disabled, 2.));
+    assert_eq!(text_color(&paint, "停用"), Some(disabled));
+
+    let accessibility = runtime.accessibility_frame().unwrap();
+    for (index, id) in IDS.iter().enumerate() {
+        let node = accessibility
+            .node(runtime.dom().by_id(id).unwrap())
+            .unwrap()
+            .node;
+        assert_eq!(node.role(), Role::Radio);
+        assert_eq!(node.is_checked(), Some(index == 0));
+        assert_eq!(node.is_disabled(), index == 1);
+        assert_eq!(bounds(&runtime, &format!("{id}-focus-ring")).width, 30.);
     }
 }
 

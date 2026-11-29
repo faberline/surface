@@ -180,7 +180,7 @@ does not change application state.
 | `checkbox_with` | Unchecked, checked and mixed; disabled state |
 | `checkbox_with_options` | Controlled Material 3 checkbox with three states, disabled and error, a stable label and RTL |
 | `radio` / `radio_group` | Controlled choice; arrows select and skip disabled choices; ring uses primary when selected, on-surface-variant when unselected, outline when disabled |
-| `radio_with_options` / `radio_group_with_options` | Named Material 3 radio group with checked-first Tab entry, mirrored horizontal keys, retained focus and wrapping labels |
+| `radio_with_options` / `radio_with_options_and_display_contrast` / `radio_group_with_options` | Named Material 3 radio group with optional host Forced Colors pairs, checked-first Tab entry, mirrored horizontal keys, retained focus and wrapping labels |
 | `switch` | Controlled on/off choice and disabled state |
 | `switch_with_options` | Controlled Material 3 switch with three icon styles, RTL, press motion and a wrapping label |
 | `segmented_button` / `segmented_group` | Controlled choice; arrows move focus, Enter/Space selects |
@@ -278,6 +278,12 @@ per stable ID. Pass input and press details to `RadioMotion::advance`
 from `animation_frame_with_press_detail` when the application opts
 in to `observes_frame_input`. Apply the returned rebuild and frame flags.
 Reduce Motion settles the dot to its target.
+
+When the host provides `DisplayContrast::Forced`, use
+`radio_with_options_and_display_contrast` and pass that value. A complete
+`SelectedItem` pair colors a checked indicator. A supplied `GrayText` color
+colors disabled ink. Missing optional colors keep the forced Theme fallback.
+The original `radio_with_options` keeps its existing colors.
 
 Open `radio-demo-show` in the Gallery. Use the clear command to check
 entry in each direction when no option is selected.

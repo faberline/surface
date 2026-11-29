@@ -5,8 +5,8 @@ use surface::{
     TextMeasurer, TextScaling,
 };
 use surface_app::{
-    AnimationFrame, AnimationUpdate, CursorStyle, FrameInput, FramePress, FramePressPhase,
-    ToggleMotion, ToggleSpring, View,
+    AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, FrameInput, FramePress,
+    FramePressPhase, SystemColorPair, ToggleMotion, ToggleSpring, View,
 };
 
 use crate::{
@@ -32,6 +32,8 @@ const PRESS_ALPHA: u8 = 26;
 #[derive(Clone, Copy, Debug)]
 pub struct RadioOptions<'a> {
     pub id: &'a str,
+    /// Short visible text next to the radio mark. Give each Material option
+    /// a label that identifies its choice. The label shares the mark's target.
     pub label: &'a str,
     /// Override the accessible name. An omitted or blank name uses the label.
     pub name: Option<&'a str>,
@@ -175,6 +177,35 @@ impl Theme {
         motion: &RadioMotion,
         message: M,
     ) -> View<M> {
+        self.radio_with_system_colors(options, motion, message, None, None)
+    }
+
+    /// Build one controlled radio using optional host colors for Forced Colors.
+    /// The existing builder and `RadioOptions` keep their normal appearance.
+    /// An available selected-item pair colors the checked indicator. An
+    /// available disabled text color replaces the disabled ink.
+    pub fn radio_with_options_and_display_contrast<M>(
+        &self,
+        options: RadioOptions<'_>,
+        motion: &RadioMotion,
+        message: M,
+        contrast: DisplayContrast,
+    ) -> View<M> {
+        let (selected_item, disabled_text) = match contrast {
+            DisplayContrast::Forced(colors) => (colors.selected_item, colors.disabled_text),
+            _ => (None, None),
+        };
+        self.radio_with_system_colors(options, motion, message, selected_item, disabled_text)
+    }
+
+    fn radio_with_system_colors<M>(
+        &self,
+        options: RadioOptions<'_>,
+        motion: &RadioMotion,
+        message: M,
+        selected_item: Option<SystemColorPair>,
+        disabled_text: Option<Color>,
+    ) -> View<M> {
         let name = options
             .name
             .filter(|name| !name.trim().is_empty())
@@ -199,8 +230,8 @@ impl Theme {
             node = node.reverse_row();
         }
         let view = View::new(node).children([
-            self.radio_art(options, motion.pose(options)),
-            self.radio_label(options, rtl),
+            self.radio_art(options, motion.pose(options), selected_item, disabled_text),
+            self.radio_label(options, rtl, disabled_text),
         ]);
         if options.state.disabled {
             return view;
@@ -239,7 +270,12 @@ impl Theme {
         View::new(group).children(children).roving_radio_group(rtl)
     }
 
-    fn radio_label<M>(&self, options: RadioOptions<'_>, rtl: bool) -> View<M> {
+    fn radio_label<M>(
+        &self,
+        options: RadioOptions<'_>,
+        rtl: bool,
+        disabled_text: Option<Color>,
+    ) -> View<M> {
         let scale = if options.text_scale > 0. && (options.text_scale * 24.).is_finite() {
             options.text_scale
         } else {
@@ -249,7 +285,7 @@ impl Theme {
         text.font_size *= scale;
         text.line_height = text.line_height.map(|height| height * scale);
         let color = if options.state.disabled {
-            alpha(self.colors.on_surface, DISABLED_ALPHA)
+            disabled_text.unwrap_or_else(|| alpha(self.colors.on_surface, DISABLED_ALPHA))
         } else {
             self.colors.on_surface
         };
@@ -274,18 +310,30 @@ impl Theme {
         .without_interaction(None)
     }
 
-    fn radio_art<M>(&self, options: RadioOptions<'_>, pose: RadioPose) -> View<M> {
+    fn radio_art<M>(
+        &self,
+        options: RadioOptions<'_>,
+        pose: RadioPose,
+        selected_item: Option<SystemColorPair>,
+        disabled_text: Option<Color>,
+    ) -> View<M> {
         let colors = &self.colors;
         let selected = options.state.selected;
         let disabled = options.state.disabled;
         let layer_alpha = pose.layer_alpha();
         let dot_color = if disabled {
-            alpha(colors.on_surface, DISABLED_ALPHA)
+            disabled_text.unwrap_or_else(|| alpha(colors.on_surface, DISABLED_ALPHA))
+        } else if selected {
+            selected_item.map_or(colors.primary, |pair| pair.foreground)
         } else {
             colors.primary
         };
         let ring_color = if selected || disabled {
-            dot_color
+            if selected && !disabled {
+                selected_item.map_or(dot_color, |pair| pair.background)
+            } else {
+                dot_color
+            }
         } else if layer_alpha != 0 {
             colors.on_surface
         } else {
@@ -310,6 +358,11 @@ impl Theme {
             )
         };
         let mut ring = circle().border(RING_STROKE, ring_color);
+        if selected && !disabled {
+            if let Some(pair) = selected_item {
+                ring = ring.background(pair.background);
+            }
+        }
         if !disabled {
             ring = ring.transition(STATE_CHANGE);
         }

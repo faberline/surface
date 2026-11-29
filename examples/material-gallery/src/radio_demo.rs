@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, FramePress, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChoiceState, RadioGroupLayout,
     RadioGroupOptions, RadioMotion, RadioOptions, Theme,
@@ -153,7 +153,12 @@ impl RadioDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        display_contrast: DisplayContrast,
+    ) -> View<Message> {
         use RadioDemoEvent::*;
         let event = Message::RadioDemo;
         let direction = self.direction();
@@ -199,10 +204,11 @@ impl RadioDemo {
                 layout: self.layout(),
             },
             self.motions.iter().enumerate().map(|(index, motion)| {
-                theme.radio_with_options(
+                theme.radio_with_options_and_display_contrast(
                     options(index, self.selected, direction, scale),
                     motion,
                     event(Select(index)),
+                    display_contrast,
                 )
             }),
         );
