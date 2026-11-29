@@ -1,0 +1,25 @@
+{
+  "role": "chrome-primary",
+  "pid": 40693,
+  "ppid": 40684,
+  "allowed": true,
+  "argv": [
+    "--remote-debugging-port=53496",
+    "--remote-debugging-address=127.0.0.1",
+    "--user-data-dir=/private/tmp/surface-md3-v0189-takeover-prep.cGi4RlPY/run-fresh1/browser/run-fresh1/tmp/.tmpp1Oiuz",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-background-networking",
+    "--disable-default-apps",
+    "--disable-dev-shm-usage",
+    "--disable-extensions",
+    "--disable-sync",
+    "--disable-translate",
+    "--metrics-recording-only",
+    "--mute-audio",
+    "--no-sandbox",
+    "--headless=new",
+    "--disable-updater-scheduler"
+  ],
+  "profile": "/private/tmp/surface-md3-v0189-takeover-prep.cGi4RlPY/run-fresh1/browser/run-fresh1/tmp/.tmpp1Oiuz"
+}

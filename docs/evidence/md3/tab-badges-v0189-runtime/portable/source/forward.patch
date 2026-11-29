@@ -1,0 +1,1450 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 307196c..4ba669e 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3919,7 +3919,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3949,7 +3949,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3961,7 +3961,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4475,7 +4475,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5451,7 +5451,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.88"
++version = "0.1.89"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 0aa0ffe..e45be48 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.88"
++version = "0.1.89"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/badge.rs b/crates/surface-material/src/badge.rs
+index b72f4b1..02a560a 100644
+--- a/crates/surface-material/src/badge.rs
++++ b/crates/surface-material/src/badge.rs
+@@ -27,6 +27,7 @@ const NAVIGATION_LABEL_VERTICAL_OVERLAP: f32 = 4.;
+ enum BadgePlacement {
+     Standalone,
+     Navigation,
++    TabIcon,
+     BesideNavigationLabel { gap: f32 },
+ }
+ 
+@@ -35,6 +36,7 @@ impl BadgePlacement {
+         match self {
+             Self::Standalone => (LABEL_HORIZONTAL_OVERLAP, LABEL_VERTICAL_OVERLAP),
+             Self::Navigation => (LABEL_HORIZONTAL_OVERLAP, NAVIGATION_LABEL_VERTICAL_OVERLAP),
++            Self::TabIcon => (LABEL_HORIZONTAL_OVERLAP, 6.),
+             Self::BesideNavigationLabel { gap } => (gap, NAVIGATION_LABEL_VERTICAL_OVERLAP),
+         }
+     }
+@@ -65,7 +67,7 @@ pub struct BadgedAnchorOptions {
+ }
+ 
+ impl<'a> BadgeContent<'a> {
+-    fn label(self) -> Option<Cow<'a, str>> {
++    pub(crate) fn label(self) -> Option<Cow<'a, str>> {
+         match self {
+             Self::Hidden | Self::Dot => None,
+             Self::Label(label) => first_line(label).map(Cow::Borrowed),
+@@ -93,19 +95,27 @@ fn artwork_inset(inset: f32) -> f32 {
+ }
+ 
+ pub(crate) fn badge_headroom<M>(art_top_inset: f32) -> View<M> {
++    badge_headroom_with_minimum(art_top_inset, 0.)
++}
++
++pub(crate) fn badge_headroom_with_minimum<M>(art_top_inset: f32, minimum: f32) -> View<M> {
+     // An empty label gives layout the same scaled typography as a real
+     // badge without producing ink or a second accessible label.
+     let label = Node::new(Role::Group, "")
+         .text("")
+         .styled(Style::default().with_text_style(typography::LABEL_SMALL));
+-    View::new(Node::new(Role::Group, "").measured_group(BadgeHeadroom { art_top_inset }))
+-        .children([View::new(label)])
+-        .without_interaction(None)
++    View::new(Node::new(Role::Group, "").measured_group(BadgeHeadroom {
++        art_top_inset,
++        minimum: minimum.max(0.),
++    }))
++    .children([View::new(label)])
++    .without_interaction(None)
+ }
+ 
+ #[derive(Debug)]
+ struct BadgeHeadroom {
+     art_top_inset: f32,
++    minimum: f32,
+ }
+ 
+ impl MeasuredGroupLayout for BadgeHeadroom {
+@@ -117,10 +127,12 @@ impl MeasuredGroupLayout for BadgeHeadroom {
+     ) -> (f32, f32) {
+         let line_height = children[0].style().text_style().line_height_px();
+         let headroom = if line_height > LABEL_SIZE {
+-            (line_height - NAVIGATION_LABEL_VERTICAL_OVERLAP - self.art_top_inset).max(0.)
++            (line_height - NAVIGATION_LABEL_VERTICAL_OVERLAP - self.art_top_inset)
++                .max(0.)
++                .max(self.minimum)
+         } else {
+             // The standard center-aligned item has room at its default size.
+-            0.
++            self.minimum
+         };
+         (0., headroom)
+     }
+@@ -173,7 +185,14 @@ impl Theme {
+         content: BadgeContent<'_>,
+         options: BadgedAnchorOptions,
+     ) -> View<M> {
+-        self.anchored_badge(anchor, content, options, None, BadgePlacement::Standalone)
++        self.anchored_badge(
++            anchor,
++            content,
++            options,
++            None,
++            BadgePlacement::Standalone,
++            None,
++        )
+     }
+ 
+     /// Place a badge inside the visible clip at the top and logical end.
+@@ -199,6 +218,7 @@ impl Theme {
+             options,
+             Some((owner_id, boundary)),
+             BadgePlacement::Standalone,
++            None,
+         )
+     }
+ 
+@@ -215,6 +235,25 @@ impl Theme {
+             options,
+             clearance,
+             BadgePlacement::Navigation,
++            None,
++        )
++    }
++
++    pub(crate) fn tab_icon_badged_anchor<M>(
++        &self,
++        anchor: View<M>,
++        badge_id: &str,
++        owner_id: &str,
++        content: BadgeContent<'_>,
++        options: BadgedAnchorOptions,
++    ) -> View<M> {
++        self.anchored_badge(
++            anchor,
++            content,
++            options,
++            Some((owner_id, BadgeBoundary::Owner)),
++            BadgePlacement::TabIcon,
++            Some(badge_id),
+         )
+     }
+ 
+@@ -237,6 +276,7 @@ impl Theme {
+             BadgePlacement::BesideNavigationLabel {
+                 gap: icon_label_gap,
+             },
++            None,
+         )
+     }
+ 
+@@ -247,6 +287,7 @@ impl Theme {
+         options: BadgedAnchorOptions,
+         clearance: Option<(&str, BadgeBoundary)>,
+         placement: BadgePlacement,
++        badge_id: Option<&str>,
+     ) -> View<M> {
+         let row = Node::new(Role::Group, "").styled(Style::row().align(Align::Start));
+         let row = match options.direction {
+@@ -293,7 +334,10 @@ impl Theme {
+                 OverlayHorizontalEdge::Left
+             }
+         };
+-        let face = Node::new(Role::Group, "");
++        let mut face = Node::new(Role::Group, "");
++        if let Some(id) = badge_id {
++            face = face.id(id);
++        }
+         let face = if let Some((owner, boundary)) = clearance {
+             face.fit_absolute_overlay(owner, edge, boundary)
+         } else {
+diff --git a/crates/surface-material/src/lib.rs b/crates/surface-material/src/lib.rs
+index 6386a1b..2c83fa5 100644
+--- a/crates/surface-material/src/lib.rs
++++ b/crates/surface-material/src/lib.rs
+@@ -236,8 +236,8 @@ pub use switch::{
+     SwitchDragEvent, SwitchDragState, SwitchIcons, SwitchMotion, SwitchOptions, SwitchPose,
+ };
+ pub use tab_bar::{
+-    TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem,
+-    TabPanelEntry,
++    BadgedTabItem, TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion,
++    TabBarOptions, TabItem, TabPanelEntry,
+ };
+ pub use text_field_adornments::{
+     TextFieldAdornments, TextFieldAffix, TextFieldAppearance, TextFieldTrailingAction,
+diff --git a/crates/surface-material/src/tab_bar.rs b/crates/surface-material/src/tab_bar.rs
+index 66245ed..46eebb3 100644
+--- a/crates/surface-material/src/tab_bar.rs
++++ b/crates/surface-material/src/tab_bar.rs
+@@ -7,7 +7,10 @@ use surface::{
+ };
+ use surface_app::{CursorStyle, Roving, View};
+ 
+-use crate::{shape::LayoutDirection, typography, Theme, VectorIcon};
++use crate::{
++    badge::badge_headroom_with_minimum, shape::LayoutDirection, typography, BadgeContent,
++    BadgedAnchorOptions, Theme, VectorIcon,
++};
+ 
+ mod motion;
+ pub use motion::{TabBarInput, TabBarMotion};
+@@ -79,6 +82,15 @@ pub struct TabItem<'a, M> {
+     pub on_select: M,
+ }
+ 
++/// One tab with an optional decorative status badge.
++///
++/// Put the badge meaning in `item.name` once when it should be announced.
++/// The badge itself has no separate accessibility node or action.
++pub struct BadgedTabItem<'a, M> {
++    pub item: TabItem<'a, M>,
++    pub badge: BadgeContent<'a>,
++}
++
+ /// Where Tab goes after leaving the single tab bar entry stop.
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+ pub enum TabPanelEntry {
+@@ -106,16 +118,55 @@ impl Theme {
+         on_input: impl Fn(TabBarInput) -> M + 'static,
+     ) -> Option<View<M>> {
+         let items: Vec<_> = items.into_iter().collect();
+-        if !valid_items(options, &items) {
++        let validation: Vec<_> = items.iter().map(|item| (item, false)).collect();
++        if !valid_items(options, &validation) {
+             return None;
+         }
++        let entries = items.into_iter().map(|item| (item, None)).collect();
++        self.build_tab_bar(options, entries, motion, on_input)
++    }
++
++    /// Build a Material tab bar with optional decorative badges.
++    ///
++    /// Keep `item.name` as the tab's single localized accessible name. Add
++    /// the badge meaning there when it should be announced. Primary icon tabs
++    /// place the badge over the artwork. Text-only Primary tabs keep the label
++    /// centered and place the badge beside it with a 4 dp gap. Secondary tabs
++    /// place it after the label with a 4 dp gap. Hidden badges keep the original
++    /// layout.
++    pub fn tab_bar_with_badges<'a, M>(
++        &self,
++        options: TabBarOptions<'a>,
++        items: impl IntoIterator<Item = BadgedTabItem<'a, M>>,
++        motion: &TabBarMotion,
++        on_input: impl Fn(TabBarInput) -> M + 'static,
++    ) -> Option<View<M>> {
++        let items: Vec<_> = items.into_iter().collect();
++        let validation: Vec<_> = items.iter().map(|entry| (&entry.item, true)).collect();
++        if !valid_items(options, &validation) {
++            return None;
++        }
++        let entries = items
++            .into_iter()
++            .map(|item| (item.item, Some(item.badge)))
++            .collect();
++        self.build_tab_bar(options, entries, motion, on_input)
++    }
++
++    fn build_tab_bar<'a, M>(
++        &self,
++        options: TabBarOptions<'a>,
++        items: Vec<(TabItem<'a, M>, Option<BadgeContent<'a>>)>,
++        motion: &TabBarMotion,
++        on_input: impl Fn(TabBarInput) -> M + 'static,
++    ) -> Option<View<M>> {
+         let width = options.available_width;
+         let scrollable = options.layout == TabBarLayout::Scrollable;
+         let fixed_width = width / items.len() as f32;
+         if !scrollable && fixed_width < MIN_TARGET {
+             return None;
+         }
+-        let has_icon = items.iter().any(|item| item.icon.is_some());
++        let has_icon = items.iter().any(|(item, _)| item.icon.is_some());
+         let strip_height = if has_icon && options.kind == TabBarKind::Primary {
+             64.
+         } else {
+@@ -125,8 +176,15 @@ impl Theme {
+         if scrollable {
+             strip_children.push(spacer());
+         }
+-        for item in items {
+-            strip_children.push(self.tab_cell(options, item, motion, fixed_width, strip_height));
++        for (item, badge) in items {
++            strip_children.push(self.tab_cell(
++                options,
++                item,
++                badge,
++                motion,
++                fixed_width,
++                strip_height,
++            ));
+         }
+         if scrollable {
+             strip_children.push(spacer());
+@@ -222,6 +280,7 @@ impl Theme {
+         &self,
+         options: TabBarOptions<'_>,
+         item: TabItem<'_, M>,
++        badge: Option<BadgeContent<'_>>,
+         motion: &TabBarMotion,
+         fixed_width: f32,
+         strip_height: f32,
+@@ -246,7 +305,7 @@ impl Theme {
+             self.colors.on_surface_variant
+         };
+         let layer = if selected { on } else { self.colors.on_surface };
+-        let content = tab_content(options, &item, ink);
++        let content = tab_content(self, options, &item, ink, badge);
+         let mut style = Style::column()
+             .padding(8.)
+             .align(Align::Center)
+@@ -309,7 +368,13 @@ impl Theme {
+     }
+ }
+ 
+-fn tab_content<M>(options: TabBarOptions<'_>, item: &TabItem<'_, M>, ink: Color) -> View<M> {
++fn tab_content<M>(
++    theme: &Theme,
++    options: TabBarOptions<'_>,
++    item: &TabItem<'_, M>,
++    ink: Color,
++    badge: Option<BadgeContent<'_>>,
++) -> View<M> {
+     let scale = if options.text_scale > 0. && (options.text_scale * 20.).is_finite() {
+         options.text_scale
+     } else {
+@@ -328,7 +393,8 @@ fn tab_content<M>(options: TabBarOptions<'_>, item: &TabItem<'_, M>, ink: Color)
+             .text_scaling(TextScaling::Fixed)
+             .shrink_to_fit_width(),
+     );
+-    let icon = item.icon.as_ref().map(|icon| {
++    let has_primary_icon = options.kind == TabBarKind::Primary && item.icon.is_some();
++    let mut icon = item.icon.as_ref().map(|icon| {
+         View::new(
+             Node::new(Role::Group, "")
+                 .id(member(item.id, "icon"))
+@@ -343,8 +409,62 @@ fn tab_content<M>(options: TabBarOptions<'_>, item: &TabItem<'_, M>, ink: Color)
+                 ),
+         )
+     });
++    let badge_id = member(item.id, "badge");
++    let badge_label = badge
++        .filter(|content| *content != BadgeContent::Hidden)
++        .and_then(BadgeContent::label);
++    let inline_badge = (!has_primary_icon)
++        .then(|| {
++            badge
++                .filter(|content| *content != BadgeContent::Hidden)
++                .map(|_| {
++                    theme
++                        .badge::<M>(&badge_id, "", badge_label.as_deref())
++                        .without_interaction(None)
++                })
++        })
++        .flatten();
++    if has_primary_icon {
++        if let Some(content) = badge.filter(|content| *content != BadgeContent::Hidden) {
++            icon = icon.map(|icon| {
++                theme.tab_icon_badged_anchor(
++                    icon,
++                    &badge_id,
++                    item.id,
++                    content,
++                    BadgedAnchorOptions {
++                        direction: options.direction,
++                        ..Default::default()
++                    },
++                )
++            });
++        }
++    }
++    if let Some(badge) = inline_badge {
++        let mut style = Style::row().align(Align::Center).justify(Align::Center);
++        style.max_width = Length::Percent(1.);
++        let mut children = Vec::with_capacity(5);
++        if let Some(icon) = icon {
++            children.push(icon);
++            children.push(spacer_width(8.));
++        }
++        children.push(label);
++        children.push(spacer_width(4.));
++        children.push(badge);
++        let node = Node::new(Role::Group, "")
++            .id(member(item.id, "content"))
++            .styled(style)
++            .shrink_to_fit_width();
++        return View::new(logical_node(node, options.direction))
++            .children(children)
++            .without_interaction(None);
++    }
+     let mut style = match options.kind {
+-        TabBarKind::Primary => Style::column().gap(4.),
++        TabBarKind::Primary => Style::column().gap(if badge.is_some() && has_primary_icon {
++            6.
++        } else {
++            4.
++        }),
+         TabBarKind::Secondary => Style::row().gap(8.),
+     };
+     style.max_width = Length::Percent(1.);
+@@ -352,12 +472,15 @@ fn tab_content<M>(options: TabBarOptions<'_>, item: &TabItem<'_, M>, ink: Color)
+         .id(member(item.id, "content"))
+         .styled(style.align(Align::Center).justify(Align::Center))
+         .shrink_to_fit_width();
++    let headroom = (badge.is_some() && has_primary_icon)
++        .then(|| badge_headroom_with_minimum::<M>(0., 2.))
++        .into_iter();
+     View::new(logical_node(node, options.direction))
+-        .children(icon.into_iter().chain([label]))
++        .children(headroom.chain(icon).chain([label]))
+         .without_interaction(None)
+ }
+ 
+-fn valid_items<M>(options: TabBarOptions<'_>, items: &[TabItem<'_, M>]) -> bool {
++fn valid_items<M>(options: TabBarOptions<'_>, items: &[(&TabItem<'_, M>, bool)]) -> bool {
+     if options.id.trim().is_empty()
+         || options.name.trim().is_empty()
+         || !options.available_width.is_finite()
+@@ -365,7 +488,7 @@ fn valid_items<M>(options: TabBarOptions<'_>, items: &[TabItem<'_, M>]) -> bool
+         || items.is_empty()
+         || options
+             .selected
+-            .is_some_and(|id| !items.iter().any(|item| item.id == id))
++            .is_some_and(|id| !items.iter().any(|(item, _)| item.id == id))
+     {
+         return false;
+     }
+@@ -374,7 +497,7 @@ fn valid_items<M>(options: TabBarOptions<'_>, items: &[TabItem<'_, M>]) -> bool
+         .map(|suffix| member(options.id, suffix))
+         .chain([options.id.to_owned()])
+         .collect();
+-    items.iter().all(|item| {
++    items.iter().all(|(item, reserve_badge_id)| {
+         !item.id.trim().is_empty()
+             && !item.panel_id.trim().is_empty()
+             && !item.label.trim().is_empty()
+@@ -383,6 +506,7 @@ fn valid_items<M>(options: TabBarOptions<'_>, items: &[TabItem<'_, M>]) -> bool
+             && ["content", "label", "focus-ring"]
+                 .into_iter()
+                 .chain(item.icon.as_ref().map(|_| "icon"))
++                .chain(reserve_badge_id.then_some("badge"))
+                 .all(|suffix| keys.insert(member(item.id, suffix)))
+     })
+ }
+@@ -392,6 +516,11 @@ fn spacer<M>() -> View<M> {
+         .without_interaction(None)
+ }
+ 
++fn spacer_width<M>(width: f32) -> View<M> {
++    View::new(Node::new(Role::Group, "").styled(Style::row().width(Length::Px(width))))
++        .without_interaction(None)
++}
++
+ fn with_alpha(color: Color, alpha: u8) -> Color {
+     Color(color.0, color.1, color.2, alpha.min(color.3))
+ }
+diff --git a/crates/surface-material/src/tab_bar/motion.rs b/crates/surface-material/src/tab_bar/motion.rs
+index a62dca1..cbfe488 100644
+--- a/crates/surface-material/src/tab_bar/motion.rs
++++ b/crates/surface-material/src/tab_bar/motion.rs
+@@ -251,7 +251,14 @@ impl TabBarMotion {
+             let tab_bounds = layout.nodes[tab.index()].bounds;
+             let (center, width) = match options.kind {
+                 TabBarKind::Primary => {
+-                    let Some(content) = frame.dom.by_id(&member(key, "content")) else {
++                    // A text-only tab can put a badge beside its label. Measure
++                    // the label for the indicator so badge changes keep its width.
++                    let part = if frame.dom.by_id(&member(key, "icon")).is_some() {
++                        "content"
++                    } else {
++                        "label"
++                    };
++                    let Some(content) = frame.dom.by_id(&member(key, part)) else {
+                         continue;
+                     };
+                     let content = layout.nodes[content.index()].bounds;
+diff --git a/crates/surface-material/tests/tab_bar.rs b/crates/surface-material/tests/tab_bar.rs
+index 0489436..6a9a7a7 100644
+--- a/crates/surface-material/tests/tab_bar.rs
++++ b/crates/surface-material/tests/tab_bar.rs
+@@ -8,8 +8,8 @@ use surface_app::{
+     View,
+ };
+ use surface_material::{
+-    shape::LayoutDirection, TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion,
+-    TabBarOptions, TabItem, TabPanelEntry, Theme, VectorIcon,
++    shape::LayoutDirection, BadgeContent, BadgedTabItem, TabActivation, TabBarInput, TabBarKind,
++    TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry, Theme, VectorIcon,
+ };
+ 
+ const KEYS: [&str; 4] = ["inbox", "disabled", "archive", "labels"];
+@@ -713,3 +713,363 @@ fn fixed_rejects_undersized_targets_and_preserves_legacy_builders() {
+     assert!(legacy.activate("legacy-tab").unwrap());
+     assert_eq!(legacy.app().0, 1);
+ }
++
++struct BadgedFixture {
++    kind: TabBarKind,
++    direction: LayoutDirection,
++    width: f32,
++    scale: f32,
++    label: &'static str,
++    icon: bool,
++    motion: TabBarMotion,
++    badge: BadgeContent<'static>,
++    name: Option<&'static str>,
++    disabled: bool,
++}
++
++impl Application for BadgedFixture {
++    type Message = Message;
++
++    fn text_scale(&self) -> f32 {
++        self.scale
++    }
++
++    fn update(&mut self, _: Message) {}
++
++    fn view(&self) -> View<Message> {
++        let theme = Theme::light();
++        let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
++        let item = TabItem {
++            id: "one",
++            label: self.label,
++            name: self.name,
++            icon: (self.kind == TabBarKind::Primary && self.icon).then_some(icon),
++            disabled: self.disabled,
++            panel_id: "panel-one",
++            on_select: Message::Select("inbox"),
++        };
++        let options = TabBarOptions {
++            id: "badged-tabs",
++            name: "Messages",
++            kind: self.kind,
++            layout: TabBarLayout::Fixed,
++            direction: self.direction,
++            available_width: self.width,
++            text_scale: self.scale,
++            selected: Some("one"),
++            activation: TabActivation::Manual,
++        };
++        View::new(Node::new(Role::Group, "").styled(Style::column())).children([
++            theme
++                .tab_bar_with_badges(
++                    options,
++                    [BadgedTabItem {
++                        item,
++                        badge: self.badge,
++                    }],
++                    &self.motion,
++                    Message::Drag,
++                )
++                .unwrap(),
++            theme.tab_panel(
++                "panel-one",
++                "badged-tabs",
++                "one",
++                TabPanelEntry::Panel,
++                View::new(Node::new(Role::Text, "").text("Page")),
++            ),
++        ])
++    }
++}
++
++#[test]
++fn primary_icon_badge_uses_the_tab_name_and_stays_decorative() {
++    let app = BadgedFixture {
++        kind: TabBarKind::Primary,
++        direction: LayoutDirection::LeftToRight,
++        width: 160.,
++        scale: 1.,
++        label: "Inbox",
++        icon: true,
++        motion: TabBarMotion::default(),
++        badge: BadgeContent::Count(123),
++        name: Some("Inbox, 123 unread messages"),
++        disabled: false,
++    };
++    let mut runtime = Runtime::new(app).unwrap();
++    tick_badged(&mut runtime);
++
++    let tab = runtime.dom().by_id("one").unwrap();
++    let badge = runtime.dom().by_id("one-badge").unwrap();
++    let frame = runtime.accessibility_frame().unwrap();
++    assert_eq!(
++        frame.node(tab).unwrap().node.name(),
++        "Inbox, 123 unread messages"
++    );
++    assert!(frame.node(badge).is_none());
++    assert!(frame.activation_target(badge).is_none());
++    assert!(frame.focus_target(badge).is_none());
++    let icon_bounds = bounds(&runtime, "one-icon");
++    let badge_bounds = bounds(&runtime, "one-badge");
++    assert_eq!(icon_bounds.width, 24.);
++    assert!(
++        (badge_bounds.y + badge_bounds.height - icon_bounds.y - 6.).abs() < 1.1,
++        "icon top overlap {icon_bounds:?} {badge_bounds:?}"
++    );
++    assert_eq!(node(&runtime, "one").is_selected(), Some(true));
++    assert!(runtime.dom().by_id("panel-one").is_some());
++}
++
++#[test]
++fn primary_count_reserves_headroom_without_moving_the_icon_or_label_at_two_hundred_percent() {
++    let make_runtime = |badge| {
++        let app = BadgedFixture {
++            kind: TabBarKind::Primary,
++            direction: LayoutDirection::LeftToRight,
++            width: 160.,
++            scale: 2.,
++            label: "A",
++            icon: true,
++            motion: TabBarMotion::default(),
++            badge,
++            name: Some("A, 9999 unread messages"),
++            disabled: false,
++        };
++        let mut runtime = Runtime::new(app).unwrap();
++        tick_badged(&mut runtime);
++        runtime
++    };
++    let hidden = make_runtime(BadgeContent::Hidden);
++    let counted = make_runtime(BadgeContent::Count(9999));
++    for id in ["one", "one-content", "one-icon", "one-label"] {
++        assert_eq!(bounds(&hidden, id), bounds(&counted, id), "{id}");
++    }
++    let tab = bounds(&counted, "one");
++    let badge = bounds(&counted, "one-badge");
++    assert_eq!(badge.intersect(tab), badge);
++    assert!(badge.height >= 24.);
++    let label_overlap = badge.intersect(bounds(&counted, "one-label"));
++    assert!(label_overlap.width == 0. || label_overlap.height == 0.);
++    assert!(counted.dom().by_id("one-badge").is_some());
++}
++
++#[test]
++fn primary_text_only_badge_centers_inline_and_preserves_label_width() {
++    let make_runtime = |badge, name| {
++        let app = BadgedFixture {
++            kind: TabBarKind::Primary,
++            direction: LayoutDirection::LeftToRight,
++            width: 160.,
++            scale: 1.,
++            label: "Inbox",
++            icon: false,
++            motion: TabBarMotion::default(),
++            badge,
++            name,
++            disabled: false,
++        };
++        let mut runtime = Runtime::new(app).unwrap();
++        tick_badged(&mut runtime);
++        runtime
++    };
++    let hidden = make_runtime(BadgeContent::Hidden, Some("Inbox"));
++    let counted = make_runtime(BadgeContent::Count(123), Some("Inbox, 123 unread messages"));
++    let tab = bounds(&counted, "one");
++    let label = bounds(&counted, "one-label");
++    let badge = bounds(&counted, "one-badge");
++    let content = bounds(&counted, "one-content");
++    assert_eq!(tab, bounds(&hidden, "one"));
++    assert!((label.width - bounds(&hidden, "one-label").width).abs() <= 1.);
++    assert!((badge.y + badge.height / 2. - label.y - label.height / 2.).abs() <= 1.);
++    assert!((content.x + content.width / 2. - tab.x - tab.width / 2.).abs() <= 1.);
++    assert!((badge.x - label.x - label.width - 4.).abs() <= 1.);
++    assert_eq!(badge.intersect(tab), badge);
++}
++
++#[test]
++fn secondary_badge_keeps_a_four_dp_label_gap_in_both_directions() {
++    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
++        let app = BadgedFixture {
++            kind: TabBarKind::Secondary,
++            direction,
++            width: 160.,
++            scale: 1.,
++            label: "Inbox",
++            icon: false,
++            motion: TabBarMotion::default(),
++            badge: BadgeContent::Count(123),
++            name: Some("Inbox, 123 unread messages"),
++            disabled: false,
++        };
++        let mut runtime = Runtime::new(app).unwrap();
++        tick_badged(&mut runtime);
++        let label = bounds(&runtime, "one-label");
++        let badge = bounds(&runtime, "one-badge");
++        let gap = match direction {
++            LayoutDirection::LeftToRight => badge.x - (label.x + label.width),
++            LayoutDirection::RightToLeft => label.x - (badge.x + badge.width),
++        };
++        assert!(
++            (gap - 4.).abs() <= 1.,
++            "direction {direction:?}: {gap}, {label:?} {badge:?}"
++        );
++        let badge_node = runtime.dom().by_id("one-badge").unwrap();
++        let frame = runtime.accessibility_frame().unwrap();
++        assert!(frame.node(badge_node).is_none());
++        assert_eq!(
++            frame
++                .node(runtime.dom().by_id("one").unwrap())
++                .unwrap()
++                .node
++                .name(),
++            "Inbox, 123 unread messages"
++        );
++    }
++}
++
++#[test]
++fn hidden_badge_has_no_node_and_disabled_tab_stays_disabled() {
++    let app = BadgedFixture {
++        kind: TabBarKind::Secondary,
++        direction: LayoutDirection::LeftToRight,
++        width: 160.,
++        scale: 1.,
++        label: "Inbox",
++        icon: false,
++        motion: TabBarMotion::default(),
++        badge: BadgeContent::Hidden,
++        name: Some("Inbox"),
++        disabled: true,
++    };
++    let mut runtime = Runtime::new(app).unwrap();
++    tick_badged(&mut runtime);
++    assert!(runtime.dom().by_id("one-badge").is_none());
++    assert!(node(&runtime, "one").is_disabled());
++    assert_eq!(node(&runtime, "one").name(), "Inbox");
++    assert!(runtime.dom().by_id("panel-one").is_some());
++    let id = runtime.dom().by_id("one").unwrap();
++    assert!(runtime
++        .accessibility_frame()
++        .unwrap()
++        .activation_target(id)
++        .is_none());
++    assert!(matches!(
++        runtime.activate("one"),
++        Err(surface_app::AppError::MissingControl(id)) if id == "one"
++    ));
++}
++
++#[test]
++fn generated_badge_id_collisions_reject_the_bar() {
++    let theme = Theme::light();
++    let motion = TabBarMotion::default();
++    let options = TabBarOptions {
++        id: "collision-tabs",
++        name: "Messages",
++        kind: TabBarKind::Secondary,
++        layout: TabBarLayout::Fixed,
++        direction: LayoutDirection::LeftToRight,
++        available_width: 192.,
++        text_scale: 1.,
++        selected: Some("one"),
++        activation: TabActivation::Manual,
++    };
++    let items = [
++        BadgedTabItem {
++            item: TabItem {
++                id: "one",
++                label: "One",
++                name: None,
++                icon: None,
++                disabled: false,
++                panel_id: "panel-one",
++                on_select: Message::Ignore,
++            },
++            badge: BadgeContent::Dot,
++        },
++        BadgedTabItem {
++            item: TabItem {
++                id: "one-badge",
++                label: "Two",
++                name: None,
++                icon: None,
++                disabled: false,
++                panel_id: "panel-two",
++                on_select: Message::Ignore,
++            },
++            badge: BadgeContent::Hidden,
++        },
++    ];
++    assert!(theme
++        .tab_bar_with_badges(options, items, &motion, Message::Drag)
++        .is_none());
++}
++
++#[test]
++fn secondary_dot_is_painted_without_a_separate_accessibility_node() {
++    let app = BadgedFixture {
++        kind: TabBarKind::Secondary,
++        direction: LayoutDirection::LeftToRight,
++        width: 160.,
++        scale: 1.,
++        label: "Inbox",
++        icon: false,
++        motion: TabBarMotion::default(),
++        badge: BadgeContent::Dot,
++        name: Some("Inbox, new messages"),
++        disabled: false,
++    };
++    let mut runtime = Runtime::new(app).unwrap();
++    tick_badged(&mut runtime);
++    assert!(runtime.dom().by_id("one-badge").is_some());
++    assert_eq!(bounds(&runtime, "one-badge").width, 6.);
++    let frame = runtime.accessibility_frame().unwrap();
++    assert!(frame
++        .node(runtime.dom().by_id("one-badge").unwrap())
++        .is_none());
++    assert_eq!(
++        frame
++            .node(runtime.dom().by_id("one").unwrap())
++            .unwrap()
++            .node
++            .name(),
++        "Inbox, new messages"
++    );
++}
++
++#[test]
++fn secondary_count_fits_a_narrow_rtl_tab_at_two_hundred_percent() {
++    let app = BadgedFixture {
++        kind: TabBarKind::Secondary,
++        direction: LayoutDirection::RightToLeft,
++        width: 96.,
++        scale: 2.,
++        label: "A",
++        icon: false,
++        motion: TabBarMotion::default(),
++        badge: BadgeContent::Count(123),
++        name: Some("A, 123 unread messages"),
++        disabled: false,
++    };
++    let mut runtime = Runtime::new(app).unwrap();
++    tick_badged(&mut runtime);
++    let tab = bounds(&runtime, "one");
++    let label = bounds(&runtime, "one-label");
++    let badge = bounds(&runtime, "one-badge");
++    assert_eq!(tab.width, 96.);
++    assert_eq!(label.intersect(tab), label);
++    assert_eq!(badge.intersect(tab), badge);
++    let overlap = label.intersect(badge);
++    assert!(overlap.width == 0. || overlap.height == 0.);
++    assert!(
++        (label.x - badge.x - badge.width - 4.).abs() <= 1.,
++        "compact label gap {label:?} {badge:?}"
++    );
++}
++
++fn tick_badged(runtime: &mut Runtime<BadgedFixture>) {
++    runtime.set_time(0.);
++    runtime
++        .render_extended(runtime.app().width, 220., &mut Metrics)
++        .unwrap();
++}
+diff --git a/docs/material-coverage.json b/docs/material-coverage.json
+index 44b735a..0301871 100644
+--- a/docs/material-coverage.json
++++ b/docs/material-coverage.json
+@@ -333,10 +333,10 @@
+       "id": "tabs",
+       "spec": "https://m3.material.io/components/tabs/overview",
+       "status": "partial",
+-      "variant_review": "pending",
+-      "desktop_evidence": "The dedicated headless Gallery route exercises fixed and scrollable tabs, manual selection, active panel focus, and dark RTL at 320 dp with 200% text. The native replay compares Page.screenshot, CLI and MCP.",
+-      "web_evidence": "Material Gallery M286 through M289 exercise stable tab and panel links, hidden inactive content, manual and automatic activation, actual indicator paint and motion, wheel and touch scrolling, and keyboard reveal.",
+-      "implemented": "Additive Primary and Secondary builders with fixed and scrollable bars, named controlled tabs and panels, optional vector icons, wrapped labels, disabled and interactive states, and distinct indicators. Includes retained motion with Reduce Motion and accessibility reveal and paging. Optional badges, page-swipe integration, system high contrast and live screen-reader speech remain open.",
++      "variant_review": "Reviewed the Primary and Secondary anatomy and optional badges in the Android Material components documentation. https://github.com/material-components/material-components-android/blob/01531388117b6d3c77161ae5f72341eb42bad995/docs/components/Tabs.md#anatomy",
++      "desktop_evidence": "The dedicated headless Gallery route exercises fixed and scrollable tabs, manual selection, active panel focus, and dark RTL at 320 dp with 200% text. The native replay compares Page.screenshot, CLI and MCP. The headless badge Gallery checks a light Primary dot and a dark right-to-left Secondary count at 200% text.",
++      "web_evidence": "Material Gallery M286 through M289 exercise stable tab and panel links, hidden inactive content, manual and automatic activation, actual indicator paint and motion, wheel and touch scrolling, and keyboard reveal. M401 and M402 check optional dot and count paint, the single accessible tab name, explicit selection, and clearing in light and dark layouts.",
++      "implemented": "Additive Primary and Secondary builders with fixed and scrollable bars, named controlled tabs and panels, optional vector icons, wrapped labels, disabled and interactive states, and distinct indicators. Includes retained motion with Reduce Motion and accessibility reveal and paging. The optional badge builder keeps the meaning in the tab name and has no separate focus stop. Page-swipe integration, system high contrast and live screen-reader speech remain open.",
+       "unit_evidence": "Material Runtime tests cover fixed size, exact icon and mark geometry, RTL, selection, animation, focus, scrolling and accessibility actions. Frame and host tests exercise scope, stable panel links, lazy targets and macOS enumeration inside a scroll area."
+     },
+     {
+diff --git a/docs/material.md b/docs/material.md
+index f1b3351..16e2f23 100644
+--- a/docs/material.md
++++ b/docs/material.md
+@@ -190,6 +190,7 @@ does not change application state.
+ | `segment` | Position-aware segment: round outer ends, square inner edges, check mark when selected; single or multi select owned by the application |
+ | `tab` / `tabs` | Controlled selection, selected underline and manual keyboard activation |
+ | `tab_bar` / `tab_panel` | Primary and Secondary bars, fixed and scrollable layouts, controlled selection, a measured indicator and named panels |
++| `tab_bar_with_badges` / `BadgedTabItem` | The same tabs with decorative status badges and one caller-owned accessible tab name |
+ | `chip` | Assist, suggestion, filter and input; input removal has its own action |
+ | `chip_with_options` | Flat and elevated Assist, Filter and Suggestion, plus Input with one or two named actions |
+ | `chip_in_grid` / `chip_grid` | Measured rows and one Tab entry, with arrows between the individual actions |
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index 346198a..5c3add4 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -203,7 +203,7 @@ pub const STEPS: &[&str] = &[
+     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+-    "M395", "M396", "M397", "M398", "M399", "M400",
++    "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -363,7 +363,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_checkbox::run_error_variants(env, chrome, &url).await?;
+     material_switch::run_forced_colors(env, chrome, &url).await?;
+     material_switch::run_thumb_drag(env, chrome, &url).await?;
+-    material_tooltip::run_motion(env, chrome, &url).await
++    material_tooltip::run_motion(env, chrome, &url).await?;
++    material_tabs::run_badges(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -650,6 +651,7 @@ mod tests {
+                 super::material_switch::CONTRAST_STEPS.as_slice(),
+                 super::material_switch::DRAG_STEPS.as_slice(),
+                 super::material_tooltip::MOTION_STEPS.as_slice(),
++                super::material_tabs::BADGE_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_tabs.rs b/e2e/src/material_tabs.rs
+index 183c881..bb991b0 100644
+--- a/e2e/src/material_tabs.rs
++++ b/e2e/src/material_tabs.rs
+@@ -583,3 +583,233 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     env.write_json("material-tabs.json", &report)?;
+     result
+ }
++
++const SHOW_BADGES: &str = "tabs-demo-badges-show";
++const ALL: &str = "tabs-demo-all";
++const ACTIVITY_STATUS: &str = "最新活動，有更新";
++const ALL_STATUS: &str = "全部，7 則新訊息";
++pub(super) const BADGE_STEPS: [&str; 2] = ["M401", "M402"];
++
++async fn open_badges(tab: &Tab, url: &str) -> Result<()> {
++    tab.goto(url).await?;
++    crate::smoke::ready(tab, "gallery").await?;
++    activate(tab, SHOW_BADGES).await?;
++    until(tab, "s.tabs_demo.visible && s.tabs_demo.badged").await?;
++    focused(tab, BACK).await?;
++    Ok(())
++}
++
++async fn badge_link(tab: &Tab, id: &str) -> Result<Value> {
++    tab.eval(&format!(
++        "(() => {{
++           const tab = {};
++           return [tab?.id, tab?.getAttribute('aria-controls')];
++        }})()",
++        projected(id)
++    ))
++    .await
++}
++
++async fn badge_paint(
++    env: &Env,
++    tab: &Tab,
++    name: &str,
++    owner: &str,
++    status: &str,
++    rtl: bool,
++) -> Result<Value> {
++    let id = part(owner, "badge");
++    let badge = bounds(tab, &id).await?;
++    let cell = bounds(tab, owner).await?;
++    let label = bounds(tab, &part(owner, "label")).await?;
++    let canvas = tab.canvas_box().await?;
++    check!(
++        contains([0., 0., canvas[2], canvas[3]], badge) && contains(cell, badge),
++        "the badge fits the visible tab target"
++    );
++    if owner == ACTIVITY {
++        let icon = bounds(tab, &part(owner, "icon")).await?;
++        check!(
++            near(bottom(badge) - icon[1], 6.) && bottom(badge) < label[1] + 1.,
++            "the stacked badge overlaps the icon by 6 dp and leaves the text clear"
++        );
++        check!(near(badge[2], 6.) && near(badge[3], 6.), "the dot is 6 dp");
++    } else {
++        let gap = if rtl {
++            label[0] - right(badge)
++        } else {
++            badge[0] - right(label)
++        };
++        check!(
++            (gap - 4.).abs() <= 1.,
++            "the inline badge leaves 4 dp before pixel rounding"
++        );
++        check!(
++            badge[3] >= if rtl { 24. } else { 16. },
++            "the count fits its text scale"
++        );
++    }
++    let tree = ax_tree(tab).await?;
++    let entry = ax(&tree, "tab", status)?;
++    let named = tree
++        .iter()
++        .filter(|node| node["ignored"] == false && node["name"]["value"] == status)
++        .count();
++    check_eq!(named, 1, "the notification has one accessible owner");
++    check_eq!(
++        tab.eval(&format!("{} === null", projected(&id))).await?,
++        true,
++        "the decorative badge supplies no own accessible target"
++    );
++    let frame = picture(env, tab, name).await?;
++    let expected = ink(&demo(tab).await?, "error")?;
++    let sample = [
++        if owner == ACTIVITY {
++            middle(badge)
++        } else {
++            badge[0] + 2.5
++        },
++        badge[1] + badge[3] / 2.,
++    ];
++    let paint = frame.sample(sample[0], sample[1])?;
++    check_eq!(
++        paint,
++        expected,
++        "the real WebGPU badge uses the Material error role"
++    );
++    Ok(
++        json!({"owner":owner,"badge":badge,"cell":cell,"label":label,"canvas":canvas,
++        "sample":sample,"paint":paint,"expected":expected,"accessible_name":entry["name"]["value"],
++        "screenshot":format!("material-tabs-{name}.png")}),
++    )
++}
++
++async fn cleared_badge(tab: &Tab, owner: &str, name: &str, before: &Value) -> Result<()> {
++    let id = part(owner, "badge");
++    tab.wait_for(&format!(
++        "window.gallery.control_bounds({})?.length !== 4",
++        crate::browser::js(&id)
++    ))
++    .await?;
++    tab.wait_for(&format!(
++        "{}?.getAttribute('aria-label') === {}",
++        projected(owner),
++        crate::browser::js(name)
++    ))
++    .await
++    .context("updated Tab name reached the browser accessibility projection")?;
++    tab.settle().await?;
++    let tree = ax_tree(tab).await?;
++    let entry = ax(&tree, "tab", name)?;
++    check_eq!(
++        ax_property(entry, "selected"),
++        Some(&json!(true)),
++        "the selected tab keeps its role"
++    );
++    check_eq!(
++        badge_link(tab, owner).await?,
++        *before,
++        "clearing the badge preserves the tab and linked panel identities"
++    );
++    until(tab, &format!("s.focused === {}", crate::browser::js(owner))).await
++}
++
++pub(super) async fn run_badges(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 1844, 2.).await?;
++    step(
++        BADGE_STEPS[0],
++        "optional Tab dot and count paint with one name and controlled keyboard selection",
++    );
++    open_badges(&tab, url).await?;
++    resize(&tab, 960, 800).await?;
++    let light_dot = badge_paint(
++        env,
++        &tab,
++        "badge-dot-light",
++        ACTIVITY,
++        ACTIVITY_STATUS,
++        false,
++    )
++    .await?;
++    let light_count = badge_paint(env, &tab, "badge-count-light", ALL, ALL_STATUS, false).await?;
++    let activity_link = badge_link(&tab, ACTIVITY).await?;
++    focus_projected(&tab, OVERVIEW).await?;
++    tab.press("ArrowRight").await?;
++    focused(&tab, ACTIVITY).await?;
++    check_eq!(
++        demo(&tab).await?["badge_pending"],
++        json!([true, true]),
++        "moving focus does not clear notifications"
++    );
++    tab.press("Enter").await?;
++    until(
++        &tab,
++        "s.tabs_demo.selected[0] === 'tabs-demo-activity' && !s.tabs_demo.badge_pending[0]",
++    )
++    .await?;
++    cleared_badge(&tab, ACTIVITY, "最新活動", &activity_link).await?;
++    focused(&tab, ACTIVITY).await?;
++    check_eq!(
++        demo(&tab).await?["requests"],
++        json!([1, 0]),
++        "one selection changes the owning panel"
++    );
++    let errors = tab.errors();
++    check!(
++        errors.is_empty(),
++        "light Tab badge route has no Chrome errors"
++    );
++
++    let compact = chrome.page(960, 1844, 2.).await?;
++    step(
++        BADGE_STEPS[1],
++        "dark 320 dp RTL with 200% text keeps a badge and accepts one pointer selection",
++    );
++    open_badges(&compact, url).await?;
++    activate(&compact, THEME).await?;
++    until(&compact, "s.dark").await?;
++    activate(&compact, RTL).await?;
++    activate(&compact, LARGE).await?;
++    until(&compact, "s.tabs_demo.rtl && s.tabs_demo.text_scale === 2").await?;
++    resize(&compact, 320, 800).await?;
++    let dark_count = badge_paint(
++        env,
++        &compact,
++        "badge-count-dark-rtl-200",
++        ALL,
++        ALL_STATUS,
++        true,
++    )
++    .await?;
++    let all_link = badge_link(&compact, ALL).await?;
++    super::click(&compact, &part(ALL, "badge")).await?;
++    until(
++        &compact,
++        "s.tabs_demo.selected[1] === 'tabs-demo-all' && !s.tabs_demo.badge_pending[1]",
++    )
++    .await?;
++    cleared_badge(&compact, ALL, "全部", &all_link).await?;
++    // Trusted pointer input keeps browser focus on the canvas. The shared
++    // runtime still owns keyboard traversal from the selected tab.
++    compact.press("Tab").await?;
++    until(&compact, "s.focused === 'tabs-demo-read-message'").await?;
++    compact.press("Enter").await?;
++    until(&compact, "s.tabs_demo.opened === 1").await?;
++    check_eq!(
++        demo(&compact).await?["requests"],
++        json!([0, 1]),
++        "a press on the decorative badge belongs to the tab"
++    );
++    let errors = compact.errors();
++    check!(
++        errors.is_empty(),
++        "compact Tab badge route has no Chrome errors"
++    );
++    env.write_json(
++        "browser-material-tabs-badges.json",
++        &json!({"browser":chrome.version,"steps":BADGE_STEPS,"light":{"dot":light_dot,
++        "count":light_count,"cleared":ACTIVITY,"selection_requests":1},
++        "compact":{"width":320,"text_scale":2,"rtl":true,"count":dark_count,"cleared":ALL,
++        "selection_requests":1,"content_activations":1},"errors":errors}),
++    )
++}
+diff --git a/examples/material-gallery/src/lib.rs b/examples/material-gallery/src/lib.rs
+index 9613238..81b62d1 100644
+--- a/examples/material-gallery/src/lib.rs
++++ b/examples/material-gallery/src/lib.rs
+@@ -1580,6 +1580,7 @@ impl Application for Gallery {
+                             CheckboxDemo::show_button(&t),
+                             RadioDemo::show_button(&t),
+                             TabsDemo::show_button(&t),
++                            TabsDemo::show_badges_button(&t),
+                             ChipDemo::show_button(&t),
+                             IconButtonDemo::show_button(&t),
+                             SliderDemo::show_button(&t),
+diff --git a/examples/material-gallery/src/tabs_demo.rs b/examples/material-gallery/src/tabs_demo.rs
+index 9d17f61..f647ce9 100644
+--- a/examples/material-gallery/src/tabs_demo.rs
++++ b/examples/material-gallery/src/tabs_demo.rs
+@@ -1,14 +1,17 @@
+ use surface::{Align, Length, Node, Role, Style};
+ use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, Queue, View};
+ use surface_material::{
+-    shape::LayoutDirection, ButtonKind, ChoiceState, TabActivation, TabBarInput, TabBarKind,
+-    TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry, Theme, VectorIcon,
++    shape::LayoutDirection, BadgeContent, BadgedTabItem, ButtonKind, ChoiceState, TabActivation,
++    TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPanelEntry,
++    Theme, VectorIcon,
+ };
+ 
+ use crate::{scroll_field_demo::control_row, Message};
+ 
+ pub(crate) const SECTION: usize = 0;
+ const SHOW: &str = "tabs-demo-show";
++const SHOW_BADGES: &str = "tabs-demo-badges-show";
++const BADGED_TABS: [usize; 2] = [2, 0];
+ const BACK: &str = "tabs-demo-back";
+ const LISTS: [&str; 2] = ["tabs-demo-primary", "tabs-demo-secondary"];
+ const LOCKED: usize = 1;
+@@ -70,6 +73,7 @@ const BODY: [[&str; TOTAL]; 2] = [
+ #[derive(Clone)]
+ pub enum TabsDemoEvent {
+     Show,
++    ShowBadges,
+     Back,
+     ToggleDirection,
+     ToggleLargeText,
+@@ -82,6 +86,8 @@ pub enum TabsDemoEvent {
+ 
+ pub(crate) struct TabsDemo {
+     visible: bool,
++    badged: bool,
++    badge_pending: [bool; 2],
+     rtl: bool,
+     large_text: bool,
+     scrollable: bool,
+@@ -98,6 +104,8 @@ impl Default for TabsDemo {
+     fn default() -> Self {
+         Self {
+             visible: false,
++            badged: false,
++            badge_pending: [false; 2],
+             rtl: false,
+             large_text: false,
+             scrollable: false,
+@@ -157,7 +165,11 @@ impl TabsDemo {
+     pub(crate) fn update(&mut self, event: TabsDemoEvent, queue: Option<&Queue<Message>>) {
+         use TabsDemoEvent::*;
+         match event {
+-            Show => self.visible = true,
++            Show | ShowBadges => {
++                self.visible = true;
++                self.badged = matches!(event, ShowBadges);
++                self.badge_pending = [self.badged; 2];
++            }
+             Back => self.leave(),
+             ToggleDirection => self.rtl = !self.rtl,
+             ToggleLargeText => self.large_text = !self.large_text,
+@@ -176,6 +188,9 @@ impl TabsDemo {
+             {
+                 self.selected[list] = index;
+                 self.requests[list] += 1;
++                if index == BADGED_TABS[list] {
++                    self.badge_pending[list] = false;
++                }
+             }
+             Select { .. } => {}
+             Input { list, input } if list < LISTS.len() => {
+@@ -258,13 +273,21 @@ impl TabsDemo {
+     }
+ 
+     pub(crate) fn show_button(theme: &Theme) -> View<Message> {
++        Self::launch_button(theme, SHOW, "頁籤範例", TabsDemoEvent::Show)
++    }
++
++    pub(crate) fn show_badges_button(theme: &Theme) -> View<Message> {
++        Self::launch_button(theme, SHOW_BADGES, "通知頁籤", TabsDemoEvent::ShowBadges)
++    }
++
++    fn launch_button(theme: &Theme, id: &str, label: &str, event: TabsDemoEvent) -> View<Message> {
+         theme
+             .button_with(
+-                SHOW,
+-                "頁籤範例",
++                id,
++                label,
+                 ButtonKind::Outlined,
+                 false,
+-                Message::TabsDemo(TabsDemoEvent::Show),
++                Message::TabsDemo(event),
+             )
+             .restore_focus_on_removal(BACK)
+             .accessible_activation()
+@@ -289,7 +312,7 @@ impl TabsDemo {
+         let controls = control_row(vec![
+             theme
+                 .tonal_button(BACK, "返回", event(Back))
+-                .restore_focus_on_removal(SHOW)
++                .restore_focus_on_removal(if self.badged { SHOW_BADGES } else { SHOW })
+                 .accessible_activation(),
+             toggle("tabs-demo-theme", "深色", dark, Message::Theme),
+             toggle("tabs-demo-rtl", "右起", self.rtl, event(ToggleDirection)),
+@@ -350,22 +373,41 @@ impl TabsDemo {
+     }
+ 
+     fn tabs(&self, theme: &Theme, list: usize) -> View<Message> {
+-        theme
+-            .tab_bar(
+-                self.options(list),
+-                (0..self.count()).map(|index| TabItem {
++        let options = self.options(list);
++        let motion = &self.motions[list];
++        let on_input = move |input| Message::TabsDemo(TabsDemoEvent::Input { list, input });
++        let items = (0..self.count()).map(|index| {
++            let (badge, name) = self.badge(list, index);
++            BadgedTabItem {
++                item: TabItem {
+                     id: TAB_IDS[list][index],
+                     label: LABELS[list][index],
+-                    name: None,
++                    name,
+                     icon: (index == 2 || index == 3).then(|| self.icon.clone()),
+                     disabled: index == LOCKED,
+                     panel_id: PANEL_IDS[list][index],
+                     on_select: Message::TabsDemo(TabsDemoEvent::Select { list, index }),
+-                }),
+-                &self.motions[list],
+-                move |input| Message::TabsDemo(TabsDemoEvent::Input { list, input }),
+-            )
+-            .expect("the Gallery uses unique tab and panel IDs")
++                },
++                badge,
++            }
++        });
++        if self.badged {
++            theme.tab_bar_with_badges(options, items, motion, on_input)
++        } else {
++            theme.tab_bar(options, items.map(|entry| entry.item), motion, on_input)
++        }
++        .expect("the Gallery uses unique tab and panel IDs")
++    }
++
++    fn badge(&self, list: usize, index: usize) -> (BadgeContent<'static>, Option<&'static str>) {
++        if !self.badge_pending[list] || BADGED_TABS[list] != index {
++            return (BadgeContent::Hidden, None);
++        }
++        if list == 0 {
++            (BadgeContent::Dot, Some("最新活動，有更新"))
++        } else {
++            (BadgeContent::Count(7), Some("全部，7 則新訊息"))
++        }
+     }
+ 
+     fn panel(&self, theme: &Theme, list: usize) -> View<Message> {
+@@ -407,6 +449,8 @@ impl TabsDemo {
+     pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
+         serde_json::json!({
+             "visible": self.visible,
++            "badged": self.badged,
++            "badge_pending": self.badge_pending,
+             "rtl": self.rtl,
+             "text_scale": self.text_scale(),
+             "scrollable": self.scrollable,
+@@ -425,6 +469,7 @@ impl TabsDemo {
+                 "on_surface_variant": theme.colors.on_surface_variant,
+                 "primary": theme.colors.primary,
+                 "secondary": theme.colors.secondary,
++                "error": theme.colors.error,
+             },
+         })
+     }

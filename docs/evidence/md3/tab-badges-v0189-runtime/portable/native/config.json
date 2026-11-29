@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0189-takeover-prep.cGi4RlPY/run-fresh1/build-fresh1/native/SHA256SUMS",
+  "binary_sha256": "48c541035fc53825d01742fb827433d0e392851164d5bd487339a4f1eabb06b2",
+  "source": "/private/tmp/surface-md3-v0189-q89-reanchor.EL8IcOat/surface",
+  "source_commit": "de4de63dbdce648b0e12bee05e3e3846b41ee36c",
+  "source_files": 719,
+  "source_tree": "2c4b7b146847d7b52fd487f1ec4cb81eb0892ed8"
+}

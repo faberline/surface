@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0189-takeover-prep.cGi4RlPY/run-fresh1/build-fresh1/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0189-takeover-prep.cGi4RlPY/run-fresh1/build-fresh1",
+  "build_sha256": "083f7eeaa824f23850c7d2d827fd421acc2d8509ba75a07964c3ed502729745b",
+  "runner": "/private/tmp/surface-md3-v0189-takeover-prep.cGi4RlPY/run-fresh1/build-fresh1/stock/debug/surface-e2e",
+  "runner_sha256": "6e6d50cd12cc95f0159494786ea3deb06b640d0aafdbdc411a58f55754f92085",
+  "source": "/private/tmp/surface-md3-v0189-q89-reanchor.EL8IcOat/surface",
+  "source_commit": "de4de63dbdce648b0e12bee05e3e3846b41ee36c",
+  "source_files": 719,
+  "source_manifest": "/private/tmp/surface-md3-v0189-takeover-prep.cGi4RlPY/run-fresh1/source-q89-fresh1.sha256",
+  "source_sha256": "35c6074b6f90459b21c2c25210ea2c4e2e25a63be5bb553059bf372770729e89",
+  "source_tree": "2c4b7b146847d7b52fd487f1ec4cb81eb0892ed8",
+  "web_root": "/private/tmp/surface-md3-v0189-takeover-prep.cGi4RlPY/run-fresh1/build-fresh1/stock/web/release"
+}

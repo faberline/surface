@@ -1,0 +1,13 @@
+{
+  "runs": 4,
+  "profiles": 2,
+  "screenshots": 12,
+  "visible_windows": 0,
+  "window_samples": 16,
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ],
+  "scope": "headless native Tab, arrow, Enter, controlled selection, badge clearing, and screenshot parity"
+}

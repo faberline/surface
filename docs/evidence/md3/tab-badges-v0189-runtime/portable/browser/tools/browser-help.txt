@@ -1,0 +1,16 @@
+usage: browser.py [-h] --config CONFIG --config-sha256 CONFIG_SHA256
+                  [--chrome CHROME] [--out OUT] [--timeout TIMEOUT]
+                  (--check-inputs | --run | --verify)
+
+Run and verify q89 Tabs badges with the inherited Material checks.
+
+options:
+  -h, --help            show this help message and exit
+  --config CONFIG
+  --config-sha256 CONFIG_SHA256
+  --chrome CHROME
+  --out OUT
+  --timeout TIMEOUT
+  --check-inputs
+  --run
+  --verify
