@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T00:39:51Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T01:37:47Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/02618b22ffb3ac421613b9e664225e1f42790e68",
+  "message": "feat(material): preserve badges across adaptive navigation layouts",
+  "node_id": "C_kwDOVhkn5doAKDAyNjE4YjIyZmZiM2FjNDIxNjEzYjllNjY0MjI1ZTFmNDI3OTBlNjg",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/2f635bf68293bd0d35b574731c58930a43c8e1aa",
+      "sha": "2f635bf68293bd0d35b574731c58930a43c8e1aa",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/2f635bf68293bd0d35b574731c58930a43c8e1aa"
+    }
+  ],
+  "sha": "02618b22ffb3ac421613b9e664225e1f42790e68",
+  "tree": {
+    "sha": "aeceb044df4b3721be433a5e29fa01ee3a322d64",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/aeceb044df4b3721be433a5e29fa01ee3a322d64"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/02618b22ffb3ac421613b9e664225e1f42790e68",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
