@@ -1,0 +1,19 @@
+{
+  "source_commit": "2937b0030d191330b88fbbf44952d74244e53193",
+  "source_tree": "4bc1dc327af4b8e3a6e7d124f519ec08586c0b23",
+  "repeats": 2,
+  "profiles": 2,
+  "screenshots": 24,
+  "visible_windows": 0,
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ],
+  "transport_png_parity": "byte-identical",
+  "offline_archive": false,
+  "limits": [
+    "No Browser/WebGPU proof",
+    "No spoken VoiceOver proof"
+  ]
+}

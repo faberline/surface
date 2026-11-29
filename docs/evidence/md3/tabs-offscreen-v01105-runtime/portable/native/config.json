@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/build-r7/native/SHA256SUMS",
+  "binary_sha256": "c85a4b44b47b117884bcdba66dd44060d28df477fccf97bc349ad8ddb189b7ef",
+  "source": "/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/surface",
+  "source_commit": "2937b0030d191330b88fbbf44952d74244e53193",
+  "source_files": 726,
+  "source_tree": "4bc1dc327af4b8e3a6e7d124f519ec08586c0b23"
+}

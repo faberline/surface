@@ -1,0 +1,15 @@
+{
+  "source": "/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/surface",
+  "source_commit": "936c6a33bc7528abaf31af3a677a71a40212e10a",
+  "source_tree": "58ad7b6d5097c86434ee20eca02b59f737ec9d35",
+  "source_manifest": "/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/source-q105-r3.sha256",
+  "source_sha256": "3bb2cadc150eb71f398b4ec0087ff45ff902969b2121f835401b59050dea0a64",
+  "source_files": 726,
+  "build_root": "REPLACE_WITH_BUILD_ROOT",
+  "build_manifest": "REPLACE_WITH_STOCK_SHA256SUMS",
+  "build_sha256": "REPLACE_WITH_BUILD_MANIFEST_SHA256",
+  "build_files": 0,
+  "runner": "REPLACE_WITH_STOCK_E2E_BINARY",
+  "runner_sha256": "REPLACE_WITH_RUNNER_SHA256",
+  "web_root": "REPLACE_WITH_STOCK_WEB_RELEASE_ROOT"
+}

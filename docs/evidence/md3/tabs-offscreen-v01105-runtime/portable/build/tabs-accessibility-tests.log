@@ -1,0 +1,21 @@
+   Compiling surface v0.1.105 (/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/surface/crates/surface)
+   Compiling surface-app v0.1.105 (/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/surface/crates/surface-app)
+    Finished `test` profile [unoptimized] target(s) in 4.66s
+     Running tests/tab_panel_semantics.rs (/tmp/cargo-target/surface-surface-md3-v01105-tabs-ax.qvfAVUPb-surface/build/debug/deps/tab_panel_semantics-ce848e2dc6ecb4b5)
+
+running 4 tests
+test clipped_tab_retains_the_panel_identity_and_its_explicit_reveal_action ... ok
+test a_named_list_through_wrappers_resolves_mounted_and_lazy_panels ... ok
+test a_lazy_id_must_be_unique_and_cannot_shadow_any_mounted_node ... ok
+test a_mounted_role_conflict_or_unscoped_link_is_rejected ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/web_clipped_tabs.rs (/tmp/cargo-target/surface-surface-md3-v01105-tabs-ax.qvfAVUPb-surface/build/debug/deps/web_clipped_tabs-7626ed3bd45f1e81)
+
+running 2 tests
+test clipped_disabled_tab_has_semantics_without_actions_and_other_roles_stay_hidden ... ok
+test opted_in_clipped_tab_focus_and_press_reveal_and_reject_stale_tokens ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

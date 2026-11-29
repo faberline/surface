@@ -1,0 +1,672 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 90479f6443948563cc511da01061210fd46f545c..7b925ee255016a4928f623c368f2f2fdba8b4d41 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3841,7 +3841,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3851,7 +3851,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3864,7 +3864,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3874,7 +3874,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3882,7 +3882,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3895,7 +3895,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3906,7 +3906,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3920,7 +3920,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3950,7 +3950,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3962,7 +3962,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4476,7 +4476,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5452,7 +5452,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.104"
++version = "0.1.105"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 24aeacd2cefb8e3162489d8c5f8cff38df070619..883394973b4f082e3c2cb55c073fb72c4a70f526 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.104"
++version = "0.1.105"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-app/src/accessibility.rs b/crates/surface-app/src/accessibility.rs
+index 72318fd3a217f33b2ecbcecb75de9c34e4501bb1..11118ecd9c06cecf742c9e1bd136df41e181fa0e 100644
+--- a/crates/surface-app/src/accessibility.rs
++++ b/crates/surface-app/src/accessibility.rs
+@@ -37,6 +37,7 @@ impl Eq for AccessibilityFrameId {}
+ pub struct AccessibilityFocusTarget {
+     frame: AccessibilityFrameId,
+     id: NodeId,
++    web_clipped_tab: bool,
+ }
+ 
+ /// A checked reveal target in the currently rendered accessibility tree.
+@@ -89,6 +90,7 @@ pub enum AccessibilityScrollResult {
+ pub struct AccessibilityActivationTarget {
+     frame: AccessibilityFrameId,
+     id: NodeId,
++    web_clipped_tab: bool,
+ }
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+@@ -225,6 +227,7 @@ pub enum AccessibilityAdjustmentResult {
+ pub(crate) struct Revision {
+     id: OnceCell<AccessibilityFrameId>,
+     issued_targets: RefCell<BTreeSet<NodeId>>,
++    issued_web_clipped_targets: RefCell<BTreeSet<NodeId>>,
+     issued_scroll_targets: RefCell<BTreeSet<NodeId>>,
+     issued_adjustment_targets: RefCell<BTreeSet<NodeId>>,
+     issued_scroll_page_targets: RefCell<BTreeSet<NodeId>>,
+@@ -555,9 +558,113 @@ impl<M> AccessibilityFrame<'_, M> {
+         Some(AccessibilityFocusTarget {
+             frame: self.generation(),
+             id,
++            web_clipped_tab: false,
+         })
+     }
+ 
++    /// Web projection may expose an opted-in horizontal Tab outside its clip.
++    /// Its visible TabList and scroll geometry must belong to this scope.
++    pub fn web_clipped_tab(&self, id: NodeId) -> bool {
++        let Some(source) = self.node(id) else {
++            return false;
++        };
++        if source.node.role() != Role::Tab || source.node.stable_id().is_none() {
++            return false;
++        }
++        let b = source.layout.bounds;
++        let clip = source.layout.clip;
++        if b.width <= 0.
++            || b.height <= 0.
++            || clip.width <= 0.
++            || clip.height <= 0.
++            || b.y >= clip.y + clip.height
++            || b.y + b.height <= clip.y
++            || (b.x < clip.x + clip.width && b.x + b.width > clip.x)
++        {
++            return false;
++        }
++        let mut parent = source.node.parent();
++        let mut horizontal_viewport = false;
++        while let Some(ancestor) = parent {
++            let Some(node) = self.node(ancestor) else {
++                return false;
++            };
++            if node.node.role() == Role::TabList {
++                return horizontal_viewport && has_visible_bounds(&node);
++            }
++            if let Some(metrics) = node
++                .node
++                .stable_id()
++                .and_then(|key| self.scroll_metrics.get(key))
++            {
++                let viewport = node.layout.bounds;
++                horizontal_viewport |= self.bindings.get(&ancestor).is_some_and(|binding| {
++                    binding.accepts_interaction() && binding.accessible_scroll_pages
++                }) && node.node.style().clip
++                    && metrics.content.0 > metrics.viewport.0
++                    && has_visible_bounds(&node)
++                    && b.y < viewport.y + viewport.height
++                    && b.y + b.height > viewport.y
++                    && (b.x >= viewport.x + viewport.width || b.x + b.width <= viewport.x);
++            }
++            parent = node.node.parent();
++        }
++        false
++    }
++
++    fn web_clipped_tab_actionable(&self, id: NodeId) -> bool {
++        self.web_clipped_tab(id)
++            && self
++                .node(id)
++                .is_some_and(|node| !node.node.is_disabled() && node.node.is_focusable())
++            && self.scroll_available(id)
++    }
++
++    /// Issue a Web-only focus target for an opted-in clipped Tab.
++    pub fn web_clipped_tab_focus_target(&self, id: NodeId) -> Option<AccessibilityFocusTarget> {
++        if !self.web_clipped_tab_actionable(id) {
++            return None;
++        }
++        self.revision
++            .issued_web_clipped_targets
++            .borrow_mut()
++            .insert(id);
++        Some(AccessibilityFocusTarget {
++            frame: self.generation(),
++            id,
++            web_clipped_tab: true,
++        })
++    }
++
++    /// Issue a Web-only activation target for an opted-in clipped Tab.
++    pub fn web_clipped_tab_activation_target(
++        &self,
++        id: NodeId,
++    ) -> Option<AccessibilityActivationTarget> {
++        self.web_clipped_press_binding(id)?;
++        self.revision
++            .issued_web_clipped_targets
++            .borrow_mut()
++            .insert(id);
++        Some(AccessibilityActivationTarget {
++            frame: self.generation(),
++            id,
++            web_clipped_tab: true,
++        })
++    }
++
++    fn web_clipped_press_binding(&self, id: NodeId) -> Option<(AccessibilityNode<'_>, &M)> {
++        if !self.web_clipped_tab_actionable(id) {
++            return None;
++        }
++        let node = self.node(id)?;
++        let binding = self
++            .bindings
++            .get(&id)
++            .filter(|b| b.accepts_interaction() && b.accessible_activation)?;
++        Some((node, binding.activate.as_ref()?))
++    }
++
+     /// An explicitly enabled target that can be brought into view by its
+     /// in-scope scroll ancestors. A fully clipped target can offer reveal
+     /// even while focus and press actions are unavailable.
+@@ -654,6 +761,7 @@ impl<M> AccessibilityFrame<'_, M> {
+         Some(AccessibilityActivationTarget {
+             frame: self.generation(),
+             id,
++            web_clipped_tab: false,
+         })
+     }
+ 
+@@ -800,6 +908,12 @@ impl<A: Application> Runtime<A> {
+                 .borrow()
+                 .iter()
+                 .any(|id| !frame.accepts_focus(*id))
++                || frame
++                    .revision
++                    .issued_web_clipped_targets
++                    .borrow()
++                    .iter()
++                    .any(|id| !frame.web_clipped_tab_actionable(*id))
+                 || frame
+                     .revision
+                     .issued_adjustment_targets
+@@ -1005,7 +1119,14 @@ impl<A: Application> Runtime<A> {
+             return Ok(Outcome::Rebuilt);
+         }
+         let Some(stable_id) = self.accessibility_frame().and_then(|frame| {
+-            let node = frame.visible_focusable_node(target.id)?;
++            let node = if target.web_clipped_tab {
++                if !frame.web_clipped_tab_actionable(target.id) {
++                    return None;
++                }
++                frame.node(target.id)?
++            } else {
++                frame.visible_focusable_node(target.id)?
++            };
+             node.node.stable_id().map(str::to_owned)
+         }) else {
+             return Ok(Outcome::Rejected);
+@@ -1030,7 +1151,8 @@ impl<A: Application> Runtime<A> {
+         press: &KeyPress,
+         fallback: impl Into<Option<Event>>,
+     ) -> Result<bool, AppError> {
+-        if self.queue.1.get()
++        if source.web_clipped_tab
++            || self.queue.1.get()
+             || !self.accessibility.as_ref().is_some_and(|revision| {
+                 revision.rendered
+                     && revision.id.get() == Some(&source.frame)
+@@ -1080,7 +1202,11 @@ impl<A: Application> Runtime<A> {
+             return Ok(outcome);
+         }
+         let Some((stable_id, message)) = self.accessibility_frame().and_then(|frame| {
+-            let (node, message) = frame.press_binding(target.id)?;
++            let (node, message) = if target.web_clipped_tab {
++                frame.web_clipped_press_binding(target.id)?
++            } else {
++                frame.press_binding(target.id)?
++            };
+             Some((node.node.stable_id()?.to_owned(), message.clone()))
+         }) else {
+             return Ok(Outcome::Rejected);
+@@ -1194,9 +1320,13 @@ impl<A: Application> Runtime<A> {
+         if !self.queue.2.borrow().is_empty() {
+             return Ok(Some(Outcome::Rejected));
+         }
+-        let offered = self
+-            .accessibility_frame()
+-            .is_some_and(|frame| frame.press_binding(target.id).is_some());
++        let offered = self.accessibility_frame().is_some_and(|frame| {
++            if target.web_clipped_tab {
++                frame.web_clipped_press_binding(target.id).is_some()
++            } else {
++                frame.press_binding(target.id).is_some()
++            }
++        });
+         Ok((!offered).then_some(Outcome::Rejected))
+     }
+ }
+diff --git a/crates/surface-app/tests/tab_panel_semantics.rs b/crates/surface-app/tests/tab_panel_semantics.rs
+index fa346118e8f0393cd3fce501fde7ad5a6e52f6f0..de8284de3a4905d57ccd1425dbd5476fa7d6182f 100644
+--- a/crates/surface-app/tests/tab_panel_semantics.rs
++++ b/crates/surface-app/tests/tab_panel_semantics.rs
+@@ -248,5 +248,7 @@ fn clipped_tab_retains_the_panel_identity_and_its_explicit_reveal_action() {
+     let panel = runtime.dom().by_id(PANEL).unwrap();
+     assert_eq!(frame.tab_panel_tab(panel), Some(active));
+     assert!(frame.focus_target(active).is_none());
++    assert!(!frame.web_clipped_tab(active));
++    assert!(frame.web_clipped_tab_focus_target(active).is_none());
+     assert!(frame.scroll_target(active).is_some());
+ }
+diff --git a/crates/surface-app/tests/web_clipped_tabs.rs b/crates/surface-app/tests/web_clipped_tabs.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c72c6213237b5b61e98d3452899f4e179436ccc1
+--- /dev/null
++++ b/crates/surface-app/tests/web_clipped_tabs.rs
+@@ -0,0 +1,141 @@
++use surface::{Length, Node, Role, Style, TextMeasurer};
++use surface_app::{
++    AccessibilityActivationResult, AccessibilityFocusResult, Application, Runtime, View,
++};
++
++#[derive(Default)]
++struct App {
++    selected: Option<&'static str>,
++    requests: usize,
++}
++impl Application for App {
++    type Message = &'static str;
++    fn update(&mut self, id: Self::Message) {
++        self.selected = Some(id);
++        self.requests += 1;
++    }
++    fn view(&self) -> View<Self::Message> {
++        let tabs = ["one", "two", "three", "disabled", "unrelated"].map(|id| {
++            let mut style = Style::default()
++                .width(Length::Px(80.))
++                .height(Length::Px(40.));
++            style.min_width = 80.;
++            View::new(
++                Node::new(
++                    if id == "unrelated" {
++                        Role::Button
++                    } else {
++                        Role::Tab
++                    },
++                    id,
++                )
++                .id(id)
++                .disabled(id == "disabled")
++                .selected(self.selected == Some(id))
++                .tab_index(0)
++                .styled(style),
++            )
++            .on_press(id)
++            .accessible_activation()
++            .accessibility_scroll_into_view()
++        });
++        let strip = View::new(
++            Node::new(Role::Group, "strip")
++                .id("strip")
++                .styled(Style::row().width(Length::Px(400.)).height(Length::Px(40.))),
++        )
++        .children(tabs);
++        let viewport = View::new(
++            Node::new(Role::Group, "viewport").id("viewport").styled(
++                Style::column()
++                    .width(Length::Px(80.))
++                    .height(Length::Px(40.))
++                    .clip(true),
++            ),
++        )
++        .children([strip])
++        .accessibility_scroll_pages();
++        View::new(Node::new(Role::Window, "window").styled(Style::column())).children([View::new(
++            Node::new(Role::TabList, "tabs")
++                .id("tabs")
++                .styled(Style::column().width(Length::Px(80.))),
++        )
++        .children([viewport])])
++    }
++}
++
++#[test]
++fn clipped_disabled_tab_has_semantics_without_actions_and_other_roles_stay_hidden() {
++    let rt = start();
++    let frame = rt.accessibility_frame().unwrap();
++    let disabled = rt.dom().by_id("disabled").unwrap();
++    let unrelated = rt.dom().by_id("unrelated").unwrap();
++    assert!(!visible(&rt, "disabled"));
++    assert!(frame.web_clipped_tab(disabled));
++    assert!(frame.web_clipped_tab_focus_target(disabled).is_none());
++    assert!(frame.web_clipped_tab_activation_target(disabled).is_none());
++    assert!(!frame.web_clipped_tab(unrelated));
++    assert!(frame.web_clipped_tab_focus_target(unrelated).is_none());
++}
++struct Metrics;
++impl TextMeasurer for Metrics {
++    fn measure(&mut self, _: &str, _: f32, _: Option<f32>) -> (f32, f32) {
++        (0., 0.)
++    }
++}
++fn render(rt: &mut Runtime<App>) {
++    rt.render(200., 100., &mut Metrics).unwrap();
++}
++fn start() -> Runtime<App> {
++    let mut rt = Runtime::new(App::default()).unwrap();
++    render(&mut rt);
++    rt
++}
++fn visible(rt: &Runtime<App>, name: &str) -> bool {
++    let id = rt.dom().by_id(name).unwrap();
++    let node = &rt.computed().unwrap().nodes[id.index()];
++    let b = node.bounds.intersect(node.clip);
++    b.width > 0. && b.height > 0.
++}
++#[test]
++fn opted_in_clipped_tab_focus_and_press_reveal_and_reject_stale_tokens() {
++    let mut rt = start();
++    let id = rt.dom().by_id("three").unwrap();
++    let frame = rt.accessibility_frame().unwrap();
++    assert!(!visible(&rt, "three"));
++    assert!(frame.focus_target(id).is_none());
++    assert!(frame.activation_target(id).is_none());
++    let focus = frame.web_clipped_tab_focus_target(id).unwrap();
++    let press = frame.web_clipped_tab_activation_target(id).unwrap();
++    assert_eq!(
++        rt.accessibility_focus(&focus).unwrap(),
++        AccessibilityFocusResult::Moved
++    );
++    render(&mut rt);
++    assert!(visible(&rt, "three"));
++    assert_eq!(rt.focused(), Some("three"));
++    assert_eq!(
++        rt.accessibility_activate(&press).unwrap(),
++        AccessibilityActivationResult::Rejected
++    );
++    let mut rt = start();
++    let id = rt.dom().by_id("three").unwrap();
++    let press = rt
++        .accessibility_frame()
++        .unwrap()
++        .web_clipped_tab_activation_target(id)
++        .unwrap();
++    assert_eq!(
++        rt.accessibility_activate(&press).unwrap(),
++        AccessibilityActivationResult::Activated
++    );
++    render(&mut rt);
++    assert!(visible(&rt, "three"));
++    assert_eq!(rt.app().selected, Some("three"));
++    assert_eq!(rt.app().requests, 1);
++    assert_eq!(
++        rt.accessibility_activate(&press).unwrap(),
++        AccessibilityActivationResult::Rejected
++    );
++    assert_eq!(rt.app().requests, 1);
++}
+diff --git a/crates/surface-platform/src/web_accessibility.rs b/crates/surface-platform/src/web_accessibility.rs
+index 498e248ace5ad55b34c4719a40627095905718b2..cfe049c6301aa9bdf09e65f39eeff3856f46b387 100644
+--- a/crates/surface-platform/src/web_accessibility.rs
++++ b/crates/surface-platform/src/web_accessibility.rs
+@@ -384,7 +384,9 @@ fn collect_visible<M>(
+         return false;
+     };
+     let bounds = source.layout.bounds.intersect(source.layout.clip);
+-    let mut show = (bounds.width > 0. && bounds.height > 0.) || id == frame.root();
++    let mut show = (bounds.width > 0. && bounds.height > 0.)
++        || id == frame.root()
++        || frame.web_clipped_tab(id);
+     for child in frame.children(id) {
+         show |= collect_visible(frame, child, visible);
+     }
+@@ -472,8 +474,13 @@ fn project<M>(
+     if let Some(description) = description {
+         element.set_attribute("aria-describedby", &description)?;
+     }
+-    if let Some(focus) = frame.focus_target(id) {
+-        let press = frame.activation_target(id);
++    if let Some(focus) = frame
++        .focus_target(id)
++        .or_else(|| frame.web_clipped_tab_focus_target(id))
++    {
++        let press = frame
++            .activation_target(id)
++            .or_else(|| frame.web_clipped_tab_activation_target(id));
+         element.set_attribute("data-surface-node", &id.index().to_string())?;
+         element.set_attribute("tabindex", "-1")?;
+         if press.is_some() {
+diff --git a/e2e/src/material_tabs.rs b/e2e/src/material_tabs.rs
+index 6ac6f2ea2e92b27cb9c0dbfca4cb105d46b45106..2de97641d37bac6b78859374618c76f20b4a4147 100644
+--- a/e2e/src/material_tabs.rs
++++ b/e2e/src/material_tabs.rs
+@@ -1536,8 +1536,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) ->
+         "narrow dark RTL switches to scrolling without losing focus or labels",
+     );
+     focused(&tab, OVERVIEW).await?;
+-    // The Web projection contains the tabs inside the scroll viewport.
+-    // Check each selected tab when its target has been revealed.
++    // Check the revealed tabs and active panel links before using the clipped proxies.
+     fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
+     fitted_active_panel(&tab, UNREAD, "尚未閱讀").await?;
+     let compact = fitted_label_geometry(&tab).await?;
+@@ -1547,6 +1546,90 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) ->
+     tab.press("Enter").await?;
+     select_state(&tab, HISTORY, 1).await?;
+     fitted_active_panel(&tab, HISTORY, "搜尋歷史記錄").await?;
++    // This is the original accessibility proxy, while the tab is still
++    // outside the strip. Its panel relation must exist before reveal.
++    let tree = ax_tree(&tab).await?;
++    ax(&tree, "tab", "總覽")?;
++    let disabled_ax = ax(&tree, "tab", "鎖定")?;
++    check_eq!(
++        ax_property(disabled_ax, "disabled"),
++        Some(&json!(true)),
++        "disabled tab remains exposed"
++    );
++    let disabled_proxy = tab.eval(&format!(
++        "(() => {{ const t = {}; return {{disabled:t?.getAttribute('aria-disabled'), tabindex:t?.getAttribute('tabindex'), action:t?.getAttribute('data-surface-action')}}; }})()",
++        projected(LOCK)
++    )).await?;
++    check_eq!(
++        disabled_proxy["disabled"],
++        "true",
++        "disabled proxy is marked disabled"
++    );
++    check!(
++        disabled_proxy["tabindex"].is_null() && disabled_proxy["action"].is_null(),
++        "disabled proxy offers no focus or press"
++    );
++    let offscreen_relation = tab.eval(&format!(
++        "(() => {{ const t = {}; const p = document.getElementById(t?.getAttribute('aria-controls')); return {{role:t?.getAttribute('role'), id:t?.id, panel:p?.id, reverse:p?.getAttribute('aria-labelledby')}}; }})()",
++        projected(OVERVIEW)
++    )).await?;
++    check_eq!(
++        offscreen_relation["role"],
++        "tab",
++        "clipped proxy keeps tab role"
++    );
++    check!(
++        offscreen_relation["id"]
++            .as_str()
++            .is_some_and(|id| !id.is_empty()),
++        "clipped proxy has ID"
++    );
++    check!(
++        offscreen_relation["panel"]
++            .as_str()
++            .is_some_and(|id| !id.is_empty()),
++        "clipped proxy has panel ID"
++    );
++    check_eq!(
++        offscreen_relation["reverse"],
++        offscreen_relation["id"],
++        "panel references original tab"
++    );
++    let clip_before = bounds(&tab, &part(PRIMARY, "scroll")).await?;
++    let overview_before = bounds(&tab, OVERVIEW).await?;
++    check!(
++        right(overview_before) <= clip_before[0] || overview_before[0] >= right(clip_before),
++        "overview is horizontally clipped before proxy focus"
++    );
++    focus_projected(&tab, OVERVIEW).await?;
++    select_state(&tab, HISTORY, 1).await?;
++    let overview_after = bounds(&tab, OVERVIEW).await?;
++    check!(
++        overview_after[0] >= clip_before[0] - 1.
++            && right(overview_after) <= right(clip_before) + 1.,
++        "proxy focus reveals overview"
++    );
++    focus_projected(&tab, HISTORY).await?;
++    let overview_again = bounds(&tab, OVERVIEW).await?;
++    check!(
++        right(overview_again) <= clip_before[0] || overview_again[0] >= right(clip_before),
++        "overview clipped again before proxy press"
++    );
++    tab.eval(&format!("{}.click()", projected(OVERVIEW)))
++        .await?;
++    select_state(&tab, OVERVIEW, 2).await?;
++    focused(&tab, OVERVIEW).await?;
++    let overview_selected = bounds(&tab, OVERVIEW).await?;
++    check!(
++        overview_selected[0] >= clip_before[0] - 1.
++            && right(overview_selected) <= right(clip_before) + 1.,
++        "proxy press reveals the selected overview tab"
++    );
++    fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
++    focus_projected(&tab, HISTORY).await?;
++    tab.press("Enter").await?;
++    select_state(&tab, HISTORY, 3).await?;
++    panel_links(&tab, [HISTORY, UNREAD]).await?;
+     let clip = bounds(&tab, &part(PRIMARY, "scroll")).await?;
+     let revealed = bounds(&tab, HISTORY).await?;
+     check!(
+@@ -1564,7 +1647,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) ->
+         Some(&json!(false)),
+         "Home reveals the named first tab without a selection request"
+     );
+-    select_state(&tab, HISTORY, 1).await?;
++    select_state(&tab, HISTORY, 3).await?;
+     tab.press("End").await?;
+     focused(&tab, HISTORY).await?;
+     fitted_active_panel(&tab, HISTORY, "搜尋歷史記錄").await?;
+@@ -1574,7 +1657,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) ->
+         "s.tabs_demo.fitting.every(row => !row.scrollable && !row.icon_only)",
+     )
+     .await?;
+-    select_state(&tab, HISTORY, 1).await?;
++    let final_state = select_state(&tab, HISTORY, 3).await?;
+     focused(&tab, HISTORY).await?;
+     panel_links(&tab, [HISTORY, UNREAD]).await?;
+     let errors = tab.errors();
+@@ -1583,7 +1666,13 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) ->
+         "browser-material-tab-label-fitting.json",
+         &json!({
+             "browser":chrome.version,"steps":LABEL_FITTING_STEPS,"wide":wide,"compact":compact,
+-            "wide_picture":wide_picture,"compact_picture":compact_picture,"errors":errors,
++            "wide_picture":wide_picture,"compact_picture":compact_picture,"offscreen_relation":offscreen_relation,"errors":errors,
++            "offscreen_navigation": {
++                "viewport": clip_before, "before_focus": overview_before, "after_focus": overview_after,
++                "before_press": overview_again, "after_press": overview_selected,
++                "disabled_proxy": disabled_proxy,
++                "final_selected": final_state["selected"][0], "final_requests": final_state["requests"][0],
++            },
+         }),
+     )
+ }

@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/build-r7/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/build-r7",
+  "build_sha256": "6990ed58d1129c84f3478e843d61922654d77341a508077b868a8c1717c5fe53",
+  "runner": "/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/build-r7/stock/debug/surface-e2e",
+  "runner_sha256": "981ccaa8538de07c552581df5553dd48d668e6f14a1e6fb006b8de4ff12a367b",
+  "source": "/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/surface",
+  "source_commit": "2937b0030d191330b88fbbf44952d74244e53193",
+  "source_files": 726,
+  "source_manifest": "/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/source-q105-r7.sha256",
+  "source_sha256": "1d4f52a28e1f08dcc373f84d6892af9622beb3ae449eef6b8e9886d978271dfc",
+  "source_tree": "4bc1dc327af4b8e3a6e7d124f519ec08586c0b23",
+  "web_root": "/private/tmp/surface-md3-v01105-tabs-ax.qvfAVUPb/build-r7/stock/web/release"
+}
