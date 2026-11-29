@@ -1,0 +1,10 @@
+{
+  "source": {
+    "commit": "6dfc6c898b1badd9e9e278fa5a1e2d6f3a0f0c82",
+    "tree": "a70afa7c4d1564feec5d6f73ef51ee6c76b06abd",
+    "files": 723,
+    "base_commit": "04503d5a7a2ff4e7fb23ad50f5ae079c08db37ba",
+    "base_tree": "52661e9c676066aebfa6bba29fdab1083c4427ce"
+  },
+  "stock_run": "/private/tmp/surface-md3-v01100-radio-browser.ySwJ7k1v/run-r2"
+}

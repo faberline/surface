@@ -1,0 +1,10 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v01100-radio.oMwk9TvK/build-r2/native/SHA256SUMS",
+  "binary_sha256": "a8414b99cd4bb01905eb6868208319d37cae561a2ffa07c73c733a4aa1fc6d37",
+  "source": "/private/tmp/surface-md3-v01100-radio.oMwk9TvK/surface",
+  "source_commit": "6dfc6c898b1badd9e9e278fa5a1e2d6f3a0f0c82",
+  "source_files": 723,
+  "source_manifest": "/private/tmp/surface-md3-v01100-radio.oMwk9TvK/source-q100-r2.sha256",
+  "source_sha256": "31b325417a7eda114898655333a846a1ae2332ef4252347db5aa07b3cff870cd",
+  "source_tree": "a70afa7c4d1564feec5d6f73ef51ee6c76b06abd"
+}
