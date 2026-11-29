@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0199-tab-labels.UbDVqihF/build-r5/native/SHA256SUMS",
+  "binary_sha256": "66aa8eab597ac213e0bae1c3aa42aa2abb80098b8ab40324e8a1f34698ee81f5",
+  "source": "/private/tmp/surface-md3-v0199-tab-labels.UbDVqihF/surface",
+  "source_commit": "04503d5a7a2ff4e7fb23ad50f5ae079c08db37ba",
+  "source_files": 723,
+  "source_tree": "52661e9c676066aebfa6bba29fdab1083c4427ce"
+}

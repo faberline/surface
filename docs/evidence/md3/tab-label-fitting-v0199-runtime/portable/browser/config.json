@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0199-tab-labels.UbDVqihF/build-r5/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0199-tab-labels.UbDVqihF/build-r5",
+  "build_sha256": "8018288e31a0aea551b55c4d09331663033bcc206b64cad879244ea07fb69038",
+  "runner": "/private/tmp/surface-md3-v0199-tab-labels.UbDVqihF/build-r5/stock/debug/surface-e2e",
+  "runner_sha256": "08e598ce9d2e9f623650809c5f9fb3e414fbdcd1fc1265f29eb64322845c75fa",
+  "source": "/private/tmp/surface-md3-v0199-tab-labels.UbDVqihF/surface",
+  "source_commit": "04503d5a7a2ff4e7fb23ad50f5ae079c08db37ba",
+  "source_files": 723,
+  "source_manifest": "/private/tmp/surface-md3-v0199-tab-labels.UbDVqihF/source-q99-r5.sha256",
+  "source_sha256": "ffbc32ed2670b2a41b9f24cd2a314aba51c98756b5dec9044a104bc0bc98ca7c",
+  "source_tree": "52661e9c676066aebfa6bba29fdab1083c4427ce",
+  "web_root": "/private/tmp/surface-md3-v0199-tab-labels.UbDVqihF/build-r5/stock/web/release"
+}

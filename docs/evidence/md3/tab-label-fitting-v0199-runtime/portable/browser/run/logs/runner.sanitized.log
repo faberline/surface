@@ -1,0 +1,7 @@
+case material ...
+browser: Chrome/158.0.8127.37 ([BROWSER_RUN]/guards/chrome)
+  [M415] wide fixed tabs retain full labels at 200% text
+  [M416] narrow dark RTL switches to scrolling without losing focus or labels
+case material ... ok (2 steps, 279 checks, 3.6s)
+
+e2e result: 1 passed; 0 failed; 279 checks; artifacts in [BROWSER_RUN]/artifacts

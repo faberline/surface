@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "source": {
+    "source_commit": "04503d5a7a2ff4e7fb23ad50f5ae079c08db37ba",
+    "source_tree": "52661e9c676066aebfa6bba29fdab1083c4427ce",
+    "source_sha256": "ffbc32ed2670b2a41b9f24cd2a314aba51c98756b5dec9044a104bc0bc98ca7c",
+    "stock_manifest_sha256": "8018288e31a0aea551b55c4d09331663033bcc206b64cad879244ea07fb69038",
+    "web_root": "/private/tmp/surface-md3-v0199-tab-labels.UbDVqihF/build-r5/stock/web/release",
+    "verifier_kit": "/private/tmp/surface-md3-v0183-browser-stock.96NPmqar",
+    "verifier_files": {
+      "evidence_common.py": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+      "observe-focused-original.py": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+      "verify_tab_label_fitting.py": "dde2ded984055a43b0df29cc04e0329b7a902b0f7bb4b11625f50d08565a1db5"
+    },
+    "runner_sha256": "f2cb26ad77dc5599e983e24a522c9fa5df9bcc28eebc4ddf3a4e3be3ae8a86b8"
+  },
+  "steps": [
+    "M415",
+    "M416"
+  ],
+  "checks": 279,
+  "browser": "Chrome/158.0.8127.37",
+  "tab_label_fitting": {
+    "report_sha256": "43108807c992a70b509be9beb32db717b67449a617d77f4d608c59f372b87cdb",
+    "frames": {
+      "wide": {
+        "sha256": "9eefe03efafed4d1d3dcc66fafa7dd089a1ecae88bfeaa2cd66985ce089e6556",
+        "selected": "tabs-demo-overview",
+        "selected_pixels": 1655,
+        "max_label_height": 80.0
+      },
+      "compact": {
+        "sha256": "878a18c744a8ed45ec02816cef1ebdb9c7b70c92c978e59b93160b64a97d46d8",
+        "selected": "tabs-demo-history",
+        "selected_pixels": 4673,
+        "max_label_height": 40.0
+      }
+    }
+  },
+  "headless_window": {
+    "chrome_samples": 25,
+    "visible_owned_windows": [],
+    "remaining_observed_processes": []
+  },
+  "pilot_runner_sha256": "f1f2c5de103393b48ce65c74f07559d6b7ec3884eb71c67007d2e1c872bbd719",
+  "e2e_binary_sha256": "f2cb26ad77dc5599e983e24a522c9fa5df9bcc28eebc4ddf3a4e3be3ae8a86b8",
+  "pilot_patch_sha256": "069455f72f9bc91ed1c688ee0fbfa95589d0fad5a6a3121557ecfe56f390eca8",
+  "report_sha256": "43108807c992a70b509be9beb32db717b67449a617d77f4d608c59f372b87cdb"
+}

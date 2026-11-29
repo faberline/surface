@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "receipt": "[BROWSER_RUN]/pilot-receipt.json",
+  "steps": [
+    "M415",
+    "M416"
+  ],
+  "checks": 279,
+  "tab_label_fitting": {
+    "report_sha256": "43108807c992a70b509be9beb32db717b67449a617d77f4d608c59f372b87cdb",
+    "frames": {
+      "wide": {
+        "sha256": "9eefe03efafed4d1d3dcc66fafa7dd089a1ecae88bfeaa2cd66985ce089e6556",
+        "selected": "tabs-demo-overview",
+        "selected_pixels": 1655,
+        "max_label_height": 80.0
+      },
+      "compact": {
+        "sha256": "878a18c744a8ed45ec02816cef1ebdb9c7b70c92c978e59b93160b64a97d46d8",
+        "selected": "tabs-demo-history",
+        "selected_pixels": 4673,
+        "max_label_height": 40.0
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "status": "PENDING_INDEPENDENT_REVIEW",
+  "candidate_source": {
+    "commit": "04503d5a7a2ff4e7fb23ad50f5ae079c08db37ba",
+    "tree": "52661e9c676066aebfa6bba29fdab1083c4427ce"
+  },
+  "q98_base": {
+    "commit": "b662e348878545ca15a3d3f89b6a17cb9ed2d6e0",
+    "tree": "c4def34510d17dc06720d7a1c13a3f17daa88ec7"
+  },
+  "prior_evidence_reference": {
+    "package_path": "source/prior-q98-evidence-reference",
+    "path": "/private/tmp/surface-md3-v0198-evidence-preview/local-proof-pins.txt",
+    "sha256": "1e79dd09ec64a5d59c2fc0d455feb4cc3cb5af9011e97ca121d7f5c7f282b70f"
+  },
+  "original_failure_record": {
+    "package_path": "browser/failure/original-failure-record",
+    "sha256": "59c7fd37c10248ec99485f148c9991830355a8f2894a0c054d189a4755dff670",
+    "source_path": "/private/tmp/surface-md3-v0199-tab-labels-browser.Dxl5kTFz/run.PtbvW7zV/runner.log"
+  },
+  "evidence_scope": "q99 Tab label fitting with full M1-M416 stock Browser suite",
+  "coverage_decision": "NOT_MADE",
+  "completion_claim": false,
+  "ledger_update_included": false,
+  "review_note": "A supplied original failure record is preserved."
+}

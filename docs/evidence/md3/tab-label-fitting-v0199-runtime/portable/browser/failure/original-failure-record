@@ -1,0 +1,9 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-v0199-tab-labels-browser.Dxl5kTFz/run.PtbvW7zV/guards/chrome)
+  [M415] wide fixed tabs retain full labels at 200% text
+  [M416] narrow dark RTL switches to scrolling without losing focus or labels
+case material ... FAILED after 2.8s: Chrome AX lacks tab named 總覽
+  last step: M416
+
+e2e result: 0 passed; 1 failed; 194 checks; artifacts in /private/tmp/surface-md3-v0199-tab-labels-browser.Dxl5kTFz/run.PtbvW7zV/artifacts
+no case passed

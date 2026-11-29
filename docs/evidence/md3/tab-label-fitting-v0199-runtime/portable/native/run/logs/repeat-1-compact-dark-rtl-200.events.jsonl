@@ -1,0 +1,11 @@
+{"event": "tab-focus", "target": "tabs-demo-fitting-show", "trace": ["theme", "section-0", "check", "enabled", "radio-0", "segment-0", "volume", "scroll-field-demo-show", "scroll-choice-demo-show", "scroll-loop-numeric-show", "scroll-loop-choice-show", "scroll-pair-demo-show", "scroll-popup-demo-show", "scroll-modal-demo-show", "switch-demo-show", "checkbox-demo-show", "radio-demo-show", "tabs-demo-show", "tabs-demo-badges-show", "chip-demo-show", "icon-button-demo-show", "slider-demo-show", "slider-forms-demo-show", "range-slider-demo-show", "vertical-centered-slider-demo-show", "slider-inset-demo-show", "button-demo-show", "segmented-demo-show", "outlined-text-field-demo-show", "filled-text-field-demo-show", "text-field-adornments-demo-show", "text-field-counter-demo-show", "multiline-text-field-demo-show", "text-field-placeholder-demo-show", "tabs-demo-swipe-show", "tabs-demo-icons-show", "tabs-demo-fitting-show"]}
+{"event": "enter", "focus_after": "tabs-demo-back", "target": "tabs-demo-fitting-show"}
+{"event": "tab-focus", "target": "tabs-demo-theme", "trace": ["tabs-demo-theme"]}
+{"event": "enter", "focus_after": "tabs-demo-theme", "target": "tabs-demo-theme"}
+{"event": "tab-focus", "target": "tabs-demo-rtl", "trace": ["tabs-demo-rtl"]}
+{"event": "enter", "focus_after": "tabs-demo-rtl", "target": "tabs-demo-rtl"}
+{"event": "tab-focus", "target": "tabs-demo-large", "trace": ["tabs-demo-large"]}
+{"event": "enter", "focus_after": "tabs-demo-large", "target": "tabs-demo-large"}
+{"event": "tab-focus", "target": "tabs-demo-overview", "trace": ["tabs-demo-automatic", "tabs-demo-overview"]}
+{"event": "end", "target": "tabs-demo-overview"}
+{"event": "enter", "target": "tabs-demo-history"}

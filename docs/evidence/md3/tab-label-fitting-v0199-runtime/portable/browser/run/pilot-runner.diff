@@ -1,0 +1,28 @@
+diff --git a/e2e/src/main.rs b/e2e/src/main.rs
+index 4710aa28b9503de74243664e1d74980166247ab6..6325b6516ae93546bb76c780dd8305b4920a8c20 100644
+--- a/e2e/src/main.rs
++++ b/e2e/src/main.rs
+@@ -192,6 +192,9 @@ fn expected_steps(suite: &str) -> &'static [&'static str] {
+     match suite {
+         "smoke" => smoke::STEPS,
+         "ime" => ime::STEPS,
++        "material" if std::env::var_os("SURFACE_TAB_LABEL_FITTING_PILOT").is_some() => {
++            &["M415", "M416"]
++        }
+         "material" => material::STEPS,
+         "bridge-native" => bridge::NATIVE_STEPS,
+         "bridge-native-compact" => bridge::NATIVE_OVERFLOW_STEPS,
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index c8cbb3f0d9e5c550a4f8c4954b3b6b5c7dd6353b..e4125654234c120b061cc88c1391733f735ff305 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -260,6 +260,9 @@ async fn focus(tab: &Tab, id: &str, host: &str) -> Result<()> {
+ 
+ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     let (_server, url) = env.serve("material-gallery")?;
++    if std::env::var_os("SURFACE_TAB_LABEL_FITTING_PILOT").is_some() {
++        return material_tabs::run_label_fitting(env, chrome, &url).await;
++    }
+     let tab = chrome.page(1100, 1100, 2.0).await?;
+     tab.goto(&url).await?;
+     let result = journey(env, chrome, &tab).await;
