@@ -1,0 +1,17 @@
+usage: browser.py [-h] --config CONFIG --config-sha256 CONFIG_SHA256
+                  [--chrome CHROME] [--out OUT] [--timeout TIMEOUT]
+                  (--check-inputs | --run | --verify)
+
+Run and verify q90 Badge acknowledgement motion with the inherited Material
+checks.
+
+options:
+  -h, --help            show this help message and exit
+  --config CONFIG
+  --config-sha256 CONFIG_SHA256
+  --chrome CHROME
+  --out OUT
+  --timeout TIMEOUT
+  --check-inputs
+  --run
+  --verify
