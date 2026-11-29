@@ -1,0 +1,17 @@
+{
+  "pr_number": 262,
+  "branch": "codex/md3-checkbox-v0186",
+  "event": "push",
+  "run_id": 46235387509,
+  "run_attempt": 1,
+  "build_job_id": 141260151741,
+  "browser_job_id": 141260151976,
+  "head": "2886285c995ae779c845036669a1dfcb375029e9",
+  "base": "ea11da53f14ab6dcd93a412026879e1b9458e124",
+  "push_parent": "7ac2ecae6b1f08552c4ba05c0834764e11ff4a45",
+  "checkout": "2886285c995ae779c845036669a1dfcb375029e9",
+  "checkout_tree": "cc901f3106452523f57e8d3819b5983946b4f72b",
+  "source_tree": "cc901f3106452523f57e8d3819b5983946b4f72b",
+  "source_files": 718,
+  "source_manifest_sha256": "272154df159b60e030dc78e322024b66e7bcdfbebd7276d2852209c3cdf74c65"
+}

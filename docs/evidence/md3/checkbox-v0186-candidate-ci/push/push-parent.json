@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T03:37:03Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "committer": {
+    "date": "2026-11-29T05:38:32Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/7ac2ecae6b1f08552c4ba05c0834764e11ff4a45",
+  "message": "feat(material): add forced colors for checkboxes",
+  "node_id": "C_kwDOVhkn5doAKDdhYzJlY2FlNmIxZjA4NTUyYzRiYTA1YzA4MzQ3NjRlMTFmZjRhNDU",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/ea11da53f14ab6dcd93a412026879e1b9458e124",
+      "sha": "ea11da53f14ab6dcd93a412026879e1b9458e124",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/ea11da53f14ab6dcd93a412026879e1b9458e124"
+    }
+  ],
+  "sha": "7ac2ecae6b1f08552c4ba05c0834764e11ff4a45",
+  "tree": {
+    "sha": "6fbe6093860de808e1b3b34cf48ed015d8010a7e",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/6fbe6093860de808e1b3b34cf48ed015d8010a7e"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/7ac2ecae6b1f08552c4ba05c0834764e11ff4a45",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}

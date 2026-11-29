@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T04:26:32Z",
+    "email": "surface-dev@users.noreply.github.com",
+    "name": "Surface Development"
+  },
+  "committer": {
+    "date": "2026-11-29T05:38:32Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/2886285c995ae779c845036669a1dfcb375029e9",
+  "message": "feat(material): demonstrate all Checkbox error states",
+  "node_id": "C_kwDOVhkn5doAKDI4ODYyODVjOTk1YWU3NzljODQ1MDM2NjY5YTFkZmNiMzc1MDI5ZTk",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/7ac2ecae6b1f08552c4ba05c0834764e11ff4a45",
+      "sha": "7ac2ecae6b1f08552c4ba05c0834764e11ff4a45",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/7ac2ecae6b1f08552c4ba05c0834764e11ff4a45"
+    }
+  ],
+  "sha": "2886285c995ae779c845036669a1dfcb375029e9",
+  "tree": {
+    "sha": "cc901f3106452523f57e8d3819b5983946b4f72b",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/cc901f3106452523f57e8d3819b5983946b4f72b"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/2886285c995ae779c845036669a1dfcb375029e9",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}
