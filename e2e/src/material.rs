@@ -203,6 +203,7 @@ pub const STEPS: &[&str] = &[
     "M359", "M360", "M361", "M362", "M363", "M364", "M365", "M366", "M367", "M368", "M369", "M370",
     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+    "M395", "M396",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -358,7 +359,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_adaptive_navigation_badges::run(env, chrome, &url).await?;
     material_radio::run_forced_colors(env, chrome, &url).await?;
     material_snackbar::run_motion(env, chrome, &url).await?;
-    material_checkbox::run_forced_colors(env, chrome, &url).await
+    material_checkbox::run_forced_colors(env, chrome, &url).await?;
+    material_checkbox::run_error_variants(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -641,6 +643,7 @@ mod tests {
                 super::material_radio::CONTRAST_STEPS.as_slice(),
                 super::material_snackbar::MOTION_STEPS.as_slice(),
                 super::material_checkbox::CONTRAST_STEPS.as_slice(),
+                super::material_checkbox::ERROR_VARIANT_STEPS.as_slice(),
             ]
             .concat()
         ));

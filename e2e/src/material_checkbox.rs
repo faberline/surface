@@ -845,3 +845,104 @@ pub(super) async fn run_forced_colors(env: &Env, chrome: &Chrome, url: &str) -> 
     }
     Ok(())
 }
+
+pub(super) const ERROR_VARIANT_STEPS: [&str; 2] = ["M395", "M396"];
+
+async fn error_variant_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Result<Value> {
+    let ids = [
+        "checkbox-error-unchecked",
+        "checkbox-error-checked",
+        "checkbox-error-mixed",
+    ];
+    let names = ["未選取錯誤", "已選取錯誤", "部分選取錯誤"];
+    let hints = [
+        "請確認未選取項目。",
+        "請確認已選取項目。",
+        "請確認部分選取項目。",
+    ];
+    let values = ["false", "true", "mixed"];
+    let palette = state(tab).await?["checkbox_demo"]["palette"].clone();
+    let error = token(&palette, "error")?;
+    let on_error = token(&palette, "on_error")?;
+    let raster = capture(env, tab, &format!("errors-{profile}")).await?;
+    let canvas = tab.canvas_box().await?;
+    let dpr = tab.eval("devicePixelRatio").await?;
+    let tree = ax_tree(tab).await?;
+    let mut rows = Vec::new();
+    for index in 0..3 {
+        let layout = geometry(tab, ids[index], rtl).await?;
+        let node = ax(&tree, "checkbox", names[index])?;
+        check_eq!(
+            ax_property(node, "checked"),
+            Some(&json!(values[index])),
+            "error checkbox value"
+        );
+        check!(
+            matches!(ax_property(node, "invalid"), Some(v) if v == &json!(true) || v == &json!("true")),
+            "error is exposed"
+        );
+        check_eq!(
+            node["description"]["value"],
+            hints[index],
+            "linked explanation"
+        );
+        let colors = raster.colors(layout.art)?;
+        let fill = colors.get(&error).copied().unwrap_or_default();
+        let mark = colors.get(&on_error).copied().unwrap_or_default();
+        check!(fill > 20, "Error paint is present");
+        if index > 0 {
+            check!(mark > 5, "On Error check or dash is present");
+        } else {
+            let (x, _) = center(layout.art);
+            let y = layout.art[1];
+            check_eq!(raster.sample(x, y + 0.5)?, error, "outer Error stroke");
+            check_eq!(raster.sample(x, y + 1.5)?, error, "inner Error stroke");
+            check!(raster.sample(x, y + 2.5)? != error, "two dp Error stroke");
+        }
+        rows.push(json!({"id":ids[index],"layout":layout,"node":node,"error_pixels":fill,"on_error_pixels":mark}));
+    }
+    focus_projected(tab, ids[0]).await?;
+    tab.press("Space").await?;
+    until(tab, "s.checkbox_demo.error_values[0] === 'checked'").await?;
+    focused(tab, ids[0]).await?;
+    Ok(
+        json!({"profile":profile,"rows":rows,"error":error,"on_error":on_error,
+        "canvas":canvas,"dpr":dpr,
+        "capture":format!("material-checkbox-errors-{profile}.png"),"after_space":state(tab).await?["checkbox_demo"]["error_values"]}),
+    )
+}
+
+pub(super) async fn run_error_variants(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 1844, 2.).await?;
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}),
+    )
+    .await?;
+    route(&tab, url).await?;
+    activate(&tab, "checkbox-demo-errors-show").await?;
+    until(&tab, "s.checkbox_demo.errors_visible").await?;
+    step(
+        ERROR_VARIANT_STEPS[0],
+        "all checkbox error states expose labels and paint in light mode",
+    );
+    let light = error_variant_profile(env, &tab, "wide-light", false).await?;
+    activate(&tab, "checkbox-demo-errors-show").await?;
+    activate(&tab, "checkbox-demo-errors-show").await?;
+    activate(&tab, THEME).await?;
+    activate(&tab, RTL).await?;
+    activate(&tab, LARGE).await?;
+    resize(&tab, 320, 960).await?;
+    until(
+        &tab,
+        "s.dark && s.checkbox_demo.rtl && s.checkbox_demo.text_scale === 2",
+    )
+    .await?;
+    step(
+        ERROR_VARIANT_STEPS[1],
+        "checkbox error states remain visible in compact dark RTL at 200 percent",
+    );
+    let dark = error_variant_profile(env, &tab, "compact-dark-rtl-200", true).await?;
+    check!(tab.errors().is_empty(), "checkbox error page has no errors");
+    env.write_json("browser-material-checkbox-error-variants.json", &json!({"browser":chrome.version,"steps":ERROR_VARIANT_STEPS,"light":light,"dark":dark,"errors":tab.errors()}))
+}
