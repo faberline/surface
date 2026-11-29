@@ -4,6 +4,7 @@
 //! overlaps use the BadgedBox placement at the same revision.
 //! <https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Badge.kt>
 use std::borrow::Cow;
+use unicode_segmentation::UnicodeSegmentation;
 
 use crate::{shape, shape::LayoutDirection, typography, BadgeMotion, Theme};
 use surface::{
@@ -86,6 +87,23 @@ pub struct BadgedAnchorOptions {
 }
 
 impl<'a> BadgeContent<'a> {
+    /// Create a short badge label with at most four visible graphemes.
+    ///
+    /// The first line is trimmed before it is limited. A blank label becomes
+    /// a dot. This returns a borrowed prefix, so the input must stay alive for
+    /// as long as the badge. `Label` remains available for callers that need
+    /// the legacy, unrestricted label behavior.
+    pub fn localized_label(label: &'a str) -> Self {
+        let Some(line) = first_line(label) else {
+            return Self::Dot;
+        };
+        let end = line
+            .grapheme_indices(true)
+            .nth(4)
+            .map_or(line.len(), |(index, _)| index);
+        Self::Label(&line[..end])
+    }
+
     pub(crate) fn label(self) -> Option<Cow<'a, str>> {
         match self {
             Self::Hidden | Self::Dot => None,

@@ -166,6 +166,53 @@ fn larger_localized_badge_text_stays_inside_the_face() {
 }
 
 #[test]
+fn localized_label_limits_four_extended_graphemes_and_keeps_first_line() {
+    assert_eq!(
+        BadgeContent::localized_label("通知更新中\nmore"),
+        BadgeContent::Label("通知更新")
+    );
+    assert_eq!(
+        BadgeContent::localized_label("e\u{301}abcd"),
+        BadgeContent::Label("e\u{301}abc")
+    );
+    assert_eq!(
+        BadgeContent::localized_label("👨‍👩‍👧‍👦abcd"),
+        BadgeContent::Label("👨‍👩‍👧‍👦abc")
+    );
+    assert_eq!(
+        BadgeContent::localized_label("abcde"),
+        BadgeContent::Label("abcd")
+    );
+    assert_eq!(BadgeContent::localized_label(" \n\t"), BadgeContent::Dot);
+    assert_eq!(
+        BadgeContent::localized_label("999+"),
+        BadgeContent::Label("999+")
+    );
+}
+
+#[test]
+fn localized_label_applies_four_graphemes_but_keeps_the_full_owner_name() {
+    let mut fonts = TextSystem::default();
+    let mut app = runtime(BadgedAnchorOptions::default());
+    app.apply(Message::Change(
+        BadgeContent::localized_label("通知更新中"),
+        1.,
+    ))
+    .unwrap();
+    let display = app.render(280., 240., &mut fonts).unwrap();
+
+    assert!(display.ops.iter().any(|op| matches!(op,
+        PaintOp::StyledText { text, .. } if text == "通知更新"
+    )));
+    let frame = app.accessibility_frame().unwrap();
+    let inbox = app.dom().by_id("inbox").unwrap();
+    assert_eq!(
+        frame.node(inbox).unwrap().node.name(),
+        "收件匣，1234 封未讀訊息"
+    );
+}
+
+#[test]
 fn anchored_badge_is_decorative_and_keeps_the_same_anchor_focus_and_action() {
     let mut app = runtime(BadgedAnchorOptions::default());
     let mut fonts = TextSystem::default();

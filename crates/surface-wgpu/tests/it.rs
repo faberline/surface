@@ -1,6 +1,8 @@
 use surface::{Color, Corners, DisplayList, FontFamily, PaintOp, Rect, TextMeasurer, TextStyle};
 use surface_wgpu::{Renderer, TextSystem};
 
+#[path = "it/badge_midfade.rs"]
+mod badge_midfade;
 #[path = "it/basic_dialog_motion.rs"]
 mod basic_dialog_motion;
 #[path = "it/full_screen_dialog_motion.rs"]

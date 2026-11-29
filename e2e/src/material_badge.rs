@@ -765,3 +765,166 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     }
     result
 }
+
+pub(super) const SHORT_LABEL_STEPS: [&str; 2] = ["M407", "M408"];
+const SHORT_LABEL: &str = "本週新訊";
+const FULL_NOTICE: &str = "收件匣，本週新訊與提醒";
+
+async fn short_face(tab: &Tab) -> Result<Rect> {
+    let export = tab.eval_json("window.gallery.export_dom()").await?;
+    let dom = export["dom"]["nodes"].as_array().context("Badge DOM")?;
+    let matched: Vec<_> = dom
+        .iter()
+        .enumerate()
+        .filter(|(_, node)| node["text"] == SHORT_LABEL)
+        .collect();
+    check_eq!(
+        matched.len(),
+        1,
+        "the Badge paints exactly one four-character label"
+    );
+    check!(
+        dom.iter().all(|node| node["text"] != "本週新訊與提醒"),
+        "the full unread status is not authored as visible label text"
+    );
+    let index = matched.first().context("visible short Badge label")?.0;
+    let b = &export["layout"]["nodes"][index]["bounds"];
+    let [canvas_x, canvas_y, _, _] = tab.canvas_box().await?;
+    let num = |key: &str| b[key].as_f64().with_context(|| format!("badge {key}"));
+    Ok(Rect {
+        x: num("x")? + canvas_x,
+        y: num("y")? + canvas_y,
+        width: num("width")?,
+        height: num("height")?,
+    })
+}
+
+async fn short_label_paint(env: &Env, tab: &Tab, profile: &str) -> Result<Value> {
+    reveal(tab, PREVIEW).await?;
+    tab.settle().await?;
+    let owner = Rect::from_point(&point(tab, INBOX).await?);
+    let rect = short_face(tab).await?;
+    check!(
+        rect.width > 16. && rect.height >= 15.,
+        "the large Badge expands in width"
+    );
+    let (fill, ink) = colors(tab).await?;
+    let filename = format!("material-badge-short-label-{profile}.png");
+    let image = screenshot(env, tab, &filename).await?;
+    let fill_paint = image.scan(rect, fill, None);
+    let edge = rect.height / 2.;
+    let ink_probe = Rect {
+        x: rect.x + edge,
+        y: rect.y + 1.,
+        width: rect.width - 2. * edge,
+        height: rect.height - 2.,
+    };
+    check!(
+        ink_probe.width > 0. && ink_probe.height > 0.,
+        "the Badge has a text area"
+    );
+    let ink_paint = image.scan(ink_probe, ink, None);
+    let rtl = state(tab).await?["badges"]["rtl"] == true;
+    let midpoint = owner.x + owner.width / 2.;
+    check!(
+        if rtl {
+            rect.x < midpoint
+        } else {
+            rect.right() > midpoint
+        },
+        "the rendered label extends toward logical end"
+    );
+    check!(
+        fill_paint.pixels > 48,
+        "the four-character Badge background paints"
+    );
+    check!(
+        ink_paint.pixels > 12,
+        "the four-character Badge has visible text"
+    );
+    let tree = super::material_time_input::ax_tree(tab).await?;
+    super::material_time_input::ax(&tree, "button", FULL_NOTICE)?;
+    check!(
+        tree.iter()
+            .all(|node| node["ignored"] == true || node["name"]["value"] != SHORT_LABEL),
+        "only the owner exposes the status"
+    );
+    Ok(json!({
+        "file": filename,
+        "fill": fill,
+        "ink": ink,
+        "fill_pixels": fill_paint.pixels,
+        "ink_pixels": ink_paint.pixels,
+        "face": [rect.x, rect.y, rect.width, rect.height],
+        "ink_probe": [ink_probe.x, ink_probe.y, ink_probe.width, ink_probe.height],
+        "rtl": rtl,
+        "viewport": [tab.eval("innerWidth").await?, tab.eval("innerHeight").await?],
+        "device_pixel_ratio": tab.eval("devicePixelRatio").await?,
+        "owner": [owner.x, owner.y, owner.width, owner.height],
+        "accessible_name": FULL_NOTICE,
+        "label": SHORT_LABEL,
+    }))
+}
+
+pub(super) async fn run_short_labels(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 1444, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    step(
+        SHORT_LABEL_STEPS[0],
+        "four visible CJK characters preserve the full owner status",
+    );
+    visible_click(&tab, "section-3").await?;
+    until(&tab, "s.section === 3 && !s.dark").await?;
+    kind(&tab, "material-label").await?;
+    let light = short_label_paint(env, &tab, "light").await?;
+    super::material_time_input::focus_projected(&tab, INBOX).await?;
+    tab.press("Enter").await?;
+    ready(&tab, "badge.kind === 'hidden'").await?;
+    super::material_time_input::focused(&tab, INBOX).await?;
+    let tree = super::material_time_input::ax_tree(&tab).await?;
+    super::material_time_input::ax(&tree, "button", "收件匣")?;
+
+    step(
+        SHORT_LABEL_STEPS[1],
+        "compact dark RTL short Badge uses the actual forced Canvas color pair",
+    );
+    super::material_time_input::activate(&tab, "theme").await?;
+    until(&tab, "s.dark").await?;
+    kind(&tab, "material-label").await?;
+    visible_click(&tab, "badge-direction").await?;
+    visible_click(&tab, "badge-scale").await?;
+    ready(&tab, "badge.rtl && badge.text_scale === 2").await?;
+    super::material_time_input::resize(&tab, 320, 800).await?;
+    let compact = short_label_paint(env, &tab, "dark-rtl-200").await?;
+    super::material_web_contrast::media(&tab, true, false).await?;
+    let forced_state = super::material_web_contrast::contrast(&tab, "forced").await?;
+    let css = super::material_web_contrast::palette(&tab, &forced_state).await?;
+    let forced = short_label_paint(env, &tab, "forced-rtl-200").await?;
+    check_eq!(
+        forced["fill"],
+        json!(opaque_rgb(&css["pairs"]["canvas"]["foreground"])?),
+        "badge background uses system CanvasText"
+    );
+    check_eq!(
+        forced["ink"],
+        json!(opaque_rgb(&css["pairs"]["canvas"]["background"])?),
+        "badge text uses system Canvas"
+    );
+    super::material_web_contrast::media(&tab, false, false).await?;
+    super::material_web_contrast::contrast(&tab, "normal").await?;
+    let restored = short_label_paint(env, &tab, "restored-rtl-200").await?;
+    check_eq!(restored["fill"], compact["fill"], "restores authored fill");
+    check_eq!(restored["ink"], compact["ink"], "restores authored ink");
+    let errors = tab.errors();
+    check!(errors.is_empty(), "no page errors");
+    env.write_json(
+        "browser-material-badge-short-label.json",
+        &json!({
+            "browser": chrome.version, "steps": SHORT_LABEL_STEPS, "errors": errors,
+            "light": light, "compact": compact, "forced": forced, "restored": restored,
+            "owner_focus_restored": true, "system_canvas": css["pairs"]["canvas"],
+        }),
+    )?;
+    Ok(())
+}

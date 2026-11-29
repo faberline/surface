@@ -11,6 +11,7 @@ use crate::{rail_icons::Destination, Message};
 pub(crate) const SECTION: usize = 3;
 const INBOX: &str = "badge-inbox";
 const SCROLL_OWNER: &str = "badge-scroll-owner";
+const SHORT_LABEL_STATUS: &str = "本週新訊與提醒";
 
 #[derive(Clone, Copy, Default)]
 pub enum BadgeMode {
@@ -19,25 +20,29 @@ pub enum BadgeMode {
     Dot,
     Count,
     Label,
+    MaterialLabel,
+    MaterialLabelAcknowledged,
 }
 
 impl BadgeMode {
     #[cfg(target_arch = "wasm32")]
     fn key(self) -> &'static str {
         match self {
-            Self::Hidden => "hidden",
+            Self::Hidden | Self::MaterialLabelAcknowledged => "hidden",
             Self::Dot => "dot",
             Self::Count => "count",
             Self::Label => "label",
+            Self::MaterialLabel => "material-label",
         }
     }
 
     fn content(self, count: u32) -> BadgeContent<'static> {
         match self {
-            Self::Hidden => BadgeContent::Hidden,
+            Self::Hidden | Self::MaterialLabelAcknowledged => BadgeContent::Hidden,
             Self::Dot => BadgeContent::Dot,
             Self::Count => BadgeContent::Count(count),
             Self::Label => BadgeContent::Label("新"),
+            Self::MaterialLabel => BadgeContent::localized_label(SHORT_LABEL_STATUS),
         }
     }
 }
@@ -100,6 +105,9 @@ impl BadgeDemo {
                 self.count = self.count.saturating_add(1);
                 self.presses = self.presses.saturating_add(1);
                 self.selected = !self.selected;
+                if matches!(self.mode, BadgeMode::MaterialLabel) {
+                    self.mode = BadgeMode::MaterialLabelAcknowledged;
+                }
             }
             BadgeEvent::PressScrollOwner => {
                 self.scroll_presses = self.scroll_presses.saturating_add(1);
@@ -253,12 +261,37 @@ impl BadgeDemo {
 
     fn inbox(&self, theme: &Theme) -> View<Message> {
         let name = match self.mode {
-            BadgeMode::Hidden => "收件匣".to_owned(),
+            BadgeMode::Hidden | BadgeMode::MaterialLabelAcknowledged => "收件匣".to_owned(),
             BadgeMode::Dot | BadgeMode::Label => "收件匣，有新訊息".to_owned(),
             BadgeMode::Count => format!("收件匣，{} 則未讀", self.count),
+            BadgeMode::MaterialLabel => format!("收件匣，{SHORT_LABEL_STATUS}"),
         };
-        let button = theme
-            .icon_button(
+        let button = if matches!(
+            self.mode,
+            BadgeMode::MaterialLabel | BadgeMode::MaterialLabelAcknowledged
+        ) {
+            theme
+                .icon_button_with_options(
+                    IconButtonOptions {
+                        id: INBOX,
+                        name: &name,
+                        description: None,
+                        kind: IconButtonKind::Tonal,
+                        size: IconButtonSize::Small,
+                        width: IconButtonWidth::Default,
+                        shape: IconButtonShape::Round,
+                        disabled: false,
+                    },
+                    MaterialIcon::Toggle {
+                        checked: self.selected,
+                        off: Destination::Inbox.icon(),
+                        on: Destination::Inbox.icon(),
+                    },
+                    Message::Badge(BadgeEvent::PressInbox),
+                )
+                .expect("valid Badge short-label owner icon button")
+        } else {
+            theme.icon_button(
                 INBOX,
                 &name,
                 "信",
@@ -267,7 +300,8 @@ impl BadgeDemo {
                 false,
                 Message::Badge(BadgeEvent::PressInbox),
             )
-            .accessible_activation();
+        }
+        .accessible_activation();
         View::new(
             Node::new(Role::Group, "")
                 .id("badge-anchor-surface")
@@ -440,6 +474,11 @@ impl BadgeDemo {
                 self.inbox(theme),
                 self.navigation(theme),
                 self.scroll_fixture(theme),
+                change(
+                    "badge-show-material-label",
+                    "四字標籤",
+                    BadgeEvent::Show(BadgeMode::MaterialLabel),
+                ),
             ],
         )
     }
