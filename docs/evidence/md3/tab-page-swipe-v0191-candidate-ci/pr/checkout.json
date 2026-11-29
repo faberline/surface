@@ -1,0 +1,40 @@
+{
+  "author": {
+    "date": "2026-11-29T22:28:41Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T22:28:41Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/0b75ddcb1391b2ce80a79a8b90b79ab97d4814e0",
+  "message": "Merge a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9 into 499dd3979b2bf0a715bc04a290c626f85a9634c0",
+  "node_id": "C_kwDOVhkn5doAKDBiNzVkZGNiMTM5MWIyY2U4MGE3OWE4YjkwYjc5YWI5N2Q0ODE0ZTA",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/499dd3979b2bf0a715bc04a290c626f85a9634c0",
+      "sha": "499dd3979b2bf0a715bc04a290c626f85a9634c0",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/499dd3979b2bf0a715bc04a290c626f85a9634c0"
+    },
+    {
+      "html_url": "https://github.com/faberline/surface/commit/a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9",
+      "sha": "a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9"
+    }
+  ],
+  "sha": "0b75ddcb1391b2ce80a79a8b90b79ab97d4814e0",
+  "tree": {
+    "sha": "dea43b705fb118653a7341e104104cfc5536095f",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/dea43b705fb118653a7341e104104cfc5536095f"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/0b75ddcb1391b2ce80a79a8b90b79ab97d4814e0",
+  "verification": {
+    "payload": "tree dea43b705fb118653a7341e104104cfc5536095f\nparent 499dd3979b2bf0a715bc04a290c626f85a9634c0\nparent a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795991321 +0000\ncommitter GitHub <noreply@github.com> 1795991321 +0000\n\nMerge a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9 into 499dd3979b2bf0a715bc04a290c626f85a9634c0\n",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDKcZCRC1aQ7uu5UhlAAAqgMQAD+C1UfjxQ8jLPG+Y+9rkXo5\nUb8JPsuTCMUh6ZXedP1u0co7218qp7XIdoK2yAKMiS3BudDuNAygTNp1UTB9iE4c\nXFlib7Z1kvyrUMxZeZREmR5T3k3tRt5BwZaBuXrBkz6mWOYcG0CPBDZnxgmkwdpg\nFQygtGgL88n9Hpl+zmOZq2UDYg7Ak9xejSCtHVs+qy4u+9RH2/bWBIQzoomMfB0E\n6K/ab2G5IfZHg0Xl4cj32bjzOXQza6p4I6rYz/uRi1KM1utTQtD5kDjX7PLok2Qi\n39OU6VWyBkBU451+6OXZFQ9b7WXt9AwXEYRairP7c7UNA8qeR5IDRsAEucPKuIsq\nQxO4bCGNwn5Y/BnmarMJMo89ssaDtWZfTH18cjMC2gxzAw5VyeIWTD5Kk2+SwnNg\nFEIk4+B5n4+a+u/hoUaxIKN2Mw6vNF3RNQ/jRaXXpLctnct1FYaP8OOcCScieA1W\nx6Lw8HLsSo5iNsuTqZL+hXM1ZGdyocff677PKiLpVo6j8FS+phJZGPQa0vlOxFpK\nbwcOozEMkVcRc/5srsnItmA1kWlbMtmee8dp2/nm2FRjPQWaSOzp8hvvdkNs5XYY\n7DltFR05vAr7SKD4aPFTkwoA1Fj71QBiSXtGkkdTXbBovXVMK9C4hVvgkyGvXQa5\nI0pT4z4elKZ/Xj+mRON4\n=yQIS\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-29T22:28:41Z"
+  }
+}
