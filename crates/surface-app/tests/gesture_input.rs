@@ -15,6 +15,7 @@ struct App {
     wheel: Vec<ScrollInput>,
     remove_viewer_on_zoom: bool,
     unclipped: bool,
+    short_viewer: bool,
 }
 
 impl Application for App {
@@ -31,14 +32,20 @@ impl Application for App {
         let spacer = View::new(
             Node::new(Role::Group, "spacer").styled(Style::column().height(Length::Px(20.))),
         );
+        let viewer_height = if self.short_viewer { 25. } else { 200. };
         let viewer = (!self.remove_viewer_on_zoom || self.zoom.is_empty()).then(|| {
             View::new(
                 Node::new(Role::Group, "viewer")
                     .id("viewer")
-                    .styled(Style::column().height(Length::Px(200.))),
+                    .styled(Style::column().height(Length::Px(viewer_height))),
             )
             .on_magnify(|input| Some(Message::Zoom(input)))
             .on_scroll_input(|input| input.modifiers.meta.then_some(Message::Scroll(input)))
+        });
+        let tail = self.short_viewer.then(|| {
+            View::new(
+                Node::new(Role::Group, "tail").styled(Style::column().height(Length::Px(175.))),
+            )
         });
         let scroll = View::new(
             Node::new(Role::Group, "scroller").id("scroller").styled(
@@ -48,7 +55,7 @@ impl Application for App {
                     .clip(!self.unclipped),
             ),
         )
-        .children(viewer);
+        .children(viewer.into_iter().chain(tail));
         View::new(Node::new(Role::Window, "Test").styled(Style::column().padding(10.)))
             .children([spacer, scroll])
     }
@@ -207,4 +214,25 @@ fn wheel_handler_can_live_on_a_non_scrolling_media_slot() {
             ..command
         }],
     );
+}
+
+#[test]
+fn queued_plain_wheel_keeps_scrolling_after_declining_viewer_leaves_the_pointer() {
+    let mut runtime = runtime(App {
+        short_viewer: true,
+        ..App::default()
+    });
+    let scroll = ScrollInput {
+        position: (30., 45.),
+        delta: (0., 30.),
+        modifiers: Modifiers::default(),
+    };
+    assert!(runtime.dispatch_scroll_input(scroll).unwrap());
+    assert!(runtime.dispatch_scroll_input(scroll).unwrap());
+    render(&mut runtime);
+    assert_eq!(
+        runtime.scroll_metrics("scroller").unwrap().offset,
+        (0., 60.)
+    );
+    assert!(runtime.app().wheel.is_empty());
 }

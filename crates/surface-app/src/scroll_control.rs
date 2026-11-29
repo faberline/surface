@@ -133,7 +133,6 @@ struct WheelBurst {
     pending: Vec<WheelSample>,
 }
 
-#[derive(PartialEq, Eq)]
 struct WheelOwners {
     scroll: [Option<WheelOwner>; 3],
     gesture: Option<WheelOwner>,
@@ -240,13 +239,20 @@ impl<A: Application> Runtime<A> {
                 break;
             }
             self.layout_for_input(width, height, measurer)?;
-            let Some(route) = self
-                .wheel_route(sample.input.position)
-                .filter(|route| self.wheel_owners(*route) == burst.route)
-            else {
+            let Some(mut route) = self.wheel_route(sample.input.position) else {
                 self.computed = None;
                 break;
             };
+            let owners = self.wheel_owners(route);
+            let same_gesture = owners.gesture == burst.route.gesture;
+            if owners.scroll != burst.route.scroll || (!same_gesture && route.hit.is_none()) {
+                self.computed = None;
+                break;
+            }
+            if !same_gesture {
+                // Keep the verified scroll fallback without dispatching to a new handler.
+                route.gesture = None;
+            }
             self.dispatch_wheel_route(route, sample)?;
         }
         Ok(())
