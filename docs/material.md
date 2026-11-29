@@ -2344,6 +2344,17 @@ Give the rail and its destinations the same
 each button a localized name. The expanded layout uses the
 logical start for its icon. Let the page fill the remaining width.
 
+Use `Theme::wide_navigation_rail_item_with_badge` to show an app-owned
+badge on an icon in the collapsed or expanded rail. Provide the full
+localized status in the destination's accessible name. Keep the same
+destination ID when the app changes the mode or clears unread status.
+The badge stays decorative and uses the destination's hit target. In the
+expanded rail its trailing edge stays before the label.
+Collapsed destinations reserve space for larger text, including after the
+badge clears. Use `Theme::scrollable_wide_navigation_rail` when the rail
+has a limited height. Arrow navigation reveals the focused destination.
+Open **寬導覽徽章** in the Navigation Gallery to try both modes.
+
 For animation, keep a `WideNavigationRailMotion` in the app.
 Call `advance` from `Application::animation_frame` and return
 its `AnimationUpdate`. Pass `frame()` to

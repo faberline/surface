@@ -23,6 +23,23 @@ const LABEL_VERTICAL_OVERLAP: f32 = 14.;
 // Leave most of the 24 dp navigation artwork visible beneath the label.
 const NAVIGATION_LABEL_VERTICAL_OVERLAP: f32 = 4.;
 
+#[derive(Clone, Copy)]
+enum BadgePlacement {
+    Standalone,
+    Navigation,
+    BesideNavigationLabel { gap: f32 },
+}
+
+impl BadgePlacement {
+    fn label_overlap(self) -> (f32, f32) {
+        match self {
+            Self::Standalone => (LABEL_HORIZONTAL_OVERLAP, LABEL_VERTICAL_OVERLAP),
+            Self::Navigation => (LABEL_HORIZONTAL_OVERLAP, NAVIGATION_LABEL_VERTICAL_OVERLAP),
+            Self::BesideNavigationLabel { gap } => (gap, NAVIGATION_LABEL_VERTICAL_OVERLAP),
+        }
+    }
+}
+
 /// Content shown on a badged anchor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BadgeContent<'a> {
@@ -155,7 +172,7 @@ impl Theme {
         content: BadgeContent<'_>,
         options: BadgedAnchorOptions,
     ) -> View<M> {
-        self.anchored_badge(anchor, content, options, None, LABEL_VERTICAL_OVERLAP)
+        self.anchored_badge(anchor, content, options, None, BadgePlacement::Standalone)
     }
 
     /// Place a badge inside the visible clip at the top and logical end.
@@ -180,7 +197,7 @@ impl Theme {
             content,
             options,
             Some((owner_id, boundary)),
-            LABEL_VERTICAL_OVERLAP,
+            BadgePlacement::Standalone,
         )
     }
 
@@ -196,7 +213,29 @@ impl Theme {
             content,
             options,
             clearance,
-            NAVIGATION_LABEL_VERTICAL_OVERLAP,
+            BadgePlacement::Navigation,
+        )
+    }
+
+    pub(crate) fn wide_rail_badged_anchor<M>(
+        &self,
+        anchor: View<M>,
+        content: BadgeContent<'_>,
+        direction: LayoutDirection,
+        owner_id: &str,
+        icon_label_gap: f32,
+    ) -> View<M> {
+        self.anchored_badge(
+            anchor,
+            content,
+            BadgedAnchorOptions {
+                direction,
+                ..Default::default()
+            },
+            Some((owner_id, BadgeBoundary::Owner)),
+            BadgePlacement::BesideNavigationLabel {
+                gap: icon_label_gap,
+            },
         )
     }
 
@@ -206,7 +245,7 @@ impl Theme {
         content: BadgeContent<'_>,
         options: BadgedAnchorOptions,
         clearance: Option<(&str, BadgeBoundary)>,
-        label_vertical_overlap: f32,
+        placement: BadgePlacement,
     ) -> View<M> {
         let row = Node::new(Role::Group, "").styled(Style::row().align(Align::Start));
         let row = match options.direction {
@@ -220,8 +259,10 @@ impl Theme {
         }
 
         let label = content.label();
+        let beside_label =
+            label.is_some() && matches!(placement, BadgePlacement::BesideNavigationLabel { .. });
         let (horizontal, vertical) = if label.is_some() {
-            (LABEL_HORIZONTAL_OVERLAP, label_vertical_overlap)
+            placement.label_overlap()
         } else {
             (DOT_SIZE, DOT_SIZE)
         };
@@ -231,13 +272,23 @@ impl Theme {
             bottom: Length::Px(-(artwork_inset(options.top_inset) + vertical)),
             ..Default::default()
         };
+        // Beside a rail label, anchor the badge's trailing edge at the end of
+        // the icon-to-label gap. A wider badge grows toward the icon.
         let edge = match options.direction {
             LayoutDirection::LeftToRight => {
-                inset.left = horizontal;
+                if beside_label {
+                    inset.right = horizontal;
+                } else {
+                    inset.left = horizontal;
+                }
                 OverlayHorizontalEdge::Right
             }
             LayoutDirection::RightToLeft => {
-                inset.right = horizontal;
+                if beside_label {
+                    inset.left = horizontal;
+                } else {
+                    inset.right = horizontal;
+                }
                 OverlayHorizontalEdge::Left
             }
         };
