@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T19:08:44Z",
+    "email": "codex@users.noreply.github.com",
+    "name": "Codex"
+  },
+  "committer": {
+    "date": "2026-11-29T22:03:55Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9",
+  "message": "feat(material): add controlled tab page swipe",
+  "node_id": "C_kwDOVhkn5doAKGE5NTMxNDY4YWI2NWUwZDk1ZTJiOGE4ZmJmNzVhOTFjMzJhZjdjZjk",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/499dd3979b2bf0a715bc04a290c626f85a9634c0",
+      "sha": "499dd3979b2bf0a715bc04a290c626f85a9634c0",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/499dd3979b2bf0a715bc04a290c626f85a9634c0"
+    }
+  ],
+  "sha": "a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9",
+  "tree": {
+    "sha": "dea43b705fb118653a7341e104104cfc5536095f",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/dea43b705fb118653a7341e104104cfc5536095f"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/a9531468ab65e0d95e2b8a8fbf75a91c32af7cf9",
+  "verification": {
+    "payload": null,
+    "reason": "unsigned",
+    "signature": null,
+    "verified": false,
+    "verified_at": null
+  }
+}

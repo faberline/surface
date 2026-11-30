@@ -1,0 +1,35 @@
+{
+  "author": {
+    "date": "2026-11-29T23:50:02Z",
+    "email": "chris.cheng.c4@gmail.com",
+    "name": "chrischeng-c4"
+  },
+  "committer": {
+    "date": "2026-11-29T23:50:02Z",
+    "email": "noreply@github.com",
+    "name": "GitHub"
+  },
+  "html_url": "https://github.com/faberline/surface/commit/b5a454c87ae9823584d4c24b03c0f6e3f75595c0",
+  "message": "feat(material): add controlled tab page swipe (#274)\n\nCo-authored-by: Codex <codex@users.noreply.github.com>",
+  "node_id": "C_kwDOVhkn5doAKGI1YTQ1NGM4N2FlOTgyMzU4NGQ0YzI0YjAzYzBmNmUzZjc1NTk1YzA",
+  "parents": [
+    {
+      "html_url": "https://github.com/faberline/surface/commit/499dd3979b2bf0a715bc04a290c626f85a9634c0",
+      "sha": "499dd3979b2bf0a715bc04a290c626f85a9634c0",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/499dd3979b2bf0a715bc04a290c626f85a9634c0"
+    }
+  ],
+  "sha": "b5a454c87ae9823584d4c24b03c0f6e3f75595c0",
+  "tree": {
+    "sha": "dea43b705fb118653a7341e104104cfc5536095f",
+    "url": "https://api.github.com/repos/faberline/surface/git/trees/dea43b705fb118653a7341e104104cfc5536095f"
+  },
+  "url": "https://api.github.com/repos/faberline/surface/git/commits/b5a454c87ae9823584d4c24b03c0f6e3f75595c0",
+  "verification": {
+    "payload": "tree dea43b705fb118653a7341e104104cfc5536095f\nparent 499dd3979b2bf0a715bc04a290c626f85a9634c0\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1795996202 +0800\ncommitter GitHub <noreply@github.com> 1795996202 +0800\n\nfeat(material): add controlled tab page swipe (#274)\n\nCo-authored-by: Codex <codex@users.noreply.github.com>",
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDLoqCRC1aQ7uu5UhlAAAwvoQAADyi5ykZJ1HeN/F30FQZvad\nC1meq922fjd3ABwrgMUMZeAMkP0p3XMT0Tv5RJlbNI5ceAZJTQgGFX87z96hzdgn\n3ZGFpIjHyA+8BY1UAEeFFTMqinnfaBlObQsPKhgY5g3uHQNIN9laN2+sz1K1BHJ4\nmpV64QP/89Uw+WQcTogw41odHrRy0NqvhjN4rRey5sNmT3YNphcezHXXZ8X+JSWI\nh6w4KeUZXkSOlkEk7ImMTBUDX01L3aiTqLnoFd4IIlCLYHXrlhx7cgknanABAeMg\nSb1fiXtuHryNqzLMee2aFA7laAM/y3bflfa/hUuhuX9xJVBADZMlfA7PMTJaRazM\nqFwBuKan8+kNjHIIUIBQfOIkd4/TLLpnF8n3kwIzukhbumeM1C8oiGy+Z9ALFpO+\nOiXZXgZllbC7ue3oqpfzv2frNiq2bbN5LjO4hTMTPpk2Y+qFr4Gr2d/lUTRE1JBH\ncjNMsor2Zg2M8cB2/xHCntkvD+oOi2CwINYt8mzudgxlH+dsxv4muLXX/1pvJR0s\nKhmDhiuaFEo3Zf8cUvbaRgpI8Kj7F+Hu2X6e/k/AaIZvnnxY5J/C7ffXWYcPYcTT\nHoZUbhvet5k8cNnLxabcfGg1bbKkft+LauG4Fh+G7z8Lxa5i5XrCeZ77S6oxmeRr\nShzq+yqkdzcENQFQu94k\n=a6kM\n-----END PGP SIGNATURE-----\n",
+    "verified": true,
+    "verified_at": "2026-11-29T23:50:03Z"
+  }
+}
