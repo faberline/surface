@@ -40,7 +40,11 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "CAMetalLayer", "CATransaction", "objc2-core-foundation"] }
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
-objc2-av-foundation = { version = "0.3.2", default-features = false, features = ["std", "AVPlayer", "AVPlayerLayer", "objc2-quartz-core"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSOpenPanel", "NSPanel", "NSSavePanel", "block2"] }
+objc2-av-foundation = { version = "0.3.2", default-features = false, features = ["std", "AVPlayer", "AVPlayerItem", "AVPlayerLayer", "block2", "objc2-core-media", "objc2-quartz-core"] }
+objc2-core-media = { version = "0.3.2", default-features = false, features = ["std", "CMTime"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSDate", "NSObjCRuntime", "NSRunLoop", "NSTimer"] }
+surface-material.workspace = true
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.129"
