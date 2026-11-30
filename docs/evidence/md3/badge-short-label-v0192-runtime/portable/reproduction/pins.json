@@ -1,0 +1,12 @@
+{
+  "files": 730,
+  "head": "44defd0e44c6da6b0e5d28a44a9a5939d6edf0ff",
+  "manifest_sha256": "3ccefea132e5e46e7a760f69c805af1b310218275ec93e906f2af3473b117be8",
+  "note": "Controller must verify both release identities, main and tags externally. Historical receipts are not current evidence.",
+  "parent": "b5a454c87ae9823584d4c24b03c0f6e3f75595c0",
+  "parent_tree": "dea43b705fb118653a7341e104104cfc5536095f",
+  "q90": "499dd3979b2bf0a715bc04a290c626f85a9634c0",
+  "q90_tree": "152995458477230601b6cdd53b2f4751e284094a",
+  "source": "/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/surface",
+  "tree": "5de3ba361ef02f423905eefbeaa0320267490df6"
+}

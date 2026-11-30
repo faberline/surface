@@ -1,0 +1,750 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index bf27e349d2c4e6a31f94aaede939dae4e4cf5a25..63036bc02dd2a84c14b42ab61e4b96c602181e8e 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3866,7 +3866,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+ 
+ [[package]]
+ name = "surface"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3876,7 +3876,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-app"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "jet-bridge-protocol",
+  "serde",
+@@ -3889,7 +3889,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "base64 0.22.1",
+  "serde_json",
+@@ -3899,7 +3899,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-devtools-protocol"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -3907,7 +3907,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-e2e"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "anyhow",
+  "base64 0.22.1",
+@@ -3920,7 +3920,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "material-colors",
+  "surface",
+@@ -3931,7 +3931,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-material-gallery"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "console_error_panic_hook",
+  "serde_json",
+@@ -3944,7 +3944,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-platform"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "accesskit",
+  "accesskit_winit",
+@@ -3976,7 +3976,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-showcase"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "console_error_panic_hook",
+  "surface",
+@@ -3988,7 +3988,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "surface-wgpu"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "bytemuck",
+  "glyphon",
+@@ -4502,7 +4502,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
+ 
+ [[package]]
+ name = "ui-runtime"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "serde_json",
+  "surface",
+@@ -5478,7 +5478,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+ 
+ [[package]]
+ name = "xtask"
+-version = "0.1.91"
++version = "0.1.92"
+ dependencies = [
+  "anyhow",
+  "brotli",
+diff --git a/Cargo.toml b/Cargo.toml
+index 325ed1515b53ca72aa74cd56e565ecf8d2bd8986..86285d8c26db795952826d68a9eb03aa926eada3 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -5,7 +5,7 @@ exclude = ["third-party/accesskit-macos", "third-party/accesskit-winit"]
+ default-members = ["crates/surface", "crates/ui-runtime", "crates/surface-app", "crates/surface-material"]
+ 
+ [workspace.package]
+-version = "0.1.91"
++version = "0.1.92"
+ edition = "2021"
+ license = "MIT"
+ authors = ["Faberline contributors"]
+diff --git a/crates/surface-material/src/badge.rs b/crates/surface-material/src/badge.rs
+index 6303c3ab8234a7ddbe5fac046bf7f8e8d641fdb2..830997dc5bea13f69242dcfe9b31e6ef2927017b 100644
+--- a/crates/surface-material/src/badge.rs
++++ b/crates/surface-material/src/badge.rs
+@@ -4,6 +4,7 @@
+ //! overlaps use the BadgedBox placement at the same revision.
+ //! <https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Badge.kt>
+ use std::borrow::Cow;
++use unicode_segmentation::UnicodeSegmentation;
+ 
+ use crate::{shape, shape::LayoutDirection, typography, BadgeMotion, Theme};
+ use surface::{
+@@ -86,6 +87,23 @@ pub struct BadgedAnchorOptions {
+ }
+ 
+ impl<'a> BadgeContent<'a> {
++    /// Create a short badge label with at most four visible graphemes.
++    ///
++    /// The first line is trimmed before it is limited. A blank label becomes
++    /// a dot. This returns a borrowed prefix, so the input must stay alive for
++    /// as long as the badge. `Label` remains available for callers that need
++    /// the legacy, unrestricted label behavior.
++    pub fn localized_label(label: &'a str) -> Self {
++        let Some(line) = first_line(label) else {
++            return Self::Dot;
++        };
++        let end = line
++            .grapheme_indices(true)
++            .nth(4)
++            .map_or(line.len(), |(index, _)| index);
++        Self::Label(&line[..end])
++    }
++
+     pub(crate) fn label(self) -> Option<Cow<'a, str>> {
+         match self {
+             Self::Hidden | Self::Dot => None,
+diff --git a/crates/surface-material/tests/badged_anchor.rs b/crates/surface-material/tests/badged_anchor.rs
+index 32af22d6e8528449196f65c58e2efdc720d6adc2..6d72eedd76e4f8c5b86d0c6bc13e41f521dd6959 100644
+--- a/crates/surface-material/tests/badged_anchor.rs
++++ b/crates/surface-material/tests/badged_anchor.rs
+@@ -165,6 +165,53 @@ fn larger_localized_badge_text_stays_inside_the_face() {
+         && clip.y <= rect.y && clip.y + clip.height >= rect.y + rect.height)));
+ }
+ 
++#[test]
++fn localized_label_limits_four_extended_graphemes_and_keeps_first_line() {
++    assert_eq!(
++        BadgeContent::localized_label("通知更新中\nmore"),
++        BadgeContent::Label("通知更新")
++    );
++    assert_eq!(
++        BadgeContent::localized_label("e\u{301}abcd"),
++        BadgeContent::Label("e\u{301}abc")
++    );
++    assert_eq!(
++        BadgeContent::localized_label("👨‍👩‍👧‍👦abcd"),
++        BadgeContent::Label("👨‍👩‍👧‍👦abc")
++    );
++    assert_eq!(
++        BadgeContent::localized_label("abcde"),
++        BadgeContent::Label("abcd")
++    );
++    assert_eq!(BadgeContent::localized_label(" \n\t"), BadgeContent::Dot);
++    assert_eq!(
++        BadgeContent::localized_label("999+"),
++        BadgeContent::Label("999+")
++    );
++}
++
++#[test]
++fn localized_label_applies_four_graphemes_but_keeps_the_full_owner_name() {
++    let mut fonts = TextSystem::default();
++    let mut app = runtime(BadgedAnchorOptions::default());
++    app.apply(Message::Change(
++        BadgeContent::localized_label("通知更新中"),
++        1.,
++    ))
++    .unwrap();
++    let display = app.render(280., 240., &mut fonts).unwrap();
++
++    assert!(display.ops.iter().any(|op| matches!(op,
++        PaintOp::StyledText { text, .. } if text == "通知更新"
++    )));
++    let frame = app.accessibility_frame().unwrap();
++    let inbox = app.dom().by_id("inbox").unwrap();
++    assert_eq!(
++        frame.node(inbox).unwrap().node.name(),
++        "收件匣，1234 封未讀訊息"
++    );
++}
++
+ #[test]
+ fn anchored_badge_is_decorative_and_keeps_the_same_anchor_focus_and_action() {
+     let mut app = runtime(BadgedAnchorOptions::default());
+diff --git a/crates/surface-wgpu/tests/it.rs b/crates/surface-wgpu/tests/it.rs
+index f18c96b73eecbffe197070da7b88a341de4500b6..3abc593136785074835a210e82dc662fc4e636ea 100644
+--- a/crates/surface-wgpu/tests/it.rs
++++ b/crates/surface-wgpu/tests/it.rs
+@@ -1,6 +1,8 @@
+ use surface::{Color, Corners, DisplayList, FontFamily, PaintOp, Rect, TextMeasurer, TextStyle};
+ use surface_wgpu::{Renderer, TextSystem};
+ 
++#[path = "it/badge_midfade.rs"]
++mod badge_midfade;
+ #[path = "it/basic_dialog_motion.rs"]
+ mod basic_dialog_motion;
+ #[path = "it/full_screen_dialog_motion.rs"]
+diff --git a/crates/surface-wgpu/tests/it/badge_midfade.rs b/crates/surface-wgpu/tests/it/badge_midfade.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..465dcdeee37417bfc1089cb028e441435bf8ac2d
+--- /dev/null
++++ b/crates/surface-wgpu/tests/it/badge_midfade.rs
+@@ -0,0 +1,175 @@
++//! Real offscreen GPU proof for an opt-in Badge fade. No window is created.
++
++use surface::{Color, Length, Node, Rect, Role, Style};
++use surface_app::{AnimationFrame, AnimationUpdate, Application, Event, Runtime, View};
++use surface_material::{BadgeContent, BadgeMotion, BadgedAnchorOptions, Theme};
++use surface_wgpu::{Capture, Renderer, TextSystem};
++
++const WIDTH: u32 = 200;
++const HEIGHT: u32 = 120;
++
++struct BadgeApp {
++    acknowledged: bool,
++    motion: BadgeMotion,
++}
++
++impl Application for BadgeApp {
++    type Message = ();
++
++    fn update(&mut self, (): ()) {
++        self.acknowledged = true;
++    }
++
++    fn animation_frame(&mut self, frame: AnimationFrame<'_>) -> AnimationUpdate {
++        let content = if self.acknowledged {
++            BadgeContent::Hidden
++        } else {
++            BadgeContent::Count(7)
++        };
++        self.motion.advance(&frame, content)
++    }
++
++    fn view(&self) -> View<()> {
++        let theme = Theme::light();
++        let name = if self.acknowledged {
++            "Inbox"
++        } else {
++            "Inbox, 7 unread"
++        };
++        let owner = View::new(
++            Node::new(Role::Button, name).id("owner").styled(
++                Style::column()
++                    .width(Length::Px(80.))
++                    .height(Length::Px(48.))
++                    .background(Color::rgb(210, 215, 220)),
++            ),
++        )
++        .on_press(());
++        let badge = theme.badged_anchor_with_motion(
++            owner,
++            "badge",
++            BadgedAnchorOptions::default(),
++            Rect::new(0., 0., WIDTH as f32, HEIGHT as f32),
++            &self.motion,
++        );
++        View::new(
++            Node::new(Role::Window, "").styled(
++                Style::column()
++                    .width(Length::Px(WIDTH as f32))
++                    .height(Length::Px(HEIGHT as f32))
++                    .padding(32.)
++                    .background(Color::rgb(250, 250, 250)),
++            ),
++        )
++        .children([badge])
++    }
++}
++
++fn pixel(capture: &Capture, x: usize, y: usize) -> [u8; 4] {
++    let offset = (y * capture.width as usize + x) * 4;
++    capture.rgba[offset..offset + 4].try_into().unwrap()
++}
++
++fn save_if_requested(capture: &Capture, name: &str) {
++    let Ok(path) = std::env::var("SURFACE_GPU_EVIDENCE") else {
++        return;
++    };
++    let path = std::path::Path::new(&path).with_file_name(name);
++    let file = std::fs::File::create(path).expect("create Badge GPU evidence PNG");
++    let mut encoder = png::Encoder::new(file, capture.width, capture.height);
++    encoder.set_color(png::ColorType::Rgba);
++    encoder.set_depth(png::BitDepth::Eight);
++    encoder
++        .write_header()
++        .unwrap()
++        .write_image_data(&capture.rgba)
++        .unwrap();
++}
++
++fn delta(a: [u8; 4], b: [u8; 4]) -> u16 {
++    a[..3]
++        .iter()
++        .zip(&b[..3])
++        .map(|(x, y)| u16::from(x.abs_diff(*y)))
++        .sum()
++}
++
++#[test]
++#[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
++fn gpu_offscreen_badge_paints_intermediate_fade_and_keeps_owner_focus() {
++    pollster::block_on(async {
++        let instance = wgpu::Instance::new(&Default::default());
++        let adapter = Renderer::request(&instance, None)
++            .await
++            .expect("a real GPU adapter is required");
++        eprintln!("GPU Badge fade evidence: {:?}", adapter.get_info());
++        let mut renderer = Renderer::new(&adapter, wgpu::TextureFormat::Rgba8Unorm)
++            .await
++            .unwrap();
++        let mut text = TextSystem::default();
++        let mut runtime = Runtime::new(BadgeApp {
++            acknowledged: false,
++            motion: BadgeMotion::new(BadgeContent::Count(7)),
++        })
++        .unwrap();
++        runtime.set_reduced_motion(false);
++        let mut frame = |runtime: &mut Runtime<BadgeApp>, ms: f64| {
++            runtime.set_time(ms);
++            let list = runtime
++                .render_extended(WIDTH as f32, HEIGHT as f32, &mut text)
++                .unwrap();
++            renderer.capture_extended(&list, WIDTH, HEIGHT, 1.).unwrap()
++        };
++        frame(&mut runtime, 0.);
++        runtime
++            .dispatch(Event::FocusNext { reverse: false })
++            .unwrap();
++        let full = frame(&mut runtime, 0.);
++        assert_eq!(runtime.focused(), Some("owner"));
++        let badge = runtime.dom().by_id("badge").expect("visible Badge face");
++        let bounds = runtime.computed().unwrap().nodes[badge.index()].bounds;
++        assert!(bounds.width >= 16. && bounds.height >= 16.);
++        assert!(
++            bounds.x >= 0.
++                && bounds.y >= 0.
++                && bounds.x + bounds.width <= WIDTH as f32
++                && bounds.y + bounds.height <= HEIGHT as f32
++        );
++        let owner = runtime.dom().by_id("owner").unwrap();
++        assert_eq!(runtime.dom().get(owner).unwrap().name(), "Inbox, 7 unread");
++        assert!(runtime.activate("owner").unwrap());
++        frame(&mut runtime, 10.); // The first hidden target starts the transition.
++        let mid = frame(&mut runtime, 45.);
++        assert_eq!(runtime.focused(), Some("owner"));
++        let owner = runtime.dom().by_id("owner").unwrap();
++        assert_eq!(runtime.dom().get(owner).unwrap().name(), "Inbox");
++        assert!(runtime.app().motion.opacity() > 0. && runtime.app().motion.opacity() < 1.);
++        let clear = frame(&mut runtime, 1000.);
++        assert_eq!(runtime.focused(), Some("owner"));
++        assert_eq!(runtime.app().motion.opacity(), 0.);
++        let mut changed = 0;
++        let mut intermediate = 0;
++        for y in bounds.y.floor() as usize..(bounds.y + bounds.height).ceil() as usize {
++            for x in bounds.x.floor() as usize..(bounds.x + bounds.width).ceil() as usize {
++                let a = pixel(&full, x, y);
++                let b = pixel(&mid, x, y);
++                let c = pixel(&clear, x, y);
++                if delta(a, c) > 6 {
++                    changed += 1;
++                    if delta(a, b) > 2 && delta(b, c) > 2 {
++                        intermediate += 1;
++                    }
++                }
++            }
++        }
++        assert!(changed >= 8, "Badge crop did not change: {changed}");
++        assert!(
++            intermediate >= 8,
++            "Badge crop has no intermediate fade pixels: {intermediate}"
++        );
++        save_if_requested(&full, "badge-fade-full.png");
++        save_if_requested(&mid, "badge-fade-mid.png");
++        save_if_requested(&clear, "badge-fade-clear.png");
++        eprintln!("Badge crop {bounds:?}: changed={changed}, intermediate={intermediate}");
++    });
++}
+diff --git a/docs/material-coverage.json b/docs/material-coverage.json
+index 0e462715c4cde865b26acd3e879d837f8dd569b9..388aa375c0e83844a93c88fe03dae1f40e8de6a6 100644
+--- a/docs/material-coverage.json
++++ b/docs/material-coverage.json
+@@ -187,11 +187,11 @@
+       "id": "badges",
+       "spec": "https://m3.material.io/components/badges/overview",
+       "status": "partial",
+-      "variant_review": "pending",
++      "variant_review": "Reviewed small and large in the pinned Android Material reference. A large badge can carry a label or a count. The reference supports a configurable length limit. Surface’s optional helper uses four graphemes. https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/BadgeDrawable.md",
+       "desktop_evidence": "Native Metal Gallery covers light, dark and 320 dp dark RTL at 200% text. It verifies AppKit names and focus, the full count, and matching Page.screenshot, CLI and MCP PNGs. https://github.com/faberline/surface/tree/7c9f394e4a9e303d04c0919fb0d0bac96c8d8632/docs/evidence/md3/badges-v0.1.3 Ten headless native PNGs reproduce across both repeats and all three screenshot transports. They include light Compact and Medium layouts and dark RTL at 200% text. Invoking Inbox by Tab and Enter clears its unread name and badge paint and preserves focus. https://github.com/faberline/surface/tree/69e9886676be828acd93d64b1c4252227c4d5d82/docs/evidence/md3/flexible-navigation-badges-v0181-runtime Both wide rail modes produced headless native PNGs at light and dark settings, including 320 dp RTL with 200% text. Tab, ArrowDown and Enter clear the unread count and its accessible name while the same destination retains focus. https://github.com/faberline/surface/tree/5a601f57c703fdf780702c4dd06b6c080ff1f0fa/docs/evidence/md3/wide-navigation-rail-badges-v0182-runtime Two additional headless native replays use the adaptive scaffold at 599, 600, 839 and 840 dp in light mode and 320 dp dark RTL at 200% text. They reproduce twelve original PNGs through Page.screenshot, CLI and MCP, including keyboard acknowledgement and count removal. https://github.com/faberline/surface/tree/393354ccf526105b6087b7ea3286c1f04b464e2d/docs/evidence/md3/adaptive-navigation-badges-v0183-runtime The Badge motion candidate on the #272 main revision used four headless native runs to check retained keyboard focus, owner position and name, and clearing in both light and dark RTL at 200% text. Eight original PNGs match across Page.screenshot, CLI and MCP. https://github.com/faberline/surface/tree/b7f20772e9b63bf80379c4106a1dba2dc7067215/docs/evidence/md3/badge-motion-v0190-runtime",
+       "web_evidence": "Chrome WebGPU M32–M35 cover badge paint, count updates, keyboard and pointer input, RTL, 200% text, navigation selection, visible icon ink and clipping. See the v0.1.3 evidence. Expressive navigation M385–M386 check the 599/600 dp change, RTL at 200% text, pixel containment, the full accessibility name and update after acknowledgement. M387–M388 check the short rail viewport, icon badge and expanded label pixels, the full Chrome accessible count and no separate badge node, selection after pointer input, and cleared status. M389–M390 verify focus and current page across both breakpoints and use Enter to clear the count. Original light and dark RTL PNGs corroborate Error and On Error pixels. The accessibility tree reports the full localized count on its destination, and the projection records the current page. On the Badge motion candidate based on #272 main, M403 checked the painted exit fade, rapid reversal to the same pixels, immediate owner-name updates, and keyboard and pointer acknowledgement. M404 checked immediate clearing under Reduce Motion in compact dark RTL at 200% text. https://github.com/faberline/surface/tree/b7f20772e9b63bf80379c4106a1dba2dc7067215/docs/evidence/md3/badge-motion-v0190-runtime",
+-      "implemented": "Standalone dot or label, attached hidden, dot, localized label and count states, mirrored placement and optional owner or clip clearance. Badged navigation items preserve selection, focus and hit targets across badge updates and leave room for icons with large text. Live VoiceOver speech and physical touch remain unverified. The Compact and Medium Expressive navigation builders cap visual counts at 999+ and keep the full localized name on the destination. The Gallery clears its own unread state on activation. The standalone wide rail now supports badges in both modes. It reserves space for scaled text in the collapsed rail and positions expanded badge text before the destination label. The application supplies and clears the localized status. The adaptive scaffold accepts the same badge data in both bars and the wide rail. The destination ID, accessible name and application-owned selection persist across layouts. Opt-in decorative attached BadgeMotion fades the badge while the owner supplies its accessible name and actions. Native animated paint remains unverified.",
+-      "unit_evidence": "Badge, badged_anchor, navigation_badge and absolute_overlay_fit tests cover geometry, tokens, focus, input, scroll range and DOM compatibility. The flexible navigation badge tests check geometry, decorative semantics, badge updates, disabled owners and compatibility with the existing unbadged builders. Wide rail tests cover collapsed and expanded geometry, large text, decorative semantics, stable owner position, 999+ text and disabled badge hits. Adaptive scaffold tests verify each layout, decorative accessibility, disabled keyboard skip, stable destination and page IDs, retained editor composition and selection across breakpoints. BadgeMotion tests cover retained content, reversal and reduced-motion clearing."
++      "implemented": "Standalone dot or label, attached hidden, dot, localized label and count states, mirrored placement and optional owner or clip clearance. Badged navigation items preserve selection, focus and hit targets across badge updates and leave room for icons with large text. Live VoiceOver speech and physical touch remain unverified. The Compact and Medium Expressive navigation builders cap visual counts at 999+ and keep the full localized name on the destination. The Gallery clears its own unread state on activation. The standalone wide rail now supports badges in both modes. It reserves space for scaled text in the collapsed rail and positions expanded badge text before the destination label. The application supplies and clears the localized status. The adaptive scaffold accepts the same badge data in both bars and the wide rail. The destination ID, accessible name and application-owned selection persist across layouts. Opt-in decorative attached BadgeMotion fades the badge while the owner supplies its accessible name and actions. The additive localized_label helper limits the first trimmed line to four graphemes while preserving the legacy Label behavior. The v0.1.92 PR and release link to the short-label replay. Native Gallery motion remains unverified.",
++      "unit_evidence": "Badge, badged_anchor, navigation_badge and absolute_overlay_fit tests cover geometry, tokens, focus, input, scroll range and DOM compatibility. The flexible navigation badge tests check geometry, decorative semantics, badge updates, disabled owners and compatibility with the existing unbadged builders. Wide rail tests cover collapsed and expanded geometry, large text, decorative semantics, stable owner position, 999+ text and disabled badge hits. Adaptive scaffold tests verify each layout, decorative accessibility, disabled keyboard skip, stable destination and page IDs, retained editor composition and selection across breakpoints. BadgeMotion tests cover retained content, reversal and reduced-motion clearing. A real-GPU mid-fade test is included for BadgeMotion paint."
+     },
+     {
+       "id": "cards",
+diff --git a/e2e/src/material.rs b/e2e/src/material.rs
+index e1ca01473aa3d9e32ec51ee27bfc15d34eacb9f0..4a0b1694e8d101fa74917d78f884394f6d6b7d23 100644
+--- a/e2e/src/material.rs
++++ b/e2e/src/material.rs
+@@ -206,6 +206,7 @@ pub const STEPS: &[&str] = &[
+     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
+     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
+     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
++    "M407", "M408",
+ ];
+ 
+ const STATE: &str = "JSON.parse(window.gallery.inspect())";
+@@ -368,7 +369,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
+     material_tooltip::run_motion(env, chrome, &url).await?;
+     material_tabs::run_badges(env, chrome, &url).await?;
+     material_badge_motion::run(env, chrome, &url).await?;
+-    material_tabs::run_page_swipe(env, chrome, &url).await
++    material_tabs::run_page_swipe(env, chrome, &url).await?;
++    material_badge::run_short_labels(env, chrome, &url).await
+ }
+ 
+ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+@@ -658,6 +660,7 @@ mod tests {
+                 super::material_tabs::BADGE_STEPS.as_slice(),
+                 super::material_badge_motion::STEPS.as_slice(),
+                 super::material_tabs::SWIPE_STEPS.as_slice(),
++                super::material_badge::SHORT_LABEL_STEPS.as_slice(),
+             ]
+             .concat()
+         ));
+diff --git a/e2e/src/material_badge.rs b/e2e/src/material_badge.rs
+index 2da66168f133d9fa10bb2c0c5a653a54e925f428..b928cc94a932339f83863ea07dd9ec814f2082a3 100644
+--- a/e2e/src/material_badge.rs
++++ b/e2e/src/material_badge.rs
+@@ -765,3 +765,166 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+     }
+     result
+ }
++
++pub(super) const SHORT_LABEL_STEPS: [&str; 2] = ["M407", "M408"];
++const SHORT_LABEL: &str = "本週新訊";
++const FULL_NOTICE: &str = "收件匣，本週新訊與提醒";
++
++async fn short_face(tab: &Tab) -> Result<Rect> {
++    let export = tab.eval_json("window.gallery.export_dom()").await?;
++    let dom = export["dom"]["nodes"].as_array().context("Badge DOM")?;
++    let matched: Vec<_> = dom
++        .iter()
++        .enumerate()
++        .filter(|(_, node)| node["text"] == SHORT_LABEL)
++        .collect();
++    check_eq!(
++        matched.len(),
++        1,
++        "the Badge paints exactly one four-character label"
++    );
++    check!(
++        dom.iter().all(|node| node["text"] != "本週新訊與提醒"),
++        "the full unread status is not authored as visible label text"
++    );
++    let index = matched.first().context("visible short Badge label")?.0;
++    let b = &export["layout"]["nodes"][index]["bounds"];
++    let [canvas_x, canvas_y, _, _] = tab.canvas_box().await?;
++    let num = |key: &str| b[key].as_f64().with_context(|| format!("badge {key}"));
++    Ok(Rect {
++        x: num("x")? + canvas_x,
++        y: num("y")? + canvas_y,
++        width: num("width")?,
++        height: num("height")?,
++    })
++}
++
++async fn short_label_paint(env: &Env, tab: &Tab, profile: &str) -> Result<Value> {
++    reveal(tab, PREVIEW).await?;
++    tab.settle().await?;
++    let owner = Rect::from_point(&point(tab, INBOX).await?);
++    let rect = short_face(tab).await?;
++    check!(
++        rect.width > 16. && rect.height >= 15.,
++        "the large Badge expands in width"
++    );
++    let (fill, ink) = colors(tab).await?;
++    let filename = format!("material-badge-short-label-{profile}.png");
++    let image = screenshot(env, tab, &filename).await?;
++    let fill_paint = image.scan(rect, fill, None);
++    let edge = rect.height / 2.;
++    let ink_probe = Rect {
++        x: rect.x + edge,
++        y: rect.y + 1.,
++        width: rect.width - 2. * edge,
++        height: rect.height - 2.,
++    };
++    check!(
++        ink_probe.width > 0. && ink_probe.height > 0.,
++        "the Badge has a text area"
++    );
++    let ink_paint = image.scan(ink_probe, ink, None);
++    let rtl = state(tab).await?["badges"]["rtl"] == true;
++    let midpoint = owner.x + owner.width / 2.;
++    check!(
++        if rtl {
++            rect.x < midpoint
++        } else {
++            rect.right() > midpoint
++        },
++        "the rendered label extends toward logical end"
++    );
++    check!(
++        fill_paint.pixels > 48,
++        "the four-character Badge background paints"
++    );
++    check!(
++        ink_paint.pixels > 12,
++        "the four-character Badge has visible text"
++    );
++    let tree = super::material_time_input::ax_tree(tab).await?;
++    super::material_time_input::ax(&tree, "button", FULL_NOTICE)?;
++    check!(
++        tree.iter()
++            .all(|node| node["ignored"] == true || node["name"]["value"] != SHORT_LABEL),
++        "only the owner exposes the status"
++    );
++    Ok(json!({
++        "file": filename,
++        "fill": fill,
++        "ink": ink,
++        "fill_pixels": fill_paint.pixels,
++        "ink_pixels": ink_paint.pixels,
++        "face": [rect.x, rect.y, rect.width, rect.height],
++        "ink_probe": [ink_probe.x, ink_probe.y, ink_probe.width, ink_probe.height],
++        "rtl": rtl,
++        "viewport": [tab.eval("innerWidth").await?, tab.eval("innerHeight").await?],
++        "device_pixel_ratio": tab.eval("devicePixelRatio").await?,
++        "owner": [owner.x, owner.y, owner.width, owner.height],
++        "accessible_name": FULL_NOTICE,
++        "label": SHORT_LABEL,
++    }))
++}
++
++pub(super) async fn run_short_labels(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
++    let tab = chrome.page(960, 1444, 2.).await?;
++    tab.goto(url).await?;
++    crate::smoke::ready(&tab, "gallery").await?;
++    step(
++        SHORT_LABEL_STEPS[0],
++        "four visible CJK characters preserve the full owner status",
++    );
++    visible_click(&tab, "section-3").await?;
++    until(&tab, "s.section === 3 && !s.dark").await?;
++    kind(&tab, "material-label").await?;
++    let light = short_label_paint(env, &tab, "light").await?;
++    super::material_time_input::focus_projected(&tab, INBOX).await?;
++    tab.press("Enter").await?;
++    ready(&tab, "badge.kind === 'hidden'").await?;
++    super::material_time_input::focused(&tab, INBOX).await?;
++    let tree = super::material_time_input::ax_tree(&tab).await?;
++    super::material_time_input::ax(&tree, "button", "收件匣")?;
++
++    step(
++        SHORT_LABEL_STEPS[1],
++        "compact dark RTL short Badge uses the actual forced Canvas color pair",
++    );
++    super::material_time_input::activate(&tab, "theme").await?;
++    until(&tab, "s.dark").await?;
++    kind(&tab, "material-label").await?;
++    visible_click(&tab, "badge-direction").await?;
++    visible_click(&tab, "badge-scale").await?;
++    ready(&tab, "badge.rtl && badge.text_scale === 2").await?;
++    super::material_time_input::resize(&tab, 320, 800).await?;
++    let compact = short_label_paint(env, &tab, "dark-rtl-200").await?;
++    super::material_web_contrast::media(&tab, true, false).await?;
++    let forced_state = super::material_web_contrast::contrast(&tab, "forced").await?;
++    let css = super::material_web_contrast::palette(&tab, &forced_state).await?;
++    let forced = short_label_paint(env, &tab, "forced-rtl-200").await?;
++    check_eq!(
++        forced["fill"],
++        json!(opaque_rgb(&css["pairs"]["canvas"]["foreground"])?),
++        "badge background uses system CanvasText"
++    );
++    check_eq!(
++        forced["ink"],
++        json!(opaque_rgb(&css["pairs"]["canvas"]["background"])?),
++        "badge text uses system Canvas"
++    );
++    super::material_web_contrast::media(&tab, false, false).await?;
++    super::material_web_contrast::contrast(&tab, "normal").await?;
++    let restored = short_label_paint(env, &tab, "restored-rtl-200").await?;
++    check_eq!(restored["fill"], compact["fill"], "restores authored fill");
++    check_eq!(restored["ink"], compact["ink"], "restores authored ink");
++    let errors = tab.errors();
++    check!(errors.is_empty(), "no page errors");
++    env.write_json(
++        "browser-material-badge-short-label.json",
++        &json!({
++            "browser": chrome.version, "steps": SHORT_LABEL_STEPS, "errors": errors,
++            "light": light, "compact": compact, "forced": forced, "restored": restored,
++            "owner_focus_restored": true, "system_canvas": css["pairs"]["canvas"],
++        }),
++    )?;
++    Ok(())
++}
+diff --git a/examples/material-gallery/src/badge_demo.rs b/examples/material-gallery/src/badge_demo.rs
+index dce792c0c7c064a07f61563272ab9b60cd2f244e..81cd58547cc9ec6f5bc3131e9947b063cb8544f8 100644
+--- a/examples/material-gallery/src/badge_demo.rs
++++ b/examples/material-gallery/src/badge_demo.rs
+@@ -11,6 +11,7 @@ use crate::{rail_icons::Destination, Message};
+ pub(crate) const SECTION: usize = 3;
+ const INBOX: &str = "badge-inbox";
+ const SCROLL_OWNER: &str = "badge-scroll-owner";
++const SHORT_LABEL_STATUS: &str = "本週新訊與提醒";
+ 
+ #[derive(Clone, Copy, Default)]
+ pub enum BadgeMode {
+@@ -19,25 +20,29 @@ pub enum BadgeMode {
+     Dot,
+     Count,
+     Label,
++    MaterialLabel,
++    MaterialLabelAcknowledged,
+ }
+ 
+ impl BadgeMode {
+     #[cfg(target_arch = "wasm32")]
+     fn key(self) -> &'static str {
+         match self {
+-            Self::Hidden => "hidden",
++            Self::Hidden | Self::MaterialLabelAcknowledged => "hidden",
+             Self::Dot => "dot",
+             Self::Count => "count",
+             Self::Label => "label",
++            Self::MaterialLabel => "material-label",
+         }
+     }
+ 
+     fn content(self, count: u32) -> BadgeContent<'static> {
+         match self {
+-            Self::Hidden => BadgeContent::Hidden,
++            Self::Hidden | Self::MaterialLabelAcknowledged => BadgeContent::Hidden,
+             Self::Dot => BadgeContent::Dot,
+             Self::Count => BadgeContent::Count(count),
+             Self::Label => BadgeContent::Label("新"),
++            Self::MaterialLabel => BadgeContent::localized_label(SHORT_LABEL_STATUS),
+         }
+     }
+ }
+@@ -100,6 +105,9 @@ impl BadgeDemo {
+                 self.count = self.count.saturating_add(1);
+                 self.presses = self.presses.saturating_add(1);
+                 self.selected = !self.selected;
++                if matches!(self.mode, BadgeMode::MaterialLabel) {
++                    self.mode = BadgeMode::MaterialLabelAcknowledged;
++                }
+             }
+             BadgeEvent::PressScrollOwner => {
+                 self.scroll_presses = self.scroll_presses.saturating_add(1);
+@@ -253,12 +261,37 @@ impl BadgeDemo {
+ 
+     fn inbox(&self, theme: &Theme) -> View<Message> {
+         let name = match self.mode {
+-            BadgeMode::Hidden => "收件匣".to_owned(),
++            BadgeMode::Hidden | BadgeMode::MaterialLabelAcknowledged => "收件匣".to_owned(),
+             BadgeMode::Dot | BadgeMode::Label => "收件匣，有新訊息".to_owned(),
+             BadgeMode::Count => format!("收件匣，{} 則未讀", self.count),
++            BadgeMode::MaterialLabel => format!("收件匣，{SHORT_LABEL_STATUS}"),
+         };
+-        let button = theme
+-            .icon_button(
++        let button = if matches!(
++            self.mode,
++            BadgeMode::MaterialLabel | BadgeMode::MaterialLabelAcknowledged
++        ) {
++            theme
++                .icon_button_with_options(
++                    IconButtonOptions {
++                        id: INBOX,
++                        name: &name,
++                        description: None,
++                        kind: IconButtonKind::Tonal,
++                        size: IconButtonSize::Small,
++                        width: IconButtonWidth::Default,
++                        shape: IconButtonShape::Round,
++                        disabled: false,
++                    },
++                    MaterialIcon::Toggle {
++                        checked: self.selected,
++                        off: Destination::Inbox.icon(),
++                        on: Destination::Inbox.icon(),
++                    },
++                    Message::Badge(BadgeEvent::PressInbox),
++                )
++                .expect("valid Badge short-label owner icon button")
++        } else {
++            theme.icon_button(
+                 INBOX,
+                 &name,
+                 "信",
+@@ -267,7 +300,8 @@ impl BadgeDemo {
+                 false,
+                 Message::Badge(BadgeEvent::PressInbox),
+             )
+-            .accessible_activation();
++        }
++        .accessible_activation();
+         View::new(
+             Node::new(Role::Group, "")
+                 .id("badge-anchor-surface")
+@@ -440,6 +474,11 @@ impl BadgeDemo {
+                 self.inbox(theme),
+                 self.navigation(theme),
+                 self.scroll_fixture(theme),
++                change(
++                    "badge-show-material-label",
++                    "四字標籤",
++                    BadgeEvent::Show(BadgeMode::MaterialLabel),
++                ),
+             ],
+         )
+     }

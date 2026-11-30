@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/runtime-kit/build-r2/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/runtime-kit/build-r2",
+  "build_sha256": "1f5c88ad50f884ab9ebab7cd6860d78ae19532f40d058a003f7f051325f28c01",
+  "runner": "/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/runtime-kit/build-r2/stock/debug/surface-e2e",
+  "runner_sha256": "b4cc0fed0b4c0c60e46ff215981e96ace5db20fdec97a58c7e68407d22413209",
+  "source": "/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/surface",
+  "source_commit": "44defd0e44c6da6b0e5d28a44a9a5939d6edf0ff",
+  "source_files": 730,
+  "source_manifest": "/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/runtime-kit/source-q92-r2-final.sha256",
+  "source_sha256": "3ccefea132e5e46e7a760f69c805af1b310218275ec93e906f2af3473b117be8",
+  "source_tree": "5de3ba361ef02f423905eefbeaa0320267490df6",
+  "web_root": "/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/runtime-kit/build-r2/stock/web/release"
+}

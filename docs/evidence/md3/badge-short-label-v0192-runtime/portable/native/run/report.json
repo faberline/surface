@@ -1,0 +1,574 @@
+{
+  "binary_sha256": "d9d4b245e5c6daed530df17c752663b72bffde7e4bf8c786b987fd899263dfdb",
+  "config_sha256": "f76943ecf5102d553dbe65946c9efa5035a1c3a93b97aedc4e5b4498d1d2f263",
+  "runs": {
+    "1": {
+      "compact-dark-rtl-200": {
+        "acknowledged_focus": "badge-inbox",
+        "acknowledged_name": "\u6536\u4ef6\u5323",
+        "captures": {
+          "acknowledged": {
+            "screenshot": {
+              "format": "png",
+              "height": 900,
+              "name": "compact-dark-rtl-200-acknowledged.png",
+              "scale": 1.0,
+              "sha256": "737548158ee2bd747b97cd72ed0ee60ab74a222a41f84c441a3bab67162ef0f5",
+              "width": 320
+            }
+          },
+          "visible": {
+            "badge_pixels": {
+              "face_bounds": {
+                "height": 32.0,
+                "width": 96.0,
+                "x": 52.0,
+                "y": 806.0
+              },
+              "face_pixels": 1804,
+              "face_rgba": [
+                255,
+                180,
+                171,
+                255
+              ],
+              "label": "\u672c\u9031\u65b0\u8a0a",
+              "text_bounds": {
+                "height": 32.0,
+                "width": 88.0,
+                "x": 56.0,
+                "y": 806.0
+              },
+              "text_pixels": 695,
+              "text_rgb_tolerance": 96,
+              "text_rgba": [
+                105,
+                0,
+                5,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 900,
+              "name": "compact-dark-rtl-200-visible.png",
+              "scale": 1.0,
+              "sha256": "f108b610a9fc6fbef021f3c0ed4049a19becbfaa7aaa6672447b3a254f0495dc",
+              "width": 320
+            }
+          }
+        },
+        "dark": true,
+        "initial_name": "\u6536\u4ef6\u5323\uff0c\u672c\u9031\u65b0\u8a0a\u8207\u63d0\u9192",
+        "owner_bounds_after": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 136.0,
+          "y": 824.0
+        },
+        "owner_bounds_before": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 136.0,
+          "y": 824.0
+        },
+        "owner_tab_trace": [
+          "divider-demo-show",
+          "navigation-bar-demo-show",
+          "navigation-bar-medium-demo-show",
+          "adaptive-navigation-demo-show",
+          "theme",
+          "section-3",
+          "card-demo-show",
+          "font-weight-demo-show",
+          "navigation-badges-demo-show",
+          "adaptive-navigation-badges-demo-show",
+          "badge-motion-demo-show",
+          "badge-show-dot",
+          "badge-show-count",
+          "badge-show-label",
+          "badge-show-hidden",
+          "badge-direction",
+          "badge-scale",
+          "badge-inbox"
+        ],
+        "pid": 47908,
+        "profile": "compact-dark-rtl-200",
+        "profile_focus_traces": {
+          "badge-direction": [
+            "section-3",
+            "card-demo-show",
+            "font-weight-demo-show",
+            "navigation-badges-demo-show",
+            "adaptive-navigation-badges-demo-show",
+            "badge-motion-demo-show",
+            "badge-show-dot",
+            "badge-show-count",
+            "badge-show-label",
+            "badge-show-hidden",
+            "badge-direction"
+          ],
+          "badge-scale": [
+            "badge-scale"
+          ],
+          "badge-show-material-label": [
+            "badge-inbox",
+            "badge-nav-0",
+            "badge-scroll-owner",
+            "badge-show-material-label"
+          ],
+          "theme": [
+            "card-demo-show",
+            "font-weight-demo-show",
+            "navigation-badges-demo-show",
+            "adaptive-navigation-badges-demo-show",
+            "badge-motion-demo-show",
+            "badge-show-dot",
+            "badge-show-count",
+            "badge-show-label",
+            "badge-show-hidden",
+            "badge-direction",
+            "badge-scale",
+            "badge-inbox",
+            "badge-nav-0",
+            "badge-scroll-owner",
+            "badge-show-material-label",
+            "divider-demo-show",
+            "navigation-bar-demo-show",
+            "navigation-bar-medium-demo-show",
+            "adaptive-navigation-demo-show",
+            "theme"
+          ]
+        },
+        "reaped": true,
+        "repeat": 1,
+        "rtl": true,
+        "text_scale": 2,
+        "viewport": [
+          320,
+          900
+        ],
+        "window_samples": {
+          "compact-dark-rtl-200-acknowledged": 0,
+          "compact-dark-rtl-200-visible": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "acknowledged_focus": "badge-inbox",
+        "acknowledged_name": "\u6536\u4ef6\u5323",
+        "captures": {
+          "acknowledged": {
+            "screenshot": {
+              "format": "png",
+              "height": 900,
+              "name": "wide-light-acknowledged.png",
+              "scale": 1.0,
+              "sha256": "8204a269d72c398687115ea4fd6f4776556ef802dd7bf629fb9c03fc79f2eb75",
+              "width": 960
+            }
+          },
+          "visible": {
+            "badge_pixels": {
+              "face_bounds": {
+                "height": 16.0,
+                "width": 52.0,
+                "x": 492.0,
+                "y": 556.0
+              },
+              "face_pixels": 407,
+              "face_rgba": [
+                186,
+                26,
+                26,
+                255
+              ],
+              "label": "\u672c\u9031\u65b0\u8a0a",
+              "text_bounds": {
+                "height": 16.0,
+                "width": 44.0,
+                "x": 496.0,
+                "y": 556.0
+              },
+              "text_pixels": 151,
+              "text_rgb_tolerance": 96,
+              "text_rgba": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 900,
+              "name": "wide-light-visible.png",
+              "scale": 1.0,
+              "sha256": "7bb253ad1ad0d58cacbe20b074da655337d0e274c627391196c492e0e4c100b2",
+              "width": 960
+            }
+          }
+        },
+        "dark": false,
+        "initial_name": "\u6536\u4ef6\u5323\uff0c\u672c\u9031\u65b0\u8a0a\u8207\u63d0\u9192",
+        "owner_bounds_after": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 456.0,
+          "y": 558.0
+        },
+        "owner_bounds_before": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 456.0,
+          "y": 558.0
+        },
+        "owner_tab_trace": [
+          "divider-demo-show",
+          "navigation-bar-demo-show",
+          "navigation-bar-medium-demo-show",
+          "adaptive-navigation-demo-show",
+          "theme",
+          "section-3",
+          "card-demo-show",
+          "font-weight-demo-show",
+          "navigation-badges-demo-show",
+          "adaptive-navigation-badges-demo-show",
+          "badge-motion-demo-show",
+          "badge-show-dot",
+          "badge-show-count",
+          "badge-show-label",
+          "badge-show-hidden",
+          "badge-direction",
+          "badge-scale",
+          "badge-inbox"
+        ],
+        "pid": 47598,
+        "profile": "wide-light",
+        "profile_focus_traces": {
+          "badge-direction": [],
+          "badge-scale": [],
+          "badge-show-material-label": [
+            "card-demo-show",
+            "font-weight-demo-show",
+            "navigation-badges-demo-show",
+            "adaptive-navigation-badges-demo-show",
+            "badge-motion-demo-show",
+            "badge-show-dot",
+            "badge-show-count",
+            "badge-show-label",
+            "badge-show-hidden",
+            "badge-direction",
+            "badge-scale",
+            "badge-inbox",
+            "badge-nav-0",
+            "badge-scroll-owner",
+            "badge-show-material-label"
+          ],
+          "theme": []
+        },
+        "reaped": true,
+        "repeat": 1,
+        "rtl": false,
+        "text_scale": 1,
+        "viewport": [
+          960,
+          900
+        ],
+        "window_samples": {
+          "ready": 0,
+          "wide-light-acknowledged": 0,
+          "wide-light-visible": 0
+        }
+      }
+    },
+    "2": {
+      "compact-dark-rtl-200": {
+        "acknowledged_focus": "badge-inbox",
+        "acknowledged_name": "\u6536\u4ef6\u5323",
+        "captures": {
+          "acknowledged": {
+            "screenshot": {
+              "format": "png",
+              "height": 900,
+              "name": "compact-dark-rtl-200-acknowledged.png",
+              "scale": 1.0,
+              "sha256": "737548158ee2bd747b97cd72ed0ee60ab74a222a41f84c441a3bab67162ef0f5",
+              "width": 320
+            }
+          },
+          "visible": {
+            "badge_pixels": {
+              "face_bounds": {
+                "height": 32.0,
+                "width": 96.0,
+                "x": 52.0,
+                "y": 806.0
+              },
+              "face_pixels": 1804,
+              "face_rgba": [
+                255,
+                180,
+                171,
+                255
+              ],
+              "label": "\u672c\u9031\u65b0\u8a0a",
+              "text_bounds": {
+                "height": 32.0,
+                "width": 88.0,
+                "x": 56.0,
+                "y": 806.0
+              },
+              "text_pixels": 695,
+              "text_rgb_tolerance": 96,
+              "text_rgba": [
+                105,
+                0,
+                5,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 900,
+              "name": "compact-dark-rtl-200-visible.png",
+              "scale": 1.0,
+              "sha256": "f108b610a9fc6fbef021f3c0ed4049a19becbfaa7aaa6672447b3a254f0495dc",
+              "width": 320
+            }
+          }
+        },
+        "dark": true,
+        "initial_name": "\u6536\u4ef6\u5323\uff0c\u672c\u9031\u65b0\u8a0a\u8207\u63d0\u9192",
+        "owner_bounds_after": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 136.0,
+          "y": 824.0
+        },
+        "owner_bounds_before": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 136.0,
+          "y": 824.0
+        },
+        "owner_tab_trace": [
+          "divider-demo-show",
+          "navigation-bar-demo-show",
+          "navigation-bar-medium-demo-show",
+          "adaptive-navigation-demo-show",
+          "theme",
+          "section-3",
+          "card-demo-show",
+          "font-weight-demo-show",
+          "navigation-badges-demo-show",
+          "adaptive-navigation-badges-demo-show",
+          "badge-motion-demo-show",
+          "badge-show-dot",
+          "badge-show-count",
+          "badge-show-label",
+          "badge-show-hidden",
+          "badge-direction",
+          "badge-scale",
+          "badge-inbox"
+        ],
+        "pid": 48611,
+        "profile": "compact-dark-rtl-200",
+        "profile_focus_traces": {
+          "badge-direction": [
+            "section-3",
+            "card-demo-show",
+            "font-weight-demo-show",
+            "navigation-badges-demo-show",
+            "adaptive-navigation-badges-demo-show",
+            "badge-motion-demo-show",
+            "badge-show-dot",
+            "badge-show-count",
+            "badge-show-label",
+            "badge-show-hidden",
+            "badge-direction"
+          ],
+          "badge-scale": [
+            "badge-scale"
+          ],
+          "badge-show-material-label": [
+            "badge-inbox",
+            "badge-nav-0",
+            "badge-scroll-owner",
+            "badge-show-material-label"
+          ],
+          "theme": [
+            "card-demo-show",
+            "font-weight-demo-show",
+            "navigation-badges-demo-show",
+            "adaptive-navigation-badges-demo-show",
+            "badge-motion-demo-show",
+            "badge-show-dot",
+            "badge-show-count",
+            "badge-show-label",
+            "badge-show-hidden",
+            "badge-direction",
+            "badge-scale",
+            "badge-inbox",
+            "badge-nav-0",
+            "badge-scroll-owner",
+            "badge-show-material-label",
+            "divider-demo-show",
+            "navigation-bar-demo-show",
+            "navigation-bar-medium-demo-show",
+            "adaptive-navigation-demo-show",
+            "theme"
+          ]
+        },
+        "reaped": true,
+        "repeat": 2,
+        "rtl": true,
+        "text_scale": 2,
+        "viewport": [
+          320,
+          900
+        ],
+        "window_samples": {
+          "compact-dark-rtl-200-acknowledged": 0,
+          "compact-dark-rtl-200-visible": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "acknowledged_focus": "badge-inbox",
+        "acknowledged_name": "\u6536\u4ef6\u5323",
+        "captures": {
+          "acknowledged": {
+            "screenshot": {
+              "format": "png",
+              "height": 900,
+              "name": "wide-light-acknowledged.png",
+              "scale": 1.0,
+              "sha256": "8204a269d72c398687115ea4fd6f4776556ef802dd7bf629fb9c03fc79f2eb75",
+              "width": 960
+            }
+          },
+          "visible": {
+            "badge_pixels": {
+              "face_bounds": {
+                "height": 16.0,
+                "width": 52.0,
+                "x": 492.0,
+                "y": 556.0
+              },
+              "face_pixels": 407,
+              "face_rgba": [
+                186,
+                26,
+                26,
+                255
+              ],
+              "label": "\u672c\u9031\u65b0\u8a0a",
+              "text_bounds": {
+                "height": 16.0,
+                "width": 44.0,
+                "x": 496.0,
+                "y": 556.0
+              },
+              "text_pixels": 151,
+              "text_rgb_tolerance": 96,
+              "text_rgba": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            "screenshot": {
+              "format": "png",
+              "height": 900,
+              "name": "wide-light-visible.png",
+              "scale": 1.0,
+              "sha256": "7bb253ad1ad0d58cacbe20b074da655337d0e274c627391196c492e0e4c100b2",
+              "width": 960
+            }
+          }
+        },
+        "dark": false,
+        "initial_name": "\u6536\u4ef6\u5323\uff0c\u672c\u9031\u65b0\u8a0a\u8207\u63d0\u9192",
+        "owner_bounds_after": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 456.0,
+          "y": 558.0
+        },
+        "owner_bounds_before": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 456.0,
+          "y": 558.0
+        },
+        "owner_tab_trace": [
+          "divider-demo-show",
+          "navigation-bar-demo-show",
+          "navigation-bar-medium-demo-show",
+          "adaptive-navigation-demo-show",
+          "theme",
+          "section-3",
+          "card-demo-show",
+          "font-weight-demo-show",
+          "navigation-badges-demo-show",
+          "adaptive-navigation-badges-demo-show",
+          "badge-motion-demo-show",
+          "badge-show-dot",
+          "badge-show-count",
+          "badge-show-label",
+          "badge-show-hidden",
+          "badge-direction",
+          "badge-scale",
+          "badge-inbox"
+        ],
+        "pid": 48324,
+        "profile": "wide-light",
+        "profile_focus_traces": {
+          "badge-direction": [],
+          "badge-scale": [],
+          "badge-show-material-label": [
+            "card-demo-show",
+            "font-weight-demo-show",
+            "navigation-badges-demo-show",
+            "adaptive-navigation-badges-demo-show",
+            "badge-motion-demo-show",
+            "badge-show-dot",
+            "badge-show-count",
+            "badge-show-label",
+            "badge-show-hidden",
+            "badge-direction",
+            "badge-scale",
+            "badge-inbox",
+            "badge-nav-0",
+            "badge-scroll-owner",
+            "badge-show-material-label"
+          ],
+          "theme": []
+        },
+        "reaped": true,
+        "repeat": 2,
+        "rtl": false,
+        "text_scale": 1,
+        "viewport": [
+          960,
+          900
+        ],
+        "window_samples": {
+          "ready": 0,
+          "wide-light-acknowledged": 0,
+          "wide-light-visible": 0
+        }
+      }
+    }
+  },
+  "source_commit": "44defd0e44c6da6b0e5d28a44a9a5939d6edf0ff",
+  "source_files": 730,
+  "source_tree": "5de3ba361ef02f423905eefbeaa0320267490df6",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}

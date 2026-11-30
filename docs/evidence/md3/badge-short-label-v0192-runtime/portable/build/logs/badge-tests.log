@@ -1,0 +1,28 @@
+   Compiling surface v0.1.92 (/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/surface/crates/surface)
+   Compiling surface-app v0.1.92 (/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/surface/crates/surface-app)
+   Compiling surface-wgpu v0.1.92 (/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/surface/crates/surface-wgpu)
+   Compiling surface-material v0.1.92 (/private/tmp/surface-md3-v0192-verified-main.KMkLXPBQ/surface/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 8.84s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/badge.rs (/tmp/cargo-target/surface-surface-md3-v0192-verified-main.KMkLXPBQ-surface-44defd0e/build/debug/deps/badge-3226fd282df8cfa8)
+
+running 4 tests
+test badges_keep_content_width_in_a_stretched_column ... ok
+test empty_label_is_a_dot_and_missing_names_have_nonempty_fallbacks ... ok
+test dot_has_size_color_and_a_readable_status_name ... ok
+test text_badge_uses_readable_label_tokens_and_expands_for_long_text ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/badged_anchor.rs (/tmp/cargo-target/surface-surface-md3-v0192-verified-main.KMkLXPBQ-surface-44defd0e/build/debug/deps/badged_anchor-e6c77044e9310547)
+
+running 5 tests
+test localized_label_limits_four_extended_graphemes_and_keeps_first_line ... ok
+test localized_label_applies_four_graphemes_but_keeps_the_full_owner_name ... ok
+test anchored_badge_is_decorative_and_keeps_the_same_anchor_focus_and_action ... ok
+test larger_localized_badge_text_stays_inside_the_face ... ok
+test anchored_badge_follows_the_artwork_and_preserves_flow_in_both_directions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

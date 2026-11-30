@@ -1,0 +1,16 @@
+usage: browser.py [-h] --config CONFIG --config-sha256 CONFIG_SHA256
+                  [--chrome CHROME] [--out OUT] [--timeout TIMEOUT]
+                  (--check-inputs | --run | --verify)
+
+Pin, run, and independently read back stock q92 headless Browser evidence.
+
+options:
+  -h, --help            show this help message and exit
+  --config CONFIG
+  --config-sha256 CONFIG_SHA256
+  --chrome CHROME
+  --out OUT
+  --timeout TIMEOUT
+  --check-inputs
+  --run
+  --verify

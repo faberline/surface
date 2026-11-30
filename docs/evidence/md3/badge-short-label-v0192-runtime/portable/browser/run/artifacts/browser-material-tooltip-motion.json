@@ -1,0 +1,221 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M399",
+    "M400"
+  ],
+  "plain": {
+    "area": [
+      368.0,
+      676.0,
+      136.0,
+      24.0
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      760.0
+    ],
+    "entry": {
+      "actions": 0,
+      "active": "tooltip-demo-plain",
+      "body_actions": 0,
+      "caret": true,
+      "copies": 0,
+      "exiting": false,
+      "motion_opacity": 0.6349606513977051,
+      "motion_owner": "tooltip-demo-plain",
+      "motion_scale": 0.8795591592788696,
+      "motion_target_open": true,
+      "plain_surface": [
+        50,
+        47,
+        53,
+        255
+      ],
+      "retiring_owner": null,
+      "rich_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "rtl": false,
+      "shown": true,
+      "side": "above",
+      "text_scale": 1.0,
+      "top": false
+    },
+    "retired": {
+      "actions": 0,
+      "active": null,
+      "body_actions": 0,
+      "caret": true,
+      "copies": 0,
+      "exiting": true,
+      "motion_opacity": 0.3650393486022949,
+      "motion_owner": "tooltip-demo-plain",
+      "motion_scale": 0.9204408526420592,
+      "motion_target_open": false,
+      "plain_surface": [
+        50,
+        47,
+        53,
+        255
+      ],
+      "retiring_owner": "tooltip-demo-plain",
+      "rich_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "rtl": false,
+      "shown": false,
+      "side": null,
+      "text_scale": 1.0,
+      "top": false
+    },
+    "stable_ax_id": "surface-accessibility-tooltip-42",
+    "changed_spans": {
+      "entering": 120,
+      "shown": 136,
+      "leaving": 122,
+      "cleared": 0
+    },
+    "screenshots": {
+      "baseline": "material-tooltip-motion-baseline.png",
+      "entering": "material-tooltip-motion-plain-entering.png",
+      "shown": "material-tooltip-motion-plain-shown.png",
+      "leaving": "material-tooltip-motion-plain-leaving.png",
+      "cleared": "material-tooltip-motion-plain-cleared.png"
+    }
+  },
+  "rich": {
+    "popup": [
+      368.0,
+      572.0,
+      312.0,
+      128.0
+    ],
+    "closing": {
+      "actions": 0,
+      "active": null,
+      "body_actions": 0,
+      "caret": true,
+      "copies": 0,
+      "exiting": true,
+      "motion_opacity": 0.3650393486022949,
+      "motion_owner": "tooltip-demo-rich",
+      "motion_scale": 0.9204408526420592,
+      "motion_target_open": false,
+      "plain_surface": [
+        50,
+        47,
+        53,
+        255
+      ],
+      "retiring_owner": "tooltip-demo-rich",
+      "rich_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "rtl": false,
+      "shown": false,
+      "side": null,
+      "text_scale": 1.0,
+      "top": false
+    },
+    "reopened": {
+      "actions": 0,
+      "active": "tooltip-demo-rich",
+      "body_actions": 0,
+      "caret": true,
+      "copies": 0,
+      "exiting": false,
+      "motion_opacity": 0.3650393486022949,
+      "motion_owner": "tooltip-demo-rich",
+      "motion_scale": 0.9204408526420592,
+      "motion_target_open": true,
+      "plain_surface": [
+        50,
+        47,
+        53,
+        255
+      ],
+      "retiring_owner": null,
+      "rich_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "rtl": false,
+      "shown": true,
+      "side": "above",
+      "text_scale": 1.0,
+      "top": false
+    },
+    "updated": {
+      "actions": 0,
+      "active": "tooltip-demo-rich",
+      "body_actions": 0,
+      "caret": true,
+      "copies": 0,
+      "exiting": false,
+      "motion_opacity": 0.953611433506012,
+      "motion_owner": "tooltip-demo-rich",
+      "motion_scale": 0.9723095893859864,
+      "motion_target_open": true,
+      "plain_surface": [
+        50,
+        47,
+        53,
+        255
+      ],
+      "retiring_owner": null,
+      "rich_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "rtl": false,
+      "shown": true,
+      "side": "above",
+      "text_scale": 1.0,
+      "top": false
+    },
+    "focus_restored_to": "tooltip-demo-rich"
+  },
+  "reduced": {
+    "viewport": [
+      320,
+      580
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      580.0
+    ],
+    "popup": [
+      0.0,
+      60.0,
+      320.0,
+      208.0
+    ],
+    "surface": [
+      33,
+      31,
+      36
+    ],
+    "screenshot": "material-tooltip-motion-dark-rtl-reduced.png",
+    "focus_restored_to": "tooltip-demo-rich",
+    "snapped": true
+  },
+  "errors": []
+}
