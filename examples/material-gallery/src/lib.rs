@@ -1624,6 +1624,7 @@ impl Application for Gallery {
                         ],
                     ),
                 );
+                children.push(t.row([TabsDemo::show_fitting_button(&t)]));
             }
             1 => {
                 children.push(t.row([

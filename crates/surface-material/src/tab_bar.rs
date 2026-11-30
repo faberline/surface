@@ -3,7 +3,8 @@
 use std::collections::BTreeSet;
 
 use surface::{
-    Align, Color, Corners, Insets, Length, Node, Role, Style, TextAlignment, TextScaling,
+    Align, Color, Corners, Insets, Length, Node, Role, Style, TextAlignment, TextMeasurer,
+    TextScaling, TextStyle,
 };
 use surface_app::{CursorStyle, DisplayContrast, Roving, View};
 
@@ -21,6 +22,9 @@ const MIN_TARGET: f32 = 48.;
 const SCROLL_CELL_MIN: f32 = 90.;
 const SCROLL_EDGE: f32 = 52.;
 const ICON_SIZE: f32 = 24.;
+const CELL_PADDING: f32 = 8.;
+const INLINE_ICON_GAP: f32 = 8.;
+const INLINE_BADGE_GAP: f32 = 4.;
 const HOVER_ALPHA: u8 = 20;
 const INTERACTION_ALPHA: u8 = 26;
 
@@ -119,6 +123,89 @@ impl<'a, M> TabItem<'a, M> {
 pub struct BadgedTabItem<'a, M> {
     pub item: TabItem<'a, M>,
     pub badge: BadgeContent<'a>,
+}
+
+/// A tab bar needs valid options and labels that fit its viewport.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TabLabelFitError<'a> {
+    /// The tab bar options or items would be rejected by the builder.
+    InvalidItems,
+    /// This tab needs a shorter visible label or a wider viewport.
+    LabelNeedsMoreRoom(&'a str),
+}
+
+impl<'a> TabBarOptions<'a> {
+    /// Fit tab labels into at most two lines with the renderer's text measurer.
+    ///
+    /// This can change a fixed strip to a scrollable strip. Use the returned
+    /// options for both the view and its retained motion. Use `BadgeContent::Hidden`
+    /// for tabs without badges. Set `text_scale` to the application's active text
+    /// scale so inline badges reserve the same room during paint.
+    /// Each item reserves its companion badge ID even when that badge is hidden.
+    ///
+    /// If even a scrollable cell cannot fit its full label, this reports the
+    /// tab ID. The caller can supply a shorter visible label and keep its full
+    /// accessible name. This method leaves existing builders unchanged.
+    /// See the [Material Tabs guidelines](https://m3.material.io/components/tabs/guidelines).
+    pub fn fit_labels<'item, M>(
+        mut self,
+        items: &[BadgedTabItem<'item, M>],
+        fonts: &mut dyn TextMeasurer,
+    ) -> Result<Self, TabLabelFitError<'item>> {
+        let validation: Vec<_> = items.iter().map(|entry| (&entry.item, true)).collect();
+        if !valid_items(self, &validation) {
+            return Err(TabLabelFitError::InvalidItems);
+        }
+
+        let scale = usable_label_scale(self.text_scale);
+        let typography = label_typography(scale);
+        let widths: Vec<_> = items
+            .iter()
+            .map(|entry| {
+                let has_icon = entry.item.icon.is_some();
+                let icon = if has_icon && self.kind == TabBarKind::Secondary {
+                    ICON_SIZE + INLINE_ICON_GAP
+                } else {
+                    0.
+                };
+                let badge = if entry.badge != BadgeContent::Hidden
+                    && (!has_icon || self.kind == TabBarKind::Secondary)
+                {
+                    entry.badge.inline_width(scale, fonts).ceil() + INLINE_BADGE_GAP
+                } else {
+                    0.
+                };
+                2. * CELL_PADDING + icon + badge
+            })
+            .collect();
+        let mut first_unfit = |cell_width: f32| {
+            items.iter().zip(&widths).find_map(|(entry, reserved)| {
+                let item = &entry.item;
+                if item.is_icon_only() {
+                    return None;
+                }
+                let label_width = cell_width.floor() - reserved;
+                if label_width <= 0. {
+                    return Some(item.id);
+                }
+                let (width, height) =
+                    fonts.measure_text(item.label, &typography, Some(label_width));
+                let fits =
+                    width <= label_width && height <= (2. * typography.line_height_px()).ceil();
+                (!fits).then_some(item.id)
+            })
+        };
+        let fixed = self.available_width / items.len() as f32;
+        if self.layout == TabBarLayout::Fixed && fixed >= MIN_TARGET && first_unfit(fixed).is_none()
+        {
+            return Ok(self);
+        }
+        if let Some(id) = first_unfit(self.available_width) {
+            return Err(TabLabelFitError::LabelNeedsMoreRoom(id));
+        }
+        self.layout = TabBarLayout::Scrollable;
+        Ok(self)
+    }
 }
 
 /// Where Tab goes after leaving the single tab bar entry stop.
@@ -393,7 +480,7 @@ impl Theme {
         let layer = if selected { on } else { self.colors.on_surface };
         let content = tab_content(self, options, &item, ink, badge);
         let mut style = Style::column()
-            .padding(8.)
+            .padding(CELL_PADDING)
             .align(Align::Center)
             .justify(Align::Center)
             .state_layer(layer);
@@ -461,15 +548,7 @@ fn tab_content<M>(
     ink: Color,
     badge: Option<BadgeContent<'_>>,
 ) -> View<M> {
-    let scale = if options.text_scale > 0. && (options.text_scale * 20.).is_finite() {
-        options.text_scale
-    } else {
-        1.
-    };
-    let mut typography = typography::TITLE_SMALL;
-    typography.font_size *= scale;
-    typography.line_height = typography.line_height.map(|height| height * scale);
-    typography.letter_spacing *= scale;
+    let typography = label_typography(usable_label_scale(options.text_scale));
     let label = View::new(
         Node::new(Role::Text, "")
             .id(member(item.id, "label"))
@@ -533,14 +612,14 @@ fn tab_content<M>(
         if let Some(icon) = icon {
             children.push(icon);
             if !item.is_icon_only() {
-                children.push(spacer_width(8.));
+                children.push(spacer_width(INLINE_ICON_GAP));
             }
         }
         if !item.is_icon_only() {
             children.push(label);
         }
         if !item.is_icon_only() {
-            children.push(spacer_width(4.));
+            children.push(spacer_width(INLINE_BADGE_GAP));
         }
         children.push(badge);
         let node = Node::new(Role::Group, "")
@@ -557,7 +636,7 @@ fn tab_content<M>(
         } else {
             4.
         }),
-        TabBarKind::Secondary => Style::row().gap(8.),
+        TabBarKind::Secondary => Style::row().gap(INLINE_ICON_GAP),
     };
     style.max_width = Length::Percent(1.);
     let node = Node::new(Role::Group, "")
@@ -573,6 +652,18 @@ fn tab_content<M>(
     View::new(logical_node(node, options.direction))
         .children(children)
         .without_interaction(None)
+}
+
+fn usable_label_scale(scale: f32) -> f32 {
+    if scale > 0. && (scale * 20.).is_finite() {
+        scale
+    } else {
+        1.
+    }
+}
+
+fn label_typography(scale: f32) -> TextStyle {
+    typography::TITLE_SMALL.scaled(scale)
 }
 
 fn forced_disabled_text(contrast: DisplayContrast) -> Option<Color> {

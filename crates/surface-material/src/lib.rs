@@ -241,7 +241,8 @@ pub use switch::{
 };
 pub use tab_bar::{
     BadgedTabItem, SwipeableTabPanelOptions, TabActivation, TabBarInput, TabBarKind, TabBarLayout,
-    TabBarMotion, TabBarOptions, TabItem, TabPageSwipe, TabPageSwipeInput, TabPanelEntry,
+    TabBarMotion, TabBarOptions, TabItem, TabLabelFitError, TabPageSwipe, TabPageSwipeInput,
+    TabPanelEntry,
 };
 pub use text_field_adornments::{
     TextFieldAdornments, TextFieldAffix, TextFieldAppearance, TextFieldTrailingAction,

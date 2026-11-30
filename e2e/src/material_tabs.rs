@@ -16,6 +16,7 @@ use crate::{check, check_eq, Env};
 
 const SHOW: &str = "tabs-demo-show";
 const SHOW_ICON_ONLY: &str = "tabs-demo-icons-show";
+const SHOW_FITTING: &str = "tabs-demo-fitting-show";
 const BACK: &str = "tabs-demo-back";
 const THEME: &str = "tabs-demo-theme";
 const RTL: &str = "tabs-demo-rtl";
@@ -1110,6 +1111,7 @@ pub(super) async fn run_page_swipe(env: &Env, chrome: &Chrome, url: &str) -> Res
 
 pub(super) const SYSTEM_COLOR_STEPS: [&str; 2] = ["M409", "M410"];
 pub(super) const ICON_ONLY_STEPS: [&str; 2] = ["M413", "M414"];
+pub(super) const LABEL_FITTING_STEPS: [&str; 2] = ["M417", "M418"];
 
 fn system_rgb(color: &Value) -> Result<Rgb> {
     let [r, g, b, alpha]: [u8; 4] = serde_json::from_value(color.clone())?;
@@ -1396,6 +1398,176 @@ pub(super) async fn run_icon_only(env: &Env, chrome: &Chrome, url: &str) -> Resu
             "browser":chrome.version, "steps":ICON_ONLY_STEPS, "errors":errors, "fixed":fixed,
             "fixed_links":fixed_links, "scroll":scroll, "rtl_clip":viewport,
             "rtl_first":first, "rtl_clipped":clipped, "rtl_revealed":revealed,
+        }),
+    )
+}
+
+async fn fitted_label_geometry(tab: &Tab) -> Result<Vec<Value>> {
+    let mut labels = Vec::new();
+    for id in [
+        OVERVIEW,
+        LOCK,
+        ACTIVITY,
+        "tabs-demo-people",
+        HISTORY,
+        "tabs-demo-all",
+        "tabs-demo-private",
+        UNREAD,
+        "tabs-demo-mentions",
+        "tabs-demo-archived",
+    ] {
+        let target = bounds(tab, id).await?;
+        let label = bounds(tab, &part(id, "label")).await?;
+        check!(
+            target[2] >= 48. && target[3] >= 48.,
+            "tab target at least 48 dp"
+        );
+        check!(
+            label[3] > 0. && label[3] <= 81.,
+            "full label uses at most two 40 dp lines"
+        );
+        check!(
+            contains(target, label),
+            "the full label stays within its tab: {id}"
+        );
+        labels.push(json!({"id":id,"tab":target,"label":label}));
+    }
+    Ok(labels)
+}
+
+async fn fitted_label_picture(env: &Env, tab: &Tab, id: &str, name: &str) -> Result<Value> {
+    let label = bounds(tab, &part(id, "label")).await?;
+    let primary = ink(&demo(tab).await?, "primary")?;
+    let raster = picture(env, tab, name).await?;
+    let pixels = raster
+        .colors(label)?
+        .get(&primary)
+        .copied()
+        .unwrap_or_default();
+    check!(
+        pixels > 50,
+        "original screenshot shows the full selected label in Primary ink"
+    );
+    Ok(
+        json!({"id":id,"file":format!("material-tabs-{name}.png"),"pixels":pixels,"color":primary,
+        "label":label,"canvas":tab.canvas_box().await?,"dpr":tab.eval("devicePixelRatio").await?}),
+    )
+}
+
+async fn fitted_active_panel(tab: &Tab, id: &str, name: &str) -> Result<()> {
+    let tree = ax_tree(tab).await?;
+    let selected = ax(&tree, "tab", name)?;
+    check_eq!(
+        ax_property(selected, "selected"),
+        Some(&json!(true)),
+        "the revealed tab is selected in Chrome AX"
+    );
+    ax(&tree, "tabpanel", name)?;
+    let projected = projected(id);
+    let linked = tab
+        .eval(&format!(
+            "(() => {{
+                const tab = {projected};
+                const panel = document.getElementById(tab?.getAttribute('aria-controls'));
+                return !!tab && !!panel && !panel.hidden &&
+                    panel.getAttribute('role') === 'tabpanel' &&
+                    panel.getAttribute('aria-labelledby') === tab.id;
+            }})()"
+        ))
+        .await?;
+    check_eq!(linked, true, "the revealed tab and active panel link back");
+    Ok(())
+}
+
+pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 1844, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    super::material_badge::reveal(&tab, SHOW_FITTING).await?;
+    activate(&tab, SHOW_FITTING).await?;
+    until(
+        &tab,
+        "s.tabs_demo.visible && Array.isArray(s.tabs_demo.fitting)",
+    )
+    .await?;
+    resize(&tab, 960, 800).await?;
+    reduced_motion(&tab, true).await?;
+    activate(&tab, LARGE).await?;
+    until(&tab, "s.tabs_demo.text_scale === 2 && s.tabs_demo.fitting.every(row => !row.scrollable && !row.icon_only)").await?;
+
+    step(
+        LABEL_FITTING_STEPS[0],
+        "wide fixed tabs retain full labels at 200% text",
+    );
+    let wide = fitted_label_geometry(&tab).await?;
+    let wide_picture = fitted_label_picture(env, &tab, OVERVIEW, "fitting-wide-light-200").await?;
+    panel_links(&tab, [OVERVIEW, UNREAD]).await?;
+
+    activate(&tab, THEME).await?;
+    until(&tab, "s.dark").await?;
+    activate(&tab, RTL).await?;
+    until(&tab, "s.tabs_demo.rtl").await?;
+    focus_projected(&tab, OVERVIEW).await?;
+    resize(&tab, 320, 960).await?;
+    until(
+        &tab,
+        "s.tabs_demo.fitting.every(row => row.scrollable && !row.icon_only)",
+    )
+    .await?;
+
+    step(
+        LABEL_FITTING_STEPS[1],
+        "narrow dark RTL switches to scrolling without losing focus or labels",
+    );
+    focused(&tab, OVERVIEW).await?;
+    // The Web projection contains the tabs inside the scroll viewport.
+    // Check each selected tab when its target has been revealed.
+    fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
+    fitted_active_panel(&tab, UNREAD, "尚未閱讀").await?;
+    let compact = fitted_label_geometry(&tab).await?;
+    tab.press("End").await?;
+    focused(&tab, HISTORY).await?;
+    select_state(&tab, OVERVIEW, 0).await?;
+    tab.press("Enter").await?;
+    select_state(&tab, HISTORY, 1).await?;
+    fitted_active_panel(&tab, HISTORY, "搜尋歷史記錄").await?;
+    let clip = bounds(&tab, &part(PRIMARY, "scroll")).await?;
+    let revealed = bounds(&tab, HISTORY).await?;
+    check!(
+        revealed[0] >= clip[0] - 1. && right(revealed) <= right(clip) + 1.,
+        "keyboard reveals the full label and its target"
+    );
+    let compact_picture =
+        fitted_label_picture(env, &tab, HISTORY, "fitting-compact-dark-rtl-200").await?;
+    tab.press("Home").await?;
+    focused(&tab, OVERVIEW).await?;
+    let tree = ax_tree(&tab).await?;
+    let overview = ax(&tree, "tab", "總覽")?;
+    check_eq!(
+        ax_property(overview, "selected"),
+        Some(&json!(false)),
+        "Home reveals the named first tab without a selection request"
+    );
+    select_state(&tab, HISTORY, 1).await?;
+    tab.press("End").await?;
+    focused(&tab, HISTORY).await?;
+    fitted_active_panel(&tab, HISTORY, "搜尋歷史記錄").await?;
+    resize(&tab, 960, 800).await?;
+    until(
+        &tab,
+        "s.tabs_demo.fitting.every(row => !row.scrollable && !row.icon_only)",
+    )
+    .await?;
+    select_state(&tab, HISTORY, 1).await?;
+    focused(&tab, HISTORY).await?;
+    panel_links(&tab, [HISTORY, UNREAD]).await?;
+    let errors = tab.errors();
+    check!(errors.is_empty(), "no adaptive tab Browser errors");
+    env.write_json(
+        "browser-material-tab-label-fitting.json",
+        &json!({
+            "browser":chrome.version,"steps":LABEL_FITTING_STEPS,"wide":wide,"compact":compact,
+            "wide_picture":wide_picture,"compact_picture":compact_picture,"errors":errors,
         }),
     )
 }

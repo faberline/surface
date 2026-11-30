@@ -463,7 +463,7 @@ fn star_outline() -> &'static VectorIcon {
     })
 }
 
-fn lock() -> &'static VectorIcon {
+pub(crate) fn lock() -> &'static VectorIcon {
     static ICON: OnceLock<VectorIcon> = OnceLock::new();
     ICON.get_or_init(|| {
         let outline = [
