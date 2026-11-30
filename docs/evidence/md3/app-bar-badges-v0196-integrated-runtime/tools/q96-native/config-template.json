@@ -1,0 +1,8 @@
+{
+  "source": "/absolute/path/to/clean/source",
+  "source_commit": "SET_AFTER_CANDIDATE_COMMIT",
+  "source_tree": "SET_AFTER_CANDIDATE_COMMIT",
+  "source_files": 0,
+  "binary_manifest": "/absolute/path/to/native/SHA256SUMS",
+  "binary_sha256": "SET_AFTER_NATIVE_BUILD"
+}

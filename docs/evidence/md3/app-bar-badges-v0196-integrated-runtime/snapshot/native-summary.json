@@ -1,0 +1,308 @@
+{
+  "original_report_sha256": "170ef382ac94784f5e9a7dd014fb4ba8faa50b40f991dc0265cc8b8bd4a13071",
+  "original_seal_sha256": "b0558cc7fe7a641e109cffc75733d795cdd1ef8764e91094178a7e9a3372aa44",
+  "profiles": {
+    "compact-dark-rtl-200": {
+      "captures": {
+        "both_acknowledged": {
+          "badge_pixels": {},
+          "name": "compact-dark-rtl-200-both-acknowledged.png",
+          "repeat_sha256": [
+            "e3ef4ea0dca6481255a1ff6d266366ead94b172d7554c1ad1f200664b56403d8",
+            "e3ef4ea0dca6481255a1ff6d266366ead94b172d7554c1ad1f200664b56403d8"
+          ],
+          "sha256": "e3ef4ea0dca6481255a1ff6d266366ead94b172d7554c1ad1f200664b56403d8",
+          "size": [
+            320,
+            960
+          ],
+          "transport_sha256": {
+            "CLI": "e3ef4ea0dca6481255a1ff6d266366ead94b172d7554c1ad1f200664b56403d8",
+            "MCP": "e3ef4ea0dca6481255a1ff6d266366ead94b172d7554c1ad1f200664b56403d8",
+            "Page.screenshot": "e3ef4ea0dca6481255a1ff6d266366ead94b172d7554c1ad1f200664b56403d8"
+          }
+        },
+        "inbox_acknowledged": {
+          "badge_pixels": {},
+          "name": "compact-dark-rtl-200-inbox-acknowledged.png",
+          "repeat_sha256": [
+            "54a2b7d44f6bf5cd9b5f123a8d3b090cef7de00317117254c2d20a28f971579b",
+            "54a2b7d44f6bf5cd9b5f123a8d3b090cef7de00317117254c2d20a28f971579b"
+          ],
+          "sha256": "54a2b7d44f6bf5cd9b5f123a8d3b090cef7de00317117254c2d20a28f971579b",
+          "size": [
+            320,
+            960
+          ],
+          "transport_sha256": {
+            "CLI": "54a2b7d44f6bf5cd9b5f123a8d3b090cef7de00317117254c2d20a28f971579b",
+            "MCP": "54a2b7d44f6bf5cd9b5f123a8d3b090cef7de00317117254c2d20a28f971579b",
+            "Page.screenshot": "54a2b7d44f6bf5cd9b5f123a8d3b090cef7de00317117254c2d20a28f971579b"
+          }
+        },
+        "initial": {
+          "badge_pixels": {
+            "count_badge": {
+              "point": [
+                39,
+                4
+              ],
+              "rgba": [
+                255,
+                180,
+                171,
+                255
+              ]
+            },
+            "dot_badge": {
+              "point": [
+                115,
+                23
+              ],
+              "rgba": [
+                255,
+                180,
+                171,
+                255
+              ]
+            }
+          },
+          "name": "compact-dark-rtl-200-initial.png",
+          "repeat_sha256": [
+            "52565b2e7af492a5f21ef135a271e1880cbc041219cab39cdd3417a8f3448911",
+            "52565b2e7af492a5f21ef135a271e1880cbc041219cab39cdd3417a8f3448911"
+          ],
+          "sha256": "52565b2e7af492a5f21ef135a271e1880cbc041219cab39cdd3417a8f3448911",
+          "size": [
+            320,
+            960
+          ],
+          "transport_sha256": {
+            "CLI": "52565b2e7af492a5f21ef135a271e1880cbc041219cab39cdd3417a8f3448911",
+            "MCP": "52565b2e7af492a5f21ef135a271e1880cbc041219cab39cdd3417a8f3448911",
+            "Page.screenshot": "52565b2e7af492a5f21ef135a271e1880cbc041219cab39cdd3417a8f3448911"
+          }
+        }
+      },
+      "focus_retained": [
+        "app-bar-badge-demo-inbox",
+        "app-bar-badge-demo-activity"
+      ],
+      "geometry": {
+        "activity_icon": {
+          "height": 24.0,
+          "width": 24.0,
+          "x": 112.0,
+          "y": 20.0
+        },
+        "activity_target": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 100.0,
+          "y": 8.0
+        },
+        "count_badge": {
+          "height": 32.0,
+          "width": 57.0,
+          "x": 11.0,
+          "y": 2.0
+        },
+        "dot_badge": {
+          "height": 6.0,
+          "width": 6.0,
+          "x": 112.0,
+          "y": 20.0
+        },
+        "error_rgba": [
+          255,
+          180,
+          171,
+          255
+        ],
+        "inbox_icon": {
+          "height": 24.0,
+          "width": 24.0,
+          "x": 64.0,
+          "y": 20.0
+        },
+        "inbox_target": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 52.0,
+          "y": 8.0
+        }
+      },
+      "owners": {
+        "after_activity_ack": {
+          "activity": "最新活動",
+          "inbox": "收件匣"
+        },
+        "after_inbox_ack": {
+          "activity": "最新活動，有新的通知",
+          "inbox": "收件匣"
+        },
+        "initial": {
+          "activity": "最新活動，有新的通知",
+          "inbox": "收件匣，1,234 封未讀訊息"
+        }
+      },
+      "window_samples": {
+        "compact-dark-rtl-200-both-acknowledged": 0,
+        "compact-dark-rtl-200-inbox-acknowledged": 0,
+        "compact-dark-rtl-200-initial": 0,
+        "ready": 0
+      }
+    },
+    "wide-light": {
+      "captures": {
+        "both_acknowledged": {
+          "badge_pixels": {},
+          "name": "wide-light-both-acknowledged.png",
+          "repeat_sha256": [
+            "41666beccc4e92bb4c0a2f69cabc481e7cf9eb1b7d9b0a90774ce0d5f2467f0b",
+            "41666beccc4e92bb4c0a2f69cabc481e7cf9eb1b7d9b0a90774ce0d5f2467f0b"
+          ],
+          "sha256": "41666beccc4e92bb4c0a2f69cabc481e7cf9eb1b7d9b0a90774ce0d5f2467f0b",
+          "size": [
+            960,
+            800
+          ],
+          "transport_sha256": {
+            "CLI": "41666beccc4e92bb4c0a2f69cabc481e7cf9eb1b7d9b0a90774ce0d5f2467f0b",
+            "MCP": "41666beccc4e92bb4c0a2f69cabc481e7cf9eb1b7d9b0a90774ce0d5f2467f0b",
+            "Page.screenshot": "41666beccc4e92bb4c0a2f69cabc481e7cf9eb1b7d9b0a90774ce0d5f2467f0b"
+          }
+        },
+        "inbox_acknowledged": {
+          "badge_pixels": {},
+          "name": "wide-light-inbox-acknowledged.png",
+          "repeat_sha256": [
+            "9bc3fdc07dea479bcb2ee4adc9ead86ab628b30f6caa6844348586b6b89cea3a",
+            "9bc3fdc07dea479bcb2ee4adc9ead86ab628b30f6caa6844348586b6b89cea3a"
+          ],
+          "sha256": "9bc3fdc07dea479bcb2ee4adc9ead86ab628b30f6caa6844348586b6b89cea3a",
+          "size": [
+            960,
+            800
+          ],
+          "transport_sha256": {
+            "CLI": "9bc3fdc07dea479bcb2ee4adc9ead86ab628b30f6caa6844348586b6b89cea3a",
+            "MCP": "9bc3fdc07dea479bcb2ee4adc9ead86ab628b30f6caa6844348586b6b89cea3a",
+            "Page.screenshot": "9bc3fdc07dea479bcb2ee4adc9ead86ab628b30f6caa6844348586b6b89cea3a"
+          }
+        },
+        "initial": {
+          "badge_pixels": {
+            "count_badge": {
+              "point": [
+                908,
+                20
+              ],
+              "rgba": [
+                186,
+                26,
+                26,
+                255
+              ]
+            },
+            "dot_badge": {
+              "point": [
+                845,
+                23
+              ],
+              "rgba": [
+                186,
+                26,
+                26,
+                255
+              ]
+            }
+          },
+          "name": "wide-light-initial.png",
+          "repeat_sha256": [
+            "6bfedde937ffb9b523898cd638d735b4af55b6f7780250741abb7659d928e08a",
+            "6bfedde937ffb9b523898cd638d735b4af55b6f7780250741abb7659d928e08a"
+          ],
+          "sha256": "6bfedde937ffb9b523898cd638d735b4af55b6f7780250741abb7659d928e08a",
+          "size": [
+            960,
+            800
+          ],
+          "transport_sha256": {
+            "CLI": "6bfedde937ffb9b523898cd638d735b4af55b6f7780250741abb7659d928e08a",
+            "MCP": "6bfedde937ffb9b523898cd638d735b4af55b6f7780250741abb7659d928e08a",
+            "Page.screenshot": "6bfedde937ffb9b523898cd638d735b4af55b6f7780250741abb7659d928e08a"
+          }
+        }
+      },
+      "focus_retained": [
+        "app-bar-badge-demo-inbox",
+        "app-bar-badge-demo-activity"
+      ],
+      "geometry": {
+        "activity_icon": {
+          "height": 24.0,
+          "width": 24.0,
+          "x": 824.0,
+          "y": 20.0
+        },
+        "activity_target": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 812.0,
+          "y": 8.0
+        },
+        "count_badge": {
+          "height": 16.0,
+          "width": 33.0,
+          "x": 892.0,
+          "y": 18.0
+        },
+        "dot_badge": {
+          "height": 6.0,
+          "width": 6.0,
+          "x": 842.0,
+          "y": 20.0
+        },
+        "error_rgba": [
+          186,
+          26,
+          26,
+          255
+        ],
+        "inbox_icon": {
+          "height": 24.0,
+          "width": 24.0,
+          "x": 872.0,
+          "y": 20.0
+        },
+        "inbox_target": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 860.0,
+          "y": 8.0
+        }
+      },
+      "owners": {
+        "after_activity_ack": {
+          "activity": "最新活動",
+          "inbox": "收件匣"
+        },
+        "after_inbox_ack": {
+          "activity": "最新活動，有新的通知",
+          "inbox": "收件匣"
+        },
+        "initial": {
+          "activity": "最新活動，有新的通知",
+          "inbox": "收件匣，1,234 封未讀訊息"
+        }
+      },
+      "window_samples": {
+        "ready": 0,
+        "wide-light-both-acknowledged": 0,
+        "wide-light-inbox-acknowledged": 0,
+        "wide-light-initial": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+Full replay requires macOS with Xcode Command Line Tools and a Metal adapter. Use the integrated Browser kit, native kit, build script, a clean source checkout, and the source.sha256 file in this snapshot. Set absolute paths and use fresh output paths under your system temporary directory. Install Chrome, cap, Rust, the wasm target, Python 3 and Pillow. Run the native and Browser checks after the build.
+
+export SOURCE=ABSOLUTE_SOURCE MANIFEST=ABSOLUTE_SOURCE_MANIFEST BUILD=ABSOLUTE_BUILD
+export CARGO_TARGET_DIR=ABSOLUTE_ISOLATED_CARGO_TARGET
+export Q96_SOURCE="$SOURCE" Q96_MANIFEST="$MANIFEST" Q96_BUILD="$BUILD"
+export TOOLS=ABSOLUTE_EVIDENCE_TOOL_ROOT BUILD_SCRIPT=ABSOLUTE_BUILD_SCRIPT
+export NATIVE_CONFIG=ABSOLUTE_FRESH_NATIVE_CONFIG NATIVE_RUN=ABSOLUTE_FRESH_NATIVE_RUN
+export BROWSER_KIT=ABSOLUTE_FRESH_BROWSER_KIT BROWSER_RUN=ABSOLUTE_FRESH_BROWSER_RUN
+export CHROME=ABSOLUTE_CHROME_EXECUTABLE
+export COMMIT=d2227a786c471c9e20680fa98f543eac796e3d71 TREE=f76553f5235ea3a4c035844d5752e1060ee95f52
+export PARENT="0ce054cce43a25372fe8e074d03cd6263ae9c289 596c1c4a691442bcf68aa878a2ed8cf8b4bd460f" SOURCE_SHA=ed5dd92e124ef52a5213d880c43e4ad6d9bc5b17df272e878bd9021ebc56fbad
+
+# BUILD_SCRIPT is tools/build-q96-integrated.sh. TOOLS is the evidence directory's tools subdirectory. Use a fresh Cargo target under the local cap directory.
+sh "$BUILD_SCRIPT" focused "$COMMIT" "$TREE" "$PARENT" "$MANIFEST" "$SOURCE_SHA" "$BUILD"
+sh "$BUILD_SCRIPT" stock "$COMMIT" "$TREE" "$PARENT" "$MANIFEST" "$SOURCE_SHA" "$BUILD"
+
+export BINARY_SHA=$(shasum -a 256 "$BUILD/native/SHA256SUMS" | awk '{print $1}')
+python3 -B "$TOOLS/q96-native/create-config.py" --source "$SOURCE" --source-commit "$COMMIT" --source-tree "$TREE" --source-files 735 --binary-manifest "$BUILD/native/SHA256SUMS" --binary-sha256 "$BINARY_SHA" --out "$NATIVE_CONFIG"
+sh "$TOOLS/q96-native/replay-native.sh" check-source "$NATIVE_CONFIG"
+sh "$TOOLS/q96-native/replay-native.sh" check-inputs "$NATIVE_CONFIG"
+sh "$TOOLS/q96-native/replay-native.sh" run "$NATIVE_CONFIG" "$NATIVE_RUN"
+export NATIVE_SEAL=$(shasum -a 256 "$NATIVE_RUN/SHA256SUMS" | awk '{print $1}')
+sh "$TOOLS/q96-native/replay-native.sh" verify "$NATIVE_CONFIG" "$NATIVE_RUN" "$NATIVE_SEAL"
+
+cp -R "$TOOLS/browser" "$BROWSER_KIT"
+python3 -B "$BROWSER_KIT/create-config.py" --out "$BROWSER_KIT/config.json"
+export CONFIG_SHA=$(shasum -a 256 "$BROWSER_KIT/config.json" | awk '{print $1}')
+python3 -E -B "$BROWSER_KIT/browser.py" --config "$BROWSER_KIT/config.json" --config-sha256 "$CONFIG_SHA" --check-inputs
+python3 -E -B "$BROWSER_KIT/browser.py" --config "$BROWSER_KIT/config.json" --config-sha256 "$CONFIG_SHA" --run --chrome "$CHROME" --out "$BROWSER_RUN"
+python3 -E -B "$BROWSER_KIT/browser.py" --config "$BROWSER_KIT/config.json" --config-sha256 "$CONFIG_SHA" --verify --out "$BROWSER_RUN"
