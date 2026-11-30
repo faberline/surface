@@ -1,0 +1,8 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-v0193-actual-main.20261130/runtime-kit/build-r1/native/SHA256SUMS",
+  "binary_sha256": "3dacf268d4aac4042fb89c375f1feca70f41bcbfd7f5743278b3b78c3c9ef7ef",
+  "source": "/private/tmp/surface-md3-v0193-actual-main.20261130/surface",
+  "source_commit": "c93a8f805543bafb2ce193c4a11c8e1144585670",
+  "source_files": 730,
+  "source_tree": "2afa4f8ced0b907a42ec30f64de8ce35d6199815"
+}

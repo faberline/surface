@@ -1,0 +1,20 @@
+   Compiling surface v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface)
+   Compiling surface-app v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface-app)
+   Compiling surface-wgpu v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface-wgpu)
+   Compiling surface-material v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface-material)
+   Compiling surface-platform v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface-platform)
+warning: function `should_exit` is never used
+  --> crates/surface-platform/src/close.rs:37:15
+   |
+37 | pub(crate) fn should_exit<A: Application>(runtime: &mut Runtime<A>, closing: &mut bool) -> bool {
+   |               ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `surface-platform` (lib) generated 1 warning
+   Compiling surface-material-gallery v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/examples/material-gallery)
+    Finished `wasm-release` profile [optimized] target(s) in 32.88s
+built material-gallery (release) -> /private/tmp/surface-md3-v0193-actual-main.20261130/runtime-kit/build-r1/stock/web/release/material-gallery
+  surface_material_gallery_bg-13a147a9a30a954a.wasm    11.46 MiB
+  surface_material_gallery-400f433360026ad3.js     97.4 KiB
+  index.html                                        1.2 KiB

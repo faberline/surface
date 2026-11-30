@@ -1,0 +1,16 @@
+    Checking objc2-foundation v0.3.2
+    Checking surface v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface)
+    Checking accesskit_macos v0.27.2 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/third-party/accesskit-macos)
+    Checking objc2-quartz-core v0.3.2
+    Checking surface-app v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface-app)
+    Checking objc2-app-kit v0.3.2
+    Checking accesskit_winit v0.34.2 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/third-party/accesskit-winit)
+    Checking arboard v3.7.0
+    Checking surface-wgpu v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface-wgpu)
+    Checking surface-material v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface-material)
+    Checking surface-platform v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/crates/surface-platform)
+    Checking surface-e2e v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/e2e)
+    Checking surface-material-gallery v0.1.93 (/private/tmp/surface-md3-v0193-actual-main.20261130/surface/examples/material-gallery)
+    Finished `dev` profile [unoptimized] target(s) in 37.96s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

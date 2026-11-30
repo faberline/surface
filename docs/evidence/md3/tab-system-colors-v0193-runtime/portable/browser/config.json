@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-v0193-actual-main.20261130/runtime-kit/build-r1/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-v0193-actual-main.20261130/runtime-kit/build-r1",
+  "build_sha256": "a713a25f466d55f821e21133855f1a83a5fd9284389b5e65b3a506c8ef764814",
+  "runner": "/private/tmp/surface-md3-v0193-actual-main.20261130/runtime-kit/build-r1/stock/debug/surface-e2e",
+  "runner_sha256": "bbc1bd05a1eef5a8665a1632ef732266ce8efc95080a21a43f5aba5e0aa2d13c",
+  "source": "/private/tmp/surface-md3-v0193-actual-main.20261130/surface",
+  "source_commit": "c93a8f805543bafb2ce193c4a11c8e1144585670",
+  "source_files": 730,
+  "source_manifest": "/private/tmp/surface-md3-v0193-actual-main.20261130/runtime-kit/source-q93-r1.sha256",
+  "source_sha256": "8c6b42ca7e72b579fd5a7e920f394f3fba8d53f71cb59b3627f7e7a5b4d36fd3",
+  "source_tree": "2afa4f8ced0b907a42ec30f64de8ce35d6199815",
+  "web_root": "/private/tmp/surface-md3-v0193-actual-main.20261130/runtime-kit/build-r1/stock/web/release"
+}
