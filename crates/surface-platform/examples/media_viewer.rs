@@ -2,6 +2,16 @@
 //! A bundled example can also receive files from Finder or a window drop.
 
 #[cfg(target_os = "macos")]
+#[path = "media_viewer/controls.rs"]
+mod controls;
+#[cfg(target_os = "macos")]
+#[path = "media_viewer/file_picker.rs"]
+mod file_picker;
+#[cfg(target_os = "macos")]
+#[path = "media_viewer/playback.rs"]
+mod playback;
+
+#[cfg(target_os = "macos")]
 fn main() -> Result<(), surface_platform::HostError> {
     macos::run()
 }
@@ -13,39 +23,54 @@ fn main() {
 
 #[cfg(target_os = "macos")]
 mod macos {
+    use crate::{
+        controls::{play_overlay, playback_controls, PlayerControls, CONTROLS_HEIGHT},
+        file_picker::choose_movie,
+        playback::Playback,
+    };
     use objc2::{rc::Retained, MainThreadMarker};
     use objc2_av_foundation::{AVPlayer, AVPlayerLayer};
     use objc2_foundation::NSURL;
     use std::{
         cell::RefCell,
         ffi::CString,
+        hash::{DefaultHasher, Hash, Hasher},
         os::unix::ffi::OsStrExt,
         path::{Path, PathBuf},
         ptr::NonNull,
         rc::Rc,
     };
-    use surface::{Align, Color, Length, Node, Role, Style};
+    use surface::{Align, Length, Node, Role, Style};
     use surface_app::{
         Application, CloseDecision, CursorStyle, HorizontalDrag, HorizontalDragSession, Key,
         MagnifyInput, Modifiers, Queue, Runtime, ScrollInput, ScrollTarget, Shortcut, View,
     };
+    use surface_material::{
+        shape::LayoutDirection, typography, ButtonKind, ListItem, ListLines, ListMode, ListOptions,
+        ListStyle, Theme,
+    };
     use surface_platform::{
         run_with_host_config, FileOpenRequest, HostConfig, HostError, NativeLayerSlot, NativeMenu,
-        NativeMenuItem, Options, TitlebarStyle, WindowControls,
+        NativeMenuItem, Options, TitlebarStyle, WakeHandle, WindowControls,
     };
 
-    const TOOLBAR_HEIGHT: f32 = 52.;
+    const TOOLBAR_HEIGHT: f32 = 64.;
+    const SPLIT_WIDTH: f32 = 12.;
+    const MIN_SIDEBAR_WIDTH: f32 = 144.;
+    const MIN_PLAYBACK_WIDTH: f32 = 360.;
     const VIDEO: &str = "video";
     const VIEWPORT: &str = "video-viewport";
     const TITLE: &str = "Surface Media Viewer";
-    const TEXT: Color = Color::rgb(243, 246, 249);
-    const PANEL: Color = Color::rgb(23, 28, 36);
 
     #[derive(Clone)]
-    enum Message {
+    pub(crate) enum Message {
         Open(FileOpenRequest),
+        OpenMovie,
         Select(PathBuf),
         Playback,
+        Seek(f64),
+        Volume(f64),
+        ToggleMute,
         Resize(f32, HorizontalDrag),
         ChangeWidth,
         ScrollVideo,
@@ -58,15 +83,17 @@ mod macos {
 
     struct Viewer {
         layer: Retained<AVPlayerLayer>,
-        player: Option<Retained<AVPlayer>>,
+        playback: Playback,
+        theme: Theme,
         selected: Option<PathBuf>,
         files: Vec<PathBuf>,
         queue: Option<Queue<Message>>,
+        wake: WakeHandle,
         controls: WindowControls,
         split: HorizontalDragSession,
         sidebar_width: f32,
+        width: f32,
         height: f32,
-        playing: bool,
         show_video: bool,
         scrolled: bool,
         guard_quit: bool,
@@ -93,34 +120,40 @@ mod macos {
                 );
                 AVPlayer::playerWithURL(&url, mtm)
             };
-            self.pause();
             // SAFETY: Both AVFoundation objects are live on the main thread.
             unsafe { self.layer.setPlayer(Some(&player)) };
-            self.player = Some(player);
+            self.playback.set_player(player);
+            self.clear_failed_layer();
             self.files = sibling_movies(&path);
             eprintln!("media viewer selected {}", path.display());
             self.selected = Some(path);
             self.show_video = true;
+            if self.scrolled {
+                self.scroll_video();
+            }
             Ok(())
         }
 
-        fn pause(&mut self) {
-            if let Some(player) = &self.player {
-                // SAFETY: Application messages run on the main thread.
-                unsafe { player.pause() };
-            }
-            self.playing = false;
+        fn set_sidebar_width(&mut self, width: f32) {
+            let max_width =
+                (self.width - MIN_PLAYBACK_WIDTH - SPLIT_WIDTH).clamp(MIN_SIDEBAR_WIDTH, 340.);
+            self.sidebar_width = width.clamp(MIN_SIDEBAR_WIDTH, max_width);
         }
 
-        fn toggle_playback(&mut self) {
-            if self.playing {
-                self.pause();
-            } else if let Some(player) = &self.player {
-                // SAFETY: Application messages run on the main thread.
-                unsafe { player.play() };
-                self.playing = true;
+        fn clear_failed_layer(&self) {
+            if !self.playback.has_player() {
+                // SAFETY: The layer belongs to this main-thread viewer.
+                unsafe { self.layer.setPlayer(None) };
             }
-            eprintln!("media viewer playing={}", self.playing);
+        }
+
+        fn scroll_video(&mut self) {
+            self.scrolled = !self.scrolled;
+            let y = if self.scrolled { 110. } else { 0. };
+            if let Some(queue) = &self.queue {
+                queue.scroll_to(VIEWPORT, ScrollTarget::Offset { x: 0., y });
+            }
+            eprintln!("media viewer video scroll y={y}");
         }
 
         fn open(&mut self, request: FileOpenRequest) {
@@ -149,108 +182,164 @@ mod macos {
             let name = self
                 .selected
                 .as_deref()
-                .map_or_else(|| "Open or drop a movie".into(), file_label);
-            let show = if self.show_video {
-                "Hide video"
-            } else {
-                "Show video"
-            };
-            let scroll = if self.scrolled {
-                "Reset scroll"
-            } else {
-                "Scroll video"
-            };
+                .map_or_else(|| TITLE.into(), file_label);
             View::new(
-                Node::new(Role::Group, "Toolbar").styled(
+                Node::new(Role::Group, "Movie toolbar").styled(
                     Style::row()
                         .height(Length::Px(TOOLBAR_HEIGHT))
                         .align(Align::Center)
-                        .padding(8.)
-                        .gap(8.)
-                        .background(Color::rgb(35, 42, 53)),
+                        .padding(12.)
+                        .gap(12.)
+                        .background(self.theme.colors.surface_container),
                 ),
             )
             .children([
                 // Leave room for the window buttons in the full-size titlebar.
                 View::new(Node::new(Role::Group, "").styled(Style::row().width(Length::Px(72.)))),
                 View::new(
-                    Node::new(Role::Heading, &name)
-                        .text(name)
-                        .styled(Style::row().grow(1.).foreground(TEXT)),
+                    Node::new(Role::Heading, &name).text(name).styled(
+                        Style::row()
+                            .grow(1.)
+                            .height(Length::Px(28.))
+                            .clip(true)
+                            .with_text_style(typography::TITLE_LARGE)
+                            .foreground(self.theme.colors.on_surface),
+                    ),
                 ),
-                button("scroll-video", scroll, Message::ScrollVideo, button_style()),
-                button("show-video", show, Message::ShowVideo, button_style()),
+                self.theme.button_with(
+                    "open-movie",
+                    "Open movie",
+                    ButtonKind::Tonal,
+                    false,
+                    Message::OpenMovie,
+                ),
             ])
         }
 
         fn sidebar(&self, height: f32) -> View<Message> {
+            let rows: Vec<_> = self
+                .files
+                .iter()
+                .map(|path| {
+                    let mut hash = DefaultHasher::new();
+                    path.hash(&mut hash);
+                    (
+                        format!("movie-{:016x}", hash.finish()),
+                        file_label(path),
+                        path,
+                    )
+                })
+                .collect();
+            let selected_id = rows
+                .iter()
+                .find(|(_, _, path)| self.selected.as_ref() == Some(*path))
+                .map(|(id, _, _)| id.as_str());
+            let list = self.theme.list(
+                ListOptions {
+                    id: "movies",
+                    name: "Movies",
+                    style: ListStyle::Segmented,
+                    mode: ListMode::SingleSelect { selected_id },
+                    direction: LayoutDirection::LeftToRight,
+                },
+                rows.iter().map(|(id, label, path)| ListItem {
+                    id,
+                    headline: label,
+                    overline: None,
+                    supporting: None,
+                    leading: None,
+                    trailing: None,
+                    lines: ListLines::One,
+                    disabled: false,
+                    on_activate: Some(Message::Select((*path).clone())),
+                }),
+            );
             View::new(
-                Node::new(Role::List, "Movies").id("movies").styled(
+                Node::new(Role::Group, "Media library").styled(
                     Style::column()
                         .width(Length::Px(self.sidebar_width))
                         .height(Length::Px(height))
-                        .padding(10.)
-                        .gap(4.)
-                        .clip(true)
-                        .background(PANEL),
+                        .padding(12.)
+                        .gap(8.)
+                        .background(self.theme.colors.surface_container_low),
                 ),
             )
-            .children(self.files.iter().enumerate().map(|(index, path)| {
-                let label = file_label(path);
-                let style = if self.selected.as_ref() == Some(path) {
-                    button_style().background(Color::rgb(53, 85, 119))
-                } else {
-                    button_style()
-                };
-                button(
-                    &format!("movie-{index}"),
-                    &label,
-                    Message::Select(path.clone()),
-                    style,
-                )
-            }))
+            .children([
+                View::new(
+                    Node::new(Role::Heading, "Library").text("Library").styled(
+                        Style::column()
+                            .with_text_style(typography::TITLE_SMALL)
+                            .foreground(self.theme.colors.on_surface_variant),
+                    ),
+                ),
+                View::new(Node::new(Role::Group, "").styled(Style::column().grow(1.).clip(true)))
+                    .children([list]),
+            ])
         }
 
         fn video(&self, height: f32) -> View<Message> {
             let slot = self.show_video.then(|| {
-                let play = if self.playing { "Pause" } else { "Play" };
-                let playback = self.player.is_some().then(|| {
-                    button(
-                        "playback",
-                        play,
-                        Message::Playback,
-                        button_style().background(Color(18, 22, 29, 170)),
-                    )
-                });
-                View::new(
-                    Node::new(Role::Group, "Video").id(VIDEO).styled(
-                        Style::column()
-                            .height(Length::Px(height))
-                            .align(Align::Center)
-                            .justify(Align::Center),
-                    ),
-                )
-                .on_magnify(|input| Some(Message::Magnify(input)))
-                .on_scroll_input(|input| {
-                    input.modifiers.meta.then_some(Message::CommandWheel(input))
-                })
-                .children(playback)
+                let has_player = self.playback.has_player();
+                let video_content = if !has_player {
+                    let prompt = if self.selected.is_some() {
+                        "Could not play this movie"
+                    } else {
+                        "Drop a movie here"
+                    };
+                    Some(View::new(
+                        Node::new(Role::Text, prompt).text(prompt).styled(
+                            Style::column()
+                                .with_text_style(typography::TITLE_MEDIUM)
+                                .foreground(self.theme.colors.on_surface_variant),
+                        ),
+                    ))
+                } else if !self.playback.playing() {
+                    play_overlay(&self.theme)
+                } else {
+                    None
+                };
+                let mut style = Style::column()
+                    .height(Length::Px(height))
+                    .align(Align::Center)
+                    .justify(Align::Center);
+                if !has_player {
+                    style = style.background(self.theme.colors.surface);
+                }
+                View::new(Node::new(Role::Group, "Video").id(VIDEO).styled(style))
+                    .on_magnify(|input| Some(Message::Magnify(input)))
+                    .on_scroll_input(|input| {
+                        input.modifiers.meta.then_some(Message::CommandWheel(input))
+                    })
+                    .children(video_content)
             });
-            let gutter = View::new(
-                Node::new(Role::Group, "")
-                    .styled(Style::column().height(Length::Px(110.)).background(PANEL)),
-            );
+            let gutter = self.scrolled.then(|| {
+                View::new(
+                    Node::new(Role::Group, "").styled(Style::column().height(Length::Px(110.))),
+                )
+            });
             View::new(
                 Node::new(Role::Group, "Video viewport")
                     .id(VIEWPORT)
-                    .styled(
-                        Style::column()
-                            .height(Length::Px(height))
-                            .grow(1.)
-                            .clip(true),
-                    ),
+                    .styled(Style::column().height(Length::Px(height)).clip(true)),
             )
-            .children(slot.into_iter().chain(std::iter::once(gutter)))
+            .children(slot.into_iter().chain(gutter))
+        }
+
+        fn player(&self, height: f32) -> View<Message> {
+            View::new(Node::new(Role::Group, "Player").styled(Style::column().grow(1.))).children([
+                self.video((height - CONTROLS_HEIGHT).max(0.)),
+                playback_controls(
+                    &self.theme,
+                    PlayerControls {
+                        position: self.playback.position(),
+                        duration: self.playback.duration(),
+                        playing: self.playback.playing(),
+                        has_media: self.playback.has_player(),
+                        volume: self.playback.volume(),
+                        muted: self.playback.muted(),
+                    },
+                ),
+            ])
         }
     }
 
@@ -271,9 +360,19 @@ mod macos {
             self.queue = Some(queue);
         }
 
+        fn wake(&mut self) {
+            let had_player = self.playback.has_player();
+            self.playback.poll();
+            if had_player {
+                self.clear_failed_layer();
+            }
+        }
+
         fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
-            let changed = self.height != height;
+            let changed = self.width != width || self.height != height;
+            self.width = width;
             self.height = height;
+            self.set_sidebar_width(self.sidebar_width);
             eprintln!("media viewer viewport {width:.0}x{height:.0}");
             changed
         }
@@ -283,7 +382,7 @@ mod macos {
             if self.guard_quit {
                 CloseDecision::Cancel
             } else {
-                self.pause();
+                self.playback.pause();
                 CloseDecision::Allow
             }
         }
@@ -291,8 +390,16 @@ mod macos {
         fn update(&mut self, message: Message) {
             match message {
                 Message::Open(request) => self.open(request),
+                Message::OpenMovie => {
+                    if let Some(queue) = &self.queue {
+                        choose_movie(queue.clone(), self.wake.clone());
+                    }
+                }
                 Message::Select(path) => self.select_or_log(path),
-                Message::Playback => self.toggle_playback(),
+                Message::Playback => self.playback.toggle(),
+                Message::Seek(seconds) => self.playback.seek(seconds),
+                Message::Volume(value) => self.playback.set_volume(value),
+                Message::ToggleMute => self.playback.toggle_mute(),
                 Message::Resize(origin, event) => {
                     let delta = match event {
                         HorizontalDrag::Move { delta_x } | HorizontalDrag::End { delta_x, .. } => {
@@ -300,31 +407,32 @@ mod macos {
                         }
                         _ => 0.,
                     };
-                    self.sidebar_width = (origin + delta).clamp(144., 340.);
+                    self.set_sidebar_width(origin + delta);
                     if !matches!(event, HorizontalDrag::Move { .. }) {
                         eprintln!("media viewer sidebar {:.0} px", self.sidebar_width);
                     }
                 }
                 Message::ChangeWidth => {
-                    self.sidebar_width = if self.sidebar_width > 230. {
+                    let width = if self.sidebar_width > 230. {
                         190.
                     } else {
                         286.
                     };
+                    self.set_sidebar_width(width);
                     eprintln!("media viewer sidebar {:.0} px", self.sidebar_width);
                 }
                 Message::ScrollVideo => {
-                    self.scrolled = !self.scrolled;
-                    let y = if self.scrolled { 110. } else { 0. };
-                    if let Some(queue) = &self.queue {
-                        queue.scroll_to(VIEWPORT, ScrollTarget::Offset { x: 0., y });
+                    if self.show_video {
+                        self.scroll_video();
                     }
-                    eprintln!("media viewer video scroll y={y}");
                 }
                 Message::ShowVideo => {
+                    if self.scrolled {
+                        self.scroll_video();
+                    }
                     self.show_video = !self.show_video;
                     if !self.show_video {
-                        self.pause();
+                        self.playback.pause();
                     }
                     eprintln!("media viewer slot displayed={}", self.show_video);
                 }
@@ -342,15 +450,25 @@ mod macos {
         }
 
         fn shortcuts(&self) -> Vec<Shortcut<Message>> {
-            vec![Shortcut::new(
-                Key::Character("f".into()),
-                Modifiers {
-                    shift: true,
-                    meta: true,
-                    ..Modifiers::default()
-                },
-                Message::Fullscreen,
-            )]
+            vec![
+                Shortcut::new(
+                    Key::Character("o".into()),
+                    Modifiers {
+                        meta: true,
+                        ..Modifiers::default()
+                    },
+                    Message::OpenMovie,
+                ),
+                Shortcut::new(
+                    Key::Character("f".into()),
+                    Modifiers {
+                        shift: true,
+                        meta: true,
+                        ..Modifiers::default()
+                    },
+                    Message::Fullscreen,
+                ),
+            ]
         }
 
         fn view(&self) -> View<Message> {
@@ -360,9 +478,9 @@ mod macos {
                     .id("sidebar-split")
                     .styled(
                         Style::column()
-                            .width(Length::Px(12.))
+                            .width(Length::Px(SPLIT_WIDTH))
                             .height(Length::Px(height))
-                            .background(Color::rgb(52, 64, 80)),
+                            .background(self.theme.colors.outline_variant),
                     ),
             )
             .on_press(Message::ChangeWidth)
@@ -373,32 +491,11 @@ mod macos {
             let body = View::new(Node::new(Role::Group, "Viewer").styled(Style::row())).children([
                 self.sidebar(height),
                 handle,
-                self.video(height),
+                self.player(height),
             ]);
             View::new(Node::new(Role::Window, TITLE).styled(Style::column()))
                 .children([self.toolbar(), body])
         }
-    }
-
-    fn button_style() -> Style {
-        Style::row()
-            .height(Length::Px(36.))
-            .padding(6.)
-            .font_size(14.)
-            .radius(5.)
-            .foreground(TEXT)
-            .background(Color::rgb(42, 52, 65))
-    }
-
-    fn button(id: &str, label: &str, press: Message, style: Style) -> View<Message> {
-        View::new(
-            Node::new(Role::Button, label)
-                .id(id)
-                .text(label)
-                .styled(style),
-        )
-        .on_press(press)
-        .cursor(CursorStyle::Pointer)
     }
 
     fn file_label(path: &Path) -> String {
@@ -450,35 +547,57 @@ mod macos {
             .with_titlebar(TitlebarStyle::FullSizeContent)
             .with_native_layer(slot)
             .with_file_open_handler(|request| Some(Message::Open(request)))
-            .with_native_menus(vec![NativeMenu {
-                title: "View".into(),
-                items: vec![
-                    NativeMenuItem {
-                        title: "Change Sidebar Width".into(),
-                        message: Message::ChangeWidth,
-                    },
-                    NativeMenuItem {
+            .with_native_menus(vec![
+                NativeMenu {
+                    title: "File".into(),
+                    items: vec![NativeMenuItem {
+                        title: "Open Movie…".into(),
+                        message: Message::OpenMovie,
+                    }],
+                },
+                NativeMenu {
+                    title: "View".into(),
+                    items: vec![NativeMenuItem {
                         title: "Toggle Fullscreen".into(),
                         message: Message::Fullscreen,
-                    },
-                    NativeMenuItem {
-                        title: "Toggle Quit Guard".into(),
-                        message: Message::GuardQuit,
-                    },
-                ],
-            }]);
-        run_with_host_config(config, |_, controls| {
+                    }],
+                },
+                NativeMenu {
+                    title: "Verification".into(),
+                    items: vec![
+                        NativeMenuItem {
+                            title: "Scroll Video Slot".into(),
+                            message: Message::ScrollVideo,
+                        },
+                        NativeMenuItem {
+                            title: "Toggle Video Slot".into(),
+                            message: Message::ShowVideo,
+                        },
+                        NativeMenuItem {
+                            title: "Change Sidebar Width".into(),
+                            message: Message::ChangeWidth,
+                        },
+                        NativeMenuItem {
+                            title: "Toggle Quit Guard".into(),
+                            message: Message::GuardQuit,
+                        },
+                    ],
+                },
+            ]);
+        run_with_host_config(config, |wake, controls| {
             let mut viewer = Viewer {
                 layer,
-                player: None,
+                playback: Playback::new(wake.clone()),
+                theme: Theme::dark(),
                 selected: None,
                 files: Vec::new(),
                 queue: None,
+                wake,
                 controls,
                 split: HorizontalDragSession::new(),
                 sidebar_width: 190.,
+                width: 920.,
                 height: 640.,
-                playing: false,
                 show_video: true,
                 scrolled: false,
                 guard_quit: false,
