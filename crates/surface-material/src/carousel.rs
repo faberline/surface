@@ -8,8 +8,8 @@ use surface_app::{
 };
 
 use crate::{
-    shape, shape::LayoutDirection, CarouselInput, CarouselLayout, CarouselSlot, CarouselState,
-    Theme,
+    shape, shape::LayoutDirection, ButtonKind, CarouselInput, CarouselLayout, CarouselSlot,
+    CarouselState, Theme,
 };
 
 const MIN_ACTION_SIZE: f32 = 48.;
@@ -73,6 +73,19 @@ pub struct CarouselItem<M> {
     pub content: View<M>,
     pub on_activate: M,
     pub disabled: bool,
+}
+
+/// Stable IDs and localized labels for optional Hero carousel controls.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CarouselControlOptions<'a> {
+    /// Stable ID for the Previous button.
+    pub previous_id: &'a str,
+    /// Localized visible and accessible name for the Previous button.
+    pub previous_label: &'a str,
+    /// Stable ID for the Next button.
+    pub next_id: &'a str,
+    /// Localized visible and accessible name for the Next button.
+    pub next_label: &'a str,
 }
 
 impl Theme {
@@ -178,6 +191,99 @@ impl Theme {
                 })
             }
         }
+    }
+
+    /// Build a Hero carousel with optional previous and next buttons.
+    ///
+    /// The named buttons sit below the carousel viewport. Their order mirrors
+    /// in horizontal RTL; vertical carousels keep previous above next. They
+    /// stay visible and use caller-owned localized labels. Disabled items are
+    /// skipped. Keep the IDs stable and distinct from item and viewport IDs.
+    /// Focus moves to the other button if the activated button becomes
+    /// disabled at an endpoint. Other carousel kinds use `carousel` unchanged.
+    ///
+    /// [Material 3 desktop carousel guidance](https://m3.material.io/foundations/desktop/components)
+    pub fn carousel_with_controls<M>(
+        &self,
+        options: CarouselOptions<'_>,
+        layout: &CarouselLayout,
+        state: &CarouselState,
+        items: Vec<CarouselItem<M>>,
+        controls: CarouselControlOptions<'_>,
+        on_input: impl Fn(CarouselInput) -> M + 'static,
+    ) -> View<M> {
+        if !matches!(
+            layout.kind,
+            CarouselKind::HeroStart | CarouselKind::HeroCenter
+        ) {
+            return self.carousel(options, layout, state, items, on_input);
+        }
+        let count = layout.item_count();
+        let mut enabled = items
+            .iter()
+            .take(count)
+            .enumerate()
+            .filter_map(|(index, item)| (!item.disabled).then_some(index));
+        let current = state.target_index(layout).unwrap_or(0);
+        let previous = enabled.clone().rfind(|index| *index < current);
+        let next = enabled.find(|index| *index > current);
+        let callback = Rc::new(on_input);
+        let track_callback = callback.clone();
+        let track = CarouselOptions {
+            name: "",
+            ..options
+        };
+        let carousel = self.carousel(track, layout, state, items, move |input| {
+            track_callback(input)
+        });
+        let previous_message = previous.map(|index| callback(CarouselInput::GoTo(index)));
+        let next_message = next.map(|index| callback(CarouselInput::GoTo(index)));
+
+        let previous_button = self
+            .button_with_optional(
+                controls.previous_id,
+                controls.previous_label,
+                ButtonKind::Outlined,
+                previous.is_none(),
+                previous_message,
+            )
+            .restore_focus_on_removal(controls.next_id)
+            .accessible_activation()
+            .protect_composition_on_press();
+        let next_button = self
+            .button_with_optional(
+                controls.next_id,
+                controls.next_label,
+                ButtonKind::Outlined,
+                next.is_none(),
+                next_message,
+            )
+            .restore_focus_on_removal(controls.previous_id)
+            .accessible_activation()
+            .protect_composition_on_press();
+        let children = if layout.physical_sign() < 0. {
+            [next_button, previous_button]
+        } else {
+            [previous_button, next_button]
+        };
+        let (width, _) = layout.viewport();
+        let direction = if layout.orientation == CarouselOrientation::Horizontal {
+            Style::row().wrap(true)
+        } else {
+            Style::column().align(Align::Start)
+        };
+        let controls_view = View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-navigation", options.id))
+                .styled(direction.width(Length::Px(width)).padding(6.).gap(8.)),
+        )
+        .children(children);
+        View::new(
+            Node::new(Role::Group, options.name)
+                .id(format!("{}-with-controls", options.id))
+                .styled(Style::column().width(Length::Px(width))),
+        )
+        .children([carousel, controls_view])
     }
 
     fn carousel_item<M>(

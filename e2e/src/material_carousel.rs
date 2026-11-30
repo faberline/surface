@@ -13,11 +13,12 @@ use std::io::BufReader;
 use std::time::Duration;
 
 const TRACK: &str = "carousel-track";
-const PREV: &str = "carousel-prev";
-const NEXT: &str = "carousel-next";
+const PREV: &str = "carousel-hero-prev";
+const NEXT: &str = "carousel-hero-next";
 const SHOW_ALL: &str = "carousel-show-all";
 const LIST_BACK: &str = "carousel-show-all-back";
 const COUNT: usize = 6;
+pub(super) const HERO_CONTROL_STEPS: [&str; 2] = ["M411", "M412"];
 type Rect = [f64; 4];
 
 fn card(index: usize) -> String {
@@ -927,4 +928,217 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             .await;
     }
     result
+}
+
+async fn hero_actions(tab: &Tab) -> Result<[bool; 2]> {
+    use super::material_time_input::{ax, ax_property, ax_tree};
+
+    let tree = ax_tree(tab).await?;
+    let previous = ax(&tree, "button", "上一張")?;
+    let next = ax(&tree, "button", "下一張")?;
+    let disabled = |button| ax_property(button, "disabled") == Some(&json!(true));
+    Ok([disabled(previous), disabled(next)])
+}
+
+async fn focus_next_hero_action(tab: &Tab) -> Result<()> {
+    let mut trace = Vec::new();
+    for _ in 0..COUNT + 8 {
+        tab.press("Tab").await?;
+        tab.settle().await?;
+        let runtime = state(tab).await?["focused"].clone();
+        let projected_id = tab
+            .eval("document.activeElement?.dataset?.surfaceId ?? document.activeElement?.id ?? ''")
+            .await?;
+        check!(
+            runtime != PREV && projected_id != PREV,
+            "Tab skips disabled Previous"
+        );
+        if runtime == NEXT {
+            return focused(tab, NEXT).await;
+        }
+        trace.push([runtime, projected_id]);
+    }
+    bail!("Tab did not reach the Hero Next action: {trace:?}")
+}
+
+async fn hero_focus_paint(env: &Env, tab: &Tab, label: &str) -> Result<Value> {
+    use super::material_time_input::Raster;
+
+    let [x, y, w, h] = bounds(tab, NEXT).await?;
+    check!(w >= 48. && h >= 40., "Next has a standard button face");
+    let sample = [x + w / 3., y - 4., w / 3., 6.];
+    let before = env.artifact(&format!("material-carousel-hero-{label}-unfocused.png"));
+    tab.screenshot(&before).await?;
+    let base = Raster::read(tab, before).await?.colors(sample)?;
+
+    focus_next_hero_action(tab).await?;
+    tab.settle().await?;
+    let after = env.artifact(&format!("material-carousel-hero-{label}-focused.png"));
+    tab.screenshot(&after).await?;
+    let focused = Raster::read(tab, after).await?.colors(sample)?;
+    check!(
+        focused != base,
+        "keyboard focus changes the actual outline pixels"
+    );
+    Ok(json!({
+        "canvas":tab.canvas_box().await?,"sample":sample,"button":[x,y,w,h],
+        "viewport":[tab.eval("innerWidth").await?,tab.eval("innerHeight").await?],
+        "dpr":tab.eval("devicePixelRatio").await?,
+    }))
+}
+
+async fn hero_controls_light(env: &Env, tab: &Tab) -> Result<Value> {
+    use super::material_time_input::{ax, ax_tree};
+
+    let tree = ax_tree(tab).await?;
+    for label in ["上一張", "下一張"] {
+        check!(
+            ax(&tree, "button", label).is_err(),
+            "Multi Browse has no Hero actions"
+        );
+    }
+    choice(tab, "hero-start").await?;
+    start_of_track(tab).await?;
+    let prev = bounds(tab, PREV).await?;
+    let next = bounds(tab, NEXT).await?;
+    let track = bounds(tab, TRACK).await?;
+    check!(
+        center(prev, 0) < center(next, 0),
+        "left-to-right action order"
+    );
+    check!(
+        prev[1] >= track[1] + track[3],
+        "controls follow the Hero viewport"
+    );
+    check_eq!(
+        hero_actions(tab).await?,
+        [true, false],
+        "only Next at the start"
+    );
+    let paint = hero_focus_paint(env, tab, "light-ltr").await?;
+    let initial = offset(tab).await?;
+    let actions = changes(tab).await?;
+    tab.press("Enter").await?;
+    selected(tab, 1).await?;
+    focused(tab, NEXT).await?;
+    check!(offset(tab).await? > initial, "Enter advances one Hero card");
+    check_eq!(
+        hero_actions(tab).await?,
+        [false, false],
+        "both actions between ends"
+    );
+    click(tab, PREV).await?;
+    selected(tab, 0).await?;
+    check!(
+        near(offset(tab).await?, initial),
+        "pointer Previous returns to start"
+    );
+
+    focus(tab, &card(0)).await?;
+    tab.press("End").await?;
+    selected(tab, COUNT - 1).await?;
+    check_eq!(
+        hero_actions(tab).await?,
+        [false, true],
+        "only Previous at the end"
+    );
+    click(tab, NEXT).await?;
+    selected(tab, COUNT - 1).await?;
+    focus(tab, &card(COUNT - 1)).await?;
+    tab.press("ArrowLeft").await?;
+    selected(tab, COUNT - 2).await?;
+    focus(tab, NEXT).await?;
+    tab.press("Enter").await?;
+    selected(tab, COUNT - 1).await?;
+    focused(tab, PREV).await?;
+    check_eq!(
+        changes(tab).await?,
+        actions,
+        "the controls never activate a card"
+    );
+    Ok(json!({"paint":paint,"focus_at_end":PREV,"active_at_end":COUNT-1}))
+}
+
+async fn hero_controls_compact(env: &Env, tab: &Tab) -> Result<Value> {
+    choice(tab, "hero-center").await?;
+    click(tab, "carousel-direction").await?;
+    click(tab, "carousel-large-text").await?;
+    click(tab, "carousel-theme").await?;
+    until(tab, "s.dark").await?;
+    ready(tab, "d.rtl && d.text_scale === 2").await?;
+    resize(tab, 320, 760).await?;
+    start_of_track(tab).await?;
+    let prev = bounds(tab, PREV).await?;
+    let next = bounds(tab, NEXT).await?;
+    let scroll = bounds(tab, "carousel-demo-scroll").await?;
+    for face in [prev, next] {
+        check!(
+            face.into_iter()
+                .zip(intersect(scroll, face))
+                .all(|(a, b)| near(a, b)),
+            "the compact action is fully visible at 200% text"
+        );
+    }
+    check!(
+        center(next, 0) < center(prev, 0),
+        "right-to-left action order"
+    );
+    let paint = hero_focus_paint(env, tab, "compact-dark-rtl").await?;
+    super::material_list_corners::reduced_motion(tab, true).await?;
+    ready(tab, "d.reduced_motion").await?;
+    pin_clock(tab).await?;
+    let before = offset(tab).await?;
+    let activations = changes(tab).await?;
+    tab.press("Enter").await?;
+    selected(tab, 1).await?;
+    focused(tab, NEXT).await?;
+    let after = offset(tab).await?;
+    check!(
+        after > before,
+        "logical Next advances in RTL on a frozen clock"
+    );
+    click(tab, PREV).await?;
+    selected(tab, 0).await?;
+    check!(
+        near(offset(tab).await?, before),
+        "logical Previous returns in RTL"
+    );
+    check_eq!(
+        changes(tab).await?,
+        activations,
+        "no item activation in the compact view"
+    );
+    resume_clock(tab).await?;
+    Ok(json!({"paint":paint,"offsets":[before,after],"focus_after_next":NEXT}))
+}
+
+pub(super) async fn run_hero_controls(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let light = chrome.page(960, 804, 2.).await?;
+    light.goto(url).await?;
+    open_gallery(&light).await?;
+    step(
+        HERO_CONTROL_STEPS[0],
+        "Hero Start owns its named, focusable navigation actions",
+    );
+    let wide = hero_controls_light(env, &light).await?;
+
+    let dark = chrome.page(960, 804, 2.).await?;
+    dark.goto(url).await?;
+    open_gallery(&dark).await?;
+    step(
+        HERO_CONTROL_STEPS[1],
+        "Hero Center mirrors its actions at 320 dp and 200% text",
+    );
+    let compact = hero_controls_compact(env, &dark).await?;
+    let errors = [light.errors(), dark.errors()];
+    check!(
+        errors.iter().all(|log| log.is_empty()),
+        "no Hero action page errors"
+    );
+    env.write_json(
+        "browser-material-hero-controls.json",
+        &json!({
+            "browser":chrome.version,"wide":wide,"compact":compact,"errors":errors
+        }),
+    )
 }

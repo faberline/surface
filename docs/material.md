@@ -1646,6 +1646,15 @@ Horizontal carousels inside a scrolling page let the page keep vertical
 wheel input. Offer a separate action that opens the complete vertical
 list. The Gallery list returns focus to the control that opened it.
 
+Use `Theme::carousel_with_controls` for HeroStart or HeroCenter when the
+layout needs visible Previous and Next actions. Supply stable, distinct
+control IDs and localized labels in `CarouselControlOptions`. The buttons
+sit below the viewport, mirror their order in horizontal RTL, skip disabled
+items, and disable at the ends. They send `CarouselInput::GoTo`, so the
+application's `CarouselState::advance` keeps control of settling. Focus
+moves to the other action when one becomes disabled. Other carousel kinds
+keep the original `Theme::carousel` view.
+
 In Material Gallery, choose 動作, then 輪播. Use the layout chips to
 switch among all six arrangements. Art inside the cards has a rectangular
 clip. Rounded descendant clips and photo rendering remain open.
