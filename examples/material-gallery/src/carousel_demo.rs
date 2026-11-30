@@ -1,8 +1,9 @@
 use surface::{Align, Color, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, View};
 use surface_material::{
-    shape::LayoutDirection, ButtonKind, CarouselInput, CarouselItem, CarouselKind, CarouselLayout,
-    CarouselOptions, CarouselOrientation, CarouselState, ChipKind, ChoiceState, Theme,
+    shape::LayoutDirection, ButtonKind, CarouselControlOptions, CarouselInput, CarouselItem,
+    CarouselKind, CarouselLayout, CarouselOptions, CarouselOrientation, CarouselState, ChipKind,
+    ChoiceState, Theme,
 };
 
 use crate::Message;
@@ -42,7 +43,6 @@ pub enum CarouselEvent {
     Direction,
     TextScale,
     Input(CarouselInput),
-    Step(i32),
     OpenList,
     CloseList,
     Activate(usize),
@@ -187,15 +187,6 @@ impl CarouselDemo {
             }
             CarouselEvent::TextScale => self.large_text = !self.large_text,
             CarouselEvent::Input(input) => self.send(input),
-            CarouselEvent::Step(delta) => {
-                let target = self
-                    .state
-                    .target_index(&self.layout())
-                    .unwrap_or(0)
-                    .saturating_add_signed(delta as isize)
-                    .min(TITLES.len() - 1);
-                self.send(CarouselInput::GoTo(target));
-            }
             CarouselEvent::OpenList => {
                 self.send(CarouselInput::Focus(self.active()));
                 self.show_all = true;
@@ -242,9 +233,19 @@ impl CarouselDemo {
             })
             .collect();
         let layout = CarouselLayout::for_items(options, &items);
-        let track = theme.carousel(options, &layout, &self.state, items, |input| {
-            app(CarouselEvent::Input(input))
-        });
+        let track = theme.carousel_with_controls(
+            options,
+            &layout,
+            &self.state,
+            items,
+            CarouselControlOptions {
+                previous_id: "carousel-hero-prev",
+                previous_label: "上一張",
+                next_id: "carousel-hero-next",
+                next_label: "下一張",
+            },
+            |input| app(CarouselEvent::Input(input)),
+        );
         Self::page(theme, "carousel-demo-page", "風景輪播").children([
             self.header(theme, dark),
             View::new(
@@ -316,28 +317,7 @@ impl CarouselDemo {
 
     fn controls(&self, theme: &Theme) -> View<Message> {
         let active = self.active();
-        let mut controls = vec![
-            theme
-                .button_with(
-                    "carousel-prev",
-                    "上一張",
-                    ButtonKind::Outlined,
-                    active == 0,
-                    app(CarouselEvent::Step(-1)),
-                )
-                .restore_focus_on_removal("carousel-next")
-                .accessible_activation(),
-            theme
-                .button_with(
-                    "carousel-next",
-                    "下一張",
-                    ButtonKind::Outlined,
-                    active + 1 == TITLES.len(),
-                    app(CarouselEvent::Step(1)),
-                )
-                .restore_focus_on_removal("carousel-prev")
-                .accessible_activation(),
-        ];
+        let mut controls = Vec::new();
         if self.kind != CarouselKind::FullScreen {
             controls.push(
                 theme

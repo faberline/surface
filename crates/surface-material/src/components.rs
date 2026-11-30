@@ -234,6 +234,17 @@ impl Theme {
         disabled: bool,
         message: M,
     ) -> View<M> {
+        self.button_with_optional(id, text, kind, disabled, Some(message))
+    }
+
+    pub(crate) fn button_with_optional<M>(
+        &self,
+        id: &str,
+        text: &str,
+        kind: ButtonKind,
+        disabled: bool,
+        message: Option<M>,
+    ) -> View<M> {
         let (background, foreground) = match kind {
             ButtonKind::Filled => (self.primary, self.on_primary),
             ButtonKind::Tonal => (self.tonal, self.on_tonal),
@@ -260,7 +271,7 @@ impl Theme {
             .foreground(self.primary)
             .corners(shape::FULL);
         touch.min_width = 80.;
-        let mut view = View::new(
+        let view = View::new(
             Node::new(Role::Button, text)
                 .id(id)
                 .disabled(disabled)
@@ -270,12 +281,16 @@ impl Theme {
             text,
             if disabled { self.outline } else { foreground },
             14.,
-        )])])
-        .on_press(message);
-        if !disabled {
-            view = view.cursor(CursorStyle::Pointer);
+        )])]);
+        let view = match message {
+            Some(message) => view.on_press(message),
+            None => view,
+        };
+        if disabled {
+            view
+        } else {
+            view.cursor(CursorStyle::Pointer)
         }
-        view
     }
     /// A floating action button. `name` is the accessible name; `icon` is a
     /// short text glyph (there is no icon system yet).

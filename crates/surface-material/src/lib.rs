@@ -110,7 +110,9 @@ pub use button_group::{
 };
 pub use button_group_motion::ButtonGroupMotion;
 pub use card::{CardAction, CardContent, CardInteraction, MaterialCardOptions};
-pub use carousel::{CarouselItem, CarouselKind, CarouselOptions, CarouselOrientation};
+pub use carousel::{
+    CarouselControlOptions, CarouselItem, CarouselKind, CarouselOptions, CarouselOrientation,
+};
 pub use carousel_layout::{CarouselLayout, CarouselSlot};
 pub use carousel_state::{CarouselInput, CarouselState};
 pub use checkbox::{CheckboxMotion, CheckboxOptions, CheckboxPose};

@@ -2,8 +2,8 @@ use surface::{Length, Node, Rect, Role, Style, TextMeasurer};
 use surface_app::{Application, EditKey, Event, HorizontalDrag, Runtime, VerticalDrag, View};
 use surface_material::{
     shape::{self, LayoutDirection},
-    CarouselInput, CarouselItem, CarouselKind, CarouselLayout, CarouselOptions,
-    CarouselOrientation, CarouselState, Theme,
+    CarouselControlOptions, CarouselInput, CarouselItem, CarouselKind, CarouselLayout,
+    CarouselOptions, CarouselOrientation, CarouselState, Theme,
 };
 
 fn options(kind: CarouselKind) -> CarouselOptions<'static> {
@@ -259,6 +259,9 @@ fn wheel_settles_drag_cancels_and_explicit_targets_survive_shared_offsets() {
 struct Demo {
     state: CarouselState,
     direction: LayoutDirection,
+    kind: CarouselKind,
+    controls: Option<CarouselControlOptions<'static>>,
+    disable_all: bool,
     presses: usize,
 }
 
@@ -266,11 +269,12 @@ struct Demo {
 enum Message {
     Scroll(CarouselInput),
     Press,
+    DisableAll(bool),
 }
 
 impl Demo {
     fn config(&self) -> CarouselOptions<'static> {
-        let mut config = options(CarouselKind::MultiBrowse);
+        let mut config = options(self.kind);
         config.direction = self.direction;
         config
     }
@@ -286,6 +290,7 @@ impl Application for Demo {
                 self.state.apply(input, &layout);
             }
             Message::Press => self.presses += 1,
+            Message::DisableAll(disabled) => self.disable_all = disabled,
         }
     }
 
@@ -306,16 +311,22 @@ impl Application for Demo {
                     ),
                 ),
                 on_activate: Message::Press,
-                disabled: index == 1,
+                disabled: self.disable_all || index == 1,
             })
             .collect();
-        View::new(Node::new(Role::Window, "Projects")).children([Theme::dark().carousel(
-            config,
-            &layout,
-            &self.state,
-            items,
-            Message::Scroll,
-        )])
+        let carousel = if let Some(controls) = self.controls {
+            Theme::dark().carousel_with_controls(
+                config,
+                &layout,
+                &self.state,
+                items,
+                controls,
+                Message::Scroll,
+            )
+        } else {
+            Theme::dark().carousel(config, &layout, &self.state, items, Message::Scroll)
+        };
+        View::new(Node::new(Role::Window, "Projects")).children([carousel])
     }
 }
 
@@ -344,6 +355,9 @@ fn keyboard_reveals_offscreen_items_without_activating_and_mirrors_rtl() {
         let mut runtime = Runtime::new(Demo {
             state: CarouselState::default(),
             direction,
+            kind: CarouselKind::MultiBrowse,
+            controls: None,
+            disable_all: false,
             presses: 0,
         })
         .unwrap();
@@ -386,4 +400,112 @@ fn keyboard_reveals_offscreen_items_without_activating_and_mirrors_rtl() {
         key(&mut runtime, EditKey::PageDown);
         assert_eq!(runtime.focused(), Some("item-2"));
     }
+}
+
+fn hero_demo(direction: LayoutDirection) -> Demo {
+    Demo {
+        state: CarouselState::default(),
+        direction,
+        kind: CarouselKind::HeroStart,
+        controls: Some(CarouselControlOptions {
+            previous_id: "hero-prev",
+            previous_label: "Previous project",
+            next_id: "hero-next",
+            next_label: "Next project",
+        }),
+        disable_all: false,
+        presses: 0,
+    }
+}
+
+fn hero_control<'a>(runtime: &'a Runtime<Demo>, id: &str) -> &'a Node {
+    let dom = runtime.dom();
+    dom.get(dom.by_id(id).unwrap()).unwrap()
+}
+
+#[test]
+fn hero_controls_skip_disabled_items_disable_at_ends_and_transfer_focus() {
+    let mut runtime = Runtime::new(hero_demo(LayoutDirection::LeftToRight)).unwrap();
+    runtime.render(320., 300., &mut Metrics).unwrap();
+    assert!(hero_control(&runtime, "hero-prev").is_disabled());
+    assert!(runtime.activate("hero-prev").is_err());
+    assert!(!hero_control(&runtime, "hero-next").is_disabled());
+    assert_eq!(
+        hero_control(&runtime, "hero-prev").name(),
+        "Previous project"
+    );
+    assert_eq!(hero_control(&runtime, "hero-next").name(), "Next project");
+
+    runtime.activate("hero-next").unwrap();
+    assert_eq!(
+        runtime
+            .app()
+            .state
+            .target_index(&CarouselLayout::new(runtime.app().config(), &[1.; 6],)),
+        Some(2),
+        "next skips disabled item 1"
+    );
+    assert_eq!(runtime.focused(), Some("hero-next"));
+
+    for _ in 0..3 {
+        runtime.activate("hero-next").unwrap();
+    }
+    assert_eq!(runtime.focused(), Some("hero-prev"));
+    let layout = CarouselLayout::new(runtime.app().config(), &[1.; 6]);
+    assert_eq!(runtime.app().state.target_index(&layout), Some(5));
+    assert!(!hero_control(&runtime, "hero-prev").is_disabled());
+    assert!(hero_control(&runtime, "hero-next").is_disabled());
+
+    runtime.activate("hero-prev").unwrap();
+    let layout = CarouselLayout::new(runtime.app().config(), &[1.; 6]);
+    assert_eq!(runtime.app().state.target_index(&layout), Some(4));
+    assert_eq!(runtime.focused(), Some("hero-prev"));
+}
+
+#[test]
+fn unavailable_control_fallback_does_not_keep_keyboard_focus() {
+    let mut runtime = Runtime::new(hero_demo(LayoutDirection::LeftToRight)).unwrap();
+    runtime.render(320., 300., &mut Metrics).unwrap();
+    runtime.activate("hero-next").unwrap();
+    assert_eq!(runtime.focused(), Some("hero-next"));
+    runtime.apply(Message::DisableAll(true)).unwrap();
+    assert!(hero_control(&runtime, "hero-prev").is_disabled());
+    assert!(hero_control(&runtime, "hero-next").is_disabled());
+    assert_eq!(runtime.focused(), None);
+}
+
+#[test]
+fn hero_control_order_mirrors_horizontally_and_nonhero_has_no_controls() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut runtime = Runtime::new(hero_demo(direction)).unwrap();
+        runtime.render(320., 300., &mut Metrics).unwrap();
+        runtime
+            .apply(Message::Scroll(CarouselInput::GoTo(2)))
+            .unwrap();
+        let (first, second) = if direction == LayoutDirection::LeftToRight {
+            ("hero-prev", "hero-next")
+        } else {
+            ("hero-next", "hero-prev")
+        };
+        runtime.render(320., 300., &mut Metrics).unwrap();
+        let id = runtime.dom().by_id(first).unwrap();
+        let target = runtime
+            .accessibility_frame()
+            .unwrap()
+            .focus_target(id)
+            .unwrap();
+        runtime.accessibility_focus(&target).unwrap();
+        assert_eq!(runtime.focused(), Some(first));
+        runtime
+            .dispatch(Event::FocusNext { reverse: false })
+            .unwrap();
+        assert_eq!(runtime.focused(), Some(second));
+    }
+
+    let mut demo = hero_demo(LayoutDirection::LeftToRight);
+    demo.kind = CarouselKind::MultiBrowse;
+    let mut runtime = Runtime::new(demo).unwrap();
+    runtime.render(320., 300., &mut Metrics).unwrap();
+    assert!(runtime.dom().by_id("hero-prev").is_none());
+    assert!(runtime.dom().by_id("hero-next").is_none());
 }
