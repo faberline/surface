@@ -1,4 +1,5 @@
 mod adaptive_navigation_demo;
+mod app_bar_badge_demo;
 mod app_bar_demo;
 mod badge_demo;
 mod bottom_sheet_demo;
@@ -63,6 +64,7 @@ mod wide_navigation_badge_demo;
 mod wide_navigation_rail_demo;
 
 use adaptive_navigation_demo::{AdaptiveNavigationDemo, AdaptiveNavigationDemoEvent};
+use app_bar_badge_demo::{AppBarBadgeDemo, AppBarBadgeEvent};
 use app_bar_demo::{AppBarDemo, AppBarEvent};
 use badge_demo::{BadgeDemo, BadgeEvent};
 use bottom_sheet_demo::{BottomSheetDemo, BottomSheetEvent};
@@ -220,6 +222,7 @@ pub struct Gallery {
     card_demo: CardDemo,
     carousel_demo: CarouselDemo,
     app_bar_demo: AppBarDemo,
+    app_bar_badge_demo: AppBarBadgeDemo,
     toolbar_demo: ToolbarDemo,
     tooltip_demo: TooltipDemo,
 }
@@ -307,6 +310,7 @@ impl Default for Gallery {
             card_demo: CardDemo::default(),
             carousel_demo: CarouselDemo::default(),
             app_bar_demo: AppBarDemo::default(),
+            app_bar_badge_demo: AppBarBadgeDemo::default(),
             toolbar_demo: ToolbarDemo::default(),
             tooltip_demo: TooltipDemo::default(),
         }
@@ -425,6 +429,7 @@ pub enum Message {
     Card(CardEvent),
     Carousel(CarouselEvent),
     AppBar(AppBarEvent),
+    AppBarBadge(AppBarBadgeEvent),
     Toolbar(ToolbarEvent),
     Tooltip(TooltipEvent),
     Nav(usize),
@@ -565,6 +570,9 @@ impl Application for Gallery {
         }
         if self.app_bar_demo.visible() {
             return self.app_bar_demo.text_scale();
+        }
+        if self.app_bar_badge_demo.visible() {
+            return self.app_bar_badge_demo.text_scale();
         }
         if self.toolbar_demo.visible() {
             return self.toolbar_demo.text_scale();
@@ -1048,6 +1056,9 @@ impl Application for Gallery {
                 if i != app_bar_demo::SECTION {
                     self.app_bar_demo.leave();
                 }
+                if i != app_bar_badge_demo::SECTION {
+                    self.app_bar_badge_demo.leave();
+                }
                 if i != search_overlay_demo::SECTION {
                     self.search_overlay_demo.leave();
                 }
@@ -1195,6 +1206,7 @@ impl Application for Gallery {
             Message::Card(event) => self.card_demo.update(event),
             Message::Carousel(event) => self.carousel_demo.update(event),
             Message::AppBar(event) => self.app_bar_demo.update(event),
+            Message::AppBarBadge(event) => self.app_bar_badge_demo.update(event),
             Message::SearchOverlay(event) => self.search_overlay_demo.update(event),
             Message::DialogDemo(event) => self.dialog_demo.update(event),
             Message::MenuDemo(event) => self.menu_demo.update(event),
@@ -1372,6 +1384,9 @@ impl Application for Gallery {
         }
         if self.app_bar_demo.visible() {
             return self.app_bar_demo.view(&t, self.dark);
+        }
+        if self.app_bar_badge_demo.visible() {
+            return self.app_bar_badge_demo.view(&t, self.dark);
         }
         if self.search_overlay_demo.visible() {
             return self.search_overlay_demo.view(&t, self.dark);
@@ -1622,6 +1637,7 @@ impl Application for Gallery {
                     FabDemo::show_button(&t),
                     FabMenuDemo::show_button(&t),
                     WideNavigationBadgeDemo::show_button(&t),
+                    AppBarBadgeDemo::show_button(&t),
                 ]));
                 let nav_items = [
                     ("nav-home", "Home", "H"),
@@ -2241,6 +2257,7 @@ mod web {
             "toolbar": s.toolbar_demo.inspect(&theme),
             "tooltip": s.tooltip_demo.inspect(&theme)
         });
+        state["app_bar_badges"] = s.app_bar_badge_demo.inspect(&theme);
         state["display_contrast"] = inspect_contrast(runtime.display_contrast(), &theme);
         state["lists"] = s.lists_demo.inspect(&runtime, &theme);
         state["divider_demo"] = s.divider_demo.inspect(&theme);

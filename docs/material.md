@@ -2009,8 +2009,21 @@ can close the view and restore focus to the trigger. A contextual app bar
 uses the Small layout with a selection title and actions supplied by the
 application.
 
+For a vector action with a badge, build a named 48 dp icon button with
+`Theme::icon_button_with_options`, then wrap it in
+`Theme::badged_anchor`. Pass the app bar's layout direction and 12 dp top
+inset for 24 dp artwork centered in the target. The Gallery uses a 4 dp
+end inset for the count to leave the icon visible, and a 12 dp end inset
+for the dot. The badge does
+not add layout space. Put the full localized count or status in the
+button's accessible name. Reserve space at the logical trailing edge when
+a count badge can extend beyond its target. The Gallery example shows a
+count badge and a dot in the app bar.
+
 In Material Gallery, choose 動作, then 頂部應用列. Try the search and
 selection actions and scroll the content with each scroll setting.
+Choose 應用列通知徽章 to compare a capped count and a dot in light, dark,
+left-to-right and right-to-left layouts.
 
 [Material 3 App Bars](https://m3.material.io/components/app-bars/overview) ·
 [MDC 1.14.0 app bars](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/TopAppBar.md) ·

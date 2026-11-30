@@ -206,7 +206,7 @@ pub const STEPS: &[&str] = &[
     "M371", "M372", "M373", "M374", "M375", "M376", "M377", "M378", "M379", "M380", "M381", "M382",
     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
-    "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414",
+    "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -373,7 +373,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_badge::run_short_labels(env, chrome, &url).await?;
     material_tabs::run_system_colors(env, chrome, &url).await?;
     material_carousel::run_hero_controls(env, chrome, &url).await?;
-    material_tabs::run_icon_only(env, chrome, &url).await
+    material_tabs::run_icon_only(env, chrome, &url).await?;
+    material_badge::run_app_bar_badges(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -667,6 +668,7 @@ mod tests {
                 super::material_tabs::SYSTEM_COLOR_STEPS.as_slice(),
                 super::material_carousel::HERO_CONTROL_STEPS.as_slice(),
                 super::material_tabs::ICON_ONLY_STEPS.as_slice(),
+                super::material_badge::APP_BAR_BADGE_STEPS.as_slice(),
             ]
             .concat()
         ));

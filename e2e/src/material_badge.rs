@@ -14,6 +14,10 @@ const NAVIGATION: &str = "badge-navigation";
 const NAV_INBOX: &str = "badge-nav-1";
 const SCROLL: &str = "badge-scroll";
 const SCROLL_OWNER: &str = "badge-scroll-owner";
+const APP_BAR_BADGE_SHOW: &str = "app-bar-badge-demo-show";
+const APP_BAR: &str = "app-bar-badge-demo-bar";
+const APP_BAR_INBOX: &str = "app-bar-badge-demo-inbox";
+const APP_BAR_ACTIVITY: &str = "app-bar-badge-demo-activity";
 
 async fn ready(tab: &Tab, condition: &str) -> Result<()> {
     until(tab, &format!("(badge => {condition})(s.badges)")).await?;
@@ -104,6 +108,10 @@ impl Rect {
             self.width,
             self.height,
         ]
+    }
+
+    fn array(self) -> [f64; 4] {
+        [self.x, self.y, self.width, self.height]
     }
 }
 
@@ -927,4 +935,220 @@ pub(super) async fn run_short_labels(env: &Env, chrome: &Chrome, url: &str) -> R
         }),
     )?;
     Ok(())
+}
+
+pub(super) const APP_BAR_BADGE_STEPS: [&str; 2] = ["M415", "M416"];
+
+async fn open_app_bar_badges(tab: &Tab, url: &str) -> Result<()> {
+    tab.goto(url).await?;
+    crate::smoke::ready(tab, "gallery").await?;
+    visible_click(tab, "section-1").await?;
+    until(tab, "s.section === 1").await?;
+    visible_click(tab, APP_BAR_BADGE_SHOW).await?;
+    until(tab, "s.app_bar_badges.visible").await
+}
+
+async fn app_bar_count_text(tab: &Tab) -> Result<Rect> {
+    let snap = tab.eval_json("window.gallery.export_dom()").await?;
+    let nodes = snap["dom"]["nodes"].as_array().context("App bar DOM")?;
+    let matches: Vec<_> = nodes
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| n["text"] == "999+")
+        .collect();
+    check_eq!(
+        matches.len(),
+        1,
+        "the capped count occupies one visible text node"
+    );
+    let bounds = &snap["layout"]["nodes"][matches[0].0]["bounds"];
+    let [canvas_x, canvas_y, _, _] = tab.canvas_box().await?;
+    let number = |key: &str| bounds[key].as_f64().with_context(|| format!("count {key}"));
+    Ok(Rect {
+        x: canvas_x + number("x")?,
+        y: canvas_y + number("y")?,
+        width: number("width")?,
+        height: number("height")?,
+    })
+}
+
+fn badge_at_trailing_edge(badge: Rect, icon: Rect, rtl: bool) -> bool {
+    let center = icon.x + icon.width / 2.;
+    badge.y <= icon.y + 2.
+        && if rtl {
+            badge.x < center
+        } else {
+            badge.right() > center
+        }
+}
+
+async fn app_bar_badge_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Result<Value> {
+    use super::material_time_input::{ax, ax_tree, focus_projected, focused};
+
+    let model = state(tab).await?["app_bar_badges"].clone();
+    let inbox_name = model["inbox_name"].as_str().context("Inbox owner name")?;
+    let activity_name = model["activity_name"]
+        .as_str()
+        .context("Activity owner name")?;
+    check!(
+        inbox_name.contains("1,234"),
+        "the Inbox exposes the full localized count"
+    );
+    check_eq!(
+        model["count_label"],
+        "999+",
+        "the owner and visible cap are separate values"
+    );
+    let tree = ax_tree(tab).await?;
+    ax(&tree, "button", inbox_name)?;
+    ax(&tree, "button", activity_name)?;
+    check!(
+        tree.iter()
+            .all(|node| node["ignored"] == true || node["name"]["value"] != "999+"),
+        "the badge has no separate named Chrome accessibility node"
+    );
+
+    let bar = Rect::from_point(&point(tab, APP_BAR).await?);
+    let inbox = Rect::from_point(&point(tab, APP_BAR_INBOX).await?);
+    let activity = Rect::from_point(&point(tab, APP_BAR_ACTIVITY).await?);
+    let icon = Rect::from_point(&point(tab, &format!("{APP_BAR_INBOX}-icon")).await?);
+    let activity_icon = Rect::from_point(&point(tab, &format!("{APP_BAR_ACTIVITY}-icon")).await?);
+    for target in [inbox, activity] {
+        check_eq!(
+            [target.width, target.height],
+            [48., 48.],
+            "the App bar action keeps a 48 dp target"
+        );
+    }
+    for art in [icon, activity_icon] {
+        check_eq!(
+            [art.width, art.height],
+            [24., 24.],
+            "the App bar artwork stays 24 dp"
+        );
+    }
+    let count_text = app_bar_count_text(tab).await?;
+    check!(
+        count_text.x >= bar.x + 4. && count_text.right() <= bar.right() - 4.,
+        "the whole capped text remains inside the App bar"
+    );
+    let count_area = Rect {
+        x: count_text.x - 4.,
+        y: count_text.y - 4.,
+        width: count_text.width + 8.,
+        height: count_text.height + 8.,
+    };
+    let fill = opaque_rgb(&model["error"])?;
+    let ink = opaque_rgb(&model["on_error"])?;
+    let icon_color = opaque_rgb(&model["on_surface_variant"])?;
+    let pending_name = format!("material-app-bar-badges-{profile}-pending.png");
+    let pending = screenshot(env, tab, &pending_name).await?;
+    let paint = pending.scan(count_area, fill, None);
+    let count = paint.bounds.context("visible count background")?;
+    let text_pixels = pending.scan(count_text, ink, None).pixels;
+    check!(
+        paint.pixels > 48 && text_pixels > 12 && badge_at_trailing_edge(count, icon, rtl),
+        "the real capped count and its ink paint at the icon's upper trailing edge"
+    );
+    let with_badge = pending.scan(icon, icon_color, None).pixels;
+
+    focus_projected(tab, APP_BAR_INBOX).await?;
+    tab.press("Enter").await?;
+    until(tab, "!s.app_bar_badges.inbox_pending && s.app_bar_badges.inbox_acks === 1 && s.app_bar_badges.activity_pending").await?;
+    focused(tab, APP_BAR_INBOX).await?;
+    let cleared = state(tab).await?["app_bar_badges"]["inbox_name"]
+        .as_str()
+        .context("cleared Inbox name")?
+        .to_owned();
+    let tree = ax_tree(tab).await?;
+    ax(&tree, "button", &cleared)?;
+    check!(
+        ax(&tree, "button", inbox_name).is_err(),
+        "acknowledgement clears the old owner name"
+    );
+    ax(&tree, "button", activity_name)?;
+    let dot_name = format!("material-app-bar-badges-{profile}-dot.png");
+    let dot_image = screenshot(env, tab, &dot_name).await?;
+    let dot = dot_image
+        .scan(bar, fill, None)
+        .bounds
+        .context("remaining Activity dot")?;
+    dot_size(dot)?;
+    check!(
+        badge_at_trailing_edge(dot, activity_icon, rtl),
+        "the visible dot follows its own icon"
+    );
+
+    click(tab, APP_BAR_ACTIVITY).await?;
+    until(tab, "!s.app_bar_badges.activity_pending && s.app_bar_badges.activity_acks === 1 && s.app_bar_badges.inbox_acks === 1").await?;
+    let clear_name = format!("material-app-bar-badges-{profile}-cleared.png");
+    let clear = screenshot(env, tab, &clear_name).await?;
+    check_eq!(
+        clear.scan(bar, fill, None).pixels,
+        0,
+        "both badges clear on their own actions"
+    );
+    let original_ink = clear.scan(icon, icon_color, None).pixels;
+    check!(
+        original_ink > 20 && with_badge * 5 >= original_ink * 4,
+        "the count preserves at least 80 percent of the Inbox icon paint"
+    );
+    for (id, before) in [(APP_BAR_INBOX, inbox), (APP_BAR_ACTIVITY, activity)] {
+        check_eq!(
+            Rect::from_point(&point(tab, id).await?).array(),
+            before.array(),
+            "acknowledgement preserves the original action geometry"
+        );
+    }
+    Ok(json!({
+        "files":[pending_name,dot_name,clear_name],"bar":bar.array(),"count_area":count_area.array(),
+        "count_text":count_text.array(),"count":count.array(),"dot":dot.array(),"icon":icon.array(),
+        "fill":fill,"ink":ink,"icon_color":icon_color,"count_fill_pixels":paint.pixels,
+        "count_ink_pixels":text_pixels,"before_icon_pixels":with_badge,"after_icon_pixels":original_ink,
+        "inbox_name":inbox_name,"cleared_name":cleared,"rtl":rtl,
+        "viewport":[tab.eval("innerWidth").await?,tab.eval("innerHeight").await?],
+        "dpr":tab.eval("devicePixelRatio").await?,
+    }))
+}
+
+pub(super) async fn run_app_bar_badges(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    use super::material_time_input::resize;
+
+    let light = chrome.page(960, 1844, 2.).await?;
+    open_app_bar_badges(&light, url).await?;
+    resize(&light, 960, 800).await?;
+    step(
+        APP_BAR_BADGE_STEPS[0],
+        "App bar badges keep the real icon and one named owner per action",
+    );
+    let wide = app_bar_badge_profile(env, &light, "light", false).await?;
+
+    let dark = chrome.page(960, 1844, 2.).await?;
+    open_app_bar_badges(&dark, url).await?;
+    for button in [
+        "app-bar-badge-demo-theme",
+        "app-bar-badge-demo-rtl",
+        "app-bar-badge-demo-large",
+    ] {
+        visible_click(&dark, button).await?;
+    }
+    until(
+        &dark,
+        "s.dark && s.app_bar_badges.rtl && s.app_bar_badges.large_text",
+    )
+    .await?;
+    resize(&dark, 320, 960).await?;
+    step(
+        APP_BAR_BADGE_STEPS[1],
+        "320 dp dark RTL at 200% retains both badge actions and independent focus",
+    );
+    let compact = app_bar_badge_profile(env, &dark, "dark-rtl-200", true).await?;
+    let errors = [light.errors(), dark.errors()];
+    check!(
+        errors.iter().all(|log| log.is_empty()),
+        "no App bar Badge page errors"
+    );
+    env.write_json("browser-material-app-bar-badges.json", &json!({
+        "browser":chrome.version,"steps":APP_BAR_BADGE_STEPS,"wide":wide,"compact":compact,"errors":errors,
+    }))
 }
