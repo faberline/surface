@@ -118,7 +118,7 @@ use split_demo::{SplitDemo, SplitEvent};
 use surface::{Color, Node, RangeValue, Role, Style};
 use surface_app::{
     AnimationFrame, AnimationUpdate, Application, DisplayContrast, FrameInput, FramePress,
-    InputAnimationUpdate, Queue, SystemColorPair, View,
+    InputAnimationUpdate, Key, Modifiers, Queue, SystemColorPair, View,
 };
 use surface_material::{
     ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind, FabColor, FabSize,
@@ -2136,7 +2136,19 @@ impl Application for Gallery {
         if self.section == modal_wide_navigation_rail_demo::SECTION {
             children.extend(self.modal_wide_rail_demo.layer(&t));
         }
-        t.page(children)
+        let page = t.page(children);
+        if let Some(target) = self.snackbar_demo.shortcut_target() {
+            page.focus_shortcut_within(
+                Key::Character("g".into()),
+                Modifiers {
+                    alt: true,
+                    ..Modifiers::default()
+                },
+                target,
+            )
+        } else {
+            page
+        }
     }
 }
 

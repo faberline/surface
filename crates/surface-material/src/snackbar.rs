@@ -79,6 +79,34 @@ impl Theme {
         dismiss: Option<(&str, M)>,
         options: SnackbarOptions<'_>,
     ) -> View<M> {
+        self.snackbar_with_controls(id, message, action, dismiss, options, |view| view)
+    }
+
+    /// Enable Escape dismissal only while an action or close control has focus.
+    /// The application remains responsible for removing the Snackbar.
+    pub fn snackbar_with_escape<M>(
+        &self,
+        id: &str,
+        message: &str,
+        action: Option<(&str, M)>,
+        dismiss: Option<(&str, M)>,
+        options: SnackbarOptions<'_>,
+        on_escape: impl Fn() -> M,
+    ) -> View<M> {
+        self.snackbar_with_controls(id, message, action, dismiss, options, |view| {
+            view.on_cancel_within(on_escape())
+        })
+    }
+
+    fn snackbar_with_controls<M>(
+        &self,
+        id: &str,
+        message: &str,
+        action: Option<(&str, M)>,
+        dismiss: Option<(&str, M)>,
+        options: SnackbarOptions<'_>,
+        decorate: impl Fn(View<M>) -> View<M>,
+    ) -> View<M> {
         let mut surface = Style::column()
             .width(Length::Percent(1.))
             .background(self.colors.inverse_surface)
@@ -106,13 +134,13 @@ impl Theme {
         )];
         if let Some((label, message)) = action {
             let ink = self.colors.inverse_primary;
-            children.push(control(
+            children.push(decorate(control(
                 format!("{id}-action"),
                 label,
                 ink,
                 message,
                 options,
-            ));
+            )));
             // The button owns the accessible label. This leaf only paints it
             // at the measured center of the larger hit target.
             children.push(
@@ -128,13 +156,13 @@ impl Theme {
         }
         if let Some((label, message)) = dismiss {
             let ink = self.colors.inverse_on_surface;
-            children.push(control(
+            children.push(decorate(control(
                 format!("{id}-dismiss"),
                 label,
                 ink,
                 message,
                 options,
-            ));
+            )));
             children.push(
                 View::new(Node::new(Role::Group, "").fill_contour(
                     FillContour::new(CLOSE_ICON, ink).expect("valid close icon contour"),
