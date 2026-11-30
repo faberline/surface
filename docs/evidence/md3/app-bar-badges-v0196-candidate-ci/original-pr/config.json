@@ -1,0 +1,17 @@
+{
+  "base": "6e42f8829054d94091b6804b8d8ec6e759fadb3b",
+  "branch": "codex/md3-app-bar-badges-v0196",
+  "browser_job_id": 141844495490,
+  "build_job_id": 141844495871,
+  "checkout": "4734a0c2b75d0954ec324f787d5509f8b38d0cea",
+  "checkout_tree": "4f920412234f9d0ea8b78c2fab3b683a5ae86ba9",
+  "event": "pull_request",
+  "head": "0ce054cce43a25372fe8e074d03cd6263ae9c289",
+  "pr_number": 283,
+  "push_parent": "6e42f8829054d94091b6804b8d8ec6e759fadb3b",
+  "run_attempt": 1,
+  "run_id": 46417699369,
+  "source_files": 731,
+  "source_manifest_sha256": "f91d2a68aaab58a64cef4b5f49d10ace20e8cc3037c7106d91e98d97c9873994",
+  "source_tree": "4f920412234f9d0ea8b78c2fab3b683a5ae86ba9"
+}
