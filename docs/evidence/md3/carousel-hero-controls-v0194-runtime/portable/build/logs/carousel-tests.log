@@ -1,0 +1,22 @@
+   Compiling surface v0.1.94 (/private/tmp/surface-md3-v0194-actual-main.20261130/surface/crates/surface)
+   Compiling surface-app v0.1.94 (/private/tmp/surface-md3-v0194-actual-main.20261130/surface/crates/surface-app)
+   Compiling surface-wgpu v0.1.94 (/private/tmp/surface-md3-v0194-actual-main.20261130/surface/crates/surface-wgpu)
+   Compiling surface-material v0.1.94 (/private/tmp/surface-md3-v0194-actual-main.20261130/surface/crates/surface-material)
+    Finished `test` profile [unoptimized] target(s) in 6.92s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/carousel.rs (/tmp/cargo-target/surface-surface-md3-v0194-actual-main.20261130-surface-d8a1466c/build/debug/deps/carousel-63952ffbd0c8c619)
+
+running 9 tests
+test contained_keylines_keep_padding_peeks_and_full_size_artwork ... ok
+test empty_and_thin_viewports_do_not_make_phantom_items_or_nonfinite_geometry ... ok
+test wheel_settles_drag_cancels_and_explicit_targets_survive_shared_offsets ... ok
+test uncontained_layout_bleeds_preserves_sizes_and_mirrors_physical_edges ... ok
+test full_screen_and_reduced_motion_use_static_sizes ... ok
+test unavailable_control_fallback_does_not_keep_keyboard_focus ... ok
+test hero_controls_skip_disabled_items_disable_at_ends_and_transfer_focus ... ok
+test hero_control_order_mirrors_horizontally_and_nonhero_has_no_controls ... ok
+test keyboard_reveals_offscreen_items_without_activating_and_mirrors_rtl ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

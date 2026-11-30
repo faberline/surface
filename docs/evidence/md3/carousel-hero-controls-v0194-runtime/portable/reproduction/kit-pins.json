@@ -1,0 +1,13 @@
+{
+  "source": "/private/tmp/surface-md3-v0194-actual-main.20261130/surface",
+  "head": "d8a1466cb2f06cef326a08dc2ba7a82aa71093dd",
+  "tree": "4f6a626fc1aea35505bc7988defcc88e39835fbd",
+  "parent": "fca0e96622d75d56705136e96a96775e043584eb",
+  "parent_tree": "2afa4f8ced0b907a42ec30f64de8ce35d6199815",
+  "parent_of_parent": "d82b9aa8c13f714e80974296fb6e363f59b12e18",
+  "source_sha256": "18530a9a3a8a2d2ec09280f51288671112239042bac0bc8653a5bb63993bf178",
+  "source_files": 730,
+  "target": "/tmp/cargo-target/surface-surface-md3-v0194-actual-main.20261130-surface-d8a1466c",
+  "historical_seal": "1bde6df14ae645990dd921d94a25a2bc097d90cd9aed122fa0cf8fffc67f0015",
+  "note": "Controller must independently verify q93 squash/main/release. Historical evidence does not prove this candidate."
+}

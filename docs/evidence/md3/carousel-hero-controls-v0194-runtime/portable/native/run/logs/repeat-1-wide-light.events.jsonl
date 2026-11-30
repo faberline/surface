@@ -1,0 +1,12 @@
+{"event": "semantic-activate", "target": "section-1"}
+{"event": "tab-focus", "focus_trace": ["app-bar-demo-show", "search-overlay-demo-show", "toolbar-demo-show", "carousel-demo-show"], "target": "carousel-demo-show"}
+{"event": "enter", "focus_after": "carousel-demo-back", "target": "carousel-demo-show"}
+{"event": "tab-focus", "focus_trace": ["carousel-theme", "carousel-direction", "carousel-large-text", "carousel-card-0", "carousel-card-1", "carousel-card-2", "carousel-card-3", "carousel-show-all", "carousel-multi-browse", "carousel-uncontained", "carousel-mixed", "carousel-hero-start"], "target": "carousel-hero-start"}
+{"event": "enter", "focus_after": "carousel-hero-start", "target": "carousel-hero-start"}
+{"event": "tab-focus", "focus_trace": ["carousel-hero-center", "carousel-full-screen", "carousel-demo-back", "carousel-theme", "carousel-direction", "carousel-large-text", "carousel-card-0", "carousel-card-1", "carousel-card-2", "carousel-hero-next"], "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 2, "from_position": 1, "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 3, "from_position": 2, "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 4, "from_position": 3, "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 5, "from_position": 4, "target": "carousel-hero-next"}
+{"event": "enter", "expected_position": 6, "from_position": 5, "target": "carousel-hero-next"}
+{"event": "enter", "target": "carousel-hero-prev"}

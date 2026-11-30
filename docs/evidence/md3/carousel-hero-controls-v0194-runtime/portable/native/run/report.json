@@ -1,0 +1,482 @@
+{
+  "binary_sha256": "4a132b62988e101f05f032ab26060a772568a4041b48e602ba314fad794b9b04",
+  "config_sha256": "5c0e564a78218be3fe8a9b70df1d970e2f548558684579090f2f337eeb83a826",
+  "runs": {
+    "1": {
+      "compact-dark-rtl-200": {
+        "captures": {
+          "endpoint": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-carousel-hero-center-endpoint.png",
+            "scale": 1.0,
+            "sha256": "1eb26a1011022ff5559465806c06aebfa12b94c02fc83b9f06db5664038a2b9c",
+            "width": 320
+          },
+          "initial": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-carousel-hero-center-initial.png",
+            "scale": 1.0,
+            "sha256": "7287b64eab5e53a233973d9e5a79f29a8de6343796ede0608193f659df5ecc43",
+            "width": 320
+          },
+          "retreat": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-carousel-hero-center-retreat.png",
+            "scale": 1.0,
+            "sha256": "9dbd51c7ca924505d5c17ac41b9d360dfa2316a130adb469aaa5234d43b5019e",
+            "width": 320
+          }
+        },
+        "card_activation_checked": true,
+        "control_receipts": {
+          "endpoint": {
+            "card_activation": false,
+            "focus": "carousel-hero-prev",
+            "next_disabled": true,
+            "position": 6,
+            "previous_disabled": false
+          },
+          "initial": {
+            "card_activation": false,
+            "focus": "carousel-hero-next",
+            "next_disabled": false,
+            "position": 1,
+            "previous_disabled": true
+          },
+          "retreat": {
+            "card_activation": false,
+            "focus": "carousel-hero-prev",
+            "next_disabled": false,
+            "position": 5,
+            "previous_disabled": false
+          }
+        },
+        "dark": true,
+        "event_log": "logs/repeat-1-compact-dark-rtl-200.events.jsonl",
+        "gallery_log": "logs/repeat-1-compact-dark-rtl-200.gallery.log",
+        "physical_controls": {
+          "next": {
+            "height": 48.0,
+            "width": 108.0,
+            "x": 6.0,
+            "y": 318.0
+          },
+          "previous": {
+            "height": 48.0,
+            "width": 108.0,
+            "x": 122.0,
+            "y": 318.0
+          }
+        },
+        "pid": 73335,
+        "position_trace": [
+          {
+            "focus": "carousel-hero-next",
+            "position": 1
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 2
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 3
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 4
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 5
+          },
+          {
+            "focus": "carousel-hero-prev",
+            "position": 6
+          },
+          {
+            "focus": "carousel-hero-prev",
+            "position": 5
+          }
+        ],
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 1,
+        "rtl": true,
+        "text_scale": 2,
+        "variant": "carousel-hero-center",
+        "viewport": [
+          320,
+          960
+        ],
+        "window_samples": {
+          "compact-dark-rtl-200-carousel-hero-center-endpoint": 0,
+          "compact-dark-rtl-200-carousel-hero-center-initial": 0,
+          "compact-dark-rtl-200-carousel-hero-center-retreat": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "captures": {
+          "endpoint": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-carousel-hero-start-endpoint.png",
+            "scale": 1.0,
+            "sha256": "7c394ec0836fd3e9a382d221833a26ea91524299b960f0c34731b1c0100b4bfb",
+            "width": 960
+          },
+          "initial": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-carousel-hero-start-initial.png",
+            "scale": 1.0,
+            "sha256": "9ced77c2f2c571bcac3f3d8e6113f3bad253c867d589bb8ba47c09ee76bac925",
+            "width": 960
+          },
+          "retreat": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-carousel-hero-start-retreat.png",
+            "scale": 1.0,
+            "sha256": "c98b3713af8a9770798e7a0260ff4a606f2995f0fdc8da30623926bd8c2e7788",
+            "width": 960
+          }
+        },
+        "card_activation_checked": true,
+        "control_receipts": {
+          "endpoint": {
+            "card_activation": false,
+            "focus": "carousel-hero-prev",
+            "next_disabled": true,
+            "position": 6,
+            "previous_disabled": false
+          },
+          "initial": {
+            "card_activation": false,
+            "focus": "carousel-hero-next",
+            "next_disabled": false,
+            "position": 1,
+            "previous_disabled": true
+          },
+          "retreat": {
+            "card_activation": false,
+            "focus": "carousel-hero-prev",
+            "next_disabled": false,
+            "position": 5,
+            "previous_disabled": false
+          }
+        },
+        "dark": false,
+        "event_log": "logs/repeat-1-wide-light.events.jsonl",
+        "gallery_log": "logs/repeat-1-wide-light.gallery.log",
+        "physical_controls": {
+          "next": {
+            "height": 48.0,
+            "width": 80.0,
+            "x": 94.0,
+            "y": 320.0
+          },
+          "previous": {
+            "height": 48.0,
+            "width": 80.0,
+            "x": 6.0,
+            "y": 320.0
+          }
+        },
+        "pid": 72978,
+        "position_trace": [
+          {
+            "focus": "carousel-hero-next",
+            "position": 1
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 2
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 3
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 4
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 5
+          },
+          {
+            "focus": "carousel-hero-prev",
+            "position": 6
+          },
+          {
+            "focus": "carousel-hero-prev",
+            "position": 5
+          }
+        ],
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 1,
+        "rtl": false,
+        "text_scale": 1,
+        "variant": "carousel-hero-start",
+        "viewport": [
+          960,
+          800
+        ],
+        "window_samples": {
+          "ready": 0,
+          "wide-light-carousel-hero-start-endpoint": 0,
+          "wide-light-carousel-hero-start-initial": 0,
+          "wide-light-carousel-hero-start-retreat": 0
+        }
+      }
+    },
+    "2": {
+      "compact-dark-rtl-200": {
+        "captures": {
+          "endpoint": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-carousel-hero-center-endpoint.png",
+            "scale": 1.0,
+            "sha256": "1eb26a1011022ff5559465806c06aebfa12b94c02fc83b9f06db5664038a2b9c",
+            "width": 320
+          },
+          "initial": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-carousel-hero-center-initial.png",
+            "scale": 1.0,
+            "sha256": "7287b64eab5e53a233973d9e5a79f29a8de6343796ede0608193f659df5ecc43",
+            "width": 320
+          },
+          "retreat": {
+            "format": "png",
+            "height": 960,
+            "name": "compact-dark-rtl-200-carousel-hero-center-retreat.png",
+            "scale": 1.0,
+            "sha256": "9dbd51c7ca924505d5c17ac41b9d360dfa2316a130adb469aaa5234d43b5019e",
+            "width": 320
+          }
+        },
+        "card_activation_checked": true,
+        "control_receipts": {
+          "endpoint": {
+            "card_activation": false,
+            "focus": "carousel-hero-prev",
+            "next_disabled": true,
+            "position": 6,
+            "previous_disabled": false
+          },
+          "initial": {
+            "card_activation": false,
+            "focus": "carousel-hero-next",
+            "next_disabled": false,
+            "position": 1,
+            "previous_disabled": true
+          },
+          "retreat": {
+            "card_activation": false,
+            "focus": "carousel-hero-prev",
+            "next_disabled": false,
+            "position": 5,
+            "previous_disabled": false
+          }
+        },
+        "dark": true,
+        "event_log": "logs/repeat-2-compact-dark-rtl-200.events.jsonl",
+        "gallery_log": "logs/repeat-2-compact-dark-rtl-200.gallery.log",
+        "physical_controls": {
+          "next": {
+            "height": 48.0,
+            "width": 108.0,
+            "x": 6.0,
+            "y": 318.0
+          },
+          "previous": {
+            "height": 48.0,
+            "width": 108.0,
+            "x": 122.0,
+            "y": 318.0
+          }
+        },
+        "pid": 74017,
+        "position_trace": [
+          {
+            "focus": "carousel-hero-next",
+            "position": 1
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 2
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 3
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 4
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 5
+          },
+          {
+            "focus": "carousel-hero-prev",
+            "position": 6
+          },
+          {
+            "focus": "carousel-hero-prev",
+            "position": 5
+          }
+        ],
+        "profile": "compact-dark-rtl-200",
+        "reaped": true,
+        "repeat": 2,
+        "rtl": true,
+        "text_scale": 2,
+        "variant": "carousel-hero-center",
+        "viewport": [
+          320,
+          960
+        ],
+        "window_samples": {
+          "compact-dark-rtl-200-carousel-hero-center-endpoint": 0,
+          "compact-dark-rtl-200-carousel-hero-center-initial": 0,
+          "compact-dark-rtl-200-carousel-hero-center-retreat": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "captures": {
+          "endpoint": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-carousel-hero-start-endpoint.png",
+            "scale": 1.0,
+            "sha256": "7c394ec0836fd3e9a382d221833a26ea91524299b960f0c34731b1c0100b4bfb",
+            "width": 960
+          },
+          "initial": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-carousel-hero-start-initial.png",
+            "scale": 1.0,
+            "sha256": "9ced77c2f2c571bcac3f3d8e6113f3bad253c867d589bb8ba47c09ee76bac925",
+            "width": 960
+          },
+          "retreat": {
+            "format": "png",
+            "height": 800,
+            "name": "wide-light-carousel-hero-start-retreat.png",
+            "scale": 1.0,
+            "sha256": "c98b3713af8a9770798e7a0260ff4a606f2995f0fdc8da30623926bd8c2e7788",
+            "width": 960
+          }
+        },
+        "card_activation_checked": true,
+        "control_receipts": {
+          "endpoint": {
+            "card_activation": false,
+            "focus": "carousel-hero-prev",
+            "next_disabled": true,
+            "position": 6,
+            "previous_disabled": false
+          },
+          "initial": {
+            "card_activation": false,
+            "focus": "carousel-hero-next",
+            "next_disabled": false,
+            "position": 1,
+            "previous_disabled": true
+          },
+          "retreat": {
+            "card_activation": false,
+            "focus": "carousel-hero-prev",
+            "next_disabled": false,
+            "position": 5,
+            "previous_disabled": false
+          }
+        },
+        "dark": false,
+        "event_log": "logs/repeat-2-wide-light.events.jsonl",
+        "gallery_log": "logs/repeat-2-wide-light.gallery.log",
+        "physical_controls": {
+          "next": {
+            "height": 48.0,
+            "width": 80.0,
+            "x": 94.0,
+            "y": 320.0
+          },
+          "previous": {
+            "height": 48.0,
+            "width": 80.0,
+            "x": 6.0,
+            "y": 320.0
+          }
+        },
+        "pid": 73704,
+        "position_trace": [
+          {
+            "focus": "carousel-hero-next",
+            "position": 1
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 2
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 3
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 4
+          },
+          {
+            "focus": "carousel-hero-next",
+            "position": 5
+          },
+          {
+            "focus": "carousel-hero-prev",
+            "position": 6
+          },
+          {
+            "focus": "carousel-hero-prev",
+            "position": 5
+          }
+        ],
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 2,
+        "rtl": false,
+        "text_scale": 1,
+        "variant": "carousel-hero-start",
+        "viewport": [
+          960,
+          800
+        ],
+        "window_samples": {
+          "ready": 0,
+          "wide-light-carousel-hero-start-endpoint": 0,
+          "wide-light-carousel-hero-start-initial": 0,
+          "wide-light-carousel-hero-start-retreat": 0
+        }
+      }
+    }
+  },
+  "source_commit": "d8a1466cb2f06cef326a08dc2ba7a82aa71093dd",
+  "source_files": 730,
+  "source_tree": "4f6a626fc1aea35505bc7988defcc88e39835fbd",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}
