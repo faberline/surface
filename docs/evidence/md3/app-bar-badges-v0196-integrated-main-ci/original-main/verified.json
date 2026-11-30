@@ -1,0 +1,313 @@
+{
+  "acceptance": true,
+  "artifact_id": 15395229293,
+  "browser": {
+    "app_bar_badges": {
+      "frames": {
+        "compact": {
+          "action_icon_pixels": [
+            601,
+            602
+          ],
+          "count_ink_pixels": 701,
+          "dot_px": 88,
+          "originals": {
+            "material-app-bar-badges-dark-rtl-200-cleared.png": "e1fd3fccfcbf8a30f2b21c968394e5ec4468cf711ae1933ef6deeb0ef71a0b8b",
+            "material-app-bar-badges-dark-rtl-200-dot.png": "acf56f3c7c0822b73ddbfbb82cbc0a8661377bbda5a8802a91b495fc0c381173",
+            "material-app-bar-badges-dark-rtl-200-pending.png": "7ff3f8cd395953f98893a8f57104441bc50ff2b369e389596dd4b22b2835bde0"
+          }
+        },
+        "wide": {
+          "action_icon_pixels": [
+            559,
+            602
+          ],
+          "count_ink_pixels": 67,
+          "dot_px": 88,
+          "originals": {
+            "material-app-bar-badges-light-cleared.png": "b27b7f76baad65d964d06f32313732f8a5227f2025cd4bc867cacc3094f3b4eb",
+            "material-app-bar-badges-light-dot.png": "21e9be11aa7265843687c787f5fa4e45b5372b403e569635a069f58b81edb742",
+            "material-app-bar-badges-light-pending.png": "77f0ef83f5d50e54af0a428ba6709c0b1442d24b61b5209ee09a17182440e484"
+          }
+        }
+      },
+      "report_sha256": "af3e0b0a331a643eb855ecf0fbcf2b25dfa670986d30a9db67514933dfbd7819"
+    },
+    "artifact": {
+      "selected_members": [
+        "browser-material-app-bar-badges.json",
+        "browser-material-badge-short-label.json",
+        "browser-material-hero-controls.json",
+        "browser-material-tab-icon-only.json",
+        "browser-material-tab-system-colors.json",
+        "browser-material.json",
+        "material-app-bar-badges-dark-rtl-200-cleared.png",
+        "material-app-bar-badges-dark-rtl-200-dot.png",
+        "material-app-bar-badges-dark-rtl-200-pending.png",
+        "material-app-bar-badges-light-cleared.png",
+        "material-app-bar-badges-light-dot.png",
+        "material-app-bar-badges-light-pending.png",
+        "material-badge-short-label-dark-rtl-200.png",
+        "material-badge-short-label-forced-rtl-200.png",
+        "material-badge-short-label-light.png",
+        "material-badge-short-label-restored-rtl-200.png",
+        "material-carousel-hero-compact-dark-rtl-focused.png",
+        "material-carousel-hero-compact-dark-rtl-unfocused.png",
+        "material-carousel-hero-light-ltr-focused.png",
+        "material-carousel-hero-light-ltr-unfocused.png",
+        "material-tabs-icon-only-fixed-light.png",
+        "material-tabs-icon-only-scroll-dark-rtl-200.png",
+        "material-tabs-system-colors-compact-dark-rtl-200.png",
+        "material-tabs-system-colors-scrollable-light.png",
+        "material-tabs-system-colors-wide-light.png"
+      ],
+      "sha256": "ab819a88d0850bde227af495d4923c42f87217c928cff37cac815c295d133200",
+      "size_in_bytes": 87376316
+    },
+    "badge_short_label": {
+      "frames": {
+        "compact": {
+          "fill_pixels": 7779,
+          "ink_pixels": 1075,
+          "sha256": "c8902e52c7e019c3fb874705f1d3521b58abbb7c345d7cd1edd38276252c7bc3"
+        },
+        "forced": {
+          "fill_pixels": 7798,
+          "ink_pixels": 1067,
+          "sha256": "fd31ff9477f6ee2650c608e2a61f0666aeb1c024b2a576cb3c9eac035e57d280"
+        },
+        "light": {
+          "fill_pixels": 1805,
+          "ink_pixels": 175,
+          "sha256": "55eba80ebf3e790891a6610f8518c3ba61497d5d72b9184fa53c1a31b9700299"
+        },
+        "restored": {
+          "fill_pixels": 7779,
+          "ink_pixels": 1075,
+          "sha256": "c8902e52c7e019c3fb874705f1d3521b58abbb7c345d7cd1edd38276252c7bc3"
+        }
+      },
+      "report_sha256": "abeb51475fcddbc1ecbba020ee161d23705e491512da5167a5ee298b4ccc12ea"
+    },
+    "browser_material": {
+      "browser": "Chrome/158.0.8127.88",
+      "errors": []
+    },
+    "hero_carousel": {
+      "frames": {
+        "compact": {
+          "originals": {
+            "focused": "048283cd6fd19ffb74c1fa5dd1d55fc06e8fd332b0df2669e28c327372ac9846",
+            "unfocused": "f3d0112141d4c7f0a8cd313f9172ad5bccd63de8e43adbf0f8ca6b9f7bca3952"
+          },
+          "outline_pixels_changed": 288,
+          "probe_px": [
+            84,
+            716,
+            156,
+            728
+          ]
+        },
+        "wide": {
+          "originals": {
+            "focused": "544cc7022666058cdf9d18b9a25a80de53237f8f3896c10dc7ded2663ab55c45",
+            "unfocused": "2910a4ac1cbff7ac3c0937527fd44d101a16191f89144f47044ebd0e00512466"
+          },
+          "outline_pixels_changed": 216,
+          "probe_px": [
+            241,
+            720,
+            295,
+            732
+          ]
+        }
+      },
+      "report_sha256": "a67bc534da2699cb61235cca9f141e43c2b829e77dead8d49cd79c41768f0889"
+    },
+    "icon_only_tabs": {
+      "browser": "Chrome/158.0.8127.88",
+      "fixed": {
+        "icon_pixels": 470,
+        "icon_probe_px": [
+          1208,
+          368,
+          1256,
+          416
+        ],
+        "png_sha256": "e89296c80fdcc5397844380f3200655aeab14d4a0b30eff2be32ee962f8b2ace",
+        "png_size": [
+          1920,
+          1688
+        ],
+        "scale": 2.0
+      },
+      "fixed_links": {
+        "count": 6,
+        "sources": [
+          "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+          "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+          "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+          "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+          "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+          "surface-accessibility-tab-746162732d64656d6f2d756e72656164"
+        ],
+        "targets": [
+          "surface-accessibility-tabpanel-746162732d64656d6f2d61637469766974792d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d616c6c2d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d6c6f636b2d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d707269766174652d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d756e726561642d70616e656c"
+        ]
+      },
+      "report_sha256": "59cf5455624f11b46c564ed8b18d20a57f67e1575c6213c8f73cc1e4f6fb0126",
+      "rtl_clip": [
+        16.0,
+        224.0,
+        288.0,
+        48.0
+      ],
+      "rtl_clipped": [
+        -146.0,
+        224.0,
+        90.0,
+        48.0
+      ],
+      "rtl_first": [
+        214.0,
+        224.0,
+        90.0,
+        48.0
+      ],
+      "rtl_revealed": [
+        16.0,
+        224.0,
+        90.0,
+        48.0
+      ],
+      "scope": "Offline receipt and original PNG probes; no browser execution or independent AX replay.",
+      "scroll": {
+        "icon_pixels": 470,
+        "icon_probe_px": [
+          98,
+          560,
+          146,
+          608
+        ],
+        "png_sha256": "d9182c477b03280e3197f0ef1f08b2fc089f4bb6c513fa742704bf55a85b8f05",
+        "png_size": [
+          640,
+          2008
+        ],
+        "scale": 2.0
+      }
+    },
+    "log": {
+      "browser": "Chrome/158.0.8127.88",
+      "checkout": "e33a4b7b57a2cfdaba1d80034738976ab4e12997",
+      "checks": 35740,
+      "ime_cases": 20,
+      "material_steps": 415,
+      "suites": {
+        "bridge-native": [
+          23,
+          92
+        ],
+        "bridge-native-compact": [
+          24,
+          93
+        ],
+        "bridge-web": [
+          24,
+          94
+        ],
+        "devtools-headless": [
+          3,
+          76
+        ],
+        "devtools-native": [
+          17,
+          192
+        ],
+        "ime": [
+          20,
+          77
+        ],
+        "material": [
+          415,
+          35082
+        ],
+        "smoke": [
+          19,
+          34
+        ]
+      }
+    },
+    "scope": "Offline original ZIP digest/size, hosted log ordering, inherited q95 feature reports, q96 App bar report, and original PNG probes.",
+    "source_pins": {
+      "base": "596c1c4a691442bcf68aa878a2ed8cf8b4bd460f",
+      "branch": "main",
+      "browser_job_id": 141932623203,
+      "build_job_id": 141932622843,
+      "checkout": "e33a4b7b57a2cfdaba1d80034738976ab4e12997",
+      "checkout_tree": "f76553f5235ea3a4c035844d5752e1060ee95f52",
+      "event": "push",
+      "head": "e33a4b7b57a2cfdaba1d80034738976ab4e12997",
+      "original_head": "0ce054cce43a25372fe8e074d03cd6263ae9c289",
+      "pr_number": 283,
+      "push_parent": "596c1c4a691442bcf68aa878a2ed8cf8b4bd460f",
+      "run_attempt": 1,
+      "run_id": 46442955992,
+      "source_files": 735,
+      "source_manifest_sha256": "ed5dd92e124ef52a5213d880c43e4ad6d9bc5b17df272e878bd9021ebc56fbad",
+      "source_tree": "f76553f5235ea3a4c035844d5752e1060ee95f52"
+    },
+    "tab_system_colors": {
+      "frames": {
+        "badged": {
+          "disabled_pixels": [
+            1555,
+            1335
+          ],
+          "gray_text": [
+            96,
+            0,
+            0
+          ],
+          "panel_text_pixels": 11018,
+          "sha256": "169f1b865e035ad277d02ab60fff6db4411853fc7d8adbac0fe356eafb24528b"
+        },
+        "plain": {
+          "disabled_pixels": [
+            285,
+            233
+          ],
+          "gray_text": [
+            96,
+            0,
+            0
+          ],
+          "panel_text_pixels": 2074,
+          "sha256": "fa732f748e53d634d885f2dc23fd4524008dcbd63482a5c67f71d88ab80deae2"
+        },
+        "scrollable": {
+          "disabled_pixels": [
+            285,
+            233
+          ],
+          "gray_text": [
+            96,
+            0,
+            0
+          ],
+          "panel_text_pixels": 2074,
+          "sha256": "d2e0ec343c41aff8182b29cd589a2005727f736e7db798fef57a0c631375e6f6"
+        }
+      },
+      "report_sha256": "ab69a7b935211b66aaf71e5f6ec182419d2951c807adef62c343f7355479861c"
+    }
+  },
+  "outcome": "success",
+  "run": 46442955992,
+  "rust_tests": 1654
+}
