@@ -1,0 +1,19 @@
+{
+  "browser_config_sha256": "594ec09aeb115d9a0cb7e5ced09e382e23243d80813b2002e473f4f1332e4643",
+  "browser_inputs_after_sha256": "a9064b720e9afe06c776f1e746b980cf0e628bf4dc1797cbc155180c6372ac19",
+  "browser_invocation_sha256": "91446122fbc2f54cf0f6cb292272f34aa705d223837ce54c583f281ce80ff1ad",
+  "browser_receipt_sha256": "f7660b62e45877b75f9eab5c85eb5e764764a21bb800d96e7a75091542672894",
+  "browser_runner_sha256": "e94f3cde7173ff72124a47080a9c6948a5cdce99a90de9f0e7597fa2b46e9aab",
+  "browser_window_sha256": "f2e7cfcfb0dbc1679dd8ed6c2fce86205d07584f8742cd80541e7cd1ffb9c698",
+  "build_complete_sha256": "ca28d7fd383c29d6e6b69a2bd8a9be5e0ac2e562cb906914cc58d48d48c67541",
+  "commit": "7376bcf2ba3ca8b95f2697d1e156de41191dadc8",
+  "native_config_sha256": "10c00556a79b4cca2f418a0f37dfb4757f58718bf79283ae6cdb73e21c142926",
+  "native_evidence_sha256": "5acf927c799563b5cb5847bcd7d048ec9fbc83818a08a147740006bd12a60f6a",
+  "native_manifest_sha256": "d98983cf1d3ccc2cd0e1f72980c16597263ed6faa7dd126c2219889c04dc8efa",
+  "native_report_sha256": "9d482403eaf1cb75625b4946ab67ad8e860eeda6e4d9affe5345e21b6b750432",
+  "parent": "39149874144ba4a739e14a611232ce99156addde",
+  "source_files": 737,
+  "source_sha256": "0b6ce1ecc8058709e5104c176797406266c5cb9e63d299010ff6c7d03b6a92d6",
+  "stock_sha256": "ec983629022e85071039dee2899690f8d0281a99a651e1de1aa2c110ce2cee73",
+  "tree": "05cf479c301c2943817bfb1125cdd1f21af7d478"
+}

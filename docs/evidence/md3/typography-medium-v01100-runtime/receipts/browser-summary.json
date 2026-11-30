@@ -1,0 +1,10 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "checks": 35553,
+  "chrome_samples": 4898,
+  "headless_and_window_checks": "passed",
+  "material_steps": 420,
+  "source_commit": "7376bcf2ba3ca8b95f2697d1e156de41191dadc8",
+  "source_tree": "05cf479c301c2943817bfb1125cdd1f21af7d478",
+  "status": "PASS"
+}

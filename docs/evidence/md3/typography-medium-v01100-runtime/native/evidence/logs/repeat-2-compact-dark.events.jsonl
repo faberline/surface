@@ -1,0 +1,4 @@
+{"event": "semantic-activate", "target": "section-3"}
+{"event": "semantic-activate", "target": "font-weight-demo-show"}
+{"event": "focus-after-open", "target": "font-weight-demo-back"}
+{"checked": true, "event": "semantic-toggle", "target": "font-weight-demo-theme"}

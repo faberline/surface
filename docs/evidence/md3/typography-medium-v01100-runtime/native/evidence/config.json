@@ -1,0 +1,17 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-recovery/q100-on-q99-merged-main-runtime/build/native/SHA256SUMS",
+  "binary_manifest_sha256": "d98983cf1d3ccc2cd0e1f72980c16597263ed6faa7dd126c2219889c04dc8efa",
+  "build": "/private/tmp/surface-md3-recovery/q100-on-q99-merged-main-runtime/build",
+  "build_complete_sha256": "ca28d7fd383c29d6e6b69a2bd8a9be5e0ac2e562cb906914cc58d48d48c67541",
+  "devtools_binary_sha256": "8fb0bcb74a74d29cb7ba9fb053b8650af82d0b51ea0117c2731d9c40a03243d1",
+  "gallery_binary_sha256": "718fa47eb7287c86a3744fdf9dfa4c7b83f1ac0ec2fad777e2199d40914f3c8d",
+  "source": "/tmp/surface-md3-recovery/q100-on-q99-merged-main",
+  "source_commit": "7376bcf2ba3ca8b95f2697d1e156de41191dadc8",
+  "source_files": 737,
+  "source_manifest": "/private/tmp/surface-md3-recovery/q100-on-q99-merged-main-runtime/source.sha256",
+  "source_manifest_sha256": "0b6ce1ecc8058709e5104c176797406266c5cb9e63d299010ff6c7d03b6a92d6",
+  "source_parent": "39149874144ba4a739e14a611232ce99156addde",
+  "source_tree": "05cf479c301c2943817bfb1125cdd1f21af7d478",
+  "stock_manifest": "/private/tmp/surface-md3-recovery/q100-on-q99-merged-main-runtime/build/stock.sha256",
+  "stock_manifest_sha256": "ec983629022e85071039dee2899690f8d0281a99a651e1de1aa2c110ce2cee73"
+}

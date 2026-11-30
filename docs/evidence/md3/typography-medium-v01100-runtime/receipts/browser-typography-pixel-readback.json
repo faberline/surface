@@ -1,0 +1,22 @@
+{
+  "frames": {
+    "dark": {
+      "ink_pixels": {
+        "bold": 2256,
+        "medium": 1746,
+        "regular": 1229
+      },
+      "png_sha256": "33c57000f8564d7a62f2c3bd78fa080f04e2f0de03bf7b359bbed92b530f14e4"
+    },
+    "light": {
+      "ink_pixels": {
+        "bold": 2247,
+        "medium": 1737,
+        "regular": 1224
+      },
+      "png_sha256": "033f10300f1064709c36ed9a15fc293449b97c8e30933e9e0ae15edbebd0c666"
+    }
+  },
+  "report_sha256": "4675b6cdce8ac13c95901f60c7ff19412cff9aa0b8fd0f944a6c1aad536be9b0",
+  "scope": "Offline PNG and report checks; face identity, exact text and browser errors require live evidence."
+}

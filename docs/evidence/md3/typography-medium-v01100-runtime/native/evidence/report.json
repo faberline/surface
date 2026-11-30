@@ -1,0 +1,679 @@
+{
+  "binary_manifest_sha256": "d98983cf1d3ccc2cd0e1f72980c16597263ed6faa7dd126c2219889c04dc8efa",
+  "config_sha256": "10c00556a79b4cca2f418a0f37dfb4757f58718bf79283ae6cdb73e21c142926",
+  "runs": {
+    "1": {
+      "compact-dark": {
+        "capture": {
+          "format": "png",
+          "height": 720,
+          "name": "compact-dark-font-weight.png",
+          "scale": 1.0,
+          "sha256": "b75c03ce2e7f4ddef2f1673fd5249f311a6a33e504c3a2892db78bd83856f749",
+          "transport_pngs": {
+            "CLI": {
+              "name": "compact-dark-font-weight.png",
+              "sha256": "b75c03ce2e7f4ddef2f1673fd5249f311a6a33e504c3a2892db78bd83856f749"
+            },
+            "MCP": {
+              "name": "compact-dark-font-weight-mcp.png",
+              "sha256": "b75c03ce2e7f4ddef2f1673fd5249f311a6a33e504c3a2892db78bd83856f749"
+            },
+            "Page.screenshot": {
+              "name": "compact-dark-font-weight-page.png",
+              "sha256": "b75c03ce2e7f4ddef2f1673fd5249f311a6a33e504c3a2892db78bd83856f749"
+            }
+          },
+          "width": 320
+        },
+        "dark": true,
+        "event_log": "logs/repeat-1-compact-dark.events.jsonl",
+        "focus_after_open": "font-weight-demo-back",
+        "frame_receipt": "receipts/repeat-1-compact-dark.json",
+        "gallery_log": "logs/repeat-1-compact-dark.gallery.log",
+        "measurement": {
+          "canvas_origin": [
+            0,
+            0
+          ],
+          "card": {
+            "height": 260.0,
+            "width": 264.0,
+            "x": 28.0,
+            "y": 172.0
+          },
+          "foreground_count_rule": {
+            "crop": "rounded node bounds inside the unclipped card",
+            "minimum": 12,
+            "rgb_tolerance_per_channel": 8
+          },
+          "specimens": [
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 216.0,
+                "x": 52.0,
+                "y": 232.0
+              },
+              "clip": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                230,
+                224,
+                233,
+                255
+              ],
+              "ink_pixels": 150,
+              "label": "regular",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                232,
+                216,
+                24
+              ],
+              "stable_id": "font-weight-demo-regular",
+              "text": "Surface 繁體中文",
+              "weight": 400
+            },
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 216.0,
+                "x": 52.0,
+                "y": 308.0
+              },
+              "clip": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                230,
+                224,
+                233,
+                255
+              ],
+              "ink_pixels": 268,
+              "label": "medium",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                308,
+                216,
+                24
+              ],
+              "stable_id": "font-weight-demo-medium",
+              "text": "Surface 繁體中文",
+              "weight": 500
+            },
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 216.0,
+                "x": 52.0,
+                "y": 384.0
+              },
+              "clip": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                230,
+                224,
+                233,
+                255
+              ],
+              "ink_pixels": 412,
+              "label": "bold",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                384,
+                216,
+                24
+              ],
+              "stable_id": "font-weight-demo-bold",
+              "text": "Surface 繁體中文",
+              "weight": 700
+            }
+          ],
+          "viewport": [
+            320,
+            720
+          ]
+        },
+        "pid": 91143,
+        "profile": "compact-dark",
+        "reaped": true,
+        "repeat": 1,
+        "route_receipt": "receipts/repeat-1-compact-dark-opened.json",
+        "viewport": [
+          320,
+          720
+        ],
+        "window_samples": {
+          "captured": 0,
+          "demo-open": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "capture": {
+          "format": "png",
+          "height": 800,
+          "name": "wide-light-font-weight.png",
+          "scale": 1.0,
+          "sha256": "497b2800cdc1c712f57036844d27537d3b6db04e98c63093757b182d5db8c40d",
+          "transport_pngs": {
+            "CLI": {
+              "name": "wide-light-font-weight.png",
+              "sha256": "497b2800cdc1c712f57036844d27537d3b6db04e98c63093757b182d5db8c40d"
+            },
+            "MCP": {
+              "name": "wide-light-font-weight-mcp.png",
+              "sha256": "497b2800cdc1c712f57036844d27537d3b6db04e98c63093757b182d5db8c40d"
+            },
+            "Page.screenshot": {
+              "name": "wide-light-font-weight-page.png",
+              "sha256": "497b2800cdc1c712f57036844d27537d3b6db04e98c63093757b182d5db8c40d"
+            }
+          },
+          "width": 960
+        },
+        "dark": false,
+        "event_log": "logs/repeat-1-wide-light.events.jsonl",
+        "focus_after_open": "font-weight-demo-back",
+        "frame_receipt": "receipts/repeat-1-wide-light.json",
+        "gallery_log": "logs/repeat-1-wide-light.gallery.log",
+        "measurement": {
+          "canvas_origin": [
+            0,
+            0
+          ],
+          "card": {
+            "height": 260.0,
+            "width": 904.0,
+            "x": 28.0,
+            "y": 172.0
+          },
+          "foreground_count_rule": {
+            "crop": "rounded node bounds inside the unclipped card",
+            "minimum": 12,
+            "rgb_tolerance_per_channel": 8
+          },
+          "specimens": [
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 856.0,
+                "x": 52.0,
+                "y": 232.0
+              },
+              "clip": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                29,
+                27,
+                32,
+                255
+              ],
+              "ink_pixels": 145,
+              "label": "regular",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                232,
+                856,
+                24
+              ],
+              "stable_id": "font-weight-demo-regular",
+              "text": "Surface 繁體中文",
+              "weight": 400
+            },
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 856.0,
+                "x": 52.0,
+                "y": 308.0
+              },
+              "clip": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                29,
+                27,
+                32,
+                255
+              ],
+              "ink_pixels": 264,
+              "label": "medium",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                308,
+                856,
+                24
+              ],
+              "stable_id": "font-weight-demo-medium",
+              "text": "Surface 繁體中文",
+              "weight": 500
+            },
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 856.0,
+                "x": 52.0,
+                "y": 384.0
+              },
+              "clip": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                29,
+                27,
+                32,
+                255
+              ],
+              "ink_pixels": 410,
+              "label": "bold",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                384,
+                856,
+                24
+              ],
+              "stable_id": "font-weight-demo-bold",
+              "text": "Surface 繁體中文",
+              "weight": 700
+            }
+          ],
+          "viewport": [
+            960,
+            800
+          ]
+        },
+        "pid": 91091,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 1,
+        "route_receipt": "receipts/repeat-1-wide-light-opened.json",
+        "viewport": [
+          960,
+          800
+        ],
+        "window_samples": {
+          "captured": 0,
+          "demo-open": 0,
+          "ready": 0
+        }
+      }
+    },
+    "2": {
+      "compact-dark": {
+        "capture": {
+          "format": "png",
+          "height": 720,
+          "name": "compact-dark-font-weight.png",
+          "scale": 1.0,
+          "sha256": "b75c03ce2e7f4ddef2f1673fd5249f311a6a33e504c3a2892db78bd83856f749",
+          "transport_pngs": {
+            "CLI": {
+              "name": "compact-dark-font-weight.png",
+              "sha256": "b75c03ce2e7f4ddef2f1673fd5249f311a6a33e504c3a2892db78bd83856f749"
+            },
+            "MCP": {
+              "name": "compact-dark-font-weight-mcp.png",
+              "sha256": "b75c03ce2e7f4ddef2f1673fd5249f311a6a33e504c3a2892db78bd83856f749"
+            },
+            "Page.screenshot": {
+              "name": "compact-dark-font-weight-page.png",
+              "sha256": "b75c03ce2e7f4ddef2f1673fd5249f311a6a33e504c3a2892db78bd83856f749"
+            }
+          },
+          "width": 320
+        },
+        "dark": true,
+        "event_log": "logs/repeat-2-compact-dark.events.jsonl",
+        "focus_after_open": "font-weight-demo-back",
+        "frame_receipt": "receipts/repeat-2-compact-dark.json",
+        "gallery_log": "logs/repeat-2-compact-dark.gallery.log",
+        "measurement": {
+          "canvas_origin": [
+            0,
+            0
+          ],
+          "card": {
+            "height": 260.0,
+            "width": 264.0,
+            "x": 28.0,
+            "y": 172.0
+          },
+          "foreground_count_rule": {
+            "crop": "rounded node bounds inside the unclipped card",
+            "minimum": 12,
+            "rgb_tolerance_per_channel": 8
+          },
+          "specimens": [
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 216.0,
+                "x": 52.0,
+                "y": 232.0
+              },
+              "clip": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                230,
+                224,
+                233,
+                255
+              ],
+              "ink_pixels": 150,
+              "label": "regular",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                232,
+                216,
+                24
+              ],
+              "stable_id": "font-weight-demo-regular",
+              "text": "Surface 繁體中文",
+              "weight": 400
+            },
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 216.0,
+                "x": 52.0,
+                "y": 308.0
+              },
+              "clip": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                230,
+                224,
+                233,
+                255
+              ],
+              "ink_pixels": 268,
+              "label": "medium",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                308,
+                216,
+                24
+              ],
+              "stable_id": "font-weight-demo-medium",
+              "text": "Surface 繁體中文",
+              "weight": 500
+            },
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 216.0,
+                "x": 52.0,
+                "y": 384.0
+              },
+              "clip": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                230,
+                224,
+                233,
+                255
+              ],
+              "ink_pixels": 412,
+              "label": "bold",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                384,
+                216,
+                24
+              ],
+              "stable_id": "font-weight-demo-bold",
+              "text": "Surface 繁體中文",
+              "weight": 700
+            }
+          ],
+          "viewport": [
+            320,
+            720
+          ]
+        },
+        "pid": 91245,
+        "profile": "compact-dark",
+        "reaped": true,
+        "repeat": 2,
+        "route_receipt": "receipts/repeat-2-compact-dark-opened.json",
+        "viewport": [
+          320,
+          720
+        ],
+        "window_samples": {
+          "captured": 0,
+          "demo-open": 0,
+          "ready": 0
+        }
+      },
+      "wide-light": {
+        "capture": {
+          "format": "png",
+          "height": 800,
+          "name": "wide-light-font-weight.png",
+          "scale": 1.0,
+          "sha256": "497b2800cdc1c712f57036844d27537d3b6db04e98c63093757b182d5db8c40d",
+          "transport_pngs": {
+            "CLI": {
+              "name": "wide-light-font-weight.png",
+              "sha256": "497b2800cdc1c712f57036844d27537d3b6db04e98c63093757b182d5db8c40d"
+            },
+            "MCP": {
+              "name": "wide-light-font-weight-mcp.png",
+              "sha256": "497b2800cdc1c712f57036844d27537d3b6db04e98c63093757b182d5db8c40d"
+            },
+            "Page.screenshot": {
+              "name": "wide-light-font-weight-page.png",
+              "sha256": "497b2800cdc1c712f57036844d27537d3b6db04e98c63093757b182d5db8c40d"
+            }
+          },
+          "width": 960
+        },
+        "dark": false,
+        "event_log": "logs/repeat-2-wide-light.events.jsonl",
+        "focus_after_open": "font-weight-demo-back",
+        "frame_receipt": "receipts/repeat-2-wide-light.json",
+        "gallery_log": "logs/repeat-2-wide-light.gallery.log",
+        "measurement": {
+          "canvas_origin": [
+            0,
+            0
+          ],
+          "card": {
+            "height": 260.0,
+            "width": 904.0,
+            "x": 28.0,
+            "y": 172.0
+          },
+          "foreground_count_rule": {
+            "crop": "rounded node bounds inside the unclipped card",
+            "minimum": 12,
+            "rgb_tolerance_per_channel": 8
+          },
+          "specimens": [
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 856.0,
+                "x": 52.0,
+                "y": 232.0
+              },
+              "clip": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                29,
+                27,
+                32,
+                255
+              ],
+              "ink_pixels": 145,
+              "label": "regular",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                232,
+                856,
+                24
+              ],
+              "stable_id": "font-weight-demo-regular",
+              "text": "Surface 繁體中文",
+              "weight": 400
+            },
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 856.0,
+                "x": 52.0,
+                "y": 308.0
+              },
+              "clip": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                29,
+                27,
+                32,
+                255
+              ],
+              "ink_pixels": 264,
+              "label": "medium",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                308,
+                856,
+                24
+              ],
+              "stable_id": "font-weight-demo-medium",
+              "text": "Surface 繁體中文",
+              "weight": 500
+            },
+            {
+              "bounds": {
+                "height": 24.0,
+                "width": 856.0,
+                "x": 52.0,
+                "y": 384.0
+              },
+              "clip": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "font_size": 16.0,
+              "foreground": [
+                29,
+                27,
+                32,
+                255
+              ],
+              "ink_pixels": 410,
+              "label": "bold",
+              "line_height": 24.0,
+              "pixel_bounds": [
+                52,
+                384,
+                856,
+                24
+              ],
+              "stable_id": "font-weight-demo-bold",
+              "text": "Surface 繁體中文",
+              "weight": 700
+            }
+          ],
+          "viewport": [
+            960,
+            800
+          ]
+        },
+        "pid": 91182,
+        "profile": "wide-light",
+        "reaped": true,
+        "repeat": 2,
+        "route_receipt": "receipts/repeat-2-wide-light-opened.json",
+        "viewport": [
+          960,
+          800
+        ],
+        "window_samples": {
+          "captured": 0,
+          "demo-open": 0,
+          "ready": 0
+        }
+      }
+    }
+  },
+  "source_commit": "7376bcf2ba3ca8b95f2697d1e156de41191dadc8",
+  "source_files": 737,
+  "source_manifest_sha256": "0b6ce1ecc8058709e5104c176797406266c5cb9e63d299010ff6c7d03b6a92d6",
+  "source_tree": "05cf479c301c2943817bfb1125cdd1f21af7d478",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}

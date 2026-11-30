@@ -1,0 +1,924 @@
+{
+  "adaptive_badges": {
+    "acknowledged_current": {
+      "adaptive-navigation-demo-explore": null,
+      "adaptive-navigation-demo-home": null,
+      "adaptive-navigation-demo-saved": null,
+      "adaptive-navigation-demo-settings": null,
+      "adaptive-navigation-demo-updates": "page"
+    },
+    "capture_readbacks": {
+      "acknowledged": {
+        "accessibility_current": {
+          "adaptive-navigation-demo-explore": null,
+          "adaptive-navigation-demo-home": null,
+          "adaptive-navigation-demo-saved": null,
+          "adaptive-navigation-demo-settings": null,
+          "adaptive-navigation-demo-updates": "page"
+        },
+        "badge_pixels": {
+          "error_pixels_by_owner": [
+            0,
+            0,
+            96,
+            0,
+            2047
+          ],
+          "error_rgb": [
+            255,
+            180,
+            171
+          ]
+        },
+        "canvas": [
+          0.0,
+          44.0,
+          840.0,
+          720.0
+        ],
+        "count_pixels": null,
+        "device_size": [
+          1680,
+          1528
+        ],
+        "navigation": [
+          744.0,
+          0.0,
+          96.0,
+          720.0
+        ],
+        "screenshot": "material-adaptive-navigation-badges-dark-rtl-200-cleared.png",
+        "sha256": "06fc81fa16331a55fa8659495f28ed1faf4a62b5858fd8b3b88a551f445b0273"
+      },
+      "dark_rtl_200": {
+        "accessibility_current": {
+          "adaptive-navigation-demo-explore": null,
+          "adaptive-navigation-demo-home": null,
+          "adaptive-navigation-demo-saved": "page",
+          "adaptive-navigation-demo-settings": null,
+          "adaptive-navigation-demo-updates": null
+        },
+        "badge_pixels": {
+          "error_pixels_by_owner": [
+            0,
+            0,
+            96,
+            5160,
+            2047
+          ],
+          "error_rgb": [
+            255,
+            180,
+            171
+          ]
+        },
+        "canvas": [
+          0.0,
+          44.0,
+          840.0,
+          720.0
+        ],
+        "count_pixels": {
+          "on_error_pixels": 909,
+          "on_error_rgb": [
+            105,
+            0,
+            5
+          ]
+        },
+        "device_size": [
+          1680,
+          1528
+        ],
+        "navigation": [
+          744.0,
+          0.0,
+          96.0,
+          720.0
+        ],
+        "screenshot": "material-adaptive-navigation-badges-dark-rtl-200-count.png",
+        "sha256": "c1d2b53174fbfa7f79d664468c5c6974bf7eef9a7634dac2384965227b6a264a"
+      },
+      "light_medium": {
+        "accessibility_current": {
+          "adaptive-navigation-demo-explore": null,
+          "adaptive-navigation-demo-home": null,
+          "adaptive-navigation-demo-saved": "page",
+          "adaptive-navigation-demo-settings": null,
+          "adaptive-navigation-demo-updates": null
+        },
+        "badge_pixels": {
+          "error_pixels_by_owner": [
+            0,
+            0,
+            96,
+            1514,
+            679
+          ],
+          "error_rgb": [
+            186,
+            26,
+            26
+          ]
+        },
+        "canvas": [
+          0.0,
+          44.0,
+          600.0,
+          720.0
+        ],
+        "count_pixels": {
+          "on_error_pixels": 146,
+          "on_error_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        "device_size": [
+          1200,
+          1528
+        ],
+        "navigation": [
+          0.0,
+          656.0,
+          600.0,
+          64.0
+        ],
+        "screenshot": "material-adaptive-navigation-badges-light-medium-600.png",
+        "sha256": "381fdccc52db753c74930d7294e718b4b00de6c9e10edcb74824186dbf65bae3"
+      },
+      "light_rail": {
+        "accessibility_current": {
+          "adaptive-navigation-demo-explore": null,
+          "adaptive-navigation-demo-home": null,
+          "adaptive-navigation-demo-saved": "page",
+          "adaptive-navigation-demo-settings": null,
+          "adaptive-navigation-demo-updates": null
+        },
+        "badge_pixels": {
+          "error_pixels_by_owner": [
+            0,
+            0,
+            96,
+            1514,
+            679
+          ],
+          "error_rgb": [
+            186,
+            26,
+            26
+          ]
+        },
+        "canvas": [
+          0.0,
+          44.0,
+          840.0,
+          720.0
+        ],
+        "count_pixels": {
+          "on_error_pixels": 153,
+          "on_error_rgb": [
+            255,
+            255,
+            255
+          ]
+        },
+        "device_size": [
+          1680,
+          1528
+        ],
+        "navigation": [
+          0.0,
+          0.0,
+          96.0,
+          720.0
+        ],
+        "screenshot": "material-adaptive-navigation-badges-light-rail-840.png",
+        "sha256": "4ceb37d6b5517b5df9c752c0069f4defd374dfbbfecc9444ea490b5270863c56"
+      }
+    },
+    "dark_palette": {
+      "error": [
+        255,
+        180,
+        171
+      ],
+      "on_error": [
+        105,
+        0,
+        5
+      ]
+    },
+    "initial_current": {
+      "adaptive-navigation-demo-explore": null,
+      "adaptive-navigation-demo-home": null,
+      "adaptive-navigation-demo-saved": "page",
+      "adaptive-navigation-demo-settings": null,
+      "adaptive-navigation-demo-updates": null
+    },
+    "report_sha256": "e1c85106bd7ca08a4e68dce070db5d622940217c009741a5e45628264cd619d3"
+  },
+  "app_bar_badges": {
+    "frames": {
+      "compact": {
+        "action_icon_pixels": [
+          601,
+          602
+        ],
+        "count_ink_pixels": 875,
+        "dot_px": 88,
+        "originals": {
+          "material-app-bar-badges-dark-rtl-200-cleared.png": "f272e3963287f50be639a76a613356bcc37557dd6dd413a7b7ed9905675f4921",
+          "material-app-bar-badges-dark-rtl-200-dot.png": "9c5dc59d95c0e3e5f32861bdadeea98d1610613c5e583e50d15986095e0f9d75",
+          "material-app-bar-badges-dark-rtl-200-pending.png": "351e766acf00875338336866791fbf27832fb9a9e5b19a84f40acc97f53ea4b6"
+        }
+      },
+      "wide": {
+        "action_icon_pixels": [
+          559,
+          602
+        ],
+        "count_ink_pixels": 135,
+        "dot_px": 88,
+        "originals": {
+          "material-app-bar-badges-light-cleared.png": "57028dce6cf14c5c98344b63401f9a4ff9e5b19558e23e1fd19e74ad40a7360f",
+          "material-app-bar-badges-light-dot.png": "ee162fef25031da96e10749fcb39f2744338a772ee6ce9da614ddb8a85fc057a",
+          "material-app-bar-badges-light-pending.png": "b0060feddfc6431f55e2b8665eb8ae88a38f5ad5a456dd4cc740cc5ae98f4807"
+        }
+      }
+    },
+    "report_sha256": "b3bd5e9c7b13d71c80427889508f7cc5fe8fe465b380bb091890591788c43fe3"
+  },
+  "badge_label": {
+    "frames": {
+      "compact": {
+        "fill_pixels": 7260,
+        "ink_pixels": 1403,
+        "sha256": "2e3ccc703b4b36028588c3de1d8bc8161c2811a586235e5e2e09ba370add53f4"
+      },
+      "forced": {
+        "fill_pixels": 7304,
+        "ink_pixels": 1396,
+        "sha256": "e210f9ac1e294df678e848b28a0d101337f6b11b6805e3ebeefbfdeb130689c5"
+      },
+      "light": {
+        "fill_pixels": 1688,
+        "ink_pixels": 221,
+        "sha256": "3d1731442c60db1e126b6fdfff08389eba8092fa6cbf4dd3e16e3627fe413bdf"
+      },
+      "restored": {
+        "fill_pixels": 7260,
+        "ink_pixels": 1403,
+        "sha256": "2e3ccc703b4b36028588c3de1d8bc8161c2811a586235e5e2e09ba370add53f4"
+      }
+    },
+    "report_sha256": "e1603e86ba1ae42f98e9457a2c82683b3ccaacdba7e1ddabd9759fc481c6e3f1"
+  },
+  "badge_motion": {
+    "cleared_pixels": 214,
+    "images": {
+      "dark-rtl-200-cleared": "408aba8dbd2c1a11867330be289906ed5cad816dd312db0b77825797d47b338b",
+      "dark-rtl-200-full": "4b34a67f5dc5bc48c215da92b90dd22e2b6d6cc36a985ae479785a48601c0edc",
+      "light-cleared": "746e8af11b1d25b0efd7cdbe546ea526c54778de48176aabbafb7e56dae377eb",
+      "light-exit-mid": "42ff103f1d13213fcfb1052fac7f3bbe5858a6312ededb0d8d45097b4baa66b9",
+      "light-full": "54f066a0aaeee18e148bb738c81d052242a9519df6f07c6d9ec5fb677258ee89",
+      "light-reopened": "54f066a0aaeee18e148bb738c81d052242a9519df6f07c6d9ec5fb677258ee89"
+    },
+    "mid_fade_pixels": 214,
+    "reduce_motion_cleared_pixels": 594,
+    "reopened_pixel_difference": 0,
+    "report_sha256": "e8d2285d244545109cf039c9eaebe07b7cfd42abe8771db3966607bce2d13418"
+  },
+  "browser": "Chrome/158.0.8127.37",
+  "checkbox_contrast": {
+    "accessibility_nodes": 5,
+    "disabled_label_pixels": 1188,
+    "disabled_outline": [
+      63,
+      242,
+      63
+    ],
+    "error_outline": [
+      255,
+      255,
+      255
+    ],
+    "focus_ring": [
+      255,
+      255,
+      255
+    ],
+    "normal_primary_pixels": 1114,
+    "outline_pixels": {
+      "disabled_outline": 1176,
+      "error_outline": 476,
+      "focus_ring": 1420,
+      "unchecked_outline": 476
+    },
+    "report_sha256": "aa021c15fddb11c07045e911a8ec84302bad3169e5b53343680452ffe3695d99",
+    "restored_mode": "normal",
+    "screenshots": {
+      "material-checkbox-contrast-normal.png": "1ea5c2ec92c165043c91e54a605d78f34aad7f3c9d38e80adb59f288c65e59a4",
+      "material-checkbox-forced.png": "b9d2e61420512329c15ae10bb82a16e2027a7225464683ae714c89f68ad1ef42"
+    },
+    "selected_item": {
+      "background": [
+        153,
+        200,
+        255,
+        255
+      ],
+      "foreground": [
+        59,
+        59,
+        59,
+        255
+      ]
+    },
+    "selected_item_fallback_used": false,
+    "selected_marks": {
+      "checked": {
+        "face_pixels": 1114,
+        "mark_pixels": 102
+      },
+      "mixed": {
+        "face_pixels": 1176,
+        "mark_pixels": 88
+      }
+    },
+    "unchecked_outline": [
+      255,
+      255,
+      255
+    ]
+  },
+  "checks": 35553,
+  "chrome_samples": 4898,
+  "headless_and_window_checks": "passed",
+  "hero_carousel": {
+    "frames": {
+      "compact": {
+        "originals": {
+          "focused": "8c74fcd3ab16c7c5f01a1c3ec67a321899fcfa6a406a790b3875e525431320cc",
+          "unfocused": "43f69dca3f4f52a21870b37dceebde7980c707070092a645bf1f3873a2d0a933"
+        },
+        "outline_pixels_changed": 288,
+        "probe_px": [
+          84,
+          716,
+          156,
+          728
+        ]
+      },
+      "wide": {
+        "originals": {
+          "focused": "c0e7a0d4d38aee98904a5ff6aaf8dad849e605bab63a81e77a23def364d7ce46",
+          "unfocused": "3876fda850b0a1917ef2b95d02d73bd63f87e68c9ca36d354771b635bb0fc269"
+        },
+        "outline_pixels_changed": 216,
+        "probe_px": [
+          241,
+          720,
+          295,
+          732
+        ]
+      }
+    },
+    "report_sha256": "5560e15357effd53f3a3cb8fb32de4e0ce7aa834b85852eed483e7be9d34b38a"
+  },
+  "icon_only_tabs": {
+    "browser": "Chrome/158.0.8127.37",
+    "fixed": {
+      "icon_pixels": 470,
+      "icon_probe_px": [
+        1208,
+        368,
+        1256,
+        416
+      ],
+      "png_sha256": "99e8fa49441f187178396fa1b8e776c3353cdc69616c0ed2dcfde6f469747894",
+      "png_size": [
+        1920,
+        1688
+      ],
+      "scale": 2.0
+    },
+    "fixed_links": {
+      "count": 6,
+      "sources": [
+        "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+        "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+        "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+        "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+        "surface-accessibility-tab-746162732d64656d6f2d756e72656164"
+      ],
+      "targets": [
+        "surface-accessibility-tabpanel-746162732d64656d6f2d61637469766974792d70616e656c",
+        "surface-accessibility-tabpanel-746162732d64656d6f2d616c6c2d70616e656c",
+        "surface-accessibility-tabpanel-746162732d64656d6f2d6c6f636b2d70616e656c",
+        "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+        "surface-accessibility-tabpanel-746162732d64656d6f2d707269766174652d70616e656c",
+        "surface-accessibility-tabpanel-746162732d64656d6f2d756e726561642d70616e656c"
+      ]
+    },
+    "report_sha256": "d50ade88de2f28aab143b69d11f72bc692770c18437054c2580073ba937feb04",
+    "rtl_clip": [
+      16.0,
+      224.0,
+      288.0,
+      48.0
+    ],
+    "rtl_clipped": [
+      -146.0,
+      224.0,
+      90.0,
+      48.0
+    ],
+    "rtl_first": [
+      214.0,
+      224.0,
+      90.0,
+      48.0
+    ],
+    "rtl_revealed": [
+      16.0,
+      224.0,
+      90.0,
+      48.0
+    ],
+    "scope": "Offline receipt and original PNG probes; no browser execution or independent AX replay.",
+    "scroll": {
+      "icon_pixels": 470,
+      "icon_probe_px": [
+        98,
+        560,
+        146,
+        608
+      ],
+      "png_sha256": "01ee40e82f6ae9a59c80955fef2c662d1e68919659691bc4d664866afe517a39",
+      "png_size": [
+        640,
+        2008
+      ],
+      "scale": 2.0
+    }
+  },
+  "keyboard_feedback": {
+    "inline_glyph_crop": [
+      105,
+      1498,
+      263,
+      1530
+    ],
+    "inline_layout_crop": [
+      104,
+      1488,
+      1816,
+      1536
+    ],
+    "report_sha256": "9b27e6539231d719dd56d32b4927bc8f8b7b047686f649c6288c973f8ffa3b49",
+    "scope": "Offline receipt, original PNG dimensions and stable visible inline message pixels.",
+    "screenshots": {
+      "material-snackbar-inline-after.png": "dbd5b64f1637262be3a25e536bb4fe8a82f0e35cf6a4ae2c0a4cceeeff6c3fd5",
+      "material-snackbar-inline-before.png": "9ac56ebbfe49f8edbc6e0a56d1b15514a200845d0dbbf80523f02955380f19dd",
+      "material-snackbar-shortcut-action.png": "279bcefa516bda63e514c100637263cb9f0b338900be37d09a0f4d1c5e177b1c"
+    }
+  },
+  "label_fitting": {
+    "frames": {
+      "compact": {
+        "pixels": 6028,
+        "png_sha256": "a5058c9bd40ebb564c70da5f9a98fcb53f45acfd10b349e194882e2c9036bdd5",
+        "sample_px": [
+          48,
+          608,
+          384,
+          688
+        ]
+      },
+      "wide": {
+        "pixels": 2046,
+        "png_sha256": "c686e6c4a2bb171455fb1e0f8934de1148c64cb466a2ce0801ba754025499148",
+        "sample_px": [
+          120,
+          536,
+          232,
+          616
+        ]
+      }
+    },
+    "report_sha256": "b44ffa411f006ff5ab7cd911a1abcb0ff5f0547fb538164ab3be4822ff08fb66",
+    "scope": "Offline geometry and pixel checks; keyboard and accessibility behavior relies on live replay."
+  },
+  "material_steps": 420,
+  "pins": {
+    "app_bar_badges_reader_sha256": "b5c7560e3971d155fd7a16413e4191b0ae0e4b1a690ef43326edda9cf3a895d8",
+    "badge_label_reader_sha256": "63093b226dc54057e7d7e964fbe1ffff704a10320bf67eafabeafbdad9ade381",
+    "badge_motion_reader_sha256": "cfae3199a991506293e986e8e3dd0cccfb63c5744f674a169246df6521d7fdbc",
+    "build_files": 5,
+    "build_path": "/private/tmp/surface-md3-recovery/q100-on-q99-merged-main-runtime/build",
+    "build_sha256": "ec983629022e85071039dee2899690f8d0281a99a651e1de1aa2c110ce2cee73",
+    "checkbox_reader_sha256": "bf920948498907abcb917b576d24afac3db8a83592546e04049d2da7b1f6a81f",
+    "common_helper_sha256": "a51f3386c63b0cc8408ed1a1d41cae6788886a83b3baec28a2e735092b3716a5",
+    "config_path": "/private/tmp/surface-md3-recovery/q100-on-q99-merged-main-runtime/browser/config.json",
+    "config_sha256": "594ec09aeb115d9a0cb7e5ced09e382e23243d80813b2002e473f4f1332e4643",
+    "font_and_divider_reader_helper_sha256": "1e01a7b12fc6c4092e79b7cfbaf1481aa22d5bbc716bd3d91c5522767717cb96",
+    "guard_sha256": "ae8dab806e95653212495348ba78ea8e4bb0ac396047da3cd3c967b9f9e3eca7",
+    "hero_carousel_reader_sha256": "f8a6eb7d67f8e80cb0ac3b9be120cd4c49589fec2d68473defc631c297d0db02",
+    "icon_only_tabs_reader_sha256": "29fe5047247277fbd9639ad604aff673c6b8cd5782fe443f0dcc85da81cc8964",
+    "keyboard_feedback_reader_sha256": "4cad97f33051c826f78edb584fb32d1d671b9e982d4d4612484d300b8ebbca0c",
+    "label_fitting_reader_sha256": "dc07641f44f18af819366db83829a71f1758bc8b5cb5a6d158ae2370d08bdc99",
+    "radio_reader_sha256": "e9a0bbae93bb58ef58276302c6a8c75eaa50a1d18f8f4bce51c506482dc6ba46",
+    "runner_sha256": "02a0358ee62d04746f27b480beafbb3c29d94e9643c573c68ed8d0b2bc2acbae",
+    "snackbar_reader_sha256": "e19c6535215162914a6c2e94e53f5827dd8fa8bf1919ae848c1b201f380a0929",
+    "source_commit": "7376bcf2ba3ca8b95f2697d1e156de41191dadc8",
+    "source_files": 737,
+    "source_path": "/private/tmp/surface-md3-recovery/q100-on-q99-merged-main",
+    "source_sha256": "0b6ce1ecc8058709e5104c176797406266c5cb9e63d299010ff6c7d03b6a92d6",
+    "source_tree": "05cf479c301c2943817bfb1125cdd1f21af7d478",
+    "switch_drag_reader_sha256": "8e68069e6c8ccf8f8d7489d254aab009cee5859cd11ded35f1a80562781e1430",
+    "switch_reader_sha256": "a11bd95af4edd6ccba3daad0183a7cacde5d8dfcbc59277ce575fc2c9fa7dd60",
+    "tab_badges_reader_sha256": "2822418116f2d306766bc00dbbbe32257a75a306fc9fe5cf7cca25490825a4b7",
+    "tab_divider_reader_sha256": "ad7285c528fa0fdd661cf1dd447416b8127e224c6dd11a2c095ba426970fdd37",
+    "tab_page_swipe_reader_sha256": "ddba789a314eabf598ad8701e26cd75367c3ad18f1832acc07d52a1185052fd7",
+    "tab_system_colors_reader_sha256": "c135e230d505f6f817aab9d961bd45a4c2edfc6154b684c6a5d1f78eec8d2abc",
+    "tooltip_motion_reader_sha256": "5ad7837af3b613ba3b782a01c4771e4db96a52b52097ede597759d77a5711c72",
+    "typography_reader_sha256": "b144ebe80844574232844fab14502cdf414b115915f0f1c4d4a92d9a07455091",
+    "verifier_sha256": "d46b76dbef646778571432b4cdedca0b5bed1c8379328697b2fe9c293d7a6131",
+    "web_root": "/private/tmp/surface-md3-recovery/q100-on-q99-merged-main-runtime/build/stock/web/release"
+  },
+  "radio_contrast": {
+    "disabled_label_pixels": 834,
+    "disabled_text": [
+      63,
+      242,
+      63,
+      255
+    ],
+    "mode_after_reset": "normal",
+    "paint": {
+      "disabled_rgb": [
+        63,
+        242,
+        63
+      ],
+      "dot_rgb": [
+        59,
+        59,
+        59
+      ],
+      "focus_rgb": [
+        255,
+        255,
+        255
+      ],
+      "ring_rgb": [
+        153,
+        200,
+        255
+      ],
+      "unchecked_ring": [
+        255,
+        255,
+        255
+      ]
+    },
+    "report_sha256": "b286f32a60eb8739563b74aff1fddd8a5dfee4cc3f9496efceac331432bc52bd",
+    "screenshots": {
+      "material-radio-contrast-forced.png": "532201f554e0e7ca027486f1a0948d06344dd6d99a2adacd7a415661fa8e8d88",
+      "material-radio-contrast-normal.png": "f67b278d54ebd9d8af118934a94ed56c8ace09f565c2869d2b875e0612d3516c"
+    },
+    "selected_item": {
+      "background": [
+        153,
+        200,
+        255,
+        255
+      ],
+      "foreground": [
+        59,
+        59,
+        59,
+        255
+      ]
+    },
+    "selection": "radio-demo-monthly"
+  },
+  "snackbar_motion": {
+    "dark_fill": [
+      230,
+      224,
+      233
+    ],
+    "exit_progress": 0.6507763266563416,
+    "light_fill": [
+      50,
+      47,
+      53
+    ],
+    "report_sha256": "4f4563a770a257a74ef249df9a41da6af7f08a7bfea8de87072471cc9f9a9697",
+    "screenshots": {
+      "material-snackbar-motion-dark-rtl-200.png": "83856118d3c7bd15588a02459e04b4429ac4160601cba9721b495e8602523cbb",
+      "material-snackbar-motion-light-exit.png": "1e159a2792de020bf5c8546609ce386e2a8e92a44fe4a96a97a322b49839684e",
+      "material-snackbar-motion-light-rest.png": "d1e68a3068c4a99fb9d6743b3df47cde5fe6d58199e7d351119d62f39e08435a"
+    }
+  },
+  "switch_contrast": {
+    "accessibility_nodes": 5,
+    "disabled_ink": [
+      63,
+      242,
+      63
+    ],
+    "focus_ring": [
+      255,
+      255,
+      255
+    ],
+    "handle_pixels": {
+      "switch-demo-both-icons": 1632,
+      "switch-demo-disabled-off": 1632,
+      "switch-demo-disabled-on": 1520,
+      "switch-demo-plain": 732,
+      "switch-demo-selected-icon": 1520
+    },
+    "keyboard_changes": 1,
+    "report_sha256": "3f3e52acab6b81ac1cae5e751b52fa0c7580e71edb45afce99093c59524dca3a",
+    "screenshots": {
+      "material-switch-contrast-normal.png": "b6f472b7bec9097c31145e1cb42e7dab1b0a68fd630976166f2d28d953d184d9",
+      "material-switch-contrast-restored.png": "a9055006e8c4acbed5d3ca1ff2cdf69183c246624fc38bc4bf833818e0c34afe",
+      "material-switch-forced.png": "e232b9efd774e2eaeacb786609625ccb86dc00c84f1215701ce491d50c87ab7d"
+    },
+    "selected_pair": {
+      "background": [
+        153,
+        200,
+        255,
+        255
+      ],
+      "foreground": [
+        59,
+        59,
+        59,
+        255
+      ]
+    }
+  },
+  "switch_drag": {
+    "changes": 3,
+    "checked": [
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "focus": "switch-demo-both-icons",
+    "readable_label_pixels": 18037,
+    "report_sha256": "33c86e8dbc1b4299315b6d28c3e64dadd5780cc2dd1017139d317a45dc81d640",
+    "screenshot_sha256": "cb429f5bc1b22fb63eea620089bfb4462bcb04d4348651132c48373450ac63f5",
+    "viewport": [
+      320,
+      640
+    ]
+  },
+  "tab_badges": {
+    "images": {
+      "material-tabs-badge-count-dark-rtl-200.png": {
+        "device_pixel": [
+          437,
+          1320
+        ],
+        "paint": [
+          255,
+          180,
+          171
+        ],
+        "sha256": "0b1d73b23f5a9a7ce9a4bb9ca5ea1929c116bf40761a5ab4f353927661afb621"
+      },
+      "material-tabs-badge-count-light.png": {
+        "device_pixel": [
+          293,
+          684
+        ],
+        "paint": [
+          186,
+          26,
+          26
+        ],
+        "sha256": "50d33a0368b7b0177795d61e9f71194a4567c2bddc233daf989376cd5e793411"
+      },
+      "material-tabs-badge-dot-light.png": {
+        "device_pixel": [
+          1250,
+          382
+        ],
+        "paint": [
+          186,
+          26,
+          26
+        ],
+        "sha256": "50d33a0368b7b0177795d61e9f71194a4567c2bddc233daf989376cd5e793411"
+      }
+    },
+    "keyboard_cleared": "tabs-demo-activity",
+    "pointer_cleared": "tabs-demo-all",
+    "report_sha256": "b5643b0b36e3e60520b423c00ad966a8d2cc3d7f56c2b4bb40226e7eb3795ddc"
+  },
+  "tab_divider": {
+    "browser": "Chrome/158.0.8127.37",
+    "frames": {
+      "dark": {
+        "outline_variant": [
+          73,
+          69,
+          78
+        ],
+        "png_sha256": "833424b8170399b6376f127f1e76fe0d1b7de5e9d7b069f0259ee4e2ce9e6232",
+        "probes": [
+          [
+            752,
+            471
+          ],
+          [
+            272,
+            711
+          ]
+        ]
+      },
+      "light": {
+        "outline_variant": [
+          202,
+          196,
+          207
+        ],
+        "png_sha256": "c9a081d3270345fed10347e1b7a2c8f90bab550fcae68fdf3bf50c9850885b76",
+        "probes": [
+          [
+            752,
+            471
+          ],
+          [
+            272,
+            711
+          ]
+        ]
+      }
+    },
+    "report_sha256": "22f920e9fba19ebd0b1fd003258810ea79ab823c54e6334484762a05ce18a465",
+    "scope": "Offline report, divider geometry and sampled PNG pixels; full live interaction remains separately verified."
+  },
+  "tab_page_swipe": {
+    "frames": {
+      "arrived": {
+        "pixels": [
+          [
+            255,
+            217,
+            227
+          ],
+          [
+            255,
+            217,
+            227
+          ]
+        ],
+        "roles": [
+          "tertiary_container",
+          "tertiary_container"
+        ],
+        "sha256": "b046820f918bbda8a7a90cba6b44131df63abecbe954ebbba79320b597b5b431"
+      },
+      "compact": {
+        "pixels": [
+          [
+            77,
+            61,
+            117
+          ],
+          [
+            77,
+            61,
+            117
+          ]
+        ],
+        "roles": [
+          "primary_container",
+          "primary_container"
+        ],
+        "sha256": "fda9d971b706ac65f727e4e289de451aea35e10fc31c7757f4d7877e90c7240f"
+      },
+      "preview": {
+        "pixels": [
+          [
+            233,
+            221,
+            255
+          ],
+          [
+            255,
+            217,
+            227
+          ]
+        ],
+        "roles": [
+          "primary_container",
+          "tertiary_container"
+        ],
+        "sha256": "2282db288202c9a8a9b19e69597301076fa37009f7fa6a383218e5f7e37cf0d7"
+      }
+    },
+    "report_sha256": "bacf415b426b0b10195111d4b5399efd76455a3469083106642fcfba76b3c5c8"
+  },
+  "tab_system_colors": {
+    "frames": {
+      "badged": {
+        "disabled_pixels": [
+          1994,
+          1765
+        ],
+        "gray_text": [
+          63,
+          242,
+          63
+        ],
+        "panel_text_pixels": 11018,
+        "sha256": "099ae5d41f40cf188bdd2ad1c8f7436d4c15e86b5c7679027ac9c0219e3371d4"
+      },
+      "plain": {
+        "disabled_pixels": [
+          395,
+          331
+        ],
+        "gray_text": [
+          63,
+          242,
+          63
+        ],
+        "panel_text_pixels": 2074,
+        "sha256": "e9960c7820b1f5abf327bfd8c94b3a3bbb7567b6130a9d32d1c6789ae2fa7af8"
+      },
+      "scrollable": {
+        "disabled_pixels": [
+          395,
+          331
+        ],
+        "gray_text": [
+          63,
+          242,
+          63
+        ],
+        "panel_text_pixels": 2074,
+        "sha256": "35010385d70c8545f47d6305edb70529058eeda6688b5c0c85e77d13d52fdf7b"
+      }
+    },
+    "report_sha256": "0379cb409b9d0ebfe0dd46180217c1041a5b54a1a9c1440535663c5df147d1f7"
+  },
+  "tooltip_motion": {
+    "compact_rgb": [
+      33,
+      31,
+      36
+    ],
+    "images": {
+      "material-tooltip-motion-baseline.png": "d37ff3733326ae5e8297960255ae3c9585f9e89d5d4d7e1b602d74fccf0eadb0",
+      "material-tooltip-motion-dark-rtl-reduced.png": "ca4d42ddfbcd7082ed03542ad671d627d93c6594bcdc6a0fb99b46190b871ada",
+      "material-tooltip-motion-plain-cleared.png": "d37ff3733326ae5e8297960255ae3c9585f9e89d5d4d7e1b602d74fccf0eadb0",
+      "material-tooltip-motion-plain-entering.png": "264af8e5bfabd13758621fbd06b4ef5124d6ec5db70d2e830b11e5200e52a57b",
+      "material-tooltip-motion-plain-leaving.png": "e3e95c5f882af5e5b2f2a7488b27231e9e3411790a9d66e5b03aa82af2f33092",
+      "material-tooltip-motion-plain-shown.png": "519268ac3c58096ace14d78ceaf56c028cd2a4f1b72b7ebf39f8fd6a999b3282"
+    },
+    "paint_spans": {
+      "cleared": 0,
+      "entering": 120,
+      "leaving": 122,
+      "shown": 136
+    },
+    "report_sha256": "21a8389bb44b7c562fdeb3e276001551768961f486063996a8d3131faae594a6",
+    "rich_focus_restored_to": "tooltip-demo-rich"
+  },
+  "typography": {
+    "frames": {
+      "dark": {
+        "ink_pixels": {
+          "bold": 2256,
+          "medium": 1746,
+          "regular": 1229
+        },
+        "png_sha256": "33c57000f8564d7a62f2c3bd78fa080f04e2f0de03bf7b359bbed92b530f14e4"
+      },
+      "light": {
+        "ink_pixels": {
+          "bold": 2247,
+          "medium": 1737,
+          "regular": 1224
+        },
+        "png_sha256": "033f10300f1064709c36ed9a15fc293449b97c8e30933e9e0ae15edbebd0c666"
+      }
+    },
+    "report_sha256": "4675b6cdce8ac13c95901f60c7ff19412cff9aa0b8fd0f944a6c1aad536be9b0",
+    "scope": "Offline PNG and report checks; face identity, exact text and browser errors require live evidence."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "repeats": 2,
+  "profiles": 2,
+  "transport_pngs": 12,
+  "visible_windows": 0,
+  "transport_parity": "byte-identical",
+  "repeat_parity": "byte-identical",
+  "ink_order": {
+    "wide-light": [
+      145,
+      264,
+      410
+    ],
+    "compact-dark": [
+      150,
+      268,
+      412
+    ]
+  },
+  "limits": [
+    "No Browser or WebGPU proof",
+    "No font face identity proof"
+  ]
+}

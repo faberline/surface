@@ -1,0 +1,1566 @@
+{
+  "dom": {
+    "nodes": [
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": 1,
+        "last_child": 10,
+        "mixed": false,
+        "name": "Application",
+        "next_sibling": null,
+        "parent": null,
+        "range": null,
+        "role": "Window",
+        "selected": null,
+        "stable_id": "surface-page",
+        "style": {
+          "align": "Stretch",
+          "background": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": true,
+          "direction": "Column",
+          "font_size": 16.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 24.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 28.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": null
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "字重",
+        "next_sibling": 2,
+        "parent": 0,
+        "range": null,
+        "role": "Heading",
+        "selected": null,
+        "stable_id": "font-weight-demo-title",
+        "style": {
+          "align": "Stretch",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Column",
+          "font_size": 32.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "line_height": 40.0,
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": "字重"
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": 3,
+        "last_child": 6,
+        "mixed": false,
+        "name": "Row",
+        "next_sibling": 10,
+        "parent": 0,
+        "range": null,
+        "role": "Group",
+        "selected": null,
+        "stable_id": null,
+        "style": {
+          "align": "Center",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Row",
+          "font_size": 16.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 12.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": true,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": null
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": 4,
+        "last_child": 4,
+        "mixed": false,
+        "name": "返回",
+        "next_sibling": 6,
+        "parent": 2,
+        "range": null,
+        "role": "Button",
+        "selected": null,
+        "stable_id": "font-weight-demo-back",
+        "style": {
+          "align": "Center",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "corners": {
+            "bottom_left": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38
+          },
+          "direction": "Row",
+          "font_size": 16.0,
+          "foreground": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": {
+            "Px": 48.0
+          },
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 80.0,
+          "padding": 4.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": null
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": 5,
+        "last_child": 5,
+        "mixed": false,
+        "name": "",
+        "next_sibling": null,
+        "parent": 3,
+        "range": null,
+        "role": "Group",
+        "selected": null,
+        "stable_id": null,
+        "style": {
+          "align": "Center",
+          "background": [
+            232,
+            222,
+            248,
+            255
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "corners": {
+            "bottom_left": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38
+          },
+          "direction": "Row",
+          "font_size": 16.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 1.0,
+          "height": {
+            "Px": 40.0
+          },
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Center",
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 8.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            30,
+            25,
+            43,
+            255
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          },
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": null
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "返回",
+        "next_sibling": null,
+        "parent": 4,
+        "range": null,
+        "role": "Text",
+        "selected": null,
+        "stable_id": null,
+        "style": {
+          "align": "Stretch",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Column",
+          "font_size": 14.0,
+          "font_weight": 500,
+          "foreground": [
+            30,
+            25,
+            43,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "letter_spacing": 0.10000000149011612,
+          "line_height": 20.0,
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": "返回"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "first_child": 7,
+        "last_child": 9,
+        "mixed": false,
+        "name": "深色模式",
+        "next_sibling": null,
+        "parent": 2,
+        "range": null,
+        "role": "Switch",
+        "selected": null,
+        "stable_id": "font-weight-demo-theme",
+        "style": {
+          "align": "Center",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Row",
+          "font_size": 16.0,
+          "foreground": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "gap": 12.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 48.0,
+          "min_width": 0.0,
+          "padding": 12.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": null
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": 8,
+        "last_child": 8,
+        "mixed": false,
+        "name": "",
+        "next_sibling": 9,
+        "parent": 6,
+        "range": null,
+        "role": "Group",
+        "selected": null,
+        "stable_id": null,
+        "style": {
+          "align": "Center",
+          "background": [
+            230,
+            224,
+            233,
+            255
+          ],
+          "border_color": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "border_width": 2.0,
+          "clip": false,
+          "corners": {
+            "bottom_left": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38
+          },
+          "direction": "Row",
+          "font_size": 16.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": {
+            "Px": 32.0
+          },
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 4.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          },
+          "width": {
+            "Px": 52.0
+          },
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": null
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "",
+        "next_sibling": null,
+        "parent": 7,
+        "range": null,
+        "role": "Group",
+        "selected": null,
+        "stable_id": null,
+        "style": {
+          "align": "Stretch",
+          "background": [
+            122,
+            117,
+            127,
+            255
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "corners": {
+            "bottom_left": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38
+          },
+          "direction": "Column",
+          "font_size": 16.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": {
+            "Px": 24.0
+          },
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          },
+          "width": {
+            "Px": 24.0
+          },
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": null
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "深色模式",
+        "next_sibling": null,
+        "parent": 6,
+        "range": null,
+        "role": "Text",
+        "selected": null,
+        "stable_id": null,
+        "style": {
+          "align": "Stretch",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Column",
+          "font_size": 16.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "letter_spacing": 0.5,
+          "line_height": 24.0,
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": "深色模式"
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": 11,
+        "last_child": 16,
+        "mixed": false,
+        "name": "Card",
+        "next_sibling": null,
+        "parent": 0,
+        "range": null,
+        "role": "Group",
+        "selected": null,
+        "stable_id": "font-weight-demo",
+        "style": {
+          "align": "Stretch",
+          "background": [
+            242,
+            236,
+            244,
+            255
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "corners": {
+            "bottom_left": 12.0,
+            "bottom_right": 12.0,
+            "top_left": 12.0,
+            "top_right": 12.0
+          },
+          "direction": "Column",
+          "font_size": 16.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 16.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 24.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": null
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "一般",
+        "next_sibling": 12,
+        "parent": 10,
+        "range": null,
+        "role": "Text",
+        "selected": null,
+        "stable_id": "font-weight-demo-regular-label",
+        "style": {
+          "align": "Stretch",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Column",
+          "font_size": 14.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "letter_spacing": 0.20000000298023224,
+          "line_height": 20.0,
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": "一般"
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "Surface 繁體中文",
+        "next_sibling": 13,
+        "parent": 10,
+        "range": null,
+        "role": "Text",
+        "selected": null,
+        "stable_id": "font-weight-demo-regular",
+        "style": {
+          "align": "Stretch",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Column",
+          "font_size": 16.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "letter_spacing": 0.5,
+          "line_height": 24.0,
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": "Surface 繁體中文"
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "中等",
+        "next_sibling": 14,
+        "parent": 10,
+        "range": null,
+        "role": "Text",
+        "selected": null,
+        "stable_id": "font-weight-demo-medium-label",
+        "style": {
+          "align": "Stretch",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Column",
+          "font_size": 14.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "letter_spacing": 0.20000000298023224,
+          "line_height": 20.0,
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": "中等"
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "Surface 繁體中文",
+        "next_sibling": 15,
+        "parent": 10,
+        "range": null,
+        "role": "Text",
+        "selected": null,
+        "stable_id": "font-weight-demo-medium",
+        "style": {
+          "align": "Stretch",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Column",
+          "font_size": 16.0,
+          "font_weight": 500,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "letter_spacing": 0.20000000298023224,
+          "line_height": 24.0,
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": "Surface 繁體中文"
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "粗體",
+        "next_sibling": 16,
+        "parent": 10,
+        "range": null,
+        "role": "Text",
+        "selected": null,
+        "stable_id": "font-weight-demo-bold-label",
+        "style": {
+          "align": "Stretch",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Column",
+          "font_size": 14.0,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "letter_spacing": 0.20000000298023224,
+          "line_height": 20.0,
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": "粗體"
+      },
+      {
+        "checked": null,
+        "disabled": false,
+        "first_child": null,
+        "last_child": null,
+        "mixed": false,
+        "name": "Surface 繁體中文",
+        "next_sibling": null,
+        "parent": 10,
+        "range": null,
+        "role": "Text",
+        "selected": null,
+        "stable_id": "font-weight-demo-bold",
+        "style": {
+          "align": "Stretch",
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "border_width": 0.0,
+          "clip": false,
+          "direction": "Column",
+          "font_size": 16.0,
+          "font_weight": 700,
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "gap": 0.0,
+          "grow": 0.0,
+          "height": "Auto",
+          "inset": {
+            "bottom": "Auto",
+            "left": "Auto",
+            "right": "Auto",
+            "top": "Auto"
+          },
+          "justify": "Start",
+          "letter_spacing": 0.15000000596046448,
+          "line_height": 24.0,
+          "max_height": "Auto",
+          "max_width": "Auto",
+          "min_height": 0.0,
+          "min_width": 0.0,
+          "padding": 0.0,
+          "position": "Flow",
+          "radius": 0.0,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": "Auto",
+          "wrap": false,
+          "z_index": 0
+        },
+        "tab_index": null,
+        "text": "Surface 繁體中文"
+      }
+    ],
+    "version": 1
+  },
+  "interaction": {
+    "focused": "font-weight-demo-back",
+    "hovered": null,
+    "pressed": null
+  },
+  "layout": {
+    "nodes": [
+      {
+        "bounds": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 0
+      },
+      {
+        "bounds": {
+          "height": 40.0,
+          "width": 904.0,
+          "x": 28.0,
+          "y": 28.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 1
+      },
+      {
+        "bounds": {
+          "height": 56.0,
+          "width": 904.0,
+          "x": 28.0,
+          "y": 92.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 2
+      },
+      {
+        "bounds": {
+          "height": 48.0,
+          "width": 80.0,
+          "x": 28.0,
+          "y": 96.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 3
+      },
+      {
+        "bounds": {
+          "height": 40.0,
+          "width": 72.0,
+          "x": 32.0,
+          "y": 100.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 4
+      },
+      {
+        "bounds": {
+          "height": 20.0,
+          "width": 28.0,
+          "x": 54.0,
+          "y": 110.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 5
+      },
+      {
+        "bounds": {
+          "height": 56.0,
+          "width": 152.0,
+          "x": 120.0,
+          "y": 92.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 6
+      },
+      {
+        "bounds": {
+          "height": 32.0,
+          "width": 52.0,
+          "x": 132.0,
+          "y": 104.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 7
+      },
+      {
+        "bounds": {
+          "height": 24.0,
+          "width": 24.0,
+          "x": 136.0,
+          "y": 108.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 8
+      },
+      {
+        "bounds": {
+          "height": 24.0,
+          "width": 64.0,
+          "x": 196.0,
+          "y": 108.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 9
+      },
+      {
+        "bounds": {
+          "height": 260.0,
+          "width": 904.0,
+          "x": 28.0,
+          "y": 172.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 10
+      },
+      {
+        "bounds": {
+          "height": 20.0,
+          "width": 856.0,
+          "x": 52.0,
+          "y": 196.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 11
+      },
+      {
+        "bounds": {
+          "height": 24.0,
+          "width": 856.0,
+          "x": 52.0,
+          "y": 232.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 12
+      },
+      {
+        "bounds": {
+          "height": 20.0,
+          "width": 856.0,
+          "x": 52.0,
+          "y": 272.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 13
+      },
+      {
+        "bounds": {
+          "height": 24.0,
+          "width": 856.0,
+          "x": 52.0,
+          "y": 308.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 14
+      },
+      {
+        "bounds": {
+          "height": 20.0,
+          "width": 856.0,
+          "x": 52.0,
+          "y": 348.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 15
+      },
+      {
+        "bounds": {
+          "height": 24.0,
+          "width": 856.0,
+          "x": 52.0,
+          "y": 384.0
+        },
+        "clip": {
+          "height": 800.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "id": 16
+      }
+    ],
+    "paint_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "viewport": {
+      "height": 800.0,
+      "width": 960.0,
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "text_inputs": {},
+  "version": 1
+}

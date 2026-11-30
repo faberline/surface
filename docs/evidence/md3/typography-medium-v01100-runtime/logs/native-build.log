@@ -1,0 +1,10 @@
+   Compiling objc2-foundation v0.3.2
+   Compiling surface-e2e v0.1.100 (/private/tmp/surface-md3-recovery/q100-on-q99-merged-main/e2e)
+   Compiling objc2-quartz-core v0.3.2
+   Compiling objc2-app-kit v0.3.2
+   Compiling arboard v3.7.0
+   Compiling surface-platform v0.1.100 (/private/tmp/surface-md3-recovery/q100-on-q99-merged-main/crates/surface-platform)
+   Compiling surface-material-gallery v0.1.100 (/private/tmp/surface-md3-recovery/q100-on-q99-merged-main/examples/material-gallery)
+    Finished `dev` profile [unoptimized] target(s) in 29.39s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

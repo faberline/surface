@@ -1,0 +1,6 @@
+tree 05cf479c301c2943817bfb1125cdd1f21af7d478
+parent 39149874144ba4a739e14a611232ce99156addde
+author chrischeng-c4 <chris.cheng.c4@gmail.com> 1796045887 +0800
+committer chrischeng-c4 <chris.cheng.c4@gmail.com> 1796077853 +0800
+
+feat(text): render bundled medium weight

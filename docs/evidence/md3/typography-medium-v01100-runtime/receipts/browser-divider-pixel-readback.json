@@ -1,0 +1,43 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "frames": {
+    "dark": {
+      "outline_variant": [
+        73,
+        69,
+        78
+      ],
+      "png_sha256": "833424b8170399b6376f127f1e76fe0d1b7de5e9d7b069f0259ee4e2ce9e6232",
+      "probes": [
+        [
+          752,
+          471
+        ],
+        [
+          272,
+          711
+        ]
+      ]
+    },
+    "light": {
+      "outline_variant": [
+        202,
+        196,
+        207
+      ],
+      "png_sha256": "c9a081d3270345fed10347e1b7a2c8f90bab550fcae68fdf3bf50c9850885b76",
+      "probes": [
+        [
+          752,
+          471
+        ],
+        [
+          272,
+          711
+        ]
+      ]
+    }
+  },
+  "report_sha256": "22f920e9fba19ebd0b1fd003258810ea79ab823c54e6334484762a05ce18a465",
+  "scope": "Offline report, divider geometry and sampled PNG pixels; full live interaction remains separately verified."
+}
