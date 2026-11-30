@@ -1415,7 +1415,7 @@ impl Application for Gallery {
             return self.radio_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.tabs_demo.visible() {
-            return self.tabs_demo.view(&t, self.dark);
+            return self.tabs_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.chip_demo.visible() {
             return self.chip_demo.view(&t, self.dark);

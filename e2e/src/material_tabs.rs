@@ -1106,3 +1106,146 @@ pub(super) async fn run_page_swipe(env: &Env, chrome: &Chrome, url: &str) -> Res
     )?;
     Ok(())
 }
+
+pub(super) const SYSTEM_COLOR_STEPS: [&str; 2] = ["M409", "M410"];
+
+fn system_rgb(color: &Value) -> Result<Rgb> {
+    let [r, g, b, alpha]: [u8; 4] = serde_json::from_value(color.clone())?;
+    check_eq!(alpha, 255, "opaque resolved system ink");
+    Ok([r, g, b])
+}
+
+async fn system_color_tabs(env: &Env, tab: &Tab, profile: &str) -> Result<Value> {
+    use super::material_web_contrast::{contrast, media, palette_with_disabled};
+
+    let normal = demo(tab).await?["palette"].clone();
+    let tab_bounds = bounds(tab, LOCK).await?;
+    focus_projected(tab, OVERVIEW).await?;
+    focused(tab, OVERVIEW).await?;
+    media(tab, true, false).await?;
+    let system_appearance = contrast(tab, "forced").await?;
+    let css = palette_with_disabled(tab, &system_appearance).await?;
+    let gray = system_rgb(&css["disabled_text"]["rgba"])?;
+    let foreground = system_rgb(&css["pairs"]["canvas"]["foreground"])?;
+    let background = system_rgb(&css["pairs"]["canvas"]["background"])?;
+    focused(tab, OVERVIEW).await?;
+    let tree = ax_tree(tab).await?;
+    for name in ["鎖定", "私密"] {
+        let disabled = ax(&tree, "tab", name)?;
+        check_eq!(
+            ax_property(disabled, "disabled"),
+            Some(&json!(true)),
+            "disabled Tab semantics survive Forced Colors"
+        );
+    }
+    ax(&tree, "tabpanel", "總覽")?;
+    let selected_tab = ax(&tree, "tab", "總覽")?;
+    check_eq!(
+        ax_property(selected_tab, "selected"),
+        Some(&json!(true)),
+        "the current tab stays selected"
+    );
+
+    let frame = picture(env, tab, &format!("system-colors-{profile}")).await?;
+    let mut disabled_samples = Vec::new();
+    for id in [LOCK, "tabs-demo-private"] {
+        let label = bounds(tab, &part(id, "label")).await?;
+        let pixels = frame.colors(label)?.get(&gray).copied().unwrap_or_default();
+        check!(pixels > 8, "{id} visibly paints system GrayText");
+        disabled_samples.push(json!({"id":id,"label":label,"pixels":pixels}));
+    }
+    let ring = bounds(tab, &part(OVERVIEW, "focus-ring")).await?;
+    let ring_at = [ring[0] + 12., ring[1] + 1.5];
+    let focus_ink = frame.sample(ring_at[0], ring_at[1])?;
+    check_eq!(focus_ink, foreground, "focus outline paints CanvasText");
+    let mark = indicator(tab, 0).await?;
+    let mark_at = [middle(mark), mark[1] + mark[3] / 2.];
+    let mark_ink = frame.sample(mark_at[0], mark_at[1])?;
+    check_eq!(
+        mark_ink,
+        foreground,
+        "the active underline paints CanvasText"
+    );
+    let body = bounds(tab, "tabs-demo-overview-panel").await?;
+    let body_at = [right(body) - 6., bottom(body) - 6.];
+    let body_surface = frame.sample(body_at[0], body_at[1])?;
+    check_eq!(body_surface, background, "the linked panel paints Canvas");
+    let panel_label = bounds(tab, "tabs-demo-overview-panel-text").await?;
+    let panel_ink = frame
+        .colors(panel_label)?
+        .get(&foreground)
+        .copied()
+        .unwrap_or_default();
+    check!(panel_ink > 8, "the linked panel label paints CanvasText");
+    check_eq!(
+        bounds(tab, LOCK).await?,
+        tab_bounds,
+        "system colors preserve hit bounds"
+    );
+
+    super::click(tab, LOCK).await?;
+    select_state(tab, OVERVIEW, 0).await?;
+    media(tab, false, false).await?;
+    contrast(tab, "normal").await?;
+    check_eq!(
+        demo(tab).await?["palette"],
+        normal,
+        "restores the authored palette"
+    );
+    Ok(json!({
+        "file": format!("material-tabs-system-colors-{profile}.png"),
+        "canvas":tab.canvas_box().await?,
+        "viewport":[tab.eval("innerWidth").await?,tab.eval("innerHeight").await?],
+        "dpr":tab.eval("devicePixelRatio").await?,
+        "gray_text": gray, "canvas_foreground": foreground, "canvas_background": background,
+        "disabled": disabled_samples, "focus": ring_at, "underline": mark_at,
+        "panel": body_at, "panel_label": panel_label, "panel_label_pixels": panel_ink,
+    }))
+}
+
+pub(super) async fn run_system_colors(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let light = chrome.page(960, 1844, 2.).await?;
+    light.goto(url).await?;
+    crate::smoke::ready(&light, "gallery").await?;
+    super::material_badge::reveal(&light, SHOW).await?;
+    activate(&light, SHOW).await?;
+    until(&light, "s.tabs_demo.visible").await?;
+    resize(&light, 960, 800).await?;
+    step(
+        SYSTEM_COLOR_STEPS[0],
+        "fixed and scrollable Tabs use system disabled text, focus and selection paint",
+    );
+    let plain = system_color_tabs(env, &light, "wide-light").await?;
+    activate(&light, SCROLLABLE).await?;
+    until(&light, "s.tabs_demo.scrollable").await?;
+    let scrollable = system_color_tabs(env, &light, "scrollable-light").await?;
+
+    let compact = chrome.page(960, 1844, 2.).await?;
+    open_badges(&compact, url).await?;
+    activate(&compact, THEME).await?;
+    until(&compact, "s.dark").await?;
+    activate(&compact, RTL).await?;
+    activate(&compact, LARGE).await?;
+    until(&compact, "s.tabs_demo.rtl && s.tabs_demo.text_scale === 2").await?;
+    resize(&compact, 320, 960).await?;
+    step(
+        SYSTEM_COLOR_STEPS[1],
+        "badged compact dark RTL Tabs preserve system ink, focus and content",
+    );
+    let badged = system_color_tabs(env, &compact, "compact-dark-rtl-200").await?;
+    let errors = light.errors();
+    let compact_errors = compact.errors();
+    check!(
+        errors.is_empty() && compact_errors.is_empty(),
+        "no Browser errors"
+    );
+    env.write_json(
+        "browser-material-tab-system-colors.json",
+        &json!({
+            "browser":chrome.version, "steps":SYSTEM_COLOR_STEPS, "errors":errors,
+            "compact_errors":compact_errors,
+            "plain":plain, "scrollable":scrollable, "badged":badged,
+        }),
+    )?;
+    Ok(())
+}

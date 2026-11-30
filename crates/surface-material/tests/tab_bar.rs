@@ -4,8 +4,8 @@ use surface::{
 };
 use surface_app::{
     AccessibilityScrollDirection, AccessibilityScrollResult, AnimationFrame, AnimationUpdate,
-    Application, EditKey, Event, FrameInput, FramePress, HorizontalDrag, InputAnimationUpdate,
-    Queue, Runtime, View,
+    Application, DisplayContrast, EditKey, Event, FrameInput, FramePress, HorizontalDrag,
+    InputAnimationUpdate, Queue, Runtime, SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     shape::LayoutDirection, BadgeContent, BadgedTabItem, SwipeableTabPanelOptions, TabActivation,
@@ -280,6 +280,188 @@ fn tap(runtime: &mut Runtime<App>, reverse: bool) {
 
 fn alpha(color: Color, a: u8) -> Color {
     Color(color.0, color.1, color.2, a)
+}
+
+struct SystemInkFixture {
+    kind: TabBarKind,
+    badged: bool,
+    contrast: DisplayContrast,
+}
+
+impl Application for SystemInkFixture {
+    type Message = Message;
+
+    fn update(&mut self, _: Message) {}
+
+    fn view(&self) -> View<Message> {
+        let canvas = SystemColorPair {
+            background: Color::rgb(250, 249, 252),
+            foreground: Color::rgb(28, 23, 38),
+        };
+        let button = SystemColorPair {
+            background: Color::rgb(92, 35, 45),
+            foreground: Color::rgb(255, 232, 216),
+        };
+        let theme = Theme::from_forced_colors(
+            (canvas.background, canvas.foreground),
+            (button.background, button.foreground),
+            false,
+        );
+        let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
+        let options = TabBarOptions {
+            id: "system-tabs",
+            name: "Messages",
+            kind: self.kind,
+            layout: TabBarLayout::Fixed,
+            direction: LayoutDirection::LeftToRight,
+            available_width: 192.,
+            text_scale: 1.,
+            selected: Some("system-inbox"),
+            activation: TabActivation::Manual,
+        };
+        let items = [
+            TabItem {
+                id: "system-inbox",
+                label: "Inbox",
+                name: None,
+                icon: None,
+                disabled: false,
+                panel_id: "system-inbox-panel",
+                on_select: Message::Ignore,
+            },
+            TabItem {
+                id: "system-disabled",
+                label: "Disabled",
+                name: None,
+                icon: Some(icon),
+                disabled: true,
+                panel_id: "system-disabled-panel",
+                on_select: Message::Ignore,
+            },
+        ];
+        let motion = TabBarMotion::default();
+        let bar = if self.badged {
+            let items = items.into_iter().map(|item| BadgedTabItem {
+                badge: if item.id == "system-disabled" {
+                    BadgeContent::Dot
+                } else {
+                    BadgeContent::Hidden
+                },
+                item,
+            });
+            theme.tab_bar_with_badges_and_display_contrast(
+                options,
+                items,
+                &motion,
+                Message::Drag,
+                self.contrast,
+            )
+        } else {
+            theme.tab_bar_with_display_contrast(
+                options,
+                items,
+                &motion,
+                Message::Drag,
+                self.contrast,
+            )
+        }
+        .unwrap();
+        let panel = theme.tab_panel(
+            "system-inbox-panel",
+            "system-tabs",
+            "system-inbox",
+            TabPanelEntry::Panel,
+            theme.text("system-page-text", "Inbox contents"),
+        );
+        View::new(Node::new(Role::Group, "").styled(Style::column())).children([bar, panel])
+    }
+}
+
+fn system_ink_runtime(
+    kind: TabBarKind,
+    badged: bool,
+    disabled_text: Option<Color>,
+) -> (Runtime<SystemInkFixture>, ExtendedDisplayList) {
+    let canvas = SystemColorPair {
+        background: Color::rgb(250, 249, 252),
+        foreground: Color::rgb(28, 23, 38),
+    };
+    let button = SystemColorPair {
+        background: Color::rgb(92, 35, 45),
+        foreground: Color::rgb(255, 232, 216),
+    };
+    let highlight = SystemColorPair {
+        background: Color::rgb(63, 24, 97),
+        foreground: Color::rgb(237, 239, 254),
+    };
+    let colors = SystemContrastColors::new(canvas, button, highlight);
+    let colors = disabled_text.map_or(colors, |ink| colors.with_disabled_text(ink));
+    let contrast = DisplayContrast::Forced(colors);
+    let mut runtime = Runtime::new(SystemInkFixture {
+        kind,
+        badged,
+        contrast,
+    })
+    .unwrap();
+    let mut metrics = Metrics;
+    let display = runtime.render_extended(192., 180., &mut metrics).unwrap();
+    (runtime, display)
+}
+
+#[test]
+fn forced_disabled_tab_uses_host_ink_without_changing_plain_or_badged_geometry() {
+    let disabled_ink = Color::rgb(119, 56, 71);
+    for kind in [TabBarKind::Primary, TabBarKind::Secondary] {
+        for badged in [false, true] {
+            let (runtime, display) = system_ink_runtime(kind, badged, Some(disabled_ink));
+            let (fallback, _) = system_ink_runtime(kind, badged, None);
+            assert_eq!(
+                node(&fallback, "system-disabled-label").style().foreground,
+                alpha(Color::rgb(28, 23, 38), 97),
+                "missing host ink keeps the legacy disabled alpha"
+            );
+            assert_eq!(
+                node(&runtime, "system-disabled-label").style().foreground,
+                disabled_ink,
+                "the host disabled ink applies to the label"
+            );
+            assert!(node(&runtime, "system-disabled").is_disabled());
+            assert_eq!(
+                node(&runtime, "system-inbox").is_selected(),
+                Some(true),
+                "host paint leaves the selected state intact"
+            );
+            assert_eq!(
+                node(&runtime, "system-page-text").style().foreground,
+                Color::rgb(28, 23, 38),
+                "panel text keeps the Canvas foreground"
+            );
+            assert_eq!(
+                bounds(&runtime, "system-disabled"),
+                bounds(&fallback, "system-disabled"),
+                "the disabled tab geometry is unchanged"
+            );
+            assert_eq!(
+                bounds(&runtime, "system-disabled-label"),
+                bounds(&fallback, "system-disabled-label"),
+                "the label geometry is unchanged"
+            );
+            assert_eq!(
+                bounds(&runtime, "system-disabled-icon"),
+                bounds(&fallback, "system-disabled-icon"),
+                "the icon geometry is unchanged"
+            );
+            assert!(display.ops().iter().any(|op| matches!(
+                op,
+                ExtendedPaintOp::FillPath(path)
+                    if path.color() == disabled_ink
+                        && path.rect().intersect(bounds(&runtime, "system-disabled-icon")) == path.rect()
+            )), "the optional disabled icon uses the host ink");
+            if badged {
+                assert!(runtime.dom().by_id("system-disabled-badge").is_some());
+            }
+        }
+    }
 }
 
 #[test]

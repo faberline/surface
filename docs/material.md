@@ -2347,6 +2347,12 @@ Call `advance` and return its frame update before drawing. Call
 `observe_interaction` from the app's press-detail frame hook so labels
 and icons use the current hover, focus and press colors.
 
+Use `Theme::tab_bar_with_display_contrast` to pass the host's current
+`DisplayContrast`. Use `Theme::tab_bar_with_badges_and_display_contrast`
+with badged items. In Forced Colors, an available system disabled text
+color paints disabled labels and icons. It works in fixed and scrollable
+bars. Pass the resolved colors to `Theme` for the other Tab states.
+
 Place `Theme::tab_panel` just after its tab bar in the same parent.
 Mount the active panel only. `TabPanelEntry::Panel` puts a text-first
 panel in the Tab order. Use `TabPanelEntry::Contents` if its first
