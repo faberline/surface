@@ -1261,7 +1261,9 @@ impl Application for Gallery {
             disabled: false,
         };
         if self.section == TYPOGRAPHY_SECTION {
-            use surface_material::typography::{BODY_LARGE, BODY_MEDIUM, TITLE_MEDIUM_EMPHASIZED};
+            use surface_material::typography::{
+                BODY_LARGE, BODY_MEDIUM, TITLE_MEDIUM, TITLE_MEDIUM_EMPHASIZED,
+            };
 
             let text = |id, label, text_style| {
                 View::new(
@@ -1292,6 +1294,8 @@ impl Application for Gallery {
                     [
                         text("font-weight-demo-regular-label", "一般", BODY_MEDIUM),
                         text("font-weight-demo-regular", sample, BODY_LARGE),
+                        text("font-weight-demo-medium-label", "中等", BODY_MEDIUM),
+                        text("font-weight-demo-medium", sample, TITLE_MEDIUM),
                         text("font-weight-demo-bold-label", "粗體", BODY_MEDIUM),
                         text("font-weight-demo-bold", sample, TITLE_MEDIUM_EMPHASIZED),
                     ],
