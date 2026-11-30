@@ -1,0 +1,118 @@
+{
+  "original_report_sha256": "31b0351e12b939bfc21bd0d70f6825e8eec8e4fb120ace5c660e56cf952c7015",
+  "original_seal_sha256": "d29af9c107502ed7103f9f27778b6d7f450dd121afe4a074d336fe8eb78c5e31",
+  "profiles": {
+    "dark-320-rtl-200": {
+      "dismissal": {
+        "action": "gallery-snackbar-1-action",
+        "close_focus": "snackbar-show-long",
+        "close_id": "gallery-snackbar-2-dismiss",
+        "focus": "snackbar-show-long"
+      },
+      "name": "dark-320-rtl-200.png",
+      "passive": {
+        "expired": true,
+        "inline_after": "變更已儲存",
+        "inline_before": "變更已儲存"
+      },
+      "pixel": {
+        "bounds": {
+          "height": 246.0,
+          "width": 288.0,
+          "x": 16.0,
+          "y": 458.0
+        },
+        "sample_pixel": [
+          230,
+          224,
+          233,
+          255
+        ],
+        "sample_point": [
+          18,
+          581
+        ],
+        "status": "已將跨部門協作專案移到另一個工作區。你可以復原這項變更。",
+        "surface_rgba": [
+          230,
+          224,
+          233,
+          255
+        ]
+      },
+      "sha256": "28250a98126cee1e811a484d9441e6d76dd8c35df7eacaccab9b6d5afeeb17fd",
+      "size": [
+        320,
+        720
+      ],
+      "transport_sha256": {
+        "CLI": "28250a98126cee1e811a484d9441e6d76dd8c35df7eacaccab9b6d5afeeb17fd",
+        "MCP": "28250a98126cee1e811a484d9441e6d76dd8c35df7eacaccab9b6d5afeeb17fd",
+        "Page.screenshot": "28250a98126cee1e811a484d9441e6d76dd8c35df7eacaccab9b6d5afeeb17fd"
+      },
+      "windows": {
+        "close-dismissed": 0,
+        "dismissed": 0,
+        "passive-expired": 0,
+        "ready": 0,
+        "visible": 0
+      }
+    },
+    "light-320-rtl-200": {
+      "dismissal": {
+        "action": "gallery-snackbar-1-action",
+        "close_focus": "snackbar-show-undo",
+        "close_id": "gallery-snackbar-2-dismiss",
+        "focus": "snackbar-show-undo"
+      },
+      "name": "light-320-rtl-200.png",
+      "passive": {
+        "expired": true,
+        "inline_after": "變更已儲存",
+        "inline_before": "變更已儲存"
+      },
+      "pixel": {
+        "bounds": {
+          "height": 108.0,
+          "width": 288.0,
+          "x": 16.0,
+          "y": 596.0
+        },
+        "sample_pixel": [
+          50,
+          47,
+          53,
+          255
+        ],
+        "sample_point": [
+          18,
+          650
+        ],
+        "status": "專案已移到封存",
+        "surface_rgba": [
+          50,
+          47,
+          53,
+          255
+        ]
+      },
+      "sha256": "fa0daad58a170e61f4b8197de6c304b3484a22a4e202bbba2aefd745b553bb6e",
+      "size": [
+        320,
+        720
+      ],
+      "transport_sha256": {
+        "CLI": "fa0daad58a170e61f4b8197de6c304b3484a22a4e202bbba2aefd745b553bb6e",
+        "MCP": "fa0daad58a170e61f4b8197de6c304b3484a22a4e202bbba2aefd745b553bb6e",
+        "Page.screenshot": "fa0daad58a170e61f4b8197de6c304b3484a22a4e202bbba2aefd745b553bb6e"
+      },
+      "windows": {
+        "close-dismissed": 0,
+        "dismissed": 0,
+        "passive-expired": 0,
+        "ready": 0,
+        "visible": 0
+      }
+    }
+  }
+}

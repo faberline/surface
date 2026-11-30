@@ -1,0 +1,26 @@
+{
+  "frames": {
+    "compact": {
+      "pixels": 4673,
+      "png_sha256": "878a18c744a8ed45ec02816cef1ebdb9c7b70c92c978e59b93160b64a97d46d8",
+      "sample_px": [
+        48,
+        608,
+        384,
+        688
+      ]
+    },
+    "wide": {
+      "pixels": 1655,
+      "png_sha256": "9eefe03efafed4d1d3dcc66fafa7dd089a1ecae88bfeaa2cd66985ce089e6556",
+      "sample_px": [
+        120,
+        536,
+        232,
+        616
+      ]
+    }
+  },
+  "report_sha256": "dce7250207806294fbbc437df826efda5c37ad1866e72d6ee9359c853042f969",
+  "scope": "Offline geometry and pixel checks; keyboard and accessibility behavior relies on live replay."
+}

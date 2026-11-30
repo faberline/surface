@@ -1,0 +1,21 @@
+{
+  "inline_glyph_crop": [
+    105,
+    1498,
+    263,
+    1530
+  ],
+  "inline_layout_crop": [
+    104,
+    1488,
+    1816,
+    1536
+  ],
+  "report_sha256": "9b27e6539231d719dd56d32b4927bc8f8b7b047686f649c6288c973f8ffa3b49",
+  "scope": "Offline receipt, original PNG dimensions and stable visible inline message pixels.",
+  "screenshots": {
+    "material-snackbar-inline-after.png": "569b5f31c76fa7c77be49c083e1c798475181ba3f6c4b7cce2b7ae73d1c78771",
+    "material-snackbar-inline-before.png": "deb522309363a65f03e6b4553e8eaf0a75ebeb33427c15ed5461d377deed24eb",
+    "material-snackbar-shortcut-action.png": "bf6898c7c6b5dac305e736c231a1d22d38e4a657aeaf3050af3b85b353e7cf63"
+  }
+}
