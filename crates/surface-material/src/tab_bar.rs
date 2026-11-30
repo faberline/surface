@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use surface::{
     Align, Color, Corners, Insets, Length, Node, Role, Style, TextAlignment, TextScaling,
 };
-use surface_app::{CursorStyle, Roving, View};
+use surface_app::{CursorStyle, DisplayContrast, Roving, View};
 
 use crate::{
     badge::badge_headroom_with_minimum, shape::LayoutDirection, typography, BadgeContent,
@@ -119,13 +119,39 @@ impl Theme {
         motion: &TabBarMotion,
         on_input: impl Fn(TabBarInput) -> M + 'static,
     ) -> Option<View<M>> {
+        self.tab_bar_with_display_contrast(
+            options,
+            items,
+            motion,
+            on_input,
+            DisplayContrast::Normal,
+        )
+    }
+
+    /// Build a Material tab bar using the host's disabled text color when
+    /// Forced Colors provides one. Other states keep the normal tab palette.
+    /// The existing builder keeps its authored disabled ink.
+    pub fn tab_bar_with_display_contrast<'a, M>(
+        &self,
+        options: TabBarOptions<'a>,
+        items: impl IntoIterator<Item = TabItem<'a, M>>,
+        motion: &TabBarMotion,
+        on_input: impl Fn(TabBarInput) -> M + 'static,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
         let items: Vec<_> = items.into_iter().collect();
         let validation: Vec<_> = items.iter().map(|item| (item, false)).collect();
         if !valid_items(options, &validation) {
             return None;
         }
         let entries = items.into_iter().map(|item| (item, None)).collect();
-        self.build_tab_bar(options, entries, motion, on_input)
+        self.build_tab_bar(
+            options,
+            entries,
+            motion,
+            on_input,
+            forced_disabled_text(contrast),
+        )
     }
 
     /// Build a Material tab bar with optional decorative badges.
@@ -143,6 +169,26 @@ impl Theme {
         motion: &TabBarMotion,
         on_input: impl Fn(TabBarInput) -> M + 'static,
     ) -> Option<View<M>> {
+        self.tab_bar_with_badges_and_display_contrast(
+            options,
+            items,
+            motion,
+            on_input,
+            DisplayContrast::Normal,
+        )
+    }
+
+    /// Build badged tabs using the host's disabled text color when Forced
+    /// Colors provides one. Badge names and all other tab colors stay caller
+    /// and theme controlled. The legacy badged builder is unchanged.
+    pub fn tab_bar_with_badges_and_display_contrast<'a, M>(
+        &self,
+        options: TabBarOptions<'a>,
+        items: impl IntoIterator<Item = BadgedTabItem<'a, M>>,
+        motion: &TabBarMotion,
+        on_input: impl Fn(TabBarInput) -> M + 'static,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
         let items: Vec<_> = items.into_iter().collect();
         let validation: Vec<_> = items.iter().map(|entry| (&entry.item, true)).collect();
         if !valid_items(options, &validation) {
@@ -152,7 +198,13 @@ impl Theme {
             .into_iter()
             .map(|item| (item.item, Some(item.badge)))
             .collect();
-        self.build_tab_bar(options, entries, motion, on_input)
+        self.build_tab_bar(
+            options,
+            entries,
+            motion,
+            on_input,
+            forced_disabled_text(contrast),
+        )
     }
 
     fn build_tab_bar<'a, M>(
@@ -161,6 +213,7 @@ impl Theme {
         items: Vec<(TabItem<'a, M>, Option<BadgeContent<'a>>)>,
         motion: &TabBarMotion,
         on_input: impl Fn(TabBarInput) -> M + 'static,
+        disabled_text: Option<Color>,
     ) -> Option<View<M>> {
         let width = options.available_width;
         let scrollable = options.layout == TabBarLayout::Scrollable;
@@ -184,8 +237,8 @@ impl Theme {
                 item,
                 badge,
                 motion,
-                fixed_width,
-                strip_height,
+                (fixed_width, strip_height),
+                disabled_text,
             ));
         }
         if scrollable {
@@ -284,9 +337,10 @@ impl Theme {
         item: TabItem<'_, M>,
         badge: Option<BadgeContent<'_>>,
         motion: &TabBarMotion,
-        fixed_width: f32,
-        strip_height: f32,
+        cell_size: (f32, f32),
+        disabled_text: Option<Color>,
     ) -> View<M> {
+        let (fixed_width, strip_height) = cell_size;
         let selected = options.selected == Some(item.id);
         let name = item
             .name
@@ -298,7 +352,7 @@ impl Theme {
             self.colors.on_surface
         };
         let ink = if item.disabled {
-            with_alpha(self.colors.on_surface, 97)
+            disabled_text.unwrap_or_else(|| with_alpha(self.colors.on_surface, 97))
         } else if selected {
             on
         } else if motion.is_interacting(item.id) {
@@ -480,6 +534,13 @@ fn tab_content<M>(
     View::new(logical_node(node, options.direction))
         .children(headroom.chain(icon).chain([label]))
         .without_interaction(None)
+}
+
+fn forced_disabled_text(contrast: DisplayContrast) -> Option<Color> {
+    match contrast {
+        DisplayContrast::Forced(colors) => colors.disabled_text,
+        _ => None,
+    }
 }
 
 fn valid_items<M>(options: TabBarOptions<'_>, items: &[(&TabItem<'_, M>, bool)]) -> bool {

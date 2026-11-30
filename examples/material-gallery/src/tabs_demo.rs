@@ -1,7 +1,7 @@
 use surface::{Align, Length, Node, Role, Style};
 use surface_app::{
-    AnimationFrame, AnimationUpdate, FrameInput, Queue, ScrollTarget, VerticalDrag,
-    VerticalDragSession, View,
+    AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, Queue, ScrollTarget,
+    VerticalDrag, VerticalDragSession, View,
 };
 use surface_material::{
     shape::LayoutDirection, BadgeContent, BadgedTabItem, ButtonKind, ChoiceState,
@@ -381,7 +381,12 @@ impl TabsDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use TabsDemoEvent::*;
         let event = Message::TabsDemo;
         let toggle = |id, label, selected, message| {
@@ -443,9 +448,9 @@ impl TabsDemo {
         )
         .accessibility_scroll_pages()
         .children([
-            self.tabs(theme, 0),
+            self.tabs(theme, 0, contrast),
             self.panel(theme, 0),
-            self.tabs(theme, 1),
+            self.tabs(theme, 1, contrast),
             self.panel(theme, 1),
         ]);
         View::new(
@@ -466,7 +471,7 @@ impl TabsDemo {
         .children([theme.heading("tabs-demo-title", "頁籤"), controls, content])
     }
 
-    fn tabs(&self, theme: &Theme, list: usize) -> View<Message> {
+    fn tabs(&self, theme: &Theme, list: usize, contrast: DisplayContrast) -> View<Message> {
         let options = self.options(list);
         let motion = &self.motions[list];
         let on_input = move |input| Message::TabsDemo(TabsDemoEvent::Input { list, input });
@@ -486,9 +491,17 @@ impl TabsDemo {
             }
         });
         if self.badged {
-            theme.tab_bar_with_badges(options, items, motion, on_input)
+            theme.tab_bar_with_badges_and_display_contrast(
+                options, items, motion, on_input, contrast,
+            )
         } else {
-            theme.tab_bar(options, items.map(|entry| entry.item), motion, on_input)
+            theme.tab_bar_with_display_contrast(
+                options,
+                items.map(|entry| entry.item),
+                motion,
+                on_input,
+                contrast,
+            )
         }
         .expect("the Gallery uses unique tab and panel IDs")
     }
