@@ -1,0 +1,18 @@
+[package]
+name = "surface-material"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+surface.workspace = true
+surface-app.workspace = true
+unicode-segmentation.workspace = true
+material-colors = { version = "=0.4.2", default-features = false, features = ["libm"] }
+
+[dev-dependencies]
+surface-wgpu.workspace = true
+
+[lints]
+workspace = true

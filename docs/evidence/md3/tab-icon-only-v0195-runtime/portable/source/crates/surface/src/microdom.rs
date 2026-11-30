@@ -1,0 +1,1740 @@
+//! An indexed semantic tree. No browser DOM objects or renderer handles live here.
+use crate::{
+    AdjustableValue, BoxShadow, Color, Corners, Direction, Rect, Style, TextAlignment, TextScaling,
+};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct NodeId(u32);
+impl NodeId {
+    pub fn index(self) -> usize {
+        self.0 as usize
+    }
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Role {
+    #[default]
+    Group,
+    Window,
+    Heading,
+    Text,
+    Button,
+    Checkbox,
+    TextInput,
+    Navigation,
+    Radio,
+    RadioGroup,
+    Switch,
+    Slider,
+    Tab,
+    TabList,
+    Menu,
+    MenuItem,
+    Dialog,
+    Progress,
+    Status,
+    Separator,
+    Tooltip,
+    List,
+    ListItem,
+}
+
+/// An accessibility role for a grid or one of its parts. The node's base
+/// [`Role`] still determines input and focus behavior.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GridRole {
+    Grid,
+    Row,
+    ColumnHeader,
+    GridCell,
+}
+
+impl GridRole {
+    fn applies_to(self, role: Role) -> bool {
+        role == Role::Group || (self == Self::GridCell && role == Role::Button)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RangeValue {
+    pub min: f64,
+    pub max: f64,
+    pub value: f64,
+    pub step: f64,
+}
+impl RangeValue {
+    pub fn is_valid(self) -> bool {
+        [self.min, self.max, self.value, self.step]
+            .into_iter()
+            .all(f64::is_finite)
+            && self.min < self.max
+            && (self.max - self.min).is_finite()
+            && self.step > 0.
+            && self.value >= self.min
+            && self.value <= self.max
+    }
+    pub fn snap(self, value: f64) -> f64 {
+        let value = value.clamp(self.min, self.max);
+        let steps = (value - self.min) / self.step;
+        if steps.is_finite() {
+            (self.min + steps.round() * self.step).clamp(self.min, self.max)
+        } else {
+            value
+        }
+    }
+}
+/// Physical edge to clear when positioning an absolute decoration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OverlayHorizontalEdge {
+    Left,
+    Right,
+}
+
+/// Bounds used to keep an absolute decoration clear of the top and one edge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OverlayBoundary {
+    /// Use the inherited clip, including the viewport.
+    Clip,
+    /// Use the visible owner on each axis where the overlay fits. Otherwise,
+    /// fall back to the inherited clip for that axis.
+    Owner,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct AbsoluteOverlayFit {
+    pub(crate) owner_id: String,
+    pub(crate) edge: OverlayHorizontalEdge,
+    pub(crate) boundary: OverlayBoundary,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct PressRipple {
+    pub(crate) after: Option<String>,
+    pub(crate) target: Option<String>,
+    pub(crate) presented: Option<PresentedPressRipple>,
+    requires_activation: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct PresentedPressRipple {
+    pub(crate) center: (f32, f32),
+    pub(crate) progress: f32,
+    pub(crate) opacity: f32,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct PresentedPlaceholder {
+    content: Arc<(String, Color)>,
+    ink: Color,
+    use_horizontal_offset: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Node {
+    #[serde(default, skip_serializing_if = "no_box_shadows")]
+    box_shadows: [BoxShadow; 2],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    interaction_box_shadows: Option<Box<InteractionBoxShadows>>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    interaction_box_shadows_from_parent: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    interaction_corners: Option<Box<[Option<Corners>; 3]>>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    interaction_corners_from_parent: bool,
+    #[serde(skip)]
+    animate_interaction_corners: bool,
+    #[serde(skip)]
+    interaction_corner_spring: Option<[f32; 2]>,
+    #[serde(skip)]
+    pub(crate) press_ripple: Option<Arc<PressRipple>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) fill_contour: Option<crate::FillContour>,
+    #[serde(skip)]
+    pub(crate) raster: Option<crate::RasterImage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    current_page: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    grid_role: Option<GridRole>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    web_listbox: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    web_multiselect_listbox: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    grid_multiselectable: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    current_date: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    described_by_text: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    additional_description_text_targets: Vec<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    assertive_live_status: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    alert_dialog: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    dialog_heading: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tab_controls: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tab_panel_label: Option<(String, String)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    expanded: Option<bool>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    disclosure: bool,
+    #[serde(skip)]
+    horizontal_slide: f32,
+    #[serde(skip)]
+    measured_group: Option<crate::layout::MeasuredGroup>,
+    #[serde(skip)]
+    absolute_overlay_fit: Option<AbsoluteOverlayFit>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    shrink_to_fit_width: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    shrink_to_fit_height: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    reverse_row: bool,
+    #[serde(default, skip_serializing_if = "TextScaling::is_default")]
+    text_scaling: TextScaling,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    text_alignment: Option<TextAlignment>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    focus_color: Option<Color>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    focus_outline_width: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    state_layer_alphas: Option<[u8; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    press_state_layer_ink: Option<Color>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    focus_outline_from_parent: bool,
+    pub(crate) stable_id: Option<String>,
+    pub(crate) role: Role,
+    pub(crate) name: String,
+    pub(crate) text: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    text_input_caret_color: Option<Color>,
+    #[serde(skip)]
+    presented_text_input_placeholder: Option<PresentedPlaceholder>,
+    #[serde(skip)]
+    pub(crate) presented_text_paint_bounds: Option<Rect>,
+    #[serde(skip)]
+    pub(crate) presented_text_input_horizontal_inset: f32,
+    #[serde(skip)]
+    pub(crate) presented_text_input_horizontal_bounds: Option<(f32, f32)>,
+    #[serde(skip)]
+    pub(crate) presented_text_input_viewport: Option<Rect>,
+    #[serde(skip)]
+    pub(crate) presented_text_input_top_inset: f32,
+    #[serde(skip)]
+    pub(crate) presented_text_input_alignment: Option<TextAlignment>,
+    pub(crate) disabled: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    invalid: bool,
+    pub(crate) checked: Option<bool>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    menu_radio: bool,
+    #[serde(default)]
+    selected: Option<bool>,
+    #[serde(default)]
+    mixed: bool,
+    #[serde(default)]
+    range: Option<RangeValue>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    slider_value_text: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    slider_vertical: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    adjustable: Option<Box<AdjustableValue>>,
+    #[serde(skip)]
+    web_adjustable_value_description: bool,
+    #[serde(default)]
+    tab_index: Option<i32>,
+    pub(crate) style: Style,
+    parent: Option<NodeId>,
+    first_child: Option<NodeId>,
+    last_child: Option<NodeId>,
+    next_sibling: Option<NodeId>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct InteractionBoxShadows {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    hovered: Option<[BoxShadow; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pressed: Option<[BoxShadow; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    focused: Option<[BoxShadow; 2]>,
+}
+
+fn no_box_shadows(layers: &[BoxShadow; 2]) -> bool {
+    *layers == [BoxShadow::NONE; 2]
+}
+
+impl Node {
+    pub fn new(role: Role, name: impl Into<String>) -> Self {
+        Self {
+            stable_id: None,
+            box_shadows: [BoxShadow::NONE; 2],
+            interaction_box_shadows: None,
+            interaction_box_shadows_from_parent: false,
+            interaction_corners: None,
+            interaction_corners_from_parent: false,
+            animate_interaction_corners: false,
+            interaction_corner_spring: None,
+            press_ripple: None,
+            fill_contour: None,
+            raster: None,
+            current_page: None,
+            grid_role: None,
+            web_listbox: false,
+            web_multiselect_listbox: false,
+            grid_multiselectable: false,
+            current_date: false,
+            described_by_text: None,
+            additional_description_text_targets: Vec::new(),
+            assertive_live_status: false,
+            alert_dialog: false,
+            dialog_heading: None,
+            tab_controls: None,
+            tab_panel_label: None,
+            expanded: None,
+            disclosure: false,
+            horizontal_slide: 0.,
+            measured_group: None,
+            absolute_overlay_fit: None,
+            shrink_to_fit_width: false,
+            shrink_to_fit_height: false,
+            reverse_row: false,
+            text_scaling: TextScaling::default(),
+            text_alignment: None,
+            focus_color: None,
+            focus_outline_width: None,
+            state_layer_alphas: None,
+            press_state_layer_ink: None,
+            focus_outline_from_parent: false,
+            role,
+            name: name.into(),
+            text: None,
+            text_input_caret_color: None,
+            presented_text_input_placeholder: None,
+            presented_text_paint_bounds: None,
+            presented_text_input_horizontal_inset: 0.,
+            presented_text_input_horizontal_bounds: None,
+            presented_text_input_viewport: None,
+            presented_text_input_top_inset: 0.,
+            presented_text_input_alignment: None,
+            disabled: false,
+            invalid: false,
+            checked: None,
+            menu_radio: false,
+            selected: None,
+            mixed: false,
+            range: None,
+            slider_value_text: None,
+            slider_vertical: false,
+            adjustable: None,
+            web_adjustable_value_description: false,
+            tab_index: None,
+            style: Style::default(),
+            parent: None,
+            first_child: None,
+            last_child: None,
+            next_sibling: None,
+        }
+    }
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.stable_id = Some(id.into());
+        self
+    }
+    /// Set two drop shadows in back-to-front order. Shadows affect paint only.
+    pub fn box_shadows(mut self, layers: [BoxShadow; 2]) -> Self {
+        self.box_shadows = layers;
+        self
+    }
+    /// Return the authored drop shadows in paint order.
+    pub fn box_shadow_layers(&self) -> [BoxShadow; 2] {
+        self.box_shadows
+    }
+    /// Set two paint-only shadow layers for each interaction state. Pressed
+    /// wins over hovered, then focused. A missing override uses the base
+    /// shadows, as does a disabled node. Pass two [`BoxShadow::NONE`] layers
+    /// to remove the shadow in a state.
+    pub fn interaction_box_shadows(
+        mut self,
+        hovered: Option<[BoxShadow; 2]>,
+        pressed: Option<[BoxShadow; 2]>,
+        focused: Option<[BoxShadow; 2]>,
+    ) -> Self {
+        self.interaction_box_shadows =
+            (hovered.is_some() || pressed.is_some() || focused.is_some()).then(|| {
+                Box::new(InteractionBoxShadows {
+                    hovered,
+                    pressed,
+                    focused,
+                })
+            });
+        self
+    }
+
+    /// Choose this node's interaction shadows from its direct parent's
+    /// pointer and focus state. The shadow still uses this node's outline.
+    pub fn interaction_box_shadows_from_parent(mut self) -> Self {
+        self.interaction_box_shadows_from_parent = true;
+        self
+    }
+
+    pub(crate) fn presented_box_shadow_layers(
+        &self,
+        id: NodeId,
+        focused: Option<NodeId>,
+        interaction: crate::InteractionState,
+    ) -> [BoxShadow; 2] {
+        let Some(layers) = self
+            .interaction_box_shadows
+            .as_deref()
+            .filter(|_| !self.disabled)
+        else {
+            return self.box_shadows;
+        };
+        let id = match (self.interaction_box_shadows_from_parent, self.parent()) {
+            (true, Some(parent)) => parent,
+            _ => id,
+        };
+        let active = if interaction.pressed == Some(id) {
+            layers.pressed
+        } else if interaction.hovered == Some(id) {
+            layers.hovered
+        } else if focused == Some(id) {
+            layers.focused
+        } else {
+            None
+        };
+        active.unwrap_or(self.box_shadows)
+    }
+    /// Replace the painted corners of this node while it is hovered, pressed,
+    /// or focused. Press wins over focus, then hover. A disabled node or state
+    /// without valid override radii uses the style's corners. This changes
+    /// paint immediately and keeps the same layout and hit area.
+    pub fn interaction_corners(
+        mut self,
+        hovered: Option<Corners>,
+        pressed: Option<Corners>,
+        focused: Option<Corners>,
+    ) -> Self {
+        let overrides = [hovered, pressed, focused].map(|radii| radii.filter(Corners::is_valid));
+        self.interaction_corners = overrides
+            .iter()
+            .any(Option::is_some)
+            .then(|| Box::new(overrides));
+        self
+    }
+
+    /// Use the direct parent's interaction state to choose this node's
+    /// painted corners. The child keeps its own outline and layout.
+    pub fn interaction_corners_from_parent(mut self) -> Self {
+        self.interaction_corners_from_parent = true;
+        self
+    }
+
+    /// Let the runtime animate changes between the interaction corners and
+    /// the style's resting corners using the style's transition.
+    ///
+    /// This affects paint only. It needs a stable node ID and a runtime frame
+    /// clock. Direct paint compilation and serialized snapshots keep the
+    /// immediate interaction behavior.
+    pub fn animate_interaction_corners(mut self) -> Self {
+        self.animate_interaction_corners = true;
+        self.interaction_corner_spring = None;
+        self
+    }
+
+    /// Animate this node's painted corners with a spring of unit mass.
+    /// Use positive stiffness and a damping ratio in `(0, 1]`. A stable
+    /// node ID and a runtime clock are required, as with timed motion.
+    pub fn animate_interaction_corners_with_spring(
+        mut self,
+        stiffness: f32,
+        damping_ratio: f32,
+    ) -> Self {
+        if stiffness.is_finite() && stiffness > 0. && damping_ratio > 0. && damping_ratio <= 1. {
+            self.animate_interaction_corners = true;
+            self.interaction_corner_spring = Some([stiffness, damping_ratio]);
+        }
+        self
+    }
+
+    #[doc(hidden)]
+    pub fn interaction_corner_spring(&self) -> Option<[f32; 2]> {
+        self.interaction_corner_spring
+    }
+
+    /// Enable bounded feedback for an accepted pointer press on this node.
+    ///
+    /// The extended renderer clips the ripple to the node's current outline.
+    /// Set `after` to the stable ID of a passive raster descendant to draw
+    /// the wave and focus outline above its image. Layout, input and snapshots
+    /// keep their original form.
+    pub fn press_ripple(mut self, after: Option<String>) -> Self {
+        self.press_ripple = Some(Arc::new(PressRipple {
+            after,
+            target: None,
+            presented: None,
+            requires_activation: true,
+        }));
+        self
+    }
+
+    /// Enable a bounded pointer ripple on an enabled, focusable node.
+    /// The node can give press feedback without an activation binding.
+    /// This adds no accessibility action or keyboard activation.
+    pub fn press_ripple_on_focusable(mut self) -> Self {
+        self.press_ripple = Some(Arc::new(PressRipple {
+            after: None,
+            target: None,
+            presented: None,
+            requires_activation: false,
+        }));
+        self
+    }
+
+    /// Paint an accepted pointer ripple on a named, passive direct Group
+    /// child. Its outline, clipping, and press ink define the wave. The
+    /// owner still supplies the hit area, focus and activation binding.
+    pub fn press_ripple_to(mut self, target: impl Into<String>) -> Self {
+        self.press_ripple = Some(Arc::new(PressRipple {
+            after: None,
+            target: Some(target.into()),
+            presented: None,
+            requires_activation: true,
+        }));
+        self
+    }
+
+    #[doc(hidden)]
+    pub fn press_ripple_target_name(&self) -> Option<&str> {
+        self.press_ripple.as_ref()?.target.as_deref()
+    }
+
+    #[doc(hidden)]
+    pub fn allows_unbound_press_ripple(&self) -> bool {
+        self.press_ripple
+            .as_ref()
+            .is_some_and(|ripple| !ripple.requires_activation)
+    }
+
+    /// Whether this live node requests pointer ripple feedback.
+    pub fn has_press_ripple(&self) -> bool {
+        self.press_ripple.is_some()
+    }
+
+    /// Return the effective corner target for an opted-in runtime track.
+    #[doc(hidden)]
+    pub fn animated_interaction_corner_target(
+        &self,
+        id: NodeId,
+        focus: Option<NodeId>,
+        interaction: crate::InteractionState,
+    ) -> Option<Corners> {
+        (self.animate_interaction_corners && self.stable_id().is_some()).then(|| {
+            self.presented_interaction_corners(id, focus, interaction)
+                .unwrap_or_else(|| self.style.corner_radii())
+        })
+    }
+    pub(crate) fn presented_interaction_corners(
+        &self,
+        id: NodeId,
+        focus: Option<NodeId>,
+        interaction: crate::InteractionState,
+    ) -> Option<Corners> {
+        let &[hovered, pressed, focused] = self
+            .interaction_corners
+            .as_deref()
+            .filter(|_| !self.disabled)?;
+        let id = match (self.interaction_corners_from_parent, self.parent()) {
+            (true, Some(parent)) => parent,
+            _ => id,
+        };
+        let active = if interaction.pressed == Some(id) {
+            pressed
+        } else if focus == Some(id) {
+            focused
+        } else if interaction.hovered == Some(id) {
+            hovered
+        } else {
+            None
+        };
+        active.filter(Corners::is_valid)
+    }
+    pub fn text(mut self, text: impl Into<String>) -> Self {
+        self.text = Some(text.into());
+        self
+    }
+
+    /// Align each visual line of static text inside its existing paint bounds.
+    /// This affects extended paint only. Text inputs keep their own alignment.
+    pub fn text_alignment(mut self, alignment: TextAlignment) -> Self {
+        if self.role != Role::TextInput {
+            self.text_alignment = Some(alignment);
+        }
+        self
+    }
+
+    pub(crate) fn read_only_text_alignment(&self) -> Option<TextAlignment> {
+        self.text_alignment.filter(|_| self.role != Role::TextInput)
+    }
+
+    pub(crate) fn text_input_placeholder(&self) -> Option<(&str, Color, bool)> {
+        self.presented_text_input_placeholder
+            .as_ref()
+            .filter(|_| self.text_value().is_none_or(str::is_empty))
+            .map(|hint| {
+                (
+                    hint.content.0.as_str(),
+                    hint.ink,
+                    hint.use_horizontal_offset,
+                )
+            })
+    }
+
+    /// Set the editable caret's color independently of text and IME ink.
+    /// With no override, or when forced text colors are supplied for paint,
+    /// the caret uses the displayed foreground.
+    pub fn text_input_caret_color(mut self, color: Color) -> Self {
+        if self.role == Role::TextInput {
+            self.text_input_caret_color = Some(color);
+        }
+        self
+    }
+
+    pub(crate) fn resolved_text_input_caret_color(&self) -> Color {
+        self.text_input_caret_color.unwrap_or(self.style.foreground)
+    }
+    /// Draw one closed fill relative to the node's origin after its paths.
+    /// The ancestor clip applies. The fill adds no layout or input area and
+    /// does not create a semantic child.
+    pub fn fill_contour(mut self, contour: crate::FillContour) -> Self {
+        self.fill_contour = Some(contour);
+        self
+    }
+
+    /// Paint image pixels across this node with a centered aspect crop.
+    /// Size the node through its style. The image adds no layout or semantic
+    /// child. The extended renderer draws it with the node's corners and
+    /// ancestor clip. Serialized DOM snapshots omit the live image resource.
+    pub fn raster_image(mut self, image: crate::RasterImage) -> Self {
+        self.raster = Some(image);
+        self
+    }
+    /// Paint this node's focus outline while its immediate parent is focused.
+    /// The parent's own outline can be hidden with a transparent focus color.
+    /// This marker does not give the visual node keyboard or platform focus.
+    pub fn focus_outline_from_parent(mut self) -> Self {
+        self.focus_outline_from_parent = true;
+        self
+    }
+    /// Whether this node outlines its parent while the parent has focus.
+    pub fn outlines_parent_focus(&self) -> bool {
+        self.focus_outline_from_parent
+    }
+    pub(crate) fn paints_focus_outline(&self, id: NodeId, focused: Option<NodeId>) -> bool {
+        focused.is_some_and(|focus| {
+            focus == id || (self.outlines_parent_focus() && self.parent() == Some(focus))
+        })
+    }
+    /// Lay out a row from right to left. Its children keep their logical
+    /// source order for accessibility and focus navigation.
+    pub fn reverse_row(mut self) -> Self {
+        self.reverse_row = true;
+        self
+    }
+    pub fn is_row_reversed(&self) -> bool {
+        self.reverse_row && self.style.direction == Direction::Row
+    }
+    /// Offset the computed subtree horizontally by a fraction of this node's
+    /// measured width. Positive values move it right. Sibling positions and
+    /// measured sizes stay the same. Paint and input use the moved geometry.
+    pub fn slide_horizontally(mut self, fraction: f32) -> Self {
+        if fraction.is_finite() {
+            self.horizontal_slide = fraction.clamp(-1., 1.);
+        }
+        self
+    }
+    pub(crate) fn horizontal_slide(&self) -> f32 {
+        self.horizontal_slide
+    }
+    /// Measure this node as a single item and place its direct flow children.
+    ///
+    /// Each child receives a rectangle relative to this group. Children must
+    /// be leaves unless the layout opts in to placing measured children.
+    /// The callback is runtime-only and is not serialized.
+    pub fn measured_group(mut self, layout: impl crate::MeasuredGroupLayout + 'static) -> Self {
+        self.measured_group = Some(crate::layout::MeasuredGroup(Arc::new(layout)));
+        self
+    }
+    pub(crate) fn measured_group_layout(&self) -> Option<&dyn crate::MeasuredGroupLayout> {
+        self.measured_group.as_ref().map(|group| group.0.as_ref())
+    }
+    /// Move an absolute decoration clear of the top and a physical edge.
+    ///
+    /// Measure the node first, then translate the subtree without resizing
+    /// it or increasing its parent's scroll extent. An oversized decoration
+    /// can still clip at its opposite edges. Keep decorative children passive.
+    ///
+    /// The named owner must be an ancestor or a preceding sibling of this
+    /// node or one of its ancestors in the same viewport layer. Hide the
+    /// decoration when the owner's bounds are outside the inherited clip.
+    /// This setting applies only to absolute positioning and stays off wire.
+    pub fn fit_absolute_overlay(
+        mut self,
+        owner_id: impl Into<String>,
+        edge: OverlayHorizontalEdge,
+        boundary: OverlayBoundary,
+    ) -> Self {
+        self.absolute_overlay_fit = Some(AbsoluteOverlayFit {
+            owner_id: owner_id.into(),
+            edge,
+            boundary,
+        });
+        self
+    }
+    pub(crate) fn absolute_overlay_fit(&self) -> Option<&AbsoluteOverlayFit> {
+        self.absolute_overlay_fit
+            .as_ref()
+            .filter(|_| self.style.position == crate::Position::Absolute)
+    }
+    /// Let this child give up width in a flex row when space runs out.
+    /// A column keeps its usual height behavior. A child with space
+    /// available keeps its natural width or its specified width.
+    pub fn shrink_to_fit_width(mut self) -> Self {
+        self.shrink_to_fit_width = true;
+        self
+    }
+    pub fn can_shrink_width(&self) -> bool {
+        self.shrink_to_fit_width
+    }
+    /// Let this child give up height in a flex column when space runs out.
+    /// Its children keep their own layout rules.
+    pub fn shrink_to_fit_height(mut self) -> Self {
+        self.shrink_to_fit_height = true;
+        self
+    }
+    pub fn can_shrink_height(&self) -> bool {
+        self.shrink_to_fit_height
+    }
+    pub fn text_scaling(mut self, scaling: TextScaling) -> Self {
+        self.text_scaling = scaling;
+        self
+    }
+    pub fn text_scaling_mode(&self) -> TextScaling {
+        self.text_scaling
+    }
+    /// Set the focus outline color without changing the node's text color.
+    /// When omitted, the outline uses the foreground color.
+    /// A transparent focus color hides the outline.
+    pub fn focus_color(mut self, color: Color) -> Self {
+        self.focus_color = Some(color);
+        self
+    }
+    pub(crate) fn focus_outline_color(&self) -> Option<Color> {
+        match self.focus_color {
+            Some(color) => (color.3 > 0).then_some(color),
+            None => Some(self.style.foreground),
+        }
+    }
+    /// Paint an inside focus stroke of this width along the node's shape.
+    /// The width must be finite and positive. Other values restore the default.
+    pub fn focus_outline_width(mut self, width: f32) -> Self {
+        self.focus_outline_width = valid_outline_width(width).then_some(width);
+        self
+    }
+    pub(crate) fn resolved_focus_outline_width(&self) -> Option<f32> {
+        self.focus_outline_width
+            .filter(|&width| valid_outline_width(width))
+    }
+    /// Set the state layer opacity on the 0–255 scale. This does not change
+    /// the focus outline.
+    pub fn state_layer_alphas(mut self, hover: u8, focus: u8, press: u8) -> Self {
+        self.state_layer_alphas = Some([hover, focus, press]);
+        self
+    }
+    /// Set the color used for pressed state feedback and its pointer ripple.
+    /// Hover and keyboard focus keep the ordinary state-layer color.
+    pub fn press_state_layer_ink(mut self, color: Color) -> Self {
+        self.press_state_layer_ink = Some(color);
+        self
+    }
+
+    pub(crate) fn resolved_press_state_layer_ink(&self) -> Color {
+        self.press_state_layer_ink.unwrap_or(self.style.state_layer)
+    }
+
+    pub(crate) fn resolved_state_layer_alphas(&self) -> [u8; 3] {
+        self.state_layer_alphas.unwrap_or([20, 0, 31])
+    }
+    /// Mark whether this navigation destination represents the current page.
+    pub fn current_page(mut self, value: bool) -> Self {
+        self.current_page = Some(value);
+        self
+    }
+    /// The current-page state if the destination declares it.
+    /// `None` means the destination does not declare this state.
+    pub fn is_current_page(&self) -> Option<bool> {
+        self.current_page
+    }
+    /// Give a group a grid role, or give a button the grid cell role. Use the
+    /// button for a cell that can receive focus and activate.
+    pub fn grid_role(mut self, role: GridRole) -> Self {
+        self.grid_role = role.applies_to(self.role).then_some(role);
+        self
+    }
+    pub fn accessibility_grid_role(&self) -> Option<GridRole> {
+        self.grid_role.filter(|role| role.applies_to(self.role))
+    }
+    /// Expose a RadioGroup as a listbox or a Radio as an option on Web.
+    /// A Radio's checked value supplies the option's selected state.
+    /// The base role still controls keyboard and native accessibility.
+    pub fn web_listbox_semantics(mut self) -> Self {
+        self.web_listbox = matches!(self.role, Role::RadioGroup | Role::Radio);
+        self
+    }
+    pub fn uses_web_listbox_semantics(&self) -> bool {
+        self.web_listbox && matches!(self.role, Role::RadioGroup | Role::Radio)
+    }
+    /// Expose a Group as a multi-select listbox or a Checkbox as an option
+    /// on Web. Set this on the listbox and on each option. Use checked values
+    /// to express binary option selection.
+    /// The base role and mixed state still apply to native accessibility.
+    pub fn web_multiselect_listbox_semantics(mut self) -> Self {
+        self.web_multiselect_listbox = matches!(self.role, Role::Group | Role::Checkbox);
+        self
+    }
+    pub fn uses_web_multiselect_listbox_semantics(&self) -> bool {
+        self.web_multiselect_listbox && matches!(self.role, Role::Group | Role::Checkbox)
+    }
+    /// Report that this grid can have multiple selected cells. Set selection
+    /// on each cell separately. This property only applies to [`GridRole::Grid`].
+    pub fn grid_multiselectable(mut self, value: bool) -> Self {
+        self.grid_multiselectable = value;
+        self
+    }
+    pub fn is_grid_multiselectable(&self) -> bool {
+        self.grid_multiselectable && self.accessibility_grid_role() == Some(GridRole::Grid)
+    }
+    /// Mark a grid cell as today's date, independently of selection and focus.
+    pub fn current_date(mut self, value: bool) -> Self {
+        self.current_date = value;
+        self
+    }
+    pub fn is_current_date(&self) -> bool {
+        self.current_date && self.accessibility_grid_role() == Some(GridRole::GridCell)
+    }
+    /// Describe this node with a visible, nonfocusable text node in its scope.
+    /// Supply the stable ID of that node.
+    pub fn described_by_text(mut self, target: impl Into<String>) -> Self {
+        self.described_by_text = Some(target.into());
+        self
+    }
+    pub fn description_text_target(&self) -> Option<&str> {
+        self.described_by_text.as_deref()
+    }
+    /// Add stable IDs of passive text nodes that describe this node in order.
+    /// Hosts resolve these references before the existing single description.
+    pub fn described_by_texts<I, T>(mut self, targets: I) -> Self
+    where
+        I: IntoIterator<Item = T>,
+        T: Into<String>,
+    {
+        self.additional_description_text_targets
+            .extend(targets.into_iter().map(Into::into));
+        self
+    }
+
+    pub fn additional_description_text_targets(&self) -> &[String] {
+        &self.additional_description_text_targets
+    }
+    /// Request assertive announcements for a passive status in its current
+    /// accessibility scope. Give the status a stable ID and visible bounds
+    /// even when its text is empty. Use this for urgent updates.
+    pub fn assertive_live_status(mut self) -> Self {
+        self.assertive_live_status = self.role == Role::Status;
+        self
+    }
+    pub fn is_assertive_live_status(&self) -> bool {
+        self.assertive_live_status && self.role == Role::Status
+    }
+    /// Ask accessibility hosts to expose this dialog as an alert while it is
+    /// modal. The base role, keyboard behavior, and dismissal policy stay
+    /// with the caller.
+    pub fn alert_dialog(mut self) -> Self {
+        self.alert_dialog = self.role == Role::Dialog;
+        self
+    }
+    pub fn is_alert_dialog(&self) -> bool {
+        self.alert_dialog && self.role == Role::Dialog
+    }
+    /// Label a dialog with a visible descendant heading's stable ID. The
+    /// authored name remains the fallback if the heading cannot be resolved.
+    pub fn dialog_labelled_by_heading(mut self, target: impl Into<String>) -> Self {
+        self.dialog_heading = (self.role == Role::Dialog).then(|| target.into());
+        self
+    }
+    pub fn dialog_heading_target(&self) -> Option<&str> {
+        self.dialog_heading
+            .as_deref()
+            .filter(|_| self.role == Role::Dialog)
+    }
+    /// Declare the stable ID of the panel controlled by this Tab.
+    ///
+    /// An active panel reciprocates with [Self::tab_panel_labelled_by].
+    /// Keep inactive panel content unmounted. A host may publish a hidden
+    /// reference target for an explicitly unselected Tab.
+    pub fn tab_controls(mut self, panel_id: impl Into<String>) -> Self {
+        self.tab_controls = (self.role == Role::Tab).then(|| panel_id.into());
+        self
+    }
+
+    pub fn tab_controls_target(&self) -> Option<&str> {
+        self.tab_controls
+            .as_deref()
+            .filter(|_| self.role == Role::Tab)
+    }
+
+    /// Opt this Group into tab panel semantics. The named TabList is a
+    /// direct sibling. Its selected Tab must declare this panel's ID.
+    /// Use [Self::tab_index] when plain panel content needs a Tab stop.
+    pub fn tab_panel_labelled_by(
+        mut self,
+        tablist_id: impl Into<String>,
+        tab_id: impl Into<String>,
+    ) -> Self {
+        self.tab_panel_label =
+            (self.role == Role::Group).then(|| (tablist_id.into(), tab_id.into()));
+        self
+    }
+
+    /// The authored (TabList, Tab) stable IDs. The accessibility frame
+    /// validates the relationship against the current scope and view.
+    pub fn tab_panel_label_target(&self) -> Option<(&str, &str)> {
+        self.tab_panel_label
+            .as_ref()
+            .filter(|_| self.role == Role::Group)
+            .map(|(tablist, tab)| (tablist.as_str(), tab.as_str()))
+    }
+
+    /// Set the open or closed state of a button that controls a disclosure.
+    pub fn disclosure_expanded(mut self, value: bool) -> Self {
+        self.expanded = (self.role == Role::Button).then_some(value);
+        self.disclosure = self.expanded.is_some();
+        self
+    }
+    /// Mark this button as a menu trigger and report whether its menu is open.
+    pub fn menu_expanded(mut self, value: bool) -> Self {
+        self.expanded = (self.role == Role::Button).then_some(value);
+        self.disclosure = false;
+        self
+    }
+    /// Mark a menu item as the trigger for its child menu.
+    pub fn submenu_expanded(mut self, value: bool) -> Self {
+        if self.role == Role::MenuItem {
+            self.expanded = Some(value);
+            self.disclosure = false;
+        }
+        self
+    }
+    /// The authored expansion state of a button or submenu item.
+    pub fn expanded_state(&self) -> Option<bool> {
+        if matches!(self.role, Role::Button | Role::MenuItem) {
+            self.expanded
+        } else {
+            None
+        }
+    }
+    /// Whether this button or menu item opens a menu.
+    pub fn has_menu_popup(&self) -> bool {
+        !self.disclosure && self.expanded_state().is_some()
+    }
+    pub fn styled(mut self, style: Style) -> Self {
+        self.style = style;
+        self
+    }
+    pub fn disabled(mut self, value: bool) -> Self {
+        self.disabled = value;
+        self
+    }
+
+    /// Report input validation to assistive technology.
+    pub fn invalid(mut self, value: bool) -> Self {
+        self.invalid = value;
+        self
+    }
+    pub fn checked(mut self, value: bool) -> Self {
+        self.checked = Some(value);
+        self
+    }
+    /// Expose a menu item as a radio choice with an explicit checked state.
+    ///
+    /// The item keeps its menu keyboard and activation behavior. Callers
+    /// manage which item is checked. Other roles ignore this builder.
+    pub fn menu_radio_checked(mut self, value: bool) -> Self {
+        if self.role == Role::MenuItem {
+            self.menu_radio = true;
+            self.checked = Some(value);
+        }
+        self
+    }
+
+    /// The checked state of a menu item authored as a radio choice.
+    pub fn menu_radio_checked_state(&self) -> Option<bool> {
+        if self.role == Role::MenuItem && self.menu_radio {
+            self.checked
+        } else {
+            None
+        }
+    }
+
+    pub fn selected(mut self, value: bool) -> Self {
+        self.selected = Some(value);
+        self
+    }
+    pub fn mixed(mut self, value: bool) -> Self {
+        self.mixed = value;
+        self
+    }
+    pub fn range(mut self, value: RangeValue) -> Self {
+        self.range = Some(value);
+        self
+    }
+    /// Supply a human-readable current value for a Slider. The numeric
+    /// range still supplies the value used by input and accessibility.
+    pub fn with_slider_value_text(mut self, text: impl Into<String>) -> Self {
+        let text = text.into();
+        self.slider_value_text = (!text.trim().is_empty()).then_some(text);
+        self
+    }
+    pub fn slider_value_text(&self) -> Option<&str> {
+        self.slider_value_text
+            .as_deref()
+            .filter(|text| self.role == Role::Slider && !text.trim().is_empty())
+    }
+    /// Set the orientation exposed for a slider. The owner must also
+    /// provide vertical layout and input behavior.
+    pub fn with_slider_vertical(mut self, vertical: bool) -> Self {
+        self.slider_vertical = vertical && self.role == Role::Slider;
+        self
+    }
+    pub fn is_vertical_slider(&self) -> bool {
+        self.role == Role::Slider && self.slider_vertical
+    }
+    /// Expose this named Group as an adjustable control in accessibility
+    /// adapters. Slider geometry, pointer hit testing and legacy ranges are
+    /// unchanged. Grid roles keep priority over this opt-in.
+    pub fn adjustable(mut self, value: AdjustableValue) -> Self {
+        self.adjustable = Some(Box::new(value));
+        self
+    }
+    pub fn accessibility_adjustable(&self) -> Option<&AdjustableValue> {
+        self.adjustable.as_deref().filter(|value| {
+            self.role == Role::Group && self.accessibility_grid_role().is_none() && value.is_valid()
+        })
+    }
+    /// Include the adjustable control's current human-readable value in its
+    /// Web description. Use this when the numeric value is only an ordinal.
+    /// Browsers can omit the authored value text from their accessibility tree.
+    pub fn web_adjustable_value_description(mut self) -> Self {
+        self.web_adjustable_value_description = true;
+        self
+    }
+    pub fn web_adjustable_description_text(&self) -> Option<&str> {
+        if !self.web_adjustable_value_description {
+            return None;
+        }
+        let value = self.accessibility_adjustable()?;
+        value.value?;
+        value
+            .value_text
+            .as_deref()
+            .filter(|text| !text.trim().is_empty())
+    }
+    pub fn tab_index(mut self, value: i32) -> Self {
+        self.tab_index = Some(value);
+        self
+    }
+    pub fn is_selected(&self) -> Option<bool> {
+        self.selected
+    }
+    pub fn is_mixed(&self) -> bool {
+        self.mixed
+    }
+    pub fn range_value(&self) -> Option<RangeValue> {
+        self.range
+    }
+    pub fn is_tab_stop(&self) -> bool {
+        self.is_focusable() && self.tab_index.is_none_or(|v| v >= 0)
+    }
+    pub fn stable_id(&self) -> Option<&str> {
+        self.stable_id.as_deref()
+    }
+    pub fn role(&self) -> Role {
+        self.role
+    }
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+    pub fn text_value(&self) -> Option<&str> {
+        self.text.as_deref()
+    }
+    pub fn style(&self) -> &Style {
+        &self.style
+    }
+    pub fn is_disabled(&self) -> bool {
+        self.disabled
+    }
+    pub fn is_invalid(&self) -> bool {
+        self.invalid
+    }
+    pub fn is_checked(&self) -> Option<bool> {
+        self.checked
+    }
+    pub fn parent(&self) -> Option<NodeId> {
+        self.parent
+    }
+    pub fn is_focusable(&self) -> bool {
+        !self.disabled
+            && (self.tab_index.is_some()
+                || self.accessibility_adjustable().is_some()
+                || matches!(
+                    self.role,
+                    Role::Button
+                        | Role::Checkbox
+                        | Role::TextInput
+                        | Role::Radio
+                        | Role::Switch
+                        | Role::Slider
+                        | Role::Tab
+                        | Role::MenuItem
+                ))
+    }
+}
+
+fn valid_outline_width(width: f32) -> bool {
+    width.is_finite() && width > 0.
+}
+
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+pub enum DomError {
+    #[error("duplicate stable ID: {0}")]
+    DuplicateId(String),
+    #[error("invalid node index: {0}")]
+    InvalidNode(usize),
+    #[error("MicroDOM exceeds the u32 node limit")]
+    Capacity,
+    #[error("unsupported MicroDOM snapshot version: {0}")]
+    UnsupportedVersion(u32),
+    #[error("MicroDOM snapshot has no nodes")]
+    EmptySnapshot,
+    #[error("invalid MicroDOM tree links at node {0}")]
+    InvalidTree(usize),
+}
+#[derive(Clone, Debug)]
+pub struct MicroDom {
+    nodes: Vec<Node>,
+    ids: BTreeMap<String, NodeId>,
+    semantics: BTreeMap<(Role, String), Vec<NodeId>>,
+}
+impl MicroDom {
+    pub fn new(root: Node) -> Self {
+        let mut dom = Self {
+            nodes: Vec::new(),
+            ids: BTreeMap::new(),
+            semantics: BTreeMap::new(),
+        };
+        dom.insert(root).expect("a root cannot have duplicate IDs");
+        dom
+    }
+    pub fn root(&self) -> NodeId {
+        NodeId(0)
+    }
+    fn insert(&mut self, mut node: Node) -> Result<NodeId, DomError> {
+        if let Some(id) = &node.stable_id {
+            if self.ids.contains_key(id) {
+                return Err(DomError::DuplicateId(id.clone()));
+            }
+        }
+        let id = NodeId(u32::try_from(self.nodes.len()).map_err(|_| DomError::Capacity)?);
+        // Node values may be copied from a different tree. Never copy its links.
+        node.parent = None;
+        node.first_child = None;
+        node.last_child = None;
+        node.next_sibling = None;
+        if let Some(stable_id) = &node.stable_id {
+            self.ids.insert(stable_id.clone(), id);
+        }
+        self.semantics
+            .entry((node.role, node.name.clone()))
+            .or_default()
+            .push(id);
+        self.nodes.push(node);
+        Ok(id)
+    }
+    pub fn append(&mut self, parent: NodeId, node: Node) -> Result<NodeId, DomError> {
+        let last = self.get(parent)?.last_child;
+        let id = self.insert(node)?;
+        self.nodes[id.index()].parent = Some(parent);
+        if let Some(last) = last {
+            self.nodes[last.index()].next_sibling = Some(id);
+        } else {
+            self.nodes[parent.index()].first_child = Some(id);
+        }
+        self.nodes[parent.index()].last_child = Some(id);
+        Ok(id)
+    }
+    pub fn get(&self, id: NodeId) -> Result<&Node, DomError> {
+        self.nodes
+            .get(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))
+    }
+    pub fn by_id(&self, id: &str) -> Option<NodeId> {
+        self.ids.get(id).copied()
+    }
+    pub fn by_role_name(&self, role: Role, name: &str) -> &[NodeId] {
+        self.semantics
+            .get(&(role, name.to_owned()))
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+    pub fn iter(&self) -> impl Iterator<Item = (NodeId, &Node)> {
+        self.nodes
+            .iter()
+            .enumerate()
+            .map(|(i, node)| (NodeId(i as u32), node))
+    }
+    pub fn len(&self) -> usize {
+        self.nodes.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.nodes.is_empty()
+    }
+    pub fn children(&self, parent: NodeId) -> impl Iterator<Item = NodeId> + '_ {
+        let first = self.nodes.get(parent.index()).and_then(|n| n.first_child);
+        std::iter::successors(first, |id| self.nodes[id.index()].next_sibling)
+    }
+    pub fn set_style(&mut self, id: NodeId, style: Style) -> Result<(), DomError> {
+        let n = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        n.style = style;
+        Ok(())
+    }
+
+    /// Apply one valid presented outline to the display copy before paint.
+    /// Ignore invalid radii. The semantic DOM keeps the authored style and
+    /// interaction targets.
+    #[doc(hidden)]
+    pub fn set_presented_interaction_corners(
+        &mut self,
+        id: NodeId,
+        corners: Corners,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        if corners.is_valid() {
+            node.style.corners = Some(corners);
+            node.interaction_corners = None;
+        }
+        Ok(())
+    }
+
+    /// Resolve the live paint node for the owner's requested ripple.
+    #[doc(hidden)]
+    pub fn press_ripple_paint_target(&self, owner: NodeId) -> Option<NodeId> {
+        let ripple = self.get(owner).ok()?.press_ripple.as_deref()?;
+        let Some(target) = ripple.target.as_deref() else {
+            return Some(owner);
+        };
+        let target = self.by_id(target)?;
+        let node = self.get(target).ok()?;
+        (node.parent() == Some(owner)
+            && node.role() == Role::Group
+            && !node.is_focusable()
+            && !node.is_disabled())
+        .then_some(target)
+    }
+
+    /// Set the active ripple on a display copy for the extended renderer.
+    /// The center is in logical pixels relative to the resolved paint node.
+    /// Finite progress and opacity clamp to 0–1. Zero opacity still replaces
+    /// the held press fill. An invalid sample clears the copy's wave.
+    #[doc(hidden)]
+    pub fn set_presented_press_ripple(
+        &mut self,
+        id: NodeId,
+        center_local: (f32, f32),
+        progress: f32,
+        opacity: f32,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        if let Some(ripple) = &mut node.press_ripple {
+            let presented = [center_local.0, center_local.1, progress, opacity]
+                .into_iter()
+                .all(f32::is_finite)
+                .then(|| PresentedPressRipple {
+                    center: center_local,
+                    progress: progress.clamp(0., 1.),
+                    opacity: opacity.clamp(0., 1.),
+                });
+            Arc::make_mut(ripple).presented = presented;
+        }
+        Ok(())
+    }
+
+    /// Set a node-local contour on the display copy. This does not affect layout.
+    #[doc(hidden)]
+    pub fn set_presented_fill_contour(
+        &mut self,
+        id: NodeId,
+        contour: crate::FillContour,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        node.fill_contour = Some(contour);
+        Ok(())
+    }
+
+    /// Supply the placeholder run on the display copy after layout. The
+    /// text value, semantic tree, and wire snapshot remain unchanged.
+    #[doc(hidden)]
+    pub fn set_presented_text_input_placeholder(
+        &mut self,
+        id: NodeId,
+        placeholder: Arc<(String, Color)>,
+    ) -> Result<(), DomError> {
+        let ink = placeholder.1;
+        self.set_presented_placeholder(id, placeholder, ink, false)
+    }
+
+    /// Set the sampled ink without cloning or changing the authored hint.
+    /// Use the explicit horizontal offset computed for the hint in this frame.
+    #[doc(hidden)]
+    pub fn set_presented_text_input_placeholder_ink(
+        &mut self,
+        id: NodeId,
+        placeholder: Arc<(String, Color)>,
+        ink: Color,
+    ) -> Result<(), DomError> {
+        self.set_presented_placeholder(id, placeholder, ink, true)
+    }
+
+    fn set_presented_placeholder(
+        &mut self,
+        id: NodeId,
+        content: Arc<(String, Color)>,
+        ink: Color,
+        use_horizontal_offset: bool,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        if node.role() == Role::TextInput && !content.0.is_empty() {
+            node.presented_text_input_placeholder = Some(PresentedPlaceholder {
+                content,
+                ink,
+                use_horizontal_offset,
+            });
+        }
+        Ok(())
+    }
+
+    /// Suppress placeholder paint on the display copy for this frame.
+    #[doc(hidden)]
+    pub fn clear_presented_text_input_placeholder(&mut self, id: NodeId) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        node.presented_text_input_placeholder = None;
+        Ok(())
+    }
+
+    /// Place a passive text run in a different display rectangle for this frame.
+    /// Its authored bounds and clipping are retained for input and layout.
+    #[doc(hidden)]
+    pub fn set_presented_text_paint_bounds(
+        &mut self,
+        id: NodeId,
+        bounds: Rect,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        if node.role() == Role::Text
+            && [
+                bounds.x,
+                bounds.y,
+                bounds.x + bounds.width,
+                bounds.y + bounds.height,
+            ]
+            .into_iter()
+            .all(f32::is_finite)
+            && bounds.width > 0.
+            && bounds.height > 0.
+        {
+            node.presented_text_paint_bounds = Some(bounds);
+        }
+        Ok(())
+    }
+
+    /// Inset only the painted text box on the display copy after layout.
+    #[doc(hidden)]
+    pub fn set_presented_text_input_horizontal_inset(
+        &mut self,
+        id: NodeId,
+        inset: f32,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        if node.role() == Role::TextInput {
+            node.presented_text_input_horizontal_inset = inset;
+        }
+        Ok(())
+    }
+
+    /// Set a local text offset and width after layout. Only the display copy
+    /// uses these horizontal bounds.
+    #[doc(hidden)]
+    pub fn set_presented_text_input_horizontal_bounds(
+        &mut self,
+        id: NodeId,
+        offset: f32,
+        width: f32,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        if node.role() == Role::TextInput
+            && offset.is_finite()
+            && width.is_finite()
+            && offset >= 0.
+            && width > 0.
+        {
+            node.presented_text_input_horizontal_bounds = Some((offset, width));
+        }
+        Ok(())
+    }
+
+    /// Set the editor text viewport relative to the padded editor box.
+    #[doc(hidden)]
+    pub fn set_presented_text_input_viewport(
+        &mut self,
+        id: NodeId,
+        viewport: Rect,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        if node.role() == Role::TextInput
+            && [viewport.x, viewport.y, viewport.width, viewport.height]
+                .into_iter()
+                .all(|value| value.is_finite() && value >= 0.)
+            && viewport.width > 0.
+            && viewport.height > 0.
+        {
+            node.presented_text_input_viewport = Some(viewport);
+        }
+        Ok(())
+    }
+
+    /// Inset the top of the painted editor box on the display copy.
+    #[doc(hidden)]
+    pub fn set_presented_text_input_top_inset(
+        &mut self,
+        id: NodeId,
+        inset: f32,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        if node.role() == Role::TextInput && inset.is_finite() {
+            node.presented_text_input_top_inset = inset.max(0.);
+        }
+        Ok(())
+    }
+
+    /// Align the visual lines of a wrapped, styled editor on the display copy.
+    /// Use the same alignment for its text layout and selection geometry.
+    #[doc(hidden)]
+    pub fn set_presented_text_input_alignment(
+        &mut self,
+        id: NodeId,
+        alignment: Option<TextAlignment>,
+    ) -> Result<(), DomError> {
+        let node = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        if node.role() == Role::TextInput {
+            node.presented_text_input_alignment = alignment;
+        }
+        Ok(())
+    }
+
+    pub fn set_text(&mut self, id: NodeId, text: impl Into<String>) -> Result<(), DomError> {
+        let n = self
+            .nodes
+            .get_mut(id.index())
+            .ok_or(DomError::InvalidNode(id.index()))?;
+        n.text = Some(text.into());
+        Ok(())
+    }
+    pub fn snapshot_version(&self) -> u32 {
+        Self::version_for_nodes(&self.nodes)
+    }
+    fn version_for_nodes(nodes: &[Node]) -> u32 {
+        if nodes.iter().any(|node| node.fill_contour.is_some()) {
+            // This is the fill contour version used by the extended scene format.
+            4
+        } else {
+            1
+        }
+    }
+    pub fn snapshot(&self) -> DomSnapshot {
+        DomSnapshot {
+            version: self.snapshot_version(),
+            nodes: self.nodes.clone(),
+        }
+    }
+    pub fn from_snapshot(snapshot: DomSnapshot) -> Result<MicroDom, DomError> {
+        if snapshot.version != Self::version_for_nodes(&snapshot.nodes) {
+            return Err(DomError::UnsupportedVersion(snapshot.version));
+        }
+        let nodes = snapshot.nodes;
+        if nodes.is_empty() {
+            return Err(DomError::EmptySnapshot);
+        }
+        let len = nodes.len();
+        u32::try_from(len).map_err(|_| DomError::Capacity)?;
+        for node in &nodes {
+            for link in [
+                node.parent,
+                node.first_child,
+                node.last_child,
+                node.next_sibling,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                if link.index() >= len {
+                    return Err(DomError::InvalidNode(link.index()));
+                }
+            }
+        }
+        let mut ids = BTreeMap::new();
+        let mut semantics: BTreeMap<(Role, String), Vec<NodeId>> = BTreeMap::new();
+        for (i, node) in nodes.iter().enumerate() {
+            let id = NodeId(i as u32);
+            if let Some(stable_id) = &node.stable_id {
+                if ids.contains_key(stable_id) {
+                    return Err(DomError::DuplicateId(stable_id.clone()));
+                }
+                ids.insert(stable_id.clone(), id);
+            }
+            semantics
+                .entry((node.role, node.name.clone()))
+                .or_default()
+                .push(id);
+        }
+        if nodes[0].parent.is_some() {
+            return Err(DomError::InvalidTree(0));
+        }
+        let mut visited = vec![false; len];
+        visited[0] = true;
+        for p in 0..len {
+            let mut last_seen = None;
+            let mut cur = nodes[p].first_child;
+            while let Some(c) = cur {
+                let ci = c.index();
+                if nodes[ci].parent != Some(NodeId(p as u32)) || visited[ci] {
+                    return Err(DomError::InvalidTree(ci));
+                }
+                visited[ci] = true;
+                last_seen = Some(c);
+                cur = nodes[ci].next_sibling;
+            }
+            if last_seen != nodes[p].last_child {
+                return Err(DomError::InvalidTree(p));
+            }
+        }
+        if let Some(i) = visited.iter().position(|seen| !seen) {
+            return Err(DomError::InvalidTree(i));
+        }
+        Ok(MicroDom {
+            nodes,
+            ids,
+            semantics,
+        })
+    }
+    /// Viewport layers paint after flow content, in z-index order.
+    pub fn paint_order(&self) -> Vec<NodeId> {
+        fn visit(dom: &MicroDom, id: NodeId, out: &mut Vec<NodeId>) {
+            out.push(id);
+            let mut children: Vec<_> = dom
+                .children(id)
+                .filter(|id| {
+                    dom.get(*id).expect("valid node").style().position != crate::Position::Fixed
+                })
+                .collect();
+            children.sort_by_key(|id| dom.get(*id).expect("valid node").style().z_index);
+            for id in children {
+                visit(dom, id, out);
+            }
+        }
+        let mut out = Vec::with_capacity(self.len());
+        visit(self, self.root(), &mut out);
+        let mut layers: Vec<_> = self
+            .iter()
+            .filter(|(id, n)| *id != self.root() && n.style().position == crate::Position::Fixed)
+            .map(|(id, _)| id)
+            .collect();
+        layers.sort_by_key(|id| self.get(*id).expect("valid node").style().z_index);
+        for id in layers {
+            visit(self, id, &mut out);
+        }
+        out
+    }
+
+    /// Rearrange this DOM's paint order around explicit modal layers. Supply
+    /// `(backdrop, panel)` pairs from back to front. A backdrop, if present,
+    /// must be the panel's immediate parent. Invalid or reused endpoints are
+    /// ignored.
+    ///
+    /// All background nodes keep their relative order and paint first. Each
+    /// layer paints its backdrop, panel subtree, then the fixed descendants
+    /// of its panel in their existing order. A nested layer is painted
+    /// separately. Other children of a backdrop do not belong to its layer.
+    pub fn apply_modal_layers(
+        &self,
+        paint_order: &mut Vec<NodeId>,
+        layers: &[(Option<NodeId>, NodeId)],
+    ) {
+        self.apply_modal_layers_with_panel_ranges(paint_order, layers, |_, _| {});
+    }
+
+    /// Reorder the layers and report each valid panel's slice in the
+    /// resulting paint order. Its backdrop and separate layers are outside
+    /// the slice. A valid panel includes its flow and fixed descendants.
+    #[doc(hidden)]
+    pub fn apply_modal_layers_with_panel_ranges(
+        &self,
+        paint_order: &mut Vec<NodeId>,
+        layers: &[(Option<NodeId>, NodeId)],
+        mut panel_range: impl FnMut(NodeId, std::ops::Range<usize>),
+    ) {
+        if layers.is_empty() {
+            return;
+        }
+
+        #[derive(Clone, Copy)]
+        enum PaintPass {
+            Backdrop(usize),
+            Panel(usize),
+            Flow(usize),
+            Fixed(usize),
+        }
+        #[derive(Default)]
+        struct Layer {
+            backdrop: Option<NodeId>,
+            panel: Option<NodeId>,
+            flow: Vec<NodeId>,
+            fixed: Vec<NodeId>,
+        }
+
+        let mut passes = vec![None; self.len()];
+        let mut ordered = Vec::with_capacity(layers.len());
+        for &(backdrop, panel) in layers {
+            let Ok(node) = self.get(panel) else { continue };
+            if passes[panel.index()].is_some()
+                || backdrop
+                    .is_some_and(|id| node.parent() != Some(id) || passes[id.index()].is_some())
+            {
+                continue;
+            }
+            let index = ordered.len();
+            passes[panel.index()] = Some(PaintPass::Panel(index));
+            if let Some(backdrop) = backdrop {
+                passes[backdrop.index()] = Some(PaintPass::Backdrop(index));
+            }
+            ordered.push(Layer::default());
+        }
+        if ordered.is_empty() {
+            return;
+        }
+
+        fn assign(
+            dom: &MicroDom,
+            id: NodeId,
+            inherited: Option<PaintPass>,
+            passes: &mut [Option<PaintPass>],
+        ) {
+            let explicit = passes[id.index()];
+            let effective = match (explicit, inherited) {
+                (Some(PaintPass::Panel(index)), _) => Some(PaintPass::Flow(index)),
+                (_, Some(PaintPass::Flow(index)))
+                    if dom.get(id).expect("valid node").style().position
+                        == crate::Position::Fixed =>
+                {
+                    Some(PaintPass::Fixed(index))
+                }
+                (_, inherited) => inherited,
+            };
+            passes[id.index()] = explicit.or(effective);
+            for child in dom.children(id) {
+                assign(dom, child, effective, passes);
+            }
+        }
+        assign(self, self.root(), None, &mut passes);
+
+        paint_order.retain(|&id| {
+            let Some(pass) = passes[id.index()] else {
+                return true;
+            };
+            match pass {
+                PaintPass::Backdrop(index) => ordered[index].backdrop = Some(id),
+                PaintPass::Panel(index) => ordered[index].panel = Some(id),
+                PaintPass::Flow(index) => ordered[index].flow.push(id),
+                PaintPass::Fixed(index) => ordered[index].fixed.push(id),
+            }
+            false
+        });
+        for layer in ordered {
+            paint_order.extend(layer.backdrop);
+            let start = paint_order.len();
+            paint_order.extend(layer.panel);
+            paint_order.extend(layer.flow);
+            paint_order.extend(layer.fixed);
+            if let Some(panel) = layer.panel {
+                panel_range(panel, start..paint_order.len());
+            }
+        }
+    }
+}
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct DomSnapshot {
+    pub version: u32,
+    pub nodes: Vec<Node>,
+}

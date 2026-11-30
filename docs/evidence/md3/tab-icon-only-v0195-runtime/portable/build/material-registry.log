@@ -1,0 +1,9 @@
+   Compiling surface-e2e v0.1.95 (/private/tmp/surface-md3-recovery/q95-source/e2e)
+    Finished `test` profile [unoptimized] target(s) in 28.64s
+     Running unittests src/main.rs (/tmp/cargo-target/surface-q95-source/build/debug/deps/surface_e2e-3f6b3a4c5c978013)
+
+running 1 test
+test material::tests::text_field_label_motion_steps_are_required_by_the_material_case ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+

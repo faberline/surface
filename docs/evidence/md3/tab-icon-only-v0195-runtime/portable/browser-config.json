@@ -1,0 +1,15 @@
+{
+  "build_files": 5,
+  "build_manifest": "/private/tmp/surface-md3-recovery/q95-actual-r1-build/stock.sha256",
+  "build_root": "/private/tmp/surface-md3-recovery/q95-actual-r1-build",
+  "build_sha256": "1a06d1b126171582c46231316e4a43dddea33831445fb5abb665dbfa7ad646c5",
+  "runner": "/private/tmp/surface-md3-recovery/q95-actual-r1-build/stock/debug/surface-e2e",
+  "runner_sha256": "a560c746fedbf1f6cc63be91b94b1e7bd8feea78ec25407d0d96f1c0672cd0d4",
+  "source": "/private/tmp/surface-md3-recovery/q95-source",
+  "source_commit": "54ba3014c7d43030665f4b5f11ccc0e9a225bf96",
+  "source_files": 730,
+  "source_manifest": "/private/tmp/surface-md3-recovery/q95-actual-source.sha256",
+  "source_sha256": "ac2c1c723f321985dd8b8e065a8d4122658a7643dfad9aa7adb18b7677f05d33",
+  "source_tree": "0e147d08a8524d49f88f89df0582ad1bb283a46b",
+  "web_root": "/private/tmp/surface-md3-recovery/q95-actual-r1-build/stock/web/release"
+}

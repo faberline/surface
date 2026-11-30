@@ -1,0 +1,49 @@
+[package]
+name = "surface-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+devtools = ["surface-app/bridge", "surface-app/devtools", "dep:jet-bridge-protocol", "dep:serde_json", "dep:getrandom", "dep:js-sys", "dep:surface-devtools-protocol", "dep:base64", "dep:png"]
+macos-accessibility = ["dep:accesskit", "dep:accesskit_winit"]
+
+[dependencies]
+surface.workspace = true
+surface-app.workspace = true
+surface-wgpu.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+thiserror.workspace = true
+jet-bridge-protocol = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+
+[lints]
+workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+pollster.workspace = true
+arboard = { version = "3.6", default-features = false }
+base64 = { version = "0.22", optional = true }
+getrandom = { version = "0.3", optional = true }
+png = { version = "0.18", optional = true }
+surface-devtools-protocol = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+accesskit = { version = "0.25.2", optional = true }
+accesskit_winit = { version = "=0.34.2", path = "../../third-party/accesskit-winit", default-features = false, features = ["rwh_06"], optional = true }
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSApplication", "NSDragging", "NSMenu", "NSMenuItem", "NSPasteboard", "NSResponder", "NSView", "NSWindow", "NSWorkspace", "objc2-quartz-core"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSAppleEventDescriptor", "NSAppleEventManager", "NSGeometry", "NSNotification", "NSOperation", "NSPathUtilities", "NSString", "NSURL", "block2"] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "CAMetalLayer", "CATransaction", "objc2-core-foundation"] }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2-av-foundation = { version = "0.3.2", default-features = false, features = ["std", "AVPlayer", "AVPlayerLayer", "objc2-quartz-core"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.129"
+wasm-bindgen-futures = "0.4"
+js-sys = { version = "0.3", optional = true }
+web-sys = { version = "0.3", features = ["Window", "Document", "HtmlElement", "HtmlCanvasElement", "Element", "HtmlTextAreaElement", "CssStyleDeclaration", "DomRect", "Event", "EventTarget", "AddEventListenerOptions", "PointerEvent", "CompositionEvent", "KeyboardEvent", "InputEvent", "FocusEvent", "Node", "NodeList", "Performance", "MediaQueryList", "MediaQueryListEvent", "console"] }

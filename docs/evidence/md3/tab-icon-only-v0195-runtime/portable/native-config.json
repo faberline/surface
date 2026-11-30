@@ -1,0 +1,8 @@
+{
+  "source": "/tmp/surface-md3-recovery/q95-source",
+  "source_commit": "54ba3014c7d43030665f4b5f11ccc0e9a225bf96",
+  "source_tree": "0e147d08a8524d49f88f89df0582ad1bb283a46b",
+  "source_files": 730,
+  "binary_manifest": "/tmp/surface-md3-recovery/q95-actual-r1-build/native/SHA256SUMS",
+  "binary_sha256": "11b457288a89a436b7d355130bf7233a64e297e78227a6be0f1e2f8f752e3696"
+}
