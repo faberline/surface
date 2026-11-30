@@ -20,6 +20,8 @@ mod macos_accessibility;
 #[cfg(target_os = "macos")]
 mod macos_file_open;
 #[cfg(target_os = "macos")]
+mod macos_key_layout;
+#[cfg(target_os = "macos")]
 mod macos_layer;
 #[cfg(target_os = "macos")]
 mod macos_menu;

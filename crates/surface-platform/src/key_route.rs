@@ -24,14 +24,24 @@ pub(crate) fn route_key<A: Application>(
     press: Option<KeyPress>,
     composing: bool,
     shortcuts: bool,
+    alternate_shortcut: impl FnOnce() -> Option<KeyPress>,
 ) -> KeyStep {
-    let Some(press) = press.filter(|_| !composing) else {
+    if composing {
         return KeyStep::Pass;
-    };
-    let result = match runtime.key(&press) {
-        Ok(false) if shortcuts => runtime.shortcut(&press),
-        other => other,
-    };
+    }
+    let handled = press.as_ref().map_or(Ok(false), |press| runtime.key(press));
+    let result = handled.and_then(|handled| {
+        if handled || !shortcuts {
+            return Ok(handled);
+        }
+        if press
+            .as_ref()
+            .map_or(Ok(false), |press| runtime.shortcut(press))?
+        {
+            return Ok(true);
+        }
+        alternate_shortcut().map_or(Ok(false), |press| runtime.shortcut(&press))
+    });
     match result {
         Ok(true) => KeyStep::Consumed,
         Ok(false) => KeyStep::Pass,
@@ -210,13 +220,25 @@ pub(crate) fn native_key<A: Application>(
     text: Option<&str>,
     mods: Modifiers,
     repeat: bool,
+    shortcut_character: impl FnOnce() -> Option<Key>,
 ) -> NativeStep {
     let input = runtime.input_snapshot();
     if input.as_ref().is_some_and(|i| i.composing) {
         return NativeStep::Ignore;
     }
     let press = from_winit(key).map(|k| KeyPress::new(k, mods).with_repeat(repeat));
-    match route_key(runtime, press, false, NATIVE_SHORTCUTS) {
+    let alternate_shortcut = || {
+        // Keep the logical key for focused controls and text. An input method
+        // can replace a shortcut's Latin character or leave it unidentified.
+        let needs_translation = matches!(key, WinitKey::Unidentified(_))
+            || matches!(key, WinitKey::Character(text) if !text.is_ascii());
+        if needs_translation && (mods.control || mods.meta) && !mods.alt {
+            shortcut_character().map(|key| KeyPress::new(key, mods).with_repeat(repeat))
+        } else {
+            None
+        }
+    };
+    match route_key(runtime, press, false, NATIVE_SHORTCUTS, alternate_shortcut) {
         KeyStep::Consumed => return NativeStep::Consumed,
         KeyStep::Fail(error) => return NativeStep::Fail(error),
         KeyStep::Pass => {}
@@ -255,7 +277,7 @@ pub(crate) fn web_key<A: Application>(
     }
     let press = from_dom(key).map(|k| KeyPress::new(k, mods).with_repeat(repeat));
     let ime = dom_composing(is_composing, key_code, bridge_composing);
-    match route_key(runtime, press, ime, false) {
+    match route_key(runtime, press, ime, false, || None) {
         KeyStep::Consumed => {
             return WebStep {
                 prevent_default: true,
@@ -455,7 +477,7 @@ mod tests {
         text: Option<&str>,
         mods: Modifiers,
     ) -> String {
-        let step = native_key(rt, key, text, mods, false);
+        let step = native_key(rt, key, text, mods, false, || None);
         let shown = format!("{step:?}");
         match step {
             NativeStep::Field(FieldAction::Dispatch(event)) => {
@@ -584,7 +606,13 @@ mod tests {
         let mut rt = runtime(true, true);
         assert!(!rt.input_snapshot().unwrap().composing);
         assert_eq!(
-            route_key(&mut rt, Some(KeyPress::new(Key::Enter, NONE)), true, true),
+            route_key(
+                &mut rt,
+                Some(KeyPress::new(Key::Enter, NONE)),
+                true,
+                true,
+                || None
+            ),
             KeyStep::Pass
         );
         assert_eq!(rt.app().calls.get(), 0);
@@ -593,7 +621,10 @@ mod tests {
     #[test]
     fn an_unmapped_key_skips_the_handler() {
         let mut rt = runtime(true, true);
-        assert_eq!(route_key(&mut rt, None, false, true), KeyStep::Pass);
+        assert_eq!(
+            route_key(&mut rt, None, false, true, || None),
+            KeyStep::Pass
+        );
         assert_eq!(rt.app().calls.get(), 0);
     }
 
@@ -858,7 +889,10 @@ mod tests {
             let k = Key::Character("k".into());
             vec![
                 surface_app::Shortcut::new(k.clone(), CMD, SMsg::Palette),
+                surface_app::Shortcut::new(k.clone(), CTRL, SMsg::Palette),
                 surface_app::Shortcut::new(k, NONE, SMsg::PlainK),
+                surface_app::Shortcut::new(Key::Character("ㄋ".into()), CMD, SMsg::Handled),
+                surface_app::Shortcut::new(Key::Character("a".into()), CMD, SMsg::Handled),
             ]
         }
         fn view(&self) -> View<SMsg> {
@@ -867,7 +901,8 @@ mod tests {
                     View::new(Node::new(Role::TextInput, "F").id("f")).on_input(|_| SMsg::PlainK);
                 if self.handler {
                     field.on_key(|p| {
-                        (p.modifiers.meta && !p.modifiers.shift).then_some(SMsg::Handled)
+                        (p.modifiers == CMD && matches!(&p.key, Key::Character(k) if k == "k"))
+                            .then_some(SMsg::Handled)
                     })
                 } else {
                     field
@@ -878,7 +913,12 @@ mod tests {
         }
     }
     const CMD: Modifiers = Modifiers { meta: true, ..NONE };
+    const CTRL: Modifiers = Modifiers {
+        control: true,
+        ..NONE
+    };
     const K: WinitKey = WinitKey::Character(winit::keyboard::SmolStr::new_inline("k"));
+    const ZHUYIN_K: WinitKey = WinitKey::Character(winit::keyboard::SmolStr::new_inline("ㄜ"));
     fn sruntime(field: bool, focus: bool) -> Runtime<SApp> {
         let mut rt = Runtime::new(SApp {
             log: Vec::new(),
@@ -901,7 +941,7 @@ mod tests {
         })
         .unwrap();
         rt.activate("f").unwrap();
-        let step = native_key(&mut rt, &K, Some("k"), CMD, false);
+        let step = native_key(&mut rt, &K, Some("k"), CMD, false, || None);
         assert!(matches!(step, NativeStep::Consumed), "{step:?}");
         assert_eq!(rt.app().log, [SMsg::Handled]);
     }
@@ -910,7 +950,7 @@ mod tests {
     fn native_cmd_k_is_consumed_on_a_button_a_field_and_nothing() {
         for (field, focus) in [(false, true), (true, true), (false, false)] {
             let mut rt = sruntime(field, focus);
-            let step = native_key(&mut rt, &K, Some("k"), CMD, false);
+            let step = native_key(&mut rt, &K, Some("k"), CMD, false, || None);
             assert!(matches!(step, NativeStep::Consumed), "{field} {focus}");
             assert_eq!(rt.app().log, [SMsg::Palette]);
         }
@@ -919,7 +959,7 @@ mod tests {
     #[test]
     fn native_plain_k_in_a_field_types_and_sends_no_shortcut() {
         let mut rt = sruntime(true, true);
-        let step = native_key(&mut rt, &K, Some("k"), NONE, false);
+        let step = native_key(&mut rt, &K, Some("k"), NONE, false, || None);
         assert!(
             matches!(step, NativeStep::Field(FieldAction::Dispatch(Event::Text(ref t))) if t == "k"),
             "{step:?}"
@@ -931,7 +971,7 @@ mod tests {
     fn native_cmd_shift_k_does_not_match_cmd_k() {
         let mut rt = sruntime(false, false);
         let mods = Modifiers { shift: true, ..CMD };
-        let step = native_key(&mut rt, &K, Some("K"), mods, false);
+        let step = native_key(&mut rt, &K, Some("K"), mods, false, || None);
         assert!(matches!(step, NativeStep::Field(_)), "{step:?}");
         assert!(rt.app().log.is_empty());
     }
@@ -944,7 +984,9 @@ mod tests {
             selection: None,
         }))
         .unwrap();
-        let step = native_key(&mut rt, &K, Some("k"), CMD, false);
+        let step = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), CMD, false, || {
+            panic!("composition owns the key")
+        });
         assert!(matches!(step, NativeStep::Ignore), "{step:?}");
         assert!(rt.app().log.is_empty());
     }
@@ -952,8 +994,72 @@ mod tests {
     #[test]
     fn native_repeat_is_consumed_without_a_message() {
         let mut rt = sruntime(false, false);
-        let step = native_key(&mut rt, &K, Some("k"), CMD, true);
+        let step = native_key(&mut rt, &K, Some("k"), CMD, true, || None);
         assert!(matches!(step, NativeStep::Consumed), "{step:?}");
+        assert!(rt.app().log.is_empty());
+    }
+
+    #[test]
+    fn non_latin_command_and_control_try_the_layout_only_for_shortcuts() {
+        for mods in [CMD, CTRL] {
+            let mut rt = Runtime::new(SApp {
+                log: Vec::new(),
+                field: true,
+                handler: true,
+            })
+            .unwrap();
+            rt.activate("f").unwrap();
+            let step = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), mods, false, || {
+                Some(Key::Character("k".into()))
+            });
+            assert!(matches!(step, NativeStep::Consumed), "{step:?}");
+            assert_eq!(rt.app().log, [SMsg::Palette]);
+        }
+    }
+
+    #[test]
+    fn matching_logical_shortcut_wins_before_the_layout_lookup() {
+        let mut rt = sruntime(false, false);
+        let logical = WinitKey::Character("ㄋ".into());
+        let step = native_key(&mut rt, &logical, Some("ㄋ"), CMD, false, || {
+            panic!("the logical key already matches")
+        });
+        assert!(matches!(step, NativeStep::Consumed), "{step:?}");
+        assert_eq!(rt.app().log, [SMsg::Handled]);
+    }
+
+    #[test]
+    fn alternate_shortcuts_keep_exact_modifiers_repeat_and_editor_guards() {
+        let mut rt = sruntime(true, true);
+        let owned = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), CMD, false, || {
+            Some(Key::Character("a".into()))
+        });
+        assert!(matches!(owned, NativeStep::Field(_)), "{owned:?}");
+        let shifted = Modifiers { shift: true, ..CMD };
+        let wrong_shift = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), shifted, false, || {
+            Some(Key::Character("K".into()))
+        });
+        assert!(
+            matches!(wrong_shift, NativeStep::Field(_)),
+            "{wrong_shift:?}"
+        );
+        let repeat = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), CMD, true, || {
+            Some(Key::Character("k".into()))
+        });
+        assert!(matches!(repeat, NativeStep::Consumed), "{repeat:?}");
+        assert!(rt.app().log.is_empty());
+    }
+
+    #[test]
+    fn unmodified_non_latin_text_reaches_the_editor_without_a_layout_lookup() {
+        let mut rt = sruntime(true, true);
+        let step = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), NONE, false, || {
+            panic!("ordinary input uses the logical key")
+        });
+        assert!(
+            matches!(step, NativeStep::Field(FieldAction::Dispatch(Event::Text(ref t))) if t == "ㄜ"),
+            "{step:?}"
+        );
         assert!(rt.app().log.is_empty());
     }
 
