@@ -1,0 +1,9 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "checks": 35408,
+  "chrome_samples": 5036,
+  "headless_and_window_checks": "passed",
+  "material_steps": 419,
+  "original_receipt_sha256": "d0a16d807aba1d36e270c843aa3eab1d43ee7ec272bf2c4d23bf101f9b2ab626",
+  "original_runner_log_sha256": "e9a350dfed4b3c1bf091387546ea235f3076c9b6e326130783ff752e1e215b62"
+}

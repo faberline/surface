@@ -1,0 +1,1238 @@
+{
+  "artifact_listing": {
+    "artifacts": [
+      {
+        "archive_download_url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15410156186/zip",
+        "created_at": "2026-11-30T18:34:47Z",
+        "digest": "sha256:c84a8968a3a39c9bf125dff5f1d1219c1ab5d33f0a9a260578280d9e2bf6af12",
+        "expired": false,
+        "expires_at": "2027-02-28T17:28:34Z",
+        "id": 15410156186,
+        "name": "surface-e2e-artifacts",
+        "node_id": "MDg6QXJ0aWZhY3QxNTQxMDE1NjE4Ng==",
+        "size_in_bytes": 88133490,
+        "updated_at": "2026-11-30T18:34:47Z",
+        "url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15410156186",
+        "workflow_run": {
+          "head_branch": "codex/md3-snackbar-keyboard-v0198",
+          "head_repository_id": 1444489189,
+          "head_sha": "c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+          "id": 46473728229,
+          "repository_id": 1444489189
+        }
+      }
+    ],
+    "total_count": 1
+  },
+  "candidate": {
+    "author": {
+      "date": "2026-11-30T17:28:05Z",
+      "email": "chris.cheng.c4@gmail.com",
+      "name": "chrischeng-c4"
+    },
+    "committer": {
+      "date": "2026-11-30T17:28:05Z",
+      "email": "chris.cheng.c4@gmail.com",
+      "name": "chrischeng-c4"
+    },
+    "html_url": "https://github.com/faberline/surface/commit/c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+    "message": "docs(material): link verified Snackbar keyboard evidence",
+    "node_id": "C_kwDOVhkn5doAKGMzNjNkY2JkNjA2OTk5ODRkZDhlZjY5NTJlY2IwZjU2MWMwMzMwZDk",
+    "parents": [
+      {
+        "html_url": "https://github.com/faberline/surface/commit/363959af00b80b168d9af00d22d2596380038906",
+        "sha": "363959af00b80b168d9af00d22d2596380038906",
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/363959af00b80b168d9af00d22d2596380038906"
+      }
+    ],
+    "sha": "c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+    "tree": {
+      "sha": "c79a21dd04e560b2150947e5b14e2b5e87fbea05",
+      "url": "https://api.github.com/repos/faberline/surface/git/trees/c79a21dd04e560b2150947e5b14e2b5e87fbea05"
+    },
+    "url": "https://api.github.com/repos/faberline/surface/git/commits/c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+    "verification": {
+      "payload": null,
+      "reason": "unsigned",
+      "signature": null,
+      "verified": false,
+      "verified_at": null
+    }
+  },
+  "checkout": {
+    "author": {
+      "date": "2026-11-30T17:28:05Z",
+      "email": "chris.cheng.c4@gmail.com",
+      "name": "chrischeng-c4"
+    },
+    "committer": {
+      "date": "2026-11-30T17:28:05Z",
+      "email": "chris.cheng.c4@gmail.com",
+      "name": "chrischeng-c4"
+    },
+    "html_url": "https://github.com/faberline/surface/commit/c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+    "message": "docs(material): link verified Snackbar keyboard evidence",
+    "node_id": "C_kwDOVhkn5doAKGMzNjNkY2JkNjA2OTk5ODRkZDhlZjY5NTJlY2IwZjU2MWMwMzMwZDk",
+    "parents": [
+      {
+        "html_url": "https://github.com/faberline/surface/commit/363959af00b80b168d9af00d22d2596380038906",
+        "sha": "363959af00b80b168d9af00d22d2596380038906",
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/363959af00b80b168d9af00d22d2596380038906"
+      }
+    ],
+    "sha": "c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+    "tree": {
+      "sha": "c79a21dd04e560b2150947e5b14e2b5e87fbea05",
+      "url": "https://api.github.com/repos/faberline/surface/git/trees/c79a21dd04e560b2150947e5b14e2b5e87fbea05"
+    },
+    "url": "https://api.github.com/repos/faberline/surface/git/commits/c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+    "verification": {
+      "payload": null,
+      "reason": "unsigned",
+      "signature": null,
+      "verified": false,
+      "verified_at": null
+    }
+  },
+  "compare": {
+    "ahead_by": 1,
+    "base_commit": {
+      "author": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+        "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+        "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+        "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/chrischeng-c4",
+        "id": 210726774,
+        "login": "chrischeng-c4",
+        "node_id": "U_kgDODI9vdg",
+        "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+        "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+        "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/chrischeng-c4",
+        "user_view_type": "public"
+      },
+      "comments_url": "https://api.github.com/repos/faberline/surface/commits/363959af00b80b168d9af00d22d2596380038906/comments",
+      "commit": {
+        "author": {
+          "date": "2026-11-30T16:54:50Z",
+          "email": "chris.cheng.c4@gmail.com",
+          "name": "chrischeng-c4"
+        },
+        "comment_count": 0,
+        "committer": {
+          "date": "2026-11-30T16:54:50Z",
+          "email": "chris.cheng.c4@gmail.com",
+          "name": "chrischeng-c4"
+        },
+        "message": "feat(material): support snackbar keyboard dismissal",
+        "tree": {
+          "sha": "fdadf8b98685d67e55b2bf7f9cd5bc5bca460c6c",
+          "url": "https://api.github.com/repos/faberline/surface/git/trees/fdadf8b98685d67e55b2bf7f9cd5bc5bca460c6c"
+        },
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/363959af00b80b168d9af00d22d2596380038906",
+        "verification": {
+          "payload": null,
+          "reason": "unsigned",
+          "signature": null,
+          "verified": false,
+          "verified_at": null
+        }
+      },
+      "committer": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+        "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+        "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+        "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/chrischeng-c4",
+        "id": 210726774,
+        "login": "chrischeng-c4",
+        "node_id": "U_kgDODI9vdg",
+        "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+        "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+        "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/chrischeng-c4",
+        "user_view_type": "public"
+      },
+      "html_url": "https://github.com/faberline/surface/commit/363959af00b80b168d9af00d22d2596380038906",
+      "node_id": "C_kwDOVhkn5doAKDM2Mzk1OWFmMDBiODBiMTY4ZDlhZjAwZDIyZDI1OTYzODAwMzg5MDY",
+      "parents": [
+        {
+          "html_url": "https://github.com/faberline/surface/commit/213daa7679c1faadeaee8697f6f24b635f29717f",
+          "sha": "213daa7679c1faadeaee8697f6f24b635f29717f",
+          "url": "https://api.github.com/repos/faberline/surface/commits/213daa7679c1faadeaee8697f6f24b635f29717f"
+        }
+      ],
+      "sha": "363959af00b80b168d9af00d22d2596380038906",
+      "url": "https://api.github.com/repos/faberline/surface/commits/363959af00b80b168d9af00d22d2596380038906"
+    },
+    "behind_by": 0,
+    "commits": [
+      {
+        "author": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+          "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+          "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+          "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+          "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/chrischeng-c4",
+          "id": 210726774,
+          "login": "chrischeng-c4",
+          "node_id": "U_kgDODI9vdg",
+          "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+          "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+          "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/chrischeng-c4",
+          "user_view_type": "public"
+        },
+        "comments_url": "https://api.github.com/repos/faberline/surface/commits/c363dcbd60699984dd8ef6952ecb0f561c0330d9/comments",
+        "commit": {
+          "author": {
+            "date": "2026-11-30T17:28:05Z",
+            "email": "chris.cheng.c4@gmail.com",
+            "name": "chrischeng-c4"
+          },
+          "comment_count": 0,
+          "committer": {
+            "date": "2026-11-30T17:28:05Z",
+            "email": "chris.cheng.c4@gmail.com",
+            "name": "chrischeng-c4"
+          },
+          "message": "docs(material): link verified Snackbar keyboard evidence",
+          "tree": {
+            "sha": "c79a21dd04e560b2150947e5b14e2b5e87fbea05",
+            "url": "https://api.github.com/repos/faberline/surface/git/trees/c79a21dd04e560b2150947e5b14e2b5e87fbea05"
+          },
+          "url": "https://api.github.com/repos/faberline/surface/git/commits/c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+          "verification": {
+            "payload": null,
+            "reason": "unsigned",
+            "signature": null,
+            "verified": false,
+            "verified_at": null
+          }
+        },
+        "committer": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+          "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+          "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+          "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+          "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/chrischeng-c4",
+          "id": 210726774,
+          "login": "chrischeng-c4",
+          "node_id": "U_kgDODI9vdg",
+          "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+          "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+          "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/chrischeng-c4",
+          "user_view_type": "public"
+        },
+        "html_url": "https://github.com/faberline/surface/commit/c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+        "node_id": "C_kwDOVhkn5doAKGMzNjNkY2JkNjA2OTk5ODRkZDhlZjY5NTJlY2IwZjU2MWMwMzMwZDk",
+        "parents": [
+          {
+            "html_url": "https://github.com/faberline/surface/commit/363959af00b80b168d9af00d22d2596380038906",
+            "sha": "363959af00b80b168d9af00d22d2596380038906",
+            "url": "https://api.github.com/repos/faberline/surface/commits/363959af00b80b168d9af00d22d2596380038906"
+          }
+        ],
+        "sha": "c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+        "url": "https://api.github.com/repos/faberline/surface/commits/c363dcbd60699984dd8ef6952ecb0f561c0330d9"
+      }
+    ],
+    "diff_url": "https://github.com/faberline/surface/compare/363959af00b80b168d9af00d22d2596380038906...c363dcbd60699984dd8ef6952ecb0f561c0330d9.diff",
+    "files": [
+      {
+        "additions": 2,
+        "blob_url": "https://github.com/faberline/surface/blob/c363dcbd60699984dd8ef6952ecb0f561c0330d9/docs%2Fmaterial-coverage.json",
+        "changes": 4,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/docs%2Fmaterial-coverage.json?ref=c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+        "deletions": 2,
+        "filename": "docs/material-coverage.json",
+        "patch": "@@ -315,8 +315,8 @@\n       \"spec\": \"https://m3.material.io/components/snackbar/overview\",\n       \"status\": \"partial\",\n       \"variant_review\": \"Reviewed text-only, optional action and close, and adaptive message layout against the Google Snackbar overview and AndroidX host linked in the Material API guide. Surface uses its shared spring for presentation. The app owns the action and timeout.\",\n-      \"desktop_evidence\": \"The v0.1.2 Gallery ran on macOS Metal in light, dark and 320 dp RTL at 200% text. It checked autonomous expiry, focus, separate actions and AppKit announcement requests. https://github.com/faberline/surface/tree/7d768aaa530c3cac71d3e5547a89b52d646fba93/docs/evidence/md3/snackbar-v0.1.2 Two further 320 dp runs cover light and dark RTL at 200% text, matching the Page.screenshot, CLI and MCP PNGs and verifying Enter and focus return. https://github.com/faberline/surface/tree/87b86d99a0ef0a2c039a5ce81a08970ccfbf3e0d/docs/evidence/md3/snackbar-motion-v0184-runtime The recovered keyboard and feedback native journey requires a new run on this candidate.\",\n-      \"web_evidence\": \"Material Gallery M28 through M31 cover timed text, FIFO, keyboard and pointer actions, focus, polite live-region delivery and 320 dp dark RTL at 200% text. See the v0.1.2 evidence for the Chrome WebGPU run. M392–M393 check visible exit paint, immediate removal of the projected status and controls, a single announcement, focus return, and Reduce Motion. The earlier motion replay also passed the original timing, queue and pointer checks in M28–M31. The recovered keyboard and feedback journey is assigned M419 and M420; runtime verification on this candidate is pending.\",\n+      \"desktop_evidence\": \"The v0.1.2 Gallery ran on macOS Metal in light, dark and 320 dp RTL at 200% text. It checked autonomous expiry, focus, separate actions and AppKit announcement requests. https://github.com/faberline/surface/tree/7d768aaa530c3cac71d3e5547a89b52d646fba93/docs/evidence/md3/snackbar-v0.1.2 Two further 320 dp runs cover light and dark RTL at 200% text, matching the Page.screenshot, CLI and MCP PNGs and verifying Enter and focus return. https://github.com/faberline/surface/tree/87b86d99a0ef0a2c039a5ce81a08970ccfbf3e0d/docs/evidence/md3/snackbar-motion-v0184-runtime The headless macOS Metal keyboard replay checks Escape dismissal, focus return and passive expiry at 320 dp in light and dark RTL with 200% text. Page.screenshot, CLI and MCP returned the same PNG bytes in both profiles. https://github.com/faberline/surface/tree/590bf24831d39d52d766a50082b961edbff29ff1/docs/evidence/md3/snackbar-keyboard-v0198-runtime\",\n+      \"web_evidence\": \"Material Gallery M28 through M31 cover timed text, FIFO, keyboard and pointer actions, focus, polite live-region delivery and 320 dp dark RTL at 200% text. See the v0.1.2 evidence for the Chrome WebGPU run. M392–M393 check visible exit paint, immediate removal of the projected status and controls, a single announcement, focus return, and Reduce Motion. The earlier motion replay also passed the original timing, queue and pointer checks in M28–M31. Chrome WebGPU M419 checks the keyboard shortcut, Escape and focus return. M420 checks that feedback stays visible after passive expiry. Both steps verify that dismissal does not invoke the action. https://github.com/faberline/surface/tree/590bf24831d39d52d766a50082b961edbff29ff1/docs/evidence/md3/snackbar-keyboard-v0198-runtime\",\n       \"implemented\": \"Text-only status, one text action, independent accessible Close icon, measured inline or stacked layout, M3 inverse colors and Level 3 elevation. Optional client-owned FIFO supports short, long, indefinite and accessibility-adjusted deadlines. Optional SnackbarMotion supports a nonmodal entrance and a measured exit. The outgoing view stops receiving events and restores focus while it still paints. Reduce Motion settles immediately. Live screen-reader speech remains open. The Gallery adds Escape dismissal, keyboard focus return and persistent feedback after the Snackbar closes.\",\n       \"unit_evidence\": \"Snackbar layout and queue tests cover controlled actions, sizing, expiry and stale messages. SnackbarMotion tests cover an interrupted entrance, missing clock, and settling with Reduce Motion.\"\n     },",
+        "raw_url": "https://github.com/faberline/surface/raw/c363dcbd60699984dd8ef6952ecb0f561c0330d9/docs%2Fmaterial-coverage.json",
+        "sha": "cf906dbbc000d1eb34edaa4d25aaf6e569ec3979",
+        "status": "modified"
+      }
+    ],
+    "html_url": "https://github.com/faberline/surface/compare/363959af00b80b168d9af00d22d2596380038906...c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+    "merge_base_commit": {
+      "author": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+        "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+        "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+        "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/chrischeng-c4",
+        "id": 210726774,
+        "login": "chrischeng-c4",
+        "node_id": "U_kgDODI9vdg",
+        "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+        "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+        "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/chrischeng-c4",
+        "user_view_type": "public"
+      },
+      "comments_url": "https://api.github.com/repos/faberline/surface/commits/363959af00b80b168d9af00d22d2596380038906/comments",
+      "commit": {
+        "author": {
+          "date": "2026-11-30T16:54:50Z",
+          "email": "chris.cheng.c4@gmail.com",
+          "name": "chrischeng-c4"
+        },
+        "comment_count": 0,
+        "committer": {
+          "date": "2026-11-30T16:54:50Z",
+          "email": "chris.cheng.c4@gmail.com",
+          "name": "chrischeng-c4"
+        },
+        "message": "feat(material): support snackbar keyboard dismissal",
+        "tree": {
+          "sha": "fdadf8b98685d67e55b2bf7f9cd5bc5bca460c6c",
+          "url": "https://api.github.com/repos/faberline/surface/git/trees/fdadf8b98685d67e55b2bf7f9cd5bc5bca460c6c"
+        },
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/363959af00b80b168d9af00d22d2596380038906",
+        "verification": {
+          "payload": null,
+          "reason": "unsigned",
+          "signature": null,
+          "verified": false,
+          "verified_at": null
+        }
+      },
+      "committer": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+        "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+        "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+        "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/chrischeng-c4",
+        "id": 210726774,
+        "login": "chrischeng-c4",
+        "node_id": "U_kgDODI9vdg",
+        "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+        "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+        "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/chrischeng-c4",
+        "user_view_type": "public"
+      },
+      "html_url": "https://github.com/faberline/surface/commit/363959af00b80b168d9af00d22d2596380038906",
+      "node_id": "C_kwDOVhkn5doAKDM2Mzk1OWFmMDBiODBiMTY4ZDlhZjAwZDIyZDI1OTYzODAwMzg5MDY",
+      "parents": [
+        {
+          "html_url": "https://github.com/faberline/surface/commit/213daa7679c1faadeaee8697f6f24b635f29717f",
+          "sha": "213daa7679c1faadeaee8697f6f24b635f29717f",
+          "url": "https://api.github.com/repos/faberline/surface/commits/213daa7679c1faadeaee8697f6f24b635f29717f"
+        }
+      ],
+      "sha": "363959af00b80b168d9af00d22d2596380038906",
+      "url": "https://api.github.com/repos/faberline/surface/commits/363959af00b80b168d9af00d22d2596380038906"
+    },
+    "patch_url": "https://github.com/faberline/surface/compare/363959af00b80b168d9af00d22d2596380038906...c363dcbd60699984dd8ef6952ecb0f561c0330d9.patch",
+    "permalink_url": "https://github.com/faberline/surface/compare/faberline:363959a...faberline:c363dcb",
+    "status": "ahead",
+    "total_commits": 1,
+    "url": "https://api.github.com/repos/faberline/surface/compare/363959af00b80b168d9af00d22d2596380038906...c363dcbd60699984dd8ef6952ecb0f561c0330d9"
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "check_run_url": "https://api.github.com/repos/faberline/surface/check-runs/142042167751",
+        "completed_at": "2026-11-30T18:34:51Z",
+        "conclusion": "success",
+        "created_at": "2026-11-30T17:28:35Z",
+        "head_branch": "codex/md3-snackbar-keyboard-v0198",
+        "head_sha": "c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+        "html_url": "https://github.com/faberline/surface/actions/runs/46473728229/job/142042167751",
+        "id": 142042167751,
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "name": "browser-e2e",
+        "node_id": "CR_kwDOVhkn5c8AAAAhEl95xw",
+        "run_attempt": 1,
+        "run_id": 46473728229,
+        "run_url": "https://api.github.com/repos/faberline/surface/actions/runs/46473728229",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions",
+        "runner_id": 1000081284,
+        "runner_name": "GitHub Actions 1000081284",
+        "started_at": "2026-11-30T17:28:36Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completed_at": "2026-11-30T17:28:38Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-11-30T17:28:37Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:28:41Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "started_at": "2026-11-30T17:28:38Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:28:51Z",
+            "conclusion": "success",
+            "name": "Run dtolnay/rust-toolchain@1.96.1",
+            "number": 3,
+            "started_at": "2026-11-30T17:28:41Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:29:05Z",
+            "conclusion": "success",
+            "name": "Run sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev xvfb libxkbcommon-x11-0 mesa-vulkan-drivers libvulkan1",
+            "number": 4,
+            "started_at": "2026-11-30T17:28:51Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:30:20Z",
+            "conclusion": "success",
+            "name": "Install wasm-bindgen CLI",
+            "number": 5,
+            "started_at": "2026-11-30T17:29:05Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:30:22Z",
+            "conclusion": "success",
+            "name": "Install wasm-opt",
+            "number": 6,
+            "started_at": "2026-11-30T17:30:20Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:30:30Z",
+            "conclusion": "success",
+            "name": "Run browser-actions/setup-chrome@v1",
+            "number": 7,
+            "started_at": "2026-11-30T17:30:22Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T18:34:40Z",
+            "conclusion": "success",
+            "name": "Run surface-e2e",
+            "number": 8,
+            "started_at": "2026-11-30T17:30:30Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T18:34:47Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 9,
+            "started_at": "2026-11-30T18:34:40Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T18:34:48Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 18,
+            "started_at": "2026-11-30T18:34:47Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T18:34:48Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "started_at": "2026-11-30T18:34:48Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://api.github.com/repos/faberline/surface/actions/jobs/142042167751",
+        "workflow_name": "Rust"
+      },
+      {
+        "check_run_url": "https://api.github.com/repos/faberline/surface/check-runs/142042168573",
+        "completed_at": "2026-11-30T17:36:33Z",
+        "conclusion": "success",
+        "created_at": "2026-11-30T17:28:35Z",
+        "head_branch": "codex/md3-snackbar-keyboard-v0198",
+        "head_sha": "c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+        "html_url": "https://github.com/faberline/surface/actions/runs/46473728229/job/142042168573",
+        "id": 142042168573,
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "name": "build-and-behavior",
+        "node_id": "CR_kwDOVhkn5c8AAAAhEl98_Q",
+        "run_attempt": 1,
+        "run_id": 46473728229,
+        "run_url": "https://api.github.com/repos/faberline/surface/actions/runs/46473728229",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions",
+        "runner_id": 1000081285,
+        "runner_name": "GitHub Actions 1000081285",
+        "started_at": "2026-11-30T17:28:37Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completed_at": "2026-11-30T17:28:38Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-11-30T17:28:37Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:28:41Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "started_at": "2026-11-30T17:28:38Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:28:50Z",
+            "conclusion": "success",
+            "name": "Run dtolnay/rust-toolchain@1.96.1",
+            "number": 3,
+            "started_at": "2026-11-30T17:28:41Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:28:59Z",
+            "conclusion": "success",
+            "name": "Run sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev",
+            "number": 4,
+            "started_at": "2026-11-30T17:28:50Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:29:08Z",
+            "conclusion": "success",
+            "name": "Run cargo xtask provenance",
+            "number": 5,
+            "started_at": "2026-11-30T17:28:59Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:29:11Z",
+            "conclusion": "success",
+            "name": "Run cargo fmt --all --check",
+            "number": 6,
+            "started_at": "2026-11-30T17:29:08Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:30:58Z",
+            "conclusion": "success",
+            "name": "Run cargo clippy --locked --workspace --all-targets --all-features -- -D warnings",
+            "number": 7,
+            "started_at": "2026-11-30T17:29:11Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:35:46Z",
+            "conclusion": "success",
+            "name": "Run cargo test --locked --workspace --all-features",
+            "number": 8,
+            "started_at": "2026-11-30T17:30:58Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:36:26Z",
+            "conclusion": "success",
+            "name": "Run cargo check --locked --target wasm32-unknown-unknown -p surface-showcase -p surface-material-gallery --all-features --lib",
+            "number": 9,
+            "started_at": "2026-11-30T17:35:46Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:36:30Z",
+            "conclusion": "success",
+            "name": "Run cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --all-features --lib --test consumer_contract",
+            "number": 10,
+            "started_at": "2026-11-30T17:36:26Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:36:30Z",
+            "conclusion": "success",
+            "name": "Run cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --no-default-features --lib --test consumer_contract",
+            "number": 11,
+            "started_at": "2026-11-30T17:36:30Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:36:30Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 22,
+            "started_at": "2026-11-30T17:36:30Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T17:36:31Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 23,
+            "started_at": "2026-11-30T17:36:30Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://api.github.com/repos/faberline/surface/actions/jobs/142042168573",
+        "workflow_name": "Rust"
+      }
+    ],
+    "total_count": 2
+  },
+  "pull": {
+    "_links": {
+      "comments": {
+        "href": "https://api.github.com/repos/faberline/surface/issues/285/comments"
+      },
+      "commits": {
+        "href": "https://api.github.com/repos/faberline/surface/pulls/285/commits"
+      },
+      "html": {
+        "href": "https://github.com/faberline/surface/pull/285"
+      },
+      "issue": {
+        "href": "https://api.github.com/repos/faberline/surface/issues/285"
+      },
+      "review_comment": {
+        "href": "https://api.github.com/repos/faberline/surface/pulls/comments{/number}"
+      },
+      "review_comments": {
+        "href": "https://api.github.com/repos/faberline/surface/pulls/285/comments"
+      },
+      "self": {
+        "href": "https://api.github.com/repos/faberline/surface/pulls/285"
+      },
+      "statuses": {
+        "href": "https://api.github.com/repos/faberline/surface/statuses/c363dcbd60699984dd8ef6952ecb0f561c0330d9"
+      }
+    },
+    "active_lock_reason": null,
+    "additions": 224,
+    "assignee": null,
+    "assignees": [],
+    "author_association": "MEMBER",
+    "auto_merge": null,
+    "base": {
+      "label": "faberline:main",
+      "ref": "main",
+      "repo": {
+        "allow_forking": true,
+        "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+        "archived": false,
+        "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+        "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+        "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+        "clone_url": "https://github.com/faberline/surface.git",
+        "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+        "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+        "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+        "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+        "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+        "created_at": "2026-11-03T15:39:18Z",
+        "default_branch": "main",
+        "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+        "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+        "disabled": false,
+        "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+        "events_url": "https://api.github.com/repos/faberline/surface/events",
+        "fork": false,
+        "forks": 0,
+        "forks_count": 0,
+        "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+        "full_name": "faberline/surface",
+        "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+        "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+        "git_url": "git://github.com/faberline/surface.git",
+        "has_discussions": false,
+        "has_downloads": false,
+        "has_issues": true,
+        "has_pages": false,
+        "has_projects": true,
+        "has_pull_requests": true,
+        "has_wiki": false,
+        "homepage": null,
+        "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+        "html_url": "https://github.com/faberline/surface",
+        "id": 1444489189,
+        "is_template": false,
+        "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+        "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+        "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+        "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+        "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+        "language": "Rust",
+        "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+        "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+        "mirror_url": null,
+        "name": "surface",
+        "node_id": "R_kgDOVhkn5Q",
+        "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+        "open_issues": 78,
+        "open_issues_count": 78,
+        "owner": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+          "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+          "followers_url": "https://api.github.com/users/faberline/followers",
+          "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+          "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/faberline",
+          "id": 333294630,
+          "login": "faberline",
+          "node_id": "O_kgDOE92sJg",
+          "organizations_url": "https://api.github.com/users/faberline/orgs",
+          "received_events_url": "https://api.github.com/users/faberline/received_events",
+          "repos_url": "https://api.github.com/users/faberline/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+          "type": "Organization",
+          "url": "https://api.github.com/users/faberline",
+          "user_view_type": "public"
+        },
+        "private": false,
+        "pull_request_creation_policy": "all",
+        "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+        "pushed_at": "2026-11-30T17:29:26Z",
+        "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+        "size": 659418,
+        "ssh_url": "git@github.com:faberline/surface.git",
+        "stargazers_count": 0,
+        "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+        "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+        "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+        "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+        "svn_url": "https://github.com/faberline/surface",
+        "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+        "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+        "topics": [
+          "aw"
+        ],
+        "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+        "updated_at": "2026-11-12T01:04:33Z",
+        "url": "https://api.github.com/repos/faberline/surface",
+        "visibility": "public",
+        "watchers": 0,
+        "watchers_count": 0,
+        "web_commit_signoff_required": false
+      },
+      "sha": "213daa7679c1faadeaee8697f6f24b635f29717f",
+      "user": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/faberline",
+        "id": 333294630,
+        "login": "faberline",
+        "node_id": "O_kgDOE92sJg",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "type": "Organization",
+        "url": "https://api.github.com/users/faberline",
+        "user_view_type": "public"
+      }
+    },
+    "body": "Refs #42\n\n## Scope\n\n- Add a shortcut that moves focus to the action on an open Snackbar.\n- Allow Escape to dismiss from a Snackbar control and restore focus to its opener.\n- Keep the same passive feedback available in the Gallery after the notification expires.\n\n## Verification\n\n- The tested source is 363959af00b80b168d9af00d22d2596380038906 on the exact Tab label fitting squash, 213daa7679c1faadeaee8697f6f24b635f29717f.\n- The headless native Metal replay covered compact light and dark RTL layouts at 200% text. Page.screenshot, CLI, and MCP returned byte-identical PNGs in each profile.\n- The headless Chrome WebGPU run passed 419 Material steps and 35,408 checks. M419 and M420 cover shortcut focus, Escape, passive expiry, and persistent feedback.\n- The submitted head adds the verified links to the Snackbar coverage row.\n- [Exact source, screenshots, and replay commands](https://github.com/faberline/surface/tree/590bf24831d39d52d766a50082b961edbff29ff1/docs/evidence/md3/snackbar-keyboard-v0198-runtime)\n\n- The exact source passed 1,684 Rust tests, three WebAssembly checks, and 21 tests on real Metal. [Metal logs, frames and commands](https://github.com/faberline/surface/tree/2a5fa80159b820c7670c587741a025134cb0d252/docs/evidence/md3/snackbar-keyboard-v0198-runtime/gpu)\n",
+    "changed_files": 9,
+    "closed_at": null,
+    "comments": 0,
+    "comments_url": "https://api.github.com/repos/faberline/surface/issues/285/comments",
+    "commits": 2,
+    "commits_url": "https://api.github.com/repos/faberline/surface/pulls/285/commits",
+    "created_at": "2026-11-30T17:29:53Z",
+    "deletions": 56,
+    "diff_url": "https://github.com/faberline/surface/pull/285.diff",
+    "draft": false,
+    "head": {
+      "label": "faberline:codex/md3-snackbar-keyboard-v0198",
+      "ref": "codex/md3-snackbar-keyboard-v0198",
+      "repo": {
+        "allow_forking": true,
+        "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+        "archived": false,
+        "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+        "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+        "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+        "clone_url": "https://github.com/faberline/surface.git",
+        "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+        "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+        "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+        "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+        "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+        "created_at": "2026-11-03T15:39:18Z",
+        "default_branch": "main",
+        "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+        "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+        "disabled": false,
+        "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+        "events_url": "https://api.github.com/repos/faberline/surface/events",
+        "fork": false,
+        "forks": 0,
+        "forks_count": 0,
+        "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+        "full_name": "faberline/surface",
+        "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+        "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+        "git_url": "git://github.com/faberline/surface.git",
+        "has_discussions": false,
+        "has_downloads": false,
+        "has_issues": true,
+        "has_pages": false,
+        "has_projects": true,
+        "has_pull_requests": true,
+        "has_wiki": false,
+        "homepage": null,
+        "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+        "html_url": "https://github.com/faberline/surface",
+        "id": 1444489189,
+        "is_template": false,
+        "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+        "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+        "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+        "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+        "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+        "language": "Rust",
+        "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+        "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+        "mirror_url": null,
+        "name": "surface",
+        "node_id": "R_kgDOVhkn5Q",
+        "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+        "open_issues": 78,
+        "open_issues_count": 78,
+        "owner": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+          "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+          "followers_url": "https://api.github.com/users/faberline/followers",
+          "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+          "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/faberline",
+          "id": 333294630,
+          "login": "faberline",
+          "node_id": "O_kgDOE92sJg",
+          "organizations_url": "https://api.github.com/users/faberline/orgs",
+          "received_events_url": "https://api.github.com/users/faberline/received_events",
+          "repos_url": "https://api.github.com/users/faberline/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+          "type": "Organization",
+          "url": "https://api.github.com/users/faberline",
+          "user_view_type": "public"
+        },
+        "private": false,
+        "pull_request_creation_policy": "all",
+        "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+        "pushed_at": "2026-11-30T17:29:26Z",
+        "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+        "size": 659418,
+        "ssh_url": "git@github.com:faberline/surface.git",
+        "stargazers_count": 0,
+        "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+        "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+        "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+        "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+        "svn_url": "https://github.com/faberline/surface",
+        "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+        "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+        "topics": [
+          "aw"
+        ],
+        "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+        "updated_at": "2026-11-12T01:04:33Z",
+        "url": "https://api.github.com/repos/faberline/surface",
+        "visibility": "public",
+        "watchers": 0,
+        "watchers_count": 0,
+        "web_commit_signoff_required": false
+      },
+      "sha": "c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+      "user": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/faberline",
+        "id": 333294630,
+        "login": "faberline",
+        "node_id": "O_kgDOE92sJg",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "type": "Organization",
+        "url": "https://api.github.com/users/faberline",
+        "user_view_type": "public"
+      }
+    },
+    "html_url": "https://github.com/faberline/surface/pull/285",
+    "id": 5570354289,
+    "issue_url": "https://api.github.com/repos/faberline/surface/issues/285",
+    "labels": [],
+    "locked": false,
+    "maintainer_can_modify": false,
+    "merge_commit_sha": "b8a272feb70aca3c2a429f39e06f9fb247e9de0a",
+    "mergeable": true,
+    "mergeable_state": "unstable",
+    "merged": false,
+    "merged_at": null,
+    "merged_by": null,
+    "milestone": null,
+    "node_id": "PR_kwDOVhkn5c8AAAABTATccQ",
+    "number": 285,
+    "patch_url": "https://github.com/faberline/surface/pull/285.patch",
+    "rebaseable": true,
+    "requested_reviewers": [],
+    "requested_teams": [],
+    "review_comment_url": "https://api.github.com/repos/faberline/surface/pulls/comments{/number}",
+    "review_comments": 0,
+    "review_comments_url": "https://api.github.com/repos/faberline/surface/pulls/285/comments",
+    "state": "open",
+    "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+    "title": "feat(material): support Snackbar keyboard dismissal",
+    "updated_at": "2026-11-30T17:29:53Z",
+    "url": "https://api.github.com/repos/faberline/surface/pulls/285",
+    "user": {
+      "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+      "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+      "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+      "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+      "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+      "gravatar_id": "",
+      "html_url": "https://github.com/chrischeng-c4",
+      "id": 210726774,
+      "login": "chrischeng-c4",
+      "node_id": "U_kgDODI9vdg",
+      "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+      "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+      "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+      "site_admin": false,
+      "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+      "type": "User",
+      "url": "https://api.github.com/users/chrischeng-c4",
+      "user_view_type": "public"
+    }
+  },
+  "run": {
+    "actor": {
+      "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+      "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+      "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+      "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+      "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+      "gravatar_id": "",
+      "html_url": "https://github.com/chrischeng-c4",
+      "id": 210726774,
+      "login": "chrischeng-c4",
+      "node_id": "U_kgDODI9vdg",
+      "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+      "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+      "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+      "site_admin": false,
+      "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+      "type": "User",
+      "url": "https://api.github.com/users/chrischeng-c4",
+      "user_view_type": "public"
+    },
+    "artifacts_url": "https://api.github.com/repos/faberline/surface/actions/runs/46473728229/artifacts",
+    "cancel_url": "https://api.github.com/repos/faberline/surface/actions/runs/46473728229/cancel",
+    "check_suite_id": 125701633218,
+    "check_suite_node_id": "CS_kwDOVhkn5c8AAAAdRGa0wg",
+    "check_suite_url": "https://api.github.com/repos/faberline/surface/check-suites/125701633218",
+    "conclusion": "success",
+    "created_at": "2026-11-30T17:28:34Z",
+    "display_title": "docs(material): link verified Snackbar keyboard evidence",
+    "event": "push",
+    "head_branch": "codex/md3-snackbar-keyboard-v0198",
+    "head_commit": {
+      "author": {
+        "email": "chris.cheng.c4@gmail.com",
+        "name": "chrischeng-c4"
+      },
+      "committer": {
+        "email": "chris.cheng.c4@gmail.com",
+        "name": "chrischeng-c4"
+      },
+      "id": "c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+      "message": "docs(material): link verified Snackbar keyboard evidence",
+      "timestamp": "2026-11-30T17:28:05Z",
+      "tree_id": "c79a21dd04e560b2150947e5b14e2b5e87fbea05"
+    },
+    "head_repository": {
+      "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+      "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+      "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+      "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+      "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+      "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+      "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+      "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+      "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+      "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+      "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+      "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+      "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+      "events_url": "https://api.github.com/repos/faberline/surface/events",
+      "fork": false,
+      "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+      "full_name": "faberline/surface",
+      "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+      "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+      "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+      "html_url": "https://github.com/faberline/surface",
+      "id": 1444489189,
+      "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+      "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+      "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+      "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+      "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+      "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+      "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+      "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+      "name": "surface",
+      "node_id": "R_kgDOVhkn5Q",
+      "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+      "owner": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/faberline",
+        "id": 333294630,
+        "login": "faberline",
+        "node_id": "O_kgDOE92sJg",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "type": "Organization",
+        "url": "https://api.github.com/users/faberline",
+        "user_view_type": "public"
+      },
+      "private": false,
+      "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+      "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+      "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+      "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+      "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+      "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+      "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+      "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+      "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+      "url": "https://api.github.com/repos/faberline/surface"
+    },
+    "head_sha": "c363dcbd60699984dd8ef6952ecb0f561c0330d9",
+    "html_url": "https://github.com/faberline/surface/actions/runs/46473728229",
+    "id": 46473728229,
+    "jobs_url": "https://api.github.com/repos/faberline/surface/actions/runs/46473728229/attempts/1/jobs",
+    "logs_url": "https://api.github.com/repos/faberline/surface/actions/runs/46473728229/attempts/1/logs",
+    "name": "Rust",
+    "node_id": "WFR_kwLOVhkn5c8AAAAK0gzQ5Q",
+    "path": ".github/workflows/ci.yml",
+    "previous_attempt_url": null,
+    "pull_requests": [
+      {
+        "base": {
+          "ref": "main",
+          "repo": {
+            "id": 1444489189,
+            "name": "surface",
+            "url": "https://api.github.com/repos/faberline/surface"
+          },
+          "sha": "213daa7679c1faadeaee8697f6f24b635f29717f"
+        },
+        "head": {
+          "ref": "codex/md3-snackbar-keyboard-v0198",
+          "repo": {
+            "id": 1444489189,
+            "name": "surface",
+            "url": "https://api.github.com/repos/faberline/surface"
+          },
+          "sha": "c363dcbd60699984dd8ef6952ecb0f561c0330d9"
+        },
+        "id": 5570354289,
+        "number": 285,
+        "url": "https://api.github.com/repos/faberline/surface/pulls/285"
+      }
+    ],
+    "referenced_workflows": [],
+    "repository": {
+      "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+      "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+      "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+      "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+      "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+      "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+      "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+      "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+      "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+      "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+      "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+      "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+      "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+      "events_url": "https://api.github.com/repos/faberline/surface/events",
+      "fork": false,
+      "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+      "full_name": "faberline/surface",
+      "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+      "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+      "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+      "html_url": "https://github.com/faberline/surface",
+      "id": 1444489189,
+      "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+      "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+      "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+      "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+      "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+      "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+      "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+      "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+      "name": "surface",
+      "node_id": "R_kgDOVhkn5Q",
+      "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+      "owner": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/faberline",
+        "id": 333294630,
+        "login": "faberline",
+        "node_id": "O_kgDOE92sJg",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "type": "Organization",
+        "url": "https://api.github.com/users/faberline",
+        "user_view_type": "public"
+      },
+      "private": false,
+      "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+      "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+      "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+      "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+      "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+      "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+      "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+      "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+      "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+      "url": "https://api.github.com/repos/faberline/surface"
+    },
+    "rerun_url": "https://api.github.com/repos/faberline/surface/actions/runs/46473728229/rerun",
+    "run_attempt": 1,
+    "run_number": 819,
+    "run_started_at": "2026-11-30T17:28:34Z",
+    "status": "completed",
+    "triggering_actor": {
+      "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+      "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+      "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+      "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+      "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+      "gravatar_id": "",
+      "html_url": "https://github.com/chrischeng-c4",
+      "id": 210726774,
+      "login": "chrischeng-c4",
+      "node_id": "U_kgDODI9vdg",
+      "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+      "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+      "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+      "site_admin": false,
+      "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+      "type": "User",
+      "url": "https://api.github.com/users/chrischeng-c4",
+      "user_view_type": "public"
+    },
+    "updated_at": "2026-11-30T18:34:51Z",
+    "url": "https://api.github.com/repos/faberline/surface/actions/runs/46473728229",
+    "workflow_id": 405904397,
+    "workflow_url": "https://api.github.com/repos/faberline/surface/actions/workflows/405904397"
+  }
+}

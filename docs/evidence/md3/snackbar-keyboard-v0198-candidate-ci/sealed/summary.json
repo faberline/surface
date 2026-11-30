@@ -1,0 +1,6 @@
+{
+  "q98_hosted_checks": "two independent successful first attempts; push and PR synthetic checkout",
+  "scope": "Source manifest, exact GitHub checkout identities, hosted job and artifact pins, inherited M413-M416 readbacks, M417-M420 reports, and representative original PNGs. Raw ZIPs and logs stay in local phase collections.",
+  "seal_format": 1,
+  "tested_runtime_head": "363959af00b80b168d9af00d22d2596380038906"
+}
