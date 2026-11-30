@@ -68,6 +68,13 @@ cold-start run used Launch Services and delivered the file before the
 first window. The physical trackpad pinch did not run. The headless
 tests verified the pinch handler and node-local coordinates.
 
+### Finder run on 2026-11-30
+
+On macOS 27.2.1, Finder Open With launched the signed media viewer example
+with a test movie. Finder opened a different test movie while the app was
+still running. The same process logged both file-open events and selected
+the full path that Finder sent each time.
+
 ## Offscreen capture
 
 `Renderer::capture(list, width, height, scale)` renders a display list into an
