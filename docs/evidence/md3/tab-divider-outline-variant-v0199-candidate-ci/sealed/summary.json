@@ -1,0 +1,6 @@
+{
+  "q99_hosted_checks": "two independent successful R2 first attempts; historical product runtime precedes the test-only change",
+  "scope": "R2 source and checkout identities, hosted logs and artifact pins, M413-M421 readbacks and representative original PNGs. The local runtime belongs to the earlier product source, before coverage links and the R2 test-only change. Raw ZIPs and logs stay in local phase collections.",
+  "seal_format": 1,
+  "tested_runtime_head": "3361c50016bfb3ee5d520a0dd8f66280f9f3d66a"
+}

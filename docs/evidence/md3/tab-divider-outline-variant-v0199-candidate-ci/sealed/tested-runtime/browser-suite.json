@@ -1,0 +1,19 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "checks": 35513,
+  "headless_and_window_checks": "passed",
+  "material_steps": 420,
+  "original_runner_log_sha256": "346eb3c443c155961623b9694e29e80ca8ba02befe7df01817e885c4735fc3d2",
+  "recovered_receipt_sha256": "b241873b18520b6df092abe16540304f645df5bb3bd8542b03e6be61eefe9b86",
+  "recovery": {
+    "corrected_typography_reader_sha256": "6b93da65b2ef1f31a9757624eaf14c0b76d7011603910d77c7f549a76d160b50",
+    "original_inputs_after_sha256": "2235cc6c92fdb7744cfe4209ef4af276c7fcd75678a13028ff02077b00106780",
+    "original_invocation_sha256": "21ad311cce86a92aac9eb307fec95a039a0a9eb21d71f9c5b699d4cc6e2ea1a1",
+    "original_runner_log_sha256": "346eb3c443c155961623b9694e29e80ca8ba02befe7df01817e885c4735fc3d2",
+    "original_typography_reader_sha256": "b144ebe80844574232844fab14502cdf414b115915f0f1c4d4a92d9a07455091",
+    "original_verifier_sha256": "d1508d09789d655f3f745364654a78aaa7834549680053ebae52e0dfd0370a13",
+    "original_window_observation_sha256": "a45584908bb20a45b0160b37cab3665f199e5a16b54314facf22582ba135826c",
+    "reason": "q99 M383/M384 contain Regular 400 and Bold 700; original offline reader incorrectly required Medium 500 from a later source",
+    "recovery_script_sha256": "597a919ecc359eb878ea20ebd4565cc26afd8440b2e1c488dcdb541c32d7f362"
+  }
+}
