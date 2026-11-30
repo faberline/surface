@@ -181,7 +181,7 @@ async fn indicator(tab: &Tab, list: usize) -> Result<Rect> {
     Ok(rect)
 }
 
-async fn fixed_paint(env: &Env, tab: &Tab, dark: bool) -> Result<Value> {
+async fn fixed_paint(env: &Env, tab: &Tab, dark: bool, capture: &str) -> Result<Value> {
     let model = demo(tab).await?;
     let top = bounds(tab, PRIMARY).await?;
     let low = bounds(tab, SECONDARY).await?;
@@ -193,6 +193,8 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool) -> Result<Value> {
     let unread = bounds(tab, UNREAD).await?;
     let marks = [indicator(tab, 0).await?, indicator(tab, 1).await?];
     let divider = bounds(tab, &part(PRIMARY, "divider")).await?;
+    let secondary_divider = bounds(tab, &part(SECONDARY, "divider")).await?;
+    let all = bounds(tab, "tabs-demo-all").await?;
     let icon_a = bounds(tab, &part(ACTIVITY, "icon")).await?;
     let icon_b = bounds(tab, &part(UNREAD, "icon")).await?;
     let label_a = bounds(tab, &part(ACTIVITY, "label")).await?;
@@ -234,11 +236,6 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool) -> Result<Value> {
         near(bottom(marks[0]), bottom(top)) && near(bottom(marks[1]), bottom(low)),
         "both marks hug the bottom"
     );
-    check!(
-        near(divider[2], top[2]) && near(divider[3], 1.),
-        "one 1 dp strip divider"
-    );
-    let capture = if dark { "fixed-dark" } else { "fixed-light" };
     let raster = picture(env, tab, capture).await?;
     let primary = ink(&model, "primary")?;
     for rect in marks {
@@ -248,11 +245,28 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool) -> Result<Value> {
             "primary-colored indicator PNG"
         );
     }
-    check_eq!(
-        raster.sample(middle(cells[1]), divider[1] + 0.5)?,
-        ink(&model, "surface_variant")?,
-        "divider PNG"
-    );
+    let divider_color = ink(&model, "outline_variant")?;
+    let surface_variant = ink(&model, "surface_variant")?;
+    if !dark {
+        check!(
+            divider_color != surface_variant,
+            "light palette distinguishes the divider role"
+        );
+    }
+    let mut divider_samples = Vec::new();
+    for (strip, bounds, cell) in [(top, divider, cells[1]), (low, secondary_divider, all)] {
+        check!(
+            near(bounds[2], strip[2]) && near(bounds[3], 1.),
+            "one 1 dp strip divider"
+        );
+        let point = [middle(cell), bounds[1] + 0.5];
+        check_eq!(
+            raster.sample(point[0], point[1])?,
+            divider_color,
+            "Outline variant divider PNG"
+        );
+        divider_samples.push(json!({"point": point, "rect": bounds}));
+    }
     check_eq!(
         raster.sample(middle(cells[1]), cells[1][1] + 4.)?,
         ink(&model, "surface")?,
@@ -271,7 +285,9 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool) -> Result<Value> {
         );
     }
     Ok(
-        json!({"capture": capture, "bars": [top, low], "cells": cells, "marks": marks, "divider": divider}),
+        json!({"capture": capture, "bars": [top, low], "cells": cells, "marks": marks, "divider": divider,
+            "divider_samples":divider_samples,"outline_variant":divider_color,"surface_variant":surface_variant,
+            "canvas":tab.canvas_box().await?,"dpr":tab.eval("devicePixelRatio").await?}),
     )
 }
 
@@ -283,7 +299,7 @@ async fn fixed(env: &Env, tab: &Tab) -> Result<Value> {
     }
     select_state(tab, OVERVIEW, 0).await?;
     let before = panel_links(tab, [OVERVIEW, UNREAD]).await?;
-    let light = fixed_paint(env, tab, false).await?;
+    let light = fixed_paint(env, tab, false, "fixed-light").await?;
     let overview_panel = part(OVERVIEW, "panel");
     for id in [&*overview_panel, UNREAD, "tabs-demo-read-message"] {
         tab.press("Tab").await?;
@@ -331,7 +347,7 @@ async fn fixed(env: &Env, tab: &Tab) -> Result<Value> {
     select_state(tab, OVERVIEW, 2).await?;
     activate(tab, THEME).await?;
     until(tab, "s.dark").await?;
-    let dark = fixed_paint(env, tab, true).await?;
+    let dark = fixed_paint(env, tab, true, "fixed-dark").await?;
     Ok(json!({"light":light, "dark":dark, "before":before, "after":after}))
 }
 
@@ -1570,4 +1586,33 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
             "wide_picture":wide_picture,"compact_picture":compact_picture,"errors":errors,
         }),
     )
+}
+
+/// Recheck both fixed divider paints on a fresh Gallery page.
+pub(super) const DIVIDER_STEPS: [&str; 1] = ["M421"];
+
+pub(super) async fn run_divider(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        DIVIDER_STEPS[0],
+        "Primary and Secondary divider pixels use Outline variant in light and dark",
+    );
+    let tab = chrome.page(960, 1844, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    activate(&tab, SHOW).await?;
+    until(&tab, "s.tabs_demo.visible && !s.tabs_demo.scrollable").await?;
+    resize(&tab, 960, 800).await?;
+    focus_projected(&tab, AUTOMATIC).await?;
+    tab.press("Tab").await?;
+    focused(&tab, OVERVIEW).await?;
+    tab.settle().await?;
+    let light = fixed_paint(env, &tab, false, "divider-light").await?;
+    activate(&tab, THEME).await?;
+    until(&tab, "s.dark").await?;
+    let dark = fixed_paint(env, &tab, true, "divider-dark").await?;
+    check!(
+        tab.errors().is_empty(),
+        "divider page has no browser errors"
+    );
+    env.write_json("material-tabs-divider.json", &json!({"browser":chrome.version,"steps":DIVIDER_STEPS,"light":light,"dark":dark,"errors":tab.errors()}))
 }
