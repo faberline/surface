@@ -408,7 +408,7 @@ impl Theme {
         let divider = View::new(
             Node::new(Role::Group, "")
                 .id(member(options.id, "divider"))
-                .styled(bottom_overlay(1.).background(self.colors.surface_variant)),
+                .styled(bottom_overlay(1.).background(self.colors.outline_variant)),
         )
         .without_interaction(None);
         Some(

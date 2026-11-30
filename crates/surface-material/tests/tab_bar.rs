@@ -519,6 +519,12 @@ fn fixed_geometry_paint_and_focus_are_distinct_for_both_kinds() {
         app.short_labels = true;
         app.dark = kind == TabBarKind::Secondary;
         let expected = app.theme();
+        if !app.dark {
+            assert_ne!(
+                expected.colors.outline_variant,
+                expected.colors.surface_variant
+            );
+        }
         let mut runtime = make(app);
         assert_eq!(node(&runtime, "tabs").role(), Role::TabList);
         assert_eq!(node(&runtime, "tabs").name(), "Messages");
@@ -526,7 +532,7 @@ fn fixed_geometry_paint_and_focus_are_distinct_for_both_kinds() {
         assert_eq!(bounds(&runtime, "tabs-divider").height, 1.);
         assert_eq!(
             node(&runtime, "tabs-divider").style().background,
-            expected.colors.surface_variant
+            expected.colors.outline_variant
         );
         assert_eq!(
             node(&runtime, "tabs").style().background,

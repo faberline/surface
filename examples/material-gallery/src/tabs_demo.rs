@@ -749,6 +749,7 @@ impl TabsDemo {
             "palette": {
                 "surface": theme.colors.surface,
                 "surface_variant": theme.colors.surface_variant,
+                "outline_variant": theme.colors.outline_variant,
                 "on_surface": theme.colors.on_surface,
                 "on_surface_variant": theme.colors.on_surface_variant,
                 "primary": theme.colors.primary,
