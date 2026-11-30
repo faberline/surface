@@ -1,0 +1,654 @@
+{
+  "original_report_sha256": "53e7840198d127918532bd3b4b4458adf277e28e458470e4978782eb3930728d",
+  "original_seal_sha256": "0557d1240bf83682a7afbab9eb7040b4960cc471b73b34785b9685b3e32a4b38",
+  "profiles": {
+    "compact-dark-rtl-200": {
+      "captures": {
+        "history_selected": {
+          "name": "compact-dark-rtl-200-history-selected.png",
+          "repeat_sha256": [
+            "cd1cf156fb9ecb75e27bf2c893b5894c9aaa6551e86462f7efeef656f4ce6937",
+            "cd1cf156fb9ecb75e27bf2c893b5894c9aaa6551e86462f7efeef656f4ce6937"
+          ],
+          "sha256": "cd1cf156fb9ecb75e27bf2c893b5894c9aaa6551e86462f7efeef656f4ce6937",
+          "size": [
+            320,
+            960
+          ],
+          "transport_sha256": {
+            "CLI": "cd1cf156fb9ecb75e27bf2c893b5894c9aaa6551e86462f7efeef656f4ce6937",
+            "MCP": "cd1cf156fb9ecb75e27bf2c893b5894c9aaa6551e86462f7efeef656f4ce6937",
+            "Page.screenshot": "cd1cf156fb9ecb75e27bf2c893b5894c9aaa6551e86462f7efeef656f4ce6937"
+          }
+        },
+        "initial": {
+          "name": "compact-dark-rtl-200-initial.png",
+          "repeat_sha256": [
+            "05134163a683338d9b8202d147309787f35eec2b518bd4d63aa87fa7bec3f4b9",
+            "05134163a683338d9b8202d147309787f35eec2b518bd4d63aa87fa7bec3f4b9"
+          ],
+          "sha256": "05134163a683338d9b8202d147309787f35eec2b518bd4d63aa87fa7bec3f4b9",
+          "size": [
+            320,
+            960
+          ],
+          "transport_sha256": {
+            "CLI": "05134163a683338d9b8202d147309787f35eec2b518bd4d63aa87fa7bec3f4b9",
+            "MCP": "05134163a683338d9b8202d147309787f35eec2b518bd4d63aa87fa7bec3f4b9",
+            "Page.screenshot": "05134163a683338d9b8202d147309787f35eec2b518bd4d63aa87fa7bec3f4b9"
+          }
+        }
+      },
+      "focus_retained": "tabs-demo-history",
+      "initial": {
+        "geometry": {
+          "tabs-demo-activity": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 112.0,
+              "x": 112.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 128.0,
+              "x": 104.0,
+              "y": 224.0
+            }
+          },
+          "tabs-demo-history": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 168.0,
+              "x": -200.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 184.0,
+              "x": -208.0,
+              "y": 224.0
+            }
+          },
+          "tabs-demo-lock": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 56.0,
+              "x": 249.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 90.0,
+              "x": 232.0,
+              "y": 224.0
+            }
+          },
+          "tabs-demo-overview": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 56.0,
+              "x": 339.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 90.0,
+              "x": 322.0,
+              "y": 224.0
+            }
+          },
+          "tabs-demo-people": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 112.0,
+              "x": -16.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 128.0,
+              "x": -24.0,
+              "y": 224.0
+            }
+          }
+        },
+        "layout": "fitted-scrollable",
+        "rtl": true,
+        "tabs": {
+          "tabs-demo-activity": {
+            "disabled": false,
+            "name": "最新活動",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-history": {
+            "disabled": false,
+            "name": "搜尋歷史記錄",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-lock": {
+            "disabled": true,
+            "name": "鎖定",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-overview": {
+            "disabled": false,
+            "name": "總覽",
+            "role": "Tab",
+            "selected": true
+          },
+          "tabs-demo-people": {
+            "disabled": false,
+            "name": "成員管理",
+            "role": "Tab",
+            "selected": false
+          }
+        },
+        "text_scale": 2
+      },
+      "selected": {
+        "geometry": {
+          "tabs-demo-activity": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 112.0,
+              "x": 336.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 128.0,
+              "x": 328.0,
+              "y": 224.0
+            }
+          },
+          "tabs-demo-history": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 168.0,
+              "x": 24.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 184.0,
+              "x": 16.0,
+              "y": 224.0
+            }
+          },
+          "tabs-demo-lock": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 56.0,
+              "x": 473.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 90.0,
+              "x": 456.0,
+              "y": 224.0
+            }
+          },
+          "tabs-demo-overview": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 56.0,
+              "x": 563.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 90.0,
+              "x": 546.0,
+              "y": 224.0
+            }
+          },
+          "tabs-demo-people": {
+            "clip": {
+              "height": 84.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 224.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 112.0,
+              "x": 208.0,
+              "y": 260.0
+            },
+            "target": {
+              "height": 84.0,
+              "width": 128.0,
+              "x": 200.0,
+              "y": 224.0
+            }
+          }
+        },
+        "layout": "fitted-scrollable",
+        "rtl": true,
+        "tabs": {
+          "tabs-demo-activity": {
+            "disabled": false,
+            "name": "最新活動",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-history": {
+            "disabled": false,
+            "name": "搜尋歷史記錄",
+            "role": "Tab",
+            "selected": true
+          },
+          "tabs-demo-lock": {
+            "disabled": true,
+            "name": "鎖定",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-overview": {
+            "disabled": false,
+            "name": "總覽",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-people": {
+            "disabled": false,
+            "name": "成員管理",
+            "role": "Tab",
+            "selected": false
+          }
+        },
+        "text_scale": 2
+      },
+      "selected_panel": "tabs-demo-history-panel",
+      "selected_tab": "tabs-demo-history",
+      "window_samples": {
+        "compact-dark-rtl-200-history-selected": 0,
+        "compact-dark-rtl-200-initial": 0,
+        "ready": 0
+      }
+    },
+    "wide-light-fixed": {
+      "captures": {
+        "history_selected": {
+          "name": "wide-light-fixed-history-selected.png",
+          "repeat_sha256": [
+            "3271891c9abdecce7b47dec708a71c39afb3b194f49a451165feb4dc179ac0d6",
+            "3271891c9abdecce7b47dec708a71c39afb3b194f49a451165feb4dc179ac0d6"
+          ],
+          "sha256": "3271891c9abdecce7b47dec708a71c39afb3b194f49a451165feb4dc179ac0d6",
+          "size": [
+            960,
+            800
+          ],
+          "transport_sha256": {
+            "CLI": "3271891c9abdecce7b47dec708a71c39afb3b194f49a451165feb4dc179ac0d6",
+            "MCP": "3271891c9abdecce7b47dec708a71c39afb3b194f49a451165feb4dc179ac0d6",
+            "Page.screenshot": "3271891c9abdecce7b47dec708a71c39afb3b194f49a451165feb4dc179ac0d6"
+          }
+        },
+        "initial": {
+          "name": "wide-light-fixed-initial.png",
+          "repeat_sha256": [
+            "48c7bf1ee6d9b597bfec22f44917a4c36cc63f61383f6727898332937aca1896",
+            "48c7bf1ee6d9b597bfec22f44917a4c36cc63f61383f6727898332937aca1896"
+          ],
+          "sha256": "48c7bf1ee6d9b597bfec22f44917a4c36cc63f61383f6727898332937aca1896",
+          "size": [
+            960,
+            800
+          ],
+          "transport_sha256": {
+            "CLI": "48c7bf1ee6d9b597bfec22f44917a4c36cc63f61383f6727898332937aca1896",
+            "MCP": "48c7bf1ee6d9b597bfec22f44917a4c36cc63f61383f6727898332937aca1896",
+            "Page.screenshot": "48c7bf1ee6d9b597bfec22f44917a4c36cc63f61383f6727898332937aca1896"
+          }
+        }
+      },
+      "focus_retained": "tabs-demo-history",
+      "initial": {
+        "geometry": {
+          "tabs-demo-activity": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 112.0,
+              "x": 320.0,
+              "y": 224.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 304.0,
+              "y": 168.0
+            }
+          },
+          "tabs-demo-history": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 80.0,
+              "width": 112.0,
+              "x": 608.0,
+              "y": 204.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 592.0,
+              "y": 168.0
+            }
+          },
+          "tabs-demo-lock": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 56.0,
+              "x": 204.0,
+              "y": 224.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 160.0,
+              "y": 168.0
+            }
+          },
+          "tabs-demo-overview": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 56.0,
+              "x": 60.0,
+              "y": 224.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 16.0,
+              "y": 168.0
+            }
+          },
+          "tabs-demo-people": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 112.0,
+              "x": 464.0,
+              "y": 224.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 448.0,
+              "y": 168.0
+            }
+          }
+        },
+        "layout": "fixed",
+        "rtl": false,
+        "tabs": {
+          "tabs-demo-activity": {
+            "disabled": false,
+            "name": "最新活動",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-history": {
+            "disabled": false,
+            "name": "搜尋歷史記錄",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-lock": {
+            "disabled": true,
+            "name": "鎖定",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-overview": {
+            "disabled": false,
+            "name": "總覽",
+            "role": "Tab",
+            "selected": true
+          },
+          "tabs-demo-people": {
+            "disabled": false,
+            "name": "成員管理",
+            "role": "Tab",
+            "selected": false
+          }
+        },
+        "text_scale": 2
+      },
+      "selected": {
+        "geometry": {
+          "tabs-demo-activity": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 112.0,
+              "x": 320.0,
+              "y": 224.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 304.0,
+              "y": 168.0
+            }
+          },
+          "tabs-demo-history": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 80.0,
+              "width": 112.0,
+              "x": 608.0,
+              "y": 204.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 592.0,
+              "y": 168.0
+            }
+          },
+          "tabs-demo-lock": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 56.0,
+              "x": 204.0,
+              "y": 224.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 160.0,
+              "y": 168.0
+            }
+          },
+          "tabs-demo-overview": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 56.0,
+              "x": 60.0,
+              "y": 224.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 16.0,
+              "y": 168.0
+            }
+          },
+          "tabs-demo-people": {
+            "clip": {
+              "height": 124.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 168.0
+            },
+            "label": {
+              "height": 40.0,
+              "width": 112.0,
+              "x": 464.0,
+              "y": 224.0
+            },
+            "target": {
+              "height": 124.0,
+              "width": 144.0,
+              "x": 448.0,
+              "y": 168.0
+            }
+          }
+        },
+        "layout": "fixed",
+        "rtl": false,
+        "tabs": {
+          "tabs-demo-activity": {
+            "disabled": false,
+            "name": "最新活動",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-history": {
+            "disabled": false,
+            "name": "搜尋歷史記錄",
+            "role": "Tab",
+            "selected": true
+          },
+          "tabs-demo-lock": {
+            "disabled": true,
+            "name": "鎖定",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-overview": {
+            "disabled": false,
+            "name": "總覽",
+            "role": "Tab",
+            "selected": false
+          },
+          "tabs-demo-people": {
+            "disabled": false,
+            "name": "成員管理",
+            "role": "Tab",
+            "selected": false
+          }
+        },
+        "text_scale": 2
+      },
+      "selected_panel": "tabs-demo-history-panel",
+      "selected_tab": "tabs-demo-history",
+      "window_samples": {
+        "ready": 0,
+        "wide-light-fixed-history-selected": 0,
+        "wide-light-fixed-initial": 0
+      }
+    }
+  }
+}

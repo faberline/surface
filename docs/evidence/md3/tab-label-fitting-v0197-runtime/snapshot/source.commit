@@ -1,0 +1,6 @@
+tree e8497ae03dcf1414bfd88236e322387bca936194
+parent e33a4b7b57a2cfdaba1d80034738976ab4e12997
+author chrischeng-c4 <chris.cheng.c4@gmail.com> 1796026226 +0800
+committer chrischeng-c4 <chris.cheng.c4@gmail.com> 1796050163 +0800
+
+feat(material): fit Tab labels to available width

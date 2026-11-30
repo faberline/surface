@@ -1,0 +1,1 @@
+See the companion REPRODUCE.md for exact pinned build and runtime commands. Offline readback requires Python 3 and Pillow. Full replay requires macOS, Xcode Command Line Tools, cap, Rust, wasm32 target, Chrome and a real GPU adapter.
