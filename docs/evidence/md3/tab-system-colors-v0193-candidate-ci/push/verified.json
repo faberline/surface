@@ -1,0 +1,157 @@
+{
+  "acceptance": true,
+  "artifact_id": 15344131486,
+  "browser": {
+    "artifact": {
+      "selected_members": [
+        "browser-material-badge-short-label.json",
+        "browser-material-tab-system-colors.json",
+        "browser-material.json",
+        "material-badge-short-label-dark-rtl-200.png",
+        "material-badge-short-label-forced-rtl-200.png",
+        "material-badge-short-label-light.png",
+        "material-badge-short-label-restored-rtl-200.png",
+        "material-tabs-system-colors-compact-dark-rtl-200.png",
+        "material-tabs-system-colors-scrollable-light.png",
+        "material-tabs-system-colors-wide-light.png"
+      ],
+      "sha256": "bd8e685d4be49f5ff9a484601a5863258deffec5125c6acf932c9e25b35f0163",
+      "size_in_bytes": 86649101
+    },
+    "badge_short_label": {
+      "frames": {
+        "compact": {
+          "fill_pixels": 7779,
+          "ink_pixels": 1075,
+          "sha256": "c8902e52c7e019c3fb874705f1d3521b58abbb7c345d7cd1edd38276252c7bc3"
+        },
+        "forced": {
+          "fill_pixels": 7798,
+          "ink_pixels": 1067,
+          "sha256": "fd31ff9477f6ee2650c608e2a61f0666aeb1c024b2a576cb3c9eac035e57d280"
+        },
+        "light": {
+          "fill_pixels": 1805,
+          "ink_pixels": 175,
+          "sha256": "55eba80ebf3e790891a6610f8518c3ba61497d5d72b9184fa53c1a31b9700299"
+        },
+        "restored": {
+          "fill_pixels": 7779,
+          "ink_pixels": 1075,
+          "sha256": "c8902e52c7e019c3fb874705f1d3521b58abbb7c345d7cd1edd38276252c7bc3"
+        }
+      },
+      "report_sha256": "abeb51475fcddbc1ecbba020ee161d23705e491512da5167a5ee298b4ccc12ea"
+    },
+    "browser_material": {
+      "browser": "Chrome/158.0.8127.88",
+      "errors": []
+    },
+    "log": {
+      "browser": "Chrome/158.0.8127.88",
+      "checkout": "c93a8f805543bafb2ce193c4a11c8e1144585670",
+      "checks": 35321,
+      "ime_cases": 20,
+      "material_steps": 409,
+      "suites": {
+        "bridge-native": [
+          23,
+          92
+        ],
+        "bridge-native-compact": [
+          24,
+          93
+        ],
+        "bridge-web": [
+          24,
+          94
+        ],
+        "devtools-headless": [
+          3,
+          76
+        ],
+        "devtools-native": [
+          17,
+          192
+        ],
+        "ime": [
+          20,
+          77
+        ],
+        "material": [
+          409,
+          34663
+        ],
+        "smoke": [
+          19,
+          34
+        ]
+      }
+    },
+    "scope": "Offline original ZIP digest/size, hosted log ordering, q93 Badge report, and original PNG probes.",
+    "source_pins": {
+      "base": "d82b9aa8c13f714e80974296fb6e363f59b12e18",
+      "branch": "codex/md3-tab-system-colors-v0193",
+      "browser_job_id": 141582316078,
+      "build_job_id": 141582315837,
+      "checkout": "c93a8f805543bafb2ce193c4a11c8e1144585670",
+      "checkout_tree": "2afa4f8ced0b907a42ec30f64de8ce35d6199815",
+      "event": "push",
+      "head": "c93a8f805543bafb2ce193c4a11c8e1144585670",
+      "pr_number": 276,
+      "push_parent": "d82b9aa8c13f714e80974296fb6e363f59b12e18",
+      "run_attempt": 1,
+      "run_id": 46337877782,
+      "source_files": 730,
+      "source_manifest_sha256": "8c6b42ca7e72b579fd5a7e920f394f3fba8d53f71cb59b3627f7e7a5b4d36fd3",
+      "source_tree": "2afa4f8ced0b907a42ec30f64de8ce35d6199815"
+    },
+    "tab_system_colors": {
+      "frames": {
+        "badged": {
+          "disabled_pixels": [
+            1555,
+            1335
+          ],
+          "gray_text": [
+            96,
+            0,
+            0
+          ],
+          "panel_text_pixels": 11018,
+          "sha256": "169f1b865e035ad277d02ab60fff6db4411853fc7d8adbac0fe356eafb24528b"
+        },
+        "plain": {
+          "disabled_pixels": [
+            285,
+            233
+          ],
+          "gray_text": [
+            96,
+            0,
+            0
+          ],
+          "panel_text_pixels": 2074,
+          "sha256": "fa732f748e53d634d885f2dc23fd4524008dcbd63482a5c67f71d88ab80deae2"
+        },
+        "scrollable": {
+          "disabled_pixels": [
+            285,
+            233
+          ],
+          "gray_text": [
+            96,
+            0,
+            0
+          ],
+          "panel_text_pixels": 2074,
+          "sha256": "d2e0ec343c41aff8182b29cd589a2005727f736e7db798fef57a0c631375e6f6"
+        }
+      },
+      "report_sha256": "ab69a7b935211b66aaf71e5f6ec182419d2951c807adef62c343f7355479861c"
+    }
+  },
+  "outcome": "success",
+  "run": 46337877782,
+  "rust_tests": 1645
+}
