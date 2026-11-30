@@ -192,18 +192,132 @@ async fn leave(tab: &Tab) -> Result<()> {
     focused(tab, CLEAR).await
 }
 
-async fn textbox(tab: &Tab, label: &str, value: &str, active: bool) -> Result<Value> {
-    let tree = ax_tree(tab).await?;
-    let node = ax(&tree, "textbox", label)?;
-    check_eq!(
-        tree.iter()
-            .filter(|node| node["ignored"] == false
-                && node["role"]["value"] == "textbox"
-                && node["name"]["value"] == label)
-            .count(),
-        1,
-        "Chrome exposes one named textbox"
+// Preserve the exact AX snapshot that failed before making any further CDP
+// calls. Later DOM and focus observations can describe a newer frame.
+async fn duplicate_textbox_diagnostic(
+    tab: &Tab,
+    env: &Env,
+    label: &str,
+    active: bool,
+    reason: &str,
+    tree: &[Value],
+) {
+    let matching: Vec<_> = tree
+        .iter()
+        .filter(|node| node["role"]["value"] == "textbox" && node["name"]["value"] == label)
+        .cloned()
+        .collect();
+    let screenshot = format!("{PREFIX}-duplicate-textbox.png");
+    let screenshot_result = match tab.screenshot(&env.artifact(&screenshot)).await {
+        Ok(()) => json!({"file": screenshot}),
+        Err(error) => json!({"error": format!("{error:#}")}),
+    };
+    let mut backend_nodes = Vec::new();
+    for node in &matching {
+        let Some(id) = node["backendDOMNodeId"].as_i64() else {
+            backend_nodes.push(
+                json!({"ax_node_id": node["nodeId"], "error": "AX node has no backendDOMNodeId"}),
+            );
+            continue;
+        };
+        let description = match tab
+            .cdp(
+                "DOM.describeNode",
+                json!({"backendNodeId": id, "depth": 1, "pierce": true}),
+            )
+            .await
+        {
+            Ok(value) => json!({"result": value}),
+            Err(error) => json!({"error": format!("{error:#}")}),
+        };
+        backend_nodes.push(json!({"ax_node_id": node["nodeId"], "backend_dom_node_id": id, "description": description}));
+    }
+    let live = match tab.eval(r#"(() => {
+        const capture = f => { try { return {value: f()}; } catch (e) { return {error: String(e)}; } };
+        const active = document.activeElement;
+        const host = document.getElementById('surface-text-input');
+        const projection = document.getElementById('surface-accessibility');
+        const inspect = capture(() => JSON.parse(window.gallery.inspect()));
+        const exported = capture(() => JSON.parse(window.gallery.export_dom()));
+        const dom = exported.value;
+        const generation = dom?.accessibility?.generation ?? dom?.dom?.generation ?? inspect.value?.accessibility?.generation ?? null;
+        return {
+            observed_at: performance.now(),
+            active_element: active ? {id: active.id, tag: active.tagName, outer_html: active.outerHTML, connected: active.isConnected} : null,
+            text_input: host ? {outer_html: host.outerHTML, connected: host.isConnected, hidden: host.hidden, focused: active === host} : null,
+            projection: projection ? {outer_html: projection.outerHTML, connected: projection.isConnected} : null,
+            runtime_generation: generation,
+            runtime_generation_unavailable: generation === null,
+            inspect, exported
+        };
+    })()"#).await {
+        Ok(value) => json!({"result": value}),
+        Err(error) => json!({"error": format!("{error:#}")}),
+    };
+    let diagnostic = json!({
+        "label": label, "expected_active": active, "reason": reason,
+        "matching_textboxes_including_ignored": matching,
+        "original_ax_tree": tree,
+        "backend_nodes": backend_nodes,
+        "live_after_ax_snapshot": live,
+        "screenshot_after_ax_snapshot": screenshot_result,
+    });
+    if let Err(error) = env.write_json(&format!("{PREFIX}-duplicate-textbox.json"), &diagnostic) {
+        eprintln!("failed to write duplicate textbox diagnostic: {error:#}");
+    }
+}
+
+async fn textbox(tab: &Tab, env: &Env, label: &str, value: &str, active: bool) -> Result<Value> {
+    // Runtime focus and textarea focus can precede the accessibility tree
+    // publication. Wait for the DOM projection required by that state, then
+    // inspect one AX snapshot without waiting for or relaxing the AX count.
+    let readiness = format!(
+        r#"(() => {{
+        const root = document.getElementById('surface-accessibility');
+        const host = document.getElementById('surface-text-input');
+        if (!root || !host) return false;
+        const proxies = [...root.querySelectorAll('[data-surface-id]')]
+            .filter(node => node.getAttribute('data-surface-id') === {} &&
+                !node.closest('[hidden], [aria-hidden="true"]'));
+        const owners = [...root.querySelectorAll('[aria-owns]')]
+            .filter(node => (node.getAttribute('aria-owns') || '').split(/\s+/).includes('surface-text-input') &&
+                !node.closest('[hidden], [aria-hidden="true"]'));
+        return {} ? proxies.length === 0 && owners.length === 1 && !host.hidden && document.activeElement === host
+                  : proxies.length === 1 && host.hidden;
+    }})()"#,
+        js(FIELD),
+        active
     );
+    if let Err(error) = tab.wait_for(&readiness).await {
+        if let Ok(tree) = ax_tree(tab).await {
+            duplicate_textbox_diagnostic(
+                tab,
+                env,
+                label,
+                active,
+                "projection readiness timed out",
+                &tree,
+            )
+            .await;
+        }
+        return Err(error)
+            .context("textbox accessibility projection did not reach the expected state");
+    }
+    let tree = ax_tree(tab).await?;
+    let count = tree
+        .iter()
+        .filter(|node| {
+            node["ignored"] == false
+                && node["role"]["value"] == "textbox"
+                && node["name"]["value"] == label
+        })
+        .count();
+    if count > 1 {
+        duplicate_textbox_diagnostic(tab, env, label, active, "multiple named textboxes", &tree)
+            .await;
+    }
+    let node = ax(&tree, "textbox", label)?;
+    check_eq!(count, 1, "Chrome exposes one named textbox");
     check_eq!(
         node["value"]["value"].as_str().unwrap_or(""),
         value,
@@ -292,12 +406,12 @@ async fn outlined(tab: &Tab, env: &Env, url: &str, without_hint: bool) -> Result
         layout,
         frames: BTreeMap::new(),
     };
-    let idle = textbox(tab, TITLE, "", false).await?;
+    let idle = textbox(tab, env, TITLE, "", false).await?;
     series
         .take(tab, env, journey, without_hint, "idle", 0)
         .await?;
     enter(tab).await?;
-    let active = textbox(tab, TITLE, "", true).await?;
+    let active = textbox(tab, env, TITLE, "", true).await?;
     series
         .take(tab, env, journey, without_hint, "focus-start", 0)
         .await?;
@@ -418,7 +532,7 @@ async fn filled_ime(
         0,
         "composition does not commit a fixture edit"
     );
-    let ax = textbox(tab, TITLE, "", true).await?;
+    let ax = textbox(tab, env, TITLE, "", true).await?;
 
     tab.insert_text("草稿").await?;
     until(
@@ -452,7 +566,7 @@ async fn above(tab: &Tab, env: &Env, url: &str, without_hint: bool) -> Result<(S
         layout,
         frames: BTreeMap::new(),
     };
-    let idle = textbox(tab, ABOVE_TITLE, "", false).await?;
+    let idle = textbox(tab, env, ABOVE_TITLE, "", false).await?;
     series
         .take(tab, env, journey, without_hint, "idle-above", 0)
         .await?;
@@ -474,7 +588,7 @@ async fn above(tab: &Tab, env: &Env, url: &str, without_hint: bool) -> Result<(S
     series
         .take(tab, env, journey, without_hint, "nonempty", 800)
         .await?;
-    let seeded = textbox(tab, ABOVE_TITLE, "範例", false).await?;
+    let seeded = textbox(tab, env, ABOVE_TITLE, "範例", false).await?;
     activate(tab, CLEAR).await?;
     until(
         tab,
@@ -494,7 +608,7 @@ async fn above(tab: &Tab, env: &Env, url: &str, without_hint: bool) -> Result<(S
     series
         .take(tab, env, journey, without_hint, "clear-settled", 1600)
         .await?;
-    let cleared = textbox(tab, ABOVE_TITLE, "", false).await?;
+    let cleared = textbox(tab, env, ABOVE_TITLE, "", false).await?;
     check_eq!(
         state(tab).await?[MODEL]["edits"],
         0,
