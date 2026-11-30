@@ -1,0 +1,6 @@
+tree 8e54430883cffefb856ba46cc4ff5d570f5abe83
+parent 15f53bb689386eb4eba4a23007c0a9a41cb6fea6
+author chrischeng-c4 <chris.cheng.c4@gmail.com> 1796065179 +0800
+committer chrischeng-c4 <chris.cheng.c4@gmail.com> 1796065179 +0800
+
+fix(material): use outline variant for tab dividers

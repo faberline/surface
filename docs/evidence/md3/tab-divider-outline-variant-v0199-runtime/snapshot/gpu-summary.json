@@ -1,0 +1,8 @@
+{
+  "original_proof_sha256": "1fe827e79f85052c308219bae51a8cbbf2f207005f30d07b59e7ed511b40ac98",
+  "source_commit": "3361c50016bfb3ee5d520a0dd8f66280f9f3d66a",
+  "source_tree": "8e54430883cffefb856ba46cc4ff5d570f5abe83",
+  "tests_failed": 0,
+  "tests_ignored": 0,
+  "tests_passed": 21
+}

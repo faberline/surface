@@ -1,0 +1,636 @@
+{
+  "original_report_sha256": "fbea1d77d66c2ee5df9689448325b49ec38e2a0abf1bade53975fdff3fcbe2a4",
+  "original_seal_sha256": "1120ce212ddaa002ad49b51cb56c783405eb0fa8bdccc2e649ce76b147575f0e",
+  "profiles": {
+    "compact-dark-rtl-200": {
+      "activity_selected": {
+        "divider_proofs": [
+          {
+            "actual_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 347.0
+            },
+            "expected_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "point": [
+              160,
+              347
+            ],
+            "surface_rgba": [
+              20,
+              18,
+              24,
+              255
+            ],
+            "tablist": "tabs-demo-primary"
+          },
+          {
+            "actual_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 667.0
+            },
+            "expected_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "point": [
+              160,
+              667
+            ],
+            "surface_rgba": [
+              20,
+              18,
+              24,
+              255
+            ],
+            "tablist": "tabs-demo-secondary"
+          }
+        ],
+        "name": "compact-dark-rtl-200-activity-selected.png",
+        "repeat_sha256": "acf91a748eb0da61141368b3ee329494429d9d2fd8ce58af690639b1e8e20b2e",
+        "sha256": "acf91a748eb0da61141368b3ee329494429d9d2fd8ce58af690639b1e8e20b2e",
+        "size": [
+          320,
+          960
+        ],
+        "state_proof": {
+          "focused": "tabs-demo-activity",
+          "selected": [
+            "tabs-demo-activity",
+            "tabs-demo-unread"
+          ]
+        },
+        "transport_sha256": {
+          "CLI": "acf91a748eb0da61141368b3ee329494429d9d2fd8ce58af690639b1e8e20b2e",
+          "MCP": "acf91a748eb0da61141368b3ee329494429d9d2fd8ce58af690639b1e8e20b2e",
+          "Page.screenshot": "acf91a748eb0da61141368b3ee329494429d9d2fd8ce58af690639b1e8e20b2e"
+        }
+      },
+      "focused_unselected": {
+        "divider_proofs": [
+          {
+            "actual_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 347.0
+            },
+            "expected_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "point": [
+              160,
+              347
+            ],
+            "surface_rgba": [
+              20,
+              18,
+              24,
+              255
+            ],
+            "tablist": "tabs-demo-primary"
+          },
+          {
+            "actual_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 667.0
+            },
+            "expected_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "point": [
+              160,
+              667
+            ],
+            "surface_rgba": [
+              20,
+              18,
+              24,
+              255
+            ],
+            "tablist": "tabs-demo-secondary"
+          }
+        ],
+        "focus_proof": {
+          "bounds": {
+            "height": 124.0,
+            "width": 96.0,
+            "x": 16.0,
+            "y": 224.0
+          },
+          "point": [
+            28,
+            225
+          ],
+          "rgba": [
+            203,
+            194,
+            219,
+            255
+          ],
+          "tab_surface_rgba": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "target": "tabs-demo-activity-focus-ring",
+          "unfocused_rgba": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "name": "compact-dark-rtl-200-focused-unselected.png",
+        "repeat_sha256": "55100d578a989ffe03ad6cdcf16643bd86755e22d1fd5f798982290f29f98b4f",
+        "sha256": "55100d578a989ffe03ad6cdcf16643bd86755e22d1fd5f798982290f29f98b4f",
+        "size": [
+          320,
+          960
+        ],
+        "state_proof": {
+          "focused": "tabs-demo-activity",
+          "selected": [
+            "tabs-demo-overview",
+            "tabs-demo-unread"
+          ]
+        },
+        "transport_sha256": {
+          "CLI": "55100d578a989ffe03ad6cdcf16643bd86755e22d1fd5f798982290f29f98b4f",
+          "MCP": "55100d578a989ffe03ad6cdcf16643bd86755e22d1fd5f798982290f29f98b4f",
+          "Page.screenshot": "55100d578a989ffe03ad6cdcf16643bd86755e22d1fd5f798982290f29f98b4f"
+        }
+      },
+      "initial": {
+        "divider_proofs": [
+          {
+            "actual_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 347.0
+            },
+            "expected_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "point": [
+              160,
+              347
+            ],
+            "surface_rgba": [
+              20,
+              18,
+              24,
+              255
+            ],
+            "tablist": "tabs-demo-primary"
+          },
+          {
+            "actual_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 288.0,
+              "x": 16.0,
+              "y": 667.0
+            },
+            "expected_rgba": [
+              73,
+              69,
+              78,
+              255
+            ],
+            "point": [
+              160,
+              667
+            ],
+            "surface_rgba": [
+              20,
+              18,
+              24,
+              255
+            ],
+            "tablist": "tabs-demo-secondary"
+          }
+        ],
+        "focus_proof": {
+          "bounds": {
+            "height": 124.0,
+            "width": 96.0,
+            "x": 208.0,
+            "y": 224.0
+          },
+          "point": [
+            220,
+            225
+          ],
+          "rgba": [
+            203,
+            194,
+            219,
+            255
+          ],
+          "tab_surface_rgba": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "target": "tabs-demo-overview-focus-ring"
+        },
+        "name": "compact-dark-rtl-200-initial.png",
+        "repeat_sha256": "6bc3031e269c21ed956151a3c2cb6fa917ba95483ab5d9b2f38c8bbe005701f1",
+        "sha256": "6bc3031e269c21ed956151a3c2cb6fa917ba95483ab5d9b2f38c8bbe005701f1",
+        "size": [
+          320,
+          960
+        ],
+        "state_proof": {
+          "focused": "tabs-demo-overview",
+          "selected": [
+            "tabs-demo-overview",
+            "tabs-demo-unread"
+          ]
+        },
+        "transport_sha256": {
+          "CLI": "6bc3031e269c21ed956151a3c2cb6fa917ba95483ab5d9b2f38c8bbe005701f1",
+          "MCP": "6bc3031e269c21ed956151a3c2cb6fa917ba95483ab5d9b2f38c8bbe005701f1",
+          "Page.screenshot": "6bc3031e269c21ed956151a3c2cb6fa917ba95483ab5d9b2f38c8bbe005701f1"
+        }
+      }
+    },
+    "wide-light": {
+      "activity_selected": {
+        "divider_proofs": [
+          {
+            "actual_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 191.0
+            },
+            "expected_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "point": [
+              376,
+              191
+            ],
+            "surface_rgba": [
+              253,
+              247,
+              255,
+              255
+            ],
+            "tablist": "tabs-demo-primary"
+          },
+          {
+            "actual_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 311.0
+            },
+            "expected_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "point": [
+              376,
+              311
+            ],
+            "surface_rgba": [
+              253,
+              247,
+              255,
+              255
+            ],
+            "tablist": "tabs-demo-secondary"
+          }
+        ],
+        "name": "wide-light-activity-selected.png",
+        "repeat_sha256": "29b377ab7f9d1ef95f3de9620f32a60bca03879d984f07f51b7523f1bd9fd052",
+        "sha256": "29b377ab7f9d1ef95f3de9620f32a60bca03879d984f07f51b7523f1bd9fd052",
+        "size": [
+          960,
+          800
+        ],
+        "state_proof": {
+          "focused": "tabs-demo-activity",
+          "selected": [
+            "tabs-demo-activity",
+            "tabs-demo-unread"
+          ]
+        },
+        "transport_sha256": {
+          "CLI": "29b377ab7f9d1ef95f3de9620f32a60bca03879d984f07f51b7523f1bd9fd052",
+          "MCP": "29b377ab7f9d1ef95f3de9620f32a60bca03879d984f07f51b7523f1bd9fd052",
+          "Page.screenshot": "29b377ab7f9d1ef95f3de9620f32a60bca03879d984f07f51b7523f1bd9fd052"
+        }
+      },
+      "focused_unselected": {
+        "divider_proofs": [
+          {
+            "actual_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 191.0
+            },
+            "expected_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "point": [
+              376,
+              191
+            ],
+            "surface_rgba": [
+              253,
+              247,
+              255,
+              255
+            ],
+            "tablist": "tabs-demo-primary"
+          },
+          {
+            "actual_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 311.0
+            },
+            "expected_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "point": [
+              376,
+              311
+            ],
+            "surface_rgba": [
+              253,
+              247,
+              255,
+              255
+            ],
+            "tablist": "tabs-demo-secondary"
+          }
+        ],
+        "focus_proof": {
+          "bounds": {
+            "height": 64.0,
+            "width": 240.0,
+            "x": 496.0,
+            "y": 128.0
+          },
+          "point": [
+            508,
+            129
+          ],
+          "rgba": [
+            98,
+            91,
+            113,
+            255
+          ],
+          "tab_surface_rgba": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "target": "tabs-demo-activity-focus-ring",
+          "unfocused_rgba": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "name": "wide-light-focused-unselected.png",
+        "repeat_sha256": "301f5d47759a53e62d401a1f97f9cb1250de8b8fef2b539d50e6d285527028e6",
+        "sha256": "301f5d47759a53e62d401a1f97f9cb1250de8b8fef2b539d50e6d285527028e6",
+        "size": [
+          960,
+          800
+        ],
+        "state_proof": {
+          "focused": "tabs-demo-activity",
+          "selected": [
+            "tabs-demo-overview",
+            "tabs-demo-unread"
+          ]
+        },
+        "transport_sha256": {
+          "CLI": "301f5d47759a53e62d401a1f97f9cb1250de8b8fef2b539d50e6d285527028e6",
+          "MCP": "301f5d47759a53e62d401a1f97f9cb1250de8b8fef2b539d50e6d285527028e6",
+          "Page.screenshot": "301f5d47759a53e62d401a1f97f9cb1250de8b8fef2b539d50e6d285527028e6"
+        }
+      },
+      "initial": {
+        "divider_proofs": [
+          {
+            "actual_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 191.0
+            },
+            "expected_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "point": [
+              376,
+              191
+            ],
+            "surface_rgba": [
+              253,
+              247,
+              255,
+              255
+            ],
+            "tablist": "tabs-demo-primary"
+          },
+          {
+            "actual_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "bounds": {
+              "height": 1.0,
+              "width": 720.0,
+              "x": 16.0,
+              "y": 311.0
+            },
+            "expected_rgba": [
+              202,
+              196,
+              207,
+              255
+            ],
+            "point": [
+              376,
+              311
+            ],
+            "surface_rgba": [
+              253,
+              247,
+              255,
+              255
+            ],
+            "tablist": "tabs-demo-secondary"
+          }
+        ],
+        "focus_proof": {
+          "bounds": {
+            "height": 64.0,
+            "width": 240.0,
+            "x": 16.0,
+            "y": 128.0
+          },
+          "point": [
+            28,
+            129
+          ],
+          "rgba": [
+            98,
+            91,
+            113,
+            255
+          ],
+          "tab_surface_rgba": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "target": "tabs-demo-overview-focus-ring"
+        },
+        "name": "wide-light-initial.png",
+        "repeat_sha256": "37156f89d67c339efd4f27e1f540d71c54b0a12ff2009005b4bca51ee21b4a06",
+        "sha256": "37156f89d67c339efd4f27e1f540d71c54b0a12ff2009005b4bca51ee21b4a06",
+        "size": [
+          960,
+          800
+        ],
+        "state_proof": {
+          "focused": "tabs-demo-overview",
+          "selected": [
+            "tabs-demo-overview",
+            "tabs-demo-unread"
+          ]
+        },
+        "transport_sha256": {
+          "CLI": "37156f89d67c339efd4f27e1f540d71c54b0a12ff2009005b4bca51ee21b4a06",
+          "MCP": "37156f89d67c339efd4f27e1f540d71c54b0a12ff2009005b4bca51ee21b4a06",
+          "Page.screenshot": "37156f89d67c339efd4f27e1f540d71c54b0a12ff2009005b4bca51ee21b4a06"
+        }
+      }
+    }
+  },
+  "zero_visible_windows": {
+    "compact-dark-rtl-200": true,
+    "wide-light": true
+  }
+}
