@@ -1,0 +1,31 @@
+{
+  "frames": {
+    "compact": {
+      "action_icon_pixels": [
+        601,
+        602
+      ],
+      "count_ink_pixels": 701,
+      "dot_px": 88,
+      "originals": {
+        "material-app-bar-badges-dark-rtl-200-cleared.png": "816a979d6930d3d79f1772fc72d6340a395f3dbafe372de4762516e3d41346b5",
+        "material-app-bar-badges-dark-rtl-200-dot.png": "99b6b82b38ce0eb02fe994779cd6847a6b7ebff9ecdcc86a4186843883e44735",
+        "material-app-bar-badges-dark-rtl-200-pending.png": "d89543e8de043b24dda1b2c45d26c286755759a2d7185b0c898f9f619be97f94"
+      }
+    },
+    "wide": {
+      "action_icon_pixels": [
+        559,
+        602
+      ],
+      "count_ink_pixels": 67,
+      "dot_px": 88,
+      "originals": {
+        "material-app-bar-badges-light-cleared.png": "d0b3840f9c4f518bf83514488b79373061198323e1aabd0301b387fcad7c83ac",
+        "material-app-bar-badges-light-dot.png": "2e279d097ec076f95cf6911a9aad72b72b26762876c6e6357d4e18754646281a",
+        "material-app-bar-badges-light-pending.png": "d0267b73e6fec285df745ccdec94d3d0aa7218dc208319e7c615e94813544392"
+      }
+    }
+  },
+  "report_sha256": "23d71ec2688a42f8e046807c537e6fa6a59371146c700310842b085433fd2beb"
+}

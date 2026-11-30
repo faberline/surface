@@ -1,0 +1,211 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M413",
+    "M414"
+  ],
+  "errors": [
+    [],
+    []
+  ],
+  "fixed": {
+    "file": "material-tabs-icon-only-fixed-light.png",
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      800.0
+    ],
+    "viewport": [
+      960,
+      844
+    ],
+    "dpr": 2,
+    "cell": [
+      496.0,
+      128.0,
+      240.0,
+      48.0
+    ],
+    "icon": [
+      604.0,
+      140.0,
+      24.0,
+      24.0
+    ],
+    "icon_pixels": 470,
+    "primary": [
+      101,
+      85,
+      143
+    ],
+    "indicator": [
+      616.0,
+      174.5
+    ],
+    "focus": [
+      508.0,
+      129.5
+    ],
+    "focus_ink": [
+      98,
+      91,
+      113
+    ],
+    "selected": [
+      "tabs-demo-activity",
+      "tabs-demo-unread"
+    ],
+    "panels": [
+      "tabs-demo-activity-panel",
+      "tabs-demo-unread-panel"
+    ],
+    "requests": [
+      1,
+      0
+    ]
+  },
+  "fixed_links": [
+    {
+      "source": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+      "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+      "role": "tabpanel",
+      "label": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+      "hidden": true,
+      "empty": true,
+      "live": null,
+      "matches": 1
+    },
+    {
+      "source": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+      "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6c6f636b2d70616e656c",
+      "role": "tabpanel",
+      "label": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+      "hidden": true,
+      "empty": true,
+      "live": null,
+      "matches": 1
+    },
+    {
+      "source": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+      "target": "surface-accessibility-tabpanel-746162732d64656d6f2d61637469766974792d70616e656c",
+      "role": "tabpanel",
+      "label": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+      "hidden": false,
+      "empty": false,
+      "live": "tabs-demo-activity-panel",
+      "matches": 1
+    },
+    {
+      "source": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+      "target": "surface-accessibility-tabpanel-746162732d64656d6f2d616c6c2d70616e656c",
+      "role": "tabpanel",
+      "label": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+      "hidden": true,
+      "empty": true,
+      "live": null,
+      "matches": 1
+    },
+    {
+      "source": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+      "target": "surface-accessibility-tabpanel-746162732d64656d6f2d707269766174652d70616e656c",
+      "role": "tabpanel",
+      "label": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+      "hidden": true,
+      "empty": true,
+      "live": null,
+      "matches": 1
+    },
+    {
+      "source": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+      "target": "surface-accessibility-tabpanel-746162732d64656d6f2d756e726561642d70616e656c",
+      "role": "tabpanel",
+      "label": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+      "hidden": false,
+      "empty": false,
+      "live": "tabs-demo-unread-panel",
+      "matches": 1
+    }
+  ],
+  "scroll": {
+    "file": "material-tabs-icon-only-scroll-dark-rtl-200.png",
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      960.0
+    ],
+    "viewport": [
+      320,
+      1004
+    ],
+    "dpr": 2,
+    "cell": [
+      16.0,
+      224.0,
+      90.0,
+      48.0
+    ],
+    "icon": [
+      49.0,
+      236.0,
+      24.0,
+      24.0
+    ],
+    "icon_pixels": 470,
+    "primary": [
+      207,
+      189,
+      254
+    ],
+    "indicator": [
+      61.0,
+      270.5
+    ],
+    "focus": [
+      28.0,
+      225.5
+    ],
+    "focus_ink": [
+      203,
+      194,
+      219
+    ],
+    "selected": [
+      "tabs-demo-history",
+      "tabs-demo-unread"
+    ],
+    "panels": [
+      "tabs-demo-history-panel",
+      "tabs-demo-unread-panel"
+    ],
+    "requests": [
+      1,
+      0
+    ]
+  },
+  "rtl_clip": [
+    16.0,
+    224.0,
+    288.0,
+    48.0
+  ],
+  "rtl_first": [
+    214.0,
+    224.0,
+    90.0,
+    48.0
+  ],
+  "rtl_clipped": [
+    -146.0,
+    224.0,
+    90.0,
+    48.0
+  ],
+  "rtl_revealed": [
+    16.0,
+    224.0,
+    90.0,
+    48.0
+  ]
+}

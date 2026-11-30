@@ -1,0 +1,29 @@
+Reproduction requires the separate q96 browser-template and native kits, the q96 build script, a clean source checkout and the source.sha256 file in this snapshot. Set these absolute paths and use fresh output paths under your system temporary directory. Chrome, a real GPU adapter, cap, Rust, the wasm target, Python 3 and Pillow are required. Native and browser runtime checks are separate from compilation.
+
+export SOURCE=ABSOLUTE_SOURCE MANIFEST=ABSOLUTE_SOURCE_MANIFEST BUILD=ABSOLUTE_BUILD
+export CARGO_TARGET_DIR=ABSOLUTE_ISOLATED_CARGO_TARGET
+export TOOLS=ABSOLUTE_EVIDENCE_TOOL_ROOT BUILD_SCRIPT=ABSOLUTE_BUILD_SCRIPT
+export NATIVE_CONFIG=ABSOLUTE_FRESH_NATIVE_CONFIG NATIVE_RUN=ABSOLUTE_FRESH_NATIVE_RUN
+export BROWSER_KIT=ABSOLUTE_FRESH_BROWSER_KIT BROWSER_RUN=ABSOLUTE_FRESH_BROWSER_RUN
+export CHROME=ABSOLUTE_CHROME_EXECUTABLE
+export COMMIT=ea30d1c29955d3b82d4af7c31e975729e5a42049 TREE=0bbfb90d82f675d1f39ba18c969da16384d6db33
+export PARENT=6e42f8829054d94091b6804b8d8ec6e759fadb3b SOURCE_SHA=1fbdfdd30ddfa4cef4dac4b5d21563d8c7fc5746258937a0ecd3b09744849aae
+
+# BUILD_SCRIPT is tools/build-q96-actual.sh. TOOLS is the evidence directory's tools subdirectory. Use a fresh Cargo target under the local cap directory.
+sh "$BUILD_SCRIPT" focused "$COMMIT" "$TREE" "$PARENT" "$MANIFEST" "$SOURCE_SHA" "$BUILD"
+sh "$BUILD_SCRIPT" stock "$COMMIT" "$TREE" "$PARENT" "$MANIFEST" "$SOURCE_SHA" "$BUILD"
+
+export BINARY_SHA=$(shasum -a 256 "$BUILD/native/SHA256SUMS" | awk '{print $1}')
+python3 -B "$TOOLS/q96-native/create-config.py" --source "$SOURCE" --source-commit "$COMMIT" --source-tree "$TREE" --source-files 731 --binary-manifest "$BUILD/native/SHA256SUMS" --binary-sha256 "$BINARY_SHA" --out "$NATIVE_CONFIG"
+sh "$TOOLS/q96-native/replay-native.sh" check-source "$NATIVE_CONFIG"
+sh "$TOOLS/q96-native/replay-native.sh" check-inputs "$NATIVE_CONFIG"
+sh "$TOOLS/q96-native/replay-native.sh" run "$NATIVE_CONFIG" "$NATIVE_RUN"
+export NATIVE_SEAL=$(shasum -a 256 "$NATIVE_RUN/SHA256SUMS" | awk '{print $1}')
+sh "$TOOLS/q96-native/replay-native.sh" verify "$NATIVE_CONFIG" "$NATIVE_RUN" "$NATIVE_SEAL"
+
+python3 -B "$TOOLS/q96-browser-template/render.py" --source "$SOURCE" --manifest "$MANIFEST" --build "$BUILD" --out "$BROWSER_KIT" --commit "$COMMIT" --tree "$TREE" --parent "$PARENT" --manifest-sha256 "$SOURCE_SHA"
+python3 -B "$TOOLS/q96-browser-template/render.py" --source "$SOURCE" --manifest "$MANIFEST" --build "$BUILD" --out "$BROWSER_KIT" --commit "$COMMIT" --tree "$TREE" --parent "$PARENT" --manifest-sha256 "$SOURCE_SHA" --config
+export CONFIG_SHA=$(shasum -a 256 "$BROWSER_KIT/config.json" | awk '{print $1}')
+python3 -E -B "$BROWSER_KIT/browser.py" --config "$BROWSER_KIT/config.json" --config-sha256 "$CONFIG_SHA" --check-inputs
+python3 -E -B "$BROWSER_KIT/browser.py" --config "$BROWSER_KIT/config.json" --config-sha256 "$CONFIG_SHA" --run --chrome "$CHROME" --out "$BROWSER_RUN"
+python3 -E -B "$BROWSER_KIT/browser.py" --config "$BROWSER_KIT/config.json" --config-sha256 "$CONFIG_SHA" --verify --out "$BROWSER_RUN"
