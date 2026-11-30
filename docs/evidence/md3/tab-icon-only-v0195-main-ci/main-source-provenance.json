@@ -1,0 +1,11 @@
+{
+  "candidate_doc_sha256": "3f9cc4b896319ac5a6c31473a43a54b5dbc74b71cb6893a63e96b5bc4ed9552c",
+  "candidate_manifest_sha256": "ac2c1c723f321985dd8b8e065a8d4122658a7643dfad9aa7adb18b7677f05d33",
+  "candidate_tree": "0e147d08a8524d49f88f89df0582ad1bb283a46b",
+  "main_doc_blob_sha": "8f6a4521b5118cf6a712519cd3f99ab025430a71",
+  "main_doc_sha256": "946e598363821ad857d6b42ed9fc3abd1f18eda2edacc2d2a522da4eea3201f3",
+  "main_tree": "9b44b1ed97aa623fe506f51a8ce315d109b4e287",
+  "manifest_files": 730,
+  "merged_manifest_sha256": "0beb46aa57a2cbcda46da74ea31e3207dd1aa422390142b3f3e909ba7e5ed330",
+  "only_different_path": "docs/verification.md"
+}
