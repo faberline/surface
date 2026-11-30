@@ -535,6 +535,116 @@ fn fixed_geometry_paint_and_focus_are_distinct_for_both_kinds() {
     }
 }
 
+struct IconOnlyFixture {
+    motion: TabBarMotion,
+}
+
+impl Application for IconOnlyFixture {
+    type Message = Message;
+
+    fn update(&mut self, _: Message) {}
+
+    fn view(&self) -> View<Message> {
+        let theme = Theme::light();
+        let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
+        let item = TabItem::icon_only(
+            "icon-tab",
+            "首頁",
+            &icon,
+            "icon-panel",
+            Message::Select("inbox"),
+        );
+        let options = TabBarOptions {
+            id: "icon-tabs",
+            name: "Sections",
+            kind: TabBarKind::Primary,
+            layout: TabBarLayout::Fixed,
+            direction: LayoutDirection::LeftToRight,
+            available_width: 96.,
+            text_scale: 1.,
+            selected: Some("icon-tab"),
+            activation: TabActivation::Manual,
+        };
+        theme
+            .tab_bar(options, [item], &self.motion, Message::Drag)
+            .unwrap()
+    }
+}
+
+#[test]
+fn named_icon_only_tab_uses_one_tab_node_and_a_48_dp_strip() {
+    let mut runtime = Runtime::new(IconOnlyFixture {
+        motion: TabBarMotion::default(),
+    })
+    .unwrap();
+    runtime.render(120., 80., &mut Metrics).unwrap();
+
+    assert_eq!(node(&runtime, "icon-tab").role(), Role::Tab);
+    assert_eq!(node(&runtime, "icon-tab").name(), "首頁");
+    assert_eq!(node(&runtime, "icon-tab").is_selected(), Some(true));
+    assert_eq!(bounds(&runtime, "icon-tabs-strip").height, 48.);
+    assert_eq!(bounds(&runtime, "icon-tab").height, 48.);
+    let icon = bounds(&runtime, "icon-tab-icon");
+    assert_eq!((icon.width, icon.height), (24., 24.));
+    assert!(runtime.dom().by_id("icon-tab-label").is_none());
+}
+
+#[test]
+fn icon_only_validation_requires_its_name_and_icon_and_keeps_duplicate_ids_blocked() {
+    let theme = Theme::light();
+    let motion = TabBarMotion::default();
+    let options = TabBarOptions {
+        id: "validation-tabs",
+        name: "Sections",
+        kind: TabBarKind::Primary,
+        layout: TabBarLayout::Fixed,
+        direction: LayoutDirection::LeftToRight,
+        available_width: 144.,
+        text_scale: 1.,
+        selected: Some("one"),
+        activation: TabActivation::Manual,
+    };
+    let icon = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
+    for name in ["", "   "] {
+        let item = TabItem {
+            id: "one",
+            label: "",
+            name: Some(name),
+            icon: Some(icon.clone()),
+            disabled: false,
+            panel_id: "panel-one",
+            on_select: Message::Select("inbox"),
+        };
+        assert!(theme
+            .tab_bar(options, [item], &motion, Message::Drag)
+            .is_none());
+    }
+    let missing_icon = TabItem {
+        id: "one",
+        label: "",
+        name: Some("Home"),
+        icon: None,
+        disabled: false,
+        panel_id: "panel-one",
+        on_select: Message::Select("inbox"),
+    };
+    assert!(theme
+        .tab_bar(options, [missing_icon], &motion, Message::Drag)
+        .is_none());
+
+    let one = TabItem::icon_only("one", "Home", &icon, "panel-one", Message::Select("inbox"));
+    let duplicate = TabItem::icon_only(
+        "one",
+        "Search",
+        &icon,
+        "panel-two",
+        Message::Select("archive"),
+    );
+    assert!(theme
+        .tab_bar(options, [one, duplicate], &motion, Message::Drag)
+        .is_none());
+}
+
 #[test]
 fn manual_and_automatic_selection_keep_one_tab_stop_and_the_active_panel() {
     for activation in [TabActivation::Manual, TabActivation::Automatic] {

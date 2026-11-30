@@ -15,6 +15,7 @@ use crate::check::step;
 use crate::{check, check_eq, Env};
 
 const SHOW: &str = "tabs-demo-show";
+const SHOW_ICON_ONLY: &str = "tabs-demo-icons-show";
 const BACK: &str = "tabs-demo-back";
 const THEME: &str = "tabs-demo-theme";
 const RTL: &str = "tabs-demo-rtl";
@@ -1108,6 +1109,7 @@ pub(super) async fn run_page_swipe(env: &Env, chrome: &Chrome, url: &str) -> Res
 }
 
 pub(super) const SYSTEM_COLOR_STEPS: [&str; 2] = ["M409", "M410"];
+pub(super) const ICON_ONLY_STEPS: [&str; 2] = ["M413", "M414"];
 
 fn system_rgb(color: &Value) -> Result<Rgb> {
     let [r, g, b, alpha]: [u8; 4] = serde_json::from_value(color.clone())?;
@@ -1248,4 +1250,152 @@ pub(super) async fn run_system_colors(env: &Env, chrome: &Chrome, url: &str) -> 
         }),
     )?;
     Ok(())
+}
+
+async fn open_icon_only(tab: &Tab, url: &str) -> Result<()> {
+    tab.goto(url).await?;
+    crate::smoke::ready(tab, "gallery").await?;
+    super::material_badge::reveal(tab, SHOW_ICON_ONLY).await?;
+    activate(tab, SHOW_ICON_ONLY).await?;
+    until(tab, "s.tabs_demo.visible").await?;
+    reduced_motion(tab, true).await
+}
+
+async fn icon_only_paint(env: &Env, tab: &Tab, id: &str, profile: &str) -> Result<Value> {
+    let cell = bounds(tab, id).await?;
+    let icon = bounds(tab, &part(id, "icon")).await?;
+    let export = tab.eval_json("window.gallery.export_dom()").await?;
+    check!(
+        crate::ime::find_node(&export, &part(id, "label")).is_err(),
+        "an icon-only tab has no visible label node"
+    );
+    check!(
+        near(icon[2], 24.) && near(icon[3], 24.) && contains(cell, icon),
+        "24 dp artwork fits inside its action"
+    );
+    check!(
+        cell[2] >= 47.25 && cell[3] >= 47.25,
+        "the visible tab has a 48 dp minimum action"
+    );
+    let model = demo(tab).await?;
+    let primary = ink(&model, "primary")?;
+    let focus_ink = ink(&model, "secondary")?;
+    let mark = indicator(tab, 0).await?;
+    let mark_at = [middle(mark), mark[1] + mark[3] / 2.];
+    let ring = bounds(tab, &part(id, "focus-ring")).await?;
+    let ring_at = [ring[0] + 12., ring[1] + 1.5];
+    let frame = picture(env, tab, profile).await?;
+    let icon_pixels = frame
+        .colors(icon)?
+        .get(&primary)
+        .copied()
+        .unwrap_or_default();
+    check!(icon_pixels > 20, "selected Tab paints its vector icon");
+    check_eq!(
+        frame.sample(mark_at[0], mark_at[1])?,
+        primary,
+        "selected underline paint"
+    );
+    check_eq!(
+        frame.sample(ring_at[0], ring_at[1])?,
+        focus_ink,
+        "keyboard focus outline paint"
+    );
+    Ok(json!({
+        "file": format!("material-tabs-{profile}.png"),
+        "canvas":tab.canvas_box().await?,
+        "viewport":[tab.eval("innerWidth").await?,tab.eval("innerHeight").await?],
+        "dpr":tab.eval("devicePixelRatio").await?,
+        "cell":cell, "icon":icon, "icon_pixels":icon_pixels, "primary":primary,
+        "indicator":mark_at, "focus":ring_at, "focus_ink":focus_ink,
+        "selected":model["selected"], "panels":model["panels"], "requests":model["requests"],
+    }))
+}
+
+pub(super) async fn run_icon_only(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        ICON_ONLY_STEPS[0],
+        "fixed icon-only Tabs keep names, selection and keyboard focus",
+    );
+    let light = chrome.page(960, 1844, 2.).await?;
+    open_icon_only(&light, url).await?;
+    resize(&light, 960, 800).await?;
+    select_state(&light, OVERVIEW, 0).await?;
+    panel_links(&light, [OVERVIEW, UNREAD]).await?;
+    super::click(&light, LOCK).await?;
+    select_state(&light, OVERVIEW, 0).await?;
+    focus_projected(&light, AUTOMATIC).await?;
+    light.press("Tab").await?;
+    focused(&light, OVERVIEW).await?;
+    light.press("ArrowRight").await?;
+    focused(&light, ACTIVITY).await?;
+    select_state(&light, OVERVIEW, 0).await?;
+    light.press("Enter").await?;
+    select_state(&light, ACTIVITY, 1).await?;
+    let fixed_links = panel_links(&light, [ACTIVITY, UNREAD]).await?;
+    let fixed = icon_only_paint(env, &light, ACTIVITY, "icon-only-fixed-light").await?;
+    super::click(&light, OVERVIEW).await?;
+    select_state(&light, OVERVIEW, 2).await?;
+
+    step(
+        ICON_ONLY_STEPS[1],
+        "compact dark RTL icon-only Tabs reveal focus and paint the active item",
+    );
+    let compact = chrome.page(960, 1844, 2.).await?;
+    open_icon_only(&compact, url).await?;
+    for control in [THEME, RTL, LARGE, SCROLLABLE] {
+        activate(&compact, control).await?;
+    }
+    until(
+        &compact,
+        "s.dark && s.tabs_demo.rtl && s.tabs_demo.text_scale === 2 && s.tabs_demo.scrollable",
+    )
+    .await?;
+    resize(&compact, 320, 960).await?;
+    focus_projected(&compact, AUTOMATIC).await?;
+    compact.press("Tab").await?;
+    focused(&compact, OVERVIEW).await?;
+    compact.press("Home").await?;
+    focused(&compact, OVERVIEW).await?;
+    let viewport = bounds(&compact, &part(PRIMARY, "scroll")).await?;
+    let first = bounds(&compact, OVERVIEW).await?;
+    let clipped = bounds(&compact, HISTORY).await?;
+    check!(
+        contains(viewport, first) && !contains(viewport, clipped),
+        "manual entry reveals the first RTL tab and clips the last: {viewport:?}, {first:?}, {clipped:?}"
+    );
+    compact.press("End").await?;
+    focused(&compact, HISTORY).await?;
+    compact.settle().await?;
+    let revealed = bounds(&compact, HISTORY).await?;
+    check!(
+        contains(viewport, revealed),
+        "focus reveals the complete RTL Tab"
+    );
+    select_state(&compact, OVERVIEW, 0).await?;
+    compact.press("Enter").await?;
+    select_state(&compact, HISTORY, 1).await?;
+    focused(&compact, HISTORY).await?;
+    let tree = ax_tree(&compact).await?;
+    let last = ax(&tree, "tab", "搜尋歷史記錄")?;
+    check_eq!(
+        ax_property(last, "selected"),
+        Some(&json!(true)),
+        "the revealed tab is selected in Chrome"
+    );
+    ax(&tree, "tabpanel", "搜尋歷史記錄")?;
+    let scroll = icon_only_paint(env, &compact, HISTORY, "icon-only-scroll-dark-rtl-200").await?;
+    let errors = [light.errors(), compact.errors()];
+    check!(
+        errors.iter().all(Vec::is_empty),
+        "no icon-only Tabs page errors"
+    );
+    env.write_json(
+        "browser-material-tab-icon-only.json",
+        &json!({
+            "browser":chrome.version, "steps":ICON_ONLY_STEPS, "errors":errors, "fixed":fixed,
+            "fixed_links":fixed_links, "scroll":scroll, "rtl_clip":viewport,
+            "rtl_first":first, "rtl_clipped":clipped, "rtl_revealed":revealed,
+        }),
+    )
 }

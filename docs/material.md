@@ -2356,6 +2356,15 @@ Call `advance` and return its frame update before drawing. Call
 `observe_interaction` from the app's press-detail frame hook so labels
 and icons use the current hover, focus and press colors.
 
+Use `TabItem::icon_only(id, name, icon, panel_id, on_select)` for a tab with
+no visible label. Give it a short localized `name`; assistive technology
+announces that name. Use caution: an icon may not clearly communicate its
+meaning alone. The catalog asks for simple, recognizable icons. The tab uses
+a 48 dp minimum target. The catalog lists 24 dp icon artwork, 48 dp label-only
+tabs, and 64 dp icon-and-label tabs. Its 48 dp icon-only target is an
+implementation inference from the minimum target, not a separately listed
+catalog size.
+
 Use `Theme::tab_bar_with_display_contrast` to pass the host's current
 `DisplayContrast`. Use `Theme::tab_bar_with_badges_and_display_contrast`
 with badged items. In Forced Colors, an available system disabled text

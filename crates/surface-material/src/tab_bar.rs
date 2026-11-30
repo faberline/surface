@@ -84,6 +84,34 @@ pub struct TabItem<'a, M> {
     pub on_select: M,
 }
 
+impl<'a, M> TabItem<'a, M> {
+    /// Build an icon-only tab with a localized accessible name.
+    ///
+    /// Use a simple, recognizable icon. The visible label is empty by design;
+    /// the name is still announced as the tab's accessible name.
+    pub fn icon_only(
+        id: &'a str,
+        name: &'a str,
+        icon: &'a VectorIcon,
+        panel_id: &'a str,
+        on_select: M,
+    ) -> Self {
+        Self {
+            id,
+            label: "",
+            name: Some(name),
+            icon: Some(icon.clone()),
+            disabled: false,
+            panel_id,
+            on_select,
+        }
+    }
+
+    fn is_icon_only(&self) -> bool {
+        self.label.is_empty() && self.name.is_some() && self.icon.is_some()
+    }
+}
+
 /// One tab with an optional decorative status badge.
 ///
 /// Put the badge meaning in `item.name` once when it should be announced.
@@ -221,8 +249,10 @@ impl Theme {
         if !scrollable && fixed_width < MIN_TARGET {
             return None;
         }
-        let has_icon = items.iter().any(|(item, _)| item.icon.is_some());
-        let strip_height = if has_icon && options.kind == TabBarKind::Primary {
+        let has_labeled_icon = items
+            .iter()
+            .any(|(item, _)| item.icon.is_some() && !item.label.is_empty());
+        let strip_height = if has_labeled_icon && options.kind == TabBarKind::Primary {
             64.
         } else {
             MIN_TARGET
@@ -502,10 +532,16 @@ fn tab_content<M>(
         let mut children = Vec::with_capacity(5);
         if let Some(icon) = icon {
             children.push(icon);
-            children.push(spacer_width(8.));
+            if !item.is_icon_only() {
+                children.push(spacer_width(8.));
+            }
         }
-        children.push(label);
-        children.push(spacer_width(4.));
+        if !item.is_icon_only() {
+            children.push(label);
+        }
+        if !item.is_icon_only() {
+            children.push(spacer_width(4.));
+        }
         children.push(badge);
         let node = Node::new(Role::Group, "")
             .id(member(item.id, "content"))
@@ -531,8 +567,11 @@ fn tab_content<M>(
     let headroom = (badge.is_some() && has_primary_icon)
         .then(|| badge_headroom_with_minimum::<M>(0., 2.))
         .into_iter();
+    let children = headroom
+        .chain(icon)
+        .chain((!item.is_icon_only()).then_some(label));
     View::new(logical_node(node, options.direction))
-        .children(headroom.chain(icon).chain([label]))
+        .children(children)
         .without_interaction(None)
 }
 
@@ -563,7 +602,10 @@ fn valid_items<M>(options: TabBarOptions<'_>, items: &[(&TabItem<'_, M>, bool)])
     items.iter().all(|(item, reserve_badge_id)| {
         !item.id.trim().is_empty()
             && !item.panel_id.trim().is_empty()
-            && !item.label.trim().is_empty()
+            && ((!item.label.trim().is_empty())
+                || (item.label.is_empty()
+                    && item.name.is_some_and(|name| !name.trim().is_empty())
+                    && item.icon.is_some()))
             && keys.insert(item.id.to_owned())
             && keys.insert(item.panel_id.to_owned())
             && ["content", "label", "focus-ring"]

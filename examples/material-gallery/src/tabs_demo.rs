@@ -15,6 +15,7 @@ pub(crate) const SECTION: usize = 0;
 const SHOW: &str = "tabs-demo-show";
 const SHOW_BADGES: &str = "tabs-demo-badges-show";
 const SHOW_SWIPE: &str = "tabs-demo-swipe-show";
+const SHOW_ICONS: &str = "tabs-demo-icons-show";
 const BADGED_TABS: [usize; 2] = [2, 0];
 const BACK: &str = "tabs-demo-back";
 const PAGE_VIEWPORT: &str = "tabs-demo-preview";
@@ -80,6 +81,7 @@ pub enum TabsDemoEvent {
     Show,
     ShowBadges,
     ShowSwipe,
+    ShowIcons,
     Back,
     ToggleDirection,
     ToggleLargeText,
@@ -108,6 +110,7 @@ pub(crate) struct TabsDemo {
     visible: bool,
     badged: bool,
     swipeable: bool,
+    icon_only: bool,
     badge_pending: [bool; 2],
     rtl: bool,
     large_text: bool,
@@ -131,6 +134,7 @@ impl Default for TabsDemo {
             visible: false,
             badged: false,
             swipeable: false,
+            icon_only: false,
             badge_pending: [false; 2],
             rtl: false,
             large_text: false,
@@ -199,12 +203,13 @@ impl TabsDemo {
     pub(crate) fn update(&mut self, event: TabsDemoEvent, queue: Option<&Queue<Message>>) {
         use TabsDemoEvent::*;
         match event {
-            Show | ShowBadges | ShowSwipe => {
+            Show | ShowBadges | ShowSwipe | ShowIcons => {
                 self.visible = true;
                 self.badged = matches!(event, ShowBadges);
                 self.swipeable = matches!(event, ShowSwipe);
+                self.icon_only = matches!(event, ShowIcons);
                 self.badge_pending = [self.badged; 2];
-                if self.swipeable {
+                if self.swipeable || self.icon_only {
                     self.scrollable = false;
                     self.selected = [0, 2];
                     self.requests = [0, 0];
@@ -368,6 +373,10 @@ impl TabsDemo {
         Self::launch_button(theme, SHOW_SWIPE, "滑動頁籤", TabsDemoEvent::ShowSwipe)
     }
 
+    pub(crate) fn show_icons_button(theme: &Theme) -> View<Message> {
+        Self::launch_button(theme, SHOW_ICONS, "圖示頁籤", TabsDemoEvent::ShowIcons)
+    }
+
     fn launch_button(theme: &Theme, id: &str, label: &str, event: TabsDemoEvent) -> View<Message> {
         theme
             .button_with(
@@ -407,6 +416,8 @@ impl TabsDemo {
                 .tonal_button(BACK, "返回", event(Back))
                 .restore_focus_on_removal(if self.swipeable {
                     SHOW_SWIPE
+                } else if self.icon_only {
+                    SHOW_ICONS
                 } else if self.badged {
                     SHOW_BADGES
                 } else {
@@ -477,8 +488,20 @@ impl TabsDemo {
         let on_input = move |input| Message::TabsDemo(TabsDemoEvent::Input { list, input });
         let items = (0..self.count()).map(|index| {
             let (badge, name) = self.badge(list, index);
-            BadgedTabItem {
-                item: TabItem {
+            let item = if self.icon_only {
+                let item = TabItem::icon_only(
+                    TAB_IDS[list][index],
+                    LABELS[list][index],
+                    &self.icon,
+                    PANEL_IDS[list][index],
+                    Message::TabsDemo(TabsDemoEvent::Select { list, index }),
+                );
+                TabItem {
+                    disabled: index == LOCKED,
+                    ..item
+                }
+            } else {
+                TabItem {
                     id: TAB_IDS[list][index],
                     label: LABELS[list][index],
                     name,
@@ -486,9 +509,9 @@ impl TabsDemo {
                     disabled: index == LOCKED,
                     panel_id: PANEL_IDS[list][index],
                     on_select: Message::TabsDemo(TabsDemoEvent::Select { list, index }),
-                },
-                badge,
-            }
+                }
+            };
+            BadgedTabItem { item, badge }
         });
         if self.badged {
             theme.tab_bar_with_badges_and_display_contrast(
