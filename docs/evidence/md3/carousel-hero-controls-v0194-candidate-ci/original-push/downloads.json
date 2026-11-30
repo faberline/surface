@@ -1,0 +1,5 @@
+{
+  "browser.log": true,
+  "build.log": true,
+  "original-artifact.zip": true
+}

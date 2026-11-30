@@ -1,0 +1,193 @@
+{
+  "acceptance": true,
+  "artifact_id": 15358012291,
+  "browser": {
+    "artifact": {
+      "selected_members": [
+        "browser-material-badge-short-label.json",
+        "browser-material-hero-controls.json",
+        "browser-material-tab-system-colors.json",
+        "browser-material.json",
+        "material-badge-short-label-dark-rtl-200.png",
+        "material-badge-short-label-forced-rtl-200.png",
+        "material-badge-short-label-light.png",
+        "material-badge-short-label-restored-rtl-200.png",
+        "material-carousel-hero-compact-dark-rtl-focused.png",
+        "material-carousel-hero-compact-dark-rtl-unfocused.png",
+        "material-carousel-hero-light-ltr-focused.png",
+        "material-carousel-hero-light-ltr-unfocused.png",
+        "material-tabs-system-colors-compact-dark-rtl-200.png",
+        "material-tabs-system-colors-scrollable-light.png",
+        "material-tabs-system-colors-wide-light.png"
+      ],
+      "sha256": "3b0f29ee14373ae432d1c4a53f2a0c5cde424fb51d0ffa07d618cd008247c0e5",
+      "size_in_bytes": 86917019
+    },
+    "badge_short_label": {
+      "frames": {
+        "compact": {
+          "fill_pixels": 7779,
+          "ink_pixels": 1075,
+          "sha256": "c8902e52c7e019c3fb874705f1d3521b58abbb7c345d7cd1edd38276252c7bc3"
+        },
+        "forced": {
+          "fill_pixels": 7798,
+          "ink_pixels": 1067,
+          "sha256": "fd31ff9477f6ee2650c608e2a61f0666aeb1c024b2a576cb3c9eac035e57d280"
+        },
+        "light": {
+          "fill_pixels": 1805,
+          "ink_pixels": 175,
+          "sha256": "55eba80ebf3e790891a6610f8518c3ba61497d5d72b9184fa53c1a31b9700299"
+        },
+        "restored": {
+          "fill_pixels": 7779,
+          "ink_pixels": 1075,
+          "sha256": "c8902e52c7e019c3fb874705f1d3521b58abbb7c345d7cd1edd38276252c7bc3"
+        }
+      },
+      "report_sha256": "abeb51475fcddbc1ecbba020ee161d23705e491512da5167a5ee298b4ccc12ea"
+    },
+    "browser_material": {
+      "browser": "Chrome/158.0.8127.88",
+      "errors": []
+    },
+    "hero_carousel": {
+      "frames": {
+        "compact": {
+          "originals": {
+            "focused": "048283cd6fd19ffb74c1fa5dd1d55fc06e8fd332b0df2669e28c327372ac9846",
+            "unfocused": "f3d0112141d4c7f0a8cd313f9172ad5bccd63de8e43adbf0f8ca6b9f7bca3952"
+          },
+          "outline_pixels_changed": 288,
+          "probe_px": [
+            84,
+            716,
+            156,
+            728
+          ]
+        },
+        "wide": {
+          "originals": {
+            "focused": "544cc7022666058cdf9d18b9a25a80de53237f8f3896c10dc7ded2663ab55c45",
+            "unfocused": "2910a4ac1cbff7ac3c0937527fd44d101a16191f89144f47044ebd0e00512466"
+          },
+          "outline_pixels_changed": 216,
+          "probe_px": [
+            241,
+            720,
+            295,
+            732
+          ]
+        }
+      },
+      "report_sha256": "a67bc534da2699cb61235cca9f141e43c2b829e77dead8d49cd79c41768f0889"
+    },
+    "log": {
+      "browser": "Chrome/158.0.8127.88",
+      "checkout": "d8a1466cb2f06cef326a08dc2ba7a82aa71093dd",
+      "checks": 35425,
+      "ime_cases": 20,
+      "material_steps": 411,
+      "suites": {
+        "bridge-native": [
+          23,
+          92
+        ],
+        "bridge-native-compact": [
+          24,
+          93
+        ],
+        "bridge-web": [
+          24,
+          94
+        ],
+        "devtools-headless": [
+          3,
+          76
+        ],
+        "devtools-native": [
+          17,
+          192
+        ],
+        "ime": [
+          20,
+          77
+        ],
+        "material": [
+          411,
+          34767
+        ],
+        "smoke": [
+          19,
+          34
+        ]
+      }
+    },
+    "scope": "Offline original ZIP digest/size, hosted log ordering, q93 Badge and Tab reports, q94 Hero report, and original PNG probes.",
+    "source_pins": {
+      "base": "fca0e96622d75d56705136e96a96775e043584eb",
+      "branch": "codex/md3-carousel-hero-controls-v0194",
+      "browser_job_id": 141684280937,
+      "build_job_id": 141684280941,
+      "checkout": "d8a1466cb2f06cef326a08dc2ba7a82aa71093dd",
+      "checkout_tree": "4f6a626fc1aea35505bc7988defcc88e39835fbd",
+      "event": "push",
+      "head": "d8a1466cb2f06cef326a08dc2ba7a82aa71093dd",
+      "pr_number": 277,
+      "push_parent": "fca0e96622d75d56705136e96a96775e043584eb",
+      "run_attempt": 1,
+      "run_id": 46369968839,
+      "source_files": 730,
+      "source_manifest_sha256": "18530a9a3a8a2d2ec09280f51288671112239042bac0bc8653a5bb63993bf178",
+      "source_tree": "4f6a626fc1aea35505bc7988defcc88e39835fbd"
+    },
+    "tab_system_colors": {
+      "frames": {
+        "badged": {
+          "disabled_pixels": [
+            1555,
+            1335
+          ],
+          "gray_text": [
+            96,
+            0,
+            0
+          ],
+          "panel_text_pixels": 11018,
+          "sha256": "169f1b865e035ad277d02ab60fff6db4411853fc7d8adbac0fe356eafb24528b"
+        },
+        "plain": {
+          "disabled_pixels": [
+            285,
+            233
+          ],
+          "gray_text": [
+            96,
+            0,
+            0
+          ],
+          "panel_text_pixels": 2074,
+          "sha256": "fa732f748e53d634d885f2dc23fd4524008dcbd63482a5c67f71d88ab80deae2"
+        },
+        "scrollable": {
+          "disabled_pixels": [
+            285,
+            233
+          ],
+          "gray_text": [
+            96,
+            0,
+            0
+          ],
+          "panel_text_pixels": 2074,
+          "sha256": "d2e0ec343c41aff8182b29cd589a2005727f736e7db798fef57a0c631375e6f6"
+        }
+      },
+      "report_sha256": "ab69a7b935211b66aaf71e5f6ec182419d2951c807adef62c343f7355479861c"
+    }
+  },
+  "outcome": "success",
+  "run": 46369968839,
+  "rust_tests": 1648
+}

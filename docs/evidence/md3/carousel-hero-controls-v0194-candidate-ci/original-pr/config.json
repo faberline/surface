@@ -1,0 +1,17 @@
+{
+  "base": "fca0e96622d75d56705136e96a96775e043584eb",
+  "branch": "codex/md3-carousel-hero-controls-v0194",
+  "browser_job_id": 141684325561,
+  "build_job_id": 141684325915,
+  "checkout": "33f06854415e63c123a9775f4f16d85d1c1c1bbc",
+  "checkout_tree": "4f6a626fc1aea35505bc7988defcc88e39835fbd",
+  "event": "pull_request",
+  "head": "d8a1466cb2f06cef326a08dc2ba7a82aa71093dd",
+  "pr_number": 277,
+  "push_parent": "fca0e96622d75d56705136e96a96775e043584eb",
+  "run_attempt": 1,
+  "run_id": 46369982603,
+  "source_files": 730,
+  "source_manifest_sha256": "18530a9a3a8a2d2ec09280f51288671112239042bac0bc8653a5bb63993bf178",
+  "source_tree": "4f6a626fc1aea35505bc7988defcc88e39835fbd"
+}
