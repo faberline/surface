@@ -9,23 +9,34 @@ that AVPlayer can play.
 cap cargo run --locked -p surface-platform --example media_viewer -- /absolute/path/movie.mp4
 ```
 
-- Click Play over the video. Check that the video moves beside the media
-  list. Click Pause and check that it stops.
-- Resize the window and change the split width. Scroll the slot partly out
-  of view. Check that the video stays aligned and crops at the scroll edge.
-  Move the window to a display with a different scale factor and repeat.
-  Hide the slot, then show it again.
-- Check zoom input over the slot. Pinch and hold Command while scrolling.
-  Use ordinary scrolling to move the surrounding pane.
+- Click **Open movie** to open the macOS file picker. Click **Cancel** and
+  check that the selected movie stays the same. Open a different movie and
+  check that the title and file list update.
+- Click **Play** over the movie. Check that the picture and elapsed time
+  advance. Click **Pause** in the playback controls and check that both stop.
+- Drag the seek slider while paused and while playing. Check that the
+  picture and elapsed time move to the chosen position.
+- Use a movie with sound. Move the volume slider. Mute and unmute the
+  movie, then check that the sound returns at the set volume.
+- Check the minimum window size and titlebar. Enter and leave fullscreen
+  with the playback control and with Cmd+Shift+F.
+- Resize the window and drag the sidebar divider. Choose **Verification →
+  Change Sidebar Width** and check that the menu action moves the divider.
+  Move the window to a display with a different scale factor and check
+  that the movie and playback controls stay aligned.
+- Choose **Verification → Scroll Video Slot**. Check that the movie stays
+  aligned and crops at the scroll edge. Choose it again to restore the
+  slot. Choose **Verification → Toggle Video Slot** to hide and show it.
+- Check zoom input over the movie. Pinch and hold Command while scrolling.
+  Check ordinary scrolling in the viewport during the slot scroll test.
 - Package the example in a macOS app bundle with movie document types
   declared in its Info.plist. In Finder, choose Open With for one movie
   while the app is closed. Repeat with a different movie while it runs.
   Drop a movie onto the Dock icon and then onto the window. Check the path
   and, for the window drop, the point in logical pixels.
-- Check the minimum window size and titlebar. Enter and leave fullscreen
-  with Cmd+Shift+F. Choose a custom menu item and check the app
-  message. Check that Cmd+Q and menu Quit each reach the close hook.
-  Exercise both a veto and an allowed quit. Confirm app cleanup once.
+- Choose **Verification → Toggle Quit Guard**. Check that Cmd+Q and menu
+  Quit each call the close hook and leave the window open. Turn off the
+  guard and quit. Check that app cleanup runs once.
 - Run `sh scripts/check-gpu.sh` on the Mac. The raster tests cover
   default eviction and reuse of 70 thumbnails with 128 entries and 32 MiB.
   Use a window capture to check native video. The offscreen capture tests

@@ -17,6 +17,14 @@ impl<A: Application> Host<A> {
             event.text.as_deref(),
             self.mods,
             event.repeat,
+            || {
+                #[cfg(target_os = "macos")]
+                {
+                    crate::macos_key_layout::shortcut_character(event.physical_key, self.mods)
+                }
+                #[cfg(not(target_os = "macos"))]
+                None
+            },
         );
         match step {
             NativeStep::Ignore | NativeStep::Field(FieldAction::Nothing) => {}
