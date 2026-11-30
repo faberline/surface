@@ -10,6 +10,8 @@ impl<A: Application> Host<A> {
         if self.web_input.as_ref().is_some_and(|input| input.focused()) {
             return;
         }
+        #[cfg(target_arch = "wasm32")]
+        let focus_before = self.runtime.borrow().focused().map(str::to_owned);
         // The app's key handler runs before the field (#103).
         let step = key_route::native_key(
             &mut self.runtime.borrow_mut(),
@@ -29,6 +31,18 @@ impl<A: Application> Host<A> {
         match step {
             NativeStep::Ignore | NativeStep::Field(FieldAction::Nothing) => {}
             NativeStep::Consumed => {
+                #[cfg(target_arch = "wasm32")]
+                if let Some(tree) = &mut self.web_accessibility {
+                    // A handled canvas shortcut can move focus into the Web tree.
+                    if self
+                        .runtime
+                        .borrow()
+                        .focused()
+                        .is_some_and(|focus| Some(focus) != focus_before.as_deref())
+                    {
+                        tree.follow_focus(true);
+                    }
+                }
                 if let Some(window) = &self.window {
                     window.request_redraw();
                 }

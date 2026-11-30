@@ -579,3 +579,102 @@ pub(super) async fn run_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<
             "state":state(&tab).await?["snackbar"], "errors":tab.errors()}),
     )
 }
+
+pub(super) const KEYBOARD_STEPS: [&str; 2] = ["M419", "M420"];
+
+pub(super) async fn run_keyboard_feedback(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    visible_click(&tab, "section-2").await?;
+    until(&tab, "s.section === 2").await?;
+    pin_clock(&tab).await?;
+    step(
+        KEYBOARD_STEPS[0],
+        "Snackbar shortcut and Escape keep actions untouched",
+    );
+    let first = show(&tab, SHOW_UNDO, "undo").await?;
+    project(&tab, SHOW_UNDO).await?;
+    tab.press("Escape").await?;
+    ready(
+        &tab,
+        "r.visible === 'undo' && r.dismissed === 0 && r.acted === 0",
+    )
+    .await?;
+    tab.press("Alt+G").await?;
+    projected_focus(&tab, &format!("{first}-action")).await?;
+    tab.settle().await?;
+    tab.screenshot(&env.artifact("material-snackbar-shortcut-action.png"))
+        .await?;
+    tab.press("Escape").await?;
+    ready(
+        &tab,
+        "r.visible === null && r.dismissed === 1 && r.acted === 0",
+    )
+    .await?;
+    projected_focus(&tab, SHOW_UNDO).await?;
+    let second = show(&tab, SHOW_UNDO, "undo").await?;
+    tab.wait_for("document.activeElement === document.querySelector('canvas')")
+        .await?;
+    tab.press("Alt+G").await?;
+    projected_focus(&tab, &format!("{second}-action")).await?;
+    tab.press("Tab").await?;
+    projected_focus(&tab, &format!("{second}-dismiss")).await?;
+    tab.press("Escape").await?;
+    ready(
+        &tab,
+        "r.visible === null && r.dismissed === 2 && r.acted === 0",
+    )
+    .await?;
+    projected_focus(&tab, SHOW_UNDO).await?;
+
+    step(
+        KEYBOARD_STEPS[1],
+        "Passive Snackbar retains equivalent inline feedback after expiry",
+    );
+    let id = show(&tab, SHOW_TEXT, "text").await?;
+    let inline = element("snackbar-inline-feedback");
+    let status = element(&format!("{id}-text"));
+    tab.wait_for(&format!(
+        "{inline}?.textContent === {} && {status}?.textContent === {inline}.textContent",
+        js(TEXT_MESSAGE)
+    ))
+    .await?;
+    let inline_position = point(&tab, "snackbar-inline-feedback").await?.b;
+    tab.screenshot(&env.artifact("material-snackbar-inline-before.png"))
+        .await?;
+    tab.eval("window.snackbarClock.elapsed += 4100").await?;
+    tab.settle().await?;
+    ready(
+        &tab,
+        "r.visible === null && r.expired === 1 && r.acted === 0",
+    )
+    .await?;
+    tab.eval("window.snackbarClock.elapsed += 250").await?;
+    ready(&tab, "r.presented_id === null").await?;
+    tab.wait_for(&format!(
+        "{status} === null && {inline}?.textContent === {}",
+        js(TEXT_MESSAGE)
+    ))
+    .await?;
+    tab.screenshot(&env.artifact("material-snackbar-inline-after.png"))
+        .await?;
+    check!(
+        tab.errors().is_empty(),
+        "Snackbar keyboard page errors: {:?}",
+        tab.errors()
+    );
+    env.write_json(
+        "material-snackbar-keyboard-feedback.json",
+        &json!({
+            "browser":chrome.version,"steps":KEYBOARD_STEPS,"first":first,"second":second,
+            "outside_escape_kept_open":true,"action_escape":true,"close_escape":true,
+            "focus_restored":SHOW_UNDO,"passive_message":TEXT_MESSAGE,
+            "inline_after_expiry":tab.eval(&format!("{inline}.textContent")).await?,
+            "inline_before_bounds":inline_position,
+            "inline_after_bounds":point(&tab, "snackbar-inline-feedback").await?.b,
+            "canvas":tab.canvas_box().await?,"dpr":tab.eval("devicePixelRatio").await?,
+            "state":state(&tab).await?["snackbar"],"errors":tab.errors()
+        }),
+    )
+}

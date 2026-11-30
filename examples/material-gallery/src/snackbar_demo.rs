@@ -74,6 +74,7 @@ pub(crate) struct SnackbarDemo {
     acted: u32,
     dismissed: u32,
     expired: u32,
+    saved_feedback: bool,
 }
 
 impl SnackbarDemo {
@@ -116,7 +117,10 @@ impl SnackbarDemo {
 
     pub(crate) fn update(&mut self, event: SnackbarEvent) {
         match event {
-            SnackbarEvent::ShowText => self.show(Sample::Text),
+            SnackbarEvent::ShowText => {
+                self.saved_feedback = true;
+                self.show(Sample::Text);
+            }
             SnackbarEvent::ShowUndo => self.show(Sample::Undo),
             SnackbarEvent::ShowLong => self.show(Sample::Long),
             SnackbarEvent::Direction => self.rtl = !self.rtl,
@@ -187,37 +191,44 @@ impl SnackbarDemo {
                 .button(id, label, Message::Snackbar(event))
                 .accessible_activation()
         };
-        theme.card(
-            "snackbar-card",
-            [
-                theme.text("snackbar-heading", "短訊息"),
-                theme.row([
-                    show(Sample::Text, "顯示通知", SnackbarEvent::ShowText),
-                    show(Sample::Undo, "可復原通知", SnackbarEvent::ShowUndo),
-                    show(Sample::Long, "顯示長通知", SnackbarEvent::ShowLong),
-                ]),
-                theme.row([
-                    toggle(
-                        "snackbar-direction",
-                        if self.rtl {
-                            "由左至右"
-                        } else {
-                            "由右至左"
-                        },
-                        SnackbarEvent::Direction,
-                    ),
-                    toggle(
-                        "snackbar-scale",
-                        if self.large_text {
-                            "一般文字"
-                        } else {
-                            "放大文字"
-                        },
-                        SnackbarEvent::TextScale,
-                    ),
-                ]),
-            ],
-        )
+        let mut children = vec![
+            theme.text("snackbar-heading", "短訊息（有操作時，按 Alt+G 移到通知）"),
+            theme.row([
+                show(Sample::Text, "顯示通知", SnackbarEvent::ShowText),
+                show(Sample::Undo, "可復原通知", SnackbarEvent::ShowUndo),
+                show(Sample::Long, "顯示長通知", SnackbarEvent::ShowLong),
+            ]),
+            theme.row([
+                toggle(
+                    "snackbar-direction",
+                    if self.rtl {
+                        "由左至右"
+                    } else {
+                        "由右至左"
+                    },
+                    SnackbarEvent::Direction,
+                ),
+                toggle(
+                    "snackbar-scale",
+                    if self.large_text {
+                        "一般文字"
+                    } else {
+                        "放大文字"
+                    },
+                    SnackbarEvent::TextScale,
+                ),
+            ]),
+        ];
+        if self.saved_feedback {
+            children.insert(2, theme.text("snackbar-inline-feedback", "變更已儲存"));
+        }
+        theme.card("snackbar-card", children)
+    }
+
+    pub(crate) fn shortcut_target(&self) -> Option<String> {
+        let (id, sample) = self.current()?;
+        sample.action()?;
+        Some(format!("{}-action", Self::view_id(id)))
     }
 
     pub(crate) fn layer(&self, theme: &Theme) -> Option<View<Message>> {
@@ -228,7 +239,7 @@ impl SnackbarDemo {
         let dismiss = action
             .as_ref()
             .map(|_| ("關閉通知", Message::Snackbar(SnackbarEvent::Dismiss(id))));
-        let snackbar = theme.snackbar_with(
+        let snackbar = theme.snackbar_with_escape(
             &Self::view_id(id),
             sample.message(),
             action,
@@ -242,6 +253,7 @@ impl SnackbarDemo {
                 action_on_new_line: false,
                 restore_focus_to: Some(sample.trigger()),
             },
+            move || Message::Snackbar(SnackbarEvent::Dismiss(id)),
         );
         let progress = self.motion.progress();
         let (snackbar, bottom) = if let Some(start) = self.retiring_from {
