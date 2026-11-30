@@ -9,9 +9,10 @@ use surface_app::{
 };
 use surface_material::{
     shape::LayoutDirection, BadgeContent, BadgedTabItem, SwipeableTabPanelOptions, TabActivation,
-    TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabPageSwipe,
-    TabPageSwipeInput, TabPanelEntry, Theme, VectorIcon,
+    TabBarInput, TabBarKind, TabBarLayout, TabBarMotion, TabBarOptions, TabItem, TabLabelFitError,
+    TabPageSwipe, TabPageSwipeInput, TabPanelEntry, Theme, VectorIcon,
 };
+use surface_wgpu::TextSystem;
 
 const KEYS: [&str; 4] = ["inbox", "disabled", "archive", "labels"];
 const PANELS: [&str; 4] = [
@@ -210,6 +211,49 @@ fn button(id: &str, label: &str) -> View<Message> {
 }
 
 struct Metrics;
+
+#[test]
+fn fit_labels_uses_real_font_metrics_and_reports_a_label_that_cannot_fit() {
+    let mut app = new(
+        TabBarKind::Secondary,
+        TabBarLayout::Fixed,
+        LayoutDirection::RightToLeft,
+    );
+    app.icon = true;
+    app.scale = 2.;
+    app.width = 1000.;
+    let items: Vec<_> = app
+        .items()
+        .map(|item| BadgedTabItem {
+            badge: if item.id == "labels" {
+                BadgeContent::Count(1234)
+            } else {
+                BadgeContent::Hidden
+            },
+            item,
+        })
+        .collect();
+    let mut fonts = TextSystem::default();
+    let wide = app.options().fit_labels(&items, &mut fonts).unwrap();
+    assert_eq!(wide.layout, TabBarLayout::Fixed);
+    let compact = TabBarOptions {
+        available_width: 320.,
+        ..wide
+    }
+    .fit_labels(&items, &mut fonts)
+    .unwrap();
+    assert_eq!(compact.layout, TabBarLayout::Scrollable);
+    assert_eq!(compact.selected, wide.selected);
+    assert_eq!(compact.direction, wide.direction);
+    assert!(matches!(
+        TabBarOptions {
+            available_width: 80.,
+            ..wide
+        }
+        .fit_labels(&items, &mut fonts),
+        Err(TabLabelFitError::LabelNeedsMoreRoom(_))
+    ));
+}
 
 impl TextMeasurer for Metrics {
     fn measure(&mut self, text: &str, size: f32, width: Option<f32>) -> (f32, f32) {

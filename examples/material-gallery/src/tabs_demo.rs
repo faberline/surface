@@ -1,3 +1,4 @@
+use std::{cell::RefCell, sync::OnceLock};
 use surface::{Align, Length, Node, Role, Style};
 use surface_app::{
     AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, Queue, ScrollTarget,
@@ -6,16 +7,24 @@ use surface_app::{
 use surface_material::{
     shape::LayoutDirection, BadgeContent, BadgedTabItem, ButtonKind, ChoiceState,
     SwipeableTabPanelOptions, TabActivation, TabBarInput, TabBarKind, TabBarLayout, TabBarMotion,
-    TabBarOptions, TabItem, TabPageSwipe, TabPageSwipeInput, TabPanelEntry, Theme, VectorIcon,
+    TabBarOptions, TabItem, TabLabelFitError, TabPageSwipe, TabPageSwipeInput, TabPanelEntry,
+    Theme, VectorIcon,
 };
+use surface_wgpu::TextSystem;
 
-use crate::{scroll_field_demo::control_row, Message};
+use crate::{
+    icon_button_demo::lock,
+    rail_icons::{self, Destination},
+    scroll_field_demo::control_row,
+    Message,
+};
 
 pub(crate) const SECTION: usize = 0;
 const SHOW: &str = "tabs-demo-show";
 const SHOW_BADGES: &str = "tabs-demo-badges-show";
 const SHOW_SWIPE: &str = "tabs-demo-swipe-show";
 const SHOW_ICONS: &str = "tabs-demo-icons-show";
+const SHOW_FITTING: &str = "tabs-demo-fitting-show";
 const BADGED_TABS: [usize; 2] = [2, 0];
 const BACK: &str = "tabs-demo-back";
 const PAGE_VIEWPORT: &str = "tabs-demo-preview";
@@ -82,6 +91,7 @@ pub enum TabsDemoEvent {
     ShowBadges,
     ShowSwipe,
     ShowIcons,
+    ShowFitting,
     Back,
     ToggleDirection,
     ToggleLargeText,
@@ -111,6 +121,7 @@ pub(crate) struct TabsDemo {
     badged: bool,
     swipeable: bool,
     icon_only: bool,
+    fitted: Option<[(TabBarLayout, bool); 2]>,
     badge_pending: [bool; 2],
     rtl: bool,
     large_text: bool,
@@ -135,6 +146,7 @@ impl Default for TabsDemo {
             badged: false,
             swipeable: false,
             icon_only: false,
+            fitted: None,
             badge_pending: [false; 2],
             rtl: false,
             large_text: false,
@@ -170,6 +182,7 @@ impl TabsDemo {
 
     pub(crate) fn leave(&mut self) {
         self.visible = false;
+        self.fitted = None;
         self.motions = std::array::from_fn(|_| TabBarMotion::default());
         self.swipes = std::array::from_fn(|_| TabPageSwipe::default());
         self.vertical_sessions = std::array::from_fn(|_| VerticalDragSession::default());
@@ -189,11 +202,14 @@ impl TabsDemo {
         let inner = (width - 32.).clamp(48., 720.);
         let changed = self.width != inner;
         self.width = inner;
+        if changed {
+            self.refit_labels();
+        }
         changed && self.visible
     }
 
     fn count(&self) -> usize {
-        if self.scrollable {
+        if self.scrollable || self.fitted.is_some() {
             TOTAL
         } else {
             3
@@ -203,23 +219,29 @@ impl TabsDemo {
     pub(crate) fn update(&mut self, event: TabsDemoEvent, queue: Option<&Queue<Message>>) {
         use TabsDemoEvent::*;
         match event {
-            Show | ShowBadges | ShowSwipe | ShowIcons => {
+            Show | ShowBadges | ShowSwipe | ShowIcons | ShowFitting => {
                 self.visible = true;
                 self.badged = matches!(event, ShowBadges);
                 self.swipeable = matches!(event, ShowSwipe);
                 self.icon_only = matches!(event, ShowIcons);
+                self.fitted =
+                    matches!(event, ShowFitting).then_some([(TabBarLayout::Fixed, false); 2]);
                 self.badge_pending = [self.badged; 2];
-                if self.swipeable || self.icon_only {
+                if self.swipeable || self.icon_only || self.fitted.is_some() {
                     self.scrollable = false;
                     self.selected = [0, 2];
                     self.requests = [0, 0];
                 }
+                self.refit_labels();
             }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
-            ToggleLargeText => self.large_text = !self.large_text,
+            ToggleLargeText => {
+                self.large_text = !self.large_text;
+                self.refit_labels();
+            }
             ToggleActivation => self.automatic = !self.automatic,
-            ToggleScrollable => {
+            ToggleScrollable if self.fitted.is_none() => {
                 self.scrollable = !self.scrollable;
                 let count = self.count();
                 for selected in &mut self.selected {
@@ -228,6 +250,7 @@ impl TabsDemo {
                     }
                 }
             }
+            ToggleScrollable => {}
             Select { list, index }
                 if list < LISTS.len() && index < self.count() && index != LOCKED =>
             {
@@ -282,6 +305,14 @@ impl TabsDemo {
     }
 
     fn options(&self, list: usize) -> TabBarOptions<'static> {
+        let mut options = self.base_options(list);
+        if let Some(fitted) = self.fitted {
+            options.layout = fitted[list].0;
+        }
+        options
+    }
+
+    fn base_options(&self, list: usize) -> TabBarOptions<'static> {
         TabBarOptions {
             id: LISTS[list],
             name: LIST_NAMES[list],
@@ -309,6 +340,28 @@ impl TabsDemo {
             text_scale: self.text_scale(),
             selected: Some(TAB_IDS[list][self.selected[list]]),
         }
+    }
+
+    fn refit_labels(&mut self) {
+        if self.fitted.is_none() {
+            return;
+        }
+        thread_local! {
+            // The Gallery renderer and this measurer use the same bundled font faces.
+            static FONTS: RefCell<TextSystem> = RefCell::new(TextSystem::default());
+        }
+        self.fitted = Some(FONTS.with_borrow_mut(|fonts| {
+            std::array::from_fn(|list| {
+                let items: Vec<_> = self.items(list, false).collect();
+                match self.base_options(list).fit_labels(&items, fonts) {
+                    Ok(options) => (options.layout, false),
+                    Err(TabLabelFitError::LabelNeedsMoreRoom(_)) => {
+                        (TabBarLayout::Scrollable, true)
+                    }
+                    Err(TabLabelFitError::InvalidItems) => unreachable!("valid Gallery tabs"),
+                }
+            })
+        }));
     }
 
     pub(crate) fn frame(
@@ -377,6 +430,15 @@ impl TabsDemo {
         Self::launch_button(theme, SHOW_ICONS, "圖示頁籤", TabsDemoEvent::ShowIcons)
     }
 
+    pub(crate) fn show_fitting_button(theme: &Theme) -> View<Message> {
+        Self::launch_button(
+            theme,
+            SHOW_FITTING,
+            "自適應頁籤",
+            TabsDemoEvent::ShowFitting,
+        )
+    }
+
     fn launch_button(theme: &Theme, id: &str, label: &str, event: TabsDemoEvent) -> View<Message> {
         theme
             .button_with(
@@ -411,13 +473,15 @@ impl TabsDemo {
                 )
                 .accessible_activation()
         };
-        let controls = control_row(vec![
+        let mut controls = vec![
             theme
                 .tonal_button(BACK, "返回", event(Back))
                 .restore_focus_on_removal(if self.swipeable {
                     SHOW_SWIPE
                 } else if self.icon_only {
                     SHOW_ICONS
+                } else if self.fitted.is_some() {
+                    SHOW_FITTING
                 } else if self.badged {
                     SHOW_BADGES
                 } else {
@@ -432,19 +496,22 @@ impl TabsDemo {
                 self.large_text,
                 event(ToggleLargeText),
             ),
-            toggle(
+        ];
+        if self.fitted.is_none() {
+            controls.push(toggle(
                 "tabs-demo-scrollable",
                 "捲動",
                 self.scrollable,
                 event(ToggleScrollable),
-            ),
-            toggle(
-                "tabs-demo-automatic",
-                "自動",
-                self.automatic,
-                event(ToggleActivation),
-            ),
-        ]);
+            ));
+        }
+        controls.push(toggle(
+            "tabs-demo-automatic",
+            "自動",
+            self.automatic,
+            event(ToggleActivation),
+        ));
+        let controls = control_row(controls);
         let mut column = Style::column()
             .width(Length::Percent(1.))
             .height(Length::Px(0.))
@@ -486,33 +553,8 @@ impl TabsDemo {
         let options = self.options(list);
         let motion = &self.motions[list];
         let on_input = move |input| Message::TabsDemo(TabsDemoEvent::Input { list, input });
-        let items = (0..self.count()).map(|index| {
-            let (badge, name) = self.badge(list, index);
-            let item = if self.icon_only {
-                let item = TabItem::icon_only(
-                    TAB_IDS[list][index],
-                    LABELS[list][index],
-                    &self.icon,
-                    PANEL_IDS[list][index],
-                    Message::TabsDemo(TabsDemoEvent::Select { list, index }),
-                );
-                TabItem {
-                    disabled: index == LOCKED,
-                    ..item
-                }
-            } else {
-                TabItem {
-                    id: TAB_IDS[list][index],
-                    label: LABELS[list][index],
-                    name,
-                    icon: (index == 2 || index == 3).then(|| self.icon.clone()),
-                    disabled: index == LOCKED,
-                    panel_id: PANEL_IDS[list][index],
-                    on_select: Message::TabsDemo(TabsDemoEvent::Select { list, index }),
-                }
-            };
-            BadgedTabItem { item, badge }
-        });
+        let icon_only = self.icon_only || self.fitted.is_some_and(|fitted| fitted[list].1);
+        let items = self.items(list, icon_only);
         if self.badged {
             theme.tab_bar_with_badges_and_display_contrast(
                 options, items, motion, on_input, contrast,
@@ -527,6 +569,60 @@ impl TabsDemo {
             )
         }
         .expect("the Gallery uses unique tab and panel IDs")
+    }
+
+    fn items(
+        &self,
+        list: usize,
+        icon_only: bool,
+    ) -> impl Iterator<Item = BadgedTabItem<'_, Message>> + '_ {
+        (0..self.count()).map(move |index| {
+            let (badge, name) = self.badge(list, index);
+            let item = if icon_only {
+                let item = TabItem::icon_only(
+                    TAB_IDS[list][index],
+                    LABELS[list][index],
+                    &self.icon,
+                    PANEL_IDS[list][index],
+                    Message::TabsDemo(TabsDemoEvent::Select { list, index }),
+                );
+                TabItem {
+                    disabled: index == LOCKED,
+                    ..item
+                }
+            } else {
+                let icon = if self.fitted.is_some() {
+                    Some(self.destination_icon(list, index).clone())
+                } else {
+                    (index == 2 || index == 3).then(|| self.icon.clone())
+                };
+                TabItem {
+                    id: TAB_IDS[list][index],
+                    label: LABELS[list][index],
+                    name,
+                    icon,
+                    disabled: index == LOCKED,
+                    panel_id: PANEL_IDS[list][index],
+                    on_select: Message::TabsDemo(TabsDemoEvent::Select { list, index }),
+                }
+            };
+            BadgedTabItem { item, badge }
+        })
+    }
+
+    fn destination_icon(&self, list: usize, index: usize) -> &VectorIcon {
+        match (list, index) {
+            (_, LOCKED) => lock(),
+            (0, 0) => Destination::Home.icon(),
+            (0, 2) => &self.icon,
+            (0, 3) => people_icon(),
+            (0, 4) => rail_icons::search(),
+            (1, 0) => list_icon(),
+            (1, 2) => Destination::Inbox.icon(),
+            (1, 3) => mention_icon(),
+            (1, 4) => Destination::Archive.icon(),
+            _ => unreachable!("known Gallery tab"),
+        }
     }
 
     fn badge(&self, list: usize, index: usize) -> (BadgeContent<'static>, Option<&'static str>) {
@@ -636,6 +732,12 @@ impl TabsDemo {
             "rtl": self.rtl,
             "text_scale": self.text_scale(),
             "scrollable": self.scrollable,
+            "fitting": self.fitted.map(|fitted| fitted.map(|(layout, icon_only)| {
+                serde_json::json!({
+                    "scrollable": layout == TabBarLayout::Scrollable,
+                    "icon_only": icon_only,
+                })
+            })),
             "automatic": self.automatic,
             "selected": std::array::from_fn::<_, 2, _>(|list| TAB_IDS[list][self.selected[list]]),
             "panels": std::array::from_fn::<_, 2, _>(|list| PANEL_IDS[list][self.selected[list]]),
@@ -657,4 +759,50 @@ impl TabsDemo {
             },
         })
     }
+}
+fn people_icon() -> &'static VectorIcon {
+    static PEOPLE: OnceLock<VectorIcon> = OnceLock::new();
+    PEOPLE.get_or_init(|| {
+        let head = [
+            [10., 3.],
+            [14., 3.],
+            [17., 6.],
+            [17., 9.],
+            [14., 12.],
+            [10., 12.],
+            [7., 9.],
+            [7., 6.],
+        ];
+        let body = [
+            [9., 14.],
+            [15., 14.],
+            [20., 18.],
+            [20., 21.],
+            [4., 21.],
+            [4., 18.],
+        ];
+        VectorIcon::from_contours(
+            [head.as_slice(), body.as_slice()].map(|part| part.iter().copied()),
+        )
+        .expect("valid people icon")
+    })
+}
+
+fn list_icon() -> &'static VectorIcon {
+    static LIST: OnceLock<VectorIcon> = OnceLock::new();
+    LIST.get_or_init(|| {
+        VectorIcon::from_contours(
+            [5., 11., 17.].map(|y| [[3., y], [21., y], [21., y + 2.], [3., y + 2.]]),
+        )
+        .expect("valid list icon")
+    })
+}
+
+fn mention_icon() -> &'static VectorIcon {
+    static MENTION: OnceLock<VectorIcon> = OnceLock::new();
+    MENTION.get_or_init(|| {
+        let bubble = [[3., 4.], [21., 4.], [21., 17.], [10., 17.], [3., 22.]];
+        let body = [[6., 7.], [18., 7.], [18., 14.], [9., 14.], [6., 17.]];
+        VectorIcon::from_contours([bubble, body]).expect("valid message icon")
+    })
 }
