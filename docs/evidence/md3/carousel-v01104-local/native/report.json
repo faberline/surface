@@ -1,0 +1,2926 @@
+{
+  "pins": {
+    "commit": "a92bb9b57362035ea47f9a21fe9c129b3ae70040",
+    "tree": "a05f69125f89198a8eeae8d0ae96e2b9ee9ab744",
+    "parent": "b80c9a1b893b55edec72f19a9f443e9344191198",
+    "source_manifest_sha256": "0c989430a68595c051d46436c45238bfdb1db47c682e996f935108cd199b2f23",
+    "source_files": 789,
+    "gallery_sha256": "703404de1d155b03be40b2ff9b17e646856ceddd5d043e9ac4fcef4956eaf2cc",
+    "cli_sha256": "85f07558c5709b4b9800b3e48ae8a2d43a5675229ef2dd1f48ccc61276bf5880"
+  },
+  "cases": [
+    {
+      "profile": "wide-light",
+      "arrangement": "multi-browse",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 16.0,
+            "y": 72.0,
+            "width": 232.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 256.0,
+            "y": 72.0,
+            "width": 232.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-2",
+          "name": "森林，第 3 張，共 6 張",
+          "bounds": {
+            "x": 496.0,
+            "y": 72.0,
+            "width": 232.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-3",
+          "name": "沙丘，第 4 張，共 6 張",
+          "bounds": {
+            "x": 736.0,
+            "y": 72.0,
+            "width": 208.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 250.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 740.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "28dfc668a3a63e5074ede8c389065c29af1ff98ce31104ef010f591b868c8566",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "28dfc668a3a63e5074ede8c389065c29af1ff98ce31104ef010f591b868c8566"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "28dfc668a3a63e5074ede8c389065c29af1ff98ce31104ef010f591b868c8566"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "28dfc668a3a63e5074ede8c389065c29af1ff98ce31104ef010f591b868c8566"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "5f3af738caa145d535584d97a4853501b288df60df659e77c92bebe15475aa86",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "5f3af738caa145d535584d97a4853501b288df60df659e77c92bebe15475aa86"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "5f3af738caa145d535584d97a4853501b288df60df659e77c92bebe15475aa86"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "5f3af738caa145d535584d97a4853501b288df60df659e77c92bebe15475aa86"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "artwork": [
+            159,
+            158,
+            123,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        }
+      },
+      "hero_controls": {},
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "wide-light",
+      "arrangement": "uncontained",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 16.0,
+            "y": 72.0,
+            "width": 258.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 282.0,
+            "y": 72.0,
+            "width": 258.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-2",
+          "name": "森林，第 3 張，共 6 張",
+          "bounds": {
+            "x": 548.0,
+            "y": 72.0,
+            "width": 258.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-3",
+          "name": "沙丘，第 4 張，共 6 張",
+          "bounds": {
+            "x": 814.0,
+            "y": 72.0,
+            "width": 146.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 250.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 740.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "c8fc131ffd96ac5e34863250cf3ab7179edbbc0653e452c7d5ca4c877453a590",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "c8fc131ffd96ac5e34863250cf3ab7179edbbc0653e452c7d5ca4c877453a590"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "c8fc131ffd96ac5e34863250cf3ab7179edbbc0653e452c7d5ca4c877453a590"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "c8fc131ffd96ac5e34863250cf3ab7179edbbc0653e452c7d5ca4c877453a590"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "5230a3a942a0812e5d372d3f94b6232747d5ab98fa1c490a6ae741e12a7d4670",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "5230a3a942a0812e5d372d3f94b6232747d5ab98fa1c490a6ae741e12a7d4670"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "5230a3a942a0812e5d372d3f94b6232747d5ab98fa1c490a6ae741e12a7d4670"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "5230a3a942a0812e5d372d3f94b6232747d5ab98fa1c490a6ae741e12a7d4670"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "artwork": [
+            159,
+            158,
+            123,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        }
+      },
+      "hero_controls": {},
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "wide-light",
+      "arrangement": "mixed-aspect",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 16.0,
+            "y": 72.0,
+            "width": 132.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 156.0,
+            "y": 72.0,
+            "width": 416.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-2",
+          "name": "森林，第 3 張，共 6 張",
+          "bounds": {
+            "x": 580.0,
+            "y": 72.0,
+            "width": 234.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-3",
+          "name": "沙丘，第 4 張，共 6 張",
+          "bounds": {
+            "x": 822.0,
+            "y": 72.0,
+            "width": 138.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 250.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 740.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "7574f8934d1822aeb8ed430c00f21f7464d908d1beac12a8f1aa388176e9383b",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "7574f8934d1822aeb8ed430c00f21f7464d908d1beac12a8f1aa388176e9383b"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "7574f8934d1822aeb8ed430c00f21f7464d908d1beac12a8f1aa388176e9383b"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "7574f8934d1822aeb8ed430c00f21f7464d908d1beac12a8f1aa388176e9383b"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "1a6ab66c8c19675aa743d1b525ad93e649b90fea879f3550bcdcff2088e314dc",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "1a6ab66c8c19675aa743d1b525ad93e649b90fea879f3550bcdcff2088e314dc"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "1a6ab66c8c19675aa743d1b525ad93e649b90fea879f3550bcdcff2088e314dc"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "1a6ab66c8c19675aa743d1b525ad93e649b90fea879f3550bcdcff2088e314dc"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "artwork": [
+            159,
+            158,
+            123,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        }
+      },
+      "hero_controls": {},
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "wide-light",
+      "arrangement": "hero-start",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 16.0,
+            "y": 72.0,
+            "width": 428.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 452.0,
+            "y": 72.0,
+            "width": 428.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-2",
+          "name": "森林，第 3 張，共 6 張",
+          "bounds": {
+            "x": 888.0,
+            "y": 72.0,
+            "width": 56.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 310.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 740.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "d9138f8fd0167d23fe278e4f427b91319fa0719c68d41f4c577365ec7b3226e8",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "d9138f8fd0167d23fe278e4f427b91319fa0719c68d41f4c577365ec7b3226e8"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "d9138f8fd0167d23fe278e4f427b91319fa0719c68d41f4c577365ec7b3226e8"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "d9138f8fd0167d23fe278e4f427b91319fa0719c68d41f4c577365ec7b3226e8"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "c58af5f74ae2069b1cce3ed825713190de9b521699d60912b319ecb335fc0dde",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "c58af5f74ae2069b1cce3ed825713190de9b521699d60912b319ecb335fc0dde"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "c58af5f74ae2069b1cce3ed825713190de9b521699d60912b319ecb335fc0dde"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "c58af5f74ae2069b1cce3ed825713190de9b521699d60912b319ecb335fc0dde"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "artwork": [
+            159,
+            158,
+            123,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        }
+      },
+      "hero_controls": {
+        "carousel-hero-prev": {
+          "role": "Button",
+          "name": "上一張",
+          "disabled": true,
+          "tab_index": null
+        },
+        "carousel-hero-next": {
+          "role": "Button",
+          "name": "下一張",
+          "disabled": false,
+          "tab_index": null
+        }
+      },
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "wide-light",
+      "arrangement": "hero-center",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 246.0,
+            "y": 72.0,
+            "width": 468.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 722.0,
+            "y": 72.0,
+            "width": 56.0,
+            "height": 234.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 250.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 310.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 740.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "505d8d5abf563b38d7abfce35832666c165496a7ee5b8c25d16a5327cae62479",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "505d8d5abf563b38d7abfce35832666c165496a7ee5b8c25d16a5327cae62479"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "505d8d5abf563b38d7abfce35832666c165496a7ee5b8c25d16a5327cae62479"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "505d8d5abf563b38d7abfce35832666c165496a7ee5b8c25d16a5327cae62479"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "e816f11797e1c9a91a4bd6a4572b0174ad5b0c0e1531fea0cea2bd996f3ef976",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "e816f11797e1c9a91a4bd6a4572b0174ad5b0c0e1531fea0cea2bd996f3ef976"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "e816f11797e1c9a91a4bd6a4572b0174ad5b0c0e1531fea0cea2bd996f3ef976"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "e816f11797e1c9a91a4bd6a4572b0174ad5b0c0e1531fea0cea2bd996f3ef976"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "artwork": [
+            159,
+            158,
+            123,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "artwork": [
+            253,
+            247,
+            255,
+            255
+          ]
+        }
+      },
+      "hero_controls": {
+        "carousel-hero-prev": {
+          "role": "Button",
+          "name": "上一張",
+          "disabled": true,
+          "tab_index": null
+        },
+        "carousel-hero-next": {
+          "role": "Button",
+          "name": "下一張",
+          "disabled": false,
+          "tab_index": null
+        }
+      },
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "wide-light",
+      "arrangement": "full-screen-vertical",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 458.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 64.0,
+            "width": 960.0,
+            "height": 458.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 458.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 64.0,
+          "width": 960.0,
+          "height": 740.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "d3ae62a2e5f460ef8e0ea3395bc210262188c1c0d75a43873eda5f0f7946c394",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "d3ae62a2e5f460ef8e0ea3395bc210262188c1c0d75a43873eda5f0f7946c394"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "d3ae62a2e5f460ef8e0ea3395bc210262188c1c0d75a43873eda5f0f7946c394"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "d3ae62a2e5f460ef8e0ea3395bc210262188c1c0d75a43873eda5f0f7946c394"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "4437f1fc8b07e4034af525ac350ad03d9f38a4113f5604374deae55b582b4b4a",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "4437f1fc8b07e4034af525ac350ad03d9f38a4113f5604374deae55b582b4b4a"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "4437f1fc8b07e4034af525ac350ad03d9f38a4113f5604374deae55b582b4b4a"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "4437f1fc8b07e4034af525ac350ad03d9f38a4113f5604374deae55b582b4b4a"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "artwork": [
+            147,
+            156,
+            127,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            233,
+            221,
+            255,
+            255
+          ],
+          "artwork": [
+            101,
+            85,
+            143,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            233,
+            221,
+            255,
+            255
+          ],
+          "artwork": [
+            231,
+            32,
+            176,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            233,
+            221,
+            255,
+            255
+          ],
+          "artwork": [
+            255,
+            167,
+            16,
+            255
+          ]
+        }
+      },
+      "hero_controls": {},
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "arrangement": "multi-browse",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 179.0,
+            "y": 144.0,
+            "width": 125.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 45.0,
+            "y": 144.0,
+            "width": 126.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-2",
+          "name": "森林，第 3 張，共 6 張",
+          "bounds": {
+            "x": 16.0,
+            "y": 144.0,
+            "width": 21.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 176.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 824.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "ef743aef9654ae3c998d5c45eb25d9340e98702023ae7ab6779df24ba10fa603",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "ef743aef9654ae3c998d5c45eb25d9340e98702023ae7ab6779df24ba10fa603"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "ef743aef9654ae3c998d5c45eb25d9340e98702023ae7ab6779df24ba10fa603"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "ef743aef9654ae3c998d5c45eb25d9340e98702023ae7ab6779df24ba10fa603"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "54c75508a91ac18a4b4826a8d613e1ffdebe5949bbc485e403ebff4293ccad2b",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "54c75508a91ac18a4b4826a8d613e1ffdebe5949bbc485e403ebff4293ccad2b"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "54c75508a91ac18a4b4826a8d613e1ffdebe5949bbc485e403ebff4293ccad2b"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "54c75508a91ac18a4b4826a8d613e1ffdebe5949bbc485e403ebff4293ccad2b"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            77,
+            61,
+            117,
+            255
+          ],
+          "artwork": [
+            132,
+            122,
+            84,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        }
+      },
+      "hero_controls": {},
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "arrangement": "uncontained",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 114.0,
+            "y": 144.0,
+            "width": 190.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 0.0,
+            "y": 144.0,
+            "width": 106.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 176.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 824.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "0a95f63c2dbb29532588dc53c4a6e4b17a1fe847ec57ea43f5a485adeb046553",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "0a95f63c2dbb29532588dc53c4a6e4b17a1fe847ec57ea43f5a485adeb046553"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "0a95f63c2dbb29532588dc53c4a6e4b17a1fe847ec57ea43f5a485adeb046553"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "0a95f63c2dbb29532588dc53c4a6e4b17a1fe847ec57ea43f5a485adeb046553"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "2d9606bfa126b027f4fa7d2bbd7d796deb1f1d015190ae2b1702015039e2becd",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "2d9606bfa126b027f4fa7d2bbd7d796deb1f1d015190ae2b1702015039e2becd"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "2d9606bfa126b027f4fa7d2bbd7d796deb1f1d015190ae2b1702015039e2becd"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "2d9606bfa126b027f4fa7d2bbd7d796deb1f1d015190ae2b1702015039e2becd"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            77,
+            61,
+            117,
+            255
+          ],
+          "artwork": [
+            144,
+            135,
+            92,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        }
+      },
+      "hero_controls": {},
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "arrangement": "mixed-aspect",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 214.0,
+            "y": 144.0,
+            "width": 90.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 0.0,
+            "y": 144.0,
+            "width": 206.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 176.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 824.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "55d2465423f51e5d12292a290d45cc73a388294a0c1f1cfb7e9df214fb81169d",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "55d2465423f51e5d12292a290d45cc73a388294a0c1f1cfb7e9df214fb81169d"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "55d2465423f51e5d12292a290d45cc73a388294a0c1f1cfb7e9df214fb81169d"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "55d2465423f51e5d12292a290d45cc73a388294a0c1f1cfb7e9df214fb81169d"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "567acc200f1fdd23311b85baa6daafff6977accebc51c0b40231cb91dd234b2c",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "567acc200f1fdd23311b85baa6daafff6977accebc51c0b40231cb91dd234b2c"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "567acc200f1fdd23311b85baa6daafff6977accebc51c0b40231cb91dd234b2c"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "567acc200f1fdd23311b85baa6daafff6977accebc51c0b40231cb91dd234b2c"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            77,
+            61,
+            117,
+            255
+          ],
+          "artwork": [
+            144,
+            135,
+            92,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        }
+      },
+      "hero_controls": {},
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "arrangement": "hero-start",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 80.0,
+            "y": 144.0,
+            "width": 224.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 16.0,
+            "y": 144.0,
+            "width": 56.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 236.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 824.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "4f09ab19a2b49ab12951c7f45af000139be37410cd66dfbba9a4d8c9e8da187d",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "4f09ab19a2b49ab12951c7f45af000139be37410cd66dfbba9a4d8c9e8da187d"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "4f09ab19a2b49ab12951c7f45af000139be37410cd66dfbba9a4d8c9e8da187d"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "4f09ab19a2b49ab12951c7f45af000139be37410cd66dfbba9a4d8c9e8da187d"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "f50ec4cae65514f915eda0aa738712b5b640ae9c1b0eb2fcf793878187ea8192",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "f50ec4cae65514f915eda0aa738712b5b640ae9c1b0eb2fcf793878187ea8192"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "f50ec4cae65514f915eda0aa738712b5b640ae9c1b0eb2fcf793878187ea8192"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "f50ec4cae65514f915eda0aa738712b5b640ae9c1b0eb2fcf793878187ea8192"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            77,
+            61,
+            117,
+            255
+          ],
+          "artwork": [
+            144,
+            135,
+            92,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        }
+      },
+      "hero_controls": {
+        "carousel-hero-prev": {
+          "role": "Button",
+          "name": "上一張",
+          "disabled": true,
+          "tab_index": null
+        },
+        "carousel-hero-next": {
+          "role": "Button",
+          "name": "下一張",
+          "disabled": false,
+          "tab_index": null
+        }
+      },
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "arrangement": "hero-center",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 80.0,
+            "y": 144.0,
+            "width": 160.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        },
+        {
+          "id": "carousel-card-1",
+          "name": "海灣，第 2 張，共 6 張",
+          "bounds": {
+            "x": 16.0,
+            "y": 144.0,
+            "width": 56.0,
+            "height": 160.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 176.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 236.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 824.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "5a312a412122409b2e3a539a8ea8e95edb0e871eea5b265772f7a7e1b09fa832",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "5a312a412122409b2e3a539a8ea8e95edb0e871eea5b265772f7a7e1b09fa832"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "5a312a412122409b2e3a539a8ea8e95edb0e871eea5b265772f7a7e1b09fa832"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "5a312a412122409b2e3a539a8ea8e95edb0e871eea5b265772f7a7e1b09fa832"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "7d5bcd07f4e9d20b1ecdbabc0a05ae208934f193f280d463a906666feb4605fa",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "7d5bcd07f4e9d20b1ecdbabc0a05ae208934f193f280d463a906666feb4605fa"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "7d5bcd07f4e9d20b1ecdbabc0a05ae208934f193f280d463a906666feb4605fa"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "7d5bcd07f4e9d20b1ecdbabc0a05ae208934f193f280d463a906666feb4605fa"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            77,
+            61,
+            117,
+            255
+          ],
+          "artwork": [
+            144,
+            135,
+            92,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "artwork": [
+            20,
+            18,
+            24,
+            255
+          ]
+        }
+      },
+      "hero_controls": {
+        "carousel-hero-prev": {
+          "role": "Button",
+          "name": "上一張",
+          "disabled": true,
+          "tab_index": null
+        },
+        "carousel-hero-next": {
+          "role": "Button",
+          "name": "下一張",
+          "disabled": false,
+          "tab_index": null
+        }
+      },
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "arrangement": "full-screen-vertical",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "visible_cards": [
+        {
+          "id": "carousel-card-0",
+          "name": "山野，第 1 張，共 6 張",
+          "bounds": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 520.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 136.0,
+            "width": 320.0,
+            "height": 520.0
+          },
+          "visible_fraction": 1.0
+        }
+      ],
+      "track": {
+        "id": 12,
+        "bounds": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 520.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 136.0,
+          "width": 320.0,
+          "height": 824.0
+        }
+      },
+      "scenes": {
+        "scene": {
+          "name": "scene.png",
+          "sha256": "c3e48afd83b998c87f6962d500de2360831472fe4903ac780a098804cbb64bc4",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "scene-page.png",
+              "sha256": "c3e48afd83b998c87f6962d500de2360831472fe4903ac780a098804cbb64bc4"
+            },
+            "CLI": {
+              "name": "scene.png",
+              "sha256": "c3e48afd83b998c87f6962d500de2360831472fe4903ac780a098804cbb64bc4"
+            },
+            "MCP": {
+              "name": "scene-mcp.png",
+              "sha256": "c3e48afd83b998c87f6962d500de2360831472fe4903ac780a098804cbb64bc4"
+            }
+          }
+        },
+        "artwork": {
+          "name": "artwork.png",
+          "sha256": "6d4eb8bff09aa9c3d464a6aab1dbb661c06de6003b053c7501ba198b6f92a00d",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "artwork-page.png",
+              "sha256": "6d4eb8bff09aa9c3d464a6aab1dbb661c06de6003b053c7501ba198b6f92a00d"
+            },
+            "CLI": {
+              "name": "artwork.png",
+              "sha256": "6d4eb8bff09aa9c3d464a6aab1dbb661c06de6003b053c7501ba198b6f92a00d"
+            },
+            "MCP": {
+              "name": "artwork-mcp.png",
+              "sha256": "6d4eb8bff09aa9c3d464a6aab1dbb661c06de6003b053c7501ba198b6f92a00d"
+            }
+          }
+        }
+      },
+      "artwork_pixels": {
+        "center": {
+          "scene": [
+            207,
+            189,
+            254,
+            255
+          ],
+          "artwork": [
+            117,
+            128,
+            99,
+            255
+          ]
+        },
+        "top_right": {
+          "scene": [
+            77,
+            61,
+            117,
+            255
+          ],
+          "artwork": [
+            207,
+            189,
+            254,
+            255
+          ]
+        },
+        "bottom_left": {
+          "scene": [
+            77,
+            61,
+            117,
+            255
+          ],
+          "artwork": [
+            130,
+            21,
+            44,
+            255
+          ]
+        },
+        "bottom_right": {
+          "scene": [
+            77,
+            61,
+            117,
+            255
+          ],
+          "artwork": [
+            250,
+            205,
+            41,
+            255
+          ]
+        }
+      },
+      "hero_controls": {},
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    }
+  ],
+  "limits": [
+    "full-screen horizontal is not exposed by the Gallery; this harness covers its vertical Full Screen only",
+    "screenshots do not prove live touch hardware or live screen-reader speech",
+    "source and binary hashes do not by themselves prove build provenance; retain a build receipt",
+    "corner probes sample the current artwork fixture and do not prove every raster edge"
+  ]
+}

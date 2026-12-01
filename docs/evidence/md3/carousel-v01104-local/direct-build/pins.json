@@ -1,0 +1,12 @@
+{
+  "source": "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/carousel-v01104-r2-actual",
+  "commit": "a92bb9b57362035ea47f9a21fe9c129b3ae70040",
+  "tree": "a05f69125f89198a8eeae8d0ae96e2b9ee9ab744",
+  "parent": "b80c9a1b893b55edec72f19a9f443e9344191198",
+  "source_manifest_sha256": "0c989430a68595c051d46436c45238bfdb1db47c682e996f935108cd199b2f23",
+  "source_files": 789,
+  "fixture_main_sha256": "f697daa01b32b191a4e433164613bb656d8959e7311bf6c42c30b3fb7ffa46ad",
+  "cargo_toml_sha256": "99a552593357ef8324cae6b7ba291e804b9ebdfc349a1c1fa4bc38027e036b24",
+  "cargo_lock_sha256": "95a4ffd0ed173aa786122f4794263af014e4e1f9a385fd67caa96946df10cc19",
+  "lock_strategy": "workspace package pins matched after offline fixture normalization"
+}

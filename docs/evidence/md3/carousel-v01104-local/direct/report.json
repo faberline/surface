@@ -1,0 +1,161 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "caller_owned_advance": true,
+  "horizontal": {
+    "activation_count_during_focus": 0,
+    "active_endpoint": 5,
+    "axis": "horizontal",
+    "captures": {
+      "endpoint": "full-screen-horizontal-rtl-endpoint.png",
+      "focus_next": "full-screen-horizontal-rtl-focus-next.png",
+      "settle_mid": "full-screen-horizontal-rtl-settle-mid.png",
+      "start": "full-screen-horizontal-rtl-start.png"
+    },
+    "direction": "rtl",
+    "edge_pixels": {
+      "endpoint": [
+        16,
+        145,
+        155,
+        255
+      ],
+      "focus_next": [
+        35,
+        112,
+        214,
+        255
+      ],
+      "start": [
+        224,
+        48,
+        52,
+        255
+      ]
+    },
+    "expected_end_color": [
+      16,
+      145,
+      155,
+      255
+    ],
+    "expected_focus_color": [
+      35,
+      112,
+      214,
+      255
+    ],
+    "expected_start_color": [
+      224,
+      48,
+      52,
+      255
+    ],
+    "first_bounds": [
+      0.0,
+      0.0,
+      320.0,
+      560.0
+    ],
+    "focus_next_offset": 336.0,
+    "intermediate_settle_offset": 638.8115234375,
+    "last_bounds": [
+      0.0,
+      0.0,
+      320.0,
+      560.0
+    ],
+    "snap_offsets": [
+      0.0,
+      336.0,
+      672.0,
+      1008.0,
+      1344.0,
+      1680.0
+    ],
+    "viewport": [
+      320,
+      560
+    ]
+  },
+  "kind": "FullScreen",
+  "limits": [
+    "offscreen Runtime rendering, not the Gallery",
+    "not live touch hardware or live screen-reader speech"
+  ],
+  "vertical": {
+    "activation_count_during_focus": 0,
+    "active_endpoint": 5,
+    "axis": "vertical",
+    "captures": {
+      "endpoint": "full-screen-vertical-ltr-endpoint.png",
+      "focus_next": "full-screen-vertical-ltr-focus-next.png",
+      "settle_mid": "full-screen-vertical-ltr-settle-mid.png",
+      "start": "full-screen-vertical-ltr-start.png"
+    },
+    "direction": "ltr",
+    "edge_pixels": {
+      "endpoint": [
+        16,
+        145,
+        155,
+        255
+      ],
+      "focus_next": [
+        35,
+        112,
+        214,
+        255
+      ],
+      "start": [
+        224,
+        48,
+        52,
+        255
+      ]
+    },
+    "expected_end_color": [
+      16,
+      145,
+      155,
+      255
+    ],
+    "expected_focus_color": [
+      35,
+      112,
+      214,
+      255
+    ],
+    "expected_start_color": [
+      224,
+      48,
+      52,
+      255
+    ],
+    "first_bounds": [
+      0.0,
+      0.0,
+      320.0,
+      560.0
+    ],
+    "focus_next_offset": 576.0,
+    "intermediate_settle_offset": 1095.10546875,
+    "last_bounds": [
+      0.0,
+      0.0,
+      320.0,
+      560.0
+    ],
+    "snap_offsets": [
+      0.0,
+      576.0,
+      1152.0,
+      1728.0,
+      2304.0,
+      2880.0
+    ],
+    "viewport": [
+      320,
+      560
+    ]
+  }
+}

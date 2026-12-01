@@ -1,0 +1,10 @@
+{
+  "candidate": "a92bb9b57362035ea47f9a21fe9c129b3ae70040",
+  "tree": "a05f69125f89198a8eeae8d0ae96e2b9ee9ab744",
+  "parent": "b80c9a1b893b55edec72f19a9f443e9344191198",
+  "manifest_sha256": "0c989430a68595c051d46436c45238bfdb1db47c682e996f935108cd199b2f23",
+  "material_steps": 443,
+  "source_files": 789,
+  "runtime": "NOT_RUN",
+  "latest_release_during_local_preparation": "v0.1.103"
+}
