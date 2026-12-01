@@ -1,0 +1,3594 @@
+{
+  "source_commit": "469065889f163f31c9b13e47c7c076e94f270ee7",
+  "config_sha256": "9003e9e49dd5a013d39577e08c6213db2c351184623d33fd4db7c17cb88b5478",
+  "runs": {
+    "1": {
+      "wide-light-hero-center": {
+        "profile": "wide-light-hero-center",
+        "viewport": [
+          960,
+          804
+        ],
+        "grids": {
+          "initial": {
+            "group": {
+              "x": 0.0,
+              "y": 382.0,
+              "width": 960.0,
+              "height": 48.0
+            },
+            "dots": [
+              {
+                "x": 192.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 240.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 288.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 336.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 384.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 432.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 480.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 528.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 576.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 624.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 672.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 720.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 12,
+            "rows": 1,
+            "rtl": false,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track-with-controls",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 310.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "group": {
+                "id": 47,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 382.0,
+                  "width": 960.0,
+                  "height": 48.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 960.0,
+                  "height": 804.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          },
+          "endpoint": {
+            "group": {
+              "x": 0.0,
+              "y": 382.0,
+              "width": 960.0,
+              "height": 48.0
+            },
+            "dots": [
+              {
+                "x": 192.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 240.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 288.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 336.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 384.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 432.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 480.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 528.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 576.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 624.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 672.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 720.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 12,
+            "rows": 1,
+            "rtl": false,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track-with-controls",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 310.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "group": {
+                "id": 47,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 382.0,
+                  "width": 960.0,
+                  "height": 48.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 960.0,
+                  "height": 804.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          },
+          "focus": {
+            "group": {
+              "x": 0.0,
+              "y": 382.0,
+              "width": 960.0,
+              "height": 48.0
+            },
+            "dots": [
+              {
+                "x": 192.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 240.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 288.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 336.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 384.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 432.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 480.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 528.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 576.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 624.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 672.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 720.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 12,
+            "rows": 1,
+            "rtl": false,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track-with-controls",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 310.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "group": {
+                "id": 47,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 382.0,
+                  "width": 960.0,
+                  "height": 48.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 960.0,
+                  "height": 804.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          }
+        },
+        "semantics": {
+          "initial": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-0"
+          },
+          "endpoint": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-11"
+          },
+          "focus-unselected": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-11"
+          },
+          "selected-one": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-1"
+          },
+          "selected-four": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-4"
+          }
+        },
+        "endpoint_trace": [
+          "carousel-artwork-toggle",
+          "carousel-demo-back",
+          "carousel-theme",
+          "carousel-direction",
+          "carousel-large-text",
+          "carousel-card-0",
+          "carousel-card-1",
+          "carousel-hero-next",
+          "carousel-pagination-dot-carousel-card-0",
+          "carousel-pagination-dot-carousel-card-1",
+          "carousel-pagination-dot-carousel-card-2",
+          "carousel-pagination-dot-carousel-card-4",
+          "carousel-pagination-dot-carousel-card-5",
+          "carousel-pagination-dot-carousel-card-6",
+          "carousel-pagination-dot-carousel-card-7",
+          "carousel-pagination-dot-carousel-card-8",
+          "carousel-pagination-dot-carousel-card-9",
+          "carousel-pagination-dot-carousel-card-10",
+          "carousel-pagination-dot-carousel-card-11"
+        ],
+        "focus_trace": [
+          "carousel-show-all",
+          "carousel-multi-browse",
+          "carousel-uncontained",
+          "carousel-mixed",
+          "carousel-hero-start",
+          "carousel-hero-center",
+          "carousel-full-screen",
+          "carousel-show-pagination",
+          "carousel-artwork-toggle",
+          "carousel-demo-back",
+          "carousel-theme",
+          "carousel-direction",
+          "carousel-large-text",
+          "carousel-card-10",
+          "carousel-card-11",
+          "carousel-hero-prev",
+          "carousel-pagination-dot-carousel-card-0",
+          "carousel-pagination-dot-carousel-card-1"
+        ],
+        "initial": {
+          "first": {
+            "bounds": {
+              "x": 192.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              101,
+              85,
+              143
+            ],
+            "outline": [
+              101,
+              85,
+              143
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "last": {
+            "bounds": {
+              "x": 720.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              253,
+              247,
+              255
+            ],
+            "outline": [
+              128,
+              123,
+              133
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-initial.png",
+            "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-initial-page.png",
+                "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+              },
+              "CLI": {
+                "name": "pagination-initial.png",
+                "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+              },
+              "MCP": {
+                "name": "pagination-initial-mcp.png",
+                "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+              }
+            }
+          }
+        },
+        "endpoint": {
+          "first": {
+            "bounds": {
+              "x": 192.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              253,
+              247,
+              255
+            ],
+            "outline": [
+              128,
+              123,
+              133
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "last": {
+            "bounds": {
+              "x": 720.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              101,
+              85,
+              143
+            ],
+            "outline": [
+              101,
+              85,
+              143
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                101,
+                85,
+                143
+              ],
+              [
+                101,
+                85,
+                143
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-endpoint.png",
+            "sha256": "ea7b5fb0cdf4af4cdac3cbdc2a93981b96de523a8fb1beb80ce8c0bd5571b94a",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-endpoint-page.png",
+                "sha256": "ea7b5fb0cdf4af4cdac3cbdc2a93981b96de523a8fb1beb80ce8c0bd5571b94a"
+              },
+              "CLI": {
+                "name": "pagination-endpoint.png",
+                "sha256": "ea7b5fb0cdf4af4cdac3cbdc2a93981b96de523a8fb1beb80ce8c0bd5571b94a"
+              },
+              "MCP": {
+                "name": "pagination-endpoint-mcp.png",
+                "sha256": "ea7b5fb0cdf4af4cdac3cbdc2a93981b96de523a8fb1beb80ce8c0bd5571b94a"
+              }
+            }
+          }
+        },
+        "focus": {
+          "samples": {
+            "bounds": {
+              "x": 240.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              253,
+              247,
+              255
+            ],
+            "outline": [
+              128,
+              123,
+              133
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                101,
+                85,
+                143
+              ],
+              [
+                101,
+                85,
+                143
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-focus.png",
+            "sha256": "3e9edd7617cb295c6f768b6d568ec6b0bbb0698291a9709983037ff22ae14181",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-focus-page.png",
+                "sha256": "3e9edd7617cb295c6f768b6d568ec6b0bbb0698291a9709983037ff22ae14181"
+              },
+              "CLI": {
+                "name": "pagination-focus.png",
+                "sha256": "3e9edd7617cb295c6f768b6d568ec6b0bbb0698291a9709983037ff22ae14181"
+              },
+              "MCP": {
+                "name": "pagination-focus-mcp.png",
+                "sha256": "3e9edd7617cb295c6f768b6d568ec6b0bbb0698291a9709983037ff22ae14181"
+              }
+            }
+          }
+        },
+        "card_action": "passed",
+        "card_status": "已選取湖畔",
+        "windows": {
+          "ready": 0,
+          "initial": 0,
+          "endpoint": 0,
+          "focus": 0,
+          "complete": 0
+        }
+      },
+      "compact-dark-rtl-200-full-screen": {
+        "profile": "compact-dark-rtl-200-full-screen",
+        "viewport": [
+          320,
+          760
+        ],
+        "grids": {
+          "initial": {
+            "group": {
+              "x": 0.0,
+              "y": 456.0,
+              "width": 320.0,
+              "height": 96.0
+            },
+            "dots": [
+              {
+                "x": 256.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 256.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 6,
+            "rows": 2,
+            "rtl": true,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 15.0,
+                  "width": 320.0,
+                  "height": 433.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "group": {
+                "id": 32,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 456.0,
+                  "width": 320.0,
+                  "height": 96.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 320.0,
+                  "height": 760.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 121.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          },
+          "endpoint": {
+            "group": {
+              "x": 0.0,
+              "y": 577.0,
+              "width": 320.0,
+              "height": 96.0
+            },
+            "dots": [
+              {
+                "x": 256.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 256.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 6,
+            "rows": 2,
+            "rtl": true,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 433.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "group": {
+                "id": 32,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 577.0,
+                  "width": 320.0,
+                  "height": 96.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 320.0,
+                  "height": 760.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          },
+          "focus": {
+            "group": {
+              "x": 0.0,
+              "y": 577.0,
+              "width": 320.0,
+              "height": 96.0
+            },
+            "dots": [
+              {
+                "x": 256.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 256.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 6,
+            "rows": 2,
+            "rtl": true,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 433.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "group": {
+                "id": 32,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 577.0,
+                  "width": 320.0,
+                  "height": 96.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 320.0,
+                  "height": 760.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          }
+        },
+        "semantics": {
+          "initial": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-0"
+          },
+          "endpoint": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-11"
+          },
+          "focus-unselected": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-11"
+          },
+          "selected-one": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-1"
+          },
+          "selected-four": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-4"
+          }
+        },
+        "endpoint_trace": [
+          "carousel-show-pagination",
+          "carousel-artwork-toggle",
+          "carousel-demo-back",
+          "carousel-theme",
+          "carousel-direction",
+          "carousel-large-text",
+          "carousel-card-0",
+          "carousel-pagination-dot-carousel-card-0",
+          "carousel-pagination-dot-carousel-card-1",
+          "carousel-pagination-dot-carousel-card-2",
+          "carousel-pagination-dot-carousel-card-4",
+          "carousel-pagination-dot-carousel-card-5",
+          "carousel-pagination-dot-carousel-card-6",
+          "carousel-pagination-dot-carousel-card-7",
+          "carousel-pagination-dot-carousel-card-8",
+          "carousel-pagination-dot-carousel-card-9",
+          "carousel-pagination-dot-carousel-card-10",
+          "carousel-pagination-dot-carousel-card-11"
+        ],
+        "focus_trace": [
+          "carousel-multi-browse",
+          "carousel-uncontained",
+          "carousel-mixed",
+          "carousel-hero-start",
+          "carousel-hero-center",
+          "carousel-full-screen",
+          "carousel-show-pagination",
+          "carousel-artwork-toggle",
+          "carousel-demo-back",
+          "carousel-theme",
+          "carousel-direction",
+          "carousel-large-text",
+          "carousel-card-11",
+          "carousel-pagination-dot-carousel-card-0",
+          "carousel-pagination-dot-carousel-card-1"
+        ],
+        "initial": {
+          "first": {
+            "bounds": {
+              "x": 256.0,
+              "y": 456.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              207,
+              189,
+              254
+            ],
+            "outline": [
+              207,
+              189,
+              254
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "last": {
+            "bounds": {
+              "x": 16.0,
+              "y": 504.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              20,
+              18,
+              24
+            ],
+            "outline": [
+              142,
+              137,
+              147
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-initial.png",
+            "sha256": "9a3e2d553066a668aaf8188a2da3f723b68fd5368ba0cccb77639d9cdf076fdf",
+            "format": "png",
+            "width": 320,
+            "height": 760,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-initial-page.png",
+                "sha256": "9a3e2d553066a668aaf8188a2da3f723b68fd5368ba0cccb77639d9cdf076fdf"
+              },
+              "CLI": {
+                "name": "pagination-initial.png",
+                "sha256": "9a3e2d553066a668aaf8188a2da3f723b68fd5368ba0cccb77639d9cdf076fdf"
+              },
+              "MCP": {
+                "name": "pagination-initial-mcp.png",
+                "sha256": "9a3e2d553066a668aaf8188a2da3f723b68fd5368ba0cccb77639d9cdf076fdf"
+              }
+            }
+          }
+        },
+        "endpoint": {
+          "first": {
+            "bounds": {
+              "x": 256.0,
+              "y": 577.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              20,
+              18,
+              24
+            ],
+            "outline": [
+              148,
+              143,
+              153
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "last": {
+            "bounds": {
+              "x": 16.0,
+              "y": 625.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              207,
+              189,
+              254
+            ],
+            "outline": [
+              207,
+              189,
+              254
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                207,
+                189,
+                254
+              ],
+              [
+                207,
+                189,
+                254
+              ],
+              [
+                20,
+                18,
+                25
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-endpoint.png",
+            "sha256": "80d22e681ce2ec5e1f66fe3dc69f1610a386a1b7e128aaf373edb986140808b4",
+            "format": "png",
+            "width": 320,
+            "height": 760,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-endpoint-page.png",
+                "sha256": "80d22e681ce2ec5e1f66fe3dc69f1610a386a1b7e128aaf373edb986140808b4"
+              },
+              "CLI": {
+                "name": "pagination-endpoint.png",
+                "sha256": "80d22e681ce2ec5e1f66fe3dc69f1610a386a1b7e128aaf373edb986140808b4"
+              },
+              "MCP": {
+                "name": "pagination-endpoint-mcp.png",
+                "sha256": "80d22e681ce2ec5e1f66fe3dc69f1610a386a1b7e128aaf373edb986140808b4"
+              }
+            }
+          }
+        },
+        "focus": {
+          "samples": {
+            "bounds": {
+              "x": 208.0,
+              "y": 577.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              20,
+              18,
+              24
+            ],
+            "outline": [
+              148,
+              143,
+              153
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                207,
+                189,
+                254
+              ],
+              [
+                207,
+                189,
+                254
+              ],
+              [
+                20,
+                18,
+                25
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-focus.png",
+            "sha256": "67f3c5d62f2953ab642df93709b340ace22d0f38a8646aa886a3197a5c154661",
+            "format": "png",
+            "width": 320,
+            "height": 760,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-focus-page.png",
+                "sha256": "67f3c5d62f2953ab642df93709b340ace22d0f38a8646aa886a3197a5c154661"
+              },
+              "CLI": {
+                "name": "pagination-focus.png",
+                "sha256": "67f3c5d62f2953ab642df93709b340ace22d0f38a8646aa886a3197a5c154661"
+              },
+              "MCP": {
+                "name": "pagination-focus-mcp.png",
+                "sha256": "67f3c5d62f2953ab642df93709b340ace22d0f38a8646aa886a3197a5c154661"
+              }
+            }
+          }
+        },
+        "card_action": "passed",
+        "card_status": "已選取湖畔",
+        "windows": {
+          "ready": 0,
+          "initial": 0,
+          "endpoint": 0,
+          "focus": 0,
+          "complete": 0
+        }
+      }
+    },
+    "2": {
+      "wide-light-hero-center": {
+        "profile": "wide-light-hero-center",
+        "viewport": [
+          960,
+          804
+        ],
+        "grids": {
+          "initial": {
+            "group": {
+              "x": 0.0,
+              "y": 382.0,
+              "width": 960.0,
+              "height": 48.0
+            },
+            "dots": [
+              {
+                "x": 192.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 240.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 288.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 336.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 384.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 432.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 480.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 528.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 576.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 624.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 672.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 720.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 12,
+            "rows": 1,
+            "rtl": false,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track-with-controls",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 310.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "group": {
+                "id": 47,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 382.0,
+                  "width": 960.0,
+                  "height": 48.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 960.0,
+                  "height": 804.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          },
+          "endpoint": {
+            "group": {
+              "x": 0.0,
+              "y": 382.0,
+              "width": 960.0,
+              "height": 48.0
+            },
+            "dots": [
+              {
+                "x": 192.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 240.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 288.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 336.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 384.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 432.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 480.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 528.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 576.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 624.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 672.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 720.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 12,
+            "rows": 1,
+            "rtl": false,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track-with-controls",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 310.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "group": {
+                "id": 47,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 382.0,
+                  "width": 960.0,
+                  "height": 48.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 960.0,
+                  "height": 804.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          },
+          "focus": {
+            "group": {
+              "x": 0.0,
+              "y": 382.0,
+              "width": 960.0,
+              "height": 48.0
+            },
+            "dots": [
+              {
+                "x": 192.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 240.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 288.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 336.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 384.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 432.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 480.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 528.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 576.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 624.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 672.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 720.0,
+                "y": 382.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 12,
+            "rows": 1,
+            "rtl": false,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track-with-controls",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 310.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "group": {
+                "id": 47,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 382.0,
+                  "width": 960.0,
+                  "height": 48.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 64.0,
+                  "width": 960.0,
+                  "height": 740.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 960.0,
+                  "height": 804.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          }
+        },
+        "semantics": {
+          "initial": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-0"
+          },
+          "endpoint": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-11"
+          },
+          "focus-unselected": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-11"
+          },
+          "selected-one": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-1"
+          },
+          "selected-four": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-4"
+          }
+        },
+        "endpoint_trace": [
+          "carousel-artwork-toggle",
+          "carousel-demo-back",
+          "carousel-theme",
+          "carousel-direction",
+          "carousel-large-text",
+          "carousel-card-0",
+          "carousel-card-1",
+          "carousel-hero-next",
+          "carousel-pagination-dot-carousel-card-0",
+          "carousel-pagination-dot-carousel-card-1",
+          "carousel-pagination-dot-carousel-card-2",
+          "carousel-pagination-dot-carousel-card-4",
+          "carousel-pagination-dot-carousel-card-5",
+          "carousel-pagination-dot-carousel-card-6",
+          "carousel-pagination-dot-carousel-card-7",
+          "carousel-pagination-dot-carousel-card-8",
+          "carousel-pagination-dot-carousel-card-9",
+          "carousel-pagination-dot-carousel-card-10",
+          "carousel-pagination-dot-carousel-card-11"
+        ],
+        "focus_trace": [
+          "carousel-show-all",
+          "carousel-multi-browse",
+          "carousel-uncontained",
+          "carousel-mixed",
+          "carousel-hero-start",
+          "carousel-hero-center",
+          "carousel-full-screen",
+          "carousel-show-pagination",
+          "carousel-artwork-toggle",
+          "carousel-demo-back",
+          "carousel-theme",
+          "carousel-direction",
+          "carousel-large-text",
+          "carousel-card-10",
+          "carousel-card-11",
+          "carousel-hero-prev",
+          "carousel-pagination-dot-carousel-card-0",
+          "carousel-pagination-dot-carousel-card-1"
+        ],
+        "initial": {
+          "first": {
+            "bounds": {
+              "x": 192.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              101,
+              85,
+              143
+            ],
+            "outline": [
+              101,
+              85,
+              143
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "last": {
+            "bounds": {
+              "x": 720.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              253,
+              247,
+              255
+            ],
+            "outline": [
+              128,
+              123,
+              133
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-initial.png",
+            "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-initial-page.png",
+                "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+              },
+              "CLI": {
+                "name": "pagination-initial.png",
+                "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+              },
+              "MCP": {
+                "name": "pagination-initial-mcp.png",
+                "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+              }
+            }
+          }
+        },
+        "endpoint": {
+          "first": {
+            "bounds": {
+              "x": 192.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              253,
+              247,
+              255
+            ],
+            "outline": [
+              128,
+              123,
+              133
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "last": {
+            "bounds": {
+              "x": 720.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              101,
+              85,
+              143
+            ],
+            "outline": [
+              101,
+              85,
+              143
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                101,
+                85,
+                143
+              ],
+              [
+                101,
+                85,
+                143
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-endpoint.png",
+            "sha256": "ea7b5fb0cdf4af4cdac3cbdc2a93981b96de523a8fb1beb80ce8c0bd5571b94a",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-endpoint-page.png",
+                "sha256": "ea7b5fb0cdf4af4cdac3cbdc2a93981b96de523a8fb1beb80ce8c0bd5571b94a"
+              },
+              "CLI": {
+                "name": "pagination-endpoint.png",
+                "sha256": "ea7b5fb0cdf4af4cdac3cbdc2a93981b96de523a8fb1beb80ce8c0bd5571b94a"
+              },
+              "MCP": {
+                "name": "pagination-endpoint-mcp.png",
+                "sha256": "ea7b5fb0cdf4af4cdac3cbdc2a93981b96de523a8fb1beb80ce8c0bd5571b94a"
+              }
+            }
+          }
+        },
+        "focus": {
+          "samples": {
+            "bounds": {
+              "x": 240.0,
+              "y": 382.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              253,
+              247,
+              255
+            ],
+            "outline": [
+              128,
+              123,
+              133
+            ],
+            "surface": [
+              253,
+              247,
+              255
+            ],
+            "focus_probes": [
+              [
+                101,
+                85,
+                143
+              ],
+              [
+                101,
+                85,
+                143
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-focus.png",
+            "sha256": "3e9edd7617cb295c6f768b6d568ec6b0bbb0698291a9709983037ff22ae14181",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-focus-page.png",
+                "sha256": "3e9edd7617cb295c6f768b6d568ec6b0bbb0698291a9709983037ff22ae14181"
+              },
+              "CLI": {
+                "name": "pagination-focus.png",
+                "sha256": "3e9edd7617cb295c6f768b6d568ec6b0bbb0698291a9709983037ff22ae14181"
+              },
+              "MCP": {
+                "name": "pagination-focus-mcp.png",
+                "sha256": "3e9edd7617cb295c6f768b6d568ec6b0bbb0698291a9709983037ff22ae14181"
+              }
+            }
+          }
+        },
+        "card_action": "passed",
+        "card_status": "已選取湖畔",
+        "windows": {
+          "ready": 0,
+          "initial": 0,
+          "endpoint": 0,
+          "focus": 0,
+          "complete": 0
+        }
+      },
+      "compact-dark-rtl-200-full-screen": {
+        "profile": "compact-dark-rtl-200-full-screen",
+        "viewport": [
+          320,
+          760
+        ],
+        "grids": {
+          "initial": {
+            "group": {
+              "x": 0.0,
+              "y": 456.0,
+              "width": 320.0,
+              "height": 96.0
+            },
+            "dots": [
+              {
+                "x": 256.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 456.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 256.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 504.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 6,
+            "rows": 2,
+            "rtl": true,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 15.0,
+                  "width": 320.0,
+                  "height": 433.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "group": {
+                "id": 32,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 456.0,
+                  "width": 320.0,
+                  "height": 96.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 320.0,
+                  "height": 760.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 121.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          },
+          "endpoint": {
+            "group": {
+              "x": 0.0,
+              "y": 577.0,
+              "width": 320.0,
+              "height": 96.0
+            },
+            "dots": [
+              {
+                "x": 256.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 256.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 6,
+            "rows": 2,
+            "rtl": true,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 433.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "group": {
+                "id": 32,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 577.0,
+                  "width": 320.0,
+                  "height": 96.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 320.0,
+                  "height": 760.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          },
+          "focus": {
+            "group": {
+              "x": 0.0,
+              "y": 577.0,
+              "width": 320.0,
+              "height": 96.0
+            },
+            "dots": [
+              {
+                "x": 256.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 577.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 256.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 208.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 160.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 112.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 64.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              },
+              {
+                "x": 16.0,
+                "y": 625.0,
+                "width": 48.0,
+                "height": 48.0
+              }
+            ],
+            "row_size": 6,
+            "rows": 2,
+            "rtl": true,
+            "disabled_exported": true,
+            "disabled": true,
+            "placement": {
+              "track_id": "carousel-track",
+              "track": {
+                "id": 12,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 433.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "group": {
+                "id": 32,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 577.0,
+                  "width": 320.0,
+                  "height": 96.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                }
+              },
+              "scroll_root": {
+                "id": 11,
+                "bounds": {
+                  "x": 0.0,
+                  "y": 136.0,
+                  "width": 320.0,
+                  "height": 624.0
+                },
+                "clip": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "width": 320.0,
+                  "height": 760.0
+                }
+              },
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "gap_after_track_dp": 8.0
+            }
+          }
+        },
+        "semantics": {
+          "initial": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-0"
+          },
+          "endpoint": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-11"
+          },
+          "focus-unselected": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-11"
+          },
+          "selected-one": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-1"
+          },
+          "selected-four": {
+            "exported": true,
+            "active_id": "carousel-pagination-dot-carousel-card-4"
+          }
+        },
+        "endpoint_trace": [
+          "carousel-show-pagination",
+          "carousel-artwork-toggle",
+          "carousel-demo-back",
+          "carousel-theme",
+          "carousel-direction",
+          "carousel-large-text",
+          "carousel-card-0",
+          "carousel-pagination-dot-carousel-card-0",
+          "carousel-pagination-dot-carousel-card-1",
+          "carousel-pagination-dot-carousel-card-2",
+          "carousel-pagination-dot-carousel-card-4",
+          "carousel-pagination-dot-carousel-card-5",
+          "carousel-pagination-dot-carousel-card-6",
+          "carousel-pagination-dot-carousel-card-7",
+          "carousel-pagination-dot-carousel-card-8",
+          "carousel-pagination-dot-carousel-card-9",
+          "carousel-pagination-dot-carousel-card-10",
+          "carousel-pagination-dot-carousel-card-11"
+        ],
+        "focus_trace": [
+          "carousel-multi-browse",
+          "carousel-uncontained",
+          "carousel-mixed",
+          "carousel-hero-start",
+          "carousel-hero-center",
+          "carousel-full-screen",
+          "carousel-show-pagination",
+          "carousel-artwork-toggle",
+          "carousel-demo-back",
+          "carousel-theme",
+          "carousel-direction",
+          "carousel-large-text",
+          "carousel-card-11",
+          "carousel-pagination-dot-carousel-card-0",
+          "carousel-pagination-dot-carousel-card-1"
+        ],
+        "initial": {
+          "first": {
+            "bounds": {
+              "x": 256.0,
+              "y": 456.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              207,
+              189,
+              254
+            ],
+            "outline": [
+              207,
+              189,
+              254
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "last": {
+            "bounds": {
+              "x": 16.0,
+              "y": 504.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              20,
+              18,
+              24
+            ],
+            "outline": [
+              142,
+              137,
+              147
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-initial.png",
+            "sha256": "9a3e2d553066a668aaf8188a2da3f723b68fd5368ba0cccb77639d9cdf076fdf",
+            "format": "png",
+            "width": 320,
+            "height": 760,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-initial-page.png",
+                "sha256": "9a3e2d553066a668aaf8188a2da3f723b68fd5368ba0cccb77639d9cdf076fdf"
+              },
+              "CLI": {
+                "name": "pagination-initial.png",
+                "sha256": "9a3e2d553066a668aaf8188a2da3f723b68fd5368ba0cccb77639d9cdf076fdf"
+              },
+              "MCP": {
+                "name": "pagination-initial-mcp.png",
+                "sha256": "9a3e2d553066a668aaf8188a2da3f723b68fd5368ba0cccb77639d9cdf076fdf"
+              }
+            }
+          }
+        },
+        "endpoint": {
+          "first": {
+            "bounds": {
+              "x": 256.0,
+              "y": 577.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              20,
+              18,
+              24
+            ],
+            "outline": [
+              148,
+              143,
+              153
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "last": {
+            "bounds": {
+              "x": 16.0,
+              "y": 625.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              207,
+              189,
+              254
+            ],
+            "outline": [
+              207,
+              189,
+              254
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                207,
+                189,
+                254
+              ],
+              [
+                207,
+                189,
+                254
+              ],
+              [
+                20,
+                18,
+                25
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-endpoint.png",
+            "sha256": "80d22e681ce2ec5e1f66fe3dc69f1610a386a1b7e128aaf373edb986140808b4",
+            "format": "png",
+            "width": 320,
+            "height": 760,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-endpoint-page.png",
+                "sha256": "80d22e681ce2ec5e1f66fe3dc69f1610a386a1b7e128aaf373edb986140808b4"
+              },
+              "CLI": {
+                "name": "pagination-endpoint.png",
+                "sha256": "80d22e681ce2ec5e1f66fe3dc69f1610a386a1b7e128aaf373edb986140808b4"
+              },
+              "MCP": {
+                "name": "pagination-endpoint-mcp.png",
+                "sha256": "80d22e681ce2ec5e1f66fe3dc69f1610a386a1b7e128aaf373edb986140808b4"
+              }
+            }
+          }
+        },
+        "focus": {
+          "samples": {
+            "bounds": {
+              "x": 208.0,
+              "y": 577.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "center": [
+              20,
+              18,
+              24
+            ],
+            "outline": [
+              148,
+              143,
+              153
+            ],
+            "surface": [
+              20,
+              18,
+              24
+            ],
+            "focus_probes": [
+              [
+                207,
+                189,
+                254
+              ],
+              [
+                207,
+                189,
+                254
+              ],
+              [
+                20,
+                18,
+                25
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "capture": {
+            "name": "pagination-focus.png",
+            "sha256": "67f3c5d62f2953ab642df93709b340ace22d0f38a8646aa886a3197a5c154661",
+            "format": "png",
+            "width": 320,
+            "height": 760,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "pagination-focus-page.png",
+                "sha256": "67f3c5d62f2953ab642df93709b340ace22d0f38a8646aa886a3197a5c154661"
+              },
+              "CLI": {
+                "name": "pagination-focus.png",
+                "sha256": "67f3c5d62f2953ab642df93709b340ace22d0f38a8646aa886a3197a5c154661"
+              },
+              "MCP": {
+                "name": "pagination-focus-mcp.png",
+                "sha256": "67f3c5d62f2953ab642df93709b340ace22d0f38a8646aa886a3197a5c154661"
+              }
+            }
+          }
+        },
+        "card_action": "passed",
+        "card_status": "已選取湖畔",
+        "windows": {
+          "ready": 0,
+          "initial": 0,
+          "endpoint": 0,
+          "focus": 0,
+          "complete": 0
+        }
+      }
+    }
+  }
+}

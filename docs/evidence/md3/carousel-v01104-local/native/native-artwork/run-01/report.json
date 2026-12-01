@@ -1,0 +1,3285 @@
+{
+  "binary_manifest_sha256": "152e805c056054933472930008e44495d175b7fc42bf85a9bec7b61cfe7a53bb",
+  "runs": {
+    "1": {
+      "compact-dark-rtl-200-full-screen": {
+        "dark": true,
+        "profile": "compact-dark-rtl-200-full-screen",
+        "rtl": true,
+        "states": {
+          "action": {
+            "action": {
+              "name": "山野，第 1 張，共 12 張",
+              "role": "button",
+              "stable_id": "carousel-card-0",
+              "status": "已選取山野"
+            },
+            "capture": {
+              "format": "png",
+              "height": 960,
+              "name": "card-0-activated.png",
+              "scale": 1.0,
+              "sha256": "7d30bc751fe82ec4f4ca6c0e7aa646ba8271aed1746656ceadd2729217e58edd",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "card-0-activated.png",
+                  "sha256": "7d30bc751fe82ec4f4ca6c0e7aa646ba8271aed1746656ceadd2729217e58edd"
+                },
+                "MCP": {
+                  "name": "card-0-activated-mcp.png",
+                  "sha256": "7d30bc751fe82ec4f4ca6c0e7aa646ba8271aed1746656ceadd2729217e58edd"
+                },
+                "Page.screenshot": {
+                  "name": "card-0-activated-page.png",
+                  "sha256": "7d30bc751fe82ec4f4ca6c0e7aa646ba8271aed1746656ceadd2729217e58edd"
+                }
+              },
+              "width": 320
+            },
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "focused": "carousel-card-0",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 960.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "track_id": "carousel-track",
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "probe": {
+            "capture": {
+              "format": "png",
+              "height": 960,
+              "name": "photo-probe.png",
+              "scale": 1.0,
+              "sha256": "19da0200de9285474cc0935fd2c583b515245fc323276b8dd9f1358b40f6bf1e",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "photo-probe.png",
+                  "sha256": "19da0200de9285474cc0935fd2c583b515245fc323276b8dd9f1358b40f6bf1e"
+                },
+                "MCP": {
+                  "name": "photo-probe-mcp.png",
+                  "sha256": "19da0200de9285474cc0935fd2c583b515245fc323276b8dd9f1358b40f6bf1e"
+                },
+                "Page.screenshot": {
+                  "name": "photo-probe-page.png",
+                  "sha256": "19da0200de9285474cc0935fd2c583b515245fc323276b8dd9f1358b40f6bf1e"
+                }
+              },
+              "width": 320
+            },
+            "crop_alpha": {
+              "artwork_bounds": {
+                "height": 520.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 48.0
+              },
+              "card_bounds": {
+                "height": 520.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 48.0
+              },
+              "crop_confirmed": true,
+              "discarded_source_bands": [
+                [
+                  231,
+                  32,
+                  176
+                ],
+                [
+                  255,
+                  167,
+                  16
+                ]
+              ],
+              "pixels": {
+                "blue_top_right": [
+                  27,
+                  91,
+                  238,
+                  255
+                ],
+                "green_top_left": [
+                  19,
+                  190,
+                  82,
+                  255
+                ],
+                "red_alpha_bottom_left": [
+                  130,
+                  21,
+                  44,
+                  255
+                ],
+                "yellow_bottom_right": [
+                  250,
+                  205,
+                  41,
+                  255
+                ]
+              },
+              "points": {
+                "blue_top_right": [
+                  290.00000000000006,
+                  178.0
+                ],
+                "green_top_left": [
+                  30.000000000000043,
+                  178.0
+                ],
+                "red_alpha_bottom_left": [
+                  30.000000000000043,
+                  438.0
+                ],
+                "yellow_bottom_right": [
+                  290.00000000000006,
+                  438.0
+                ]
+              },
+              "ratio": 0.6153846153846154,
+              "source_crop_x": [
+                33.230769230769226,
+                62.76923076923077
+              ],
+              "surface_rgba": [
+                20,
+                18,
+                24,
+                255
+              ]
+            },
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 432.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 432.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "focused": "carousel-artwork-toggle",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 88.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 960.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "track_id": "carousel-track",
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "square_corner_pixels": [
+              {
+                "fraction": [
+                  0.98,
+                  0.02
+                ],
+                "photo_rgba": [
+                  27,
+                  91,
+                  238,
+                  255
+                ],
+                "scene_rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ]
+              },
+              {
+                "fraction": [
+                  0.02,
+                  0.98
+                ],
+                "photo_rgba": [
+                  130,
+                  21,
+                  44,
+                  255
+                ],
+                "scene_rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ]
+              },
+              {
+                "fraction": [
+                  0.98,
+                  0.98
+                ],
+                "photo_rgba": [
+                  250,
+                  205,
+                  41,
+                  255
+                ],
+                "scene_rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ]
+              }
+            ]
+          },
+          "scene": {
+            "capture": {
+              "format": "png",
+              "height": 960,
+              "name": "scene-no-photo.png",
+              "scale": 1.0,
+              "sha256": "08440dc6289fd7483c7ed64b74f39a5997eb726453feb510a6747e9b345e4a98",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "scene-no-photo.png",
+                  "sha256": "08440dc6289fd7483c7ed64b74f39a5997eb726453feb510a6747e9b345e4a98"
+                },
+                "MCP": {
+                  "name": "scene-no-photo-mcp.png",
+                  "sha256": "08440dc6289fd7483c7ed64b74f39a5997eb726453feb510a6747e9b345e4a98"
+                },
+                "Page.screenshot": {
+                  "name": "scene-no-photo-page.png",
+                  "sha256": "08440dc6289fd7483c7ed64b74f39a5997eb726453feb510a6747e9b345e4a98"
+                }
+              },
+              "width": 320
+            },
+            "geometry": {
+              "artwork": null,
+              "card": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 432.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "focused": "carousel-show-pagination",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 88.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 960.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "track_id": "carousel-track",
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "text_scale": 2,
+        "viewport": [
+          320,
+          960
+        ],
+        "window_samples": {
+          "card-0-activated": 0,
+          "complete": 0,
+          "photo-probe": 0,
+          "ready": 0,
+          "scene-no-photo": 0
+        }
+      },
+      "wide-light-hero-center": {
+        "dark": false,
+        "profile": "wide-light-hero-center",
+        "rtl": false,
+        "states": {
+          "action": {
+            "action": {
+              "name": "山野，第 1 張，共 12 張",
+              "role": "button",
+              "stable_id": "carousel-card-0",
+              "status": "已選取山野"
+            },
+            "capture": {
+              "format": "png",
+              "height": 804,
+              "name": "card-0-activated.png",
+              "scale": 1.0,
+              "sha256": "2689565049eb3cdac75d096c59d15ddcc0361cea02cd7125b9ad3654571440a3",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "card-0-activated.png",
+                  "sha256": "2689565049eb3cdac75d096c59d15ddcc0361cea02cd7125b9ad3654571440a3"
+                },
+                "MCP": {
+                  "name": "card-0-activated-mcp.png",
+                  "sha256": "2689565049eb3cdac75d096c59d15ddcc0361cea02cd7125b9ad3654571440a3"
+                },
+                "Page.screenshot": {
+                  "name": "card-0-activated-page.png",
+                  "sha256": "2689565049eb3cdac75d096c59d15ddcc0361cea02cd7125b9ad3654571440a3"
+                }
+              },
+              "width": 960
+            },
+            "focus_over_photo": {
+              "capture": {
+                "format": "png",
+                "height": 804,
+                "name": "photo-index-1-focused.png",
+                "scale": 1.0,
+                "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d",
+                "transport_pngs": {
+                  "CLI": {
+                    "name": "photo-index-1-focused.png",
+                    "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                  },
+                  "MCP": {
+                    "name": "photo-index-1-focused-mcp.png",
+                    "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                  },
+                  "Page.screenshot": {
+                    "name": "photo-index-1-focused-page.png",
+                    "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                  }
+                },
+                "width": 960
+              },
+              "center_after": [
+                70,
+                84,
+                114,
+                255
+              ],
+              "center_before": [
+                70,
+                84,
+                114,
+                255
+              ],
+              "edge_deltas": {
+                "bottom": {
+                  "changed_pixels": 468,
+                  "sampled_pixels": 702
+                },
+                "left": {
+                  "changed_pixels": 236,
+                  "sampled_pixels": 354
+                },
+                "right": {
+                  "changed_pixels": 236,
+                  "sampled_pixels": 354
+                },
+                "top": {
+                  "changed_pixels": 468,
+                  "sampled_pixels": 702
+                }
+              },
+              "focus_trace": [
+                "carousel-pagination-dot-carousel-card-0",
+                "carousel-pagination-dot-carousel-card-1",
+                "carousel-pagination-dot-carousel-card-2",
+                "carousel-pagination-dot-carousel-card-4",
+                "carousel-pagination-dot-carousel-card-5",
+                "carousel-pagination-dot-carousel-card-6",
+                "carousel-pagination-dot-carousel-card-7",
+                "carousel-pagination-dot-carousel-card-8",
+                "carousel-pagination-dot-carousel-card-9",
+                "carousel-pagination-dot-carousel-card-10",
+                "carousel-pagination-dot-carousel-card-11",
+                "carousel-show-all",
+                "carousel-multi-browse",
+                "carousel-uncontained",
+                "carousel-mixed",
+                "carousel-hero-start",
+                "carousel-hero-center",
+                "carousel-full-screen",
+                "carousel-show-pagination",
+                "carousel-artwork-toggle",
+                "carousel-demo-back",
+                "carousel-theme",
+                "carousel-direction",
+                "carousel-large-text",
+                "carousel-card-0",
+                "carousel-card-1"
+              ],
+              "geometry": {
+                "artwork": {
+                  "bounds": {
+                    "height": 234.0,
+                    "width": 468.0,
+                    "x": 246.0,
+                    "y": 72.0
+                  },
+                  "clip": {
+                    "height": 234.0,
+                    "width": 468.0,
+                    "x": 246.0,
+                    "y": 72.0
+                  }
+                },
+                "card": {
+                  "bounds": {
+                    "height": 234.0,
+                    "width": 468.0,
+                    "x": 246.0,
+                    "y": 72.0
+                  },
+                  "clip": {
+                    "height": 250.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 64.0
+                  }
+                },
+                "focused": "carousel-card-1",
+                "scroll_offsets": {
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0
+                },
+                "scroll_root": {
+                  "bounds": {
+                    "height": 740.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 64.0
+                  },
+                  "clip": {
+                    "height": 804.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "id": 11
+                },
+                "track": {
+                  "bounds": {
+                    "height": 310.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 64.0
+                  },
+                  "clip": {
+                    "height": 740.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 64.0
+                  }
+                },
+                "track_id": "carousel-track-with-controls",
+                "viewport": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              },
+              "neutral_focus_trace": [
+                "carousel-pagination-dot-carousel-card-0",
+                "carousel-pagination-dot-carousel-card-1",
+                "carousel-pagination-dot-carousel-card-2",
+                "carousel-pagination-dot-carousel-card-4",
+                "carousel-pagination-dot-carousel-card-5",
+                "carousel-pagination-dot-carousel-card-6",
+                "carousel-pagination-dot-carousel-card-7",
+                "carousel-pagination-dot-carousel-card-8",
+                "carousel-pagination-dot-carousel-card-9",
+                "carousel-pagination-dot-carousel-card-10",
+                "carousel-pagination-dot-carousel-card-11",
+                "carousel-show-all",
+                "carousel-multi-browse",
+                "carousel-uncontained",
+                "carousel-mixed",
+                "carousel-hero-start",
+                "carousel-hero-center",
+                "carousel-full-screen",
+                "carousel-show-pagination",
+                "carousel-artwork-toggle",
+                "carousel-demo-back",
+                "carousel-theme",
+                "carousel-direction",
+                "carousel-large-text",
+                "carousel-card-0",
+                "carousel-card-1",
+                "carousel-card-2",
+                "carousel-hero-prev",
+                "carousel-hero-next"
+              ]
+            },
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "focused": "carousel-card-0",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 310.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "track_id": "carousel-track-with-controls",
+              "viewport": {
+                "height": 804.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "other_photo_assets": {
+              "1": {
+                "focus": {
+                  "capture": {
+                    "format": "png",
+                    "height": 804,
+                    "name": "photo-index-1-focused.png",
+                    "scale": 1.0,
+                    "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d",
+                    "transport_pngs": {
+                      "CLI": {
+                        "name": "photo-index-1-focused.png",
+                        "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                      },
+                      "MCP": {
+                        "name": "photo-index-1-focused-mcp.png",
+                        "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                      },
+                      "Page.screenshot": {
+                        "name": "photo-index-1-focused-page.png",
+                        "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                      }
+                    },
+                    "width": 960
+                  },
+                  "center_after": [
+                    70,
+                    84,
+                    114,
+                    255
+                  ],
+                  "center_before": [
+                    70,
+                    84,
+                    114,
+                    255
+                  ],
+                  "edge_deltas": {
+                    "bottom": {
+                      "changed_pixels": 468,
+                      "sampled_pixels": 702
+                    },
+                    "left": {
+                      "changed_pixels": 236,
+                      "sampled_pixels": 354
+                    },
+                    "right": {
+                      "changed_pixels": 236,
+                      "sampled_pixels": 354
+                    },
+                    "top": {
+                      "changed_pixels": 468,
+                      "sampled_pixels": 702
+                    }
+                  },
+                  "focus_trace": [
+                    "carousel-pagination-dot-carousel-card-0",
+                    "carousel-pagination-dot-carousel-card-1",
+                    "carousel-pagination-dot-carousel-card-2",
+                    "carousel-pagination-dot-carousel-card-4",
+                    "carousel-pagination-dot-carousel-card-5",
+                    "carousel-pagination-dot-carousel-card-6",
+                    "carousel-pagination-dot-carousel-card-7",
+                    "carousel-pagination-dot-carousel-card-8",
+                    "carousel-pagination-dot-carousel-card-9",
+                    "carousel-pagination-dot-carousel-card-10",
+                    "carousel-pagination-dot-carousel-card-11",
+                    "carousel-show-all",
+                    "carousel-multi-browse",
+                    "carousel-uncontained",
+                    "carousel-mixed",
+                    "carousel-hero-start",
+                    "carousel-hero-center",
+                    "carousel-full-screen",
+                    "carousel-show-pagination",
+                    "carousel-artwork-toggle",
+                    "carousel-demo-back",
+                    "carousel-theme",
+                    "carousel-direction",
+                    "carousel-large-text",
+                    "carousel-card-0",
+                    "carousel-card-1"
+                  ],
+                  "geometry": {
+                    "artwork": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      }
+                    },
+                    "card": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 250.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "focused": "carousel-card-1",
+                    "scroll_offsets": {
+                      "scroll_x": 0.0,
+                      "scroll_y": 0.0
+                    },
+                    "scroll_root": {
+                      "bounds": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 804.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "id": 11
+                    },
+                    "track": {
+                      "bounds": {
+                        "height": 310.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "track_id": "carousel-track-with-controls",
+                    "viewport": {
+                      "height": 804.0,
+                      "width": 960.0,
+                      "x": 0.0,
+                      "y": 0.0
+                    }
+                  },
+                  "neutral_focus_trace": [
+                    "carousel-pagination-dot-carousel-card-0",
+                    "carousel-pagination-dot-carousel-card-1",
+                    "carousel-pagination-dot-carousel-card-2",
+                    "carousel-pagination-dot-carousel-card-4",
+                    "carousel-pagination-dot-carousel-card-5",
+                    "carousel-pagination-dot-carousel-card-6",
+                    "carousel-pagination-dot-carousel-card-7",
+                    "carousel-pagination-dot-carousel-card-8",
+                    "carousel-pagination-dot-carousel-card-9",
+                    "carousel-pagination-dot-carousel-card-10",
+                    "carousel-pagination-dot-carousel-card-11",
+                    "carousel-show-all",
+                    "carousel-multi-browse",
+                    "carousel-uncontained",
+                    "carousel-mixed",
+                    "carousel-hero-start",
+                    "carousel-hero-center",
+                    "carousel-full-screen",
+                    "carousel-show-pagination",
+                    "carousel-artwork-toggle",
+                    "carousel-demo-back",
+                    "carousel-theme",
+                    "carousel-direction",
+                    "carousel-large-text",
+                    "carousel-card-0",
+                    "carousel-card-1",
+                    "carousel-card-2",
+                    "carousel-hero-prev",
+                    "carousel-hero-next"
+                  ]
+                },
+                "name": "海灣，第 2 張，共 12 張",
+                "state": {
+                  "capture": {
+                    "format": "png",
+                    "height": 804,
+                    "name": "photo-index-1.png",
+                    "scale": 1.0,
+                    "sha256": "1ff922f39467de3da3d69fc854c5825a17085163be71f70f2017f92b3b862a98",
+                    "transport_pngs": {
+                      "CLI": {
+                        "name": "photo-index-1.png",
+                        "sha256": "1ff922f39467de3da3d69fc854c5825a17085163be71f70f2017f92b3b862a98"
+                      },
+                      "MCP": {
+                        "name": "photo-index-1-mcp.png",
+                        "sha256": "1ff922f39467de3da3d69fc854c5825a17085163be71f70f2017f92b3b862a98"
+                      },
+                      "Page.screenshot": {
+                        "name": "photo-index-1-page.png",
+                        "sha256": "1ff922f39467de3da3d69fc854c5825a17085163be71f70f2017f92b3b862a98"
+                      }
+                    },
+                    "width": 960
+                  },
+                  "geometry": {
+                    "artwork": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      }
+                    },
+                    "card": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 250.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "focused": "carousel-hero-next",
+                    "scroll_offsets": {
+                      "scroll_x": 0.0,
+                      "scroll_y": 0.0
+                    },
+                    "scroll_root": {
+                      "bounds": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 804.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "id": 11
+                    },
+                    "track": {
+                      "bounds": {
+                        "height": 310.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "track_id": "carousel-track-with-controls",
+                    "viewport": {
+                      "height": 804.0,
+                      "width": 960.0,
+                      "x": 0.0,
+                      "y": 0.0
+                    }
+                  }
+                }
+              },
+              "2": {
+                "name": "森林，第 3 張，共 12 張",
+                "state": {
+                  "capture": {
+                    "format": "png",
+                    "height": 804,
+                    "name": "photo-index-2.png",
+                    "scale": 1.0,
+                    "sha256": "1c95644115d92cf2f628e106f52e0ae6cdee99b60625cb09dba6e93594191824",
+                    "transport_pngs": {
+                      "CLI": {
+                        "name": "photo-index-2.png",
+                        "sha256": "1c95644115d92cf2f628e106f52e0ae6cdee99b60625cb09dba6e93594191824"
+                      },
+                      "MCP": {
+                        "name": "photo-index-2-mcp.png",
+                        "sha256": "1c95644115d92cf2f628e106f52e0ae6cdee99b60625cb09dba6e93594191824"
+                      },
+                      "Page.screenshot": {
+                        "name": "photo-index-2-page.png",
+                        "sha256": "1c95644115d92cf2f628e106f52e0ae6cdee99b60625cb09dba6e93594191824"
+                      }
+                    },
+                    "width": 960
+                  },
+                  "geometry": {
+                    "artwork": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      }
+                    },
+                    "card": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 250.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "focused": "carousel-hero-next",
+                    "scroll_offsets": {
+                      "scroll_x": 0.0,
+                      "scroll_y": 0.0
+                    },
+                    "scroll_root": {
+                      "bounds": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 804.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "id": 11
+                    },
+                    "track": {
+                      "bounds": {
+                        "height": 310.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "track_id": "carousel-track-with-controls",
+                    "viewport": {
+                      "height": 804.0,
+                      "width": 960.0,
+                      "x": 0.0,
+                      "y": 0.0
+                    }
+                  }
+                }
+              }
+            },
+            "uncontained_geometry": {
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 258.0,
+                  "x": 282.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "status": "not-observed",
+              "track_clip": {
+                "height": 740.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 64.0
+              },
+              "visible_fraction": 1.0
+            }
+          },
+          "focus": {
+            "capture": {
+              "format": "png",
+              "height": 804,
+              "name": "photo-index-1-focused.png",
+              "scale": 1.0,
+              "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "photo-index-1-focused.png",
+                  "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                },
+                "MCP": {
+                  "name": "photo-index-1-focused-mcp.png",
+                  "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                },
+                "Page.screenshot": {
+                  "name": "photo-index-1-focused-page.png",
+                  "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                }
+              },
+              "width": 960
+            },
+            "center_after": [
+              70,
+              84,
+              114,
+              255
+            ],
+            "center_before": [
+              70,
+              84,
+              114,
+              255
+            ],
+            "edge_deltas": {
+              "bottom": {
+                "changed_pixels": 468,
+                "sampled_pixels": 702
+              },
+              "left": {
+                "changed_pixels": 236,
+                "sampled_pixels": 354
+              },
+              "right": {
+                "changed_pixels": 236,
+                "sampled_pixels": 354
+              },
+              "top": {
+                "changed_pixels": 468,
+                "sampled_pixels": 702
+              }
+            },
+            "focus_trace": [
+              "carousel-pagination-dot-carousel-card-0",
+              "carousel-pagination-dot-carousel-card-1",
+              "carousel-pagination-dot-carousel-card-2",
+              "carousel-pagination-dot-carousel-card-4",
+              "carousel-pagination-dot-carousel-card-5",
+              "carousel-pagination-dot-carousel-card-6",
+              "carousel-pagination-dot-carousel-card-7",
+              "carousel-pagination-dot-carousel-card-8",
+              "carousel-pagination-dot-carousel-card-9",
+              "carousel-pagination-dot-carousel-card-10",
+              "carousel-pagination-dot-carousel-card-11",
+              "carousel-show-all",
+              "carousel-multi-browse",
+              "carousel-uncontained",
+              "carousel-mixed",
+              "carousel-hero-start",
+              "carousel-hero-center",
+              "carousel-full-screen",
+              "carousel-show-pagination",
+              "carousel-artwork-toggle",
+              "carousel-demo-back",
+              "carousel-theme",
+              "carousel-direction",
+              "carousel-large-text",
+              "carousel-card-0",
+              "carousel-card-1"
+            ],
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "focused": "carousel-card-1",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 310.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "track_id": "carousel-track-with-controls",
+              "viewport": {
+                "height": 804.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "neutral_focus_trace": [
+              "carousel-pagination-dot-carousel-card-0",
+              "carousel-pagination-dot-carousel-card-1",
+              "carousel-pagination-dot-carousel-card-2",
+              "carousel-pagination-dot-carousel-card-4",
+              "carousel-pagination-dot-carousel-card-5",
+              "carousel-pagination-dot-carousel-card-6",
+              "carousel-pagination-dot-carousel-card-7",
+              "carousel-pagination-dot-carousel-card-8",
+              "carousel-pagination-dot-carousel-card-9",
+              "carousel-pagination-dot-carousel-card-10",
+              "carousel-pagination-dot-carousel-card-11",
+              "carousel-show-all",
+              "carousel-multi-browse",
+              "carousel-uncontained",
+              "carousel-mixed",
+              "carousel-hero-start",
+              "carousel-hero-center",
+              "carousel-full-screen",
+              "carousel-show-pagination",
+              "carousel-artwork-toggle",
+              "carousel-demo-back",
+              "carousel-theme",
+              "carousel-direction",
+              "carousel-large-text",
+              "carousel-card-0",
+              "carousel-card-1",
+              "carousel-card-2",
+              "carousel-hero-prev",
+              "carousel-hero-next"
+            ]
+          },
+          "probe": {
+            "capture": {
+              "format": "png",
+              "height": 804,
+              "name": "photo-probe.png",
+              "scale": 1.0,
+              "sha256": "1795c9972ad5f7ca4aee0b442f9b1a7416a5208c78f43b991c2e46e003f66c0f",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "photo-probe.png",
+                  "sha256": "1795c9972ad5f7ca4aee0b442f9b1a7416a5208c78f43b991c2e46e003f66c0f"
+                },
+                "MCP": {
+                  "name": "photo-probe-mcp.png",
+                  "sha256": "1795c9972ad5f7ca4aee0b442f9b1a7416a5208c78f43b991c2e46e003f66c0f"
+                },
+                "Page.screenshot": {
+                  "name": "photo-probe-page.png",
+                  "sha256": "1795c9972ad5f7ca4aee0b442f9b1a7416a5208c78f43b991c2e46e003f66c0f"
+                }
+              },
+              "width": 960
+            },
+            "crop_alpha": {
+              "artwork_bounds": {
+                "height": 234.0,
+                "width": 468.0,
+                "x": 246.0,
+                "y": 72.0
+              },
+              "card_bounds": {
+                "height": 234.0,
+                "width": 468.0,
+                "x": 246.0,
+                "y": 72.0
+              },
+              "crop_confirmed": false,
+              "discarded_source_bands": [
+                [
+                  231,
+                  32,
+                  176
+                ],
+                [
+                  255,
+                  167,
+                  16
+                ]
+              ],
+              "pixels": {
+                "blue_top_right": [
+                  27,
+                  91,
+                  238,
+                  255
+                ],
+                "green_top_left": [
+                  19,
+                  190,
+                  82,
+                  255
+                ],
+                "red_alpha_bottom_left": [
+                  246,
+                  135,
+                  159,
+                  255
+                ],
+                "yellow_bottom_right": [
+                  250,
+                  205,
+                  41,
+                  255
+                ]
+              },
+              "points": {
+                "blue_top_right": [
+                  538.5,
+                  130.5
+                ],
+                "green_top_left": [
+                  421.5,
+                  130.5
+                ],
+                "red_alpha_bottom_left": [
+                  421.5,
+                  247.5
+                ],
+                "yellow_bottom_right": [
+                  538.5,
+                  247.5
+                ]
+              },
+              "ratio": 2.0,
+              "source_crop_x": [
+                0.0,
+                96.0
+              ],
+              "surface_rgba": [
+                253,
+                247,
+                255,
+                255
+              ]
+            },
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "focused": "carousel-artwork-toggle",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 310.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "track_id": "carousel-track-with-controls",
+              "viewport": {
+                "height": 804.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "rounded_corner_parity": {
+              "bottom_left": {
+                "photo": [
+                  253,
+                  247,
+                  255,
+                  255
+                ],
+                "scene": [
+                  253,
+                  247,
+                  255,
+                  255
+                ]
+              },
+              "bottom_right": {
+                "photo": [
+                  253,
+                  247,
+                  255,
+                  255
+                ],
+                "scene": [
+                  253,
+                  247,
+                  255,
+                  255
+                ]
+              },
+              "top_right": {
+                "photo": [
+                  253,
+                  247,
+                  255,
+                  255
+                ],
+                "scene": [
+                  253,
+                  247,
+                  255,
+                  255
+                ]
+              }
+            }
+          },
+          "scene": {
+            "capture": {
+              "format": "png",
+              "height": 804,
+              "name": "scene-no-photo.png",
+              "scale": 1.0,
+              "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "scene-no-photo.png",
+                  "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+                },
+                "MCP": {
+                  "name": "scene-no-photo-mcp.png",
+                  "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+                },
+                "Page.screenshot": {
+                  "name": "scene-no-photo-page.png",
+                  "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+                }
+              },
+              "width": 960
+            },
+            "geometry": {
+              "artwork": null,
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "focused": "carousel-show-pagination",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 310.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "track_id": "carousel-track-with-controls",
+              "viewport": {
+                "height": 804.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "text_scale": 1,
+        "viewport": [
+          960,
+          804
+        ],
+        "window_samples": {
+          "card-0-activated": 0,
+          "complete": 0,
+          "photo-index-1": 0,
+          "photo-index-1-focused": 0,
+          "photo-index-1-unfocused": 0,
+          "photo-index-2": 0,
+          "photo-probe": 0,
+          "ready": 0,
+          "scene-no-photo": 0
+        }
+      }
+    },
+    "2": {
+      "compact-dark-rtl-200-full-screen": {
+        "dark": true,
+        "profile": "compact-dark-rtl-200-full-screen",
+        "rtl": true,
+        "states": {
+          "action": {
+            "action": {
+              "name": "山野，第 1 張，共 12 張",
+              "role": "button",
+              "stable_id": "carousel-card-0",
+              "status": "已選取山野"
+            },
+            "capture": {
+              "format": "png",
+              "height": 960,
+              "name": "card-0-activated.png",
+              "scale": 1.0,
+              "sha256": "7d30bc751fe82ec4f4ca6c0e7aa646ba8271aed1746656ceadd2729217e58edd",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "card-0-activated.png",
+                  "sha256": "7d30bc751fe82ec4f4ca6c0e7aa646ba8271aed1746656ceadd2729217e58edd"
+                },
+                "MCP": {
+                  "name": "card-0-activated-mcp.png",
+                  "sha256": "7d30bc751fe82ec4f4ca6c0e7aa646ba8271aed1746656ceadd2729217e58edd"
+                },
+                "Page.screenshot": {
+                  "name": "card-0-activated-page.png",
+                  "sha256": "7d30bc751fe82ec4f4ca6c0e7aa646ba8271aed1746656ceadd2729217e58edd"
+                }
+              },
+              "width": 320
+            },
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "focused": "carousel-card-0",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 960.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "track_id": "carousel-track",
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "probe": {
+            "capture": {
+              "format": "png",
+              "height": 960,
+              "name": "photo-probe.png",
+              "scale": 1.0,
+              "sha256": "19da0200de9285474cc0935fd2c583b515245fc323276b8dd9f1358b40f6bf1e",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "photo-probe.png",
+                  "sha256": "19da0200de9285474cc0935fd2c583b515245fc323276b8dd9f1358b40f6bf1e"
+                },
+                "MCP": {
+                  "name": "photo-probe-mcp.png",
+                  "sha256": "19da0200de9285474cc0935fd2c583b515245fc323276b8dd9f1358b40f6bf1e"
+                },
+                "Page.screenshot": {
+                  "name": "photo-probe-page.png",
+                  "sha256": "19da0200de9285474cc0935fd2c583b515245fc323276b8dd9f1358b40f6bf1e"
+                }
+              },
+              "width": 320
+            },
+            "crop_alpha": {
+              "artwork_bounds": {
+                "height": 520.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 48.0
+              },
+              "card_bounds": {
+                "height": 520.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 48.0
+              },
+              "crop_confirmed": true,
+              "discarded_source_bands": [
+                [
+                  231,
+                  32,
+                  176
+                ],
+                [
+                  255,
+                  167,
+                  16
+                ]
+              ],
+              "pixels": {
+                "blue_top_right": [
+                  27,
+                  91,
+                  238,
+                  255
+                ],
+                "green_top_left": [
+                  19,
+                  190,
+                  82,
+                  255
+                ],
+                "red_alpha_bottom_left": [
+                  130,
+                  21,
+                  44,
+                  255
+                ],
+                "yellow_bottom_right": [
+                  250,
+                  205,
+                  41,
+                  255
+                ]
+              },
+              "points": {
+                "blue_top_right": [
+                  290.00000000000006,
+                  178.0
+                ],
+                "green_top_left": [
+                  30.000000000000043,
+                  178.0
+                ],
+                "red_alpha_bottom_left": [
+                  30.000000000000043,
+                  438.0
+                ],
+                "yellow_bottom_right": [
+                  290.00000000000006,
+                  438.0
+                ]
+              },
+              "ratio": 0.6153846153846154,
+              "source_crop_x": [
+                33.230769230769226,
+                62.76923076923077
+              ],
+              "surface_rgba": [
+                20,
+                18,
+                24,
+                255
+              ]
+            },
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 432.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 432.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "focused": "carousel-artwork-toggle",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 88.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 960.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "track_id": "carousel-track",
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "square_corner_pixels": [
+              {
+                "fraction": [
+                  0.98,
+                  0.02
+                ],
+                "photo_rgba": [
+                  27,
+                  91,
+                  238,
+                  255
+                ],
+                "scene_rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ]
+              },
+              {
+                "fraction": [
+                  0.02,
+                  0.98
+                ],
+                "photo_rgba": [
+                  130,
+                  21,
+                  44,
+                  255
+                ],
+                "scene_rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ]
+              },
+              {
+                "fraction": [
+                  0.98,
+                  0.98
+                ],
+                "photo_rgba": [
+                  250,
+                  205,
+                  41,
+                  255
+                ],
+                "scene_rgba": [
+                  77,
+                  61,
+                  117,
+                  255
+                ]
+              }
+            ]
+          },
+          "scene": {
+            "capture": {
+              "format": "png",
+              "height": 960,
+              "name": "scene-no-photo.png",
+              "scale": 1.0,
+              "sha256": "08440dc6289fd7483c7ed64b74f39a5997eb726453feb510a6747e9b345e4a98",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "scene-no-photo.png",
+                  "sha256": "08440dc6289fd7483c7ed64b74f39a5997eb726453feb510a6747e9b345e4a98"
+                },
+                "MCP": {
+                  "name": "scene-no-photo-mcp.png",
+                  "sha256": "08440dc6289fd7483c7ed64b74f39a5997eb726453feb510a6747e9b345e4a98"
+                },
+                "Page.screenshot": {
+                  "name": "scene-no-photo-page.png",
+                  "sha256": "08440dc6289fd7483c7ed64b74f39a5997eb726453feb510a6747e9b345e4a98"
+                }
+              },
+              "width": 320
+            },
+            "geometry": {
+              "artwork": null,
+              "card": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 432.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "focused": "carousel-show-pagination",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 88.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                },
+                "clip": {
+                  "height": 960.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 520.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 48.0
+                },
+                "clip": {
+                  "height": 824.0,
+                  "width": 320.0,
+                  "x": 0.0,
+                  "y": 136.0
+                }
+              },
+              "track_id": "carousel-track",
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "text_scale": 2,
+        "viewport": [
+          320,
+          960
+        ],
+        "window_samples": {
+          "card-0-activated": 0,
+          "complete": 0,
+          "photo-probe": 0,
+          "ready": 0,
+          "scene-no-photo": 0
+        }
+      },
+      "wide-light-hero-center": {
+        "dark": false,
+        "profile": "wide-light-hero-center",
+        "rtl": false,
+        "states": {
+          "action": {
+            "action": {
+              "name": "山野，第 1 張，共 12 張",
+              "role": "button",
+              "stable_id": "carousel-card-0",
+              "status": "已選取山野"
+            },
+            "capture": {
+              "format": "png",
+              "height": 804,
+              "name": "card-0-activated.png",
+              "scale": 1.0,
+              "sha256": "2689565049eb3cdac75d096c59d15ddcc0361cea02cd7125b9ad3654571440a3",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "card-0-activated.png",
+                  "sha256": "2689565049eb3cdac75d096c59d15ddcc0361cea02cd7125b9ad3654571440a3"
+                },
+                "MCP": {
+                  "name": "card-0-activated-mcp.png",
+                  "sha256": "2689565049eb3cdac75d096c59d15ddcc0361cea02cd7125b9ad3654571440a3"
+                },
+                "Page.screenshot": {
+                  "name": "card-0-activated-page.png",
+                  "sha256": "2689565049eb3cdac75d096c59d15ddcc0361cea02cd7125b9ad3654571440a3"
+                }
+              },
+              "width": 960
+            },
+            "focus_over_photo": {
+              "capture": {
+                "format": "png",
+                "height": 804,
+                "name": "photo-index-1-focused.png",
+                "scale": 1.0,
+                "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d",
+                "transport_pngs": {
+                  "CLI": {
+                    "name": "photo-index-1-focused.png",
+                    "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                  },
+                  "MCP": {
+                    "name": "photo-index-1-focused-mcp.png",
+                    "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                  },
+                  "Page.screenshot": {
+                    "name": "photo-index-1-focused-page.png",
+                    "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                  }
+                },
+                "width": 960
+              },
+              "center_after": [
+                70,
+                84,
+                114,
+                255
+              ],
+              "center_before": [
+                70,
+                84,
+                114,
+                255
+              ],
+              "edge_deltas": {
+                "bottom": {
+                  "changed_pixels": 468,
+                  "sampled_pixels": 702
+                },
+                "left": {
+                  "changed_pixels": 236,
+                  "sampled_pixels": 354
+                },
+                "right": {
+                  "changed_pixels": 236,
+                  "sampled_pixels": 354
+                },
+                "top": {
+                  "changed_pixels": 468,
+                  "sampled_pixels": 702
+                }
+              },
+              "focus_trace": [
+                "carousel-pagination-dot-carousel-card-0",
+                "carousel-pagination-dot-carousel-card-1",
+                "carousel-pagination-dot-carousel-card-2",
+                "carousel-pagination-dot-carousel-card-4",
+                "carousel-pagination-dot-carousel-card-5",
+                "carousel-pagination-dot-carousel-card-6",
+                "carousel-pagination-dot-carousel-card-7",
+                "carousel-pagination-dot-carousel-card-8",
+                "carousel-pagination-dot-carousel-card-9",
+                "carousel-pagination-dot-carousel-card-10",
+                "carousel-pagination-dot-carousel-card-11",
+                "carousel-show-all",
+                "carousel-multi-browse",
+                "carousel-uncontained",
+                "carousel-mixed",
+                "carousel-hero-start",
+                "carousel-hero-center",
+                "carousel-full-screen",
+                "carousel-show-pagination",
+                "carousel-artwork-toggle",
+                "carousel-demo-back",
+                "carousel-theme",
+                "carousel-direction",
+                "carousel-large-text",
+                "carousel-card-0",
+                "carousel-card-1"
+              ],
+              "geometry": {
+                "artwork": {
+                  "bounds": {
+                    "height": 234.0,
+                    "width": 468.0,
+                    "x": 246.0,
+                    "y": 72.0
+                  },
+                  "clip": {
+                    "height": 234.0,
+                    "width": 468.0,
+                    "x": 246.0,
+                    "y": 72.0
+                  }
+                },
+                "card": {
+                  "bounds": {
+                    "height": 234.0,
+                    "width": 468.0,
+                    "x": 246.0,
+                    "y": 72.0
+                  },
+                  "clip": {
+                    "height": 250.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 64.0
+                  }
+                },
+                "focused": "carousel-card-1",
+                "scroll_offsets": {
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0
+                },
+                "scroll_root": {
+                  "bounds": {
+                    "height": 740.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 64.0
+                  },
+                  "clip": {
+                    "height": 804.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 0.0
+                  },
+                  "id": 11
+                },
+                "track": {
+                  "bounds": {
+                    "height": 310.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 64.0
+                  },
+                  "clip": {
+                    "height": 740.0,
+                    "width": 960.0,
+                    "x": 0.0,
+                    "y": 64.0
+                  }
+                },
+                "track_id": "carousel-track-with-controls",
+                "viewport": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                }
+              },
+              "neutral_focus_trace": [
+                "carousel-pagination-dot-carousel-card-0",
+                "carousel-pagination-dot-carousel-card-1",
+                "carousel-pagination-dot-carousel-card-2",
+                "carousel-pagination-dot-carousel-card-4",
+                "carousel-pagination-dot-carousel-card-5",
+                "carousel-pagination-dot-carousel-card-6",
+                "carousel-pagination-dot-carousel-card-7",
+                "carousel-pagination-dot-carousel-card-8",
+                "carousel-pagination-dot-carousel-card-9",
+                "carousel-pagination-dot-carousel-card-10",
+                "carousel-pagination-dot-carousel-card-11",
+                "carousel-show-all",
+                "carousel-multi-browse",
+                "carousel-uncontained",
+                "carousel-mixed",
+                "carousel-hero-start",
+                "carousel-hero-center",
+                "carousel-full-screen",
+                "carousel-show-pagination",
+                "carousel-artwork-toggle",
+                "carousel-demo-back",
+                "carousel-theme",
+                "carousel-direction",
+                "carousel-large-text",
+                "carousel-card-0",
+                "carousel-card-1",
+                "carousel-card-2",
+                "carousel-hero-prev",
+                "carousel-hero-next"
+              ]
+            },
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "focused": "carousel-card-0",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 310.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "track_id": "carousel-track-with-controls",
+              "viewport": {
+                "height": 804.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "other_photo_assets": {
+              "1": {
+                "focus": {
+                  "capture": {
+                    "format": "png",
+                    "height": 804,
+                    "name": "photo-index-1-focused.png",
+                    "scale": 1.0,
+                    "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d",
+                    "transport_pngs": {
+                      "CLI": {
+                        "name": "photo-index-1-focused.png",
+                        "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                      },
+                      "MCP": {
+                        "name": "photo-index-1-focused-mcp.png",
+                        "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                      },
+                      "Page.screenshot": {
+                        "name": "photo-index-1-focused-page.png",
+                        "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                      }
+                    },
+                    "width": 960
+                  },
+                  "center_after": [
+                    70,
+                    84,
+                    114,
+                    255
+                  ],
+                  "center_before": [
+                    70,
+                    84,
+                    114,
+                    255
+                  ],
+                  "edge_deltas": {
+                    "bottom": {
+                      "changed_pixels": 468,
+                      "sampled_pixels": 702
+                    },
+                    "left": {
+                      "changed_pixels": 236,
+                      "sampled_pixels": 354
+                    },
+                    "right": {
+                      "changed_pixels": 236,
+                      "sampled_pixels": 354
+                    },
+                    "top": {
+                      "changed_pixels": 468,
+                      "sampled_pixels": 702
+                    }
+                  },
+                  "focus_trace": [
+                    "carousel-pagination-dot-carousel-card-0",
+                    "carousel-pagination-dot-carousel-card-1",
+                    "carousel-pagination-dot-carousel-card-2",
+                    "carousel-pagination-dot-carousel-card-4",
+                    "carousel-pagination-dot-carousel-card-5",
+                    "carousel-pagination-dot-carousel-card-6",
+                    "carousel-pagination-dot-carousel-card-7",
+                    "carousel-pagination-dot-carousel-card-8",
+                    "carousel-pagination-dot-carousel-card-9",
+                    "carousel-pagination-dot-carousel-card-10",
+                    "carousel-pagination-dot-carousel-card-11",
+                    "carousel-show-all",
+                    "carousel-multi-browse",
+                    "carousel-uncontained",
+                    "carousel-mixed",
+                    "carousel-hero-start",
+                    "carousel-hero-center",
+                    "carousel-full-screen",
+                    "carousel-show-pagination",
+                    "carousel-artwork-toggle",
+                    "carousel-demo-back",
+                    "carousel-theme",
+                    "carousel-direction",
+                    "carousel-large-text",
+                    "carousel-card-0",
+                    "carousel-card-1"
+                  ],
+                  "geometry": {
+                    "artwork": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      }
+                    },
+                    "card": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 250.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "focused": "carousel-card-1",
+                    "scroll_offsets": {
+                      "scroll_x": 0.0,
+                      "scroll_y": 0.0
+                    },
+                    "scroll_root": {
+                      "bounds": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 804.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "id": 11
+                    },
+                    "track": {
+                      "bounds": {
+                        "height": 310.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "track_id": "carousel-track-with-controls",
+                    "viewport": {
+                      "height": 804.0,
+                      "width": 960.0,
+                      "x": 0.0,
+                      "y": 0.0
+                    }
+                  },
+                  "neutral_focus_trace": [
+                    "carousel-pagination-dot-carousel-card-0",
+                    "carousel-pagination-dot-carousel-card-1",
+                    "carousel-pagination-dot-carousel-card-2",
+                    "carousel-pagination-dot-carousel-card-4",
+                    "carousel-pagination-dot-carousel-card-5",
+                    "carousel-pagination-dot-carousel-card-6",
+                    "carousel-pagination-dot-carousel-card-7",
+                    "carousel-pagination-dot-carousel-card-8",
+                    "carousel-pagination-dot-carousel-card-9",
+                    "carousel-pagination-dot-carousel-card-10",
+                    "carousel-pagination-dot-carousel-card-11",
+                    "carousel-show-all",
+                    "carousel-multi-browse",
+                    "carousel-uncontained",
+                    "carousel-mixed",
+                    "carousel-hero-start",
+                    "carousel-hero-center",
+                    "carousel-full-screen",
+                    "carousel-show-pagination",
+                    "carousel-artwork-toggle",
+                    "carousel-demo-back",
+                    "carousel-theme",
+                    "carousel-direction",
+                    "carousel-large-text",
+                    "carousel-card-0",
+                    "carousel-card-1",
+                    "carousel-card-2",
+                    "carousel-hero-prev",
+                    "carousel-hero-next"
+                  ]
+                },
+                "name": "海灣，第 2 張，共 12 張",
+                "state": {
+                  "capture": {
+                    "format": "png",
+                    "height": 804,
+                    "name": "photo-index-1.png",
+                    "scale": 1.0,
+                    "sha256": "1ff922f39467de3da3d69fc854c5825a17085163be71f70f2017f92b3b862a98",
+                    "transport_pngs": {
+                      "CLI": {
+                        "name": "photo-index-1.png",
+                        "sha256": "1ff922f39467de3da3d69fc854c5825a17085163be71f70f2017f92b3b862a98"
+                      },
+                      "MCP": {
+                        "name": "photo-index-1-mcp.png",
+                        "sha256": "1ff922f39467de3da3d69fc854c5825a17085163be71f70f2017f92b3b862a98"
+                      },
+                      "Page.screenshot": {
+                        "name": "photo-index-1-page.png",
+                        "sha256": "1ff922f39467de3da3d69fc854c5825a17085163be71f70f2017f92b3b862a98"
+                      }
+                    },
+                    "width": 960
+                  },
+                  "geometry": {
+                    "artwork": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      }
+                    },
+                    "card": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 250.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "focused": "carousel-hero-next",
+                    "scroll_offsets": {
+                      "scroll_x": 0.0,
+                      "scroll_y": 0.0
+                    },
+                    "scroll_root": {
+                      "bounds": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 804.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "id": 11
+                    },
+                    "track": {
+                      "bounds": {
+                        "height": 310.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "track_id": "carousel-track-with-controls",
+                    "viewport": {
+                      "height": 804.0,
+                      "width": 960.0,
+                      "x": 0.0,
+                      "y": 0.0
+                    }
+                  }
+                }
+              },
+              "2": {
+                "name": "森林，第 3 張，共 12 張",
+                "state": {
+                  "capture": {
+                    "format": "png",
+                    "height": 804,
+                    "name": "photo-index-2.png",
+                    "scale": 1.0,
+                    "sha256": "1c95644115d92cf2f628e106f52e0ae6cdee99b60625cb09dba6e93594191824",
+                    "transport_pngs": {
+                      "CLI": {
+                        "name": "photo-index-2.png",
+                        "sha256": "1c95644115d92cf2f628e106f52e0ae6cdee99b60625cb09dba6e93594191824"
+                      },
+                      "MCP": {
+                        "name": "photo-index-2-mcp.png",
+                        "sha256": "1c95644115d92cf2f628e106f52e0ae6cdee99b60625cb09dba6e93594191824"
+                      },
+                      "Page.screenshot": {
+                        "name": "photo-index-2-page.png",
+                        "sha256": "1c95644115d92cf2f628e106f52e0ae6cdee99b60625cb09dba6e93594191824"
+                      }
+                    },
+                    "width": 960
+                  },
+                  "geometry": {
+                    "artwork": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      }
+                    },
+                    "card": {
+                      "bounds": {
+                        "height": 234.0,
+                        "width": 468.0,
+                        "x": 246.0,
+                        "y": 72.0
+                      },
+                      "clip": {
+                        "height": 250.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "focused": "carousel-hero-next",
+                    "scroll_offsets": {
+                      "scroll_x": 0.0,
+                      "scroll_y": 0.0
+                    },
+                    "scroll_root": {
+                      "bounds": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 804.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 0.0
+                      },
+                      "id": 11
+                    },
+                    "track": {
+                      "bounds": {
+                        "height": 310.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      },
+                      "clip": {
+                        "height": 740.0,
+                        "width": 960.0,
+                        "x": 0.0,
+                        "y": 64.0
+                      }
+                    },
+                    "track_id": "carousel-track-with-controls",
+                    "viewport": {
+                      "height": 804.0,
+                      "width": 960.0,
+                      "x": 0.0,
+                      "y": 0.0
+                    }
+                  }
+                }
+              }
+            },
+            "uncontained_geometry": {
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 258.0,
+                  "x": 282.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "status": "not-observed",
+              "track_clip": {
+                "height": 740.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 64.0
+              },
+              "visible_fraction": 1.0
+            }
+          },
+          "focus": {
+            "capture": {
+              "format": "png",
+              "height": 804,
+              "name": "photo-index-1-focused.png",
+              "scale": 1.0,
+              "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "photo-index-1-focused.png",
+                  "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                },
+                "MCP": {
+                  "name": "photo-index-1-focused-mcp.png",
+                  "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                },
+                "Page.screenshot": {
+                  "name": "photo-index-1-focused-page.png",
+                  "sha256": "966914875bbee9105a6fa57e20aec7960405312180cbcade3746abc997760c5d"
+                }
+              },
+              "width": 960
+            },
+            "center_after": [
+              70,
+              84,
+              114,
+              255
+            ],
+            "center_before": [
+              70,
+              84,
+              114,
+              255
+            ],
+            "edge_deltas": {
+              "bottom": {
+                "changed_pixels": 468,
+                "sampled_pixels": 702
+              },
+              "left": {
+                "changed_pixels": 236,
+                "sampled_pixels": 354
+              },
+              "right": {
+                "changed_pixels": 236,
+                "sampled_pixels": 354
+              },
+              "top": {
+                "changed_pixels": 468,
+                "sampled_pixels": 702
+              }
+            },
+            "focus_trace": [
+              "carousel-pagination-dot-carousel-card-0",
+              "carousel-pagination-dot-carousel-card-1",
+              "carousel-pagination-dot-carousel-card-2",
+              "carousel-pagination-dot-carousel-card-4",
+              "carousel-pagination-dot-carousel-card-5",
+              "carousel-pagination-dot-carousel-card-6",
+              "carousel-pagination-dot-carousel-card-7",
+              "carousel-pagination-dot-carousel-card-8",
+              "carousel-pagination-dot-carousel-card-9",
+              "carousel-pagination-dot-carousel-card-10",
+              "carousel-pagination-dot-carousel-card-11",
+              "carousel-show-all",
+              "carousel-multi-browse",
+              "carousel-uncontained",
+              "carousel-mixed",
+              "carousel-hero-start",
+              "carousel-hero-center",
+              "carousel-full-screen",
+              "carousel-show-pagination",
+              "carousel-artwork-toggle",
+              "carousel-demo-back",
+              "carousel-theme",
+              "carousel-direction",
+              "carousel-large-text",
+              "carousel-card-0",
+              "carousel-card-1"
+            ],
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "focused": "carousel-card-1",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 310.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "track_id": "carousel-track-with-controls",
+              "viewport": {
+                "height": 804.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "neutral_focus_trace": [
+              "carousel-pagination-dot-carousel-card-0",
+              "carousel-pagination-dot-carousel-card-1",
+              "carousel-pagination-dot-carousel-card-2",
+              "carousel-pagination-dot-carousel-card-4",
+              "carousel-pagination-dot-carousel-card-5",
+              "carousel-pagination-dot-carousel-card-6",
+              "carousel-pagination-dot-carousel-card-7",
+              "carousel-pagination-dot-carousel-card-8",
+              "carousel-pagination-dot-carousel-card-9",
+              "carousel-pagination-dot-carousel-card-10",
+              "carousel-pagination-dot-carousel-card-11",
+              "carousel-show-all",
+              "carousel-multi-browse",
+              "carousel-uncontained",
+              "carousel-mixed",
+              "carousel-hero-start",
+              "carousel-hero-center",
+              "carousel-full-screen",
+              "carousel-show-pagination",
+              "carousel-artwork-toggle",
+              "carousel-demo-back",
+              "carousel-theme",
+              "carousel-direction",
+              "carousel-large-text",
+              "carousel-card-0",
+              "carousel-card-1",
+              "carousel-card-2",
+              "carousel-hero-prev",
+              "carousel-hero-next"
+            ]
+          },
+          "probe": {
+            "capture": {
+              "format": "png",
+              "height": 804,
+              "name": "photo-probe.png",
+              "scale": 1.0,
+              "sha256": "1795c9972ad5f7ca4aee0b442f9b1a7416a5208c78f43b991c2e46e003f66c0f",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "photo-probe.png",
+                  "sha256": "1795c9972ad5f7ca4aee0b442f9b1a7416a5208c78f43b991c2e46e003f66c0f"
+                },
+                "MCP": {
+                  "name": "photo-probe-mcp.png",
+                  "sha256": "1795c9972ad5f7ca4aee0b442f9b1a7416a5208c78f43b991c2e46e003f66c0f"
+                },
+                "Page.screenshot": {
+                  "name": "photo-probe-page.png",
+                  "sha256": "1795c9972ad5f7ca4aee0b442f9b1a7416a5208c78f43b991c2e46e003f66c0f"
+                }
+              },
+              "width": 960
+            },
+            "crop_alpha": {
+              "artwork_bounds": {
+                "height": 234.0,
+                "width": 468.0,
+                "x": 246.0,
+                "y": 72.0
+              },
+              "card_bounds": {
+                "height": 234.0,
+                "width": 468.0,
+                "x": 246.0,
+                "y": 72.0
+              },
+              "crop_confirmed": false,
+              "discarded_source_bands": [
+                [
+                  231,
+                  32,
+                  176
+                ],
+                [
+                  255,
+                  167,
+                  16
+                ]
+              ],
+              "pixels": {
+                "blue_top_right": [
+                  27,
+                  91,
+                  238,
+                  255
+                ],
+                "green_top_left": [
+                  19,
+                  190,
+                  82,
+                  255
+                ],
+                "red_alpha_bottom_left": [
+                  246,
+                  135,
+                  159,
+                  255
+                ],
+                "yellow_bottom_right": [
+                  250,
+                  205,
+                  41,
+                  255
+                ]
+              },
+              "points": {
+                "blue_top_right": [
+                  538.5,
+                  130.5
+                ],
+                "green_top_left": [
+                  421.5,
+                  130.5
+                ],
+                "red_alpha_bottom_left": [
+                  421.5,
+                  247.5
+                ],
+                "yellow_bottom_right": [
+                  538.5,
+                  247.5
+                ]
+              },
+              "ratio": 2.0,
+              "source_crop_x": [
+                0.0,
+                96.0
+              ],
+              "surface_rgba": [
+                253,
+                247,
+                255,
+                255
+              ]
+            },
+            "geometry": {
+              "artwork": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                }
+              },
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "focused": "carousel-artwork-toggle",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 310.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "track_id": "carousel-track-with-controls",
+              "viewport": {
+                "height": 804.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            },
+            "rounded_corner_parity": {
+              "bottom_left": {
+                "photo": [
+                  253,
+                  247,
+                  255,
+                  255
+                ],
+                "scene": [
+                  253,
+                  247,
+                  255,
+                  255
+                ]
+              },
+              "bottom_right": {
+                "photo": [
+                  253,
+                  247,
+                  255,
+                  255
+                ],
+                "scene": [
+                  253,
+                  247,
+                  255,
+                  255
+                ]
+              },
+              "top_right": {
+                "photo": [
+                  253,
+                  247,
+                  255,
+                  255
+                ],
+                "scene": [
+                  253,
+                  247,
+                  255,
+                  255
+                ]
+              }
+            }
+          },
+          "scene": {
+            "capture": {
+              "format": "png",
+              "height": 804,
+              "name": "scene-no-photo.png",
+              "scale": 1.0,
+              "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "scene-no-photo.png",
+                  "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+                },
+                "MCP": {
+                  "name": "scene-no-photo-mcp.png",
+                  "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+                },
+                "Page.screenshot": {
+                  "name": "scene-no-photo-page.png",
+                  "sha256": "7e8bfae5eb82980e09250b5e81558d5c60d96b7fe4aeb8517b67c6949af384c1"
+                }
+              },
+              "width": 960
+            },
+            "geometry": {
+              "artwork": null,
+              "card": {
+                "bounds": {
+                  "height": 234.0,
+                  "width": 468.0,
+                  "x": 246.0,
+                  "y": 72.0
+                },
+                "clip": {
+                  "height": 250.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "focused": "carousel-show-pagination",
+              "scroll_offsets": {
+                "scroll_x": 0.0,
+                "scroll_y": 0.0
+              },
+              "scroll_root": {
+                "bounds": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 804.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                "id": 11
+              },
+              "track": {
+                "bounds": {
+                  "height": 310.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                },
+                "clip": {
+                  "height": 740.0,
+                  "width": 960.0,
+                  "x": 0.0,
+                  "y": 64.0
+                }
+              },
+              "track_id": "carousel-track-with-controls",
+              "viewport": {
+                "height": 804.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "text_scale": 1,
+        "viewport": [
+          960,
+          804
+        ],
+        "window_samples": {
+          "card-0-activated": 0,
+          "complete": 0,
+          "photo-index-1": 0,
+          "photo-index-1-focused": 0,
+          "photo-index-1-unfocused": 0,
+          "photo-index-2": 0,
+          "photo-probe": 0,
+          "ready": 0,
+          "scene-no-photo": 0
+        }
+      }
+    }
+  },
+  "source_commit": "469065889f163f31c9b13e47c7c076e94f270ee7",
+  "source_manifest_sha256": "c92ea06553c0494e9a248078920e8e67c5a481713e0edee3487817b731e025ef",
+  "source_parent": "69dc2136f911e49ffbee23f239c3f995a192a19d",
+  "source_tree": "b52e72c31dd0641d0a01f13b081bafcffc2000ba"
+}

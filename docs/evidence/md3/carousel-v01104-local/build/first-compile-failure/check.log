@@ -1,0 +1,280 @@
+provenance: 23 of 27 Core files unchanged, 4 listed as modified, 7 font files match (14 self-test cases passed)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling thiserror v2.0.21
+    Checking zmij v1.0.23
+    Checking serde_json v1.0.154
+   Compiling syn v3.0.9
+   Compiling slotmap v1.1.1
+    Checking taffy v0.7.7
+   Compiling libc v0.2.191
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.229
+    Checking serde v1.0.229
+   Compiling thiserror-impl v2.0.21
+    Checking surface-devtools-protocol v0.1.104 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/crates/surface-devtools-protocol)
+    Checking jet-bridge-protocol v0.1.0 (https://github.com/faberline/jet-bridge?rev=a21f93425f8f27dfc7ab2bea0c34fdebcc71335f#a21f9342)
+   Compiling parking_lot_core v0.9.12
+   Compiling autocfg v1.5.1
+    Checking surface v0.1.104 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/crates/surface)
+   Compiling num-traits v0.2.19
+    Checking parking_lot v0.12.5
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+    Checking surface-app v0.1.104 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/crates/surface-app)
+   Compiling cfg_aliases v0.2.2
+    Checking core-foundation v0.9.4
+   Compiling rustversion v1.0.23
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling zerocopy-derive v0.8.63
+    Checking bytemuck v1.25.2
+   Compiling paste v1.0.15
+   Compiling heck v0.5.0
+    Checking zerocopy v0.8.63
+    Checking rayon v1.12.0
+   Compiling profiling-procmacros v1.0.18
+    Checking profiling v1.0.18
+   Compiling foreign-types-macros v0.2.4
+    Checking foreign-types v0.5.0
+    Checking core-graphics-types v0.1.3
+   Compiling libm v0.2.16
+   Compiling strum_macros v0.26.4
+    Checking font-types v0.7.3
+   Compiling naga v24.0.0
+    Checking malloc_buf v0.0.6
+    Checking objc v0.2.7
+    Checking read-fonts v0.22.7
+    Checking strum v0.26.3
+   Compiling wgpu-hal v24.0.4
+    Checking skrifa v0.22.3
+    Checking metal v0.31.0
+   Compiling wgpu-core v24.0.5
+    Checking memmap2 v0.9.12
+   Compiling litrs v1.0.1
+    Checking rustybuzz v0.14.1
+    Checking swash v0.1.19
+   Compiling document-features v0.2.12
+    Checking fontdb v0.16.2
+   Compiling wgpu v24.0.5
+    Checking euclid v0.22.14
+    Checking etagere v0.2.15
+    Checking cosmic-text v0.12.1
+   Compiling ahash v0.8.12
+    Checking cosmic-text v0.12.1 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/third-party/cosmic-text)
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> third-party/cosmic-text/src/attrs.rs:92:22
+   |
+92 |     pub fn as_family(&self) -> Family {
+   |                      ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                      |
+   |                      the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+92 |     pub fn as_family(&self) -> Family<'_> {
+   |                                      ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> third-party/cosmic-text/src/attrs.rs:291:21
+    |
+291 |     pub fn as_attrs(&self) -> Attrs {
+    |                     ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+291 |     pub fn as_attrs(&self) -> Attrs<'_> {
+    |                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> third-party/cosmic-text/src/attrs.rs:324:21
+    |
+324 |     pub fn defaults(&self) -> Attrs {
+    |                     ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+324 |     pub fn defaults(&self) -> Attrs<'_> {
+    |                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> third-party/cosmic-text/src/attrs.rs:351:21
+    |
+351 |     pub fn get_span(&self, index: usize) -> Attrs {
+    |                     ^^^^^                   ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+351 |     pub fn get_span(&self, index: usize) -> Attrs<'_> {
+    |                                                  ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> third-party/cosmic-text/src/buffer.rs:825:24
+    |
+825 |     pub fn layout_runs(&self) -> LayoutRunIter {
+    |                        ^^^^^     ^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+825 |     pub fn layout_runs(&self) -> LayoutRunIter<'_> {
+    |                                               ++++
+
+warning: `cosmic-text` (lib) generated 5 warnings (run `cargo clippy --fix --lib -p cosmic-text -- -D warnings` to apply 5 suggestions)
+    Checking material-colors v0.4.2
+    Checking surface-material v0.1.104 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/crates/surface-material)
+    Checking glyphon v0.8.0
+    Checking glyphon v0.8.0 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/third-party/glyphon)
+    Checking surface-wgpu v0.1.104 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/crates/surface-wgpu)
+   Compiling crc32fast v1.5.4
+    Checking flate2 v1.1.10
+   Compiling tracing-attributes v0.1.31
+   Compiling jobserver v0.1.35
+   Compiling cc v1.11.0
+    Checking tracing v0.1.44
+    Checking getrandom v0.3.4
+    Checking errno v0.3.14
+   Compiling synstructure v0.14.0
+    Checking png v0.18.1
+   Compiling zerofrom-derive v0.1.8
+    Checking generic-array v0.14.7
+   Compiling yoke-derive v0.8.4
+    Checking zerofrom v0.1.8
+   Compiling winit v0.30.13
+    Checking yoke v0.8.4
+    Checking core-graphics v0.23.2
+   Compiling zerovec-derive v0.11.7
+    Checking zerovec v0.11.9
+    Checking accesskit_winit v0.34.2 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/third-party/accesskit-winit)
+    Checking crypto-common v0.1.7
+   Compiling displaydoc v0.2.7
+    Checking signal-hook-registry v1.4.8
+   Compiling tokio-macros v2.7.2
+    Checking socket2 v0.6.5
+    Checking mio v1.2.4
+    Checking surface-platform v0.1.104 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/crates/surface-platform)
+    Checking tokio v1.54.1
+    Checking block-buffer v0.10.4
+    Checking digest v0.10.7
+    Checking tinystr v0.8.5
+   Compiling zeroize_derive v1.5.0
+    Checking icu_locale_core v2.4.0
+    Checking zeroize v1.9.1
+    Checking zerotrie v0.2.5
+    Checking potential_utf v0.1.6
+   Compiling ring v0.17.14
+   Compiling equator-macro v0.4.2
+    Checking cpufeatures v0.2.17
+    Checking equator v0.4.2
+    Checking icu_collections v2.4.0
+    Checking icu_provider v2.4.0
+    Checking num-integer v0.1.47
+   Compiling futures-macro v0.3.34
+    Checking futures-util v0.3.34
+    Checking num-bigint v0.4.8
+    Checking aligned-vec v0.6.4
+    Checking rustix v1.1.6
+    Checking getrandom v0.4.3
+    Checking rustls-pki-types v1.16.0
+   Compiling zstd-sys v2.1.2+zstd.1.5.7
+    Checking getrandom v0.2.17
+    Checking tempfile v3.27.0
+    Checking icu_properties v2.4.0
+    Checking icu_normalizer v2.4.0
+    Checking v_frame v0.3.9
+    Checking num-rational v0.4.2
+    Checking tokio-util v0.7.20
+    Checking h2 v0.4.20
+   Compiling rustls v0.23.46
+    Checking idna_adapter v1.2.2
+    Checking rustls-webpki v0.103.16
+    Checking system-configuration-sys v0.6.0
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling lzma-sys v0.1.20
+    Checking rand_core v0.9.5
+    Checking ppv-lite86 v0.2.21
+    Checking security-framework-sys v2.17.0
+    Checking core-foundation v0.10.1
+   Compiling arg_enum_proc_macro v0.3.4
+   Compiling zstd-safe v7.4.0
+    Checking av-scenechange v0.14.1
+    Checking av1-grain v0.2.5
+    Checking security-framework v3.7.0
+    Checking rand_chacha v0.9.0
+    Checking hyper v1.12.0
+    Checking system-configuration v0.7.0
+    Checking idna v1.1.0
+    Checking sha1 v0.10.7
+    Checking inout v0.1.4
+    Checking half v2.7.1
+    Checking maybe-rayon v0.1.1
+   Compiling encoding_rs v0.8.44
+   Compiling num-derive v0.4.2
+   Compiling simd_helpers v0.1.0
+    Checking hyper-util v0.1.21
+    Checking rav1e v0.8.1
+    Checking tower v0.5.3
+    Checking tokio-rustls v0.26.6
+    Checking cipher v0.4.4
+    Checking url v2.5.8
+    Checking rustls-native-certs v0.8.5
+    Checking rand v0.9.5
+    Checking hmac v0.12.1
+    Checking png v0.17.16
+    Checking exr v1.74.3
+    Checking ravif v0.13.0
+    Checking tungstenite v0.28.0
+    Checking tiff v0.11.3
+    Checking moxcms v0.8.1
+    Checking zopfli v0.8.4
+    Checking dirs-sys v0.4.1
+    Checking serde_urlencoded v0.7.1
+    Checking pbkdf2 v0.12.2
+    Checking zstd v0.13.4
+    Checking hyper-rustls v0.27.10
+    Checking xz2 v0.1.7
+    Checking bzip2 v0.5.2
+    Checking tower-http v0.6.11
+    Checking aes v0.8.4
+   Compiling clap_derive v4.6.7
+    Checking qoi v0.4.1
+    Checking zip v2.6.1
+    Checking tracing-subscriber v0.3.23
+    Checking clap v4.6.7
+    Checking reqwest v0.12.28
+    Checking image v0.25.10
+    Checking dirs v5.0.1
+    Checking tokio-tungstenite v0.28.0
+    Checking surface-devtools v0.1.104 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/crates/surface-devtools)
+    Checking surface-showcase v0.1.104 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/examples/showcase)
+    Checking surface-material-gallery v0.1.104 (/private/tmp/surface-md3-recovery/carousel-v01104-after-progress/examples/material-gallery)
+error[E0603]: enum `Asset` is private
+  --> examples/material-gallery/src/carousel_demo.rs:9:30
+   |
+ 9 | use crate::{list_media_demo::Asset, Message};
+   |                              ^^^^^ private enum
+   |
+note: the enum `Asset` is defined here
+  --> examples/material-gallery/src/list_media_demo.rs:38:1
+   |
+38 | enum Asset {
+   | ^^^^^^^^^^
+
+    Checking jet-bridge v0.1.0 (https://github.com/faberline/jet-bridge?rev=a21f93425f8f27dfc7ab2bea0c34fdebcc71335f#a21f9342)
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `surface-material-gallery` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

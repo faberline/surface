@@ -1,0 +1,8 @@
+{
+  "source": "/private/tmp/surface-md3-recovery/carousel-v01104-after-progress",
+  "source_commit": "469065889f163f31c9b13e47c7c076e94f270ee7",
+  "source_tree": "b52e72c31dd0641d0a01f13b081bafcffc2000ba",
+  "source_files": 789,
+  "binary_manifest": "/private/tmp/surface-md3-recovery/carousel-v01104-r2-prebuild/build/native/SHA256SUMS",
+  "binary_sha256": "152e805c056054933472930008e44495d175b7fc42bf85a9bec7b61cfe7a53bb"
+}

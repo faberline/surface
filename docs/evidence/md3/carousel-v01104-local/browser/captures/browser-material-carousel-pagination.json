@@ -1,0 +1,1695 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "profiles": [
+    {
+      "profile": "wide-light-hero",
+      "width": 960.0,
+      "group": [
+        0.0,
+        382.0,
+        960.0,
+        48.0
+      ],
+      "dots": [
+        [
+          192.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          240.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          288.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          336.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          384.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          432.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          480.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          528.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          576.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          624.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          672.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        [
+          720.0,
+          382.0,
+          48.0,
+          48.0
+        ]
+      ],
+      "initial": [
+        {
+          "bounds": [
+            192.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          "center": [
+            101,
+            85,
+            143
+          ],
+          "outline": [
+            101,
+            85,
+            143
+          ],
+          "surface": [
+            253,
+            247,
+            255
+          ],
+          "focus_probes": [
+            {
+              "point": [
+                216.0,
+                383.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                384.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                385.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                386.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                387.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                388.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                389.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                390.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        },
+        {
+          "bounds": [
+            720.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          "center": [
+            253,
+            247,
+            255
+          ],
+          "outline": [
+            122,
+            117,
+            127
+          ],
+          "surface": [
+            253,
+            247,
+            255
+          ],
+          "focus_probes": [
+            {
+              "point": [
+                744.0,
+                383.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                384.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                385.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                386.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                387.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                388.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                389.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                390.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        }
+      ],
+      "hover": [
+        235,
+        230,
+        238
+      ],
+      "press": [
+        226,
+        220,
+        228
+      ],
+      "landed": [
+        {
+          "bounds": [
+            192.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          "center": [
+            253,
+            247,
+            255
+          ],
+          "outline": [
+            122,
+            117,
+            127
+          ],
+          "surface": [
+            253,
+            247,
+            255
+          ],
+          "focus_probes": [
+            {
+              "point": [
+                216.0,
+                383.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                384.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                385.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                386.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                387.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                388.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                389.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                216.0,
+                390.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        },
+        {
+          "bounds": [
+            720.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          "center": [
+            101,
+            85,
+            143
+          ],
+          "outline": [
+            101,
+            85,
+            143
+          ],
+          "surface": [
+            253,
+            247,
+            255
+          ],
+          "focus_probes": [
+            {
+              "point": [
+                744.0,
+                383.0
+              ],
+              "rgb": [
+                101,
+                85,
+                143
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                384.0
+              ],
+              "rgb": [
+                101,
+                85,
+                143
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                385.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                386.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                387.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                388.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                389.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                744.0,
+                390.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        }
+      ],
+      "focus": {
+        "bounds": [
+          240.0,
+          382.0,
+          48.0,
+          48.0
+        ],
+        "center": [
+          253,
+          247,
+          255
+        ],
+        "outline": [
+          122,
+          117,
+          127
+        ],
+        "surface": [
+          253,
+          247,
+          255
+        ],
+        "focus_probes": [
+          {
+            "point": [
+              264.0,
+              383.0
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              264.0,
+              384.0
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              264.0,
+              385.0
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          },
+          {
+            "point": [
+              264.0,
+              386.0
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          },
+          {
+            "point": [
+              264.0,
+              387.0
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          },
+          {
+            "point": [
+              264.0,
+              388.0
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          },
+          {
+            "point": [
+              264.0,
+              389.0
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          },
+          {
+            "point": [
+              264.0,
+              390.0
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          }
+        ]
+      },
+      "ax": [
+        {
+          "nodeId": "47",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "group"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 93
+          },
+          "name": {
+            "type": "computedString",
+            "value": "選擇輪播項目",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "選擇輪播項目"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "選擇輪播項目"
+                }
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [],
+          "parentId": "32",
+          "childIds": [
+            "48",
+            "49",
+            "50",
+            "51",
+            "52",
+            "53",
+            "54",
+            "55",
+            "56",
+            "57",
+            "58",
+            "59"
+          ],
+          "backendDOMNodeId": 47
+        },
+        {
+          "nodeId": "35",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "button"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 9
+          },
+          "name": {
+            "type": "computedString",
+            "value": "沙丘，第 4 張，共 12 張",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "沙丘，第 4 張，共 12 張"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "沙丘，第 4 張，共 12 張"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "disabled",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "parentId": "34",
+          "childIds": [],
+          "backendDOMNodeId": 35
+        },
+        {
+          "nodeId": "52",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "button"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 9
+          },
+          "name": {
+            "type": "computedString",
+            "value": "湖畔，第 5 張，共 12 張",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "湖畔，第 5 張，共 12 張"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "湖畔，第 5 張，共 12 張"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "parentId": "47",
+          "childIds": [],
+          "backendDOMNodeId": 52
+        }
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        760.0
+      ],
+      "dpr": 2
+    },
+    {
+      "profile": "compact-dark-rtl-full-screen",
+      "width": 320.0,
+      "group": [
+        0.0,
+        376.0,
+        320.0,
+        96.0
+      ],
+      "dots": [
+        [
+          256.0,
+          376.0,
+          48.0,
+          48.0
+        ],
+        [
+          208.0,
+          376.0,
+          48.0,
+          48.0
+        ],
+        [
+          160.0,
+          376.0,
+          48.0,
+          48.0
+        ],
+        [
+          112.0,
+          376.0,
+          48.0,
+          48.0
+        ],
+        [
+          64.0,
+          376.0,
+          48.0,
+          48.0
+        ],
+        [
+          16.0,
+          376.0,
+          48.0,
+          48.0
+        ],
+        [
+          256.0,
+          424.0,
+          48.0,
+          48.0
+        ],
+        [
+          208.0,
+          424.0,
+          48.0,
+          48.0
+        ],
+        [
+          160.0,
+          424.0,
+          48.0,
+          48.0
+        ],
+        [
+          112.0,
+          424.0,
+          48.0,
+          48.0
+        ],
+        [
+          64.0,
+          424.0,
+          48.0,
+          48.0
+        ],
+        [
+          16.0,
+          424.0,
+          48.0,
+          48.0
+        ]
+      ],
+      "initial": [
+        {
+          "bounds": [
+            256.0,
+            376.0,
+            48.0,
+            48.0
+          ],
+          "center": [
+            207,
+            189,
+            254
+          ],
+          "outline": [
+            207,
+            189,
+            254
+          ],
+          "surface": [
+            20,
+            18,
+            24
+          ],
+          "focus_probes": [
+            {
+              "point": [
+                280.0,
+                377.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                378.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                379.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                380.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                381.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                382.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                383.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                384.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            }
+          ]
+        },
+        {
+          "bounds": [
+            16.0,
+            424.0,
+            48.0,
+            48.0
+          ],
+          "center": [
+            20,
+            18,
+            24
+          ],
+          "outline": [
+            148,
+            143,
+            153
+          ],
+          "surface": [
+            20,
+            18,
+            24
+          ],
+          "focus_probes": [
+            {
+              "point": [
+                40.0,
+                425.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                426.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                427.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                428.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                429.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                430.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                431.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                432.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            }
+          ]
+        }
+      ],
+      "hover": [
+        36,
+        34,
+        40
+      ],
+      "press": [
+        46,
+        43,
+        49
+      ],
+      "landed": [
+        {
+          "bounds": [
+            256.0,
+            376.0,
+            48.0,
+            48.0
+          ],
+          "center": [
+            20,
+            18,
+            24
+          ],
+          "outline": [
+            148,
+            143,
+            153
+          ],
+          "surface": [
+            20,
+            18,
+            24
+          ],
+          "focus_probes": [
+            {
+              "point": [
+                280.0,
+                377.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                378.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                379.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                380.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                381.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                382.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                383.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                280.0,
+                384.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            }
+          ]
+        },
+        {
+          "bounds": [
+            16.0,
+            424.0,
+            48.0,
+            48.0
+          ],
+          "center": [
+            207,
+            189,
+            254
+          ],
+          "outline": [
+            207,
+            189,
+            254
+          ],
+          "surface": [
+            20,
+            18,
+            24
+          ],
+          "focus_probes": [
+            {
+              "point": [
+                40.0,
+                425.0
+              ],
+              "rgb": [
+                207,
+                189,
+                254
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                426.0
+              ],
+              "rgb": [
+                207,
+                189,
+                254
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                427.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                428.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                429.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                430.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                431.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                40.0,
+                432.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            }
+          ]
+        }
+      ],
+      "focus": {
+        "bounds": [
+          208.0,
+          376.0,
+          48.0,
+          48.0
+        ],
+        "center": [
+          20,
+          18,
+          24
+        ],
+        "outline": [
+          148,
+          143,
+          153
+        ],
+        "surface": [
+          20,
+          18,
+          24
+        ],
+        "focus_probes": [
+          {
+            "point": [
+              232.0,
+              377.0
+            ],
+            "rgb": [
+              207,
+              189,
+              254
+            ]
+          },
+          {
+            "point": [
+              232.0,
+              378.0
+            ],
+            "rgb": [
+              207,
+              189,
+              254
+            ]
+          },
+          {
+            "point": [
+              232.0,
+              379.0
+            ],
+            "rgb": [
+              20,
+              18,
+              24
+            ]
+          },
+          {
+            "point": [
+              232.0,
+              380.0
+            ],
+            "rgb": [
+              20,
+              18,
+              24
+            ]
+          },
+          {
+            "point": [
+              232.0,
+              381.0
+            ],
+            "rgb": [
+              20,
+              18,
+              24
+            ]
+          },
+          {
+            "point": [
+              232.0,
+              382.0
+            ],
+            "rgb": [
+              20,
+              18,
+              24
+            ]
+          },
+          {
+            "point": [
+              232.0,
+              383.0
+            ],
+            "rgb": [
+              20,
+              18,
+              24
+            ]
+          },
+          {
+            "point": [
+              232.0,
+              384.0
+            ],
+            "rgb": [
+              20,
+              18,
+              24
+            ]
+          }
+        ]
+      },
+      "ax": [
+        {
+          "nodeId": "35",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "group"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 93
+          },
+          "name": {
+            "type": "computedString",
+            "value": "選擇輪播項目",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "選擇輪播項目"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "選擇輪播項目"
+                }
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [],
+          "parentId": "32",
+          "childIds": [
+            "36",
+            "37",
+            "38",
+            "39",
+            "40",
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46",
+            "47"
+          ],
+          "backendDOMNodeId": 35
+        },
+        {
+          "nodeId": "39",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "button"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 9
+          },
+          "name": {
+            "type": "computedString",
+            "value": "沙丘，第 4 張，共 12 張",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "沙丘，第 4 張，共 12 張"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "沙丘，第 4 張，共 12 張"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "disabled",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "parentId": "35",
+          "childIds": [],
+          "backendDOMNodeId": 39
+        },
+        {
+          "nodeId": "40",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "button"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 9
+          },
+          "name": {
+            "type": "computedString",
+            "value": "湖畔，第 5 張，共 12 張",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "湖畔，第 5 張，共 12 張"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "湖畔，第 5 張，共 12 張"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            }
+          ],
+          "parentId": "35",
+          "childIds": [],
+          "backendDOMNodeId": 40
+        }
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        320.0,
+        680.0
+      ],
+      "dpr": 2
+    }
+  ]
+}

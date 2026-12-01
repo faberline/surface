@@ -1,0 +1,25 @@
+{
+  "role": "chrome-primary",
+  "pid": 45531,
+  "ppid": 45525,
+  "allowed": true,
+  "argv": [
+    "--remote-debugging-port=61174",
+    "--remote-debugging-address=127.0.0.1",
+    "--user-data-dir=/private/tmp/surface-md3-recovery/carousel-v01104-r2-prebuild/browser-reader/run-01/tmp/.tmpTfTCI3",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-background-networking",
+    "--disable-default-apps",
+    "--disable-dev-shm-usage",
+    "--disable-extensions",
+    "--disable-sync",
+    "--disable-translate",
+    "--metrics-recording-only",
+    "--mute-audio",
+    "--no-sandbox",
+    "--headless=new",
+    "--disable-updater-scheduler"
+  ],
+  "profile": "/private/tmp/surface-md3-recovery/carousel-v01104-r2-prebuild/browser-reader/run-01/tmp/.tmpTfTCI3"
+}

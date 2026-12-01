@@ -1,0 +1,19 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-recovery/carousel-v01104-r2-prebuild/build/native/SHA256SUMS",
+  "binary_manifest_sha256": "152e805c056054933472930008e44495d175b7fc42bf85a9bec7b61cfe7a53bb",
+  "binary_sha256": {
+    "surface-devtools": "97a0af32edd94fcf02cc55f8237c0fd6ffe172b8136f5608e31c460ab7bc8728",
+    "surface-material-gallery": "85d7cdcf52263d88f480612d6d55ad556bd93e4e082d566cab89163a43fe69f7"
+  },
+  "build": "/private/tmp/surface-md3-recovery/carousel-v01104-r2-prebuild/build",
+  "build_complete_sha256": "b56d250484988ea1c71e3a7e46b621e7d330c541f04a599fe5b2550f0ec31ee2",
+  "source": "/private/tmp/surface-md3-recovery/carousel-v01104-after-progress",
+  "source_commit": "469065889f163f31c9b13e47c7c076e94f270ee7",
+  "source_files": 789,
+  "source_manifest": "/private/tmp/surface-md3-recovery/carousel-v01104-r2-prebuild/source.sha256",
+  "source_manifest_sha256": "c92ea06553c0494e9a248078920e8e67c5a481713e0edee3487817b731e025ef",
+  "source_parent": "69dc2136f911e49ffbee23f239c3f995a192a19d",
+  "source_tree": "b52e72c31dd0641d0a01f13b081bafcffc2000ba",
+  "stock_manifest": "/private/tmp/surface-md3-recovery/carousel-v01104-r2-prebuild/build/stock.sha256",
+  "stock_manifest_sha256": "347f3e3239b94704636dd5fe2c647dea8e21b362e70b0a96d360af5b77f698f7"
+}
