@@ -73,6 +73,10 @@ pub(super) async fn activate(tab: &Tab, id: &str) -> Result<()> {
 
 pub(super) async fn resize(tab: &Tab, width: u32, height: u32) -> Result<()> {
     tab.viewport(width, height + 44).await?;
+    wait_for_viewport(tab, width, height).await
+}
+
+pub(super) async fn wait_for_viewport(tab: &Tab, width: u32, height: u32) -> Result<()> {
     tab.wait_for(&format!(
         "(() => {{ const v = JSON.parse(window.gallery.export_dom()).layout?.viewport;
            return v?.width === {width} && v?.height === {height}; }})()"

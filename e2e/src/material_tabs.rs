@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use super::material_list_corners::reduced_motion;
 use super::material_time_input::{
     activate, ax, ax_property, ax_tree, bounds, contains, focus_projected, focused, near,
-    projected, resize, Raster,
+    projected, resize, wait_for_viewport, Raster,
 };
 use super::{point, state, until};
 use crate::browser::{Chrome, Tab};
@@ -1721,9 +1721,13 @@ async fn increased_contrast_tabs(
     } else {
         "wide-light"
     };
-    let tab = chrome.page(960, 1844, 2.).await?;
+    let (width, height) = if compact { (320, 960) } else { (960, 800) };
+    let tab = chrome.page(width, height + 44, 2.).await?;
     tab.goto(url).await?;
     crate::smoke::ready(&tab, "gallery").await?;
+    wait_for_viewport(&tab, width, height)
+        .await
+        .with_context(|| format!("{profile}: initial Gallery viewport"))?;
     activate(&tab, SHOW).await?;
     until(&tab, "s.tabs_demo.visible").await?;
     if compact {
@@ -1735,9 +1739,6 @@ async fn increased_contrast_tabs(
             "s.dark && s.tabs_demo.rtl && s.tabs_demo.text_scale === 2 && s.tabs_demo.scrollable",
         )
         .await?;
-        resize(&tab, 320, 960).await?;
-    } else {
-        resize(&tab, 960, 800).await?;
     }
     reduced_motion(&tab, true).await?;
 
