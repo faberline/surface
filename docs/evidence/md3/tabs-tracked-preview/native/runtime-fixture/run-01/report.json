@@ -1,0 +1,54 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "contrast": "increased",
+  "profiles": [
+    {
+      "disabled_point": [
+        376.0,
+        160.0
+      ],
+      "enabled_point": [
+        616.0,
+        160.0
+      ],
+      "focus": "tabs-demo-overview",
+      "panel": "tabs-demo-activity-panel",
+      "primary_background": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "profile": "wide-light",
+      "selected": "tabs-demo-activity",
+      "viewport": [
+        960,
+        800
+      ]
+    },
+    {
+      "disabled_point": [
+        160.0,
+        286.0
+      ],
+      "enabled_point": [
+        64.0,
+        286.0
+      ],
+      "focus": "tabs-demo-overview",
+      "panel": "tabs-demo-activity-panel",
+      "primary_background": [
+        20,
+        18,
+        24,
+        255
+      ],
+      "profile": "compact-dark-rtl",
+      "selected": "tabs-demo-activity",
+      "viewport": [
+        320,
+        960
+      ]
+    }
+  ]
+}

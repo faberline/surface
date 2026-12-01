@@ -11,6 +11,11 @@ The branch is a preview for the release candidate.
 - The native Gallery ran in two profiles and two repeats without windows.
   Page.screenshot, CLI and MCP yielded identical captures. The selected
   Activity label grew from 56 dp to 57 dp in both profiles.
+- A separate native Runtime fixture on the same tracked source exercised
+  pointer selection and disabled-tab rejection in Increased contrast.
+  Its independent PNG readback measured 13.25:1 in wide light and 16.33:1
+  in compact dark. The fixture uses direct Metal capture and injected
+  Runtime input. Its replay instructions are in `native/runtime-fixture`.
 - Chrome WebGPU passed 423 ordered Material steps and 35,975 checks.
   Independent readback verified the actual clipped-tab links and focus reveal,
   both increased-contrast scenes, and the typing and selection specimens
@@ -31,6 +36,7 @@ python3 browser/tools/verify_pixels.py browser/captures
 python3 browser/tools/verify_clipped_tabs.py browser/captures
 python3 browser/tools/verify-tracked-labels.py "$BASELINE/browser/captures" browser/captures
 python3 native/verify-native-label.py "$BASELINE/native/stock/captures" native/captures
+python3 native/runtime-fixture/verify.py
 ```
 
 The stock build recipe is in `build/build.sh`. The browser and native
