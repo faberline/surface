@@ -1,0 +1,16 @@
+{
+  "source_commit": "49824333b6b6599396daed8699bbe04ff8ed93bb",
+  "source_tree": "6ae36c13953da90c3bd8cb1c411b7ad5fcf8ad00",
+  "config_sha256": "116b092b7fd5497afc85d6be95e6e04cf0b743a1ec9fc38a918b5a290aa521b9",
+  "gallery_sha256": "d009231a055dd8af1437eed96505865a45c79e35d837d75abc876fa0c7922ac8",
+  "cli_sha256": "ecb428c0c19e577996ca84619b80db8cca6f9fa04ee62ad23d0cec08e7191c26",
+  "reduced_motion": true,
+  "argv": [
+    "/Users/chrischeng/.pyenv/versions/3.12.11/bin/python3",
+    "-E",
+    "-B",
+    "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/native-matrix/matrix.py",
+    "--out",
+    "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/native-matrix/run-02"
+  ]
+}

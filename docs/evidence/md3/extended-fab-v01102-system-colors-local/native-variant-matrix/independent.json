@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "source_commit": "49824333b6b6599396daed8699bbe04ff8ed93bb",
+  "source_tree": "6ae36c13953da90c3bd8cb1c411b7ad5fcf8ad00",
+  "native_variant_cases": 144,
+  "rendered_shadow_pairs": 72,
+  "windows": 0,
+  "window_samples": 3624,
+  "keyboard_activations": 1,
+  "packet_sha256": "e20cf82ba396c4dc8f9672b0250ab2c09277b88c8033bae8a7965864ef693da4"
+}
