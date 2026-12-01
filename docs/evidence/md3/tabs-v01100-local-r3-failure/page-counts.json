@@ -1,0 +1,10 @@
+{
+  "before": {
+    "samples": 122,
+    "peak_pages": 115
+  },
+  "after": {
+    "samples": 127,
+    "peak_pages": 5
+  }
+}
