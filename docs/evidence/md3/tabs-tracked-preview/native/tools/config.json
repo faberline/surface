@@ -1,0 +1,16 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-recovery/tabs-tracked-stock/build/native/SHA256SUMS",
+  "binary_manifest_sha256": "7eb9e8e9dcd710aebc348fda702b540259403ed87c9a845effeaa4db0339b17b",
+  "build": "/private/tmp/surface-md3-recovery/tabs-tracked-stock/build",
+  "build_complete_sha256": "4a1114c138e600433bac60f469342f0e05c05c966325e36847b75c4492e22d3c",
+  "devtools_binary_sha256": "2bbb3930b0adca4f51951e702a09fbcb6c0693e9769842b863a1f57c0a69c60d",
+  "gallery_binary_sha256": "15bc50aab59ca68a73a476c3b39cd9dcb42500d35ab4e347f256059d7e6de92e",
+  "pins_sha256": "5cbb4e06c024866e6ac22a07eda951f95fcb930f6e915a00000c6155f13c6f6a",
+  "source": "/private/tmp/surface-md3-recovery/tabs-with-letter-spacing-preview",
+  "source_commit": "cf0c9a4c1dbbf29bda0ab4683a705f55bec99935",
+  "source_files": 785,
+  "source_manifest_sha256": "f3d8a9edbd98780d145b98737b069088e64d63a13bfc95d17f0ac8e615bc4f83",
+  "source_parent": "97146421b1dba7d3410078eca041ba6469765136",
+  "source_tree": "845fc7f55c0dee5b9f8fa3c5df0f77e242b6b432",
+  "stock_manifest_sha256": "4d3c26a8470dfdef56ff57336d9d4239700cc66d647ed48c64a59c3b41805fc4"
+}

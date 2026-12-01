@@ -1,0 +1,706 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "adapter": {
+    "vendor": "apple",
+    "architecture": "metal-3",
+    "isFallbackAdapter": false
+  },
+  "fixed": {
+    "light": {
+      "capture": "fixed-light",
+      "bars": [
+        [
+          16.0,
+          128.0,
+          720.0,
+          64.0
+        ],
+        [
+          16.0,
+          264.0,
+          720.0,
+          48.0
+        ]
+      ],
+      "cells": [
+        [
+          16.0,
+          128.0,
+          240.0,
+          64.0
+        ],
+        [
+          256.0,
+          128.0,
+          240.0,
+          64.0
+        ],
+        [
+          496.0,
+          128.0,
+          240.0,
+          64.0
+        ]
+      ],
+      "marks": [
+        [
+          121.5,
+          189.0,
+          29.0,
+          3.0
+        ],
+        [
+          496.0,
+          310.0,
+          240.0,
+          2.0
+        ]
+      ],
+      "divider": [
+        16.0,
+        191.0,
+        720.0,
+        1.0
+      ],
+      "divider_samples": [
+        {
+          "point": [
+            376.0,
+            191.5
+          ],
+          "rect": [
+            16.0,
+            191.0,
+            720.0,
+            1.0
+          ]
+        },
+        {
+          "point": [
+            136.0,
+            311.5
+          ],
+          "rect": [
+            16.0,
+            311.0,
+            720.0,
+            1.0
+          ]
+        }
+      ],
+      "outline_variant": [
+        202,
+        196,
+        207
+      ],
+      "surface_variant": [
+        231,
+        224,
+        235
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        800.0
+      ],
+      "dpr": 2
+    },
+    "dark": {
+      "capture": "fixed-dark",
+      "bars": [
+        [
+          16.0,
+          128.0,
+          720.0,
+          64.0
+        ],
+        [
+          16.0,
+          264.0,
+          720.0,
+          48.0
+        ]
+      ],
+      "cells": [
+        [
+          16.0,
+          128.0,
+          240.0,
+          64.0
+        ],
+        [
+          256.0,
+          128.0,
+          240.0,
+          64.0
+        ],
+        [
+          496.0,
+          128.0,
+          240.0,
+          64.0
+        ]
+      ],
+      "marks": [
+        [
+          121.5,
+          189.0,
+          29.0,
+          3.0
+        ],
+        [
+          496.0,
+          310.0,
+          240.0,
+          2.0
+        ]
+      ],
+      "divider": [
+        16.0,
+        191.0,
+        720.0,
+        1.0
+      ],
+      "divider_samples": [
+        {
+          "point": [
+            376.0,
+            191.5
+          ],
+          "rect": [
+            16.0,
+            191.0,
+            720.0,
+            1.0
+          ]
+        },
+        {
+          "point": [
+            136.0,
+            311.5
+          ],
+          "rect": [
+            16.0,
+            311.0,
+            720.0,
+            1.0
+          ]
+        }
+      ],
+      "outline_variant": [
+        73,
+        69,
+        78
+      ],
+      "surface_variant": [
+        73,
+        69,
+        78
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        800.0
+      ],
+      "dpr": 2
+    },
+    "before": [
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "hidden": false,
+        "empty": false,
+        "live": "tabs-demo-overview-panel",
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6c6f636b2d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d61637469766974792d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d616c6c2d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d707269766174652d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d756e726561642d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+        "hidden": false,
+        "empty": false,
+        "live": "tabs-demo-unread-panel",
+        "matches": 1
+      }
+    ],
+    "after": [
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6c6f636b2d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d61637469766974792d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+        "hidden": false,
+        "empty": false,
+        "live": "tabs-demo-activity-panel",
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d616c6c2d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d707269766174652d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d756e726561642d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+        "hidden": false,
+        "empty": false,
+        "live": "tabs-demo-unread-panel",
+        "matches": 1
+      }
+    ]
+  },
+  "automatic": {
+    "before": [
+      121.5,
+      189.0,
+      29.0,
+      3.0
+    ],
+    "after": [
+      587.5,
+      189.0,
+      57.0,
+      3.0
+    ],
+    "samples": [
+      [
+        105.5,
+        61.0,
+        29.0,
+        3.0
+      ],
+      [
+        105.5,
+        61.0,
+        29.0,
+        3.0
+      ],
+      [
+        105.5,
+        61.0,
+        29.0,
+        3.0
+      ],
+      [
+        105.5,
+        61.0,
+        29.0,
+        3.0
+      ],
+      [
+        165.79595947265625,
+        61.0,
+        32.62293243408203,
+        3.0
+      ],
+      [
+        277.4692077636719,
+        61.0,
+        39.33291244506836,
+        3.0
+      ],
+      [
+        380.4895629882813,
+        61.0,
+        45.522979736328125,
+        3.0
+      ],
+      [
+        456.9324340820313,
+        61.0,
+        50.116111755371094,
+        3.0
+      ],
+      [
+        508.1824035644531,
+        61.0,
+        53.19551086425781,
+        3.0
+      ],
+      [
+        538.93896484375,
+        61.0,
+        55.04354095458984,
+        3.0
+      ],
+      [
+        556.396728515625,
+        61.0,
+        56.092506408691406,
+        3.0
+      ],
+      [
+        565.4574584960938,
+        61.0,
+        56.63692855834961,
+        3.0
+      ],
+      [
+        569.8128051757812,
+        61.0,
+        56.89862060546875,
+        3.0
+      ],
+      [
+        571.5919189453125,
+        61.0,
+        57.005523681640625,
+        3.0
+      ],
+      [
+        572.1541748046875,
+        61.0,
+        57.039306640625,
+        3.0
+      ],
+      [
+        572.1888427734375,
+        61.0,
+        57.04138946533203,
+        3.0
+      ],
+      [
+        572.045166015625,
+        61.0,
+        57.03275680541992,
+        3.0
+      ],
+      [
+        571.87548828125,
+        61.0,
+        57.022560119628906,
+        3.0
+      ],
+      [
+        571.7348022460938,
+        61.0,
+        57.01411056518555,
+        3.0
+      ],
+      [
+        571.6358032226562,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5728149414062,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5358276367188,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5158081054688,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.505615234375,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ],
+      [
+        571.5,
+        61.0,
+        57.0,
+        3.0
+      ]
+    ],
+    "snapped": [
+      121.5,
+      189.0,
+      29.0,
+      3.0
+    ],
+    "pressed_ink": [
+      39,
+      35,
+      47
+    ]
+  },
+  "scroll": {
+    "start": [
+      16.0,
+      224.0,
+      727.0,
+      84.0
+    ],
+    "wheel_end": [
+      -423.0,
+      224.0,
+      727.0,
+      84.0
+    ],
+    "rtl_start": [
+      -423.0,
+      224.0,
+      727.0,
+      84.0
+    ],
+    "dragged": [
+      -258.84002685546875,
+      224.0,
+      727.0,
+      84.0
+    ],
+    "revealed": [
+      16.0,
+      224.0,
+      185.0,
+      84.0
+    ],
+    "label": [
+      24.0,
+      246.0,
+      169.0,
+      40.0
+    ],
+    "mark": [
+      24.0,
+      305.0,
+      169.0,
+      3.0
+    ]
+  },
+  "page_errors": []
+}

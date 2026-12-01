@@ -1,0 +1,219 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M409",
+    "M410"
+  ],
+  "errors": [],
+  "compact_errors": [],
+  "plain": {
+    "file": "material-tabs-system-colors-wide-light.png",
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      800.0
+    ],
+    "viewport": [
+      960,
+      844
+    ],
+    "dpr": 2,
+    "gray_text": [
+      63,
+      242,
+      63
+    ],
+    "canvas_foreground": [
+      255,
+      255,
+      255
+    ],
+    "canvas_background": [
+      0,
+      0,
+      0
+    ],
+    "disabled": [
+      {
+        "id": "tabs-demo-lock",
+        "label": [
+          362.0,
+          150.0,
+          29.0,
+          20.0
+        ],
+        "pixels": 395
+      },
+      {
+        "id": "tabs-demo-private",
+        "label": [
+          362.0,
+          278.0,
+          29.0,
+          20.0
+        ],
+        "pixels": 331
+      }
+    ],
+    "focus": [
+      28.0,
+      129.5
+    ],
+    "underline": [
+      136.0,
+      190.5
+    ],
+    "panel": [
+      730.0,
+      246.0
+    ],
+    "panel_label": [
+      28.0,
+      216.0,
+      198.0,
+      24.0
+    ],
+    "panel_label_pixels": 2074
+  },
+  "scrollable": {
+    "file": "material-tabs-system-colors-scrollable-light.png",
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      800.0
+    ],
+    "viewport": [
+      960,
+      844
+    ],
+    "dpr": 2,
+    "gray_text": [
+      63,
+      242,
+      63
+    ],
+    "canvas_foreground": [
+      255,
+      255,
+      255
+    ],
+    "canvas_background": [
+      0,
+      0,
+      0
+    ],
+    "disabled": [
+      {
+        "id": "tabs-demo-lock",
+        "label": [
+          189.0,
+          150.0,
+          29.0,
+          20.0
+        ],
+        "pixels": 395
+      },
+      {
+        "id": "tabs-demo-private",
+        "label": [
+          189.0,
+          278.0,
+          29.0,
+          20.0
+        ],
+        "pixels": 331
+      }
+    ],
+    "focus": [
+      80.0,
+      129.5
+    ],
+    "underline": [
+      113.0,
+      190.5
+    ],
+    "panel": [
+      730.0,
+      246.0
+    ],
+    "panel_label": [
+      28.0,
+      216.0,
+      198.0,
+      24.0
+    ],
+    "panel_label_pixels": 2074
+  },
+  "badged": {
+    "file": "material-tabs-system-colors-compact-dark-rtl-200.png",
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      960.0
+    ],
+    "viewport": [
+      320,
+      1004
+    ],
+    "dpr": 2,
+    "gray_text": [
+      63,
+      242,
+      63
+    ],
+    "canvas_foreground": [
+      255,
+      255,
+      255
+    ],
+    "canvas_background": [
+      0,
+      0,
+      0
+    ],
+    "disabled": [
+      {
+        "id": "tabs-demo-lock",
+        "label": [
+          132.0,
+          284.0,
+          57.0,
+          40.0
+        ],
+        "pixels": 2027
+      },
+      {
+        "id": "tabs-demo-private",
+        "label": [
+          132.0,
+          596.0,
+          57.0,
+          40.0
+        ],
+        "pixels": 1784
+      }
+    ],
+    "focus": [
+      220.0,
+      225.5
+    ],
+    "underline": [
+      256.0,
+      382.5
+    ],
+    "panel": [
+      298.0,
+      510.0
+    ],
+    "panel_label": [
+      28.0,
+      408.0,
+      263.0,
+      96.0
+    ],
+    "panel_label_pixels": 11018
+  }
+}

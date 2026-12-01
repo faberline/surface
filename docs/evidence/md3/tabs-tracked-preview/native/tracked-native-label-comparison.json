@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "profiles": {
+    "wide-light": {
+      "baseline": {
+        "width_dp": 56.0,
+        "height_dp": 20.0,
+        "text_sp": 14.0,
+        "line_sp": 20.0,
+        "tracking_sp": 0.10000000149011612,
+        "weight": 500,
+        "ink_pixels": 139,
+        "relative_pixel_span": [
+          1,
+          54,
+          5,
+          17
+        ],
+        "png_sha256": "356746df0d51bab70faf617309c279b8dd7e8f5d93f9c5e1e3b94cae958ecda8"
+      },
+      "tracked": {
+        "width_dp": 57.0,
+        "height_dp": 20.0,
+        "text_sp": 14.0,
+        "line_sp": 20.0,
+        "tracking_sp": 0.10000000149011612,
+        "weight": 500,
+        "ink_pixels": 132,
+        "relative_pixel_span": [
+          1,
+          54,
+          5,
+          17
+        ],
+        "png_sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5"
+      }
+    },
+    "compact-dark-rtl-200": {
+      "baseline": {
+        "width_dp": 56.0,
+        "height_dp": 80.0,
+        "text_sp": 28.0,
+        "line_sp": 40.0,
+        "tracking_sp": 0.20000000298023224,
+        "weight": 500,
+        "ink_pixels": 898,
+        "relative_pixel_span": [
+          2,
+          53,
+          8,
+          73
+        ],
+        "png_sha256": "aa206362cea3d6fcdc035aeff4ee29454a43b16916b464b9fb31d6be5cb242a2"
+      },
+      "tracked": {
+        "width_dp": 57.0,
+        "height_dp": 80.0,
+        "text_sp": 28.0,
+        "line_sp": 40.0,
+        "tracking_sp": 0.20000000298023224,
+        "weight": 500,
+        "ink_pixels": 817,
+        "relative_pixel_span": [
+          2,
+          54,
+          8,
+          73
+        ],
+        "png_sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115"
+      }
+    }
+  }
+}
