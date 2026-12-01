@@ -1,0 +1,91 @@
+{
+  "raw_sha256": {
+    "compact-dark-rtl-200-baseline.png": "e4f5c01940ffcefd206b61de83c4d0e60817413c97a0066fee0e9ba138a93373",
+    "compact-dark-rtl-200-early.png": "0dd5d47e4f770eb2fa6222be38f968ad1c279f6ed80768940c5f2cbb28895a0c",
+    "compact-dark-rtl-200-fade.png": "539278f4011178fdc334d98e08e9e9bafb0759b8aff2ee59369c2f51f33f36f8",
+    "compact-dark-rtl-200-held.png": "0dd5d47e4f770eb2fa6222be38f968ad1c279f6ed80768940c5f2cbb28895a0c",
+    "compact-dark-rtl-200-release.png": "539278f4011178fdc334d98e08e9e9bafb0759b8aff2ee59369c2f51f33f36f8",
+    "compact-dark-rtl-200-settled.png": "539278f4011178fdc334d98e08e9e9bafb0759b8aff2ee59369c2f51f33f36f8",
+    "compact-dark-rtl-200-start.png": "0dd5d47e4f770eb2fa6222be38f968ad1c279f6ed80768940c5f2cbb28895a0c",
+    "report.json": "ddcb52e55fd6321cf8f4a910d6fd260ec9cb39aed54556a2905d778a05ac2966",
+    "wide-light-baseline.png": "70097b9b027e3f75ba753701dbd39e323b7463a4f9a4e2600829aae2a44a0ce9",
+    "wide-light-early.png": "d48533a6cbd37a3f4f1846cf14a17b59cd0ebe04f1e92a0fc3bf4663b20a5005",
+    "wide-light-fade.png": "ff3a6068b1d5dc99bc5150cd1427301897d854fdf8ebe1b2a41575d57873c2b5",
+    "wide-light-held.png": "94e5ef80542dc93ed0755d9ac66b3844b0270cce7e5e58a160ad855018f8a201",
+    "wide-light-release.png": "d4af536c1b4b3e66359e7b46196fe1244b5fff7e786270105a5bd665d911c1ac",
+    "wide-light-settled.png": "a97ef22cb79478af254b1282008ae7a7e931b1e96f64492f946832b45c93268f",
+    "wide-light-start.png": "5f96204f11c69e57f8d059aeec008bff1884d8d09f0537c52aad086d70281a3e"
+  },
+  "checks": [
+    {
+      "profile": "wide-light",
+      "pixel_distances": {
+        "start": {
+          "near": 0,
+          "far": 0,
+          "corner": 0
+        },
+        "early": {
+          "near": 36,
+          "far": 0,
+          "corner": 0
+        },
+        "held": {
+          "near": 57,
+          "far": 57,
+          "corner": 0
+        },
+        "release": {
+          "near": 88,
+          "far": 88,
+          "corner": 3
+        },
+        "fade": {
+          "near": 63,
+          "far": 63,
+          "corner": 3
+        },
+        "settled": {
+          "near": 36,
+          "far": 36,
+          "corner": 3
+        }
+      }
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "pixel_distances": {
+        "start": {
+          "near": 54,
+          "far": 54,
+          "corner": 0
+        },
+        "early": {
+          "near": 54,
+          "far": 54,
+          "corner": 0
+        },
+        "held": {
+          "near": 54,
+          "far": 54,
+          "corner": 0
+        },
+        "release": {
+          "near": 35,
+          "far": 35,
+          "corner": 0
+        },
+        "fade": {
+          "near": 35,
+          "far": 35,
+          "corner": 0
+        },
+        "settled": {
+          "near": 35,
+          "far": 35,
+          "corner": 0
+        }
+      }
+    }
+  ]
+}

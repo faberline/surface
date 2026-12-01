@@ -1,0 +1,23 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-recovery/cards-v01101-actual-main-prebuild/build/native/SHA256SUMS",
+  "binary_manifest_sha256": "2f2467c91b6bb90bb4f87341d1f961c4b9cb3e5a01c7d7b4ec3cffaa9353919a",
+  "binary_sha256": {
+    "surface-devtools": "2bbb3930b0adca4f51951e702a09fbcb6c0693e9769842b863a1f57c0a69c60d",
+    "surface-material-gallery": "b6e6a68736ba3c04603e118dc3481333ed7c914a40cb919838143141cb0ae0de"
+  },
+  "build": "/private/tmp/surface-md3-recovery/cards-v01101-actual-main-prebuild/build",
+  "build_complete_sha256": "a0b922c5907e8f0288e9badb0e14995e5638528fde274f44671d50cf66ac6a65",
+  "required_source_markers": [
+    "crates/surface-material/src/card.rs::clip_rounded_descendant_paint",
+    "examples/material-gallery/src/card_demo.rs::card-artwork-fixture-toggle"
+  ],
+  "source": "/private/tmp/surface-md3-recovery/cards-v01101-on-tabs-actual-main",
+  "source_commit": "875db56a767a8671150f932ae738d5aff75a027e",
+  "source_files": 789,
+  "source_manifest": "/private/tmp/surface-md3-recovery/cards-v01101-actual-main-prebuild/source.sha256",
+  "source_manifest_sha256": "8735b1cfb13c931066576f2bcfb056ec1542f2a343ddb7e694646c738e3ca6fd",
+  "source_parent": "57f1d2812bba59a97606f2f675560fe30ba3c4c4",
+  "source_tree": "5851385615c4dd928da32e88dbb755b65b1e5dbc",
+  "stock_manifest": "/private/tmp/surface-md3-recovery/cards-v01101-actual-main-prebuild/build/stock.sha256",
+  "stock_manifest_sha256": "aaf8764e6455af0e592c48cf5e6b4a99a02f51515c8e5599c34bcdd69206efb4"
+}

@@ -1,0 +1,8 @@
+{
+  "old_browser_config_sha256": "1b020d86550398e4a45551cb829a2d954b3e2e87cd16f7f0c332cbf7be5555ad",
+  "corrected_offline_config_sha256": "5b492c77fc9c756b54530fa7ee03e85f644454ada8876d2433539738d2ec5cdb",
+  "old_typography_reader_sha256": "ee1541b45c78464088707ccb44ea817fc993c457271bc2fe023d8445ba2eef1c",
+  "corrected_typography_reader_sha256": "b94940dbecfac689732956095b0792647a77b2d243a560e393e7decb1551f4c6",
+  "scope": "Offline reader only. Browser binaries, the first invocation and artifact bytes are the originals.",
+  "reason": "The old reader inferred ink from the crop, used ties-to-even rounding and expected the earlier compact JSON shape. The inherited Tabs reader uses the reported foreground, half-up device-pixel rounding and the shipped report schema."
+}

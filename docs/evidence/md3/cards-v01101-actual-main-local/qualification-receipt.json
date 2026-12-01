@@ -1,0 +1,26 @@
+{
+  "source": "875db56a767a8671150f932ae738d5aff75a027e",
+  "tree": "5851385615c4dd928da32e88dbb755b65b1e5dbc",
+  "native": {
+    "passed": true,
+    "three_transport_parity": true,
+    "timed_ripple_readback": true,
+    "visible_windows": 0
+  },
+  "browser": {
+    "passed": true,
+    "material_steps": 427,
+    "checks": 36183,
+    "independent_readback": true,
+    "visible_windows": 0
+  },
+  "checks": {
+    "full_workspace_passed": true,
+    "separate_metal_passes": 23
+  },
+  "archive": {
+    "all_remote_blobs_match": false,
+    "url": null,
+    "status": "pending remote archive verification"
+  }
+}

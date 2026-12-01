@@ -1,0 +1,9 @@
+{
+  "source_commit": "875db56a767a8671150f932ae738d5aff75a027e",
+  "source_tree": "5851385615c4dd928da32e88dbb755b65b1e5dbc",
+  "runner_sha256": "3f293ea6b5acd9c2efa63c436cdd4748affae70f41807e807838f3e618cb6ee3",
+  "reader_sha256": "755f1550d3ad5ac3de9580f1581aab74c6ce2336619f209302918ff6362b9acf",
+  "source_manifest_sha256": "8735b1cfb13c931066576f2bcfb056ec1542f2a343ddb7e694646c738e3ca6fd",
+  "stock_manifest_sha256": "aaf8764e6455af0e592c48cf5e6b4a99a02f51515c8e5599c34bcdd69206efb4",
+  "diagnostic_only": false
+}

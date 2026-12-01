@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "source": "875db56a767a8671150f932ae738d5aff75a027e",
+  "tree": "5851385615c4dd928da32e88dbb755b65b1e5dbc",
+  "source_capture_files_verified": 103,
+  "source_sha256sums_sha256": "e5ed709a4b29fa7eb4da09969a49a0997083503d8c564644360c334b45d346ab",
+  "retained_screenshots": [
+    "wide-light-ltr/cards-initial.png",
+    "compact-dark-rtl-200/cards-initial.png"
+  ],
+  "note": "The source seal covers the full local capture. The public stage retains selected source files only; its manifest checks every retained file."
+}

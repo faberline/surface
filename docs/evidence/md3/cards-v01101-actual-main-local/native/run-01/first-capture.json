@@ -1,0 +1,328 @@
+{
+  "profile": "wide-light-ltr",
+  "source_commit": "875db56a767a8671150f932ae738d5aff75a027e",
+  "source_parent": "57f1d2812bba59a97606f2f675560fe30ba3c4c4",
+  "source_tree": "5851385615c4dd928da32e88dbb755b65b1e5dbc",
+  "state": {
+    "capture": {
+      "format": "png",
+      "height": 804,
+      "name": "cards-initial.png",
+      "scale": 1.0,
+      "sha256": "a6987bee30090e0a95b07513e5070ee4879330165b20512ce2cda96a8108271a",
+      "transport_pngs": {
+        "CLI": {
+          "name": "cards-initial.png",
+          "sha256": "a6987bee30090e0a95b07513e5070ee4879330165b20512ce2cda96a8108271a"
+        },
+        "MCP": {
+          "name": "cards-initial-mcp.png",
+          "sha256": "a6987bee30090e0a95b07513e5070ee4879330165b20512ce2cda96a8108271a"
+        },
+        "Page.screenshot": {
+          "name": "cards-initial-page.png",
+          "sha256": "a6987bee30090e0a95b07513e5070ee4879330165b20512ce2cda96a8108271a"
+        }
+      },
+      "width": 960
+    },
+    "focus_trace": [
+      "card-artwork-theme",
+      "card-artwork-direction",
+      "card-artwork-large-text",
+      "card-artwork-filled-independent-action"
+    ],
+    "geometry": {
+      "card-artwork-elevated": {
+        "card": {
+          "bounds": {
+            "height": 214.0,
+            "width": 288.0,
+            "x": 336.0,
+            "y": 76.0
+          },
+          "clip": {
+            "height": 740.0,
+            "width": 960.0,
+            "x": 0.0,
+            "y": 64.0
+          }
+        },
+        "checked": null,
+        "description": "紐西蘭上空 · NASA",
+        "media": {
+          "bounds": {
+            "height": 118.0,
+            "width": 294.0,
+            "x": 336.0,
+            "y": 76.0
+          },
+          "clip": {
+            "height": 740.0,
+            "width": 960.0,
+            "x": 0.0,
+            "y": 64.0
+          }
+        },
+        "name": "紐西蘭上空，開啟地球影像",
+        "role": "Button",
+        "visible_fraction": 1.0
+      },
+      "card-artwork-filled": {
+        "card": {
+          "bounds": {
+            "height": 270.0,
+            "width": 288.0,
+            "x": 36.0,
+            "y": 76.0
+          },
+          "clip": {
+            "height": 740.0,
+            "width": 960.0,
+            "x": 0.0,
+            "y": 64.0
+          }
+        },
+        "checked": null,
+        "description": "卡片本身不會啟動。",
+        "media": {
+          "bounds": {
+            "height": 118.0,
+            "width": 294.0,
+            "x": 36.0,
+            "y": 76.0
+          },
+          "clip": {
+            "height": 740.0,
+            "width": 960.0,
+            "x": 0.0,
+            "y": 64.0
+          }
+        },
+        "name": "色彩測試，包含查看操作",
+        "role": "Group",
+        "visible_fraction": 1.0
+      },
+      "card-artwork-outlined": {
+        "card": {
+          "bounds": {
+            "height": 246.0,
+            "width": 288.0,
+            "x": 636.0,
+            "y": 76.0
+          },
+          "clip": {
+            "height": 740.0,
+            "width": 960.0,
+            "x": 0.0,
+            "y": 64.0
+          }
+        },
+        "checked": true,
+        "description": "已選取 · 藍色彈珠",
+        "media": {
+          "bounds": {
+            "height": 118.0,
+            "width": 294.0,
+            "x": 636.0,
+            "y": 108.0
+          },
+          "clip": {
+            "height": 740.0,
+            "width": 960.0,
+            "x": 0.0,
+            "y": 64.0
+          }
+        },
+        "name": "藍色彈珠，選取卡片",
+        "role": "Button",
+        "visible_fraction": 1.0
+      },
+      "cards_group": {
+        "bounds": {
+          "height": 294.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 64.0
+        },
+        "clip": {
+          "height": 740.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 64.0
+        }
+      },
+      "focused": "card-artwork-filled-independent-action",
+      "page": {
+        "bounds": {
+          "height": 804.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        "clip": {
+          "height": 804.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "scroll": {
+        "bounds": {
+          "height": 740.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 64.0
+        },
+        "clip": {
+          "height": 804.0,
+          "width": 960.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "viewport": {
+        "height": 804.0,
+        "width": 960.0,
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    "pixel_readback": {
+      "card-artwork-elevated": {
+        "card_corner": [
+          623.0,
+          77.0
+        ],
+        "card_corner_rgba": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "media_center": [
+          483.0,
+          135.0
+        ],
+        "media_center_rgba": [
+          45,
+          79,
+          108,
+          255
+        ],
+        "outside_clip": [
+          628.0,
+          77.0
+        ],
+        "outside_clip_rgba": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "page_background_rgba": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "probe": null
+      },
+      "card-artwork-filled": {
+        "card_corner": [
+          323.0,
+          77.0
+        ],
+        "card_corner_rgba": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "media_center": [
+          183.0,
+          135.0
+        ],
+        "media_center_rgba": [
+          170,
+          160,
+          114,
+          255
+        ],
+        "outside_clip": [
+          328.0,
+          77.0
+        ],
+        "outside_clip_rgba": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "page_background_rgba": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "probe": {
+          "rounded_source": [
+            255,
+            167,
+            16,
+            255
+          ],
+          "yellow": [
+            250,
+            205,
+            41,
+            255
+          ]
+        }
+      },
+      "card-artwork-outlined": {
+        "card_corner": [
+          923.0,
+          77.0
+        ],
+        "card_corner_rgba": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "media_center": [
+          783.0,
+          167.0
+        ],
+        "media_center_rgba": [
+          68,
+          83,
+          113,
+          255
+        ],
+        "outside_clip": [
+          928.0,
+          109.0
+        ],
+        "outside_clip_rgba": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "page_background_rgba": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "probe": null
+      }
+    }
+  },
+  "window_samples": {
+    "cards-initial": 0,
+    "ready": 0
+  }
+}

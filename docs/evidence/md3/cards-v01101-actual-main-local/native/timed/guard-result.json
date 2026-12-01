@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "source_sha256": "99c0747ead8d7d84b45ff6e84b8c875f2a62901f237072ce31ae0e66a888574f",
+  "exit_code": 0,
+  "sample_count": 102,
+  "zero_visible_owned_windows": true,
+  "zero_remaining_owned_processes": true,
+  "problems": [],
+  "all_window_samples_zero": true
+}
