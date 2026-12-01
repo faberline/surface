@@ -21,6 +21,8 @@ mod gesture_input;
 mod grid_navigation;
 mod keys;
 mod motion;
+mod nested_touch;
+mod nested_touch_route;
 #[cfg(feature = "devtools")]
 mod paint_export;
 mod placeholder_motion;
@@ -59,6 +61,10 @@ pub use frame_input::{
 pub use gesture_input::{GesturePhase, MagnifyInput, ScrollInput};
 pub use keys::{Key, KeyPress, Modifiers, Shortcut, TextAction};
 pub use motion::{SpatialMotion, ToggleMotion, ToggleSpring};
+pub use nested_touch::{
+    NestedTouchBounds, NestedTouchMotion, NestedTouchPosition, NestedTouchResult,
+};
+pub use nested_touch_route::{NestedSheetBounds, NestedSheetEvent, NestedTouchSession};
 #[cfg(feature = "devtools")]
 pub use paint_export::{AttributedOp, PaintExport, PaintOwner, PAINT_SCHEMA};
 pub use scroll_control::{
@@ -140,6 +146,7 @@ pub struct View<M> {
     stick: bool,
     observe_scroll_geometry: bool,
     horizontal_touch_scroll: bool,
+    nested_touch: Option<nested_touch_route::Binding<M>>,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
     gestures: gesture_input::Bindings<M>,
@@ -241,6 +248,7 @@ impl<M> View<M> {
             stick: false,
             observe_scroll_geometry: false,
             horizontal_touch_scroll: false,
+            nested_touch: None,
             vertical_scroll: None,
             horizontal_scroll: None,
             gestures: gesture_input::Bindings::default(),
@@ -1107,6 +1115,31 @@ impl<M> View<M> {
         self.gestures.scroll = Some(Rc::new(handler));
         self
     }
+    /// Opt in to sharing a vertical touch with one descendant scroll region.
+    /// Retain the session across rebuilds for the same operation.
+    /// Both views need stable IDs. Existing horizontal touch owners and
+    /// explicit drags keep priority. Sheet position increases upward;
+    /// release velocity points down. A failed rebuild ends the contact.
+    /// After a failed preview, a later successful rebuild sends Cancel to
+    /// the same session. An already-delivered End is not retried.
+    /// A replacement session or a new contact receives no old cancellation.
+    /// Application updates are not rolled back when a rebuild fails.
+    pub fn on_nested_vertical_touch(
+        mut self,
+        session: NestedTouchSession,
+        child_id: impl Into<String>,
+        bounds: NestedSheetBounds,
+        update: impl Fn(NestedSheetEvent) -> M + 'static,
+    ) -> Self {
+        self.nested_touch = Some(nested_touch_route::Binding {
+            session,
+            child: child_id.into(),
+            bounds,
+            update: Rc::new(update),
+        });
+        self
+    }
+
     /// Pan a named, clipped viewport with a primary touch when it overflows
     /// horizontally. A vertical gesture can scroll the nearest ordinary
     /// outer scroll container. A custom vertical scroll handler reserves
@@ -1507,6 +1540,7 @@ struct Binding<M> {
     stick: bool,
     observe_scroll_geometry: bool,
     horizontal_touch_scroll: bool,
+    nested_touch: Option<nested_touch_route::Binding<M>>,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
     gestures: gesture_input::Bindings<M>,
@@ -1588,6 +1622,7 @@ pub struct Runtime<A: Application> {
     press_observation: frame_input::PressObservation,
     press_ripple: press_ripple::PressRipple,
     touch: Option<frame_input::ActiveTouch>,
+    nested_abort: Option<nested_touch_route::Route>,
     touch_cancelled: bool,
     scroll: BTreeMap<String, (f32, f32)>,
     scroll_state: scroll_control::State,
@@ -1641,6 +1676,7 @@ impl<A: Application> Runtime<A> {
             press_observation: frame_input::PressObservation::default(),
             press_ripple: press_ripple::PressRipple::default(),
             touch: None,
+            nested_abort: None,
             touch_cancelled: false,
             scroll: BTreeMap::new(),
             scroll_state: scroll_control::State::default(),
@@ -1749,6 +1785,11 @@ impl<A: Application> Runtime<A> {
     /// Cancel a pointer sequence without invoking a destination or dismissal.
     pub fn cancel_pointer(&mut self) -> Result<bool, AppError> {
         self.magnify_burst = None;
+        let nested = self.touch.as_mut().and_then(|touch| touch.nested.take());
+        let nested_message = match nested {
+            Some(route) => self.cancel_nested_route(route)?,
+            None => None,
+        };
         let rollback = self.cancel_touch_scroll();
         let touch_changed = self.cancel_touch_contact();
         let changed = self.cancel_press_ripple()
@@ -1761,7 +1802,9 @@ impl<A: Application> Runtime<A> {
         self.clear_modal_pointer();
         let drag = self.cancel_drag();
         rollback?;
-        drag.map(|drag| changed || drag)
+        let drag = drag?;
+        let nested_changed = self.message(nested_message)?;
+        Ok(changed || drag || nested_changed)
     }
 
     /// Cancel a pending or claimed contact on a paired slider.
@@ -1934,6 +1977,9 @@ impl<A: Application> Runtime<A> {
         } else {
             self.cancel_press_ripple();
             self.discard_drag();
+            if let Some(route) = self.touch.as_mut().and_then(|touch| touch.nested.take()) {
+                self.nested_abort = Some(route);
+            }
             let _ = self.cancel_touch_scroll();
             if self.cancel_touch_contact()
                 || self.active_scope_root().is_some()
@@ -1950,6 +1996,11 @@ impl<A: Application> Runtime<A> {
             },
         );
         result?;
+        if let Some(route) = self.nested_abort.take() {
+            let message = self.cancel_nested_route(route)?;
+            self.message(message)?;
+        }
+        self.reconcile_nested_touch()?;
         self.reconcile_touch_scroll()?;
         self.reconcile_drag_binding()
     }
@@ -1977,6 +2028,7 @@ impl<A: Application> Runtime<A> {
                 || view.stick
                 || view.observe_scroll_geometry
                 || view.horizontal_touch_scroll
+                || view.nested_touch.is_some()
                 || view.vertical_scroll.is_some()
                 || view.horizontal_scroll.is_some()
                 || !view.gestures.is_empty()
@@ -2065,6 +2117,7 @@ impl<A: Application> Runtime<A> {
                     stick: view.stick,
                     observe_scroll_geometry: view.observe_scroll_geometry,
                     horizontal_touch_scroll: view.horizontal_touch_scroll,
+                    nested_touch: view.nested_touch,
                     vertical_scroll: view.vertical_scroll,
                     horizontal_scroll: view.horizontal_scroll,
                     gestures: view.gestures,

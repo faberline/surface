@@ -1,9 +1,12 @@
 //! Material 3 bottom sheets with caller-controlled snap positions.
 
-use surface::{Align, Color, Insets, Length, Node, Role, Style, TextScaling};
+use surface::{Align, Color, Insets, Length, Node, Role, Style, TextAlignment, TextScaling};
 use surface_app::{CursorStyle, View};
 
-use crate::{shape, typography, Elevation, IconButtonKind, Theme};
+use crate::{
+    shape::{self, LayoutDirection},
+    typography, Elevation, IconButtonKind, Theme,
+};
 
 const MAX_WIDTH: f32 = 640.;
 const CONTROL_SIZE: f32 = 48.;
@@ -87,12 +90,68 @@ pub struct BottomSheetOptions<'a> {
     pub heights: BottomSheetHeights,
 }
 
+/// Select whether a sheet touches its containing edge.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BottomSheetPlacement {
+    #[default]
+    Attached,
+    DesktopDetached,
+}
+
+impl BottomSheetPlacement {
+    /// Space around a detached sheet, in logical pixels.
+    pub fn inset(self) -> f32 {
+        match self {
+            Self::Attached => 0.,
+            Self::DesktopDetached => 16.,
+        }
+    }
+}
+
+/// Sheet options with an explicitly selected placement.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PlacedBottomSheetOptions<'a> {
+    pub(crate) options: BottomSheetOptions<'a>,
+    pub(crate) placement: BottomSheetPlacement,
+}
+
+impl<'a> BottomSheetOptions<'a> {
+    pub fn with_placement(self, placement: BottomSheetPlacement) -> PlacedBottomSheetOptions<'a> {
+        PlacedBottomSheetOptions {
+            options: self,
+            placement,
+        }
+    }
+}
+
 /// Main view, supplementary view and control messages.
 pub struct BottomSheetContent<M> {
     pub body: View<M>,
     pub panel: View<M>,
     pub on_toggle: M,
     pub on_dismiss: M,
+}
+
+pub(super) struct SheetPlacement {
+    pub state: BottomSheetState,
+    pub visible_height: f32,
+    pub direction: LayoutDirection,
+    pub placement: BottomSheetPlacement,
+}
+
+impl SheetPlacement {
+    pub(super) fn left_to_right(
+        state: BottomSheetState,
+        visible_height: f32,
+        placement: BottomSheetPlacement,
+    ) -> Self {
+        Self {
+            state,
+            visible_height,
+            direction: LayoutDirection::LeftToRight,
+            placement,
+        }
+    }
 }
 
 impl Theme {
@@ -119,23 +178,48 @@ impl Theme {
         state: BottomSheetState,
         content: BottomSheetContent<M>,
     ) -> View<M> {
-        self.bottom_sheet_at_height(
-            options,
+        self.bottom_sheet_layout_with_placement(
+            options.with_placement(BottomSheetPlacement::Attached),
             state,
-            options.heights.height(state),
+            content,
+        )
+    }
+
+    /// Lay out a sheet with explicit placement. Fit heights to the available
+    /// space after the placement inset has been removed.
+    pub fn bottom_sheet_layout_with_placement<M: Clone>(
+        &self,
+        options: PlacedBottomSheetOptions<'_>,
+        state: BottomSheetState,
+        content: BottomSheetContent<M>,
+    ) -> View<M> {
+        self.bottom_sheet_at_height(
+            options.options,
+            SheetPlacement::left_to_right(
+                state,
+                options.options.heights.height(state),
+                options.placement,
+            ),
             content,
             |handle| handle,
+            |sheet| sheet,
         )
     }
 
     pub(super) fn bottom_sheet_at_height<M: Clone>(
         &self,
         options: BottomSheetOptions<'_>,
-        state: BottomSheetState,
-        visible_height: f32,
+        placement: SheetPlacement,
         content: BottomSheetContent<M>,
         bind_handle: impl FnOnce(View<M>) -> View<M>,
+        bind_sheet: impl FnOnce(View<M>) -> View<M>,
     ) -> View<M> {
+        let SheetPlacement {
+            state,
+            visible_height,
+            direction,
+            placement,
+        } = placement;
         let BottomSheetContent {
             body,
             panel,
@@ -174,9 +258,17 @@ impl Theme {
                 on_toggle,
                 on_dismiss.clone(),
                 bind_handle,
+                direction,
             );
-            let sheet = self.bottom_sheet_panel(options, panel_height, header, panel);
-            let layer = self.bottom_sheet_layer(options, height);
+            let sheet = bind_sheet(self.bottom_sheet_panel(
+                options,
+                panel_height,
+                header,
+                panel,
+                direction,
+                placement,
+            ));
+            let layer = self.bottom_sheet_layer(options, height, placement);
             let rendered = match options.presentation {
                 BottomSheetPresentation::Modal if open => {
                     sheet.modal_with_backdrop(layer, on_dismiss)
@@ -207,6 +299,7 @@ impl Theme {
         on_toggle: M,
         on_dismiss: M,
         bind_handle: impl FnOnce(View<M>) -> View<M>,
+        direction: LayoutDirection,
     ) -> View<M> {
         let id = options.id;
         let disabled = options.presentation == BottomSheetPresentation::Standard
@@ -241,16 +334,18 @@ impl Theme {
             .align(Align::Center);
         center.min_width = CONTROL_SIZE;
         let center = View::new(Node::new(Role::Group, "").styled(center)).children([handle]);
-        View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{id}-header"))
-                .styled(
-                    Style::row()
-                        .width(Length::Percent(1.))
-                        .height(Length::Px(CONTROL_SIZE)),
-                ),
-        )
-        .children([spacer, center, close])
+        let header = Node::new(Role::Group, "")
+            .id(format!("{id}-header"))
+            .styled(
+                Style::row()
+                    .width(Length::Percent(1.))
+                    .height(Length::Px(CONTROL_SIZE)),
+            );
+        let header = match direction {
+            LayoutDirection::LeftToRight => header,
+            LayoutDirection::RightToLeft => header.reverse_row(),
+        };
+        View::new(header).children([spacer, center, close])
     }
 
     fn bottom_sheet_panel<M>(
@@ -259,18 +354,22 @@ impl Theme {
         height: f32,
         header: View<M>,
         panel: View<M>,
+        direction: LayoutDirection,
+        placement: BottomSheetPlacement,
     ) -> View<M> {
         let id = options.id;
-        let heading = View::new(
-            Node::new(Role::Heading, options.title)
-                .id(format!("{id}-title"))
-                .text(options.title)
-                .styled(
-                    Style::default()
-                        .with_text_style(typography::TITLE_LARGE)
-                        .foreground(self.colors.on_surface),
-                ),
-        );
+        let heading = Node::new(Role::Heading, options.title)
+            .id(format!("{id}-title"))
+            .text(options.title)
+            .styled(
+                Style::default()
+                    .with_text_style(typography::TITLE_LARGE)
+                    .foreground(self.colors.on_surface),
+            );
+        let heading = match direction {
+            LayoutDirection::LeftToRight => heading,
+            LayoutDirection::RightToLeft => heading.text_alignment(TextAlignment::Right),
+        };
         let content = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{id}-content"))
@@ -279,12 +378,15 @@ impl Theme {
         .children([View::new(
             Node::new(Role::Group, "").styled(Style::column().padding(16.).gap(16.)),
         )
-        .children([heading, panel])])
+        .children([View::new(heading), panel])])
         .accessibility_scroll_pages();
         let mut style = Style::column()
             .width(Length::Percent(1.))
             .height(Length::Px(height))
-            .corners(shape::EXTRA_LARGE_TOP)
+            .corners(match placement {
+                BottomSheetPlacement::Attached => shape::EXTRA_LARGE_TOP,
+                BottomSheetPlacement::DesktopDetached => shape::EXTRA_LARGE,
+            })
             .background(self.colors.surface_container_low)
             .clip(true);
         style.max_width = Length::Px(MAX_WIDTH);
@@ -293,14 +395,18 @@ impl Theme {
             BottomSheetPresentation::Standard => Role::Group,
             BottomSheetPresentation::Modal => Role::Dialog,
         };
-        View::new(
-            Node::new(role, options.title)
-                .id(id)
-                .tab_index(-1)
-                .styled(style)
-                .box_shadows(self.elevation(Elevation::Level1)),
-        )
-        .children([header, content])
+        let node = Node::new(role, options.title)
+            .id(id)
+            .tab_index(-1)
+            .styled(style)
+            .box_shadows(self.elevation(Elevation::Level1));
+        let node = match placement {
+            BottomSheetPlacement::Attached => node,
+            BottomSheetPlacement::DesktopDetached => {
+                node.clip_rounded_descendant_paint(shape::EXTRA_LARGE.top_left, None)
+            }
+        };
+        View::new(node).children([header, content])
     }
 
     fn bottom_sheet_handle<M>(
@@ -347,8 +453,16 @@ impl Theme {
         }
     }
 
-    fn bottom_sheet_layer(&self, options: BottomSheetOptions<'_>, height: f32) -> Node {
-        let mut style = Style::column().align(Align::Center).justify(Align::End);
+    fn bottom_sheet_layer(
+        &self,
+        options: BottomSheetOptions<'_>,
+        height: f32,
+        placement: BottomSheetPlacement,
+    ) -> Node {
+        let mut style = Style::column()
+            .align(Align::Center)
+            .justify(Align::End)
+            .padding(placement.inset());
         style.z_index = 1000;
         style = match options.presentation {
             BottomSheetPresentation::Standard => style.absolute(Insets::all(0.)),

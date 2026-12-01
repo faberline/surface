@@ -1,8 +1,8 @@
 use surface::{Color, Insets, Length, MicroDom, Node, Rect, Role, Style, TextMeasurer};
 use surface_app::{AccessibilityScrollDirection, Application, Event, Runtime, View};
 use surface_material::{
-    shape, BottomSheetContent, BottomSheetHeights, BottomSheetOptions, BottomSheetPresentation,
-    BottomSheetState, ButtonKind, Elevation, Theme,
+    shape, BottomSheetContent, BottomSheetHeights, BottomSheetOptions, BottomSheetPlacement,
+    BottomSheetPresentation, BottomSheetState, ButtonKind, Elevation, Theme,
 };
 
 #[derive(Clone)]
@@ -210,6 +210,7 @@ struct ControlledSheet {
     text_scale: f32,
     main_presses: u32,
     covered_presses: u32,
+    detached: bool,
 }
 
 impl ControlledSheet {
@@ -222,6 +223,7 @@ impl ControlledSheet {
             text_scale: 1.,
             main_presses: 0,
             covered_presses: 0,
+            detached: false,
         }
     }
 }
@@ -300,28 +302,34 @@ impl Application for ControlledSheet {
                 ControlledMessage::Close,
             ),
         ]);
-        self.theme.bottom_sheet_layout(
-            BottomSheetOptions {
-                id: "controlled",
-                title: CONTROLLED_TITLE,
-                handle_label: if self.state == BottomSheetState::Expanded {
-                    "Collapse details"
-                } else {
-                    "Expand details"
-                },
-                close_label: "Close details",
-                restore_focus_to: "open-sheet",
-                presentation: self.presentation,
-                heights: self.heights,
+        let options = BottomSheetOptions {
+            id: "controlled",
+            title: CONTROLLED_TITLE,
+            handle_label: if self.state == BottomSheetState::Expanded {
+                "Collapse details"
+            } else {
+                "Expand details"
             },
-            self.state,
-            BottomSheetContent {
-                body,
-                panel,
-                on_toggle: ControlledMessage::Toggle,
-                on_dismiss: ControlledMessage::Close,
-            },
-        )
+            close_label: "Close details",
+            restore_focus_to: "open-sheet",
+            presentation: self.presentation,
+            heights: self.heights,
+        };
+        let content = BottomSheetContent {
+            body,
+            panel,
+            on_toggle: ControlledMessage::Toggle,
+            on_dismiss: ControlledMessage::Close,
+        };
+        if self.detached {
+            self.theme.bottom_sheet_layout_with_placement(
+                options.with_placement(BottomSheetPlacement::DesktopDetached),
+                self.state,
+                content,
+            )
+        } else {
+            self.theme.bottom_sheet_layout(options, self.state, content)
+        }
     }
 }
 
@@ -486,6 +494,58 @@ fn controlled_sheets_are_bottom_anchored_and_modal_controls_have_real_targets() 
             assert_eq!(controlled_bounds(&runtime, "controlled-body"), main);
             runtime.dispatch(Event::Activate).unwrap();
             assert_eq!(runtime.app().state, BottomSheetState::Peek);
+        }
+    }
+}
+
+#[test]
+fn detached_sheets_keep_the_gap_and_full_backdrop() {
+    assert_eq!(BottomSheetPlacement::Attached.inset(), 0.);
+    assert_eq!(BottomSheetPlacement::DesktopDetached.inset(), 16.);
+    for presentation in [
+        BottomSheetPresentation::Standard,
+        BottomSheetPresentation::Modal,
+    ] {
+        let mut app = ControlledSheet::new(presentation);
+        app.detached = true;
+        app.state = BottomSheetState::Peek;
+        let mut runtime = Runtime::new(app).unwrap();
+        for (width, height) in [(1000., 640.), (120., 128.)] {
+            runtime.render(width, height, &mut WrappingMetrics).unwrap();
+            let panel = controlled_bounds(&runtime, "controlled");
+            assert!(panel.x >= 15.99 && panel.x + panel.width <= width - 15.99);
+            assert!(panel.y >= 15.99 && approx(panel.y + panel.height, height - 16.));
+            assert!(panel.width <= 640.);
+            let node = runtime
+                .dom()
+                .get(runtime.dom().by_id("controlled").unwrap())
+                .unwrap();
+            assert_eq!(node.style().corner_radii(), shape::EXTRA_LARGE);
+            let layer = controlled_bounds(&runtime, "controlled-layer");
+            assert_eq!(layer, Rect::new(0., 0., width, height));
+        }
+    }
+}
+
+#[test]
+fn detached_sheet_keeps_standard_input_and_modal_edge_dismissal() {
+    for presentation in [
+        BottomSheetPresentation::Standard,
+        BottomSheetPresentation::Modal,
+    ] {
+        let mut app = ControlledSheet::new(presentation);
+        app.detached = true;
+        let mut runtime = Runtime::new(app).unwrap();
+        runtime.render(400., 600., &mut WrappingMetrics).unwrap();
+        runtime.activate("open-sheet").unwrap();
+        runtime.render(400., 600., &mut WrappingMetrics).unwrap();
+        if presentation == BottomSheetPresentation::Standard {
+            controlled_click(&mut runtime, 40., 70.);
+            assert_eq!(runtime.app().main_presses, 1);
+            assert_eq!(runtime.app().state, BottomSheetState::Peek);
+        } else {
+            controlled_click(&mut runtime, 4., 596.);
+            assert_eq!(runtime.app().state, BottomSheetState::Closed);
         }
     }
 }

@@ -200,9 +200,11 @@ pub(crate) enum PointerPolicy {
 }
 
 pub(crate) struct ActiveTouch {
+    pub(crate) generation: std::rc::Rc<()>,
     pub(crate) contact: TouchContact,
     pub(crate) suppress_activation: bool,
     pub(crate) scroll: Option<crate::touch_scroll::TouchScroll>,
+    pub(crate) nested: Option<crate::nested_touch_route::Route>,
 }
 
 impl<A: Application> Runtime<A> {
@@ -249,7 +251,11 @@ impl<A: Application> Runtime<A> {
             _ => return Ok(false),
         };
         if !x.is_finite() || !y.is_finite() {
-            return if matches!(event, Event::PointerUp { .. }) && self.touch.is_some() {
+            let nested = self
+                .touch
+                .as_ref()
+                .is_some_and(|touch| touch.nested.is_some());
+            return if self.touch.is_some() && (nested || matches!(event, Event::PointerUp { .. })) {
                 self.cancel_pointer()
             } else {
                 Ok(false)
@@ -258,18 +264,26 @@ impl<A: Application> Runtime<A> {
         let point = (x, y);
         let (changed, observed) = match event {
             Event::PointerDown { .. } => {
+                // A new physical contact must not inherit deferred compensation.
+                self.nested_abort = None;
                 if self.touch.is_some() {
                     self.cancel_pointer()?;
                 }
                 self.pointer_position = None;
-                let scroll = self.touch_scroll_at(point);
-                let policy = if scroll.is_some() {
+                let nested = self.nested_touch_at(point);
+                let scroll = if nested.is_some() {
+                    None
+                } else {
+                    self.touch_scroll_at(point)
+                };
+                let policy = if scroll.is_some() || nested.is_some() {
                     PointerPolicy::DeferFocus
                 } else {
                     PointerPolicy::Normal
                 };
                 let changed = self.dispatch_event(event, policy)?;
                 self.touch = Some(ActiveTouch {
+                    generation: std::rc::Rc::new(()),
                     contact: TouchContact {
                         origin: point,
                         position: point,
@@ -277,6 +291,7 @@ impl<A: Application> Runtime<A> {
                     },
                     suppress_activation: false,
                     scroll,
+                    nested,
                 });
                 (changed, true)
             }
@@ -286,6 +301,37 @@ impl<A: Application> Runtime<A> {
                 };
                 let observed = std::mem::replace(&mut touch.contact.position, point) != point;
                 let origin = touch.contact.origin;
+                if touch.nested.is_some() {
+                    let generation = touch.generation.clone();
+                    let mut route = touch.nested.take().expect("nested route exists");
+                    let (handled, message) =
+                        self.advance_nested(&mut route, (x - origin.0, y - origin.1), false)?;
+                    let same_contact = self
+                        .touch
+                        .as_ref()
+                        .is_some_and(|touch| std::rc::Rc::ptr_eq(&touch.generation, &generation));
+                    if !same_contact {
+                        return Ok(true);
+                    }
+                    if !route.retired() {
+                        if let Some(touch) = self
+                            .touch
+                            .as_mut()
+                            .filter(|touch| std::rc::Rc::ptr_eq(&touch.generation, &generation))
+                        {
+                            touch.nested = Some(route);
+                        }
+                    }
+                    if let Some(message) = message {
+                        self.message(Some(message))?;
+                    }
+                    if handled {
+                        return Ok(true);
+                    }
+                }
+                let Some(touch) = &mut self.touch else {
+                    return Ok(observed);
+                };
                 let deferred_editor = touch
                     .scroll
                     .as_ref()
@@ -307,6 +353,27 @@ impl<A: Application> Runtime<A> {
                 (changed, observed)
             }
             Event::PointerUp { .. } => {
+                let mut nested_tap = false;
+                if let Some(touch) = self.touch.as_mut().filter(|touch| touch.nested.is_some()) {
+                    let generation = touch.generation.clone();
+                    let origin = touch.contact.origin;
+                    let mut route = touch.nested.take().expect("nested route exists");
+                    let (handled, message) =
+                        self.advance_nested(&mut route, (x - origin.0, y - origin.1), true)?;
+                    if handled {
+                        // Terminal before delivery; rebuild cannot deliver it again.
+                        if let Some(message) = message {
+                            self.message(Some(message))?;
+                        }
+                        if self.touch.as_ref().is_some_and(|touch| {
+                            std::rc::Rc::ptr_eq(&touch.generation, &generation)
+                        }) {
+                            self.touch.take();
+                        }
+                        return Ok(true);
+                    }
+                    nested_tap = true;
+                }
                 let Some(mut touch) = self.touch.take() else {
                     return Ok(false);
                 };
@@ -323,6 +390,12 @@ impl<A: Application> Runtime<A> {
                 } else {
                     PointerPolicy::Normal
                 };
+                if nested_tap && !touch.suppress_activation {
+                    let hit = self.hit(x, y).and_then(|id| self.stable(id));
+                    if hit.is_some() && hit == self.pressed {
+                        self.focused = hit;
+                    }
+                }
                 let editor = touch.scroll.as_ref().and_then(|s| s.deferred_editor());
                 let place_caret = !touch.suppress_activation
                     && editor.is_some_and(|key| self.pressed.as_deref() == Some(key));
