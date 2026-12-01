@@ -1,0 +1,1022 @@
+{
+  "config_sha256": "f2bc14623c46726b2fad17f8f75da4420213790f36343f856cc540fd4db6e289",
+  "runs": {
+    "1": {
+      "compact-dark-rtl-200": {
+        "records": {
+          "activity-selected": {
+            "frame": "activity-selected.json",
+            "pixels": {
+              "height": 960,
+              "sampled_rgb_colors": 472,
+              "width": 320
+            },
+            "shot": {
+              "first_page": {
+                "name": "activity-selected-first.png",
+                "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115"
+              },
+              "format": "png",
+              "height": 960,
+              "name": "activity-selected.png",
+              "scale": 1.0,
+              "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "activity-selected.png",
+                  "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115"
+                },
+                "MCP": {
+                  "name": "activity-selected-mcp.png",
+                  "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115"
+                },
+                "Page.screenshot": {
+                  "name": "activity-selected-page.png",
+                  "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "focus": "tabs-demo-activity",
+              "panel": "tabs-demo-activity-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-activity",
+              "tab_bounds": {
+                "height": 124.0,
+                "width": 96.0,
+                "x": 16.0,
+                "y": 224.0
+              },
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "focused-unselected": {
+            "frame": "focused-unselected.json",
+            "pixels": {
+              "height": 960,
+              "sampled_rgb_colors": 465,
+              "width": 320
+            },
+            "shot": {
+              "first_page": {
+                "name": "focused-unselected-first.png",
+                "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603"
+              },
+              "format": "png",
+              "height": 960,
+              "name": "focused-unselected.png",
+              "scale": 1.0,
+              "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "focused-unselected.png",
+                  "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603"
+                },
+                "MCP": {
+                  "name": "focused-unselected-mcp.png",
+                  "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603"
+                },
+                "Page.screenshot": {
+                  "name": "focused-unselected-page.png",
+                  "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "focus": "tabs-demo-activity",
+              "panel": "tabs-demo-overview-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-overview",
+              "tab_bounds": {
+                "height": 124.0,
+                "width": 96.0,
+                "x": 16.0,
+                "y": 224.0
+              },
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "initial": {
+            "frame": "initial.json",
+            "pixels": {
+              "height": 960,
+              "sampled_rgb_colors": 472,
+              "width": 320
+            },
+            "shot": {
+              "first_page": {
+                "name": "initial-first.png",
+                "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4"
+              },
+              "format": "png",
+              "height": 960,
+              "name": "initial.png",
+              "scale": 1.0,
+              "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "initial.png",
+                  "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4"
+                },
+                "MCP": {
+                  "name": "initial-mcp.png",
+                  "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4"
+                },
+                "Page.screenshot": {
+                  "name": "initial-page.png",
+                  "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "focus": "tabs-demo-overview",
+              "panel": "tabs-demo-overview-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-overview",
+              "tab_bounds": {
+                "height": 124.0,
+                "width": 96.0,
+                "x": 208.0,
+                "y": 224.0
+              },
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "window_samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "wide-light": {
+        "records": {
+          "activity-selected": {
+            "frame": "activity-selected.json",
+            "pixels": {
+              "height": 800,
+              "sampled_rgb_colors": 313,
+              "width": 960
+            },
+            "shot": {
+              "first_page": {
+                "name": "activity-selected-first.png",
+                "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5"
+              },
+              "format": "png",
+              "height": 800,
+              "name": "activity-selected.png",
+              "scale": 1.0,
+              "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "activity-selected.png",
+                  "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5"
+                },
+                "MCP": {
+                  "name": "activity-selected-mcp.png",
+                  "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5"
+                },
+                "Page.screenshot": {
+                  "name": "activity-selected-page.png",
+                  "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5"
+                }
+              },
+              "width": 960
+            },
+            "state": {
+              "focus": "tabs-demo-activity",
+              "panel": "tabs-demo-activity-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-activity",
+              "tab_bounds": {
+                "height": 64.0,
+                "width": 240.0,
+                "x": 496.0,
+                "y": 128.0
+              },
+              "viewport": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "focused-unselected": {
+            "frame": "focused-unselected.json",
+            "pixels": {
+              "height": 800,
+              "sampled_rgb_colors": 299,
+              "width": 960
+            },
+            "shot": {
+              "first_page": {
+                "name": "focused-unselected-first.png",
+                "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd"
+              },
+              "format": "png",
+              "height": 800,
+              "name": "focused-unselected.png",
+              "scale": 1.0,
+              "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "focused-unselected.png",
+                  "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd"
+                },
+                "MCP": {
+                  "name": "focused-unselected-mcp.png",
+                  "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd"
+                },
+                "Page.screenshot": {
+                  "name": "focused-unselected-page.png",
+                  "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd"
+                }
+              },
+              "width": 960
+            },
+            "state": {
+              "focus": "tabs-demo-activity",
+              "panel": "tabs-demo-overview-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-overview",
+              "tab_bounds": {
+                "height": 64.0,
+                "width": 240.0,
+                "x": 496.0,
+                "y": 128.0
+              },
+              "viewport": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "initial": {
+            "frame": "initial.json",
+            "pixels": {
+              "height": 800,
+              "sampled_rgb_colors": 306,
+              "width": 960
+            },
+            "shot": {
+              "first_page": {
+                "name": "initial-first.png",
+                "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325"
+              },
+              "format": "png",
+              "height": 800,
+              "name": "initial.png",
+              "scale": 1.0,
+              "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "initial.png",
+                  "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325"
+                },
+                "MCP": {
+                  "name": "initial-mcp.png",
+                  "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325"
+                },
+                "Page.screenshot": {
+                  "name": "initial-page.png",
+                  "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325"
+                }
+              },
+              "width": 960
+            },
+            "state": {
+              "focus": "tabs-demo-overview",
+              "panel": "tabs-demo-overview-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-overview",
+              "tab_bounds": {
+                "height": 64.0,
+                "width": 240.0,
+                "x": 16.0,
+                "y": 128.0
+              },
+              "viewport": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "window_samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "2": {
+      "compact-dark-rtl-200": {
+        "records": {
+          "activity-selected": {
+            "frame": "activity-selected.json",
+            "pixels": {
+              "height": 960,
+              "sampled_rgb_colors": 472,
+              "width": 320
+            },
+            "shot": {
+              "first_page": {
+                "name": "activity-selected-first.png",
+                "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115"
+              },
+              "format": "png",
+              "height": 960,
+              "name": "activity-selected.png",
+              "scale": 1.0,
+              "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "activity-selected.png",
+                  "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115"
+                },
+                "MCP": {
+                  "name": "activity-selected-mcp.png",
+                  "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115"
+                },
+                "Page.screenshot": {
+                  "name": "activity-selected-page.png",
+                  "sha256": "09fa3bda0e552d60a490778bc456ebfa960590967a0a1e7edb83b5986f29b115"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "focus": "tabs-demo-activity",
+              "panel": "tabs-demo-activity-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-activity",
+              "tab_bounds": {
+                "height": 124.0,
+                "width": 96.0,
+                "x": 16.0,
+                "y": 224.0
+              },
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "focused-unselected": {
+            "frame": "focused-unselected.json",
+            "pixels": {
+              "height": 960,
+              "sampled_rgb_colors": 465,
+              "width": 320
+            },
+            "shot": {
+              "first_page": {
+                "name": "focused-unselected-first.png",
+                "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603"
+              },
+              "format": "png",
+              "height": 960,
+              "name": "focused-unselected.png",
+              "scale": 1.0,
+              "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "focused-unselected.png",
+                  "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603"
+                },
+                "MCP": {
+                  "name": "focused-unselected-mcp.png",
+                  "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603"
+                },
+                "Page.screenshot": {
+                  "name": "focused-unselected-page.png",
+                  "sha256": "f470be192393bae14e74442acc165e23c018a4e41b1f7c7f30ed027b93864603"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "focus": "tabs-demo-activity",
+              "panel": "tabs-demo-overview-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-overview",
+              "tab_bounds": {
+                "height": 124.0,
+                "width": 96.0,
+                "x": 16.0,
+                "y": 224.0
+              },
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "initial": {
+            "frame": "initial.json",
+            "pixels": {
+              "height": 960,
+              "sampled_rgb_colors": 472,
+              "width": 320
+            },
+            "shot": {
+              "first_page": {
+                "name": "initial-first.png",
+                "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4"
+              },
+              "format": "png",
+              "height": 960,
+              "name": "initial.png",
+              "scale": 1.0,
+              "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "initial.png",
+                  "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4"
+                },
+                "MCP": {
+                  "name": "initial-mcp.png",
+                  "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4"
+                },
+                "Page.screenshot": {
+                  "name": "initial-page.png",
+                  "sha256": "14e30580d058ab746a731ed6ba568a92d50e996869ecc0fd8bf08414855e28c4"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "focus": "tabs-demo-overview",
+              "panel": "tabs-demo-overview-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-overview",
+              "tab_bounds": {
+                "height": 124.0,
+                "width": 96.0,
+                "x": 208.0,
+                "y": 224.0
+              },
+              "viewport": {
+                "height": 960.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "window_samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "wide-light": {
+        "records": {
+          "activity-selected": {
+            "frame": "activity-selected.json",
+            "pixels": {
+              "height": 800,
+              "sampled_rgb_colors": 313,
+              "width": 960
+            },
+            "shot": {
+              "first_page": {
+                "name": "activity-selected-first.png",
+                "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5"
+              },
+              "format": "png",
+              "height": 800,
+              "name": "activity-selected.png",
+              "scale": 1.0,
+              "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "activity-selected.png",
+                  "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5"
+                },
+                "MCP": {
+                  "name": "activity-selected-mcp.png",
+                  "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5"
+                },
+                "Page.screenshot": {
+                  "name": "activity-selected-page.png",
+                  "sha256": "1044cef66c625cfd37c4b0107f945181180638a265f0e7f525f8a64de53d52c5"
+                }
+              },
+              "width": 960
+            },
+            "state": {
+              "focus": "tabs-demo-activity",
+              "panel": "tabs-demo-activity-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-activity",
+              "tab_bounds": {
+                "height": 64.0,
+                "width": 240.0,
+                "x": 496.0,
+                "y": 128.0
+              },
+              "viewport": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "focused-unselected": {
+            "frame": "focused-unselected.json",
+            "pixels": {
+              "height": 800,
+              "sampled_rgb_colors": 299,
+              "width": 960
+            },
+            "shot": {
+              "first_page": {
+                "name": "focused-unselected-first.png",
+                "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd"
+              },
+              "format": "png",
+              "height": 800,
+              "name": "focused-unselected.png",
+              "scale": 1.0,
+              "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "focused-unselected.png",
+                  "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd"
+                },
+                "MCP": {
+                  "name": "focused-unselected-mcp.png",
+                  "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd"
+                },
+                "Page.screenshot": {
+                  "name": "focused-unselected-page.png",
+                  "sha256": "9dd61ea8e80c18df83b4f26ea7428071a60706f90454b5aac818b5d7dd5e01cd"
+                }
+              },
+              "width": 960
+            },
+            "state": {
+              "focus": "tabs-demo-activity",
+              "panel": "tabs-demo-overview-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-overview",
+              "tab_bounds": {
+                "height": 64.0,
+                "width": 240.0,
+                "x": 496.0,
+                "y": 128.0
+              },
+              "viewport": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "initial": {
+            "frame": "initial.json",
+            "pixels": {
+              "height": 800,
+              "sampled_rgb_colors": 306,
+              "width": 960
+            },
+            "shot": {
+              "first_page": {
+                "name": "initial-first.png",
+                "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325"
+              },
+              "format": "png",
+              "height": 800,
+              "name": "initial.png",
+              "scale": 1.0,
+              "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "initial.png",
+                  "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325"
+                },
+                "MCP": {
+                  "name": "initial-mcp.png",
+                  "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325"
+                },
+                "Page.screenshot": {
+                  "name": "initial-page.png",
+                  "sha256": "be61eaa49817d2e1216bc3c6353fa9273be2d7292fea109e56d3ba15d0f8b325"
+                }
+              },
+              "width": 960
+            },
+            "state": {
+              "focus": "tabs-demo-overview",
+              "panel": "tabs-demo-overview-panel",
+              "primary_name": "工作區頁籤",
+              "secondary_name": "訊息頁籤",
+              "selected": "tabs-demo-overview",
+              "tab_bounds": {
+                "height": 64.0,
+                "width": 240.0,
+                "x": 16.0,
+                "y": 128.0
+              },
+              "viewport": {
+                "height": 800.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "window_samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "source_commit": "2bfaef4e8bbd7020f3efc4060ae8e7f38fe9425f"
+}

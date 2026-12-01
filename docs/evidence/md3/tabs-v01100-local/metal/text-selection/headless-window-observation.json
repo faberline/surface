@@ -1,0 +1,37 @@
+{
+  "method": "CoreGraphics on-screen owner PIDs filtered to the verified private process family",
+  "stock_exit": 0,
+  "visible_owned_windows": [],
+  "remaining_observed_processes": [],
+  "observations": {
+    "chrome": {
+      "samples": 0,
+      "pids": []
+    },
+    "native_gallery": {
+      "samples": 0,
+      "pids": [],
+      "detached_samples": 0
+    }
+  },
+  "launch_observations": {
+    "chrome-primary": {
+      "samples": 0,
+      "pids": [],
+      "detached_samples": 0
+    },
+    "chrome-bridge": {
+      "samples": 0,
+      "pids": [],
+      "detached_samples": 0
+    },
+    "native": {
+      "samples": 0,
+      "pids": [],
+      "detached_samples": 0
+    }
+  },
+  "guard_events": [],
+  "interval_seconds": 0.05,
+  "problems": []
+}

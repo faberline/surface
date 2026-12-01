@@ -1,0 +1,17 @@
+{
+  "scope_order": [
+    "clipped tabs and keyboard focus (M417/M418)",
+    "divider (M421)",
+    "increased contrast (M422)",
+    "tracked labels (M441/M442)"
+  ],
+  "readbacks": {
+    "tab-label-fitting-verified.json": "5f88f3a2bd40d330b2b6ba9fbe31587ef8f34c06aad1dfbf85caf07e7ae70ee1",
+    "snackbar-and-tab-divider-verified.json": "352df3ba58fa6f6c92f7b03a9cc8b700bc23993ab045402c3bba69cb6f5233ca",
+    "tabs-increased-contrast-verified.json": "59f0f7480aed8cb4530acf278e27e3eb7e3eb77a9e76209f652a2ec6541d7937",
+    "tabs-label-tracking-verified.json": "4d30779673dbd8ce7011844456f769fe675d9ef4d864eab258b2b784d0325da7",
+    "clipped-tabs-and-ripples-verified.json": "b50866acb6a5aaf76df2ae447f56f21ba850d9cbe197dedcc38685ebd3974865",
+    "typography-medium-verified.json": "ee159fcc14ebf65e047ec59e380411840b13e91f09b65a270671e6fd990d8ffe"
+  },
+  "private_readback_payloads_included": false
+}

@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "samples": 95,
+  "pixel_contrast": [
+    {
+      "profile": "wide-light",
+      "text_rgb": [
+        49,
+        34,
+        89
+      ],
+      "background_rgb": [
+        253,
+        247,
+        255
+      ],
+      "text_pixels": 17,
+      "background_pixels": 1349,
+      "contrast_ratio": 13.251
+    },
+    {
+      "profile": "compact-dark-rtl",
+      "text_rgb": [
+        245,
+        237,
+        255
+      ],
+      "background_rgb": [
+        20,
+        18,
+        24
+      ],
+      "text_pixels": 403,
+      "background_pixels": 2118,
+      "contrast_ratio": 16.327
+    }
+  ],
+  "manifest_sha256": "3580e015d77e3da9ee65b66588d8c46739b8fa0f575d055e2c2f3230a6a98e72"
+}

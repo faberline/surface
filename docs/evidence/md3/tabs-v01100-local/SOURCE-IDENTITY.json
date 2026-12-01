@@ -1,0 +1,28 @@
+{
+  "commit": "2bfaef4e8bbd7020f3efc4060ae8e7f38fe9425f",
+  "tree": "d614479e8fdbda87155d45cbaa5befad95777da6",
+  "source_manifest_sha256": "031cf87d0533fbc2868653385a87df9a3da803eb2b4585e2cfbb05911df24907",
+  "source_files": 785,
+  "native_build_log_sha256": "2c4b7b31b693948dfdbd7cf1a854e5ae844ef0c382ddb7af8343552431497a8f",
+  "browser_steps": 423,
+  "browser_checks": 35975,
+  "browser_chrome": "Chrome/158.0.8127.37",
+  "gpu_suites": {
+    "offscreen_integration": 17,
+    "offscreen_raster_cache": 2,
+    "offscreen_text_selection": 2,
+    "manual_clipboard": "did not run"
+  },
+  "ci_push_merge_release": "not claimed",
+  "metal_offscreen_tests": {
+    "renderer_integration": 17,
+    "cache": 2,
+    "status": "passed",
+    "visible_windows": 0,
+    "owned_survivors": 0,
+    "other_ignored_gpu_tests": "not claimed"
+  },
+  "workspace_rust_tests": 1697,
+  "workspace_wasm_checks": 3,
+  "native_runtime_fixture_samples": 95
+}

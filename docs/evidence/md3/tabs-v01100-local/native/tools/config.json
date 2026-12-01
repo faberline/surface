@@ -1,0 +1,16 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-recovery/tabs-v01100-prebuild/build/native/SHA256SUMS",
+  "binary_manifest_sha256": "9b4e7df6f69ea2f463c99624464a3ca01859345985df94a30a22d8536e6c1531",
+  "build": "/private/tmp/surface-md3-recovery/tabs-v01100-prebuild/build",
+  "build_complete_sha256": "b02ad01c5bc65daaa5bc3ec3d1c6251692ea768bcbc621df0193b839078933df",
+  "devtools_binary_sha256": "8fb0bcb74a74d29cb7ba9fb053b8650af82d0b51ea0117c2731d9c40a03243d1",
+  "gallery_binary_sha256": "86bb22ff5e45d69b79f0726ce339fc0e7ae3037404236b94b20a2da40e368411",
+  "pins_sha256": "ad767ca17264edf6da41822b245c14fa2a0b4591c832b529f39ab296a8bd4ab2",
+  "source": "/private/tmp/surface-md3-recovery/tabs-v01100-candidate-prepare",
+  "source_commit": "2bfaef4e8bbd7020f3efc4060ae8e7f38fe9425f",
+  "source_files": 785,
+  "source_manifest_sha256": "031cf87d0533fbc2868653385a87df9a3da803eb2b4585e2cfbb05911df24907",
+  "source_parent": "cf0c9a4c1dbbf29bda0ab4683a705f55bec99935",
+  "source_tree": "d614479e8fdbda87155d45cbaa5befad95777da6",
+  "stock_manifest_sha256": "2dc26176f2d091f0c606f8b3d1db1bc53ddf459e7bc7e4c4de52a06a7c2eac2e"
+}

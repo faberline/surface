@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "labels": {
+    "wide_picture": {
+      "baseline": {
+        "label": "tabs-demo-overview",
+        "rect": [
+          60.0,
+          224.0,
+          56.0,
+          40.0
+        ],
+        "ink_pixels": 2046,
+        "ink_span_px": 106,
+        "color": [
+          101,
+          85,
+          143
+        ],
+        "png_sha256": "c686e6c4a2bb171455fb1e0f8934de1148c64cb466a2ce0801ba754025499148"
+      },
+      "tracked": {
+        "label": "tabs-demo-overview",
+        "rect": [
+          60.0,
+          224.0,
+          57.0,
+          40.0
+        ],
+        "ink_pixels": 2079,
+        "ink_span_px": 107,
+        "color": [
+          101,
+          85,
+          143
+        ],
+        "png_sha256": "acc8fa5f16f7f7ff62063d65fbbcb58f7767e91bf3f7d81320622e52d4f203b3"
+      }
+    },
+    "compact_picture": {
+      "baseline": {
+        "label": "tabs-demo-history",
+        "rect": [
+          24.0,
+          260.0,
+          168.0,
+          40.0
+        ],
+        "ink_pixels": 6028,
+        "ink_span_px": 330,
+        "color": [
+          207,
+          189,
+          254
+        ],
+        "png_sha256": "a5058c9bd40ebb564c70da5f9a98fcb53f45acfd10b349e194882e2c9036bdd5"
+      },
+      "tracked": {
+        "label": "tabs-demo-history",
+        "rect": [
+          24.0,
+          260.0,
+          169.0,
+          40.0
+        ],
+        "ink_pixels": 6021,
+        "ink_span_px": 332,
+        "color": [
+          207,
+          189,
+          254
+        ],
+        "png_sha256": "2d8408573690f97b62e0ab5b6eaf566a1cb7750cae37e907624486cda44bc104"
+      }
+    }
+  }
+}
