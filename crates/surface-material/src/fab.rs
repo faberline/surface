@@ -1,7 +1,7 @@
 //! Material 3 Expressive square floating action buttons.
 
 use surface::{Align, Color, Corners, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{CursorStyle, View};
+use surface_app::{CursorStyle, DisplayContrast, SystemContrastColors, View};
 
 use crate::{shape, Elevation, ExpressiveFabMotion, Theme, VectorIcon};
 
@@ -10,8 +10,8 @@ pub use crate::extended_fab::{
     ExtendedFabElevation as ExpressiveFabElevation,
 };
 
-const FOCUS_GAP: f32 = 2.;
-const FOCUS_WIDTH: f32 = 3.;
+pub(crate) const FOCUS_GAP: f32 = 2.;
+pub(crate) const FOCUS_WIDTH: f32 = 3.;
 const HOVER_OPACITY: f32 = 0.08;
 const PRESS_OPACITY: f32 = 0.10;
 const FOCUS_OPACITY: f32 = 0.10;
@@ -70,8 +70,23 @@ impl Theme {
         content: ExpressiveFabContent<M>,
         motion: &ExpressiveFabMotion,
     ) -> View<M> {
+        self.expressive_fab_with_display_contrast(options, content, motion, DisplayContrast::Normal)
+    }
+
+    /// Build the action using the host display contrast preference.
+    pub fn expressive_fab_with_display_contrast<M>(
+        &self,
+        options: ExpressiveFabOptions<'_>,
+        content: ExpressiveFabContent<M>,
+        motion: &ExpressiveFabMotion,
+        contrast: DisplayContrast,
+    ) -> View<M> {
         let pose = FabPose::from(options.size);
-        let face = fab_face(self, options, pose, &content.icon, motion, None);
+        let forced = match contrast {
+            DisplayContrast::Forced(colors) => Some(colors),
+            _ => None,
+        };
+        let face = fab_face_for_contrast(self, options, pose, &content.icon, motion, None, forced);
         fab_action(
             options,
             pose.side,
@@ -165,6 +180,18 @@ pub(super) fn fab_face<M>(
     motion: &ExpressiveFabMotion,
     colors: Option<(Color, Color)>,
 ) -> View<M> {
+    fab_face_for_contrast(theme, options, pose, icon, motion, colors, None)
+}
+
+fn fab_face_for_contrast<M>(
+    theme: &Theme,
+    options: ExpressiveFabOptions<'_>,
+    pose: FabPose,
+    icon: &VectorIcon,
+    motion: &ExpressiveFabMotion,
+    colors: Option<(Color, Color)>,
+    forced: Option<SystemContrastColors>,
+) -> View<M> {
     let mode = motion.interaction();
     let opacity = motion.visibility_opacity();
     let pose = pose.scaled(motion.visibility_scale());
@@ -178,19 +205,40 @@ pub(super) fn fab_face<M>(
         (false, ExpressiveFabElevation::Lowered, true) => Elevation::Level2,
         (false, ExpressiveFabElevation::Lowered, false) => Elevation::Level1,
     };
-    let (fill, ink) = colors.unwrap_or_else(|| fab_colors(theme, options));
+    let (fill, ink) = forced
+        .map(|c| {
+            (
+                c.button.background,
+                if options.disabled {
+                    c.disabled_text
+                        .unwrap_or_else(|| disabled_ink(c.button.foreground))
+                } else {
+                    c.button.foreground
+                },
+            )
+        })
+        .or(colors)
+        .unwrap_or_else(|| fab_colors(theme, options));
     let corners = Corners::all(pose.radius);
     let shadows = theme.elevation(level).map(|mut shadow| {
-        shadow.color = tint(shadow.color, opacity);
+        shadow.color = if forced.is_some() {
+            Color::TRANSPARENT
+        } else {
+            tint(shadow.color, opacity)
+        };
         shadow
     });
+    let mut face_style = square(pose.side)
+        .corners(corners)
+        .background(tint(fill, opacity));
+    if let Some(c) = forced {
+        if needs_edge(c) {
+            face_style = face_style.border(2., tint(edge_ink(c), opacity));
+        }
+    }
     let background = Node::new(Role::Group, "")
         .id(format!("{}-face", options.id))
-        .styled(
-            square(pose.side)
-                .corners(corners)
-                .background(tint(fill, opacity)),
-        )
+        .styled(face_style)
         .box_shadows(shadows);
     let face_rect = Rect::new(0., 0., pose.side, pose.side);
     let ripple_state = motion.ripple().filter(|_| active);
@@ -246,7 +294,13 @@ pub(super) fn fab_face<M>(
                 .styled(
                     placed(Rect::new(-outset, -outset, side, side))
                         .corners(Corners::all(pose.radius + outset))
-                        .border(FOCUS_WIDTH, tint(theme.colors.secondary, opacity)),
+                        .border(
+                            FOCUS_WIDTH,
+                            tint(
+                                forced.map_or(theme.colors.secondary, |c| c.canvas.foreground),
+                                opacity,
+                            ),
+                        ),
                 ),
         )
     });
@@ -289,4 +343,74 @@ fn placed(rect: Rect) -> Style {
 
 fn tint(Color(r, g, b, a): Color, opacity: f32) -> Color {
     Color(r, g, b, (f32::from(a) * opacity).round() as u8)
+}
+
+fn luminance(Color(r, g, b, _): Color) -> f64 {
+    fn channel(c: u8) -> f64 {
+        let c = f64::from(c) / 255.;
+        if c <= 0.04045 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    }
+    0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+}
+fn contrast(a: Color, b: Color) -> f64 {
+    let a = luminance(a);
+    let b = luminance(b);
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+pub(crate) fn disabled_ink(ink: Color) -> Color {
+    tint(ink, 0.38)
+}
+
+pub(crate) fn edge_ink(colors: SystemContrastColors) -> Color {
+    if colors.button.foreground.3 == 255
+        && contrast(colors.button.foreground, colors.canvas.background) >= 3.
+    {
+        colors.button.foreground
+    } else {
+        colors.canvas.foreground
+    }
+}
+
+pub(crate) fn needs_edge(colors: SystemContrastColors) -> bool {
+    colors.button.background.3 != 255
+        || colors.canvas.background.3 != 255
+        || contrast(colors.button.background, colors.canvas.background) < 3.
+}
+
+#[cfg(test)]
+mod contrast_tests {
+    use super::*;
+    use surface_app::SystemColorPair;
+
+    fn palette(canvas: Color, button: Color) -> SystemContrastColors {
+        let pair = |background| SystemColorPair {
+            background,
+            foreground: Color(255, 255, 255, 255),
+        };
+        SystemContrastColors::new(pair(canvas), pair(button), pair(canvas))
+    }
+
+    #[test]
+    fn edge_prefers_button_text_and_falls_back_to_canvas_text() {
+        let mut colors = palette(Color(0, 0, 0, 255), Color(0, 0, 0, 255));
+        colors.button.foreground = Color(200, 200, 200, 255);
+        assert_eq!(edge_ink(colors), colors.button.foreground);
+        colors.button.foreground = Color(20, 20, 20, 255);
+        assert_eq!(edge_ink(colors), colors.canvas.foreground);
+        assert_eq!(disabled_ink(Color(200, 200, 200, 255)).3, 97);
+    }
+
+    #[test]
+    fn edge_is_needed_for_equal_or_low_contrast_faces() {
+        let black = Color(0, 0, 0, 255);
+        assert!(needs_edge(palette(black, black)));
+        assert!(needs_edge(palette(black, Color(40, 40, 40, 255))));
+        assert!(!needs_edge(palette(black, Color(255, 255, 255, 255))));
+        assert!(needs_edge(palette(black, Color(255, 255, 255, 100))));
+    }
 }

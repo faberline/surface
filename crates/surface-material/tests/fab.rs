@@ -1,4 +1,4 @@
-use surface::{Color, MicroDom, Role, TextMeasurer};
+use surface::{Color, Corners, DisplayList, MicroDom, PaintOp, Rect, Role, TextMeasurer};
 use surface_app::{Application, Event, Runtime, View};
 use surface_material::{shape, FabColor, FabSize, Theme};
 
@@ -183,4 +183,94 @@ fn exposes_a_button_role_and_the_label_as_its_name() {
     let node = r.dom().get(id).unwrap();
     assert_eq!(node.role(), Role::Button);
     assert_eq!(node.name(), "Add");
+}
+
+#[test]
+fn legacy_focus_outline_is_exterior_for_all_three_sizes() {
+    for (size, visual_side, touch_side, corner) in [
+        (FabSize::Small, 40., 48., shape::MEDIUM),
+        (FabSize::Regular, 56., 56., shape::LARGE),
+        (FabSize::Large, 96., 96., shape::EXTRA_LARGE),
+    ] {
+        let (_, mut runtime) = render(false, size, FabColor::Primary, false);
+        runtime
+            .dispatch(Event::FocusNext { reverse: false })
+            .unwrap();
+        assert_eq!(runtime.focused(), Some("fab"), "{size:?}");
+
+        let (button, face) = outer_and_child(&runtime);
+        let computed = runtime.computed().unwrap();
+        let button_bounds = computed.nodes[button.index()].bounds;
+        let face_bounds = computed.nodes[face.index()].bounds;
+        let dom = runtime.dom();
+        assert_eq!(button_bounds.width, touch_side, "{size:?} hit target");
+        assert_eq!(button_bounds.height, touch_side, "{size:?} hit target");
+        assert_eq!(face_bounds.width, visual_side, "{size:?} face");
+        assert_eq!(face_bounds.height, visual_side, "{size:?} face");
+        let ring_id = dom
+            .children(button)
+            .find(|id| dom.get(*id).unwrap().outlines_parent_focus())
+            .expect("decorative focus sibling");
+        let ring = dom.get(ring_id).unwrap();
+        assert!(!ring.is_focusable(), "{size:?} ring stays decorative");
+        let outset = 5.;
+        let ring_bounds = computed.nodes[ring_id.index()].bounds;
+        assert_eq!(
+            ring_bounds,
+            Rect::new(
+                face_bounds.x - outset,
+                face_bounds.y - outset,
+                visual_side + 2. * outset,
+                visual_side + 2. * outset,
+            ),
+            "{size:?} outline leaves a 2 dp gap around the face"
+        );
+        assert_eq!(
+            ring.style().corners,
+            Some(Corners::all(corner.top_left + outset))
+        );
+
+        let paint = DisplayList::compile(dom, computed, Some(button));
+        let primary = Theme::light().primary;
+        let exterior_strokes = paint
+            .ops
+            .iter()
+            .filter(|op| match op {
+                PaintOp::Stroke {
+                    rect,
+                    radius,
+                    width,
+                    color,
+                    ..
+                } => {
+                    *rect == ring_bounds
+                        && *radius == corner.top_left + outset
+                        && *width == 3.
+                        && *color == primary
+                }
+                PaintOp::ShapeStroke {
+                    rect,
+                    corners,
+                    width,
+                    color,
+                    ..
+                } => {
+                    *rect == ring_bounds
+                        && *corners == Corners::all(corner.top_left + outset)
+                        && *width == 3.
+                        && *color == primary
+                }
+                _ => false,
+            })
+            .count();
+        assert_eq!(exterior_strokes, 1, "{size:?} exterior primary stroke");
+        assert!(
+            !paint.ops.iter().any(|op| matches!(
+                op,
+                PaintOp::Stroke { rect, color, .. } | PaintOp::ShapeStroke { rect, color, .. }
+                    if *rect == button_bounds && *color == primary
+            )),
+            "{size:?} parent has no hidden inside focus stroke"
+        );
+    }
 }
