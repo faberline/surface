@@ -1,5 +1,5 @@
 {
-  "status": "FOCUSED PASS; full acceptance requires baseline",
+  "status": "PASS with stated limits",
   "browser": "Chrome/158.0.8127.37",
   "baseline": {
     "status": "PASS",
@@ -155,7 +155,7 @@
     "material-baseline-fab-compact-dark-rtl-focus.png": "e84dd5977849eedfb886ee479869bf85e1028483262cb1465d2f7e3fb120b44d",
     "material-baseline-fab-compact-dark-rtl-disabled.png": "e84dd5977849eedfb886ee479869bf85e1028483262cb1465d2f7e3fb120b44d"
   },
-  "reader_sha256": "c879c24d733817e7acd5b5070f93244c21f4acde40680f097324526776436617",
+  "reader_sha256": "93ee615451aeb7921ed3907878893ca838808f8d705dceb3bf5632e668e9e310",
   "limits": [
     "The report does not record RTL or text scale; these profile inputs require the browser run log or separate evidence.",
     "Focus, actions, and media states are browser-reported observations, not independently replayed by this reader.",

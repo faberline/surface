@@ -105,7 +105,7 @@
   "report_and_baseline_sha256": {
     "browser-material-fab-contrast.json": "f744131d23fb34feb19f0d8384f52894790b315a2411069f0b244ba6c8101417"
   },
-  "reader_sha256": "c879c24d733817e7acd5b5070f93244c21f4acde40680f097324526776436617",
+  "reader_sha256": "93ee615451aeb7921ed3907878893ca838808f8d705dceb3bf5632e668e9e310",
   "limits": [
     "The report does not record RTL or text scale; these profile inputs require the browser run log or separate evidence.",
     "Focus, actions, and media states are browser-reported observations, not independently replayed by this reader.",

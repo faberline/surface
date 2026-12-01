@@ -114,11 +114,11 @@ def verify(directory, focused=False):
         suffix = 'compact' if key == 'compact' else 'wide'
         rest = open_png(directory / f'material-fab-contrast-{suffix}-rest.png', viewport)
         need(item['screenshot'] == f'material-fab-contrast-{suffix}.png', f'{key}: screenshot name')
-        focused = open_png(directory / item['screenshot'], viewport)
+        focused_png = open_png(directory / item['screenshot'], viewport)
         crop = rest.crop(tuple(round(v * 2) for v in (canvas[0]+b[0], canvas[1]+b[1], canvas[0]+b[0]+b[2], canvas[1]+b[1]+b[3])))
         counts = Counter(crop.getdata())
         need(counts[tuple(face)] > 100 and counts[tuple(ink)] > 10, f'{key}: forced face or icon')
-        ring = sample(focused, canvas, pts[2])
+        ring = sample(focused_png, canvas, pts[2])
         need(ring == canvas_ink == item['ring'] == item['legacy_ring'], f'{key}: focus ring')
         legacy_path = directory / f'fab-legacy-forced-{variant}.png'
         legacy = open_png(legacy_path, viewport)
