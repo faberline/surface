@@ -17,6 +17,8 @@ const INDICATORS: [(&str, &str); 4] = [
     ("progress-circular-wavy", "波形圓形進度"),
 ];
 
+pub(super) const CUSTOM_COLOR_STEPS: [&str; 2] = ["M425", "M426"];
+
 type Rgb = [u8; 3];
 
 async fn ready(tab: &Tab, condition: &str) -> Result<()> {
@@ -764,4 +766,780 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             .await;
     }
     result
+}
+
+const CUSTOM: &str = "progress-linear-custom";
+const CUSTOM_NAME: &str = "自訂色線形進度";
+const CUSTOM_ACTIVE: Rgb = [0, 96, 80];
+const CUSTOM_TRACK: Rgb = [178, 223, 219];
+
+async fn custom_semantics(tab: &Tab, value: Option<f64>) -> Result<Value> {
+    let expected = serde_json::to_string(&value)?;
+    tab.wait_for(&format!(
+        "(() => {{ const n=document.querySelector(\"#surface-accessibility [data-surface-id='progress-linear-custom']\");
+          const v=n?.getAttribute('aria-valuenow'); return n?.getAttribute('role') === 'progressbar' &&
+          ({expected} === null ? v === null : v !== null && Number(v) === {expected}); }})()"
+    )).await?;
+    let projected = tab.eval("(() => { const nodes=document.querySelectorAll(\"#surface-accessibility [data-surface-id='progress-linear-custom']\"); const n=nodes[0]; return {count:nodes.length,label:n.getAttribute('aria-label'),now:n.getAttribute('aria-valuenow'),min:n.getAttribute('aria-valuemin'),max:n.getAttribute('aria-valuemax'),tab:n.getAttribute('tabindex'),action:n.getAttribute('data-surface-action'),controls:n.querySelectorAll('[tabindex], [data-surface-action]').length}; })()").await?;
+    let tree = tab.cdp("Accessibility.getFullAXTree", json!({})).await?;
+    let ax: Vec<_> = tree["nodes"]
+        .as_array()
+        .context("Chrome AX nodes")?
+        .iter()
+        .filter(|n| {
+            n["ignored"] == false
+                && n["role"]["value"] == "progressbar"
+                && n["name"]["value"] == CUSTOM_NAME
+        })
+        .collect();
+    check_eq!(ax.len(), 1, "one custom named Chrome progressbar");
+    let dom = tab.eval_json("window.gallery.export_dom()").await?;
+    let node = find_node(&dom, CUSTOM)?;
+    let range = &node["range"];
+    check!(
+        node["role"] == "Progress"
+            && node["name"] == CUSTOM_NAME
+            && node["tab_index"].is_null()
+            && projected["count"] == 1
+            && projected["label"] == CUSTOM_NAME
+            && projected["tab"].is_null()
+            && projected["action"].is_null()
+            && projected["controls"] == 0
+            && ax_property(ax[0], "focusable") != Some(&json!(true)),
+        "custom role and read-only name"
+    );
+    check_eq!(
+        ax[0]["value"]["value"].as_f64(),
+        value,
+        "custom Chrome value"
+    );
+    if let Some(v) = value {
+        check!(
+            range["min"].as_f64() == Some(0.)
+                && range["max"].as_f64() == Some(1.)
+                && range["value"].as_f64() == Some(v)
+                && projected["min"] == "0"
+                && projected["max"] == "1"
+                && ax_property(ax[0], "valuemin").and_then(Value::as_f64) == Some(0.)
+                && ax_property(ax[0], "valuemax").and_then(Value::as_f64) == Some(1.),
+            "custom range differs"
+        );
+    } else {
+        check!(
+            range.is_null()
+                && projected["now"].is_null()
+                && projected["min"].is_null()
+                && projected["max"].is_null()
+                && ax[0]["value"].is_null(),
+            "unknown custom range persists"
+        );
+    }
+    Ok(
+        json!({"id":CUSTOM,"name":node["name"],"dom_role":node["role"],"dom_tab_index":node["tab_index"],
+            "authored_range":range,"chrome_role":ax[0]["role"]["value"],"chrome_name":ax[0]["name"]["value"],
+            "chrome_value":ax[0]["value"]["value"],"chrome_min":ax_property(ax[0], "valuemin"),
+            "chrome_max":ax_property(ax[0], "valuemax"),"chrome_focusable":ax_property(ax[0], "focusable"),"projected":projected}),
+    )
+}
+
+async fn reveal_progress_group(tab: &Tab, ids: &[&str], height: u32) -> Result<()> {
+    let mut top = f64::INFINITY;
+    let mut bottom = f64::NEG_INFINITY;
+    let mut canvas = None;
+    for id in ids {
+        let measured = point(tab, id).await?;
+        top = top.min(measured.b[1]);
+        bottom = bottom.max(measured.b[1] + measured.b[3]);
+        canvas.get_or_insert(measured.canvas);
+    }
+    let canvas = canvas.context("progress reveal group is not empty")?;
+    check!(
+        (canvas[3] - f64::from(height)).abs() <= 0.75,
+        "progress reveal keeps the selected viewport height"
+    );
+    check!(
+        bottom - top <= f64::from(height),
+        "progress reveal group fits the viewport"
+    );
+    let delta = (top + bottom) / 2. - canvas[3] / 2.;
+    if delta.abs() > 0.5 {
+        tab.mouse_move(canvas[0] + 6., canvas[1] + 150.).await?;
+        let dpr = tab
+            .eval("devicePixelRatio")
+            .await?
+            .as_f64()
+            .context("DPR")?;
+        tab.wheel(0., delta * dpr).await?;
+    }
+    tab.settle().await?;
+    for id in ids {
+        visible_box(tab, id).await?;
+    }
+    Ok(())
+}
+
+async fn reveal_custom(tab: &Tab, height: u32) -> Result<Value> {
+    reveal_progress_group(tab, &[CUSTOM], height).await?;
+    tab.settle().await?;
+    let snapshot = tab.eval_json("window.gallery.export_dom()").await?;
+    let nodes = snapshot["dom"]["nodes"]
+        .as_array()
+        .context("exported DOM")?;
+    let i = nodes
+        .iter()
+        .position(|n| n["stable_id"] == CUSTOM)
+        .context("custom layout index")?;
+    Ok(snapshot["layout"]["nodes"][i].clone())
+}
+
+fn custom_pixels(png: &Png, area: Rect) -> Result<Value> {
+    let left = (area.x * png.scale).ceil() as usize;
+    let top = (area.y * png.scale).ceil() as usize;
+    let right = ((area.x + area.width) * png.scale).floor() as usize;
+    let bottom = ((area.y + area.height) * png.scale).floor() as usize;
+    check!(
+        left < right
+            && top < bottom
+            && right <= png.info.width as usize
+            && bottom <= png.info.height as usize,
+        "custom PNG bounds"
+    );
+    let mut counts = [0usize; 2];
+    let mut samples = [None, None];
+    for y in top..bottom {
+        for x in left..right {
+            let rgb = png.pixel(x, y)?;
+            for (index, expected) in [CUSTOM_ACTIVE, CUSTOM_TRACK].into_iter().enumerate() {
+                if distance(rgb, expected) <= 12 {
+                    counts[index] += 1;
+                    samples[index].get_or_insert(json!({"pixel":[x,y],"rgb":rgb}));
+                }
+            }
+        }
+    }
+    check!(
+        counts[0] > 20 && counts[1] > 20,
+        "both custom colors paint: {counts:?}"
+    );
+    Ok(
+        json!({"bounds_px":[left,top,right,bottom],"tolerance_rgb_distance":12,
+        "active":{"rgb":CUSTOM_ACTIVE,"count":counts[0],"sample":samples[0]},
+        "track":{"rgb":CUSTOM_TRACK,"count":counts[1],"sample":samples[1]}}),
+    )
+}
+
+async fn custom_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool) -> Result<Value> {
+    let tab = chrome.page(960, 844, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    tab.cdp("Accessibility.enable", json!({})).await?;
+    click(&tab, "section-1").await?;
+    click(&tab, "progress-demo-show").await?;
+    media(&tab, "no-preference").await?;
+    ready(&tab, "p.known && p.value === 0.25 && !p.running && !p.rtl").await?;
+    if compact {
+        media(&tab, "reduce").await?;
+        click(&tab, "progress-mode-unknown").await?;
+        click(&tab, "theme").await?;
+        click(&tab, "progress-rtl").await?;
+        click(&tab, "progress-scale").await?;
+        until(&tab, "s.dark").await?;
+        ready(
+            &tab,
+            "!p.known && !p.running && p.rtl && p.text_scale === 2 && p.reduced_motion",
+        )
+        .await?;
+        viewport(&tab, 320, 680).await?;
+    }
+    let layout = reveal_custom(&tab, if compact { 680 } else { 800 }).await?;
+    let ax = custom_semantics(&tab, if compact { None } else { Some(0.25) }).await?;
+    let canvas = tab.canvas_box().await?;
+    let area = visible_box(&tab, CUSTOM).await?;
+    let bounds = &layout["bounds"];
+    let clip = &layout["clip"];
+    let number = |v: &Value, key: &str| v[key].as_f64().with_context(|| format!("custom {key}"));
+    let (x, y, width, height) = (
+        number(bounds, "x")?,
+        number(bounds, "y")?,
+        number(bounds, "width")?,
+        number(bounds, "height")?,
+    );
+    let (cx, cy, cw, ch) = (
+        number(clip, "x")?,
+        number(clip, "y")?,
+        number(clip, "width")?,
+        number(clip, "height")?,
+    );
+    check!(
+        x >= cx - 0.5 && y >= cy - 0.5 && x + width <= cx + cw + 0.5 && y + height <= cy + ch + 0.5,
+        "custom bar must be inside its actual clip"
+    );
+    let image = Png::capture(
+        env,
+        &tab,
+        if compact {
+            "custom-dark-rtl-unknown"
+        } else {
+            "custom-light-known"
+        },
+    )
+    .await?;
+    let pixels = custom_pixels(&image, area)?;
+    let snapshot = state(&tab).await?;
+    let current = &snapshot["progress"];
+    let observed = json!({"dark":snapshot["dark"],"rtl":current["rtl"],"text_scale":current["text_scale"],
+        "reduced_motion":current["reduced_motion"],"running":current["running"],"known":current["known"],"value":current["value"]});
+    check!(
+        snapshot["dark"] == compact
+            && current["rtl"] == compact
+            && current["text_scale"].as_f64() == Some(if compact { 2. } else { 1. })
+            && current["reduced_motion"] == compact
+            && current["running"] == false
+            && current["known"] == !compact
+            && current["value"] == 0.25,
+        "custom captured state differs"
+    );
+    let errors = tab.errors();
+    check!(errors.is_empty(), "custom Progress page errors: {errors:?}");
+    let viewport: Value = tab.eval("[innerWidth, innerHeight]").await?;
+    check!(
+        image.info.width as f64 == viewport[0].as_f64().context("viewport width")? * image.scale
+            && image.info.height as f64
+                == viewport[1].as_f64().context("viewport height")? * image.scale
+            && image.scale == 2.,
+        "custom PNG scale and dimensions"
+    );
+    Ok(
+        json!({"file":if compact {"material-progress-custom-dark-rtl-unknown.png"} else {"material-progress-custom-light-known.png"},
+        "canvas":canvas,"viewport":viewport,"dpr":image.scale,"png_size":[image.info.width,image.info.height],
+        "layout":layout,"absolute_bounds":[area.x,area.y,area.width,area.height],"observed":observed,"ax":ax,"pixels":pixels,"errors":errors}),
+    )
+}
+
+pub(super) async fn run_custom_colors(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        CUSTOM_COLOR_STEPS[0],
+        "custom linear colors paint with a named known range",
+    );
+    let known = custom_profile(env, chrome, url, false).await?;
+    step(
+        CUSTOM_COLOR_STEPS[1],
+        "custom unknown progress keeps its colors in compact dark RTL with reduced motion",
+    );
+    let unknown = custom_profile(env, chrome, url, true).await?;
+    env.write_json(
+        "browser-material-progress-custom-colors.json",
+        &json!({
+            "browser":chrome.version,"steps":CUSTOM_COLOR_STEPS,"errors":[known["errors"].clone(),unknown["errors"].clone()],"known":known,"unknown":unknown
+        }),
+    )
+}
+
+async fn circular_semantics(tab: &Tab, id: &str, name: &str, value: Option<f64>) -> Result<Value> {
+    let expected = serde_json::to_string(&value)?;
+    tab.wait_for(&format!(
+        "(() => {{ const n=document.querySelector(\"#surface-accessibility [data-surface-id='{id}']\");
+          const v=n?.getAttribute('aria-valuenow'); return n?.getAttribute('role') === 'progressbar' &&
+          ({expected} === null ? v === null : v !== null && Number(v) === {expected}); }})()"
+    )).await?;
+    let selector = js(format!("#surface-accessibility [data-surface-id='{id}']"));
+    let projected = tab.eval(&format!("(() => {{ const nodes=document.querySelectorAll({selector}); const n=nodes[0]; return {{count:nodes.length,label:n.getAttribute('aria-label'),now:n.getAttribute('aria-valuenow'),min:n.getAttribute('aria-valuemin'),max:n.getAttribute('aria-valuemax'),tab:n.getAttribute('tabindex'),action:n.getAttribute('data-surface-action'),controls:n.querySelectorAll('[tabindex], [data-surface-action]').length}}; }})()")).await?;
+    let tree = tab.cdp("Accessibility.getFullAXTree", json!({})).await?;
+    let ax: Vec<_> = tree["nodes"]
+        .as_array()
+        .context("Chrome AX nodes")?
+        .iter()
+        .filter(|n| {
+            n["ignored"] == false
+                && n["role"]["value"] == "progressbar"
+                && n["name"]["value"] == name
+        })
+        .collect();
+    check_eq!(ax.len(), 1, "one custom named Chrome progressbar");
+    let dom = tab.eval_json("window.gallery.export_dom()").await?;
+    let node = find_node(&dom, id)?;
+    let range = &node["range"];
+    check!(
+        node["role"] == "Progress"
+            && node["name"] == name
+            && node["tab_index"].is_null()
+            && projected["count"] == 1
+            && projected["label"] == name
+            && projected["tab"].is_null()
+            && projected["action"].is_null()
+            && projected["controls"] == 0
+            && ax_property(ax[0], "focusable") != Some(&json!(true)),
+        "custom role and read-only name"
+    );
+    check_eq!(
+        ax[0]["value"]["value"].as_f64(),
+        value,
+        "custom Chrome value"
+    );
+    if let Some(v) = value {
+        check!(
+            range["min"].as_f64() == Some(0.)
+                && range["max"].as_f64() == Some(1.)
+                && range["value"].as_f64() == Some(v)
+                && projected["min"] == "0"
+                && projected["max"] == "1"
+                && ax_property(ax[0], "valuemin").and_then(Value::as_f64) == Some(0.)
+                && ax_property(ax[0], "valuemax").and_then(Value::as_f64) == Some(1.),
+            "custom range differs"
+        );
+    } else {
+        check!(
+            range.is_null()
+                && projected["now"].is_null()
+                && projected["min"].is_null()
+                && projected["max"].is_null()
+                && ax[0]["value"].is_null(),
+            "unknown custom range persists"
+        );
+    }
+    Ok(
+        json!({"id":id,"name":node["name"],"dom_role":node["role"],"dom_tab_index":node["tab_index"],
+            "authored_range":range,"chrome_role":ax[0]["role"]["value"],"chrome_name":ax[0]["name"]["value"],
+            "chrome_value":ax[0]["value"]["value"],"chrome_min":ax_property(ax[0], "valuemin"),
+            "chrome_max":ax_property(ax[0], "valuemax"),"chrome_focusable":ax_property(ax[0], "focusable"),"projected":projected}),
+    )
+}
+
+async fn reveal_circular(tab: &Tab, ids: &[&str], height: u32) -> Result<()> {
+    reveal_progress_group(tab, ids, height).await
+}
+
+pub(super) const CIRCULAR_COLOR_STEPS: [&str; 2] = ["M427", "M428"];
+
+fn circular_color_pixels(
+    png: &Png,
+    area: Rect,
+    active: Rgb,
+    track: Rgb,
+    has_track: bool,
+) -> Result<Value> {
+    let left = (area.x * png.scale).ceil() as usize;
+    let top = (area.y * png.scale).ceil() as usize;
+    let right = ((area.x + area.width) * png.scale).floor() as usize;
+    let bottom = ((area.y + area.height) * png.scale).floor() as usize;
+    check!(
+        left < right
+            && top < bottom
+            && right <= png.info.width as usize
+            && bottom <= png.info.height as usize,
+        "circular sample bounds"
+    );
+    let mut counts = [0usize; 2];
+    let mut samples = [None, None];
+    for y in top..bottom {
+        for x in left..right {
+            let rgb = png.pixel(x, y)?;
+            for (i, expected) in [active, track].into_iter().enumerate() {
+                if distance(rgb, expected) <= 12 {
+                    counts[i] += 1;
+                    samples[i].get_or_insert(json!({"pixel":[x,y],"rgb":rgb}));
+                }
+            }
+        }
+    }
+    check!(
+        counts[0] > 20
+            && if has_track {
+                counts[1] > 20
+            } else {
+                counts[1] == 0
+            },
+        "circular active and track pixels: {counts:?}"
+    );
+    Ok(
+        json!({"bounds_px":[left,top,right,bottom],"tolerance_rgb_distance":12,"active":{"rgb":active,"count":counts[0],"sample":samples[0]},"track":{"rgb":track,"count":counts[1],"sample":samples[1]},"track_expected":has_track}),
+    )
+}
+
+async fn circular_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool) -> Result<Value> {
+    let tab = chrome.page(960, 844, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    tab.cdp("Accessibility.enable", json!({})).await?;
+    click(&tab, "section-1").await?;
+    click(&tab, "progress-demo-show").await?;
+    media(&tab, "no-preference").await?;
+    ready(&tab, "p.known && p.value === 0.25 && !p.running && !p.rtl").await?;
+    if compact {
+        media(&tab, "reduce").await?;
+        click(&tab, "progress-mode-unknown").await?;
+        click(&tab, "theme").await?;
+        click(&tab, "progress-rtl").await?;
+        click(&tab, "progress-scale").await?;
+        until(&tab, "s.dark").await?;
+        ready(
+            &tab,
+            "!p.known && !p.running && p.rtl && p.text_scale === 2 && p.reduced_motion",
+        )
+        .await?;
+        viewport(&tab, 320, 680).await?;
+    }
+    let specimens = [
+        (
+            "progress-circular-custom",
+            "自訂色圓形進度",
+            true,
+            true,
+            true,
+        ),
+        (
+            "progress-circular-custom-flat",
+            "自訂色平直圓形進度",
+            true,
+            true,
+            false,
+        ),
+        (
+            "progress-circular-active-only",
+            "自訂前景圓形進度",
+            true,
+            false,
+            false,
+        ),
+        (
+            "progress-circular-track-only",
+            "自訂軌道圓形進度",
+            false,
+            true,
+            true,
+        ),
+    ];
+    let specimen_ids = specimens
+        .iter()
+        .map(|specimen| specimen.0)
+        .collect::<Vec<_>>();
+    reveal_circular(&tab, &specimen_ids, if compact { 680 } else { 800 }).await?;
+    let current = progress(&tab).await?;
+    let theme_active = palette(&current, "active_color")?;
+    let theme_track = palette(&current, "track_color")?;
+    let canvas = tab.canvas_box().await?;
+    let image = Png::capture(
+        env,
+        &tab,
+        if compact {
+            "circular-custom-dark-rtl-unknown"
+        } else {
+            "circular-custom-light-known"
+        },
+    )
+    .await?;
+    let mut receipts = Vec::new();
+    for (id, name, custom_active, custom_track, wavy) in specimens {
+        let area = visible_box(&tab, id).await?;
+        let ax =
+            circular_semantics(&tab, id, name, if compact { None } else { Some(0.25) }).await?;
+        let active = if custom_active {
+            CUSTOM_ACTIVE
+        } else {
+            theme_active
+        };
+        let track = if custom_track {
+            CUSTOM_TRACK
+        } else {
+            theme_track
+        };
+        let has_track = !compact || wavy || custom_track;
+        let pixels = circular_color_pixels(&image, area, active, track, has_track)?;
+        receipts.push(json!({"id":id,"name":name,"wavy":wavy,"custom_active":custom_active,"custom_track":custom_track,"absolute_bounds":[area.x,area.y,area.width,area.height],"ax":ax,"pixels":pixels}));
+    }
+    let snapshot = state(&tab).await?;
+    let p = &snapshot["progress"];
+    check!(
+        snapshot["dark"] == compact
+            && p["rtl"] == compact
+            && p["text_scale"].as_f64() == Some(if compact { 2. } else { 1. })
+            && p["reduced_motion"] == compact
+            && p["running"] == false
+            && p["known"] == !compact
+            && p["value"] == 0.25,
+        "circular captured state differs"
+    );
+    let errors = tab.errors();
+    check!(
+        errors.is_empty(),
+        "circular custom Browser errors: {errors:?}"
+    );
+    let viewport: Value = tab.eval("[innerWidth, innerHeight]").await?;
+    check!(
+        image.scale == 2.
+            && image.info.width as f64 == viewport[0].as_f64().context("width")? * image.scale
+            && image.info.height as f64 == viewport[1].as_f64().context("height")? * image.scale,
+        "circular PNG dimensions differ"
+    );
+    Ok(
+        json!({"file":if compact {"material-progress-circular-custom-dark-rtl-unknown.png"} else {"material-progress-circular-custom-light-known.png"},"canvas":canvas,"viewport":viewport,"dpr":image.scale,"png_size":[image.info.width,image.info.height],"theme_active":theme_active,"theme_track":theme_track,"observed":{"dark":snapshot["dark"],"rtl":p["rtl"],"text_scale":p["text_scale"],"reduced_motion":p["reduced_motion"],"running":p["running"],"known":p["known"],"value":p["value"]},"specimens":receipts,"errors":errors}),
+    )
+}
+
+pub(super) async fn run_circular_colors(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        CIRCULAR_COLOR_STEPS[0],
+        "custom and fallback circular colors paint in known light progress",
+    );
+    let known = circular_profile(env, chrome, url, false).await?;
+    step(
+        CIRCULAR_COLOR_STEPS[1],
+        "compact RTL unknown circular colors preserve transparent flat track and reduced motion",
+    );
+    let unknown = circular_profile(env, chrome, url, true).await?;
+    env.write_json("browser-material-progress-circular-colors.json", &json!({"browser":chrome.version,"steps":CIRCULAR_COLOR_STEPS,"errors":[known["errors"].clone(),unknown["errors"].clone()],"known":known,"unknown":unknown}))
+}
+
+pub(super) const THICKNESS_STEPS: [&str; 2] = ["M429", "M430"];
+
+async fn reveal_thickness(tab: &Tab, id: &str, height: u32) -> Result<()> {
+    let p = point(tab, id).await?;
+    let [_, y, _, h] = p.b[..].try_into().context("thickness bounds")?;
+    if y < 0. || y + h > f64::from(height) {
+        let dpr = tab
+            .eval("devicePixelRatio")
+            .await?
+            .as_f64()
+            .context("DPR")?;
+        tab.mouse_move(p.canvas[0] + 6., p.canvas[1] + 150.).await?;
+        tab.wheel(0., (y - 120.) * dpr).await?;
+    }
+    tab.wait_for(&format!("(() => {{ const r=window.gallery.control_bounds('{}'); return r.length===4 && r[2]>0 && r[3]>0 && r[0]>=0 && r[1]>=0 && r[0]+r[2]<=innerWidth && r[1]+r[3]<={height}; }})()", id)).await?;
+    tab.settle().await
+}
+
+fn flat_track_width(
+    image: &Png,
+    area: Rect,
+    track: Rgb,
+    rtl: bool,
+    expected: usize,
+) -> Result<Value> {
+    let x = ((area.x + area.width * if rtl { 0.2 } else { 0.8 }) * image.scale).floor() as usize;
+    let top = (area.y * image.scale).ceil() as usize;
+    let bottom = ((area.y + area.height) * image.scale).floor() as usize;
+    let mut hits = Vec::new();
+    for y in top..bottom {
+        let rgb = image.pixel(x, y)?;
+        if distance(rgb, track) <= 12 {
+            hits.push(y);
+        }
+    }
+    check_eq!(hits.len(), expected, "flat original PNG track width");
+    Ok(
+        json!({"x":x,"bounds_y":[top,bottom],"pixel_rows":hits,"expected_rows":expected,"track_rgb":track,"tolerance_rgb_distance":12}),
+    )
+}
+
+// Flat indeterminate arcs have no track. At dark palette boundaries the GPU
+// can blend an active-edge pixel into the track-color tolerance. Only count
+// track-colored pixels with no active-color neighbor within one device pixel.
+fn thickness_transparent_track(image: &Png, area: Rect, active: Rgb, track: Rgb) -> Result<Value> {
+    let left = (area.x * image.scale).ceil() as usize;
+    let top = (area.y * image.scale).ceil() as usize;
+    let right = ((area.x + area.width) * image.scale).floor() as usize;
+    let bottom = ((area.y + area.height) * image.scale).floor() as usize;
+    check!(
+        left < right
+            && top < bottom
+            && right <= image.info.width as usize
+            && bottom <= image.info.height as usize,
+        "thickness transparent track bounds"
+    );
+    let mut counts = [0usize; 2];
+    let mut samples = [None, None];
+    let mut track_pixels = Vec::new();
+    for y in top..bottom {
+        for x in left..right {
+            let rgb = image.pixel(x, y)?;
+            for (i, expected) in [active, track].into_iter().enumerate() {
+                if distance(rgb, expected) <= 12 {
+                    counts[i] += 1;
+                    samples[i].get_or_insert(json!({"pixel":[x,y],"rgb":rgb}));
+                    if i == 1 {
+                        track_pixels.push((x, y));
+                    }
+                }
+            }
+        }
+    }
+    let mut independent = 0usize;
+    for (x, y) in track_pixels {
+        let mut near_active = false;
+        for ny in y.saturating_sub(1).max(top)..=(y + 1).min(bottom - 1) {
+            for nx in x.saturating_sub(1).max(left)..=(x + 1).min(right - 1) {
+                if distance(image.pixel(nx, ny)?, active) <= 12 {
+                    near_active = true;
+                }
+            }
+        }
+        if !near_active {
+            independent += 1;
+        }
+    }
+    check!(
+        counts[0] > 20 && independent == 0,
+        "flat unknown track has independent pixels: raw={counts:?}, independent={independent}"
+    );
+    Ok(
+        json!({"bounds_px":[left,top,right,bottom],"tolerance_rgb_distance":12,"active":{"rgb":active,"count":counts[0],"sample":samples[0]},"track":{"rgb":track,"count":counts[1],"sample":samples[1]},"track_expected":false,"active_edge_radius_px":1,"independent_track_count":independent}),
+    )
+}
+
+async fn thickness_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool) -> Result<Value> {
+    let tab = chrome.page(960, 844, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    tab.cdp("Accessibility.enable", json!({})).await?;
+    click(&tab, "section-1").await?;
+    click(&tab, "progress-demo-show").await?;
+    media(&tab, "no-preference").await?;
+    ready(&tab, "p.known && p.value === 0.25 && !p.running && !p.rtl").await?;
+    if compact {
+        media(&tab, "reduce").await?;
+        click(&tab, "progress-mode-unknown").await?;
+        click(&tab, "theme").await?;
+        click(&tab, "progress-rtl").await?;
+        click(&tab, "progress-scale").await?;
+        until(&tab, "s.dark").await?;
+        ready(
+            &tab,
+            "!p.known && !p.running && p.rtl && p.text_scale === 2 && p.reduced_motion",
+        )
+        .await?;
+        viewport(&tab, 320, 680).await?;
+    }
+    let cases = [
+        (
+            "progress-thickness-linear-default",
+            "線形四進度",
+            "linear-default",
+            false,
+            false,
+            4.,
+        ),
+        (
+            "progress-thickness-linear-eight",
+            "線形八進度",
+            "linear-eight",
+            false,
+            false,
+            8.,
+        ),
+        (
+            "progress-thickness-linear-wave",
+            "線形波形八進度",
+            "linear-wave",
+            false,
+            true,
+            8.,
+        ),
+        (
+            "progress-thickness-circular-default",
+            "圓形四進度",
+            "circular-default",
+            true,
+            false,
+            4.,
+        ),
+        (
+            "progress-thickness-circular-eight",
+            "圓形八進度",
+            "circular-eight",
+            true,
+            false,
+            8.,
+        ),
+        (
+            "progress-thickness-circular-wave",
+            "圓形波形八進度",
+            "circular-wave",
+            true,
+            true,
+            8.,
+        ),
+    ];
+    let current_palette = progress(&tab).await?;
+    let active = palette(&current_palette, "active_color")?;
+    let track = palette(&current_palette, "track_color")?;
+    let mut receipts = Vec::new();
+    for (id, name, suffix, circular, wavy, thickness) in cases {
+        reveal_thickness(&tab, id, if compact { 680 } else { 800 }).await?;
+        let ax =
+            circular_semantics(&tab, id, name, if compact { None } else { Some(0.25) }).await?;
+        let area = visible_box(&tab, id).await?;
+        let expected_height = if circular {
+            if wavy {
+                48.
+            } else {
+                40.
+            }
+        } else if wavy {
+            14.
+        } else {
+            thickness
+        };
+        check!(
+            (area.height - expected_height).abs() < 0.01
+                && (!circular || (area.width - expected_height).abs() < 0.01),
+            "thickness sample dimensions differ"
+        );
+        let capture = format!(
+            "thickness-{}-{suffix}",
+            if compact {
+                "dark-rtl-unknown"
+            } else {
+                "light-known"
+            }
+        );
+        let canvas = tab.canvas_box().await?;
+        let viewport: Value = tab.eval("[innerWidth, innerHeight]").await?;
+        let image = Png::capture(env, &tab, &capture).await?;
+        check!(
+            image.scale == 2.
+                && image.info.width as f64 == viewport[0].as_f64().context("width")? * image.scale
+                && image.info.height as f64
+                    == viewport[1].as_f64().context("height")? * image.scale,
+            "thickness PNG dimensions differ"
+        );
+        let pixel = if !circular && !wavy {
+            flat_track_width(&image, area, track, compact, (thickness * 2.) as usize)?
+        } else if compact && circular && !wavy {
+            thickness_transparent_track(&image, area, active, track)?
+        } else {
+            circular_color_pixels(&image, area, active, track, true)?
+        };
+        receipts.push(json!({"id":id,"name":name,"shape":if wavy {"wavy"} else {"flat"},"circular":circular,"thickness":thickness,"file":format!("material-progress-{capture}.png"),"absolute_bounds":[area.x,area.y,area.width,area.height],"png_size":[image.info.width,image.info.height],"dpr":image.scale,"canvas":canvas,"viewport":viewport,"ax":ax,"pixels":pixel}));
+    }
+    let snapshot = state(&tab).await?;
+    let progress = &snapshot["progress"];
+    check!(
+        snapshot["dark"] == compact
+            && progress["rtl"] == compact
+            && progress["text_scale"].as_f64() == Some(if compact { 2. } else { 1. })
+            && progress["reduced_motion"] == compact
+            && progress["known"] == !compact
+            && progress["running"] == false
+            && progress["value"] == 0.25,
+        "thickness state differs"
+    );
+    let errors = tab.errors();
+    check!(errors.is_empty(), "thickness page errors: {errors:?}");
+    Ok(
+        json!({"observed":{"dark":snapshot["dark"],"rtl":progress["rtl"],"text_scale":progress["text_scale"],"reduced_motion":progress["reduced_motion"],"known":progress["known"],"running":progress["running"],"value":progress["value"]},"active":active,"track":track,"specimens":receipts,"errors":errors}),
+    )
+}
+
+pub(super) async fn run_thickness(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        THICKNESS_STEPS[0],
+        "default and 8 dp progress strokes paint in known light mode",
+    );
+    let known = thickness_profile(env, chrome, url, false).await?;
+    step(
+        THICKNESS_STEPS[1],
+        "compact RTL unknown strokes stay visible with reduced motion",
+    );
+    let unknown = thickness_profile(env, chrome, url, true).await?;
+    env.write_json("browser-material-progress-thickness.json", &json!({"browser":chrome.version,"steps":THICKNESS_STEPS,"errors":[known["errors"].clone(),unknown["errors"].clone()],"known":known,"unknown":unknown}))
 }
