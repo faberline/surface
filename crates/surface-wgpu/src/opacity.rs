@@ -16,12 +16,13 @@ pub(super) fn supports_format(format: wgpu::TextureFormat) -> bool {
 }
 
 pub(super) fn validate(ops: &[ExtendedPaintOp]) -> Result<(), ExtendedRenderError> {
-    let mut open = false;
+    let mut stack = Vec::new();
+    let mut legacy_open = false;
     for op in ops {
         match op {
             ExtendedPaintOp::BeginOpacityGroup { .. }
             | ExtendedPaintOp::BeginTransformGroup { .. } => {
-                if open {
+                if legacy_open {
                     return Err(ExtendedRenderError::InvalidOpacityGroup(
                         "groups cannot nest",
                     ));
@@ -41,20 +42,47 @@ pub(super) fn validate(ops: &[ExtendedPaintOp]) -> Result<(), ExtendedRenderErro
                     }
                     _ => {}
                 }
-                open = true;
+                legacy_open = true;
+                stack.push(false);
             }
             ExtendedPaintOp::EndOpacityGroup => {
-                if !open {
+                if stack.pop() != Some(false) {
                     return Err(ExtendedRenderError::InvalidOpacityGroup(
                         "end without a start",
                     ));
                 }
-                open = false;
+                legacy_open = false;
+            }
+            ExtendedPaintOp::BeginRoundedClip { rect, clip, radius } => {
+                let valid = |r: &Rect| {
+                    [r.x, r.y, r.width, r.height, r.x + r.width, r.y + r.height]
+                        .iter()
+                        .all(|v| v.is_finite())
+                        && r.width >= 0.
+                        && r.height >= 0.
+                };
+                if !valid(rect)
+                    || rect.width == 0.
+                    || rect.height == 0.
+                    || !valid(clip)
+                    || !radius.is_finite()
+                    || *radius < 0.
+                {
+                    return Err(ExtendedRenderError::InvalidPaintTransform(
+                        "invalid rounded clip geometry",
+                    ));
+                }
+                stack.push(true);
+            }
+            ExtendedPaintOp::EndRoundedClip if stack.pop() != Some(true) => {
+                return Err(ExtendedRenderError::InvalidOpacityGroup(
+                    "end without a start",
+                ));
             }
             _ => {}
         }
     }
-    if open {
+    if !stack.is_empty() {
         return Err(ExtendedRenderError::InvalidOpacityGroup(
             "start without an end",
         ));
@@ -90,6 +118,7 @@ pub(super) struct Transform {
 pub(super) enum Effect {
     Opacity(f32),
     Transform(Transform),
+    Rounded(Transform),
 }
 
 impl Effect {
@@ -162,16 +191,87 @@ impl Effect {
         }))
     }
 
+    pub(super) fn rounded(
+        rect: Rect,
+        clip: Rect,
+        radius: f32,
+        space: RasterSpace,
+    ) -> Result<Self, ExtendedRenderError> {
+        if clip.width == 0. || clip.height == 0. {
+            return Ok(Self::Opacity(0.));
+        }
+        let effect = Self::transform(
+            PaintTransform {
+                source: rect,
+                destination: rect,
+                clip,
+                radius: 0.,
+                opacity: 1.,
+            },
+            space,
+        )?;
+        match effect {
+            Self::Transform(mut t) => {
+                let scaled = |r: Rect| {
+                    [
+                        r.x * space.scale,
+                        r.y * space.scale,
+                        r.width * space.scale,
+                        r.height * space.scale,
+                    ]
+                };
+                t.instance.source = scaled(rect);
+                t.instance.clip = scaled(clip);
+                t.instance.radius = radius.min(rect.width.min(rect.height) * 0.5) * space.scale;
+                if !t.instance.radius.is_finite() {
+                    return Err(ExtendedRenderError::InvalidPaintTransform(
+                        "scaled geometry cannot be represented in device pixels",
+                    ));
+                }
+                Ok(Self::Rounded(t))
+            }
+            // transform may optimize an identity. Rounded geometry still needs a mask.
+            Self::Opacity(1.) => {
+                let full = Rect::new(0., 0., space.width as f32, space.height as f32);
+                let scaled = |r: Rect| {
+                    [
+                        r.x * space.scale,
+                        r.y * space.scale,
+                        r.width * space.scale,
+                        r.height * space.scale,
+                    ]
+                };
+                let r = radius.min(rect.width.min(rect.height) * 0.5) * space.scale;
+                if !r.is_finite() {
+                    return Err(ExtendedRenderError::InvalidPaintTransform(
+                        "scaled geometry cannot be represented in device pixels",
+                    ));
+                }
+                Ok(Self::Rounded(Transform {
+                    instance: Instance {
+                        source: scaled(rect),
+                        destination: [0.; 4],
+                        clip: scaled(clip),
+                        radius: r,
+                        opacity: 1.,
+                    },
+                    scissor: [0, 0, full.width as u32, full.height as u32],
+                }))
+            }
+            other => Ok(other),
+        }
+    }
+
     pub(super) fn needs_surface(self) -> bool {
         match self {
             Self::Opacity(opacity) => opacity > 0. && opacity < 1.,
-            Self::Transform(_) => true,
+            Self::Transform(_) | Self::Rounded(_) => true,
         }
     }
 
     fn instance(self) -> Instance {
         match self {
-            Self::Transform(transform) => transform.instance,
+            Self::Transform(transform) | Self::Rounded(transform) => transform.instance,
             Self::Opacity(opacity) => Instance {
                 source: [0.; 4],
                 destination: [0.; 4],
@@ -186,58 +286,76 @@ impl Effect {
 pub(super) enum ActiveGroup {
     Direct,
     Hidden,
-    Intermediate { start: usize, effect: Effect },
+    Intermediate(usize),
 }
-
-impl ActiveGroup {
-    pub(super) fn begin(effect: Effect, start: usize) -> Self {
-        match effect {
-            Effect::Opacity(0.) => Self::Hidden,
-            Effect::Opacity(1.) => Self::Direct,
-            _ => Self::Intermediate { start, effect },
-        }
-    }
-
-    pub(super) fn end(&mut self, end: usize, groups: &mut Vec<DrawGroup>) {
-        if let Self::Intermediate { start, effect } = std::mem::replace(self, Self::Direct) {
-            if start < end {
-                groups.push(DrawGroup {
-                    draws: start..end,
-                    effect,
-                });
-            }
-        }
-    }
-}
-
 pub(super) struct DrawGroup {
-    draws: Range<usize>,
     effect: Effect,
+    depth: usize,
 }
-
-pub(super) enum Pass {
-    Target {
-        draws: Range<usize>,
-        composite: Option<usize>,
-    },
-    Intermediate {
-        draws: Range<usize>,
-    },
+pub(super) struct Pass {
+    pub depth: usize,
+    pub clear: bool,
+    pub draws: Range<usize>,
+    pub composite: Option<usize>,
 }
-
-pub(super) fn passes(groups: &[DrawGroup], draws: usize) -> impl Iterator<Item = Pass> + '_ {
-    (0..=groups.len()).flat_map(move |index| {
-        let previous = index.checked_sub(1);
-        let start = previous.map_or(0, |prev| groups[prev].draws.end);
-        let next = groups.get(index);
-        let target = Pass::Target {
-            draws: start..next.map_or(draws, |group| group.draws.start),
-            composite: previous,
+#[derive(Default)]
+pub(super) struct Schedule {
+    pub groups: Vec<DrawGroup>,
+    pub passes: Vec<Pass>,
+    stack: Vec<ActiveGroup>,
+    depth: usize,
+    cursor: usize,
+    clear: bool,
+    composite: Option<usize>,
+}
+impl Schedule {
+    pub fn new() -> Self {
+        Self {
+            clear: true,
+            ..Self::default()
+        }
+    }
+    fn flush(&mut self, end: usize) {
+        self.passes.push(Pass {
+            depth: self.depth,
+            clear: self.clear,
+            draws: self.cursor..end,
+            composite: self.composite.take(),
+        });
+        self.cursor = end;
+        self.clear = false;
+    }
+    pub fn begin(&mut self, effect: Effect, at: usize) {
+        let group = if self.hidden() || matches!(effect, Effect::Opacity(0.)) {
+            ActiveGroup::Hidden
+        } else if matches!(effect, Effect::Opacity(1.)) {
+            ActiveGroup::Direct
+        } else {
+            self.flush(at);
+            self.depth += 1;
+            self.clear = true;
+            let index = self.groups.len();
+            self.groups.push(DrawGroup {
+                effect,
+                depth: self.depth,
+            });
+            ActiveGroup::Intermediate(index)
         };
-        std::iter::once(target).chain(next.map(|group| Pass::Intermediate {
-            draws: group.draws.clone(),
-        }))
-    })
+        self.stack.push(group);
+    }
+    pub fn end(&mut self, at: usize) {
+        if let Some(ActiveGroup::Intermediate(index)) = self.stack.pop() {
+            self.flush(at);
+            self.depth -= 1;
+            self.composite = Some(index);
+        }
+    }
+    pub fn hidden(&self) -> bool {
+        self.stack.iter().any(|g| matches!(g, ActiveGroup::Hidden))
+    }
+    pub fn finish(&mut self, end: usize) {
+        self.flush(end);
+    }
 }
 
 struct Surface {
@@ -252,7 +370,8 @@ pub(super) struct Compositor {
     pipeline_layout: wgpu::PipelineLayout,
     opacity_pipeline: wgpu::RenderPipeline,
     transform_pipeline: Option<wgpu::RenderPipeline>,
-    surface: Option<Surface>,
+    surfaces: Vec<Surface>,
+    rounded_pipeline: Option<wgpu::RenderPipeline>,
 }
 
 impl Compositor {
@@ -287,7 +406,8 @@ impl Compositor {
             pipeline_layout,
             opacity_pipeline,
             transform_pipeline: None,
-            surface: None,
+            surfaces: Vec::new(),
+            rounded_pipeline: None,
         }
     }
 
@@ -299,13 +419,17 @@ impl Compositor {
         height: u32,
         groups: &[DrawGroup],
     ) -> Prepared<'_> {
+        let depth = groups.iter().map(|g| g.depth).max().unwrap_or(0);
         if self
-            .surface
-            .as_ref()
-            .is_none_or(|s| (s.width, s.height) != (width, height))
+            .surfaces
+            .first()
+            .is_some_and(|s| (s.width, s.height) != (width, height))
         {
+            self.surfaces.clear();
+        }
+        while self.surfaces.len() < depth {
             let image = device.create_texture(&wgpu::TextureDescriptor {
-                label: Some("Surface opacity intermediate"),
+                label: Some("Surface isolated intermediate"),
                 size: wgpu::Extent3d {
                     width,
                     height,
@@ -321,14 +445,14 @@ impl Compositor {
             });
             let view = image.create_view(&wgpu::TextureViewDescriptor::default());
             let binding = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("Surface opacity intermediate binding"),
+                label: Some("Surface isolated intermediate binding"),
                 layout: &self.layout,
                 entries: &[wgpu::BindGroupEntry {
                     binding: 0,
                     resource: wgpu::BindingResource::TextureView(&view),
                 }],
             });
-            self.surface = Some(Surface {
+            self.surfaces.push(Surface {
                 width,
                 height,
                 view,
@@ -355,11 +479,23 @@ impl Compositor {
                 )
             });
         }
+        if groups
+            .iter()
+            .any(|g| matches!(g.effect, Effect::Rounded(_)))
+        {
+            self.rounded_pipeline.get_or_insert_with(|| {
+                create_pipeline(
+                    device,
+                    &self.pipeline_layout,
+                    wgpu::include_wgsl!("rounded_clip.wgsl"),
+                    &TRANSFORM_ATTRIBUTES,
+                    format,
+                )
+            });
+        }
         Prepared {
-            surface: self
-                .surface
-                .as_ref()
-                .expect("intermediate surface prepared"),
+            surfaces: &self.surfaces,
+            rounded_pipeline: self.rounded_pipeline.as_ref(),
             opacity_pipeline: &self.opacity_pipeline,
             transform_pipeline: self.transform_pipeline.as_ref(),
             instances,
@@ -408,15 +544,16 @@ fn create_pipeline(
 }
 
 pub(super) struct Prepared<'a> {
-    surface: &'a Surface,
+    surfaces: &'a [Surface],
+    rounded_pipeline: Option<&'a wgpu::RenderPipeline>,
     opacity_pipeline: &'a wgpu::RenderPipeline,
     transform_pipeline: Option<&'a wgpu::RenderPipeline>,
     instances: wgpu::Buffer,
 }
 
 impl Prepared<'_> {
-    pub(super) fn view(&self) -> &wgpu::TextureView {
-        &self.surface.view
+    pub(super) fn view(&self, depth: usize) -> &wgpu::TextureView {
+        &self.surfaces[depth - 1].view
     }
 
     pub(super) fn composite(
@@ -425,10 +562,12 @@ impl Prepared<'_> {
         index: usize,
         group: &DrawGroup,
     ) {
+        let surface = &self.surfaces[group.depth - 1];
         let (pipeline, [x, y, width, height]) = match group.effect {
-            Effect::Opacity(_) => (
-                self.opacity_pipeline,
-                [0, 0, self.surface.width, self.surface.height],
+            Effect::Opacity(_) => (self.opacity_pipeline, [0, 0, surface.width, surface.height]),
+            Effect::Rounded(transform) => (
+                self.rounded_pipeline.expect("rounded pipeline prepared"),
+                transform.scissor,
             ),
             Effect::Transform(transform) => (
                 self.transform_pipeline
@@ -444,7 +583,75 @@ impl Prepared<'_> {
             self.instances
                 .slice(start..start + size_of::<Instance>() as u64),
         );
-        pass.set_bind_group(0, &self.surface.binding, &[]);
+        pass.set_bind_group(0, &surface.binding, &[]);
         pass.draw(0..3, 0..1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validates_nested_rounded_and_legacy_scope_boundaries() {
+        use ExtendedPaintOp::{
+            BeginOpacityGroup as Begin, BeginRoundedClip as Round, EndOpacityGroup as End,
+            EndRoundedClip as EndRound,
+        };
+        let round = Round {
+            rect: Rect::new(1., 2., 20., 30.),
+            clip: Rect::new(0., 0., 0., 4.),
+            radius: 5.,
+        };
+        assert!(validate(&[round.clone(), Begin { opacity: 0.5 }, End, EndRound]).is_ok());
+        assert!(validate(&[Begin { opacity: 0.5 }, round.clone(), EndRound, End]).is_ok());
+        assert!(validate(&[round.clone(), End]).is_err());
+        assert!(validate(&[Begin { opacity: 1. }, EndRound]).is_err());
+        assert!(validate(&[
+            Begin { opacity: 1. },
+            round.clone(),
+            Begin { opacity: 1. },
+            End,
+            EndRound,
+            End
+        ])
+        .is_err());
+        assert!(validate(&[round, EndRound, EndRound]).is_err());
+        for clip in [Rect::new(0., 0., -1., 1.), Rect::new(f32::NAN, 0., 1., 1.)] {
+            assert!(validate(&[
+                Round {
+                    rect: Rect::new(0., 0., 1., 1.),
+                    clip,
+                    radius: 0.
+                },
+                EndRound
+            ])
+            .is_err());
+        }
+    }
+
+    #[test]
+    fn nested_intermediate_passes_composite_in_order() {
+        let mut schedule = Schedule::new();
+        schedule.begin(Effect::Opacity(0.5), 1);
+        schedule.begin(Effect::Opacity(0.5), 2);
+        schedule.end(3);
+        schedule.end(4);
+        schedule.finish(5);
+        let passes: Vec<_> = schedule
+            .passes
+            .iter()
+            .map(|p| (p.depth, p.clear, p.draws.clone(), p.composite))
+            .collect();
+        assert_eq!(
+            passes,
+            vec![
+                (0, true, 0..1, None),
+                (1, true, 1..2, None),
+                (2, true, 2..3, None),
+                (1, false, 3..4, Some(1)),
+                (0, false, 4..5, Some(0))
+            ]
+        );
     }
 }

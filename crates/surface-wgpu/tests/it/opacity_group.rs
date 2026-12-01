@@ -309,3 +309,37 @@ fn gpu_offscreen_opacity_groups_reject_invalid_ranges() {
         }
     });
 }
+
+#[test]
+#[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
+fn gpu_offscreen_rounded_scope_preserves_all_paint_lanes() {
+    pollster::block_on(async {
+        let instance = wgpu::Instance::new(&Default::default());
+        let adapter = Renderer::request(&instance, None).await.unwrap();
+        let mut renderer = Renderer::new(&adapter, wgpu::TextureFormat::Rgba8Unorm)
+            .await
+            .unwrap();
+        let parts = fixture(&mut renderer);
+        let direct = ExtendedDisplayList::new(VIEWPORT, parts.iter().flatten().cloned().collect());
+        let mut ops = parts[0].clone();
+        ops.push(ExtendedPaintOp::BeginRoundedClip {
+            rect: VIEWPORT,
+            clip: VIEWPORT,
+            radius: 0.,
+        });
+        ops.extend(parts[1].clone());
+        ops.push(ExtendedPaintOp::EndRoundedClip);
+        ops.extend(parts[2..].iter().flatten().cloned());
+        let rounded = ExtendedDisplayList::new(VIEWPORT, ops);
+        let a = renderer
+            .capture_extended(&direct, WIDTH, HEIGHT, 1.)
+            .unwrap();
+        let b = renderer
+            .capture_extended(&rounded, WIDTH, HEIGHT, 1.)
+            .unwrap();
+        assert_eq!(
+            a.rgba, b.rgba,
+            "shape, raster, path, and text must preserve paint order"
+        );
+    });
+}
