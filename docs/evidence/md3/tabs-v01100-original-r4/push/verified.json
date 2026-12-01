@@ -1,0 +1,1888 @@
+{
+  "acceptance": true,
+  "artifact_id": 15461103576,
+  "artifact_sha256": "cc6df4d0ae1d8870e9df40c3a1c4efb0ff43a4f140a68bf1e72335a3b80c39b0",
+  "artifact_size": 90160511,
+  "base": "39149874144ba4a739e14a611232ce99156addde",
+  "branch": "codex/md3-tabs-v01100",
+  "browser": {
+    "browser": "Chrome/158.0.8127.88",
+    "checkout": "646b843c78e416699e73a448a9dd28b3d4608e6a",
+    "checks": 36637,
+    "ime_cases": 20,
+    "log_sha256": "ef72e73fdea05a18775f98144209d0464881c60ee084565e56238f692d52bcbb",
+    "material_steps": 423,
+    "suites": {
+      "bridge-native": [
+        23,
+        92
+      ],
+      "bridge-native-compact": [
+        24,
+        93
+      ],
+      "bridge-web": [
+        24,
+        94
+      ],
+      "devtools-headless": [
+        3,
+        76
+      ],
+      "devtools-native": [
+        17,
+        192
+      ],
+      "ime": [
+        20,
+        77
+      ],
+      "material": [
+        423,
+        35979
+      ],
+      "smoke": [
+        19,
+        34
+      ]
+    }
+  },
+  "browser_job_id": 142451586633,
+  "build": {
+    "checkout": "646b843c78e416699e73a448a9dd28b3d4608e6a",
+    "log_sha256": "517dc37d17e7a1992ec015a61c5e86b8008ab33b2684e5746b8debce7b734a7d",
+    "rust_tests": 1666,
+    "test_results": [
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "37",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "21",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "11",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "14",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "19",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "17",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "24",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "22",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "14",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "11",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "30",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "17",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "26",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "126",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "12",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "18",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "11",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "12",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "13",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "25",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "12",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "22",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "4",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "13",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "12",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "6",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "7",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "5",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "9",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "10",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "58",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "127",
+        "0",
+        "1"
+      ],
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "2",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "2"
+      ],
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "8",
+        "0",
+        "17"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "2"
+      ],
+      [
+        "ok",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "1",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "25",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "ok",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "build_job_id": 142451586950,
+  "candidate_head": "646b843c78e416699e73a448a9dd28b3d4608e6a",
+  "candidate_parents": [
+    "672c0c54dd4e001ed28072a0df7541bfb079da88"
+  ],
+  "candidate_tree": "803be4b2f6c3722aef3494e5fdb46ea5aa9e1d06",
+  "changed_files": [
+    "docs/material-coverage.json",
+    "e2e/src/browser.rs",
+    "e2e/src/material_tabs.rs"
+  ],
+  "checkout": "646b843c78e416699e73a448a9dd28b3d4608e6a",
+  "checkout_parents": [
+    "672c0c54dd4e001ed28072a0df7541bfb079da88"
+  ],
+  "checkout_tree": "803be4b2f6c3722aef3494e5fdb46ea5aa9e1d06",
+  "issue_number": 44,
+  "job_conclusions": {
+    "browser-e2e": "success",
+    "build-and-behavior": "success"
+  },
+  "phase": "push",
+  "pr_number": 288,
+  "reports": {
+    "Tabs_three_weight_typography_M383_M384": {
+      "frames": {
+        "dark": {
+          "ink_pixels": {
+            "bold": 2255,
+            "medium": 1751,
+            "regular": 1229
+          },
+          "png_sha256": "ce9287e34109bbf66cf1971939fb24ad461807b2a2dad200a1b38b8331448ad8"
+        },
+        "light": {
+          "ink_pixels": {
+            "bold": 2249,
+            "medium": 1746,
+            "regular": 1224
+          },
+          "png_sha256": "a8801a5bc2f01f955ad1dce16f0b78baaa8c5ed1819769b3a0edc54b307370c9"
+        }
+      },
+      "report_sha256": "26738ce13cee10d562ebc028d9d3938d6e44e348d3e83fec490d6029fd8134cd",
+      "scope": "Offline PNG and report checks; face identity, exact text and browser errors require live evidence."
+    },
+    "base_material": {
+      "browser": "Chrome/158.0.8127.88",
+      "errors": []
+    },
+    "clipped_tabs": {
+      "browser": "Chrome/158.0.8127.88",
+      "labels": {
+        "frames": {
+          "compact": {
+            "pixels": 6021,
+            "png_sha256": "119705c021a26d7259b9a9bc9059e0ae5e36e6e04e58cd96b7b146a6fc4d8839",
+            "sample_px": [
+              48,
+              608,
+              386,
+              688
+            ]
+          },
+          "wide": {
+            "pixels": 2079,
+            "png_sha256": "4bd9c0ecc6e9ff33676e92189fdf53fea4e983191796f6f19b1d1b328e29cda7",
+            "sample_px": [
+              120,
+              536,
+              234,
+              616
+            ]
+          }
+        },
+        "report_sha256": "b35a4c47b02ce93d35e938d43a24720d212d0e160a06e59bca0bec2e2d6d919e",
+        "scope": "Offline geometry and pixel checks; keyboard and accessibility behavior relies on live replay."
+      },
+      "offscreen_navigation": {
+        "after_focus": [
+          214.0,
+          224.0,
+          90.0,
+          84.0
+        ],
+        "after_press": [
+          214.0,
+          224.0,
+          90.0,
+          84.0
+        ],
+        "before_focus": [
+          549.0,
+          224.0,
+          90.0,
+          84.0
+        ],
+        "before_press": [
+          549.0,
+          224.0,
+          90.0,
+          84.0
+        ],
+        "disabled_proxy": {
+          "action": null,
+          "disabled": "true",
+          "tabindex": null
+        },
+        "final_requests": 3,
+        "final_selected": "tabs-demo-history",
+        "viewport": [
+          16.0,
+          224.0,
+          288.0,
+          84.0
+        ]
+      },
+      "offscreen_relation": {
+        "id": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "panel": "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+        "reverse": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "role": "tab"
+      },
+      "status": "PASS",
+      "steps": [
+        "M417",
+        "M418"
+      ]
+    },
+    "increased_contrast_M422": {
+      "browser": "Chrome/158.0.8127.88",
+      "profiles": {
+        "compact-dark-rtl-200": {
+          "captures": {
+            "increased": "c36a4e652ce0d6122249f90f6c2996a6f7671b88662c42beeabad07653c518ae",
+            "normal": "8c92e4a1cfe2705ad1c90f89c60157692b9fe9ef1c5c7b17ab92a301ee70faa3"
+          },
+          "changes": {
+            "focus": {
+              "colors": {
+                "increased": [
+                  245,
+                  237,
+                  255
+                ],
+                "normal": [
+                  203,
+                  194,
+                  219
+                ]
+              },
+              "contrast_ratio": {
+                "increased": 16.3265862724461,
+                "normal": 10.871521349931914
+              }
+            },
+            "selection": {
+              "colors": {
+                "increased": [
+                  245,
+                  237,
+                  255
+                ],
+                "normal": [
+                  207,
+                  189,
+                  254
+                ]
+              },
+              "contrast_ratio": {
+                "increased": 16.3265862724461,
+                "normal": 10.946210530628731
+              }
+            }
+          }
+        },
+        "wide-light": {
+          "captures": {
+            "increased": "6082908bb5dc75bc464b65ba7c6cc347092f505433ce9002844ab11e7468fd2a",
+            "normal": "2f33964d39ce9ac2609ac6c6d10daf7c653eb66792ed809b5ac6f0e530939e25"
+          },
+          "changes": {
+            "focus": {
+              "colors": {
+                "increased": [
+                  47,
+                  41,
+                  60
+                ],
+                "normal": [
+                  98,
+                  91,
+                  113
+                ]
+              },
+              "contrast_ratio": {
+                "increased": 13.254138074576737,
+                "normal": 6.122769924366534
+              }
+            },
+            "selection": {
+              "colors": {
+                "increased": [
+                  49,
+                  34,
+                  89
+                ],
+                "normal": [
+                  101,
+                  85,
+                  143
+                ]
+              },
+              "contrast_ratio": {
+                "increased": 13.250906120232893,
+                "normal": 6.1318992487820285
+              }
+            }
+          }
+        }
+      },
+      "status": "PASS"
+    },
+    "inherited_app_bar_badges_M415_M416": {
+      "frames": {
+        "compact": {
+          "action_icon_pixels": [
+            601,
+            602
+          ],
+          "count_ink_pixels": 875,
+          "dot_px": 88,
+          "originals": {
+            "material-app-bar-badges-dark-rtl-200-cleared.png": "b158579461eba2cf8bbc780eb9c41e135448e61dd66a7f44a303e0de3fd857d9",
+            "material-app-bar-badges-dark-rtl-200-dot.png": "d3d8fb9ee8ccb0f9ca3bca17bbb9cb411e68305f406c11b8f7feb74d652ca10e",
+            "material-app-bar-badges-dark-rtl-200-pending.png": "086648419f0e30b8a1eb5550e7d3f484331a3d418b9f58dfa88b714b29fb8ad9"
+          }
+        },
+        "wide": {
+          "action_icon_pixels": [
+            559,
+            602
+          ],
+          "count_ink_pixels": 135,
+          "dot_px": 88,
+          "originals": {
+            "material-app-bar-badges-light-cleared.png": "539ac3943d629b84297c3352ad1d1d58ad656b651eee8a60104f8317e7f80283",
+            "material-app-bar-badges-light-dot.png": "58e4eb76227cfbf5a422eb265e9aaef3c5b493bb44b47c695d11947e8308485f",
+            "material-app-bar-badges-light-pending.png": "bb60855cadff6cfb0e769be0333eb019a71ea406a8f6653188de34bec7d3e4e3"
+          }
+        }
+      },
+      "report_sha256": "ab79cc6c68f831e2297d1cb1606b3dc15d94f83787fc3f599ce665f7c6e282e9"
+    },
+    "inherited_icon_only_tabs_M413_M414": {
+      "browser": "Chrome/158.0.8127.88",
+      "fixed": {
+        "icon_pixels": 470,
+        "icon_probe_px": [
+          1208,
+          368,
+          1256,
+          416
+        ],
+        "png_sha256": "a04fc5d3e3e57bfdb5bf4ecc80723b3752d876b14e2927361957e82a331383b5",
+        "png_size": [
+          1920,
+          1688
+        ],
+        "scale": 2.0
+      },
+      "fixed_links": {
+        "count": 6,
+        "sources": [
+          "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+          "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+          "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+          "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+          "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+          "surface-accessibility-tab-746162732d64656d6f2d756e72656164"
+        ],
+        "targets": [
+          "surface-accessibility-tabpanel-746162732d64656d6f2d61637469766974792d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d616c6c2d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d6c6f636b2d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d707269766174652d70616e656c",
+          "surface-accessibility-tabpanel-746162732d64656d6f2d756e726561642d70616e656c"
+        ]
+      },
+      "report_sha256": "59cf5455624f11b46c564ed8b18d20a57f67e1575c6213c8f73cc1e4f6fb0126",
+      "rtl_clip": [
+        16.0,
+        224.0,
+        288.0,
+        48.0
+      ],
+      "rtl_clipped": [
+        -146.0,
+        224.0,
+        90.0,
+        48.0
+      ],
+      "rtl_first": [
+        214.0,
+        224.0,
+        90.0,
+        48.0
+      ],
+      "rtl_revealed": [
+        16.0,
+        224.0,
+        90.0,
+        48.0
+      ],
+      "scope": "Offline receipt and original PNG probes; no browser execution or independent AX replay.",
+      "scroll": {
+        "icon_pixels": 470,
+        "icon_probe_px": [
+          98,
+          560,
+          146,
+          608
+        ],
+        "png_sha256": "c4c0728e69a013dd2270f8dd3c77b06f7819b332e45170cc8f850b008a0d516a",
+        "png_size": [
+          640,
+          2008
+        ],
+        "scale": 2.0
+      }
+    },
+    "inherited_keyboard_feedback_M419_M420": {
+      "inline_glyph_crop": [
+        105,
+        1498,
+        267,
+        1530
+      ],
+      "inline_layout_crop": [
+        104,
+        1488,
+        1816,
+        1536
+      ],
+      "report_sha256": "6058191e5e9a0b98957f717b7dbab5f44f68f5550cbde7ee89de7b4675a4fadd",
+      "scope": "Offline receipt, original PNG dimensions and stable visible inline message pixels.",
+      "screenshots": {
+        "material-snackbar-inline-after.png": "e10936e6ba3dc661bc25072843295e6688631c4698125306f8049a67a0d7d696",
+        "material-snackbar-inline-before.png": "2727e47ab30ef65940f53662035a1013f409eb855d1eb37e3d70aae1419fc065",
+        "material-snackbar-shortcut-action.png": "d683810461b27ef945809221eac0bde7047ee74b1dbdd4a78555e22608e03cba"
+      }
+    },
+    "inherited_label_fitting_M417_M418": {
+      "frames": {
+        "compact": {
+          "pixels": 6021,
+          "png_sha256": "119705c021a26d7259b9a9bc9059e0ae5e36e6e04e58cd96b7b146a6fc4d8839",
+          "sample_px": [
+            48,
+            608,
+            386,
+            688
+          ]
+        },
+        "wide": {
+          "pixels": 2079,
+          "png_sha256": "4bd9c0ecc6e9ff33676e92189fdf53fea4e983191796f6f19b1d1b328e29cda7",
+          "sample_px": [
+            120,
+            536,
+            234,
+            616
+          ]
+        }
+      },
+      "report_sha256": "b35a4c47b02ce93d35e938d43a24720d212d0e160a06e59bca0bec2e2d6d919e",
+      "scope": "Offline geometry and pixel checks; keyboard and accessibility behavior relies on live replay."
+    },
+    "inherited_tabs_divider_M421": {
+      "browser": "Chrome/158.0.8127.88",
+      "frames": {
+        "dark": {
+          "focus_probe": {
+            "background_pixel": [
+              20,
+              18,
+              24
+            ],
+            "background_point": [
+              28.0,
+              136.0
+            ],
+            "pixel": [
+              20,
+              18,
+              24
+            ],
+            "point": [
+              28.0,
+              129.5
+            ],
+            "state": "cleared-on-tab-after-theme-click"
+          },
+          "outline_variant": [
+            73,
+            69,
+            78
+          ],
+          "png_sha256": "b2aecde9cf4f95f40d27e3723b26930e9c6ea85e98805bd55ec0a1aace95d23e",
+          "probes": [
+            [
+              752,
+              471
+            ],
+            [
+              272,
+              711
+            ]
+          ]
+        },
+        "light": {
+          "focus_probe": {
+            "background_pixel": [
+              238,
+              230,
+              244
+            ],
+            "background_point": [
+              28.0,
+              136.0
+            ],
+            "pixel": [
+              98,
+              91,
+              113
+            ],
+            "point": [
+              28.0,
+              129.5
+            ],
+            "state": "visible"
+          },
+          "outline_variant": [
+            202,
+            196,
+            207
+          ],
+          "png_sha256": "2a45fc3bb827f43f8faf5c1236589fa86cb0d741ecd074cee05d21083a0eb777",
+          "probes": [
+            [
+              752,
+              471
+            ],
+            [
+              272,
+              711
+            ]
+          ]
+        }
+      },
+      "report_sha256": "9f6abe89ead35ee9146ffc809e8700b016947b3ce435ac3450fb090c06eca45d",
+      "scope": "Offline divider samples in both themes and focus-stroke pixel readback for the keyboard-focused light Tab; dark capture confirms that Tab is no longer ringed after the theme click."
+    },
+    "typography_spacing_M441_M442": {
+      "browser": "Chrome/158.0.8127.88",
+      "caret_full_frame_changed_pixels": 2528,
+      "chrome_ax_focused": true,
+      "compact_wrap": {
+        "tracked": {
+          "bottom_px": 1328,
+          "height_px": 146,
+          "left_px": 36,
+          "pixels": 5803,
+          "right_px": 421,
+          "top_px": 1183,
+          "width_px": 386
+        },
+        "zero": {
+          "bottom_px": 927,
+          "height_px": 66,
+          "left_px": 36,
+          "pixels": 5803,
+          "right_px": 553,
+          "top_px": 862,
+          "width_px": 518
+        }
+      },
+      "png_sha256": {
+        "material-typography-letter-spacing-compact-dark-320-200.png": "49eecf7608696929639f8959d9cd45e710341333fc74284d1410bc78b3192ded",
+        "material-typography-letter-spacing-compact-editor-before-selection.png": "2fd3ac46641cbb92702f976291c3533054b3c5315673dcdfa5e681145ac51f1d",
+        "material-typography-letter-spacing-compact-editor-caret.png": "1a3b9752d7e47bf457f12a76120f48ca16ca5bcbeaf0fd021dd63289a820c2de",
+        "material-typography-letter-spacing-compact-editor-selection.png": "93f2252ace163ddf2d9480007ec461f97503d77756c953ebf7dca7a0306b37ac",
+        "material-typography-letter-spacing-wide-light.png": "2a05132413112175b80c0cc3dd2581b8dac0887a40febbf6e80046d35de4bd9a"
+      },
+      "selection_full_frame_changed_pixels": 2528,
+      "status": "PASS",
+      "steps": [
+        "M441",
+        "M442"
+      ],
+      "wide_ink": {
+        "body-tracked": {
+          "bottom_px": 920,
+          "height_px": 30,
+          "left_px": 106,
+          "pixels": 2368,
+          "right_px": 537,
+          "top_px": 891,
+          "width_px": 432
+        },
+        "body-zero": {
+          "bottom_px": 760,
+          "height_px": 30,
+          "left_px": 106,
+          "pixels": 2363,
+          "right_px": 518,
+          "top_px": 731,
+          "width_px": 413
+        },
+        "display-tracked": {
+          "bottom_px": 1583,
+          "height_px": 105,
+          "left_px": 111,
+          "pixels": 17741,
+          "right_px": 911,
+          "top_px": 1479,
+          "width_px": 801
+        },
+        "display-zero": {
+          "bottom_px": 1343,
+          "height_px": 105,
+          "left_px": 111,
+          "pixels": 17751,
+          "right_px": 917,
+          "top_px": 1239,
+          "width_px": 807
+        }
+      }
+    }
+  },
+  "repository": "faberline/surface",
+  "run_attempt": 1,
+  "run_conclusion": "success",
+  "run_id": 46591917524,
+  "source_manifest_sha256": "c5cbe19daa2854809dd6dda81e82ac6cd60d18529719a9ba1990da5408199523"
+}
