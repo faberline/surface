@@ -2289,7 +2289,9 @@ attached. The 16 dp value is a Surface design choice, informed by the
 
 A modal sheet's scrim covers the full window, including the bottom gap. A
 pointer press in the gap dismisses the modal and does not activate the page.
-The compact dark RTL example keeps the attached placement.
+The compact dark RTL example keeps the attached placement. The browser
+checks all four corner radii. The native replay measures the bottom gap
+and compares the images from Page.screenshot, CLI and MCP.
 
 [Material 3 bottom sheets](https://m3.material.io/components/bottom-sheets/overview) ·
 [MDC 1.14.0 behavior](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/BottomSheet.md) ·
