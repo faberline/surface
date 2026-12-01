@@ -1685,12 +1685,15 @@ pub(super) async fn run_divider(env: &Env, chrome: &Chrome, url: &str) -> Result
         DIVIDER_STEPS[0],
         "Primary and Secondary divider pixels use Outline variant in light and dark",
     );
-    let tab = chrome.page(960, 1844, 2.).await?;
+    let (width, height) = (960, 800);
+    let tab = chrome.page(width, height + 44, 2.).await?;
     tab.goto(url).await?;
     crate::smoke::ready(&tab, "gallery").await?;
+    wait_for_viewport(&tab, width, height)
+        .await
+        .context("initial Gallery viewport for the Tabs dividers")?;
     activate(&tab, SHOW).await?;
     until(&tab, "s.tabs_demo.visible && !s.tabs_demo.scrollable").await?;
-    resize(&tab, 960, 800).await?;
     focus_projected(&tab, AUTOMATIC).await?;
     tab.press("Tab").await?;
     focused(&tab, OVERVIEW).await?;
