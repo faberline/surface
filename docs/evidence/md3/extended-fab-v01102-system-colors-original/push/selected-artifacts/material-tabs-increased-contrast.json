@@ -1,0 +1,286 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "steps": [
+    "M422"
+  ],
+  "light": {
+    "profile": "wide-light",
+    "links_at_increased": [
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "hidden": false,
+        "empty": false,
+        "live": "tabs-demo-overview-panel",
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6c6f636b2d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d61637469766974792d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d616c6c2d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d707269766174652d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d756e726561642d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+        "hidden": false,
+        "empty": false,
+        "live": "tabs-demo-unread-panel",
+        "matches": 1
+      }
+    ],
+    "focus": {
+      "point": [
+        616.0,
+        129.5
+      ],
+      "normal": [
+        98,
+        91,
+        113
+      ],
+      "increased": [
+        47,
+        41,
+        60
+      ]
+    },
+    "selection": {
+      "point": [
+        136.0,
+        190.0
+      ],
+      "normal": [
+        101,
+        85,
+        143
+      ],
+      "increased": [
+        49,
+        34,
+        89
+      ]
+    },
+    "surface": {
+      "point": [
+        376.0,
+        132.0
+      ],
+      "normal": [
+        253,
+        247,
+        255
+      ],
+      "increased": [
+        253,
+        247,
+        255
+      ]
+    },
+    "activation": {
+      "entered": [
+        "tabs-demo-activity",
+        1
+      ],
+      "blocked": [
+        "tabs-demo-activity",
+        1
+      ],
+      "clicked": [
+        "tabs-demo-overview",
+        2
+      ]
+    },
+    "normal_file": "material-tabs-contrast-normal-wide-light.png",
+    "increased_file": "material-tabs-contrast-increased-wide-light.png",
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      800.0
+    ],
+    "dpr": 2,
+    "viewport": [
+      960,
+      844
+    ]
+  },
+  "dark": {
+    "profile": "compact-dark-rtl-200",
+    "links_at_increased": [
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6f766572766965772d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6f76657276696577",
+        "hidden": false,
+        "empty": false,
+        "live": "tabs-demo-overview-panel",
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d6c6f636b2d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6c6f636b",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d61637469766974792d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d6163746976697479",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d616c6c2d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d616c6c",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d707269766174652d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d70726976617465",
+        "hidden": true,
+        "empty": true,
+        "live": null,
+        "matches": 1
+      },
+      {
+        "source": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+        "target": "surface-accessibility-tabpanel-746162732d64656d6f2d756e726561642d70616e656c",
+        "role": "tabpanel",
+        "label": "surface-accessibility-tab-746162732d64656d6f2d756e72656164",
+        "hidden": false,
+        "empty": false,
+        "live": "tabs-demo-unread-panel",
+        "matches": 1
+      }
+    ],
+    "focus": {
+      "point": [
+        80.5,
+        225.5
+      ],
+      "normal": [
+        203,
+        194,
+        219
+      ],
+      "increased": [
+        245,
+        237,
+        255
+      ]
+    },
+    "selection": {
+      "point": [
+        280.0,
+        306.0
+      ],
+      "normal": [
+        207,
+        189,
+        254
+      ],
+      "increased": [
+        245,
+        237,
+        255
+      ]
+    },
+    "surface": {
+      "point": [
+        190.0,
+        228.0
+      ],
+      "normal": [
+        20,
+        18,
+        24
+      ],
+      "increased": [
+        20,
+        18,
+        24
+      ]
+    },
+    "activation": {
+      "entered": [
+        "tabs-demo-activity",
+        1
+      ],
+      "blocked": [
+        "tabs-demo-activity",
+        1
+      ],
+      "clicked": [
+        "tabs-demo-overview",
+        2
+      ]
+    },
+    "normal_file": "material-tabs-contrast-normal-compact-dark-rtl-200.png",
+    "increased_file": "material-tabs-contrast-increased-compact-dark-rtl-200.png",
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      960.0
+    ],
+    "dpr": 2,
+    "viewport": [
+      320,
+      1004
+    ]
+  }
+}

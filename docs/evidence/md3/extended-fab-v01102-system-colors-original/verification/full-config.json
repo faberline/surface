@@ -1,0 +1,12 @@
+{
+  "independent_reader_sha256": {
+    "verify_card_artwork.py": "92941d6413ed0402a01b4e929a87f40ada7008fbbe3d196b5083014d6e065ca6",
+    "verify_card_artwork_cli.py": "fc97169aa51dc2e335b1600cea37ff2168d80348ab32adb787cee12cb624a22d",
+    "verify_card_ripple.py": "2d1085bf435d92cf6f3d970d5ebbc148fae2b989b37870e38a66e1fb753addf0",
+    "verify_extended_fab_motion.py": "64a4cfef184e543cc9a5466d667419c4e9697d9d7185e2a220d626ae50b2dc6f",
+    "verify_extended_fab_ripple.py": "8af11c358d470f477ee7c4eb330f3e112a39e7c6a2a33f106e2574ca5e2a9198",
+    "verify_family.py": "06d31cd14739b09da3bae8697c502a25b9923443344539b65be991feded0c3c9",
+    "verify_typography_spacing.py": "b94940dbecfac689732956095b0792647a77b2d243a560e393e7decb1551f4c6"
+  },
+  "scope": "Cards base plus Extended FAB v0.1.102 motion, ripple, and forced system colors"
+}

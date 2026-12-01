@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "browser": "Chrome/158.0.8127.88",
+  "steps": [
+    "M458",
+    "M459"
+  ],
+  "media_schemes": {
+    "wide": "light",
+    "compact": "dark"
+  },
+  "screen_captures": {
+    "material-extended-fab-forced-wide-light-focused.png": {
+      "sha256": "517421f383fef06530c8691931fc0c5b4e533c32502b7a0b50f4ad3dcb757fd3",
+      "size": [
+        2200,
+        1848
+      ],
+      "matching_probes": {
+        "edge": 11,
+        "ring": 11,
+        "gap_or_exterior": 11,
+        "label": 1802
+      }
+    },
+    "material-extended-fab-forced-compact-dark-rtl-200-text-only-focused.png": {
+      "sha256": "9f3e6be76bf541f5479e93624cf45545666ec93677178c4788d4f7832aa6e693",
+      "size": [
+        640,
+        1368
+      ],
+      "matching_probes": {
+        "edge": 11,
+        "ring": 11,
+        "gap_or_exterior": 11,
+        "label": 8423
+      }
+    },
+    "material-extended-fab-forced-compact-dark-rtl-200-text-only-disabled.png": {
+      "sha256": "05588e3f28ed1bee24538c3fe6d6c45e9a2b01bcf575201e8a04e6b621a0fa89",
+      "size": [
+        640,
+        1368
+      ],
+      "matching_probes": {
+        "edge": 11,
+        "gap_or_exterior": 11,
+        "label": 8409
+      }
+    },
+    "material-extended-fab-increased-compact-dark-rtl-200-focused.png": {
+      "sha256": "213a3235b28e1a703937cc5c984198be2bc40b7e2c4a83c8c7adb419b555f703",
+      "size": [
+        640,
+        1368
+      ],
+      "matching_probes": {
+        "ring": 11
+      }
+    }
+  },
+  "forced_button_contrast": [
+    21.0,
+    21.0
+  ]
+}

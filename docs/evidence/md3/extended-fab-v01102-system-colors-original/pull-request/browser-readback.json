@@ -1,0 +1,575 @@
+{
+  "status": "PASS",
+  "scope": "Cards base plus Extended FAB v0.1.102 motion, ripple, and forced system colors",
+  "browser": "Chrome/158.0.8127.88",
+  "readers": {
+    "tabs_increased_contrast_M422": {
+      "status": "PASS",
+      "browser": "Chrome/158.0.8127.88",
+      "profiles": {
+        "wide-light": {
+          "captures": {
+            "normal": "2f33964d39ce9ac2609ac6c6d10daf7c653eb66792ed809b5ac6f0e530939e25",
+            "increased": "6082908bb5dc75bc464b65ba7c6cc347092f505433ce9002844ab11e7468fd2a"
+          },
+          "changes": {
+            "focus": {
+              "contrast_ratio": {
+                "normal": 6.122769924366534,
+                "increased": 13.254138074576737
+              },
+              "colors": {
+                "normal": [
+                  98,
+                  91,
+                  113
+                ],
+                "increased": [
+                  47,
+                  41,
+                  60
+                ]
+              }
+            },
+            "selection": {
+              "contrast_ratio": {
+                "normal": 6.1318992487820285,
+                "increased": 13.250906120232893
+              },
+              "colors": {
+                "normal": [
+                  101,
+                  85,
+                  143
+                ],
+                "increased": [
+                  49,
+                  34,
+                  89
+                ]
+              }
+            }
+          }
+        },
+        "compact-dark-rtl-200": {
+          "captures": {
+            "normal": "8c92e4a1cfe2705ad1c90f89c60157692b9fe9ef1c5c7b17ab92a301ee70faa3",
+            "increased": "c36a4e652ce0d6122249f90f6c2996a6f7671b88662c42beeabad07653c518ae"
+          },
+          "changes": {
+            "focus": {
+              "contrast_ratio": {
+                "normal": 10.871521349931914,
+                "increased": 16.3265862724461
+              },
+              "colors": {
+                "normal": [
+                  203,
+                  194,
+                  219
+                ],
+                "increased": [
+                  245,
+                  237,
+                  255
+                ]
+              }
+            },
+            "selection": {
+              "contrast_ratio": {
+                "normal": 10.946210530628731,
+                "increased": 16.3265862724461
+              },
+              "colors": {
+                "normal": [
+                  207,
+                  189,
+                  254
+                ],
+                "increased": [
+                  245,
+                  237,
+                  255
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "card_artwork_M439_M440": {
+      "status": "PASS",
+      "browser": "Chrome/158.0.8127.88",
+      "steps": [
+        "M439",
+        "M440"
+      ],
+      "profiles": {
+        "wide-light": {
+          "cards": {
+            "card-artwork-filled": {
+              "bounds": [
+                36.0,
+                76.0,
+                288.0,
+                270.0
+              ],
+              "media_bounds": [
+                36.0,
+                76.0,
+                294.0,
+                118.0
+              ],
+              "asset": "probe",
+              "center": [
+                250,
+                205,
+                41
+              ],
+              "top_right": [
+                253,
+                247,
+                255
+              ],
+              "outside_right": [
+                253,
+                247,
+                255
+              ],
+              "action_id": "card-artwork-filled-independent-action"
+            },
+            "card-artwork-elevated": {
+              "bounds": [
+                336.0,
+                76.0,
+                288.0,
+                214.0
+              ],
+              "media_bounds": [
+                336.0,
+                76.0,
+                294.0,
+                118.0
+              ],
+              "asset": "ISS042-E-170757",
+              "center": [
+                57,
+                76,
+                96
+              ],
+              "top_right": [
+                253,
+                247,
+                255
+              ],
+              "outside_right": [
+                253,
+                247,
+                255
+              ],
+              "action_id": "card-artwork-elevated"
+            },
+            "card-artwork-outlined": {
+              "bounds": [
+                636.0,
+                76.0,
+                288.0,
+                246.0
+              ],
+              "media_bounds": [
+                636.0,
+                108.0,
+                294.0,
+                118.0
+              ],
+              "asset": "AS17-148-22727",
+              "center": [
+                92,
+                104,
+                124
+              ],
+              "top_right": [
+                253,
+                247,
+                255
+              ],
+              "outside_right": [
+                253,
+                247,
+                255
+              ],
+              "action_id": "card-artwork-outlined"
+            }
+          },
+          "page_background": [
+            253,
+            247,
+            255
+          ],
+          "pointer_changed_artwork_samples": 12,
+          "focus_changed_samples": 2,
+          "chrome_ax": true,
+          "rtl": false,
+          "text_scale": 1.0
+        },
+        "compact-dark-rtl-200": {
+          "cards": {
+            "card-artwork-filled": {
+              "bounds": [
+                16.0,
+                148.0,
+                288.0,
+                366.0
+              ],
+              "media_bounds": [
+                16.0,
+                148.0,
+                294.0,
+                118.0
+              ],
+              "asset": "probe",
+              "center": [
+                250,
+                205,
+                41
+              ],
+              "top_right": [
+                20,
+                18,
+                24
+              ],
+              "outside_right": [
+                20,
+                18,
+                24
+              ],
+              "action_id": "card-artwork-filled-independent-action"
+            },
+            "card-artwork-elevated": {
+              "bounds": [
+                16.0,
+                526.0,
+                288.0,
+                310.0
+              ],
+              "media_bounds": [
+                16.0,
+                526.0,
+                294.0,
+                118.0
+              ],
+              "asset": "ISS042-E-170757",
+              "center": [
+                57,
+                76,
+                96
+              ],
+              "top_right": [
+                20,
+                18,
+                24
+              ],
+              "outside_right": [
+                20,
+                18,
+                24
+              ],
+              "action_id": "card-artwork-elevated"
+            },
+            "card-artwork-outlined": {
+              "bounds": [
+                16.0,
+                606.0,
+                288.0,
+                342.0
+              ],
+              "media_bounds": [
+                16.0,
+                638.0,
+                294.0,
+                118.0
+              ],
+              "asset": "AS17-148-22727",
+              "center": [
+                92,
+                104,
+                124
+              ],
+              "top_right": [
+                20,
+                18,
+                24
+              ],
+              "outside_right": [
+                20,
+                18,
+                24
+              ],
+              "action_id": "card-artwork-outlined"
+            }
+          },
+          "page_background": [
+            20,
+            18,
+            24
+          ],
+          "pointer_changed_artwork_samples": 12,
+          "focus_changed_samples": 2,
+          "chrome_ax": true,
+          "rtl": true,
+          "text_scale": 2.0
+        }
+      },
+      "png_sha256": {
+        "material-card-artwork-wide-light-card-artwork-filled-rest.png": "c2d1a49acc604257b3870c8228616df77b3f880205acc7358ad1fb5f64f0598f",
+        "material-card-artwork-wide-light-card-artwork-elevated-rest.png": "c2d1a49acc604257b3870c8228616df77b3f880205acc7358ad1fb5f64f0598f",
+        "material-card-artwork-wide-light-card-artwork-outlined-rest.png": "c2d1a49acc604257b3870c8228616df77b3f880205acc7358ad1fb5f64f0598f",
+        "material-card-artwork-wide-light-state-rest.png": "c2d1a49acc604257b3870c8228616df77b3f880205acc7358ad1fb5f64f0598f",
+        "material-card-artwork-wide-light-state-hover.png": "f915541ee6335fdc947b45bbe4894b74c555907b054c613dce14b5f100f63eec",
+        "material-card-artwork-wide-light-state-press.png": "7f8527b3647a872dd11c169ef78cb5816ff7b8026b18635be702fb9412cdd4ee",
+        "material-card-artwork-wide-light-before-focus.png": "98f88173fc43af7b3c6b95dcc94fcbe70be84082cf1a223642d58713cb34df74",
+        "material-card-artwork-wide-light-focus.png": "ca225ce178ba9201fcc63ce9d54aeada2b3f6eb79b9dd1a81d11a353bbed4946",
+        "material-card-artwork-compact-dark-rtl-200-card-artwork-filled-rest.png": "fa9e6cd59c7be5711c3df505f09ab69e165caedf0572171dd855dad61a29f5d8",
+        "material-card-artwork-compact-dark-rtl-200-card-artwork-elevated-rest.png": "fa9e6cd59c7be5711c3df505f09ab69e165caedf0572171dd855dad61a29f5d8",
+        "material-card-artwork-compact-dark-rtl-200-card-artwork-outlined-rest.png": "97d1959c35214c51070e4cd9035f7f8071f48f7e2bd16ff6a023ac979a946b19",
+        "material-card-artwork-compact-dark-rtl-200-state-rest.png": "97d1959c35214c51070e4cd9035f7f8071f48f7e2bd16ff6a023ac979a946b19",
+        "material-card-artwork-compact-dark-rtl-200-state-hover.png": "1e27fa8cae5bd4f439c1e6de18104f3b191e6aeab734947ad0d15d8b1a6ddffb",
+        "material-card-artwork-compact-dark-rtl-200-state-press.png": "7d1ffd6ad688ef384bb0891bb7d95950f2e07ea6246a2615b3157431f63d3582",
+        "material-card-artwork-compact-dark-rtl-200-before-focus.png": "ff43d69ec9202595e7c81a5dc496f16493b93e0e6accce99e8d553133c8753b0",
+        "material-card-artwork-compact-dark-rtl-200-focus.png": "daf23758758a30774c5b586dd9db8084825b618a6fb5a50da6791629b0c64f48"
+      }
+    },
+    "card_ripple_M423_M453": {
+      "status": "PASS",
+      "browser": "Chrome/158.0.8127.88",
+      "profiles": {
+        "wide-light": {
+          "step": "M423",
+          "points": [
+            [
+              432,
+              848
+            ],
+            [
+              1488,
+              848
+            ],
+            [
+              418,
+              702
+            ]
+          ],
+          "pixels": {
+            "baseline": [
+              [
+                230,
+                224,
+                233
+              ],
+              [
+                230,
+                224,
+                233
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ],
+            "early": [
+              [
+                218,
+                212,
+                221
+              ],
+              [
+                230,
+                224,
+                233
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ],
+            "held": [
+              [
+                211,
+                205,
+                214
+              ],
+              [
+                211,
+                205,
+                214
+              ],
+              [
+                253,
+                247,
+                255
+              ]
+            ]
+          },
+          "original_png_sha256": {
+            "baseline": "12ae6391fd27ab0e07d8d8bbc6dcb2c68a38077df661a9027dab71982eedc265",
+            "early": "43a8042511d9785eb8c8adf3c42cd5d18cb78d72203bb3dee409521dbb111766",
+            "held": "d306ef610ad8ae783bfda552cb6f8762c4e63ee8b2dcd92bcc0962426e5dce40"
+          }
+        },
+        "compact-dark-rtl-200": {
+          "step": "M453",
+          "points": [
+            [
+              48,
+              1464
+            ],
+            [
+              592,
+              1464
+            ],
+            [
+              34,
+              1230
+            ]
+          ],
+          "pixels": {
+            "baseline": [
+              [
+                54,
+                52,
+                58
+              ],
+              [
+                54,
+                52,
+                58
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ],
+            "early": [
+              [
+                72,
+                70,
+                76
+              ],
+              [
+                72,
+                70,
+                76
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ],
+            "held": [
+              [
+                72,
+                70,
+                76
+              ],
+              [
+                72,
+                70,
+                76
+              ],
+              [
+                20,
+                18,
+                24
+              ]
+            ]
+          },
+          "original_png_sha256": {
+            "baseline": "857b9cfcdbe759eae029ce9c4c88ebac969262caa2e90d4d6c812ee08c342ee0",
+            "early": "81629ec80c4facff88e4c3fe4e23076127c7c3252ea53fda701d5ab671f361f8",
+            "held": "81629ec80c4facff88e4c3fe4e23076127c7c3252ea53fda701d5ab671f361f8"
+          }
+        }
+      }
+    },
+    "typography_spacing_M441_M442": {
+      "status": "PASS",
+      "browser": "Chrome/158.0.8127.88",
+      "steps": [
+        "M441",
+        "M442"
+      ],
+      "wide_ink": {
+        "body-zero": {
+          "left_px": 106,
+          "top_px": 731,
+          "right_px": 518,
+          "bottom_px": 760,
+          "width_px": 413,
+          "height_px": 30,
+          "pixels": 2363
+        },
+        "body-tracked": {
+          "left_px": 106,
+          "top_px": 891,
+          "right_px": 537,
+          "bottom_px": 920,
+          "width_px": 432,
+          "height_px": 30,
+          "pixels": 2368
+        },
+        "display-zero": {
+          "left_px": 111,
+          "top_px": 1239,
+          "right_px": 917,
+          "bottom_px": 1343,
+          "width_px": 807,
+          "height_px": 105,
+          "pixels": 17751
+        },
+        "display-tracked": {
+          "left_px": 111,
+          "top_px": 1479,
+          "right_px": 911,
+          "bottom_px": 1583,
+          "width_px": 801,
+          "height_px": 105,
+          "pixels": 17741
+        }
+      },
+      "compact_wrap": {
+        "zero": {
+          "left_px": 36,
+          "top_px": 862,
+          "right_px": 553,
+          "bottom_px": 927,
+          "width_px": 518,
+          "height_px": 66,
+          "pixels": 5803
+        },
+        "tracked": {
+          "left_px": 36,
+          "top_px": 1183,
+          "right_px": 421,
+          "bottom_px": 1328,
+          "width_px": 386,
+          "height_px": 146,
+          "pixels": 5803
+        }
+      },
+      "selection_full_frame_changed_pixels": 2528,
+      "caret_full_frame_changed_pixels": 2528,
+      "chrome_ax_focused": true,
+      "png_sha256": {
+        "material-typography-letter-spacing-wide-light.png": "2a05132413112175b80c0cc3dd2581b8dac0887a40febbf6e80046d35de4bd9a",
+        "material-typography-letter-spacing-compact-dark-320-200.png": "49eecf7608696929639f8959d9cd45e710341333fc74284d1410bc78b3192ded",
+        "material-typography-letter-spacing-compact-editor-before-selection.png": "2fd3ac46641cbb92702f976291c3533054b3c5315673dcdfa5e681145ac51f1d",
+        "material-typography-letter-spacing-compact-editor-selection.png": "93f2252ace163ddf2d9480007ec461f97503d77756c953ebf7dca7a0306b37ac",
+        "material-typography-letter-spacing-compact-editor-caret.png": "1a3b9752d7e47bf457f12a76120f48ca16ca5bcbeaf0fd021dd63289a820c2de"
+      }
+    }
+  }
+}

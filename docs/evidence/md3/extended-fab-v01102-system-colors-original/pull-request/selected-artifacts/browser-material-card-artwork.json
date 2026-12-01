@@ -1,0 +1,2728 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "steps": [
+    "M439",
+    "M440"
+  ],
+  "profiles": [
+    {
+      "profile": "wide-light",
+      "dpr": 2,
+      "clip": [
+        0.0,
+        64.0,
+        960.0,
+        696.0
+      ],
+      "pictures": [
+        {
+          "card": "card-artwork-filled",
+          "before_scroll": [
+            36.0,
+            76.0,
+            288.0,
+            270.0
+          ],
+          "bounds": [
+            36.0,
+            76.0,
+            288.0,
+            270.0
+          ],
+          "media_bounds": [
+            36.0,
+            76.0,
+            294.0,
+            118.0
+          ],
+          "background": [
+            253,
+            247,
+            255
+          ],
+          "raster": {
+            "png": "material-card-artwork-wide-light-card-artwork-filled-rest.png",
+            "canvas": [
+              0.0,
+              44.0,
+              960.0,
+              760.0
+            ],
+            "samples": [
+              {
+                "point": [
+                  194.76000000000002,
+                  155.06
+                ],
+                "rgb": [
+                  250,
+                  205,
+                  41
+                ]
+              },
+              {
+                "point": [
+                  323.0,
+                  77.0
+                ],
+                "rgb": [
+                  253,
+                  247,
+                  255
+                ]
+              },
+              {
+                "point": [
+                  328.0,
+                  77.0
+                ],
+                "rgb": [
+                  253,
+                  247,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "card": "card-artwork-elevated",
+          "before_scroll": [
+            336.0,
+            76.0,
+            288.0,
+            214.0
+          ],
+          "bounds": [
+            336.0,
+            76.0,
+            288.0,
+            214.0
+          ],
+          "media_bounds": [
+            336.0,
+            76.0,
+            294.0,
+            118.0
+          ],
+          "background": [
+            253,
+            247,
+            255
+          ],
+          "raster": {
+            "png": "material-card-artwork-wide-light-card-artwork-elevated-rest.png",
+            "canvas": [
+              0.0,
+              44.0,
+              960.0,
+              760.0
+            ],
+            "samples": [
+              {
+                "point": [
+                  494.76,
+                  155.06
+                ],
+                "rgb": [
+                  57,
+                  76,
+                  96
+                ]
+              },
+              {
+                "point": [
+                  623.0,
+                  77.0
+                ],
+                "rgb": [
+                  253,
+                  247,
+                  255
+                ]
+              },
+              {
+                "point": [
+                  628.0,
+                  77.0
+                ],
+                "rgb": [
+                  253,
+                  247,
+                  255
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "card": "card-artwork-outlined",
+          "before_scroll": [
+            636.0,
+            76.0,
+            288.0,
+            246.0
+          ],
+          "bounds": [
+            636.0,
+            76.0,
+            288.0,
+            246.0
+          ],
+          "media_bounds": [
+            636.0,
+            108.0,
+            294.0,
+            118.0
+          ],
+          "background": [
+            253,
+            247,
+            255
+          ],
+          "raster": {
+            "png": "material-card-artwork-wide-light-card-artwork-outlined-rest.png",
+            "canvas": [
+              0.0,
+              44.0,
+              960.0,
+              760.0
+            ],
+            "samples": [
+              {
+                "point": [
+                  794.76,
+                  187.06
+                ],
+                "rgb": [
+                  92,
+                  104,
+                  124
+                ]
+              },
+              {
+                "point": [
+                  923.0,
+                  77.0
+                ],
+                "rgb": [
+                  253,
+                  247,
+                  255
+                ]
+              },
+              {
+                "point": [
+                  928.0,
+                  109.0
+                ],
+                "rgb": [
+                  253,
+                  247,
+                  255
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "pointer": {
+        "bounds": [
+          336.0,
+          76.0,
+          288.0,
+          214.0
+        ],
+        "media_bounds": [
+          336.0,
+          76.0,
+          294.0,
+          118.0
+        ],
+        "changed_artwork_samples": 12,
+        "rest": {
+          "png": "material-card-artwork-wide-light-state-rest.png",
+          "canvas": [
+            0.0,
+            44.0,
+            960.0,
+            760.0
+          ],
+          "samples": [
+            {
+              "point": [
+                409.5,
+                109.04
+              ],
+              "rgb": [
+                209,
+                209,
+                210
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                109.04
+              ],
+              "rgb": [
+                213,
+                212,
+                213
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                109.04
+              ],
+              "rgb": [
+                200,
+                203,
+                205
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                109.04
+              ],
+              "rgb": [
+                99,
+                133,
+                169
+              ]
+            },
+            {
+              "point": [
+                409.5,
+                125.56
+              ],
+              "rgb": [
+                147,
+                155,
+                163
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                125.56
+              ],
+              "rgb": [
+                135,
+                148,
+                162
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                125.56
+              ],
+              "rgb": [
+                187,
+                193,
+                202
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                125.56
+              ],
+              "rgb": [
+                32,
+                24,
+                24
+              ]
+            },
+            {
+              "point": [
+                409.5,
+                143.26
+              ],
+              "rgb": [
+                100,
+                121,
+                139
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                143.26
+              ],
+              "rgb": [
+                64,
+                82,
+                106
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                143.26
+              ],
+              "rgb": [
+                42,
+                83,
+                116
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                143.26
+              ],
+              "rgb": [
+                52,
+                36,
+                37
+              ]
+            },
+            {
+              "point": [
+                409.5,
+                160.95999999999998
+              ],
+              "rgb": [
+                43,
+                74,
+                103
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                160.95999999999998
+              ],
+              "rgb": [
+                53,
+                68,
+                90
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                160.95999999999998
+              ],
+              "rgb": [
+                68,
+                81,
+                99
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                160.95999999999998
+              ],
+              "rgb": [
+                29,
+                61,
+                89
+              ]
+            },
+            {
+              "point": [
+                623.0,
+                77.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        },
+        "hover": {
+          "png": "material-card-artwork-wide-light-state-hover.png",
+          "canvas": [
+            0.0,
+            44.0,
+            960.0,
+            760.0
+          ],
+          "samples": [
+            {
+              "point": [
+                409.5,
+                109.04
+              ],
+              "rgb": [
+                198,
+                198,
+                200
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                109.04
+              ],
+              "rgb": [
+                202,
+                201,
+                202
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                109.04
+              ],
+              "rgb": [
+                190,
+                192,
+                195
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                109.04
+              ],
+              "rgb": [
+                97,
+                128,
+                162
+              ]
+            },
+            {
+              "point": [
+                409.5,
+                125.56
+              ],
+              "rgb": [
+                141,
+                148,
+                156
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                125.56
+              ],
+              "rgb": [
+                130,
+                142,
+                155
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                125.56
+              ],
+              "rgb": [
+                178,
+                183,
+                192
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                125.56
+              ],
+              "rgb": [
+                35,
+                28,
+                28
+              ]
+            },
+            {
+              "point": [
+                409.5,
+                143.26
+              ],
+              "rgb": [
+                98,
+                117,
+                134
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                143.26
+              ],
+              "rgb": [
+                65,
+                81,
+                104
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                143.26
+              ],
+              "rgb": [
+                44,
+                82,
+                113
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                143.26
+              ],
+              "rgb": [
+                54,
+                39,
+                40
+              ]
+            },
+            {
+              "point": [
+                409.5,
+                160.95999999999998
+              ],
+              "rgb": [
+                45,
+                74,
+                101
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                160.95999999999998
+              ],
+              "rgb": [
+                55,
+                68,
+                89
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                160.95999999999998
+              ],
+              "rgb": [
+                68,
+                80,
+                97
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                160.95999999999998
+              ],
+              "rgb": [
+                32,
+                62,
+                88
+              ]
+            },
+            {
+              "point": [
+                623.0,
+                77.0
+              ],
+              "rgb": [
+                247,
+                241,
+                249
+              ]
+            }
+          ]
+        },
+        "press": {
+          "png": "material-card-artwork-wide-light-state-press.png",
+          "canvas": [
+            0.0,
+            44.0,
+            960.0,
+            760.0
+          ],
+          "samples": [
+            {
+              "point": [
+                409.5,
+                109.04
+              ],
+              "rgb": [
+                192,
+                192,
+                194
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                109.04
+              ],
+              "rgb": [
+                196,
+                195,
+                197
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                109.04
+              ],
+              "rgb": [
+                185,
+                187,
+                190
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                109.04
+              ],
+              "rgb": [
+                96,
+                125,
+                158
+              ]
+            },
+            {
+              "point": [
+                409.5,
+                125.56
+              ],
+              "rgb": [
+                138,
+                145,
+                153
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                125.56
+              ],
+              "rgb": [
+                127,
+                138,
+                152
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                125.56
+              ],
+              "rgb": [
+                173,
+                178,
+                187
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                125.56
+              ],
+              "rgb": [
+                37,
+                29,
+                31
+              ]
+            },
+            {
+              "point": [
+                409.5,
+                143.26
+              ],
+              "rgb": [
+                97,
+                115,
+                132
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                143.26
+              ],
+              "rgb": [
+                65,
+                80,
+                103
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                143.26
+              ],
+              "rgb": [
+                46,
+                81,
+                111
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                143.26
+              ],
+              "rgb": [
+                55,
+                40,
+                42
+              ]
+            },
+            {
+              "point": [
+                409.5,
+                160.95999999999998
+              ],
+              "rgb": [
+                47,
+                73,
+                100
+              ]
+            },
+            {
+              "point": [
+                453.6,
+                160.95999999999998
+              ],
+              "rgb": [
+                55,
+                68,
+                89
+              ]
+            },
+            {
+              "point": [
+                497.70000000000005,
+                160.95999999999998
+              ],
+              "rgb": [
+                69,
+                80,
+                96
+              ]
+            },
+            {
+              "point": [
+                541.8,
+                160.95999999999998
+              ],
+              "rgb": [
+                34,
+                62,
+                88
+              ]
+            },
+            {
+              "point": [
+                623.0,
+                77.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        }
+      },
+      "keyboard": {
+        "initial_ax": [
+          {
+            "nodeId": "50",
+            "ignored": false,
+            "role": {
+              "type": "role",
+              "value": "button"
+            },
+            "chromeRole": {
+              "type": "internalRole",
+              "value": 175
+            },
+            "name": {
+              "type": "computedString",
+              "value": "藍色彈珠，選取卡片",
+              "sources": [
+                {
+                  "type": "relatedElement",
+                  "attribute": "aria-labelledby"
+                },
+                {
+                  "type": "attribute",
+                  "value": {
+                    "type": "computedString",
+                    "value": "藍色彈珠，選取卡片"
+                  },
+                  "attribute": "aria-label",
+                  "attributeValue": {
+                    "type": "string",
+                    "value": "藍色彈珠，選取卡片"
+                  }
+                },
+                {
+                  "type": "contents",
+                  "superseded": true
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "title",
+                  "superseded": true
+                }
+              ]
+            },
+            "properties": [
+              {
+                "name": "focusable",
+                "value": {
+                  "type": "booleanOrUndefined",
+                  "value": true
+                }
+              },
+              {
+                "name": "pressed",
+                "value": {
+                  "type": "tristate",
+                  "value": "true"
+                }
+              }
+            ],
+            "parentId": "49",
+            "childIds": [],
+            "backendDOMNodeId": 50
+          },
+          {
+            "nodeId": "48",
+            "ignored": false,
+            "role": {
+              "type": "role",
+              "value": "button"
+            },
+            "chromeRole": {
+              "type": "internalRole",
+              "value": 9
+            },
+            "name": {
+              "type": "computedString",
+              "value": "紐西蘭上空，開啟地球影像",
+              "sources": [
+                {
+                  "type": "relatedElement",
+                  "attribute": "aria-labelledby"
+                },
+                {
+                  "type": "attribute",
+                  "value": {
+                    "type": "computedString",
+                    "value": "紐西蘭上空，開啟地球影像"
+                  },
+                  "attribute": "aria-label",
+                  "attributeValue": {
+                    "type": "string",
+                    "value": "紐西蘭上空，開啟地球影像"
+                  }
+                },
+                {
+                  "type": "contents",
+                  "superseded": true
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "title",
+                  "superseded": true
+                }
+              ]
+            },
+            "properties": [
+              {
+                "name": "focusable",
+                "value": {
+                  "type": "booleanOrUndefined",
+                  "value": true
+                }
+              }
+            ],
+            "parentId": "47",
+            "childIds": [],
+            "backendDOMNodeId": 48
+          },
+          {
+            "nodeId": "43",
+            "ignored": false,
+            "role": {
+              "type": "role",
+              "value": "button"
+            },
+            "chromeRole": {
+              "type": "internalRole",
+              "value": 9
+            },
+            "name": {
+              "type": "computedString",
+              "value": "查看色彩",
+              "sources": [
+                {
+                  "type": "relatedElement",
+                  "attribute": "aria-labelledby"
+                },
+                {
+                  "type": "attribute",
+                  "value": {
+                    "type": "computedString",
+                    "value": "查看色彩"
+                  },
+                  "attribute": "aria-label",
+                  "attributeValue": {
+                    "type": "string",
+                    "value": "查看色彩"
+                  }
+                },
+                {
+                  "type": "contents",
+                  "value": {
+                    "type": "computedString",
+                    "value": "查看色彩"
+                  },
+                  "superseded": true
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "title",
+                  "superseded": true
+                }
+              ]
+            },
+            "properties": [
+              {
+                "name": "focusable",
+                "value": {
+                  "type": "booleanOrUndefined",
+                  "value": true
+                }
+              }
+            ],
+            "parentId": "37",
+            "childIds": [
+              "44"
+            ],
+            "backendDOMNodeId": 43
+          }
+        ],
+        "focused_ax": {
+          "nodeId": "50",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "button"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 175
+          },
+          "name": {
+            "type": "computedString",
+            "value": "藍色彈珠，選取卡片",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "藍色彈珠，選取卡片"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "藍色彈珠，選取卡片"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "pressed",
+              "value": {
+                "type": "tristate",
+                "value": "true"
+              }
+            }
+          ],
+          "parentId": "49",
+          "childIds": [],
+          "backendDOMNodeId": 50
+        },
+        "before": {
+          "png": "material-card-artwork-wide-light-before-focus.png",
+          "canvas": [
+            0.0,
+            44.0,
+            960.0,
+            760.0
+          ],
+          "samples": [
+            {
+              "point": [
+                780.0,
+                71.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                72.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                73.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                74.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                75.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                76.0
+              ],
+              "rgb": [
+                202,
+                196,
+                207
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                77.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                78.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                79.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                80.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        },
+        "focus": {
+          "png": "material-card-artwork-wide-light-focus.png",
+          "canvas": [
+            0.0,
+            44.0,
+            960.0,
+            760.0
+          ],
+          "samples": [
+            {
+              "point": [
+                780.0,
+                71.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                72.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                73.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                74.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                75.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                76.0
+              ],
+              "rgb": [
+                29,
+                27,
+                32
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                77.0
+              ],
+              "rgb": [
+                29,
+                27,
+                32
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                78.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                79.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "point": [
+                780.0,
+                80.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        },
+        "end": {
+          "cards": [
+            {
+              "action_id": "card-artwork-filled-independent-action",
+              "asset": "probe",
+              "id": "card-artwork-filled",
+              "media_id": "card-artwork-filled-media"
+            },
+            {
+              "action_id": "card-artwork-elevated",
+              "asset": "ISS042-E-170757",
+              "id": "card-artwork-elevated",
+              "media_id": "card-artwork-elevated-media"
+            },
+            {
+              "action_id": "card-artwork-outlined",
+              "asset": "AS17-148-22727",
+              "id": "card-artwork-outlined",
+              "media_id": "card-artwork-outlined-media"
+            }
+          ],
+          "elevated_actions": 1,
+          "filled_actions": 1,
+          "outlined_selected": false,
+          "rtl": false,
+          "sample_regions": {
+            "central_artwork": "media bounds center",
+            "outside_card": "card right + 4dp at media top + 1dp",
+            "rounded_corner": "card top-right interior at (x + width - 1dp, y + 1dp)",
+            "unclipped_probe": "opaque yellow source region at the media center"
+          },
+          "scroll_id": "card-artwork-demo-scroll",
+          "text_scale": 1.0,
+          "toggle_id": "card-artwork-fixture-toggle"
+        }
+      }
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "dpr": 2,
+      "clip": [
+        0.0,
+        136.0,
+        320.0,
+        824.0
+      ],
+      "pictures": [
+        {
+          "card": "card-artwork-filled",
+          "before_scroll": [
+            16.0,
+            148.0,
+            288.0,
+            366.0
+          ],
+          "bounds": [
+            16.0,
+            148.0,
+            288.0,
+            366.0
+          ],
+          "media_bounds": [
+            16.0,
+            148.0,
+            294.0,
+            118.0
+          ],
+          "background": [
+            20,
+            18,
+            24
+          ],
+          "raster": {
+            "png": "material-card-artwork-compact-dark-rtl-200-card-artwork-filled-rest.png",
+            "canvas": [
+              0.0,
+              44.0,
+              320.0,
+              960.0
+            ],
+            "samples": [
+              {
+                "point": [
+                  174.76000000000002,
+                  227.06
+                ],
+                "rgb": [
+                  250,
+                  205,
+                  41
+                ]
+              },
+              {
+                "point": [
+                  303.0,
+                  149.0
+                ],
+                "rgb": [
+                  20,
+                  18,
+                  24
+                ]
+              },
+              {
+                "point": [
+                  308.0,
+                  149.0
+                ],
+                "rgb": [
+                  20,
+                  18,
+                  24
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "card": "card-artwork-elevated",
+          "before_scroll": [
+            16.0,
+            526.0,
+            288.0,
+            310.0
+          ],
+          "bounds": [
+            16.0,
+            526.0,
+            288.0,
+            310.0
+          ],
+          "media_bounds": [
+            16.0,
+            526.0,
+            294.0,
+            118.0
+          ],
+          "background": [
+            20,
+            18,
+            24
+          ],
+          "raster": {
+            "png": "material-card-artwork-compact-dark-rtl-200-card-artwork-elevated-rest.png",
+            "canvas": [
+              0.0,
+              44.0,
+              320.0,
+              960.0
+            ],
+            "samples": [
+              {
+                "point": [
+                  174.76000000000002,
+                  605.06
+                ],
+                "rgb": [
+                  57,
+                  76,
+                  96
+                ]
+              },
+              {
+                "point": [
+                  303.0,
+                  527.0
+                ],
+                "rgb": [
+                  20,
+                  18,
+                  24
+                ]
+              },
+              {
+                "point": [
+                  308.0,
+                  527.0
+                ],
+                "rgb": [
+                  20,
+                  18,
+                  24
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "card": "card-artwork-outlined",
+          "before_scroll": [
+            16.0,
+            848.0,
+            288.0,
+            342.0
+          ],
+          "bounds": [
+            16.0,
+            606.0,
+            288.0,
+            342.0
+          ],
+          "media_bounds": [
+            16.0,
+            638.0,
+            294.0,
+            118.0
+          ],
+          "background": [
+            20,
+            18,
+            24
+          ],
+          "raster": {
+            "png": "material-card-artwork-compact-dark-rtl-200-card-artwork-outlined-rest.png",
+            "canvas": [
+              0.0,
+              44.0,
+              320.0,
+              960.0
+            ],
+            "samples": [
+              {
+                "point": [
+                  174.76000000000002,
+                  717.06
+                ],
+                "rgb": [
+                  92,
+                  104,
+                  124
+                ]
+              },
+              {
+                "point": [
+                  303.0,
+                  607.0
+                ],
+                "rgb": [
+                  20,
+                  18,
+                  24
+                ]
+              },
+              {
+                "point": [
+                  308.0,
+                  639.0
+                ],
+                "rgb": [
+                  20,
+                  18,
+                  24
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "pointer": {
+        "bounds": [
+          16.0,
+          284.0,
+          288.0,
+          310.0
+        ],
+        "media_bounds": [
+          16.0,
+          284.0,
+          294.0,
+          118.0
+        ],
+        "changed_artwork_samples": 12,
+        "rest": {
+          "png": "material-card-artwork-compact-dark-rtl-200-state-rest.png",
+          "canvas": [
+            0.0,
+            44.0,
+            320.0,
+            960.0
+          ],
+          "samples": [
+            {
+              "point": [
+                89.5,
+                317.04
+              ],
+              "rgb": [
+                209,
+                209,
+                210
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                317.04
+              ],
+              "rgb": [
+                213,
+                212,
+                213
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                317.04
+              ],
+              "rgb": [
+                200,
+                203,
+                205
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                317.04
+              ],
+              "rgb": [
+                99,
+                133,
+                169
+              ]
+            },
+            {
+              "point": [
+                89.5,
+                333.56
+              ],
+              "rgb": [
+                147,
+                155,
+                163
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                333.56
+              ],
+              "rgb": [
+                135,
+                148,
+                162
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                333.56
+              ],
+              "rgb": [
+                187,
+                193,
+                202
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                333.56
+              ],
+              "rgb": [
+                32,
+                24,
+                24
+              ]
+            },
+            {
+              "point": [
+                89.5,
+                351.26
+              ],
+              "rgb": [
+                100,
+                121,
+                139
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                351.26
+              ],
+              "rgb": [
+                64,
+                82,
+                106
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                351.26
+              ],
+              "rgb": [
+                42,
+                83,
+                116
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                351.26
+              ],
+              "rgb": [
+                52,
+                36,
+                37
+              ]
+            },
+            {
+              "point": [
+                89.5,
+                368.96
+              ],
+              "rgb": [
+                43,
+                74,
+                103
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                368.96
+              ],
+              "rgb": [
+                53,
+                68,
+                90
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                368.96
+              ],
+              "rgb": [
+                68,
+                81,
+                99
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                368.96
+              ],
+              "rgb": [
+                29,
+                61,
+                89
+              ]
+            },
+            {
+              "point": [
+                303.0,
+                285.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            }
+          ]
+        },
+        "hover": {
+          "png": "material-card-artwork-compact-dark-rtl-200-state-hover.png",
+          "canvas": [
+            0.0,
+            44.0,
+            320.0,
+            960.0
+          ],
+          "samples": [
+            {
+              "point": [
+                89.5,
+                317.04
+              ],
+              "rgb": [
+                208,
+                208,
+                210
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                317.04
+              ],
+              "rgb": [
+                212,
+                211,
+                213
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                317.04
+              ],
+              "rgb": [
+                200,
+                202,
+                205
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                317.04
+              ],
+              "rgb": [
+                107,
+                138,
+                172
+              ]
+            },
+            {
+              "point": [
+                89.5,
+                333.56
+              ],
+              "rgb": [
+                151,
+                158,
+                166
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                333.56
+              ],
+              "rgb": [
+                140,
+                152,
+                166
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                333.56
+              ],
+              "rgb": [
+                188,
+                193,
+                202
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                333.56
+              ],
+              "rgb": [
+                45,
+                37,
+                38
+              ]
+            },
+            {
+              "point": [
+                89.5,
+                351.26
+              ],
+              "rgb": [
+                108,
+                127,
+                144
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                351.26
+              ],
+              "rgb": [
+                75,
+                91,
+                114
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                351.26
+              ],
+              "rgb": [
+                55,
+                92,
+                123
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                351.26
+              ],
+              "rgb": [
+                64,
+                49,
+                50
+              ]
+            },
+            {
+              "point": [
+                89.5,
+                368.96
+              ],
+              "rgb": [
+                55,
+                84,
+                111
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                368.96
+              ],
+              "rgb": [
+                65,
+                78,
+                99
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                368.96
+              ],
+              "rgb": [
+                79,
+                90,
+                107
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                368.96
+              ],
+              "rgb": [
+                43,
+                72,
+                98
+              ]
+            },
+            {
+              "point": [
+                303.0,
+                285.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            }
+          ]
+        },
+        "press": {
+          "png": "material-card-artwork-compact-dark-rtl-200-state-press.png",
+          "canvas": [
+            0.0,
+            44.0,
+            320.0,
+            960.0
+          ],
+          "samples": [
+            {
+              "point": [
+                89.5,
+                317.04
+              ],
+              "rgb": [
+                208,
+                207,
+                210
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                317.04
+              ],
+              "rgb": [
+                212,
+                210,
+                212
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                317.04
+              ],
+              "rgb": [
+                200,
+                202,
+                205
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                317.04
+              ],
+              "rgb": [
+                112,
+                141,
+                174
+              ]
+            },
+            {
+              "point": [
+                89.5,
+                333.56
+              ],
+              "rgb": [
+                154,
+                160,
+                168
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                333.56
+              ],
+              "rgb": [
+                143,
+                154,
+                167
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                333.56
+              ],
+              "rgb": [
+                189,
+                193,
+                203
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                333.56
+              ],
+              "rgb": [
+                53,
+                45,
+                46
+              ]
+            },
+            {
+              "point": [
+                89.5,
+                351.26
+              ],
+              "rgb": [
+                112,
+                130,
+                147
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                351.26
+              ],
+              "rgb": [
+                81,
+                96,
+                118
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                351.26
+              ],
+              "rgb": [
+                61,
+                97,
+                127
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                351.26
+              ],
+              "rgb": [
+                70,
+                55,
+                58
+              ]
+            },
+            {
+              "point": [
+                89.5,
+                368.96
+              ],
+              "rgb": [
+                62,
+                89,
+                116
+              ]
+            },
+            {
+              "point": [
+                133.60000000000002,
+                368.96
+              ],
+              "rgb": [
+                71,
+                84,
+                104
+              ]
+            },
+            {
+              "point": [
+                177.70000000000002,
+                368.96
+              ],
+              "rgb": [
+                84,
+                95,
+                112
+              ]
+            },
+            {
+              "point": [
+                221.79999999999998,
+                368.96
+              ],
+              "rgb": [
+                50,
+                77,
+                103
+              ]
+            },
+            {
+              "point": [
+                303.0,
+                285.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            }
+          ]
+        }
+      },
+      "keyboard": {
+        "initial_ax": [
+          {
+            "nodeId": "218",
+            "ignored": false,
+            "role": {
+              "type": "role",
+              "value": "button"
+            },
+            "chromeRole": {
+              "type": "internalRole",
+              "value": 175
+            },
+            "name": {
+              "type": "computedString",
+              "value": "藍色彈珠，選取卡片",
+              "sources": [
+                {
+                  "type": "relatedElement",
+                  "attribute": "aria-labelledby"
+                },
+                {
+                  "type": "attribute",
+                  "value": {
+                    "type": "computedString",
+                    "value": "藍色彈珠，選取卡片"
+                  },
+                  "attribute": "aria-label",
+                  "attributeValue": {
+                    "type": "string",
+                    "value": "藍色彈珠，選取卡片"
+                  }
+                },
+                {
+                  "type": "contents",
+                  "superseded": true
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "title",
+                  "superseded": true
+                }
+              ]
+            },
+            "properties": [
+              {
+                "name": "focusable",
+                "value": {
+                  "type": "booleanOrUndefined",
+                  "value": true
+                }
+              },
+              {
+                "name": "pressed",
+                "value": {
+                  "type": "tristate",
+                  "value": "true"
+                }
+              }
+            ],
+            "parentId": "217",
+            "childIds": [],
+            "backendDOMNodeId": 218
+          },
+          {
+            "nodeId": "164",
+            "ignored": false,
+            "role": {
+              "type": "role",
+              "value": "button"
+            },
+            "chromeRole": {
+              "type": "internalRole",
+              "value": 9
+            },
+            "name": {
+              "type": "computedString",
+              "value": "紐西蘭上空，開啟地球影像",
+              "sources": [
+                {
+                  "type": "relatedElement",
+                  "attribute": "aria-labelledby"
+                },
+                {
+                  "type": "attribute",
+                  "value": {
+                    "type": "computedString",
+                    "value": "紐西蘭上空，開啟地球影像"
+                  },
+                  "attribute": "aria-label",
+                  "attributeValue": {
+                    "type": "string",
+                    "value": "紐西蘭上空，開啟地球影像"
+                  }
+                },
+                {
+                  "type": "contents",
+                  "superseded": true
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "title",
+                  "superseded": true
+                }
+              ]
+            },
+            "properties": [
+              {
+                "name": "focusable",
+                "value": {
+                  "type": "booleanOrUndefined",
+                  "value": true
+                }
+              }
+            ],
+            "parentId": "163",
+            "childIds": [],
+            "backendDOMNodeId": 164
+          },
+          {
+            "nodeId": "193",
+            "ignored": false,
+            "role": {
+              "type": "role",
+              "value": "button"
+            },
+            "chromeRole": {
+              "type": "internalRole",
+              "value": 9
+            },
+            "name": {
+              "type": "computedString",
+              "value": "查看色彩",
+              "sources": [
+                {
+                  "type": "relatedElement",
+                  "attribute": "aria-labelledby"
+                },
+                {
+                  "type": "attribute",
+                  "value": {
+                    "type": "computedString",
+                    "value": "查看色彩"
+                  },
+                  "attribute": "aria-label",
+                  "attributeValue": {
+                    "type": "string",
+                    "value": "查看色彩"
+                  }
+                },
+                {
+                  "type": "contents",
+                  "value": {
+                    "type": "computedString",
+                    "value": "查看色彩"
+                  },
+                  "superseded": true
+                },
+                {
+                  "type": "attribute",
+                  "attribute": "title",
+                  "superseded": true
+                }
+              ]
+            },
+            "properties": [
+              {
+                "name": "focusable",
+                "value": {
+                  "type": "booleanOrUndefined",
+                  "value": true
+                }
+              }
+            ],
+            "parentId": "187",
+            "childIds": [
+              "194"
+            ],
+            "backendDOMNodeId": 193
+          }
+        ],
+        "focused_ax": {
+          "nodeId": "218",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "button"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 175
+          },
+          "name": {
+            "type": "computedString",
+            "value": "藍色彈珠，選取卡片",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "藍色彈珠，選取卡片"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "藍色彈珠，選取卡片"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "pressed",
+              "value": {
+                "type": "tristate",
+                "value": "true"
+              }
+            }
+          ],
+          "parentId": "217",
+          "childIds": [],
+          "backendDOMNodeId": 218
+        },
+        "before": {
+          "png": "material-card-artwork-compact-dark-rtl-200-before-focus.png",
+          "canvas": [
+            0.0,
+            44.0,
+            320.0,
+            960.0
+          ],
+          "samples": [
+            {
+              "point": [
+                160.0,
+                601.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                602.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                603.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                604.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                605.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                606.0
+              ],
+              "rgb": [
+                73,
+                69,
+                78
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                607.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                608.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                609.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                610.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            }
+          ]
+        },
+        "focus": {
+          "png": "material-card-artwork-compact-dark-rtl-200-focus.png",
+          "canvas": [
+            0.0,
+            44.0,
+            320.0,
+            960.0
+          ],
+          "samples": [
+            {
+              "point": [
+                160.0,
+                601.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                602.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                603.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                604.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                605.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                606.0
+              ],
+              "rgb": [
+                230,
+                224,
+                233
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                607.0
+              ],
+              "rgb": [
+                230,
+                224,
+                233
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                608.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                609.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            },
+            {
+              "point": [
+                160.0,
+                610.0
+              ],
+              "rgb": [
+                20,
+                18,
+                24
+              ]
+            }
+          ]
+        },
+        "end": {
+          "cards": [
+            {
+              "action_id": "card-artwork-filled-independent-action",
+              "asset": "probe",
+              "id": "card-artwork-filled",
+              "media_id": "card-artwork-filled-media"
+            },
+            {
+              "action_id": "card-artwork-elevated",
+              "asset": "ISS042-E-170757",
+              "id": "card-artwork-elevated",
+              "media_id": "card-artwork-elevated-media"
+            },
+            {
+              "action_id": "card-artwork-outlined",
+              "asset": "AS17-148-22727",
+              "id": "card-artwork-outlined",
+              "media_id": "card-artwork-outlined-media"
+            }
+          ],
+          "elevated_actions": 1,
+          "filled_actions": 1,
+          "outlined_selected": false,
+          "rtl": true,
+          "sample_regions": {
+            "central_artwork": "media bounds center",
+            "outside_card": "card right + 4dp at media top + 1dp",
+            "rounded_corner": "card top-right interior at (x + width - 1dp, y + 1dp)",
+            "unclipped_probe": "opaque yellow source region at the media center"
+          },
+          "scroll_id": "card-artwork-demo-scroll",
+          "text_scale": 2.0,
+          "toggle_id": "card-artwork-fixture-toggle"
+        }
+      }
+    }
+  ],
+  "errors": []
+}

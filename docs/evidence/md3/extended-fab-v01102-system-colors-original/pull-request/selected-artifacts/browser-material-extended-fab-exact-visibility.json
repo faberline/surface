@@ -1,0 +1,105 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "steps": [
+    "M451"
+  ],
+  "full": [
+    16.0,
+    572.0,
+    288.0,
+    132.0
+  ],
+  "opaque": [
+    77,
+    61,
+    117
+  ],
+  "exit": {
+    "face": [
+      16.0,
+      581.0,
+      269.0,
+      123.0
+    ],
+    "scale": 0.9352449774742126,
+    "opacity": 0.6771891713142395,
+    "probe": [
+      150.5,
+      587.0
+    ],
+    "pixel": [
+      59,
+      47,
+      87
+    ],
+    "image": "material-extended-fab-exact-compact-exit-100.png"
+  },
+  "entry": {
+    "face": [
+      16.0,
+      601.0,
+      225.0,
+      103.0
+    ],
+    "scale": 0.7814209461212158,
+    "opacity": 0.6357014775276184,
+    "probe": [
+      128.5,
+      607.0
+    ],
+    "pixel": [
+      89,
+      78,
+      116
+    ],
+    "image": "material-extended-fab-exact-compact-entry-100.png"
+  },
+  "separated": {
+    "actions": 1,
+    "auto_scroll": true,
+    "center": false,
+    "disabled": false,
+    "expanded": true,
+    "expansion": 1.0,
+    "hide_on_press": true,
+    "label_opacity": 1.0,
+    "lowered": false,
+    "open": true,
+    "palette": "tonal-primary",
+    "reduced_motion": false,
+    "requested_expanded": true,
+    "rtl": true,
+    "scroll_y": 0.0,
+    "size": "large",
+    "text_only": false,
+    "text_scale": 2.0,
+    "visibility_opacity": 0.0,
+    "visibility_scale": 0.8474270701408386,
+    "visible": false
+  },
+  "after_reduce": {
+    "actions": 2,
+    "auto_scroll": true,
+    "center": false,
+    "disabled": false,
+    "expanded": true,
+    "expansion": 1.0,
+    "hide_on_press": true,
+    "label_opacity": 1.0,
+    "lowered": false,
+    "open": true,
+    "palette": "tonal-primary",
+    "reduced_motion": true,
+    "requested_expanded": true,
+    "rtl": true,
+    "scroll_y": 0.0,
+    "size": "large",
+    "text_only": false,
+    "text_scale": 2.0,
+    "visibility_opacity": 1.0,
+    "visibility_scale": 1.0,
+    "visible": true
+  },
+  "hide_focus": "extended-fab-toggle-visibility",
+  "actions": 2
+}
