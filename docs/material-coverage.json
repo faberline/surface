@@ -196,12 +196,12 @@
     {
       "id": "cards",
       "spec": "https://m3.material.io/components/cards/overview",
-      "status": "partial",
-      "variant_review": "pending",
-      "desktop_evidence": "Native headless Metal verifies all three variants in both themes, real shadow and outline paint, keyboard and focus, disabled behavior and 320 dp dark RTL with 200% text. Two replays produce seven identical PNGs across Page.screenshot, CLI and MCP. https://github.com/faberline/surface/tree/d23c6994a20fb7210d4f5ddbe60cea719a0cb8d2/docs/evidence/md3/cards-v0.1.12",
-      "web_evidence": "Chrome WebGPU M78–M82 cover live hover, press and focus paint, toggle and disabled semantics, independent passive-card actions, pointer and touch reorder with cancellation, and wheel over card art at 320 dp dark RTL with 200% text.",
-      "implemented": "Elevated, Filled and Outlined cards with shared shape, color and elevation, structured slots, a whole-card press or controlled toggle, or a group with independent actions. The Gallery shows drag reorder and its equivalent button. Animated ripple, rounded descendant clipping, physical touch and live screen-reader speech remain open.",
-      "unit_evidence": "Card and shadow tests verify both palettes, token states, actual interaction paint order, accessible activation, focus fallback, compact wrap and optional shadow serialization."
+      "status": "complete",
+      "variant_review": "Reviewed the Android Developers Card guide: Basic is the default content container, with Filled, Elevated and Outlined examples; the three visual variants match Surface's appearances. https://developer.android.com/develop/ui/compose/quick-guides/content/create-card-as-container",
+      "desktop_evidence": "Actual headless Metal covers light and dark, 320 dp RTL at 200% text, the three appearances, focus and disabled behavior, and clipping of structured artwork. Two profile replays agree through Page.screenshot, CLI and MCP. A separate timed runtime checks the ripple's origin, extent and reduced motion. Tested source 875db56a767a8671150f932ae738d5aff75a027e. https://github.com/faberline/surface/tree/28e7910be4fac2a1342351c0821fffeb0e4e2276/docs/evidence/md3/cards-v01101-actual-main-local",
+      "web_evidence": "Chrome WebGPU M78–M82 checks variant paint, keyboard and pointer input, controlled and disabled actions, assistive technology roles, touch reorder with rollback, and adaptive layout. M423/M453 verify ripple and reduced motion. M439/M440 verify artwork clipping and feedback. The exact run passed 427 ordered Material steps and 36,183 checks. https://github.com/faberline/surface/tree/28e7910be4fac2a1342351c0821fffeb0e4e2276/docs/evidence/md3/cards-v01101-actual-main-local",
+      "implemented": "Elevated, Filled and Outlined use Material shape, color and elevation. Cards support structured slots, a single action or controlled checked state, and separate actions in a named group. The Gallery demonstrates captured drag reorder and the equivalent Move button. Pointer feedback starts at the accepted position and stays inside the rounded artwork. Reduce Motion uses a static pressed layer. Physical device touch and spoken screen-reader output did not run in this release's headless verification.",
+      "unit_evidence": "The workspace tests cover Card tokens, adaptive layout, enabled and disabled activation, focus, accepted-origin feedback and reduced motion. The actual offscreen renderer separately passed 23 Metal tests. https://github.com/faberline/surface/tree/28e7910be4fac2a1342351c0821fffeb0e4e2276/docs/evidence/md3/cards-v01101-actual-main-local"
     },
     {
       "id": "carousel",

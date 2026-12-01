@@ -209,6 +209,10 @@ pub struct Node {
     press_state_layer_ink: Option<Color>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     focus_outline_from_parent: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rounded_paint_radius: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rounded_descendant_paint: Option<(f32, Option<String>)>,
     pub(crate) stable_id: Option<String>,
     pub(crate) role: Role,
     pub(crate) name: String,
@@ -314,6 +318,8 @@ impl Node {
             state_layer_alphas: None,
             press_state_layer_ink: None,
             focus_outline_from_parent: false,
+            rounded_paint_radius: None,
+            rounded_descendant_paint: None,
             role,
             name: name.into(),
             text: None,
@@ -627,6 +633,42 @@ impl Node {
         self.raster = Some(image);
         self
     }
+
+    /// Clip this node and its descendant paint to its rounded bounds in the
+    /// extended display list. Fixed layers keep their independent viewport.
+    /// Layout, hit testing and accessibility keep their existing bounds.
+    pub fn clip_rounded_paint(mut self, radius: f32) -> Self {
+        self.rounded_paint_radius = (radius.is_finite() && radius > 0.).then_some(radius);
+        self
+    }
+
+    pub(crate) fn rounded_paint_radius(&self) -> Option<f32> {
+        self.rounded_paint_radius
+            .filter(|radius| radius.is_finite() && *radius > 0.)
+    }
+
+    /// Clip descendant paint to this node's rounded bounds without clipping
+    /// this node's own paint. An optional named direct child and its subtree
+    /// stay outside this scope. Fixed layers retain their own viewport.
+    /// This affects only extended painting, not layout, input or accessibility.
+    pub fn clip_rounded_descendant_paint(
+        mut self,
+        radius: f32,
+        except_direct_child: Option<&str>,
+    ) -> Self {
+        self.rounded_descendant_paint = (radius.is_finite() && radius > 0.)
+            .then(|| (radius, except_direct_child.map(str::to_owned)));
+        self
+    }
+
+    pub(crate) fn rounded_descendant_paint(&self) -> Option<(f32, Option<&str>)> {
+        self.rounded_descendant_paint
+            .as_ref()
+            .and_then(|(radius, except)| {
+                (radius.is_finite() && *radius > 0.).then_some((*radius, except.as_deref()))
+            })
+    }
+
     /// Paint this node's focus outline while its immediate parent is focused.
     /// The parent's own outline can be hidden with a transparent focus color.
     /// This marker does not give the visual node keyboard or platform focus.

@@ -1,5 +1,12 @@
 //! Material cards through Chromium WebGPU, accessibility and trusted input.
 
+#[path = "material_card_artwork.rs"]
+mod artwork;
+
+pub(super) use artwork::run_artwork;
+#[cfg(test)]
+pub(super) use artwork::ARTWORK_STEPS;
+
 use super::{click, point, state, until};
 use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
@@ -787,4 +794,142 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             .await;
     }
     result
+}
+
+pub(super) const RIPPLE_STEPS: [&str; 2] = ["M423", "M453"];
+
+async fn card_clock(tab: &Tab, elapsed: u32) -> Result<()> {
+    tab.eval(&format!("window.cardRippleTime = {elapsed}"))
+        .await?;
+    tab.settle().await
+}
+
+async fn card_press(tab: &Tab, x: f64, y: f64) -> Result<()> {
+    let canvas = tab.canvas_box().await?;
+    tab.mouse_move(canvas[0] + x, canvas[1] + y).await?;
+    tab.settle().await?;
+    tab.mouse_down().await?;
+    tab.wait_for(&format!(
+        "JSON.parse(window.gallery.export_dom()).interaction.pressed === {}",
+        js(PRIMARY)
+    ))
+    .await?;
+    tab.settle().await
+}
+
+async fn card_ripple_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
+    variant(tab, "filled").await?;
+    if compact {
+        select(tab, "card-direction", "d.rtl").await?;
+        select(tab, "card-large-text", "d.text_scale === 2").await?;
+        click(tab, "card-theme").await?;
+        until(tab, "s.dark").await?;
+        resize(tab, 320, 960).await?;
+    }
+    super::material_list_corners::reduced_motion(tab, compact).await?;
+    let card = reveal(tab, PRIMARY).await?;
+    let [x, y, w, h] = card;
+    let near = [x + 8., y + h / 2.];
+    let far = [x + w - 8., y + h / 2.];
+    let corner = [x + 1., y + 1.];
+    let label = if compact {
+        "compact-dark-rtl-200"
+    } else {
+        "wide-light"
+    };
+    tab.mouse_move(1., 1.).await?;
+    tab.settle().await?;
+    let baseline = Image::capture(env, tab, &format!("ripple-{label}-baseline")).await?;
+    let before = [
+        baseline.pixel(near[0], near[1])?,
+        baseline.pixel(far[0], far[1])?,
+        baseline.pixel(corner[0], corner[1])?,
+    ];
+    let activations = cards(tab).await?["activations"]
+        .as_u64()
+        .context("card activation count")?;
+    tab.eval("(() => { const start = Math.ceil(performance.now()); window.cardRippleTime = 0; Object.defineProperty(performance, 'now', {configurable:true,value:() => start + window.cardRippleTime}); })()").await?;
+    card_press(tab, near[0], near[1]).await?;
+    card_clock(tab, if compact { 0 } else { 46 }).await?;
+    let early = Image::capture(env, tab, &format!("ripple-{label}-early")).await?;
+    let early_pixels = [
+        early.pixel(near[0], near[1])?,
+        early.pixel(far[0], far[1])?,
+        early.pixel(corner[0], corner[1])?,
+    ];
+    card_clock(tab, 300).await?;
+    let held = Image::capture(env, tab, &format!("ripple-{label}-held")).await?;
+    let held_pixels = [
+        held.pixel(near[0], near[1])?,
+        held.pixel(far[0], far[1])?,
+        held.pixel(corner[0], corner[1])?,
+    ];
+    check!(
+        distance(early_pixels[0], before[0]) >= 5 && distance(held_pixels[1], before[1]) >= 5,
+        "pressed card paints both sampled areas"
+    );
+    check!(
+        distance(early_pixels[2], before[2]) <= 4 && distance(held_pixels[2], before[2]) <= 4,
+        "ripple stays inside the rounded corner"
+    );
+    if compact {
+        check!(
+            distance(early_pixels[1], before[1]) >= 5 && early_pixels == held_pixels,
+            "Reduce Motion keeps an immediate static press"
+        );
+    } else {
+        check!(
+            distance(early_pixels[1], before[1]) <= 4
+                && distance(early_pixels[1], held_pixels[1]) >= 5,
+            "off-center ripple reaches the far area only as it expands"
+        );
+    }
+    check_eq!(
+        cards(tab).await?["activations"],
+        json!(activations),
+        "held press does not activate"
+    );
+    tab.mouse_up().await?;
+    ready(tab, &format!("d.activations === {}", activations + 1)).await?;
+    tab.eval("delete performance.now").await?;
+    Ok(
+        json!({"profile":label,"card":card,"canvas":tab.canvas_box().await?,"dpr":tab.eval("devicePixelRatio").await?,
+        "near":near,"far":far,"corner":corner,"baseline":before,"early":early_pixels,"held":held_pixels,
+        "early_ms":if compact {0} else {46},"held_ms":300,"reduced_motion":compact,"activations_before":activations,"activations_after":activations+1,
+        "images":[format!("material-card-ripple-{label}-baseline.png"),format!("material-card-ripple-{label}-early.png"),format!("material-card-ripple-{label}-held.png")]}),
+    )
+}
+
+pub(super) async fn run_ripple(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    open_gallery(&tab).await?;
+    step(
+        RIPPLE_STEPS[0],
+        "off-center card press expands within the rounded surface",
+    );
+    let wide = card_ripple_profile(env, &tab, false).await?;
+    let errors = tab.errors();
+    check!(errors.is_empty(), "card ripple page errors: {errors:?}");
+    env.write_json(
+        "browser-material-card-ripple.json",
+        &json!({"browser":chrome.version,"steps":[RIPPLE_STEPS[0]],"wide":wide,"errors":errors}),
+    )
+}
+
+pub(super) async fn run_ripple_compact(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    open_gallery(&tab).await?;
+    step(
+        RIPPLE_STEPS[1],
+        "compact dark card uses a static reduced-motion press",
+    );
+    let compact = card_ripple_profile(env, &tab, true).await?;
+    let errors = tab.errors();
+    check!(errors.is_empty(), "card ripple page errors: {errors:?}");
+    env.write_json(
+        "browser-material-card-ripple-reduced.json",
+        &json!({"browser":chrome.version,"steps":[RIPPLE_STEPS[1]],"compact":compact,"errors":errors}),
+    )
 }
