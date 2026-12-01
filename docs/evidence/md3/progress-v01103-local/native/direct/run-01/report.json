@@ -1,0 +1,253 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "frames": [
+    {
+      "active": [
+        0,
+        96,
+        80
+      ],
+      "bounds": [
+        [
+          16.0,
+          16.0,
+          40.0,
+          40.0
+        ],
+        [
+          80.0,
+          16.0,
+          40.0,
+          40.0
+        ]
+      ],
+      "clock_ms": 0.0,
+      "phase": "normal-0",
+      "png": "light-normal-0.png",
+      "reduced": false,
+      "theme": "light",
+      "track": [
+        178,
+        223,
+        219
+      ]
+    },
+    {
+      "active": [
+        0,
+        96,
+        80
+      ],
+      "bounds": [
+        [
+          16.0,
+          16.0,
+          40.0,
+          40.0
+        ],
+        [
+          80.0,
+          16.0,
+          40.0,
+          40.0
+        ]
+      ],
+      "clock_ms": 900.0,
+      "phase": "normal-900",
+      "png": "light-normal-900.png",
+      "reduced": false,
+      "theme": "light",
+      "track": [
+        178,
+        223,
+        219
+      ]
+    },
+    {
+      "active": [
+        0,
+        96,
+        80
+      ],
+      "bounds": [
+        [
+          16.0,
+          16.0,
+          40.0,
+          40.0
+        ],
+        [
+          80.0,
+          16.0,
+          40.0,
+          40.0
+        ]
+      ],
+      "clock_ms": 0.0,
+      "phase": "reduced-0",
+      "png": "light-reduced-0.png",
+      "reduced": true,
+      "theme": "light",
+      "track": [
+        178,
+        223,
+        219
+      ]
+    },
+    {
+      "active": [
+        0,
+        96,
+        80
+      ],
+      "bounds": [
+        [
+          16.0,
+          16.0,
+          40.0,
+          40.0
+        ],
+        [
+          80.0,
+          16.0,
+          40.0,
+          40.0
+        ]
+      ],
+      "clock_ms": 900.0,
+      "phase": "reduced-900",
+      "png": "light-reduced-900.png",
+      "reduced": true,
+      "theme": "light",
+      "track": [
+        178,
+        223,
+        219
+      ]
+    },
+    {
+      "active": [
+        128,
+        219,
+        195
+      ],
+      "bounds": [
+        [
+          16.0,
+          16.0,
+          40.0,
+          40.0
+        ],
+        [
+          80.0,
+          16.0,
+          40.0,
+          40.0
+        ]
+      ],
+      "clock_ms": 0.0,
+      "phase": "normal-0",
+      "png": "dark-normal-0.png",
+      "reduced": false,
+      "theme": "dark",
+      "track": [
+        76,
+        113,
+        108
+      ]
+    },
+    {
+      "active": [
+        128,
+        219,
+        195
+      ],
+      "bounds": [
+        [
+          16.0,
+          16.0,
+          40.0,
+          40.0
+        ],
+        [
+          80.0,
+          16.0,
+          40.0,
+          40.0
+        ]
+      ],
+      "clock_ms": 900.0,
+      "phase": "normal-900",
+      "png": "dark-normal-900.png",
+      "reduced": false,
+      "theme": "dark",
+      "track": [
+        76,
+        113,
+        108
+      ]
+    },
+    {
+      "active": [
+        128,
+        219,
+        195
+      ],
+      "bounds": [
+        [
+          16.0,
+          16.0,
+          40.0,
+          40.0
+        ],
+        [
+          80.0,
+          16.0,
+          40.0,
+          40.0
+        ]
+      ],
+      "clock_ms": 0.0,
+      "phase": "reduced-0",
+      "png": "dark-reduced-0.png",
+      "reduced": true,
+      "theme": "dark",
+      "track": [
+        76,
+        113,
+        108
+      ]
+    },
+    {
+      "active": [
+        128,
+        219,
+        195
+      ],
+      "bounds": [
+        [
+          16.0,
+          16.0,
+          40.0,
+          40.0
+        ],
+        [
+          80.0,
+          16.0,
+          40.0,
+          40.0
+        ]
+      ],
+      "clock_ms": 900.0,
+      "phase": "reduced-900",
+      "png": "dark-reduced-900.png",
+      "reduced": true,
+      "theme": "dark",
+      "track": [
+        76,
+        113,
+        108
+      ]
+    }
+  ]
+}

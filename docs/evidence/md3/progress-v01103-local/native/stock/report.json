@@ -1,0 +1,783 @@
+{
+  "accessibility_scope": "Native DOM role, name, range and passive action fields; no spoken VoiceOver claim.",
+  "compact_height_scope": "320 dp width with a 2000 dp native capture to show all specimens without simulated scrolling; Browser M430 remains the compact-height layout proof.",
+  "config_sha256": "13018388c8d339e9acd97a3396a92644d7ddfda78edfa2d30861772750b2f144",
+  "flat_bar_scan": "Single-color vertical track band; active, track, and stop-marker runs are measured separately.",
+  "input_pins": {
+    "binary_manifest_sha256": "c62651c52fea7756accb457151cdeda4762666737dc524ec2d0eed204ddf9c36",
+    "build_marker_sha256": "17f365a6bc64c8c81fb230f7f4bf8e439938303f31675d178c0badef63f3ad7e",
+    "devtools_binary_sha256": "e6ea4fdd32b4f073dbea99be901646651a6c367523ebd5e07f1f45183531dc20",
+    "gallery_binary_sha256": "1d4468bb3ab1c392a2ddb0ae0dcf78e07f08f6d04bebec3adc945f04dfe95b2a",
+    "source_commit": "5bb98fb15a6b3ea7a540da5eb2f35d97949a8aa8",
+    "source_manifest_sha256": "7c03df469a2f1a6ea968d62b52e061050ba40fbcb92e08444f3a889c25a4ee8d",
+    "source_parent": "51c37ec81c77fa5f38135b95e8c2205cc1d18c4c",
+    "source_tree": "fdb24a7103bcf169ac85380bd3ac69ae8b3d271d",
+    "stock_manifest_sha256": "eab2528bf6e3da245e3a07482de5da7ec3992212a02be0a211258868a0764cfb"
+  },
+  "motion_scope": "Gallery launched with SURFACE_REDUCED_MOTION=1; no live timing or animation claim.",
+  "profiles": {
+    "compact-dark-rtl-200": {
+      "dark": true,
+      "gallery_pid": 1607,
+      "observed_controls": {
+        "dark": true,
+        "known": false,
+        "large_text": true,
+        "rtl": true,
+        "running": false,
+        "unknown": true
+      },
+      "profile": "compact-dark-rtl-200",
+      "reaped": true,
+      "reduced_motion_env": true,
+      "rtl": true,
+      "states": [
+        {
+          "capture": {
+            "format": "png",
+            "height": 2000,
+            "name": "compact-dark-rtl-200-unknown-reduced.png",
+            "scale": 1.0,
+            "sha256": "3fb6161c0a90bff410da92787b64635cf9966f4cd3e1f2b4164f3dd4052891ec",
+            "transport_pngs": {
+              "CLI": {
+                "name": "compact-dark-rtl-200-unknown-reduced.png",
+                "sha256": "3fb6161c0a90bff410da92787b64635cf9966f4cd3e1f2b4164f3dd4052891ec"
+              },
+              "MCP": {
+                "name": "compact-dark-rtl-200-unknown-reduced-mcp.png",
+                "sha256": "3fb6161c0a90bff410da92787b64635cf9966f4cd3e1f2b4164f3dd4052891ec"
+              },
+              "Page.screenshot": {
+                "name": "compact-dark-rtl-200-unknown-reduced-page.png",
+                "sha256": "3fb6161c0a90bff410da92787b64635cf9966f4cd3e1f2b4164f3dd4052891ec"
+              }
+            },
+            "width": 320
+          },
+          "state": "unknown-reduced",
+          "value_percent": null,
+          "widgets": {
+            "progress-thickness-circular-default": {
+              "bounds": {
+                "height": 40.0,
+                "width": 40.0,
+                "x": 28.0,
+                "y": 1410.0
+              },
+              "clip": {
+                "height": 2000.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  29,
+                  27,
+                  32,
+                  255
+                ],
+                "painted_bounds_px": [
+                  60,
+                  1428,
+                  8,
+                  15
+                ],
+                "painted_pixel_count": 69
+              },
+              "semantic": {
+                "action": null,
+                "name": "圓形四進度",
+                "range": null,
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "circular-flat",
+              "thickness_dp": 4
+            },
+            "progress-thickness-circular-eight": {
+              "bounds": {
+                "height": 40.0,
+                "width": 40.0,
+                "x": 28.0,
+                "y": 1514.0
+              },
+              "clip": {
+                "height": 2000.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  29,
+                  27,
+                  32,
+                  255
+                ],
+                "painted_bounds_px": [
+                  57,
+                  1530,
+                  11,
+                  18
+                ],
+                "painted_pixel_count": 142
+              },
+              "semantic": {
+                "action": null,
+                "name": "圓形八進度",
+                "range": null,
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "circular-flat",
+              "thickness_dp": 8
+            },
+            "progress-thickness-circular-wave": {
+              "bounds": {
+                "height": 48.0,
+                "width": 48.0,
+                "x": 28.0,
+                "y": 1618.0
+              },
+              "clip": {
+                "height": 2000.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  29,
+                  27,
+                  32,
+                  255
+                ],
+                "painted_bounds_px": [
+                  29,
+                  1619,
+                  47,
+                  46
+                ],
+                "painted_pixel_count": 936
+              },
+              "semantic": {
+                "action": null,
+                "name": "圓形波形八進度",
+                "range": null,
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "circular-wavy",
+              "thickness_dp": 8
+            },
+            "progress-thickness-linear-default": {
+              "bounds": {
+                "height": 4.0,
+                "width": 240.0,
+                "x": 28.0,
+                "y": 1192.0
+              },
+              "clip": {
+                "height": 2000.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  29,
+                  27,
+                  32,
+                  255
+                ],
+                "observed_bar_width_px": 240,
+                "observed_thickness_px": 4,
+                "painted_midline_px": [
+                  28,
+                  1193,
+                  240
+                ],
+                "painted_span_count": 3,
+                "painted_spans_px": [
+                  [
+                    28,
+                    119
+                  ],
+                  [
+                    124,
+                    219
+                  ],
+                  [
+                    224,
+                    267
+                  ]
+                ],
+                "scan_scope": "single-color vertical track band; separated active/track runs retained",
+                "track_pixel_rows": [
+                  1192,
+                  1193,
+                  1194,
+                  1195
+                ],
+                "track_rgb": [
+                  74,
+                  68,
+                  88
+                ],
+                "track_sample_x": 76
+              },
+              "semantic": {
+                "action": null,
+                "name": "線形四進度",
+                "range": null,
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "linear-flat",
+              "thickness_dp": 4
+            },
+            "progress-thickness-linear-eight": {
+              "bounds": {
+                "height": 8.0,
+                "width": 240.0,
+                "x": 28.0,
+                "y": 1260.0
+              },
+              "clip": {
+                "height": 2000.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  29,
+                  27,
+                  32,
+                  255
+                ],
+                "observed_bar_width_px": 240,
+                "observed_thickness_px": 8,
+                "painted_midline_px": [
+                  28,
+                  1263,
+                  240
+                ],
+                "painted_span_count": 3,
+                "painted_spans_px": [
+                  [
+                    28,
+                    119
+                  ],
+                  [
+                    124,
+                    219
+                  ],
+                  [
+                    224,
+                    267
+                  ]
+                ],
+                "scan_scope": "single-color vertical track band; separated active/track runs retained",
+                "track_pixel_rows": [
+                  1260,
+                  1261,
+                  1262,
+                  1263,
+                  1264,
+                  1265,
+                  1266,
+                  1267
+                ],
+                "track_rgb": [
+                  74,
+                  68,
+                  88
+                ],
+                "track_sample_x": 76
+              },
+              "semantic": {
+                "action": null,
+                "name": "線形八進度",
+                "range": null,
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "linear-flat",
+              "thickness_dp": 8
+            },
+            "progress-thickness-linear-wave": {
+              "bounds": {
+                "height": 14.0,
+                "width": 240.0,
+                "x": 28.0,
+                "y": 1332.0
+              },
+              "clip": {
+                "height": 2000.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  29,
+                  27,
+                  32,
+                  255
+                ],
+                "painted_bounds_px": [
+                  28,
+                  1332,
+                  240,
+                  14
+                ],
+                "painted_pixel_count": 2054
+              },
+              "semantic": {
+                "action": null,
+                "name": "線形波形八進度",
+                "range": null,
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "linear-wavy",
+              "thickness_dp": 8
+            }
+          }
+        }
+      ],
+      "text_scale": 2,
+      "viewport": [
+        320,
+        2000
+      ],
+      "windows": {
+        "complete": 0,
+        "ready": 0,
+        "unknown-reduced": 0
+      }
+    },
+    "wide-light": {
+      "dark": false,
+      "gallery_pid": 1424,
+      "observed_controls": {
+        "dark": false,
+        "known": true,
+        "large_text": false,
+        "rtl": false,
+        "running": false,
+        "unknown": false
+      },
+      "profile": "wide-light",
+      "reaped": true,
+      "reduced_motion_env": true,
+      "rtl": false,
+      "states": [
+        {
+          "capture": {
+            "format": "png",
+            "height": 1200,
+            "name": "wide-light-known-25.png",
+            "scale": 1.0,
+            "sha256": "bdcea4013067469889138e357a0be6e58e09441eb75fe56df486defffe64b097",
+            "transport_pngs": {
+              "CLI": {
+                "name": "wide-light-known-25.png",
+                "sha256": "bdcea4013067469889138e357a0be6e58e09441eb75fe56df486defffe64b097"
+              },
+              "MCP": {
+                "name": "wide-light-known-25-mcp.png",
+                "sha256": "bdcea4013067469889138e357a0be6e58e09441eb75fe56df486defffe64b097"
+              },
+              "Page.screenshot": {
+                "name": "wide-light-known-25-page.png",
+                "sha256": "bdcea4013067469889138e357a0be6e58e09441eb75fe56df486defffe64b097"
+              }
+            },
+            "width": 960
+          },
+          "state": "known-25",
+          "value_percent": 25,
+          "widgets": {
+            "progress-thickness-circular-default": {
+              "bounds": {
+                "height": 40.0,
+                "width": 40.0,
+                "x": 28.0,
+                "y": 782.0
+              },
+              "clip": {
+                "height": 1200.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  248,
+                  242,
+                  250,
+                  255
+                ],
+                "painted_bounds_px": [
+                  28,
+                  782,
+                  40,
+                  40
+                ],
+                "painted_pixel_count": 460
+              },
+              "semantic": {
+                "action": null,
+                "name": "圓形四進度",
+                "range": {
+                  "max": 1.0,
+                  "min": 0.0,
+                  "step": 0.01,
+                  "value": 0.25
+                },
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "circular-flat",
+              "thickness_dp": 4
+            },
+            "progress-thickness-circular-eight": {
+              "bounds": {
+                "height": 40.0,
+                "width": 40.0,
+                "x": 28.0,
+                "y": 862.0
+              },
+              "clip": {
+                "height": 1200.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  248,
+                  242,
+                  250,
+                  255
+                ],
+                "painted_bounds_px": [
+                  28,
+                  862,
+                  40,
+                  40
+                ],
+                "painted_pixel_count": 788
+              },
+              "semantic": {
+                "action": null,
+                "name": "圓形八進度",
+                "range": {
+                  "max": 1.0,
+                  "min": 0.0,
+                  "step": 0.01,
+                  "value": 0.25
+                },
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "circular-flat",
+              "thickness_dp": 8
+            },
+            "progress-thickness-circular-wave": {
+              "bounds": {
+                "height": 48.0,
+                "width": 48.0,
+                "x": 28.0,
+                "y": 942.0
+              },
+              "clip": {
+                "height": 1200.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  248,
+                  242,
+                  250,
+                  255
+                ],
+                "painted_bounds_px": [
+                  29,
+                  942,
+                  47,
+                  47
+                ],
+                "painted_pixel_count": 902
+              },
+              "semantic": {
+                "action": null,
+                "name": "圓形波形八進度",
+                "range": {
+                  "max": 1.0,
+                  "min": 0.0,
+                  "step": 0.01,
+                  "value": 0.25
+                },
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "circular-wavy",
+              "thickness_dp": 8
+            },
+            "progress-thickness-linear-default": {
+              "bounds": {
+                "height": 4.0,
+                "width": 240.0,
+                "x": 28.0,
+                "y": 636.0
+              },
+              "clip": {
+                "height": 1200.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  248,
+                  242,
+                  250,
+                  255
+                ],
+                "observed_bar_width_px": 240,
+                "observed_thickness_px": 4,
+                "painted_midline_px": [
+                  28,
+                  637,
+                  240
+                ],
+                "painted_span_count": 2,
+                "painted_spans_px": [
+                  [
+                    28,
+                    87
+                  ],
+                  [
+                    92,
+                    267
+                  ]
+                ],
+                "scan_scope": "single-color vertical track band; separated active/track runs retained",
+                "track_pixel_rows": [
+                  636,
+                  637,
+                  638,
+                  639
+                ],
+                "track_rgb": [
+                  232,
+                  222,
+                  248
+                ],
+                "track_sample_x": 220
+              },
+              "semantic": {
+                "action": null,
+                "name": "線形四進度",
+                "range": {
+                  "max": 1.0,
+                  "min": 0.0,
+                  "step": 0.01,
+                  "value": 0.25
+                },
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "linear-flat",
+              "thickness_dp": 4
+            },
+            "progress-thickness-linear-eight": {
+              "bounds": {
+                "height": 8.0,
+                "width": 240.0,
+                "x": 28.0,
+                "y": 680.0
+              },
+              "clip": {
+                "height": 1200.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  248,
+                  242,
+                  250,
+                  255
+                ],
+                "observed_bar_width_px": 240,
+                "observed_thickness_px": 8,
+                "painted_midline_px": [
+                  28,
+                  683,
+                  240
+                ],
+                "painted_span_count": 2,
+                "painted_spans_px": [
+                  [
+                    28,
+                    87
+                  ],
+                  [
+                    92,
+                    267
+                  ]
+                ],
+                "scan_scope": "single-color vertical track band; separated active/track runs retained",
+                "track_pixel_rows": [
+                  680,
+                  681,
+                  682,
+                  683,
+                  684,
+                  685,
+                  686,
+                  687
+                ],
+                "track_rgb": [
+                  232,
+                  222,
+                  248
+                ],
+                "track_sample_x": 220
+              },
+              "semantic": {
+                "action": null,
+                "name": "線形八進度",
+                "range": {
+                  "max": 1.0,
+                  "min": 0.0,
+                  "step": 0.01,
+                  "value": 0.25
+                },
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "linear-flat",
+              "thickness_dp": 8
+            },
+            "progress-thickness-linear-wave": {
+              "bounds": {
+                "height": 14.0,
+                "width": 240.0,
+                "x": 28.0,
+                "y": 728.0
+              },
+              "clip": {
+                "height": 1200.0,
+                "width": 960.0,
+                "x": 0.0,
+                "y": 0.0
+              },
+              "raster": {
+                "background_rgba": [
+                  248,
+                  242,
+                  250,
+                  255
+                ],
+                "painted_bounds_px": [
+                  28,
+                  728,
+                  240,
+                  14
+                ],
+                "painted_pixel_count": 1927
+              },
+              "semantic": {
+                "action": null,
+                "name": "線形波形八進度",
+                "range": {
+                  "max": 1.0,
+                  "min": 0.0,
+                  "step": 0.01,
+                  "value": 0.25
+                },
+                "role": "Progress",
+                "tab_index": null
+              },
+              "shape": "linear-wavy",
+              "thickness_dp": 8
+            }
+          }
+        }
+      ],
+      "text_scale": 1,
+      "viewport": [
+        960,
+        1200
+      ],
+      "windows": {
+        "complete": 0,
+        "known-25": 0,
+        "ready": 0
+      }
+    }
+  },
+  "source_commit": "5bb98fb15a6b3ea7a540da5eb2f35d97949a8aa8",
+  "source_manifest_sha256": "7c03df469a2f1a6ea968d62b52e061050ba40fbcb92e08444f3a889c25a4ee8d",
+  "source_parent": "51c37ec81c77fa5f38135b95e8c2205cc1d18c4c",
+  "source_tree": "fdb24a7103bcf169ac85380bd3ac69ae8b3d271d",
+  "specimens": {
+    "progress-thickness-circular-default": {
+      "circular": true,
+      "name": "圓形四進度",
+      "shape": "circular-flat",
+      "thickness_dp": 4,
+      "wavy": false
+    },
+    "progress-thickness-circular-eight": {
+      "circular": true,
+      "name": "圓形八進度",
+      "shape": "circular-flat",
+      "thickness_dp": 8,
+      "wavy": false
+    },
+    "progress-thickness-circular-wave": {
+      "circular": true,
+      "name": "圓形波形八進度",
+      "shape": "circular-wavy",
+      "thickness_dp": 8,
+      "wavy": true
+    },
+    "progress-thickness-linear-default": {
+      "circular": false,
+      "name": "線形四進度",
+      "shape": "linear-flat",
+      "thickness_dp": 4,
+      "wavy": false
+    },
+    "progress-thickness-linear-eight": {
+      "circular": false,
+      "name": "線形八進度",
+      "shape": "linear-flat",
+      "thickness_dp": 8,
+      "wavy": false
+    },
+    "progress-thickness-linear-wave": {
+      "circular": false,
+      "name": "線形波形八進度",
+      "shape": "linear-wavy",
+      "thickness_dp": 8,
+      "wavy": true
+    }
+  },
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}

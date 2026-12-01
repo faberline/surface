@@ -1,0 +1,14 @@
+[package]
+name = "progress-native-flat-track"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+surface = { path = "/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface" }
+surface-app = { path = "/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface-app" }
+surface-material = { path = "/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface-material" }
+surface-wgpu = { path = "/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface-wgpu" }
+wgpu = "24.0.5"
+pollster = "0.4"
+png = "0.17"
+serde_json = "1"

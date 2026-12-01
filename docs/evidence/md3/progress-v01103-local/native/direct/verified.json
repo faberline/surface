@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "window_samples": 64,
+  "frames": {
+    "light-normal-0": {
+      "active_pixels": 50,
+      "explicit_track_pixels": 298,
+      "original_png_sha256": "1df2d2e8b2ffec1e6214b721902cf159e19fd1a58c15c42f998d63033d127cf6"
+    },
+    "light-normal-900": {
+      "active_pixels": 133,
+      "explicit_track_pixels": 209,
+      "original_png_sha256": "3f40dc0f602e113e6af75bd4c9b352bebf4aad6ce24e97fb78b38364c566226c"
+    },
+    "light-reduced-0": {
+      "active_pixels": 50,
+      "explicit_track_pixels": 298,
+      "original_png_sha256": "1df2d2e8b2ffec1e6214b721902cf159e19fd1a58c15c42f998d63033d127cf6"
+    },
+    "light-reduced-900": {
+      "active_pixels": 50,
+      "explicit_track_pixels": 298,
+      "original_png_sha256": "1df2d2e8b2ffec1e6214b721902cf159e19fd1a58c15c42f998d63033d127cf6"
+    },
+    "dark-normal-0": {
+      "active_pixels": 50,
+      "explicit_track_pixels": 298,
+      "original_png_sha256": "176f1fe2494bd938d4af7372d2078c9ef513d16faf5e2b7e6aafa76769938c27"
+    },
+    "dark-normal-900": {
+      "active_pixels": 133,
+      "explicit_track_pixels": 209,
+      "original_png_sha256": "ad82d65a2862003723fbcf364d6f10bec8970cce31bbcc05284b9e3f99eeada8"
+    },
+    "dark-reduced-0": {
+      "active_pixels": 50,
+      "explicit_track_pixels": 298,
+      "original_png_sha256": "176f1fe2494bd938d4af7372d2078c9ef513d16faf5e2b7e6aafa76769938c27"
+    },
+    "dark-reduced-900": {
+      "active_pixels": 50,
+      "explicit_track_pixels": 298,
+      "original_png_sha256": "176f1fe2494bd938d4af7372d2078c9ef513d16faf5e2b7e6aafa76769938c27"
+    }
+  }
+}

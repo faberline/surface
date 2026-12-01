@@ -1,0 +1,25 @@
+{
+  "role": "chrome-primary",
+  "pid": 6873,
+  "ppid": 6816,
+  "allowed": true,
+  "argv": [
+    "--remote-debugging-port=56908",
+    "--remote-debugging-address=127.0.0.1",
+    "--user-data-dir=/private/tmp/surface-md3-recovery/progress-v01103-prebuild/browser-reader/run-01/tmp/.tmpdQZK2W",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-background-networking",
+    "--disable-default-apps",
+    "--disable-dev-shm-usage",
+    "--disable-extensions",
+    "--disable-sync",
+    "--disable-translate",
+    "--metrics-recording-only",
+    "--mute-audio",
+    "--no-sandbox",
+    "--headless=new",
+    "--disable-updater-scheduler"
+  ],
+  "profile": "/private/tmp/surface-md3-recovery/progress-v01103-prebuild/browser-reader/run-01/tmp/.tmpdQZK2W"
+}

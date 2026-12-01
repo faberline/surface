@@ -1,0 +1,132 @@
+     Locking 4 packages to latest compatible versions
+    Updating surface v0.1.102 (/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface) -> v0.1.103
+    Updating surface-app v0.1.102 (/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface-app) -> v0.1.103
+    Updating surface-material v0.1.102 (/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface-material) -> v0.1.103
+    Updating surface-wgpu v0.1.102 (/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface-wgpu) -> v0.1.103
+   Compiling syn v3.0.9
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling smallvec v1.16.4
+   Compiling hashbrown v0.17.1
+   Compiling indexmap v2.14.2
+   Compiling syn v2.0.119
+   Compiling thiserror-impl v2.0.21
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror v2.0.21
+   Compiling core-foundation-sys v0.8.7
+   Compiling strum_macros v0.26.4
+   Compiling bytemuck v1.25.2
+   Compiling font-types v0.7.3
+   Compiling core-foundation v0.9.4
+   Compiling foreign-types-macros v0.2.4
+   Compiling strum v0.26.3
+   Compiling foreign-types v0.5.0
+   Compiling core-graphics-types v0.1.3
+   Compiling parking_lot_core v0.9.12
+   Compiling read-fonts v0.22.7
+   Compiling naga v24.0.0
+   Compiling skrifa v0.22.3
+   Compiling metal v0.31.0
+   Compiling parking_lot v0.12.5
+   Compiling num-traits v0.2.19
+   Compiling wgpu-types v24.0.0
+   Compiling either v1.19.0
+   Compiling profiling v1.0.18
+   Compiling wgpu-hal v24.0.4
+   Compiling rustybuzz v0.14.1
+   Compiling swash v0.1.19
+   Compiling fontdb v0.16.2
+   Compiling rayon v1.12.0
+   Compiling serde_derive v1.0.229
+   Compiling zerocopy v0.8.63
+   Compiling euclid v0.22.14
+   Compiling wgpu-core v24.0.5
+   Compiling serde v1.0.229
+   Compiling etagere v0.2.15
+   Compiling surface v0.1.103 (/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface)
+   Compiling wgpu v24.0.5
+   Compiling cosmic-text v0.12.1
+   Compiling glyphon v0.8.0
+   Compiling ahash v0.8.12
+   Compiling cosmic-text v0.12.1 (/tmp/surface-md3-recovery/progress-v01103-after-fab/third-party/cosmic-text)
+   Compiling material-colors v0.4.2
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /tmp/surface-md3-recovery/progress-v01103-after-fab/third-party/cosmic-text/src/attrs.rs:92:22
+   |
+92 |     pub fn as_family(&self) -> Family {
+   |                      ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                      |
+   |                      the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+92 |     pub fn as_family(&self) -> Family<'_> {
+   |                                      ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /tmp/surface-md3-recovery/progress-v01103-after-fab/third-party/cosmic-text/src/attrs.rs:291:21
+    |
+291 |     pub fn as_attrs(&self) -> Attrs {
+    |                     ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+291 |     pub fn as_attrs(&self) -> Attrs<'_> {
+    |                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /tmp/surface-md3-recovery/progress-v01103-after-fab/third-party/cosmic-text/src/attrs.rs:324:21
+    |
+324 |     pub fn defaults(&self) -> Attrs {
+    |                     ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+324 |     pub fn defaults(&self) -> Attrs<'_> {
+    |                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /tmp/surface-md3-recovery/progress-v01103-after-fab/third-party/cosmic-text/src/attrs.rs:351:21
+    |
+351 |     pub fn get_span(&self, index: usize) -> Attrs {
+    |                     ^^^^^                   ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+351 |     pub fn get_span(&self, index: usize) -> Attrs<'_> {
+    |                                                  ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /tmp/surface-md3-recovery/progress-v01103-after-fab/third-party/cosmic-text/src/buffer.rs:825:24
+    |
+825 |     pub fn layout_runs(&self) -> LayoutRunIter {
+    |                        ^^^^^     ^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+825 |     pub fn layout_runs(&self) -> LayoutRunIter<'_> {
+    |                                               ++++
+
+   Compiling glyphon v0.8.0 (/tmp/surface-md3-recovery/progress-v01103-after-fab/third-party/glyphon)
+   Compiling surface-app v0.1.103 (/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface-app)
+warning: `cosmic-text` (lib) generated 5 warnings (run `cargo fix --lib -p cosmic-text` to apply 5 suggestions)
+   Compiling surface-wgpu v0.1.103 (/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface-wgpu)
+   Compiling surface-material v0.1.103 (/tmp/surface-md3-recovery/progress-v01103-after-fab/crates/surface-material)
+   Compiling progress-native-flat-track v0.1.0 (/private/tmp/surface-md3-recovery/progress-v01103-native-flat-track)
+    Finished `dev` profile [unoptimized] target(s) in 27.42s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

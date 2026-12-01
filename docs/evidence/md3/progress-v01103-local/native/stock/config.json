@@ -1,0 +1,17 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-recovery/progress-v01103-prebuild/build/native/SHA256SUMS",
+  "binary_manifest_sha256": "c62651c52fea7756accb457151cdeda4762666737dc524ec2d0eed204ddf9c36",
+  "build": "/private/tmp/surface-md3-recovery/progress-v01103-prebuild/build",
+  "build_marker_sha256": "17f365a6bc64c8c81fb230f7f4bf8e439938303f31675d178c0badef63f3ad7e",
+  "devtools_binary_sha256": "e6ea4fdd32b4f073dbea99be901646651a6c367523ebd5e07f1f45183531dc20",
+  "gallery_binary_sha256": "1d4468bb3ab1c392a2ddb0ae0dcf78e07f08f6d04bebec3adc945f04dfe95b2a",
+  "source": "/tmp/surface-md3-recovery/progress-v01103-after-fab",
+  "source_commit": "5bb98fb15a6b3ea7a540da5eb2f35d97949a8aa8",
+  "source_files": 789,
+  "source_manifest": "/private/tmp/surface-md3-recovery/progress-v01103-prebuild/native-reader/source.sha256",
+  "source_manifest_sha256": "7c03df469a2f1a6ea968d62b52e061050ba40fbcb92e08444f3a889c25a4ee8d",
+  "source_parent": "51c37ec81c77fa5f38135b95e8c2205cc1d18c4c",
+  "source_tree": "fdb24a7103bcf169ac85380bd3ac69ae8b3d271d",
+  "stock_manifest": "/private/tmp/surface-md3-recovery/progress-v01103-prebuild/build/stock.sha256",
+  "stock_manifest_sha256": "eab2528bf6e3da245e3a07482de5da7ec3992212a02be0a211258868a0764cfb"
+}
