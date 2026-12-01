@@ -671,8 +671,11 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     check!(
         wide_period_targets
             .iter()
-            .all(|target| target_fits(wide, *target) && target[2] >= 71.5 && near(target[3], 56.)),
-        "both Japanese period labels fit a single line in dark RTL: {wide_period_targets:?}"
+            .all(|target| target_fits(wide, *target) && target[2] >= 72.5 && near(target[3], 56.))
+            && near(wide_period_targets[0][0], wide_period_targets[1][0])
+            && wide_period_targets[0][1] + wide_period_targets[0][3] <= wide_period_targets[1][1]
+            && wide_period_targets[0][0] + wide_period_targets[0][2] <= minute[0],
+        "the Japanese period labels fit one line each in the dark RTL side column: {wide_period_targets:?}"
     );
     tab.press("ArrowLeft").await?;
     focused(tab, MINUTE).await?;

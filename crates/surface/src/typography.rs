@@ -35,10 +35,12 @@ pub struct TextStyle {
     pub line_height: Option<f32>,
     /// CSS-style weight from 1 to 1000. Regular is 400.
     pub weight: u16,
-    /// Extra advance after each glyph, in logical pixels.
+    /// Extra advance between text units, in logical pixels.
     ///
-    /// It is carried in the style. The bundled renderer does not apply it
-    /// yet. Measure and paint agree, so layout does not drift.
+    /// The bundled renderer applies it before wrapping. Joined cursive text
+    /// and a single shaped cluster keep their internal spacing. For each
+    /// paragraph, negative spacing is limited to the negative of its smallest
+    /// positive glyph advance. This keeps each glyph hitbox nonnegative.
     pub letter_spacing: f32,
     pub family: FontFamily,
 }

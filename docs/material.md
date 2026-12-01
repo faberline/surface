@@ -105,22 +105,32 @@ The theme uses these roles. `heading` uses Headline Large. `text` and
 Label Large. A size 16 label uses Body Large. A dialog title uses Headline
 Small. The checkbox mark stays a plain 12 pixel glyph.
 
-Surface bundles Noto Sans CJK TC Regular (400) and Bold (700). The native
-renderer uses the full fonts. The browser uses subsets with the same character
-coverage for both weights. The Gallery's Typography card shows the same Latin
-and Traditional Chinese text at both weights, at 16 pixels with a 24 pixel line
-height. Rebuild the browser Bold subset with `python3 scripts/subset-font.py --bold`
-and fontTools 4.66.1.
+Surface bundles Noto Sans CJK TC Regular (400), Medium (500) and Bold (700).
+The native renderer uses the full fonts. The browser uses subsets with the
+same character coverage for all three weights. The Typography Gallery shows
+the same Latin and Traditional Chinese text in each weight at 16 dp with a
+24 dp line height. Rebuild the browser subsets with fontTools 4.66.1. Pass
+`--medium` or `--bold` to `python3 scripts/subset-font.py` for those weights.
+
+An exact Medium request uses the bundled face in the default family. A custom
+default Medium face added through `TextSystem::add_font` takes precedence.
+`TextSystem::with_cjk_font` keeps the single-face default for applications
+that supply their own CJK font bytes.
+
+Headless native runs reproduced the three weights in wide light and compact
+dark profiles. Two runs produced 12 matching PNGs through Page.screenshot,
+CLI and MCP. Chrome WebGPU M383–M384 also checked all three weights and
+keyboard focus return. [Runtime evidence](https://github.com/faberline/surface/tree/fd43be26bffab19a905a5e4c4e3b17b829d454cb/docs/evidence/md3/typography-medium-v01100-runtime)
+
+The bundled renderer applies letter spacing in logical pixels before it
+wraps and aligns text. Glyph paint, caret, and selection use the same layout.
+Spacing stays between shaped text units and keeps cursive words joined.
+For each paragraph, negative spacing is limited to the negative of its
+smallest positive glyph advance. The requested value stays in the style and
+DOM export even when this limit changes the painted spacing.
 
 Known limits:
 
-- Letter spacing is stored and exported but not rendered. glyphon 0.8 and
-  cosmic-text 0.12 cannot apply it.
-- Medium (500) uses the regular face in the default family. The bundled
-  Tuffy face declares weight 500 and belongs to a separate typeface.
-  `TextSystem::add_font` can register a Tuffy face for a specific default
-  weight. `TextSystem::with_cjk_font` retains the single-face default for
-  callers that supply their own CJK bytes.
 - `FontFamily::Named` selects the face that carries the name, at the
   declared weight nearest to the request (the lighter one on a tie).
   `Named("Tuffy")` therefore draws with Tuffy, which the default family

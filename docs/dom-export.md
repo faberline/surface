@@ -151,13 +151,12 @@ change. Older JSON without these fields still loads as regular text.
 | --- | --- | --- |
 | `font_weight` | `400` | CSS-style weight, 1 to 1000 |
 | `line_height` | none | Absolute line height in logical pixels. Without it the height is `font_size * 1.5` |
-| `letter_spacing` | `0` | Extra advance per glyph in logical pixels. Carried, not yet rendered |
+| `letter_spacing` | `0` | Extra advance between text units in logical pixels |
 | `font_family` | `"Default"` | `"Default"` or `{"Named": "Inter"}` |
 
 The export records what a node asks for. It does not say what a renderer
-can draw. Letter spacing is not rendered yet. The bundled renderer has only
-regular faces, so a weight above 400 draws as regular with the `"Default"`
-family. A named family selects the face that carries the name, at the
+can draw. The bundled renderer applies letter spacing during layout.
+A named family selects the face that carries the name, at the
 declared weight nearest to the request. For example, `{"Named": "Tuffy"}`
 draws with the bundled Tuffy face, which `"Default"` does not use for
 regular text. A name that no face carries draws like `"Default"`. See

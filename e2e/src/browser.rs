@@ -24,6 +24,7 @@ type ErrorLog = Arc<Mutex<Vec<(Option<String>, String)>>>;
 pub struct Chrome {
     browser: Option<Browser>,
     errors: ErrorLog,
+    retired_pages: Arc<Mutex<Vec<String>>>,
     drain: tokio::task::JoinHandle<()>,
     pub version: String,
     pub executable: PathBuf,
@@ -70,6 +71,7 @@ impl Chrome {
         Ok(Self {
             browser: Some(browser),
             errors,
+            retired_pages: Arc::default(),
             drain,
             version,
             executable,
@@ -80,6 +82,20 @@ impl Chrome {
     /// `newPage({viewport, deviceScaleFactor})`.
     pub async fn page(&self, width: u32, height: u32, scale: f64) -> Result<Tab> {
         let browser = self.browser.as_ref().context("browser closed")?;
+        // A dropped Page wrapper does not close its Chrome target. Reclaim
+        // those targets before opening another page in this browser.
+        let retired = std::mem::take(
+            &mut *self
+                .retired_pages
+                .lock()
+                .unwrap_or_else(|error| error.into_inner()),
+        );
+        let root = browser.root_session();
+        for target_id in retired {
+            root.send("Target.closeTarget", json!({ "targetId": target_id }))
+                .await
+                .with_context(|| format!("closing retired Chrome page {target_id}"))?;
+        }
         let page = browser.new_page().await?;
         let session_id = page
             .session()
@@ -90,6 +106,7 @@ impl Chrome {
             page,
             session_id,
             errors: self.errors.clone(),
+            retired_pages: self.retired_pages.clone(),
             scale,
             mouse: Cell::new((0.0, 0.0)),
             modifiers: Cell::new(0),
@@ -150,9 +167,19 @@ pub struct Tab {
     page: Page,
     session_id: String,
     errors: ErrorLog,
+    retired_pages: Arc<Mutex<Vec<String>>>,
     scale: f64,
     mouse: Cell<(f64, f64)>,
     modifiers: Cell<i64>,
+}
+
+impl Drop for Tab {
+    fn drop(&mut self) {
+        self.retired_pages
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .push(self.page.target_id().to_owned());
+    }
 }
 
 impl Tab {

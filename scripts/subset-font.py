@@ -18,9 +18,11 @@ from fontTools import subset
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "crates/surface-wgpu/assets"
 SOURCE = ASSETS / "NotoSansCJKtc-Regular.otf"
+MEDIUM_SOURCE = ASSETS / "NotoSansCJKtc-Medium.otf"
 BOLD_SOURCE = ASSETS / "NotoSansCJKtc-Bold.otf"
 EXTRA = ASSETS / "subset-extra.txt"
 OUTPUT = ASSETS / "NotoSansCJKtc-Subset.otf"
+MEDIUM_OUTPUT = ASSETS / "NotoSansCJKtc-Medium-Subset.otf"
 BOLD_OUTPUT = ASSETS / "NotoSansCJKtc-Bold-Subset.otf"
 
 
@@ -37,7 +39,9 @@ def big5_common():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--medium", action="store_true", help="subset the pinned Medium face")
+    group.add_argument(
         "--bold",
         action="store_true",
         help="subset NotoSansCJKtc-Bold.otf instead of the default Regular font",
@@ -48,18 +52,26 @@ def main():
         help="write to this path instead of the selected default asset path",
     )
     args = parser.parse_args()
-    source = BOLD_SOURCE if args.bold else SOURCE
-    output = args.output or (BOLD_OUTPUT if args.bold else OUTPUT)
+    if args.medium:
+        source, default_output = MEDIUM_SOURCE, MEDIUM_OUTPUT
+    elif args.bold:
+        source, default_output = BOLD_SOURCE, BOLD_OUTPUT
+    else:
+        source, default_output = SOURCE, OUTPUT
+    output = args.output or default_output
 
     chars = big5_common()
     chars |= {chr(code) for code in range(0x20, 0x7F)}
     chars |= set(EXTRA.read_text(encoding="utf-8").strip())
-    subset.main([
+    options = [
         str(source),
         "--text=" + "".join(sorted(chars)),
         "--layout-features=*",
         f"--output-file={output}",
-    ])
+    ]
+    if args.medium:
+        options.append("--name-IDs=1,2,3,4,5,6,16,17")
+    subset.main(options)
     print(
         f"fontTools {fontTools.__version__}: "
         f"{len(chars)} characters, {output.stat().st_size} bytes"

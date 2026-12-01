@@ -200,7 +200,8 @@ impl Style {
         self.line_height = Some(value);
         self
     }
-    /// Carried in the style. The bundled renderer does not apply it yet.
+    /// Extra spacing between text units in logical pixels.
+    /// See [`TextStyle::letter_spacing`] for the bundled renderer's limits.
     pub fn letter_spacing(mut self, value: f32) -> Self {
         self.letter_spacing = value;
         self

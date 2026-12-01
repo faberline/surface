@@ -11,10 +11,17 @@ use surface::{FontFamily, Rect, TextAlignment, TextCluster, TextLayout, TextMeas
 /// that carry this name.
 const DEFAULT_FAMILY: &str = "Tuffy";
 const CJK_FAMILY: &str = "Noto Sans CJK TC";
+// This in-memory name is not an OpenType family name. It keeps the bundled
+// face distinct from a caller's subsequently added same-family face.
+const BUNDLED_MEDIUM_FAMILY: &str = "\0surface-bundled-cjk-medium";
 #[cfg(target_arch = "wasm32")]
 const CJK_FONT: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Subset.otf");
 #[cfg(not(target_arch = "wasm32"))]
 const CJK_FONT: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Regular.otf");
+#[cfg(target_arch = "wasm32")]
+const CJK_MEDIUM: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Medium-Subset.otf");
+#[cfg(not(target_arch = "wasm32"))]
+const CJK_MEDIUM: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Medium.otf");
 #[cfg(target_arch = "wasm32")]
 const CJK_BOLD: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Bold-Subset.otf");
 #[cfg(not(target_arch = "wasm32"))]
@@ -49,12 +56,15 @@ const CJK_BOLD: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Bold.otf");
 ///   but it is a separate typeface from Noto. A face
 ///   added with `add_font` joins the default family when it carries the name
 ///   Tuffy, and then a request for its weight selects it. Otherwise a request
-///   nearest 700 selects the bundled Noto Bold. Weight 500 selects 400.
+///   nearest 700 selects the bundled Noto Bold. An exact weight 500 request
+///   uses bundled Noto Medium when no custom default face supplies it.
+///   Other weight requests retain the previous nearest-weight behavior.
 pub struct TextSystem {
     pub(crate) fonts: FontSystem,
     /// Sorted weights for the sans-serif alias, including the regular fallback.
     weights: Vec<u16>,
     bundled_bold: bool,
+    bundled_medium: Option<glyphon::fontdb::ID>,
 }
 impl TextSystem {
     /// Build the default font database with `cjk` as the CJK face, without copying it.
@@ -67,6 +77,7 @@ impl TextSystem {
             fonts: FontSystem::new_with_locale_and_db("zh-TW".to_owned(), db),
             weights: vec![TextStyle::WEIGHT_REGULAR],
             bundled_bold: false,
+            bundled_medium: None,
         }
     }
 }
@@ -78,6 +89,29 @@ impl Default for TextSystem {
             .db_mut()
             .load_font_source(glyphon::fontdb::Source::Binary(Arc::new(CJK_BOLD)));
         system.bundled_bold = true;
+        let db = system.fonts.db_mut();
+        let ids = db.load_font_source(glyphon::fontdb::Source::Binary(Arc::new(CJK_MEDIUM)));
+        let medium = ids.into_iter().find(|id| {
+            db.face(*id).is_some_and(|face| {
+                face.weight.0 == TextStyle::WEIGHT_MEDIUM
+                    && face.families.iter().any(|(name, _)| name == CJK_FAMILY)
+            })
+        });
+        if let Some(id) = medium {
+            let mut face = db.face(id).expect("loaded Medium face").clone();
+            let language = face.families[0].1;
+            db.remove_face(id);
+            face.families = vec![(BUNDLED_MEDIUM_FAMILY.to_owned(), language)];
+            db.push_face_info(face);
+            system.bundled_medium = db
+                .faces()
+                .find(|face| {
+                    face.families
+                        .iter()
+                        .any(|(name, _)| name == BUNDLED_MEDIUM_FAMILY)
+                })
+                .map(|face| face.id);
+        }
         system
     }
 }
@@ -124,6 +158,12 @@ impl TextSystem {
     /// type documentation for why the weight is resolved here.
     fn resolve<'a>(&self, family: &'a FontFamily, requested: u16) -> (Family<'a>, u16) {
         let default_face = || {
+            if requested == TextStyle::WEIGHT_MEDIUM
+                && self.bundled_medium.is_some()
+                && !self.weights.contains(&requested)
+            {
+                return (Family::Name(BUNDLED_MEDIUM_FAMILY), requested);
+            }
             let weight = nearest(
                 self.weights
                     .iter()
@@ -145,10 +185,12 @@ impl TextSystem {
             FontFamily::Default => default_face(),
             FontFamily::Named(name) => {
                 // cosmic-text only matches faces of normal style and stretch.
+                // The bundled Medium face serves the default alias only.
                 let own = self
                     .fonts
                     .db()
                     .faces()
+                    .filter(|face| Some(face.id) != self.bundled_medium)
                     .filter(|face| face.style == Style::Normal && face.stretch == Stretch::Normal)
                     .filter(|face| face.families.iter().any(|(family, _)| family == name))
                     .map(|face| face.weight.0);
@@ -176,7 +218,10 @@ impl TextSystem {
         );
         buffer.set_size(&mut self.fonts, width.map(|w| w.max(0.01)), None);
         buffer.set_wrap(&mut self.fonts, Wrap::WordOrGlyph);
-        let attrs = Attrs::new().family(family).weight(Weight(weight));
+        let attrs = Attrs::new()
+            .family(family)
+            .weight(Weight(weight))
+            .with_letter_spacing(style.letter_spacing);
         buffer.set_text(&mut self.fonts, text, attrs, Shaping::Advanced);
         // cosmic-text keeps the terminator on the previous line and omits
         // the final empty row. Give measure, paint and caret geometry that row.
@@ -298,6 +343,381 @@ impl TextSystem {
 mod bundled_weight_tests {
     use super::*;
 
+    fn tracking_style(spacing: f32) -> TextStyle {
+        TextStyle {
+            letter_spacing: spacing,
+            ..TextStyle::new(20.)
+        }
+    }
+
+    #[test]
+    fn tracked_width_has_no_trailing_gap_and_matches_caret_and_selection() {
+        let mut system = TextSystem::default();
+        let ordinary = tracking_style(0.);
+        let original = system.buffer("ABC", &ordinary, None);
+        let run = original.layout_runs().next().unwrap();
+        let base_width = run.line_w;
+        let base_a = run.glyphs[0].w;
+        for spacing in [1., -0.2] {
+            let tracked = tracking_style(spacing);
+            let buffer = system.buffer("ABC", &tracked, None);
+            let run = buffer.layout_runs().next().unwrap();
+            assert!((run.line_w - (base_width + spacing * 2.)).abs() < 0.001);
+            let final_glyph = run.glyphs.last().unwrap();
+            assert!((final_glyph.x + final_glyph.w - run.line_w).abs() < 0.001);
+            let layout = system.text_layout_styled("ABC", &tracked, None);
+            assert!((layout.caret(3).x - run.line_w).abs() < 0.001);
+            let boundary = layout.caret(1).x;
+            assert!((boundary - (base_a + spacing)).abs() < 0.001);
+            assert!((layout.selection(0..1)[0].width - boundary).abs() < 0.001);
+            assert_eq!(layout.hit(boundary - 0.1, 8.), 1);
+
+            let width = (base_width + spacing * 2.) + 0.05;
+            let wrapped = system.buffer("ABC ABC", &tracked, Some(width));
+            let runs: Vec<_> = wrapped.layout_runs().collect();
+            assert_eq!(runs.len(), 2, "{spacing} px: {runs:#?}");
+            assert!(runs
+                .iter()
+                .all(|run| run.glyphs.len() == 3 && run.line_w <= width));
+        }
+    }
+
+    #[test]
+    fn tracked_fallback_keeps_an_overwide_grapheme_on_one_line() {
+        let mut system = TextSystem::default();
+        let text = "a\u{20dd}B";
+        let tracked = tracking_style(1.);
+        let buffer = system.buffer(text, &tracked, Some(5.));
+        let runs: Vec<_> = buffer.layout_runs().collect();
+        assert_eq!(runs.len(), 2);
+        assert!(runs[0].glyphs.len() > 1);
+        assert!(runs[0]
+            .glyphs
+            .iter()
+            .all(|glyph| glyph.start == 0 && glyph.end == 4));
+        assert!(runs[1]
+            .glyphs
+            .iter()
+            .all(|glyph| glyph.start == 4 && glyph.end == 5));
+        let layout = system.text_layout_styled(text, &tracked, Some(5.));
+        assert_eq!(layout.selection(0..4).len(), 1);
+        assert!(matches!(layout.hit(4., 8.), 0 | 4));
+    }
+
+    #[test]
+    fn invisible_formatting_does_not_add_a_spacing_gap() {
+        let mut system = TextSystem::default();
+        for sample in ["AB", "A\u{200b}B"] {
+            let plain = system.buffer(sample, &tracking_style(0.), None);
+            let tracked = system.buffer(sample, &tracking_style(1.), None);
+            let base = plain.layout_runs().next().unwrap().line_w;
+            let width = tracked.layout_runs().next().unwrap().line_w;
+            assert!(
+                (width - base - 1.).abs() < 0.001,
+                "{sample:?}: {base} → {width}"
+            );
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn tracked_mixed_rtl_preserves_cursive_and_matches_row_advance() {
+        let mut fonts = FontSystem::new();
+        let track = |fonts: &mut FontSystem, text: &str, px| {
+            let mut buffer = Buffer::new(fonts, Metrics::new(20., 24.));
+            let attrs = Attrs::new().with_letter_spacing(px);
+            buffer.set_size(fonts, Some(300.), None);
+            buffer.set_text(fonts, text, attrs, Shaping::Advanced);
+            buffer
+        };
+        let plain = track(&mut fonts, "سلام", 0.);
+        let spaced = track(&mut fonts, "سلام", 1.);
+        let base = plain.layout_runs().next().unwrap();
+        let run = spaced.layout_runs().next().unwrap();
+        assert!(run.rtl && run.glyphs.iter().all(|glyph| glyph.glyph_id != 0));
+        assert_eq!(base.line_w, run.line_w);
+        assert_eq!(
+            base.glyphs
+                .iter()
+                .map(|glyph| glyph.glyph_id)
+                .collect::<Vec<_>>(),
+            run.glyphs
+                .iter()
+                .map(|glyph| glyph.glyph_id)
+                .collect::<Vec<_>>(),
+        );
+        let plain = track(&mut fonts, "سلام ABC", 0.);
+        let spaced = track(&mut fonts, "سلام ABC", 1.);
+        let base = plain.layout_runs().next().unwrap();
+        let run = spaced.layout_runs().next().unwrap();
+        // An Arabic word, a space and three Latin glyphs make four gaps.
+        assert!((run.line_w - base.line_w - 4.).abs() < 0.001);
+        let left = run.glyphs.iter().map(|g| g.x).fold(f32::INFINITY, f32::min);
+        assert!((left - (300. - run.line_w)).abs() < 0.001);
+    }
+
+    #[test]
+    fn tracking_groups_keep_shaped_graphemes_and_count_only_internal_row_gaps() {
+        use glyphon::cosmic_text::{tracking_glyph_groups, ShapeGlyph};
+        fn shaped(system: &mut TextSystem, text: &str) -> Vec<ShapeGlyph> {
+            let mut buffer = system.buffer(text, &TextStyle::new(20.), None);
+            buffer
+                .line_shape(&mut system.fonts, 0)
+                .unwrap()
+                .spans
+                .iter()
+                .flat_map(|span| span.words.iter())
+                .flat_map(|word| word.glyphs.iter().cloned())
+                .collect()
+        }
+        fn row_width(
+            glyphs: &[ShapeGlyph],
+            groups: &[glyphon::cosmic_text::TrackingGlyphGroup],
+            spacing: f32,
+            reverse: bool,
+            count: usize,
+        ) -> f32 {
+            let iter: Box<dyn Iterator<Item = _>> = if reverse {
+                Box::new(groups.iter().rev())
+            } else {
+                Box::new(groups.iter())
+            };
+            let chosen: Vec<_> = iter.take(count).collect();
+            let widths: f32 = chosen
+                .iter()
+                .flat_map(|group| glyphs[group.glyphs.clone()].iter())
+                .map(|glyph| glyph.width(20.))
+                .sum();
+            let gaps = chosen
+                .windows(2)
+                .filter(|pair| !pair[0].cursive && !pair[1].cursive)
+                .count();
+            widths + gaps as f32 * spacing
+        }
+        let mut system = TextSystem::default();
+        let letters = shaped(&mut system, "ABC");
+        let groups = tracking_glyph_groups("ABC", &letters);
+        assert_eq!(
+            groups.iter().map(|g| g.glyphs.clone()).collect::<Vec<_>>(),
+            [0..1, 1..2, 2..3]
+        );
+        for reverse in [false, true] {
+            for spacing in [-1., 1.] {
+                let base = row_width(&letters, &groups, 0., reverse, 3);
+                assert!(
+                    (row_width(&letters, &groups, spacing, reverse, 3) - (base + 2. * spacing))
+                        .abs()
+                        < 0.001
+                );
+                let limit = base + 1.5 * spacing;
+                let fits = row_width(&letters, &groups, spacing, reverse, 3) <= limit;
+                assert_eq!(
+                    fits,
+                    spacing < 0.,
+                    "candidate fitting counts exactly two internal gaps"
+                );
+                let one = row_width(&letters, &groups, 0., reverse, 1);
+                assert_eq!(row_width(&letters, &groups, spacing, reverse, 1), one);
+                let two = row_width(&letters, &groups, 0., reverse, 2);
+                assert!(
+                    (row_width(&letters, &groups, spacing, reverse, 2) - (two + spacing)).abs()
+                        < 0.001
+                );
+            }
+        }
+        let text = "a\u{20dd}";
+        let mut combining = shaped(&mut system, text);
+        assert!(
+            combining.len() >= 2,
+            "fixture must shape to multiple glyphs"
+        );
+        for _ in 0..2 {
+            let grouped = tracking_glyph_groups(text, &combining);
+            assert_eq!(grouped.len(), 1, "all glyphs of one grapheme stay together");
+            assert_eq!(grouped[0].glyphs, 0..combining.len());
+            for spacing in [-1., 1.] {
+                assert_eq!(
+                    row_width(&combining, &grouped, spacing, false, 1),
+                    row_width(&combining, &grouped, 0., false, 1)
+                );
+            }
+            combining.reverse();
+        }
+        let arabic = "سلام";
+        let glyphs = shaped(&mut system, arabic);
+        let grouped = tracking_glyph_groups(arabic, &glyphs);
+        assert!(!grouped.is_empty() && grouped.iter().all(|g| g.cursive));
+        for reverse in [false, true] {
+            for spacing in [-1., 1.] {
+                assert_eq!(
+                    row_width(&glyphs, &grouped, spacing, reverse, grouped.len()),
+                    row_width(&glyphs, &grouped, 0., reverse, grouped.len())
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn tracking_groups_cover_positional_joining_scripts_without_font_fixtures() {
+        use glyphon::cosmic_text::tracking_glyph_groups;
+        let mut system = TextSystem::default();
+        let mut buffer = system.buffer("AB", &TextStyle::new(20.), None);
+        let source: Vec<_> = buffer
+            .line_shape(&mut system.fonts, 0)
+            .unwrap()
+            .spans
+            .iter()
+            .flat_map(|span| span.words.iter())
+            .flat_map(|word| word.glyphs.iter().cloned())
+            .collect();
+        assert_eq!(source.len(), 2, "bundled font must shape two glyphs");
+        // Both pairs are dual-joining in Unicode ArabicShaping.txt. Use the
+        // real glyph records with stable substituted byte ranges; no platform
+        // font is needed to test script detection and grouping.
+        for text in ["\u{a840}\u{a841}", "\u{10fb0}\u{10fb2}", "A\u{a840}B"] {
+            let mut glyphs: Vec<_> = text
+                .char_indices()
+                .enumerate()
+                .map(|(i, (start, c))| {
+                    let mut glyph = source[i % source.len()].clone();
+                    glyph.start = start;
+                    glyph.end = start + c.len_utf8();
+                    glyph
+                })
+                .collect();
+            for _ in 0..2 {
+                let groups = tracking_glyph_groups(text, &glyphs);
+                assert_eq!(groups.len(), text.chars().count());
+                assert!(
+                    groups.iter().all(|group| group.cursive),
+                    "whole word: {text:?}"
+                );
+                glyphs.reverse();
+            }
+        }
+        let plain = tracking_glyph_groups("AB", &source);
+        assert!(plain.iter().all(|group| !group.cursive));
+    }
+
+    #[test]
+    fn tracking_groups_keep_a_long_shared_cluster_together() {
+        use glyphon::cosmic_text::tracking_glyph_groups;
+        let mut system = TextSystem::default();
+        let mut buffer = system.buffer("a\u{20dd}", &TextStyle::new(20.), None);
+        let shaped: Vec<_> = buffer
+            .line_shape(&mut system.fonts, 0)
+            .unwrap()
+            .spans
+            .iter()
+            .flat_map(|span| span.words.iter())
+            .flat_map(|word| word.glyphs.iter().cloned())
+            .collect();
+        assert!(shaped.len() >= 2);
+        let text = format!("a{}", "\u{20dd}".repeat(1024));
+        let glyphs: Vec<_> = (0..1025)
+            .map(|index| {
+                let mut glyph = shaped[index % shaped.len()].clone();
+                glyph.start = 0;
+                glyph.end = text.len();
+                glyph
+            })
+            .collect();
+        let grouped = tracking_glyph_groups(&text, &glyphs);
+        assert_eq!(grouped.len(), 1);
+        assert_eq!(grouped[0].glyphs, 0..glyphs.len());
+        assert!(!grouped[0].cursive);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn tracking_groups_suppress_gaps_in_real_joined_arabic() {
+        use glyphon::cosmic_text::tracking_glyph_groups;
+        let mut fonts = FontSystem::new();
+        let mut buffer = Buffer::new(&mut fonts, Metrics::new(20., 24.));
+        let text = "سلام";
+        buffer.set_text(&mut fonts, text, Attrs::new(), Shaping::Advanced);
+        let line = buffer.line_shape(&mut fonts, 0).unwrap();
+        let glyphs: Vec<_> = line
+            .spans
+            .iter()
+            .flat_map(|span| span.words.iter())
+            .flat_map(|word| word.glyphs.iter().cloned())
+            .collect();
+        assert!(!glyphs.is_empty() && glyphs.iter().all(|glyph| glyph.glyph_id != 0));
+        let groups = tracking_glyph_groups(text, &glyphs);
+        assert!(groups.iter().all(|group| group.cursive));
+        for reverse in [false, true] {
+            let mut ordered = groups.clone();
+            if reverse {
+                ordered.reverse();
+            }
+            let width: f32 = ordered
+                .iter()
+                .flat_map(|g| glyphs[g.glyphs.clone()].iter())
+                .map(|glyph| glyph.width(20.))
+                .sum();
+            for spacing in [-1., 1.] {
+                let gap_count = ordered
+                    .windows(2)
+                    .filter(|pair| !pair[0].cursive && !pair[1].cursive)
+                    .count();
+                assert_eq!(width + gap_count as f32 * spacing, width);
+            }
+        }
+        assert!(
+            glyphs.len() < text.chars().count(),
+            "the system font shapes a joined ligature"
+        );
+    }
+
+    fn face_ids(
+        system: &mut TextSystem,
+        text: &str,
+        family: FontFamily,
+    ) -> Vec<glyphon::fontdb::ID> {
+        let style = TextStyle {
+            family,
+            weight: 500,
+            ..TextStyle::new(18.)
+        };
+        system
+            .buffer(text, &style, None)
+            .layout_runs()
+            .flat_map(|run| run.glyphs.iter().map(|glyph| glyph.font_id))
+            .collect()
+    }
+
+    #[test]
+    fn caller_same_family_medium_is_distinct_from_the_private_default_face() {
+        let sample = "Surface 繁體中文";
+        let mut system = TextSystem::default();
+        let bundled = system.bundled_medium.expect("bundled Medium face");
+        let before = face_ids(&mut system, sample, FontFamily::Default);
+        assert!(!before.is_empty() && before.iter().all(|id| *id == bundled));
+
+        // The bytes are the same, but the independently inserted database
+        // face must win explicit family lookup instead of the bundled ID.
+        system.add_font(CJK_MEDIUM.to_vec());
+        let caller = system
+            .fonts
+            .db()
+            .faces()
+            .find(|face| {
+                face.weight.0 == 500 && face.families.iter().any(|(name, _)| name == CJK_FAMILY)
+            })
+            .expect("caller Medium face")
+            .id;
+        assert_ne!(caller, bundled);
+        let named = face_ids(
+            &mut system,
+            sample,
+            FontFamily::Named(CJK_FAMILY.to_owned()),
+        );
+        assert!(!named.is_empty() && named.iter().all(|id| *id == caller));
+        let default = face_ids(&mut system, sample, FontFamily::Default);
+        assert_eq!(default, before);
+    }
+
     fn faces(system: &mut TextSystem, text: &str, weight: u16) -> Vec<(String, u16, u16)> {
         let style = TextStyle {
             weight,
@@ -319,15 +739,36 @@ mod bundled_weight_tests {
     }
 
     #[test]
-    fn bundled_default_bold_selects_real_cjk_face_without_changing_regular() {
+    fn bundled_default_weights_select_real_faces_without_changing_legacy_weights() {
         let sample = "Surface 繁體中文";
         let mut bundled = TextSystem::default();
         let mut legacy = TextSystem::with_cjk_font(CJK_FONT);
         let regular = faces(&mut bundled, sample, 400);
         assert!(!regular.is_empty());
         assert_eq!(regular, faces(&mut legacy, sample, 400));
-        assert_eq!(regular, faces(&mut bundled, sample, 500));
+        let medium = faces(&mut bundled, sample, 500);
+        assert!(!medium.is_empty());
+        assert!(medium
+            .iter()
+            .all(|(family, weight, glyph)| family == BUNDLED_MEDIUM_FAMILY
+                && *weight == 500
+                && *glyph != 0));
+        assert_ne!(regular, medium);
+        assert_eq!(regular, faces(&mut legacy, sample, 500));
         assert_eq!(regular, faces(&mut bundled, sample, 550));
+        assert_eq!(regular, faces(&mut bundled, sample, 499));
+        assert_eq!(
+            bundled.resolve(&FontFamily::Named(CJK_FAMILY.into()), 500),
+            (Family::Name(CJK_FAMILY), 400)
+        );
+        let medium_style = TextStyle {
+            weight: 500,
+            ..TextStyle::new(18.)
+        };
+        let measured = bundled.measure_text(sample, &medium_style, Some(80.));
+        let layout = bundled.text_layout_styled(sample, &medium_style, Some(80.));
+        assert_eq!(measured.1, layout.height.ceil());
+        assert!(!layout.clusters.is_empty());
         let bold = faces(&mut bundled, sample, 700);
         assert!(!bold.is_empty());
         assert!(
@@ -338,6 +779,7 @@ mod bundled_weight_tests {
             "{bold:?}"
         );
         assert_eq!(bold, faces(&mut bundled, sample, 900));
+        assert_eq!(bold, faces(&mut bundled, sample, 600));
         assert_eq!(
             bundled.resolve(&FontFamily::Named("Missing Family".into()), 700),
             bundled.resolve(&FontFamily::Default, 700)

@@ -414,6 +414,50 @@ fn centered_single_line_uses_one_origin_for_paint_and_caret_without_shrinking_th
 }
 
 #[test]
+fn caret_taller_than_the_editor_viewport_keeps_its_position_on_repeated_frames() {
+    struct Editor;
+    impl Application for Editor {
+        type Message = ();
+
+        fn update(&mut self, _: ()) {}
+
+        fn text_scale(&self) -> f32 {
+            2.
+        }
+
+        fn view(&self) -> View<()> {
+            View::new(Node::new(Role::Group, "Page")).children([View::new(
+                Node::new(Role::TextInput, "Query")
+                    .id("query")
+                    .text("ab")
+                    .styled(
+                        Style::column()
+                            .height(Length::Px(56.))
+                            .padding(8.)
+                            .font_size(16.)
+                            .line_height(24.),
+                    ),
+            )
+            .on_input(|_| ())])
+        }
+    }
+
+    let mut runtime = Runtime::new(Editor).unwrap();
+    runtime.render(320., 100., &mut Metrics).unwrap();
+    runtime.activate("query").unwrap();
+    for _ in 0..4 {
+        let paint = runtime.render(320., 100., &mut Metrics).unwrap();
+        assert!(
+            paint.ops.iter().any(|op| matches!(op,
+            PaintOp::StyledText { editable: true, scroll, .. } if scroll.1 == 0.)),
+            "an oversized caret should keep the start of the text row visible"
+        );
+        let caret = runtime.input_snapshot().unwrap().caret.unwrap();
+        assert_eq!(caret.y, 8.);
+    }
+}
+
+#[test]
 fn right_aligned_editor_shares_paint_pointer_and_composition_geometry() {
     struct Editor(String);
 

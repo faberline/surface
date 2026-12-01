@@ -1536,8 +1536,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
         "narrow dark RTL switches to scrolling without losing focus or labels",
     );
     focused(&tab, OVERVIEW).await?;
-    // The Web projection contains the tabs inside the scroll viewport.
-    // Check each selected tab when its target has been revealed.
+    // Check the revealed tabs and active panel links before using the clipped proxies.
     fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
     fitted_active_panel(&tab, UNREAD, "尚未閱讀").await?;
     let compact = fitted_label_geometry(&tab).await?;
@@ -1547,6 +1546,90 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
     tab.press("Enter").await?;
     select_state(&tab, HISTORY, 1).await?;
     fitted_active_panel(&tab, HISTORY, "搜尋歷史記錄").await?;
+    // This is the original accessibility proxy, while the tab is still
+    // outside the strip. Its panel relation must exist before reveal.
+    let tree = ax_tree(&tab).await?;
+    ax(&tree, "tab", "總覽")?;
+    let disabled_ax = ax(&tree, "tab", "鎖定")?;
+    check_eq!(
+        ax_property(disabled_ax, "disabled"),
+        Some(&json!(true)),
+        "disabled tab remains exposed"
+    );
+    let disabled_proxy = tab.eval(&format!(
+        "(() => {{ const t = {}; return {{disabled:t?.getAttribute('aria-disabled'), tabindex:t?.getAttribute('tabindex'), action:t?.getAttribute('data-surface-action')}}; }})()",
+        projected(LOCK)
+    )).await?;
+    check_eq!(
+        disabled_proxy["disabled"],
+        "true",
+        "disabled proxy is marked disabled"
+    );
+    check!(
+        disabled_proxy["tabindex"].is_null() && disabled_proxy["action"].is_null(),
+        "disabled proxy offers no focus or press"
+    );
+    let offscreen_relation = tab.eval(&format!(
+        "(() => {{ const t = {}; const p = document.getElementById(t?.getAttribute('aria-controls')); return {{role:t?.getAttribute('role'), id:t?.id, panel:p?.id, reverse:p?.getAttribute('aria-labelledby')}}; }})()",
+        projected(OVERVIEW)
+    )).await?;
+    check_eq!(
+        offscreen_relation["role"],
+        "tab",
+        "clipped proxy keeps tab role"
+    );
+    check!(
+        offscreen_relation["id"]
+            .as_str()
+            .is_some_and(|id| !id.is_empty()),
+        "clipped proxy has ID"
+    );
+    check!(
+        offscreen_relation["panel"]
+            .as_str()
+            .is_some_and(|id| !id.is_empty()),
+        "clipped proxy has panel ID"
+    );
+    check_eq!(
+        offscreen_relation["reverse"],
+        offscreen_relation["id"],
+        "panel references original tab"
+    );
+    let clip_before = bounds(&tab, &part(PRIMARY, "scroll")).await?;
+    let overview_before = bounds(&tab, OVERVIEW).await?;
+    check!(
+        right(overview_before) <= clip_before[0] || overview_before[0] >= right(clip_before),
+        "overview is horizontally clipped before proxy focus"
+    );
+    focus_projected(&tab, OVERVIEW).await?;
+    select_state(&tab, HISTORY, 1).await?;
+    let overview_after = bounds(&tab, OVERVIEW).await?;
+    check!(
+        overview_after[0] >= clip_before[0] - 1.
+            && right(overview_after) <= right(clip_before) + 1.,
+        "proxy focus reveals overview"
+    );
+    focus_projected(&tab, HISTORY).await?;
+    let overview_again = bounds(&tab, OVERVIEW).await?;
+    check!(
+        right(overview_again) <= clip_before[0] || overview_again[0] >= right(clip_before),
+        "overview clipped again before proxy press"
+    );
+    tab.eval(&format!("{}.click()", projected(OVERVIEW)))
+        .await?;
+    select_state(&tab, OVERVIEW, 2).await?;
+    focused(&tab, OVERVIEW).await?;
+    let overview_selected = bounds(&tab, OVERVIEW).await?;
+    check!(
+        overview_selected[0] >= clip_before[0] - 1.
+            && right(overview_selected) <= right(clip_before) + 1.,
+        "proxy press reveals the selected overview tab"
+    );
+    fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
+    focus_projected(&tab, HISTORY).await?;
+    tab.press("Enter").await?;
+    select_state(&tab, HISTORY, 3).await?;
+    panel_links(&tab, [HISTORY, UNREAD]).await?;
     let clip = bounds(&tab, &part(PRIMARY, "scroll")).await?;
     let revealed = bounds(&tab, HISTORY).await?;
     check!(
@@ -1564,7 +1647,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
         Some(&json!(false)),
         "Home reveals the named first tab without a selection request"
     );
-    select_state(&tab, HISTORY, 1).await?;
+    select_state(&tab, HISTORY, 3).await?;
     tab.press("End").await?;
     focused(&tab, HISTORY).await?;
     fitted_active_panel(&tab, HISTORY, "搜尋歷史記錄").await?;
@@ -1574,7 +1657,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
         "s.tabs_demo.fitting.every(row => !row.scrollable && !row.icon_only)",
     )
     .await?;
-    select_state(&tab, HISTORY, 1).await?;
+    let final_state = select_state(&tab, HISTORY, 3).await?;
     focused(&tab, HISTORY).await?;
     panel_links(&tab, [HISTORY, UNREAD]).await?;
     let errors = tab.errors();
@@ -1583,13 +1666,42 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
         "browser-material-tab-label-fitting.json",
         &json!({
             "browser":chrome.version,"steps":LABEL_FITTING_STEPS,"wide":wide,"compact":compact,
-            "wide_picture":wide_picture,"compact_picture":compact_picture,"errors":errors,
+            "wide_picture":wide_picture,"compact_picture":compact_picture,"offscreen_relation":offscreen_relation,"errors":errors,
+            "offscreen_navigation": {
+                "viewport": clip_before, "before_focus": overview_before, "after_focus": overview_after,
+                "before_press": overview_again, "after_press": overview_selected,
+                "disabled_proxy": disabled_proxy,
+                "final_selected": final_state["selected"][0], "final_requests": final_state["requests"][0],
+            },
         }),
     )
 }
 
 /// Recheck both fixed divider paints on a fresh Gallery page.
 pub(super) const DIVIDER_STEPS: [&str; 1] = ["M421"];
+
+async fn resize_for_paint(tab: &Tab, width: u32, height: u32) -> Result<()> {
+    if let Err(error) = resize(tab, width, height).await {
+        let observed = tab
+            .eval(
+                "(() => {
+                    const canvas = document.querySelector('canvas');
+                    return {
+                        browser: [innerWidth, innerHeight, devicePixelRatio],
+                        canvas: [canvas.clientWidth, canvas.clientHeight],
+                        backing: [canvas.width, canvas.height],
+                        gallery: JSON.parse(window.gallery.export_dom()).layout?.viewport,
+                    };
+                })()",
+            )
+            .await
+            .unwrap_or_else(|error| json!({ "observation_error": error.to_string() }));
+        return Err(error).with_context(|| {
+            format!("waiting for the {width} by {height} Tabs canvas; observed {observed}")
+        });
+    }
+    Ok(())
+}
 
 pub(super) async fn run_divider(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     step(
@@ -1601,7 +1713,7 @@ pub(super) async fn run_divider(env: &Env, chrome: &Chrome, url: &str) -> Result
     crate::smoke::ready(&tab, "gallery").await?;
     activate(&tab, SHOW).await?;
     until(&tab, "s.tabs_demo.visible && !s.tabs_demo.scrollable").await?;
-    resize(&tab, 960, 800).await?;
+    resize_for_paint(&tab, 960, 800).await?;
     focus_projected(&tab, AUTOMATIC).await?;
     tab.press("Tab").await?;
     focused(&tab, OVERVIEW).await?;
@@ -1615,4 +1727,183 @@ pub(super) async fn run_divider(env: &Env, chrome: &Chrome, url: &str) -> Result
         "divider page has no browser errors"
     );
     env.write_json("material-tabs-divider.json", &json!({"browser":chrome.version,"steps":DIVIDER_STEPS,"light":light,"dark":dark,"errors":tab.errors()}))
+}
+
+pub(super) const INCREASED_CONTRAST_STEPS: [&str; 1] = ["M422"];
+
+async fn increased_contrast_tabs(
+    env: &Env,
+    chrome: &Chrome,
+    url: &str,
+    compact: bool,
+) -> Result<Value> {
+    use super::material_web_contrast::{contrast, media};
+
+    let profile = if compact {
+        "compact-dark-rtl-200"
+    } else {
+        "wide-light"
+    };
+    let tab = chrome.page(960, 1844, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    activate(&tab, SHOW).await?;
+    until(&tab, "s.tabs_demo.visible").await?;
+    if compact {
+        for control in [THEME, RTL, LARGE, SCROLLABLE] {
+            activate(&tab, control).await?;
+        }
+        until(
+            &tab,
+            "s.dark && s.tabs_demo.rtl && s.tabs_demo.text_scale === 2 && s.tabs_demo.scrollable",
+        )
+        .await?;
+        resize_for_paint(&tab, 320, 960).await?;
+    } else {
+        resize_for_paint(&tab, 960, 800).await?;
+    }
+    reduced_motion(&tab, true).await?;
+
+    focus_projected(&tab, AUTOMATIC).await?;
+    tab.press("Tab").await?;
+    focused(&tab, OVERVIEW)
+        .await
+        .with_context(|| format!("{profile}: enter Primary tabs from the activation control"))?;
+    tab.press(if compact { "ArrowLeft" } else { "ArrowRight" })
+        .await?;
+    focused(&tab, ACTIVITY).await?;
+    select_state(&tab, OVERVIEW, 0).await?;
+
+    let locked = bounds(&tab, LOCK).await?;
+    let ring = bounds(&tab, &part(ACTIVITY, "focus-ring")).await?;
+    let mark = indicator(&tab, 0).await?;
+    let focus_at = [middle(ring), ring[1] + 1.5];
+    let mark_at = [middle(mark), mark[1] + 1.];
+    let surface_at = [middle(locked), locked[1] + 4.];
+    let standard = picture(env, &tab, &format!("contrast-normal-{profile}")).await?;
+    let normal = demo(&tab).await?;
+
+    media(&tab, false, true).await?;
+    let increased = contrast(&tab, "increased").await?;
+    check_eq!(
+        increased["theme"]["is_dark"],
+        json!(compact),
+        "theme stays light or dark"
+    );
+    check!(increased["system_colors"].is_null(), "no forced palette");
+    focused(&tab, ACTIVITY).await?;
+    select_state(&tab, OVERVIEW, 0).await?;
+    check_eq!(
+        bounds(&tab, LOCK).await?,
+        locked,
+        "disabled hit geometry stays stable"
+    );
+    check_eq!(
+        bounds(&tab, &part(ACTIVITY, "focus-ring")).await?,
+        ring,
+        "focus geometry stays stable"
+    );
+    check_eq!(
+        indicator(&tab, 0).await?,
+        mark,
+        "selection geometry stays stable"
+    );
+    let links = panel_links(&tab, [OVERVIEW, UNREAD]).await?;
+    let model = demo(&tab).await?;
+    let focused_ink = ink(&model, "secondary")?;
+    let selected_ink = ink(&model, "primary")?;
+    let frame = picture(env, &tab, &format!("contrast-increased-{profile}")).await?;
+    let surface_before = standard.sample(surface_at[0], surface_at[1])?;
+    let surface_increased = frame.sample(surface_at[0], surface_at[1])?;
+    check_eq!(
+        surface_before,
+        ink(&normal, "surface")?,
+        "standard tab surface pixels"
+    );
+    check_eq!(
+        surface_increased,
+        ink(&model, "surface")?,
+        "increased tab surface pixels"
+    );
+    let focus_before = standard.sample(focus_at[0], focus_at[1])?;
+    let mark_before = standard.sample(mark_at[0], mark_at[1])?;
+    check_eq!(
+        focus_before,
+        ink(&normal, "secondary")?,
+        "standard focus pixels"
+    );
+    check_eq!(
+        mark_before,
+        ink(&normal, "primary")?,
+        "standard selection pixels"
+    );
+    check_eq!(
+        frame.sample(focus_at[0], focus_at[1])?,
+        focused_ink,
+        "increased focus pixels"
+    );
+    check_eq!(
+        frame.sample(mark_at[0], mark_at[1])?,
+        selected_ink,
+        "increased selection pixels"
+    );
+    check!(
+        focus_before != focused_ink && mark_before != selected_ink,
+        "preference updates both painted roles"
+    );
+
+    tab.press("Enter").await?;
+    let entered = select_state(&tab, ACTIVITY, 1).await?;
+    fitted_active_panel(&tab, ACTIVITY, "最新活動").await?;
+    let viewport = bounds(&tab, &part(PRIMARY, "scroll")).await?;
+    for id in [LOCK, OVERVIEW] {
+        let cell = bounds(&tab, id).await?;
+        check!(
+            middle(cell) > viewport[0] && middle(cell) < right(viewport),
+            "pointer can reach the visible tab center: {id}"
+        );
+    }
+    super::click(&tab, LOCK).await?;
+    let blocked = select_state(&tab, ACTIVITY, 1).await?;
+    super::click(&tab, OVERVIEW).await?;
+    let clicked = select_state(&tab, OVERVIEW, 2).await?;
+    fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
+    media(&tab, false, false).await?;
+    contrast(&tab, "normal").await?;
+    select_state(&tab, OVERVIEW, 2).await?;
+    check_eq!(
+        demo(&tab).await?["palette"],
+        normal["palette"],
+        "leaving Increased restores theme roles"
+    );
+    check!(tab.errors().is_empty(), "no Tabs contrast browser errors");
+
+    Ok(json!({
+        "profile": profile, "links_at_increased": links,
+        "focus": {"point":focus_at, "normal":focus_before, "increased":focused_ink},
+        "selection": {"point":mark_at, "normal":mark_before, "increased":selected_ink},
+        "surface": {"point":surface_at, "normal":surface_before, "increased":surface_increased},
+        "activation": {
+            "entered": [entered["selected"][0].clone(), entered["requests"][0].clone()],
+            "blocked": [blocked["selected"][0].clone(), blocked["requests"][0].clone()],
+            "clicked": [clicked["selected"][0].clone(), clicked["requests"][0].clone()]
+        },
+        "normal_file": format!("material-tabs-contrast-normal-{profile}.png"),
+        "increased_file": format!("material-tabs-contrast-increased-{profile}.png"),
+        "canvas": tab.canvas_box().await?, "dpr": tab.eval("devicePixelRatio").await?,
+        "viewport": [tab.eval("innerWidth").await?, tab.eval("innerHeight").await?],
+    }))
+}
+
+pub(super) async fn run_increased_contrast(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        INCREASED_CONTRAST_STEPS[0],
+        "Increased contrast updates Tabs paint and keeps keyboard focus, selection and geometry",
+    );
+    let light = increased_contrast_tabs(env, chrome, url, false).await?;
+    let dark = increased_contrast_tabs(env, chrome, url, true).await?;
+    env.write_json(
+        "material-tabs-increased-contrast.json",
+        &json!({"browser":chrome.version,"steps":INCREASED_CONTRAST_STEPS,"light":light,"dark":dark}),
+    )
 }

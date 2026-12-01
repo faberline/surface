@@ -68,6 +68,17 @@
         "tool": "scripts/subset-font.py --bold with fontTools 4.66.1",
         "sha256": "27e5e28780935f0fd9e333b890984bd2a4c62b5d0c6a5226ef273e4f190a7d67",
         "bytes": 3721984
+      },
+      "NotoSansCJKtc-Medium.otf": {
+        "url": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/TraditionalChinese/NotoSansCJKtc-Medium.otf",
+        "sha256": "2905dd3de65d7b7de764596e2294978407986f4cc0a66c9584c5b95c5aa9572e",
+        "bytes": 16522152
+      },
+      "NotoSansCJKtc-Medium-Subset.otf": {
+        "source": "NotoSansCJKtc-Medium.otf",
+        "tool": "scripts/subset-font.py --medium with fontTools 4.66.1",
+        "sha256": "8fceb72c9482671dc0fb331337dcaae089ed93ec2c7a8e71426353bc1a63a566",
+        "bytes": 3625004
       }
     }
   },

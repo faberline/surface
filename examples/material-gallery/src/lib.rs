@@ -59,6 +59,7 @@ mod time_input_demo;
 mod time_scroll_demo;
 mod toolbar_demo;
 mod tooltip_demo;
+mod typography_letter_spacing_demo;
 mod vertical_centered_slider_demo;
 mod wide_navigation_badge_demo;
 mod wide_navigation_rail_demo;
@@ -134,6 +135,7 @@ use time_input_demo::{TimeInputDemo, TimeInputDemoEvent};
 use time_scroll_demo::{TimeScrollDemo, TimeScrollDemoEvent};
 use toolbar_demo::{ToolbarDemo, ToolbarEvent};
 use tooltip_demo::{TooltipDemo, TooltipEvent};
+use typography_letter_spacing_demo::{TypographyLetterSpacingDemo, TypographyLetterSpacingEvent};
 use vertical_centered_slider_demo::{VerticalCenteredSliderDemo, VerticalCenteredSliderEvent};
 use wide_navigation_badge_demo::{WideNavigationBadgeDemo, WideNavigationBadgeEvent};
 use wide_navigation_rail_demo::{WideRailDemo, WideRailEvent};
@@ -225,6 +227,7 @@ pub struct Gallery {
     app_bar_badge_demo: AppBarBadgeDemo,
     toolbar_demo: ToolbarDemo,
     tooltip_demo: TooltipDemo,
+    typography_letter_spacing_demo: TypographyLetterSpacingDemo,
 }
 impl Default for Gallery {
     fn default() -> Self {
@@ -313,6 +316,7 @@ impl Default for Gallery {
             app_bar_badge_demo: AppBarBadgeDemo::default(),
             toolbar_demo: ToolbarDemo::default(),
             tooltip_demo: TooltipDemo::default(),
+            typography_letter_spacing_demo: TypographyLetterSpacingDemo::default(),
         }
     }
 }
@@ -432,6 +436,7 @@ pub enum Message {
     AppBarBadge(AppBarBadgeEvent),
     Toolbar(ToolbarEvent),
     Tooltip(TooltipEvent),
+    TypographyLetterSpacing(TypographyLetterSpacingEvent),
     Nav(usize),
     Theme,
     Radio(usize),
@@ -463,6 +468,9 @@ impl Application for Gallery {
     }
 
     fn text_scale(&self) -> f32 {
+        if self.typography_letter_spacing_demo.visible() {
+            return self.typography_letter_spacing_demo.text_scale();
+        }
         if self.wide_navigation_badge_demo.visible() {
             return self.wide_navigation_badge_demo.text_scale();
         }
@@ -971,6 +979,7 @@ impl Application for Gallery {
         match m {
             Message::Section(i) => {
                 self.section = i;
+                self.typography_letter_spacing_demo.leave();
                 if i != wide_navigation_badge_demo::SECTION {
                     self.wide_navigation_badge_demo.leave();
                 }
@@ -1219,6 +1228,9 @@ impl Application for Gallery {
             Message::AdaptiveNavigationDemo(event) => self.adaptive_navigation_demo.update(event),
             Message::Toolbar(event) => self.toolbar_demo.update(event),
             Message::Tooltip(event) => self.tooltip_demo.update(event),
+            Message::TypographyLetterSpacing(event) => {
+                self.typography_letter_spacing_demo.update(event)
+            }
             Message::Nav(i) => self.nav = i,
             Message::Theme => self.dark = !self.dark,
             Message::Radio(i) => self.radio = i,
@@ -1256,12 +1268,22 @@ impl Application for Gallery {
         if self.section == badge_demo::SECTION && self.badge_demo.motion_route() {
             return self.badge_demo.motion_view(&t, self.dark);
         }
+        if self.typography_letter_spacing_demo.visible() {
+            let spacing_theme = if self.typography_letter_spacing_demo.compact() {
+                Theme::dark()
+            } else {
+                t
+            };
+            return self.typography_letter_spacing_demo.view(&spacing_theme);
+        }
         let choice = |selected| ChoiceState {
             selected,
             disabled: false,
         };
         if self.section == TYPOGRAPHY_SECTION {
-            use surface_material::typography::{BODY_LARGE, BODY_MEDIUM, TITLE_MEDIUM_EMPHASIZED};
+            use surface_material::typography::{
+                BODY_LARGE, BODY_MEDIUM, TITLE_MEDIUM, TITLE_MEDIUM_EMPHASIZED,
+            };
 
             let text = |id, label, text_style| {
                 View::new(
@@ -1292,6 +1314,8 @@ impl Application for Gallery {
                     [
                         text("font-weight-demo-regular-label", "一般", BODY_MEDIUM),
                         text("font-weight-demo-regular", sample, BODY_LARGE),
+                        text("font-weight-demo-medium-label", "中等", BODY_MEDIUM),
+                        text("font-weight-demo-medium", sample, TITLE_MEDIUM),
                         text("font-weight-demo-bold-label", "粗體", BODY_MEDIUM),
                         text("font-weight-demo-bold", sample, TITLE_MEDIUM_EMPHASIZED),
                     ],
@@ -2034,6 +2058,7 @@ impl Application for Gallery {
                         )
                         .restore_focus_on_removal("font-weight-demo-back")
                         .accessible_activation(),
+                        TypographyLetterSpacingDemo::show_button(&t),
                         FlexibleNavigationBadgeDemo::show_button(&t),
                         AdaptiveNavigationDemo::show_badges_button(&t),
                     ]),
@@ -2301,6 +2326,7 @@ mod web {
         state["text_field_counter_demo"] = s.text_field_counter_demo.inspect(&theme, s.dark);
         state["text_field_placeholder_demo"] = s.text_field_placeholder_demo.inspect(&theme, s.dark);
         state["multiline_text_field_demo"] = s.multiline_text_field_demo.inspect(&theme, s.dark);
+        state["typography_letter_spacing"] = s.typography_letter_spacing_demo.inspect();
         state["segmented_demo"] = s.segmented_demo.inspect(&theme, s.dark);
         state["slider_demo"] = s.slider_demo.inspect(&theme);
         state["slider_forms_demo"] = s.slider_forms_demo.inspect(&theme, s.dark);

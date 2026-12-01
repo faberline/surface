@@ -384,7 +384,9 @@ fn collect_visible<M>(
         return false;
     };
     let bounds = source.layout.bounds.intersect(source.layout.clip);
-    let mut show = (bounds.width > 0. && bounds.height > 0.) || id == frame.root();
+    let mut show = (bounds.width > 0. && bounds.height > 0.)
+        || id == frame.root()
+        || frame.web_clipped_tab(id);
     for child in frame.children(id) {
         show |= collect_visible(frame, child, visible);
     }
@@ -472,8 +474,13 @@ fn project<M>(
     if let Some(description) = description {
         element.set_attribute("aria-describedby", &description)?;
     }
-    if let Some(focus) = frame.focus_target(id) {
-        let press = frame.activation_target(id);
+    if let Some(focus) = frame
+        .focus_target(id)
+        .or_else(|| frame.web_clipped_tab_focus_target(id))
+    {
+        let press = frame
+            .activation_target(id)
+            .or_else(|| frame.web_clipped_tab_activation_target(id));
         element.set_attribute("data-surface-node", &id.index().to_string())?;
         element.set_attribute("tabindex", "-1")?;
         if press.is_some() {
