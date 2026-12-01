@@ -1,0 +1,302 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M441",
+    "M442"
+  ],
+  "light": {
+    "capture": "material-typography-letter-spacing-wide-light.png",
+    "dpr": 2,
+    "samples": {
+      "body-zero": {
+        "id": "typography-letter-spacing-body-large-zero",
+        "text": "Office café 繁體中文閱讀排版",
+        "bounds": [
+          52.0,
+          316.0,
+          856.0,
+          24.0
+        ],
+        "letter_spacing": 0.0,
+        "foreground": [
+          29,
+          27,
+          32
+        ],
+        "ink": {
+          "left_px": 106,
+          "top_px": 731,
+          "right_px": 518,
+          "bottom_px": 760,
+          "width_px": 413,
+          "height_px": 30,
+          "pixels": 2363
+        }
+      },
+      "body-tracked": {
+        "id": "typography-letter-spacing-body-large-tracked",
+        "text": "Office café 繁體中文閱讀排版",
+        "bounds": [
+          52.0,
+          396.0,
+          856.0,
+          24.0
+        ],
+        "letter_spacing": 0.5,
+        "foreground": [
+          29,
+          27,
+          32
+        ],
+        "ink": {
+          "left_px": 106,
+          "top_px": 891,
+          "right_px": 537,
+          "bottom_px": 920,
+          "width_px": 432,
+          "height_px": 30,
+          "pixels": 2368
+        }
+      },
+      "display-zero": {
+        "id": "typography-letter-spacing-display-large-zero",
+        "text": "Optical spacing",
+        "bounds": [
+          52.0,
+          564.0,
+          856.0,
+          64.0
+        ],
+        "letter_spacing": 0.0,
+        "foreground": [
+          29,
+          27,
+          32
+        ],
+        "ink": {
+          "left_px": 111,
+          "top_px": 1239,
+          "right_px": 917,
+          "bottom_px": 1343,
+          "width_px": 807,
+          "height_px": 105,
+          "pixels": 17751
+        }
+      },
+      "display-tracked": {
+        "id": "typography-letter-spacing-display-large-tracked",
+        "text": "Optical spacing",
+        "bounds": [
+          52.0,
+          684.0,
+          856.0,
+          64.0
+        ],
+        "letter_spacing": -0.2,
+        "foreground": [
+          29,
+          27,
+          32
+        ],
+        "ink": {
+          "left_px": 111,
+          "top_px": 1479,
+          "right_px": 911,
+          "bottom_px": 1583,
+          "width_px": 801,
+          "height_px": 105,
+          "pixels": 17741
+        }
+      }
+    },
+    "body_wider": true,
+    "display_narrower": true
+  },
+  "compact_dark": {
+    "capture": "material-typography-letter-spacing-compact-dark-320-200.png",
+    "background": [
+      20,
+      18,
+      24,
+      255
+    ],
+    "foreground": [
+      230,
+      224,
+      233
+    ],
+    "wrap": {
+      "zero": {
+        "bounds": [
+          16.0,
+          374.0,
+          272.0,
+          48.0
+        ],
+        "ink_height_px": 66,
+        "ink_pixels": 5803
+      },
+      "tracked": {
+        "bounds": [
+          16.0,
+          534.0,
+          272.0,
+          96.0
+        ],
+        "ink_height_px": 146,
+        "ink_pixels": 5803
+      },
+      "tracked_has_more_rows": true
+    },
+    "editor": {
+      "id": "typography-letter-spacing-editor",
+      "label": "可編輯混合文字範例",
+      "value": "Office café 繁體中文",
+      "utf16_selection": [
+        10,
+        12
+      ],
+      "utf8_selection_bytes": [
+        10,
+        13
+      ],
+      "runtime_selection": [
+        13,
+        10
+      ],
+      "chrome_ax": {
+        "nodeId": "15",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "textbox"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 170
+        },
+        "name": {
+          "type": "computedString",
+          "value": "可編輯混合文字範例",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "可編輯混合文字範例"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "可編輯混合文字範例"
+              }
+            },
+            {
+              "type": "relatedElement",
+              "superseded": true,
+              "nativeSource": "label"
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            },
+            {
+              "type": "placeholder",
+              "attribute": "placeholder",
+              "superseded": true
+            },
+            {
+              "type": "placeholder",
+              "attribute": "aria-placeholder",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "value": {
+          "type": "string",
+          "value": "Office café 繁體中文"
+        },
+        "properties": [
+          {
+            "name": "invalid",
+            "value": {
+              "type": "token",
+              "value": "false"
+            }
+          },
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "focused",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "editable",
+            "value": {
+              "type": "token",
+              "value": "plaintext"
+            }
+          },
+          {
+            "name": "settable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "multiline",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          {
+            "name": "readonly",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          {
+            "name": "required",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        ],
+        "parentId": "224",
+        "childIds": [
+          "18"
+        ],
+        "backendDOMNodeId": 15
+      },
+      "selection_changed_pixels": 2528,
+      "caret_changed_pixels": 2528,
+      "captures": [
+        "material-typography-letter-spacing-compact-editor-before-selection.png",
+        "material-typography-letter-spacing-compact-editor-selection.png",
+        "material-typography-letter-spacing-compact-editor-caret.png"
+      ]
+    }
+  }
+}

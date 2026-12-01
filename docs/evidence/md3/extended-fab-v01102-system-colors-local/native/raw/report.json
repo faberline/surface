@@ -1,0 +1,1889 @@
+{
+  "config_sha256": "116b092b7fd5497afc85d6be95e6e04cf0b743a1ec9fc38a918b5a290aa521b9",
+  "runs": {
+    "1": {
+      "compact-dark-rtl": {
+        "records": {
+          "activated": {
+            "frame": "activated.json",
+            "ink": {
+              "face_color_pixels": 31625,
+              "fill": [
+                77,
+                61,
+                117
+              ],
+              "focused_fill": [
+                93,
+                77,
+                131
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "activated-first.png",
+                "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881"
+              },
+              "format": "png",
+              "height": 720,
+              "name": "activated.png",
+              "scale": 1.0,
+              "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "activated.png",
+                  "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881"
+                },
+                "MCP": {
+                  "name": "activated-mcp.png",
+                  "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881"
+                },
+                "Page.screenshot": {
+                  "name": "activated-page.png",
+                  "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                77,
+                61,
+                117,
+                255
+              ],
+              "face": {
+                "height": 132.0,
+                "width": 288.0,
+                "x": 16.0,
+                "y": 572.0
+              },
+              "focus": "extended-fab-action",
+              "page": [
+                20,
+                18,
+                24,
+                255
+              ],
+              "viewport": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "hidden": {
+            "frame": "hidden.json",
+            "ink": {
+              "face_color_pixels": 0,
+              "fill": [
+                77,
+                61,
+                117
+              ],
+              "focused_fill": [
+                93,
+                77,
+                131
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "hidden-first.png",
+                "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9"
+              },
+              "format": "png",
+              "height": 720,
+              "name": "hidden.png",
+              "scale": 1.0,
+              "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "hidden.png",
+                  "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9"
+                },
+                "MCP": {
+                  "name": "hidden-mcp.png",
+                  "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9"
+                },
+                "Page.screenshot": {
+                  "name": "hidden-page.png",
+                  "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                77,
+                61,
+                117,
+                0
+              ],
+              "face": {
+                "height": 53.0,
+                "width": 115.0,
+                "x": 16.0,
+                "y": 651.0
+              },
+              "focus": "extended-fab-toggle-visibility",
+              "page": [
+                20,
+                18,
+                24,
+                255
+              ],
+              "viewport": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "reshown": {
+            "frame": "reshown.json",
+            "ink": {
+              "face_color_pixels": 31901,
+              "fill": [
+                77,
+                61,
+                117
+              ],
+              "focused_fill": [
+                93,
+                77,
+                131
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "reshown-first.png",
+                "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177"
+              },
+              "format": "png",
+              "height": 720,
+              "name": "reshown.png",
+              "scale": 1.0,
+              "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "reshown.png",
+                  "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177"
+                },
+                "MCP": {
+                  "name": "reshown-mcp.png",
+                  "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177"
+                },
+                "Page.screenshot": {
+                  "name": "reshown-page.png",
+                  "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                77,
+                61,
+                117,
+                255
+              ],
+              "face": {
+                "height": 132.0,
+                "width": 288.0,
+                "x": 16.0,
+                "y": 572.0
+              },
+              "focus": "extended-fab-toggle-visibility",
+              "page": [
+                20,
+                18,
+                24,
+                255
+              ],
+              "viewport": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "shown": {
+            "frame": "shown.json",
+            "ink": {
+              "face_color_pixels": 31624,
+              "fill": [
+                77,
+                61,
+                117
+              ],
+              "focused_fill": [
+                93,
+                77,
+                131
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "shown-first.png",
+                "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459"
+              },
+              "format": "png",
+              "height": 720,
+              "name": "shown.png",
+              "scale": 1.0,
+              "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "shown.png",
+                  "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459"
+                },
+                "MCP": {
+                  "name": "shown-mcp.png",
+                  "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459"
+                },
+                "Page.screenshot": {
+                  "name": "shown-page.png",
+                  "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                77,
+                61,
+                117,
+                255
+              ],
+              "face": {
+                "height": 132.0,
+                "width": 288.0,
+                "x": 16.0,
+                "y": 572.0
+              },
+              "focus": "extended-fab-action",
+              "page": [
+                20,
+                18,
+                24,
+                255
+              ],
+              "viewport": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "window_samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "wide-light": {
+        "records": {
+          "activated": {
+            "frame": "activated.json",
+            "ink": {
+              "face_color_pixels": 7715,
+              "fill": [
+                233,
+                221,
+                255
+              ],
+              "focused_fill": [
+                213,
+                200,
+                236
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "activated-first.png",
+                "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3"
+              },
+              "format": "png",
+              "height": 880,
+              "name": "activated.png",
+              "scale": 1.0,
+              "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "activated.png",
+                  "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3"
+                },
+                "MCP": {
+                  "name": "activated-mcp.png",
+                  "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3"
+                },
+                "Page.screenshot": {
+                  "name": "activated-page.png",
+                  "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3"
+                }
+              },
+              "width": 1100
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                233,
+                221,
+                255,
+                255
+              ],
+              "face": {
+                "height": 56.0,
+                "width": 161.0,
+                "x": 923.0,
+                "y": 808.0
+              },
+              "focus": "extended-fab-action",
+              "page": [
+                253,
+                247,
+                255,
+                255
+              ],
+              "viewport": {
+                "height": 880.0,
+                "width": 1100.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "collapsed": {
+            "frame": "collapsed.json",
+            "ink": {
+              "face_color_pixels": 2832,
+              "fill": [
+                233,
+                221,
+                255
+              ],
+              "focused_fill": [
+                213,
+                200,
+                236
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "collapsed-first.png",
+                "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456"
+              },
+              "format": "png",
+              "height": 880,
+              "name": "collapsed.png",
+              "scale": 1.0,
+              "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "collapsed.png",
+                  "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456"
+                },
+                "MCP": {
+                  "name": "collapsed-mcp.png",
+                  "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456"
+                },
+                "Page.screenshot": {
+                  "name": "collapsed-page.png",
+                  "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456"
+                }
+              },
+              "width": 1100
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                233,
+                221,
+                255,
+                255
+              ],
+              "face": {
+                "height": 56.0,
+                "width": 56.0,
+                "x": 1028.0,
+                "y": 808.0
+              },
+              "focus": "extended-fab-toggle-expand",
+              "page": [
+                253,
+                247,
+                255,
+                255
+              ],
+              "viewport": {
+                "height": 880.0,
+                "width": 1100.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "expanded": {
+            "frame": "expanded.json",
+            "ink": {
+              "face_color_pixels": 7715,
+              "fill": [
+                233,
+                221,
+                255
+              ],
+              "focused_fill": [
+                213,
+                200,
+                236
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "expanded-first.png",
+                "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57"
+              },
+              "format": "png",
+              "height": 880,
+              "name": "expanded.png",
+              "scale": 1.0,
+              "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expanded.png",
+                  "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57"
+                },
+                "MCP": {
+                  "name": "expanded-mcp.png",
+                  "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57"
+                },
+                "Page.screenshot": {
+                  "name": "expanded-page.png",
+                  "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57"
+                }
+              },
+              "width": 1100
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                233,
+                221,
+                255,
+                255
+              ],
+              "face": {
+                "height": 56.0,
+                "width": 161.0,
+                "x": 923.0,
+                "y": 808.0
+              },
+              "focus": "extended-fab-action",
+              "page": [
+                253,
+                247,
+                255,
+                255
+              ],
+              "viewport": {
+                "height": 880.0,
+                "width": 1100.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "restored": {
+            "frame": "restored.json",
+            "ink": {
+              "face_color_pixels": 7792,
+              "fill": [
+                233,
+                221,
+                255
+              ],
+              "focused_fill": [
+                213,
+                200,
+                236
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "restored-first.png",
+                "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f"
+              },
+              "format": "png",
+              "height": 880,
+              "name": "restored.png",
+              "scale": 1.0,
+              "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "restored.png",
+                  "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f"
+                },
+                "MCP": {
+                  "name": "restored-mcp.png",
+                  "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f"
+                },
+                "Page.screenshot": {
+                  "name": "restored-page.png",
+                  "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f"
+                }
+              },
+              "width": 1100
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                233,
+                221,
+                255,
+                255
+              ],
+              "face": {
+                "height": 56.0,
+                "width": 161.0,
+                "x": 923.0,
+                "y": 808.0
+              },
+              "focus": "extended-fab-toggle-expand",
+              "page": [
+                253,
+                247,
+                255,
+                255
+              ],
+              "viewport": {
+                "height": 880.0,
+                "width": 1100.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "window_samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "2": {
+      "compact-dark-rtl": {
+        "records": {
+          "activated": {
+            "frame": "activated.json",
+            "ink": {
+              "face_color_pixels": 31625,
+              "fill": [
+                77,
+                61,
+                117
+              ],
+              "focused_fill": [
+                93,
+                77,
+                131
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "activated-first.png",
+                "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881"
+              },
+              "format": "png",
+              "height": 720,
+              "name": "activated.png",
+              "scale": 1.0,
+              "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "activated.png",
+                  "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881"
+                },
+                "MCP": {
+                  "name": "activated-mcp.png",
+                  "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881"
+                },
+                "Page.screenshot": {
+                  "name": "activated-page.png",
+                  "sha256": "ccae2400301264353ffe81999134dbb5f6898803666b4004d9f16dbd2e51d881"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                77,
+                61,
+                117,
+                255
+              ],
+              "face": {
+                "height": 132.0,
+                "width": 288.0,
+                "x": 16.0,
+                "y": 572.0
+              },
+              "focus": "extended-fab-action",
+              "page": [
+                20,
+                18,
+                24,
+                255
+              ],
+              "viewport": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "hidden": {
+            "frame": "hidden.json",
+            "ink": {
+              "face_color_pixels": 0,
+              "fill": [
+                77,
+                61,
+                117
+              ],
+              "focused_fill": [
+                93,
+                77,
+                131
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "hidden-first.png",
+                "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9"
+              },
+              "format": "png",
+              "height": 720,
+              "name": "hidden.png",
+              "scale": 1.0,
+              "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "hidden.png",
+                  "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9"
+                },
+                "MCP": {
+                  "name": "hidden-mcp.png",
+                  "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9"
+                },
+                "Page.screenshot": {
+                  "name": "hidden-page.png",
+                  "sha256": "415e58acb74b316a3c2a9914b380d4bf719de295a755a2034e6fca4dd915e6b9"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                77,
+                61,
+                117,
+                0
+              ],
+              "face": {
+                "height": 53.0,
+                "width": 115.0,
+                "x": 16.0,
+                "y": 651.0
+              },
+              "focus": "extended-fab-toggle-visibility",
+              "page": [
+                20,
+                18,
+                24,
+                255
+              ],
+              "viewport": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "reshown": {
+            "frame": "reshown.json",
+            "ink": {
+              "face_color_pixels": 31901,
+              "fill": [
+                77,
+                61,
+                117
+              ],
+              "focused_fill": [
+                93,
+                77,
+                131
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "reshown-first.png",
+                "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177"
+              },
+              "format": "png",
+              "height": 720,
+              "name": "reshown.png",
+              "scale": 1.0,
+              "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "reshown.png",
+                  "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177"
+                },
+                "MCP": {
+                  "name": "reshown-mcp.png",
+                  "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177"
+                },
+                "Page.screenshot": {
+                  "name": "reshown-page.png",
+                  "sha256": "38d452eb24fd4151d4ab957bc7c7df75b090c31b739c5d091f1a11cc0483e177"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                77,
+                61,
+                117,
+                255
+              ],
+              "face": {
+                "height": 132.0,
+                "width": 288.0,
+                "x": 16.0,
+                "y": 572.0
+              },
+              "focus": "extended-fab-toggle-visibility",
+              "page": [
+                20,
+                18,
+                24,
+                255
+              ],
+              "viewport": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "shown": {
+            "frame": "shown.json",
+            "ink": {
+              "face_color_pixels": 31624,
+              "fill": [
+                77,
+                61,
+                117
+              ],
+              "focused_fill": [
+                93,
+                77,
+                131
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "shown-first.png",
+                "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459"
+              },
+              "format": "png",
+              "height": 720,
+              "name": "shown.png",
+              "scale": 1.0,
+              "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "shown.png",
+                  "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459"
+                },
+                "MCP": {
+                  "name": "shown-mcp.png",
+                  "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459"
+                },
+                "Page.screenshot": {
+                  "name": "shown-page.png",
+                  "sha256": "41358aff0fcab81ab8a002b559ff899c9b2c9205772de92c3203195c3ebc5459"
+                }
+              },
+              "width": 320
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                77,
+                61,
+                117,
+                255
+              ],
+              "face": {
+                "height": 132.0,
+                "width": 288.0,
+                "x": 16.0,
+                "y": 572.0
+              },
+              "focus": "extended-fab-action",
+              "page": [
+                20,
+                18,
+                24,
+                255
+              ],
+              "viewport": {
+                "height": 720.0,
+                "width": 320.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "window_samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "wide-light": {
+        "records": {
+          "activated": {
+            "frame": "activated.json",
+            "ink": {
+              "face_color_pixels": 7715,
+              "fill": [
+                233,
+                221,
+                255
+              ],
+              "focused_fill": [
+                213,
+                200,
+                236
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "activated-first.png",
+                "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3"
+              },
+              "format": "png",
+              "height": 880,
+              "name": "activated.png",
+              "scale": 1.0,
+              "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "activated.png",
+                  "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3"
+                },
+                "MCP": {
+                  "name": "activated-mcp.png",
+                  "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3"
+                },
+                "Page.screenshot": {
+                  "name": "activated-page.png",
+                  "sha256": "25dc07aa7a7b4754be6f55925a63b5ae709da8eb3adf212af2dba20cfa4b85b3"
+                }
+              },
+              "width": 1100
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                233,
+                221,
+                255,
+                255
+              ],
+              "face": {
+                "height": 56.0,
+                "width": 161.0,
+                "x": 923.0,
+                "y": 808.0
+              },
+              "focus": "extended-fab-action",
+              "page": [
+                253,
+                247,
+                255,
+                255
+              ],
+              "viewport": {
+                "height": 880.0,
+                "width": 1100.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "collapsed": {
+            "frame": "collapsed.json",
+            "ink": {
+              "face_color_pixels": 2832,
+              "fill": [
+                233,
+                221,
+                255
+              ],
+              "focused_fill": [
+                213,
+                200,
+                236
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "collapsed-first.png",
+                "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456"
+              },
+              "format": "png",
+              "height": 880,
+              "name": "collapsed.png",
+              "scale": 1.0,
+              "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "collapsed.png",
+                  "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456"
+                },
+                "MCP": {
+                  "name": "collapsed-mcp.png",
+                  "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456"
+                },
+                "Page.screenshot": {
+                  "name": "collapsed-page.png",
+                  "sha256": "a2ddb77e0a036869ec7a04a4879f94e5ecb3244ac192e05c894d48114ca4d456"
+                }
+              },
+              "width": 1100
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                233,
+                221,
+                255,
+                255
+              ],
+              "face": {
+                "height": 56.0,
+                "width": 56.0,
+                "x": 1028.0,
+                "y": 808.0
+              },
+              "focus": "extended-fab-toggle-expand",
+              "page": [
+                253,
+                247,
+                255,
+                255
+              ],
+              "viewport": {
+                "height": 880.0,
+                "width": 1100.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "expanded": {
+            "frame": "expanded.json",
+            "ink": {
+              "face_color_pixels": 7715,
+              "fill": [
+                233,
+                221,
+                255
+              ],
+              "focused_fill": [
+                213,
+                200,
+                236
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "expanded-first.png",
+                "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57"
+              },
+              "format": "png",
+              "height": 880,
+              "name": "expanded.png",
+              "scale": 1.0,
+              "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expanded.png",
+                  "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57"
+                },
+                "MCP": {
+                  "name": "expanded-mcp.png",
+                  "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57"
+                },
+                "Page.screenshot": {
+                  "name": "expanded-page.png",
+                  "sha256": "5bedbe2fd534ba604de317c3326bf33d3e689413d4bf1b063d388b27aec86a57"
+                }
+              },
+              "width": 1100
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                233,
+                221,
+                255,
+                255
+              ],
+              "face": {
+                "height": 56.0,
+                "width": 161.0,
+                "x": 923.0,
+                "y": 808.0
+              },
+              "focus": "extended-fab-action",
+              "page": [
+                253,
+                247,
+                255,
+                255
+              ],
+              "viewport": {
+                "height": 880.0,
+                "width": 1100.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          },
+          "restored": {
+            "frame": "restored.json",
+            "ink": {
+              "face_color_pixels": 7792,
+              "fill": [
+                233,
+                221,
+                255
+              ],
+              "focused_fill": [
+                213,
+                200,
+                236
+              ]
+            },
+            "shot": {
+              "first_page": {
+                "name": "restored-first.png",
+                "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f"
+              },
+              "format": "png",
+              "height": 880,
+              "name": "restored.png",
+              "scale": 1.0,
+              "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "restored.png",
+                  "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f"
+                },
+                "MCP": {
+                  "name": "restored-mcp.png",
+                  "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f"
+                },
+                "Page.screenshot": {
+                  "name": "restored-page.png",
+                  "sha256": "7b322a97d93c388e6d8e3cb2c6e2646494947bc2935a573d2cdfd30bb0562b4f"
+                }
+              },
+              "width": 1100
+            },
+            "state": {
+              "button_name": "新增專案筆記",
+              "button_role": "Button",
+              "color": [
+                233,
+                221,
+                255,
+                255
+              ],
+              "face": {
+                "height": 56.0,
+                "width": 161.0,
+                "x": 923.0,
+                "y": 808.0
+              },
+              "focus": "extended-fab-toggle-expand",
+              "page": [
+                253,
+                247,
+                255,
+                255
+              ],
+              "viewport": {
+                "height": 880.0,
+                "width": 1100.0,
+                "x": 0.0,
+                "y": 0.0
+              }
+            }
+          }
+        },
+        "window_samples": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "source_commit": "49824333b6b6599396daed8699bbe04ff8ed93bb"
+}

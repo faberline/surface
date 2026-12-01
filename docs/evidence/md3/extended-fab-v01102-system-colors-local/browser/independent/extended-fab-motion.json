@@ -1,0 +1,18 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "compact_png_sha256": {
+    "entry": "2ef77a828173740648db333efff642f4a86ba354ac137d98f852af34a56cca62",
+    "exit": "0632f70dfb9f3e212c897fe03279fa82e9e0f2f69cbb4ac24bdb4cfd27845e98",
+    "hidden": "06d542cb55097cf584d38d6a676bcb3c444e9421aa70a392040122a4a3adf6ae",
+    "shown": "a22bea361b5c90cc92a991832e4e678c35f963f4bb91954a3104abe44cb548b8"
+  },
+  "status": "PASS",
+  "steps": [
+    "M451"
+  ],
+  "wide_png_sha256": {
+    "visibility-entry": "e0eef0446e8816f9d0b84eca640dacf817d6d2efb4a883c3334c20bc2e38e8eb",
+    "visibility-exit": "01a0fba03f8de6e0aecd6ec8b864fe6410cff868fac2a24056c0be5bad719918",
+    "wheel-morph-middle": "219e799b46bfeab76b4614f96679982f1457a8cff230020c7f78fb6ef47cb349"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "profile": "compact-dark-rtl-200",
+  "face": [
+    16.0,
+    572.0,
+    288.0,
+    132.0
+  ],
+  "label": [
+    44.0,
+    574.0,
+    180.0,
+    128.0
+  ],
+  "icon": [
+    240.0,
+    620.0,
+    36.0,
+    36.0
+  ],
+  "canvas": [
+    0.0,
+    44.0,
+    320.0,
+    720.0
+  ],
+  "device_pixel_ratio": 2,
+  "probes": {
+    "near": [
+      24.0,
+      638.0
+    ],
+    "far": [
+      296.0,
+      638.0
+    ],
+    "corner": [
+      17.0,
+      573.0
+    ]
+  },
+  "baseline": [
+    [
+      77,
+      61,
+      117
+    ],
+    [
+      77,
+      61,
+      117
+    ],
+    [
+      29,
+      27,
+      32
+    ]
+  ],
+  "early": [
+    [
+      87,
+      71,
+      126
+    ],
+    [
+      77,
+      61,
+      117
+    ],
+    [
+      29,
+      27,
+      32
+    ]
+  ],
+  "held": [
+    [
+      93,
+      77,
+      131
+    ],
+    [
+      93,
+      77,
+      131
+    ],
+    [
+      29,
+      27,
+      32
+    ]
+  ],
+  "cancel_events": [
+    {
+      "phase": "pointerdown",
+      "device": "touch"
+    },
+    {
+      "phase": "pointercancel",
+      "device": "touch"
+    }
+  ],
+  "cancelled_probe": [
+    77,
+    61,
+    117
+  ],
+  "reduced_baseline": [
+    [
+      77,
+      61,
+      117
+    ],
+    [
+      77,
+      61,
+      117
+    ]
+  ],
+  "reduced_pressed": [
+    [
+      93,
+      77,
+      131
+    ],
+    [
+      93,
+      77,
+      131
+    ]
+  ],
+  "reduced_motion": true,
+  "actions_before_and_after_cancel": 0,
+  "images": [
+    "material-extended-fab-ripple-compact-dark-rtl-200-baseline.png",
+    "material-extended-fab-ripple-compact-dark-rtl-200-early.png",
+    "material-extended-fab-ripple-compact-dark-rtl-200-held.png",
+    "material-extended-fab-ripple-compact-dark-rtl-200-cancelled.png",
+    "material-extended-fab-ripple-compact-dark-rtl-200-reduced-baseline.png",
+    "material-extended-fab-ripple-compact-dark-rtl-200-reduced-pressed.png"
+  ],
+  "errors": []
+}

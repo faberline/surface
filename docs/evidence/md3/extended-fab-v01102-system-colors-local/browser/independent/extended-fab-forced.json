@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M458",
+    "M459"
+  ],
+  "screen_captures": {
+    "material-extended-fab-forced-wide-light-focused.png": {
+      "sha256": "66e0d47c26c7d0e8321e5bd9bbe4350ca5074ec25601046d26052bb2c74fcf3e",
+      "size": [
+        2200,
+        1848
+      ],
+      "matching_probes": {
+        "edge": 11,
+        "ring": 11,
+        "gap_or_exterior": 11,
+        "label": 1802
+      }
+    },
+    "material-extended-fab-forced-compact-dark-rtl-200-text-only-focused.png": {
+      "sha256": "6dcfb17ff008c135cc4828d492785f128c167818883157cb8b798b4874e6c913",
+      "size": [
+        640,
+        1368
+      ],
+      "matching_probes": {
+        "edge": 11,
+        "ring": 11,
+        "gap_or_exterior": 11,
+        "label": 8423
+      }
+    },
+    "material-extended-fab-forced-compact-dark-rtl-200-text-only-disabled.png": {
+      "sha256": "f49c678727795322bb0e21beeeeddf76cd3b61bc6abe51b6d566deeca9220684",
+      "size": [
+        640,
+        1368
+      ],
+      "matching_probes": {
+        "edge": 11,
+        "gap_or_exterior": 11,
+        "label": 8409
+      }
+    },
+    "material-extended-fab-increased-compact-dark-rtl-200-focused.png": {
+      "sha256": "e336cb37774fee4ba7f1478082ffa06006e2af294ae51621b22756fcd839f86e",
+      "size": [
+        640,
+        1368
+      ],
+      "matching_probes": {
+        "ring": 11
+      }
+    }
+  },
+  "forced_button_contrast": [
+    21.0,
+    21.0
+  ]
+}

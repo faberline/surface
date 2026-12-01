@@ -1,0 +1,33 @@
+{
+  "source": "49824333b6b6599396daed8699bbe04ff8ed93bb",
+  "tree": "6ae36c13953da90c3bd8cb1c411b7ad5fcf8ad00",
+  "parent": "771148fb6fc797f83896b1c8654a71a86102ff69",
+  "source_manifest_sha256": "0e3696f63afc4b0a3f9dc0568caee4a16668bf9cb0fea405aecb38d1be6d448b",
+  "build": {
+    "passed": true
+  },
+  "native": {
+    "passed": true,
+    "profiles": 2,
+    "repeats": 2,
+    "three_transport_parity": true
+  },
+  "browser": {
+    "passed": true,
+    "material_steps": 431,
+    "checks": 36430,
+    "extended_fab_motion_readback": true,
+    "extended_fab_ripple_readback": true,
+    "forced_colors_reported": true,
+    "forced_colors_independent_readback": true
+  },
+  "metal": {
+    "passed": true,
+    "offscreen_passed": 23,
+    "selection_passed": 2
+  },
+  "timed_metal": {
+    "passed": true,
+    "profiles": 2
+  }
+}

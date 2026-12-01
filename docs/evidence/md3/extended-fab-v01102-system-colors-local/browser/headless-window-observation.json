@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "source_sha256": "2b7b9c1a3125167abb05e8b9fceb088135548c0be2b56d76ac1c1fcb08e78332",
+  "exit_status": 0,
+  "chrome_launches": 1,
+  "chrome_primary_samples": 2102,
+  "window_samples": 2105,
+  "actual_step_count": 431,
+  "checks": 36430,
+  "visible_owned_windows": 0,
+  "remaining_observed_processes": 0,
+  "problems": []
+}

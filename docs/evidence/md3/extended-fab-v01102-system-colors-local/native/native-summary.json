@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "source_commit": "49824333b6b6599396daed8699bbe04ff8ed93bb",
+  "profiles": 2,
+  "repeats": 2,
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ],
+  "native_receipt_sha256": "add0b21cbd53925947a75a422591e629ccb4501c65b0211e583fa49048a4fd4f"
+}

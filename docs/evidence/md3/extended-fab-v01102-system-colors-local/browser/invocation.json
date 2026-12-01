@@ -1,0 +1,11 @@
+{
+  "source_commit": "49824333b6b6599396daed8699bbe04ff8ed93bb",
+  "source_tree": "6ae36c13953da90c3bd8cb1c411b7ad5fcf8ad00",
+  "source_manifest_sha256": "0e3696f63afc4b0a3f9dc0568caee4a16668bf9cb0fea405aecb38d1be6d448b",
+  "steps": 431,
+  "surface_e2e_sha256": "1b802d24295162c91c18d846302999bd97c0b02dcb3fe1f4c0c277641dd327b0",
+  "gallery_sha256": "d009231a055dd8af1437eed96505865a45c79e35d837d75abc876fa0c7922ac8",
+  "devtools_sha256": "ecb428c0c19e577996ca84619b80db8cca6f9fa04ee62ad23d0cec08e7191c26",
+  "web_root_manifest_sha256": "26d9f6a8feb05d3cbb43fa28ed3a993a441a3c39bcd0f72016e7940c911fb0a0",
+  "chrome_sha256": "debbf1c4835d5029ad6a62e91bb187fe7bb231f3a6eb29ee45e2e9aec3140707"
+}
