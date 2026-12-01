@@ -1,11 +1,13 @@
 //! Ordered, serializable drawing commands shared by every GPU backend.
 mod press_ripple;
+mod scopes;
 mod text_selection;
 
 pub use text_selection::{TextSelectionColors, TextSelectionPaint, TextSelectionRegion};
 
 use crate::shadow::has_area;
 use crate::{Color, ComputedDom, Corners, MicroDom, NodeId, PathFill, Rect, Role, TextStyle};
+use scopes::{Boundary, Scope};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, ops::Range};
 #[derive(Clone, Debug, Default)]
@@ -266,10 +268,21 @@ pub enum ExtendedPaintOp {
     BeginTransformGroup {
         transform: PaintTransform,
     },
+    /// Start an isolated paint scope clipped to a rounded rectangle in
+    /// logical coordinates. The separate rectangular clip limits it to the
+    /// visible canvas without reshaping the rounded contour.
+    BeginRoundedClip {
+        rect: Rect,
+        clip: Rect,
+        radius: f32,
+    },
+    /// End the most recent rounded clip scope.
+    EndRoundedClip,
 }
 
 trait CompileOp: From<PaintOp> {
     const PRESS_RIPPLE: bool = false;
+    const SCOPES: bool = false;
 
     fn push_fill(path: crate::PathFill, push: impl FnMut(Self));
 
@@ -298,11 +311,11 @@ trait CompileOp: From<PaintOp> {
     ) {
     }
 
-    fn begin_paint_group(_effect: PaintGroupEffect) -> Option<Self> {
+    fn begin_scope(_scope: Scope) -> Option<Self> {
         None
     }
 
-    fn end_paint_group() -> Option<Self> {
+    fn end_scope(_scope: Scope) -> Option<Self> {
         None
     }
 }
@@ -321,6 +334,7 @@ impl From<PaintOp> for ExtendedPaintOp {
 
 impl CompileOp for ExtendedPaintOp {
     const PRESS_RIPPLE: bool = true;
+    const SCOPES: bool = true;
 
     fn push_fill(path: crate::PathFill, mut push: impl FnMut(Self)) {
         push(Self::FillPath(path));
@@ -351,15 +365,23 @@ impl CompileOp for ExtendedPaintOp {
         }
     }
 
-    fn begin_paint_group(effect: PaintGroupEffect) -> Option<Self> {
-        Some(match effect {
-            PaintGroupEffect::Opacity(opacity) => Self::BeginOpacityGroup { opacity },
-            PaintGroupEffect::Transform(transform) => Self::BeginTransformGroup { transform },
+    fn begin_scope(scope: Scope) -> Option<Self> {
+        Some(match scope {
+            Scope::Effect(PaintGroupEffect::Opacity(opacity)) => {
+                Self::BeginOpacityGroup { opacity }
+            }
+            Scope::Effect(PaintGroupEffect::Transform(transform)) => {
+                Self::BeginTransformGroup { transform }
+            }
+            Scope::Rounded { rect, clip, radius } => Self::BeginRoundedClip { rect, clip, radius },
         })
     }
 
-    fn end_paint_group() -> Option<Self> {
-        Some(Self::EndOpacityGroup)
+    fn end_scope(scope: Scope) -> Option<Self> {
+        Some(match scope {
+            Scope::Effect(_) => Self::EndOpacityGroup,
+            Scope::Rounded { .. } => Self::EndRoundedClip,
+        })
     }
 }
 
@@ -766,6 +788,17 @@ struct CompileOptions<'a> {
     paint_groups: &'a [(Range<usize>, PaintGroupEffect)],
 }
 
+fn emit_boundary<Op: CompileOp>(ops: &mut Ops<'_, Op>, boundary: Boundary) {
+    let op = if boundary.opens {
+        Op::begin_scope(boundary.scope)
+    } else {
+        Op::end_scope(boundary.scope)
+    };
+    if let Some(op) = op {
+        ops.push_owned(boundary.owner, op);
+    }
+}
+
 /// The one compile loop. `owners`, when present, gets the owner of each
 /// op pushed.
 fn compile_into<Op: CompileOp>(
@@ -782,22 +815,15 @@ fn compile_into<Op: CompileOp>(
         owners,
     };
     let mut deferred: Option<(NodeId, FeedbackPaint)> = None;
-    let mut pending_groups = options.paint_groups.iter();
-    let mut next_group = pending_groups.next();
-    let mut active_group: Option<(usize, NodeId)> = None;
+    let boundaries = if Op::SCOPES {
+        scopes::boundaries(dom, computed, options.paint_groups)
+    } else {
+        Vec::new()
+    };
+    let mut pending = boundaries.into_iter().peekable();
     for (index, id) in computed.paint_order.iter().enumerate() {
-        if let Some((_, panel)) = active_group.filter(|(end, _)| *end == index) {
-            if let Some(op) = Op::end_paint_group() {
-                ops.push_owned(panel, op);
-            }
-            active_group = None;
-        }
-        if let Some((range, effect)) = next_group.filter(|(range, _)| range.start == index) {
-            if let Some(op) = Op::begin_paint_group(*effect) {
-                ops.push_owned(*id, op);
-            }
-            active_group = Some((range.end, *id));
-            next_group = pending_groups.next();
+        while let Some(boundary) = pending.next_if(|boundary| boundary.index == index) {
+            emit_boundary(&mut ops, boundary);
         }
         let n = dom.get(*id).expect("computed node belongs to DOM");
         let authored = &computed.nodes[id.index()];
@@ -946,10 +972,9 @@ fn compile_into<Op: CompileOp>(
             let checkpoint = after.filter(|_| deferred.is_none()).and_then(|name| {
                 // Deferred feedback belongs in its owner's isolated range.
                 // Do not move it across a later begin or end marker.
-                let limit = active_group
-                    .map(|(end, _)| end)
-                    .or_else(|| next_group.map(|(range, _)| range.start))
-                    .unwrap_or(computed.paint_order.len());
+                let limit = pending
+                    .peek()
+                    .map_or(computed.paint_order.len(), |boundary| boundary.index);
                 raster_checkpoint(dom, *id, name, &computed.paint_order[index + 1..limit])
             });
             if let Some(checkpoint) = checkpoint {
@@ -1126,10 +1151,9 @@ fn compile_into<Op: CompileOp>(
             }
         }
     }
-    if let Some((_, panel)) = active_group {
-        if let Some(op) = Op::end_paint_group() {
-            ops.push_owned(panel, op);
-        }
+    for boundary in pending {
+        debug_assert_eq!(boundary.index, computed.paint_order.len());
+        emit_boundary(&mut ops, boundary);
     }
     ops.ops
 }
