@@ -1,0 +1,306 @@
+{
+  "source": "58674e51c10edb8e840b83663b01519c76e442d5",
+  "tree": "b356070b4f0218c41ff9cba707e27a8d00021d63",
+  "parent": "a5ea9d615122a9a257bb2f0ca4c9b081f373fa2f",
+  "source_manifest_sha256": "d9856a4d0ff847d20ceca623bb23338e8e66048388dad991c023ea8887d04ae6",
+  "rust": {
+    "passed": 1736,
+    "ignored": 24
+  },
+  "browser": {
+    "material_steps": 447,
+    "checks": 37405,
+    "reader": {
+      "status": "PASS",
+      "browser": "Chrome/158.0.8127.37",
+      "independent_pixels": {
+        "wide": {
+          "baseline": {
+            "shadow_scores": {
+              "rest": 167,
+              "hover": 410,
+              "press": 167,
+              "focus": 167,
+              "disabled": 0
+            },
+            "focus_probes": {
+              "rest": {
+                "stroke": [
+                  248,
+                  242,
+                  250
+                ],
+                "gap": [
+                  228,
+                  222,
+                  230
+                ],
+                "primary": [
+                  101,
+                  85,
+                  143
+                ],
+                "stroke_point": [
+                  944.0,
+                  796.0
+                ],
+                "gap_point": [
+                  944.0,
+                  799.0
+                ]
+              },
+              "focus": {
+                "stroke": [
+                  101,
+                  85,
+                  143
+                ],
+                "gap": [
+                  228,
+                  222,
+                  230
+                ],
+                "primary": [
+                  101,
+                  85,
+                  143
+                ],
+                "stroke_point": [
+                  944.0,
+                  796.0
+                ],
+                "gap_point": [
+                  944.0,
+                  799.0
+                ]
+              }
+            }
+          },
+          "contrast": {
+            "normal_and_increased_rgb": {
+              "normal": [
+                [
+                  32,
+                  16,
+                  71
+                ],
+                [
+                  213,
+                  200,
+                  236
+                ],
+                [
+                  98,
+                  91,
+                  113
+                ]
+              ],
+              "increased": [
+                [
+                  255,
+                  255,
+                  255
+                ],
+                [
+                  97,
+                  83,
+                  134
+                ],
+                [
+                  47,
+                  41,
+                  60
+                ]
+              ]
+            },
+            "forced_face_pixels": 10592,
+            "forced_text_pixels": 1520,
+            "focus_rgb": [
+              0,
+              0,
+              0
+            ],
+            "legacy_focus_rgb": [
+              0,
+              0,
+              0
+            ],
+            "disabled_gray_pixels": 126
+          }
+        },
+        "compact": {
+          "baseline": {
+            "shadow_scores": {
+              "rest": 12,
+              "hover": 32,
+              "press": 12,
+              "focus": 12,
+              "disabled": 0
+            },
+            "focus_probes": {
+              "rest": {
+                "stroke": [
+                  20,
+                  18,
+                  24
+                ],
+                "gap": [
+                  18,
+                  16,
+                  22
+                ],
+                "primary": [
+                  207,
+                  189,
+                  254
+                ],
+                "stroke_point": [
+                  68.0,
+                  796.0
+                ],
+                "gap_point": [
+                  68.0,
+                  799.0
+                ]
+              },
+              "focus": {
+                "stroke": [
+                  207,
+                  189,
+                  254
+                ],
+                "gap": [
+                  18,
+                  16,
+                  22
+                ],
+                "primary": [
+                  207,
+                  189,
+                  254
+                ],
+                "stroke_point": [
+                  68.0,
+                  796.0
+                ],
+                "gap_point": [
+                  68.0,
+                  799.0
+                ]
+              }
+            }
+          },
+          "contrast": {
+            "normal_and_increased_rgb": {
+              "normal": [
+                [
+                  233,
+                  221,
+                  255
+                ],
+                [
+                  93,
+                  77,
+                  131
+                ],
+                [
+                  203,
+                  194,
+                  219
+                ]
+              ],
+              "increased": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  182,
+                  166,
+                  225
+                ],
+                [
+                  245,
+                  237,
+                  255
+                ]
+              ]
+            },
+            "forced_face_pixels": 10562,
+            "forced_text_pixels": 1535,
+            "focus_rgb": [
+              255,
+              255,
+              255
+            ],
+            "legacy_focus_rgb": [
+              255,
+              255,
+              255
+            ],
+            "disabled_gray_pixels": 522
+          }
+        }
+      },
+      "png_sha256": {
+        "material-baseline-fab-wide-light-rest.png": "51c84cd39178beac859e5dc9a1e74cce02f5be16be1027aa39cbd781c4f3699b",
+        "material-baseline-fab-wide-light-hover.png": "0f305fbd0f27412e93c74057f313815287a5b83d7ca83daf3b219c3393ff2f81",
+        "material-baseline-fab-wide-light-press.png": "bcd55f80ceb7e6678752ebd0c000680f79cd214173be6744c771047be9fcb1fd",
+        "material-baseline-fab-wide-light-focus.png": "03f93ba397cf0967ce50b1f4c9e5393d6e6817c7a9773f13ee8092789bbc175a",
+        "material-baseline-fab-wide-light-disabled.png": "03f93ba397cf0967ce50b1f4c9e5393d6e6817c7a9773f13ee8092789bbc175a",
+        "fab-increased-light-normal.png": "61199868bd75dca9022887b63853de1c1f524ac25826b50970514fb1ef0a94b1",
+        "fab-increased-light.png": "ea795dd0facbd1f503e5bc398bfd8a1fdcdcf7f96c2fa4e6b9118c6d1c030551",
+        "material-fab-contrast-wide-rest.png": "e344d267c20b3d2bdf601dd5e6ae1eb70a777fe1198d6546dbb12651acf45a45",
+        "material-fab-contrast-wide.png": "a7e2e16a2d3ab183b2c181a0268272ff7a95c8695a27c47d3bf858ca1c5b235d",
+        "fab-legacy-forced-light.png": "73742a5ea07c393cb96847970d38ef49d646589e59aa2248cf642927450ab230",
+        "material-baseline-fab-compact-dark-rtl-rest.png": "bcfc5065a2e11a4eb8795c01a8f9246ab6d0fe1add7547249c3f17cffd3b970a",
+        "material-baseline-fab-compact-dark-rtl-hover.png": "f3680d1618d5af53498817f0bc61d6c4410568b15acbb6389e1a70ca2bb68632",
+        "material-baseline-fab-compact-dark-rtl-press.png": "b06e1d4e4925c0437ea4b610e0365ea0c1e391209e99682f3ea8dcfea10f09db",
+        "material-baseline-fab-compact-dark-rtl-focus.png": "e84dd5977849eedfb886ee479869bf85e1028483262cb1465d2f7e3fb120b44d",
+        "material-baseline-fab-compact-dark-rtl-disabled.png": "e84dd5977849eedfb886ee479869bf85e1028483262cb1465d2f7e3fb120b44d",
+        "fab-increased-dark-normal.png": "8b3b4c72f8769244077ad48c2b745591d76137aef265db34e34d7ae365628597",
+        "fab-increased-dark.png": "907c8632e3f6014c804a6694d5f455cb67d78ca71af0fa21b5517f1ec3b13e13",
+        "material-fab-contrast-compact-rest.png": "9d2d0dba89eb9799ddd6970e53d410c30484aed8cb357b0e0821f6df94a478af",
+        "material-fab-contrast-compact.png": "088ef81339ba7a031fd3b92a4980c671d4888dbb0d1ea41dc1dd289791088ee5",
+        "fab-legacy-forced-dark.png": "be1fbc9985987fa16930fd04f0a161e5d690cf740e95eeeec51fec120daf1589"
+      },
+      "recorded_runtime_only": [
+        "accessibility roles and focus",
+        "enabled and disabled action dispatch",
+        "media preference state"
+      ],
+      "limits": [
+        "report and PNGs must come from the same original run",
+        "pixel sampling verifies recorded coordinates; it does not independently send input or read the live accessibility tree"
+      ]
+    }
+  },
+  "native": {
+    "expressive_cases": 72,
+    "legacy_profiles": 2,
+    "transport_parity": true
+  },
+  "direct_metal": {
+    "cases": 48,
+    "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }"
+  },
+  "gpu": {
+    "executed_passed": 21,
+    "adapters": [
+      "GPU Badge fade evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Basic motion evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Full-screen FAB evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU opacity evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU rounded scope evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU text alignment evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU transformed-group evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }"
+    ],
+    "window_samples": 296
+  },
+  "limits": [
+    "the public archive retains representative stock native frames and all 48 direct Metal cases",
+    "physical touch and live screen-reader speech did not run"
+  ]
+}
