@@ -148,8 +148,8 @@ struct Compact {
     rtl: bool,
     text_scale: f64,
     first_row: Rect,
-    next_in_row: Rect,
-    following_row: Rect,
+    second_row_entry: Rect,
+    second_row_neighbor: Rect,
     focus_path: [&'static str; 4],
     long_label: Rect,
     removal: Rect,
@@ -703,52 +703,52 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Compact> {
     }
     let first = placed[0];
     let [first_x, first_y] = center(first.1);
-    let left = placed
-        .iter()
-        .copied()
-        .filter(|(_, rect)| {
-            let [x, y] = center(*rect);
-            near(y, first_y) && x + 0.5 < first_x
-        })
-        .max_by(|(_, a), (_, b)| center(*a)[0].total_cmp(&center(*b)[0]))
-        .context("320 dp has a real second action in the first RTL row")?;
     let next_y = placed
         .iter()
         .map(|(_, rect)| center(*rect)[1])
         .filter(|&y| y > first_y + 1.)
         .min_by(f64::total_cmp)
         .context("320 dp actions wrap to another measured row")?;
-    let left_x = center(left.1)[0];
     let down = placed
         .iter()
         .copied()
         .filter(|(_, rect)| near(center(*rect)[1], next_y))
         .min_by(|(_, a), (_, b)| {
-            (center(*a)[0] - left_x)
+            (center(*a)[0] - first_x)
                 .abs()
-                .total_cmp(&(center(*b)[0] - left_x).abs())
+                .total_cmp(&(center(*b)[0] - first_x).abs())
         })
         .context("next rendered row has an eligible action")?;
     let down_x = center(down.1)[0];
+    let left = placed
+        .iter()
+        .copied()
+        .filter(|(_, rect)| {
+            let [x, y] = center(*rect);
+            near(y, next_y) && x + 0.5 < down_x
+        })
+        .max_by(|(_, a), (_, b)| center(*a)[0].total_cmp(&center(*b)[0]))
+        .context("the second RTL row has a neighbor on the left")?;
+    let left_x = center(left.1)[0];
     let up = placed
         .iter()
         .copied()
         .filter(|(_, rect)| near(center(*rect)[1], first_y))
         .min_by(|(_, a), (_, b)| {
-            (center(*a)[0] - down_x)
+            (center(*a)[0] - left_x)
                 .abs()
-                .total_cmp(&(center(*b)[0] - down_x).abs())
+                .total_cmp(&(center(*b)[0] - left_x).abs())
         })
         .context("previous rendered row has an eligible action")?;
     check!(
-        down.1[1] >= bottom(left.1) - 1.,
+        down.1[1] >= bottom(first.1) - 1. && right(left.1) <= down.1[0],
         "target is on a distinct wrapped row"
     );
     focus_projected(tab, SINGLE).await?;
     for (press, id) in [
         ("Tab", first.0),
-        ("ArrowLeft", left.0),
         ("ArrowDown", down.0),
+        ("ArrowLeft", left.0),
         ("ArrowUp", up.0),
     ] {
         tab.press(press).await?;
@@ -855,9 +855,9 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Compact> {
         rtl: model.rtl,
         text_scale: model.text_scale,
         first_row: first.1,
-        next_in_row: left.1,
-        following_row: down.1,
-        focus_path: [first.0, left.0, down.0, up.0],
+        second_row_entry: down.1,
+        second_row_neighbor: left.1,
+        focus_path: [first.0, down.0, left.0, up.0],
         long_label,
         removal,
         label_ink,

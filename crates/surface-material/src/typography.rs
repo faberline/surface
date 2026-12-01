@@ -5,7 +5,7 @@
 //! Display Large (-0.25), Body Medium (0.25) and Title Medium (0.15). Surface
 //! follows androidx-main. Every style uses the default font family. Brand and
 //! Plain are not separate families yet, and there is no per-locale scale.
-//! Letter spacing is carried in the style but renderers do not apply it yet.
+//! The bundled renderer applies letter spacing during text layout.
 use surface::{FontFamily, TextStyle};
 
 const fn role(size: f32, line_height: f32, letter_spacing: f32, weight: u16) -> TextStyle {

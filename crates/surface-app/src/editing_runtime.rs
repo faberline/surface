@@ -629,10 +629,13 @@ impl<A: Application> Runtime<A> {
                             scroll.0 = caret.x + CARET_REVEAL_WIDTH - origin.width;
                         }
                     }
+                    // A caret taller than the viewport cannot reveal both
+                    // edges. Keep the start of its row visible on every frame.
+                    let caret_bottom = caret.y + caret.height.min(origin.height);
                     if caret.y < scroll.1 {
                         scroll.1 = caret.y;
-                    } else if caret.y + caret.height > scroll.1 + origin.height {
-                        scroll.1 = caret.y + caret.height - origin.height;
+                    } else if caret_bottom > scroll.1 + origin.height {
+                        scroll.1 = caret_bottom - origin.height;
                     }
                 }
             }

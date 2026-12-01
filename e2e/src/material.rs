@@ -156,6 +156,8 @@ mod material_toolbar;
 mod material_tooltip;
 #[path = "material_typography.rs"]
 mod material_typography;
+#[path = "material_typography_spacing.rs"]
+mod material_typography_spacing;
 #[path = "material_vertical_centered_slider.rs"]
 mod material_vertical_centered_slider;
 #[path = "material_web_contrast.rs"]
@@ -207,7 +209,7 @@ pub const STEPS: &[&str] = &[
     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
     "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416", "M417", "M418",
-    "M419", "M420", "M421", "M422",
+    "M419", "M420", "M421", "M422", "M441", "M442",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -379,7 +381,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_tabs::run_label_fitting(env, chrome, &url).await?;
     material_snackbar::run_keyboard_feedback(env, chrome, &url).await?;
     material_tabs::run_divider(env, chrome, &url).await?;
-    material_tabs::run_increased_contrast(env, chrome, &url).await
+    material_tabs::run_increased_contrast(env, chrome, &url).await?;
+    material_typography_spacing::run(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -678,6 +681,7 @@ mod tests {
                 super::material_snackbar::KEYBOARD_STEPS.as_slice(),
                 super::material_tabs::DIVIDER_STEPS.as_slice(),
                 super::material_tabs::INCREASED_CONTRAST_STEPS.as_slice(),
+                super::material_typography_spacing::STEPS.as_slice(),
             ]
             .concat()
         ));

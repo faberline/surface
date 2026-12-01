@@ -122,10 +122,15 @@ dark profiles. Two runs produced 12 matching PNGs through Page.screenshot,
 CLI and MCP. Chrome WebGPU M383–M384 also checked all three weights and
 keyboard focus return. [Runtime evidence](https://github.com/faberline/surface/tree/fd43be26bffab19a905a5e4c4e3b17b829d454cb/docs/evidence/md3/typography-medium-v01100-runtime)
 
+The bundled renderer applies letter spacing in logical pixels before it
+wraps and aligns text. Glyph paint, caret, and selection use the same layout.
+Spacing stays between shaped text units and keeps cursive words joined.
+For each paragraph, negative spacing is limited to the negative of its
+smallest positive glyph advance. The requested value stays in the style and
+DOM export even when this limit changes the painted spacing.
+
 Known limits:
 
-- Letter spacing is stored and exported but not rendered. glyphon 0.8 and
-  cosmic-text 0.12 cannot apply it.
 - `FontFamily::Named` selects the face that carries the name, at the
   declared weight nearest to the request (the lighter one on a tie).
   `Named("Tuffy")` therefore draws with Tuffy, which the default family

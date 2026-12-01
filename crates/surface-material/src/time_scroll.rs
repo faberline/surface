@@ -88,12 +88,21 @@ pub fn time_scroll_layout(
     } else {
         0.
     };
-    let available = (width - margin).min(if modal { 320. } else { 420. });
+    let period_type = typography::TITLE_MEDIUM.scaled(scale);
+    let untracked_period_width = 2. * period_type.font_size + 8.;
+    // Reserve the new gap without taking space away from either wheel.
+    let period_side_width =
+        PERIOD_WIDTH.max((untracked_period_width + period_type.letter_spacing).ceil());
+    let period_allowance = if period {
+        period_side_width - PERIOD_WIDTH.max(untracked_period_width)
+    } else {
+        0.
+    };
+    let available = (width - margin).min(if modal { 320. + period_allowance } else { 420. });
     let fields_min = 2. * field_min + SEPARATOR;
     if available < fields_min {
         return None;
     }
-    let period_side_width = PERIOD_WIDTH.max(2. * typography::TITLE_MEDIUM.font_size * scale + 8.);
     let period_below = period && available < fields_min + period_side_width + GAP;
     let period_side = if period && !period_below {
         period_side_width + GAP

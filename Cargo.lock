@@ -795,6 +795,27 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 [[package]]
 name = "cosmic-text"
 version = "0.12.1"
+dependencies = [
+ "bitflags 2.13.2",
+ "fontdb",
+ "log",
+ "rangemap",
+ "rayon",
+ "rustc-hash 1.1.0",
+ "rustybuzz",
+ "self_cell",
+ "swash",
+ "sys-locale",
+ "ttf-parser 0.21.1",
+ "unicode-bidi",
+ "unicode-linebreak",
+ "unicode-script",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "cosmic-text"
+version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "59fd57d82eb4bfe7ffa9b1cec0c05e2fd378155b47f255a67983cb4afe0e80c2"
 dependencies = [
@@ -1409,10 +1430,22 @@ dependencies = [
 [[package]]
 name = "glyphon"
 version = "0.8.0"
+dependencies = [
+ "cosmic-text 0.12.1",
+ "etagere",
+ "glyphon 0.8.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "lru",
+ "rustc-hash 2.1.3",
+ "wgpu",
+]
+
+[[package]]
+name = "glyphon"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bc83cc30ed66a0a9e77b7974c91360a13cad5e7ab65aa51e299c383749a018ab"
 dependencies = [
- "cosmic-text",
+ "cosmic-text 0.12.1 (registry+https://github.com/rust-lang/crates.io-index)",
  "etagere",
  "lru",
  "rustc-hash 2.1.3",
@@ -4047,7 +4080,8 @@ name = "surface-wgpu"
 version = "0.1.101"
 dependencies = [
  "bytemuck",
- "glyphon",
+ "glyphon 0.8.0",
+ "glyphon 0.8.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "png 0.17.16",
  "pollster",
  "surface",
