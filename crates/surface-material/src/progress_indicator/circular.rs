@@ -3,13 +3,13 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use surface::{Color, FillContour, Insets, Length, Node, Role, Style};
 use surface_app::View;
 
-use super::{ProgressIndicatorOptions, ProgressShape};
+use super::{
+    ProgressIndicatorColors, ProgressIndicatorOptions, ProgressIndicatorThickness, ProgressShape,
+};
 use crate::{motion::easing, Theme};
 
 const FLAT_DIAMETER: f32 = 40.;
 const WAVE_DIAMETER: f32 = 48.;
-const STROKE: f32 = 4.;
-const HALF_STROKE: f32 = STROKE / 2.;
 const TRACK_GAP: f32 = 4.;
 const WAVE_AMPLITUDE: f32 = 1.6;
 const WAVE_LENGTH: f32 = 15.;
@@ -34,14 +34,49 @@ impl Theme {
     /// sweeps or the wavy active stroke. With reduced motion, the indicator
     /// keeps a visible static frame without cycling.
     pub fn circular_progress_indicator<M>(&self, options: ProgressIndicatorOptions<'_>) -> View<M> {
-        let fraction = options.fraction();
-        let elapsed_ms = options.elapsed();
+        self.circular_progress_indicator_with_colors(options, ProgressIndicatorColors::default())
+    }
+
+    /// Build a circular indicator with independently optional active and track colors.
+    /// Flat indeterminate indicators omit the track unless a track color is set.
+    pub fn circular_progress_indicator_with_colors<M>(
+        &self,
+        options: ProgressIndicatorOptions<'_>,
+        colors: ProgressIndicatorColors,
+    ) -> View<M> {
+        self.circular_progress_indicator_with_style(
+            options,
+            colors,
+            ProgressIndicatorThickness::default(),
+        )
+    }
+
+    /// Apply independent active and track thicknesses with optional colors.
+    pub fn circular_progress_indicator_with_style<M>(
+        &self,
+        options: ProgressIndicatorOptions<'_>,
+        colors: ProgressIndicatorColors,
+        thickness: ProgressIndicatorThickness,
+    ) -> View<M> {
+        let requested = thickness.resolved();
         let wavy = matches!(options.shape, ProgressShape::Wavy);
         let diameter = if wavy { WAVE_DIAMETER } else { FLAT_DIAMETER };
         let wave_room = if wavy { WAVE_AMPLITUDE } else { 0. };
+        // Both widths share a centerline. Reserve wave displacement on both
+        // sides of it and at least 1 dp for the innermost ring radius.
+        let limit = diameter / 2. - 2. * wave_room - 1.;
+        let thickness = ProgressIndicatorThickness {
+            active: requested.active.min(limit),
+            track: requested.track.min(limit),
+        };
+        let active_color = colors.active.unwrap_or(self.colors.primary);
+        let track_color = colors.track.unwrap_or(self.colors.secondary_container);
+        let explicit_track = colors.track.is_some();
+        let fraction = options.fraction();
+        let elapsed_ms = options.elapsed();
         let ring = Ring {
             diameter,
-            radius: diameter / 2. - HALF_STROKE - wave_room,
+            radius: diameter / 2. - thickness.active.max(thickness.track) / 2. - wave_room,
         };
         let (start, sweep) = fraction.map_or_else(
             || indeterminate_arc(elapsed_ms),
@@ -50,22 +85,25 @@ impl Theme {
         let wave = (wavy && fraction.is_none_or(|value| value > 0.1 && value < 0.95))
             .then(|| Wave::at(ring.radius, elapsed_ms));
         let gap = if wavy {
-            (TRACK_GAP + STROKE) / ring.radius
+            (TRACK_GAP + thickness.active.max(thickness.track)) / ring.radius
         } else {
-            (TRACK_GAP + STROKE) / (diameter / 2.)
+            (TRACK_GAP + thickness.active.max(thickness.track)) / (diameter / 2.)
         }
         .min(sweep);
-        let track = (wavy || fraction.is_some())
+        // Flat indeterminate indicators omit the default track. An explicit
+        // track color opts in to the complementary arc, including in that state.
+        let track = (wavy || fraction.is_some() || explicit_track)
             .then(|| {
                 ring.arc(
                     start + sweep + gap,
                     TAU - sweep - 2. * gap,
                     None,
-                    self.colors.secondary_container,
+                    track_color,
+                    thickness.track,
                 )
             })
             .flatten();
-        let active = ring.arc(start, sweep, wave, self.colors.primary);
+        let active = ring.arc(start, sweep, wave, active_color, thickness.active);
         options
             .view(square(diameter).clip(true))
             .children(track.into_iter().chain(active))
@@ -114,22 +152,33 @@ struct Ring {
 }
 
 impl Ring {
-    fn arc<M>(&self, start: f32, sweep: f32, wave: Option<Wave>, color: Color) -> Option<View<M>> {
+    fn arc<M>(
+        &self,
+        start: f32,
+        sweep: f32,
+        wave: Option<Wave>,
+        color: Color,
+        thickness: f32,
+    ) -> Option<View<M>> {
         if sweep <= 0. {
             return None;
         }
         // When the end caps meet, use a single closed band. Overlapping
         // round caps in one even-odd contour would cancel each other.
-        let closed = (TAU - sweep) * self.radius < STROKE;
+        let closed = (TAU - sweep) * self.radius < thickness;
         let sweep = if closed { TAU } else { sweep };
         let segments = ((sweep / TAU * RING_SEGMENTS as f32).ceil() as usize).max(1);
-        let first = self.section(start, wave);
+        let first = self.section(start, wave, thickness);
         let sections = std::iter::once(first)
             .chain((1..=segments).map(|index| {
                 if closed && index == segments {
                     first
                 } else {
-                    self.section(start + sweep * index as f32 / segments as f32, wave)
+                    self.section(
+                        start + sweep * index as f32 / segments as f32,
+                        wave,
+                        thickness,
+                    )
                 }
             }))
             .collect::<Vec<_>>();
@@ -154,7 +203,7 @@ impl Ring {
         )
     }
 
-    fn section(&self, angle: f32, wave: Option<Wave>) -> Section {
+    fn section(&self, angle: f32, wave: Option<Wave>, thickness: f32) -> Section {
         let (y, x) = angle.sin_cos();
         let (displacement, slope) = wave.map_or((0., 0.), |wave| {
             let (s, c) = (angle * wave.cycles - wave.phase).sin_cos();
@@ -168,6 +217,7 @@ impl Ring {
         Section {
             center: [center + radius * x, center + radius * y],
             tangent: [dx / speed, dy / speed],
+            half_stroke: thickness / 2.,
         }
     }
 }
@@ -176,6 +226,7 @@ impl Ring {
 struct Section {
     center: [f32; 2],
     tangent: [f32; 2],
+    half_stroke: f32,
 }
 
 impl Section {
@@ -183,8 +234,8 @@ impl Section {
         let (along, perpendicular) = angle.sin_cos();
         let [dx, dy] = self.tangent;
         [
-            self.center[0] + HALF_STROKE * (dy * perpendicular + dx * along),
-            self.center[1] + HALF_STROKE * (-dx * perpendicular + dy * along),
+            self.center[0] + self.half_stroke * (dy * perpendicular + dx * along),
+            self.center[1] + self.half_stroke * (-dx * perpendicular + dy * along),
         ]
     }
 

@@ -1,6 +1,9 @@
 use surface::{Color, ExtendedDisplayList, ExtendedPaintOp, PathFill, Rect, Role, TextMeasurer};
 use surface_app::{Application, Runtime, View};
-use surface_material::{ProgressIndicatorOptions, ProgressShape, ProgressState, Theme};
+use surface_material::{
+    ProgressIndicatorColors, ProgressIndicatorOptions, ProgressIndicatorThickness, ProgressShape,
+    ProgressState, Theme,
+};
 
 const ID: &str = "circular-progress";
 const NAME: &str = "正在匯入";
@@ -12,6 +15,8 @@ struct ProgressApp {
     state: ProgressState,
     elapsed_ms: f64,
     reduced_motion: bool,
+    colors: Option<ProgressIndicatorColors>,
+    thickness: Option<ProgressIndicatorThickness>,
 }
 
 impl Default for ProgressApp {
@@ -22,6 +27,8 @@ impl Default for ProgressApp {
             state: ProgressState::Determinate(0.25),
             elapsed_ms: 0.,
             reduced_motion: false,
+            colors: None,
+            thickness: None,
         }
     }
 }
@@ -41,16 +48,27 @@ impl Application for ProgressApp {
 
     fn view(&self) -> View<Self> {
         let theme = self.theme();
-        theme.page(
-            [theme.circular_progress_indicator(ProgressIndicatorOptions {
-                id: ID,
-                name: NAME,
-                shape: self.shape,
-                state: self.state,
-                elapsed_ms: self.elapsed_ms,
-                reduced_motion: self.reduced_motion,
-            })],
-        )
+        let options = ProgressIndicatorOptions {
+            id: ID,
+            name: NAME,
+            shape: self.shape,
+            state: self.state,
+            elapsed_ms: self.elapsed_ms,
+            reduced_motion: self.reduced_motion,
+        };
+        let indicator = if let Some(thickness) = self.thickness {
+            theme.circular_progress_indicator_with_style(
+                options,
+                self.colors.unwrap_or_default(),
+                thickness,
+            )
+        } else {
+            match self.colors {
+                Some(colors) => theme.circular_progress_indicator_with_colors(options, colors),
+                None => theme.circular_progress_indicator(options),
+            }
+        };
+        theme.page([indicator])
     }
 
     fn update(&mut self, state: Self) {
@@ -301,4 +319,204 @@ fn expressive_ring_has_bounded_wave_geometry_and_retains_progress_endpoints() {
             }
         }
     }
+}
+
+#[test]
+fn circular_colors_are_independent_and_keep_geometry_and_semantics() {
+    let custom_active = Color::rgb(0, 96, 80);
+    let custom_track = Color::rgb(178, 223, 219);
+    for dark in [false, true] {
+        let theme = if dark { Theme::dark() } else { Theme::light() };
+        for shape in [ProgressShape::Flat, ProgressShape::Wavy] {
+            for state in [
+                ProgressState::Determinate(0.5),
+                ProgressState::Indeterminate,
+            ] {
+                let mut app = ProgressApp {
+                    dark,
+                    shape,
+                    state,
+                    elapsed_ms: 975.,
+                    ..ProgressApp::default()
+                };
+                let baseline = Frame::new(app);
+                app.colors = Some(ProgressIndicatorColors::default());
+                assert_eq!(baseline.paint, Frame::new(app).paint);
+                for colors in [
+                    ProgressIndicatorColors {
+                        active: Some(custom_active),
+                        track: None,
+                    },
+                    ProgressIndicatorColors {
+                        active: None,
+                        track: Some(custom_track),
+                    },
+                    ProgressIndicatorColors {
+                        active: Some(custom_active),
+                        track: Some(custom_track),
+                    },
+                ] {
+                    app.colors = Some(colors);
+                    let frame = Frame::new(app);
+                    assert_eq!(frame.bounds(), baseline.bounds());
+                    let id = frame.runtime.dom().by_id(ID).unwrap();
+                    let old_id = baseline.runtime.dom().by_id(ID).unwrap();
+                    let node = frame.runtime.dom().get(id).unwrap();
+                    let old = baseline.runtime.dom().get(old_id).unwrap();
+                    assert_eq!(node.role(), old.role());
+                    assert_eq!(node.name(), old.name());
+                    assert_eq!(node.range_value(), old.range_value());
+                    let ax = frame.runtime.accessibility_frame().unwrap();
+                    assert!(ax.focus_target(id).is_none() && ax.activation_target(id).is_none());
+                    assert_eq!(ax.children(id).count(), 0);
+                    let active = colors.active.unwrap_or(theme.colors.primary);
+                    let track = colors.track.unwrap_or(theme.colors.secondary_container);
+                    assert!(frame.fills().any(|path| path.color() == active));
+                    let has_track = !(shape == ProgressShape::Flat
+                        && matches!(state, ProgressState::Indeterminate)
+                        && colors.track.is_none());
+                    assert_eq!(frame.fills().any(|path| path.color() == track), has_track);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn custom_circular_colors_preserve_reduced_motion() {
+    let mut app = ProgressApp {
+        shape: ProgressShape::Wavy,
+        state: ProgressState::Indeterminate,
+        reduced_motion: true,
+        colors: Some(ProgressIndicatorColors {
+            active: Some(Color::rgb(0, 96, 80)),
+            track: Some(Color::rgb(178, 223, 219)),
+        }),
+        ..ProgressApp::default()
+    };
+    let first = Frame::new(app).paint;
+    app.elapsed_ms = 5000.;
+    assert_eq!(first, Frame::new(app).paint);
+}
+
+#[test]
+fn independent_thickness_has_safe_geometry_and_preserves_default_and_semantics() {
+    let base = ProgressApp::default();
+    assert_eq!(
+        Frame::new(base).paint,
+        Frame::new(ProgressApp {
+            thickness: Some(ProgressIndicatorThickness::default()),
+            ..base
+        })
+        .paint
+    );
+    for shape in [ProgressShape::Flat, ProgressShape::Wavy] {
+        for state in [
+            ProgressState::Determinate(0.25),
+            ProgressState::Indeterminate,
+        ] {
+            for thickness in [
+                ProgressIndicatorThickness {
+                    active: 8.,
+                    track: 4.,
+                },
+                ProgressIndicatorThickness {
+                    active: 4.,
+                    track: 8.,
+                },
+                ProgressIndicatorThickness {
+                    active: 100.,
+                    track: -1.,
+                },
+            ] {
+                let app = ProgressApp {
+                    shape,
+                    state,
+                    thickness: Some(thickness),
+                    reduced_motion: true,
+                    ..base
+                };
+                let baseline = ProgressApp {
+                    thickness: None,
+                    ..app
+                };
+                let explicit_default = ProgressApp {
+                    thickness: Some(ProgressIndicatorThickness::default()),
+                    ..app
+                };
+                assert_eq!(
+                    Frame::new(baseline).paint,
+                    Frame::new(explicit_default).paint
+                );
+                let frame = Frame::new(app);
+                let b = frame.bounds();
+                let node = frame
+                    .runtime
+                    .dom()
+                    .get(frame.runtime.dom().by_id(ID).unwrap())
+                    .unwrap();
+                assert_eq!(node.role(), Role::Progress);
+                assert_eq!(
+                    node.range_value().is_some(),
+                    matches!(state, ProgressState::Determinate(_))
+                );
+                for fill in frame.fills() {
+                    for [x, y] in fill.points() {
+                        assert!((b.x - 0.01..=b.x + b.width + 0.01).contains(x));
+                        assert!((b.y - 0.01..=b.y + b.height + 0.01).contains(y));
+                    }
+                }
+                assert_eq!(
+                    frame.paint,
+                    Frame::new(ProgressApp {
+                        elapsed_ms: 5000.,
+                        ..app
+                    })
+                    .paint
+                );
+            }
+        }
+    }
+    let both = ProgressApp {
+        thickness: Some(ProgressIndicatorThickness {
+            active: 8.,
+            track: 8.,
+        }),
+        ..base
+    };
+    assert_ne!(Frame::new(base).paint, Frame::new(both).paint);
+    let sixteen = ProgressApp {
+        thickness: Some(ProgressIndicatorThickness {
+            active: 16.,
+            track: 16.,
+        }),
+        ..base
+    };
+    let eighteen = ProgressApp {
+        thickness: Some(ProgressIndicatorThickness {
+            active: 18.,
+            track: 18.,
+        }),
+        ..base
+    };
+    assert_ne!(Frame::new(sixteen).paint, Frame::new(eighteen).paint);
+    let transparent = ProgressApp {
+        state: ProgressState::Indeterminate,
+        thickness: Some(ProgressIndicatorThickness {
+            active: 8.,
+            track: 8.,
+        }),
+        ..base
+    };
+    assert!(!Frame::new(transparent)
+        .fills()
+        .any(|path| path.color() == base.theme().colors.secondary_container));
+    let invalid = ProgressApp {
+        thickness: Some(ProgressIndicatorThickness {
+            active: f32::NAN,
+            track: f32::INFINITY,
+        }),
+        ..base
+    };
+    assert_eq!(Frame::new(base).paint, Frame::new(invalid).paint);
 }
