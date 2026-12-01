@@ -1,0 +1,61 @@
+{
+  "appearance_variants": 6,
+  "browser": "Chrome/158.0.8127.88",
+  "pngs": {
+    "material-card-compact-dark-card-primary.png": {
+      "bytes": 87507,
+      "sha256": "24a63d83094177ae7450ab8b7b793c3b92ac6a0455d29fa9313ef523da4e06aa"
+    },
+    "material-card-compact-dark-card-secondary.png": {
+      "bytes": 94938,
+      "sha256": "7a63a59810be80de6438f6e086a74e40339afbceb5c888ad7b5e3a785b65e330"
+    },
+    "material-card-disabled.png": {
+      "bytes": 103297,
+      "sha256": "63196da01fd7040267d50b7358b1d1c0f68c2d1ff2a1b058e98d5bb8c379826d"
+    },
+    "material-card-elevated-dark.png": {
+      "bytes": 106452,
+      "sha256": "5984f6241f07be4804f7a1a84c72f792bc81620185c004d1d70a346873c92b1d"
+    },
+    "material-card-elevated-light.png": {
+      "bytes": 107886,
+      "sha256": "898afe05fe5e36b66f68a25462e62d3217ff4e1d16c2942b861e371882e061bd"
+    },
+    "material-card-filled-dark.png": {
+      "bytes": 102614,
+      "sha256": "789e541eea8832f7479379d7b7d9a687216b0253ff642eb1c02f26381f46b00b"
+    },
+    "material-card-filled-light.png": {
+      "bytes": 100882,
+      "sha256": "12ae6391fd27ab0e07d8d8bbc6dcb2c68a38077df661a9027dab71982eedc265"
+    },
+    "material-card-mouse-drag.png": {
+      "bytes": 107163,
+      "sha256": "1b161c75ce803d6b97f4abaf631b2a32cabf40096c0873ce0f9a36d034ef174a"
+    },
+    "material-card-outlined-dark.png": {
+      "bytes": 105605,
+      "sha256": "950c9642ee94b1c32b387a9f6c7645caac51dadf5acac8f867ff7651dd1cc1ce"
+    },
+    "material-card-outlined-light.png": {
+      "bytes": 103265,
+      "sha256": "cba71c0131ea86ca56339e505a891624b5f6058a7948682135258a74782f2979"
+    },
+    "material-card-passive-action.png": {
+      "bytes": 105317,
+      "sha256": "2decce84d1ed452dfc53f92c31135a6e1a627f9fd7aaa3390dbba75e832daab3"
+    },
+    "material-card-toggle-selected.png": {
+      "bytes": 109058,
+      "sha256": "8619e4c40e1647974bb0c1b24bcbc43a1f54844e9e77d8ac434cf4f73a61dd59"
+    },
+    "material-card-touch-drag.png": {
+      "bytes": 107171,
+      "sha256": "a4b9ccd39b32bf7e4b5f918d38dd3491d467e06c20159593db8e2532d0420c5c"
+    }
+  },
+  "report_sha256": "e1198286bbeb24f4cfcda837dc9e7ddebe57ec31d8e4c00c6749a23a26a0295b",
+  "status": "PASS",
+  "whole_activations": 4
+}

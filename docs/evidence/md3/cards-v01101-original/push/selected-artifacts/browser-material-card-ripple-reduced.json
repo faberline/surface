@@ -1,0 +1,96 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "steps": [
+    "M453"
+  ],
+  "compact": {
+    "profile": "compact-dark-rtl-200",
+    "card": [
+      16.0,
+      570.0,
+      288.0,
+      236.0
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      960.0
+    ],
+    "dpr": 2,
+    "near": [
+      24.0,
+      688.0
+    ],
+    "far": [
+      296.0,
+      688.0
+    ],
+    "corner": [
+      17.0,
+      571.0
+    ],
+    "baseline": [
+      [
+        54,
+        52,
+        58
+      ],
+      [
+        54,
+        52,
+        58
+      ],
+      [
+        20,
+        18,
+        24
+      ]
+    ],
+    "early": [
+      [
+        72,
+        70,
+        76
+      ],
+      [
+        72,
+        70,
+        76
+      ],
+      [
+        20,
+        18,
+        24
+      ]
+    ],
+    "held": [
+      [
+        72,
+        70,
+        76
+      ],
+      [
+        72,
+        70,
+        76
+      ],
+      [
+        20,
+        18,
+        24
+      ]
+    ],
+    "early_ms": 0,
+    "held_ms": 300,
+    "reduced_motion": true,
+    "activations_before": 0,
+    "activations_after": 1,
+    "images": [
+      "material-card-ripple-compact-dark-rtl-200-baseline.png",
+      "material-card-ripple-compact-dark-rtl-200-early.png",
+      "material-card-ripple-compact-dark-rtl-200-held.png"
+    ]
+  },
+  "errors": []
+}
