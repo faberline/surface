@@ -1,13 +1,14 @@
 //! Material 3 Expressive extended floating action buttons.
 
 use surface::{Align, Color, Corners, Insets, Length, Node, Rect, Role, Style, TextStyle};
-use surface_app::{CursorStyle, View};
+use surface_app::{CursorStyle, DisplayContrast, View};
 
 use crate::{shape::LayoutDirection, typography, Elevation, ExtendedFabMotion, Theme, VectorIcon};
 
 const MIN_TARGET: f32 = 48.;
 const FOCUS_WIDTH: f32 = 3.;
 const FOCUS_GAP: f32 = 2.;
+const FORCED_EDGE_WIDTH: f32 = 2.;
 
 /// The three current Expressive extended FAB sizes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -80,6 +81,22 @@ impl Theme {
         content: ExtendedFabContent<M>,
         motion: &ExtendedFabMotion,
     ) -> View<M> {
+        self.extended_fab_with_display_contrast(options, content, motion, DisplayContrast::Normal)
+    }
+
+    /// Use the host's resolved colors for the extended FAB in Forced Colors mode.
+    ///
+    /// The button face and text use their system pair. A visible edge keeps
+    /// the face distinct when the button and canvas backgrounds match. The
+    /// outside focus ring uses CanvasText. Disabled ink uses GrayText when
+    /// available. For Increased contrast, supply a high-contrast theme as well.
+    pub fn extended_fab_with_display_contrast<M>(
+        &self,
+        options: ExtendedFabOptions<'_>,
+        content: ExtendedFabContent<M>,
+        motion: &ExtendedFabMotion,
+        contrast: DisplayContrast,
+    ) -> View<M> {
         let tokens = Tokens::new(options.size);
         let has_icon = content.icon.is_some();
         let layout = FabLayout::new(options, &tokens, has_icon, motion.label_size());
@@ -95,16 +112,28 @@ impl Theme {
             .justify(Align::Center);
         hit.min_width = MIN_TARGET;
         hit.min_height = MIN_TARGET;
-        let button = View::new(
-            Node::new(Role::Button, name)
-                .id(options.id)
-                .styled(hit)
-                .focus_color(Color::TRANSPARENT)
-                .disabled(options.disabled || !options.visible),
-        )
-        .children([
-            fab_face(self, options, &tokens, frame, content.icon.as_ref(), motion)
-                .without_interaction(None),
+        let enabled = options.visible && !options.disabled;
+        let node = Node::new(Role::Button, name)
+            .id(options.id)
+            .styled(hit)
+            .focus_color(Color::TRANSPARENT)
+            .disabled(!enabled);
+        let node = if enabled {
+            node.press_ripple_to(format!("{}-face", options.id))
+        } else {
+            node
+        };
+        let button = View::new(node).children([
+            fab_face(
+                self,
+                options,
+                &tokens,
+                frame,
+                content.icon.as_ref(),
+                motion,
+                contrast,
+            )
+            .without_interaction(None),
             measure_labels(options, &tokens, layout.label_width),
         ]);
         let button = if let Some(fallback) = options.restore_focus_to {
@@ -358,12 +387,34 @@ fn fab_face<M>(
     frame: Frame,
     icon: Option<&VectorIcon>,
     motion: &ExtendedFabMotion,
+    contrast: DisplayContrast,
 ) -> View<M> {
     let c = theme.colors;
-    let (fill, ink) = if options.disabled {
-        (opacity(c.on_surface, 0.12), opacity(c.on_surface, 0.38))
+    let (fill, ink, focus_ink, edge) = if let DisplayContrast::Forced(system) = contrast {
+        let ink = if options.disabled {
+            system.disabled_text.unwrap_or(system.canvas.foreground)
+        } else {
+            system.button.foreground
+        };
+        (
+            system.button.background,
+            ink,
+            system.canvas.foreground,
+            Some(ink),
+        )
+    } else if options.disabled {
+        (
+            opacity(c.on_surface, 0.12),
+            opacity(c.on_surface, 0.38),
+            c.secondary,
+            None,
+        )
     } else {
-        match options.appearance {
+        let focus_ink = match contrast {
+            DisplayContrast::Increased => c.on_surface,
+            _ => c.secondary,
+        };
+        let (fill, ink) = match options.appearance {
             ExtendedFabAppearance::TonalPrimary => (c.primary_container, c.on_primary_container),
             ExtendedFabAppearance::TonalSecondary => {
                 (c.secondary_container, c.on_secondary_container)
@@ -372,20 +423,12 @@ fn fab_face<M>(
             ExtendedFabAppearance::Primary => (c.primary, c.on_primary),
             ExtendedFabAppearance::Secondary => (c.secondary, c.on_secondary),
             ExtendedFabAppearance::Tertiary => (c.tertiary, c.on_tertiary),
-        }
+        };
+        (fill, ink, focus_ink, None)
     };
     let interaction = motion.interaction();
     let active = options.visible && !options.disabled;
     let focus = active && interaction.focused;
-    let layer_alpha = if !active {
-        0.
-    } else if interaction.pressed || interaction.focused {
-        0.10
-    } else if interaction.hovered {
-        0.08
-    } else {
-        0.
-    };
     let hovered = active && interaction.hovered && !interaction.pressed;
     let level = match (options.disabled, options.elevation, hovered) {
         (true, _, _) => Elevation::Level0,
@@ -399,27 +442,25 @@ fn fab_face<M>(
         shadow
     });
     let corners = Corners::all(frame.radius);
+    let state_ink = if active {
+        opacity(ink, frame.opacity)
+    } else {
+        Color::TRANSPARENT
+    };
+    let mut face_style = Style::column()
+        .width(Length::Px(frame.face.width))
+        .height(Length::Px(frame.face.height))
+        .corners(corners)
+        .background(opacity(fill, frame.opacity))
+        .state_layer(state_ink);
+    if let Some(edge) = edge {
+        face_style = face_style.border(FORCED_EDGE_WIDTH, opacity(edge, frame.opacity));
+    }
     let face = Node::new(Role::Group, "")
         .id(format!("{}-face", options.id))
-        .styled(
-            Style::column()
-                .width(Length::Px(frame.face.width))
-                .height(Length::Px(frame.face.height))
-                .corners(corners)
-                .background(opacity(fill, frame.opacity)),
-        )
+        .styled(face_style)
+        .state_layer_alphas(20, 26, 26)
         .box_shadows(shadows);
-    let layer = (layer_alpha > 0. && frame.opacity > 0.).then(|| {
-        View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-state-layer", options.id))
-                .styled(
-                    placed(frame.face)
-                        .corners(corners)
-                        .background(opacity(ink, layer_alpha * frame.opacity)),
-                ),
-        )
-    });
     let icon = icon.and_then(|icon| {
         let contour = icon.contour_dp(frame.icon.width, opacity(ink, frame.opacity))?;
         Some(View::new(
@@ -444,11 +485,11 @@ fn fab_face<M>(
                         frame.face.height + 2. * outset,
                     ))
                     .corners(Corners::all(frame.radius + outset))
-                    .border(FOCUS_WIDTH, opacity(c.secondary, frame.opacity)),
+                    .border(FOCUS_WIDTH, opacity(focus_ink, frame.opacity)),
                 ),
         )
     });
-    View::new(face).children(layer.into_iter().chain(icon).chain(label).chain(indicator))
+    View::new(face).children(icon.into_iter().chain(label).chain(indicator))
 }
 
 fn label_view<M>(

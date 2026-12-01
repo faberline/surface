@@ -1,7 +1,10 @@
-use surface::{Corners, ExtendedDisplayList, Node, Rect, Role, Style, TextMeasurer};
+use surface::{
+    Color, Corners, ExtendedDisplayList, ExtendedPaintOp, Node, PaintOp, PathFill, Rect, Role,
+    Style, TextMeasurer,
+};
 use surface_app::{
-    AccessibilityActivationResult, AnimationFrame, Application, Event, FrameInput,
-    InputAnimationUpdate, Runtime, View,
+    AccessibilityActivationResult, AnimationFrame, Application, DisplayContrast, Event, FrameInput,
+    InputAnimationUpdate, Runtime, SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     shape::LayoutDirection, Elevation, ExtendedFabAppearance, ExtendedFabContent,
@@ -30,6 +33,7 @@ struct Demo {
     width: f32,
     scale: f32,
     dark: bool,
+    contrast: DisplayContrast,
     icon: bool,
     expanded: bool,
     visible: bool,
@@ -50,6 +54,7 @@ impl Default for Demo {
             width: 550.,
             scale: 1.,
             dark: false,
+            contrast: DisplayContrast::Normal,
             icon: true,
             expanded: true,
             visible: true,
@@ -108,7 +113,7 @@ impl Application for Demo {
         View::new(Node::new(Role::Window, "Demo").styled(Style::column().padding(16.).gap(16.)))
             .children([
                 theme.button("before", "Back", Message::Outside),
-                theme.extended_fab(
+                theme.extended_fab_with_display_contrast(
                     ExtendedFabOptions {
                         id: "fab",
                         label: self.label,
@@ -127,6 +132,7 @@ impl Application for Demo {
                         on_press: Message::Activate,
                     },
                     &self.motion,
+                    self.contrast,
                 ),
                 theme.button("after", "Continue", Message::Outside),
             ])
@@ -192,6 +198,32 @@ fn assert_inside(face: Rect, radius: f32, content: Rect) {
             );
         }
     }
+}
+
+fn paths(display: &ExtendedDisplayList) -> impl Iterator<Item = &PathFill> {
+    display
+        .ops()
+        .iter()
+        .filter_map(|operation| match operation {
+            ExtendedPaintOp::FillPath(path) => Some(path),
+            _ => None,
+        })
+}
+
+fn has_fill(display: &ExtendedDisplayList, rect: Rect, color: Color) -> bool {
+    display.ops().iter().any(|operation| {
+        matches!(operation, ExtendedPaintOp::Legacy(PaintOp::Quad { rect: painted, color: ink, .. }) if *painted == rect && *ink == color)
+    })
+}
+
+fn corner_distance([x, y]: [f32; 2], face: Rect, radius: f32) -> f32 {
+    let dx = (face.x + radius - x)
+        .max(x - (face.x + face.width - radius))
+        .max(0.);
+    let dy = (face.y + radius - y)
+        .max(y - (face.y + face.height - radius))
+        .max(0.);
+    dx.hypot(dy)
 }
 
 #[test]
@@ -289,10 +321,13 @@ fn pointer_keyboard_and_accessibility_use_one_action_with_exact_feedback() {
     let mut a = Runtime::new(Demo::default()).unwrap();
     settle(&mut a);
     let body = rect(&a, "fab");
+    let face = rect(&a, "fab-face");
+    let ink = Theme::light().colors.on_primary_container;
+    assert_eq!(node(&a, "fab").press_ripple_target_name(), Some("fab-face"));
     let (x, y) = (body.x + body.width / 2., body.y + body.height / 2.);
     a.dispatch(Event::PointerMove { x, y }).unwrap();
-    paint(&mut a, 80.);
-    assert_eq!(node(&a, "fab-state-layer").style().background.3, 20);
+    let hover = paint(&mut a, 80.);
+    assert!(has_fill(&hover, face, Color(ink.0, ink.1, ink.2, 20)));
     assert_eq!(
         node(&a, "fab-face").box_shadow_layers(),
         Theme::light().elevation(Elevation::Level4)
@@ -300,7 +335,18 @@ fn pointer_keyboard_and_accessibility_use_one_action_with_exact_feedback() {
     a.dispatch(Event::PointerDown { x, y }).unwrap();
     paint(&mut a, 96.);
     assert_eq!(a.focused(), Some("fab"));
-    assert_eq!(node(&a, "fab-state-layer").style().background.3, 26);
+    let held = paint(&mut a, 112.);
+    let wave = paths(&held)
+        .find(|path| {
+            let color = path.color();
+            color.0 == ink.0 && color.1 == ink.1 && color.2 == ink.2 && color.3 > 0 && color.3 < 26
+        })
+        .expect("the face shows a bounded press ripple");
+    assert!(wave
+        .points()
+        .iter()
+        .all(|&[x, y]| { face.contains(x, y) && corner_distance([x, y], face, 20.) <= 20.1 }));
+    assert!(!has_fill(&held, face, Color(ink.0, ink.1, ink.2, 26)));
     assert_eq!(
         node(&a, "fab-face").box_shadow_layers(),
         Theme::light().elevation(Elevation::Level3)
@@ -312,8 +358,8 @@ fn pointer_keyboard_and_accessibility_use_one_action_with_exact_feedback() {
     a.dispatch(Event::PointerUp { x, y }).unwrap();
     assert_eq!(a.app().hits, 1);
     a.dispatch(Event::PointerLeave).unwrap();
-    paint(&mut a, 112.);
-    assert_eq!(node(&a, "fab-state-layer").style().background.3, 26);
+    let released = paint(&mut a, 128.);
+    assert!(has_fill(&released, face, Color(ink.0, ink.1, ink.2, 26)));
     a.dispatch(Event::Activate).unwrap();
     assert_eq!(a.app().hits, 2);
     paint(&mut a, 128.);
@@ -337,6 +383,76 @@ fn pointer_keyboard_and_accessibility_use_one_action_with_exact_feedback() {
         .is_none());
     a.dispatch(Event::FocusNext { reverse: false }).unwrap();
     assert_eq!(a.focused(), Some("after"));
+}
+
+#[test]
+fn forced_colors_keep_a_button_edge_focus_ring_and_disabled_ink() {
+    let light_face = Color::rgb(255, 255, 255);
+    let dark_face = Color::rgb(0, 0, 0);
+    for (dark, face, button_ink, canvas_ink, gray, icon) in [
+        (
+            false,
+            light_face,
+            Color::rgb(10, 22, 60),
+            dark_face,
+            Color::rgb(102, 102, 102),
+            true,
+        ),
+        (
+            true,
+            dark_face,
+            Color::rgb(190, 230, 245),
+            light_face,
+            Color::rgb(162, 162, 162),
+            false,
+        ),
+    ] {
+        let canvas = SystemColorPair {
+            background: face,
+            foreground: canvas_ink,
+        };
+        let button = SystemColorPair {
+            background: face,
+            foreground: button_ink,
+        };
+        let forced = SystemContrastColors::new(canvas, button, canvas).with_disabled_text(gray);
+        let mut a = Runtime::new(Demo {
+            dark,
+            icon,
+            contrast: DisplayContrast::Forced(forced),
+            ..Demo::default()
+        })
+        .unwrap();
+        settle(&mut a);
+        let style = node(&a, "fab-face").style();
+        assert_eq!(style.background, face);
+        near(style.border_width, 2.);
+        assert_eq!(style.border_color, button_ink);
+        assert_eq!(node(&a, "fab-label").style().foreground, button_ink);
+        for _ in 0..2 {
+            a.dispatch(Event::FocusNext { reverse: false }).unwrap();
+        }
+        paint(&mut a, 80.);
+        assert_eq!(a.focused(), Some("fab"));
+        let focus = node(&a, "fab-focus-ring").style();
+        assert_eq!(focus.border_color, canvas_ink);
+        near(focus.border_width, 3.);
+        near(rect(&a, "fab-face").x - rect(&a, "fab-focus-ring").x, 5.);
+        a.dispatch(Event::Activate).unwrap();
+        assert_eq!(a.app().hits, 1);
+        a.apply(Message::Disable).unwrap();
+        paint(&mut a, 96.);
+        assert_eq!(a.focused(), Some("before"));
+        assert_eq!(node(&a, "fab-face").style().border_color, gray);
+        assert_eq!(node(&a, "fab-label").style().foreground, gray);
+        assert_eq!(node(&a, "fab").press_ripple_target_name(), None);
+        assert!(a.dom().by_id("fab-focus-ring").is_none());
+        assert!(a
+            .accessibility_frame()
+            .unwrap()
+            .activation_target(a.dom().by_id("fab").unwrap())
+            .is_none());
+    }
 }
 
 #[test]

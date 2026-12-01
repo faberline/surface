@@ -1283,6 +1283,20 @@ expanded state, and visible state. For a text-only action, pass true as
 the effective expanded state. Keep the component mounted during
 visibility changes. Reduce Motion uses the current endpoints.
 
+Pass the host's display contrast to
+`extended_fab_with_display_contrast` to use system colors. Forced Colors
+uses ButtonFace for the face and ButtonText for its ink and edge. CanvasText
+marks keyboard focus outside the edge. Disabled actions use GrayText when
+the host supplies it. For Increased contrast, also use the effective
+high-contrast theme. The original builder uses the authored palette.
+
+Width and insets follow the Emphasized curve over 400 ms. The label
+waits 100 ms on extend and 50 ms on shrink. It then fades over 200 ms
+or 100 ms respectively. Show applies Emphasized to scale and opacity
+over 500 ms. Hide applies the Accelerate curve from the pinned Extended
+FAB animator. Opacity reaches zero in 150 ms. Scale reaches 40% in
+250 ms. [Pinned Extended FAB animator resources](https://github.com/material-components/material-components-android/tree/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/lib/java/com/google/android/material/floatingactionbutton/res/animator)
+
 To follow scroll, store `ExtendedFabScroll` in the application state.
 Call its `apply` in the scroll region's vertical observer. It uses body
 travel, allows the body to scroll, and updates expansion after 40 dp of
