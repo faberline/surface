@@ -1349,7 +1349,7 @@ impl Application for Gallery {
                 .view(&t, self.dark, self.display_contrast);
         }
         if self.fab_demo.is_open() {
-            return self.fab_demo.view(&t, self.dark);
+            return self.fab_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.fab_menu_demo.in_scene() {
             return self.fab_menu_demo.view(&t, self.dark);

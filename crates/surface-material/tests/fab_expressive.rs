@@ -2,8 +2,8 @@ use surface::{
     Color, Corners, ExtendedDisplayList, ExtendedPaintOp, Node, PathFill, Rect, Role, TextMeasurer,
 };
 use surface_app::{
-    AccessibilityActivationResult, AnimationFrame, Application, Event, FrameInput, FramePress,
-    InputAnimationUpdate, Runtime,
+    AccessibilityActivationResult, AnimationFrame, Application, DisplayContrast, Event, FrameInput,
+    FramePress, InputAnimationUpdate, Runtime, SystemColorPair, SystemContrastColors,
 };
 use surface_material::{
     Elevation, ExpressiveFabAppearance, ExpressiveFabContent, ExpressiveFabElevation,
@@ -35,6 +35,7 @@ struct Demo {
     expanded: bool,
     hits: usize,
     motion: ExpressiveFabMotion,
+    contrast: DisplayContrast,
 }
 
 impl Default for Demo {
@@ -50,6 +51,7 @@ impl Default for Demo {
             expanded: false,
             hits: 0,
             motion: ExpressiveFabMotion::new(),
+            contrast: DisplayContrast::Normal,
         }
     }
 }
@@ -91,7 +93,7 @@ impl Application for Demo {
 
     fn view(&self) -> surface_app::View<Message> {
         let theme = theme(self.dark);
-        let button = theme.expressive_fab(
+        let button = theme.expressive_fab_with_display_contrast(
             ExpressiveFabOptions {
                 id: "fab",
                 name: "建立報表",
@@ -107,6 +109,7 @@ impl Application for Demo {
                 on_press: Message::Activate,
             },
             &self.motion,
+            self.contrast,
         );
         let button = match self.trigger {
             Some(TriggerKind::Menu) => button.menu_expanded(self.expanded),
@@ -449,4 +452,38 @@ fn exit_keeps_allocation_and_drops_focus_and_input_before_the_paint_ends() {
     assert_eq!(a.focused(), Some("before"));
     a.activate("fab").unwrap();
     assert_eq!(a.app().hits, 2);
+}
+
+#[test]
+fn forced_focus_uses_canvas_text_and_keeps_its_bounds() {
+    let canvas = SystemColorPair {
+        background: Color(4, 4, 4, 255),
+        foreground: Color(250, 250, 250, 255),
+    };
+    let button = SystemColorPair {
+        background: Color(4, 4, 4, 255),
+        foreground: Color(220, 220, 220, 255),
+    };
+    let colors = SystemContrastColors::new(canvas, button, canvas);
+    let mut a = Runtime::new(Demo {
+        contrast: DisplayContrast::Forced(colors),
+        ..Demo::default()
+    })
+    .unwrap();
+    paint(&mut a, 0.);
+    a.dispatch(Event::FocusNext { reverse: false }).unwrap();
+    a.dispatch(Event::FocusNext { reverse: false }).unwrap();
+    paint(&mut a, 16.);
+    let face = bounds(&a, "fab");
+    let ring = bounds(&a, "fab-focus-ring");
+    near(face.x - ring.x, 5.);
+    near(ring.width - face.width, 10.);
+    assert_eq!(
+        node(&a, "fab-focus-ring").style().border_color,
+        canvas.foreground
+    );
+    assert_eq!(node(&a, "fab-face").style().border_color, button.foreground);
+    assert_eq!(node(&a, "fab-face").style().border_width, 2.);
+    a.dispatch(Event::Activate).unwrap();
+    assert_eq!(a.app().hits, 1);
 }
