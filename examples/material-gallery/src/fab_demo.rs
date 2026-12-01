@@ -355,9 +355,14 @@ impl FabDemo {
                 ),
         )
         .children(
-            [header, settings, self.body(theme), self.anchor(theme)]
-                .into_iter()
-                .chain(self.popup(theme)),
+            [
+                header,
+                settings,
+                self.body(theme),
+                self.anchor(theme, contrast),
+            ]
+            .into_iter()
+            .chain(self.popup(theme)),
         )
     }
 
@@ -473,7 +478,7 @@ impl FabDemo {
         .accessibility_scroll_pages()
     }
 
-    fn anchor(&self, theme: &Theme) -> View<Message> {
+    fn anchor(&self, theme: &Theme, contrast: surface_app::DisplayContrast) -> View<Message> {
         if self.baseline {
             let width = (self.viewport.width - 2. * EDGE).max(1.);
             let mut style = Style::row()
