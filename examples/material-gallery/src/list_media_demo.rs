@@ -35,14 +35,14 @@ const MODES: [(Mode, &str, &str); 3] = [
 ];
 
 #[derive(Clone, Copy)]
-enum Asset {
+pub(crate) enum Asset {
     Earth,
     Poster,
     Probe,
 }
 
 impl Asset {
-    fn image(self) -> &'static RasterImage {
+    pub(crate) fn image(self) -> &'static RasterImage {
         static EARTH: OnceLock<RasterImage> = OnceLock::new();
         static POSTER: OnceLock<RasterImage> = OnceLock::new();
         static PROBE: OnceLock<RasterImage> = OnceLock::new();
