@@ -1,0 +1,33 @@
+{
+  "attempt": 1,
+  "branch": "main",
+  "checkout": "a5ea9d615122a9a257bb2f0ca4c9b081f373fa2f",
+  "checkout_tree": "e7a829e5cbca2add41005b2902a25773762dcf53",
+  "event": "push",
+  "head": "a5ea9d615122a9a257bb2f0ca4c9b081f373fa2f",
+  "jobs": {
+    "browser-e2e": 142853016194,
+    "build-and-behavior": 142853016766
+  },
+  "phase": "main",
+  "pins": {
+    "base": "b80c9a1b893b55edec72f19a9f443e9344191198",
+    "branch": "codex/carousel-v01104-r2",
+    "docs_chain": [
+      "fa11e3e6718eaf41a927d8b67a2d508af848915d"
+    ],
+    "issue_reference": "Refs #32",
+    "pr": 293,
+    "repo": "faberline/surface",
+    "source_file_count": 789,
+    "source_manifest_sha256": "165e5eff496791aca064ec370fb8e1b0759f972bd48e4ab2774f725b9b151adc",
+    "submitted_head": "fa11e3e6718eaf41a927d8b67a2d508af848915d",
+    "submitted_tree": "e7a829e5cbca2add41005b2902a25773762dcf53",
+    "tested_head": "a92bb9b57362035ea47f9a21fe9c129b3ae70040",
+    "tested_source_manifest_sha256": "0c989430a68595c051d46436c45238bfdb1db47c682e996f935108cd199b2f23",
+    "tested_tree": "a05f69125f89198a8eeae8d0ae96e2b9ee9ab744",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "pins_sha256": "75f24507bc80cc269d5aab889d4d7e682dc22898eefebe0a056efbc942bb2a9f",
+  "run_id": 46706231467
+}
