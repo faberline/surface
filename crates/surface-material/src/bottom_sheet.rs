@@ -1,9 +1,12 @@
 //! Material 3 bottom sheets with caller-controlled snap positions.
 
-use surface::{Align, Color, Insets, Length, Node, Role, Style, TextScaling};
+use surface::{Align, Color, Insets, Length, Node, Role, Style, TextAlignment, TextScaling};
 use surface_app::{CursorStyle, View};
 
-use crate::{shape, typography, Elevation, IconButtonKind, Theme};
+use crate::{
+    shape::{self, LayoutDirection},
+    typography, Elevation, IconButtonKind, Theme,
+};
 
 const MAX_WIDTH: f32 = 640.;
 const CONTROL_SIZE: f32 = 48.;
@@ -95,6 +98,22 @@ pub struct BottomSheetContent<M> {
     pub on_dismiss: M,
 }
 
+pub(super) struct SheetPlacement {
+    pub state: BottomSheetState,
+    pub visible_height: f32,
+    pub direction: LayoutDirection,
+}
+
+impl SheetPlacement {
+    pub(super) fn left_to_right(state: BottomSheetState, visible_height: f32) -> Self {
+        Self {
+            state,
+            visible_height,
+            direction: LayoutDirection::LeftToRight,
+        }
+    }
+}
+
 impl Theme {
     /// Lay out a caller-controlled Material 3 bottom sheet.
     ///
@@ -121,21 +140,26 @@ impl Theme {
     ) -> View<M> {
         self.bottom_sheet_at_height(
             options,
-            state,
-            options.heights.height(state),
+            SheetPlacement::left_to_right(state, options.heights.height(state)),
             content,
             |handle| handle,
+            |sheet| sheet,
         )
     }
 
     pub(super) fn bottom_sheet_at_height<M: Clone>(
         &self,
         options: BottomSheetOptions<'_>,
-        state: BottomSheetState,
-        visible_height: f32,
+        placement: SheetPlacement,
         content: BottomSheetContent<M>,
         bind_handle: impl FnOnce(View<M>) -> View<M>,
+        bind_sheet: impl FnOnce(View<M>) -> View<M>,
     ) -> View<M> {
+        let SheetPlacement {
+            state,
+            visible_height,
+            direction,
+        } = placement;
         let BottomSheetContent {
             body,
             panel,
@@ -174,8 +198,15 @@ impl Theme {
                 on_toggle,
                 on_dismiss.clone(),
                 bind_handle,
+                direction,
             );
-            let sheet = self.bottom_sheet_panel(options, panel_height, header, panel);
+            let sheet = bind_sheet(self.bottom_sheet_panel(
+                options,
+                panel_height,
+                header,
+                panel,
+                direction,
+            ));
             let layer = self.bottom_sheet_layer(options, height);
             let rendered = match options.presentation {
                 BottomSheetPresentation::Modal if open => {
@@ -207,6 +238,7 @@ impl Theme {
         on_toggle: M,
         on_dismiss: M,
         bind_handle: impl FnOnce(View<M>) -> View<M>,
+        direction: LayoutDirection,
     ) -> View<M> {
         let id = options.id;
         let disabled = options.presentation == BottomSheetPresentation::Standard
@@ -241,16 +273,18 @@ impl Theme {
             .align(Align::Center);
         center.min_width = CONTROL_SIZE;
         let center = View::new(Node::new(Role::Group, "").styled(center)).children([handle]);
-        View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{id}-header"))
-                .styled(
-                    Style::row()
-                        .width(Length::Percent(1.))
-                        .height(Length::Px(CONTROL_SIZE)),
-                ),
-        )
-        .children([spacer, center, close])
+        let header = Node::new(Role::Group, "")
+            .id(format!("{id}-header"))
+            .styled(
+                Style::row()
+                    .width(Length::Percent(1.))
+                    .height(Length::Px(CONTROL_SIZE)),
+            );
+        let header = match direction {
+            LayoutDirection::LeftToRight => header,
+            LayoutDirection::RightToLeft => header.reverse_row(),
+        };
+        View::new(header).children([spacer, center, close])
     }
 
     fn bottom_sheet_panel<M>(
@@ -259,18 +293,21 @@ impl Theme {
         height: f32,
         header: View<M>,
         panel: View<M>,
+        direction: LayoutDirection,
     ) -> View<M> {
         let id = options.id;
-        let heading = View::new(
-            Node::new(Role::Heading, options.title)
-                .id(format!("{id}-title"))
-                .text(options.title)
-                .styled(
-                    Style::default()
-                        .with_text_style(typography::TITLE_LARGE)
-                        .foreground(self.colors.on_surface),
-                ),
-        );
+        let heading = Node::new(Role::Heading, options.title)
+            .id(format!("{id}-title"))
+            .text(options.title)
+            .styled(
+                Style::default()
+                    .with_text_style(typography::TITLE_LARGE)
+                    .foreground(self.colors.on_surface),
+            );
+        let heading = match direction {
+            LayoutDirection::LeftToRight => heading,
+            LayoutDirection::RightToLeft => heading.text_alignment(TextAlignment::Right),
+        };
         let content = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{id}-content"))
@@ -279,7 +316,7 @@ impl Theme {
         .children([View::new(
             Node::new(Role::Group, "").styled(Style::column().padding(16.).gap(16.)),
         )
-        .children([heading, panel])])
+        .children([View::new(heading), panel])])
         .accessibility_scroll_pages();
         let mut style = Style::column()
             .width(Length::Percent(1.))

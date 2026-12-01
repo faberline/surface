@@ -12,6 +12,9 @@ use std::io::BufReader;
 use std::time::Duration;
 
 const PANEL: &str = "bottom-sheet-demo-panel";
+const ANCHORS_MODE: &str = "bottom-sheet-demo-anchors-mode";
+pub(super) const NESTED_STEPS: [&str; 2] = ["M456", "M457"];
+pub(super) const EMPHASIZED_STEPS: [&str; 2] = ["M447", "M448"];
 const HANDLE: &str = "bottom-sheet-demo-panel-handle";
 const CLOSE: &str = "bottom-sheet-demo-panel-close";
 const TITLE: &str = "bottom-sheet-demo-panel-title";
@@ -38,13 +41,14 @@ async fn anchor(tab: &Tab, anchor: &str) -> Result<Value> {
     let height = match anchor {
         "closed" => "0",
         "peek" => "d.peek_height",
+        "partial" => "d.partial_height",
         "expanded" => "d.expanded_height",
         other => bail!("invalid bottom sheet anchor {other}"),
     };
     ready(
         tab,
         &format!(
-            "d.state === {} && !d.dragging && !d.settling && Math.abs(d.visible_height - {height}) <= 0.75",
+            "(d.anchors_mode ? d.anchor : d.state) === {} && !d.dragging && !d.settling && Math.abs(d.visible_height - {height}) <= 0.75",
             js(anchor)
         ),
     )
@@ -252,6 +256,301 @@ async fn painted_region(env: &Env, tab: &Tab, name: &str, rect: [f64; 4]) -> Res
         }
     }
     Ok(region)
+}
+
+fn changed_rgb_pixels(before: &[u8], after: &[u8]) -> Result<usize> {
+    check_eq!(
+        before.len(),
+        after.len(),
+        "painted regions have the same size"
+    );
+    check_eq!(before.len() % 3, 0, "painted regions contain RGB pixels");
+    Ok(before
+        .chunks_exact(3)
+        .zip(after.chunks_exact(3))
+        .filter(|(a, b)| a != b)
+        .count())
+}
+
+async fn pin_motion_clock(tab: &Tab) -> Result<()> {
+    tab.eval(
+        "(() => {
+            const start = Math.ceil(performance.now());
+            window.bottomSheetMotionElapsed = 0;
+            Object.defineProperty(performance, 'now', {
+                configurable:true, value:() => start + window.bottomSheetMotionElapsed,
+            });
+        })()",
+    )
+    .await?;
+    Ok(())
+}
+
+async fn advance_motion_clock(tab: &Tab, ms: u32) -> Result<()> {
+    tab.eval(&format!("window.bottomSheetMotionElapsed = {ms}"))
+        .await?;
+    tab.settle().await
+}
+
+async fn set_motion_preference(tab: &Tab, reduced: bool) -> Result<()> {
+    let value = if reduced { "reduce" } else { "no-preference" };
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion","value":value}]}),
+    )
+    .await?;
+    tab.wait_for(&format!(
+        "matchMedia('(prefers-reduced-motion: {value})').matches"
+    ))
+    .await?;
+    ready(tab, &format!("d.reduced_motion === {reduced}")).await
+}
+
+async fn emphasized_standard_expansion(env: &Env, tab: &Tab) -> Result<Value> {
+    step(
+        EMPHASIZED_STEPS[0],
+        "standard sheet expansion follows the Emphasized path in painted frames",
+    );
+    resize(tab, 960, 760).await?;
+    set_motion_preference(tab, false).await?;
+    check_eq!(
+        sheet(tab).await?["presentation"],
+        json!("standard"),
+        "the first motion case uses the standard sheet"
+    );
+    ready(tab, "d.text_scale === 1 && !d.skip_peek").await?;
+    click(tab, OPEN).await?;
+    let peek = anchor(tab, "peek").await?;
+    let start_bounds = panel_bounds(tab).await?;
+    let from = peek["peek_height"].as_f64().context("peek height")?;
+    let to = peek["expanded_height"]
+        .as_f64()
+        .context("expanded height")?;
+    let span = to - from;
+    check!(span > 48., "standard sheet has a useful expansion range");
+    let strip = [
+        start_bounds[0] + 8.,
+        start_bounds[1] + start_bounds[3] - to + 30.,
+        start_bounds[2] - 16.,
+        12.,
+    ];
+    check!(
+        strip[1] >= 0. && strip[1] + strip[3] < start_bounds[1],
+        "paint probe begins above the peek sheet and inside the expanded sheet"
+    );
+    let before = painted_region(env, tab, "standard-emphasized-before", strip).await?;
+
+    pin_motion_clock(tab).await?;
+    focus(tab, HANDLE).await?;
+    tab.press("Enter").await?;
+    // The application commits the target before the drawn height starts moving.
+    ready(tab, "d.settling && d.state === 'expanded'").await?;
+    check!(
+        (panel_bounds(tab).await?[3] - from).abs() <= 0.75,
+        "the frozen first frame still draws the peek height"
+    );
+    let mut frames = Vec::new();
+    let mut moving_pixels = 0;
+    // Sample the pinned MDC emphasized path at each time.
+    for (ms, fraction) in [
+        (40, 0.093480),
+        (100, 0.772831),
+        (200, 0.950612),
+        (300, 0.991400),
+    ] {
+        advance_motion_clock(tab, ms).await?;
+        let model = sheet(tab).await?;
+        let height = model["visible_height"]
+            .as_f64()
+            .context("animated panel height")?;
+        let expected = from + span * fraction;
+        check!(
+            (height - expected).abs() <= 0.75,
+            "standard Emphasized height at {ms} ms is {height}, expected {expected}"
+        );
+        let bounds = panel_bounds(tab).await?;
+        check!(
+            (bounds[3] - height).abs() <= 0.75,
+            "painted panel geometry follows its animated height"
+        );
+        frames.push(json!({"ms":ms,"height":height,"expected_fraction":fraction,"bounds":bounds}));
+        if ms == 300 {
+            let painted =
+                painted_region(env, tab, "standard-emphasized-painted-300", strip).await?;
+            moving_pixels = changed_rgb_pixels(&before, &painted)?;
+            check!(
+                moving_pixels > 12,
+                "WebGPU pixels change as the sheet reaches the fixed probe"
+            );
+        }
+    }
+    advance_motion_clock(tab, 400).await?;
+    let expanded = anchor(tab, "expanded").await?;
+    let endpoint = panel_bounds(tab).await?;
+    capture(env, tab, "standard-emphasized-expanded").await?;
+    tab.eval("delete performance.now; delete window.bottomSheetMotionElapsed")
+        .await?;
+    Ok(
+        json!({"peek":start_bounds,"expanded":endpoint,"frames":frames,
+        "paint_probe":strip,"changed_pixels_at_300_ms":moving_pixels,
+        "reduced_motion":expanded["reduced_motion"],"capture":"material-bottom-sheet-standard-emphasized-expanded.png"}),
+    )
+}
+
+async fn setup_compact_modal_emphasis(tab: &Tab) -> Result<()> {
+    start_gallery(tab).await?;
+    select(tab, ANCHORS_MODE, "d.anchors_mode").await?;
+    select(tab, "bottom-sheet-demo-rtl", "d.rtl").await?;
+    select(tab, "bottom-sheet-demo-modal", "d.presentation === 'modal'").await?;
+    select(tab, "bottom-sheet-demo-scale", "d.text_scale === 2").await?;
+    click(tab, "theme").await?;
+    until(tab, "s.dark").await?;
+    select(tab, "bottom-sheet-demo-skip-peek", "d.skip_peek").await?;
+    resize(tab, 320, 580).await?;
+    set_motion_preference(tab, false).await?;
+    let profile = sheet(tab).await?;
+    check!(
+        profile["anchors_mode"] == true
+            && profile["rtl"] == true
+            && profile["text_scale"].as_f64() == Some(2.)
+            && profile["presentation"] == "modal"
+            && profile["skip_peek"] == true,
+        "compact dark RTL modal profile is active: {profile}"
+    );
+    Ok(())
+}
+
+async fn emphasized_compact_modal_exit(env: &Env, tab: &Tab) -> Result<Value> {
+    step(
+        EMPHASIZED_STEPS[1],
+        "compact dark RTL modal exit follows Emphasized motion and Reduce Motion snaps",
+    );
+    setup_compact_modal_emphasis(tab).await?;
+    click(tab, OPEN).await?;
+    let expanded = anchor(tab, "expanded").await?;
+    let expanded_bounds = panel_bounds(tab).await?;
+    let from = expanded["visible_height"]
+        .as_f64()
+        .context("expanded modal height")?;
+    let outside_strip = [
+        expanded_bounds[0] + 8.,
+        expanded_bounds[1] + 8.,
+        expanded_bounds[2] - 16.,
+        18.,
+    ];
+    let full_paint =
+        painted_region(env, tab, "modal-emphasized-exit-before", outside_strip).await?;
+    let dismissals = total(&expanded, "dismissals")?;
+    pin_motion_clock(tab).await?;
+    focus(tab, CLOSE).await?;
+    tab.press("Enter").await?;
+    ready(tab, "d.settling && d.anchor === 'closed'").await?;
+    check!(
+        (panel_bounds(tab).await?[3] - from).abs() <= 0.75,
+        "the frozen first frame still draws the expanded modal height"
+    );
+    let mut frames = Vec::new();
+    for (ms, fraction) in [(70, 0.635701), (175, 0.950612), (280, 0.994801)] {
+        advance_motion_clock(tab, ms).await?;
+        let model = sheet(tab).await?;
+        let height = model["visible_height"]
+            .as_f64()
+            .context("modal exit height")?;
+        let expected = from * (1. - fraction);
+        check!(
+            (height - expected).abs() <= 0.75,
+            "modal Emphasized exit at {ms} ms is {height}, expected {expected}"
+        );
+        let bounds = panel_bounds(tab).await?;
+        check!(
+            (bounds[3] - height).abs() <= 0.75,
+            "modal painted geometry follows its exit height"
+        );
+        frames.push(json!({"ms":ms,"height":height,"expected_fraction":fraction,"bounds":bounds}));
+    }
+    let moving_paint = painted_region(env, tab, "modal-emphasized-exit-mid", outside_strip).await?;
+    let exit_changed_pixels = changed_rgb_pixels(&full_paint, &moving_paint)?;
+    check!(
+        exit_changed_pixels > 100,
+        "modal exit changes the actual WebGPU pixels"
+    );
+    advance_motion_clock(tab, 350).await?;
+    let closed = anchor(tab, "closed").await?;
+    focused(tab, OPEN).await?;
+    check_eq!(
+        total(&closed, "dismissals")?,
+        dismissals + 1,
+        "normal modal exit dismisses once"
+    );
+    capture(env, tab, "modal-emphasized-exit-closed").await?;
+
+    set_motion_preference(tab, true).await?;
+    let before_reduced_open = tab
+        .eval("window.bottomSheetMotionElapsed")
+        .await?
+        .as_u64()
+        .context("frozen exit clock")?;
+    click(tab, OPEN).await?;
+    let reduced_expanded = anchor(tab, "expanded").await?;
+    check_eq!(
+        reduced_expanded["reduced_motion"],
+        json!(true),
+        "modal observes Reduce Motion"
+    );
+    let reduced_bounds = panel_bounds(tab).await?;
+    let reduced_pixels = painted_region(env, tab, "modal-reduced-expanded", reduced_bounds).await?;
+    focus(tab, CLOSE).await?;
+    tab.press("Enter").await?;
+    let reduced_closed = anchor(tab, "closed").await?;
+    focused(tab, OPEN).await?;
+    check!(
+        !reduced_closed["settling"].as_bool().unwrap_or(true),
+        "Reduce Motion removes the exit transition immediately"
+    );
+    check_eq!(
+        tab.eval("window.bottomSheetMotionElapsed").await?,
+        json!(before_reduced_open),
+        "Reduce Motion closes with no animation clock advancement"
+    );
+    let reduced_after = painted_region(env, tab, "modal-reduced-closed", reduced_bounds).await?;
+    let reduced_changed_pixels = changed_rgb_pixels(&reduced_pixels, &reduced_after)?;
+    check!(
+        reduced_changed_pixels > 100,
+        "Reduce Motion changes the saved painted snapshot"
+    );
+    tab.eval("delete performance.now; delete window.bottomSheetMotionElapsed")
+        .await?;
+    Ok(
+        json!({"profile":{"viewport":[320,580],"dark":true,"rtl":true,"text_scale":2,
+            "presentation":"modal","anchors_mode":true},
+        "expanded":expanded_bounds,"normal_exit_frames":frames,
+        "normal_exit_changed_pixels":exit_changed_pixels,"closed":closed,
+        "reduced_motion":{"expanded":reduced_bounds,"closed":reduced_closed,
+            "clock_before":before_reduced_open,"clock_after":before_reduced_open,
+            "changed_pixels":reduced_changed_pixels}}),
+    )
+}
+
+pub(super) async fn run_emphasized(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let standard_tab = chrome.page(1100, 804, 2.).await?;
+    standard_tab.goto(url).await?;
+    start_gallery(&standard_tab).await?;
+    let standard = emphasized_standard_expansion(env, &standard_tab).await?;
+
+    let modal_tab = chrome.page(1100, 804, 2.).await?;
+    modal_tab.goto(url).await?;
+    let modal = emphasized_compact_modal_exit(env, &modal_tab).await?;
+    let errors = [standard_tab.errors(), modal_tab.errors()];
+    check!(
+        errors.iter().all(|log| log.is_empty()),
+        "no Emphasized bottom sheet page errors"
+    );
+    env.write_json(
+        "browser-material-bottom-sheet-emphasized.json",
+        &json!({"browser":chrome.version,"steps":EMPHASIZED_STEPS,
+            "authorship":"newly authored equivalent tests; not recovered historical test bodies",
+            "standard_expansion":standard,"compact_modal_exit":modal,"errors":errors}),
+    )
 }
 
 async fn compact_scroll(env: &Env, tab: &Tab) -> Result<Value> {
@@ -709,6 +1008,266 @@ async fn start_gallery(tab: &Tab) -> Result<()> {
     click(tab, "section-2").await?;
     until(tab, "s.section === 2").await?;
     click(tab, "bottom-sheet-demo-show").await
+}
+
+async fn nested_sample(tab: &Tab) -> Result<Value> {
+    let exported = dom(tab).await?;
+    let scroll = find_node(&exported, CONTENT)?["style"]["scroll_y"]
+        .as_f64()
+        .context("bottom sheet content scroll offset")?;
+    Ok(json!({
+        "panel": panel_bounds(tab).await?,
+        "header": bounds(tab, HEADER).await?,
+        "scroll_y": scroll,
+    }))
+}
+
+fn scroll_y(sample: &Value) -> Result<f64> {
+    sample["scroll_y"].as_f64().context("sample scroll offset")
+}
+
+async fn keyboard_anchors(env: &Env, tab: &Tab) -> Result<Value> {
+    step(
+        NESTED_STEPS[0],
+        "keyboard opens a distinct partial anchor and expands or closes the standard sheet",
+    );
+    select(tab, ANCHORS_MODE, "d.anchors_mode").await?;
+    focus(tab, OPEN).await?;
+    tab.press("Enter").await?;
+    let partial = anchor(tab, "partial").await?;
+    let peek = partial["peek_height"].as_f64().context("peek height")?;
+    let middle = partial["partial_height"]
+        .as_f64()
+        .context("partial height")?;
+    let expanded = partial["expanded_height"]
+        .as_f64()
+        .context("expanded height")?;
+    check!(
+        peek + 1. < middle && middle + 1. < expanded,
+        "three distinct fitted heights"
+    );
+    let partial_frame = nested_sample(tab).await?;
+    capture(env, tab, "nested-wide-light-partial").await?;
+
+    click(tab, MAIN).await?;
+    ready(
+        tab,
+        &format!(
+            "d.main_actions === {}",
+            total(&partial, "main_actions")? + 1
+        ),
+    )
+    .await?;
+    focus(tab, HANDLE).await?;
+    tab.press("Enter").await?;
+    anchor(tab, "expanded").await?;
+    let expanded_frame = nested_sample(tab).await?;
+    capture(env, tab, "nested-wide-light-expanded").await?;
+    tab.press("Enter").await?;
+    anchor(tab, "partial").await?;
+    focus(tab, CLOSE).await?;
+    tab.press("Enter").await?;
+    anchor(tab, "closed").await?;
+    focused(tab, OPEN).await?;
+    Ok(json!({"partial":partial_frame,"expanded":expanded_frame,"restored_focus":OPEN}))
+}
+
+async fn nested_touch(env: &Env, tab: &Tab) -> Result<Value> {
+    step(
+        NESTED_STEPS[1],
+        "one compact modal touch expands, scrolls, reverses and cancels across the boundary",
+    );
+    select(tab, ANCHORS_MODE, "d.anchors_mode").await?;
+    select(tab, "bottom-sheet-demo-rtl", "d.rtl").await?;
+    select(tab, "bottom-sheet-demo-modal", "d.presentation === 'modal'").await?;
+    select(tab, "bottom-sheet-demo-scale", "d.text_scale === 2").await?;
+    click(tab, "theme").await?;
+    until(tab, "s.dark").await?;
+    resize(tab, 320, 580).await?;
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}),
+    )
+    .await?;
+    ready(tab, "d.reduced_motion").await?;
+    focus(tab, OPEN).await?;
+    tab.press("Enter").await?;
+    let partial = anchor(tab, "partial").await?;
+    tab.wait_for(&format!(
+        "{}?.getAttribute('role') === 'dialog'",
+        projected(PANEL)
+    ))
+    .await?;
+    let start = nested_sample(tab).await?;
+    check!(
+        scroll_y(&start)?.abs() <= 0.75,
+        "partial content starts at its top"
+    );
+    let trailing = bounds(tab, CLOSE).await?;
+    let header = bounds(tab, HEADER).await?;
+    check!(trailing[0] - header[0] <= 1., "RTL close is on the left");
+    capture(env, tab, "nested-compact-dark-rtl-partial").await?;
+    let middle = partial["partial_height"]
+        .as_f64()
+        .context("partial height")?;
+    let expanded = partial["expanded_height"]
+        .as_f64()
+        .context("expanded height")?;
+    let span = expanded - middle;
+    check!(span > 48., "compact layout still has room to expand");
+    let p = point(tab, CONTENT).await?;
+    let start_point = (p.x, p.y);
+    let partway = (p.x, p.y - span * 0.5);
+    let beyond = (p.x, p.y - span - 32.);
+    let reverse = (p.x, p.y - span + 24.);
+    check!(
+        beyond.1 > p.canvas[1],
+        "the full gesture remains inside the canvas"
+    );
+
+    tab.eval(r#"(() => {
+        window.bottomSheetNestedTrace = [];
+        for (const kind of ['pointerdown', 'pointerup', 'pointercancel']) {
+            document.addEventListener(kind, e => {
+                if (e.target?.id === 'surface' && e.pointerType === 'touch') {
+                    window.bottomSheetNestedTrace.push({kind, id: e.pointerId, trusted: e.isTrusted});
+                }
+            }, {capture:true, passive:true});
+        }
+    })()"#)
+    .await?;
+    touch(tab, true).await?;
+    gesture(tab, Device::Touch, Phase::Start, start_point).await?;
+    gesture(tab, Device::Touch, Phase::Move, partway).await?;
+    ready(
+        tab,
+        &format!(
+            "d.dragging && d.visible_height > {middle} + 8 && d.visible_height < {expanded} - 8"
+        ),
+    )
+    .await?;
+    let opening = nested_sample(tab).await?;
+    check!(
+        scroll_y(&opening)?.abs() <= 0.75,
+        "upward movement opens the sheet before scrolling"
+    );
+    gesture(tab, Device::Touch, Phase::Move, beyond).await?;
+    ready(
+        tab,
+        &format!("d.dragging && Math.abs(d.visible_height - {expanded}) <= 0.75"),
+    )
+    .await?;
+    let scrolling = nested_sample(tab).await?;
+    check!(
+        scroll_y(&scrolling)? >= 12.,
+        "movement beyond the anchor scrolls content on the same touch"
+    );
+    capture(env, tab, "nested-compact-dark-rtl-content-scrolled").await?;
+
+    gesture(tab, Device::Touch, Phase::Move, reverse).await?;
+    ready(
+        tab,
+        &format!("d.dragging && d.visible_height < {expanded} - 8"),
+    )
+    .await?;
+    let reversed = nested_sample(tab).await?;
+    check!(
+        scroll_y(&reversed)?.abs() <= 0.75,
+        "content returns to its top before the sheet folds"
+    );
+    gesture(tab, Device::Touch, Phase::Cancel, reverse).await?;
+    let cancelled = anchor(tab, "partial").await?;
+    let restored = nested_sample(tab).await?;
+    check_eq!(
+        restored,
+        start,
+        "cancel restores the sheet and content geometry"
+    );
+    check_eq!(
+        cancelled["panel_actions"],
+        partial["panel_actions"],
+        "cancel activates no child"
+    );
+    capture(env, tab, "nested-compact-dark-rtl-cancelled").await?;
+
+    gesture(tab, Device::Touch, Phase::Start, start_point).await?;
+    gesture(tab, Device::Touch, Phase::Move, beyond).await?;
+    ready(
+        tab,
+        &format!("d.dragging && Math.abs(d.visible_height - {expanded}) <= 0.75"),
+    )
+    .await?;
+    tokio::time::sleep(Duration::from_millis(150)).await;
+    gesture(tab, Device::Touch, Phase::End, beyond).await?;
+    let released = anchor(tab, "expanded").await?;
+    let committed = nested_sample(tab).await?;
+    check!(
+        scroll_y(&committed)? >= 12.,
+        "release keeps the committed child scroll position"
+    );
+    check_eq!(
+        released["panel_actions"],
+        partial["panel_actions"],
+        "release activates no child"
+    );
+    touch(tab, false).await?;
+    let events = tab.eval("window.bottomSheetNestedTrace").await?;
+    let events = events.as_array().context("trusted touch trace")?;
+    let kinds = events
+        .iter()
+        .map(|event| event["kind"].as_str())
+        .collect::<Vec<_>>();
+    check_eq!(
+        kinds,
+        [
+            Some("pointerdown"),
+            Some("pointercancel"),
+            Some("pointerdown"),
+            Some("pointerup")
+        ],
+        "Chrome delivered one cancel and one release"
+    );
+    check!(
+        events.iter().all(|event| event["trusted"] == true)
+            && events[0]["id"] == events[1]["id"]
+            && events[2]["id"] == events[3]["id"],
+        "each trusted Chrome contact kept its pointer ID"
+    );
+
+    focus(tab, HANDLE).await?;
+    tab.press("Escape").await?;
+    let closed = anchor(tab, "closed").await?;
+    focused(tab, OPEN).await?;
+    check_eq!(
+        total(&closed, "dismissals")?,
+        total(&partial, "dismissals")? + 1,
+        "Escape dismisses the modal once"
+    );
+    Ok(json!({
+        "start":start,"opening":opening,"scrolling":scrolling,"reversed":reversed,
+        "restored":restored,"committed":committed,"trusted_touch_events":events,
+        "restored_focus":OPEN,
+    }))
+}
+
+pub(super) async fn run_nested(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    start_gallery(&tab).await?;
+    let wide = keyboard_anchors(env, &tab).await?;
+    tab.goto(url).await?;
+    start_gallery(&tab).await?;
+    let compact = nested_touch(env, &tab).await?;
+    check!(
+        tab.errors().is_empty(),
+        "nested bottom sheet has no browser errors"
+    );
+    env.write_json(
+        "browser-material-bottom-sheet-nested.json",
+        &json!({
+            "browser":chrome.version,"steps":NESTED_STEPS,"wide":wide,"compact":compact,
+        }),
+    )
 }
 
 async fn journey(env: &Env, chrome: &Chrome, url: &str, tab: &Tab) -> Result<()> {
