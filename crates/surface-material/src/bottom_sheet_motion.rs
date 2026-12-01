@@ -1,6 +1,7 @@
 use surface_app::{AnimationUpdate, VerticalDrag, VerticalDragSession, View};
 
 use crate::{
+    bottom_sheet::SheetPlacement,
     motion::{duration, easing},
     BottomSheetContent, BottomSheetHeights, BottomSheetOptions, BottomSheetPresentation,
     BottomSheetState, Theme,
@@ -114,7 +115,8 @@ impl BottomSheetMotion {
             };
             let elapsed = (now - start).max(0.);
             if elapsed < f64::from(duration) && settle.from != settle.to {
-                let fraction = easing::EMPHASIZED.sample((elapsed / f64::from(duration)) as f32);
+                let fraction =
+                    easing::emphasized_path_sample((elapsed / f64::from(duration)) as f32);
                 let sample = settle.from + (settle.to - settle.from) * fraction;
                 let height = if opening {
                     self.height.max(sample)
@@ -225,13 +227,19 @@ impl Theme {
         content: BottomSheetContent<M>,
         on_drag: impl Fn(VerticalDrag) -> M + 'static,
     ) -> View<M> {
-        self.bottom_sheet_at_height(options, state, motion.height, content, |handle| {
-            if state != BottomSheetState::Closed && !motion.is_settling() {
-                handle.on_vertical_drag(motion.session.clone(), on_drag)
-            } else {
-                handle
-            }
-        })
+        self.bottom_sheet_at_height(
+            options,
+            SheetPlacement::left_to_right(state, motion.height),
+            content,
+            |handle| {
+                if state != BottomSheetState::Closed && !motion.is_settling() {
+                    handle.on_vertical_drag(motion.session.clone(), on_drag)
+                } else {
+                    handle
+                }
+            },
+            |sheet| sheet,
+        )
     }
 }
 

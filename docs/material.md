@@ -2280,6 +2280,29 @@ open directly to Expanded, and turn on large text in a narrow viewport.
 The original `bottom_sheet` and `modal_bottom_sheet` builders remain
 available.
 
+Use `BottomSheetAnchors` to add a Partial height between Peek and Expanded.
+Keep each height finite and place Partial strictly between the other two.
+Keep one `AnchoredBottomSheetMotion` for each sheet. Call `set_state` when
+the application changes anchor and `advance` on each animation frame. Apply
+any returned anchor in the same update.
+
+Use `Theme::bottom_sheet_with_anchors` for the handle and an independent scroll
+area. Use `Theme::bottom_sheet_with_nested_touch` to pass one vertical touch
+between the sheet and its scroll area. Forward handle events to `apply` and
+content touch events to `apply_nested_touch`. Upward movement expands the
+sheet first. Further movement scrolls content. Downward movement scrolls
+content to the top before it folds the sheet.
+
+The Material emphasized path uses two Bézier segments. Standard and anchored
+motion sample both segments. Reduce Motion settles immediately. [Pinned
+Material motion reference](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/theming/Motion.md)
+
+In the Gallery, turn on the anchor option.
+Try Partial and Expanded with the handle. In a modal sheet, drag inside the
+content to move through both parts of the gesture. Press Escape and check
+that focus returns to the opener. Try the same controls in a narrow dark view
+with right-to-left layout and large text. [Compose partial sheet](https://developer.android.com/develop/ui/compose/components/bottom-sheets-partial)
+
 [Material 3 bottom sheets](https://m3.material.io/components/bottom-sheets/overview) ·
 [MDC 1.14.0 behavior](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/BottomSheet.md) ·
 [MDC 1.14.0 styles](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/lib/java/com/google/android/material/bottomsheet/res/values/styles.xml)
