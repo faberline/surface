@@ -1619,8 +1619,12 @@ Set `restore_focus_to` for a control that can take focus if the card
 or an action becomes unavailable.
 
 An actionable card in `CardInteraction::Rest` uses live hover, press
-and focus feedback. A caller can set `CardInteraction::Dragged` during
-captured drag. The Gallery moves a card between two slots. The Move
+and focus feedback. A pointer press starts a ripple inside its rounded
+surface. Media and body paint stay inside the rounded card. The card's
+state layer stays visible. Reduced Motion uses a static pressed layer.
+A caller can set
+`CardInteraction::Dragged` during captured drag. The Gallery moves a card
+between two slots. The Move
 button performs the same operation with a click or the keyboard.
 Cancelling a drag restores the original position.
 
@@ -1628,6 +1632,8 @@ In Material Gallery, choose 色彩, then 卡片. Switch among all three
 variants and try the whole-card action, selection and reorder.
 
 [Material 3 card guidelines](https://m3.material.io/components/cards/guidelines) ·
+[Pinned Material Android card styles](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/lib/java/com/google/android/material/card/res/values/styles.xml) ·
+[Android Developers Card variants](https://developer.android.com/develop/ui/compose/quick-guides/content/create-card-as-container) ·
 [Official Compose card guide](https://developer.android.com/develop/ui/compose/components/card)
 
 ## Carousels

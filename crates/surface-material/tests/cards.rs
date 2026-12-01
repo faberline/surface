@@ -1,5 +1,6 @@
 use surface::{
-    Color, DisplayList, Length, MicroDom, Node, NodeId, PaintOp, Rect, Role, Style, TextMeasurer,
+    Color, DisplayList, ExtendedPaintOp, Length, MicroDom, Node, NodeId, PaintOp, Rect, Role,
+    Style, TextMeasurer,
 };
 use surface_app::{AccessibilityActivationResult, Application, Event, Runtime, View};
 use surface_material::{
@@ -345,6 +346,124 @@ fn material_card_states_use_distinct_levels_and_layers_in_both_palettes() {
     }
 }
 
+#[test]
+fn actionable_rest_cards_route_a_bounded_ripple_to_their_own_state_layer() {
+    for dark in [false, true] {
+        for kind in KINDS {
+            let mut r = runtime(dark, move |t| {
+                t.page([t.material_action_card(
+                    material_options(kind),
+                    content(),
+                    CardAction::Press(()),
+                )])
+            });
+            r.set_time(0.);
+            r.render_extended(400., 550., &mut Metrics).unwrap();
+            let owner = by_id(r.dom(), "material");
+            let target = by_id(r.dom(), "material-state");
+            assert_eq!(r.dom().press_ripple_paint_target(owner), Some(target));
+            let area = bounds(&r, "material-state");
+            let ink = r.dom().get(target).unwrap().style().state_layer;
+            r.dispatch(Event::PointerDown {
+                x: area.x + 16.,
+                y: area.y + 20.,
+            })
+            .unwrap();
+            r.render_extended(400., 550., &mut Metrics).unwrap();
+            r.set_time(50.);
+            let paint = r.render_extended(400., 550., &mut Metrics).unwrap();
+            let waves: Vec<_> = paint
+                .ops()
+                .iter()
+                .filter_map(|op| match op {
+                    ExtendedPaintOp::FillPath(path)
+                        if path.color().0 == ink.0
+                            && path.color().1 == ink.1
+                            && path.color().2 == ink.2
+                            && path.color().3 > 0
+                            && path.color().3 <= 31 =>
+                    {
+                        Some(path)
+                    }
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(waves.len(), 1);
+            let mut scope_depth = 0;
+            for op in paint.ops() {
+                match op {
+                    ExtendedPaintOp::BeginRoundedClip { .. } => scope_depth += 1,
+                    ExtendedPaintOp::EndRoundedClip => scope_depth -= 1,
+                    ExtendedPaintOp::FillPath(path) if path.color() == waves[0].color() => {
+                        assert_eq!(
+                            scope_depth, 0,
+                            "the state ripple stays outside the content clip"
+                        );
+                    }
+                    _ => {}
+                }
+            }
+            assert_eq!(scope_depth, 0);
+            let wave = waves[0];
+            assert!(wave.rect().width < area.width);
+            assert!(wave.points().iter().all(|point| {
+                point[0] >= area.x
+                    && point[0] <= area.x + area.width
+                    && point[1] >= area.y
+                    && point[1] <= area.y + area.height
+            }));
+            assert!(wave.points().iter().all(|point| {
+                let cx = point[0].clamp(area.x + 12., area.x + area.width - 12.);
+                let cy = point[1].clamp(area.y + 12., area.y + area.height - 12.);
+                (point[0] - cx).hypot(point[1] - cy) <= 12.1
+            }));
+            assert!(!paint.ops().iter().any(|op| matches!(op,
+                ExtendedPaintOp::Legacy(PaintOp::Shape { rect, color, .. } | PaintOp::Quad { rect, color, .. })
+                if *rect == area && *color == wave.color())));
+            r.cancel_pointer().unwrap();
+            r.set_reduced_motion(true);
+            r.dispatch(Event::PointerDown {
+                x: area.x + 16.,
+                y: area.y + 20.,
+            })
+            .unwrap();
+            let reduced = r.render_extended(400., 550., &mut Metrics).unwrap();
+            assert!(reduced.ops().iter().any(|op| matches!(op,
+                ExtendedPaintOp::Legacy(PaintOp::Shape { rect, color, .. } | PaintOp::Quad { rect, color, .. })
+                if *rect == area && color.0 == ink.0 && color.1 == ink.1 && color.2 == ink.2 && color.3 == 31)));
+            assert!(!reduced.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path)
+                if path.color().0 == ink.0 && path.color().1 == ink.1 && path.color().2 == ink.2 && path.color().3 > 0 && path.color().3 <= 31)));
+        }
+    }
+}
+
+#[test]
+fn passive_disabled_and_controlled_cards_do_not_offer_the_rest_ripple() {
+    for (passive, disabled, interaction) in [
+        (true, false, CardInteraction::Rest),
+        (false, true, CardInteraction::Rest),
+        (false, false, CardInteraction::Pressed),
+        (false, false, CardInteraction::Dragged),
+    ] {
+        let mut r = runtime(false, move |t| {
+            let options = MaterialCardOptions {
+                disabled,
+                interaction,
+                ..material_options(CardKind::Filled)
+            };
+            let card = if passive {
+                t.material_card(options, content(), Vec::<View<()>>::new())
+            } else {
+                t.material_action_card(options, content(), CardAction::Press(()))
+            };
+            t.page([card])
+        });
+        r.render_extended(400., 550., &mut Metrics).unwrap();
+        let owner = by_id(r.dom(), "material");
+        assert_eq!(r.dom().press_ripple_paint_target(owner), None);
+    }
+}
+
 #[derive(Clone, Copy)]
 enum CardMessage {
     Select,
@@ -553,4 +672,82 @@ fn passive_card_wraps_large_rtl_content_and_keeps_distinct_tab_stops() {
     let frame = r.accessibility_frame().unwrap();
     assert!(frame.node(by_id(r.dom(), "material-title")).is_some());
     assert!(frame.activation_target(by_id(r.dom(), "third")).is_none());
+}
+
+#[test]
+fn structured_card_clips_descendants_but_not_owner_or_feedback() {
+    for kind in KINDS {
+        for actionable in [false, true] {
+            let mut r = runtime(false, move |theme| {
+                let options = material_options(kind);
+                let card = if actionable {
+                    theme.material_action_card(options, content(), CardAction::Press(()))
+                } else {
+                    theme.material_card(options, content(), Vec::<View<()>>::new())
+                };
+                theme.page([card])
+            });
+            let paint = r.render_extended(400., 550., &mut Metrics).unwrap();
+            let owner = bounds(&r, "material");
+            let media = bounds(&r, "sample-media");
+            assert_eq!(media.x, owner.x + 16.);
+            assert_eq!(media.width, owner.width - 32.);
+            let root = node(r.dom(), "material");
+            assert_eq!(
+                root.role(),
+                if actionable {
+                    Role::Button
+                } else {
+                    Role::Group
+                }
+            );
+            let frame = r.accessibility_frame().unwrap();
+            assert_eq!(
+                frame
+                    .activation_target(by_id(r.dom(), "material"))
+                    .is_some(),
+                actionable
+            );
+            let expected = theme_for(false);
+            let background = match kind {
+                CardKind::Elevated => expected.colors.surface_container_low,
+                CardKind::Filled => expected.colors.surface_container_highest,
+                CardKind::Outlined => expected.colors.surface,
+            };
+            let mut depth = 0;
+            let mut owner_depth = None;
+            let mut media_depth = None;
+            let mut border_depth = None;
+            for op in paint.ops() {
+                match op {
+                    ExtendedPaintOp::BeginRoundedClip { rect, radius, .. } => {
+                        assert_eq!(*rect, owner);
+                        assert_eq!(*radius, shape::MEDIUM.top_left);
+                        depth += 1;
+                    }
+                    ExtendedPaintOp::EndRoundedClip => depth -= 1,
+                    ExtendedPaintOp::Legacy(
+                        PaintOp::Shape { rect, color, .. } | PaintOp::Quad { rect, color, .. },
+                    ) => {
+                        if *rect == owner && *color == background {
+                            owner_depth = Some(depth);
+                        }
+                        if *rect == media && *color == Color::rgb(49, 100, 178) {
+                            media_depth = Some(depth);
+                        }
+                    }
+                    ExtendedPaintOp::Legacy(
+                        PaintOp::ShapeStroke { rect, .. } | PaintOp::Stroke { rect, .. },
+                    ) if *rect == owner => border_depth = Some(depth),
+                    _ => {}
+                }
+            }
+            assert_eq!(depth, 0);
+            assert_eq!(owner_depth, Some(0));
+            assert_eq!(media_depth, Some(1));
+            if kind == CardKind::Outlined {
+                assert_eq!(border_depth, Some(0));
+            }
+        }
+    }
 }

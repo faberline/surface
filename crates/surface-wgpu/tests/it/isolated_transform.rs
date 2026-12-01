@@ -345,3 +345,133 @@ fn gpu_offscreen_transform_identity_matches_direct_and_opacity_and_rejects_inval
         }
     });
 }
+
+#[test]
+#[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
+fn gpu_offscreen_nested_rounded_scopes_clip_and_composite_once() {
+    use ExtendedPaintOp::{
+        BeginOpacityGroup as Opacity, BeginRoundedClip as Round, BeginTransformGroup as Transform,
+        EndOpacityGroup as End, EndRoundedClip as EndRound,
+    };
+    pollster::block_on(async {
+        let instance = wgpu::Instance::new(&Default::default());
+        let adapter = Renderer::request(&instance, None).await.unwrap();
+        eprintln!("GPU rounded scope evidence: {:?}", adapter.get_info());
+        let mut renderer = Renderer::new(&adapter, wgpu::TextureFormat::Rgba8Unorm)
+            .await
+            .unwrap();
+        let mut render = |ops| {
+            renderer.capture_extended(&ExtendedDisplayList::new(VIEWPORT, ops), WIDTH, HEIGHT, 1.)
+        };
+        let round = Round {
+            rect: Rect::new(20., 20., 60., 60.),
+            clip: Rect::new(30., 20., 50., 60.),
+            radius: 20.,
+        };
+        let nested = Round {
+            rect: Rect::new(25., 25., 50., 50.),
+            clip: VIEWPORT,
+            radius: 8.,
+        };
+        let image = render(vec![
+            quad(VIEWPORT, BASE),
+            round.clone(),
+            Opacity { opacity: 0.5 },
+            nested.clone(),
+            quad(VIEWPORT, RED),
+            quad(VIEWPORT, GREEN),
+            EndRound,
+            End,
+            EndRound,
+        ])
+        .unwrap();
+        assert_eq!(
+            pixel(&image, 25, 50),
+            rgba(BASE),
+            "ancestor clip remains rectangular"
+        );
+        near(pixel(&image, 50, 50), blend(BASE, GREEN, 0.5));
+        assert_eq!(
+            pixel(&image, 31, 21),
+            rgba(BASE),
+            "shape corner is not moved to ancestor clip"
+        );
+        assert!(
+            (20..35).any(|y| (30..45).any(|x| {
+                let p = pixel(&image, x, y);
+                p[1] > BASE.1 + 2 && p[1] < blend(BASE, GREEN, 0.5)[1] - 2
+            })),
+            "rounded edges need partial coverage"
+        );
+        let raster = surface::RasterImage::new(1, 1, vec![233, 69, 45, 128]).unwrap();
+        let art = ExtendedPaintOp::Raster(
+            surface::RasterPaint::new(raster, VIEWPORT, VIEWPORT, surface::Corners::all(0.))
+                .unwrap(),
+        );
+        let art_image = render(vec![quad(VIEWPORT, BASE), round.clone(), art, EndRound]).unwrap();
+        near(pixel(&art_image, 50, 50), blend(BASE, RED, 128. / 255.));
+        let nominal = blend(BASE, RED, 128. / 255.)[0];
+        assert!(
+            (20..35).any(|y| (30..45).any(|x| {
+                let p = pixel(&art_image, x, y);
+                p[0] > BASE.0 + 2 && p[0] < nominal - 2
+            })),
+            "raster alpha and rounded coverage must blend at the edge"
+        );
+        let identity = PaintTransform {
+            source: VIEWPORT,
+            destination: VIEWPORT,
+            clip: VIEWPORT,
+            radius: 0.,
+            opacity: 0.5,
+        };
+        let transformed = render(vec![
+            quad(VIEWPORT, BASE),
+            Transform {
+                transform: identity,
+            },
+            round.clone(),
+            quad(VIEWPORT, GREEN),
+            EndRound,
+            End,
+        ])
+        .unwrap();
+        near(pixel(&transformed, 50, 50), blend(BASE, GREEN, 0.5));
+        let empty = Round {
+            rect: VIEWPORT,
+            clip: Rect::new(1., 1., 0., 4.),
+            radius: 3.,
+        };
+        assert_eq!(
+            render(vec![
+                quad(VIEWPORT, BASE),
+                empty,
+                quad(VIEWPORT, RED),
+                EndRound
+            ])
+            .unwrap()
+            .rgba,
+            render(vec![quad(VIEWPORT, BASE)]).unwrap().rgba
+        );
+        for ops in [
+            vec![round.clone(), End],
+            vec![Opacity { opacity: 1. }, EndRound],
+            vec![
+                round.clone(),
+                Opacity { opacity: 1. },
+                Transform {
+                    transform: identity,
+                },
+                End,
+                End,
+                EndRound,
+            ],
+            vec![round, nested, EndRound],
+        ] {
+            assert!(matches!(
+                render(ops),
+                Err(ExtendedRenderError::InvalidOpacityGroup(_))
+            ));
+        }
+    });
+}

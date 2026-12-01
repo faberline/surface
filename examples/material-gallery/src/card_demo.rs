@@ -1,9 +1,11 @@
-use surface::{Align, Insets, Length, Node, Role, Style};
+use std::sync::OnceLock;
+
+use surface::{Align, Insets, Length, Node, RasterImage, Role, Style};
 use surface_app::{AnimationFrame, VerticalDrag, VerticalDragSession, View};
 use surface_material::{
     shape::{self, LayoutDirection},
-    ButtonKind, CardAction, CardContent, CardInteraction, CardKind, ChipKind, ChoiceState,
-    MaterialCardOptions, Theme,
+    typography, ButtonKind, CardAction, CardContent, CardInteraction, CardKind, ChipKind,
+    ChoiceState, MaterialCardOptions, Theme,
 };
 
 use crate::Message;
@@ -18,6 +20,15 @@ const DISABLED: &str = "card-disabled";
 const MOVE: &str = "card-move";
 const TOGGLE: &str = "card-toggle-mode";
 const DISABLE: &str = "card-disable";
+const ARTWORK_FIXTURE: &str = "card-artwork-fixture-toggle";
+const ARTWORK_BACK: &str = "card-artwork-fixture-back";
+const ARTWORK_THEME: &str = "card-artwork-theme";
+const ARTWORK_DIRECTION: &str = "card-artwork-direction";
+const ARTWORK_LARGE_TEXT: &str = "card-artwork-large-text";
+const ARTWORK_SCROLL: &str = "card-artwork-demo-scroll";
+const FILLED_ARTWORK: &str = "card-artwork-filled";
+const ELEVATED_ARTWORK: &str = "card-artwork-elevated";
+const OUTLINED_ARTWORK: &str = "card-artwork-outlined";
 const MOVE_THRESHOLD: f32 = 64.;
 const PREVIEW_LIMIT: f32 = 104.;
 const KINDS: [(CardKind, &str, &str); 3] = [
@@ -25,6 +36,52 @@ const KINDS: [(CardKind, &str, &str); 3] = [
     (CardKind::Filled, "filled", "填色"),
     (CardKind::Outlined, "outlined", "描邊"),
 ];
+
+#[derive(Clone, Copy)]
+enum CardArtworkAsset {
+    Earth,
+    Poster,
+    Probe,
+}
+
+impl CardArtworkAsset {
+    fn image(self) -> &'static RasterImage {
+        static EARTH: OnceLock<RasterImage> = OnceLock::new();
+        static POSTER: OnceLock<RasterImage> = OnceLock::new();
+        static PROBE: OnceLock<RasterImage> = OnceLock::new();
+        match self {
+            Self::Earth => EARTH.get_or_init(|| {
+                let pixels = include_bytes!("../assets/list-media/blue-marble-160x160.rgba");
+                RasterImage::new(160, 160, pixels.as_slice()).expect("embedded Blue Marble RGBA")
+            }),
+            Self::Poster => POSTER.get_or_init(|| {
+                let pixels = include_bytes!("../assets/list-media/new-zealand-poster-216x144.rgba");
+                RasterImage::new(216, 144, pixels.as_slice())
+                    .expect("embedded New Zealand poster RGBA")
+            }),
+            Self::Probe => PROBE.get_or_init(crop_card_probe),
+        }
+    }
+}
+
+fn crop_card_probe() -> RasterImage {
+    // A square frame shows the middle 48 source pixels, not the outside bands.
+    let mut rgba = Vec::with_capacity(96 * 48 * 4);
+    for y in 0..48 {
+        for x in 0..96 {
+            let color = match (x, y) {
+                (0..24, _) => [231, 32, 176, 255],
+                (72..96, _) => [255, 167, 16, 255],
+                (24..48, 0..24) => [19, 190, 82, 255],
+                (48..72, 0..24) => [27, 91, 238, 255],
+                (24..48, _) => [239, 23, 64, 128],
+                _ => [250, 205, 41, 255],
+            };
+            rgba.extend(color);
+        }
+    }
+    RasterImage::new(96, 48, rgba).expect("96 by 48 card probe RGBA")
+}
 
 #[derive(Clone)]
 pub enum CardEvent {
@@ -35,14 +92,20 @@ pub enum CardEvent {
     TextScale,
     ToggleMode,
     Disable,
+    ShowArtwork,
+    ArtworkBack,
     Activate,
     NestedAction,
+    FilledArtworkAction,
+    ElevatedArtworkAction,
+    OutlinedArtworkToggle,
     Move,
     Drag(VerticalDrag),
 }
 
 pub(crate) struct CardDemo {
     open: bool,
+    artwork_open: bool,
     kind: CardKind,
     rtl: bool,
     large_text: bool,
@@ -51,6 +114,9 @@ pub(crate) struct CardDemo {
     selected: bool,
     activations: usize,
     nested_activations: usize,
+    filled_artwork_actions: usize,
+    elevated_artwork_actions: usize,
+    outlined_artwork_selected: bool,
     moves: usize,
     position: usize,
     drag_offset: Option<f32>,
@@ -62,6 +128,7 @@ impl Default for CardDemo {
     fn default() -> Self {
         Self {
             open: false,
+            artwork_open: false,
             kind: CardKind::Elevated,
             rtl: false,
             large_text: false,
@@ -70,6 +137,9 @@ impl Default for CardDemo {
             selected: false,
             activations: 0,
             nested_activations: 0,
+            filled_artwork_actions: 0,
+            elevated_artwork_actions: 0,
+            outlined_artwork_selected: false,
             moves: 0,
             position: 0,
             drag_offset: None,
@@ -86,6 +156,7 @@ impl CardDemo {
 
     pub(crate) fn leave(&mut self) {
         self.open = false;
+        self.artwork_open = false;
         self.drag_offset = None;
         self.height = None;
         self.session = VerticalDragSession::new();
@@ -123,8 +194,19 @@ impl CardDemo {
 
     pub(crate) fn update(&mut self, event: CardEvent) {
         match event {
-            CardEvent::Show => self.open = true,
+            CardEvent::Show => {
+                self.open = true;
+                self.artwork_open = false;
+            }
             CardEvent::Back => self.leave(),
+            CardEvent::ShowArtwork => {
+                self.open = true;
+                self.artwork_open = true;
+                self.filled_artwork_actions = 0;
+                self.elevated_artwork_actions = 0;
+                self.outlined_artwork_selected = true;
+            }
+            CardEvent::ArtworkBack => self.leave(),
             CardEvent::Kind(kind) => self.kind = kind,
             CardEvent::Direction => self.rtl = !self.rtl,
             CardEvent::TextScale => self.large_text = !self.large_text,
@@ -138,6 +220,11 @@ impl CardDemo {
             }
             CardEvent::Activate => {}
             CardEvent::NestedAction => self.nested_activations += 1,
+            CardEvent::FilledArtworkAction => self.filled_artwork_actions += 1,
+            CardEvent::ElevatedArtworkAction => self.elevated_artwork_actions += 1,
+            CardEvent::OutlinedArtworkToggle => {
+                self.outlined_artwork_selected = !self.outlined_artwork_selected;
+            }
             CardEvent::Move => self.move_card(),
             CardEvent::Drag(VerticalDrag::Move { delta_y }) => {
                 let sign = self.move_sign();
@@ -155,7 +242,7 @@ impl CardDemo {
     }
 
     pub(crate) fn show_button(theme: &Theme) -> View<Message> {
-        theme
+        let cards = theme
             .button_with(
                 SHOW,
                 "卡片",
@@ -164,7 +251,23 @@ impl CardDemo {
                 app(CardEvent::Show),
             )
             .restore_focus_on_removal(BACK)
-            .accessible_activation()
+            .accessible_activation();
+        let artwork = theme
+            .button_with(
+                ARTWORK_FIXTURE,
+                "圓角影像",
+                ButtonKind::Outlined,
+                false,
+                app(CardEvent::ShowArtwork),
+            )
+            .restore_focus_on_removal(ARTWORK_BACK)
+            .accessible_activation();
+        View::new(
+            Node::new(Role::Group, "卡片展示")
+                .id("card-demo-entry-actions")
+                .styled(Style::row().wrap(true).gap(8.).align(Align::Center)),
+        )
+        .children([cards, artwork])
     }
 
     fn options<'a>(&self, id: &'a str, name: &'a str) -> MaterialCardOptions<'a> {
@@ -184,6 +287,9 @@ impl CardDemo {
     }
 
     pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+        if self.artwork_open {
+            return self.artwork_view(theme, dark);
+        }
         let primary = self.primary(theme);
         let secondary = self.secondary(theme);
         let mut cards = if self.position == 0 {
@@ -222,6 +328,195 @@ impl CardDemo {
             ),
         )
         .children([self.settings(theme, dark), scroll])
+    }
+
+    fn artwork_view(&self, theme: &Theme, dark: bool) -> View<Message> {
+        let back = theme
+            .tonal_button(ARTWORK_BACK, "返回卡片", app(CardEvent::ArtworkBack))
+            .restore_focus_on_removal(ARTWORK_FIXTURE)
+            .accessible_activation();
+        let theme_control = chip(theme, ARTWORK_THEME, "深色", dark, Message::Theme);
+        let direction_control = chip(
+            theme,
+            ARTWORK_DIRECTION,
+            "右起",
+            self.rtl,
+            app(CardEvent::Direction),
+        );
+        let text_control = chip(
+            theme,
+            ARTWORK_LARGE_TEXT,
+            "大字",
+            self.large_text,
+            app(CardEvent::TextScale),
+        );
+        let header = View::new(
+            Node::new(Role::Group, "圓角卡片影像設定")
+                .id("card-artwork-fixture-controls")
+                .styled(
+                    Style::row()
+                        .wrap(true)
+                        .gap(8.)
+                        .padding(8.)
+                        .align(Align::Center),
+                ),
+        )
+        .children([back, theme_control, direction_control, text_control]);
+
+        let card_style = Style::row()
+            .width(Length::Percent(1.))
+            .wrap(true)
+            .gap(12.)
+            .justify(Align::Center)
+            .align(Align::Start)
+            .padding(12.);
+        let mut card_node = Node::new(Role::Group, "圓角卡片影像範例")
+            .id("card-artwork-fixture-cards")
+            .styled(card_style);
+        if self.rtl {
+            card_node = card_node.reverse_row();
+        }
+        let cards = View::new(card_node).children([
+            artwork_slot(self.filled_artwork_card(theme)),
+            artwork_slot(self.elevated_artwork_card(theme)),
+            artwork_slot(self.outlined_artwork_card(theme)),
+        ]);
+        let scroll = View::new(
+            Node::new(Role::Group, "卡片影像範例捲動區")
+                .id(ARTWORK_SCROLL)
+                .styled(
+                    Style::column()
+                        .height(Length::Px(0.))
+                        .grow(1.)
+                        .align(Align::Center)
+                        .clip(true),
+                ),
+        )
+        .accessibility_scroll_pages()
+        .children([cards]);
+
+        View::new(
+            Node::new(Role::Window, "圓角卡片影像")
+                .id("card-artwork-demo-page")
+                .styled(
+                    Style::column()
+                        .width(Length::Percent(1.))
+                        .height(Length::Percent(1.))
+                        .background(theme.colors.surface),
+                ),
+        )
+        .children([header, scroll])
+    }
+
+    fn artwork_options<'a>(
+        &self,
+        id: &'a str,
+        name: &'a str,
+        kind: CardKind,
+    ) -> MaterialCardOptions<'a> {
+        MaterialCardOptions {
+            id,
+            name,
+            kind,
+            disabled: false,
+            direction: if self.rtl {
+                LayoutDirection::RightToLeft
+            } else {
+                LayoutDirection::LeftToRight
+            },
+            interaction: CardInteraction::Rest,
+            restore_focus_to: Some(ARTWORK_BACK),
+        }
+    }
+
+    fn filled_artwork_card(&self, theme: &Theme) -> View<Message> {
+        theme.material_card(
+            self.artwork_options(FILLED_ARTWORK, "色彩測試，包含查看操作", CardKind::Filled),
+            CardContent {
+                title: None,
+                subtitle: None,
+                supporting: None,
+                media: None,
+                body: Some(overflow_artwork_body(
+                    FILLED_ARTWORK,
+                    "色彩測試",
+                    "卡片本身不會啟動。",
+                    CardArtworkAsset::Probe,
+                    theme,
+                    Some(
+                        theme
+                            .tonal_button(
+                                "card-artwork-filled-independent-action",
+                                if self.filled_artwork_actions == 0 {
+                                    "查看色彩"
+                                } else {
+                                    "已查看"
+                                },
+                                app(CardEvent::FilledArtworkAction),
+                            )
+                            .accessible_activation(),
+                    ),
+                )),
+            },
+            [],
+        )
+    }
+
+    fn elevated_artwork_card(&self, theme: &Theme) -> View<Message> {
+        theme.material_action_card(
+            self.artwork_options(
+                ELEVATED_ARTWORK,
+                "紐西蘭上空，開啟地球影像",
+                CardKind::Elevated,
+            ),
+            CardContent {
+                title: None,
+                subtitle: None,
+                supporting: None,
+                media: None,
+                body: Some(overflow_artwork_body(
+                    ELEVATED_ARTWORK,
+                    "紐西蘭上空",
+                    if self.elevated_artwork_actions == 0 {
+                        "紐西蘭上空 · NASA"
+                    } else {
+                        "已開啟紐西蘭影像"
+                    },
+                    CardArtworkAsset::Poster,
+                    theme,
+                    None,
+                )),
+            },
+            CardAction::Press(app(CardEvent::ElevatedArtworkAction)),
+        )
+    }
+
+    fn outlined_artwork_card(&self, theme: &Theme) -> View<Message> {
+        theme.material_action_card(
+            self.artwork_options(OUTLINED_ARTWORK, "藍色彈珠，選取卡片", CardKind::Outlined),
+            CardContent {
+                title: None,
+                subtitle: None,
+                supporting: None,
+                media: None,
+                body: Some(overflow_artwork_body(
+                    OUTLINED_ARTWORK,
+                    "藍色彈珠",
+                    if self.outlined_artwork_selected {
+                        "已選取 · 藍色彈珠"
+                    } else {
+                        "藍色彈珠 · NASA"
+                    },
+                    CardArtworkAsset::Earth,
+                    theme,
+                    None,
+                )),
+            },
+            CardAction::Toggle {
+                checked: self.outlined_artwork_selected,
+                on_toggle: app(CardEvent::OutlinedArtworkToggle),
+            },
+        )
     }
 
     fn settings(&self, theme: &Theme, dark: bool) -> View<Message> {
@@ -399,6 +694,30 @@ impl CardDemo {
             .map(|(_, slug, _)| *slug);
         serde_json::json!({
             "open": self.open,
+            "artwork_open": self.artwork_open,
+            "artwork_fixture": {
+                "toggle_id": ARTWORK_FIXTURE,
+                "scroll_id": ARTWORK_SCROLL,
+                "rtl": self.rtl,
+                "text_scale": self.text_scale(),
+                "outlined_selected": self.outlined_artwork_selected,
+                "cards": [
+                    {"id": FILLED_ARTWORK, "media_id": "card-artwork-filled-media",
+                     "action_id": "card-artwork-filled-independent-action", "asset": "probe"},
+                    {"id": ELEVATED_ARTWORK, "media_id": "card-artwork-elevated-media",
+                     "action_id": ELEVATED_ARTWORK, "asset": "ISS042-E-170757"},
+                    {"id": OUTLINED_ARTWORK, "media_id": "card-artwork-outlined-media",
+                     "action_id": OUTLINED_ARTWORK, "asset": "AS17-148-22727"}
+                ],
+                "sample_regions": {
+                    "central_artwork": "media bounds center",
+                    "rounded_corner": "card top-right interior at (x + width - 1dp, y + 1dp)",
+                    "outside_card": "card right + 4dp at media top + 1dp",
+                    "unclipped_probe": "opaque yellow source region at the media center"
+                },
+                "filled_actions": self.filled_artwork_actions,
+                "elevated_actions": self.elevated_artwork_actions
+            },
             "variant": variant,
             "rtl": self.rtl,
             "text_scale": self.text_scale(),
@@ -413,6 +732,72 @@ impl CardDemo {
             "disabled": self.disabled,
         })
     }
+}
+
+fn artwork_slot(card: View<Message>) -> View<Message> {
+    View::new(Node::new(Role::Group, "").styled(Style::column().width(Length::Px(288.))))
+        .children([card])
+}
+
+fn overflow_artwork_body(
+    card_id: &str,
+    title: &str,
+    description: &str,
+    asset: CardArtworkAsset,
+    theme: &Theme,
+    action: Option<View<Message>>,
+) -> View<Message> {
+    let media = View::new(
+        Node::new(Role::Group, "")
+            .id(format!("{card_id}-media"))
+            .styled(
+                // Cancel the card's 16 dp content inset and extend past its
+                // 288 dp slot so the raster crosses the outer contour.
+                Style::column()
+                    .width(Length::Percent(1.15))
+                    .height(Length::Px(118.))
+                    .absolute(Insets {
+                        left: Length::Px(-16.),
+                        top: Length::Px(-16.),
+                        ..Insets::default()
+                    }),
+            )
+            .raster_image(asset.image().clone()),
+    )
+    .without_interaction(None);
+    let image_space =
+        View::new(Node::new(Role::Group, "").styled(Style::column().height(Length::Px(118.))));
+    let title = View::new(
+        Node::new(Role::Heading, title)
+            .id(format!("{card_id}-title"))
+            .text(title)
+            .styled(
+                Style::column()
+                    .width(Length::Percent(1.))
+                    .with_text_style(typography::TITLE_MEDIUM)
+                    .foreground(theme.colors.on_surface),
+            ),
+    );
+    let description = View::new(
+        Node::new(Role::Text, description)
+            .id(format!("{card_id}-description"))
+            .text(description)
+            .styled(
+                Style::column()
+                    .width(Length::Percent(1.))
+                    .foreground(theme.colors.on_surface_variant),
+            ),
+    );
+    View::new(
+        Node::new(Role::Group, "")
+            .id(format!("{card_id}-artwork-body"))
+            .styled(Style::column().width(Length::Percent(1.)).gap(8.)),
+    )
+    .children(
+        [media, image_space, title, description]
+            .into_iter()
+            .chain(action),
+    )
 }
 
 fn landscape(theme: &Theme, rtl: bool) -> View<Message> {

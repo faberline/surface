@@ -132,13 +132,16 @@ impl Theme {
             .styled(style)
             .disabled(options.disabled)
             .focus_color(Color::TRANSPARENT)
-            .box_shadows(self.elevation(card_elevation(options.kind, state)));
+            .box_shadows(self.elevation(card_elevation(options.kind, state)))
+            .clip_rounded_descendant_paint(shape::MEDIUM.top_left, Some(&format!("{id}-state")));
         if actionable && !options.disabled && state == CardInteraction::Rest {
-            node = node.interaction_box_shadows(
-                Some(self.elevation(card_elevation(options.kind, CardInteraction::Hovered))),
-                None,
-                None,
-            );
+            node = node
+                .press_ripple_to(format!("{id}-state"))
+                .interaction_box_shadows(
+                    Some(self.elevation(card_elevation(options.kind, CardInteraction::Hovered))),
+                    None,
+                    None,
+                );
         }
         if let Some(value) = selected {
             node = node.checked(value);
