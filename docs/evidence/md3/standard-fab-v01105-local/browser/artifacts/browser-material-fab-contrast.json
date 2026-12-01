@@ -1,0 +1,1213 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "wide": {
+    "screenshot": "material-fab-contrast-wide.png",
+    "bounds": [
+      1028.0,
+      808.0,
+      56.0,
+      56.0
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      1100.0,
+      880.0
+    ],
+    "viewport": [
+      1100,
+      924
+    ],
+    "device_scale": 2,
+    "scheme": "light",
+    "normal_media": {
+      "forced": false,
+      "more": false,
+      "light": true,
+      "dark": false
+    },
+    "increased_media": {
+      "forced": false,
+      "more": true,
+      "light": true,
+      "dark": false
+    },
+    "forced_media": {
+      "forced": true,
+      "more": false,
+      "light": true,
+      "dark": false
+    },
+    "normal": {
+      "mode": "normal",
+      "system_colors": null,
+      "theme": {
+        "error": [
+          186,
+          26,
+          26,
+          255
+        ],
+        "focus": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "is_dark": false,
+        "on_primary": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_tonal": [
+          30,
+          25,
+          43,
+          255
+        ],
+        "outline": [
+          122,
+          117,
+          127,
+          255
+        ],
+        "primary": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          242,
+          236,
+          244,
+          255
+        ],
+        "surface_container_lowest": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "tonal": [
+          232,
+          222,
+          248,
+          255
+        ]
+      }
+    },
+    "increased": {
+      "mode": "increased",
+      "system_colors": null,
+      "theme": {
+        "error": [
+          96,
+          0,
+          4,
+          255
+        ],
+        "focus": [
+          47,
+          41,
+          60,
+          255
+        ],
+        "is_dark": false,
+        "on_primary": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_surface": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "on_tonal": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "outline": [
+          46,
+          43,
+          51,
+          255
+        ],
+        "primary": [
+          49,
+          34,
+          89,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          230,
+          224,
+          233,
+          255
+        ],
+        "surface_container_lowest": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "tonal": [
+          76,
+          70,
+          91,
+          255
+        ]
+      }
+    },
+    "forced": {
+      "mode": "forced",
+      "system_colors": {
+        "button": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "canvas": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "disabled_text": [
+          96,
+          0,
+          0,
+          255
+        ],
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            5,
+            0,
+            73,
+            204
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "selected_item": {
+          "background": [
+            179,
+            215,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "theme": {
+        "error": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "focus": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "is_dark": false,
+        "on_primary": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_surface": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "on_tonal": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "outline": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "primary": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "surface_container": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "surface_container_lowest": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "tonal": [
+          255,
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "increased_action_before": 0,
+    "increased_action_after": 1,
+    "forced_action_before": 1,
+    "forced_action_after": 2,
+    "baseline_action_before": 0,
+    "baseline_action_after": 0,
+    "button_face": [
+      255,
+      255,
+      255
+    ],
+    "button_text": [
+      0,
+      0,
+      0
+    ],
+    "ring": [
+      0,
+      0,
+      0
+    ],
+    "css": {
+      "scheme": "light dark",
+      "pairs": {
+        "canvas": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "button": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            5,
+            0,
+            73,
+            204
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "canvas": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "button": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "highlight": {
+          "background": "rgba(5, 0, 73, 0.8)",
+          "foreground": "rgb(255, 255, 255)"
+        }
+      },
+      "field": {
+        "background": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "foreground": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(255, 255, 255)",
+        "foreground": "rgb(0, 0, 0)"
+      },
+      "selected_item": {
+        "background": [
+          179,
+          215,
+          255,
+          255
+        ],
+        "foreground": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(179, 215, 255)",
+        "foreground": "rgb(0, 0, 0)"
+      },
+      "disabled_text": {
+        "css": "rgb(96, 0, 0)",
+        "rgba": [
+          96,
+          0,
+          0,
+          255
+        ]
+      }
+    },
+    "normal_pixels": [
+      [
+        32,
+        16,
+        71
+      ],
+      [
+        213,
+        200,
+        236
+      ],
+      [
+        98,
+        91,
+        113
+      ]
+    ],
+    "increased_pixels": [
+      [
+        255,
+        255,
+        255
+      ],
+      [
+        97,
+        83,
+        134
+      ],
+      [
+        47,
+        41,
+        60
+      ]
+    ],
+    "disabled_ax": {
+      "nodeId": "121",
+      "ignored": false,
+      "role": {
+        "type": "role",
+        "value": "button"
+      },
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 9
+      },
+      "name": {
+        "type": "computedString",
+        "value": "Add disabled baseline",
+        "sources": [
+          {
+            "type": "relatedElement",
+            "attribute": "aria-labelledby"
+          },
+          {
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "Add disabled baseline"
+            },
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "Add disabled baseline"
+            }
+          },
+          {
+            "type": "contents",
+            "value": {
+              "type": "computedString",
+              "value": "+"
+            },
+            "superseded": true
+          },
+          {
+            "type": "attribute",
+            "attribute": "title",
+            "superseded": true
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "disabled",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "parentId": "116",
+      "childIds": [
+        "122"
+      ],
+      "backendDOMNodeId": 121
+    },
+    "legacy_bounds_before": [
+      916.0,
+      800.0,
+      56.0,
+      56.0
+    ],
+    "legacy_bounds": [
+      916.0,
+      800.0,
+      56.0,
+      56.0
+    ],
+    "disabled_bounds": [
+      1004.0,
+      800.0,
+      56.0,
+      56.0
+    ],
+    "legacy_ring": [
+      0,
+      0,
+      0
+    ],
+    "edge_sample": {
+      "point": [
+        944.0,
+        801.0
+      ],
+      "rgb": [
+        0,
+        0,
+        0
+      ]
+    },
+    "gray_sample": {
+      "rgb": [
+        96,
+        0,
+        0
+      ],
+      "count": 126,
+      "bounds": [
+        1004.0,
+        800.0,
+        56.0,
+        56.0
+      ]
+    }
+  },
+  "compact": {
+    "screenshot": "material-fab-contrast-compact.png",
+    "bounds": [
+      16.0,
+      808.0,
+      56.0,
+      56.0
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      880.0
+    ],
+    "viewport": [
+      320,
+      924
+    ],
+    "device_scale": 2,
+    "scheme": "dark",
+    "normal_media": {
+      "forced": false,
+      "more": false,
+      "light": false,
+      "dark": true
+    },
+    "increased_media": {
+      "forced": false,
+      "more": true,
+      "light": false,
+      "dark": true
+    },
+    "forced_media": {
+      "forced": true,
+      "more": false,
+      "light": false,
+      "dark": true
+    },
+    "normal": {
+      "mode": "normal",
+      "system_colors": null,
+      "theme": {
+        "error": [
+          255,
+          180,
+          171,
+          255
+        ],
+        "focus": [
+          203,
+          194,
+          219,
+          255
+        ],
+        "is_dark": true,
+        "on_primary": [
+          54,
+          39,
+          93,
+          255
+        ],
+        "on_surface": [
+          230,
+          224,
+          233,
+          255
+        ],
+        "on_tonal": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "outline": [
+          148,
+          143,
+          153,
+          255
+        ],
+        "primary": [
+          207,
+          189,
+          254,
+          255
+        ],
+        "surface": [
+          20,
+          18,
+          24,
+          255
+        ],
+        "surface_container": [
+          33,
+          31,
+          36,
+          255
+        ],
+        "surface_container_lowest": [
+          15,
+          13,
+          19,
+          255
+        ],
+        "tonal": [
+          74,
+          68,
+          88,
+          255
+        ]
+      }
+    },
+    "increased": {
+      "mode": "increased",
+      "system_colors": null,
+      "theme": {
+        "error": [
+          255,
+          236,
+          233,
+          255
+        ],
+        "focus": [
+          245,
+          237,
+          255,
+          255
+        ],
+        "is_dark": true,
+        "on_primary": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "on_surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_tonal": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "outline": [
+          244,
+          238,
+          249,
+          255
+        ],
+        "primary": [
+          245,
+          237,
+          255,
+          255
+        ],
+        "surface": [
+          20,
+          18,
+          24,
+          255
+        ],
+        "surface_container": [
+          50,
+          47,
+          53,
+          255
+        ],
+        "surface_container_lowest": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "tonal": [
+          200,
+          191,
+          216,
+          255
+        ]
+      }
+    },
+    "forced": {
+      "mode": "forced",
+      "system_colors": {
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "disabled_text": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "field": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            26,
+            235,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item": {
+          "background": [
+            153,
+            200,
+            255,
+            255
+          ],
+          "foreground": [
+            59,
+            59,
+            59,
+            255
+          ]
+        }
+      },
+      "theme": {
+        "error": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "focus": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "is_dark": true,
+        "on_primary": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "on_surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_tonal": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "outline": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "primary": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "surface": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "surface_container": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "surface_container_lowest": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "tonal": [
+          0,
+          0,
+          0,
+          255
+        ]
+      }
+    },
+    "increased_action_before": 2,
+    "increased_action_after": 3,
+    "forced_action_before": 3,
+    "forced_action_after": 4,
+    "baseline_action_before": 0,
+    "baseline_action_after": 0,
+    "button_face": [
+      0,
+      0,
+      0
+    ],
+    "button_text": [
+      255,
+      255,
+      255
+    ],
+    "ring": [
+      255,
+      255,
+      255
+    ],
+    "css": {
+      "scheme": "light dark",
+      "pairs": {
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            26,
+            235,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "canvas": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "button": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "highlight": {
+          "background": "rgba(26, 235, 255, 0.8)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "field": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(153, 200, 255)",
+        "foreground": "rgb(59, 59, 59)"
+      },
+      "disabled_text": {
+        "css": "rgb(63, 242, 63)",
+        "rgba": [
+          63,
+          242,
+          63,
+          255
+        ]
+      }
+    },
+    "normal_pixels": [
+      [
+        233,
+        221,
+        255
+      ],
+      [
+        93,
+        77,
+        131
+      ],
+      [
+        203,
+        194,
+        219
+      ]
+    ],
+    "increased_pixels": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        182,
+        166,
+        225
+      ],
+      [
+        245,
+        237,
+        255
+      ]
+    ],
+    "disabled_ax": {
+      "nodeId": "1393",
+      "ignored": false,
+      "role": {
+        "type": "role",
+        "value": "button"
+      },
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 9
+      },
+      "name": {
+        "type": "computedString",
+        "value": "Add disabled baseline",
+        "sources": [
+          {
+            "type": "relatedElement",
+            "attribute": "aria-labelledby"
+          },
+          {
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "Add disabled baseline"
+            },
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "Add disabled baseline"
+            }
+          },
+          {
+            "type": "contents",
+            "value": {
+              "type": "computedString",
+              "value": "+"
+            },
+            "superseded": true
+          },
+          {
+            "type": "attribute",
+            "attribute": "title",
+            "superseded": true
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "disabled",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "parentId": "1388",
+      "childIds": [
+        "1394"
+      ],
+      "backendDOMNodeId": 1393
+    },
+    "legacy_bounds_before": [
+      40.0,
+      800.0,
+      56.0,
+      56.0
+    ],
+    "legacy_bounds": [
+      40.0,
+      800.0,
+      56.0,
+      56.0
+    ],
+    "disabled_bounds": [
+      128.0,
+      800.0,
+      56.0,
+      56.0
+    ],
+    "legacy_ring": [
+      255,
+      255,
+      255
+    ],
+    "edge_sample": {
+      "point": [
+        68.0,
+        801.0
+      ],
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    "gray_sample": {
+      "rgb": [
+        63,
+        242,
+        63
+      ],
+      "count": 522,
+      "bounds": [
+        128.0,
+        800.0,
+        56.0,
+        56.0
+      ]
+    }
+  }
+}

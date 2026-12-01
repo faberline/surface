@@ -1,0 +1,14 @@
+{
+  "source": "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/standard-fab-v01105-actual",
+  "commit": "58674e51c10edb8e840b83663b01519c76e442d5",
+  "tree": "b356070b4f0218c41ff9cba707e27a8d00021d63",
+  "parent": "a5ea9d615122a9a257bb2f0ca4c9b081f373fa2f",
+  "source_manifest_sha256": "d9856a4d0ff847d20ceca623bb23338e8e66048388dad991c023ea8887d04ae6",
+  "source_files": 793,
+  "fixture_main_sha256": "0782169da545c45c18d640e0270e4b4e06800888e43c4708c8309d0067196b40",
+  "cargo_toml_sha256": "03ad02e7d89bcc842c2f86158e211e9531e06cea6ba91c3fb3a7cf41f8378c6c",
+  "cargo_lock_sha256": "57d6c5ed1334247efd3576522dba08aa4ba4135326f71a01215bb3a3606df21f",
+  "seed_lock_sha256": "5cb45d006ac4990e1bd25ff67fc6d66080eb933f529633673373d03a55bfb5f1",
+  "normalized_dependencies_match_workspace": true,
+  "fixture_dependency_count": 190
+}
