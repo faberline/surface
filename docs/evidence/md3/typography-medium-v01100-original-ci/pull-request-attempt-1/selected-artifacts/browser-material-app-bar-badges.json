@@ -1,0 +1,151 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "steps": [
+    "M415",
+    "M416"
+  ],
+  "wide": {
+    "files": [
+      "material-app-bar-badges-light-pending.png",
+      "material-app-bar-badges-light-dot.png",
+      "material-app-bar-badges-light-cleared.png"
+    ],
+    "bar": [
+      0.0,
+      44.0,
+      960.0,
+      64.0
+    ],
+    "count_area": [
+      892.0,
+      58.0,
+      34.0,
+      24.0
+    ],
+    "count_text": [
+      896.0,
+      62.0,
+      26.0,
+      16.0
+    ],
+    "count": [
+      892.0,
+      62.0,
+      34.0,
+      16.0
+    ],
+    "dot": [
+      842.5,
+      64.5,
+      5.0,
+      5.0
+    ],
+    "icon": [
+      872.0,
+      64.0,
+      24.0,
+      24.0
+    ],
+    "fill": [
+      186,
+      26,
+      26
+    ],
+    "ink": [
+      255,
+      255,
+      255
+    ],
+    "icon_color": [
+      73,
+      69,
+      78
+    ],
+    "count_fill_pixels": 1485,
+    "count_ink_pixels": 135,
+    "before_icon_pixels": 559,
+    "after_icon_pixels": 602,
+    "inbox_name": "收件匣，1,234 封未讀訊息",
+    "cleared_name": "收件匣",
+    "rtl": false,
+    "viewport": [
+      960,
+      844
+    ],
+    "dpr": 2
+  },
+  "compact": {
+    "files": [
+      "material-app-bar-badges-dark-rtl-200-pending.png",
+      "material-app-bar-badges-dark-rtl-200-dot.png",
+      "material-app-bar-badges-dark-rtl-200-cleared.png"
+    ],
+    "bar": [
+      0.0,
+      44.0,
+      320.0,
+      64.0
+    ],
+    "count_area": [
+      9.0,
+      42.0,
+      59.0,
+      40.0
+    ],
+    "count_text": [
+      13.0,
+      46.0,
+      51.0,
+      32.0
+    ],
+    "count": [
+      9.0,
+      46.0,
+      59.0,
+      32.0
+    ],
+    "dot": [
+      112.5,
+      64.5,
+      5.0,
+      5.0
+    ],
+    "icon": [
+      64.0,
+      64.0,
+      24.0,
+      24.0
+    ],
+    "fill": [
+      255,
+      180,
+      171
+    ],
+    "ink": [
+      105,
+      0,
+      5
+    ],
+    "icon_color": [
+      202,
+      196,
+      207
+    ],
+    "count_fill_pixels": 5114,
+    "count_ink_pixels": 875,
+    "before_icon_pixels": 601,
+    "after_icon_pixels": 602,
+    "inbox_name": "收件匣，1,234 封未讀訊息",
+    "cleared_name": "收件匣",
+    "rtl": true,
+    "viewport": [
+      320,
+      1004
+    ],
+    "dpr": 2
+  },
+  "errors": [
+    [],
+    []
+  ]
+}

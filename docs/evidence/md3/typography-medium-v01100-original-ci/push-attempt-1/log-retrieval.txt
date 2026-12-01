@@ -1,0 +1,5 @@
+Original push run 46540364171 attempt 1; Browser job 142277134831.
+Before completion, the job logs API returned HTTP 404 BlobNotFound. The gh run view --log command reported that the job was still in progress.
+After terminal failure, the job logs API again returned HTTP 404. The run logs command could not retrieve a completed log before attempt 2 began and reported that the run was in progress.
+The artifact listing captured at terminal failure was empty. The check-run annotation states that the hosted runner lost communication with the server.
+No Material step or assertion can be established from the unavailable log.
