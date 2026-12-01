@@ -319,27 +319,52 @@ fn gpu_offscreen_rounded_scope_preserves_all_paint_lanes() {
         let mut renderer = Renderer::new(&adapter, wgpu::TextureFormat::Rgba8Unorm)
             .await
             .unwrap();
-        let parts = fixture(&mut renderer);
+        let mut parts = fixture(&mut renderer);
+        parts[1].push(quad(Rect::new(2., 2., 6., 6.), SECOND));
         let direct = ExtendedDisplayList::new(VIEWPORT, parts.iter().flatten().cloned().collect());
-        let mut ops = parts[0].clone();
-        ops.push(ExtendedPaintOp::BeginRoundedClip {
-            rect: VIEWPORT,
-            clip: VIEWPORT,
-            radius: 0.,
-        });
-        ops.extend(parts[1].clone());
-        ops.push(ExtendedPaintOp::EndRoundedClip);
-        ops.extend(parts[2..].iter().flatten().cloned());
-        let rounded = ExtendedDisplayList::new(VIEWPORT, ops);
-        let a = renderer
+        let baseline = renderer
             .capture_extended(&direct, WIDTH, HEIGHT, 1.)
             .unwrap();
-        let b = renderer
-            .capture_extended(&rounded, WIDTH, HEIGHT, 1.)
-            .unwrap();
-        assert_eq!(
-            a.rgba, b.rgba,
-            "shape, raster, path, and text must preserve paint order"
-        );
+        assert_eq!(pixel(&baseline, 3, 3), [SECOND.0, SECOND.1, SECOND.2, 255]);
+
+        for radius in [0, 24] {
+            let mut ops = parts[0].clone();
+            ops.push(ExtendedPaintOp::BeginRoundedClip {
+                rect: VIEWPORT,
+                clip: VIEWPORT,
+                radius: radius as f32,
+            });
+            ops.extend(parts[1].clone());
+            ops.push(ExtendedPaintOp::EndRoundedClip);
+            ops.extend(parts[2..].iter().flatten().cloned());
+            let rounded = ExtendedDisplayList::new(VIEWPORT, ops);
+            let capture = renderer
+                .capture_extended(&rounded, WIDTH, HEIGHT, 1.)
+                .unwrap();
+            if radius != 0 {
+                assert_eq!(pixel(&capture, 3, 3), [BASE.0, BASE.1, BASE.2, 255]);
+            }
+
+            for y in 0..HEIGHT {
+                for x in 0..WIDTH {
+                    if (radius..WIDTH - radius).contains(&x)
+                        || (radius..HEIGHT - radius).contains(&y)
+                    {
+                        let direct = pixel(&baseline, x, y);
+                        let clipped = pixel(&capture, x, y);
+                        // The 8-bit intermediate can round a translucent
+                        // color once before the final composition.
+                        assert!(
+                            direct[3] == clipped[3]
+                                && direct[..3]
+                                    .iter()
+                                    .zip(&clipped[..3])
+                                    .all(|(a, b)| a.abs_diff(*b) <= 1),
+                            "radius {radius} changed paint order at ({x}, {y}): {direct:?} vs {clipped:?}"
+                        );
+                    }
+                }
+            }
+        }
     });
 }
