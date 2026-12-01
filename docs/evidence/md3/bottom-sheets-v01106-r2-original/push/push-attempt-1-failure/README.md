@@ -1,0 +1,1 @@
+Original push run 46745148096, attempt 1. Head 860f5229d47fdbb6672e3087a0e179dfef49f1d1, PR 296, base 1db887ccc747c57a1982aaf15f9886c44f71d144. Browser failure: Install wasm-opt; curl to Binaryen version 133 returned HTTP 500 before Chrome and surface-e2e. Artifact list is saved as received. This is historical failure evidence, not the rerun.

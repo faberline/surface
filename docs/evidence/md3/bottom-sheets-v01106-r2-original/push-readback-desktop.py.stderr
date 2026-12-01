@@ -1,0 +1,2 @@
+/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/bottom-sheet-audit/hosted-desktop-retry/browser-reader/readback-desktop.py:93: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pairs = list(zip(before.getdata(), after.getdata()))

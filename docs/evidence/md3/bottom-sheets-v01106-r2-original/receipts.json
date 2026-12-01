@@ -1,0 +1,253 @@
+{
+  "status": "PASS",
+  "mode": "candidate",
+  "pins": {
+    "base": "1db887ccc747c57a1982aaf15f9886c44f71d144",
+    "branch": "codex/bottom-sheets-v01106-r2",
+    "docs_chain": [
+      "f5a187cf5f283af1d162da0701e5b6525943537b",
+      "860f5229d47fdbb6672e3087a0e179dfef49f1d1"
+    ],
+    "issue_reference": "Refs #27",
+    "pr": 296,
+    "repo": "faberline/surface",
+    "source_file_count": 798,
+    "source_manifest_sha256": "437be311c1513cc3c833ad33957da83ebf7c80f84dc1b67ac83839239b32a96e",
+    "submitted_head": "860f5229d47fdbb6672e3087a0e179dfef49f1d1",
+    "submitted_tree": "32dcb352175aa23ec39bfe98b0ee45821984113b",
+    "tested_head": "1d9611914e5316f65ec0e66b19532b784dcaa38d",
+    "tested_source_manifest_sha256": "368094a523a3962bf0761fa332c48a6c366fd3ab17ff42781d43e2d167a82a00",
+    "tested_tree": "0bb17d43568a3974438fdee6d0e24624962ab17a",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "candidate_manifest_sha256": null,
+  "retry_original_attempt1": {
+    "status": "VERIFIED_UPSTREAM_INSTALL_FAILURE",
+    "run_id": 46745148096,
+    "attempt": 1,
+    "head": "860f5229d47fdbb6672e3087a0e179dfef49f1d1",
+    "failure_manifest_sha256": "6236d0fc00c897ba85b89d5f6843e995c10b15fd4c93d80faf368b9a27ebd7df",
+    "browser_job_id": 142992687204,
+    "build_job_id": 142992687802,
+    "failure_step": "Install wasm-opt",
+    "failure": "Binaryen version 133 release download returned HTTP 500",
+    "browser_tests_ran": false,
+    "artifact_count": 0
+  },
+  "receipts": [
+    {
+      "phase": "push",
+      "run_id": 46745148096,
+      "checkout": "860f5229d47fdbb6672e3087a0e179dfef49f1d1",
+      "artifact_sha256": "3ab0176fa80fe5e1239799b0f67dcff2b866bb66e70f1cbea9906b8c038bbf41",
+      "original_packet_sha256": "5ee9c27967ef3398a9f506dacc0b616e3549999c892fbeadc7d4b847fe34f0ad",
+      "browser": "Chrome/158.0.8127.107",
+      "readers": {
+        "readback.py": {
+          "status": "PASS",
+          "browser": "Chrome/158.0.8127.107",
+          "independent_pixels": {
+            "standard_probe_changed": 19840,
+            "modal_exit_probe_changed": 16714,
+            "reduced_probe_changed": 693083,
+            "nested_whole_image_changes": {
+              "wide_partial_to_expanded": 1053030,
+              "compact_partial_to_scrolled": 396166,
+              "compact_partial_to_cancelled": 0
+            },
+            "png_sha256": {
+              "material-bottom-sheet-standard-emphasized-before.png": "c77f9e1ca8cd84a43b1925fb0bbbc4e7d7b4378d5566a3f1dfdcfd0fdd095dfe",
+              "material-bottom-sheet-standard-emphasized-painted-300.png": "ffc1ccc885898e32f2641e86574cec67c7089af676fb66b640e1af21e86d4a24",
+              "material-bottom-sheet-standard-emphasized-expanded.png": "8574d5d1691a22c2b7f4cd0498ee88ffad2f386c1f29f7b722e8896d479e924e",
+              "material-bottom-sheet-modal-emphasized-exit-before.png": "9a792df1ac87e90bd344f7c4807b2b6b6c1c2ae2bc56c8c8ad2c77cf52281728",
+              "material-bottom-sheet-modal-emphasized-exit-mid.png": "aecb6e860cce9d43c4a98398e466b34c5e89f60847306e5653cb0b669de9fbc2",
+              "material-bottom-sheet-modal-emphasized-exit-closed.png": "458c0ff75ce12c07ed1c7154eda04abc92e319702d61fd84ef1f7e08428a2efc",
+              "material-bottom-sheet-modal-reduced-expanded.png": "9a792df1ac87e90bd344f7c4807b2b6b6c1c2ae2bc56c8c8ad2c77cf52281728",
+              "material-bottom-sheet-modal-reduced-closed.png": "458c0ff75ce12c07ed1c7154eda04abc92e319702d61fd84ef1f7e08428a2efc",
+              "material-bottom-sheet-nested-wide-light-partial.png": "4ca2d91e4cdbda2524ec5f98053aea0d4ea8a24b86c61e7b77ae8adb2299601c",
+              "material-bottom-sheet-nested-wide-light-expanded.png": "564c4f431328a64a6ab77cec27d89a9d2f9259c2564a6b0697b02028beaaf4b2",
+              "material-bottom-sheet-nested-compact-dark-rtl-partial.png": "a369d7420bad35b66373e66d8d8031890fb9c6253bc5b14b0c7b3970daeaac09",
+              "material-bottom-sheet-nested-compact-dark-rtl-content-scrolled.png": "a78d078e60e3f43b1d9ba0d3967897ca3e43955e4c61b98e1f46b73d46b5c78c",
+              "material-bottom-sheet-nested-compact-dark-rtl-cancelled.png": "a369d7420bad35b66373e66d8d8031890fb9c6253bc5b14b0c7b3970daeaac09"
+            }
+          },
+          "recorded_runtime_only": [
+            "motion geometry and timing",
+            "keyboard and focus restoration",
+            "touch event trust and scroll handoff",
+            "reduced-motion state"
+          ],
+          "limits": [
+            "canvas origin and device scale follow the checked-in Gallery HTML and test setup",
+            "nested whole-image differences do not isolate sheet behavior"
+          ]
+        },
+        "readback-desktop.py": {
+          "status": "PASS",
+          "steps": [
+            "M462",
+            "M463"
+          ],
+          "browser": "Chrome/158.0.8127.107",
+          "report_sha256": "70c4d4eca4d4fdc111265d0109eed0e6409c371ddbb30a055593e40ce5fc2caf",
+          "png_sha256": {
+            "material-bottom-sheet-desktop-standard-partial.png": "502efa387e429bde2a82ca1bf1a65f75097fd7f868a23606bfa946c53311b84d",
+            "material-bottom-sheet-desktop-standard-expanded.png": "fa807ac6920fe81bc8feddeb30708eb5d28101824d94b53ada3f97849b6af171",
+            "material-bottom-sheet-desktop-modal-expanded.png": "35cb3610e817352d6cd099fc221e5ffcc8cac62f2b86b3c119f9a5038d1a2ab2",
+            "material-bottom-sheet-desktop-modal-gap-before.png": "3696f717ccf88eb345a11abd062f66ca0bcc057978c269b43a1e06c3d641d264",
+            "material-bottom-sheet-desktop-modal-gap-scrim.png": "35cb3610e817352d6cd099fc221e5ffcc8cac62f2b86b3c119f9a5038d1a2ab2",
+            "material-bottom-sheet-desktop-modal-gap-closed.png": "d109e6d6ee41154f54d68587c9ed1650378fe56c39f35df95deb3383a644f038"
+          },
+          "page_png_dimensions": [
+            2560,
+            2048
+          ],
+          "bottom_gap_probe_canvas_dp": [
+            635,
+            968,
+            10,
+            8
+          ],
+          "bottom_gap_crop_pixels": [
+            12,
+            8
+          ],
+          "independent_pixel_checks": {
+            "open_vs_closed_baseline": {
+              "pixels": 96,
+              "darkened_pixels": 96,
+              "brightened_pixels": 0,
+              "all_channels_darkened": true
+            },
+            "open_vs_dismissed_capture": {
+              "pixels": 96,
+              "darkened_pixels": 96,
+              "brightened_pixels": 0,
+              "all_channels_darkened": true
+            }
+          },
+          "recorded_runtime_fields": [
+            "keyboard and outside click actions",
+            "focus restoration",
+            "viewport geometry and resize persistence",
+            "blocked underlying action",
+            "browser errors"
+          ],
+          "limits": [
+            "This reader checks saved report fields and PNG pixels only.",
+            "It does not repeat Browser input or prove that recorded actions occurred.",
+            "The canvas origin and device scale follow the checked-in test capture helper."
+          ]
+        }
+      },
+      "attempt": 2
+    },
+    {
+      "phase": "pull_request",
+      "run_id": 46745161965,
+      "checkout": "83df4fd8e53e8101119033024faa6be7a57de80d",
+      "artifact_sha256": "c483dd8080c5b599cee854c0040761770feb662dec1a5494df30e6e1789d5417",
+      "original_packet_sha256": "3ff99d73996a5c9dfd7d8414f5af9c335e1be0a81328926c5ba240a0e261e6e5",
+      "browser": "Chrome/158.0.8127.107",
+      "readers": {
+        "readback.py": {
+          "status": "PASS",
+          "browser": "Chrome/158.0.8127.107",
+          "independent_pixels": {
+            "standard_probe_changed": 19840,
+            "modal_exit_probe_changed": 16714,
+            "reduced_probe_changed": 693083,
+            "nested_whole_image_changes": {
+              "wide_partial_to_expanded": 1053030,
+              "compact_partial_to_scrolled": 396166,
+              "compact_partial_to_cancelled": 0
+            },
+            "png_sha256": {
+              "material-bottom-sheet-standard-emphasized-before.png": "c77f9e1ca8cd84a43b1925fb0bbbc4e7d7b4378d5566a3f1dfdcfd0fdd095dfe",
+              "material-bottom-sheet-standard-emphasized-painted-300.png": "ffc1ccc885898e32f2641e86574cec67c7089af676fb66b640e1af21e86d4a24",
+              "material-bottom-sheet-standard-emphasized-expanded.png": "8574d5d1691a22c2b7f4cd0498ee88ffad2f386c1f29f7b722e8896d479e924e",
+              "material-bottom-sheet-modal-emphasized-exit-before.png": "9a792df1ac87e90bd344f7c4807b2b6b6c1c2ae2bc56c8c8ad2c77cf52281728",
+              "material-bottom-sheet-modal-emphasized-exit-mid.png": "aecb6e860cce9d43c4a98398e466b34c5e89f60847306e5653cb0b669de9fbc2",
+              "material-bottom-sheet-modal-emphasized-exit-closed.png": "458c0ff75ce12c07ed1c7154eda04abc92e319702d61fd84ef1f7e08428a2efc",
+              "material-bottom-sheet-modal-reduced-expanded.png": "9a792df1ac87e90bd344f7c4807b2b6b6c1c2ae2bc56c8c8ad2c77cf52281728",
+              "material-bottom-sheet-modal-reduced-closed.png": "458c0ff75ce12c07ed1c7154eda04abc92e319702d61fd84ef1f7e08428a2efc",
+              "material-bottom-sheet-nested-wide-light-partial.png": "4ca2d91e4cdbda2524ec5f98053aea0d4ea8a24b86c61e7b77ae8adb2299601c",
+              "material-bottom-sheet-nested-wide-light-expanded.png": "564c4f431328a64a6ab77cec27d89a9d2f9259c2564a6b0697b02028beaaf4b2",
+              "material-bottom-sheet-nested-compact-dark-rtl-partial.png": "a369d7420bad35b66373e66d8d8031890fb9c6253bc5b14b0c7b3970daeaac09",
+              "material-bottom-sheet-nested-compact-dark-rtl-content-scrolled.png": "a78d078e60e3f43b1d9ba0d3967897ca3e43955e4c61b98e1f46b73d46b5c78c",
+              "material-bottom-sheet-nested-compact-dark-rtl-cancelled.png": "a369d7420bad35b66373e66d8d8031890fb9c6253bc5b14b0c7b3970daeaac09"
+            }
+          },
+          "recorded_runtime_only": [
+            "motion geometry and timing",
+            "keyboard and focus restoration",
+            "touch event trust and scroll handoff",
+            "reduced-motion state"
+          ],
+          "limits": [
+            "canvas origin and device scale follow the checked-in Gallery HTML and test setup",
+            "nested whole-image differences do not isolate sheet behavior"
+          ]
+        },
+        "readback-desktop.py": {
+          "status": "PASS",
+          "steps": [
+            "M462",
+            "M463"
+          ],
+          "browser": "Chrome/158.0.8127.107",
+          "report_sha256": "70c4d4eca4d4fdc111265d0109eed0e6409c371ddbb30a055593e40ce5fc2caf",
+          "png_sha256": {
+            "material-bottom-sheet-desktop-standard-partial.png": "502efa387e429bde2a82ca1bf1a65f75097fd7f868a23606bfa946c53311b84d",
+            "material-bottom-sheet-desktop-standard-expanded.png": "fa807ac6920fe81bc8feddeb30708eb5d28101824d94b53ada3f97849b6af171",
+            "material-bottom-sheet-desktop-modal-expanded.png": "35cb3610e817352d6cd099fc221e5ffcc8cac62f2b86b3c119f9a5038d1a2ab2",
+            "material-bottom-sheet-desktop-modal-gap-before.png": "3696f717ccf88eb345a11abd062f66ca0bcc057978c269b43a1e06c3d641d264",
+            "material-bottom-sheet-desktop-modal-gap-scrim.png": "35cb3610e817352d6cd099fc221e5ffcc8cac62f2b86b3c119f9a5038d1a2ab2",
+            "material-bottom-sheet-desktop-modal-gap-closed.png": "d109e6d6ee41154f54d68587c9ed1650378fe56c39f35df95deb3383a644f038"
+          },
+          "page_png_dimensions": [
+            2560,
+            2048
+          ],
+          "bottom_gap_probe_canvas_dp": [
+            635,
+            968,
+            10,
+            8
+          ],
+          "bottom_gap_crop_pixels": [
+            12,
+            8
+          ],
+          "independent_pixel_checks": {
+            "open_vs_closed_baseline": {
+              "pixels": 96,
+              "darkened_pixels": 96,
+              "brightened_pixels": 0,
+              "all_channels_darkened": true
+            },
+            "open_vs_dismissed_capture": {
+              "pixels": 96,
+              "darkened_pixels": 96,
+              "brightened_pixels": 0,
+              "all_channels_darkened": true
+            }
+          },
+          "recorded_runtime_fields": [
+            "keyboard and outside click actions",
+            "focus restoration",
+            "viewport geometry and resize persistence",
+            "blocked underlying action",
+            "browser errors"
+          ],
+          "limits": [
+            "This reader checks saved report fields and PNG pixels only.",
+            "It does not repeat Browser input or prove that recorded actions occurred.",
+            "The canvas origin and device scale follow the checked-in test capture helper."
+          ]
+        }
+      },
+      "attempt": 1
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "browser": "Chrome/158.0.8127.107",
+  "independent_pixels": {
+    "standard_probe_changed": 19840,
+    "modal_exit_probe_changed": 16714,
+    "reduced_probe_changed": 693083,
+    "nested_whole_image_changes": {
+      "wide_partial_to_expanded": 1053030,
+      "compact_partial_to_scrolled": 396166,
+      "compact_partial_to_cancelled": 0
+    },
+    "png_sha256": {
+      "material-bottom-sheet-standard-emphasized-before.png": "c77f9e1ca8cd84a43b1925fb0bbbc4e7d7b4378d5566a3f1dfdcfd0fdd095dfe",
+      "material-bottom-sheet-standard-emphasized-painted-300.png": "ffc1ccc885898e32f2641e86574cec67c7089af676fb66b640e1af21e86d4a24",
+      "material-bottom-sheet-standard-emphasized-expanded.png": "8574d5d1691a22c2b7f4cd0498ee88ffad2f386c1f29f7b722e8896d479e924e",
+      "material-bottom-sheet-modal-emphasized-exit-before.png": "9a792df1ac87e90bd344f7c4807b2b6b6c1c2ae2bc56c8c8ad2c77cf52281728",
+      "material-bottom-sheet-modal-emphasized-exit-mid.png": "aecb6e860cce9d43c4a98398e466b34c5e89f60847306e5653cb0b669de9fbc2",
+      "material-bottom-sheet-modal-emphasized-exit-closed.png": "458c0ff75ce12c07ed1c7154eda04abc92e319702d61fd84ef1f7e08428a2efc",
+      "material-bottom-sheet-modal-reduced-expanded.png": "9a792df1ac87e90bd344f7c4807b2b6b6c1c2ae2bc56c8c8ad2c77cf52281728",
+      "material-bottom-sheet-modal-reduced-closed.png": "458c0ff75ce12c07ed1c7154eda04abc92e319702d61fd84ef1f7e08428a2efc",
+      "material-bottom-sheet-nested-wide-light-partial.png": "4ca2d91e4cdbda2524ec5f98053aea0d4ea8a24b86c61e7b77ae8adb2299601c",
+      "material-bottom-sheet-nested-wide-light-expanded.png": "564c4f431328a64a6ab77cec27d89a9d2f9259c2564a6b0697b02028beaaf4b2",
+      "material-bottom-sheet-nested-compact-dark-rtl-partial.png": "a369d7420bad35b66373e66d8d8031890fb9c6253bc5b14b0c7b3970daeaac09",
+      "material-bottom-sheet-nested-compact-dark-rtl-content-scrolled.png": "a78d078e60e3f43b1d9ba0d3967897ca3e43955e4c61b98e1f46b73d46b5c78c",
+      "material-bottom-sheet-nested-compact-dark-rtl-cancelled.png": "a369d7420bad35b66373e66d8d8031890fb9c6253bc5b14b0c7b3970daeaac09"
+    }
+  },
+  "recorded_runtime_only": [
+    "motion geometry and timing",
+    "keyboard and focus restoration",
+    "touch event trust and scroll handoff",
+    "reduced-motion state"
+  ],
+  "limits": [
+    "canvas origin and device scale follow the checked-in Gallery HTML and test setup",
+    "nested whole-image differences do not isolate sheet behavior"
+  ]
+}
