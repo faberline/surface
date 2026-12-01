@@ -2,11 +2,11 @@ use surface::{Align, Color, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, CarouselControlOptions, CarouselInput, CarouselItem,
-    CarouselKind, CarouselLayout, CarouselOptions, CarouselOrientation, CarouselState, ChipKind,
-    ChoiceState, Theme,
+    CarouselKind, CarouselLayout, CarouselOptions, CarouselOrientation, CarouselPaginationOptions,
+    CarouselState, ChipKind, ChoiceState, Theme,
 };
 
-use crate::Message;
+use crate::{list_media_demo::Asset, Message};
 
 pub(crate) const SECTION: usize = 1;
 const SHOW: &str = "carousel-demo-show";
@@ -14,8 +14,26 @@ const BACK: &str = "carousel-demo-back";
 const TRACK: &str = "carousel-track";
 const SHOW_ALL: &str = "carousel-show-all";
 const LIST_BACK: &str = "carousel-show-all-back";
-const TITLES: [&str; 6] = ["山野", "海灣", "森林", "沙丘", "湖畔", "夜空"];
-const ASPECT_RATIOS: [f32; 6] = [9. / 16., 16. / 9., 1., 4. / 3., 2. / 3., 3. / 2.];
+const PAGINATION: &str = "carousel-pagination";
+const TITLES: [&str; 12] = [
+    "山野", "海灣", "森林", "沙丘", "湖畔", "夜空", "草原", "瀑布", "雪峰", "峽谷", "島嶼", "稻田",
+];
+const ASPECT_RATIOS: [f32; 12] = [
+    9. / 16.,
+    16. / 9.,
+    1.,
+    4. / 3.,
+    2. / 3.,
+    3. / 2.,
+    1.,
+    4. / 3.,
+    2. / 3.,
+    1.,
+    3. / 2.,
+    16. / 9.,
+];
+const STANDARD_ITEM_COUNT: usize = 6;
+const PAGINATION_DISABLED_ITEM: usize = 3;
 const VARIANTS: [(CarouselKind, &str, &str, &str); 6] = [
     (
         CarouselKind::MultiBrowse,
@@ -42,6 +60,8 @@ pub enum CarouselEvent {
     Kind(CarouselKind),
     Direction,
     TextScale,
+    Pagination,
+    Artwork,
     Input(CarouselInput),
     OpenList,
     CloseList,
@@ -58,6 +78,8 @@ pub(crate) struct CarouselDemo {
     reduced_motion: bool,
     settling: bool,
     show_all: bool,
+    pagination: bool,
+    artwork: bool,
     activations: usize,
     last_activated: Option<usize>,
 }
@@ -74,6 +96,8 @@ impl Default for CarouselDemo {
             reduced_motion: false,
             settling: false,
             show_all: false,
+            pagination: false,
+            artwork: false,
             activations: 0,
             last_activated: None,
         }
@@ -142,7 +166,15 @@ impl CarouselDemo {
     }
 
     fn layout(&self) -> CarouselLayout {
-        CarouselLayout::new(self.options(), &ASPECT_RATIOS)
+        CarouselLayout::new(self.options(), &ASPECT_RATIOS[..self.titles().len()])
+    }
+
+    fn titles(&self) -> &[&'static str] {
+        if self.pagination {
+            &TITLES
+        } else {
+            &TITLES[..STANDARD_ITEM_COUNT]
+        }
     }
 
     fn active(&self) -> usize {
@@ -186,6 +218,25 @@ impl CarouselDemo {
                 self.send(CarouselInput::Focus(active));
             }
             CarouselEvent::TextScale => self.large_text = !self.large_text,
+            CarouselEvent::Pagination => {
+                let active = self.active();
+                self.pagination = !self.pagination;
+                if self.pagination
+                    && !matches!(
+                        self.kind,
+                        CarouselKind::HeroStart
+                            | CarouselKind::HeroCenter
+                            | CarouselKind::FullScreen
+                    )
+                {
+                    self.kind = CarouselKind::HeroCenter;
+                }
+                let count = self.titles().len();
+                self.last_activated = self.last_activated.filter(|index| *index < count);
+                self.send(CarouselInput::Focus(active.min(count - 1)));
+                self.settling = false;
+            }
+            CarouselEvent::Artwork => self.artwork = !self.artwork,
             CarouselEvent::Input(input) => self.send(input),
             CarouselEvent::OpenList => {
                 self.send(CarouselInput::Focus(self.active()));
@@ -220,19 +271,38 @@ impl CarouselDemo {
             return self.list(theme);
         }
         let options = self.options();
-        let items: Vec<_> = TITLES
+        let titles = self.titles();
+        let items: Vec<_> = titles
             .iter()
             .enumerate()
             .map(|(index, title)| CarouselItem {
                 id: card_id(index),
-                label: item_name(index, title),
+                label: item_name(index, title, titles.len()),
                 aspect_ratio: ASPECT_RATIOS[index],
-                content: self.scene(theme, index, title),
+                content: if self.artwork {
+                    self.artwork_scene(theme, index)
+                } else {
+                    self.scene(theme, index, title)
+                },
                 on_activate: app(CarouselEvent::Activate(index)),
-                disabled: false,
+                disabled: self.pagination && index == PAGINATION_DISABLED_ITEM,
             })
             .collect();
         let layout = CarouselLayout::for_items(options, &items);
+        let pagination = if self.pagination {
+            theme.carousel_pagination(
+                &layout,
+                &self.state,
+                &items,
+                CarouselPaginationOptions {
+                    id: PAGINATION,
+                    label: "選擇輪播項目",
+                },
+                |input| app(CarouselEvent::Input(input)),
+            )
+        } else {
+            None
+        };
         let track = theme.carousel_with_controls(
             options,
             &layout,
@@ -260,7 +330,21 @@ impl CarouselDemo {
                     ),
             )
             .accessibility_scroll_pages()
-            .children([track, self.controls(theme), self.variants(theme)]),
+            .children(
+                std::iter::once(track)
+                    .chain(pagination)
+                    .chain([
+                        self.controls(theme),
+                        self.variants(theme),
+                        self.pagination_option(theme),
+                    ])
+                    .chain(self.artwork.then(|| {
+                        theme.text(
+                            "carousel-artwork-credit",
+                            "照片：NASA（AS17-148-22727、ISS042-E-170757）",
+                        )
+                    })),
+            ),
         ])
     }
 
@@ -328,7 +412,7 @@ impl CarouselDemo {
         }
         controls.push(theme.text(
             "carousel-position",
-            format!("{} / {}", active + 1, TITLES.len()),
+            format!("{} / {}", active + 1, self.titles().len()),
         ));
         if let Some(index) = self.last_activated {
             controls.push(View::new(
@@ -358,19 +442,46 @@ impl CarouselDemo {
             }))
     }
 
+    fn pagination_option(&self, theme: &Theme) -> View<Message> {
+        self.row("").children([
+            theme
+                .chip(
+                    "carousel-show-pagination",
+                    "分頁圓點",
+                    ChipKind::Filter,
+                    choice(self.pagination),
+                    app(CarouselEvent::Pagination),
+                    None,
+                )
+                .accessible_activation(),
+            theme
+                .chip(
+                    "carousel-artwork-toggle",
+                    "照片",
+                    ChipKind::Filter,
+                    choice(self.artwork),
+                    app(CarouselEvent::Artwork),
+                    None,
+                )
+                .accessible_activation(),
+        ])
+    }
+
     fn list(&self, theme: &Theme) -> View<Message> {
         let back = theme
             .tonal_button(LIST_BACK, "返回輪播", app(CarouselEvent::CloseList))
             .accessible_activation();
-        let mut items = Vec::with_capacity(TITLES.len());
-        for (index, title) in TITLES.iter().enumerate() {
+        let titles = self.titles();
+        let mut items = Vec::with_capacity(titles.len());
+        for (index, title) in titles.iter().enumerate() {
             let id = format!("carousel-list-{index}");
+            let disabled = self.pagination && index == PAGINATION_DISABLED_ITEM;
             let button = theme
                 .button_with(
                     &id,
-                    &item_name(index, title),
+                    &item_name(index, title, titles.len()),
                     ButtonKind::Tonal,
-                    false,
+                    disabled,
                     app(CarouselEvent::Activate(index)),
                 )
                 .accessible_activation();
@@ -393,6 +504,44 @@ impl CarouselDemo {
         Self::page(theme, "carousel-list-page", "全部風景")
             .children([self.row("全部風景").children([back]), list])
             .restore_focus_in_subtree_on_removal(SHOW_ALL)
+    }
+
+    fn artwork_scene(&self, theme: &Theme, index: usize) -> View<Message> {
+        // To inspect: open 輪播, enable 照片, then choose 深色 or RTL.
+        // Items 0, 1 and 2 use the probe, Earth and New Zealand, respectively.
+        // The image is intentionally rectangular. The Carousel owns the clip.
+        // The probe contains opaque, translucent, and crop-only color bands.
+        let image = match index % 3 {
+            0 => Asset::Probe,
+            1 => Asset::Earth,
+            _ => Asset::Poster,
+        };
+        let corner = index.is_multiple_of(3).then(|| {
+            View::new(
+                Node::new(Role::Text, "")
+                    .id(format!("carousel-artwork-corner-{index}"))
+                    .text("照片")
+                    .styled(
+                        Style::column()
+                            .padding(4.)
+                            .foreground(theme.colors.on_primary)
+                            .background(theme.colors.primary),
+                    ),
+            )
+        });
+        View::new(
+            Node::new(Role::Group, "")
+                .id(format!("carousel-artwork-{index}"))
+                .styled(
+                    Style::column()
+                        .width(Length::Percent(1.))
+                        .height(Length::Percent(1.))
+                        .background(theme.colors.surface),
+                )
+                .raster_image(image.image().clone()),
+        )
+        .children(corner)
+        .without_interaction(None)
     }
 
     fn scene(&self, theme: &Theme, index: usize, title: &str) -> View<Message> {
@@ -428,7 +577,7 @@ impl CarouselDemo {
                 Color::rgb(231, 230, 255),
                 Color::rgb(174, 184, 255),
             ),
-        ][index];
+        ][index % STANDARD_ITEM_COUNT];
         let disc = View::new(
             Node::new(Role::Group, "").styled(
                 Style::column()
@@ -470,7 +619,8 @@ impl CarouselDemo {
     ) -> serde_json::Value {
         use serde_json::json;
 
-        let items: Vec<_> = TITLES
+        let items: Vec<_> = self
+            .titles()
             .iter()
             .enumerate()
             .map(|(i, title)| {
@@ -508,6 +658,8 @@ impl CarouselDemo {
             "activations": self.activations,
             "last_activated": self.last_activated,
             "show_all": self.show_all,
+            "pagination": self.pagination,
+            "artwork": self.artwork,
             "items": items,
             "dragging": self.state.dragging(),
             "settling": self.settling,
@@ -533,6 +685,77 @@ fn card_id(index: usize) -> String {
     format!("carousel-card-{index}")
 }
 
-fn item_name(index: usize, title: &str) -> String {
-    format!("{title}，第 {} 張，共 {} 張", index + 1, TITLES.len())
+fn item_name(index: usize, title: &str, count: usize) -> String {
+    format!("{title}，第 {} 張，共 {} 張", index + 1, count)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn artwork_toggle_keeps_carousel_options_and_selection() {
+        let mut demo = CarouselDemo::default();
+        demo.update(CarouselEvent::Show);
+        demo.update(CarouselEvent::Kind(CarouselKind::HeroCenter));
+        demo.update(CarouselEvent::Direction);
+        demo.update(CarouselEvent::TextScale);
+        demo.update(CarouselEvent::Pagination);
+        demo.update(CarouselEvent::Activate(2));
+        let before = (
+            demo.kind,
+            demo.rtl,
+            demo.large_text,
+            demo.pagination,
+            demo.active(),
+            demo.activations,
+            demo.last_activated,
+        );
+        demo.update(CarouselEvent::Artwork);
+        assert!(demo.artwork);
+        assert_eq!(
+            before,
+            (
+                demo.kind,
+                demo.rtl,
+                demo.large_text,
+                demo.pagination,
+                demo.active(),
+                demo.activations,
+                demo.last_activated
+            )
+        );
+        demo.update(CarouselEvent::Artwork);
+        assert!(!demo.artwork);
+        assert_eq!(
+            before,
+            (
+                demo.kind,
+                demo.rtl,
+                demo.large_text,
+                demo.pagination,
+                demo.active(),
+                demo.activations,
+                demo.last_activated
+            )
+        );
+    }
+
+    #[test]
+    fn artwork_uses_the_existing_offline_images_and_alpha_probe() {
+        assert_eq!(
+            (Asset::Earth.image().width(), Asset::Earth.image().height()),
+            (160, 160)
+        );
+        assert_eq!(
+            (
+                Asset::Poster.image().width(),
+                Asset::Poster.image().height()
+            ),
+            (216, 144)
+        );
+        let probe = Asset::Probe.image();
+        assert_eq!((probe.width(), probe.height()), (96, 48));
+        assert!(probe.rgba8().chunks_exact(4).any(|pixel| pixel[3] == 128));
+    }
 }

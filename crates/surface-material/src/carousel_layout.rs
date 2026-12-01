@@ -410,6 +410,10 @@ impl CarouselLayout {
         }
     }
 
+    pub(crate) fn direction(&self) -> LayoutDirection {
+        self.direction
+    }
+
     pub(crate) fn page_size(&self) -> usize {
         self.keylines.as_ref().map_or_else(
             || {

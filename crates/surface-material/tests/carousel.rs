@@ -1,9 +1,14 @@
-use surface::{Length, Node, Rect, Role, Style, TextMeasurer};
-use surface_app::{Application, EditKey, Event, HorizontalDrag, Runtime, VerticalDrag, View};
+use surface::{
+    DisplayList, ExtendedPaintOp, Length, Node, PaintOp, Rect, Role, Style, TextMeasurer,
+};
+use surface_app::{
+    Application, EditKey, Event, HorizontalDrag, Key, KeyPress, Modifiers, Runtime, VerticalDrag,
+    View,
+};
 use surface_material::{
     shape::{self, LayoutDirection},
     CarouselControlOptions, CarouselInput, CarouselItem, CarouselKind, CarouselLayout,
-    CarouselOptions, CarouselOrientation, CarouselState, Theme,
+    CarouselOptions, CarouselOrientation, CarouselPaginationOptions, CarouselState, Theme,
 };
 
 fn options(kind: CarouselKind) -> CarouselOptions<'static> {
@@ -256,6 +261,38 @@ fn wheel_settles_drag_cancels_and_explicit_targets_survive_shared_offsets() {
     assert_eq!(state.active_index(&hero), Some(1));
 }
 
+#[test]
+fn carousel_settle_uses_material_emphasized_path_in_both_directions() {
+    let layout = CarouselLayout::new(options(CarouselKind::HeroStart), &[1.; 6]);
+    let step = layout.item_offset(1).unwrap();
+    let mut state = CarouselState::default();
+    assert!(state.apply(CarouselInput::GoTo(1), &layout));
+    assert!(state.advance(Some(100.), false, &layout).request_next);
+    assert_eq!(state.target_index(&layout), Some(1));
+
+    for (fraction, eased) in [(0.1, 0.09347987), (0.166666, 0.4), (0.3, 0.8404686)] {
+        let update = state.advance(Some(100. + 300. * fraction), false, &layout);
+        assert!(update.request_next);
+        approximate(state.offset(), step * eased);
+        assert_eq!(state.target_index(&layout), Some(1));
+    }
+    assert!(!state.advance(Some(400.), false, &layout).request_next);
+    assert_eq!(state.offset(), step);
+    assert_eq!(state.active_index(&layout), Some(1));
+
+    assert!(state.apply(CarouselInput::GoTo(0), &layout));
+    assert!(state.advance(Some(500.), false, &layout).request_next);
+    state.advance(Some(590.), false, &layout);
+    approximate(state.offset(), step * (1. - 0.8404686));
+    assert_eq!(state.target_index(&layout), Some(0));
+
+    assert!(state.apply(CarouselInput::GoTo(1), &layout));
+    state.advance(Some(600.), true, &layout);
+    assert_eq!(state.offset(), step);
+    assert_eq!(state.active_index(&layout), Some(1));
+    assert!(!state.advance(Some(700.), false, &layout).request_next);
+}
+
 struct Demo {
     state: CarouselState,
     direction: LayoutDirection,
@@ -402,6 +439,78 @@ fn keyboard_reveals_offscreen_items_without_activating_and_mirrors_rtl() {
     }
 }
 
+#[test]
+fn runtime_scopes_round_each_visible_card_and_preserve_the_uncontained_contour() {
+    for kind in [
+        CarouselKind::MultiBrowse,
+        CarouselKind::Uncontained,
+        CarouselKind::UncontainedMultiAspectRatio,
+        CarouselKind::HeroStart,
+        CarouselKind::HeroCenter,
+        CarouselKind::FullScreen,
+    ] {
+        for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+            let demo = Demo {
+                state: CarouselState::default(),
+                direction,
+                kind,
+                controls: None,
+                disable_all: false,
+                presses: 0,
+            };
+            let layout = CarouselLayout::new(demo.config(), &[1.; 6]);
+            let mut runtime = Runtime::new(demo).unwrap();
+            let list = runtime.render_extended(320., 220., &mut Metrics).unwrap();
+            let scopes: Vec<_> = list
+                .ops()
+                .iter()
+                .filter_map(|op| match op {
+                    ExtendedPaintOp::BeginRoundedClip { rect, clip, radius } => {
+                        Some((*rect, *clip, *radius))
+                    }
+                    _ => None,
+                })
+                .collect();
+            if kind == CarouselKind::FullScreen {
+                assert!(scopes.is_empty());
+                continue;
+            }
+            let uncontained = matches!(
+                kind,
+                CarouselKind::Uncontained | CarouselKind::UncontainedMultiAspectRatio
+            );
+            let slots: Vec<_> = layout
+                .slots(0.)
+                .into_iter()
+                .enumerate()
+                .filter(|(_, slot)| slot.bounds.width > 0. && slot.bounds.height > 0.)
+                .collect();
+            assert_eq!(scopes.len(), slots.len());
+            if uncontained {
+                assert!(slots
+                    .iter()
+                    .any(|(_, slot)| slot.artwork.width > slot.bounds.width));
+            }
+            for ((rect, clip, radius), (index, slot)) in scopes.into_iter().zip(slots) {
+                let id = runtime.dom().by_id(&format!("item-{index}")).unwrap();
+                let measured = runtime.computed().unwrap().nodes[id.index()].bounds;
+                if uncontained {
+                    let expected = slot.artwork;
+                    // Layout rounds the position and both ends of a length.
+                    assert!((rect.x - expected.x).abs() <= 1.);
+                    assert!((rect.y - expected.y).abs() <= 1.);
+                    assert!((rect.width - expected.width).abs() <= 1.);
+                    assert!((rect.height - expected.height).abs() <= 1.);
+                    assert!((rect.intersect(clip).width - measured.width).abs() <= 1.);
+                } else {
+                    assert_eq!(rect, measured);
+                }
+                assert_eq!(radius, shape::EXTRA_LARGE.top_left);
+            }
+        }
+    }
+}
+
 fn hero_demo(direction: LayoutDirection) -> Demo {
     Demo {
         state: CarouselState::default(),
@@ -472,6 +581,330 @@ fn unavailable_control_fallback_does_not_keep_keyboard_focus() {
     assert!(hero_control(&runtime, "hero-prev").is_disabled());
     assert!(hero_control(&runtime, "hero-next").is_disabled());
     assert_eq!(runtime.focused(), None);
+}
+
+#[derive(Clone)]
+enum PaginationMessage {
+    Page(CarouselInput),
+    Item(usize),
+}
+
+struct PaginationDemo {
+    state: CarouselState,
+    kind: CarouselKind,
+    direction: LayoutDirection,
+    item_count: usize,
+    disabled_item: Option<usize>,
+    pages: Vec<usize>,
+    activations: Vec<usize>,
+}
+
+impl PaginationDemo {
+    fn config(&self) -> CarouselOptions<'static> {
+        let mut config = options(self.kind);
+        config.direction = self.direction;
+        config.viewport = (320., 180.);
+        config
+    }
+
+    fn items(&self) -> Vec<CarouselItem<PaginationMessage>> {
+        (0..self.item_count)
+            .map(|index| CarouselItem {
+                id: format!("item-{index}"),
+                label: format!("Project {}, of {}", index + 1, self.item_count),
+                aspect_ratio: 1.,
+                content: View::new(Node::new(Role::Group, "Artwork")),
+                on_activate: PaginationMessage::Item(index),
+                disabled: self.disabled_item == Some(index),
+            })
+            .collect()
+    }
+}
+
+impl Application for PaginationDemo {
+    type Message = PaginationMessage;
+
+    fn update(&mut self, message: PaginationMessage) {
+        match message {
+            PaginationMessage::Page(input) => {
+                if let CarouselInput::GoTo(index) = input {
+                    self.pages.push(index);
+                }
+                let layout = CarouselLayout::new(self.config(), &vec![1.; self.item_count]);
+                self.state.apply(input, &layout);
+            }
+            PaginationMessage::Item(index) => self.activations.push(index),
+        }
+    }
+
+    fn view(&self) -> View<PaginationMessage> {
+        let config = self.config();
+        let layout = CarouselLayout::new(config, &vec![1.; self.item_count]);
+        let carousel = Theme::light().carousel(
+            config,
+            &layout,
+            &self.state,
+            self.items(),
+            PaginationMessage::Page,
+        );
+        let dots = Theme::light().carousel_pagination(
+            &layout,
+            &self.state,
+            &self.items(),
+            CarouselPaginationOptions {
+                id: "pagination",
+                label: "Carousel pages",
+            },
+            PaginationMessage::Page,
+        );
+        let children = std::iter::once(carousel).chain(dots);
+        View::new(Node::new(Role::Window, "Carousel pagination")).children(children)
+    }
+}
+
+fn pagination_demo(
+    kind: CarouselKind,
+    direction: LayoutDirection,
+    item_count: usize,
+    disabled_item: Option<usize>,
+) -> PaginationDemo {
+    PaginationDemo {
+        state: CarouselState::default(),
+        kind,
+        direction,
+        item_count,
+        disabled_item,
+        pages: Vec::new(),
+        activations: Vec::new(),
+    }
+}
+
+fn render_pagination(demo: PaginationDemo) -> Runtime<PaginationDemo> {
+    let mut runtime = Runtime::new(demo).unwrap();
+    runtime.render(320., 300., &mut Metrics).unwrap();
+    runtime
+}
+
+fn pagination_dot(runtime: &Runtime<PaginationDemo>, index: usize) -> &Node {
+    let dom = runtime.dom();
+    dom.get(dom.by_id(&format!("pagination-dot-item-{index}")).unwrap())
+        .unwrap()
+}
+
+#[test]
+fn pagination_is_optional_and_only_supports_hero_and_full_screen() {
+    for kind in [
+        CarouselKind::MultiBrowse,
+        CarouselKind::Uncontained,
+        CarouselKind::UncontainedMultiAspectRatio,
+    ] {
+        let runtime =
+            render_pagination(pagination_demo(kind, LayoutDirection::LeftToRight, 6, None));
+        assert!(runtime.dom().by_id("pagination").is_none(), "{kind:?}");
+    }
+    for kind in [
+        CarouselKind::HeroStart,
+        CarouselKind::HeroCenter,
+        CarouselKind::FullScreen,
+    ] {
+        for count in [0, 1] {
+            let runtime = render_pagination(pagination_demo(
+                kind,
+                LayoutDirection::LeftToRight,
+                count,
+                None,
+            ));
+            assert!(
+                runtime.dom().by_id("pagination").is_none(),
+                "{kind:?} {count}"
+            );
+        }
+    }
+}
+
+#[test]
+fn pagination_wraps_centered_in_rtl_and_keeps_logical_tab_order() {
+    let runtime = render_pagination(pagination_demo(
+        CarouselKind::HeroCenter,
+        LayoutDirection::RightToLeft,
+        7,
+        None,
+    ));
+    let dom = runtime.dom();
+    let root = dom.get(dom.by_id("pagination").unwrap()).unwrap();
+    assert!(root.is_row_reversed());
+    assert_eq!(root.name(), "Carousel pages");
+    let computed = runtime.computed().unwrap();
+    let root_bounds = computed.nodes[dom.by_id("pagination").unwrap().index()].bounds;
+    let bounds: Vec<_> = (0..7)
+        .map(|index| {
+            let id = dom.by_id(&format!("pagination-dot-item-{index}")).unwrap();
+            let node = dom.get(id).unwrap();
+            assert_eq!(node.role(), Role::Button);
+            assert!(node.is_focusable());
+            let bounds = computed.nodes[id.index()].bounds;
+            assert_eq!((bounds.width, bounds.height), (48., 48.));
+            assert!(
+                bounds.x >= root_bounds.x
+                    && bounds.x + bounds.width <= root_bounds.x + root_bounds.width
+            );
+            (node.name().to_owned(), bounds)
+        })
+        .collect();
+    assert_eq!(bounds[0].0, "Project 1, of 7");
+    assert_eq!(bounds[1].0, "Project 2, of 7");
+    assert!(bounds[0].1.y == bounds[5].1.y);
+    assert!(bounds[6].1.y > bounds[0].1.y);
+    assert!(
+        bounds[0].1.x > bounds[1].1.x,
+        "logical item 1 is at the RTL start"
+    );
+    assert!((bounds[6].1.x + 24. - root_bounds.width / 2.).abs() < 0.01);
+}
+
+#[test]
+fn fullscreen_pagination_row_mirrors_rtl_even_when_the_carousel_scrolls_vertically() {
+    let runtime = render_pagination(pagination_demo(
+        CarouselKind::FullScreen,
+        LayoutDirection::RightToLeft,
+        5,
+        None,
+    ));
+    let dom = runtime.dom();
+    let root = dom.get(dom.by_id("pagination").unwrap()).unwrap();
+    assert!(root.is_row_reversed());
+    let computed = runtime.computed().unwrap();
+    let bounds: Vec<_> = (0..5)
+        .map(|index| {
+            let id = dom.by_id(&format!("pagination-dot-item-{index}")).unwrap();
+            computed.nodes[id.index()].bounds
+        })
+        .collect();
+    for pair in bounds.windows(2) {
+        assert!(pair[0].x > pair[1].x, "logical order mirrors in RTL");
+        assert_eq!(pair[0].y, pair[1].y, "pagination stays horizontal");
+    }
+}
+
+#[test]
+fn pagination_pointer_and_keyboard_navigation_do_not_activate_items() {
+    let mut runtime = render_pagination(pagination_demo(
+        CarouselKind::HeroStart,
+        LayoutDirection::LeftToRight,
+        6,
+        None,
+    ));
+    assert_eq!(pagination_dot(&runtime, 0).is_current_page(), Some(true));
+    assert_eq!(pagination_dot(&runtime, 3).is_current_page(), Some(false));
+
+    let dot = runtime.dom().by_id("pagination-dot-item-3").unwrap();
+    let bounds = runtime.computed().unwrap().nodes[dot.index()].bounds;
+    let point = (bounds.x + bounds.width / 2., bounds.y + bounds.height / 2.);
+    runtime
+        .dispatch(Event::PointerDown {
+            x: point.0,
+            y: point.1,
+        })
+        .unwrap();
+    runtime
+        .dispatch(Event::PointerUp {
+            x: point.0,
+            y: point.1,
+        })
+        .unwrap();
+    assert_eq!(runtime.app().pages, [3]);
+    assert!(runtime.app().activations.is_empty());
+    let layout = CarouselLayout::new(runtime.app().config(), &[1.; 6]);
+    assert_eq!(runtime.app().state.target_index(&layout), Some(3));
+
+    for key in [Key::Enter, Key::Space] {
+        runtime.render(320., 300., &mut Metrics).unwrap();
+        let id = runtime.dom().by_id("pagination-dot-item-5").unwrap();
+        let target = runtime
+            .accessibility_frame()
+            .unwrap()
+            .focus_target(id)
+            .unwrap();
+        runtime.accessibility_focus(&target).unwrap();
+        runtime.render(320., 300., &mut Metrics).unwrap();
+        let id = runtime.dom().by_id("pagination-dot-item-5").unwrap();
+        let target = runtime
+            .accessibility_frame()
+            .unwrap()
+            .focus_target(id)
+            .unwrap();
+        let press = KeyPress::new(key, Modifiers::default());
+        assert!(runtime
+            .accessibility_key(&target, &press, Event::Activate)
+            .unwrap());
+        assert_eq!(runtime.app().pages.last(), Some(&5));
+        assert!(runtime.app().activations.is_empty());
+    }
+
+    runtime.activate("item-0").unwrap();
+    assert_eq!(runtime.app().activations, [0]);
+    assert_eq!(runtime.app().pages, [3, 5, 5]);
+}
+
+#[test]
+fn disabled_pagination_keeps_its_name_without_focus_or_action() {
+    let mut runtime = render_pagination(pagination_demo(
+        CarouselKind::HeroCenter,
+        LayoutDirection::LeftToRight,
+        6,
+        Some(1),
+    ));
+    let dot = pagination_dot(&runtime, 1);
+    assert_eq!(dot.role(), Role::Button);
+    assert_eq!(dot.name(), "Project 2, of 6");
+    assert!(dot.is_disabled());
+    assert!(!dot.is_focusable());
+    assert_eq!(
+        runtime
+            .accessibility_frame()
+            .unwrap()
+            .focus_target(runtime.dom().by_id("pagination-dot-item-1").unwrap()),
+        None
+    );
+    assert!(runtime.activate("pagination-dot-item-1").is_err());
+    assert!(runtime.app().pages.is_empty());
+    assert!(runtime.app().activations.is_empty());
+}
+
+#[test]
+fn pagination_focus_paints_a_primary_ring_separate_from_the_selected_dot() {
+    let mut runtime = render_pagination(pagination_demo(
+        CarouselKind::FullScreen,
+        LayoutDirection::LeftToRight,
+        5,
+        None,
+    ));
+    let id = runtime.dom().by_id("pagination-dot-item-0").unwrap();
+    let target = runtime
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(id)
+        .unwrap();
+    runtime.accessibility_focus(&target).unwrap();
+    runtime.render(320., 300., &mut Metrics).unwrap();
+    let id = runtime.dom().by_id("pagination-dot-item-0").unwrap();
+    let focused = DisplayList::compile(runtime.dom(), runtime.computed().unwrap(), Some(id));
+    assert!(focused.ops.iter().any(|op| matches!(
+        op,
+        PaintOp::Stroke { width: 3., color, .. }
+            if *color == Theme::light().colors.primary
+    )));
+    assert!(focused.ops.iter().any(|op| matches!(
+        op,
+        PaintOp::Stroke { rect, width: 2., color, .. }
+            if rect.width == 8. && rect.height == 8. && *color == Theme::light().colors.outline
+    )));
+    assert!(focused.ops.iter().any(|op| matches!(
+        op,
+        PaintOp::Quad { rect, color, .. } | PaintOp::Shape { rect, color, .. }
+            if rect.width == 10. && rect.height == 10. && *color == Theme::light().colors.primary
+    )));
+    assert_eq!(pagination_dot(&runtime, 0).is_current_page(), Some(true));
 }
 
 #[test]
