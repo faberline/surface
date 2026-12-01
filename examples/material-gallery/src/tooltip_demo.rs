@@ -36,6 +36,7 @@ pub enum TooltipEvent {
     Direction,
     TextScale,
     Caret,
+    Persistence,
     Copy,
     OpenRich,
     Action,
@@ -49,6 +50,7 @@ pub(crate) struct TooltipDemo {
     rtl: bool,
     large_text: bool,
     caret: bool,
+    persistent_mode: bool,
     viewport: [f32; 2],
     anchors: [Option<Rect>; 2],
     popup: Option<Rect>,
@@ -70,6 +72,7 @@ impl Default for TooltipDemo {
             rtl: false,
             large_text: false,
             caret: true,
+            persistent_mode: false,
             viewport: [960., 800.],
             anchors: [None; 2],
             popup: None,
@@ -113,6 +116,33 @@ impl TooltipDemo {
             self.exit_anchor = prior;
         }
         dismissed
+    }
+
+    pub(crate) fn nonmodal_primary_press(
+        &mut self,
+        frame: AnimationFrame<'_>,
+        (x, y): (f32, f32),
+    ) -> bool {
+        if !self.visible || !self.state.is_persistent() {
+            return false;
+        }
+        let Some(anchor) = self.state.active() else {
+            return false;
+        };
+        let Some(layout) = frame.layout else {
+            return false;
+        };
+        let contains = |id| {
+            frame.dom.by_id(id).is_some_and(|node| {
+                layout.nodes.get(node.index()).is_some_and(|geometry| {
+                    geometry.bounds.contains(x, y) && geometry.clip.contains(x, y)
+                })
+            })
+        };
+        if contains(anchor) || contains(popup_id(anchor)) {
+            return false;
+        }
+        self.dismiss()
     }
 
     pub(crate) fn text_scale(&self) -> f32 {
@@ -281,6 +311,12 @@ impl TooltipDemo {
                     self.motion = TooltipMotion::default();
                 }
             }
+            TooltipEvent::Persistence => {
+                self.persistent_mode = !self.persistent_mode;
+                if !self.persistent_mode && self.state.is_persistent() {
+                    self.dismiss();
+                }
+            }
             TooltipEvent::Copy => {
                 self.copies += 1;
             }
@@ -290,7 +326,11 @@ impl TooltipDemo {
                     .active()
                     .and_then(anchor_id)
                     .or(self.exit_anchor.take());
-                self.state.activate(RICH);
+                if self.persistent_mode {
+                    self.state.activate_persistent(RICH);
+                } else {
+                    self.state.activate(RICH);
+                }
                 if prior_owner != Some(RICH) {
                     self.popup = None;
                     self.measured_size = None;
@@ -303,7 +343,9 @@ impl TooltipDemo {
             }
             TooltipEvent::Body => {
                 self.body_actions += 1;
-                self.dismiss();
+                if !self.state.is_persistent() {
+                    self.dismiss();
+                }
             }
         }
     }
@@ -451,6 +493,12 @@ impl TooltipDemo {
                     )
                     .accessible_activation(),
             ]),
+            theme.switch(
+                "tooltip-demo-persistent",
+                "保持詳細提示",
+                choice(self.persistent_mode),
+                app(TooltipEvent::Persistence),
+            ),
             theme.text(
                 "tooltip-demo-status",
                 format!(
@@ -512,6 +560,8 @@ impl TooltipDemo {
         });
         serde_json::json!({
             "active": self.state.active(),
+            "persistent_mode": self.persistent_mode,
+            "persistent": self.state.is_persistent(),
             "shown": self.measured_size.is_some() && self.state.active().is_some(),
             "side": placement.map(|value| match value.side {
                 TooltipSide::Above => "above", TooltipSide::Below => "below",

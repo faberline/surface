@@ -30,6 +30,7 @@ pub struct TooltipUpdate {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Trigger {
     Owner,
+    Persistent,
     Touch { expires_ms: Option<f64> },
 }
 
@@ -64,6 +65,25 @@ impl TooltipState {
     pub fn activate(&mut self, anchor: &str) {
         self.dismissed_anchor = None;
         self.show(anchor, Trigger::Owner);
+    }
+
+    /// Open a tooltip that stays visible until explicitly dismissed or replaced.
+    ///
+    /// The caller owns outside-input, Escape, and action dismissal. The popup
+    /// retains its own focus and pointer policy.
+    /// Calling `activate` or `activate_persistent` for another anchor replaces
+    /// the current tooltip. A deliberate long press on another anchor also
+    /// replaces it; hover and focus alone do not.
+    pub fn activate_persistent(&mut self, anchor: &str) {
+        self.dismissed_anchor = None;
+        self.show(anchor, Trigger::Persistent);
+    }
+
+    /// Whether the active tooltip has opted into persistent visibility.
+    pub fn is_persistent(&self) -> bool {
+        self.visible
+            .as_ref()
+            .is_some_and(|visible| visible.trigger == Trigger::Persistent)
     }
 
     /// Dismiss the popup and wait for that anchor to be left before
@@ -128,7 +148,7 @@ impl TooltipState {
                 .filter(|anchor| Some(*anchor) != self.dismissed_anchor.as_deref())
                 .map(str::to_owned);
             self.touch_focus = input.touch_anchor.map(str::to_owned);
-            if !input.popup_active {
+            if !input.popup_active && !self.is_persistent() {
                 self.visible = None;
             }
         }
@@ -151,7 +171,9 @@ impl TooltipState {
         if now - start < LONG_PRESS_MS {
             return (true, false);
         }
-        self.show(anchor, Trigger::Touch { expires_ms: None });
+        if !(self.is_persistent() && self.active() == Some(anchor)) {
+            self.show(anchor, Trigger::Touch { expires_ms: None });
+        }
         self.opened_during_touch = true;
         (false, true)
     }
@@ -159,6 +181,9 @@ impl TooltipState {
     fn advance_idle(&mut self, input: TooltipInput<'_>, now: Option<f64>) -> bool {
         if self.touch_focus.as_deref() != input.focused_anchor {
             self.touch_focus = None;
+        }
+        if self.is_persistent() {
+            return false;
         }
         if let Some(Visible {
             trigger: Trigger::Touch { expires_ms },
@@ -344,6 +369,114 @@ mod tests {
                 })
                 .changed
         );
+        assert_eq!(state.active(), None);
+    }
+    #[test]
+    fn persistent_activation_survives_idle_focus_and_hover_until_dismissed() {
+        let mut state = TooltipState::default();
+        state.activate_persistent("first");
+        for input in [
+            TooltipInput::default(),
+            TooltipInput {
+                now_ms: Some(50_000.),
+                hovered_anchor: Some("other"),
+                ..Default::default()
+            },
+            TooltipInput {
+                focused_anchor: Some("other"),
+                ..Default::default()
+            },
+        ] {
+            assert!(!state.update(input).changed);
+            assert_eq!(state.active(), Some("first"));
+        }
+        assert!(state.dismiss());
+        assert!(!state.dismiss());
+        assert!(!state.update(hover("first", 51_000.)).request_next);
+        state.update(TooltipInput::default());
+        assert!(state.update(hover("first", 52_000.)).request_next);
+        assert!(state.update(hover("first", 52_500.)).changed);
+        assert_eq!(state.active(), Some("first"));
+    }
+
+    #[test]
+    fn explicit_activation_replaces_persistent_and_restores_legacy_behavior() {
+        let mut state = TooltipState::default();
+        state.activate_persistent("first");
+        state.activate_persistent("second");
+        assert_eq!(state.active(), Some("second"));
+        state.activate("third");
+        assert_eq!(state.active(), Some("third"));
+        assert!(state.update(TooltipInput::default()).changed);
+        assert_eq!(state.active(), None);
+        state.activate_persistent("third");
+        state.activate("third");
+        assert!(state.update(TooltipInput::default()).changed);
+    }
+
+    #[test]
+    fn persistent_touch_retains_owner_and_preserves_long_press_suppression() {
+        let mut state = TooltipState::default();
+        state.activate_persistent("first");
+        assert!(state.update(touch(0., Some("first"))).request_next);
+        assert!(
+            state
+                .update(touch(500., Some("first")))
+                .suppress_touch_activation
+        );
+        assert!(
+            !state
+                .update(TooltipInput {
+                    now_ms: Some(5_000.),
+                    ..Default::default()
+                })
+                .changed
+        );
+        assert_eq!(state.active(), Some("first"));
+        assert!(
+            !state
+                .update(TooltipInput {
+                    touch_cancelled: true,
+                    ..Default::default()
+                })
+                .changed
+        );
+        assert_eq!(state.active(), Some("first"));
+        assert!(state.dismiss());
+    }
+
+    #[test]
+    fn outside_touch_and_cancel_do_not_dismiss_persistent_or_suppress_tap() {
+        let mut state = TooltipState::default();
+        state.activate_persistent("first");
+        assert!(!state.update(touch(0., None)).suppress_touch_activation);
+        assert!(
+            !state
+                .update(TooltipInput {
+                    touch_cancelled: true,
+                    ..Default::default()
+                })
+                .changed
+        );
+        assert_eq!(state.active(), Some("first"));
+    }
+
+    #[test]
+    fn deliberate_long_press_on_another_anchor_replaces_persistent() {
+        let mut state = TooltipState::default();
+        state.activate_persistent("first");
+        assert!(state.update(touch(0., Some("second"))).request_next);
+        let result = state.update(touch(500., Some("second")));
+        assert!(result.changed && result.suppress_touch_activation);
+        assert_eq!(state.active(), Some("second"));
+        state.update(TooltipInput {
+            now_ms: Some(600.),
+            ..Default::default()
+        });
+        state.update(TooltipInput {
+            now_ms: Some(2_100.),
+            ..Default::default()
+        });
         assert_eq!(state.active(), None);
     }
 }

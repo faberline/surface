@@ -19,6 +19,7 @@ const BODY: &str = "tooltip-demo-body-action";
 const ACTION: &str = "tooltip-demo-action";
 const DESCRIPTION: &str = "複製目前所選的文字。";
 pub(super) const MOTION_STEPS: [&str; 2] = ["M399", "M400"];
+pub(super) const PERSISTENCE_STEPS: [&str; 2] = ["M460", "M461"];
 
 type Rect = [f64; 4];
 
@@ -884,5 +885,418 @@ pub(super) async fn run_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<
         "browser-material-tooltip-motion.json",
         &json!({"browser":chrome.version,"steps":MOTION_STEPS,
                            "plain":plain,"rich":rich,"reduced":reduced,"errors":errors}),
+    )
+}
+
+async fn persistent_open(tab: &Tab) -> Result<()> {
+    focus(tab, RICH).await?;
+    tab.press("Enter").await?;
+    ready(
+        tab,
+        &format!("d.shown && d.active === {} && d.persistent", js(RICH)),
+    )
+    .await?;
+    shown(tab, RICH).await
+}
+
+async fn nonmodal_ax(tab: &Tab, side: &str) -> Result<(Rect, Value)> {
+    tab.wait_for(&format!(
+        "{}?.getAttribute('role') === 'dialog' && {}?.getAttribute('aria-label') === '分享設定'
+            && {}?.getAttribute('aria-modal') !== 'true' && {}?.getAttribute('aria-expanded') === 'true'
+            && {} !== null",
+        projected(RICH_POPUP),
+        projected(RICH_POPUP),
+        projected(RICH_POPUP),
+        projected(RICH),
+        projected(ACTION),
+    ))
+    .await?;
+    let popup = position(tab, RICH, RICH_POPUP, side).await?;
+    let tree = tab.cdp("Accessibility.getFullAXTree", json!({})).await?;
+    let dialog = tree["nodes"]
+        .as_array()
+        .and_then(|nodes| {
+            nodes.iter().find(|node| {
+                node["ignored"] == false
+                    && node["role"]["value"] == "dialog"
+                    && node["name"]["value"] == "分享設定"
+            })
+        })
+        .context("Chrome exposes the rich tooltip as a named dialog")?;
+    check!(
+        !dialog["properties"].as_array().is_some_and(|properties| {
+            properties
+                .iter()
+                .any(|property| property["name"] == "modal" && property["value"]["value"] == true)
+        }),
+        "the rich tooltip is nonmodal in Chrome's accessibility tree"
+    );
+    Ok((popup, dialog.clone()))
+}
+
+async fn blank_surface_point(tab: &Tab) -> Result<(f64, f64)> {
+    let export = dom(tab).await?;
+    let ids = export["dom"]["nodes"]
+        .as_array()
+        .context("exported Material Gallery nodes")?
+        .iter()
+        .filter(|node| matches!(node["role"].as_str(), Some("Button" | "Switch" | "Dialog")))
+        .filter_map(|node| node["stable_id"].as_str())
+        .collect::<Vec<_>>();
+    let ids = serde_json::to_string(&ids)?;
+    let point = tab
+        .eval(&format!(
+            "(() => {{
+                const canvas = document.querySelector('canvas').getBoundingClientRect();
+                const ids = {ids};
+                const bounds = ids.map(id => window.gallery.control_bounds(id))
+                    .filter(b => b?.length === 4 && b[2] > 0 && b[3] > 0);
+                const candidates = [
+                    [4, 4], [canvas.width - 4, 4], [4, canvas.height - 4],
+                    [canvas.width - 4, canvas.height - 4],
+                    [canvas.width - 4, canvas.height / 2], [4, canvas.height / 2],
+                    [canvas.width / 2, canvas.height - 4]
+                ];
+                const blank = candidates.find(([x,y]) => !bounds.some(([a,b,w,h]) =>
+                    x >= a && x <= a+w && y >= b && y <= b+h));
+                return blank ? [canvas.x + blank[0], canvas.y + blank[1]] : null;
+            }})()"
+        ))
+        .await?;
+    let values = point
+        .as_array()
+        .context("a blank point outside every exported Gallery control")?;
+    Ok((
+        values[0].as_f64().context("blank x coordinate")?,
+        values[1].as_f64().context("blank y coordinate")?,
+    ))
+}
+
+async fn persistent_wide(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    start_gallery(&tab).await?;
+    if state(&tab).await?["dark"] == true {
+        click(&tab, "theme").await?;
+        until(&tab, "!s.dark").await?;
+    }
+    select(&tab, "tooltip-demo-persistent", "d.persistent_mode").await?;
+    pin_clock(&tab).await?;
+    step(
+        PERSISTENCE_STEPS[0],
+        "persistent rich tooltip survives idle, focus and hover departure, while outside mouse, Escape and action remain live",
+    );
+    persistent_open(&tab).await?;
+    advance(&tab, 1_000).await?;
+    ready(&tab, "d.motion_opacity >= 0.999 && d.motion_scale >= 0.999").await?;
+    let (popup, ax_dialog) = nonmodal_ax(&tab, "above").await?;
+    let pixel = surface_pixel(env, &tab, "persistent-wide-open", popup, "rich_surface").await?;
+    let before = tooltip(&tab).await?;
+    let before_actions = before["actions"].as_u64().context("action count")?;
+    let before_body = before["body_actions"]
+        .as_u64()
+        .context("outside action count")?;
+
+    tab.press("Tab").await?;
+    focused(&tab, ACTION).await?;
+    shown(&tab, RICH).await?;
+    tab.press("Tab").await?;
+    tab.wait_for(&format!(
+        "!{}.contains(document.activeElement)",
+        projected(RICH_POPUP)
+    ))
+    .await?;
+    move_over(&tab, BODY).await?;
+    advance(&tab, 11_000).await?;
+    ready(
+        &tab,
+        &format!("d.shown && d.persistent && d.active === {}", js(RICH)),
+    )
+    .await?;
+    let idle_pixel = surface_pixel(
+        env,
+        &tab,
+        "persistent-wide-after-idle",
+        popup,
+        "rich_surface",
+    )
+    .await?;
+    check_eq!(
+        tooltip(&tab).await?["actions"],
+        json!(before_actions),
+        "focus, hover and elapsed time do not activate the rich action"
+    );
+
+    focus(&tab, BODY)
+        .await
+        .context("focus outside before Escape")?;
+    tab.press("Escape").await?;
+    hidden(&tab).await?;
+    focused(&tab, BODY)
+        .await
+        .context("Escape preserves outside keyboard focus")?;
+
+    persistent_open(&tab).await?;
+    tab.press("Tab").await?;
+    focused(&tab, ACTION).await?;
+    tab.press("Escape").await?;
+    hidden(&tab).await?;
+    focused(&tab, RICH).await?;
+
+    persistent_open(&tab).await?;
+    tab.press("Tab").await?;
+    focused(&tab, ACTION).await?;
+    tab.press("Enter").await?;
+    ready(
+        &tab,
+        &format!(
+            "!d.shown && !d.persistent && d.actions === {}",
+            before_actions + 1
+        ),
+    )
+    .await?;
+    focused(&tab, RICH).await?;
+
+    persistent_open(&tab).await?;
+    let (body_x, body_y) = {
+        let body = point(&tab, BODY).await?;
+        (body.x, body.y)
+    };
+    tab.click(body_x, body_y).await?;
+    ready(
+        &tab,
+        &format!(
+            "!d.shown && !d.persistent && d.body_actions === {}",
+            before_body + 1
+        ),
+    )
+    .await?;
+    until(&tab, &format!("s.focused === {}", js(BODY)))
+        .await
+        .context("outside pointer press focuses Body in the Surface runtime")?;
+    check_eq!(
+        tooltip(&tab).await?["actions"],
+        json!(before_actions + 1),
+        "outside Body click does not activate the rich action"
+    );
+
+    persistent_open(&tab).await?;
+    let (blank_x, blank_y) = blank_surface_point(&tab).await?;
+    tab.click(blank_x, blank_y).await?;
+    hidden(&tab).await?;
+    check_eq!(
+        tooltip(&tab).await?["body_actions"],
+        json!(before_body + 1),
+        "blank outside mouse press dismisses without activating Body"
+    );
+    let errors = tab.errors();
+    check!(
+        errors.is_empty(),
+        "persistent wide page has no errors: {errors:?}"
+    );
+    Ok(json!({
+        "profile":{"viewport":[960,760],"dark":false,"rtl":false,"text_scale":1},
+        "popup":popup,"ax_dialog":ax_dialog,"surface_pixel":pixel,"after_idle_pixel":idle_pixel,
+        "idle_ms":10_000,"outside_focus_allowed":true,"outside_escape_focus":BODY,
+        "escape_focus_restored_to":RICH,
+        "action_focus_restored_to":RICH,"body_actions_after_mouse":before_body+1,
+        "actions_after_action":before_actions+1,"blank_mouse":[blank_x,blank_y],
+        "screenshots":["material-tooltip-persistent-wide-open.png","material-tooltip-persistent-wide-after-idle.png"],
+        "errors":errors
+    }))
+}
+
+async fn persistent_compact(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    start_gallery(&tab).await?;
+    if tooltip(&tab).await?["text_scale"] != 2 {
+        select(&tab, "tooltip-demo-scale", "d.text_scale === 2").await?;
+    }
+    if tooltip(&tab).await?["rtl"] != true {
+        select(&tab, "tooltip-demo-rtl", "d.rtl").await?;
+    }
+    if state(&tab).await?["dark"] != true {
+        click(&tab, "theme").await?;
+        until(&tab, "s.dark").await?;
+    }
+    if tooltip(&tab).await?["top"] != true {
+        select(&tab, "tooltip-demo-top", "d.top").await?;
+    }
+    if tooltip(&tab).await?["caret"] != false {
+        select(&tab, "tooltip-demo-caret", "!d.caret").await?;
+    }
+    resize(&tab, 320, 580).await?;
+    select(&tab, "tooltip-demo-persistent", "d.persistent_mode").await?;
+    pin_clock(&tab).await?;
+    step(
+        PERSISTENCE_STEPS[1],
+        "compact dark RTL 200% persistent tooltip dismisses on trusted outside touch and leaves the underlying actions live",
+    );
+    persistent_open(&tab)
+        .await
+        .context("open at the top of the 320 × 580 viewport")?;
+    advance(&tab, 1_000).await?;
+    ready(&tab, "d.motion_opacity >= 0.999 && d.motion_scale >= 0.999").await?;
+    let (popup, ax_dialog) = nonmodal_ax(&tab, "below").await?;
+    let export = dom(&tab).await?;
+    check!(
+        find_node(&export, &format!("{RICH_POPUP}-caret")).is_err(),
+        "disabled caret is absent from the compact rich popup"
+    );
+    let text = bounds(&tab, &format!("{RICH_POPUP}-text")).await?;
+    let title = bounds(&tab, &format!("{RICH_POPUP}-title")).await?;
+    let action = bounds(&tab, ACTION).await?;
+    check!(
+        [text, title, action]
+            .into_iter()
+            .all(|item| contains(popup, item)),
+        "flipped compact popup keeps its title, text and action in view"
+    );
+    let pixel = surface_pixel(
+        env,
+        &tab,
+        "persistent-compact-dark-rtl",
+        popup,
+        "rich_surface",
+    )
+    .await?;
+    let before = tooltip(&tab).await?;
+    let before_actions = before["actions"].as_u64().context("action count")?;
+    let before_body = before["body_actions"]
+        .as_u64()
+        .context("outside action count")?;
+    let (blank_x, blank_y) = blank_surface_point(&tab).await?;
+
+    tab.press("Tab").await?;
+    focused(&tab, ACTION).await?;
+    tab.press("Tab").await?;
+    tab.wait_for(&format!(
+        "!{}.contains(document.activeElement)",
+        projected(RICH_POPUP)
+    ))
+    .await?;
+    move_over(&tab, BODY).await?;
+    advance(&tab, 11_000).await?;
+    ready(
+        &tab,
+        &format!("d.shown && d.persistent && d.active === {}", js(RICH)),
+    )
+    .await?;
+
+    tab.eval(
+        "(() => {
+            window.tooltipPersistentEvents = [];
+            for (const kind of ['pointerdown','pointerup']) {
+                document.addEventListener(kind, event => {
+                    if (event.pointerType === 'touch') window.tooltipPersistentEvents.push({
+                        kind, trusted:event.isTrusted, target:event.target?.id,
+                        x:event.clientX, y:event.clientY
+                    });
+                }, {capture:true,passive:true});
+            }
+        })()",
+    )
+    .await?;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":true,"maxTouchPoints":1}),
+    )
+    .await?;
+    touch(&tab, "touchStart", Some((blank_x, blank_y))).await?;
+    touch(&tab, "touchEnd", None).await?;
+    ready(
+        &tab,
+        &format!(
+            "!d.shown && !d.persistent && d.body_actions === {}",
+            before_body
+        ),
+    )
+    .await?;
+    resize(&tab, 320, 760).await?;
+    focus(&tab, "tooltip-demo-bottom").await?;
+    tab.press("Enter").await?;
+    ready(&tab, "!d.top").await?;
+    persistent_open(&tab)
+        .await
+        .context("open at the bottom of the 320 × 760 viewport")?;
+    let [tip_x, tip_y, tip_w, tip_h] = position(&tab, RICH, RICH_POPUP, "above").await?;
+    let body = point(&tab, BODY).await?;
+    let (local_x, local_y) = (body.x - body.canvas[0], body.y - body.canvas[1]);
+    check!(
+        local_x < tip_x || local_x >= tip_x + tip_w || local_y < tip_y || local_y >= tip_y + tip_h,
+        "the compact Body touch point is outside the open tooltip"
+    );
+    let (body_x, body_y) = (body.x, body.y);
+    touch(&tab, "touchStart", Some((body_x, body_y))).await?;
+    touch(&tab, "touchEnd", None).await?;
+    ready(
+        &tab,
+        &format!(
+            "!d.shown && !d.persistent && d.body_actions === {}",
+            before_body + 1
+        ),
+    )
+    .await?;
+    check_eq!(
+        tooltip(&tab).await?["actions"],
+        json!(before_actions),
+        "outside Body touch does not activate the rich action"
+    );
+    let touch_events = tab.eval("window.tooltipPersistentEvents").await?;
+    let observed = touch_events
+        .as_array()
+        .context("trusted persistent touch records")?;
+    check!(
+        observed
+            .iter()
+            .filter(|event| event["kind"] == "pointerdown" && event["trusted"] == true)
+            .count()
+            >= 2
+            && observed
+                .iter()
+                .filter(|event| event["kind"] == "pointerup" && event["trusted"] == true)
+                .count()
+                >= 2,
+        "blank and Body taps deliver trusted pointer events"
+    );
+
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":false}),
+    )
+    .await?;
+    persistent_open(&tab)
+        .await
+        .context("reopen after the compact Body touch")?;
+    tab.press("Escape").await?;
+    hidden(&tab).await?;
+    focused(&tab, RICH).await?;
+    let errors = tab.errors();
+    check!(
+        errors.is_empty(),
+        "persistent compact page has no errors: {errors:?}"
+    );
+    Ok(json!({
+        "profile":{"viewport":[320,580],"dark":true,"rtl":true,"text_scale":2,"side":"below","caret":false},
+        "popup":popup,"text":text,"title":title,"action":action,"ax_dialog":ax_dialog,"surface_pixel":pixel,
+        "blank_touch":[blank_x,blank_y],"body_touch_viewport":[320,760],"trusted_touch_events":touch_events,
+        "body_actions_after_touch":before_body+1,
+        "actions_unchanged":before_actions,"escape_focus_restored_to":RICH,
+        "screenshots":["material-tooltip-persistent-compact-dark-rtl.png"],"errors":errors
+    }))
+}
+
+pub(super) async fn run_persistence(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let wide = persistent_wide(env, chrome, url)
+        .await
+        .context("M460 wide light persistence")?;
+    let compact = persistent_compact(env, chrome, url)
+        .await
+        .context("M461 compact dark RTL persistence")?;
+    env.write_json(
+        "browser-material-tooltip-persistence.json",
+        &json!({"browser":chrome.version,"steps":PERSISTENCE_STEPS,
+                "wide_light":wide,"compact_dark_rtl":compact}),
     )
 }

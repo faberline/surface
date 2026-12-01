@@ -1364,6 +1364,22 @@ pub trait Application: 'static {
     fn observes_frame_input(&self) -> bool {
         false
     }
+    /// Observe a finite primary pointer or touch down outside modal scopes.
+    ///
+    /// The frame contains the most recently computed DOM and layout. The
+    /// position uses logical viewport coordinates. Return `true` when the
+    /// application changed its view and needs a rebuild on the next render.
+    /// Normal hit testing, focus, and the matching release continue. The runtime
+    /// calls this only with current layout, outside active modal scopes, and
+    /// after composition allows the press.
+    fn nonmodal_primary_press(
+        &mut self,
+        _frame: AnimationFrame<'_>,
+        _position: (f32, f32),
+    ) -> bool {
+        false
+    }
+
     /// Advance motion with the latest input, including positions over
     /// non-focusable content. By default this calls [`Self::animation_frame`].
     fn animation_frame_with_input(
@@ -2729,6 +2745,21 @@ impl<A: Application> Runtime<A> {
                 let hit = pair.as_ref().map(|pair| pair.thumb).or(hit);
                 if self.protects_pointer_composition(hit) {
                     return Ok(false);
+                }
+                if x.is_finite()
+                    && y.is_finite()
+                    && self.active_scope_root().is_none()
+                    && self.computed.is_some()
+                    && !(self.has_pending_composition() && self.drag_candidate(hit, x, y).is_some())
+                {
+                    let frame = AnimationFrame {
+                        now_ms: self.input_time_ms(),
+                        reduced_motion: self.reduced_motion(),
+                        dom: &self.dom,
+                        layout: self.computed.as_ref(),
+                    };
+                    self.animation_rebuild_pending |=
+                        self.app.nonmodal_primary_press(frame, (x, y));
                 }
                 if let Some(pair) = pair {
                     return self.start_pair_drag(pair, x, y);

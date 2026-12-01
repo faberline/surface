@@ -801,6 +801,9 @@ impl Application for Gallery {
             || (self.icon_button_demo.visible() && self.icon_button_demo.dismiss_tooltip())
             || self.list_reorder_demo.cancel()
     }
+    fn nonmodal_primary_press(&mut self, frame: AnimationFrame<'_>, position: (f32, f32)) -> bool {
+        self.tooltip_demo.nonmodal_primary_press(frame, position)
+    }
     fn animation_frame_with_input(
         &mut self,
         frame: AnimationFrame<'_>,
