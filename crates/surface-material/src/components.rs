@@ -1,15 +1,16 @@
 use crate::{
     badge::badge_headroom,
+    fab::{FOCUS_GAP, FOCUS_WIDTH},
     loading_indicator::{loading_container, ACTIVE_SIZE, DEFAULT_SIZE},
     motion::STATE_CHANGE,
     shape::{self, LayoutDirection},
     tokens::blend,
     typography,
     vector_icon::VectorIconSize,
-    BadgeBoundary, BadgeContent, BadgedAnchorOptions, Theme, VectorIcon,
+    BadgeBoundary, BadgeContent, BadgedAnchorOptions, Elevation, Theme, VectorIcon,
 };
 use surface::{Align, Color, Corners, Insets, Length, Node, RangeValue, Role, Style, TextScaling};
-use surface_app::{CursorStyle, Roving, View};
+use surface_app::{CursorStyle, DisplayContrast, Roving, View};
 
 #[derive(Clone, Copy, Debug)]
 pub enum ButtonKind {
@@ -305,6 +306,35 @@ impl Theme {
         disabled: bool,
         message: M,
     ) -> View<M> {
+        self.fab_with_display_contrast(
+            id,
+            name,
+            icon,
+            size,
+            color,
+            disabled,
+            message,
+            DisplayContrast::Normal,
+        )
+    }
+
+    /// Build a legacy FAB using the host display contrast preference.
+    #[allow(clippy::too_many_arguments)]
+    pub fn fab_with_display_contrast<M>(
+        &self,
+        id: &str,
+        name: &str,
+        icon: &str,
+        size: FabSize,
+        color: FabColor,
+        disabled: bool,
+        message: M,
+        contrast: DisplayContrast,
+    ) -> View<M> {
+        let forced = match contrast {
+            DisplayContrast::Forced(colors) => Some(colors),
+            _ => None,
+        };
         let (container, corner, icon_size) = match size {
             FabSize::Small => (40., shape::MEDIUM, 24.),
             FabSize::Regular => (56., shape::LARGE, 24.),
@@ -325,15 +355,35 @@ impl Theme {
                 self.colors.on_tertiary_container,
             ),
         };
-        let visual = Style::row()
+        let (background, foreground) = forced.map_or((background, foreground), |c| {
+            (
+                c.button.background,
+                if disabled {
+                    c.disabled_text
+                        .unwrap_or_else(|| crate::fab::disabled_ink(c.button.foreground))
+                } else {
+                    c.button.foreground
+                },
+            )
+        });
+        let mut visual = Style::row()
             .align(Align::Center)
             .justify(Align::Center)
             .width(Length::Px(container))
             .height(Length::Px(container))
             .corners(corner)
             .state_layer(foreground)
-            .background(if disabled { self.disabled } else { background })
+            .background(if disabled && forced.is_none() {
+                self.disabled
+            } else {
+                background
+            })
             .transition(STATE_CHANGE);
+        if let Some(c) = forced {
+            if crate::fab::needs_edge(c) {
+                visual = visual.border(2., crate::fab::edge_ink(c));
+            }
+        }
         // The touch target is at least 48 px, even for the small size.
         let touch_size = container.max(48.);
         let touch = Style::row()
@@ -341,20 +391,74 @@ impl Theme {
             .justify(Align::Center)
             .width(Length::Px(touch_size))
             .height(Length::Px(touch_size))
-            // The focus ring lands on this node. It follows the round shape.
+            // Keep the minimum touch target centered over the visual face.
             .foreground(self.primary)
             .corners(corner);
+        let outset = FOCUS_GAP + FOCUS_WIDTH;
+        let focus_style = Style::row()
+            .width(Length::Px(container + 2. * outset))
+            .height(Length::Px(container + 2. * outset))
+            .absolute(Insets {
+                left: Length::Px((touch_size - container) / 2. - outset),
+                top: Length::Px((touch_size - container) / 2. - outset),
+                ..Insets::default()
+            })
+            .corners(Corners::all(corner.top_left + outset));
+        let focus = View::new(
+            Node::new(Role::Group, "")
+                .styled(focus_style)
+                .focus_outline_from_parent()
+                .focus_color(forced.map_or(self.primary, |c| c.canvas.foreground))
+                .focus_outline_width(FOCUS_WIDTH),
+        )
+        .without_interaction(None);
+        // AndroidX FabPrimaryContainerTokens.kt at bacd394bc5be186756fbef533089f6bed368a526:
+        // rest, focus and press use level 3;
+        // hover uses level 4. Surface keeps disabled actions at level 0.
+        let level = if disabled {
+            Elevation::Level0
+        } else {
+            Elevation::Level3
+        };
+        let shadows = |level| {
+            self.elevation(level).map(|mut shadow| {
+                if forced.is_some() {
+                    shadow.color = Color::TRANSPARENT;
+                }
+                shadow
+            })
+        };
+        let mut face = Node::new(Role::Group, "")
+            .styled(visual)
+            .box_shadows(shadows(level));
+        if !disabled {
+            face = face
+                .interaction_box_shadows(
+                    Some(shadows(Elevation::Level4)),
+                    Some(shadows(Elevation::Level3)),
+                    Some(shadows(Elevation::Level3)),
+                )
+                .interaction_box_shadows_from_parent();
+        }
         let mut view = View::new(
             Node::new(Role::Button, name)
                 .id(id)
                 .disabled(disabled)
+                .focus_color(Color::TRANSPARENT)
                 .styled(touch),
         )
-        .children([box_view(visual).children([label(
-            icon,
-            if disabled { self.outline } else { foreground },
-            icon_size,
-        )])])
+        .children([
+            View::new(face).children([label(
+                icon,
+                if disabled && forced.is_none() {
+                    self.outline
+                } else {
+                    foreground
+                },
+                icon_size,
+            )]),
+            focus,
+        ])
         .on_press(message);
         if !disabled {
             view = view.cursor(CursorStyle::Pointer);

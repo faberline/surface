@@ -1247,6 +1247,14 @@ stable ID as the description when it adds useful information.
 
 ## Expressive icon floating action buttons
 
+For increased contrast, pass a high-contrast `Theme` from the caller. To
+apply host forced colors, pass `DisplayContrast` to
+`expressive_fab_with_display_contrast` or `fab_with_display_contrast`.
+The existing builders keep their normal contrast behavior. Forced colors use
+the system Button pair, CanvasText focus ring, and GrayText when available.
+When GrayText is unavailable, disabled ink uses reduced opacity. A 2 dp edge
+separates the face from Canvas when their contrast is below 3:1.
+
 Use `Theme::expressive_fab` with a stable ID, a localized action name,
 and a `VectorIcon`. Regular, Medium and Large use 56, 80 and 96 dp faces.
 Each size supports the three direct and three tonal palettes. Choose

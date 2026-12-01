@@ -5,7 +5,8 @@ use surface_app::{AnimationFrame, FrameInput, FramePress, InputAnimationUpdate, 
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChipKind, ChoiceState, ExpressiveFabAppearance,
     ExpressiveFabContent, ExpressiveFabElevation, ExpressiveFabMotion, ExpressiveFabOptions,
-    ExpressiveFabSize, Theme, TooltipInput, TooltipOptions, TooltipSide, TooltipState, VectorIcon,
+    ExpressiveFabSize, FabColor, FabSize, Theme, TooltipInput, TooltipOptions, TooltipSide,
+    TooltipState, VectorIcon,
 };
 
 use crate::{tooltip_demo::gap_contains, Message};
@@ -62,6 +63,8 @@ pub enum FabEvent {
     Visibility,
     HideOnPress,
     Activate,
+    Baseline,
+    BaselineActivate,
 }
 
 pub(crate) struct FabDemo {
@@ -76,6 +79,8 @@ pub(crate) struct FabDemo {
     action_visible: bool,
     hide_on_press: bool,
     actions: usize,
+    baseline: bool,
+    baseline_actions: usize,
     scroll_y: f32,
     motion: ExpressiveFabMotion,
     reduced_motion: bool,
@@ -98,6 +103,8 @@ impl Default for FabDemo {
             action_visible: true,
             hide_on_press: false,
             actions: 0,
+            baseline: false,
+            baseline_actions: 0,
             scroll_y: 0.,
             motion: ExpressiveFabMotion::new(),
             reduced_motion: false,
@@ -251,6 +258,8 @@ impl FabDemo {
 
     pub(crate) fn update(&mut self, event: FabEvent) {
         match event {
+            FabEvent::Baseline => self.baseline = !self.baseline,
+            FabEvent::BaselineActivate => self.baseline_actions += 1,
             FabEvent::Show => self.open = true,
             FabEvent::Back => self.leave(),
             FabEvent::Size(size) => self.size = size,
@@ -292,12 +301,24 @@ impl FabDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: surface_app::DisplayContrast,
+    ) -> View<Message> {
         let header = self.row("顯示設定").children([
             theme
                 .tonal_button(BACK, "返回", app(FabEvent::Back))
                 .restore_focus_on_removal(SHOW)
                 .accessible_activation(),
+            chip(
+                theme,
+                "fab-demo-baseline",
+                "基礎按鈕",
+                self.baseline,
+                app(FabEvent::Baseline),
+            ),
             chip(theme, "fab-demo-theme", "深色", dark, Message::Theme),
             chip(
                 theme,
@@ -453,6 +474,52 @@ impl FabDemo {
     }
 
     fn anchor(&self, theme: &Theme) -> View<Message> {
+        if self.baseline {
+            let width = (self.viewport.width - 2. * EDGE).max(1.);
+            let mut style = Style::row()
+                .width(Length::Px(width))
+                .padding(24.)
+                .background(theme.colors.surface)
+                .gap(32.)
+                .justify(if self.rtl { Align::Start } else { Align::End })
+                .fixed(Insets {
+                    left: Length::Px(EDGE),
+                    bottom: Length::Px(0.),
+                    ..Insets::default()
+                });
+            style.z_index = 10;
+            return View::new(
+                Node::new(Role::Group, "")
+                    .id("baseline-fab-anchor")
+                    .styled(style),
+            )
+            .children([
+                theme
+                    .fab_with_display_contrast(
+                        "baseline-fab-enabled",
+                        "Add baseline",
+                        "+",
+                        FabSize::Regular,
+                        FabColor::Primary,
+                        false,
+                        app(FabEvent::BaselineActivate),
+                        contrast,
+                    )
+                    .accessible_activation(),
+                theme
+                    .fab_with_display_contrast(
+                        "baseline-fab-disabled",
+                        "Add disabled baseline",
+                        "+",
+                        FabSize::Regular,
+                        FabColor::Primary,
+                        true,
+                        app(FabEvent::BaselineActivate),
+                        contrast,
+                    )
+                    .accessible_activation(),
+            ]);
+        }
         let width = (self.viewport.width - 2. * EDGE).max(1.);
         let mut style = Style::row()
             .width(Length::Px(width))
@@ -468,7 +535,7 @@ impl FabDemo {
                 .id("fab-demo-anchor")
                 .styled(style),
         )
-        .children([theme.expressive_fab(
+        .children([theme.expressive_fab_with_display_contrast(
             ExpressiveFabOptions {
                 id: ACTION,
                 name: LABEL,
@@ -488,6 +555,7 @@ impl FabDemo {
                 on_press: app(FabEvent::Activate),
             },
             &self.motion,
+            contrast,
         )])
     }
 
@@ -528,6 +596,8 @@ impl FabDemo {
             "hide_on_press": self.hide_on_press,
             "scroll_y": self.scroll_y,
             "actions": self.actions,
+            "baseline": self.baseline,
+            "baseline_actions": self.baseline_actions,
             "tooltip_shown": self.tooltip.active().is_some() && self.tooltip_size.is_some(),
             "visibility_scale": self.motion.visibility_scale(),
             "visibility_opacity": self.motion.visibility_opacity(),
