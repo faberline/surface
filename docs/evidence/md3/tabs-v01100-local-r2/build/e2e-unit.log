@@ -1,0 +1,56 @@
+   Compiling bitflags v2.13.2
+   Compiling hashbrown v0.17.1
+   Compiling security-framework v3.7.0
+   Compiling indexmap v2.14.2
+   Compiling h2 v0.4.20
+   Compiling system-configuration v0.7.0
+   Compiling serde_json v1.0.154
+   Compiling rustls-native-certs v0.8.5
+   Compiling bytemuck v1.25.2
+   Compiling qoi v0.4.1
+   Compiling png v0.18.1
+   Compiling hyper v1.12.0
+   Compiling tower-http v0.6.11
+   Compiling hyper-util v0.1.21
+   Compiling hyper-rustls v0.27.10
+   Compiling rustix v1.1.6
+   Compiling zip v2.6.1
+   Compiling tempfile v3.27.0
+   Compiling reqwest v0.12.28
+   Compiling image v0.25.10
+   Compiling jet-bridge-protocol v0.1.0 (https://github.com/faberline/jet-bridge?rev=a21f93425f8f27dfc7ab2bea0c34fdebcc71335f#a21f9342)
+   Compiling jet-bridge v0.1.0 (https://github.com/faberline/jet-bridge?rev=a21f93425f8f27dfc7ab2bea0c34fdebcc71335f#a21f9342)
+   Compiling surface-e2e v0.1.100 (/private/tmp/surface-md3-recovery/tabs-v01100-candidate-r2/e2e)
+    Finished `test` profile [unoptimized] target(s) in 45.43s
+     Running unittests src/main.rs (/tmp/cargo-target/surface-tabs-v01100-candidate-r2/build/debug/deps/surface_e2e-05814ab84f8f2e91)
+
+running 26 tests
+test check::tests::reports_missing_steps ... ok
+test keys::tests::parses_modifier_chords ... ok
+test keys::tests::printable_keys_carry_text ... ok
+test keys::tests::mac_commands_follow_playwright ... ok
+test check::tests::macros_count_and_fail ... ok
+test keys::tests::rejects_unknown_keys_and_non_modifiers ... ok
+test browser::tests::collects_page_errors_like_playwright ... ok
+test browser::tests::encodes_js_literals ... ok
+test bridge::tests::visibility_matches_the_python_rule ... ok
+test material::material_text_field_label_motion::golden::tests::retained_color_is_not_a_byte_mix_or_a_fresh_spring ... ok
+test material::tests::common_button_steps_are_required_by_the_material_case ... ok
+test material::tests::failure_dump_step_is_not_required ... ok
+test material::tests::filled_text_field_steps_are_required_by_the_material_case ... ok
+test material::tests::inset_slider_steps_are_required_by_the_material_case ... ok
+test material::tests::multiline_text_field_steps_are_required_by_the_material_case ... ok
+test material::tests::outlined_text_field_steps_are_required_by_the_material_case ... ok
+test material::tests::range_slider_steps_are_required_by_the_material_case ... ok
+test material::tests::segmented_steps_are_required_by_the_material_case ... ok
+test material::tests::text_field_adornment_steps_are_required_by_the_material_case ... ok
+test material::tests::text_field_counter_steps_are_required_by_the_material_case ... ok
+test material::tests::text_field_label_motion_steps_are_required_by_the_material_case ... ok
+test material::tests::vertical_centered_steps_are_required_by_the_material_case ... ok
+test server::tests::rejects_paths_that_leave_the_root ... ok
+test server::tests::resolves_index_and_files ... ok
+test bridge::tests::wrapper_quotes_arguments ... ok
+test server::tests::serves_files_over_http ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

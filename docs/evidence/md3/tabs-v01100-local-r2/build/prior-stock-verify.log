@@ -1,0 +1,5 @@
+stock/debug/surface-e2e: OK
+stock/web/release/material-gallery/index.html: OK
+stock/web/release/material-gallery/surface-web.json: OK
+stock/web/release/material-gallery/surface_material_gallery-97ab952b44ce0ee3.js: OK
+stock/web/release/material-gallery/surface_material_gallery_bg-c9f92f6d4f038ffc.wasm: OK

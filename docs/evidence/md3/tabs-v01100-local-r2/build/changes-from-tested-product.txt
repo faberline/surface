@@ -1,0 +1,2 @@
+docs/material-coverage.json
+e2e/src/material_tabs.rs
