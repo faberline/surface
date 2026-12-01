@@ -209,7 +209,8 @@ pub const STEPS: &[&str] = &[
     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
     "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416", "M417", "M418",
-    "M419", "M420", "M421", "M422", "M441", "M442", "M423", "M439", "M440", "M453",
+    "M419", "M420", "M421", "M422", "M441", "M442", "M423", "M439", "M440", "M453", "M424", "M451",
+    "M458", "M459",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -385,7 +386,10 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_typography_spacing::run(env, chrome, &url).await?;
     material_card::run_ripple(env, chrome, &url).await?;
     material_card::run_artwork(env, chrome, &url).await?;
-    material_card::run_ripple_compact(env, chrome, &url).await
+    material_card::run_ripple_compact(env, chrome, &url).await?;
+    material_extended_fab::run_ripple(env, chrome, &url).await?;
+    material_extended_fab::run_exact_visibility(env, chrome, &url).await?;
+    material_extended_fab::run_forced_colors(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -628,7 +632,9 @@ mod tests {
         assert_eq!(super::material_typography_spacing::STEPS, ["M441", "M442"]);
         assert_eq!(super::material_card::RIPPLE_STEPS, ["M423", "M453"]);
         assert_eq!(super::material_card::ARTWORK_STEPS, ["M439", "M440"]);
-        for step in ["M422", "M423", "M439", "M440", "M441", "M442", "M453"] {
+        for step in [
+            "M422", "M423", "M424", "M439", "M440", "M441", "M442", "M451", "M453",
+        ] {
             assert_eq!(
                 super::STEPS
                     .iter()
@@ -641,6 +647,9 @@ mod tests {
         assert!(super::STEPS
             .windows(4)
             .any(|steps| steps == ["M423", "M439", "M440", "M453"]));
+        assert!(super::STEPS
+            .windows(2)
+            .any(|steps| steps == ["M424", "M451"]));
     }
 
     #[test]
@@ -713,6 +722,9 @@ mod tests {
                 super::material_tabs::INCREASED_CONTRAST_STEPS.as_slice(),
                 super::material_typography_spacing::STEPS.as_slice(),
                 ["M423", "M439", "M440", "M453"].as_slice(),
+                super::material_extended_fab::RIPPLE_STEPS.as_slice(),
+                super::material_extended_fab::MOTION_STEPS.as_slice(),
+                super::material_extended_fab::FORCED_STEPS.as_slice(),
             ]
             .concat()
         ));

@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
 use surface::{Align, Corners, Insets, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChipKind, ChoiceState, ExtendedFabAppearance,
     ExtendedFabContent, ExtendedFabElevation, ExtendedFabMotion, ExtendedFabOptions,
@@ -208,7 +208,12 @@ impl ExtendedFabDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         let header = self.row("顯示設定").children([
             theme
                 .tonal_button(BACK, "返回", app(ExtendedFabEvent::Back))
@@ -248,7 +253,12 @@ impl ExtendedFabDemo {
                         .background(theme.colors.surface),
                 ),
         )
-        .children([header, settings, self.body(theme), self.anchor(theme)])
+        .children([
+            header,
+            settings,
+            self.body(theme),
+            self.anchor(theme, contrast),
+        ])
     }
 
     fn row(&self, name: &str) -> View<Message> {
@@ -395,7 +405,7 @@ impl ExtendedFabDemo {
         })
     }
 
-    fn anchor(&self, theme: &Theme) -> View<Message> {
+    fn anchor(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let width = (self.viewport[0] - 2. * EDGE).max(1.);
         let placement = if self.center {
             Align::Center
@@ -423,7 +433,7 @@ impl ExtendedFabDemo {
                 .id("extended-fab-anchor")
                 .styled(style),
         )
-        .children([theme.extended_fab(
+        .children([theme.extended_fab_with_display_contrast(
             ExtendedFabOptions {
                 id: ACTION,
                 label: LABEL,
@@ -446,6 +456,7 @@ impl ExtendedFabDemo {
                 on_press: app(ExtendedFabEvent::Activate),
             },
             &self.motion,
+            contrast,
         )])
     }
 

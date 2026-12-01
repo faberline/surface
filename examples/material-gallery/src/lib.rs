@@ -1344,7 +1344,9 @@ impl Application for Gallery {
             return self.split_demo.view(&t, self.dark);
         }
         if self.extended_fab_demo.is_open() {
-            return self.extended_fab_demo.view(&t, self.dark);
+            return self
+                .extended_fab_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.fab_demo.is_open() {
             return self.fab_demo.view(&t, self.dark);
