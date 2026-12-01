@@ -1,0 +1,571 @@
+{
+  "status": "PASS",
+  "mode": "candidate",
+  "pins": {
+    "base": "a5ea9d615122a9a257bb2f0ca4c9b081f373fa2f",
+    "branch": "codex/standard-fab-v01105",
+    "docs_chain": [
+      "04732d0580df043e19cca6b4493fee2d5bcb9943"
+    ],
+    "issue_reference": "Refs #16",
+    "pr": 294,
+    "repo": "faberline/surface",
+    "source_file_count": 793,
+    "source_manifest_sha256": "9217cbbae84303b25e89318ba7cca77901edc6e4f74580d192b9e3915a24dfa3",
+    "submitted_head": "04732d0580df043e19cca6b4493fee2d5bcb9943",
+    "submitted_tree": "cd765b9dcb0134358d3cde2858062d036cf297e6",
+    "tested_head": "58674e51c10edb8e840b83663b01519c76e442d5",
+    "tested_source_manifest_sha256": "d9856a4d0ff847d20ceca623bb23338e8e66048388dad991c023ea8887d04ae6",
+    "tested_tree": "b356070b4f0218c41ff9cba707e27a8d00021d63",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "candidate_manifest_sha256": null,
+  "receipts": [
+    {
+      "phase": "push",
+      "run_id": 46713249081,
+      "checkout": "04732d0580df043e19cca6b4493fee2d5bcb9943",
+      "artifact_sha256": "bca2262f910c511e520dea826dbcea67ba44cc55df6e55a989efe06a13ebd6bf",
+      "original_packet_sha256": "3d6adabcad53bf40f2bea3ca904135e96dce927fbfa2a143f7926f052e128293",
+      "browser": "Chrome/158.0.8127.88",
+      "readers": {
+        "status": "PASS",
+        "browser": "Chrome/158.0.8127.88",
+        "independent_pixels": {
+          "wide": {
+            "baseline": {
+              "shadow_scores": {
+                "rest": 167,
+                "hover": 410,
+                "press": 167,
+                "focus": 167,
+                "disabled": 0
+              },
+              "focus_probes": {
+                "rest": {
+                  "stroke": [
+                    248,
+                    242,
+                    250
+                  ],
+                  "gap": [
+                    228,
+                    222,
+                    230
+                  ],
+                  "primary": [
+                    101,
+                    85,
+                    143
+                  ],
+                  "stroke_point": [
+                    944.0,
+                    796.0
+                  ],
+                  "gap_point": [
+                    944.0,
+                    799.0
+                  ]
+                },
+                "focus": {
+                  "stroke": [
+                    101,
+                    85,
+                    143
+                  ],
+                  "gap": [
+                    228,
+                    222,
+                    230
+                  ],
+                  "primary": [
+                    101,
+                    85,
+                    143
+                  ],
+                  "stroke_point": [
+                    944.0,
+                    796.0
+                  ],
+                  "gap_point": [
+                    944.0,
+                    799.0
+                  ]
+                }
+              }
+            },
+            "contrast": {
+              "normal_and_increased_rgb": {
+                "normal": [
+                  [
+                    32,
+                    16,
+                    71
+                  ],
+                  [
+                    213,
+                    200,
+                    236
+                  ],
+                  [
+                    98,
+                    91,
+                    113
+                  ]
+                ],
+                "increased": [
+                  [
+                    255,
+                    255,
+                    255
+                  ],
+                  [
+                    97,
+                    83,
+                    134
+                  ],
+                  [
+                    47,
+                    41,
+                    60
+                  ]
+                ]
+              },
+              "forced_face_pixels": 10592,
+              "forced_text_pixels": 1520,
+              "focus_rgb": [
+                0,
+                0,
+                0
+              ],
+              "legacy_focus_rgb": [
+                0,
+                0,
+                0
+              ],
+              "disabled_gray_pixels": 126
+            }
+          },
+          "compact": {
+            "baseline": {
+              "shadow_scores": {
+                "rest": 12,
+                "hover": 32,
+                "press": 12,
+                "focus": 12,
+                "disabled": 0
+              },
+              "focus_probes": {
+                "rest": {
+                  "stroke": [
+                    20,
+                    18,
+                    24
+                  ],
+                  "gap": [
+                    18,
+                    16,
+                    22
+                  ],
+                  "primary": [
+                    207,
+                    189,
+                    254
+                  ],
+                  "stroke_point": [
+                    68.0,
+                    796.0
+                  ],
+                  "gap_point": [
+                    68.0,
+                    799.0
+                  ]
+                },
+                "focus": {
+                  "stroke": [
+                    207,
+                    189,
+                    254
+                  ],
+                  "gap": [
+                    18,
+                    16,
+                    22
+                  ],
+                  "primary": [
+                    207,
+                    189,
+                    254
+                  ],
+                  "stroke_point": [
+                    68.0,
+                    796.0
+                  ],
+                  "gap_point": [
+                    68.0,
+                    799.0
+                  ]
+                }
+              }
+            },
+            "contrast": {
+              "normal_and_increased_rgb": {
+                "normal": [
+                  [
+                    233,
+                    221,
+                    255
+                  ],
+                  [
+                    93,
+                    77,
+                    131
+                  ],
+                  [
+                    203,
+                    194,
+                    219
+                  ]
+                ],
+                "increased": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    182,
+                    166,
+                    225
+                  ],
+                  [
+                    245,
+                    237,
+                    255
+                  ]
+                ]
+              },
+              "forced_face_pixels": 10562,
+              "forced_text_pixels": 1535,
+              "focus_rgb": [
+                255,
+                255,
+                255
+              ],
+              "legacy_focus_rgb": [
+                255,
+                255,
+                255
+              ],
+              "disabled_gray_pixels": 522
+            }
+          }
+        },
+        "png_sha256": {
+          "material-baseline-fab-wide-light-rest.png": "76123710b28ff306a1f67ba9fa51b6c96de51df42619fa5edc3bbea4596edbbc",
+          "material-baseline-fab-wide-light-hover.png": "912dc70b802277de0fcb8cf12af046f37b8a19c058599924eacbc16b906b846d",
+          "material-baseline-fab-wide-light-press.png": "ecb46fff3abbf393ea81c872d344f7b8a0c1444f5bb965ab3f581136b867a6c4",
+          "material-baseline-fab-wide-light-focus.png": "35d2ac95772f1b4db933dd4ca0cbb33887c4eb8dd6747e06de81739b7f738ab4",
+          "material-baseline-fab-wide-light-disabled.png": "35d2ac95772f1b4db933dd4ca0cbb33887c4eb8dd6747e06de81739b7f738ab4",
+          "fab-increased-light-normal.png": "4a636f06b59a6f1e7121171b470419af51bb67741e26bbf1f7c6603ef433236c",
+          "fab-increased-light.png": "8a439d4b3539699da6d0864e5fbe72ad44540487061e2787d232083d1610d3b7",
+          "material-fab-contrast-wide-rest.png": "d1f7e14a0249ec6b3cc0094e0955319416e388a54bc2300e306feea0a31c000c",
+          "material-fab-contrast-wide.png": "922d69705af50d2332bae66244bf2941827ce824cadff3053c1fde941faa5dc3",
+          "fab-legacy-forced-light.png": "b7b9360a12c2fd2cde234b5a0cb17e66f707fd63027f5fb94058b43e78143176",
+          "material-baseline-fab-compact-dark-rtl-rest.png": "addef607835e288e8a11a38f0386e531140201e212026d8172d77dbd78b9c649",
+          "material-baseline-fab-compact-dark-rtl-hover.png": "045f32c255d3acd3ef95746442507fc69dfa950d24438b088fbbe50a288a0ea7",
+          "material-baseline-fab-compact-dark-rtl-press.png": "e930ca5148673005c9956f1578f17adf28679edad33b49c1de27447f6da6e58d",
+          "material-baseline-fab-compact-dark-rtl-focus.png": "9c14a37283e44ee82ff0d2889cb68882334760fd4d8d8518da1cb86dc5d4f052",
+          "material-baseline-fab-compact-dark-rtl-disabled.png": "9c14a37283e44ee82ff0d2889cb68882334760fd4d8d8518da1cb86dc5d4f052",
+          "fab-increased-dark-normal.png": "59dec848426258a396df79b9e6507f77a614188d191596e5a1986b951bef35d1",
+          "fab-increased-dark.png": "8844b87704540f357309763dbd886d94097057e836a27f93beeba0ff9c7d5d44",
+          "material-fab-contrast-compact-rest.png": "69840ae5e94b5a23c3cf52fbae95296aa4ff44ebe0f07ff969b0755d61c7be09",
+          "material-fab-contrast-compact.png": "870bbfd08f277656a7d27b486f99848bf7c90e9a33a3fcc18764d943c164400b",
+          "fab-legacy-forced-dark.png": "1acce0eb9c9ba6e6c2d7987a0ea53c2298fe645119840e6ecc61fcda2a57fc9e"
+        },
+        "recorded_runtime_only": [
+          "accessibility roles and focus",
+          "enabled and disabled action dispatch",
+          "media preference state"
+        ],
+        "limits": [
+          "report and PNGs must come from the same original run",
+          "pixel sampling verifies recorded coordinates; it does not independently send input or read the live accessibility tree"
+        ]
+      }
+    },
+    {
+      "phase": "pull_request",
+      "run_id": 46713263410,
+      "checkout": "63c0bba44eb1834f3844b804a39c93e5acde92f6",
+      "artifact_sha256": "8ba302943b1b25ce113584ec989b6bfb8f77ef59e834908c00375b48fc45b177",
+      "original_packet_sha256": "74e3aaf7e5cada7a5dd32ee4f11deafe99a034944cdaed66286a7160f45c54f9",
+      "browser": "Chrome/158.0.8127.88",
+      "readers": {
+        "status": "PASS",
+        "browser": "Chrome/158.0.8127.88",
+        "independent_pixels": {
+          "wide": {
+            "baseline": {
+              "shadow_scores": {
+                "rest": 167,
+                "hover": 410,
+                "press": 167,
+                "focus": 167,
+                "disabled": 0
+              },
+              "focus_probes": {
+                "rest": {
+                  "stroke": [
+                    248,
+                    242,
+                    250
+                  ],
+                  "gap": [
+                    228,
+                    222,
+                    230
+                  ],
+                  "primary": [
+                    101,
+                    85,
+                    143
+                  ],
+                  "stroke_point": [
+                    944.0,
+                    796.0
+                  ],
+                  "gap_point": [
+                    944.0,
+                    799.0
+                  ]
+                },
+                "focus": {
+                  "stroke": [
+                    101,
+                    85,
+                    143
+                  ],
+                  "gap": [
+                    228,
+                    222,
+                    230
+                  ],
+                  "primary": [
+                    101,
+                    85,
+                    143
+                  ],
+                  "stroke_point": [
+                    944.0,
+                    796.0
+                  ],
+                  "gap_point": [
+                    944.0,
+                    799.0
+                  ]
+                }
+              }
+            },
+            "contrast": {
+              "normal_and_increased_rgb": {
+                "normal": [
+                  [
+                    32,
+                    16,
+                    71
+                  ],
+                  [
+                    213,
+                    200,
+                    236
+                  ],
+                  [
+                    98,
+                    91,
+                    113
+                  ]
+                ],
+                "increased": [
+                  [
+                    255,
+                    255,
+                    255
+                  ],
+                  [
+                    97,
+                    83,
+                    134
+                  ],
+                  [
+                    47,
+                    41,
+                    60
+                  ]
+                ]
+              },
+              "forced_face_pixels": 10592,
+              "forced_text_pixels": 1520,
+              "focus_rgb": [
+                0,
+                0,
+                0
+              ],
+              "legacy_focus_rgb": [
+                0,
+                0,
+                0
+              ],
+              "disabled_gray_pixels": 126
+            }
+          },
+          "compact": {
+            "baseline": {
+              "shadow_scores": {
+                "rest": 12,
+                "hover": 32,
+                "press": 12,
+                "focus": 12,
+                "disabled": 0
+              },
+              "focus_probes": {
+                "rest": {
+                  "stroke": [
+                    20,
+                    18,
+                    24
+                  ],
+                  "gap": [
+                    18,
+                    16,
+                    22
+                  ],
+                  "primary": [
+                    207,
+                    189,
+                    254
+                  ],
+                  "stroke_point": [
+                    68.0,
+                    796.0
+                  ],
+                  "gap_point": [
+                    68.0,
+                    799.0
+                  ]
+                },
+                "focus": {
+                  "stroke": [
+                    207,
+                    189,
+                    254
+                  ],
+                  "gap": [
+                    18,
+                    16,
+                    22
+                  ],
+                  "primary": [
+                    207,
+                    189,
+                    254
+                  ],
+                  "stroke_point": [
+                    68.0,
+                    796.0
+                  ],
+                  "gap_point": [
+                    68.0,
+                    799.0
+                  ]
+                }
+              }
+            },
+            "contrast": {
+              "normal_and_increased_rgb": {
+                "normal": [
+                  [
+                    233,
+                    221,
+                    255
+                  ],
+                  [
+                    93,
+                    77,
+                    131
+                  ],
+                  [
+                    203,
+                    194,
+                    219
+                  ]
+                ],
+                "increased": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    182,
+                    166,
+                    225
+                  ],
+                  [
+                    245,
+                    237,
+                    255
+                  ]
+                ]
+              },
+              "forced_face_pixels": 10562,
+              "forced_text_pixels": 1535,
+              "focus_rgb": [
+                255,
+                255,
+                255
+              ],
+              "legacy_focus_rgb": [
+                255,
+                255,
+                255
+              ],
+              "disabled_gray_pixels": 522
+            }
+          }
+        },
+        "png_sha256": {
+          "material-baseline-fab-wide-light-rest.png": "76123710b28ff306a1f67ba9fa51b6c96de51df42619fa5edc3bbea4596edbbc",
+          "material-baseline-fab-wide-light-hover.png": "912dc70b802277de0fcb8cf12af046f37b8a19c058599924eacbc16b906b846d",
+          "material-baseline-fab-wide-light-press.png": "ecb46fff3abbf393ea81c872d344f7b8a0c1444f5bb965ab3f581136b867a6c4",
+          "material-baseline-fab-wide-light-focus.png": "35d2ac95772f1b4db933dd4ca0cbb33887c4eb8dd6747e06de81739b7f738ab4",
+          "material-baseline-fab-wide-light-disabled.png": "35d2ac95772f1b4db933dd4ca0cbb33887c4eb8dd6747e06de81739b7f738ab4",
+          "fab-increased-light-normal.png": "4a636f06b59a6f1e7121171b470419af51bb67741e26bbf1f7c6603ef433236c",
+          "fab-increased-light.png": "8a439d4b3539699da6d0864e5fbe72ad44540487061e2787d232083d1610d3b7",
+          "material-fab-contrast-wide-rest.png": "d1f7e14a0249ec6b3cc0094e0955319416e388a54bc2300e306feea0a31c000c",
+          "material-fab-contrast-wide.png": "922d69705af50d2332bae66244bf2941827ce824cadff3053c1fde941faa5dc3",
+          "fab-legacy-forced-light.png": "b7b9360a12c2fd2cde234b5a0cb17e66f707fd63027f5fb94058b43e78143176",
+          "material-baseline-fab-compact-dark-rtl-rest.png": "addef607835e288e8a11a38f0386e531140201e212026d8172d77dbd78b9c649",
+          "material-baseline-fab-compact-dark-rtl-hover.png": "045f32c255d3acd3ef95746442507fc69dfa950d24438b088fbbe50a288a0ea7",
+          "material-baseline-fab-compact-dark-rtl-press.png": "e930ca5148673005c9956f1578f17adf28679edad33b49c1de27447f6da6e58d",
+          "material-baseline-fab-compact-dark-rtl-focus.png": "9c14a37283e44ee82ff0d2889cb68882334760fd4d8d8518da1cb86dc5d4f052",
+          "material-baseline-fab-compact-dark-rtl-disabled.png": "9c14a37283e44ee82ff0d2889cb68882334760fd4d8d8518da1cb86dc5d4f052",
+          "fab-increased-dark-normal.png": "59dec848426258a396df79b9e6507f77a614188d191596e5a1986b951bef35d1",
+          "fab-increased-dark.png": "8844b87704540f357309763dbd886d94097057e836a27f93beeba0ff9c7d5d44",
+          "material-fab-contrast-compact-rest.png": "69840ae5e94b5a23c3cf52fbae95296aa4ff44ebe0f07ff969b0755d61c7be09",
+          "material-fab-contrast-compact.png": "870bbfd08f277656a7d27b486f99848bf7c90e9a33a3fcc18764d943c164400b",
+          "fab-legacy-forced-dark.png": "1acce0eb9c9ba6e6c2d7987a0ea53c2298fe645119840e6ecc61fcda2a57fc9e"
+        },
+        "recorded_runtime_only": [
+          "accessibility roles and focus",
+          "enabled and disabled action dispatch",
+          "media preference state"
+        ],
+        "limits": [
+          "report and PNGs must come from the same original run",
+          "pixel sampling verifies recorded coordinates; it does not independently send input or read the live accessibility tree"
+        ]
+      }
+    }
+  ]
+}
