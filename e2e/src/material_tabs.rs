@@ -1536,8 +1536,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
         "narrow dark RTL switches to scrolling without losing focus or labels",
     );
     focused(&tab, OVERVIEW).await?;
-    // The Web projection contains the tabs inside the scroll viewport.
-    // Check each selected tab when its target has been revealed.
+    // Check the revealed tabs and active panel links before using the clipped proxies.
     fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
     fitted_active_panel(&tab, UNREAD, "尚未閱讀").await?;
     let compact = fitted_label_geometry(&tab).await?;
@@ -1547,6 +1546,90 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
     tab.press("Enter").await?;
     select_state(&tab, HISTORY, 1).await?;
     fitted_active_panel(&tab, HISTORY, "搜尋歷史記錄").await?;
+    // This is the original accessibility proxy, while the tab is still
+    // outside the strip. Its panel relation must exist before reveal.
+    let tree = ax_tree(&tab).await?;
+    ax(&tree, "tab", "總覽")?;
+    let disabled_ax = ax(&tree, "tab", "鎖定")?;
+    check_eq!(
+        ax_property(disabled_ax, "disabled"),
+        Some(&json!(true)),
+        "disabled tab remains exposed"
+    );
+    let disabled_proxy = tab.eval(&format!(
+        "(() => {{ const t = {}; return {{disabled:t?.getAttribute('aria-disabled'), tabindex:t?.getAttribute('tabindex'), action:t?.getAttribute('data-surface-action')}}; }})()",
+        projected(LOCK)
+    )).await?;
+    check_eq!(
+        disabled_proxy["disabled"],
+        "true",
+        "disabled proxy is marked disabled"
+    );
+    check!(
+        disabled_proxy["tabindex"].is_null() && disabled_proxy["action"].is_null(),
+        "disabled proxy offers no focus or press"
+    );
+    let offscreen_relation = tab.eval(&format!(
+        "(() => {{ const t = {}; const p = document.getElementById(t?.getAttribute('aria-controls')); return {{role:t?.getAttribute('role'), id:t?.id, panel:p?.id, reverse:p?.getAttribute('aria-labelledby')}}; }})()",
+        projected(OVERVIEW)
+    )).await?;
+    check_eq!(
+        offscreen_relation["role"],
+        "tab",
+        "clipped proxy keeps tab role"
+    );
+    check!(
+        offscreen_relation["id"]
+            .as_str()
+            .is_some_and(|id| !id.is_empty()),
+        "clipped proxy has ID"
+    );
+    check!(
+        offscreen_relation["panel"]
+            .as_str()
+            .is_some_and(|id| !id.is_empty()),
+        "clipped proxy has panel ID"
+    );
+    check_eq!(
+        offscreen_relation["reverse"],
+        offscreen_relation["id"],
+        "panel references original tab"
+    );
+    let clip_before = bounds(&tab, &part(PRIMARY, "scroll")).await?;
+    let overview_before = bounds(&tab, OVERVIEW).await?;
+    check!(
+        right(overview_before) <= clip_before[0] || overview_before[0] >= right(clip_before),
+        "overview is horizontally clipped before proxy focus"
+    );
+    focus_projected(&tab, OVERVIEW).await?;
+    select_state(&tab, HISTORY, 1).await?;
+    let overview_after = bounds(&tab, OVERVIEW).await?;
+    check!(
+        overview_after[0] >= clip_before[0] - 1.
+            && right(overview_after) <= right(clip_before) + 1.,
+        "proxy focus reveals overview"
+    );
+    focus_projected(&tab, HISTORY).await?;
+    let overview_again = bounds(&tab, OVERVIEW).await?;
+    check!(
+        right(overview_again) <= clip_before[0] || overview_again[0] >= right(clip_before),
+        "overview clipped again before proxy press"
+    );
+    tab.eval(&format!("{}.click()", projected(OVERVIEW)))
+        .await?;
+    select_state(&tab, OVERVIEW, 2).await?;
+    focused(&tab, OVERVIEW).await?;
+    let overview_selected = bounds(&tab, OVERVIEW).await?;
+    check!(
+        overview_selected[0] >= clip_before[0] - 1.
+            && right(overview_selected) <= right(clip_before) + 1.,
+        "proxy press reveals the selected overview tab"
+    );
+    fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
+    focus_projected(&tab, HISTORY).await?;
+    tab.press("Enter").await?;
+    select_state(&tab, HISTORY, 3).await?;
+    panel_links(&tab, [HISTORY, UNREAD]).await?;
     let clip = bounds(&tab, &part(PRIMARY, "scroll")).await?;
     let revealed = bounds(&tab, HISTORY).await?;
     check!(
@@ -1564,7 +1647,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
         Some(&json!(false)),
         "Home reveals the named first tab without a selection request"
     );
-    select_state(&tab, HISTORY, 1).await?;
+    select_state(&tab, HISTORY, 3).await?;
     tab.press("End").await?;
     focused(&tab, HISTORY).await?;
     fitted_active_panel(&tab, HISTORY, "搜尋歷史記錄").await?;
@@ -1574,7 +1657,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
         "s.tabs_demo.fitting.every(row => !row.scrollable && !row.icon_only)",
     )
     .await?;
-    select_state(&tab, HISTORY, 1).await?;
+    let final_state = select_state(&tab, HISTORY, 3).await?;
     focused(&tab, HISTORY).await?;
     panel_links(&tab, [HISTORY, UNREAD]).await?;
     let errors = tab.errors();
@@ -1583,7 +1666,13 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
         "browser-material-tab-label-fitting.json",
         &json!({
             "browser":chrome.version,"steps":LABEL_FITTING_STEPS,"wide":wide,"compact":compact,
-            "wide_picture":wide_picture,"compact_picture":compact_picture,"errors":errors,
+            "wide_picture":wide_picture,"compact_picture":compact_picture,"offscreen_relation":offscreen_relation,"errors":errors,
+            "offscreen_navigation": {
+                "viewport": clip_before, "before_focus": overview_before, "after_focus": overview_after,
+                "before_press": overview_again, "after_press": overview_selected,
+                "disabled_proxy": disabled_proxy,
+                "final_selected": final_state["selected"][0], "final_requests": final_state["requests"][0],
+            },
         }),
     )
 }

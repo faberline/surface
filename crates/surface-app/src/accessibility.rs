@@ -37,6 +37,7 @@ impl Eq for AccessibilityFrameId {}
 pub struct AccessibilityFocusTarget {
     frame: AccessibilityFrameId,
     id: NodeId,
+    web_clipped_tab: bool,
 }
 
 /// A checked reveal target in the currently rendered accessibility tree.
@@ -89,6 +90,7 @@ pub enum AccessibilityScrollResult {
 pub struct AccessibilityActivationTarget {
     frame: AccessibilityFrameId,
     id: NodeId,
+    web_clipped_tab: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -225,6 +227,7 @@ pub enum AccessibilityAdjustmentResult {
 pub(crate) struct Revision {
     id: OnceCell<AccessibilityFrameId>,
     issued_targets: RefCell<BTreeSet<NodeId>>,
+    issued_web_clipped_targets: RefCell<BTreeSet<NodeId>>,
     issued_scroll_targets: RefCell<BTreeSet<NodeId>>,
     issued_adjustment_targets: RefCell<BTreeSet<NodeId>>,
     issued_scroll_page_targets: RefCell<BTreeSet<NodeId>>,
@@ -555,7 +558,111 @@ impl<M> AccessibilityFrame<'_, M> {
         Some(AccessibilityFocusTarget {
             frame: self.generation(),
             id,
+            web_clipped_tab: false,
         })
+    }
+
+    /// Web projection may expose an opted-in horizontal Tab outside its clip.
+    /// Its visible TabList and scroll geometry must belong to this scope.
+    pub fn web_clipped_tab(&self, id: NodeId) -> bool {
+        let Some(source) = self.node(id) else {
+            return false;
+        };
+        if source.node.role() != Role::Tab || source.node.stable_id().is_none() {
+            return false;
+        }
+        let b = source.layout.bounds;
+        let clip = source.layout.clip;
+        if b.width <= 0.
+            || b.height <= 0.
+            || clip.width <= 0.
+            || clip.height <= 0.
+            || b.y >= clip.y + clip.height
+            || b.y + b.height <= clip.y
+            || (b.x < clip.x + clip.width && b.x + b.width > clip.x)
+        {
+            return false;
+        }
+        let mut parent = source.node.parent();
+        let mut horizontal_viewport = false;
+        while let Some(ancestor) = parent {
+            let Some(node) = self.node(ancestor) else {
+                return false;
+            };
+            if node.node.role() == Role::TabList {
+                return horizontal_viewport && has_visible_bounds(&node);
+            }
+            if let Some(metrics) = node
+                .node
+                .stable_id()
+                .and_then(|key| self.scroll_metrics.get(key))
+            {
+                let viewport = node.layout.bounds;
+                horizontal_viewport |= self.bindings.get(&ancestor).is_some_and(|binding| {
+                    binding.accepts_interaction() && binding.accessible_scroll_pages
+                }) && node.node.style().clip
+                    && metrics.content.0 > metrics.viewport.0
+                    && has_visible_bounds(&node)
+                    && b.y < viewport.y + viewport.height
+                    && b.y + b.height > viewport.y
+                    && (b.x >= viewport.x + viewport.width || b.x + b.width <= viewport.x);
+            }
+            parent = node.node.parent();
+        }
+        false
+    }
+
+    fn web_clipped_tab_actionable(&self, id: NodeId) -> bool {
+        self.web_clipped_tab(id)
+            && self
+                .node(id)
+                .is_some_and(|node| !node.node.is_disabled() && node.node.is_focusable())
+            && self.scroll_available(id)
+    }
+
+    /// Issue a Web-only focus target for an opted-in clipped Tab.
+    pub fn web_clipped_tab_focus_target(&self, id: NodeId) -> Option<AccessibilityFocusTarget> {
+        if !self.web_clipped_tab_actionable(id) {
+            return None;
+        }
+        self.revision
+            .issued_web_clipped_targets
+            .borrow_mut()
+            .insert(id);
+        Some(AccessibilityFocusTarget {
+            frame: self.generation(),
+            id,
+            web_clipped_tab: true,
+        })
+    }
+
+    /// Issue a Web-only activation target for an opted-in clipped Tab.
+    pub fn web_clipped_tab_activation_target(
+        &self,
+        id: NodeId,
+    ) -> Option<AccessibilityActivationTarget> {
+        self.web_clipped_press_binding(id)?;
+        self.revision
+            .issued_web_clipped_targets
+            .borrow_mut()
+            .insert(id);
+        Some(AccessibilityActivationTarget {
+            frame: self.generation(),
+            id,
+            web_clipped_tab: true,
+        })
+    }
+
+    fn web_clipped_press_binding(&self, id: NodeId) -> Option<(AccessibilityNode<'_>, &M)> {
+        if !self.web_clipped_tab_actionable(id) {
+            return None;
+        }
+        let node = self.node(id)?;
+        let binding = self
+            .bindings
+            .get(&id)
+            .filter(|b| b.accepts_interaction() && b.accessible_activation)?;
+        Some((node, binding.activate.as_ref()?))
     }
 
     /// An explicitly enabled target that can be brought into view by its
@@ -654,6 +761,7 @@ impl<M> AccessibilityFrame<'_, M> {
         Some(AccessibilityActivationTarget {
             frame: self.generation(),
             id,
+            web_clipped_tab: false,
         })
     }
 
@@ -800,6 +908,12 @@ impl<A: Application> Runtime<A> {
                 .borrow()
                 .iter()
                 .any(|id| !frame.accepts_focus(*id))
+                || frame
+                    .revision
+                    .issued_web_clipped_targets
+                    .borrow()
+                    .iter()
+                    .any(|id| !frame.web_clipped_tab_actionable(*id))
                 || frame
                     .revision
                     .issued_adjustment_targets
@@ -1005,7 +1119,14 @@ impl<A: Application> Runtime<A> {
             return Ok(Outcome::Rebuilt);
         }
         let Some(stable_id) = self.accessibility_frame().and_then(|frame| {
-            let node = frame.visible_focusable_node(target.id)?;
+            let node = if target.web_clipped_tab {
+                if !frame.web_clipped_tab_actionable(target.id) {
+                    return None;
+                }
+                frame.node(target.id)?
+            } else {
+                frame.visible_focusable_node(target.id)?
+            };
             node.node.stable_id().map(str::to_owned)
         }) else {
             return Ok(Outcome::Rejected);
@@ -1030,7 +1151,8 @@ impl<A: Application> Runtime<A> {
         press: &KeyPress,
         fallback: impl Into<Option<Event>>,
     ) -> Result<bool, AppError> {
-        if self.queue.1.get()
+        if source.web_clipped_tab
+            || self.queue.1.get()
             || !self.accessibility.as_ref().is_some_and(|revision| {
                 revision.rendered
                     && revision.id.get() == Some(&source.frame)
@@ -1080,7 +1202,11 @@ impl<A: Application> Runtime<A> {
             return Ok(outcome);
         }
         let Some((stable_id, message)) = self.accessibility_frame().and_then(|frame| {
-            let (node, message) = frame.press_binding(target.id)?;
+            let (node, message) = if target.web_clipped_tab {
+                frame.web_clipped_press_binding(target.id)?
+            } else {
+                frame.press_binding(target.id)?
+            };
             Some((node.node.stable_id()?.to_owned(), message.clone()))
         }) else {
             return Ok(Outcome::Rejected);
@@ -1194,9 +1320,13 @@ impl<A: Application> Runtime<A> {
         if !self.queue.2.borrow().is_empty() {
             return Ok(Some(Outcome::Rejected));
         }
-        let offered = self
-            .accessibility_frame()
-            .is_some_and(|frame| frame.press_binding(target.id).is_some());
+        let offered = self.accessibility_frame().is_some_and(|frame| {
+            if target.web_clipped_tab {
+                frame.web_clipped_press_binding(target.id).is_some()
+            } else {
+                frame.press_binding(target.id).is_some()
+            }
+        });
         Ok((!offered).then_some(Outcome::Rejected))
     }
 }

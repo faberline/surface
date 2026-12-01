@@ -248,5 +248,7 @@ fn clipped_tab_retains_the_panel_identity_and_its_explicit_reveal_action() {
     let panel = runtime.dom().by_id(PANEL).unwrap();
     assert_eq!(frame.tab_panel_tab(panel), Some(active));
     assert!(frame.focus_target(active).is_none());
+    assert!(!frame.web_clipped_tab(active));
+    assert!(frame.web_clipped_tab_focus_target(active).is_none());
     assert!(frame.scroll_target(active).is_some());
 }
