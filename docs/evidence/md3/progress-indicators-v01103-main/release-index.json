@@ -1,0 +1,559 @@
+{
+  "format": "surface-progress-compact-v1",
+  "mode": "main",
+  "packets": [
+    {
+      "original_zip_sha256": "958dfd510a1d1c25d61e98234be73d85f9da63aee1ed51e4a630e63286c5ffd0",
+      "phase": "main",
+      "raw_packet_sha256": "8727ecca831edbe209341cd3333d2b7728983547106fd6d6dad5522f967778eb"
+    }
+  ],
+  "pins": {
+    "base": "154a6a7ec7f2c6431c295b3e1e1819674053c47b",
+    "branch": "codex/progress-indicators-v01103",
+    "docs_chain": [
+      "29e47d5cc0bf18a31a6ddd903bc69d5361a70be9"
+    ],
+    "issue_reference": "Refs #23",
+    "pr": 291,
+    "repo": "faberline/surface",
+    "source_file_count": 789,
+    "source_manifest_sha256": "9c909b32291005a71fb97341c162c8e789761f1e27cff5c2d19ff93036defb86",
+    "submitted_head": "29e47d5cc0bf18a31a6ddd903bc69d5361a70be9",
+    "submitted_tree": "1eafe82e2b8546fe2bbe95dd94e64d5591c33d05",
+    "tested_head": "44ac910557361b189e428c8962bd477521c0a9ca",
+    "tested_source_manifest_sha256": "94c63df6fb129473d7df9be66faa4a3e1f48426f536b01a71f358cb8a2c8f10a",
+    "tested_tree": "70a409d0fcca068dd07558b21a75f32aa1799c8b",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "raw_stage_sha256": "ff4cba5c07ff1bbfe0ca7737f7e93a18f7ddff10ee4eee9ce6b677acddc9adc7",
+  "receipts": [
+    {
+      "artifact_sha256": "958dfd510a1d1c25d61e98234be73d85f9da63aee1ed51e4a630e63286c5ffd0",
+      "browser": "Chrome/158.0.8127.88",
+      "checkout": "b80c9a1b893b55edec72f19a9f443e9344191198",
+      "original_packet_sha256": "8727ecca831edbe209341cd3333d2b7728983547106fd6d6dad5522f967778eb",
+      "phase": "main",
+      "readers": {
+        "verify_progress_circular_colors.py": {
+          "browser": "Chrome/158.0.8127.88",
+          "known": {
+            "png_sha256": "d559358a5f0b75ab3f9cbb0f92e0ea32fca4eebdf603f38082db1a03ce9bcfbb",
+            "png_size": [
+              1920,
+              1688
+            ],
+            "specimens": [
+              {
+                "bounds_px": [
+                  56,
+                  840,
+                  152,
+                  936
+                ],
+                "counts": {
+                  "active": 557,
+                  "track": 1190
+                },
+                "id": "progress-circular-custom",
+                "track_expected": true
+              },
+              {
+                "bounds_px": [
+                  176,
+                  848,
+                  256,
+                  928
+                ],
+                "counts": {
+                  "active": 460,
+                  "track": 1074
+                },
+                "id": "progress-circular-custom-flat",
+                "track_expected": true
+              },
+              {
+                "bounds_px": [
+                  280,
+                  848,
+                  360,
+                  928
+                ],
+                "counts": {
+                  "active": 460,
+                  "track": 1133
+                },
+                "id": "progress-circular-active-only",
+                "track_expected": true
+              },
+              {
+                "bounds_px": [
+                  384,
+                  840,
+                  480,
+                  936
+                ],
+                "counts": {
+                  "active": 557,
+                  "track": 1190
+                },
+                "id": "progress-circular-track-only",
+                "track_expected": true
+              }
+            ],
+            "theme_active": [
+              101,
+              85,
+              143
+            ],
+            "theme_track": [
+              232,
+              222,
+              248
+            ]
+          },
+          "limits": [
+            "No time-separated reduced-motion proof.",
+            "Palette and accessibility state are recorded observations, not independently queried here.",
+            "The same pixel check keeps the default flat unknown track transparent and requires the explicit custom flat track."
+          ],
+          "report_sha256": "57da9a24d0669ef2ea69b2bed296529e3a3f5e24c8c7079ea19950cb7cd5d75e",
+          "scope": "Offline original PNGs and recorded receipts; AX and state observations depend on live Browser execution.",
+          "unknown": {
+            "png_sha256": "d0bdbcbf8d1798e4f2097ee082fe5edd1f47a1ae61faf6179c9e5ff19de60a4b",
+            "png_size": [
+              640,
+              1448
+            ],
+            "specimens": [
+              {
+                "bounds_px": [
+                  56,
+                  720,
+                  152,
+                  816
+                ],
+                "counts": {
+                  "active": 251,
+                  "track": 1468
+                },
+                "id": "progress-circular-custom",
+                "track_expected": true
+              },
+              {
+                "bounds_px": [
+                  176,
+                  728,
+                  256,
+                  808
+                ],
+                "counts": {
+                  "active": 211,
+                  "track": 1325
+                },
+                "id": "progress-circular-custom-flat",
+                "track_expected": true
+              },
+              {
+                "bounds_px": [
+                  280,
+                  728,
+                  360,
+                  808
+                ],
+                "counts": {
+                  "active": 211,
+                  "track": 0
+                },
+                "id": "progress-circular-active-only",
+                "track_expected": false
+              },
+              {
+                "bounds_px": [
+                  384,
+                  720,
+                  480,
+                  816
+                ],
+                "counts": {
+                  "active": 251,
+                  "track": 1468
+                },
+                "id": "progress-circular-track-only",
+                "track_expected": true
+              }
+            ],
+            "theme_active": [
+              207,
+              189,
+              254
+            ],
+            "theme_track": [
+              74,
+              68,
+              88
+            ]
+          }
+        },
+        "verify_progress_custom.py": {
+          "browser": "Chrome/158.0.8127.88",
+          "known": {
+            "bounds_px": [
+              56,
+              828,
+              536,
+              848
+            ],
+            "clip": [
+              0.0,
+              0.0,
+              960.0,
+              800.0
+            ],
+            "colors": {
+              "active": {
+                "pixels": 926,
+                "sample": {
+                  "pixel": [
+                    114,
+                    828
+                  ],
+                  "rgb": [
+                    0,
+                    96,
+                    80
+                  ]
+                }
+              },
+              "track": {
+                "pixels": 2744,
+                "sample": {
+                  "pixel": [
+                    187,
+                    834
+                  ],
+                  "rgb": [
+                    180,
+                    224,
+                    220
+                  ]
+                }
+              }
+            },
+            "known_wave_vertical_spread_px": 12.0,
+            "layout_bounds": [
+              28.0,
+              370.0,
+              240.0,
+              10.0
+            ],
+            "png_sha256": "3f55f33a2cc8bed63cac1dde5622638b7892d89dedc6b375b631338e03eb508b",
+            "png_size": [
+              1920,
+              1688
+            ]
+          },
+          "limits": [
+            "Receipt records observed roles and state but not the original Chrome accessibility tree or speech.",
+            "Unknown-state wave contour is not separately measured."
+          ],
+          "report_sha256": "fea712a3406b3d5c1c28d2c5885e15b4f07a5634c6520a6b94ac2843574ce64b",
+          "scope": "Offline original PNG and recorded receipt; role and compact profile assertions depend on the Browser run.",
+          "unknown": {
+            "bounds_px": [
+              56,
+              758,
+              536,
+              778
+            ],
+            "clip": [
+              0.0,
+              0.0,
+              320.0,
+              680.0
+            ],
+            "colors": {
+              "active": {
+                "pixels": 1649,
+                "sample": {
+                  "pixel": [
+                    262,
+                    759
+                  ],
+                  "rgb": [
+                    0,
+                    96,
+                    80
+                  ]
+                }
+              },
+              "track": {
+                "pixels": 2112,
+                "sample": {
+                  "pixel": [
+                    60,
+                    764
+                  ],
+                  "rgb": [
+                    178,
+                    223,
+                    219
+                  ]
+                }
+              }
+            },
+            "known_wave_vertical_spread_px": null,
+            "layout_bounds": [
+              28.0,
+              335.0,
+              240.0,
+              10.0
+            ],
+            "png_sha256": "884dc7bc7268dadf06d42b2e565328975b0f5f4b5b227efdcdd1a1f10fba34d3",
+            "png_size": [
+              640,
+              1448
+            ]
+          }
+        },
+        "verify_progress_thickness.py": {
+          "browser": "Chrome/158.0.8127.88",
+          "known": {
+            "active": [
+              101,
+              85,
+              143
+            ],
+            "specimens": [
+              {
+                "evidence": {
+                  "rows": [
+                    1360,
+                    1361,
+                    1362,
+                    1363,
+                    1364,
+                    1365,
+                    1366,
+                    1367
+                  ],
+                  "track_width_px": 8
+                },
+                "id": "progress-thickness-linear-default",
+                "png_sha256": "3f55f33a2cc8bed63cac1dde5622638b7892d89dedc6b375b631338e03eb508b",
+                "png_size": [
+                  1920,
+                  1688
+                ]
+              },
+              {
+                "evidence": {
+                  "rows": [
+                    1448,
+                    1449,
+                    1450,
+                    1451,
+                    1452,
+                    1453,
+                    1454,
+                    1455,
+                    1456,
+                    1457,
+                    1458,
+                    1459,
+                    1460,
+                    1461,
+                    1462,
+                    1463
+                  ],
+                  "track_width_px": 16
+                },
+                "id": "progress-thickness-linear-eight",
+                "png_sha256": "3f55f33a2cc8bed63cac1dde5622638b7892d89dedc6b375b631338e03eb508b",
+                "png_size": [
+                  1920,
+                  1688
+                ]
+              },
+              {
+                "evidence": {
+                  "active_pixels": 2020,
+                  "track_pixels": 5360
+                },
+                "id": "progress-thickness-linear-wave",
+                "png_sha256": "3f55f33a2cc8bed63cac1dde5622638b7892d89dedc6b375b631338e03eb508b",
+                "png_size": [
+                  1920,
+                  1688
+                ]
+              },
+              {
+                "evidence": {
+                  "active_pixels": 460,
+                  "track_pixels": 1134
+                },
+                "id": "progress-thickness-circular-default",
+                "png_sha256": "c93d3f6b040842b211ed7b6b318e13e4fe4e84f0b848f6841de7089cad2d78fe",
+                "png_size": [
+                  1920,
+                  1688
+                ]
+              },
+              {
+                "evidence": {
+                  "active_pixels": 951,
+                  "track_pixels": 1962
+                },
+                "id": "progress-thickness-circular-eight",
+                "png_sha256": "c93d3f6b040842b211ed7b6b318e13e4fe4e84f0b848f6841de7089cad2d78fe",
+                "png_size": [
+                  1920,
+                  1688
+                ]
+              },
+              {
+                "evidence": {
+                  "active_pixels": 1153,
+                  "track_pixels": 2159
+                },
+                "id": "progress-thickness-circular-wave",
+                "png_sha256": "c93d3f6b040842b211ed7b6b318e13e4fe4e84f0b848f6841de7089cad2d78fe",
+                "png_size": [
+                  1920,
+                  1688
+                ]
+              }
+            ],
+            "track": [
+              232,
+              222,
+              248
+            ]
+          },
+          "limits": [
+            "No time-separated reduced-motion proof.",
+            "Wavy and circular checks establish bounds and visible colors, not measured stroke width. Flat unknown ignores track-color matches within one device pixel of active-color pixels.",
+            "Palette and accessibility state are recorded observations."
+          ],
+          "report_sha256": "b9444783f3c2031899686633c60eb77441d35ee278963becf8209f99609ba2c5",
+          "scope": "Offline PNG and recorded receipt checks; live AX and state require Browser replay.",
+          "unknown": {
+            "active": [
+              207,
+              189,
+              254
+            ],
+            "specimens": [
+              {
+                "evidence": {
+                  "rows": [
+                    444,
+                    445,
+                    446,
+                    447,
+                    448,
+                    449,
+                    450,
+                    451
+                  ],
+                  "track_width_px": 8
+                },
+                "id": "progress-thickness-linear-default",
+                "png_sha256": "57c345fad08756fb9ef43f978183c202a1cb2b4de60c592462d8dc0baf4d6a35",
+                "png_size": [
+                  640,
+                  1448
+                ]
+              },
+              {
+                "evidence": {
+                  "rows": [
+                    580,
+                    581,
+                    582,
+                    583,
+                    584,
+                    585,
+                    586,
+                    587,
+                    588,
+                    589,
+                    590,
+                    591,
+                    592,
+                    593,
+                    594,
+                    595
+                  ],
+                  "track_width_px": 16
+                },
+                "id": "progress-thickness-linear-eight",
+                "png_sha256": "57c345fad08756fb9ef43f978183c202a1cb2b4de60c592462d8dc0baf4d6a35",
+                "png_size": [
+                  640,
+                  1448
+                ]
+              },
+              {
+                "evidence": {
+                  "active_pixels": 3299,
+                  "track_pixels": 4252
+                },
+                "id": "progress-thickness-linear-wave",
+                "png_sha256": "57c345fad08756fb9ef43f978183c202a1cb2b4de60c592462d8dc0baf4d6a35",
+                "png_size": [
+                  640,
+                  1448
+                ]
+              },
+              {
+                "evidence": {
+                  "active_pixels": 211,
+                  "independent_track_pixels": 0,
+                  "track_pixels": 8
+                },
+                "id": "progress-thickness-circular-default",
+                "png_sha256": "57c345fad08756fb9ef43f978183c202a1cb2b4de60c592462d8dc0baf4d6a35",
+                "png_size": [
+                  640,
+                  1448
+                ]
+              },
+              {
+                "evidence": {
+                  "active_pixels": 491,
+                  "independent_track_pixels": 0,
+                  "track_pixels": 11
+                },
+                "id": "progress-thickness-circular-eight",
+                "png_sha256": "57c345fad08756fb9ef43f978183c202a1cb2b4de60c592462d8dc0baf4d6a35",
+                "png_size": [
+                  640,
+                  1448
+                ]
+              },
+              {
+                "evidence": {
+                  "active_pixels": 567,
+                  "track_pixels": 2648
+                },
+                "id": "progress-thickness-circular-wave",
+                "png_sha256": "57c345fad08756fb9ef43f978183c202a1cb2b4de60c592462d8dc0baf4d6a35",
+                "png_size": [
+                  640,
+                  1448
+                ]
+              }
+            ],
+            "track": [
+              74,
+              68,
+              88
+            ]
+          }
+        }
+      },
+      "run_id": 46672561427
+    }
+  ]
+}

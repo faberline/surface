@@ -1,0 +1,160 @@
+{
+  "scope": "Offline original PNGs and recorded receipts; AX and state observations depend on live Browser execution.",
+  "browser": "Chrome/158.0.8127.88",
+  "report_sha256": "57da9a24d0669ef2ea69b2bed296529e3a3f5e24c8c7079ea19950cb7cd5d75e",
+  "known": {
+    "png_sha256": "d559358a5f0b75ab3f9cbb0f92e0ea32fca4eebdf603f38082db1a03ce9bcfbb",
+    "png_size": [
+      1920,
+      1688
+    ],
+    "theme_active": [
+      101,
+      85,
+      143
+    ],
+    "theme_track": [
+      232,
+      222,
+      248
+    ],
+    "specimens": [
+      {
+        "id": "progress-circular-custom",
+        "bounds_px": [
+          56,
+          840,
+          152,
+          936
+        ],
+        "counts": {
+          "active": 557,
+          "track": 1190
+        },
+        "track_expected": true
+      },
+      {
+        "id": "progress-circular-custom-flat",
+        "bounds_px": [
+          176,
+          848,
+          256,
+          928
+        ],
+        "counts": {
+          "active": 460,
+          "track": 1074
+        },
+        "track_expected": true
+      },
+      {
+        "id": "progress-circular-active-only",
+        "bounds_px": [
+          280,
+          848,
+          360,
+          928
+        ],
+        "counts": {
+          "active": 460,
+          "track": 1133
+        },
+        "track_expected": true
+      },
+      {
+        "id": "progress-circular-track-only",
+        "bounds_px": [
+          384,
+          840,
+          480,
+          936
+        ],
+        "counts": {
+          "active": 557,
+          "track": 1190
+        },
+        "track_expected": true
+      }
+    ]
+  },
+  "unknown": {
+    "png_sha256": "d0bdbcbf8d1798e4f2097ee082fe5edd1f47a1ae61faf6179c9e5ff19de60a4b",
+    "png_size": [
+      640,
+      1448
+    ],
+    "theme_active": [
+      207,
+      189,
+      254
+    ],
+    "theme_track": [
+      74,
+      68,
+      88
+    ],
+    "specimens": [
+      {
+        "id": "progress-circular-custom",
+        "bounds_px": [
+          56,
+          720,
+          152,
+          816
+        ],
+        "counts": {
+          "active": 251,
+          "track": 1468
+        },
+        "track_expected": true
+      },
+      {
+        "id": "progress-circular-custom-flat",
+        "bounds_px": [
+          176,
+          728,
+          256,
+          808
+        ],
+        "counts": {
+          "active": 211,
+          "track": 1325
+        },
+        "track_expected": true
+      },
+      {
+        "id": "progress-circular-active-only",
+        "bounds_px": [
+          280,
+          728,
+          360,
+          808
+        ],
+        "counts": {
+          "active": 211,
+          "track": 0
+        },
+        "track_expected": false
+      },
+      {
+        "id": "progress-circular-track-only",
+        "bounds_px": [
+          384,
+          720,
+          480,
+          816
+        ],
+        "counts": {
+          "active": 251,
+          "track": 1468
+        },
+        "track_expected": true
+      }
+    ]
+  },
+  "limits": [
+    "No time-separated reduced-motion proof.",
+    "Palette and accessibility state are recorded observations, not independently queried here.",
+    "The same pixel check keeps the default flat unknown track transparent and requires the explicit custom flat track."
+  ]
+}
