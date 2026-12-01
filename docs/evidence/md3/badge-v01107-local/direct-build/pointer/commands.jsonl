@@ -1,0 +1,2 @@
+["cap", "cargo", "metadata", "--offline", "--format-version", "1", "--manifest-path", "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/badge-v01107-actual-pointer-build-01/Cargo.toml"]
+["cap", "cargo", "build", "--offline", "--locked", "--manifest-path", "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/badge-v01107-actual-pointer-build-01/Cargo.toml"]

@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "source_commit": "1e321e611e5309799486f640b7e0cc1f55aeb543",
+  "profiles": [
+    {
+      "profile": "wide-light",
+      "error_color_pixels": 16,
+      "label_ink_pixels": {
+        "count-999": 4,
+        "count-overflow": 5,
+        "short-label": 28
+      },
+      "matching_transport_scenes": 7
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "error_color_pixels": 16,
+      "label_ink_pixels": {
+        "count-999": 118,
+        "count-overflow": 137,
+        "short-label": 400
+      },
+      "matching_transport_scenes": 7
+    }
+  ],
+  "recorded_runtime_only": [
+    "input events",
+    "focus",
+    "owner names"
+  ],
+  "limit": "glyph samples prove visible ink inside the saved text bounds"
+}

@@ -1,0 +1,143 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "cases": [
+    {
+      "adjacent_point": [
+        80.0,
+        100.0
+      ],
+      "dark": false,
+      "events": [
+        {
+          "count": 1,
+          "kind": "overlap_click"
+        },
+        {
+          "count": 2,
+          "kind": "adjacent_click"
+        },
+        {
+          "count": 2,
+          "kind": "cancel_then_release"
+        },
+        {
+          "count": 2,
+          "kind": "outside_badge_click",
+          "performed": true
+        }
+      ],
+      "face_bounds": [
+        92.0,
+        54.0,
+        35.0,
+        16.0
+      ],
+      "face_bounds_stable": true,
+      "face_excluded_from_runtime_accessibility": true,
+      "final_count": 2,
+      "final_png": "wide-light-final.png",
+      "focus_after_accepted_clicks": "badge-pointer-owner",
+      "focus_final": null,
+      "initial_png": "wide-light-initial.png",
+      "outside_owner_badge_point": [
+        115.5,
+        63.0
+      ],
+      "overlap": [
+        92.0,
+        56.0,
+        12.0,
+        14.0
+      ],
+      "overlap_point": [
+        98.0,
+        63.0
+      ],
+      "owner_bounds": [
+        56.0,
+        56.0,
+        48.0,
+        48.0
+      ],
+      "owner_bounds_stable": true,
+      "owner_name": "收件匣，1234 則未讀",
+      "profile": "wide-light",
+      "rtl": false,
+      "text_scale": 1,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "adjacent_point": [
+        80.0,
+        100.0
+      ],
+      "dark": true,
+      "events": [
+        {
+          "count": 1,
+          "kind": "overlap_click"
+        },
+        {
+          "count": 2,
+          "kind": "adjacent_click"
+        },
+        {
+          "count": 2,
+          "kind": "cancel_then_release"
+        },
+        {
+          "count": 2,
+          "kind": "outside_badge_click",
+          "performed": true
+        }
+      ],
+      "face_bounds": [
+        6.0,
+        38.0,
+        62.0,
+        32.0
+      ],
+      "face_bounds_stable": true,
+      "face_excluded_from_runtime_accessibility": true,
+      "final_count": 2,
+      "final_png": "compact-dark-rtl-200-final.png",
+      "focus_after_accepted_clicks": "badge-pointer-owner",
+      "focus_final": null,
+      "initial_png": "compact-dark-rtl-200-initial.png",
+      "outside_owner_badge_point": [
+        31.0,
+        63.0
+      ],
+      "overlap": [
+        56.0,
+        56.0,
+        12.0,
+        14.0
+      ],
+      "overlap_point": [
+        62.0,
+        63.0
+      ],
+      "owner_bounds": [
+        56.0,
+        56.0,
+        48.0,
+        48.0
+      ],
+      "owner_bounds_stable": true,
+      "owner_name": "收件匣，1234 則未讀",
+      "profile": "compact-dark-rtl-200",
+      "rtl": true,
+      "text_scale": 2,
+      "viewport": [
+        320,
+        620
+      ]
+    }
+  ],
+  "input": "synthetic Runtime pointer events, not physical touch",
+  "scope": "direct Runtime and Theme Badge; not stock Gallery transport"
+}

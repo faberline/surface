@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "independent_png_checks": [
+    {
+      "profile": "wide-light",
+      "owner_bounds": [
+        56.0,
+        56.0,
+        48.0,
+        48.0
+      ],
+      "face_bounds": [
+        92.0,
+        54.0,
+        35.0,
+        16.0
+      ],
+      "overlap_point": [
+        98.0,
+        63.0
+      ],
+      "outside_owner_probe_performed": true,
+      "error_fill_pixels": {
+        "initial": 88,
+        "final": 88
+      },
+      "png_sha256": {
+        "wide-light-initial.png": "3e0e91f40c5cac93d57cdd4acb5b602a7d74bcb8454112a786a59e71501d17d6",
+        "wide-light-final.png": "3e0e91f40c5cac93d57cdd4acb5b602a7d74bcb8454112a786a59e71501d17d6"
+      }
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "owner_bounds": [
+        56.0,
+        56.0,
+        48.0,
+        48.0
+      ],
+      "face_bounds": [
+        6.0,
+        38.0,
+        62.0,
+        32.0
+      ],
+      "overlap_point": [
+        62.0,
+        63.0
+      ],
+      "outside_owner_probe_performed": true,
+      "error_fill_pixels": {
+        "initial": 84,
+        "final": 84
+      },
+      "png_sha256": {
+        "compact-dark-rtl-200-initial.png": "ec238de0d1bc766e7d1343cf68c74bb26366aad102c3c32e253b98f20f9af116",
+        "compact-dark-rtl-200-final.png": "ec238de0d1bc766e7d1343cf68c74bb26366aad102c3c32e253b98f20f9af116"
+      }
+    }
+  ],
+  "recorded_runtime_only": [
+    "pointer dispatch and action counts",
+    "cancellation and focus",
+    "Runtime accessibility and bounds stability"
+  ],
+  "guard": {
+    "binary_sha256": "b58e1682629e7506762571c1e7585b5e2a8cc4d57780d235c1806c9805fddcb2",
+    "window_samples": 10
+  },
+  "limits": [
+    "The images establish painted overlap. The fixture records input and semantics.",
+    "This replay uses a dedicated Rust Runtime specimen with synthetic inputs.",
+    "Physical touch and spoken screen-reader output did not run."
+  ]
+}

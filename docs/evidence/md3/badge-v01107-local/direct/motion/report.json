@@ -1,0 +1,296 @@
+{
+  "accessibility_scope": "Surface Runtime accessibility frame; no live platform speech",
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "clock": "Runtime::set_time with monotonic authored timestamps in milliseconds",
+  "focus_and_input": "Runtime FocusNext traversal and Enter with host-equivalent Activate fallback",
+  "reduced_viewport": [
+    320,
+    620
+  ],
+  "samples": [
+    {
+      "clock_ms": 0.0,
+      "face_bounds": [
+        60.0,
+        102.0,
+        16.0,
+        16.0
+      ],
+      "face_excluded_from_accessibility_frame": true,
+      "face_logical": {
+        "focusable": false,
+        "name": "",
+        "role": "Group"
+      },
+      "face_present": true,
+      "focus": "badge-motion-owner",
+      "label": "normal-full",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣，7 則未讀",
+      "owner_role": "Button",
+      "png": "normal-full.png",
+      "reduced_motion": false,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "clock_ms": 0.0,
+      "face_bounds": [
+        60.0,
+        102.0,
+        16.0,
+        16.0
+      ],
+      "face_excluded_from_accessibility_frame": true,
+      "face_logical": {
+        "focusable": false,
+        "name": "",
+        "role": "Group"
+      },
+      "face_present": true,
+      "focus": "badge-motion-owner",
+      "label": "normal-ack",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣",
+      "owner_role": "Button",
+      "png": "normal-ack.png",
+      "reduced_motion": false,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "clock_ms": 36.0,
+      "face_bounds": [
+        60.0,
+        102.0,
+        16.0,
+        16.0
+      ],
+      "face_excluded_from_accessibility_frame": true,
+      "face_logical": {
+        "focusable": false,
+        "name": "",
+        "role": "Group"
+      },
+      "face_present": true,
+      "focus": "badge-motion-owner",
+      "label": "normal-exit-36",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣",
+      "owner_role": "Button",
+      "png": "normal-exit-36.png",
+      "reduced_motion": false,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "clock_ms": 104.0,
+      "face_bounds": [
+        60.0,
+        102.0,
+        16.0,
+        16.0
+      ],
+      "face_excluded_from_accessibility_frame": true,
+      "face_logical": {
+        "focusable": false,
+        "name": "",
+        "role": "Group"
+      },
+      "face_present": true,
+      "focus": "badge-motion-owner",
+      "label": "normal-exit-104",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣",
+      "owner_role": "Button",
+      "png": "normal-exit-104.png",
+      "reduced_motion": false,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "clock_ms": 104.0,
+      "face_bounds": [
+        60.0,
+        102.0,
+        16.0,
+        16.0
+      ],
+      "face_excluded_from_accessibility_frame": true,
+      "face_logical": {
+        "focusable": false,
+        "name": "",
+        "role": "Group"
+      },
+      "face_present": true,
+      "focus": "badge-motion-owner",
+      "label": "normal-reverse-start-104",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣，7 則未讀",
+      "owner_role": "Button",
+      "png": "normal-reverse-start-104.png",
+      "reduced_motion": false,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "clock_ms": 140.0,
+      "face_bounds": [
+        60.0,
+        102.0,
+        16.0,
+        16.0
+      ],
+      "face_excluded_from_accessibility_frame": true,
+      "face_logical": {
+        "focusable": false,
+        "name": "",
+        "role": "Group"
+      },
+      "face_present": true,
+      "focus": "badge-motion-owner",
+      "label": "normal-reverse-140",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣，7 則未讀",
+      "owner_role": "Button",
+      "png": "normal-reverse-140.png",
+      "reduced_motion": false,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "clock_ms": 904.0,
+      "face_bounds": [
+        60.0,
+        102.0,
+        16.0,
+        16.0
+      ],
+      "face_excluded_from_accessibility_frame": true,
+      "face_logical": {
+        "focusable": false,
+        "name": "",
+        "role": "Group"
+      },
+      "face_present": true,
+      "focus": "badge-motion-owner",
+      "label": "normal-restored-904",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣，7 則未讀",
+      "owner_role": "Button",
+      "png": "normal-restored-904.png",
+      "reduced_motion": false,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "clock_ms": 904.0,
+      "face_bounds": [
+        60.0,
+        102.0,
+        16.0,
+        16.0
+      ],
+      "face_excluded_from_accessibility_frame": true,
+      "face_logical": {
+        "focusable": false,
+        "name": "",
+        "role": "Group"
+      },
+      "face_present": true,
+      "focus": "badge-motion-owner",
+      "label": "normal-clear-start-904",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣",
+      "owner_role": "Button",
+      "png": "normal-clear-start-904.png",
+      "reduced_motion": false,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "clock_ms": 2504.0,
+      "face_bounds": null,
+      "face_excluded_from_accessibility_frame": null,
+      "face_logical": null,
+      "face_present": false,
+      "focus": "badge-motion-owner",
+      "label": "normal-clear-2504",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣",
+      "owner_role": "Button",
+      "png": "normal-clear-2504.png",
+      "reduced_motion": false,
+      "viewport": [
+        640,
+        620
+      ]
+    },
+    {
+      "clock_ms": 0.0,
+      "face_bounds": [
+        15.0,
+        230.0,
+        21.0,
+        32.0
+      ],
+      "face_excluded_from_accessibility_frame": true,
+      "face_logical": {
+        "focusable": false,
+        "name": "",
+        "role": "Group"
+      },
+      "face_present": true,
+      "focus": "badge-motion-owner",
+      "label": "reduced-full",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣，7 則未讀",
+      "owner_role": "Button",
+      "png": "reduced-full.png",
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        620
+      ]
+    },
+    {
+      "clock_ms": 0.0,
+      "face_bounds": null,
+      "face_excluded_from_accessibility_frame": null,
+      "face_logical": null,
+      "face_present": false,
+      "focus": "badge-motion-owner",
+      "label": "reduced-clear",
+      "owner": "badge-motion-owner",
+      "owner_name": "收件匣",
+      "owner_role": "Button",
+      "png": "reduced-clear.png",
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        620
+      ]
+    }
+  ],
+  "scope": "direct Runtime<Gallery> offscreen Metal; not stock Gallery host transport",
+  "viewport": [
+    640,
+    620
+  ]
+}

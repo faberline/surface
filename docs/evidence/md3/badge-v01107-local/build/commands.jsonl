@@ -1,0 +1,3 @@
+["cap", "sh", "scripts/check.sh"]
+["cap", "cargo", "build", "--locked", "-p", "surface-material-gallery", "-p", "surface-devtools", "-p", "surface-e2e", "--features", "surface-material-gallery/devtools"]
+["cap", "cargo", "xtask", "web", "build", "material-gallery", "--no-compress", "--out", "/private/tmp/cargo-target/surface-badge-v01107-actual/badge-v01107-actual-stock-build-01/stock/web/release/material-gallery"]

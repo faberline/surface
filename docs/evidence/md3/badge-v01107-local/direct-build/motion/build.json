@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "mode": "motion",
+  "candidate": "1e321e611e5309799486f640b7e0cc1f55aeb543",
+  "tree": "4484b6053c1fc285af0b5d1c55dd25cec3674e99",
+  "parent": "8710a66670d1b10d2cecf95e153f5104a453b0c4",
+  "manifest_sha256": "b50931fc7ad0006c8ef230ccc42fab8063010d16d1b927afde75168a7d108f02",
+  "source_files": 798,
+  "material_steps": 453,
+  "version": "0.1.107",
+  "binary": "/private/tmp/cargo-target/surface-badge-v01107-actual/debug/surface-badge-motion-actual-probe",
+  "binary_sha256": "b525b1d117d7dc4bb10aea3b23b1ee6fffa8d3f0e03fd8775ae88b888569df52",
+  "fixture_source_sha256": "18544a3039ed831d000403ba25ab15026f95fa025b7bd4a37658be32c6eaac1b",
+  "workspace_dependencies_pinned": 334
+}

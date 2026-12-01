@@ -1,0 +1,95 @@
+{
+  "status": "PASS",
+  "browser": "Chrome/158.0.8127.107",
+  "independent_motion_pixels": {
+    "fade": 214,
+    "reopened": 0,
+    "clear": 214,
+    "reduced_clear": 594
+  },
+  "independent_short_label_pixels": {
+    "light": {
+      "fill_pixels": 1816,
+      "ink_pixels": 226,
+      "fill": [
+        186,
+        26,
+        26
+      ],
+      "ink": [
+        255,
+        255,
+        255
+      ]
+    },
+    "compact": {
+      "fill_pixels": 7644,
+      "ink_pixels": 1403,
+      "fill": [
+        255,
+        180,
+        171
+      ],
+      "ink": [
+        105,
+        0,
+        5
+      ]
+    },
+    "forced": {
+      "fill_pixels": 7688,
+      "ink_pixels": 1396,
+      "fill": [
+        255,
+        255,
+        255
+      ],
+      "ink": [
+        0,
+        0,
+        0
+      ]
+    },
+    "restored": {
+      "fill_pixels": 7644,
+      "ink_pixels": 1403,
+      "fill": [
+        255,
+        180,
+        171
+      ],
+      "ink": [
+        105,
+        0,
+        5
+      ]
+    }
+  },
+  "png_sha256": {
+    "material-badge-light-hidden.png": "5f9090a5ffc805bea2745ddfffa09a66542e4db56389f69d037207df96205f6f",
+    "material-badge-light-ltr-dot.png": "304cac155e62de0bddd526779af987361f7bf214c4900a07fb4fb904780480a1",
+    "material-badge-light-standalone.png": "304cac155e62de0bddd526779af987361f7bf214c4900a07fb4fb904780480a1",
+    "material-badge-light-ltr-count.png": "1c0cf997c7f1614cf90048cbdf250a3b32f6cec8b090859f4ade7765034dba29",
+    "material-badge-light-overflow.png": "a260f8a15bdafdb4d17ea3b0c74a592de3ca3307665de5dfe454f97ad20e781c",
+    "material-badge-dark-rtl-dot-200.png": "711962f507499eb5f8eff99e365456801d46c450d4e894e60a836aec8b998c7a",
+    "material-badge-dark-rtl-label-200.png": "796049ac774de3282649004b458b11134fd1d61cc9ad9f3b93241364ed259716",
+    "material-badge-motion-light-full.png": "ef318554eca9ed7ebc68c0efd56c713f4b5ba04b2515ffa41654b8d833846ea6",
+    "material-badge-motion-light-exit-mid.png": "1efec3561822804855409a062cb1761c3b7d20b399dad5e0342eded640fe65c3",
+    "material-badge-motion-light-reopened.png": "ef318554eca9ed7ebc68c0efd56c713f4b5ba04b2515ffa41654b8d833846ea6",
+    "material-badge-motion-light-cleared.png": "ffa2dda4204c1d083242615be519c476d34adeca05fc4fcf514f5280525b780f",
+    "material-badge-motion-dark-rtl-200-full.png": "43f6dbc4c2c863ca957164ea343679f7b92f3015c5725bca7212e62971d20189",
+    "material-badge-motion-dark-rtl-200-cleared.png": "50e8b6274c76e4f895d8ce298f260a8733f6e58b822c9e89155d457ca1e85384",
+    "material-badge-short-label-light.png": "294b63abd04548c1f9090606baf7589954af02848683645e298719337c1b950d",
+    "material-badge-short-label-dark-rtl-200.png": "5e2e44f5e18529f37af78b626687fe81b9bf519d5cfb9c24871a75c80cbf7759",
+    "material-badge-short-label-forced-rtl-200.png": "7b5c4e99d62bcffc2c618a72e33940078e70d659babdee8815b41bdff4133f29",
+    "material-badge-short-label-restored-rtl-200.png": "5e2e44f5e18529f37af78b626687fe81b9bf519d5cfb9c24871a75c80cbf7759"
+  },
+  "recorded_runtime_only": [
+    "basic variants and overflow",
+    "input and focus",
+    "accessibility names"
+  ],
+  "limits": [
+    "baseline PNG hashes do not independently identify glyphs or replay actions"
+  ]
+}

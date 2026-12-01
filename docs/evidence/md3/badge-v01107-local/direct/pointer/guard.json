@@ -1,0 +1,29 @@
+{
+  "binary_sha256": "b58e1682629e7506762571c1e7585b5e2a8cc4d57780d235c1806c9805fddcb2",
+  "binary_sha256_after": "b58e1682629e7506762571c1e7585b5e2a8cc4d57780d235c1806c9805fddcb2",
+  "status": 0,
+  "samples": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "owned_samples": 9,
+  "errors": [],
+  "command": [
+    "/private/tmp/cargo-target/surface-badge-v01107-actual/debug/surface-badge-pointer-actual-probe",
+    "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/badge-v01107-actual-pointer-01"
+  ],
+  "deadline_seconds": 120,
+  "visible_owned_windows": [],
+  "remaining_observed_processes": {},
+  "observer": "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/trace-tools/extended-fab/browser/tools/observer.py",
+  "observer_sha256": "e3ad0e83d9c4f0527707ebd084346e60cdf39e8112c797fc421d8fe98ff2a69c",
+  "cleanup_scope": "original process group only; detached survivors reported"
+}

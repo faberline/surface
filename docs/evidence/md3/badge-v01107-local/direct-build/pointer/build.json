@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "mode": "pointer",
+  "candidate": "1e321e611e5309799486f640b7e0cc1f55aeb543",
+  "tree": "4484b6053c1fc285af0b5d1c55dd25cec3674e99",
+  "parent": "8710a66670d1b10d2cecf95e153f5104a453b0c4",
+  "manifest_sha256": "b50931fc7ad0006c8ef230ccc42fab8063010d16d1b927afde75168a7d108f02",
+  "source_files": 798,
+  "material_steps": 453,
+  "version": "0.1.107",
+  "binary": "/private/tmp/cargo-target/surface-badge-v01107-actual/debug/surface-badge-pointer-actual-probe",
+  "binary_sha256": "b58e1682629e7506762571c1e7585b5e2a8cc4d57780d235c1806c9805fddcb2",
+  "fixture_source_sha256": "1c618c1a188d801b32fd9286f04f6953111a79d591bda3e25aec755cffd213e0",
+  "workspace_dependencies_pinned": 190
+}

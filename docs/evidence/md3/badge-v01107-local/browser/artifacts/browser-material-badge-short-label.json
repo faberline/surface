@@ -1,0 +1,187 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "steps": [
+    "M407",
+    "M408"
+  ],
+  "errors": [],
+  "light": {
+    "file": "material-badge-short-label-light.png",
+    "fill": [
+      186,
+      26,
+      26
+    ],
+    "ink": [
+      255,
+      255,
+      255
+    ],
+    "fill_pixels": 1816,
+    "ink_pixels": 226,
+    "face": [
+      496.0,
+      664.0,
+      46.0,
+      16.0
+    ],
+    "ink_probe": [
+      504.0,
+      665.0,
+      30.0,
+      14.0
+    ],
+    "rtl": false,
+    "viewport": [
+      960,
+      1444
+    ],
+    "device_pixel_ratio": 2,
+    "owner": [
+      456.0,
+      666.0,
+      48.0,
+      48.0
+    ],
+    "accessible_name": "收件匣，本週新訊與提醒",
+    "label": "本週新訊"
+  },
+  "compact": {
+    "file": "material-badge-short-label-dark-rtl-200.png",
+    "fill": [
+      255,
+      180,
+      171
+    ],
+    "ink": [
+      105,
+      0,
+      5
+    ],
+    "fill_pixels": 7644,
+    "ink_pixels": 1403,
+    "face": [
+      53.0,
+      76.0,
+      91.0,
+      32.0
+    ],
+    "ink_probe": [
+      69.0,
+      77.0,
+      59.0,
+      30.0
+    ],
+    "rtl": true,
+    "viewport": [
+      320,
+      844
+    ],
+    "device_pixel_ratio": 2,
+    "owner": [
+      136.0,
+      94.0,
+      48.0,
+      48.0
+    ],
+    "accessible_name": "收件匣，本週新訊與提醒",
+    "label": "本週新訊"
+  },
+  "forced": {
+    "file": "material-badge-short-label-forced-rtl-200.png",
+    "fill": [
+      255,
+      255,
+      255
+    ],
+    "ink": [
+      0,
+      0,
+      0
+    ],
+    "fill_pixels": 7688,
+    "ink_pixels": 1396,
+    "face": [
+      53.0,
+      76.0,
+      91.0,
+      32.0
+    ],
+    "ink_probe": [
+      69.0,
+      77.0,
+      59.0,
+      30.0
+    ],
+    "rtl": true,
+    "viewport": [
+      320,
+      844
+    ],
+    "device_pixel_ratio": 2,
+    "owner": [
+      136.0,
+      94.0,
+      48.0,
+      48.0
+    ],
+    "accessible_name": "收件匣，本週新訊與提醒",
+    "label": "本週新訊"
+  },
+  "restored": {
+    "file": "material-badge-short-label-restored-rtl-200.png",
+    "fill": [
+      255,
+      180,
+      171
+    ],
+    "ink": [
+      105,
+      0,
+      5
+    ],
+    "fill_pixels": 7644,
+    "ink_pixels": 1403,
+    "face": [
+      53.0,
+      76.0,
+      91.0,
+      32.0
+    ],
+    "ink_probe": [
+      69.0,
+      77.0,
+      59.0,
+      30.0
+    ],
+    "rtl": true,
+    "viewport": [
+      320,
+      844
+    ],
+    "device_pixel_ratio": 2,
+    "owner": [
+      136.0,
+      94.0,
+      48.0,
+      48.0
+    ],
+    "accessible_name": "收件匣，本週新訊與提醒",
+    "label": "本週新訊"
+  },
+  "owner_focus_restored": true,
+  "system_canvas": {
+    "background": [
+      0,
+      0,
+      0,
+      255
+    ],
+    "foreground": [
+      255,
+      255,
+      255,
+      255
+    ]
+  }
+}

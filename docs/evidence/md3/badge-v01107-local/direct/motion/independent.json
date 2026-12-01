@@ -1,0 +1,81 @@
+{
+  "status": "PASS",
+  "independent_pixels": {
+    "normal_crop": [
+      60,
+      102,
+      76,
+      118
+    ],
+    "normal": {
+      "normal-ack": {
+        "changed_pixels": 0,
+        "rgb_distance": 0
+      },
+      "normal-exit-36": {
+        "changed_pixels": 224,
+        "rgb_distance": 52140
+      },
+      "normal-exit-104": {
+        "changed_pixels": 224,
+        "rgb_distance": 79064
+      },
+      "normal-reverse-start-104": {
+        "changed_pixels": 224,
+        "rgb_distance": 79064
+      },
+      "normal-reverse-140": {
+        "changed_pixels": 224,
+        "rgb_distance": 27895
+      },
+      "normal-restored-904": {
+        "changed_pixels": 0,
+        "rgb_distance": 0
+      },
+      "normal-clear-start-904": {
+        "changed_pixels": 0,
+        "rgb_distance": 0
+      },
+      "normal-clear-2504": {
+        "changed_pixels": 224,
+        "rgb_distance": 80144
+      }
+    },
+    "reduced_crop": [
+      15,
+      230,
+      36,
+      262
+    ],
+    "reduced": {
+      "changed_pixels": 604,
+      "rgb_distance": 252262
+    },
+    "png_sha256": {
+      "normal-full.png": "135edf036f31521bf1d7e8d970063c69dedfccd59e343b0a30abb081bc4d5d4b",
+      "normal-ack.png": "135edf036f31521bf1d7e8d970063c69dedfccd59e343b0a30abb081bc4d5d4b",
+      "normal-exit-36.png": "c10090d4f9726e777fe6b1d83ed91a7ae672bc53cd4025c9c64d5ddad345da2d",
+      "normal-exit-104.png": "43fedc058a691b652d866bfb74a0c07548d035068604af57fe79a7d14278def8",
+      "normal-reverse-start-104.png": "43fedc058a691b652d866bfb74a0c07548d035068604af57fe79a7d14278def8",
+      "normal-reverse-140.png": "7e8adf4e492ec46a27f7add1adb63af5e0c61f32431052a74f919a6a4b40f9cd",
+      "normal-restored-904.png": "135edf036f31521bf1d7e8d970063c69dedfccd59e343b0a30abb081bc4d5d4b",
+      "normal-clear-start-904.png": "135edf036f31521bf1d7e8d970063c69dedfccd59e343b0a30abb081bc4d5d4b",
+      "normal-clear-2504.png": "4beaca4482190ef283ce311aedb2d4d491c6ed481637d9e16645eaa15dfdc60c",
+      "reduced-full.png": "29b3e6a75c81c8358d469004c1786285d8eb1fc1cb0af1b2f4b8149d53ce7f80",
+      "reduced-clear.png": "f5f1cb386e7a00e2aa87f167c870a7e38d22e9884aa346e7ef8bfad475a42737"
+    }
+  },
+  "reported_runtime_checks": {
+    "owner_focus_and_names": "PASS",
+    "face_accessibility_frame_exclusion": "PASS",
+    "authored_clock_and_motion_modes": "PASS"
+  },
+  "guard": {
+    "binary_sha256": "b525b1d117d7dc4bb10aea3b23b1ee6fffa8d3f0e03fd8775ae88b888569df52",
+    "window_samples": 12
+  },
+  "limits": [
+    "PNG readback does not independently drive input or inspect the accessibility tree",
+    "authored time does not prove live host timing or screen-reader speech"
+  ]
+}

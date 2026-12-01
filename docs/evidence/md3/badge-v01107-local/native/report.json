@@ -1,0 +1,1464 @@
+{
+  "pins": {
+    "commit": "1e321e611e5309799486f640b7e0cc1f55aeb543",
+    "tree": "4484b6053c1fc285af0b5d1c55dd25cec3674e99",
+    "parent": "8710a66670d1b10d2cecf95e153f5104a453b0c4",
+    "source_manifest_sha256": "b50931fc7ad0006c8ef230ccc42fab8063010d16d1b927afde75168a7d108f02",
+    "source_files": 798,
+    "gallery_sha256": "297a03516ffaa63816d7b0a36264e240d6bff81dd13d70e8e55f4d668a8ecbc1",
+    "cli_sha256": "f4cd8dd5e23c9a4d8a7e4e43634a22f0b72ceb492c30b4d5ff9781f2907f9f02"
+  },
+  "cases": [
+    {
+      "profile": "wide-light",
+      "viewport": [
+        960,
+        1000
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "standalone": {
+        "badge-standalone-dot": {
+          "role": "Text",
+          "name": "有新訊息",
+          "bounds": {
+            "x": 52.0,
+            "y": 449.0,
+            "width": 6.0,
+            "height": 6.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 960.0,
+            "height": 1000.0
+          }
+        },
+        "badge-standalone-label": {
+          "role": "Text",
+          "name": "有新內容",
+          "bounds": {
+            "x": 70.0,
+            "y": 444.0,
+            "width": 19.0,
+            "height": 16.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 960.0,
+            "height": 1000.0
+          }
+        }
+      },
+      "standalone_shot": {
+        "name": "standalone.png",
+        "sha256": "3ab12cbfaecb67011f9c3e42bd80d930e06ee35cc9b8aa744a7ec914fc8f1f95",
+        "format": "png",
+        "width": 960,
+        "height": 1000,
+        "scale": 1.0,
+        "transport_pngs": {
+          "Page.screenshot": {
+            "name": "standalone-page.png",
+            "sha256": "3ab12cbfaecb67011f9c3e42bd80d930e06ee35cc9b8aa744a7ec914fc8f1f95"
+          },
+          "CLI": {
+            "name": "standalone.png",
+            "sha256": "3ab12cbfaecb67011f9c3e42bd80d930e06ee35cc9b8aa744a7ec914fc8f1f95"
+          },
+          "MCP": {
+            "name": "standalone-mcp.png",
+            "sha256": "3ab12cbfaecb67011f9c3e42bd80d930e06ee35cc9b8aa744a7ec914fc8f1f95"
+          }
+        }
+      },
+      "records": {
+        "hidden": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣",
+            "bounds": {
+              "x": 456.0,
+              "y": 622.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 604.0,
+              "width": 856.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "hidden.png",
+            "sha256": "f446f73d601f3609f2f892fe25accbf6f307494be8932c01d9f970f87ecafb0b",
+            "format": "png",
+            "width": 960,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "hidden-page.png",
+                "sha256": "f446f73d601f3609f2f892fe25accbf6f307494be8932c01d9f970f87ecafb0b"
+              },
+              "CLI": {
+                "name": "hidden.png",
+                "sha256": "f446f73d601f3609f2f892fe25accbf6f307494be8932c01d9f970f87ecafb0b"
+              },
+              "MCP": {
+                "name": "hidden-mcp.png",
+                "sha256": "f446f73d601f3609f2f892fe25accbf6f307494be8932c01d9f970f87ecafb0b"
+              }
+            }
+          },
+          "frame": "hidden.json",
+          "focus": "badge-show-hidden"
+        },
+        "dot": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣，有新訊息",
+            "bounds": {
+              "x": 456.0,
+              "y": 622.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 604.0,
+              "width": 856.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "dot.png",
+            "sha256": "6bf02674d34ed8492abae5b93ef8e90209954be2ba665f75ee727b2f77a31392",
+            "format": "png",
+            "width": 960,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "dot-page.png",
+                "sha256": "6bf02674d34ed8492abae5b93ef8e90209954be2ba665f75ee727b2f77a31392"
+              },
+              "CLI": {
+                "name": "dot.png",
+                "sha256": "6bf02674d34ed8492abae5b93ef8e90209954be2ba665f75ee727b2f77a31392"
+              },
+              "MCP": {
+                "name": "dot-mcp.png",
+                "sha256": "6bf02674d34ed8492abae5b93ef8e90209954be2ba665f75ee727b2f77a31392"
+              }
+            }
+          },
+          "frame": "dot.json",
+          "focus": "badge-show-dot"
+        },
+        "count-999": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣，999 則未讀",
+            "bounds": {
+              "x": 456.0,
+              "y": 622.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 604.0,
+              "width": 856.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "count-999.png",
+            "sha256": "6962f7fa7ac3574809230b15a1debc5e288d9babed70620f446f3981878f536d",
+            "format": "png",
+            "width": 960,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "count-999-page.png",
+                "sha256": "6962f7fa7ac3574809230b15a1debc5e288d9babed70620f446f3981878f536d"
+              },
+              "CLI": {
+                "name": "count-999.png",
+                "sha256": "6962f7fa7ac3574809230b15a1debc5e288d9babed70620f446f3981878f536d"
+              },
+              "MCP": {
+                "name": "count-999-mcp.png",
+                "sha256": "6962f7fa7ac3574809230b15a1debc5e288d9babed70620f446f3981878f536d"
+              }
+            }
+          },
+          "frame": "count-999.json",
+          "focus": "badge-show-count"
+        },
+        "count-overflow": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣，1000 則未讀",
+            "bounds": {
+              "x": 456.0,
+              "y": 622.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 604.0,
+              "width": 856.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "count-overflow.png",
+            "sha256": "c0afaa40ddd2dea81da573d1f57da084320622ae134310181fd6baf2b8bf1b9f",
+            "format": "png",
+            "width": 960,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "count-overflow-page.png",
+                "sha256": "c0afaa40ddd2dea81da573d1f57da084320622ae134310181fd6baf2b8bf1b9f"
+              },
+              "CLI": {
+                "name": "count-overflow.png",
+                "sha256": "c0afaa40ddd2dea81da573d1f57da084320622ae134310181fd6baf2b8bf1b9f"
+              },
+              "MCP": {
+                "name": "count-overflow-mcp.png",
+                "sha256": "c0afaa40ddd2dea81da573d1f57da084320622ae134310181fd6baf2b8bf1b9f"
+              }
+            }
+          },
+          "frame": "count-overflow.json",
+          "focus": "badge-inbox"
+        },
+        "short-label": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣，本週新訊與提醒",
+            "bounds": {
+              "x": 456.0,
+              "y": 618.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 600.0,
+              "width": 856.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "short-label.png",
+            "sha256": "a99d58e790693b6da07fad2bf7f789f82ad313c87eeb44510f594eadca76c350",
+            "format": "png",
+            "width": 960,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "short-label-page.png",
+                "sha256": "a99d58e790693b6da07fad2bf7f789f82ad313c87eeb44510f594eadca76c350"
+              },
+              "CLI": {
+                "name": "short-label.png",
+                "sha256": "a99d58e790693b6da07fad2bf7f789f82ad313c87eeb44510f594eadca76c350"
+              },
+              "MCP": {
+                "name": "short-label-mcp.png",
+                "sha256": "a99d58e790693b6da07fad2bf7f789f82ad313c87eeb44510f594eadca76c350"
+              }
+            }
+          },
+          "frame": "short-label.json",
+          "focus": "badge-show-material-label"
+        },
+        "short-label-cleared": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣",
+            "bounds": {
+              "x": 456.0,
+              "y": 558.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 540.0,
+              "width": 856.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 960.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "short-label-cleared.png",
+            "sha256": "31e1fe8a52d46df61d1b18efa306ff06fc8d0d5b706408ffd7615bf67fc0ab29",
+            "format": "png",
+            "width": 960,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "short-label-cleared-page.png",
+                "sha256": "31e1fe8a52d46df61d1b18efa306ff06fc8d0d5b706408ffd7615bf67fc0ab29"
+              },
+              "CLI": {
+                "name": "short-label-cleared.png",
+                "sha256": "31e1fe8a52d46df61d1b18efa306ff06fc8d0d5b706408ffd7615bf67fc0ab29"
+              },
+              "MCP": {
+                "name": "short-label-cleared-mcp.png",
+                "sha256": "31e1fe8a52d46df61d1b18efa306ff06fc8d0d5b706408ffd7615bf67fc0ab29"
+              }
+            }
+          },
+          "frame": "short-label-cleared.json",
+          "focus": "badge-inbox"
+        }
+      },
+      "dot_anchor_changed_pixels": 36,
+      "dot_error_color_pixels": 16,
+      "count_tab_path": [
+        "badge-show-label",
+        "badge-show-hidden",
+        "badge-direction",
+        "badge-scale",
+        "badge-inbox"
+      ],
+      "short_label_tab_path": [
+        "divider-demo-show",
+        "navigation-bar-demo-show",
+        "navigation-bar-medium-demo-show",
+        "adaptive-navigation-demo-show",
+        "theme",
+        "section-3",
+        "card-demo-show",
+        "card-artwork-fixture-toggle",
+        "font-weight-demo-show",
+        "typography-letter-spacing-show",
+        "navigation-badges-demo-show",
+        "adaptive-navigation-badges-demo-show",
+        "badge-motion-demo-show",
+        "badge-show-dot",
+        "badge-show-count",
+        "badge-show-label",
+        "badge-show-hidden",
+        "badge-direction",
+        "badge-scale",
+        "badge-inbox"
+      ],
+      "limitations": [
+        "dot comparison verifies changed Error-color pixels in the owner crop",
+        "DOM text checks are Gallery-wide and do not alone prove every text glyph was visibly painted",
+        "stock headless host uses reduced motion"
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "viewport": [
+        320,
+        1000
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "standalone": {
+        "badge-standalone-dot": {
+          "role": "Text",
+          "name": "有新訊息",
+          "bounds": {
+            "x": 52.0,
+            "y": 705.0,
+            "width": 6.0,
+            "height": 6.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 320.0,
+            "height": 1000.0
+          }
+        },
+        "badge-standalone-label": {
+          "role": "Text",
+          "name": "有新內容",
+          "bounds": {
+            "x": 70.0,
+            "y": 692.0,
+            "width": 30.0,
+            "height": 32.0
+          },
+          "clip": {
+            "x": 0.0,
+            "y": 0.0,
+            "width": 320.0,
+            "height": 1000.0
+          }
+        }
+      },
+      "standalone_shot": {
+        "name": "standalone.png",
+        "sha256": "8f86f52f7b3962388691ac860eabdad575144867626e3daa5452e24648243bbc",
+        "format": "png",
+        "width": 320,
+        "height": 1000,
+        "scale": 1.0,
+        "transport_pngs": {
+          "Page.screenshot": {
+            "name": "standalone-page.png",
+            "sha256": "8f86f52f7b3962388691ac860eabdad575144867626e3daa5452e24648243bbc"
+          },
+          "CLI": {
+            "name": "standalone.png",
+            "sha256": "8f86f52f7b3962388691ac860eabdad575144867626e3daa5452e24648243bbc"
+          },
+          "MCP": {
+            "name": "standalone-mcp.png",
+            "sha256": "8f86f52f7b3962388691ac860eabdad575144867626e3daa5452e24648243bbc"
+          }
+        }
+      },
+      "records": {
+        "hidden": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣",
+            "bounds": {
+              "x": 136.0,
+              "y": 924.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 906.0,
+              "width": 216.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "hidden.png",
+            "sha256": "67cb261b27ab217047f2f6869a0e7e2ac94cb8297d8ec18ceba85bd3e4c2c11d",
+            "format": "png",
+            "width": 320,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "hidden-page.png",
+                "sha256": "67cb261b27ab217047f2f6869a0e7e2ac94cb8297d8ec18ceba85bd3e4c2c11d"
+              },
+              "CLI": {
+                "name": "hidden.png",
+                "sha256": "67cb261b27ab217047f2f6869a0e7e2ac94cb8297d8ec18ceba85bd3e4c2c11d"
+              },
+              "MCP": {
+                "name": "hidden-mcp.png",
+                "sha256": "67cb261b27ab217047f2f6869a0e7e2ac94cb8297d8ec18ceba85bd3e4c2c11d"
+              }
+            }
+          },
+          "frame": "hidden.json",
+          "focus": "badge-inbox"
+        },
+        "dot": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣，有新訊息",
+            "bounds": {
+              "x": 136.0,
+              "y": 924.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 906.0,
+              "width": 216.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "dot.png",
+            "sha256": "5e4ad1759db41a9b67bb0c0a202043009139a9d6ed7b14942524d3cfdf2f5740",
+            "format": "png",
+            "width": 320,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "dot-page.png",
+                "sha256": "5e4ad1759db41a9b67bb0c0a202043009139a9d6ed7b14942524d3cfdf2f5740"
+              },
+              "CLI": {
+                "name": "dot.png",
+                "sha256": "5e4ad1759db41a9b67bb0c0a202043009139a9d6ed7b14942524d3cfdf2f5740"
+              },
+              "MCP": {
+                "name": "dot-mcp.png",
+                "sha256": "5e4ad1759db41a9b67bb0c0a202043009139a9d6ed7b14942524d3cfdf2f5740"
+              }
+            }
+          },
+          "frame": "dot.json",
+          "focus": "badge-inbox"
+        },
+        "count-999": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣，999 則未讀",
+            "bounds": {
+              "x": 136.0,
+              "y": 924.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 906.0,
+              "width": 216.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "count-999.png",
+            "sha256": "012a52051704fa8248319f2c147556b1f5f045d241fdf91d1a64582b3ee65116",
+            "format": "png",
+            "width": 320,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "count-999-page.png",
+                "sha256": "012a52051704fa8248319f2c147556b1f5f045d241fdf91d1a64582b3ee65116"
+              },
+              "CLI": {
+                "name": "count-999.png",
+                "sha256": "012a52051704fa8248319f2c147556b1f5f045d241fdf91d1a64582b3ee65116"
+              },
+              "MCP": {
+                "name": "count-999-mcp.png",
+                "sha256": "012a52051704fa8248319f2c147556b1f5f045d241fdf91d1a64582b3ee65116"
+              }
+            }
+          },
+          "frame": "count-999.json",
+          "focus": "badge-inbox"
+        },
+        "count-overflow": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣，1000 則未讀",
+            "bounds": {
+              "x": 136.0,
+              "y": 924.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 906.0,
+              "width": 216.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "count-overflow.png",
+            "sha256": "5c79184c6c1fcd898534db129041fc958479a4f3f30084fec820b6a2d9fb0842",
+            "format": "png",
+            "width": 320,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "count-overflow-page.png",
+                "sha256": "5c79184c6c1fcd898534db129041fc958479a4f3f30084fec820b6a2d9fb0842"
+              },
+              "CLI": {
+                "name": "count-overflow.png",
+                "sha256": "5c79184c6c1fcd898534db129041fc958479a4f3f30084fec820b6a2d9fb0842"
+              },
+              "MCP": {
+                "name": "count-overflow-mcp.png",
+                "sha256": "5c79184c6c1fcd898534db129041fc958479a4f3f30084fec820b6a2d9fb0842"
+              }
+            }
+          },
+          "frame": "count-overflow.json",
+          "focus": "badge-inbox"
+        },
+        "short-label": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣，本週新訊與提醒",
+            "bounds": {
+              "x": 136.0,
+              "y": 924.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 906.0,
+              "width": 216.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "short-label.png",
+            "sha256": "942c8cd180601db7076a6c0d40e5d65bfb0b93cf2ea2d155aebcf74dcfa3802f",
+            "format": "png",
+            "width": 320,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "short-label-page.png",
+                "sha256": "942c8cd180601db7076a6c0d40e5d65bfb0b93cf2ea2d155aebcf74dcfa3802f"
+              },
+              "CLI": {
+                "name": "short-label.png",
+                "sha256": "942c8cd180601db7076a6c0d40e5d65bfb0b93cf2ea2d155aebcf74dcfa3802f"
+              },
+              "MCP": {
+                "name": "short-label-mcp.png",
+                "sha256": "942c8cd180601db7076a6c0d40e5d65bfb0b93cf2ea2d155aebcf74dcfa3802f"
+              }
+            }
+          },
+          "frame": "short-label.json",
+          "focus": "badge-inbox"
+        },
+        "short-label-cleared": {
+          "owner": {
+            "id": "badge-inbox",
+            "role": "Button",
+            "name": "收件匣",
+            "bounds": {
+              "x": 136.0,
+              "y": 924.0,
+              "width": 48.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "anchor": {
+            "id": 71,
+            "bounds": {
+              "x": 52.0,
+              "y": 906.0,
+              "width": 216.0,
+              "height": 84.0
+            },
+            "clip": {
+              "x": 0.0,
+              "y": 0.0,
+              "width": 320.0,
+              "height": 1000.0
+            }
+          },
+          "shot": {
+            "name": "short-label-cleared.png",
+            "sha256": "68071dcac990cc773d540706e1b65a3acba234cb0f29e9d4001a6c12346ca2e3",
+            "format": "png",
+            "width": 320,
+            "height": 1000,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "short-label-cleared-page.png",
+                "sha256": "68071dcac990cc773d540706e1b65a3acba234cb0f29e9d4001a6c12346ca2e3"
+              },
+              "CLI": {
+                "name": "short-label-cleared.png",
+                "sha256": "68071dcac990cc773d540706e1b65a3acba234cb0f29e9d4001a6c12346ca2e3"
+              },
+              "MCP": {
+                "name": "short-label-cleared-mcp.png",
+                "sha256": "68071dcac990cc773d540706e1b65a3acba234cb0f29e9d4001a6c12346ca2e3"
+              }
+            }
+          },
+          "frame": "short-label-cleared.json",
+          "focus": "badge-inbox"
+        }
+      },
+      "dot_anchor_changed_pixels": 36,
+      "dot_error_color_pixels": 16,
+      "count_tab_path": [
+        "badge-nav-0",
+        "badge-scroll-owner",
+        "badge-show-material-label",
+        "divider-demo-show",
+        "navigation-bar-demo-show",
+        "navigation-bar-medium-demo-show",
+        "adaptive-navigation-demo-show",
+        "theme",
+        "section-3",
+        "card-demo-show",
+        "card-artwork-fixture-toggle",
+        "font-weight-demo-show",
+        "typography-letter-spacing-show",
+        "navigation-badges-demo-show",
+        "adaptive-navigation-badges-demo-show",
+        "badge-motion-demo-show",
+        "badge-show-dot",
+        "badge-show-count",
+        "badge-show-label",
+        "badge-show-hidden",
+        "badge-direction",
+        "badge-scale",
+        "badge-inbox"
+      ],
+      "short_label_tab_path": [
+        "badge-nav-0",
+        "badge-scroll-owner",
+        "badge-show-material-label",
+        "divider-demo-show",
+        "navigation-bar-demo-show",
+        "navigation-bar-medium-demo-show",
+        "adaptive-navigation-demo-show",
+        "theme",
+        "section-3",
+        "card-demo-show",
+        "card-artwork-fixture-toggle",
+        "font-weight-demo-show",
+        "typography-letter-spacing-show",
+        "navigation-badges-demo-show",
+        "adaptive-navigation-badges-demo-show",
+        "badge-motion-demo-show",
+        "badge-show-dot",
+        "badge-show-count",
+        "badge-show-label",
+        "badge-show-hidden",
+        "badge-direction",
+        "badge-scale",
+        "badge-inbox"
+      ],
+      "limitations": [
+        "dot comparison verifies changed Error-color pixels in the owner crop",
+        "DOM text checks are Gallery-wide and do not alone prove every text glyph was visibly painted",
+        "stock headless host uses reduced motion"
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    }
+  ],
+  "unresolved": [
+    "stock route does not configure arbitrary label length or number values directly",
+    "forced native system colors require a separate applicable host proof",
+    "stock headless screenshots do not prove physical touch, spoken screen-reader output or normal animation timing",
+    "the dot color probe does not establish all badge text pixels"
+  ],
+  "scope": "standalone and attached Gallery badges; no navigation/App bar badge family claims"
+}
