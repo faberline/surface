@@ -1,0 +1,254 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "frames": [
+    {
+      "clock_ms": 0.0,
+      "focus": "bottom-sheet-demo-panel-handle",
+      "label": "standard-peek",
+      "panel": [
+        160.0,
+        554.0,
+        640.0,
+        206.0
+      ],
+      "png": "standard-peek.png",
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        760
+      ]
+    },
+    {
+      "clock_ms": 0.0,
+      "focus": "bottom-sheet-demo-panel-handle",
+      "label": "standard-start-0",
+      "panel": [
+        160.0,
+        554.0,
+        640.0,
+        206.0
+      ],
+      "png": "standard-start-0.png",
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        760
+      ]
+    },
+    {
+      "clock_ms": 40.0,
+      "focus": "bottom-sheet-demo-panel-handle",
+      "label": "standard-40",
+      "panel": [
+        160.0,
+        515.0,
+        640.0,
+        245.0
+      ],
+      "png": "standard-40.png",
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        760
+      ]
+    },
+    {
+      "clock_ms": 100.0,
+      "focus": "bottom-sheet-demo-panel-handle",
+      "label": "standard-100",
+      "panel": [
+        160.0,
+        231.0,
+        640.0,
+        529.0
+      ],
+      "png": "standard-100.png",
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        760
+      ]
+    },
+    {
+      "clock_ms": 200.0,
+      "focus": "bottom-sheet-demo-panel-handle",
+      "label": "standard-200",
+      "panel": [
+        160.0,
+        157.0,
+        640.0,
+        603.0
+      ],
+      "png": "standard-200.png",
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        760
+      ]
+    },
+    {
+      "clock_ms": 300.0,
+      "focus": "bottom-sheet-demo-panel-handle",
+      "label": "standard-300",
+      "panel": [
+        160.0,
+        140.0,
+        640.0,
+        620.0
+      ],
+      "png": "standard-300.png",
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        760
+      ]
+    },
+    {
+      "clock_ms": 400.0,
+      "focus": "bottom-sheet-demo-panel-handle",
+      "label": "standard-expanded-400",
+      "panel": [
+        160.0,
+        136.0,
+        640.0,
+        624.0
+      ],
+      "png": "standard-expanded-400.png",
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        760
+      ]
+    },
+    {
+      "clock_ms": 0.0,
+      "focus": "bottom-sheet-demo-panel-close",
+      "label": "modal-expanded",
+      "panel": [
+        0.0,
+        24.0,
+        320.0,
+        556.0
+      ],
+      "png": "modal-expanded.png",
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        580
+      ]
+    },
+    {
+      "clock_ms": 0.0,
+      "focus": "bottom-sheet-demo-open",
+      "label": "modal-start-0",
+      "panel": [
+        0.0,
+        24.0,
+        320.0,
+        556.0
+      ],
+      "png": "modal-start-0.png",
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        580
+      ]
+    },
+    {
+      "clock_ms": 70.0,
+      "focus": "bottom-sheet-demo-open",
+      "label": "modal-70",
+      "panel": [
+        0.0,
+        377.0,
+        320.0,
+        203.0
+      ],
+      "png": "modal-70.png",
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        580
+      ]
+    },
+    {
+      "clock_ms": 175.0,
+      "focus": "bottom-sheet-demo-open",
+      "label": "modal-175",
+      "panel": [
+        0.0,
+        553.0,
+        320.0,
+        27.0
+      ],
+      "png": "modal-175.png",
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        580
+      ]
+    },
+    {
+      "clock_ms": 280.0,
+      "focus": "bottom-sheet-demo-open",
+      "label": "modal-280",
+      "panel": [
+        0.0,
+        577.0,
+        320.0,
+        3.0
+      ],
+      "png": "modal-280.png",
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        580
+      ]
+    },
+    {
+      "clock_ms": 350.0,
+      "focus": "bottom-sheet-demo-open",
+      "label": "modal-closed-350",
+      "panel": null,
+      "png": "modal-closed-350.png",
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        580
+      ]
+    },
+    {
+      "clock_ms": 0.0,
+      "focus": "bottom-sheet-demo-panel-handle",
+      "label": "standard-reduced-expanded",
+      "panel": [
+        160.0,
+        136.0,
+        640.0,
+        624.0
+      ],
+      "png": "standard-reduced-expanded.png",
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        760
+      ]
+    },
+    {
+      "clock_ms": 0.0,
+      "focus": "bottom-sheet-demo-open",
+      "label": "modal-reduced-closed",
+      "panel": null,
+      "png": "modal-reduced-closed.png",
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        580
+      ]
+    }
+  ],
+  "modal_expected_ms": 350,
+  "reference": "{\n  \"standard_400_ms\": [\n    [\n      40,\n      0.09348\n    ],\n    [\n      100,\n      0.772831\n    ],\n    [\n      200,\n      0.950612\n    ],\n    [\n      300,\n      0.9914\n    ]\n  ],\n  \"modal_350_ms\": [\n    [\n      70,\n      0.635701\n    ],\n    [\n      175,\n      0.950612\n    ],\n    [\n      280,\n      0.994801\n    ]\n  ]\n}\n",
+  "scope": "direct Runtime<Gallery> Metal; separate from stock Page/CLI/MCP",
+  "standard_expected_ms": 400
+}

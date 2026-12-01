@@ -1,0 +1,32 @@
+{
+  "candidate": "f18b0713b4ab20f23ffe648ab2f9b18877c12c23",
+  "tree": "8d583ebd12c7f52f121ecc700e32c968508c963b",
+  "parent": "1db887ccc747c57a1982aaf15f9886c44f71d144",
+  "manifest_sha256": "60de25f50c037de788fee2d27586031d7b2b808d88704b24f12c6e98869deda6",
+  "material_steps": 451,
+  "source_files": 798,
+  "runtime": "NOT_RUN",
+  "standard_pr": 294,
+  "standard_candidate": "58674e51c10edb8e840b83663b01519c76e442d5",
+  "standard_main_commit": "1db887ccc747c57a1982aaf15f9886c44f71d144",
+  "coverage_ledger": "preserved unchanged from actual Standard FAB main",
+  "changed_paths": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "crates/surface-app/src/frame_input.rs",
+    "crates/surface-app/src/lib.rs",
+    "crates/surface-app/src/nested_touch.rs",
+    "crates/surface-app/src/nested_touch_route.rs",
+    "crates/surface-app/src/scroll_control.rs",
+    "crates/surface-app/src/touch_scroll.rs",
+    "crates/surface-app/tests/nested_touch_route.rs",
+    "crates/surface-material/src/bottom_sheet.rs",
+    "crates/surface-material/src/bottom_sheet_anchors.rs",
+    "crates/surface-material/src/bottom_sheet_motion.rs",
+    "crates/surface-material/src/lib.rs",
+    "crates/surface-material/tests/bottom_sheet_anchors.rs",
+    "e2e/src/material.rs",
+    "e2e/src/material_bottom_sheet.rs",
+    "examples/material-gallery/src/bottom_sheet_demo.rs"
+  ]
+}

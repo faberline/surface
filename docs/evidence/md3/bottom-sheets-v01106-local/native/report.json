@@ -1,0 +1,621 @@
+{
+  "pins": {
+    "commit": "f18b0713b4ab20f23ffe648ab2f9b18877c12c23",
+    "tree": "8d583ebd12c7f52f121ecc700e32c968508c963b",
+    "parent": "1db887ccc747c57a1982aaf15f9886c44f71d144",
+    "source_manifest_sha256": "60de25f50c037de788fee2d27586031d7b2b808d88704b24f12c6e98869deda6",
+    "source_files": 798,
+    "gallery_sha256": "d1caaf766df7a5cc9db8a0ee5f3e467380428d192756615a7652c6cbcde07435",
+    "cli_sha256": "0cf66bcfb242ffe3627f1093d42dbaa035d5480614be6b5987eb233b2c1dcd54"
+  },
+  "cases": [
+    {
+      "profile": "wide-light-standard",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "presentation": "standard",
+      "anchors_mode": true,
+      "opener": {
+        "id": "bottom-sheet-demo-open",
+        "role": "Button",
+        "name": "開啟面板",
+        "bounds": {
+          "x": 12.0,
+          "y": 252.0,
+          "width": 81.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "partial_panel": {
+        "id": "bottom-sheet-demo-panel",
+        "role": "Group",
+        "name": "工作區篩選",
+        "bounds": {
+          "x": 160.0,
+          "y": 389.0,
+          "width": 640.0,
+          "height": 415.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "partial_handle": {
+        "id": "bottom-sheet-demo-panel-handle",
+        "role": "Button",
+        "name": "展開底部面板",
+        "bounds": {
+          "x": 456.0,
+          "y": 389.0,
+          "width": 48.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 160.0,
+          "y": 389.0,
+          "width": 640.0,
+          "height": 415.0
+        }
+      },
+      "partial_close": {
+        "id": "bottom-sheet-demo-panel-close",
+        "role": "Button",
+        "name": "關閉底部面板",
+        "bounds": {
+          "x": 752.0,
+          "y": 389.0,
+          "width": 48.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 160.0,
+          "y": 389.0,
+          "width": 640.0,
+          "height": 415.0
+        }
+      },
+      "content_layout": {
+        "id": 47,
+        "bounds": {
+          "x": 160.0,
+          "y": 437.0,
+          "width": 640.0,
+          "height": 367.0
+        },
+        "clip": {
+          "x": 160.0,
+          "y": 389.0,
+          "width": 640.0,
+          "height": 415.0
+        }
+      },
+      "expanded_panel": {
+        "id": "bottom-sheet-demo-panel",
+        "role": "Group",
+        "name": "工作區篩選",
+        "bounds": {
+          "x": 160.0,
+          "y": 180.0,
+          "width": 640.0,
+          "height": 624.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "partial_paint_probe": {
+        "point": [
+          164,
+          393
+        ],
+        "rgba": [
+          242,
+          236,
+          244,
+          255
+        ],
+        "expected_style_background": [
+          248,
+          242,
+          250,
+          255
+        ]
+      },
+      "open_tab_path": [
+        "bottom-sheet-demo-rtl",
+        "bottom-sheet-demo-skip-peek",
+        "bottom-sheet-demo-open"
+      ],
+      "handle_tab_path": [
+        "bottom-sheet-demo-main-action",
+        "bottom-sheet-demo-panel-handle"
+      ],
+      "closed_focus": "bottom-sheet-demo-open",
+      "captures": {
+        "partial": {
+          "name": "partial.png",
+          "sha256": "3d186692d8c9a6970b7d39cbacaf45a816e51c26fe93f88ed0e99d2260ba87a1",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "partial-page.png",
+              "sha256": "3d186692d8c9a6970b7d39cbacaf45a816e51c26fe93f88ed0e99d2260ba87a1"
+            },
+            "CLI": {
+              "name": "partial.png",
+              "sha256": "3d186692d8c9a6970b7d39cbacaf45a816e51c26fe93f88ed0e99d2260ba87a1"
+            },
+            "MCP": {
+              "name": "partial-mcp.png",
+              "sha256": "3d186692d8c9a6970b7d39cbacaf45a816e51c26fe93f88ed0e99d2260ba87a1"
+            }
+          }
+        },
+        "expanded": {
+          "name": "expanded.png",
+          "sha256": "c083a04d4662978d1484174a034797f802bc95ee1c00b323fcc44a16490e3018",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "expanded-page.png",
+              "sha256": "c083a04d4662978d1484174a034797f802bc95ee1c00b323fcc44a16490e3018"
+            },
+            "CLI": {
+              "name": "expanded.png",
+              "sha256": "c083a04d4662978d1484174a034797f802bc95ee1c00b323fcc44a16490e3018"
+            },
+            "MCP": {
+              "name": "expanded-mcp.png",
+              "sha256": "c083a04d4662978d1484174a034797f802bc95ee1c00b323fcc44a16490e3018"
+            }
+          }
+        },
+        "closed": {
+          "name": "closed.png",
+          "sha256": "3cf9e1fb9fb1cb6d0e92afee7bc551990a65200bd1bc606490555ebba2005e85",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "closed-page.png",
+              "sha256": "3cf9e1fb9fb1cb6d0e92afee7bc551990a65200bd1bc606490555ebba2005e85"
+            },
+            "CLI": {
+              "name": "closed.png",
+              "sha256": "3cf9e1fb9fb1cb6d0e92afee7bc551990a65200bd1bc606490555ebba2005e85"
+            },
+            "MCP": {
+              "name": "closed-mcp.png",
+              "sha256": "3cf9e1fb9fb1cb6d0e92afee7bc551990a65200bd1bc606490555ebba2005e85"
+            }
+          }
+        }
+      },
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-modal",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "presentation": "modal",
+      "anchors_mode": true,
+      "opener": {
+        "id": "bottom-sheet-demo-open",
+        "role": "Button",
+        "name": "開啟面板",
+        "bounds": {
+          "x": 12.0,
+          "y": 404.0,
+          "width": 137.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 320.0,
+          "height": 960.0
+        }
+      },
+      "partial_panel": {
+        "id": "bottom-sheet-demo-panel",
+        "role": "Dialog",
+        "name": "工作區篩選",
+        "bounds": {
+          "x": 0.0,
+          "y": 525.0,
+          "width": 320.0,
+          "height": 435.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 320.0,
+          "height": 960.0
+        }
+      },
+      "partial_handle": {
+        "id": "bottom-sheet-demo-panel-handle",
+        "role": "Button",
+        "name": "展開底部面板",
+        "bounds": {
+          "x": 136.0,
+          "y": 525.0,
+          "width": 48.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 525.0,
+          "width": 320.0,
+          "height": 435.0
+        }
+      },
+      "partial_close": {
+        "id": "bottom-sheet-demo-panel-close",
+        "role": "Button",
+        "name": "關閉底部面板",
+        "bounds": {
+          "x": 0.0,
+          "y": 525.0,
+          "width": 48.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 525.0,
+          "width": 320.0,
+          "height": 435.0
+        }
+      },
+      "content_layout": {
+        "id": 47,
+        "bounds": {
+          "x": 0.0,
+          "y": 573.0,
+          "width": 320.0,
+          "height": 387.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 525.0,
+          "width": 320.0,
+          "height": 435.0
+        }
+      },
+      "expanded_panel": {
+        "id": "bottom-sheet-demo-panel",
+        "role": "Dialog",
+        "name": "工作區篩選",
+        "bounds": {
+          "x": 0.0,
+          "y": 336.0,
+          "width": 320.0,
+          "height": 624.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 320.0,
+          "height": 960.0
+        }
+      },
+      "partial_paint_probe": {
+        "point": [
+          4,
+          529
+        ],
+        "rgba": [
+          22,
+          21,
+          24,
+          255
+        ],
+        "expected_style_background": [
+          29,
+          27,
+          32,
+          255
+        ]
+      },
+      "open_tab_path": [
+        "bottom-sheet-demo-anchors-mode",
+        "bottom-sheet-demo-rtl",
+        "bottom-sheet-demo-skip-peek",
+        "bottom-sheet-demo-open"
+      ],
+      "handle_tab_path": [
+        "bottom-sheet-demo-panel-close",
+        "bottom-sheet-demo-action",
+        "bottom-sheet-demo-last",
+        "bottom-sheet-demo-panel-handle"
+      ],
+      "closed_focus": "bottom-sheet-demo-open",
+      "captures": {
+        "partial": {
+          "name": "partial.png",
+          "sha256": "97b1abddebe0ee72feea4b0a85bd915cfa0c26978dd50507a558925b73c11378",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "partial-page.png",
+              "sha256": "97b1abddebe0ee72feea4b0a85bd915cfa0c26978dd50507a558925b73c11378"
+            },
+            "CLI": {
+              "name": "partial.png",
+              "sha256": "97b1abddebe0ee72feea4b0a85bd915cfa0c26978dd50507a558925b73c11378"
+            },
+            "MCP": {
+              "name": "partial-mcp.png",
+              "sha256": "97b1abddebe0ee72feea4b0a85bd915cfa0c26978dd50507a558925b73c11378"
+            }
+          }
+        },
+        "expanded": {
+          "name": "expanded.png",
+          "sha256": "445b5e9028dc0081577ff99f709c98d827e5b07cd78735a91bfc140f8dc66607",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "expanded-page.png",
+              "sha256": "445b5e9028dc0081577ff99f709c98d827e5b07cd78735a91bfc140f8dc66607"
+            },
+            "CLI": {
+              "name": "expanded.png",
+              "sha256": "445b5e9028dc0081577ff99f709c98d827e5b07cd78735a91bfc140f8dc66607"
+            },
+            "MCP": {
+              "name": "expanded-mcp.png",
+              "sha256": "445b5e9028dc0081577ff99f709c98d827e5b07cd78735a91bfc140f8dc66607"
+            }
+          }
+        },
+        "closed": {
+          "name": "closed.png",
+          "sha256": "2b9b19d9ac32b518b2ce6851774500cf01ef1e82d6470b7a3429272a2dc26d91",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "closed-page.png",
+              "sha256": "2b9b19d9ac32b518b2ce6851774500cf01ef1e82d6470b7a3429272a2dc26d91"
+            },
+            "CLI": {
+              "name": "closed.png",
+              "sha256": "2b9b19d9ac32b518b2ce6851774500cf01ef1e82d6470b7a3429272a2dc26d91"
+            },
+            "MCP": {
+              "name": "closed-mcp.png",
+              "sha256": "2b9b19d9ac32b518b2ce6851774500cf01ef1e82d6470b7a3429272a2dc26d91"
+            }
+          }
+        }
+      },
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    }
+  ],
+  "limits": [
+    "stock headless Gallery requests Reduce Motion",
+    "captures and semantic snapshots do not prove physical touch or spoken screen-reader output",
+    "source and binary hashes require a separate stock build receipt",
+    "panel probe records an actual pixel, but does not alone establish exact token color"
+  ]
+}

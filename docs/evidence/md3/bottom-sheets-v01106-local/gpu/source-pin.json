@@ -1,0 +1,21 @@
+{
+  "identity": {
+    "candidate": "f18b0713b4ab20f23ffe648ab2f9b18877c12c23",
+    "tree": "8d583ebd12c7f52f121ecc700e32c968508c963b",
+    "parent": "1db887ccc747c57a1982aaf15f9886c44f71d144",
+    "manifest_sha256": "60de25f50c037de788fee2d27586031d7b2b808d88704b24f12c6e98869deda6",
+    "source_files": 798,
+    "gpu_script_sha256": "ee2edae941829d60c765c048712101e4171b6c97642906cea0b82f92548488cb"
+  },
+  "preparation_receipt_sha256": "1a1d958844ac8a0961a6f864f012569bc7c4ecad06b44187b70a27830375a606",
+  "source_manifest_sha256": "60de25f50c037de788fee2d27586031d7b2b808d88704b24f12c6e98869deda6",
+  "target": "/private/tmp/cargo-target/surface-bottom-sheet-v01106-actual",
+  "command": [
+    "/bin/sh",
+    "scripts/check-gpu.sh"
+  ],
+  "gpu_commands": [
+    "cap cargo test --locked -p surface-wgpu --test it gpu_offscreen -- --ignored --nocapture",
+    "cap cargo test --locked -p surface-wgpu --lib gpu_offscreen_raster_cache -- --ignored --nocapture"
+  ]
+}
