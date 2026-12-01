@@ -1,5 +1,6 @@
 //! Material carousel through Chromium WebGPU and trusted keyboard, wheel and pointer input.
 
+use super::material_time_input::{ax, ax_property, ax_tree};
 use super::{click, point, state, until};
 use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
@@ -19,6 +20,9 @@ const SHOW_ALL: &str = "carousel-show-all";
 const LIST_BACK: &str = "carousel-show-all-back";
 const COUNT: usize = 6;
 pub(super) const HERO_CONTROL_STEPS: [&str; 2] = ["M411", "M412"];
+pub(super) const EMPHASIZED_STEPS: [&str; 2] = ["M431", "M432"];
+pub(super) const ARTWORK_STEPS: [&str; 2] = ["M437", "M438"];
+pub(super) const PAGINATION_STEPS: [&str; 2] = ["M435", "M436"];
 type Rect = [f64; 4];
 
 fn card(index: usize) -> String {
@@ -1140,5 +1144,598 @@ pub(super) async fn run_hero_controls(env: &Env, chrome: &Chrome, url: &str) -> 
         &json!({
             "browser":chrome.version,"wide":wide,"compact":compact,"errors":errors
         }),
+    )
+}
+
+async fn emphasized_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
+    let label = if compact {
+        "compact-dark-rtl"
+    } else {
+        "wide-light-ltr"
+    };
+    if compact {
+        choice(tab, "hero-center").await?;
+        click(tab, "carousel-direction").await?;
+        click(tab, "carousel-large-text").await?;
+        click(tab, "carousel-theme").await?;
+        until(tab, "s.dark").await?;
+        ready(tab, "d.rtl && d.text_scale === 2").await?;
+        resize(tab, 320, 760).await?;
+    } else {
+        choice(tab, "hero-start").await?;
+    }
+    super::material_list_corners::reduced_motion(tab, false).await?;
+    ready(tab, "!d.reduced_motion").await?;
+    start_of_track(tab).await?;
+    let start = offset(tab).await?;
+    click(tab, NEXT).await?;
+    selected(tab, 1).await?;
+    let end = offset(tab).await?;
+    check!(
+        end > start + 20.,
+        "next carousel snap has distinct geometry"
+    );
+    start_of_track(tab).await?;
+    check!(
+        near(offset(tab).await?, start),
+        "Home reveals the original snap"
+    );
+    focus_next_hero_action(tab).await?;
+
+    let track = bounds(tab, TRACK).await?;
+    let sample_y = track[1] + track[3] * 0.37;
+    let sample_x = [0.18, 0.35, 0.5, 0.65, 0.82].map(|at| track[0] + track[2] * at);
+    let activation_count = changes(tab).await?;
+    let initial = Image::capture(env, tab, &format!("emphasized-{label}-start")).await?;
+    pin_clock(tab).await?;
+    tab.press("Enter").await?;
+    ready(tab, "d.settling").await?;
+    check!(
+        near(offset(tab).await?, start),
+        "the frozen start frame preserves its offset"
+    );
+    focused(tab, NEXT).await?;
+
+    // Samples from the two official Material cubic segments. The reference
+    // values were computed by independently inverting the curve's time axis.
+    let samples = [
+        (30, 0.093480),
+        (50, 0.400007),
+        (90, 0.840469),
+        (150, 0.950612),
+    ];
+    let mut frames = Vec::new();
+    let mut paint = Vec::new();
+    for (ms, expected) in samples {
+        advance(tab, ms).await?;
+        let position = offset(tab).await?;
+        let expected_position = start + (end - start) * expected;
+        check!(
+            (position - expected_position).abs() <= 0.6,
+            "{label} at {ms} ms follows the exact Emphasized path: {position} vs {expected_position}"
+        );
+        if ms == 50 {
+            let moving = Image::capture(env, tab, &format!("emphasized-{label}-moving")).await?;
+            for x in sample_x {
+                paint.push([initial.sample(x, sample_y)?, moving.sample(x, sample_y)?]);
+            }
+            check!(
+                paint.iter().any(|[a, b]| color_distance(*a, *b) > 20),
+                "moving carousel changes actual paint within the unchanged track"
+            );
+        }
+        check_eq!(
+            bounds(tab, TRACK).await?,
+            track,
+            "carousel track stays in place"
+        );
+        frames.push(json!({"ms":ms,"offset":position}));
+    }
+
+    advance(tab, 300).await?;
+    selected(tab, 1).await?;
+    focused(tab, NEXT).await?;
+    check!(
+        near(offset(tab).await?, end),
+        "ordinary motion reaches the next snap"
+    );
+    Image::capture(env, tab, &format!("emphasized-{label}-end")).await?;
+    resume_clock(tab).await?;
+
+    start_of_track(tab).await?;
+    focus_next_hero_action(tab).await?;
+    super::material_list_corners::reduced_motion(tab, true).await?;
+    ready(tab, "d.reduced_motion").await?;
+    pin_clock(tab).await?;
+    tab.press("Enter").await?;
+    selected(tab, 1).await?;
+    focused(tab, NEXT).await?;
+    check!(
+        near(offset(tab).await?, end),
+        "Reduce Motion settles on a frozen clock"
+    );
+    check_eq!(
+        changes(tab).await?,
+        activation_count,
+        "navigation never activates a card"
+    );
+    Image::capture(env, tab, &format!("emphasized-{label}-reduced")).await?;
+    resume_clock(tab).await?;
+    Ok(json!({
+        "profile":label,"anchors":[start,end],"track":track,"sample_x":sample_x,"sample_y":sample_y,
+        "frames":frames,"paint":paint,"focus":NEXT,"reduced_snap":end,
+        "canvas":tab.canvas_box().await?,"dpr":tab.eval("devicePixelRatio").await?,
+    }))
+}
+
+pub(super) async fn run_emphasized(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let mut profiles = Vec::new();
+    for (compact, tag) in [(false, EMPHASIZED_STEPS[0]), (true, EMPHASIZED_STEPS[1])] {
+        let tab = chrome.page(960, 804, 2.).await?;
+        tab.goto(url).await?;
+        open_gallery(&tab).await?;
+        step(
+            tag,
+            "Hero carousel uses the exact Emphasized path and respects Reduce Motion",
+        );
+        let evidence = emphasized_profile(env, &tab, compact).await?;
+        check!(tab.errors().is_empty(), "no carousel path page errors");
+        profiles.push(evidence);
+    }
+    env.write_json(
+        "browser-material-carousel-emphasized.json",
+        &json!({"browser":chrome.version,"profiles":profiles}),
+    )
+}
+
+const PAGINATION: &str = "carousel-pagination";
+const PAGINATION_COUNT: usize = 12;
+
+fn dot(index: usize) -> String {
+    format!("{PAGINATION}-dot-{}", card(index))
+}
+
+async fn dot_row(tab: &Tab, width: f64, row_size: usize, rtl: bool) -> Result<(Rect, Vec<Rect>)> {
+    let group = bounds(tab, PAGINATION).await?;
+    check!(near(group[2], width), "dot group fits its viewport");
+    let mut dots = Vec::with_capacity(PAGINATION_COUNT);
+    for index in 0..PAGINATION_COUNT {
+        let rect = bounds(tab, &dot(index)).await?;
+        let clipped = intersect(rect, group);
+        check!(
+            near(rect[2], 48.)
+                && near(rect[3], 48.)
+                && rect
+                    .into_iter()
+                    .zip(clipped)
+                    .all(|(full, clip)| near(full, clip)),
+            "dot {index} has an unclipped 48 dp target"
+        );
+        dots.push(rect);
+    }
+    let mut last_y = f64::NEG_INFINITY;
+    for row in dots.chunks(row_size) {
+        let y = row[0][1];
+        check!(
+            y > last_y && row.iter().all(|rect| near(rect[1], y)),
+            "each dot row has its own vertical position"
+        );
+        last_y = y;
+        let span = (center(row[0], 0) + center(row[row.len() - 1], 0)) / 2.;
+        check!(near(span, center(group, 0)), "each dot row is centered");
+        for pair in row.windows(2) {
+            let delta = pair[1][0] - pair[0][0];
+            check!(
+                near(delta, if rtl { -48. } else { 48. }),
+                "dots follow locale order without overlapping"
+            );
+        }
+    }
+    Ok((group, dots))
+}
+
+async fn current_dot(tab: &Tab, index: usize) -> Result<()> {
+    tab.wait_for(&format!(
+        "{item}?.getAttribute('aria-current') === 'page' &&
+         {group}?.querySelectorAll('[aria-current=page]').length === 1",
+        item = projected(&dot(index)),
+        group = projected(PAGINATION),
+    ))
+    .await
+}
+
+fn dot_pixels(image: &Image, rect: Rect) -> Result<Value> {
+    let [x, y] = [center(rect, 0), center(rect, 1)];
+    let mut focus = Vec::new();
+    for dy in 1..=8 {
+        let point = [x, rect[1] + f64::from(dy)];
+        focus.push(json!({"point": point, "rgb": image.sample(point[0], point[1])?}));
+    }
+    Ok(json!({
+        "bounds": rect,
+        "center": image.sample(x, y)?,
+        "outline": image.sample(x + 3., y)?,
+        "surface": image.sample(x + 12., y)?,
+        "focus_probes": focus,
+    }))
+}
+
+async fn pagination_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
+    click(tab, "carousel-show-pagination").await?;
+    ready(tab, "d.pagination && d.variant === 'hero-center'").await?;
+    if compact {
+        resize(tab, 320, 680).await?;
+        click(tab, "carousel-theme").await?;
+        click(tab, "carousel-direction").await?;
+        click(tab, "carousel-large-text").await?;
+        until(
+            tab,
+            "s.dark && s.carousel.rtl && s.carousel.text_scale === 2",
+        )
+        .await?;
+        choice(tab, "full-screen").await?;
+        super::material_list_corners::reduced_motion(tab, true).await?;
+        ready(tab, "d.reduced_motion").await?;
+        tab.wait_for(&format!(
+            "{} === null && {} === null",
+            projected(PREV),
+            projected(NEXT)
+        ))
+        .await?;
+    } else {
+        bounds(tab, PREV).await?;
+        bounds(tab, NEXT).await?;
+    }
+    selected(tab, 0).await?;
+    current_dot(tab, 0).await?;
+
+    let name = if compact {
+        "compact-dark-rtl-full-screen"
+    } else {
+        "wide-light-hero"
+    };
+    let width = if compact { 320. } else { 960. };
+    let row_size = if compact { 6 } else { PAGINATION_COUNT };
+    let (group, dots) = dot_row(tab, width, row_size, compact).await?;
+    let last_index = PAGINATION_COUNT - 1;
+    let last = dot(last_index);
+    let start = Image::capture(env, tab, &format!("pagination-{name}-initial")).await?;
+    let first_pixels = dot_pixels(&start, dots[0])?;
+    let last_pixels = dot_pixels(&start, dots[last_index])?;
+    check!(
+        first_pixels["center"] != first_pixels["surface"]
+            && last_pixels["center"] == last_pixels["surface"]
+            && last_pixels["outline"] != last_pixels["surface"],
+        "the current dot is filled and the other dot has a visible outline"
+    );
+
+    let initial_activations = changes(tab).await?;
+    let target = point(tab, &last).await?;
+    tab.mouse_move(target.x, target.y).await?;
+    let hovered = Image::capture(env, tab, &format!("pagination-{name}-hover")).await?;
+    let hover_surface = dot_pixels(&hovered, dots[last_index])?["surface"].clone();
+    tab.mouse_down().await?;
+    let pressed = Image::capture(env, tab, &format!("pagination-{name}-press")).await?;
+    let press_surface = dot_pixels(&pressed, dots[last_index])?["surface"].clone();
+    check!(
+        hover_surface != last_pixels["surface"] && press_surface != hover_surface,
+        "the real pointer paints distinct hover and pressed layers"
+    );
+    current_dot(tab, 0).await?;
+    tab.mouse_up().await?;
+    selected(tab, last_index).await?;
+    current_dot(tab, last_index).await?;
+    visible_card(tab, last_index).await?;
+    tab.mouse_move(8., 52.).await?;
+    let landed = Image::capture(env, tab, &format!("pagination-{name}-landed")).await?;
+    let landed_first = dot_pixels(&landed, dots[0])?;
+    let landed_last = dot_pixels(&landed, dots[last_index])?;
+    check!(
+        landed_last["center"] == first_pixels["center"]
+            && landed_first["center"] == landed_first["surface"],
+        "a direct jump moves the painted current dot"
+    );
+
+    let second = dot(1);
+    let third = dot(2);
+    let fifth = dot(4);
+    focus(tab, &second).await?;
+    let keyboard = Image::capture(env, tab, &format!("pagination-{name}-focus")).await?;
+    let keyboard_pixels = dot_pixels(&keyboard, dots[1])?;
+    let probes = keyboard_pixels["focus_probes"]
+        .as_array()
+        .context("dot focus probes")?;
+    check!(
+        probes
+            .iter()
+            .any(|sample| sample["rgb"] == landed_last["center"]),
+        "keyboard focus paints a visible primary ring around an unselected dot"
+    );
+    current_dot(tab, last_index).await?;
+    tab.press("Enter").await?;
+    selected(tab, 1).await?;
+    current_dot(tab, 1).await?;
+    focused(tab, &second).await?;
+
+    tab.press("Tab").await?;
+    focused(tab, &third).await?;
+    tab.press("Tab").await?;
+    focused(tab, &fifth).await?;
+    current_dot(tab, 1).await?;
+    tab.press("Space").await?;
+    selected(tab, 4).await?;
+    current_dot(tab, 4).await?;
+    focused(tab, &fifth).await?;
+
+    let tree = ax_tree(tab).await?;
+    let group_ax = ax(&tree, "group", "選擇輪播項目")?;
+    let disabled_ax = tree
+        .iter()
+        .find(|node| {
+            node["ignored"] == false
+                && node["role"]["value"] == "button"
+                && node["name"]["value"] == "沙丘，第 4 張，共 12 張"
+                && ax_property(node, "disabled") == Some(&json!(true))
+        })
+        .context("named disabled pagination button in Chrome AX")?;
+    let focus_ax = tree
+        .iter()
+        .find(|node| {
+            node["ignored"] == false
+                && node["role"]["value"] == "button"
+                && node["name"]["value"] == "湖畔，第 5 張，共 12 張"
+                && ax_property(node, "focused") == Some(&json!(true))
+        })
+        .context("named focused pagination button in Chrome AX")?;
+
+    click(tab, &dot(3)).await?;
+    selected(tab, 4).await?;
+    current_dot(tab, 4).await?;
+    check_eq!(
+        changes(tab).await?,
+        initial_activations,
+        "dots never activate cards"
+    );
+    click(tab, &card(4)).await?;
+    check_eq!(
+        changes(tab).await?,
+        initial_activations + 1,
+        "the card keeps its own action"
+    );
+
+    Ok(json!({
+        "profile": name, "width": width, "group": group, "dots": dots,
+        "initial": [first_pixels, last_pixels], "hover": hover_surface, "press": press_surface,
+        "landed": [landed_first, landed_last],
+        "focus": keyboard_pixels, "ax": [group_ax, disabled_ax, focus_ax],
+        "canvas": tab.canvas_box().await?, "dpr": tab.eval("devicePixelRatio").await?,
+    }))
+}
+
+pub(super) async fn run_pagination(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let mut profiles = Vec::new();
+    for (compact, tag) in [(false, PAGINATION_STEPS[0]), (true, PAGINATION_STEPS[1])] {
+        let tab = chrome.page(960, 804, 2.).await?;
+        tab.goto(url).await?;
+        open_gallery(&tab).await?;
+        step(
+            tag,
+            "Carousel pagination uses visible, named direct navigation",
+        );
+        profiles.push(pagination_profile(env, &tab, compact).await?);
+        check!(
+            tab.errors().is_empty(),
+            "no carousel pagination page errors"
+        );
+    }
+    env.write_json(
+        "browser-material-carousel-pagination.json",
+        &json!({"browser":chrome.version,"profiles":profiles}),
+    )
+}
+
+// Each point is in current canvas coordinates. The report records both the
+// points and the original PNG, so a separate reader can repeat the checks.
+fn artwork_probes(image: &Image, rect: Rect, points: &[[f64; 2]]) -> Result<Value> {
+    let mut samples = Vec::new();
+    for point in points {
+        samples.push(json!({"point":point,"rgb":image.sample(point[0],point[1])?}));
+    }
+    Ok(json!({"bounds":rect,"canvas":image.canvas,"samples":samples}))
+}
+
+fn changed_samples(a: &Value, b: &Value) -> Result<usize> {
+    let a = a["samples"].as_array().context("first pixel samples")?;
+    let b = b["samples"].as_array().context("second pixel samples")?;
+    check_eq!(a.len(), b.len(), "same number of pixel samples");
+    Ok(a.iter()
+        .zip(b)
+        .filter(|(x, y)| x["rgb"] != y["rgb"])
+        .count())
+}
+
+fn focus_points([x, y, w, _]: Rect) -> Vec<[f64; 2]> {
+    (1..=7)
+        .flat_map(|dy| (1..=7).map(move |i| [x + w * f64::from(i) / 8., y + f64::from(dy)]))
+        .collect()
+}
+
+fn face_points([x, y, w, h]: Rect) -> Vec<[f64; 2]> {
+    (0..5)
+        .flat_map(|dy| {
+            (0..5).map(move |dx| [x + w * 0.4 + f64::from(dx), y + h * 0.4 + f64::from(dy)])
+        })
+        .collect()
+}
+
+async fn artwork_frame(
+    env: &Env,
+    tab: &Tab,
+    name: &str,
+    id: &str,
+    f: fn(Rect) -> Vec<[f64; 2]>,
+) -> Result<Value> {
+    let image = Image::capture(env, tab, name).await?;
+    let rect = bounds(tab, id).await?;
+    let mut result = artwork_probes(&image, rect, &f(rect))?;
+    result["png"] = json!(format!("material-carousel-{name}.png"));
+    Ok(result)
+}
+
+async fn rounded_photo(env: &Env, tab: &Tab, name: &str) -> Result<Value> {
+    let image = Image::capture(env, tab, name).await?;
+    let rect = bounds(tab, &card(1)).await?;
+    let track = bounds(tab, TRACK).await?;
+    let [x, y, w, h] = rect;
+    check!(
+        w >= 48. && h >= 48. && x >= track[0] && x + w <= track[0] + track[2],
+        "photo card is wholly within the viewport"
+    );
+    let points = [
+        [x + 1., y + 1.],
+        [x + w * 0.5, y - 2.],
+        [x + 18., y + 18.],
+        [x + w * 0.5, y + h * 0.5],
+    ];
+    let values = points
+        .map(|p| image.sample(p[0], p[1]))
+        .into_iter()
+        .collect::<Result<Vec<_>>>()?;
+    check!(
+        color_distance(values[0], values[1]) <= 12,
+        "rounded corner exposes the surrounding background"
+    );
+    check!(
+        color_distance(values[0], values[2]) >= 18 || color_distance(values[0], values[3]) >= 18,
+        "inside the outline shows real photo pixels"
+    );
+    let mut result = artwork_probes(&image, rect, &points)?;
+    result["track"] = json!(track);
+    result["png"] = json!(format!("material-carousel-{name}.png"));
+    Ok(result)
+}
+
+async fn artwork_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
+    click(tab, "carousel-artwork-toggle").await?;
+    ready(tab, "d.artwork").await?;
+    choice(tab, "hero-center").await?;
+    if compact {
+        click(tab, "carousel-theme").await?;
+        click(tab, "carousel-direction").await?;
+        click(tab, "carousel-large-text").await?;
+        until(
+            tab,
+            "s.dark && s.carousel.rtl && s.carousel.text_scale === 2",
+        )
+        .await?;
+        resize(tab, 320, 680).await?;
+    }
+    start_of_track(tab).await?;
+    tab.press(if compact { "ArrowLeft" } else { "ArrowRight" })
+        .await?;
+    selected(tab, 1).await?;
+    let id = card(1);
+    let tree = ax_tree(tab).await?;
+    ax(&tree, "button", "海灣，第 2 張，共 6 張")?;
+    focus(tab, "carousel-theme").await?;
+    tab.mouse_move(8., 52.).await?;
+    let profile = if compact {
+        "artwork-compact"
+    } else {
+        "artwork-wide"
+    };
+    let rounded = rounded_photo(env, tab, &format!("{profile}-rounded")).await?;
+    let before = artwork_frame(
+        env,
+        tab,
+        &format!("{profile}-before-focus"),
+        &id,
+        focus_points,
+    )
+    .await?;
+    focus(tab, &id).await?;
+    let after = artwork_frame(env, tab, &format!("{profile}-focus"), &id, focus_points).await?;
+    check!(
+        before["bounds"] == after["bounds"] && changed_samples(&before, &after)? >= 3,
+        "focus outline paints over the actual photo"
+    );
+    let mut interaction = Value::Null;
+    if !compact {
+        focus(tab, "carousel-theme").await?;
+        let rest = artwork_frame(env, tab, "artwork-wide-rest", &id, face_points).await?;
+        let p = point(tab, &id).await?;
+        tab.mouse_move(p.x, p.y).await?;
+        let hover = artwork_frame(env, tab, "artwork-wide-hover", &id, face_points).await?;
+        let actions = changes(tab).await?;
+        tab.mouse_down().await?;
+        let press = artwork_frame(env, tab, "artwork-wide-press", &id, face_points).await?;
+        check!(
+            rest["bounds"] == hover["bounds"]
+                && hover["bounds"] == press["bounds"]
+                && changed_samples(&rest, &hover)? >= 3
+                && changed_samples(&hover, &press)? >= 3,
+            "hover and press change pixels over the artwork"
+        );
+        tab.mouse_up().await?;
+        ready(tab, &format!("d.activations === {}", actions + 1)).await?;
+        interaction = json!({"rest":rest,"hover":hover,"press":press,"actions_before":actions,"actions_after":changes(tab).await?});
+    }
+    let mut full = Value::Null;
+    if compact {
+        choice(tab, "full-screen").await?;
+        start_of_track(tab).await?;
+        focus(tab, "carousel-theme").await?;
+        tab.mouse_move(8., 52.).await?;
+        let image = Image::capture(env, tab, "artwork-compact-full-screen").await?;
+        let rect = bounds(tab, &card(0)).await?;
+        let track = bounds(tab, TRACK).await?;
+        check!(
+            near(rect[0], track[0]) && near(rect[2], track[2]),
+            "full-screen artwork fills track width"
+        );
+        // The probe's caption covers its top-left corner. Sample the opposite
+        // corner so the check observes the raster itself.
+        let [x, y, _, h] = rect;
+        let points = [
+            [x + 1., y + h - 2.],
+            [x + 10., y + h - 2.],
+            [x + 1., y + h - 10.],
+            [x + 1., y + h + 2.],
+        ];
+        let pixels = points
+            .map(|p| image.sample(p[0], p[1]))
+            .into_iter()
+            .collect::<Result<Vec<_>>>()?;
+        check!(
+            color_distance(pixels[0], pixels[1]) <= 12
+                && color_distance(pixels[0], pixels[2]) <= 12
+                && color_distance(pixels[0], pixels[3]) >= 16,
+            "square full-bleed corner is filled by raster pixels"
+        );
+        full = artwork_probes(&image, rect, &points)?;
+        full["track"] = json!(track);
+        full["png"] = json!("material-carousel-artwork-compact-full-screen.png");
+    }
+    Ok(
+        json!({"profile":profile,"rounded":rounded,"focus_before":before,"focus_after":after,"interaction":interaction,"full_screen":full,"ax_name":"海灣，第 2 張，共 6 張","state":carousel(tab).await?,"dpr":tab.eval("devicePixelRatio").await?}),
+    )
+}
+
+pub(super) async fn run_artwork(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let mut profiles = Vec::new();
+    for (compact, tag) in [(false, ARTWORK_STEPS[0]), (true, ARTWORK_STEPS[1])] {
+        let tab = chrome.page(960, 804, 2.).await?;
+        tab.goto(url).await?;
+        open_gallery(&tab).await?;
+        step(
+            tag,
+            "Carousel rounds passive artwork and paints feedback above it",
+        );
+        profiles.push(artwork_profile(env, &tab, compact).await?);
+        check!(tab.errors().is_empty(), "no artwork carousel page errors");
+    }
+    env.write_json(
+        "browser-material-carousel-artwork.json",
+        &json!({"browser":chrome.version,"steps":ARTWORK_STEPS,"profiles":profiles}),
     )
 }

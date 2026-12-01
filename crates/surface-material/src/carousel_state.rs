@@ -183,7 +183,7 @@ impl CarouselState {
                     let started = *settle.started.get_or_insert(now);
                     let fraction = ((now - started) / f64::from(duration::MEDIUM2)).clamp(0., 1.);
                     if fraction < 1. {
-                        let eased = easing::EMPHASIZED.sample(fraction as f32);
+                        let eased = easing::emphasized_path_sample(fraction as f32);
                         self.offset =
                             layout.clamp(settle.origin + (target - settle.origin) * eased);
                         self.phase = Phase::Settling(settle);
