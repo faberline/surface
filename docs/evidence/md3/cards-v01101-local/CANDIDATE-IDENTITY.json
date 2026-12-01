@@ -1,0 +1,38 @@
+{
+  "candidate_commit": "122d8da4545443770125b8cca67f5ab4b32aa859",
+  "tree": "23b918ca54ecb9511c92ed440a943fae546be6f3",
+  "parent": "e5fecb8d3ae6b0c4b67840d6fe1edf43314a6b32",
+  "source_manifest_sha256": "4be90c8e05a28d87c1796ff89f5f5e7e3f6311652487bbc84cda136f9799ab15",
+  "stock_build": "passed",
+  "full_check": {
+    "status": "passed",
+    "rust_tests": 1708,
+    "initially_ignored": 24
+  },
+  "native": {
+    "profiles": 2,
+    "repeats": 2,
+    "files": 103,
+    "transport": "Page/CLI/MCP image parity passed"
+  },
+  "browser": {
+    "steps": 427,
+    "checks": 36179,
+    "status": "passed",
+    "readers": [
+      "M423",
+      "M439",
+      "M440",
+      "M453"
+    ]
+  },
+  "metal": {
+    "offscreen_renderer_integration": 19,
+    "offscreen_cache": 2,
+    "text_selection": 2,
+    "status": "passed",
+    "manual_clipboard_ignored_test": "did not run"
+  },
+  "hosted_ci_push_merge_release": "not claimed",
+  "status": "provisional; depends on unmerged Tabs anchor"
+}

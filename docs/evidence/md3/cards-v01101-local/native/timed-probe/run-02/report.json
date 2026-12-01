@@ -1,0 +1,91 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "profiles": [
+    {
+      "card": [
+        208.0,
+        306.0,
+        544.0,
+        148.0
+      ],
+      "clip": [
+        0.0,
+        106.0,
+        960.0,
+        694.0
+      ],
+      "corner": [
+        209.0,
+        307.0
+      ],
+      "far": [
+        744.0,
+        380.0
+      ],
+      "near": [
+        216.0,
+        380.0
+      ],
+      "profile": "wide-light",
+      "reduced_motion": false,
+      "support_after": "行程已開啟。",
+      "support_before": "查看兩天的健行安排。",
+      "times_ms": [
+        0,
+        46,
+        300,
+        300,
+        375,
+        450
+      ],
+      "variant": "filled",
+      "viewport": [
+        960,
+        800
+      ]
+    },
+    {
+      "card": [
+        16.0,
+        570.0,
+        288.0,
+        236.0
+      ],
+      "clip": [
+        0.0,
+        262.0,
+        320.0,
+        698.0
+      ],
+      "corner": [
+        17.0,
+        571.0
+      ],
+      "far": [
+        296.0,
+        688.0
+      ],
+      "near": [
+        24.0,
+        688.0
+      ],
+      "profile": "compact-dark-rtl-200",
+      "reduced_motion": true,
+      "support_after": "行程已開啟。",
+      "support_before": "查看兩天的健行安排。",
+      "times_ms": [
+        0,
+        46,
+        300,
+        300,
+        375,
+        450
+      ],
+      "variant": "filled",
+      "viewport": [
+        320,
+        960
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "card-artwork-elevated": {
+    "card": {
+      "bounds": {
+        "height": 214.0,
+        "width": 288.0,
+        "x": 336.0,
+        "y": 76.0
+      },
+      "clip": {
+        "height": 740.0,
+        "width": 960.0,
+        "x": 0.0,
+        "y": 64.0
+      }
+    },
+    "checked": null,
+    "description": "已開啟紐西蘭影像",
+    "media": {
+      "bounds": {
+        "height": 118.0,
+        "width": 294.0,
+        "x": 336.0,
+        "y": 76.0
+      },
+      "clip": {
+        "height": 740.0,
+        "width": 960.0,
+        "x": 0.0,
+        "y": 64.0
+      }
+    },
+    "name": "紐西蘭上空，開啟地球影像",
+    "role": "Button",
+    "visible_fraction": 1.0
+  },
+  "card-artwork-filled": {
+    "card": {
+      "bounds": {
+        "height": 270.0,
+        "width": 288.0,
+        "x": 36.0,
+        "y": 76.0
+      },
+      "clip": {
+        "height": 740.0,
+        "width": 960.0,
+        "x": 0.0,
+        "y": 64.0
+      }
+    },
+    "checked": null,
+    "description": "卡片本身不會啟動。",
+    "media": {
+      "bounds": {
+        "height": 118.0,
+        "width": 294.0,
+        "x": 36.0,
+        "y": 76.0
+      },
+      "clip": {
+        "height": 740.0,
+        "width": 960.0,
+        "x": 0.0,
+        "y": 64.0
+      }
+    },
+    "name": "色彩測試，包含查看操作",
+    "role": "Group",
+    "visible_fraction": 1.0
+  },
+  "card-artwork-outlined": {
+    "card": {
+      "bounds": {
+        "height": 246.0,
+        "width": 288.0,
+        "x": 636.0,
+        "y": 76.0
+      },
+      "clip": {
+        "height": 740.0,
+        "width": 960.0,
+        "x": 0.0,
+        "y": 64.0
+      }
+    },
+    "checked": true,
+    "description": "已選取 · 藍色彈珠",
+    "media": {
+      "bounds": {
+        "height": 118.0,
+        "width": 294.0,
+        "x": 636.0,
+        "y": 108.0
+      },
+      "clip": {
+        "height": 740.0,
+        "width": 960.0,
+        "x": 0.0,
+        "y": 64.0
+      }
+    },
+    "name": "藍色彈珠，選取卡片",
+    "role": "Button",
+    "visible_fraction": 1.0
+  },
+  "cards_group": {
+    "bounds": {
+      "height": 294.0,
+      "width": 960.0,
+      "x": 0.0,
+      "y": 64.0
+    },
+    "clip": {
+      "height": 740.0,
+      "width": 960.0,
+      "x": 0.0,
+      "y": 64.0
+    }
+  },
+  "focused": "card-artwork-outlined",
+  "page": {
+    "bounds": {
+      "height": 804.0,
+      "width": 960.0,
+      "x": 0.0,
+      "y": 0.0
+    },
+    "clip": {
+      "height": 804.0,
+      "width": 960.0,
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "scroll": {
+    "bounds": {
+      "height": 740.0,
+      "width": 960.0,
+      "x": 0.0,
+      "y": 64.0
+    },
+    "clip": {
+      "height": 804.0,
+      "width": 960.0,
+      "x": 0.0,
+      "y": 0.0
+    }
+  },
+  "viewport": {
+    "height": 804.0,
+    "width": 960.0,
+    "x": 0.0,
+    "y": 0.0
+  }
+}
