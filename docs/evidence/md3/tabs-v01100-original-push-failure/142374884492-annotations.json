@@ -1,0 +1,14 @@
+[
+  {
+    "annotation_level": "failure",
+    "blob_href": "https://github.com/faberline/surface/blob/204bb59e75158d9b93d4d27911b9861713624217/.github",
+    "end_column": null,
+    "end_line": 1,
+    "message": "The hosted runner lost communication with the server. Anything in your workflow that terminates the runner process, starves it for CPU/Memory, or blocks its network access can cause this error.",
+    "path": ".github",
+    "raw_details": "",
+    "start_column": null,
+    "start_line": 1,
+    "title": ""
+  }
+]
