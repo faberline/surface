@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use surface::{Align, Insets, Length, Node, Rect, Role, Style};
+use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style};
 use surface_app::{
     CursorStyle, EditKey, FocusNavigation, HorizontalScrollResponse, VerticalScrollResponse, View,
 };
@@ -88,7 +88,119 @@ pub struct CarouselControlOptions<'a> {
     pub next_label: &'a str,
 }
 
+/// Stable ID and localized accessible name for optional carousel pagination.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CarouselPaginationOptions<'a> {
+    /// Stable ID for the pagination group.
+    pub id: &'a str,
+    /// Localized name for the pagination group.
+    pub label: &'a str,
+}
+
 impl Theme {
+    /// Build optional direct navigation dots for Hero and Full-screen carousels.
+    ///
+    /// Return this view after the carousel viewport. Each enabled dot goes to
+    /// its item without activating that item. The item label names its dot for
+    /// assistive technology. Keep the pagination and item IDs stable and
+    /// distinct from the viewport and each other.
+    pub fn carousel_pagination<M>(
+        &self,
+        layout: &CarouselLayout,
+        state: &CarouselState,
+        items: &[CarouselItem<M>],
+        options: CarouselPaginationOptions<'_>,
+        on_input: impl Fn(CarouselInput) -> M,
+    ) -> Option<View<M>> {
+        if !matches!(
+            layout.kind,
+            CarouselKind::HeroStart | CarouselKind::HeroCenter | CarouselKind::FullScreen
+        ) {
+            return None;
+        }
+        let count = layout.item_count().min(items.len());
+        if count < 2 {
+            return None;
+        }
+
+        let active = state.active_index(layout);
+        let row = Style::row()
+            .width(Length::Px(layout.viewport().0))
+            .wrap(true)
+            .align(Align::Center)
+            .justify(Align::Center)
+            .gap(0.);
+
+        let dots = items.iter().take(count).enumerate().map(|(index, item)| {
+            let selected = active == Some(index);
+            let color = if item.disabled {
+                self.disabled
+            } else {
+                self.colors.primary
+            };
+            let mut target = View::new(
+                Node::new(Role::Button, item.label.clone())
+                    .id(format!("{}-dot-{}", options.id, item.id))
+                    .disabled(item.disabled)
+                    .current_page(selected)
+                    .focus_color(self.colors.primary)
+                    .focus_outline_width(3.)
+                    .styled(
+                        Style::row()
+                            .width(Length::Px(MIN_ACTION_SIZE))
+                            .height(Length::Px(MIN_ACTION_SIZE))
+                            .align(Align::Center)
+                            .justify(Align::Center)
+                            .corners(shape::FULL)
+                            .background(Color::TRANSPARENT)
+                            .state_layer(self.colors.on_surface),
+                    ),
+            );
+            let dot_style = if selected {
+                Style::row()
+                    .width(Length::Px(10.))
+                    .height(Length::Px(10.))
+                    .corners(shape::FULL)
+                    .background(color)
+            } else {
+                Style::row()
+                    .width(Length::Px(8.))
+                    .height(Length::Px(8.))
+                    .corners(shape::FULL)
+                    .border(
+                        2.,
+                        if item.disabled {
+                            color
+                        } else {
+                            self.colors.outline
+                        },
+                    )
+            };
+            let indicator = View::new(
+                Node::new(Role::Group, "")
+                    .id(format!("{}-indicator-{}", options.id, item.id))
+                    .styled(dot_style),
+            )
+            .without_interaction(None);
+            target = target.children([indicator]);
+            if !item.disabled {
+                target = target
+                    .on_press(on_input(CarouselInput::GoTo(index)))
+                    .accessible_activation()
+                    .protect_composition_on_press();
+            }
+            target
+        });
+
+        let mut pagination = Node::new(Role::Group, options.label)
+            .id(options.id)
+            .styled(row);
+        if layout.direction() == LayoutDirection::RightToLeft {
+            pagination = pagination.reverse_row();
+        }
+        Some(View::new(pagination).children(dots))
+    }
+
     /// Build a carousel using its current viewport geometry and state.
     ///
     /// Return the input messages to [CarouselState::apply] and call
@@ -298,41 +410,71 @@ impl Theme {
         } else {
             Rect::default()
         };
-        let mut style = rect_style(bounds)
-            .background(self.colors.surface_container)
-            .state_layer(self.colors.on_surface);
-        if kind != CarouselKind::FullScreen {
-            style = style.corners(shape::EXTRA_LARGE);
-        }
+        let rounded = kind != CarouselKind::FullScreen;
+        let contour_style = |rect| {
+            let style = rect_style(rect);
+            if rounded {
+                style.corners(shape::EXTRA_LARGE)
+            } else {
+                style
+            }
+        };
         let card = View::new(
             Node::new(Role::Button, item.label)
                 .id(item.id)
                 .disabled(item.disabled)
-                .styled(style)
-                .focus_color(self.colors.primary),
+                .styled(contour_style(bounds))
+                .focus_color(Color::TRANSPARENT),
         );
         let card = if visible {
-            let relative = Rect::new(
-                slot.artwork.x - bounds.x,
-                slot.artwork.y - bounds.y,
+            // An uncontained card keeps its full contour. The track crops
+            // the visible portion at the viewport edge.
+            let contour = if kind.contained() {
+                bounds
+            } else {
+                slot.artwork
+            };
+            let frame = Rect::new(
+                contour.x - bounds.x,
+                contour.y - bounds.y,
+                contour.width,
+                contour.height,
+            );
+            let artwork = Rect::new(
+                slot.artwork.x - contour.x,
+                slot.artwork.y - contour.y,
                 slot.artwork.width,
                 slot.artwork.height,
             );
+            let contour_style = contour_style(frame);
+            let face = View::new(
+                Node::new(Role::Group, "").styled(
+                    contour_style
+                        .clone()
+                        .background(self.colors.surface_container),
+                ),
+            )
+            .without_interaction(None);
             let art = View::new(
-                Node::new(Role::Group, "").styled(rect_style(relative).align(Align::Stretch)),
+                Node::new(Role::Group, "").styled(rect_style(artwork).align(Align::Stretch)),
             )
             .children([item.content])
             .without_interaction(None);
-            let mask = View::new(
-                Node::new(Role::Group, "").styled(
-                    Style::column()
-                        .width(Length::Percent(1.))
-                        .height(Length::Percent(1.))
-                        .clip(true),
-                ),
-            )
-            .children([art]);
-            card.children([mask])
+            let mut mask = Node::new(Role::Group, "").styled(rect_style(frame).clip(true));
+            if rounded {
+                mask = mask.clip_rounded_paint(shape::EXTRA_LARGE.top_left);
+            }
+            let mask = View::new(mask).children([art]).without_interaction(None);
+            let mut feedback = Node::new(Role::Group, "")
+                .disabled(item.disabled)
+                .styled(contour_style.state_layer(self.colors.on_surface));
+            if !item.disabled {
+                feedback = feedback
+                    .focus_outline_from_parent()
+                    .focus_color(self.colors.primary);
+            }
+            let feedback = View::new(feedback).without_interaction(None);
+            card.children([face, mask, feedback])
         } else {
             card
         };

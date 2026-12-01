@@ -2388,8 +2388,10 @@ Known motion gaps:
 - The macOS host reads and observes the AppKit Reduce Motion setting.
   The browser follows `prefers-reduced-motion`. The headless native host
   settles movement. Native apps can also set `SURFACE_REDUCED_MOTION=1`.
-- The Material emphasized path easing is a path curve. Surface uses the
-  androidx cubic approximation of it.
+- The Material emphasized easing is a two-segment path in MDC Android 1.14.0
+  ([pinned source](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/theming/Motion.md)).
+  Carousel settling uses that path. Native Metal and Chrome WebGPU verify the
+  rendered motion and snap endpoints.
 - `STATE_CHANGE` uses a shared duration and easing. Radial ripple and shape
   morphing still cover a subset of the catalog.
 - Other tokens and components do not use a transition yet.

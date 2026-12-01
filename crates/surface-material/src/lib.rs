@@ -112,6 +112,7 @@ pub use button_group_motion::ButtonGroupMotion;
 pub use card::{CardAction, CardContent, CardInteraction, MaterialCardOptions};
 pub use carousel::{
     CarouselControlOptions, CarouselItem, CarouselKind, CarouselOptions, CarouselOrientation,
+    CarouselPaginationOptions,
 };
 pub use carousel_layout::{CarouselLayout, CarouselSlot};
 pub use carousel_state::{CarouselInput, CarouselState};

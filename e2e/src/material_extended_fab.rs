@@ -1486,7 +1486,6 @@ async fn forced_wide(env: &Env, tab: &Tab) -> Result<Value> {
         FORCED_STEPS[0],
         "wide light Extended FAB uses host ButtonFace and ButtonText with a separate CanvasText focus edge",
     );
-    viewport(tab, 1100, 880).await?;
     open(tab).await?;
     super::material_web_contrast::media_scheme(tab, true, false, Some("light")).await?;
     let forced = super::material_web_contrast::contrast(tab, "forced").await?;
