@@ -1,0 +1,2194 @@
+{
+  "actual_os_forced_mode": false,
+  "config_sha256": "a59b8c1fb0b2a805b2248528edb931a79dd5064943a80fde67e52ce87091d80d",
+  "runs": {
+    "1": {
+      "compact-dark-rtl-200": {
+        "normal": {
+          "actual_os_forced_mode": false,
+          "captures": {
+            "expressive-focused": {
+              "format": "png",
+              "height": 924,
+              "name": "expressive-focused.png",
+              "scale": 1.0,
+              "sha256": "85aca67d0aba533fdeca77776a28929684d2e9e2363ad4822e8edb8c162397a1",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expressive-focused.png",
+                  "sha256": "85aca67d0aba533fdeca77776a28929684d2e9e2363ad4822e8edb8c162397a1"
+                },
+                "MCP": {
+                  "name": "expressive-focused-mcp.png",
+                  "sha256": "85aca67d0aba533fdeca77776a28929684d2e9e2363ad4822e8edb8c162397a1"
+                },
+                "Page.screenshot": {
+                  "name": "expressive-focused-page.png",
+                  "sha256": "85aca67d0aba533fdeca77776a28929684d2e9e2363ad4822e8edb8c162397a1"
+                }
+              },
+              "width": 320
+            },
+            "standard-focused": {
+              "format": "png",
+              "height": 924,
+              "name": "standard-focused.png",
+              "scale": 1.0,
+              "sha256": "5920692c67a9d121f12a61f1f1c464e8dac1d88194f02d0ddfe64f6b1d8a5b89",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "standard-focused.png",
+                  "sha256": "5920692c67a9d121f12a61f1f1c464e8dac1d88194f02d0ddfe64f6b1d8a5b89"
+                },
+                "MCP": {
+                  "name": "standard-focused-mcp.png",
+                  "sha256": "5920692c67a9d121f12a61f1f1c464e8dac1d88194f02d0ddfe64f6b1d8a5b89"
+                },
+                "Page.screenshot": {
+                  "name": "standard-focused-page.png",
+                  "sha256": "5920692c67a9d121f12a61f1f1c464e8dac1d88194f02d0ddfe64f6b1d8a5b89"
+                }
+              },
+              "width": 320
+            }
+          },
+          "contrast_mode": "normal",
+          "events": [
+            {
+              "action": "activate",
+              "id": "section-1"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-show"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-theme"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-rtl"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-large-text"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "fab-demo-action"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-baseline"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "baseline-fab-enabled"
+            },
+            {
+              "action": "activate-disabled",
+              "id": "baseline-fab-disabled",
+              "protocol_error": "disabled"
+            },
+            {
+              "action": "tab-after-enabled-standard",
+              "focus": "fab-demo-back"
+            }
+          ],
+          "expressive_tab_trace": [
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "fab-demo-action"
+          ],
+          "forced_color_argument": [],
+          "page_background": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "profile": "compact-dark-rtl-200",
+          "rtl": true,
+          "standard_tab_trace": [
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "baseline-fab-enabled"
+          ],
+          "text_scale": 2,
+          "theme": "dark",
+          "viewport": [
+            320,
+            924
+          ],
+          "window_samples": {
+            "after-expressive-focused": 0,
+            "after-standard-focused": 0,
+            "before-expressive-focused": 0,
+            "before-standard-focused": 0,
+            "ready": 0
+          }
+        },
+        "synthetic-forced": {
+          "actual_os_forced_mode": false,
+          "captures": {
+            "expressive-focused": {
+              "contrast_readback": {
+                "bounds": {
+                  "height": 56.0,
+                  "width": 56.0,
+                  "x": 16.0,
+                  "y": 852.0
+                },
+                "button": "fab-demo-action",
+                "expected_face_rgba": [
+                  26,
+                  26,
+                  26,
+                  255
+                ],
+                "face_probe": [
+                  44.0,
+                  862.0
+                ],
+                "face_rgba": [
+                  26,
+                  26,
+                  26,
+                  255
+                ],
+                "focus_layer_alpha": 26,
+                "focus_ring_probe": [
+                  44.0,
+                  848.0
+                ],
+                "focus_ring_rgba": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "node_style": {
+                  "align": "Center",
+                  "background": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_color": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_width": 0.0,
+                  "clip": false,
+                  "direction": "Row",
+                  "font_size": 16.0,
+                  "foreground": [
+                    29,
+                    27,
+                    32,
+                    255
+                  ],
+                  "gap": 0.0,
+                  "grow": 0.0,
+                  "height": {
+                    "Px": 56.0
+                  },
+                  "inset": {
+                    "bottom": "Auto",
+                    "left": "Auto",
+                    "right": "Auto",
+                    "top": "Auto"
+                  },
+                  "justify": "Center",
+                  "max_height": "Auto",
+                  "max_width": "Auto",
+                  "min_height": 56.0,
+                  "min_width": 56.0,
+                  "padding": 0.0,
+                  "position": "Flow",
+                  "radius": 0.0,
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0,
+                  "state_layer": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "width": {
+                    "Px": 56.0
+                  },
+                  "wrap": false,
+                  "z_index": 0
+                },
+                "synthetic_palette": {
+                  "button_face": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "button_text": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "canvas_text": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "gray_text": [
+                    63,
+                    242,
+                    63,
+                    255
+                  ]
+                }
+              },
+              "format": "png",
+              "height": 924,
+              "name": "expressive-focused.png",
+              "scale": 1.0,
+              "sha256": "547c227e49b0a4d8afcf31ff47c7c3d7ce9fb3fd834f299306bb56c5e0b0a7dd",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expressive-focused.png",
+                  "sha256": "547c227e49b0a4d8afcf31ff47c7c3d7ce9fb3fd834f299306bb56c5e0b0a7dd"
+                },
+                "MCP": {
+                  "name": "expressive-focused-mcp.png",
+                  "sha256": "547c227e49b0a4d8afcf31ff47c7c3d7ce9fb3fd834f299306bb56c5e0b0a7dd"
+                },
+                "Page.screenshot": {
+                  "name": "expressive-focused-page.png",
+                  "sha256": "547c227e49b0a4d8afcf31ff47c7c3d7ce9fb3fd834f299306bb56c5e0b0a7dd"
+                }
+              },
+              "width": 320
+            },
+            "standard-focused": {
+              "contrast_readback": {
+                "bounds": {
+                  "height": 56.0,
+                  "width": 56.0,
+                  "x": 40.0,
+                  "y": 844.0
+                },
+                "button": "baseline-fab-enabled",
+                "expected_face_rgba": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "face_probe": [
+                  68.0,
+                  854.0
+                ],
+                "face_rgba": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "focus_layer_alpha": 0,
+                "focus_ring_probe": [
+                  68.0,
+                  840.0
+                ],
+                "focus_ring_rgba": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "node_style": {
+                  "align": "Center",
+                  "background": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_color": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_width": 0.0,
+                  "clip": false,
+                  "corners": {
+                    "bottom_left": 16.0,
+                    "bottom_right": 16.0,
+                    "top_left": 16.0,
+                    "top_right": 16.0
+                  },
+                  "direction": "Row",
+                  "font_size": 16.0,
+                  "foreground": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "gap": 0.0,
+                  "grow": 0.0,
+                  "height": {
+                    "Px": 56.0
+                  },
+                  "inset": {
+                    "bottom": "Auto",
+                    "left": "Auto",
+                    "right": "Auto",
+                    "top": "Auto"
+                  },
+                  "justify": "Center",
+                  "max_height": "Auto",
+                  "max_width": "Auto",
+                  "min_height": 0.0,
+                  "min_width": 0.0,
+                  "padding": 0.0,
+                  "position": "Flow",
+                  "radius": 0.0,
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0,
+                  "state_layer": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "width": {
+                    "Px": 56.0
+                  },
+                  "wrap": false,
+                  "z_index": 0
+                },
+                "synthetic_palette": {
+                  "button_face": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "button_text": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "canvas_text": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "gray_text": [
+                    63,
+                    242,
+                    63,
+                    255
+                  ]
+                }
+              },
+              "format": "png",
+              "height": 924,
+              "name": "standard-focused.png",
+              "scale": 1.0,
+              "sha256": "679825e61bb9111488eec4da99e868a951bb6386a4d866155907d60e234e1eda",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "standard-focused.png",
+                  "sha256": "679825e61bb9111488eec4da99e868a951bb6386a4d866155907d60e234e1eda"
+                },
+                "MCP": {
+                  "name": "standard-focused-mcp.png",
+                  "sha256": "679825e61bb9111488eec4da99e868a951bb6386a4d866155907d60e234e1eda"
+                },
+                "Page.screenshot": {
+                  "name": "standard-focused-page.png",
+                  "sha256": "679825e61bb9111488eec4da99e868a951bb6386a4d866155907d60e234e1eda"
+                }
+              },
+              "width": 320
+            }
+          },
+          "contrast_mode": "synthetic-forced",
+          "events": [
+            {
+              "action": "activate",
+              "id": "section-1"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-show"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-theme"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-rtl"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-large-text"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "fab-demo-action"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-baseline"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "baseline-fab-enabled"
+            },
+            {
+              "action": "activate-disabled",
+              "id": "baseline-fab-disabled",
+              "protocol_error": "disabled"
+            },
+            {
+              "action": "tab-after-enabled-standard",
+              "focus": "fab-demo-back"
+            }
+          ],
+          "expressive_tab_trace": [
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "fab-demo-action"
+          ],
+          "forced_color_argument": [
+            "--forced-colors",
+            "dark"
+          ],
+          "page_background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "profile": "compact-dark-rtl-200",
+          "rtl": true,
+          "standard_tab_trace": [
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "baseline-fab-enabled"
+          ],
+          "text_scale": 2,
+          "theme": "dark",
+          "viewport": [
+            320,
+            924
+          ],
+          "window_samples": {
+            "after-expressive-focused": 0,
+            "after-standard-focused": 0,
+            "before-expressive-focused": 0,
+            "before-standard-focused": 0,
+            "ready": 0
+          }
+        }
+      },
+      "wide-light": {
+        "normal": {
+          "actual_os_forced_mode": false,
+          "captures": {
+            "expressive-focused": {
+              "format": "png",
+              "height": 924,
+              "name": "expressive-focused.png",
+              "scale": 1.0,
+              "sha256": "1f7388850a205b11c16b6ca9605e07bcb28bb96cd5553dc0bd013eec3956677c",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expressive-focused.png",
+                  "sha256": "1f7388850a205b11c16b6ca9605e07bcb28bb96cd5553dc0bd013eec3956677c"
+                },
+                "MCP": {
+                  "name": "expressive-focused-mcp.png",
+                  "sha256": "1f7388850a205b11c16b6ca9605e07bcb28bb96cd5553dc0bd013eec3956677c"
+                },
+                "Page.screenshot": {
+                  "name": "expressive-focused-page.png",
+                  "sha256": "1f7388850a205b11c16b6ca9605e07bcb28bb96cd5553dc0bd013eec3956677c"
+                }
+              },
+              "width": 1100
+            },
+            "standard-focused": {
+              "format": "png",
+              "height": 924,
+              "name": "standard-focused.png",
+              "scale": 1.0,
+              "sha256": "c6cc858bbd36bd3a39c313a3ab53e5ddc75606bc73dc8b8629359f7140262675",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "standard-focused.png",
+                  "sha256": "c6cc858bbd36bd3a39c313a3ab53e5ddc75606bc73dc8b8629359f7140262675"
+                },
+                "MCP": {
+                  "name": "standard-focused-mcp.png",
+                  "sha256": "c6cc858bbd36bd3a39c313a3ab53e5ddc75606bc73dc8b8629359f7140262675"
+                },
+                "Page.screenshot": {
+                  "name": "standard-focused-page.png",
+                  "sha256": "c6cc858bbd36bd3a39c313a3ab53e5ddc75606bc73dc8b8629359f7140262675"
+                }
+              },
+              "width": 1100
+            }
+          },
+          "contrast_mode": "normal",
+          "events": [
+            {
+              "action": "activate",
+              "id": "section-1"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-show"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "fab-demo-action"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-baseline"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "baseline-fab-enabled"
+            },
+            {
+              "action": "activate-disabled",
+              "id": "baseline-fab-disabled",
+              "protocol_error": "disabled"
+            },
+            {
+              "action": "tab-after-enabled-standard",
+              "focus": "fab-demo-back"
+            }
+          ],
+          "expressive_tab_trace": [
+            "fab-demo-baseline",
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "fab-demo-action"
+          ],
+          "forced_color_argument": [],
+          "page_background": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "profile": "wide-light",
+          "rtl": false,
+          "standard_tab_trace": [
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "baseline-fab-enabled"
+          ],
+          "text_scale": 1,
+          "theme": "light",
+          "viewport": [
+            1100,
+            924
+          ],
+          "window_samples": {
+            "after-expressive-focused": 0,
+            "after-standard-focused": 0,
+            "before-expressive-focused": 0,
+            "before-standard-focused": 0,
+            "ready": 0
+          }
+        },
+        "synthetic-forced": {
+          "actual_os_forced_mode": false,
+          "captures": {
+            "expressive-focused": {
+              "contrast_readback": {
+                "bounds": {
+                  "height": 56.0,
+                  "width": 56.0,
+                  "x": 1028.0,
+                  "y": 852.0
+                },
+                "button": "fab-demo-action",
+                "expected_face_rgba": [
+                  229,
+                  229,
+                  229,
+                  255
+                ],
+                "face_probe": [
+                  1056.0,
+                  862.0
+                ],
+                "face_rgba": [
+                  229,
+                  229,
+                  229,
+                  255
+                ],
+                "focus_layer_alpha": 26,
+                "focus_ring_probe": [
+                  1056.0,
+                  848.0
+                ],
+                "focus_ring_rgba": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "node_style": {
+                  "align": "Center",
+                  "background": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_color": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_width": 0.0,
+                  "clip": false,
+                  "direction": "Row",
+                  "font_size": 16.0,
+                  "foreground": [
+                    29,
+                    27,
+                    32,
+                    255
+                  ],
+                  "gap": 0.0,
+                  "grow": 0.0,
+                  "height": {
+                    "Px": 56.0
+                  },
+                  "inset": {
+                    "bottom": "Auto",
+                    "left": "Auto",
+                    "right": "Auto",
+                    "top": "Auto"
+                  },
+                  "justify": "Center",
+                  "max_height": "Auto",
+                  "max_width": "Auto",
+                  "min_height": 56.0,
+                  "min_width": 56.0,
+                  "padding": 0.0,
+                  "position": "Flow",
+                  "radius": 0.0,
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0,
+                  "state_layer": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "width": {
+                    "Px": 56.0
+                  },
+                  "wrap": false,
+                  "z_index": 0
+                },
+                "synthetic_palette": {
+                  "button_face": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "button_text": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "canvas_text": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "gray_text": [
+                    96,
+                    0,
+                    0,
+                    255
+                  ]
+                }
+              },
+              "format": "png",
+              "height": 924,
+              "name": "expressive-focused.png",
+              "scale": 1.0,
+              "sha256": "c26928ee9aeda17eb4d438ae25c49b8be069354d9a943b93f98fae7ad8b4a1cf",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expressive-focused.png",
+                  "sha256": "c26928ee9aeda17eb4d438ae25c49b8be069354d9a943b93f98fae7ad8b4a1cf"
+                },
+                "MCP": {
+                  "name": "expressive-focused-mcp.png",
+                  "sha256": "c26928ee9aeda17eb4d438ae25c49b8be069354d9a943b93f98fae7ad8b4a1cf"
+                },
+                "Page.screenshot": {
+                  "name": "expressive-focused-page.png",
+                  "sha256": "c26928ee9aeda17eb4d438ae25c49b8be069354d9a943b93f98fae7ad8b4a1cf"
+                }
+              },
+              "width": 1100
+            },
+            "standard-focused": {
+              "contrast_readback": {
+                "bounds": {
+                  "height": 56.0,
+                  "width": 56.0,
+                  "x": 916.0,
+                  "y": 844.0
+                },
+                "button": "baseline-fab-enabled",
+                "expected_face_rgba": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "face_probe": [
+                  944.0,
+                  854.0
+                ],
+                "face_rgba": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "focus_layer_alpha": 0,
+                "focus_ring_probe": [
+                  944.0,
+                  840.0
+                ],
+                "focus_ring_rgba": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "node_style": {
+                  "align": "Center",
+                  "background": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_color": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_width": 0.0,
+                  "clip": false,
+                  "corners": {
+                    "bottom_left": 16.0,
+                    "bottom_right": 16.0,
+                    "top_left": 16.0,
+                    "top_right": 16.0
+                  },
+                  "direction": "Row",
+                  "font_size": 16.0,
+                  "foreground": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "gap": 0.0,
+                  "grow": 0.0,
+                  "height": {
+                    "Px": 56.0
+                  },
+                  "inset": {
+                    "bottom": "Auto",
+                    "left": "Auto",
+                    "right": "Auto",
+                    "top": "Auto"
+                  },
+                  "justify": "Center",
+                  "max_height": "Auto",
+                  "max_width": "Auto",
+                  "min_height": 0.0,
+                  "min_width": 0.0,
+                  "padding": 0.0,
+                  "position": "Flow",
+                  "radius": 0.0,
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0,
+                  "state_layer": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "width": {
+                    "Px": 56.0
+                  },
+                  "wrap": false,
+                  "z_index": 0
+                },
+                "synthetic_palette": {
+                  "button_face": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "button_text": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "canvas_text": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "gray_text": [
+                    96,
+                    0,
+                    0,
+                    255
+                  ]
+                }
+              },
+              "format": "png",
+              "height": 924,
+              "name": "standard-focused.png",
+              "scale": 1.0,
+              "sha256": "5e3f1c8d2ca95f2757c5f93b21697591e816ea023a1ee45e4986a8ba4b406586",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "standard-focused.png",
+                  "sha256": "5e3f1c8d2ca95f2757c5f93b21697591e816ea023a1ee45e4986a8ba4b406586"
+                },
+                "MCP": {
+                  "name": "standard-focused-mcp.png",
+                  "sha256": "5e3f1c8d2ca95f2757c5f93b21697591e816ea023a1ee45e4986a8ba4b406586"
+                },
+                "Page.screenshot": {
+                  "name": "standard-focused-page.png",
+                  "sha256": "5e3f1c8d2ca95f2757c5f93b21697591e816ea023a1ee45e4986a8ba4b406586"
+                }
+              },
+              "width": 1100
+            }
+          },
+          "contrast_mode": "synthetic-forced",
+          "events": [
+            {
+              "action": "activate",
+              "id": "section-1"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-show"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "fab-demo-action"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-baseline"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "baseline-fab-enabled"
+            },
+            {
+              "action": "activate-disabled",
+              "id": "baseline-fab-disabled",
+              "protocol_error": "disabled"
+            },
+            {
+              "action": "tab-after-enabled-standard",
+              "focus": "fab-demo-back"
+            }
+          ],
+          "expressive_tab_trace": [
+            "fab-demo-baseline",
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "fab-demo-action"
+          ],
+          "forced_color_argument": [
+            "--forced-colors",
+            "light"
+          ],
+          "page_background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "profile": "wide-light",
+          "rtl": false,
+          "standard_tab_trace": [
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "baseline-fab-enabled"
+          ],
+          "text_scale": 1,
+          "theme": "light",
+          "viewport": [
+            1100,
+            924
+          ],
+          "window_samples": {
+            "after-expressive-focused": 0,
+            "after-standard-focused": 0,
+            "before-expressive-focused": 0,
+            "before-standard-focused": 0,
+            "ready": 0
+          }
+        }
+      }
+    },
+    "2": {
+      "compact-dark-rtl-200": {
+        "normal": {
+          "actual_os_forced_mode": false,
+          "captures": {
+            "expressive-focused": {
+              "format": "png",
+              "height": 924,
+              "name": "expressive-focused.png",
+              "scale": 1.0,
+              "sha256": "85aca67d0aba533fdeca77776a28929684d2e9e2363ad4822e8edb8c162397a1",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expressive-focused.png",
+                  "sha256": "85aca67d0aba533fdeca77776a28929684d2e9e2363ad4822e8edb8c162397a1"
+                },
+                "MCP": {
+                  "name": "expressive-focused-mcp.png",
+                  "sha256": "85aca67d0aba533fdeca77776a28929684d2e9e2363ad4822e8edb8c162397a1"
+                },
+                "Page.screenshot": {
+                  "name": "expressive-focused-page.png",
+                  "sha256": "85aca67d0aba533fdeca77776a28929684d2e9e2363ad4822e8edb8c162397a1"
+                }
+              },
+              "width": 320
+            },
+            "standard-focused": {
+              "format": "png",
+              "height": 924,
+              "name": "standard-focused.png",
+              "scale": 1.0,
+              "sha256": "5920692c67a9d121f12a61f1f1c464e8dac1d88194f02d0ddfe64f6b1d8a5b89",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "standard-focused.png",
+                  "sha256": "5920692c67a9d121f12a61f1f1c464e8dac1d88194f02d0ddfe64f6b1d8a5b89"
+                },
+                "MCP": {
+                  "name": "standard-focused-mcp.png",
+                  "sha256": "5920692c67a9d121f12a61f1f1c464e8dac1d88194f02d0ddfe64f6b1d8a5b89"
+                },
+                "Page.screenshot": {
+                  "name": "standard-focused-page.png",
+                  "sha256": "5920692c67a9d121f12a61f1f1c464e8dac1d88194f02d0ddfe64f6b1d8a5b89"
+                }
+              },
+              "width": 320
+            }
+          },
+          "contrast_mode": "normal",
+          "events": [
+            {
+              "action": "activate",
+              "id": "section-1"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-show"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-theme"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-rtl"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-large-text"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "fab-demo-action"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-baseline"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "baseline-fab-enabled"
+            },
+            {
+              "action": "activate-disabled",
+              "id": "baseline-fab-disabled",
+              "protocol_error": "disabled"
+            },
+            {
+              "action": "tab-after-enabled-standard",
+              "focus": "fab-demo-back"
+            }
+          ],
+          "expressive_tab_trace": [
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "fab-demo-action"
+          ],
+          "forced_color_argument": [],
+          "page_background": [
+            20,
+            18,
+            24,
+            255
+          ],
+          "profile": "compact-dark-rtl-200",
+          "rtl": true,
+          "standard_tab_trace": [
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "baseline-fab-enabled"
+          ],
+          "text_scale": 2,
+          "theme": "dark",
+          "viewport": [
+            320,
+            924
+          ],
+          "window_samples": {
+            "after-expressive-focused": 0,
+            "after-standard-focused": 0,
+            "before-expressive-focused": 0,
+            "before-standard-focused": 0,
+            "ready": 0
+          }
+        },
+        "synthetic-forced": {
+          "actual_os_forced_mode": false,
+          "captures": {
+            "expressive-focused": {
+              "contrast_readback": {
+                "bounds": {
+                  "height": 56.0,
+                  "width": 56.0,
+                  "x": 16.0,
+                  "y": 852.0
+                },
+                "button": "fab-demo-action",
+                "expected_face_rgba": [
+                  26,
+                  26,
+                  26,
+                  255
+                ],
+                "face_probe": [
+                  44.0,
+                  862.0
+                ],
+                "face_rgba": [
+                  26,
+                  26,
+                  26,
+                  255
+                ],
+                "focus_layer_alpha": 26,
+                "focus_ring_probe": [
+                  44.0,
+                  848.0
+                ],
+                "focus_ring_rgba": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "node_style": {
+                  "align": "Center",
+                  "background": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_color": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_width": 0.0,
+                  "clip": false,
+                  "direction": "Row",
+                  "font_size": 16.0,
+                  "foreground": [
+                    29,
+                    27,
+                    32,
+                    255
+                  ],
+                  "gap": 0.0,
+                  "grow": 0.0,
+                  "height": {
+                    "Px": 56.0
+                  },
+                  "inset": {
+                    "bottom": "Auto",
+                    "left": "Auto",
+                    "right": "Auto",
+                    "top": "Auto"
+                  },
+                  "justify": "Center",
+                  "max_height": "Auto",
+                  "max_width": "Auto",
+                  "min_height": 56.0,
+                  "min_width": 56.0,
+                  "padding": 0.0,
+                  "position": "Flow",
+                  "radius": 0.0,
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0,
+                  "state_layer": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "width": {
+                    "Px": 56.0
+                  },
+                  "wrap": false,
+                  "z_index": 0
+                },
+                "synthetic_palette": {
+                  "button_face": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "button_text": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "canvas_text": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "gray_text": [
+                    63,
+                    242,
+                    63,
+                    255
+                  ]
+                }
+              },
+              "format": "png",
+              "height": 924,
+              "name": "expressive-focused.png",
+              "scale": 1.0,
+              "sha256": "547c227e49b0a4d8afcf31ff47c7c3d7ce9fb3fd834f299306bb56c5e0b0a7dd",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expressive-focused.png",
+                  "sha256": "547c227e49b0a4d8afcf31ff47c7c3d7ce9fb3fd834f299306bb56c5e0b0a7dd"
+                },
+                "MCP": {
+                  "name": "expressive-focused-mcp.png",
+                  "sha256": "547c227e49b0a4d8afcf31ff47c7c3d7ce9fb3fd834f299306bb56c5e0b0a7dd"
+                },
+                "Page.screenshot": {
+                  "name": "expressive-focused-page.png",
+                  "sha256": "547c227e49b0a4d8afcf31ff47c7c3d7ce9fb3fd834f299306bb56c5e0b0a7dd"
+                }
+              },
+              "width": 320
+            },
+            "standard-focused": {
+              "contrast_readback": {
+                "bounds": {
+                  "height": 56.0,
+                  "width": 56.0,
+                  "x": 40.0,
+                  "y": 844.0
+                },
+                "button": "baseline-fab-enabled",
+                "expected_face_rgba": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "face_probe": [
+                  68.0,
+                  854.0
+                ],
+                "face_rgba": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "focus_layer_alpha": 0,
+                "focus_ring_probe": [
+                  68.0,
+                  840.0
+                ],
+                "focus_ring_rgba": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "node_style": {
+                  "align": "Center",
+                  "background": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_color": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_width": 0.0,
+                  "clip": false,
+                  "corners": {
+                    "bottom_left": 16.0,
+                    "bottom_right": 16.0,
+                    "top_left": 16.0,
+                    "top_right": 16.0
+                  },
+                  "direction": "Row",
+                  "font_size": 16.0,
+                  "foreground": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "gap": 0.0,
+                  "grow": 0.0,
+                  "height": {
+                    "Px": 56.0
+                  },
+                  "inset": {
+                    "bottom": "Auto",
+                    "left": "Auto",
+                    "right": "Auto",
+                    "top": "Auto"
+                  },
+                  "justify": "Center",
+                  "max_height": "Auto",
+                  "max_width": "Auto",
+                  "min_height": 0.0,
+                  "min_width": 0.0,
+                  "padding": 0.0,
+                  "position": "Flow",
+                  "radius": 0.0,
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0,
+                  "state_layer": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "width": {
+                    "Px": 56.0
+                  },
+                  "wrap": false,
+                  "z_index": 0
+                },
+                "synthetic_palette": {
+                  "button_face": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "button_text": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "canvas_text": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "gray_text": [
+                    63,
+                    242,
+                    63,
+                    255
+                  ]
+                }
+              },
+              "format": "png",
+              "height": 924,
+              "name": "standard-focused.png",
+              "scale": 1.0,
+              "sha256": "679825e61bb9111488eec4da99e868a951bb6386a4d866155907d60e234e1eda",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "standard-focused.png",
+                  "sha256": "679825e61bb9111488eec4da99e868a951bb6386a4d866155907d60e234e1eda"
+                },
+                "MCP": {
+                  "name": "standard-focused-mcp.png",
+                  "sha256": "679825e61bb9111488eec4da99e868a951bb6386a4d866155907d60e234e1eda"
+                },
+                "Page.screenshot": {
+                  "name": "standard-focused-page.png",
+                  "sha256": "679825e61bb9111488eec4da99e868a951bb6386a4d866155907d60e234e1eda"
+                }
+              },
+              "width": 320
+            }
+          },
+          "contrast_mode": "synthetic-forced",
+          "events": [
+            {
+              "action": "activate",
+              "id": "section-1"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-show"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-theme"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-rtl"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-large-text"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "fab-demo-action"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-baseline"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "baseline-fab-enabled"
+            },
+            {
+              "action": "activate-disabled",
+              "id": "baseline-fab-disabled",
+              "protocol_error": "disabled"
+            },
+            {
+              "action": "tab-after-enabled-standard",
+              "focus": "fab-demo-back"
+            }
+          ],
+          "expressive_tab_trace": [
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "fab-demo-action"
+          ],
+          "forced_color_argument": [
+            "--forced-colors",
+            "dark"
+          ],
+          "page_background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "profile": "compact-dark-rtl-200",
+          "rtl": true,
+          "standard_tab_trace": [
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "baseline-fab-enabled"
+          ],
+          "text_scale": 2,
+          "theme": "dark",
+          "viewport": [
+            320,
+            924
+          ],
+          "window_samples": {
+            "after-expressive-focused": 0,
+            "after-standard-focused": 0,
+            "before-expressive-focused": 0,
+            "before-standard-focused": 0,
+            "ready": 0
+          }
+        }
+      },
+      "wide-light": {
+        "normal": {
+          "actual_os_forced_mode": false,
+          "captures": {
+            "expressive-focused": {
+              "format": "png",
+              "height": 924,
+              "name": "expressive-focused.png",
+              "scale": 1.0,
+              "sha256": "1f7388850a205b11c16b6ca9605e07bcb28bb96cd5553dc0bd013eec3956677c",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expressive-focused.png",
+                  "sha256": "1f7388850a205b11c16b6ca9605e07bcb28bb96cd5553dc0bd013eec3956677c"
+                },
+                "MCP": {
+                  "name": "expressive-focused-mcp.png",
+                  "sha256": "1f7388850a205b11c16b6ca9605e07bcb28bb96cd5553dc0bd013eec3956677c"
+                },
+                "Page.screenshot": {
+                  "name": "expressive-focused-page.png",
+                  "sha256": "1f7388850a205b11c16b6ca9605e07bcb28bb96cd5553dc0bd013eec3956677c"
+                }
+              },
+              "width": 1100
+            },
+            "standard-focused": {
+              "format": "png",
+              "height": 924,
+              "name": "standard-focused.png",
+              "scale": 1.0,
+              "sha256": "c6cc858bbd36bd3a39c313a3ab53e5ddc75606bc73dc8b8629359f7140262675",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "standard-focused.png",
+                  "sha256": "c6cc858bbd36bd3a39c313a3ab53e5ddc75606bc73dc8b8629359f7140262675"
+                },
+                "MCP": {
+                  "name": "standard-focused-mcp.png",
+                  "sha256": "c6cc858bbd36bd3a39c313a3ab53e5ddc75606bc73dc8b8629359f7140262675"
+                },
+                "Page.screenshot": {
+                  "name": "standard-focused-page.png",
+                  "sha256": "c6cc858bbd36bd3a39c313a3ab53e5ddc75606bc73dc8b8629359f7140262675"
+                }
+              },
+              "width": 1100
+            }
+          },
+          "contrast_mode": "normal",
+          "events": [
+            {
+              "action": "activate",
+              "id": "section-1"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-show"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "fab-demo-action"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-baseline"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "baseline-fab-enabled"
+            },
+            {
+              "action": "activate-disabled",
+              "id": "baseline-fab-disabled",
+              "protocol_error": "disabled"
+            },
+            {
+              "action": "tab-after-enabled-standard",
+              "focus": "fab-demo-back"
+            }
+          ],
+          "expressive_tab_trace": [
+            "fab-demo-baseline",
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "fab-demo-action"
+          ],
+          "forced_color_argument": [],
+          "page_background": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "profile": "wide-light",
+          "rtl": false,
+          "standard_tab_trace": [
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "baseline-fab-enabled"
+          ],
+          "text_scale": 1,
+          "theme": "light",
+          "viewport": [
+            1100,
+            924
+          ],
+          "window_samples": {
+            "after-expressive-focused": 0,
+            "after-standard-focused": 0,
+            "before-expressive-focused": 0,
+            "before-standard-focused": 0,
+            "ready": 0
+          }
+        },
+        "synthetic-forced": {
+          "actual_os_forced_mode": false,
+          "captures": {
+            "expressive-focused": {
+              "contrast_readback": {
+                "bounds": {
+                  "height": 56.0,
+                  "width": 56.0,
+                  "x": 1028.0,
+                  "y": 852.0
+                },
+                "button": "fab-demo-action",
+                "expected_face_rgba": [
+                  229,
+                  229,
+                  229,
+                  255
+                ],
+                "face_probe": [
+                  1056.0,
+                  862.0
+                ],
+                "face_rgba": [
+                  229,
+                  229,
+                  229,
+                  255
+                ],
+                "focus_layer_alpha": 26,
+                "focus_ring_probe": [
+                  1056.0,
+                  848.0
+                ],
+                "focus_ring_rgba": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "node_style": {
+                  "align": "Center",
+                  "background": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_color": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_width": 0.0,
+                  "clip": false,
+                  "direction": "Row",
+                  "font_size": 16.0,
+                  "foreground": [
+                    29,
+                    27,
+                    32,
+                    255
+                  ],
+                  "gap": 0.0,
+                  "grow": 0.0,
+                  "height": {
+                    "Px": 56.0
+                  },
+                  "inset": {
+                    "bottom": "Auto",
+                    "left": "Auto",
+                    "right": "Auto",
+                    "top": "Auto"
+                  },
+                  "justify": "Center",
+                  "max_height": "Auto",
+                  "max_width": "Auto",
+                  "min_height": 56.0,
+                  "min_width": 56.0,
+                  "padding": 0.0,
+                  "position": "Flow",
+                  "radius": 0.0,
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0,
+                  "state_layer": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "width": {
+                    "Px": 56.0
+                  },
+                  "wrap": false,
+                  "z_index": 0
+                },
+                "synthetic_palette": {
+                  "button_face": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "button_text": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "canvas_text": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "gray_text": [
+                    96,
+                    0,
+                    0,
+                    255
+                  ]
+                }
+              },
+              "format": "png",
+              "height": 924,
+              "name": "expressive-focused.png",
+              "scale": 1.0,
+              "sha256": "c26928ee9aeda17eb4d438ae25c49b8be069354d9a943b93f98fae7ad8b4a1cf",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "expressive-focused.png",
+                  "sha256": "c26928ee9aeda17eb4d438ae25c49b8be069354d9a943b93f98fae7ad8b4a1cf"
+                },
+                "MCP": {
+                  "name": "expressive-focused-mcp.png",
+                  "sha256": "c26928ee9aeda17eb4d438ae25c49b8be069354d9a943b93f98fae7ad8b4a1cf"
+                },
+                "Page.screenshot": {
+                  "name": "expressive-focused-page.png",
+                  "sha256": "c26928ee9aeda17eb4d438ae25c49b8be069354d9a943b93f98fae7ad8b4a1cf"
+                }
+              },
+              "width": 1100
+            },
+            "standard-focused": {
+              "contrast_readback": {
+                "bounds": {
+                  "height": 56.0,
+                  "width": 56.0,
+                  "x": 916.0,
+                  "y": 844.0
+                },
+                "button": "baseline-fab-enabled",
+                "expected_face_rgba": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "face_probe": [
+                  944.0,
+                  854.0
+                ],
+                "face_rgba": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "focus_layer_alpha": 0,
+                "focus_ring_probe": [
+                  944.0,
+                  840.0
+                ],
+                "focus_ring_rgba": [
+                  0,
+                  0,
+                  0,
+                  255
+                ],
+                "node_style": {
+                  "align": "Center",
+                  "background": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_color": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "border_width": 0.0,
+                  "clip": false,
+                  "corners": {
+                    "bottom_left": 16.0,
+                    "bottom_right": 16.0,
+                    "top_left": 16.0,
+                    "top_right": 16.0
+                  },
+                  "direction": "Row",
+                  "font_size": 16.0,
+                  "foreground": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "gap": 0.0,
+                  "grow": 0.0,
+                  "height": {
+                    "Px": 56.0
+                  },
+                  "inset": {
+                    "bottom": "Auto",
+                    "left": "Auto",
+                    "right": "Auto",
+                    "top": "Auto"
+                  },
+                  "justify": "Center",
+                  "max_height": "Auto",
+                  "max_width": "Auto",
+                  "min_height": 0.0,
+                  "min_width": 0.0,
+                  "padding": 0.0,
+                  "position": "Flow",
+                  "radius": 0.0,
+                  "scroll_x": 0.0,
+                  "scroll_y": 0.0,
+                  "state_layer": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "width": {
+                    "Px": 56.0
+                  },
+                  "wrap": false,
+                  "z_index": 0
+                },
+                "synthetic_palette": {
+                  "button_face": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "button_text": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "canvas_text": [
+                    0,
+                    0,
+                    0,
+                    255
+                  ],
+                  "gray_text": [
+                    96,
+                    0,
+                    0,
+                    255
+                  ]
+                }
+              },
+              "format": "png",
+              "height": 924,
+              "name": "standard-focused.png",
+              "scale": 1.0,
+              "sha256": "5e3f1c8d2ca95f2757c5f93b21697591e816ea023a1ee45e4986a8ba4b406586",
+              "transport_pngs": {
+                "CLI": {
+                  "name": "standard-focused.png",
+                  "sha256": "5e3f1c8d2ca95f2757c5f93b21697591e816ea023a1ee45e4986a8ba4b406586"
+                },
+                "MCP": {
+                  "name": "standard-focused-mcp.png",
+                  "sha256": "5e3f1c8d2ca95f2757c5f93b21697591e816ea023a1ee45e4986a8ba4b406586"
+                },
+                "Page.screenshot": {
+                  "name": "standard-focused-page.png",
+                  "sha256": "5e3f1c8d2ca95f2757c5f93b21697591e816ea023a1ee45e4986a8ba4b406586"
+                }
+              },
+              "width": 1100
+            }
+          },
+          "contrast_mode": "synthetic-forced",
+          "events": [
+            {
+              "action": "activate",
+              "id": "section-1"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-show"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "fab-demo-action"
+            },
+            {
+              "action": "activate",
+              "id": "fab-demo-baseline"
+            },
+            {
+              "action": "key",
+              "key": "enter",
+              "target": "baseline-fab-enabled"
+            },
+            {
+              "action": "activate-disabled",
+              "id": "baseline-fab-disabled",
+              "protocol_error": "disabled"
+            },
+            {
+              "action": "tab-after-enabled-standard",
+              "focus": "fab-demo-back"
+            }
+          ],
+          "expressive_tab_trace": [
+            "fab-demo-baseline",
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "fab-demo-action"
+          ],
+          "forced_color_argument": [
+            "--forced-colors",
+            "light"
+          ],
+          "page_background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "profile": "wide-light",
+          "rtl": false,
+          "standard_tab_trace": [
+            "fab-demo-theme",
+            "fab-demo-rtl",
+            "fab-demo-large-text",
+            "fab-demo-toggle-visibility",
+            "fab-demo-disable",
+            "fab-demo-lowered",
+            "fab-demo-hide-on-press",
+            "fab-demo-size-regular",
+            "fab-demo-size-medium",
+            "fab-demo-size-large",
+            "fab-demo-color-tonal-primary",
+            "fab-demo-color-tonal-secondary",
+            "fab-demo-color-tonal-tertiary",
+            "fab-demo-color-primary",
+            "fab-demo-color-secondary",
+            "fab-demo-color-tertiary",
+            "baseline-fab-enabled"
+          ],
+          "text_scale": 1,
+          "theme": "light",
+          "viewport": [
+            1100,
+            924
+          ],
+          "window_samples": {
+            "after-expressive-focused": 0,
+            "after-standard-focused": 0,
+            "before-expressive-focused": 0,
+            "before-standard-focused": 0,
+            "ready": 0
+          }
+        }
+      }
+    }
+  },
+  "source_commit": "fe6792084e71984a4921e5a02e69ad92a65680c0",
+  "source_manifest_sha256": "610435500478fb13a0973ad5c8bfed6ec9db61b311dd51c9cc1d0b2876d97f21",
+  "source_tree": "e2fbbd5911e664597b92c4751762a33c0597facf",
+  "synthetic_forced_colors": "Headless Gallery CSS Color Adjustment test palettes"
+}

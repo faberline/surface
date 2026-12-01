@@ -1,0 +1,114 @@
+{
+  "status": "FOCUSED PASS; full acceptance requires baseline",
+  "browser": "Chrome/158.0.8127.37",
+  "baseline": null,
+  "contrast": {
+    "wide": {
+      "face_vs_canvas": 1.0,
+      "ink_vs_face": 21.0,
+      "canvas_text_vs_canvas": 21.0,
+      "face_pixels": 10592,
+      "ink_pixels": 1520,
+      "normal_pixels": [
+        [
+          32,
+          16,
+          71
+        ],
+        [
+          213,
+          200,
+          236
+        ],
+        [
+          98,
+          91,
+          113
+        ]
+      ],
+      "increased_pixels": [
+        [
+          255,
+          255,
+          255
+        ],
+        [
+          97,
+          83,
+          134
+        ],
+        [
+          47,
+          41,
+          60
+        ]
+      ],
+      "disabled_ax": true,
+      "files_sha256": {
+        "fab-increased-light-normal.png": "61199868bd75dca9022887b63853de1c1f524ac25826b50970514fb1ef0a94b1",
+        "fab-increased-light.png": "ea795dd0facbd1f503e5bc398bfd8a1fdcdcf7f96c2fa4e6b9118c6d1c030551",
+        "material-fab-contrast-wide-rest.png": "e344d267c20b3d2bdf601dd5e6ae1eb70a777fe1198d6546dbb12651acf45a45",
+        "material-fab-contrast-wide.png": "a7e2e16a2d3ab183b2c181a0268272ff7a95c8695a27c47d3bf858ca1c5b235d",
+        "fab-legacy-forced-light.png": "73742a5ea07c393cb96847970d38ef49d646589e59aa2248cf642927450ab230"
+      }
+    },
+    "compact": {
+      "face_vs_canvas": 1.0,
+      "ink_vs_face": 21.0,
+      "canvas_text_vs_canvas": 21.0,
+      "face_pixels": 10562,
+      "ink_pixels": 1535,
+      "normal_pixels": [
+        [
+          233,
+          221,
+          255
+        ],
+        [
+          93,
+          77,
+          131
+        ],
+        [
+          203,
+          194,
+          219
+        ]
+      ],
+      "increased_pixels": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          182,
+          166,
+          225
+        ],
+        [
+          245,
+          237,
+          255
+        ]
+      ],
+      "disabled_ax": true,
+      "files_sha256": {
+        "fab-increased-dark-normal.png": "8b3b4c72f8769244077ad48c2b745591d76137aef265db34e34d7ae365628597",
+        "fab-increased-dark.png": "907c8632e3f6014c804a6694d5f455cb67d78ca71af0fa21b5517f1ec3b13e13",
+        "material-fab-contrast-compact-rest.png": "9d2d0dba89eb9799ddd6970e53d410c30484aed8cb357b0e0821f6df94a478af",
+        "material-fab-contrast-compact.png": "088ef81339ba7a031fd3b92a4980c671d4888dbb0d1ea41dc1dd289791088ee5",
+        "fab-legacy-forced-dark.png": "be1fbc9985987fa16930fd04f0a161e5d690cf740e95eeeec51fec120daf1589"
+      }
+    }
+  },
+  "report_and_baseline_sha256": {
+    "browser-material-fab-contrast.json": "f744131d23fb34feb19f0d8384f52894790b315a2411069f0b244ba6c8101417"
+  },
+  "reader_sha256": "c879c24d733817e7acd5b5070f93244c21f4acde40680f097324526776436617",
+  "limits": [
+    "The report does not record RTL or text scale; these profile inputs require the browser run log or separate evidence.",
+    "Focus, actions, and media states are browser-reported observations, not independently replayed by this reader.",
+    "Source and runner identity and completion of all required steps require separate sealed run receipts."
+  ]
+}

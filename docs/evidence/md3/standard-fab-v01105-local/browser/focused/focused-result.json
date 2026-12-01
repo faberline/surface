@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "runner_exit_zero": true,
+    "exact_steps": true,
+    "case_passed": true,
+    "one_guarded_chrome": true,
+    "chrome_observed": true,
+    "no_visible_owned_windows": true,
+    "no_owned_survivors": true,
+    "observer_ok": true,
+    "inputs_unchanged": true
+  },
+  "steps": [
+    "M454",
+    "M455"
+  ],
+  "runner_exit": 0,
+  "diagnostic_only": true
+}

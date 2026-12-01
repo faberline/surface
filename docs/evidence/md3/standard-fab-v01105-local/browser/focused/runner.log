@@ -1,0 +1,7 @@
+case fab-contrast-focused ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-recovery/standard-fab-v01105-focused-kit/run-01/guards/chrome)
+  [M454] FAB forced-color paint and activation in wide light mode
+  [M455] FAB forced-color paint and activation in compact dark RTL mode
+case fab-contrast-focused ... ok (2 steps, 130 checks, 3.5s)
+
+e2e result: 1 passed; 0 failed; 130 checks; artifacts in /private/tmp/surface-md3-recovery/standard-fab-v01105-focused-kit/run-01/artifacts

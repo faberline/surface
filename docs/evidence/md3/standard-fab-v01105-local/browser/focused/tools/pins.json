@@ -1,0 +1,39 @@
+{
+  "scope": "focused-only diagnostic; not full acceptance",
+  "source_commit": "07676fb031e9d535583abba1a24cc738ea6a0e86",
+  "source_tree": "cf896899fc3e9665c26af96360ba558b08038dfb",
+  "source_parent": "fe6792084e71984a4921e5a02e69ad92a65680c0",
+  "source_manifest_sha256": "50241c8cc3a5c1dec872b4874dd9aa113da80566444ccecf0d7659e6f1c2b862",
+  "diagnostic_paths": [
+    "e2e/src/main.rs",
+    "e2e/src/material.rs"
+  ],
+  "diagnostic_file_sha256": {
+    "e2e/src/main.rs": "3cfd977896180c6b191d46ff8212b99e17a57ac150b389d608bcc689529994c0",
+    "e2e/src/material.rs": "1e3de2ddb53d8c071dd9890073f1aad865966b457a42fcb40d6e64099e2409b8"
+  },
+  "unchanged_module_sha256": "8d618da7f5e90012bb3496ed9dad9c7613eeb0b87d0612243a66e2591f7134f2",
+  "web_assets": [
+    {
+      "path": "/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/build/stock/web/release/material-gallery/index.html",
+      "sha256": "ef82f4c176704f180cb3b0fab9ed765c415e7765d1e5109520bc0cbf01094b78"
+    },
+    {
+      "path": "/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/build/stock/web/release/material-gallery/surface-web.json",
+      "sha256": "5ebd0cb7b859e06d461d74d1e018257f7f1be22453dae14dff0ca2f69acb70be"
+    },
+    {
+      "path": "/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/build/stock/web/release/material-gallery/surface_material_gallery-d1e8e6da975d3468.js",
+      "sha256": "d1e8e6da975d3468925518be1a3e190aa8c00def22bb395d2035250c0120a031"
+    },
+    {
+      "path": "/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/build/stock/web/release/material-gallery/surface_material_gallery_bg-e4d062fd20229563.wasm",
+      "sha256": "e4d062fd2022956346f699195f1a57b83b19926f4a02bdd5a0e8893c442e156b"
+    }
+  ],
+  "build_complete_sha256": "50bea727c63ac8d9ec764ddbbcff4055f1971738481a63285bc6aa952b91f706",
+  "stock_manifest_sha256": "669bdfb0dcf4e58184392d0747c15f8b83ec16c2bcdb7e0551070229982a7632",
+  "python": "/Users/chrischeng/.pyenv/versions/3.12.11/bin/python3",
+  "runner_binary": "/tmp/cargo-target/standard-fab-v01105-focused/debug/surface-e2e",
+  "runner_sha256": "811c27b0f8793b1a981fe02cd2a123f16a8883147ebbcd12c15aa99ebeef016f"
+}

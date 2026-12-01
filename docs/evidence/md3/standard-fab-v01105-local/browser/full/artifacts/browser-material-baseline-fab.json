@@ -1,0 +1,1771 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "wide": {
+    "variant": "wide-light",
+    "rest": {
+      "png": "material-baseline-fab-wide-light-rest.png",
+      "bounds": [
+        916.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        1100.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            944.0,
+            863.0
+          ],
+          "rgb": [
+            236,
+            231,
+            238
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            864.0
+          ],
+          "rgb": [
+            239,
+            233,
+            241
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            865.0
+          ],
+          "rgb": [
+            243,
+            237,
+            245
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            866.0
+          ],
+          "rgb": [
+            246,
+            240,
+            248
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            867.0
+          ],
+          "rgb": [
+            248,
+            242,
+            250
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            868.0
+          ],
+          "rgb": [
+            251,
+            245,
+            253
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            869.0
+          ],
+          "rgb": [
+            252,
+            246,
+            254
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            870.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            871.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            872.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        }
+      ],
+      "background_point": [
+        944.0,
+        876.0
+      ],
+      "background": [
+        253,
+        247,
+        255
+      ],
+      "score": 167,
+      "focus_probe": {
+        "theme_primary": [
+          101,
+          85,
+          143
+        ],
+        "stroke_point": [
+          944.0,
+          796.0
+        ],
+        "stroke_rgb": [
+          248,
+          242,
+          250
+        ],
+        "gap_point": [
+          944.0,
+          799.0
+        ],
+        "gap_rgb": [
+          228,
+          222,
+          230
+        ]
+      }
+    },
+    "hover": {
+      "png": "material-baseline-fab-wide-light-hover.png",
+      "bounds": [
+        916.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        1100.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            944.0,
+            863.0
+          ],
+          "rgb": [
+            227,
+            222,
+            229
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            864.0
+          ],
+          "rgb": [
+            230,
+            225,
+            232
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            865.0
+          ],
+          "rgb": [
+            233,
+            228,
+            235
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            866.0
+          ],
+          "rgb": [
+            235,
+            230,
+            237
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            867.0
+          ],
+          "rgb": [
+            238,
+            232,
+            240
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            868.0
+          ],
+          "rgb": [
+            241,
+            235,
+            243
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            869.0
+          ],
+          "rgb": [
+            244,
+            238,
+            246
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            870.0
+          ],
+          "rgb": [
+            246,
+            240,
+            248
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            871.0
+          ],
+          "rgb": [
+            248,
+            242,
+            250
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            872.0
+          ],
+          "rgb": [
+            250,
+            244,
+            252
+          ]
+        }
+      ],
+      "background_point": [
+        944.0,
+        876.0
+      ],
+      "background": [
+        253,
+        247,
+        255
+      ],
+      "score": 410,
+      "focus_probe": null
+    },
+    "press": {
+      "png": "material-baseline-fab-wide-light-press.png",
+      "bounds": [
+        916.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        1100.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            944.0,
+            863.0
+          ],
+          "rgb": [
+            236,
+            231,
+            238
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            864.0
+          ],
+          "rgb": [
+            239,
+            233,
+            241
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            865.0
+          ],
+          "rgb": [
+            243,
+            237,
+            245
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            866.0
+          ],
+          "rgb": [
+            246,
+            240,
+            248
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            867.0
+          ],
+          "rgb": [
+            248,
+            242,
+            250
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            868.0
+          ],
+          "rgb": [
+            251,
+            245,
+            253
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            869.0
+          ],
+          "rgb": [
+            252,
+            246,
+            254
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            870.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            871.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            872.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        }
+      ],
+      "background_point": [
+        944.0,
+        876.0
+      ],
+      "background": [
+        253,
+        247,
+        255
+      ],
+      "score": 167,
+      "focus_probe": null
+    },
+    "focus": {
+      "png": "material-baseline-fab-wide-light-focus.png",
+      "bounds": [
+        916.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        1100.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            944.0,
+            863.0
+          ],
+          "rgb": [
+            236,
+            231,
+            238
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            864.0
+          ],
+          "rgb": [
+            239,
+            233,
+            241
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            865.0
+          ],
+          "rgb": [
+            243,
+            237,
+            245
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            866.0
+          ],
+          "rgb": [
+            246,
+            240,
+            248
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            867.0
+          ],
+          "rgb": [
+            248,
+            242,
+            250
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            868.0
+          ],
+          "rgb": [
+            251,
+            245,
+            253
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            869.0
+          ],
+          "rgb": [
+            252,
+            246,
+            254
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            870.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            871.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            944.0,
+            872.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        }
+      ],
+      "background_point": [
+        944.0,
+        876.0
+      ],
+      "background": [
+        253,
+        247,
+        255
+      ],
+      "score": 167,
+      "focus_probe": {
+        "theme_primary": [
+          101,
+          85,
+          143
+        ],
+        "stroke_point": [
+          944.0,
+          796.0
+        ],
+        "stroke_rgb": [
+          101,
+          85,
+          143
+        ],
+        "gap_point": [
+          944.0,
+          799.0
+        ],
+        "gap_rgb": [
+          228,
+          222,
+          230
+        ]
+      }
+    },
+    "disabled": {
+      "png": "material-baseline-fab-wide-light-disabled.png",
+      "bounds": [
+        1004.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        1100.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            1032.0,
+            863.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            1032.0,
+            864.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            1032.0,
+            865.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            1032.0,
+            866.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            1032.0,
+            867.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            1032.0,
+            868.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            1032.0,
+            869.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            1032.0,
+            870.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            1032.0,
+            871.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        },
+        {
+          "point": [
+            1032.0,
+            872.0
+          ],
+          "rgb": [
+            253,
+            247,
+            255
+          ]
+        }
+      ],
+      "background_point": [
+        1032.0,
+        876.0
+      ],
+      "background": [
+        253,
+        247,
+        255
+      ],
+      "score": 0,
+      "focus_probe": null
+    },
+    "semantics": {
+      "name": "Add baseline",
+      "role": "button",
+      "tag": "DIV",
+      "focused": true
+    },
+    "accessibility": {
+      "enabled": {
+        "nodeId": "117",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "button"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 9
+        },
+        "name": {
+          "type": "computedString",
+          "value": "Add baseline",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "Add baseline"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "Add baseline"
+              }
+            },
+            {
+              "type": "contents",
+              "value": {
+                "type": "computedString",
+                "value": "+"
+              },
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "focused",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          }
+        ],
+        "parentId": "116",
+        "childIds": [
+          "118"
+        ],
+        "backendDOMNodeId": 117
+      },
+      "disabled": {
+        "nodeId": "121",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "button"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 9
+        },
+        "name": {
+          "type": "computedString",
+          "value": "Add disabled baseline",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "Add disabled baseline"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "Add disabled baseline"
+              }
+            },
+            {
+              "type": "contents",
+              "value": {
+                "type": "computedString",
+                "value": "+"
+              },
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "disabled",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        ],
+        "parentId": "116",
+        "childIds": [
+          "122"
+        ],
+        "backendDOMNodeId": 121
+      }
+    },
+    "viewport": [
+      1100,
+      924
+    ],
+    "device_scale": 2,
+    "actions": 2
+  },
+  "compact": {
+    "variant": "compact-dark-rtl",
+    "rest": {
+      "png": "material-baseline-fab-compact-dark-rtl-rest.png",
+      "bounds": [
+        40.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        320.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            68.0,
+            863.0
+          ],
+          "rgb": [
+            19,
+            17,
+            22
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            864.0
+          ],
+          "rgb": [
+            19,
+            17,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            865.0
+          ],
+          "rgb": [
+            19,
+            17,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            866.0
+          ],
+          "rgb": [
+            19,
+            18,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            867.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            868.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            869.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            870.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            871.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            872.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        }
+      ],
+      "background_point": [
+        68.0,
+        876.0
+      ],
+      "background": [
+        20,
+        18,
+        24
+      ],
+      "score": 12,
+      "focus_probe": {
+        "theme_primary": [
+          207,
+          189,
+          254
+        ],
+        "stroke_point": [
+          68.0,
+          796.0
+        ],
+        "stroke_rgb": [
+          20,
+          18,
+          24
+        ],
+        "gap_point": [
+          68.0,
+          799.0
+        ],
+        "gap_rgb": [
+          18,
+          16,
+          22
+        ]
+      }
+    },
+    "hover": {
+      "png": "material-baseline-fab-compact-dark-rtl-hover.png",
+      "bounds": [
+        40.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        320.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            68.0,
+            863.0
+          ],
+          "rgb": [
+            18,
+            16,
+            22
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            864.0
+          ],
+          "rgb": [
+            18,
+            16,
+            22
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            865.0
+          ],
+          "rgb": [
+            18,
+            17,
+            22
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            866.0
+          ],
+          "rgb": [
+            19,
+            17,
+            22
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            867.0
+          ],
+          "rgb": [
+            19,
+            17,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            868.0
+          ],
+          "rgb": [
+            19,
+            17,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            869.0
+          ],
+          "rgb": [
+            19,
+            17,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            870.0
+          ],
+          "rgb": [
+            19,
+            18,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            871.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            872.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        }
+      ],
+      "background_point": [
+        68.0,
+        876.0
+      ],
+      "background": [
+        20,
+        18,
+        24
+      ],
+      "score": 32,
+      "focus_probe": null
+    },
+    "press": {
+      "png": "material-baseline-fab-compact-dark-rtl-press.png",
+      "bounds": [
+        40.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        320.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            68.0,
+            863.0
+          ],
+          "rgb": [
+            19,
+            17,
+            22
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            864.0
+          ],
+          "rgb": [
+            19,
+            17,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            865.0
+          ],
+          "rgb": [
+            19,
+            17,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            866.0
+          ],
+          "rgb": [
+            19,
+            18,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            867.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            868.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            869.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            870.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            871.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            872.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        }
+      ],
+      "background_point": [
+        68.0,
+        876.0
+      ],
+      "background": [
+        20,
+        18,
+        24
+      ],
+      "score": 12,
+      "focus_probe": null
+    },
+    "focus": {
+      "png": "material-baseline-fab-compact-dark-rtl-focus.png",
+      "bounds": [
+        40.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        320.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            68.0,
+            863.0
+          ],
+          "rgb": [
+            19,
+            17,
+            22
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            864.0
+          ],
+          "rgb": [
+            19,
+            17,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            865.0
+          ],
+          "rgb": [
+            19,
+            17,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            866.0
+          ],
+          "rgb": [
+            19,
+            18,
+            23
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            867.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            868.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            869.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            870.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            871.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            68.0,
+            872.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        }
+      ],
+      "background_point": [
+        68.0,
+        876.0
+      ],
+      "background": [
+        20,
+        18,
+        24
+      ],
+      "score": 12,
+      "focus_probe": {
+        "theme_primary": [
+          207,
+          189,
+          254
+        ],
+        "stroke_point": [
+          68.0,
+          796.0
+        ],
+        "stroke_rgb": [
+          207,
+          189,
+          254
+        ],
+        "gap_point": [
+          68.0,
+          799.0
+        ],
+        "gap_rgb": [
+          18,
+          16,
+          22
+        ]
+      }
+    },
+    "disabled": {
+      "png": "material-baseline-fab-compact-dark-rtl-disabled.png",
+      "bounds": [
+        128.0,
+        800.0,
+        56.0,
+        56.0
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        320.0,
+        880.0
+      ],
+      "samples": [
+        {
+          "point": [
+            156.0,
+            863.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            156.0,
+            864.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            156.0,
+            865.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            156.0,
+            866.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            156.0,
+            867.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            156.0,
+            868.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            156.0,
+            869.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            156.0,
+            870.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            156.0,
+            871.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        },
+        {
+          "point": [
+            156.0,
+            872.0
+          ],
+          "rgb": [
+            20,
+            18,
+            24
+          ]
+        }
+      ],
+      "background_point": [
+        156.0,
+        876.0
+      ],
+      "background": [
+        20,
+        18,
+        24
+      ],
+      "score": 0,
+      "focus_probe": null
+    },
+    "semantics": {
+      "name": "Add baseline",
+      "role": "button",
+      "tag": "DIV",
+      "focused": true
+    },
+    "accessibility": {
+      "enabled": {
+        "nodeId": "578",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "button"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 9
+        },
+        "name": {
+          "type": "computedString",
+          "value": "Add baseline",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "Add baseline"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "Add baseline"
+              }
+            },
+            {
+              "type": "contents",
+              "value": {
+                "type": "computedString",
+                "value": "+"
+              },
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "focused",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          }
+        ],
+        "parentId": "577",
+        "childIds": [
+          "579"
+        ],
+        "backendDOMNodeId": 578
+      },
+      "disabled": {
+        "nodeId": "582",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "button"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 9
+        },
+        "name": {
+          "type": "computedString",
+          "value": "Add disabled baseline",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "Add disabled baseline"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "Add disabled baseline"
+              }
+            },
+            {
+              "type": "contents",
+              "value": {
+                "type": "computedString",
+                "value": "+"
+              },
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "disabled",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        ],
+        "parentId": "577",
+        "childIds": [
+          "583"
+        ],
+        "backendDOMNodeId": 582
+      }
+    },
+    "viewport": [
+      320,
+      924
+    ],
+    "device_scale": 2,
+    "actions": 4
+  }
+}

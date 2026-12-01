@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "source_commit": "fe6792084e71984a4921e5a02e69ad92a65680c0",
+  "profiles": [
+    "wide-light",
+    "compact-dark-rtl-200"
+  ],
+  "contrast_modes": [
+    "normal",
+    "synthetic-forced"
+  ],
+  "repeats_per_profile_and_mode": 2,
+  "component_captures": 16,
+  "transport_pngs_per_capture": 3,
+  "actual_os_forced_mode": "not tested",
+  "synthetic_forced_colors": "Gallery --forced-colors light/dark preview only",
+  "run_sha256": "a27897df21ae25158305d17c9f758f9de53ba43b5b9ea32562346ced7c4feb2b"
+}

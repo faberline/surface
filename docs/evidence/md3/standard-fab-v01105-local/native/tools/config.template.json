@@ -1,0 +1,19 @@
+{
+  "source": "/tmp/surface-md3-recovery/standard-fab-after-carousel-r4",
+  "source_commit": "fe6792084e71984a4921e5a02e69ad92a65680c0",
+  "source_tree": "e2fbbd5911e664597b92c4751762a33c0597facf",
+  "source_files": 793,
+  "source_manifest": "/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/source.sha256",
+  "source_manifest_sha256": "610435500478fb13a0973ad5c8bfed6ec9db61b311dd51c9cc1d0b2876d97f21",
+  "build": "/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/build",
+  "gallery_binary": "surface-material-gallery",
+  "devtools_binary": "surface-devtools",
+  "actual_os_forced_mode": false,
+  "synthetic_forced_color_arguments": ["light", "dark"],
+  "profiles": {
+    "wide-light": {"viewport": [1100, 924], "dark": false, "rtl": false, "text_scale": 1},
+    "compact-dark-rtl-200": {"viewport": [320, 924], "dark": true, "rtl": true, "text_scale": 2}
+  },
+  "repeats_per_profile_and_contrast_mode": 2,
+  "capture_transports": ["Page.screenshot", "CLI", "MCP"]
+}

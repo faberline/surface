@@ -1,0 +1,51 @@
+{
+  "actual_os_forced_mode": false,
+  "build": "/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/build",
+  "build_complete_sha256": "50bea727c63ac8d9ec764ddbbcff4055f1971738481a63285bc6aa952b91f706",
+  "capture_transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ],
+  "devtools_binary": "surface-devtools",
+  "gallery_binary": "surface-material-gallery",
+  "native_binaries": {
+    "surface-devtools": "a31e16b4651e24b3ee59b28c853a49cbb8068933ec8d75bf9482f8af9aeddff2",
+    "surface-material-gallery": "9761ccaa3cbf9e2dfb26718a8e45c97b18d690bca5c7e28fa62ea81466833246"
+  },
+  "native_manifest": "/private/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/build/native/SHA256SUMS",
+  "native_manifest_sha256": "f2bb10b2cd5d839607935fc2c993e1e2130c654855afe63e946db1e1d3e77d78",
+  "profiles": {
+    "compact-dark-rtl-200": {
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "viewport": [
+        320,
+        924
+      ]
+    },
+    "wide-light": {
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "viewport": [
+        1100,
+        924
+      ]
+    }
+  },
+  "repeats_per_profile_and_contrast_mode": 2,
+  "source": "/tmp/surface-md3-recovery/standard-fab-after-carousel-r4",
+  "source_commit": "fe6792084e71984a4921e5a02e69ad92a65680c0",
+  "source_files": 793,
+  "source_manifest": "/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/source.sha256",
+  "source_manifest_sha256": "610435500478fb13a0973ad5c8bfed6ec9db61b311dd51c9cc1d0b2876d97f21",
+  "source_tree": "e2fbbd5911e664597b92c4751762a33c0597facf",
+  "stock_manifest": "/private/tmp/surface-md3-recovery/standard-fab-v01105-prebuild/build/stock.sha256",
+  "stock_manifest_sha256": "669bdfb0dcf4e58184392d0747c15f8b83ec16c2bcdb7e0551070229982a7632",
+  "synthetic_forced_color_arguments": [
+    "light",
+    "dark"
+  ]
+}
