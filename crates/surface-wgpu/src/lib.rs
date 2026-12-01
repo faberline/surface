@@ -571,7 +571,12 @@ impl Renderer {
                 ExtendedPaintOp::BeginTransformGroup { transform } => {
                     begin(opacity::Effect::transform(*transform, space)?)
                 }
-                ExtendedPaintOp::EndOpacityGroup => Ok(RenderOp::EndOpacityGroup),
+                ExtendedPaintOp::EndOpacityGroup | ExtendedPaintOp::EndRoundedClip => {
+                    Ok(RenderOp::EndOpacityGroup)
+                }
+                ExtendedPaintOp::BeginRoundedClip { rect, clip, radius } => {
+                    begin(opacity::Effect::rounded(*rect, *clip, *radius, space)?)
+                }
                 ExtendedPaintOp::Raster(paint) => {
                     let width = paint.image().width();
                     let height = paint.image().height();
@@ -630,19 +635,18 @@ impl Renderer {
         let mut paths = path::Frame::default();
         let mut rasters = raster::Frame::default();
         let mut next_text_renderer = 0;
-        let mut active_group = opacity::ActiveGroup::Direct;
-        let mut groups = Vec::new();
+        let mut schedule = opacity::Schedule::new();
         for op in ops {
             let (op, alignment) = match op? {
                 RenderOp::BeginGroup(effect) => {
-                    active_group = opacity::ActiveGroup::begin(effect, draws.len());
+                    schedule.begin(effect, draws.len());
                     continue;
                 }
                 RenderOp::EndOpacityGroup => {
-                    active_group.end(draws.len(), &mut groups);
+                    schedule.end(draws.len());
                     continue;
                 }
-                _ if matches!(active_group, opacity::ActiveGroup::Hidden) => continue,
+                _ if schedule.hidden() => continue,
                 RenderOp::Paint(op, alignment) => (op, alignment),
                 RenderOp::TextSelection(selection) => {
                     let regions = selection.pixel_regions(scale, (width, height));
@@ -804,6 +808,8 @@ impl Renderer {
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("Surface frame"),
             });
+        schedule.finish(draws.len());
+        let groups = &schedule.groups;
         let compositor = if groups.is_empty() {
             None
         } else {
@@ -814,28 +820,29 @@ impl Renderer {
             Some(
                 self.opacity_compositor
                     .get_or_insert_with(|| opacity::Compositor::new(&self.device, self.format))
-                    .prepare(&self.device, self.format, width, height, &groups),
+                    .prepare(&self.device, self.format, width, height, groups),
             )
         };
-        for stage in opacity::passes(&groups, draws.len()) {
-            let (view, load, range, composite) = match stage {
-                opacity::Pass::Target { draws, composite } => (
-                    target,
-                    if composite.is_some() {
-                        wgpu::LoadOp::Load
-                    } else {
-                        wgpu::LoadOp::Clear(clear)
-                    },
-                    draws,
-                    composite,
-                ),
-                opacity::Pass::Intermediate { draws } => (
-                    compositor.as_ref().expect("group surface prepared").view(),
-                    wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
-                    draws,
-                    None,
-                ),
+        for stage in schedule.passes {
+            let view = if stage.depth == 0 {
+                target
+            } else {
+                compositor
+                    .as_ref()
+                    .expect("group surface prepared")
+                    .view(stage.depth)
             };
+            let load = if stage.clear {
+                wgpu::LoadOp::Clear(if stage.depth == 0 {
+                    clear
+                } else {
+                    wgpu::Color::TRANSPARENT
+                })
+            } else {
+                wgpu::LoadOp::Load
+            };
+            let range = stage.draws;
+            let composite = stage.composite;
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                 label: Some("Surface paint"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {

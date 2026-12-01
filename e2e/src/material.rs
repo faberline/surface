@@ -209,7 +209,7 @@ pub const STEPS: &[&str] = &[
     "M383", "M384", "M385", "M386", "M387", "M388", "M389", "M390", "M391", "M392", "M393", "M394",
     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
     "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416", "M417", "M418",
-    "M419", "M420", "M421", "M422", "M441", "M442",
+    "M419", "M420", "M421", "M422", "M441", "M442", "M423", "M439", "M440", "M453",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -382,7 +382,10 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_snackbar::run_keyboard_feedback(env, chrome, &url).await?;
     material_tabs::run_divider(env, chrome, &url).await?;
     material_tabs::run_increased_contrast(env, chrome, &url).await?;
-    material_typography_spacing::run(env, chrome, &url).await
+    material_typography_spacing::run(env, chrome, &url).await?;
+    material_card::run_ripple(env, chrome, &url).await?;
+    material_card::run_artwork(env, chrome, &url).await?;
+    material_card::run_ripple_compact(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -614,6 +617,33 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn card_browser_steps_are_unique_and_keep_the_tabs_identifier() {
+        for (index, step) in super::STEPS.iter().enumerate() {
+            assert!(
+                !super::STEPS[..index].contains(step),
+                "duplicate material step {step}"
+            );
+        }
+        assert_eq!(super::material_tabs::INCREASED_CONTRAST_STEPS, ["M422"]);
+        assert_eq!(super::material_typography_spacing::STEPS, ["M441", "M442"]);
+        assert_eq!(super::material_card::RIPPLE_STEPS, ["M423", "M453"]);
+        assert_eq!(super::material_card::ARTWORK_STEPS, ["M439", "M440"]);
+        for step in ["M422", "M423", "M439", "M440", "M441", "M442", "M453"] {
+            assert_eq!(
+                super::STEPS
+                    .iter()
+                    .filter(|registered| **registered == step)
+                    .count(),
+                1,
+                "material step {step} must be registered once"
+            );
+        }
+        assert!(super::STEPS
+            .windows(4)
+            .any(|steps| steps == ["M423", "M439", "M440", "M453"]));
+    }
+
+    #[test]
     fn text_field_counter_steps_are_required_by_the_material_case() {
         let counter = super::material_text_field_counter::STEPS;
         assert!(super::STEPS
@@ -682,6 +712,7 @@ mod tests {
                 super::material_tabs::DIVIDER_STEPS.as_slice(),
                 super::material_tabs::INCREASED_CONTRAST_STEPS.as_slice(),
                 super::material_typography_spacing::STEPS.as_slice(),
+                ["M423", "M439", "M440", "M453"].as_slice(),
             ]
             .concat()
         ));
