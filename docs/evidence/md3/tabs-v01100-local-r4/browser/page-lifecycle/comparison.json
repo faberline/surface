@@ -1,0 +1,12 @@
+{
+  "before": {
+    "sample_count": 122,
+    "maximum_pages": 115,
+    "M422_pages": 112
+  },
+  "after": {
+    "sample_count": 124,
+    "maximum_pages": 5,
+    "M422_pages": 3
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "report_sha256": "0592470b0ade5ec41666f6377f161029be8b3e6ecf36b6547e43d2fa52ff1ffb",
+  "frames": {
+    "light": {
+      "png_sha256": "aa63a5f6ca410da8249c0e07379cea750520fe1ecbf16fd6b9e1e28860b35ade",
+      "probes": [
+        [
+          752,
+          471
+        ],
+        [
+          272,
+          711
+        ]
+      ],
+      "outline_variant": [
+        202,
+        196,
+        207
+      ],
+      "focus_probe": {
+        "point": [
+          28.0,
+          129.5
+        ],
+        "pixel": [
+          98,
+          91,
+          113
+        ],
+        "background_point": [
+          28.0,
+          136.0
+        ],
+        "background_pixel": [
+          238,
+          230,
+          244
+        ],
+        "state": "visible"
+      }
+    },
+    "dark": {
+      "png_sha256": "b09d82f9ebb10262166e8bf40b533790a0c79cc14ece7c0efa6bad1c7f2f63c1",
+      "probes": [
+        [
+          752,
+          471
+        ],
+        [
+          272,
+          711
+        ]
+      ],
+      "outline_variant": [
+        73,
+        69,
+        78
+      ],
+      "focus_probe": {
+        "point": [
+          28.0,
+          129.5
+        ],
+        "pixel": [
+          20,
+          18,
+          24
+        ],
+        "background_point": [
+          28.0,
+          136.0
+        ],
+        "background_pixel": [
+          20,
+          18,
+          24
+        ],
+        "state": "cleared-on-tab-after-theme-click"
+      }
+    }
+  },
+  "scope": "Offline divider samples in both themes and focus-stroke pixel readback for the keyboard-focused light Tab; dark capture confirms that Tab is no longer ringed after the theme click."
+}
