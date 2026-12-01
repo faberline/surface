@@ -11,6 +11,7 @@ mod badge_motion;
 mod baseline_segmented_button;
 mod basic_dialog;
 mod bottom_sheet;
+mod bottom_sheet_anchors;
 mod bottom_sheet_motion;
 mod button;
 mod button_group;
@@ -99,9 +100,10 @@ pub use baseline_segmented_button::{
 };
 pub use basic_dialog::{BasicDialogContent, BasicDialogMotion, BasicDialogOptions};
 pub use bottom_sheet::{
-    BottomSheetContent, BottomSheetHeights, BottomSheetOptions, BottomSheetPresentation,
-    BottomSheetState,
+    BottomSheetContent, BottomSheetHeights, BottomSheetOptions, BottomSheetPlacement,
+    BottomSheetPresentation, BottomSheetState, PlacedBottomSheetOptions,
 };
+pub use bottom_sheet_anchors::{AnchoredBottomSheetMotion, BottomSheetAnchor, BottomSheetAnchors};
 pub use bottom_sheet_motion::BottomSheetMotion;
 pub use button::{ButtonAppearance, ButtonIcon, ButtonOptions, ButtonShape, ButtonSize};
 pub use button_group::{

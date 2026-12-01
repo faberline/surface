@@ -1,0 +1,473 @@
+use std::{cell::Cell, rc::Rc};
+use surface::{Length, Node, Role, Style, TextMeasurer};
+use surface_app::{
+    Application, Event, NestedSheetBounds, NestedSheetEvent, NestedTouchSession, Runtime,
+    ScrollTarget, VerticalDragSession, View,
+};
+
+#[derive(Default)]
+struct App {
+    session: NestedTouchSession,
+    events: Vec<NestedSheetEvent>,
+    replace: bool,
+    fail_preview: bool,
+    fail_end: bool,
+    invalid: Rc<Cell<bool>>,
+    horizontal: bool,
+    button: bool,
+    anonymous_content: bool,
+    competitor: Rc<Cell<u8>>,
+    drag_session: VerticalDragSession,
+    expand_viewport: bool,
+    modal: bool,
+}
+
+impl Application for App {
+    type Message = NestedSheetEvent;
+
+    fn update(&mut self, event: Self::Message) {
+        self.events.push(event);
+        if self.fail_preview && matches!(event, NestedSheetEvent::Preview { .. }) {
+            self.invalid.set(true);
+        }
+        if self.fail_end && matches!(event, NestedSheetEvent::End { .. }) {
+            self.invalid.set(true);
+        }
+        if self.replace {
+            self.session = NestedTouchSession::new();
+        }
+    }
+
+    fn view(&self) -> View<Self::Message> {
+        let expanded = self.expand_viewport
+            && self
+                .events
+                .iter()
+                .rev()
+                .find_map(|event| match event {
+                    NestedSheetEvent::Preview { position, .. }
+                    | NestedSheetEvent::End { position, .. } => Some(*position >= 100.),
+                    _ => None,
+                })
+                .unwrap_or(false);
+        let content_node = Node::new(
+            if self.button {
+                Role::Button
+            } else {
+                Role::Group
+            },
+            "content",
+        )
+        .styled(
+            Style::column()
+                .height(Length::Px(300.))
+                .width(Length::Px(if self.horizontal { 300. } else { 100. })),
+        );
+        let content_node = if self.anonymous_content {
+            content_node
+        } else {
+            content_node.id("content")
+        };
+        let content = View::new(content_node);
+        let content = if self.button {
+            content.on_press(NestedSheetEvent::Cancel)
+        } else {
+            content
+        };
+        let child = View::new(
+            Node::new(Role::Group, "scroll").id("scroll").styled(
+                Style::column()
+                    .height(Length::Px(if expanded { 300. } else { 100. }))
+                    .width(Length::Px(100.))
+                    .clip(true),
+            ),
+        )
+        .children([content]);
+        let child = if self.horizontal || self.competitor.get() == 1 {
+            child.horizontal_touch_scroll()
+        } else {
+            child
+        };
+        let duplicate = self
+            .invalid
+            .get()
+            .then(|| View::new(Node::new(Role::Group, "duplicate").id("scroll")));
+        let node = Node::new(
+            if self.modal {
+                Role::Dialog
+            } else {
+                Role::Window
+            },
+            "window",
+        )
+        .id("sheet")
+        .styled(
+            Style::column()
+                .width(Length::Px(100.))
+                .height(Length::Px(if self.expand_viewport { 300. } else { 100. })),
+        );
+        let node = if self.modal { node.tab_index(-1) } else { node };
+        let sheet = View::new(node)
+            .on_nested_vertical_touch(
+                self.session.clone(),
+                "scroll",
+                NestedSheetBounds {
+                    position: 50.,
+                    min: 0.,
+                    max: 100.,
+                },
+                |event| event,
+            )
+            .children(std::iter::once(child).chain(duplicate));
+        let sheet = if self.competitor.get() == 2 {
+            sheet.on_vertical_drag(self.drag_session.clone(), |_| NestedSheetEvent::Cancel)
+        } else {
+            sheet
+        };
+        if self.modal {
+            let backdrop = Node::new(Role::Group, "backdrop").id("backdrop").styled(
+                Style::default()
+                    .fixed(Default::default())
+                    .width(Length::Percent(1.))
+                    .height(Length::Percent(1.)),
+            );
+            View::new(Node::new(Role::Window, "root"))
+                .children([sheet.modal_with_backdrop(backdrop, NestedSheetEvent::Cancel)])
+        } else {
+            sheet
+        }
+    }
+}
+
+struct Metrics;
+impl TextMeasurer for Metrics {
+    fn measure(&mut self, _: &str, _: f32, _: Option<f32>) -> (f32, f32) {
+        (0., 0.)
+    }
+}
+
+fn render(runtime: &mut Runtime<App>) {
+    runtime.render(100., 100., &mut Metrics).unwrap();
+}
+fn touch(runtime: &mut Runtime<App>, event: Event) {
+    runtime.dispatch_touch(event).unwrap();
+}
+
+#[test]
+fn one_contact_transfers_residual_and_reverses() {
+    let mut runtime = Runtime::new(App::default()).unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 10.);
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Preview { position: 100., .. })
+    ));
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 95. });
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 0.);
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Preview { position: 35., .. })
+    ));
+    touch(&mut runtime, Event::PointerUp { x: 20., y: 95. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::End { position: 35., .. })
+    ));
+}
+
+#[test]
+fn replacement_session_receives_no_old_end_or_cancel() {
+    let mut runtime = Runtime::new(App {
+        replace: true,
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerUp { x: 20., y: 20. });
+    assert_eq!(runtime.app().events.len(), 1);
+}
+
+#[test]
+fn cancel_restores_owned_scroll_and_sends_one_cancel() {
+    let mut runtime = Runtime::new(App::default()).unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    runtime.cancel_pointer().unwrap();
+    runtime.cancel_pointer().unwrap();
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 0.);
+    assert_eq!(
+        runtime
+            .app()
+            .events
+            .iter()
+            .filter(|event| matches!(event, NestedSheetEvent::Cancel))
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn horizontal_motion_does_not_send_sheet_events() {
+    let mut runtime = Runtime::new(App::default()).unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 60. });
+    touch(&mut runtime, Event::PointerMove { x: 70., y: 60. });
+    touch(&mut runtime, Event::PointerUp { x: 70., y: 60. });
+    assert!(runtime.app().events.is_empty());
+}
+
+#[test]
+fn failed_rebuild_defers_cancel_until_same_session_recovers() {
+    let invalid = Rc::new(Cell::new(false));
+    let mut runtime = Runtime::new(App {
+        fail_preview: true,
+        invalid: invalid.clone(),
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    assert!(runtime
+        .dispatch_touch(Event::PointerMove { x: 20., y: 20. })
+        .is_err());
+    assert_eq!(runtime.app().events.len(), 1);
+    invalid.set(false);
+    runtime.flush().unwrap();
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Cancel)
+    ));
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 0.);
+    runtime.flush().unwrap();
+    assert_eq!(runtime.app().events.len(), 2);
+}
+
+#[test]
+fn failed_rebuild_never_cancels_replacement_session() {
+    let invalid = Rc::new(Cell::new(false));
+    let mut runtime = Runtime::new(App {
+        replace: true,
+        fail_preview: true,
+        invalid: invalid.clone(),
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    assert!(runtime
+        .dispatch_touch(Event::PointerMove { x: 20., y: 20. })
+        .is_err());
+    invalid.set(false);
+    runtime.flush().unwrap();
+    assert_eq!(runtime.app().events.len(), 1);
+}
+
+#[test]
+fn new_contact_discards_old_deferred_cancel() {
+    let invalid = Rc::new(Cell::new(false));
+    let mut runtime = Runtime::new(App {
+        fail_preview: true,
+        invalid: invalid.clone(),
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    assert!(runtime
+        .dispatch_touch(Event::PointerMove { x: 20., y: 20. })
+        .is_err());
+    invalid.set(false);
+    touch(&mut runtime, Event::PointerDown { x: 30., y: 80. });
+    runtime.flush().unwrap();
+    assert_eq!(runtime.app().events.len(), 1);
+}
+
+#[test]
+fn horizontal_competitor_keeps_its_existing_touch_route() {
+    let mut runtime = Runtime::new(App {
+        horizontal: true,
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 80., y: 50. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 50. });
+    render(&mut runtime);
+    assert!(runtime.scroll_metrics("scroll").unwrap().offset.0 > 0.);
+    assert!(runtime.app().events.is_empty());
+}
+
+#[test]
+fn pending_child_tap_activates_and_focuses_once() {
+    let mut runtime = Runtime::new(App {
+        button: true,
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 50. });
+    assert_ne!(runtime.focused(), Some("content"));
+    touch(&mut runtime, Event::PointerUp { x: 20., y: 50. });
+    assert_eq!(runtime.focused(), Some("content"));
+    assert_eq!(runtime.app().events, [NestedSheetEvent::Cancel]);
+}
+
+#[test]
+fn failed_terminal_rebuild_does_not_retry_end_or_send_cancel() {
+    let invalid = Rc::new(Cell::new(false));
+    let mut runtime = Runtime::new(App {
+        fail_end: true,
+        invalid: invalid.clone(),
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    assert!(runtime
+        .dispatch_touch(Event::PointerUp { x: 20., y: 20. })
+        .is_err());
+    assert!(matches!(
+        runtime.app().events.as_slice(),
+        [NestedSheetEvent::End { .. }]
+    ));
+    invalid.set(false);
+    runtime.flush().unwrap();
+    assert_eq!(runtime.app().events.len(), 1);
+}
+
+#[test]
+fn blank_touch_on_anonymous_content_uses_stable_scroller_ancestor() {
+    let mut runtime = Runtime::new(App {
+        anonymous_content: true,
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Preview { .. })
+    ));
+}
+
+#[test]
+fn rebuilt_competitors_retire_pending_and_claimed_routes() {
+    for kind in [1, 2] {
+        for claimed in [false, true] {
+            let competitor = Rc::new(Cell::new(0));
+            let mut runtime = Runtime::new(App {
+                competitor: competitor.clone(),
+                ..App::default()
+            })
+            .unwrap();
+            render(&mut runtime);
+            touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+            if claimed {
+                touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+                assert!(matches!(
+                    runtime.app().events.as_slice(),
+                    [NestedSheetEvent::Preview { .. }]
+                ));
+            }
+            competitor.set(kind);
+            runtime.flush().unwrap();
+            if claimed {
+                assert!(matches!(
+                    runtime.app().events.as_slice(),
+                    [NestedSheetEvent::Preview { .. }, NestedSheetEvent::Cancel]
+                ));
+            } else {
+                assert!(runtime.app().events.is_empty());
+            }
+            render(&mut runtime);
+            touch(&mut runtime, Event::PointerUp { x: 20., y: 20. });
+            assert_eq!(runtime.app().events.len(), if claimed { 2 } else { 0 });
+        }
+    }
+}
+
+#[test]
+fn expanding_viewport_clamp_keeps_the_same_contact_through_reversal() {
+    let mut runtime = Runtime::new(App {
+        expand_viewport: true,
+        ..App::default()
+    })
+    .unwrap();
+    runtime.render(100., 300., &mut Metrics).unwrap();
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    runtime.render(100., 300., &mut Metrics).unwrap();
+    let metrics = runtime.scroll_metrics("scroll").unwrap();
+    assert_eq!(metrics.viewport.1, 300.);
+    assert_eq!(metrics.offset.1, 0.);
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 30. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Preview { position: 100., .. })
+    ));
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 40. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Preview { position: 90., .. })
+    ));
+    touch(&mut runtime, Event::PointerUp { x: 20., y: 40. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::End { position: 90., .. })
+    ));
+    assert!(!runtime
+        .app()
+        .events
+        .iter()
+        .any(|event| matches!(event, NestedSheetEvent::Cancel)));
+}
+
+#[test]
+fn explicit_scroll_request_remains_an_external_writer() {
+    let mut runtime = Runtime::new(App::default()).unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    assert!(runtime.scroll_to("scroll", ScrollTarget::Offset { x: 0., y: 30. }));
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 25. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Cancel)
+    ));
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 30.);
+}
+
+#[test]
+fn focusable_modal_sheet_routes_blank_content_touch() {
+    let mut runtime = Runtime::new(App {
+        modal: true,
+        anonymous_content: true,
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Preview { position: 100., .. })
+    ));
+    touch(&mut runtime, Event::PointerUp { x: 20., y: 20. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::End { position: 100., .. })
+    ));
+}

@@ -683,7 +683,7 @@ impl Application for Gallery {
         let progress = self.progress_demo.viewport_changed(width);
         let loading = self.loading_demo.viewport_changed(width);
         let side_sheet = self.side_sheet_demo.viewport_changed(width, height);
-        let bottom_sheet = self.bottom_sheet_demo.viewport_changed(height);
+        let bottom_sheet = self.bottom_sheet_demo.viewport_changed(width, height);
         let button_group = self.button_group_demo.viewport_changed(width);
         let split = self.split_demo.viewport_changed(width);
         let date_picker = self.date_picker_demo.viewport_changed(width, height);

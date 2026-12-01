@@ -676,6 +676,9 @@ impl<A: Application> Runtime<A> {
                     last_max.insert(key.clone(), max.1);
                 }
                 offset = (offset.0.clamp(0., max.0), offset.1.clamp(0., max.1));
+                if !stick && !requested {
+                    self.nested_layout_clamp(&key, style.scroll_y, offset.1, max.1);
+                }
                 if offset != (style.scroll_x, style.scroll_y) {
                     let mut style = style;
                     style.scroll_x = offset.0;

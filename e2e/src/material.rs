@@ -215,7 +215,7 @@ pub const STEPS: &[&str] = &[
     "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416", "M417", "M418",
     "M419", "M420", "M421", "M422", "M441", "M442", "M423", "M439", "M440", "M453", "M424", "M451",
     "M458", "M459", "M425", "M426", "M427", "M428", "M429", "M430", "M431", "M432", "M435", "M436",
-    "M437", "M438", "M433", "M434", "M454", "M455",
+    "M437", "M438", "M433", "M434", "M454", "M455", "M447", "M448", "M456", "M457", "M462", "M463",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -402,7 +402,10 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_carousel::run_pagination(env, chrome, &url).await?;
     material_carousel::run_artwork(env, chrome, &url).await?;
     material_baseline_fab::run(env, chrome, &url).await?;
-    material_fab_contrast::run(env, chrome, &url).await
+    material_fab_contrast::run(env, chrome, &url).await?;
+    material_bottom_sheet::run_emphasized(env, chrome, &url).await?;
+    material_bottom_sheet::run_nested(env, chrome, &url).await?;
+    material_bottom_sheet::run_desktop(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -746,6 +749,9 @@ mod tests {
                 super::material_carousel::ARTWORK_STEPS.as_slice(),
                 super::material_baseline_fab::STEPS.as_slice(),
                 super::material_fab_contrast::STEPS.as_slice(),
+                super::material_bottom_sheet::EMPHASIZED_STEPS.as_slice(),
+                super::material_bottom_sheet::NESTED_STEPS.as_slice(),
+                super::material_bottom_sheet::DESKTOP_STEPS.as_slice(),
             ]
             .concat()
         ));

@@ -185,7 +185,7 @@ impl<A: Application> Runtime<A> {
     pub fn has_touch_scroll_capture(&self) -> bool {
         self.touch
             .as_ref()
-            .is_some_and(|touch| touch.scroll.is_some())
+            .is_some_and(|touch| touch.scroll.is_some() || touch.nested.is_some())
     }
 
     /// Retire just an opted-in touch contact after host capture loss.
