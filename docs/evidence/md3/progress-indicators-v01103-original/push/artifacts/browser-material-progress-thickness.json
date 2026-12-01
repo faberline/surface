@@ -1,0 +1,1213 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "steps": [
+    "M429",
+    "M430"
+  ],
+  "errors": [
+    [],
+    []
+  ],
+  "known": {
+    "observed": {
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1.0,
+      "reduced_motion": false,
+      "known": true,
+      "running": false,
+      "value": 0.25
+    },
+    "active": [
+      101,
+      85,
+      143
+    ],
+    "track": [
+      232,
+      222,
+      248
+    ],
+    "specimens": [
+      {
+        "id": "progress-thickness-linear-default",
+        "name": "線形四進度",
+        "shape": "flat",
+        "circular": false,
+        "thickness": 4.0,
+        "file": "material-progress-thickness-light-known-linear-default.png",
+        "absolute_bounds": [
+          28.0,
+          680.0,
+          240.0,
+          4.0
+        ],
+        "png_size": [
+          1920,
+          1688
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          960.0,
+          800.0
+        ],
+        "viewport": [
+          960,
+          844
+        ],
+        "ax": {
+          "id": "progress-thickness-linear-default",
+          "name": "線形四進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "線形四進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "線形四進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "x": 440,
+          "bounds_y": [
+            1360,
+            1368
+          ],
+          "pixel_rows": [
+            1360,
+            1361,
+            1362,
+            1363,
+            1364,
+            1365,
+            1366,
+            1367
+          ],
+          "expected_rows": 8,
+          "track_rgb": [
+            232,
+            222,
+            248
+          ],
+          "tolerance_rgb_distance": 12
+        }
+      },
+      {
+        "id": "progress-thickness-linear-eight",
+        "name": "線形八進度",
+        "shape": "flat",
+        "circular": false,
+        "thickness": 8.0,
+        "file": "material-progress-thickness-light-known-linear-eight.png",
+        "absolute_bounds": [
+          28.0,
+          724.0,
+          240.0,
+          8.0
+        ],
+        "png_size": [
+          1920,
+          1688
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          960.0,
+          800.0
+        ],
+        "viewport": [
+          960,
+          844
+        ],
+        "ax": {
+          "id": "progress-thickness-linear-eight",
+          "name": "線形八進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "線形八進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "線形八進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "x": 440,
+          "bounds_y": [
+            1448,
+            1464
+          ],
+          "pixel_rows": [
+            1448,
+            1449,
+            1450,
+            1451,
+            1452,
+            1453,
+            1454,
+            1455,
+            1456,
+            1457,
+            1458,
+            1459,
+            1460,
+            1461,
+            1462,
+            1463
+          ],
+          "expected_rows": 16,
+          "track_rgb": [
+            232,
+            222,
+            248
+          ],
+          "tolerance_rgb_distance": 12
+        }
+      },
+      {
+        "id": "progress-thickness-linear-wave",
+        "name": "線形波形八進度",
+        "shape": "wavy",
+        "circular": false,
+        "thickness": 8.0,
+        "file": "material-progress-thickness-light-known-linear-wave.png",
+        "absolute_bounds": [
+          28.0,
+          772.0,
+          240.0,
+          14.0
+        ],
+        "png_size": [
+          1920,
+          1688
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          960.0,
+          800.0
+        ],
+        "viewport": [
+          960,
+          844
+        ],
+        "ax": {
+          "id": "progress-thickness-linear-wave",
+          "name": "線形波形八進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "線形波形八進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "線形波形八進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            1544,
+            536,
+            1572
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              101,
+              85,
+              143
+            ],
+            "count": 2020,
+            "sample": {
+              "pixel": [
+                114,
+                1544
+              ],
+              "rgb": [
+                101,
+                85,
+                143
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              232,
+              222,
+              248
+            ],
+            "count": 5360,
+            "sample": {
+              "pixel": [
+                190,
+                1550
+              ],
+              "rgb": [
+                233,
+                224,
+                248
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      },
+      {
+        "id": "progress-thickness-circular-default",
+        "name": "圓形四進度",
+        "shape": "flat",
+        "circular": true,
+        "thickness": 4.0,
+        "file": "material-progress-thickness-light-known-circular-default.png",
+        "absolute_bounds": [
+          28.0,
+          608.0,
+          40.0,
+          40.0
+        ],
+        "png_size": [
+          1920,
+          1688
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          960.0,
+          800.0
+        ],
+        "viewport": [
+          960,
+          844
+        ],
+        "ax": {
+          "id": "progress-thickness-circular-default",
+          "name": "圓形四進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "圓形四進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "圓形四進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            1216,
+            136,
+            1296
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              101,
+              85,
+              143
+            ],
+            "count": 460,
+            "sample": {
+              "pixel": [
+                95,
+                1216
+              ],
+              "rgb": [
+                101,
+                85,
+                143
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              232,
+              222,
+              248
+            ],
+            "count": 1134,
+            "sample": {
+              "pixel": [
+                80,
+                1219
+              ],
+              "rgb": [
+                236,
+                227,
+                249
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      },
+      {
+        "id": "progress-thickness-circular-eight",
+        "name": "圓形八進度",
+        "shape": "flat",
+        "circular": true,
+        "thickness": 8.0,
+        "file": "material-progress-thickness-light-known-circular-eight.png",
+        "absolute_bounds": [
+          28.0,
+          688.0,
+          40.0,
+          40.0
+        ],
+        "png_size": [
+          1920,
+          1688
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          960.0,
+          800.0
+        ],
+        "viewport": [
+          960,
+          844
+        ],
+        "ax": {
+          "id": "progress-thickness-circular-eight",
+          "name": "圓形八進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "圓形八進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "圓形八進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            1376,
+            136,
+            1456
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              101,
+              85,
+              143
+            ],
+            "count": 951,
+            "sample": {
+              "pixel": [
+                95,
+                1376
+              ],
+              "rgb": [
+                101,
+                85,
+                143
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              232,
+              222,
+              248
+            ],
+            "count": 1962,
+            "sample": {
+              "pixel": [
+                75,
+                1382
+              ],
+              "rgb": [
+                236,
+                227,
+                249
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      },
+      {
+        "id": "progress-thickness-circular-wave",
+        "name": "圓形波形八進度",
+        "shape": "wavy",
+        "circular": true,
+        "thickness": 8.0,
+        "file": "material-progress-thickness-light-known-circular-wave.png",
+        "absolute_bounds": [
+          28.0,
+          768.0,
+          48.0,
+          48.0
+        ],
+        "png_size": [
+          1920,
+          1688
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          960.0,
+          800.0
+        ],
+        "viewport": [
+          960,
+          844
+        ],
+        "ax": {
+          "id": "progress-thickness-circular-wave",
+          "name": "圓形波形八進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "圓形波形八進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "圓形波形八進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            1536,
+            152,
+            1632
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              101,
+              85,
+              143
+            ],
+            "count": 1153,
+            "sample": {
+              "pixel": [
+                103,
+                1536
+              ],
+              "rgb": [
+                101,
+                85,
+                143
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              232,
+              222,
+              248
+            ],
+            "count": 2159,
+            "sample": {
+              "pixel": [
+                79,
+                1547
+              ],
+              "rgb": [
+                236,
+                227,
+                249
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      }
+    ],
+    "errors": []
+  },
+  "unknown": {
+    "observed": {
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2.0,
+      "reduced_motion": true,
+      "known": false,
+      "running": false,
+      "value": 0.25
+    },
+    "active": [
+      207,
+      189,
+      254
+    ],
+    "track": [
+      74,
+      68,
+      88
+    ],
+    "specimens": [
+      {
+        "id": "progress-thickness-linear-default",
+        "name": "線形四進度",
+        "shape": "flat",
+        "circular": false,
+        "thickness": 4.0,
+        "file": "material-progress-thickness-dark-rtl-unknown-linear-default.png",
+        "absolute_bounds": [
+          28.0,
+          222.0,
+          240.0,
+          4.0
+        ],
+        "png_size": [
+          640,
+          1448
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          320.0,
+          680.0
+        ],
+        "viewport": [
+          320,
+          724
+        ],
+        "ax": {
+          "id": "progress-thickness-linear-default",
+          "name": "線形四進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "線形四進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "線形四進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "x": 152,
+          "bounds_y": [
+            444,
+            452
+          ],
+          "pixel_rows": [
+            444,
+            445,
+            446,
+            447,
+            448,
+            449,
+            450,
+            451
+          ],
+          "expected_rows": 8,
+          "track_rgb": [
+            74,
+            68,
+            88
+          ],
+          "tolerance_rgb_distance": 12
+        }
+      },
+      {
+        "id": "progress-thickness-linear-eight",
+        "name": "線形八進度",
+        "shape": "flat",
+        "circular": false,
+        "thickness": 8.0,
+        "file": "material-progress-thickness-dark-rtl-unknown-linear-eight.png",
+        "absolute_bounds": [
+          28.0,
+          290.0,
+          240.0,
+          8.0
+        ],
+        "png_size": [
+          640,
+          1448
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          320.0,
+          680.0
+        ],
+        "viewport": [
+          320,
+          724
+        ],
+        "ax": {
+          "id": "progress-thickness-linear-eight",
+          "name": "線形八進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "線形八進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "線形八進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "x": 152,
+          "bounds_y": [
+            580,
+            596
+          ],
+          "pixel_rows": [
+            580,
+            581,
+            582,
+            583,
+            584,
+            585,
+            586,
+            587,
+            588,
+            589,
+            590,
+            591,
+            592,
+            593,
+            594,
+            595
+          ],
+          "expected_rows": 16,
+          "track_rgb": [
+            74,
+            68,
+            88
+          ],
+          "tolerance_rgb_distance": 12
+        }
+      },
+      {
+        "id": "progress-thickness-linear-wave",
+        "name": "線形波形八進度",
+        "shape": "wavy",
+        "circular": false,
+        "thickness": 8.0,
+        "file": "material-progress-thickness-dark-rtl-unknown-linear-wave.png",
+        "absolute_bounds": [
+          28.0,
+          362.0,
+          240.0,
+          14.0
+        ],
+        "png_size": [
+          640,
+          1448
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          320.0,
+          680.0
+        ],
+        "viewport": [
+          320,
+          724
+        ],
+        "ax": {
+          "id": "progress-thickness-linear-wave",
+          "name": "線形波形八進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "線形波形八進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "線形波形八進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            724,
+            536,
+            752
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              207,
+              189,
+              254
+            ],
+            "count": 3299,
+            "sample": {
+              "pixel": [
+                261,
+                725
+              ],
+              "rgb": [
+                207,
+                189,
+                254
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              74,
+              68,
+              88
+            ],
+            "count": 4252,
+            "sample": {
+              "pixel": [
+                261,
+                724
+              ],
+              "rgb": [
+                74,
+                68,
+                88
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      },
+      {
+        "id": "progress-thickness-circular-default",
+        "name": "圓形四進度",
+        "shape": "flat",
+        "circular": true,
+        "thickness": 4.0,
+        "file": "material-progress-thickness-dark-rtl-unknown-circular-default.png",
+        "absolute_bounds": [
+          28.0,
+          440.0,
+          40.0,
+          40.0
+        ],
+        "png_size": [
+          640,
+          1448
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          320.0,
+          680.0
+        ],
+        "viewport": [
+          320,
+          724
+        ],
+        "ax": {
+          "id": "progress-thickness-circular-default",
+          "name": "圓形四進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "圓形四進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "圓形四進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            880,
+            136,
+            960
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              207,
+              189,
+              254
+            ],
+            "count": 211,
+            "sample": {
+              "pixel": [
+                131,
+                916
+              ],
+              "rgb": [
+                207,
+                189,
+                254
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              74,
+              68,
+              88
+            ],
+            "count": 8,
+            "sample": {
+              "pixel": [
+                129,
+                916
+              ],
+              "rgb": [
+                74,
+                68,
+                88
+              ]
+            }
+          },
+          "track_expected": false,
+          "active_edge_radius_px": 1,
+          "independent_track_count": 0
+        }
+      },
+      {
+        "id": "progress-thickness-circular-eight",
+        "name": "圓形八進度",
+        "shape": "flat",
+        "circular": true,
+        "thickness": 8.0,
+        "file": "material-progress-thickness-dark-rtl-unknown-circular-eight.png",
+        "absolute_bounds": [
+          28.0,
+          544.0,
+          40.0,
+          40.0
+        ],
+        "png_size": [
+          640,
+          1448
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          320.0,
+          680.0
+        ],
+        "viewport": [
+          320,
+          724
+        ],
+        "ax": {
+          "id": "progress-thickness-circular-eight",
+          "name": "圓形八進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "圓形八進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "圓形八進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            1088,
+            136,
+            1168
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              207,
+              189,
+              254
+            ],
+            "count": 491,
+            "sample": {
+              "pixel": [
+                127,
+                1120
+              ],
+              "rgb": [
+                207,
+                189,
+                254
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              74,
+              68,
+              88
+            ],
+            "count": 11,
+            "sample": {
+              "pixel": [
+                124,
+                1120
+              ],
+              "rgb": [
+                74,
+                68,
+                88
+              ]
+            }
+          },
+          "track_expected": false,
+          "active_edge_radius_px": 1,
+          "independent_track_count": 0
+        }
+      },
+      {
+        "id": "progress-thickness-circular-wave",
+        "name": "圓形波形八進度",
+        "shape": "wavy",
+        "circular": true,
+        "thickness": 8.0,
+        "file": "material-progress-thickness-dark-rtl-unknown-circular-wave.png",
+        "absolute_bounds": [
+          28.0,
+          648.0,
+          48.0,
+          48.0
+        ],
+        "png_size": [
+          640,
+          1448
+        ],
+        "dpr": 2.0,
+        "canvas": [
+          0.0,
+          44.0,
+          320.0,
+          680.0
+        ],
+        "viewport": [
+          320,
+          724
+        ],
+        "ax": {
+          "id": "progress-thickness-circular-wave",
+          "name": "圓形波形八進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "圓形波形八進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "圓形波形八進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            1296,
+            152,
+            1392
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              207,
+              189,
+              254
+            ],
+            "count": 567,
+            "sample": {
+              "pixel": [
+                143,
+                1336
+              ],
+              "rgb": [
+                207,
+                189,
+                254
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              74,
+              68,
+              88
+            ],
+            "count": 2648,
+            "sample": {
+              "pixel": [
+                95,
+                1300
+              ],
+              "rgb": [
+                74,
+                68,
+                88
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      }
+    ],
+    "errors": []
+  }
+}

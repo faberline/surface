@@ -1,0 +1,33 @@
+{
+  "attempt": 1,
+  "branch": "codex/progress-indicators-v01103",
+  "checkout": "29e47d5cc0bf18a31a6ddd903bc69d5361a70be9",
+  "checkout_tree": "1eafe82e2b8546fe2bbe95dd94e64d5591c33d05",
+  "event": "push",
+  "head": "29e47d5cc0bf18a31a6ddd903bc69d5361a70be9",
+  "jobs": {
+    "browser-e2e": 142700281774,
+    "build-and-behavior": 142700283177
+  },
+  "phase": "push",
+  "pins": {
+    "base": "154a6a7ec7f2c6431c295b3e1e1819674053c47b",
+    "branch": "codex/progress-indicators-v01103",
+    "docs_chain": [
+      "29e47d5cc0bf18a31a6ddd903bc69d5361a70be9"
+    ],
+    "issue_reference": "Refs #23",
+    "pr": 291,
+    "repo": "faberline/surface",
+    "source_file_count": 789,
+    "source_manifest_sha256": "9c909b32291005a71fb97341c162c8e789761f1e27cff5c2d19ff93036defb86",
+    "submitted_head": "29e47d5cc0bf18a31a6ddd903bc69d5361a70be9",
+    "submitted_tree": "1eafe82e2b8546fe2bbe95dd94e64d5591c33d05",
+    "tested_head": "44ac910557361b189e428c8962bd477521c0a9ca",
+    "tested_source_manifest_sha256": "94c63df6fb129473d7df9be66faa4a3e1f48426f536b01a71f358cb8a2c8f10a",
+    "tested_tree": "70a409d0fcca068dd07558b21a75f32aa1799c8b",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "pins_sha256": "97ee60213d2185dd8518d35429152a46cace86c1296f04d046e316223599459c",
+  "run_id": 46663841589
+}

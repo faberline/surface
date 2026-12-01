@@ -1,0 +1,773 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "steps": [
+    "M427",
+    "M428"
+  ],
+  "errors": [
+    [],
+    []
+  ],
+  "known": {
+    "file": "material-progress-circular-custom-light-known.png",
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      800.0
+    ],
+    "viewport": [
+      960,
+      844
+    ],
+    "dpr": 2.0,
+    "png_size": [
+      1920,
+      1688
+    ],
+    "theme_active": [
+      101,
+      85,
+      143
+    ],
+    "theme_track": [
+      232,
+      222,
+      248
+    ],
+    "observed": {
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1.0,
+      "reduced_motion": false,
+      "running": false,
+      "known": true,
+      "value": 0.25
+    },
+    "specimens": [
+      {
+        "id": "progress-circular-custom",
+        "name": "自訂色圓形進度",
+        "wavy": true,
+        "custom_active": true,
+        "custom_track": true,
+        "absolute_bounds": [
+          28.0,
+          420.0,
+          48.0,
+          48.0
+        ],
+        "ax": {
+          "id": "progress-circular-custom",
+          "name": "自訂色圓形進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "自訂色圓形進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "自訂色圓形進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            840,
+            152,
+            936
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              0,
+              96,
+              80
+            ],
+            "count": 557,
+            "sample": {
+              "pixel": [
+                107,
+                841
+              ],
+              "rgb": [
+                0,
+                96,
+                80
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              178,
+              223,
+              219
+            ],
+            "count": 1190,
+            "sample": {
+              "pixel": [
+                86,
+                847
+              ],
+              "rgb": [
+                178,
+                223,
+                219
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      },
+      {
+        "id": "progress-circular-custom-flat",
+        "name": "自訂色平直圓形進度",
+        "wavy": false,
+        "custom_active": true,
+        "custom_track": true,
+        "absolute_bounds": [
+          88.0,
+          424.0,
+          40.0,
+          40.0
+        ],
+        "ax": {
+          "id": "progress-circular-custom-flat",
+          "name": "自訂色平直圓形進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "自訂色平直圓形進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "自訂色平直圓形進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            176,
+            848,
+            256,
+            928
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              0,
+              96,
+              80
+            ],
+            "count": 460,
+            "sample": {
+              "pixel": [
+                215,
+                848
+              ],
+              "rgb": [
+                0,
+                96,
+                80
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              178,
+              223,
+              219
+            ],
+            "count": 1074,
+            "sample": {
+              "pixel": [
+                201,
+                851
+              ],
+              "rgb": [
+                178,
+                223,
+                219
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      },
+      {
+        "id": "progress-circular-active-only",
+        "name": "自訂前景圓形進度",
+        "wavy": false,
+        "custom_active": true,
+        "custom_track": false,
+        "absolute_bounds": [
+          140.0,
+          424.0,
+          40.0,
+          40.0
+        ],
+        "ax": {
+          "id": "progress-circular-active-only",
+          "name": "自訂前景圓形進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "自訂前景圓形進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "自訂前景圓形進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            280,
+            848,
+            360,
+            928
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              0,
+              96,
+              80
+            ],
+            "count": 460,
+            "sample": {
+              "pixel": [
+                319,
+                848
+              ],
+              "rgb": [
+                0,
+                96,
+                80
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              232,
+              222,
+              248
+            ],
+            "count": 1133,
+            "sample": {
+              "pixel": [
+                304,
+                851
+              ],
+              "rgb": [
+                236,
+                227,
+                249
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      },
+      {
+        "id": "progress-circular-track-only",
+        "name": "自訂軌道圓形進度",
+        "wavy": true,
+        "custom_active": false,
+        "custom_track": true,
+        "absolute_bounds": [
+          192.0,
+          420.0,
+          48.0,
+          48.0
+        ],
+        "ax": {
+          "id": "progress-circular-track-only",
+          "name": "自訂軌道圓形進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": {
+            "min": 0.0,
+            "max": 1.0,
+            "value": 0.25,
+            "step": 0.01
+          },
+          "chrome_role": "progressbar",
+          "chrome_name": "自訂軌道圓形進度",
+          "chrome_value": 0.25,
+          "chrome_min": 0,
+          "chrome_max": 1,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "自訂軌道圓形進度",
+            "now": "0.25",
+            "min": "0",
+            "max": "1",
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            384,
+            840,
+            480,
+            936
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              101,
+              85,
+              143
+            ],
+            "count": 557,
+            "sample": {
+              "pixel": [
+                435,
+                841
+              ],
+              "rgb": [
+                101,
+                85,
+                143
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              178,
+              223,
+              219
+            ],
+            "count": 1190,
+            "sample": {
+              "pixel": [
+                414,
+                847
+              ],
+              "rgb": [
+                178,
+                223,
+                219
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      }
+    ],
+    "errors": []
+  },
+  "unknown": {
+    "file": "material-progress-circular-custom-dark-rtl-unknown.png",
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      680.0
+    ],
+    "viewport": [
+      320,
+      724
+    ],
+    "dpr": 2.0,
+    "png_size": [
+      640,
+      1448
+    ],
+    "theme_active": [
+      207,
+      189,
+      254
+    ],
+    "theme_track": [
+      74,
+      68,
+      88
+    ],
+    "observed": {
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2.0,
+      "reduced_motion": true,
+      "running": false,
+      "known": false,
+      "value": 0.25
+    },
+    "specimens": [
+      {
+        "id": "progress-circular-custom",
+        "name": "自訂色圓形進度",
+        "wavy": true,
+        "custom_active": true,
+        "custom_track": true,
+        "absolute_bounds": [
+          28.0,
+          360.0,
+          48.0,
+          48.0
+        ],
+        "ax": {
+          "id": "progress-circular-custom",
+          "name": "自訂色圓形進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "自訂色圓形進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "自訂色圓形進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            56,
+            720,
+            152,
+            816
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              0,
+              96,
+              80
+            ],
+            "count": 251,
+            "sample": {
+              "pixel": [
+                147,
+                764
+              ],
+              "rgb": [
+                0,
+                96,
+                80
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              178,
+              223,
+              219
+            ],
+            "count": 1468,
+            "sample": {
+              "pixel": [
+                95,
+                724
+              ],
+              "rgb": [
+                178,
+                223,
+                219
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      },
+      {
+        "id": "progress-circular-custom-flat",
+        "name": "自訂色平直圓形進度",
+        "wavy": false,
+        "custom_active": true,
+        "custom_track": true,
+        "absolute_bounds": [
+          88.0,
+          364.0,
+          40.0,
+          40.0
+        ],
+        "ax": {
+          "id": "progress-circular-custom-flat",
+          "name": "自訂色平直圓形進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "自訂色平直圓形進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "自訂色平直圓形進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            176,
+            728,
+            256,
+            808
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              0,
+              96,
+              80
+            ],
+            "count": 211,
+            "sample": {
+              "pixel": [
+                251,
+                764
+              ],
+              "rgb": [
+                0,
+                96,
+                80
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              178,
+              223,
+              219
+            ],
+            "count": 1325,
+            "sample": {
+              "pixel": [
+                213,
+                728
+              ],
+              "rgb": [
+                178,
+                223,
+                219
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      },
+      {
+        "id": "progress-circular-active-only",
+        "name": "自訂前景圓形進度",
+        "wavy": false,
+        "custom_active": true,
+        "custom_track": false,
+        "absolute_bounds": [
+          140.0,
+          364.0,
+          40.0,
+          40.0
+        ],
+        "ax": {
+          "id": "progress-circular-active-only",
+          "name": "自訂前景圓形進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "自訂前景圓形進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "自訂前景圓形進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            280,
+            728,
+            360,
+            808
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              0,
+              96,
+              80
+            ],
+            "count": 211,
+            "sample": {
+              "pixel": [
+                355,
+                764
+              ],
+              "rgb": [
+                0,
+                96,
+                80
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              74,
+              68,
+              88
+            ],
+            "count": 0,
+            "sample": null
+          },
+          "track_expected": false
+        }
+      },
+      {
+        "id": "progress-circular-track-only",
+        "name": "自訂軌道圓形進度",
+        "wavy": true,
+        "custom_active": false,
+        "custom_track": true,
+        "absolute_bounds": [
+          192.0,
+          360.0,
+          48.0,
+          48.0
+        ],
+        "ax": {
+          "id": "progress-circular-track-only",
+          "name": "自訂軌道圓形進度",
+          "dom_role": "Progress",
+          "dom_tab_index": null,
+          "authored_range": null,
+          "chrome_role": "progressbar",
+          "chrome_name": "自訂軌道圓形進度",
+          "chrome_value": null,
+          "chrome_min": 0,
+          "chrome_max": 100,
+          "chrome_focusable": null,
+          "projected": {
+            "count": 1,
+            "label": "自訂軌道圓形進度",
+            "now": null,
+            "min": null,
+            "max": null,
+            "tab": null,
+            "action": null,
+            "controls": 0
+          }
+        },
+        "pixels": {
+          "bounds_px": [
+            384,
+            720,
+            480,
+            816
+          ],
+          "tolerance_rgb_distance": 12,
+          "active": {
+            "rgb": [
+              207,
+              189,
+              254
+            ],
+            "count": 251,
+            "sample": {
+              "pixel": [
+                475,
+                764
+              ],
+              "rgb": [
+                207,
+                189,
+                254
+              ]
+            }
+          },
+          "track": {
+            "rgb": [
+              178,
+              223,
+              219
+            ],
+            "count": 1468,
+            "sample": {
+              "pixel": [
+                423,
+                724
+              ],
+              "rgb": [
+                178,
+                223,
+                219
+              ]
+            }
+          },
+          "track_expected": true
+        }
+      }
+    ],
+    "errors": []
+  }
+}
