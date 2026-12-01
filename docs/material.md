@@ -2280,6 +2280,17 @@ open directly to Expanded, and turn on large text in a narrow viewport.
 The original `bottom_sheet` and `modal_bottom_sheet` builders remain
 available.
 
+For a wide desktop layout, opt in with
+`BottomSheetOptions::with_placement(BottomSheetPlacement::DesktopDetached)`.
+This leaves a deliberate 16 dp gap between the sheet and the bottom edge and
+rounds all four corners. `Attached` remains the default. Keep compact layouts
+attached. The 16 dp value is a Surface design choice, informed by the
+[Material desktop components guidance](https://m3.material.io/foundations/desktop/components).
+
+A modal sheet's scrim covers the full window, including the bottom gap. A
+pointer press in the gap dismisses the modal and does not activate the page.
+The compact dark RTL example keeps the attached placement.
+
 [Material 3 bottom sheets](https://m3.material.io/components/bottom-sheets/overview) ·
 [MDC 1.14.0 behavior](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/BottomSheet.md) ·
 [MDC 1.14.0 styles](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/lib/java/com/google/android/material/bottomsheet/res/values/styles.xml)
