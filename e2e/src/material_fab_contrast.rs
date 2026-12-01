@@ -17,6 +17,25 @@ fn rgb(value: &Value) -> Result<[u8; 3]> {
     Ok([rgba[0], rgba[1], rgba[2]])
 }
 
+async fn legacy_diagnostic(env: &Env, tab: &Tab, compact: bool, reason: &str) -> Result<()> {
+    let suffix = if compact { "compact" } else { "wide" };
+    let dom = tab.eval_json("window.gallery.export_dom()").await?;
+    let inspect = state(tab).await?;
+    let tree = ax_tree(tab).await?;
+    let canvas = tab.canvas_box().await?;
+    let screenshot = format!("fab-legacy-diagnostic-{suffix}.png");
+    tab.screenshot(&env.artifact(&screenshot)).await?;
+    env.write_json(
+        &format!("fab-legacy-diagnostic-{suffix}.json"),
+        &json!({
+            "reason": reason, "dom": dom, "inspect": inspect, "ax": tree,
+            "canvas": canvas, "screenshot": screenshot,
+            "viewport": [tab.eval("innerWidth").await?, tab.eval("innerHeight").await?],
+            "device_scale": tab.eval("devicePixelRatio").await?
+        }),
+    )
+}
+
 async fn variant(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
     if compact {
         click(tab, "fab-demo-theme").await?;
@@ -35,6 +54,13 @@ async fn variant(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
     material_web_contrast::media_scheme(tab, false, false, Some(scheme)).await?;
     let normal = material_web_contrast::contrast(tab, "normal").await?;
     let before_bounds = point(tab, ACTION).await?.b;
+    let canvas = tab.canvas_box().await?;
+    let viewport = [
+        tab.eval("innerWidth").await?,
+        tab.eval("innerHeight").await?,
+    ];
+    let device_scale = tab.eval("devicePixelRatio").await?;
+    let normal_media = tab.eval_json("JSON.stringify({forced:matchMedia('(forced-colors: active)').matches,more:matchMedia('(prefers-contrast: more)').matches,light:matchMedia('(prefers-color-scheme: light)').matches,dark:matchMedia('(prefers-color-scheme: dark)').matches})").await?;
     let proxy = format!(
         "document.querySelector({})",
         js(format!(
@@ -66,6 +92,7 @@ async fn variant(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
     }
     material_web_contrast::media_scheme(tab, false, true, Some(scheme)).await?;
     let increased = material_web_contrast::contrast(tab, "increased").await?;
+    let increased_media = tab.eval_json("JSON.stringify({forced:matchMedia('(forced-colors: active)').matches,more:matchMedia('(prefers-contrast: more)').matches,light:matchMedia('(prefers-color-scheme: light)').matches,dark:matchMedia('(prefers-color-scheme: dark)').matches})").await?;
     check!(
         normal["theme"]["is_dark"] == increased["theme"]["is_dark"]
             && increased["theme"]["is_dark"] == compact,
@@ -111,8 +138,10 @@ async fn variant(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
     tab.press("Enter").await?;
     until(tab, &format!("s.expressive_fab.actions === {}", count + 1)).await?;
     until(tab, &format!("s.focused === {}", js(ACTION))).await?;
+    let increased_action_after = state(tab).await?["expressive_fab"]["actions"].clone();
     material_web_contrast::media_scheme(tab, true, false, Some(scheme)).await?;
     let forced = material_web_contrast::contrast(tab, "forced").await?;
+    let forced_media = tab.eval_json("JSON.stringify({forced:matchMedia('(forced-colors: active)').matches,more:matchMedia('(prefers-contrast: more)').matches,light:matchMedia('(prefers-color-scheme: light)').matches,dark:matchMedia('(prefers-color-scheme: dark)').matches})").await?;
     let css = material_web_contrast::palette_with_disabled(tab, &forced).await?;
     let face = rgb(&css["pairs"]["button"]["background"])?;
     let ink = rgb(&css["pairs"]["button"]["foreground"])?;
@@ -176,12 +205,41 @@ async fn variant(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
     )
     .await?;
     until(tab, &format!("s.focused === {}", js(ACTION))).await?;
+    let forced_action_after = state(tab).await?["expressive_fab"]["actions"].clone();
     click(tab, "fab-demo-baseline").await?;
     until(tab, "s.expressive_fab.baseline").await?;
     let legacy = "baseline-fab-enabled";
     let disabled = "baseline-fab-disabled";
+    let presentation = r#"(() => {
+        const root = document.querySelector('#surface-accessibility');
+        return ['baseline-fab-enabled', 'baseline-fab-disabled'].every(id => {
+            const node = root?.querySelector(`[data-surface-id="${id}"]`);
+            const bounds = window.gallery.control_bounds(id);
+            return node && node.isConnected && bounds.length === 4 && bounds[2] > 0 && bounds[3] > 0;
+        });
+    })()"#;
+    if let Err(error) = tab.wait_for(presentation).await {
+        let _ = legacy_diagnostic(
+            env,
+            tab,
+            compact,
+            &format!("legacy presentation: {error:#}"),
+        )
+        .await;
+        return Err(error.context("waiting for both legacy FAB controls"));
+    }
+    tab.settle().await?;
+    let legacy_before = point(tab, legacy).await?.b;
+    let d = point(tab, disabled).await?;
     let tree = ax_tree(tab).await?;
-    let disabled_ax = ax(&tree, "button", "Add disabled baseline")?;
+    let disabled_ax = match ax(&tree, "button", "Add disabled baseline") {
+        Ok(node) => node,
+        Err(error) => {
+            let _ =
+                legacy_diagnostic(env, tab, compact, &format!("legacy Chrome AX: {error:#}")).await;
+            return Err(error);
+        }
+    };
     check!(
         ax_property(disabled_ax, "disabled") == Some(&json!(true)),
         "Chrome exposes the forced disabled FAB as disabled"
@@ -189,12 +247,12 @@ async fn variant(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
     let baseline_count = state(tab).await?["expressive_fab"]["baseline_actions"]
         .as_u64()
         .context("baseline action count")?;
-    let d = point(tab, disabled).await?;
     tab.mouse_move(d.x, d.y).await?;
     tab.mouse_down().await?;
     tab.mouse_up().await?;
+    let baseline_after = state(tab).await?["expressive_fab"]["baseline_actions"].clone();
     check!(
-        state(tab).await?["expressive_fab"]["baseline_actions"] == baseline_count,
+        baseline_after == baseline_count,
         "forced disabled FAB rejects pointer activation"
     );
     let legacy_proxy = format!(
@@ -214,12 +272,14 @@ async fn variant(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
     });
     tab.screenshot(&legacy_path).await?;
     let legacy_image = Raster::read(tab, legacy_path).await?;
-    let canvas = rgb(&css["pairs"]["canvas"]["background"])?;
-    if face == canvas {
+    let canvas_rgb = rgb(&css["pairs"]["canvas"]["background"])?;
+    let mut edge_sample = Value::Null;
+    if face == canvas_rgb {
         let edge = legacy_image.sample(
             legacy_bounds[0] + legacy_bounds[2] / 2.,
             legacy_bounds[1] + 1.,
         )?;
+        edge_sample = json!({"point":[legacy_bounds[0] + legacy_bounds[2] / 2., legacy_bounds[1] + 1.], "rgb":edge});
         check!(
             edge == ink || edge == canvas_ink,
             "legacy forced FAB paints a contrasting edge when ButtonFace equals Canvas"
@@ -233,18 +293,24 @@ async fn variant(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
         legacy_ring == canvas_ink,
         "legacy forced FAB paints CanvasText focus"
     );
+    let mut gray_sample = Value::Null;
     if !css["disabled_text"].is_null() {
         let gray = rgb(&css["disabled_text"]["rgba"])?;
         let disabled_pixels = legacy_image.colors([d.b[0], d.b[1], d.b[2], d.b[3]])?;
-        check!(
-            disabled_pixels.get(&gray).copied().unwrap_or(0) > 0,
-            "legacy disabled FAB paints GrayText"
-        );
+        let gray_count = disabled_pixels.get(&gray).copied().unwrap_or(0);
+        gray_sample = json!({"rgb":gray, "count":gray_count, "bounds":d.b});
+        check!(gray_count > 0, "legacy disabled FAB paints GrayText");
     }
     click(tab, "fab-demo-baseline").await?;
     until(tab, "!s.expressive_fab.baseline").await?;
     Ok(
-        json!({"screenshot":name,"bounds":after_bounds,"button_face":face,"button_text":ink,"ring":ring,"css":css,"normal_pixels":normal_pixels,"increased_pixels":increased_pixels,"disabled_ax":disabled_ax,"legacy_ring":legacy_ring}),
+        json!({"screenshot":name,"bounds":after_bounds,"canvas":canvas,"viewport":viewport,"device_scale":device_scale,
+            "scheme":scheme,"normal_media":normal_media,"increased_media":increased_media,"forced_media":forced_media,
+            "normal":normal,"increased":increased,"forced":forced,"increased_action_before":count,"increased_action_after":increased_action_after,
+            "forced_action_before":initial,"forced_action_after":forced_action_after,"baseline_action_before":baseline_count,"baseline_action_after":baseline_after,
+            "button_face":face,"button_text":ink,"ring":ring,"css":css,"normal_pixels":normal_pixels,"increased_pixels":increased_pixels,
+            "disabled_ax":disabled_ax,"legacy_bounds_before":legacy_before,"legacy_bounds":legacy_bounds,"disabled_bounds":d.b,
+            "legacy_ring":legacy_ring,"edge_sample":edge_sample,"gray_sample":gray_sample}),
     )
 }
 
