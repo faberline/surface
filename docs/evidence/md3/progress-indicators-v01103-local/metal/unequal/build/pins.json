@@ -1,0 +1,11 @@
+{
+  "source": "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual",
+  "commit": "44ac910557361b189e428c8962bd477521c0a9ca",
+  "tree": "70a409d0fcca068dd07558b21a75f32aa1799c8b",
+  "parent": "154a6a7ec7f2c6431c295b3e1e1819674053c47b",
+  "source_manifest_sha256": "94c63df6fb129473d7df9be66faa4a3e1f48426f536b01a71f358cb8a2c8f10a",
+  "source_files": 789,
+  "fixture_main_sha256": "f01b4a12176a529d7e6e7b46d91847238577ac9a708a19b091f44c412b68f833",
+  "cargo_toml_sha256": "6d46a56ea6d120b9c69aee066f553567bce896e463c133ab58cea2af90bfc9bf",
+  "cargo_lock_sha256": "3e9d1b6604971e1834ed1d371996303a4f5a95f798303537ddb2251ee6c4e1b9"
+}

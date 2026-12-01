@@ -1,0 +1,48 @@
+{
+  "source": "44ac910557361b189e428c8962bd477521c0a9ca",
+  "tree": "70a409d0fcca068dd07558b21a75f32aa1799c8b",
+  "parent": "154a6a7ec7f2c6431c295b3e1e1819674053c47b",
+  "source_manifest_sha256": "94c63df6fb129473d7df9be66faa4a3e1f48426f536b01a71f358cb8a2c8f10a",
+  "rust": {
+    "passed": 1720,
+    "ignored": 24
+  },
+  "browser": {
+    "material_steps": 437,
+    "checks": 36782,
+    "screenshots": 31,
+    "chrome": "Chrome/158.0.8127.37",
+    "window_samples": 2040
+  },
+  "native": {
+    "profiles": 6,
+    "specimens": 90,
+    "transport_parity": true,
+    "window_samples": 636,
+    "measured": 108,
+    "track_absent_as_expected": 9,
+    "long_arc_probe_required": 3
+  },
+  "direct_metal": {
+    "motion": {
+      "cases": 12,
+      "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "window_samples": 66
+    },
+    "long-ring": {
+      "cases": 2,
+      "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "window_samples": 58
+    },
+    "unequal": {
+      "cases": 4,
+      "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "window_samples": 59
+    },
+    "short": {
+      "cases": 4,
+      "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "window_samples": 123
+    }
+  }
+}

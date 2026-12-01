@@ -1,0 +1,941 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "frames": [
+    {
+      "active": [
+        0,
+        96,
+        80
+      ],
+      "clock_ms": 320.0,
+      "phase": "normal-320",
+      "png": "light-normal-320.png",
+      "reduced": false,
+      "specimens": [
+        {
+          "bounds": [
+            16.0,
+            16.0,
+            240.0,
+            4.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-flat",
+          "known": false,
+          "name": "Unknown linear flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            32.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-wavy",
+          "known": false,
+          "name": "Unknown linear wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            54.0,
+            40.0,
+            40.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-flat",
+          "known": false,
+          "name": "Unknown circular flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            106.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-wavy",
+          "known": false,
+          "name": "Unknown circular wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            166.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "known-linear-wavy",
+          "known": true,
+          "name": "Known linear wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            188.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "known-circular-wavy",
+          "known": true,
+          "name": "Known circular wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        }
+      ],
+      "theme": "light",
+      "track": [
+        178,
+        223,
+        219
+      ]
+    },
+    {
+      "active": [
+        0,
+        96,
+        80
+      ],
+      "clock_ms": 840.0,
+      "phase": "normal-840",
+      "png": "light-normal-840.png",
+      "reduced": false,
+      "specimens": [
+        {
+          "bounds": [
+            16.0,
+            16.0,
+            240.0,
+            4.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-flat",
+          "known": false,
+          "name": "Unknown linear flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            32.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-wavy",
+          "known": false,
+          "name": "Unknown linear wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            54.0,
+            40.0,
+            40.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-flat",
+          "known": false,
+          "name": "Unknown circular flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            106.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-wavy",
+          "known": false,
+          "name": "Unknown circular wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            166.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "known-linear-wavy",
+          "known": true,
+          "name": "Known linear wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            188.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "known-circular-wavy",
+          "known": true,
+          "name": "Known circular wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        }
+      ],
+      "theme": "light",
+      "track": [
+        178,
+        223,
+        219
+      ]
+    },
+    {
+      "active": [
+        0,
+        96,
+        80
+      ],
+      "clock_ms": 320.0,
+      "phase": "reduced-320",
+      "png": "light-reduced-320.png",
+      "reduced": true,
+      "specimens": [
+        {
+          "bounds": [
+            16.0,
+            16.0,
+            240.0,
+            4.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-flat",
+          "known": false,
+          "name": "Unknown linear flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            32.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-wavy",
+          "known": false,
+          "name": "Unknown linear wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            54.0,
+            40.0,
+            40.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-flat",
+          "known": false,
+          "name": "Unknown circular flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            106.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-wavy",
+          "known": false,
+          "name": "Unknown circular wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            166.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "known-linear-wavy",
+          "known": true,
+          "name": "Known linear wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            188.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "known-circular-wavy",
+          "known": true,
+          "name": "Known circular wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        }
+      ],
+      "theme": "light",
+      "track": [
+        178,
+        223,
+        219
+      ]
+    },
+    {
+      "active": [
+        0,
+        96,
+        80
+      ],
+      "clock_ms": 840.0,
+      "phase": "reduced-840",
+      "png": "light-reduced-840.png",
+      "reduced": true,
+      "specimens": [
+        {
+          "bounds": [
+            16.0,
+            16.0,
+            240.0,
+            4.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-flat",
+          "known": false,
+          "name": "Unknown linear flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            32.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-wavy",
+          "known": false,
+          "name": "Unknown linear wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            54.0,
+            40.0,
+            40.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-flat",
+          "known": false,
+          "name": "Unknown circular flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            106.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-wavy",
+          "known": false,
+          "name": "Unknown circular wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            166.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "known-linear-wavy",
+          "known": true,
+          "name": "Known linear wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            188.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "known-circular-wavy",
+          "known": true,
+          "name": "Known circular wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        }
+      ],
+      "theme": "light",
+      "track": [
+        178,
+        223,
+        219
+      ]
+    },
+    {
+      "active": [
+        128,
+        219,
+        195
+      ],
+      "clock_ms": 320.0,
+      "phase": "normal-320",
+      "png": "dark-normal-320.png",
+      "reduced": false,
+      "specimens": [
+        {
+          "bounds": [
+            16.0,
+            16.0,
+            240.0,
+            4.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-flat",
+          "known": false,
+          "name": "Unknown linear flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            32.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-wavy",
+          "known": false,
+          "name": "Unknown linear wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            54.0,
+            40.0,
+            40.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-flat",
+          "known": false,
+          "name": "Unknown circular flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            106.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-wavy",
+          "known": false,
+          "name": "Unknown circular wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            166.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "known-linear-wavy",
+          "known": true,
+          "name": "Known linear wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            188.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "known-circular-wavy",
+          "known": true,
+          "name": "Known circular wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        }
+      ],
+      "theme": "dark",
+      "track": [
+        76,
+        113,
+        108
+      ]
+    },
+    {
+      "active": [
+        128,
+        219,
+        195
+      ],
+      "clock_ms": 840.0,
+      "phase": "normal-840",
+      "png": "dark-normal-840.png",
+      "reduced": false,
+      "specimens": [
+        {
+          "bounds": [
+            16.0,
+            16.0,
+            240.0,
+            4.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-flat",
+          "known": false,
+          "name": "Unknown linear flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            32.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-wavy",
+          "known": false,
+          "name": "Unknown linear wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            54.0,
+            40.0,
+            40.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-flat",
+          "known": false,
+          "name": "Unknown circular flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            106.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-wavy",
+          "known": false,
+          "name": "Unknown circular wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            166.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "known-linear-wavy",
+          "known": true,
+          "name": "Known linear wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            188.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "known-circular-wavy",
+          "known": true,
+          "name": "Known circular wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        }
+      ],
+      "theme": "dark",
+      "track": [
+        76,
+        113,
+        108
+      ]
+    },
+    {
+      "active": [
+        128,
+        219,
+        195
+      ],
+      "clock_ms": 320.0,
+      "phase": "reduced-320",
+      "png": "dark-reduced-320.png",
+      "reduced": true,
+      "specimens": [
+        {
+          "bounds": [
+            16.0,
+            16.0,
+            240.0,
+            4.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-flat",
+          "known": false,
+          "name": "Unknown linear flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            32.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-wavy",
+          "known": false,
+          "name": "Unknown linear wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            54.0,
+            40.0,
+            40.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-flat",
+          "known": false,
+          "name": "Unknown circular flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            106.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-wavy",
+          "known": false,
+          "name": "Unknown circular wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            166.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "known-linear-wavy",
+          "known": true,
+          "name": "Known linear wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            188.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "known-circular-wavy",
+          "known": true,
+          "name": "Known circular wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        }
+      ],
+      "theme": "dark",
+      "track": [
+        76,
+        113,
+        108
+      ]
+    },
+    {
+      "active": [
+        128,
+        219,
+        195
+      ],
+      "clock_ms": 840.0,
+      "phase": "reduced-840",
+      "png": "dark-reduced-840.png",
+      "reduced": true,
+      "specimens": [
+        {
+          "bounds": [
+            16.0,
+            16.0,
+            240.0,
+            4.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-flat",
+          "known": false,
+          "name": "Unknown linear flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            32.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "unknown-linear-wavy",
+          "known": false,
+          "name": "Unknown linear wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            54.0,
+            40.0,
+            40.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-flat",
+          "known": false,
+          "name": "Unknown circular flat",
+          "range": null,
+          "role": "Progress",
+          "wavy": false
+        },
+        {
+          "bounds": [
+            16.0,
+            106.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "unknown-circular-wavy",
+          "known": false,
+          "name": "Unknown circular wavy",
+          "range": null,
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            166.0,
+            240.0,
+            10.0
+          ],
+          "circular": false,
+          "id": "known-linear-wavy",
+          "known": true,
+          "name": "Known linear wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        },
+        {
+          "bounds": [
+            16.0,
+            188.0,
+            48.0,
+            48.0
+          ],
+          "circular": true,
+          "id": "known-circular-wavy",
+          "known": true,
+          "name": "Known circular wavy",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress",
+          "wavy": true
+        }
+      ],
+      "theme": "dark",
+      "track": [
+        76,
+        113,
+        108
+      ]
+    }
+  ]
+}

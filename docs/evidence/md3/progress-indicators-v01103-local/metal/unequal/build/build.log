@@ -1,0 +1,202 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling syn v3.0.9
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.5
+   Compiling cfg_aliases v0.2.2
+   Compiling slotmap v1.1.1
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling thiserror v2.0.21
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling crossbeam-utils v0.8.23
+   Compiling rustversion v1.0.23
+   Compiling arrayvec v0.7.8
+   Compiling smallvec v1.16.4
+   Compiling bytemuck v1.25.2
+   Compiling equivalent v1.0.3
+   Compiling libm v0.2.16
+   Compiling crossbeam-epoch v0.9.21
+   Compiling hashbrown v0.17.1
+   Compiling indexmap v2.14.2
+   Compiling syn v2.0.119
+   Compiling heck v0.5.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling rustc-hash v1.1.0
+   Compiling parking_lot_core v0.9.12
+   Compiling core-foundation-sys v0.8.7
+   Compiling bitflags v1.3.2
+   Compiling paste v1.0.15
+   Compiling once_cell v1.21.4
+   Compiling core-foundation v0.9.4
+   Compiling strum_macros v0.26.4
+   Compiling font-types v0.7.3
+   Compiling foreign-types-macros v0.2.4
+   Compiling naga v24.0.0
+   Compiling malloc_buf v0.0.6
+   Compiling unicode-width v0.1.14
+   Compiling autocfg v1.5.1
+   Compiling rayon-core v1.13.0
+   Compiling scopeguard v1.2.0
+   Compiling bit-vec v0.8.0
+   Compiling termcolor v1.4.1
+   Compiling foreign-types-shared v0.3.1
+   Compiling foreign-types v0.5.0
+   Compiling codespan-reporting v0.11.1
+   Compiling bit-set v0.8.0
+   Compiling num-traits v0.2.19
+   Compiling lock_api v0.4.14
+   Compiling strum v0.26.3
+   Compiling objc v0.2.7
+   Compiling read-fonts v0.22.7
+   Compiling core-graphics-types v0.1.3
+   Compiling wgpu-hal v24.0.4
+   Compiling unicode-segmentation v1.13.3
+   Compiling hexf-parse v0.2.1
+   Compiling unicode-xid v0.2.6
+   Compiling block v0.1.6
+   Compiling metal v0.31.0
+   Compiling skrifa v0.22.3
+   Compiling parking_lot v0.12.5
+   Compiling wgpu-types v24.0.0
+   Compiling wgpu-core v24.0.5
+   Compiling libloading v0.8.9
+   Compiling memmap2 v0.9.12
+   Compiling raw-window-handle v0.6.2
+   Compiling unicode-script v0.5.9
+   Compiling profiling v1.0.18
+   Compiling unicode-ccc v0.2.0
+   Compiling ttf-parser v0.20.0
+   Compiling zeno v0.2.3
+   Compiling either v1.19.0
+   Compiling unicode-properties v0.1.5
+   Compiling unicode-bidi-mirroring v0.2.0
+   Compiling litrs v1.0.1
+   Compiling yazi v0.1.6
+   Compiling tinyvec v1.13.3
+   Compiling ttf-parser v0.21.1
+   Compiling serde v1.0.229
+   Compiling fontdb v0.16.2
+   Compiling document-features v0.2.12
+   Compiling swash v0.1.19
+   Compiling rustybuzz v0.14.1
+   Compiling rayon v1.12.0
+   Compiling serde_derive v1.0.229
+   Compiling wgpu v24.0.5
+   Compiling zmij v1.0.23
+   Compiling unicode-bidi v0.3.18
+   Compiling unicode-linebreak v0.1.5
+   Compiling simd-adler32 v0.3.10
+   Compiling zerocopy v0.8.63
+   Compiling sys-locale v0.3.2
+   Compiling self_cell v1.3.0
+   Compiling grid v0.15.0
+   Compiling rangemap v1.8.0
+   Compiling taffy v0.7.7
+   Compiling euclid v0.22.14
+   Compiling ahash v0.8.12
+   Compiling serde_json v1.0.154
+   Compiling crc32fast v1.5.4
+   Compiling svg_fmt v0.4.5
+   Compiling adler2 v2.0.1
+   Compiling static_assertions v1.1.0
+   Compiling etagere v0.2.15
+   Compiling surface v0.1.103 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/crates/surface)
+   Compiling cosmic-text v0.12.1
+   Compiling memchr v2.8.3
+   Compiling rustc-hash v2.1.3
+   Compiling lru v0.12.5
+   Compiling itoa v1.0.18
+   Compiling glyphon v0.8.0
+   Compiling miniz_oxide v0.9.1
+   Compiling cosmic-text v0.12.1 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/third-party/cosmic-text)
+   Compiling flate2 v1.1.10
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/third-party/cosmic-text/src/attrs.rs:92:22
+   |
+92 |     pub fn as_family(&self) -> Family {
+   |                      ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                      |
+   |                      the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+92 |     pub fn as_family(&self) -> Family<'_> {
+   |                                      ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/third-party/cosmic-text/src/attrs.rs:291:21
+    |
+291 |     pub fn as_attrs(&self) -> Attrs {
+    |                     ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+291 |     pub fn as_attrs(&self) -> Attrs<'_> {
+    |                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/third-party/cosmic-text/src/attrs.rs:324:21
+    |
+324 |     pub fn defaults(&self) -> Attrs {
+    |                     ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+324 |     pub fn defaults(&self) -> Attrs<'_> {
+    |                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/third-party/cosmic-text/src/attrs.rs:351:21
+    |
+351 |     pub fn get_span(&self, index: usize) -> Attrs {
+    |                     ^^^^^                   ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+351 |     pub fn get_span(&self, index: usize) -> Attrs<'_> {
+    |                                                  ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/third-party/cosmic-text/src/buffer.rs:825:24
+    |
+825 |     pub fn layout_runs(&self) -> LayoutRunIter {
+    |                        ^^^^^     ^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+825 |     pub fn layout_runs(&self) -> LayoutRunIter<'_> {
+    |                                               ++++
+
+   Compiling surface-app v0.1.103 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/crates/surface-app)
+warning: `cosmic-text` (lib) generated 5 warnings (run `cargo fix --lib -p cosmic-text` to apply 5 suggestions)
+   Compiling glyphon v0.8.0 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/third-party/glyphon)
+   Compiling material-colors v0.4.2
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling surface-material v0.1.103 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/crates/surface-material)
+   Compiling png v0.17.16
+   Compiling surface-wgpu v0.1.103 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-v01103-actual/crates/surface-wgpu)
+   Compiling pollster v0.4.0
+   Compiling progress-native-flat-track v0.1.0 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/progress-audit/direct-unequal/prepared-actual)
+    Finished `dev` profile [unoptimized] target(s) in 39.48s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

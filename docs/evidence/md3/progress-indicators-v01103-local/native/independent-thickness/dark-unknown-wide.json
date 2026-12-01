@@ -1,0 +1,423 @@
+{
+  "profile": "dark-unknown-wide",
+  "mode": "unknown",
+  "results": {
+    "progress-linear-flat": {
+      "active": {
+        "width_px": 4.0,
+        "edges_px": [
+          -2.0,
+          2.0
+        ],
+        "center": [
+          83.0,
+          214.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "active",
+        "geometry": "linear",
+        "shape": "flat",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      },
+      "track": {
+        "width_px": 4.0,
+        "edges_px": [
+          -2.0,
+          2.0
+        ],
+        "center": [
+          220.0,
+          214.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "track",
+        "geometry": "linear",
+        "shape": "flat",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      }
+    },
+    "progress-linear-wavy": {
+      "active": {
+        "width_px": 3.831,
+        "edges_px": [
+          -1.831,
+          2.0
+        ],
+        "center": [
+          83.0,
+          258.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "active",
+        "geometry": "linear",
+        "shape": "wavy",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      },
+      "track": {
+        "width_px": 4.0,
+        "edges_px": [
+          -2.0,
+          2.0
+        ],
+        "center": [
+          220.0,
+          261.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "track",
+        "geometry": "linear",
+        "shape": "wavy",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      }
+    },
+    "progress-circular-flat": {
+      "active": {
+        "width_px": 3.916,
+        "edges_px": [
+          -2.007,
+          1.909
+        ],
+        "center": [
+          496.62983158520314,
+          242.8883017825716
+        ],
+        "normal": [
+          0.9238795325112866,
+          0.3826834323650898
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "active",
+        "geometry": "circular",
+        "shape": "flat",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      },
+      "track": {
+        "status": "not applicable: default unknown flat circular has no track"
+      }
+    },
+    "progress-circular-wavy": {
+      "active": {
+        "width_px": 4.057,
+        "edges_px": [
+          -1.993,
+          2.064
+        ],
+        "center": [
+          553.4814570382811,
+          243.2410565952986
+        ],
+        "normal": [
+          0.9940321399921311,
+          0.10908760086583734
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "active",
+        "geometry": "circular",
+        "shape": "wavy",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      },
+      "track": {
+        "width_px": 4.218,
+        "edges_px": [
+          -2.106,
+          2.112
+        ],
+        "center": [
+          515.6,
+          236.0
+        ],
+        "normal": [
+          -1.0,
+          1.2246467991473532e-16
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "track",
+        "geometry": "circular",
+        "shape": "wavy",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      }
+    },
+    "progress-thickness-linear-default": {
+      "active": {
+        "width_px": 4.0,
+        "edges_px": [
+          -2.0,
+          2.0
+        ],
+        "center": [
+          83.0,
+          638.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "active",
+        "geometry": "linear",
+        "shape": "flat",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      },
+      "track": {
+        "width_px": 4.0,
+        "edges_px": [
+          -2.0,
+          2.0
+        ],
+        "center": [
+          220.0,
+          638.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "track",
+        "geometry": "linear",
+        "shape": "flat",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      }
+    },
+    "progress-thickness-linear-eight": {
+      "active": {
+        "width_px": 8.0,
+        "edges_px": [
+          -4.0,
+          4.0
+        ],
+        "center": [
+          83.0,
+          684.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 8,
+        "role": "active",
+        "geometry": "linear",
+        "shape": "flat",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      },
+      "track": {
+        "width_px": 8.0,
+        "edges_px": [
+          -4.0,
+          4.0
+        ],
+        "center": [
+          220.0,
+          684.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 8,
+        "role": "track",
+        "geometry": "linear",
+        "shape": "flat",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      }
+    },
+    "progress-thickness-linear-wave": {
+      "active": {
+        "width_px": 8.133,
+        "edges_px": [
+          -3.831,
+          4.302
+        ],
+        "center": [
+          83.0,
+          732.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 8,
+        "role": "active",
+        "geometry": "linear",
+        "shape": "wavy",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      },
+      "track": {
+        "width_px": 8.0,
+        "edges_px": [
+          -4.0,
+          4.0
+        ],
+        "center": [
+          220.0,
+          735.0
+        ],
+        "normal": [
+          0.0,
+          1.0
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 8,
+        "role": "track",
+        "geometry": "linear",
+        "shape": "wavy",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      }
+    },
+    "progress-thickness-circular-default": {
+      "active": {
+        "width_px": 3.916,
+        "edges_px": [
+          -2.007,
+          1.909
+        ],
+        "center": [
+          64.62983158520316,
+          808.8883017825716
+        ],
+        "normal": [
+          0.9238795325112866,
+          0.3826834323650898
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 4,
+        "role": "active",
+        "geometry": "circular",
+        "shape": "flat",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      },
+      "track": {
+        "status": "not applicable: default unknown flat circular has no track"
+      }
+    },
+    "progress-thickness-circular-eight": {
+      "active": {
+        "status": "ambiguous",
+        "reason": "8dp unknown arc is too short to exclude endcaps"
+      },
+      "track": {
+        "status": "not applicable: default unknown flat circular has no track"
+      }
+    },
+    "progress-thickness-circular-wave": {
+      "active": {
+        "width_px": 8.047,
+        "edges_px": [
+          -3.953,
+          4.093
+        ],
+        "center": [
+          67.52117614618962,
+          972.4290816637335
+        ],
+        "normal": [
+          0.9238795325112867,
+          0.3826834323650899
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 8,
+        "role": "active",
+        "geometry": "circular",
+        "shape": "wavy",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      },
+      "track": {
+        "width_px": 8.218,
+        "edges_px": [
+          -4.106,
+          4.112
+        ],
+        "center": [
+          33.6,
+          966.0
+        ],
+        "normal": [
+          -1.0,
+          1.2246467991473532e-16
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0,
+        "expected_dp": 8,
+        "role": "track",
+        "geometry": "circular",
+        "shape": "wavy",
+        "mode": "unknown",
+        "within_1_5px": true,
+        "status": "measured"
+      }
+    }
+  }
+}

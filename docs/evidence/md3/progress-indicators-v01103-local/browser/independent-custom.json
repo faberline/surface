@@ -1,0 +1,121 @@
+{
+  "scope": "Offline original PNG and recorded receipt; role and compact profile assertions depend on the Browser run.",
+  "browser": "Chrome/158.0.8127.37",
+  "report_sha256": "e29756af93214ca2d655792abb6d072565526eec21134d447a4225eb6371be38",
+  "known": {
+    "png_sha256": "727f917596f76c87e55198ee762fc4a3211e2f33254bf0e4cc9fc03bd67ba129",
+    "png_size": [
+      1920,
+      1688
+    ],
+    "bounds_px": [
+      56,
+      828,
+      536,
+      848
+    ],
+    "layout_bounds": [
+      28.0,
+      370.0,
+      240.0,
+      10.0
+    ],
+    "clip": [
+      0.0,
+      0.0,
+      960.0,
+      800.0
+    ],
+    "colors": {
+      "active": {
+        "pixels": 926,
+        "sample": {
+          "pixel": [
+            114,
+            828
+          ],
+          "rgb": [
+            0,
+            96,
+            80
+          ]
+        }
+      },
+      "track": {
+        "pixels": 2744,
+        "sample": {
+          "pixel": [
+            187,
+            834
+          ],
+          "rgb": [
+            181,
+            224,
+            220
+          ]
+        }
+      }
+    },
+    "known_wave_vertical_spread_px": 12.0
+  },
+  "unknown": {
+    "png_sha256": "b878bb7f39948ac64fa39d810f8e0990c9ac3cda5c2cdb51b1a545749922ebd9",
+    "png_size": [
+      640,
+      1448
+    ],
+    "bounds_px": [
+      56,
+      758,
+      536,
+      778
+    ],
+    "layout_bounds": [
+      28.0,
+      335.0,
+      240.0,
+      10.0
+    ],
+    "clip": [
+      0.0,
+      0.0,
+      320.0,
+      680.0
+    ],
+    "colors": {
+      "active": {
+        "pixels": 1649,
+        "sample": {
+          "pixel": [
+            262,
+            759
+          ],
+          "rgb": [
+            0,
+            96,
+            80
+          ]
+        }
+      },
+      "track": {
+        "pixels": 2112,
+        "sample": {
+          "pixel": [
+            60,
+            764
+          ],
+          "rgb": [
+            178,
+            223,
+            219
+          ]
+        }
+      }
+    },
+    "known_wave_vertical_spread_px": null
+  },
+  "limits": [
+    "Receipt records observed roles and state but not the original Chrome accessibility tree or speech.",
+    "Unknown-state wave contour is not separately measured."
+  ]
+}

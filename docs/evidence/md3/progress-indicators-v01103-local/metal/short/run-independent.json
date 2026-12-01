@@ -1,0 +1,116 @@
+{
+  "status": "PASS",
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "window_samples": 123,
+  "cases": {
+    "320-known": {
+      "scroll_before": 0.0,
+      "scroll_after": 240.0,
+      "wheel_events": 4,
+      "target_before": [
+        105.0,
+        630.0,
+        48.0,
+        48.0
+      ],
+      "target_after": [
+        105.0,
+        390.0,
+        48.0,
+        48.0
+      ],
+      "linear_width": 240.0,
+      "files": {
+        "before_png": {
+          "sha256": "71e472804cd7844ce6cc1090b639c51586a43c3f6b5b46b242aab6e044457f9f"
+        },
+        "after_png": {
+          "sha256": "0a95d764d2127497054180a4da1d5ccecc1e92649d20f7dba80b85929eb1834e",
+          "active_pixels": 123
+        }
+      }
+    },
+    "320-unknown": {
+      "scroll_before": 0.0,
+      "scroll_after": 240.0,
+      "wheel_events": 4,
+      "target_before": [
+        105.0,
+        630.0,
+        48.0,
+        48.0
+      ],
+      "target_after": [
+        105.0,
+        390.0,
+        48.0,
+        48.0
+      ],
+      "linear_width": 240.0,
+      "files": {
+        "before_png": {
+          "sha256": "589c6c03add2ce06a332ee38a86369bfa5b923b950f13b74046ae0471f3cac1f"
+        },
+        "after_png": {
+          "sha256": "a9080a16cadf9799faa860e8930c14ef14c83f097871852db8323f7228dfa5b9",
+          "active_pixels": 54
+        }
+      }
+    },
+    "260-known": {
+      "scroll_before": 0.0,
+      "scroll_after": 540.0,
+      "wheel_events": 9,
+      "target_before": [
+        105.0,
+        954.0,
+        48.0,
+        48.0
+      ],
+      "target_after": [
+        105.0,
+        414.0,
+        48.0,
+        48.0
+      ],
+      "linear_width": 204.0,
+      "files": {
+        "before_png": {
+          "sha256": "e25949bc48ed267aac8106ef47f8b3ceb6cd229b7c47f3baf5469ffc4f2b8ea0"
+        },
+        "after_png": {
+          "sha256": "8a87366ee831cc114a2e9d7b4ee50a42c6d5e4a16e6ecea35e259b7d976d6fbb",
+          "active_pixels": 123
+        }
+      }
+    },
+    "260-unknown": {
+      "scroll_before": 0.0,
+      "scroll_after": 540.0,
+      "wheel_events": 9,
+      "target_before": [
+        105.0,
+        954.0,
+        48.0,
+        48.0
+      ],
+      "target_after": [
+        105.0,
+        414.0,
+        48.0,
+        48.0
+      ],
+      "linear_width": 204.0,
+      "files": {
+        "before_png": {
+          "sha256": "0f63a71f8a715965826ff326ada98154982d359fbd00757982994e2bdc808a65"
+        },
+        "after_png": {
+          "sha256": "db4810d6472a99f6e1f64537abebd30bef2bd799b0fabf1baa850f6575444bba",
+          "active_pixels": 54
+        }
+      }
+    }
+  },
+  "scope": "direct Runtime<Gallery> offscreen Metal, dispatched logical wheel input; no OS wheel/device or stock transport claim"
+}

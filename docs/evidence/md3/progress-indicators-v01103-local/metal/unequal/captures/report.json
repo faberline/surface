@@ -1,0 +1,197 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "cases": [
+    {
+      "active_dp": 8.0,
+      "active_rgb": [
+        0,
+        148,
+        113
+      ],
+      "png": "light-8-4.png",
+      "scheme": "light",
+      "specimens": {
+        "circular": {
+          "bounds": [
+            16.0,
+            40.0,
+            40.0,
+            40.0
+          ],
+          "name": "Transfer",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress"
+        },
+        "linear": {
+          "bounds": [
+            16.0,
+            16.0,
+            120.0,
+            8.0
+          ],
+          "name": "Transfer",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress"
+        }
+      },
+      "track_dp": 4.0,
+      "track_rgb": [
+        224,
+        161,
+        27
+      ]
+    },
+    {
+      "active_dp": 4.0,
+      "active_rgb": [
+        0,
+        148,
+        113
+      ],
+      "png": "light-4-8.png",
+      "scheme": "light",
+      "specimens": {
+        "circular": {
+          "bounds": [
+            16.0,
+            40.0,
+            40.0,
+            40.0
+          ],
+          "name": "Transfer",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress"
+        },
+        "linear": {
+          "bounds": [
+            16.0,
+            16.0,
+            120.0,
+            8.0
+          ],
+          "name": "Transfer",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress"
+        }
+      },
+      "track_dp": 8.0,
+      "track_rgb": [
+        224,
+        161,
+        27
+      ]
+    },
+    {
+      "active_dp": 8.0,
+      "active_rgb": [
+        0,
+        148,
+        113
+      ],
+      "png": "dark-8-4.png",
+      "scheme": "dark",
+      "specimens": {
+        "circular": {
+          "bounds": [
+            16.0,
+            40.0,
+            40.0,
+            40.0
+          ],
+          "name": "Transfer",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress"
+        },
+        "linear": {
+          "bounds": [
+            16.0,
+            16.0,
+            120.0,
+            8.0
+          ],
+          "name": "Transfer",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress"
+        }
+      },
+      "track_dp": 4.0,
+      "track_rgb": [
+        224,
+        161,
+        27
+      ]
+    },
+    {
+      "active_dp": 4.0,
+      "active_rgb": [
+        0,
+        148,
+        113
+      ],
+      "png": "dark-4-8.png",
+      "scheme": "dark",
+      "specimens": {
+        "circular": {
+          "bounds": [
+            16.0,
+            40.0,
+            40.0,
+            40.0
+          ],
+          "name": "Transfer",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress"
+        },
+        "linear": {
+          "bounds": [
+            16.0,
+            16.0,
+            120.0,
+            8.0
+          ],
+          "name": "Transfer",
+          "range": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "role": "Progress"
+        }
+      },
+      "track_dp": 8.0,
+      "track_rgb": [
+        224,
+        161,
+        27
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "window_samples": 58,
+  "angle_deg": 311.58,
+  "arc_sweep_deg": 119.16000000000001,
+  "center_to_endcap_deg": 59.580000000000005,
+  "estimated_cap_half_angle_deg": 14.477512185929925,
+  "results": {
+    "light": {
+      "measurement": {
+        "width_px": 7.793,
+        "edges_px": [
+          -3.958,
+          3.835
+        ],
+        "center": [
+          46.61864226291934,
+          24.03152321754588
+        ],
+        "normal": [
+          0.6636651414324585,
+          -0.7480297989033825
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0
+      },
+      "background_rgb": [
+        253,
+        247,
+        255
+      ],
+      "active_rgb": [
+        0,
+        96,
+        80
+      ],
+      "png_sha256": "b9ecfebf74344f54bc2e3a12f2ca0cbff4da3fa92c84b9929a0713f7d31e267a"
+    },
+    "dark": {
+      "measurement": {
+        "width_px": 7.795,
+        "edges_px": [
+          -3.959,
+          3.836
+        ],
+        "center": [
+          46.61864226291934,
+          24.03152321754588
+        ],
+        "normal": [
+          0.6636651414324585,
+          -0.7480297989033825
+        ],
+        "threshold": 0.5,
+        "center_coverage": 1.0
+      },
+      "background_rgb": [
+        20,
+        18,
+        24
+      ],
+      "active_rgb": [
+        128,
+        219,
+        195
+      ],
+      "png_sha256": "04d79f02b75414f8ecf2eba9d1ac785e91a6d75644837d21e8534abc76fd0119"
+    }
+  },
+  "scope": "direct Runtime 900ms unknown flat circular, no explicit track; offscreen Metal; one cross section per theme"
+}

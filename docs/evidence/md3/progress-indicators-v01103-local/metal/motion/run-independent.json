@@ -1,0 +1,210 @@
+{
+  "status": "PASS",
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "window_samples": 66,
+  "original_png_sha256": {
+    "light-normal-320": "a8d7ef22fb2cb3ed1b61680bb033fda63095d0d25bb2262177a3924ab426aebd",
+    "light-normal-840": "8ccc041eb84a1ab0840bdeb68989af838a400b99d54d1d3bdb5922e00b0174c8",
+    "light-reduced-320": "af84fc134bdce34e0c10a214589dcda201d88dcda4de2d008e01959f0dbddb49",
+    "light-reduced-840": "af84fc134bdce34e0c10a214589dcda201d88dcda4de2d008e01959f0dbddb49",
+    "dark-normal-320": "53a07c4a9470a441eb1d06427a5f8859ea145613c5f0debfdcbe531ee9a9ba23",
+    "dark-normal-840": "7498287afd360191e66cc287e25c833b506d1987a5e74b203c575cdeedb1b486",
+    "dark-reduced-320": "721db89a4e7276efb83e791a056a91abeaba51a512ecdb3ce0141b6b51be2791",
+    "dark-reduced-840": "721db89a4e7276efb83e791a056a91abeaba51a512ecdb3ce0141b6b51be2791"
+  },
+  "results": {
+    "light-unknown-linear-flat": {
+      "normal_changed_pixels": 430,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        38,
+        316,
+        372,
+        372
+      ],
+      "bounds": [
+        16.0,
+        16.0,
+        240.0,
+        4.0
+      ]
+    },
+    "light-unknown-linear-wavy": {
+      "normal_changed_pixels": 690,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        43,
+        327,
+        369,
+        369
+      ],
+      "bounds": [
+        16.0,
+        32.0,
+        240.0,
+        10.0
+      ]
+    },
+    "light-unknown-circular-flat": {
+      "normal_changed_pixels": 347,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        77,
+        126,
+        50,
+        50
+      ],
+      "bounds": [
+        16.0,
+        54.0,
+        40.0,
+        40.0
+      ]
+    },
+    "light-unknown-circular-wavy": {
+      "normal_changed_pixels": 487,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        90,
+        152,
+        54,
+        54
+      ],
+      "bounds": [
+        16.0,
+        106.0,
+        48.0,
+        48.0
+      ]
+    },
+    "light-known-linear-wavy": {
+      "normal_changed_pixels": 459,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        218,
+        214,
+        216,
+        216
+      ],
+      "bounds": [
+        16.0,
+        166.0,
+        240.0,
+        10.0
+      ]
+    },
+    "light-known-circular-wavy": {
+      "normal_changed_pixels": 200,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        124,
+        122,
+        123,
+        123
+      ],
+      "bounds": [
+        16.0,
+        188.0,
+        48.0,
+        48.0
+      ]
+    },
+    "dark-unknown-linear-flat": {
+      "normal_changed_pixels": 430,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        38,
+        316,
+        372,
+        372
+      ],
+      "bounds": [
+        16.0,
+        16.0,
+        240.0,
+        4.0
+      ]
+    },
+    "dark-unknown-linear-wavy": {
+      "normal_changed_pixels": 690,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        43,
+        327,
+        369,
+        369
+      ],
+      "bounds": [
+        16.0,
+        32.0,
+        240.0,
+        10.0
+      ]
+    },
+    "dark-unknown-circular-flat": {
+      "normal_changed_pixels": 347,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        77,
+        126,
+        50,
+        50
+      ],
+      "bounds": [
+        16.0,
+        54.0,
+        40.0,
+        40.0
+      ]
+    },
+    "dark-unknown-circular-wavy": {
+      "normal_changed_pixels": 487,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        90,
+        152,
+        54,
+        54
+      ],
+      "bounds": [
+        16.0,
+        106.0,
+        48.0,
+        48.0
+      ]
+    },
+    "dark-known-linear-wavy": {
+      "normal_changed_pixels": 459,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        218,
+        214,
+        216,
+        216
+      ],
+      "bounds": [
+        16.0,
+        166.0,
+        240.0,
+        10.0
+      ]
+    },
+    "dark-known-circular-wavy": {
+      "normal_changed_pixels": 200,
+      "reduced_changed_pixels": 0,
+      "active_pixels": [
+        124,
+        122,
+        123,
+        123
+      ],
+      "bounds": [
+        16.0,
+        188.0,
+        48.0,
+        48.0
+      ]
+    }
+  },
+  "scope": "direct Runtime offscreen Metal; explicit track colors; no stock Gallery or live OS screen reader claim"
+}
