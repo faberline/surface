@@ -1680,6 +1680,29 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
 /// Recheck both fixed divider paints on a fresh Gallery page.
 pub(super) const DIVIDER_STEPS: [&str; 1] = ["M421"];
 
+async fn resize_for_paint(tab: &Tab, width: u32, height: u32) -> Result<()> {
+    if let Err(error) = resize(tab, width, height).await {
+        let observed = tab
+            .eval(
+                "(() => {
+                    const canvas = document.querySelector('canvas');
+                    return {
+                        browser: [innerWidth, innerHeight, devicePixelRatio],
+                        canvas: [canvas.clientWidth, canvas.clientHeight],
+                        backing: [canvas.width, canvas.height],
+                        gallery: JSON.parse(window.gallery.export_dom()).layout?.viewport,
+                    };
+                })()",
+            )
+            .await
+            .unwrap_or_else(|error| json!({ "observation_error": error.to_string() }));
+        return Err(error).with_context(|| {
+            format!("waiting for the {width} by {height} Tabs canvas; observed {observed}")
+        });
+    }
+    Ok(())
+}
+
 pub(super) async fn run_divider(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     step(
         DIVIDER_STEPS[0],
@@ -1690,7 +1713,7 @@ pub(super) async fn run_divider(env: &Env, chrome: &Chrome, url: &str) -> Result
     crate::smoke::ready(&tab, "gallery").await?;
     activate(&tab, SHOW).await?;
     until(&tab, "s.tabs_demo.visible && !s.tabs_demo.scrollable").await?;
-    resize(&tab, 960, 800).await?;
+    resize_for_paint(&tab, 960, 800).await?;
     focus_projected(&tab, AUTOMATIC).await?;
     tab.press("Tab").await?;
     focused(&tab, OVERVIEW).await?;
@@ -1735,9 +1758,9 @@ async fn increased_contrast_tabs(
             "s.dark && s.tabs_demo.rtl && s.tabs_demo.text_scale === 2 && s.tabs_demo.scrollable",
         )
         .await?;
-        resize(&tab, 320, 960).await?;
+        resize_for_paint(&tab, 320, 960).await?;
     } else {
-        resize(&tab, 960, 800).await?;
+        resize_for_paint(&tab, 960, 800).await?;
     }
     reduced_motion(&tab, true).await?;
 
