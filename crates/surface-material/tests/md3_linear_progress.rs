@@ -4,7 +4,8 @@ use surface::{
 use surface_app::{Application, Runtime, View};
 use surface_material::{
     shape::LayoutDirection::{self, LeftToRight, RightToLeft},
-    ProgressIndicatorOptions, ProgressShape, ProgressState, Theme,
+    ProgressIndicatorColors, ProgressIndicatorOptions, ProgressIndicatorThickness, ProgressShape,
+    ProgressState, Theme,
 };
 
 const ID: &str = "upload";
@@ -16,11 +17,15 @@ struct Sample {
     side: LayoutDirection,
     dark: bool,
     options: ProgressIndicatorOptions<'static>,
+    colors: Option<ProgressIndicatorColors>,
+    thickness: Option<ProgressIndicatorThickness>,
 }
 
 impl Default for Sample {
     fn default() -> Self {
         Self {
+            colors: None,
+            thickness: None,
             width: 240.,
             side: LeftToRight,
             dark: false,
@@ -47,7 +52,26 @@ impl Application for Sample {
         } else {
             Theme::light()
         };
-        theme.page([theme.linear_progress_indicator(self.options, self.width, self.side)])
+        let indicator = if let Some(thickness) = self.thickness {
+            theme.linear_progress_indicator_with_style(
+                self.options,
+                self.width,
+                self.side,
+                self.colors.unwrap_or_default(),
+                thickness,
+            )
+        } else {
+            match self.colors {
+                Some(colors) => theme.linear_progress_indicator_with_colors(
+                    self.options,
+                    self.width,
+                    self.side,
+                    colors,
+                ),
+                None => theme.linear_progress_indicator(self.options, self.width, self.side),
+            }
+        };
+        theme.page([indicator])
     }
 }
 
@@ -250,4 +274,199 @@ fn tiny_and_out_of_range_widths_keep_valid_geometry() {
         let bounds = bounds(&runtime);
         assert_eq!((bounds.width, bounds.height), (expected, 10.));
     }
+}
+
+#[test]
+fn linear_colors_are_independent_and_preserve_geometry_and_semantics() {
+    let custom_active = Color::rgb(0, 96, 80);
+    let custom_track = Color::rgb(178, 223, 219);
+    for dark in [false, true] {
+        let theme = if dark { Theme::dark() } else { Theme::light() };
+        for side in [LeftToRight, RightToLeft] {
+            for shape in [ProgressShape::Flat, ProgressShape::Wavy] {
+                for state in [
+                    ProgressState::Determinate(0.5),
+                    ProgressState::Indeterminate,
+                ] {
+                    let mut sample = Sample {
+                        dark,
+                        side,
+                        ..Sample::default()
+                    };
+                    sample.options.shape = shape;
+                    sample.options.state = state;
+                    sample.options.elapsed_ms = 975.;
+                    let (baseline_runtime, baseline) = render(sample);
+                    sample.colors = Some(ProgressIndicatorColors::default());
+                    assert_eq!(baseline, render(sample).1);
+                    for colors in [
+                        ProgressIndicatorColors {
+                            active: Some(custom_active),
+                            track: None,
+                        },
+                        ProgressIndicatorColors {
+                            active: None,
+                            track: Some(custom_track),
+                        },
+                        ProgressIndicatorColors {
+                            active: Some(custom_active),
+                            track: Some(custom_track),
+                        },
+                    ] {
+                        sample.colors = Some(colors);
+                        let (runtime, paint) = render(sample);
+                        assert_eq!(bounds(&runtime), bounds(&baseline_runtime));
+                        let node = runtime.dom().get(indicator(&runtime)).unwrap();
+                        let original = baseline_runtime
+                            .dom()
+                            .get(indicator(&baseline_runtime))
+                            .unwrap();
+                        assert_eq!(node.role(), original.role());
+                        assert_eq!(node.name(), original.name());
+                        assert_eq!(node.range_value(), original.range_value());
+                        let active = colors.active.unwrap_or(theme.primary);
+                        let track = colors.track.unwrap_or(theme.colors.secondary_container);
+                        assert!(!pills(&paint, bounds(&runtime), track).is_empty());
+                        if shape == ProgressShape::Wavy {
+                            assert!(paint.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color() == active)));
+                        } else {
+                            assert!(!pills(&paint, bounds(&runtime), active).is_empty());
+                        }
+                        if matches!(state, ProgressState::Determinate(_)) {
+                            let expected_stop = if side == LeftToRight { 236. } else { 0. };
+                            assert!(pills(&paint, bounds(&runtime), active)
+                                .iter()
+                                .any(|pill| pill.0 == expected_stop && pill.2 == 4.));
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn custom_wavy_indeterminate_respects_reduce_motion() {
+    let mut sample = Sample::default();
+    sample.options.shape = ProgressShape::Wavy;
+    sample.options.state = ProgressState::Indeterminate;
+    sample.options.reduced_motion = true;
+    sample.colors = Some(ProgressIndicatorColors {
+        active: Some(Color::rgb(0, 96, 80)),
+        track: Some(Color::rgb(178, 223, 219)),
+    });
+    let first = render(sample).1;
+    sample.options.elapsed_ms = 5000.;
+    assert_eq!(first, render(sample).1);
+}
+
+#[test]
+fn independent_thickness_preserves_defaults_ranges_and_rtl_stop() {
+    let base = Sample::default();
+    let (_, original) = render(base);
+    let (_, explicit) = render(Sample {
+        thickness: Some(ProgressIndicatorThickness::default()),
+        ..base
+    });
+    assert_eq!(original, explicit);
+    for side in [LeftToRight, RightToLeft] {
+        for shape in [ProgressShape::Flat, ProgressShape::Wavy] {
+            for state in [
+                ProgressState::Determinate(0.25),
+                ProgressState::Indeterminate,
+            ] {
+                let mut sample = Sample {
+                    side,
+                    thickness: Some(ProgressIndicatorThickness {
+                        active: 8.,
+                        track: 4.,
+                    }),
+                    ..base
+                };
+                sample.options.shape = shape;
+                sample.options.state = state;
+                sample.options.reduced_motion = true;
+                let baseline = Sample {
+                    thickness: None,
+                    ..sample
+                };
+                let explicit_default = Sample {
+                    thickness: Some(ProgressIndicatorThickness::default()),
+                    ..sample
+                };
+                assert_eq!(render(baseline).1, render(explicit_default).1);
+                let (runtime, paint) = render(sample);
+                assert_eq!(
+                    bounds(&runtime).height,
+                    if shape == ProgressShape::Flat {
+                        8.
+                    } else {
+                        14.
+                    }
+                );
+                let node = runtime.dom().get(indicator(&runtime)).unwrap();
+                assert_eq!(node.role(), Role::Progress);
+                assert_eq!(
+                    node.range_value().is_some(),
+                    matches!(state, ProgressState::Determinate(_))
+                );
+                assert!(!paint.ops().is_empty());
+                if shape == ProgressShape::Flat && matches!(state, ProgressState::Determinate(_)) {
+                    let active = pills(&paint, bounds(&runtime), Theme::light().primary);
+                    assert!(active.iter().any(|(x, _, width, radius)| *x
+                        == if side == LeftToRight { 232. } else { 0. }
+                        && *width == 8.
+                        && *radius == 4.));
+                }
+            }
+        }
+    }
+    let mixed = Sample {
+        thickness: Some(ProgressIndicatorThickness {
+            active: 4.,
+            track: 8.,
+        }),
+        ..base
+    };
+    let (mixed_runtime, mixed_paint) = render(mixed);
+    assert_eq!(bounds(&mixed_runtime).height, 8.);
+    assert!(pills(
+        &mixed_paint,
+        bounds(&mixed_runtime),
+        Theme::light().colors.secondary_container
+    )
+    .iter()
+    .any(|(_, _, _, radius)| *radius == 4.));
+    let both = Sample {
+        thickness: Some(ProgressIndicatorThickness {
+            active: 8.,
+            track: 8.,
+        }),
+        ..base
+    };
+    assert_eq!(bounds(&render(both).0).height, 8.);
+    let larger = Sample {
+        thickness: Some(ProgressIndicatorThickness {
+            active: 32.,
+            track: 24.,
+        }),
+        ..base
+    };
+    assert_eq!(bounds(&render(larger).0).height, 32.);
+    let (invalid, _) = render(Sample {
+        thickness: Some(ProgressIndicatorThickness {
+            active: f32::NAN,
+            track: f32::INFINITY,
+        }),
+        ..base
+    });
+    assert_eq!(bounds(&invalid).height, 4.);
+    let (clamped, _) = render(Sample {
+        thickness: Some(ProgressIndicatorThickness {
+            active: -2.,
+            track: 1000.,
+        }),
+        ..base
+    });
+    assert_eq!(bounds(&clamped).height, 240.);
 }

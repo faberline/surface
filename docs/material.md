@@ -557,10 +557,25 @@ states are read-only and stay out of the Tab order.
 
 Choose `ProgressShape::Flat` or `ProgressShape::Wavy`. The linear builder
 takes the available width and a `LayoutDirection`. Its nominal width is
-240 dp. Flat bars are 4 dp high and wavy bars are 10 dp high. The fill
-and the round stop marker follow the logical direction. Circular
+240 dp. By default, flat bars are 4 dp high and wavy bars are 10 dp high. The fill
+and the round stop marker follow the logical direction. Use
+`Theme::linear_progress_indicator_with_colors` and `ProgressIndicatorColors`
+to override active and track colors independently. Missing colors use theme
+defaults. The determinate stop uses the active color. Circular
 indicators are 40 dp or 48 dp in diameter. Their determinate fill starts
-at twelve o'clock and moves clockwise.
+at twelve o'clock and moves clockwise. Use
+`Theme::circular_progress_indicator_with_colors` for the same independent
+color overrides. Flat indeterminate indicators omit the track by default.
+Set a track color to show the complementary track arc in this state.
+
+The additive `linear_progress_indicator_with_style` and
+`circular_progress_indicator_with_style` builders accept colors and
+`ProgressIndicatorThickness`. Active and track widths are independent.
+Defaults are 4 dp. Non-positive and non-finite values use 4 dp. Linear widths are
+limited by the available bar width, with a 4 dp minimum limit. Circular
+widths are limited by the ring geometry to keep an inner radius of at
+least 1 dp. These are Surface safeguards, not Material requirements.
+Custom thickness needs native and Browser runtime verification.
 
 The application owns the value and clock. Pass elapsed milliseconds
 from a monotonic timer, and keep requesting frames while an unknown

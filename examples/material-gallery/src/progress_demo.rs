@@ -1,8 +1,8 @@
-use surface::{Align, Length, Node, Role, Style};
+use surface::{Align, Color, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, View};
 use surface_material::{
-    shape, shape::LayoutDirection, typography, ButtonKind, ChoiceState, ProgressIndicatorOptions,
-    ProgressShape, ProgressState, Theme,
+    shape, shape::LayoutDirection, typography, ButtonKind, ChoiceState, ProgressIndicatorColors,
+    ProgressIndicatorOptions, ProgressIndicatorThickness, ProgressShape, ProgressState, Theme,
 };
 
 use crate::Message;
@@ -229,7 +229,14 @@ impl ProgressDemo {
                         .clip(true),
                 ),
         )
-        .children([options, progress_controls, samples])
+        .children([
+            options,
+            progress_controls,
+            samples,
+            self.custom_linear_card(theme),
+            self.custom_circular_card(theme),
+            self.thickness_card(theme),
+        ])
         .accessibility_scroll_pages()
     }
 
@@ -284,6 +291,174 @@ impl ProgressDemo {
                 theme.linear_progress_indicator(flat, width, direction),
                 theme.text("progress-linear-wavy-label", "波形"),
                 theme.linear_progress_indicator(wavy, width, direction),
+            ],
+        )
+    }
+
+    fn custom_linear_card(&self, theme: &Theme) -> View<Message> {
+        let direction = if self.rtl {
+            LayoutDirection::RightToLeft
+        } else {
+            LayoutDirection::LeftToRight
+        };
+        let options = self.options(
+            "progress-linear-custom",
+            "自訂色線形進度",
+            ProgressShape::Wavy,
+        );
+        self.card(
+            theme,
+            "progress-linear-custom-card",
+            "自訂顏色",
+            [
+                theme.text("progress-linear-custom-label", "波形"),
+                theme.linear_progress_indicator_with_colors(
+                    options,
+                    self.linear_width(),
+                    direction,
+                    ProgressIndicatorColors {
+                        active: Some(Color::rgb(0, 96, 80)),
+                        track: Some(Color::rgb(178, 223, 219)),
+                    },
+                ),
+            ],
+        )
+    }
+
+    fn custom_circular_card(&self, theme: &Theme) -> View<Message> {
+        let options = self.options(
+            "progress-circular-custom",
+            "自訂色圓形進度",
+            ProgressShape::Wavy,
+        );
+        self.card(
+            theme,
+            "progress-circular-custom-card",
+            "自訂圓形顏色",
+            [
+                theme.text("progress-circular-custom-label", "波形"),
+                theme.row([
+                    theme.circular_progress_indicator_with_colors(
+                        options,
+                        ProgressIndicatorColors {
+                            active: Some(Color::rgb(0, 96, 80)),
+                            track: Some(Color::rgb(178, 223, 219)),
+                        },
+                    ),
+                    theme.circular_progress_indicator_with_colors(
+                        self.options(
+                            "progress-circular-custom-flat",
+                            "自訂色平直圓形進度",
+                            ProgressShape::Flat,
+                        ),
+                        ProgressIndicatorColors {
+                            active: Some(Color::rgb(0, 96, 80)),
+                            track: Some(Color::rgb(178, 223, 219)),
+                        },
+                    ),
+                    theme.circular_progress_indicator_with_colors(
+                        self.options(
+                            "progress-circular-active-only",
+                            "自訂前景圓形進度",
+                            ProgressShape::Flat,
+                        ),
+                        ProgressIndicatorColors {
+                            active: Some(Color::rgb(0, 96, 80)),
+                            track: None,
+                        },
+                    ),
+                    theme.circular_progress_indicator_with_colors(
+                        self.options(
+                            "progress-circular-track-only",
+                            "自訂軌道圓形進度",
+                            ProgressShape::Wavy,
+                        ),
+                        ProgressIndicatorColors {
+                            active: None,
+                            track: Some(Color::rgb(178, 223, 219)),
+                        },
+                    ),
+                ]),
+            ],
+        )
+    }
+
+    fn thickness_card(&self, theme: &Theme) -> View<Message> {
+        let direction = if self.rtl {
+            LayoutDirection::RightToLeft
+        } else {
+            LayoutDirection::LeftToRight
+        };
+        let thickness = ProgressIndicatorThickness {
+            active: 8.,
+            track: 8.,
+        };
+        let colors = ProgressIndicatorColors::default();
+        self.card(
+            theme,
+            "progress-thickness-card",
+            "進度粗細",
+            [
+                theme.text("progress-thickness-linear-default-label", "線形 4"),
+                theme.linear_progress_indicator(
+                    self.options(
+                        "progress-thickness-linear-default",
+                        "線形四進度",
+                        ProgressShape::Flat,
+                    ),
+                    self.linear_width(),
+                    direction,
+                ),
+                theme.text("progress-thickness-linear-eight-label", "線形 8"),
+                theme.linear_progress_indicator_with_style(
+                    self.options(
+                        "progress-thickness-linear-eight",
+                        "線形八進度",
+                        ProgressShape::Flat,
+                    ),
+                    self.linear_width(),
+                    direction,
+                    colors,
+                    thickness,
+                ),
+                theme.text("progress-thickness-linear-wave-label", "線形波形 8"),
+                theme.linear_progress_indicator_with_style(
+                    self.options(
+                        "progress-thickness-linear-wave",
+                        "線形波形八進度",
+                        ProgressShape::Wavy,
+                    ),
+                    self.linear_width(),
+                    direction,
+                    colors,
+                    thickness,
+                ),
+                theme.text("progress-thickness-circular-default-label", "圓形 4"),
+                theme.circular_progress_indicator(self.options(
+                    "progress-thickness-circular-default",
+                    "圓形四進度",
+                    ProgressShape::Flat,
+                )),
+                theme.text("progress-thickness-circular-eight-label", "圓形 8"),
+                theme.circular_progress_indicator_with_style(
+                    self.options(
+                        "progress-thickness-circular-eight",
+                        "圓形八進度",
+                        ProgressShape::Flat,
+                    ),
+                    colors,
+                    thickness,
+                ),
+                theme.text("progress-thickness-circular-wave-label", "圓形波形 8"),
+                theme.circular_progress_indicator_with_style(
+                    self.options(
+                        "progress-thickness-circular-wave",
+                        "圓形波形八進度",
+                        ProgressShape::Wavy,
+                    ),
+                    colors,
+                    thickness,
+                ),
             ],
         )
     }
