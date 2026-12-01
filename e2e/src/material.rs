@@ -210,7 +210,7 @@ pub const STEPS: &[&str] = &[
     "M395", "M396", "M397", "M398", "M399", "M400", "M401", "M402", "M403", "M404", "M405", "M406",
     "M407", "M408", "M409", "M410", "M411", "M412", "M413", "M414", "M415", "M416", "M417", "M418",
     "M419", "M420", "M421", "M422", "M441", "M442", "M423", "M439", "M440", "M453", "M424", "M451",
-    "M425", "M426", "M427", "M428", "M429", "M430",
+    "M425", "M426", "M427", "M428", "M429", "M430", "M431", "M432", "M435", "M436", "M437", "M438",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -391,7 +391,10 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_extended_fab::run_exact_visibility(env, chrome, &url).await?;
     material_progress::run_custom_colors(env, chrome, &url).await?;
     material_progress::run_circular_colors(env, chrome, &url).await?;
-    material_progress::run_thickness(env, chrome, &url).await
+    material_progress::run_thickness(env, chrome, &url).await?;
+    material_carousel::run_emphasized(env, chrome, &url).await?;
+    material_carousel::run_pagination(env, chrome, &url).await?;
+    material_carousel::run_artwork(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -729,6 +732,9 @@ mod tests {
                 super::material_progress::CUSTOM_COLOR_STEPS.as_slice(),
                 super::material_progress::CIRCULAR_COLOR_STEPS.as_slice(),
                 super::material_progress::THICKNESS_STEPS.as_slice(),
+                super::material_carousel::EMPHASIZED_STEPS.as_slice(),
+                super::material_carousel::PAGINATION_STEPS.as_slice(),
+                super::material_carousel::ARTWORK_STEPS.as_slice(),
             ]
             .concat()
         ));
