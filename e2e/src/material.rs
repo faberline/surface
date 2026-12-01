@@ -626,6 +626,8 @@ mod tests {
         }
         assert_eq!(super::material_tabs::INCREASED_CONTRAST_STEPS, ["M422"]);
         assert_eq!(super::material_typography_spacing::STEPS, ["M441", "M442"]);
+        assert_eq!(super::material_card::RIPPLE_STEPS, ["M423", "M453"]);
+        assert_eq!(super::material_card::ARTWORK_STEPS, ["M439", "M440"]);
         for step in ["M422", "M423", "M439", "M440", "M441", "M442", "M453"] {
             assert_eq!(
                 super::STEPS
@@ -710,8 +712,7 @@ mod tests {
                 super::material_tabs::DIVIDER_STEPS.as_slice(),
                 super::material_tabs::INCREASED_CONTRAST_STEPS.as_slice(),
                 super::material_typography_spacing::STEPS.as_slice(),
-                super::material_card::RIPPLE_STEPS.as_slice(),
-                super::material_card::ARTWORK_STEPS.as_slice(),
+                ["M423", "M439", "M440", "M453"].as_slice(),
             ]
             .concat()
         ));
