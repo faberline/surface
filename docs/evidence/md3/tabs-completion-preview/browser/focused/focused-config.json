@@ -1,0 +1,15 @@
+{
+  "source": "/tmp/surface-md3-recovery/tabs-contrast-focused",
+  "source_commit": "a30eef0f7889d1c9453fb79d4167a6d299f8d1f7",
+  "paths": [
+    "e2e/src/main.rs",
+    "e2e/src/material.rs",
+    "e2e/src/material_tabs.rs"
+  ],
+  "runner": "/tmp/surface-md3-recovery/tabs-contrast-browser-tools/surface-e2e-focused",
+  "runner_sha256": "2b74500187dc62eeac2cab36a7dc8e8447a237c207c222d5e2f4a98ca0692fa9",
+  "reader_sha256": "bd6e32463a94849917e125cd9988f8f96b9cd5aa92dbd39ac7a0d13982e4c005",
+  "steps": [
+    "M422"
+  ]
+}

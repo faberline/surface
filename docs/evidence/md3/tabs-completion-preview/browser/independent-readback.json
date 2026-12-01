@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "browser": "Chrome/158.0.8127.37",
+  "profiles": {
+    "wide-light": {
+      "captures": {
+        "normal": "bf86e5787c22195ddf3644b1fe869a265e0793b1f22c95a81767f4c4883ce891",
+        "increased": "d7d23ecf8ae022bda87b0ac31f3aae3a492b7f611cea4af8fa928375efafa9c1"
+      },
+      "changes": {
+        "focus": {
+          "contrast_ratio": {
+            "normal": 6.122769924366534,
+            "increased": 13.254138074576737
+          },
+          "colors": {
+            "normal": [
+              98,
+              91,
+              113
+            ],
+            "increased": [
+              47,
+              41,
+              60
+            ]
+          }
+        },
+        "selection": {
+          "contrast_ratio": {
+            "normal": 6.1318992487820285,
+            "increased": 13.250906120232893
+          },
+          "colors": {
+            "normal": [
+              101,
+              85,
+              143
+            ],
+            "increased": [
+              49,
+              34,
+              89
+            ]
+          }
+        }
+      }
+    },
+    "compact-dark-rtl-200": {
+      "captures": {
+        "normal": "11ad9a9b421c5ffcad58807c86a3eee9a001d50d12244fbcacfe9993b0cfa7f3",
+        "increased": "44fd5c5e5ed4ac3e4c0c148cab33c93e907a09d6b23f858e0ac1d473deac8d8a"
+      },
+      "changes": {
+        "focus": {
+          "contrast_ratio": {
+            "normal": 10.871521349931914,
+            "increased": 16.3265862724461
+          },
+          "colors": {
+            "normal": [
+              203,
+              194,
+              219
+            ],
+            "increased": [
+              245,
+              237,
+              255
+            ]
+          }
+        },
+        "selection": {
+          "contrast_ratio": {
+            "normal": 10.946210530628731,
+            "increased": 16.3265862724461
+          },
+          "colors": {
+            "normal": [
+              207,
+              189,
+              254
+            ],
+            "increased": [
+              245,
+              237,
+              255
+            ]
+          }
+        }
+      }
+    }
+  }
+}

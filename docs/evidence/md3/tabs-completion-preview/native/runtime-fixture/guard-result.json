@@ -1,0 +1,7 @@
+{
+  "status": -15,
+  "samples": [],
+  "errors": [
+    "CoreGraphics did not return a window list"
+  ]
+}

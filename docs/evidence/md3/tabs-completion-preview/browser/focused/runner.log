@@ -1,0 +1,6 @@
+case material ...
+browser: Chrome/158.0.8127.37 (/private/tmp/surface-md3-recovery/tabs-contrast-focused-run-01/guards/chrome)
+  [M422] Increased contrast updates Tabs paint and keeps keyboard focus, selection and geometry
+case material ... ok (1 steps, 267 checks, 3.4s)
+
+e2e result: 1 passed; 0 failed; 267 checks; artifacts in /private/tmp/surface-md3-recovery/tabs-contrast-focused-run-01/artifacts

@@ -1,0 +1,38 @@
+    Checking surface-e2e v0.1.101 (/private/tmp/surface-md3-recovery/tabs-completion-browser/e2e)
+    Finished `dev` profile [unoptimized] target(s) in 28.02s
+   Compiling surface-e2e v0.1.101 (/private/tmp/surface-md3-recovery/tabs-completion-browser/e2e)
+    Finished `test` profile [unoptimized] target(s) in 29.79s
+     Running unittests src/main.rs (/tmp/cargo-target/surface-tabs-completion-browser/build/debug/deps/surface_e2e-2f885e1ada56f808)
+
+running 26 tests
+test keys::tests::parses_modifier_chords ... ok
+test keys::tests::mac_commands_follow_playwright ... ok
+test check::tests::macros_count_and_fail ... ok
+test keys::tests::rejects_unknown_keys_and_non_modifiers ... ok
+test check::tests::reports_missing_steps ... ok
+test browser::tests::collects_page_errors_like_playwright ... ok
+test browser::tests::encodes_js_literals ... ok
+test keys::tests::printable_keys_carry_text ... ok
+test bridge::tests::visibility_matches_the_python_rule ... ok
+test material::material_text_field_label_motion::golden::tests::retained_color_is_not_a_byte_mix_or_a_fresh_spring ... ok
+test material::tests::common_button_steps_are_required_by_the_material_case ... ok
+test material::tests::failure_dump_step_is_not_required ... ok
+test material::tests::filled_text_field_steps_are_required_by_the_material_case ... ok
+test material::tests::inset_slider_steps_are_required_by_the_material_case ... ok
+test material::tests::multiline_text_field_steps_are_required_by_the_material_case ... ok
+test material::tests::outlined_text_field_steps_are_required_by_the_material_case ... ok
+test material::tests::range_slider_steps_are_required_by_the_material_case ... ok
+test material::tests::segmented_steps_are_required_by_the_material_case ... ok
+test material::tests::text_field_adornment_steps_are_required_by_the_material_case ... ok
+test material::tests::text_field_counter_steps_are_required_by_the_material_case ... ok
+test material::tests::text_field_label_motion_steps_are_required_by_the_material_case ... ok
+test material::tests::vertical_centered_steps_are_required_by_the_material_case ... ok
+test server::tests::rejects_paths_that_leave_the_root ... ok
+test server::tests::resolves_index_and_files ... ok
+test bridge::tests::wrapper_quotes_arguments ... ok
+test server::tests::serves_files_over_http ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling surface-e2e v0.1.101 (/private/tmp/surface-md3-recovery/tabs-completion-browser/e2e)
+    Finished `dev` profile [unoptimized] target(s) in 29.37s

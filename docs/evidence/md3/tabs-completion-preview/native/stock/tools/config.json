@@ -1,0 +1,16 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-recovery/q101-on-q100-pr287-runtime/build/native/SHA256SUMS",
+  "binary_manifest_sha256": "725c9de7090aa0dd0ca598957da9ed85d1b36d3e83314ee72c3ddf911fcd8f07",
+  "build": "/private/tmp/surface-md3-recovery/q101-on-q100-pr287-runtime/build",
+  "build_complete_sha256": "37205e9d26d8b5a37d83168ca37daec8546ad96c3ce2e9f7864d03540ad4973c",
+  "devtools_binary_sha256": "2bbb3930b0adca4f51951e702a09fbcb6c0693e9769842b863a1f57c0a69c60d",
+  "gallery_binary_sha256": "5bb7900b5817c194f6a3e1c9d676fbf43e8875ee0eb33523d90d1e35a5c5bf43",
+  "pins_sha256": "66d95fab1b69140967d9fb28f55f6fba88995ac70d6b37ad5944e5178b8a4785",
+  "source": "/private/tmp/surface-md3-recovery/q101-on-q100-pr287",
+  "source_commit": "77535721d3b1ab8cf5200e3876b1e2c794e2f790",
+  "source_files": 738,
+  "source_manifest_sha256": "70daacfafeaf7ad6f9cd7cf11675bb65096d48d142144aa3087c1d9157e1a109",
+  "source_parent": "e8c33b93c3449e51d8c1722faac7e0b65a47d0cc",
+  "source_tree": "00281243efe9afcad7bc3a465298ac3ea54ddeb4",
+  "stock_manifest_sha256": "7d0801acb6bace43339ce3e1bfd9f7a8395928a398b069b7a240dc70559fe2c1"
+}
