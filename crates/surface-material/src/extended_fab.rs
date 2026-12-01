@@ -95,14 +95,18 @@ impl Theme {
             .justify(Align::Center);
         hit.min_width = MIN_TARGET;
         hit.min_height = MIN_TARGET;
-        let button = View::new(
-            Node::new(Role::Button, name)
-                .id(options.id)
-                .styled(hit)
-                .focus_color(Color::TRANSPARENT)
-                .disabled(options.disabled || !options.visible),
-        )
-        .children([
+        let enabled = options.visible && !options.disabled;
+        let node = Node::new(Role::Button, name)
+            .id(options.id)
+            .styled(hit)
+            .focus_color(Color::TRANSPARENT)
+            .disabled(!enabled);
+        let node = if enabled {
+            node.press_ripple_to(format!("{}-face", options.id))
+        } else {
+            node
+        };
+        let button = View::new(node).children([
             fab_face(self, options, &tokens, frame, content.icon.as_ref(), motion)
                 .without_interaction(None),
             measure_labels(options, &tokens, layout.label_width),
@@ -377,15 +381,6 @@ fn fab_face<M>(
     let interaction = motion.interaction();
     let active = options.visible && !options.disabled;
     let focus = active && interaction.focused;
-    let layer_alpha = if !active {
-        0.
-    } else if interaction.pressed || interaction.focused {
-        0.10
-    } else if interaction.hovered {
-        0.08
-    } else {
-        0.
-    };
     let hovered = active && interaction.hovered && !interaction.pressed;
     let level = match (options.disabled, options.elevation, hovered) {
         (true, _, _) => Elevation::Level0,
@@ -399,6 +394,11 @@ fn fab_face<M>(
         shadow
     });
     let corners = Corners::all(frame.radius);
+    let state_ink = if active {
+        opacity(ink, frame.opacity)
+    } else {
+        Color::TRANSPARENT
+    };
     let face = Node::new(Role::Group, "")
         .id(format!("{}-face", options.id))
         .styled(
@@ -406,20 +406,11 @@ fn fab_face<M>(
                 .width(Length::Px(frame.face.width))
                 .height(Length::Px(frame.face.height))
                 .corners(corners)
-                .background(opacity(fill, frame.opacity)),
+                .background(opacity(fill, frame.opacity))
+                .state_layer(state_ink),
         )
+        .state_layer_alphas(20, 26, 26)
         .box_shadows(shadows);
-    let layer = (layer_alpha > 0. && frame.opacity > 0.).then(|| {
-        View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-state-layer", options.id))
-                .styled(
-                    placed(frame.face)
-                        .corners(corners)
-                        .background(opacity(ink, layer_alpha * frame.opacity)),
-                ),
-        )
-    });
     let icon = icon.and_then(|icon| {
         let contour = icon.contour_dp(frame.icon.width, opacity(ink, frame.opacity))?;
         Some(View::new(
@@ -448,7 +439,7 @@ fn fab_face<M>(
                 ),
         )
     });
-    View::new(face).children(layer.into_iter().chain(icon).chain(label).chain(indicator))
+    View::new(face).children(icon.into_iter().chain(label).chain(indicator))
 }
 
 fn label_view<M>(

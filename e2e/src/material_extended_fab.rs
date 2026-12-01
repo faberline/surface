@@ -9,11 +9,13 @@ use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
 use std::{fs::File, io::BufReader, time::Duration};
 
+pub(super) const RIPPLE_STEPS: [&str; 1] = ["M424"];
+pub(super) const MOTION_STEPS: [&str; 1] = ["M451"];
+
 const ACTION: &str = "extended-fab-action";
 const FACE: &str = "extended-fab-action-face";
 const ICON: &str = "extended-fab-action-icon";
 const LABEL: &str = "extended-fab-action-label";
-const STATE_LAYER: &str = "extended-fab-action-state-layer";
 const FOCUS_RING: &str = "extended-fab-action-focus-ring";
 const NAME: &str = "新增專案筆記";
 const PAGE: &str = "extended-fab-page";
@@ -195,6 +197,24 @@ fn blend(under: Rgb, overlay: Rgb, opacity: f64) -> Rgb {
         (f64::from(under[index]) * (1. - opacity) + f64::from(overlay[index]) * opacity).round()
             as u8
     })
+}
+
+fn measured_opacity(under: Rgb, overlay: Rgb, painted: Rgb) -> f64 {
+    let (numerator, denominator) = under.into_iter().zip(overlay).zip(painted).fold(
+        (0., 0.),
+        |(numerator, denominator), ((under, over), pixel)| {
+            let delta = f64::from(over) - f64::from(under);
+            (
+                numerator + (f64::from(pixel) - f64::from(under)) * delta,
+                denominator + delta * delta,
+            )
+        },
+    );
+    if denominator > 0. {
+        (numerator / denominator).clamp(0., 1.)
+    } else {
+        0.
+    }
 }
 
 fn face_style(export: &Value) -> Result<&Value> {
@@ -422,13 +442,6 @@ async fn tab_to_action(tab: &Tab) -> Result<String> {
     Ok(previous.to_string())
 }
 
-fn layer_opacity(export: &Value) -> Result<f64> {
-    find_node(export, STATE_LAYER)?["style"]["background"][3]
-        .as_f64()
-        .map(|alpha| alpha / 255.)
-        .context("state layer opacity")
-}
-
 async fn touch_tap(tab: &Tab, id: &str) -> Result<()> {
     let location = point(tab, id).await?;
     tab.cdp(
@@ -478,11 +491,12 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     tab.settle().await?;
     let hover = Image::capture(env, tab, "hover").await?;
-    let hover_alpha = layer_opacity(&dom(tab).await?)?;
     let hover_fill = hover.face_fill(face)?;
+    let hover_alpha = measured_opacity(fill, ink, hover_fill);
     check!(
-        distance(hover_fill, blend(fill, ink, 0.08)) <= 9 && (hover_alpha - 0.08).abs() <= 0.004,
-        "the actual hover paint uses the 8% state layer"
+        distance(hover_fill, blend(fill, ink, 20. / 255.)) <= 9
+            && (hover_alpha - 20. / 255.).abs() <= 0.015,
+        "the actual Canvas paint uses the 8% hover state layer"
     );
     let mut shadow = Vec::new();
     for gap in [4., 6., 8.] {
@@ -507,22 +521,24 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     ))
     .await?;
     ready(tab, &format!("d.actions === {before}")).await?;
+    pin_clock(tab).await?;
+    advance(tab, 300).await?;
     let pressed = Image::capture(env, tab, "pressed").await?;
-    let pressed_alpha = layer_opacity(&dom(tab).await?)?;
     let pressed_fill = pressed.face_fill(face)?;
+    let pressed_alpha = measured_opacity(fill, ink, pressed_fill);
     check!(
-        distance(pressed_fill, blend(fill, ink, 0.10)) <= 9
-            && (pressed_alpha - 0.10).abs() <= 0.004,
-        "the actual held press uses the 10% state layer and waits for release"
+        distance(pressed_fill, blend(fill, ink, 26. / 255.)) <= 9
+            && (pressed_alpha - 26. / 255.).abs() <= 0.015,
+        "the actual held ripple reaches the 10% pressed tint and waits for release"
     );
     tab.mouse_up().await?;
     ready(tab, &format!("d.actions === {}", before + 1)).await?;
     tab.mouse_move(4., 58.).await?;
+    advance(tab, 700).await?;
 
     let previous = tab_to_action(tab).await?;
     let ring = bounds(tab, FOCUS_RING).await?;
     let focused_export = dom(tab).await?;
-    let focused_alpha = layer_opacity(&focused_export)?;
     let ring_style = &find_node(&focused_export, FOCUS_RING)?["style"];
     let ring_color = rgb(&ring_style["border_color"])?;
     check!(
@@ -538,14 +554,18 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     let ring_fill = image.sample(x, face[1] - 3.5)?;
     let gap_fill = image.sample(x, face[1] - 1.)?;
     let focus_fill = image.face_fill(face)?;
+    let focused_alpha = measured_opacity(fill, ink, focus_fill);
     check!(
         distance(ring_fill, ring_color) <= 12 && distance(gap_fill, ring_color) > 12,
         "actual paint distinguishes the external indicator from its gap"
     );
     check!(
-        distance(focus_fill, blend(fill, ink, 0.10)) <= 9 && (focused_alpha - 0.10).abs() <= 0.004,
-        "keyboard focus paints the 10% state layer"
+        distance(focus_fill, blend(fill, ink, 26. / 255.)) <= 9
+            && (focused_alpha - 26. / 255.).abs() <= 0.015,
+        "keyboard focus paints the 10% Canvas state layer"
     );
+
+    restore_clock(tab).await?;
 
     for (index, key) in ["Enter", "Space"].into_iter().enumerate() {
         tab.press(key).await?;
@@ -624,6 +644,19 @@ async fn expect_scroll(tab: &Tab, offset: f64) -> Result<()> {
     Ok(())
 }
 
+fn check_motion_channels(model: &Value, expected: [(&str, f64); 2]) -> Result<()> {
+    for (name, value) in expected {
+        let actual = model[name]
+            .as_f64()
+            .with_context(|| format!("motion channel {name}"))?;
+        check!(
+            (actual - value).abs() <= 0.0006,
+            "authored Extended FAB motion channel {name} is {actual}, expected {value}"
+        );
+    }
+    Ok(())
+}
+
 async fn scroll_morph(env: &Env, tab: &Tab) -> Result<Value> {
     step("M97", "real wheel moves the body, morphing reverses smoothly, and Reduce Motion keeps one anchored action");
     reduce_motion(tab, false).await?;
@@ -663,6 +696,14 @@ async fn scroll_morph(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     let partial = bounds(tab, FACE).await?;
     let partial_state = data(tab).await?;
+    check_motion_channels(
+        &partial_state,
+        [("expansion", 0.3642985509), ("label_opacity", 0.1595314335)],
+    )?;
+    check!(
+        near(partial[2], 56. + (expanded[2] - 56.) * 0.3642985509),
+        "actual width follows the exact shrink curve"
+    );
     check!(
         partial[2] < expanded[2] - 3. && partial[2] > 58.,
         "the intermediate width is painted between endpoints"
@@ -681,6 +722,10 @@ async fn scroll_morph(env: &Env, tab: &Tab) -> Result<Value> {
     );
     advance(tab, 160).await?;
     let growing = bounds(tab, FACE).await?;
+    check_motion_channels(
+        &data(tab).await?,
+        [("expansion", 0.7684148833), ("label_opacity", 0.1595314335)],
+    )?;
     check!(
         growing[2] > partial[2] + 1.0 && growing[2] < expanded[2],
         "the reversed morph grows toward its original width"
@@ -892,6 +937,13 @@ async fn variants_and_visibility(env: &Env, tab: &Tab) -> Result<Value> {
     ready(tab,"d.visibility_scale > 0.4 && d.visibility_scale < 0.99 && d.visibility_opacity > 0 && d.visibility_opacity < 0.99").await?;
     let exiting = bounds(tab, FACE).await?;
     let exit_state = data(tab).await?;
+    check_motion_channels(
+        &exit_state,
+        [
+            ("visibility_scale", 0.9352449988),
+            ("visibility_opacity", 0.6771891708),
+        ],
+    )?;
     let scale = exit_state["visibility_scale"]
         .as_f64()
         .context("exit scale")?;
@@ -925,6 +977,13 @@ async fn variants_and_visibility(env: &Env, tab: &Tab) -> Result<Value> {
     ready(tab,"d.visibility_scale > 0.4 && d.visibility_scale < 0.999 && d.visibility_opacity > 0 && d.visibility_opacity < 0.999").await?;
     let entering = bounds(tab, FACE).await?;
     let entry = data(tab).await?;
+    check_motion_channels(
+        &entry,
+        [
+            ("visibility_scale", 0.9626929992),
+            ("visibility_opacity", 0.9378216654),
+        ],
+    )?;
     save_png(env, tab, "visibility-entry").await?;
     advance(tab, 900).await?;
     ready(
@@ -994,4 +1053,393 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             .await;
     }
     result
+}
+
+async fn visibility_frame(
+    env: &Env,
+    tab: &Tab,
+    label: &str,
+    full: Rect,
+    scale: f64,
+    opacity: f64,
+) -> Result<Value> {
+    let model = data(tab).await?;
+    check_motion_channels(
+        &model,
+        [("visibility_scale", scale), ("visibility_opacity", opacity)],
+    )?;
+    let face = bounds(tab, FACE).await?;
+    let slot = bounds(tab, ACTION).await?;
+    check!(
+        near(face[2], full[2] * scale) && near(face[3], full[3] * scale) && contains(slot, face),
+        "{label} keeps the scaled face inside the anchored action"
+    );
+    check_anchor(tab, slot, true, false).await?;
+    let image = Image::capture(env, tab, label).await?;
+    let probe = [face[0] + face[2] / 2., face[1] + 6.];
+    let pixel = image.sample(probe[0], probe[1])?;
+    let report = json!({
+        "face":face, "scale":model["visibility_scale"], "opacity":model["visibility_opacity"],
+        "probe":probe, "pixel":pixel, "image":format!("material-extended-fab-{label}.png")
+    });
+    Ok(report)
+}
+
+pub(super) async fn run_exact_visibility(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(MOTION_STEPS[0], "320 dp dark RTL Extended FAB paints exact entry and exit frames and respects reduced motion");
+    let tab = chrome.page(1100, 924, 2.).await?;
+    tab.goto(url).await?;
+    open(&tab).await?;
+    choose(&tab, "size", "size", "large").await?;
+    theme(&tab, true).await?;
+    select(&tab, "rtl", "d.rtl").await?;
+    select(&tab, "large-text", "d.text_scale === 2").await?;
+    select(&tab, "hide-on-press", "d.hide_on_press").await?;
+    viewport(&tab, 320, 720).await?;
+    reduce_motion(&tab, false).await?;
+    focus(&tab, ACTION).await?;
+    let full = bounds(&tab, FACE).await?;
+    check!(
+        near(full[2], 288.) && near(full[3], 132.),
+        "compact dark 200% face uses the full measured label"
+    );
+    let actions = data(&tab).await?["actions"]
+        .as_u64()
+        .context("compact action count")?;
+    pin_clock(&tab).await?;
+    tab.press("Enter").await?;
+    ready(
+        &tab,
+        &format!("!d.visible && d.actions === {}", actions + 1),
+    )
+    .await?;
+    focused(&tab, VISIBILITY).await?;
+    unavailable(&tab).await?;
+
+    advance(&tab, 100).await?;
+    let exit = visibility_frame(
+        env,
+        &tab,
+        "exact-compact-exit-100",
+        full,
+        0.9352449988,
+        0.6771891708,
+    )
+    .await?;
+    advance(&tab, 150).await?;
+    let separated = data(&tab).await?;
+    check_motion_channels(
+        &separated,
+        [
+            ("visibility_scale", 0.8474270726),
+            ("visibility_opacity", 0.),
+        ],
+    )?;
+    advance(&tab, 250).await?;
+    check_motion_channels(
+        &data(&tab).await?,
+        [("visibility_scale", 0.4), ("visibility_opacity", 0.)],
+    )?;
+    let blank = Image::capture(env, &tab, "exact-compact-hidden").await?;
+    unavailable(&tab).await?;
+    focused(&tab, VISIBILITY).await?;
+    tab.press("Enter").await?;
+    ready(&tab, "d.visible").await?;
+
+    advance(&tab, 350).await?;
+    let entry = visibility_frame(
+        env,
+        &tab,
+        "exact-compact-entry-100",
+        full,
+        0.7814208695,
+        0.6357014491,
+    )
+    .await?;
+    advance(&tab, 750).await?;
+    ready(
+        &tab,
+        "d.visibility_scale === 1 && d.visibility_opacity === 1",
+    )
+    .await?;
+    let full_image = Image::capture(env, &tab, "exact-compact-shown").await?;
+    let opaque = full_image.face_fill(full)?;
+    check!(
+        same_rect(full, bounds(&tab, FACE).await?),
+        "entry returns to the original full-size face"
+    );
+    for sample in [&exit, &entry] {
+        let [x, y]: [f64; 2] = serde_json::from_value(sample["probe"].clone())?;
+        let samples: Rgb = serde_json::from_value(sample["pixel"].clone())?;
+        let under = blank.sample(x, y)?;
+        check!(
+            distance(samples, under) >= 12 && distance(samples, opaque) >= 12,
+            "original WebGPU pixels show an intermediate opacity, sampled {samples:?}, page {under:?}, full face {opaque:?}"
+        );
+    }
+    action_semantics(&tab).await?;
+    focus(&tab, ACTION).await?;
+
+    reduce_motion(&tab, true).await?;
+    tab.press("Enter").await?;
+    ready(&tab, "!d.visible && d.reduced_motion && d.visibility_opacity === 0 && d.visibility_scale <= 0.401").await?;
+    focused(&tab, VISIBILITY).await?;
+    unavailable(&tab).await?;
+    tab.press("Enter").await?;
+    ready(
+        &tab,
+        "d.visible && d.visibility_opacity === 1 && d.visibility_scale === 1",
+    )
+    .await?;
+    check_eq!(
+        data(&tab).await?["actions"],
+        actions + 2,
+        "each keyboard activation produces one action"
+    );
+    check!(
+        tab.errors().is_empty(),
+        "exact Extended FAB page errors: {:?}",
+        tab.errors()
+    );
+    env.write_json(
+        "browser-material-extended-fab-exact-visibility.json",
+        &json!({
+            "browser":chrome.version, "steps":MOTION_STEPS, "full":full, "opaque":opaque,
+            "exit":exit, "entry":entry, "separated":separated, "after_reduce":data(&tab).await?,
+            "hide_focus":VISIBILITY,"actions":actions+2
+        }),
+    )
+}
+
+pub(super) async fn run_ripple(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        RIPPLE_STEPS[0],
+        "Extended FAB ripple stays inside its rounded face, cancels cleanly and respects Reduce Motion",
+    );
+    let tab = chrome.page(320, 764, 2.).await?;
+    tab.goto(url).await?;
+    open(&tab).await?;
+    choose(&tab, "size", "size", "large").await?;
+    theme(&tab, true).await?;
+    select(&tab, "rtl", "d.rtl").await?;
+    select(&tab, "large-text", "d.text_scale === 2").await?;
+    viewport(&tab, 320, 720).await?;
+    reduce_motion(&tab, false).await?;
+    tab.mouse_move(4., 58.).await?;
+    pin_clock(&tab).await?;
+    advance(&tab, 0).await?;
+
+    let face = bounds(&tab, FACE).await?;
+    let export = dom(&tab).await?;
+    let style = face_style(&export)?;
+    let fill = rgb(&style["background"])?;
+    let ink = rgb(&find_node(&export, LABEL)?["style"]["foreground"])?;
+    let near = [face[0] + 8., face[1] + face[3] / 2.];
+    let far = [face[0] + face[2] - 8., face[1] + face[3] / 2.];
+    let corner = [face[0] + 1., face[1] + 1.];
+    let label = bounds(&tab, LABEL).await?;
+    let icon = bounds(&tab, ICON).await?;
+    let rest = Image::capture(env, &tab, "ripple-compact-dark-rtl-200-baseline").await?;
+    let before = [
+        rest.sample(near[0], near[1])?,
+        rest.sample(far[0], far[1])?,
+        rest.sample(corner[0], corner[1])?,
+    ];
+    check!(
+        distance(before[0], fill) <= 9 && distance(before[1], fill) <= 9,
+        "the near and far probes start on the clear face fill"
+    );
+    check!(
+        !contains(label, [near[0], near[1], 0., 0.]) && !contains(icon, [near[0], near[1], 0., 0.]),
+        "the ripple contact probe stays clear of the label and icon"
+    );
+
+    tab.eval(
+        "(() => { window.extendedFabRippleEvents = []; const canvas = document.getElementById('surface');\
+         for (const type of ['pointerdown','pointerup','pointercancel']) canvas.addEventListener(type, event => {\
+           if (event.isTrusted) window.extendedFabRippleEvents.push({phase:type,device:event.pointerType});\
+         }, {capture:true,passive:true}); })()",
+    )
+    .await?;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":true,"maxTouchPoints":1}),
+    )
+    .await?;
+    let canvas = tab.canvas_box().await?;
+    let actions = data(&tab).await?["actions"]
+        .as_u64()
+        .context("Extended FAB actions before canceled touch")?;
+    tab.cdp(
+        "Input.dispatchTouchEvent",
+        json!({"type":"touchStart","touchPoints":[{"x":canvas[0]+near[0],"y":canvas[1]+near[1],"id":1}]}),
+    )
+    .await?;
+    tab.wait_for(&format!(
+        "JSON.parse(window.gallery.export_dom()).interaction.pressed === {}",
+        js(ACTION)
+    ))
+    .await?;
+    // Draw the first pressed frame before advancing the ripple clock.
+    advance(&tab, 0).await?;
+    advance(&tab, 46).await?;
+    let early = Image::capture(env, &tab, "ripple-compact-dark-rtl-200-early").await?;
+    let early_pixels = [
+        early.sample(near[0], near[1])?,
+        early.sample(far[0], far[1])?,
+        early.sample(corner[0], corner[1])?,
+    ];
+    check!(
+        distance(early_pixels[0], before[0]) >= 5
+            && distance(early_pixels[1], before[1]) <= 4
+            && distance(early_pixels[2], before[2]) <= 4,
+        "the early ripple changes only its near probe and stays inside the rounded corner"
+    );
+    advance(&tab, 300).await?;
+    let held = Image::capture(env, &tab, "ripple-compact-dark-rtl-200-held").await?;
+    let held_pixels = [
+        held.sample(near[0], near[1])?,
+        held.sample(far[0], far[1])?,
+        held.sample(corner[0], corner[1])?,
+    ];
+    check!(
+        distance(held_pixels[1], before[1]) >= 5 && distance(held_pixels[2], before[2]) <= 4,
+        "the held ripple reaches the far probe but stays clipped at the rounded corner"
+    );
+    check_eq!(
+        data(&tab).await?["actions"],
+        json!(actions),
+        "held touch does not activate the action"
+    );
+    tab.cdp(
+        "Input.dispatchTouchEvent",
+        json!({"type":"touchCancel","touchPoints":[]}),
+    )
+    .await?;
+    until(
+        &tab,
+        &format!(
+            "JSON.parse(window.gallery.export_dom()).interaction.pressed !== {} && s.extended_fab.actions === {actions}",
+            js(ACTION)
+        ),
+    )
+    .await?;
+    until(&tab, &format!("s.focused === {}", js(ACTION))).await?;
+    // Remove the focus tint before comparing the cancelled face to its resting paint.
+    focus(&tab, "extended-fab-theme").await?;
+    let cancelled = Image::capture(env, &tab, "ripple-compact-dark-rtl-200-cancelled").await?;
+    let cancelled_probe = cancelled.sample(near[0], near[1])?;
+    check!(
+        distance(cancelled_probe, before[0]) <= 4
+            && distance(cancelled.sample(far[0], far[1])?, before[1]) <= 4
+            && distance(cancelled.sample(corner[0], corner[1])?, before[2]) <= 4,
+        "cancellation restores clear paint after focus moves away"
+    );
+    let events = tab
+        .eval_json("JSON.stringify(window.extendedFabRippleEvents)")
+        .await?;
+    check_eq!(
+        events,
+        json!([
+            {"phase":"pointerdown","device":"touch"},
+            {"phase":"pointercancel","device":"touch"}
+        ]),
+        "trusted touch cancellation clears the held press without activating"
+    );
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":false}),
+    )
+    .await?;
+    restore_clock(&tab).await?;
+
+    reduce_motion(&tab, true).await?;
+    let reduced_before =
+        Image::capture(env, &tab, "ripple-compact-dark-rtl-200-reduced-baseline").await?;
+    let reduced_base = [
+        reduced_before.sample(near[0], near[1])?,
+        reduced_before.sample(far[0], far[1])?,
+    ];
+    check!(
+        distance(reduced_base[0], before[0]) <= 4 && distance(reduced_base[1], before[1]) <= 4,
+        "Reduce Motion starts from the clear face"
+    );
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":true,"maxTouchPoints":1}),
+    )
+    .await?;
+    tab.cdp(
+        "Input.dispatchTouchEvent",
+        json!({"type":"touchStart","touchPoints":[{"x":canvas[0]+near[0],"y":canvas[1]+near[1],"id":1}]}),
+    )
+    .await?;
+    tab.wait_for(&format!(
+        "JSON.parse(window.gallery.export_dom()).interaction.pressed === {}",
+        js(ACTION)
+    ))
+    .await?;
+    let reduced = Image::capture(env, &tab, "ripple-compact-dark-rtl-200-reduced-pressed").await?;
+    let reduced_pixels = [
+        reduced.sample(near[0], near[1])?,
+        reduced.sample(far[0], far[1])?,
+    ];
+    check!(
+        distance(reduced_pixels[0], blend(fill, ink, 26. / 255.)) <= 10
+            && distance(reduced_pixels[1], blend(fill, ink, 26. / 255.)) <= 10,
+        "Reduce Motion keeps a static 10% pressed layer across the face"
+    );
+    tab.cdp(
+        "Input.dispatchTouchEvent",
+        json!({"type":"touchCancel","touchPoints":[]}),
+    )
+    .await?;
+    until(
+        &tab,
+        &format!(
+            "JSON.parse(window.gallery.export_dom()).interaction.pressed !== {} && s.extended_fab.actions === {actions}",
+            js(ACTION)
+        ),
+    )
+    .await?;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":false}),
+    )
+    .await?;
+    reduce_motion(&tab, false).await?;
+    let errors = tab.errors();
+    check!(
+        errors.is_empty(),
+        "Extended FAB ripple page errors: {errors:?}"
+    );
+    let report = json!({
+        "browser":chrome.version,
+        "profile":"compact-dark-rtl-200",
+        "face":face,
+        "label":label,
+        "icon":icon,
+        "canvas":canvas,
+        "device_pixel_ratio":tab.eval("devicePixelRatio").await?,
+        "probes":{"near":near,"far":far,"corner":corner},
+        "baseline":before,
+        "early":early_pixels,
+        "held":held_pixels,
+        "cancel_events":events,
+        "cancelled_probe":cancelled_probe,
+        "reduced_baseline":reduced_base,
+        "reduced_pressed":reduced_pixels,
+        "reduced_motion":true,
+        "actions_before_and_after_cancel":actions,
+        "images":[
+            "material-extended-fab-ripple-compact-dark-rtl-200-baseline.png",
+            "material-extended-fab-ripple-compact-dark-rtl-200-early.png",
+            "material-extended-fab-ripple-compact-dark-rtl-200-held.png",
+            "material-extended-fab-ripple-compact-dark-rtl-200-cancelled.png",
+            "material-extended-fab-ripple-compact-dark-rtl-200-reduced-baseline.png",
+            "material-extended-fab-ripple-compact-dark-rtl-200-reduced-pressed.png"
+        ],
+        "errors":errors
+    });
+    env.write_json("browser-material-extended-fab-ripple.json", &report)
 }

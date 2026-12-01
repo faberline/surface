@@ -1,4 +1,7 @@
-use surface::{Corners, ExtendedDisplayList, Node, Rect, Role, Style, TextMeasurer};
+use surface::{
+    Color, Corners, ExtendedDisplayList, ExtendedPaintOp, Node, PaintOp, PathFill, Rect, Role,
+    Style, TextMeasurer,
+};
 use surface_app::{
     AccessibilityActivationResult, AnimationFrame, Application, Event, FrameInput,
     InputAnimationUpdate, Runtime, View,
@@ -194,6 +197,32 @@ fn assert_inside(face: Rect, radius: f32, content: Rect) {
     }
 }
 
+fn paths(display: &ExtendedDisplayList) -> impl Iterator<Item = &PathFill> {
+    display
+        .ops()
+        .iter()
+        .filter_map(|operation| match operation {
+            ExtendedPaintOp::FillPath(path) => Some(path),
+            _ => None,
+        })
+}
+
+fn has_fill(display: &ExtendedDisplayList, rect: Rect, color: Color) -> bool {
+    display.ops().iter().any(|operation| {
+        matches!(operation, ExtendedPaintOp::Legacy(PaintOp::Quad { rect: painted, color: ink, .. }) if *painted == rect && *ink == color)
+    })
+}
+
+fn corner_distance([x, y]: [f32; 2], face: Rect, radius: f32) -> f32 {
+    let dx = (face.x + radius - x)
+        .max(x - (face.x + face.width - radius))
+        .max(0.);
+    let dy = (face.y + radius - y)
+        .max(y - (face.y + face.height - radius))
+        .max(0.);
+    dx.hypot(dy)
+}
+
 #[test]
 fn exact_size_and_palette_tokens_in_light_and_dark() {
     use ExtendedFabAppearance::*;
@@ -289,10 +318,13 @@ fn pointer_keyboard_and_accessibility_use_one_action_with_exact_feedback() {
     let mut a = Runtime::new(Demo::default()).unwrap();
     settle(&mut a);
     let body = rect(&a, "fab");
+    let face = rect(&a, "fab-face");
+    let ink = Theme::light().colors.on_primary_container;
+    assert_eq!(node(&a, "fab").press_ripple_target_name(), Some("fab-face"));
     let (x, y) = (body.x + body.width / 2., body.y + body.height / 2.);
     a.dispatch(Event::PointerMove { x, y }).unwrap();
-    paint(&mut a, 80.);
-    assert_eq!(node(&a, "fab-state-layer").style().background.3, 20);
+    let hover = paint(&mut a, 80.);
+    assert!(has_fill(&hover, face, Color(ink.0, ink.1, ink.2, 20)));
     assert_eq!(
         node(&a, "fab-face").box_shadow_layers(),
         Theme::light().elevation(Elevation::Level4)
@@ -300,7 +332,18 @@ fn pointer_keyboard_and_accessibility_use_one_action_with_exact_feedback() {
     a.dispatch(Event::PointerDown { x, y }).unwrap();
     paint(&mut a, 96.);
     assert_eq!(a.focused(), Some("fab"));
-    assert_eq!(node(&a, "fab-state-layer").style().background.3, 26);
+    let held = paint(&mut a, 112.);
+    let wave = paths(&held)
+        .find(|path| {
+            let color = path.color();
+            color.0 == ink.0 && color.1 == ink.1 && color.2 == ink.2 && color.3 > 0 && color.3 < 26
+        })
+        .expect("the face shows a bounded press ripple");
+    assert!(wave
+        .points()
+        .iter()
+        .all(|&[x, y]| { face.contains(x, y) && corner_distance([x, y], face, 20.) <= 20.1 }));
+    assert!(!has_fill(&held, face, Color(ink.0, ink.1, ink.2, 26)));
     assert_eq!(
         node(&a, "fab-face").box_shadow_layers(),
         Theme::light().elevation(Elevation::Level3)
@@ -312,8 +355,8 @@ fn pointer_keyboard_and_accessibility_use_one_action_with_exact_feedback() {
     a.dispatch(Event::PointerUp { x, y }).unwrap();
     assert_eq!(a.app().hits, 1);
     a.dispatch(Event::PointerLeave).unwrap();
-    paint(&mut a, 112.);
-    assert_eq!(node(&a, "fab-state-layer").style().background.3, 26);
+    let released = paint(&mut a, 128.);
+    assert!(has_fill(&released, face, Color(ink.0, ink.1, ink.2, 26)));
     a.dispatch(Event::Activate).unwrap();
     assert_eq!(a.app().hits, 2);
     paint(&mut a, 128.);
