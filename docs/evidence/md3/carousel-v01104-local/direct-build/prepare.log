@@ -1,0 +1,12 @@
+{
+  "source": "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/carousel-v01104-actual",
+  "commit": "9eef2f14aeb70195a2255e32dda9f8fea6884f15",
+  "tree": "fbdced67f55a3376ac918b374bda1f07df2a742f",
+  "parent": "b80c9a1b893b55edec72f19a9f443e9344191198",
+  "source_manifest_sha256": "3f2019ad6fddc92f29dda6899034eb043c5317f4d98a8aa38700cf7977f9e283",
+  "source_files": 789,
+  "fixture_main_sha256": "f697daa01b32b191a4e433164613bb656d8959e7311bf6c42c30b3fb7ffa46ad",
+  "cargo_toml_sha256": "dcb6278640139bf291e46c4a2ded0977986e7f0be39985d12249abf481bea11e",
+  "cargo_lock_sha256": "e1358e27f284b502e16879aae0c8ab9af8439c6e845e994b8396c030ca6eda76",
+  "lock_strategy": "copy exact workspace lock and add this fixture root package; later build must pass --locked"
+}

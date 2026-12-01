@@ -1,0 +1,350 @@
+{
+  "status": "PASS",
+  "artwork": {
+    "status": "PASS",
+    "browser": "Chrome/158.0.8127.37",
+    "steps": [
+      "M437",
+      "M438"
+    ],
+    "profiles": {
+      "artwork-wide": {
+        "rounded_bounds": [
+          246.0,
+          72.0,
+          468.0,
+          234.0
+        ],
+        "track_bounds": [
+          0.0,
+          64.0,
+          960.0,
+          250.0
+        ],
+        "focus_changed_samples": 7,
+        "focus_primary": [
+          101,
+          85,
+          143
+        ],
+        "interaction_changed_samples": [
+          25,
+          25
+        ],
+        "rounding_samples": [
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            71,
+            85,
+            115
+          ]
+        ],
+        "screenshots": {
+          "material-carousel-artwork-wide-rounded.png": "93cbd1c1d3263a65a4f77716911597e4efa54c40cfcb3a1cb503595c428211f6",
+          "material-carousel-artwork-wide-before-focus.png": "29f0567f983784477a677831c7085b13116124b77d65f05fdc010d12619ddb56",
+          "material-carousel-artwork-wide-focus.png": "634445706d055bbb153cad0a712e1503ec18e6e88ba20eb4c708d18be04a8773",
+          "material-carousel-artwork-wide-rest.png": "29f0567f983784477a677831c7085b13116124b77d65f05fdc010d12619ddb56",
+          "material-carousel-artwork-wide-hover.png": "2d66ec630dd0ada1e2dc73e62e46bf0faa9eff5ad2eb2b3c5f529c8923b8df3a",
+          "material-carousel-artwork-wide-press.png": "4c2bf3d6740de603ac56b6a594e6fbe0f0cdf1825e14d34eef4a959d529167e9"
+        }
+      },
+      "artwork-compact": {
+        "rounded_bounds": [
+          80.0,
+          144.0,
+          160.0,
+          160.0
+        ],
+        "track_bounds": [
+          0.0,
+          136.0,
+          320.0,
+          176.0
+        ],
+        "focus_changed_samples": 11,
+        "focus_primary": [
+          207,
+          189,
+          254
+        ],
+        "interaction_changed_samples": [],
+        "rounding_samples": [
+          [
+            20,
+            18,
+            24
+          ],
+          [
+            20,
+            18,
+            24
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            68,
+            83,
+            113
+          ]
+        ],
+        "screenshots": {
+          "material-carousel-artwork-compact-rounded.png": "786955bfafff82d71e9852f67417bca4599eb28b2e07bb7bd8a506b61d26c47b",
+          "material-carousel-artwork-compact-before-focus.png": "76ef4151b1db0c92e5bde2f682961e303e6b19a7f8f341b3c9045fab2ed1dc99",
+          "material-carousel-artwork-compact-focus.png": "a0f2edba903cbe457d8c8bf7b19dd2bcbe0fef65b38295898a39ef0cbac19969",
+          "material-carousel-artwork-compact-full-screen.png": "365e78f0fd2d55eed679a1fd3a3e9217ab2260b88f388dceed63be2d3d5b7249"
+        }
+      }
+    },
+    "png_sha256": {
+      "material-carousel-artwork-wide-rounded.png": "93cbd1c1d3263a65a4f77716911597e4efa54c40cfcb3a1cb503595c428211f6",
+      "material-carousel-artwork-wide-before-focus.png": "29f0567f983784477a677831c7085b13116124b77d65f05fdc010d12619ddb56",
+      "material-carousel-artwork-wide-focus.png": "634445706d055bbb153cad0a712e1503ec18e6e88ba20eb4c708d18be04a8773",
+      "material-carousel-artwork-wide-rest.png": "29f0567f983784477a677831c7085b13116124b77d65f05fdc010d12619ddb56",
+      "material-carousel-artwork-wide-hover.png": "2d66ec630dd0ada1e2dc73e62e46bf0faa9eff5ad2eb2b3c5f529c8923b8df3a",
+      "material-carousel-artwork-wide-press.png": "4c2bf3d6740de603ac56b6a594e6fbe0f0cdf1825e14d34eef4a959d529167e9",
+      "material-carousel-artwork-compact-rounded.png": "786955bfafff82d71e9852f67417bca4599eb28b2e07bb7bd8a506b61d26c47b",
+      "material-carousel-artwork-compact-before-focus.png": "76ef4151b1db0c92e5bde2f682961e303e6b19a7f8f341b3c9045fab2ed1dc99",
+      "material-carousel-artwork-compact-focus.png": "a0f2edba903cbe457d8c8bf7b19dd2bcbe0fef65b38295898a39ef0cbac19969",
+      "material-carousel-artwork-compact-full-screen.png": "365e78f0fd2d55eed679a1fd3a3e9217ab2260b88f388dceed63be2d3d5b7249"
+    }
+  },
+  "settle_motion": {
+    "status": "PASS",
+    "browser": "Chrome/158.0.8127.37",
+    "profiles": {
+      "wide-light-ltr": {
+        "samples": 4,
+        "changed_probes": 4,
+        "pngs": 4,
+        "width": 1920
+      },
+      "compact-dark-rtl": {
+        "samples": 4,
+        "changed_probes": 5,
+        "pngs": 4,
+        "width": 640
+      }
+    }
+  },
+  "pagination": {
+    "status": "PASS",
+    "browser": "Chrome/158.0.8127.37",
+    "profiles": {
+      "wide-light-hero": {
+        "rows": 1,
+        "dot_bounds": [
+          [
+            192.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            240.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            288.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            336.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            384.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            432.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            480.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            528.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            576.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            624.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            672.0,
+            382.0,
+            48.0,
+            48.0
+          ],
+          [
+            720.0,
+            382.0,
+            48.0,
+            48.0
+          ]
+        ],
+        "primary": [
+          101,
+          85,
+          143
+        ],
+        "hover": [
+          235,
+          230,
+          238
+        ],
+        "press": [
+          226,
+          220,
+          228
+        ],
+        "png_sha256": {
+          "initial": "31bc34c1433e6fc7061299215022e04613e509ecf402ca1938737cb867b8bbbf",
+          "hover": "99150644493f09ad4a5c6ee57455187b16fd22b2c707b70b62e469d83354559a",
+          "press": "407127ca571001d083c4939bb359d347710e73993644e7ccf47c9708cfb19abc",
+          "landed": "eaf55c2cef8ab59070b165e8aff6f48bab3db62c1389f434ee604a72452daa4a",
+          "focus": "e7dcbebc8c5288d380f22ed1208b60501d58cf7793bd2797a7b745f74b67c610"
+        }
+      },
+      "compact-dark-rtl-full-screen": {
+        "rows": 2,
+        "dot_bounds": [
+          [
+            256.0,
+            376.0,
+            48.0,
+            48.0
+          ],
+          [
+            208.0,
+            376.0,
+            48.0,
+            48.0
+          ],
+          [
+            160.0,
+            376.0,
+            48.0,
+            48.0
+          ],
+          [
+            112.0,
+            376.0,
+            48.0,
+            48.0
+          ],
+          [
+            64.0,
+            376.0,
+            48.0,
+            48.0
+          ],
+          [
+            16.0,
+            376.0,
+            48.0,
+            48.0
+          ],
+          [
+            256.0,
+            424.0,
+            48.0,
+            48.0
+          ],
+          [
+            208.0,
+            424.0,
+            48.0,
+            48.0
+          ],
+          [
+            160.0,
+            424.0,
+            48.0,
+            48.0
+          ],
+          [
+            112.0,
+            424.0,
+            48.0,
+            48.0
+          ],
+          [
+            64.0,
+            424.0,
+            48.0,
+            48.0
+          ],
+          [
+            16.0,
+            424.0,
+            48.0,
+            48.0
+          ]
+        ],
+        "primary": [
+          207,
+          189,
+          254
+        ],
+        "hover": [
+          36,
+          34,
+          40
+        ],
+        "press": [
+          46,
+          43,
+          49
+        ],
+        "png_sha256": {
+          "initial": "8d542fb1e58c1a0fbb5282ea2001c69762f145c5682e4470e1af5abd581ed1e3",
+          "hover": "a3ebda5a94ad984bc0ebf2e130f73b5c1405df870b24860c9291179551128785",
+          "press": "736b5a7f57d50877dcaf88f5ff825ca869db2e25ef9cb21a92c7e5f93a97040e",
+          "landed": "6390f63d17b8194e84620e4ce937ff99ac8b9c7e618e3b109b966f6c7177e0b7",
+          "focus": "d41738c9da3161673acde141e3c5a28660b355eba76296ad05d5a3ad868beebd"
+        }
+      }
+    }
+  }
+}
