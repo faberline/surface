@@ -1705,3 +1705,178 @@ pub(super) async fn run_divider(env: &Env, chrome: &Chrome, url: &str) -> Result
     );
     env.write_json("material-tabs-divider.json", &json!({"browser":chrome.version,"steps":DIVIDER_STEPS,"light":light,"dark":dark,"errors":tab.errors()}))
 }
+
+pub(super) const INCREASED_CONTRAST_STEPS: [&str; 1] = ["M422"];
+
+async fn increased_contrast_tabs(
+    env: &Env,
+    chrome: &Chrome,
+    url: &str,
+    compact: bool,
+) -> Result<Value> {
+    use super::material_web_contrast::{contrast, media};
+
+    let tab = chrome.page(960, 1844, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    activate(&tab, SHOW).await?;
+    until(&tab, "s.tabs_demo.visible").await?;
+    if compact {
+        for control in [THEME, RTL, LARGE, SCROLLABLE] {
+            activate(&tab, control).await?;
+        }
+        until(
+            &tab,
+            "s.dark && s.tabs_demo.rtl && s.tabs_demo.text_scale === 2 && s.tabs_demo.scrollable",
+        )
+        .await?;
+        resize(&tab, 320, 960).await?;
+    } else {
+        resize(&tab, 960, 800).await?;
+    }
+    reduced_motion(&tab, true).await?;
+
+    focus_projected(&tab, OVERVIEW).await?;
+    tab.press(if compact { "ArrowLeft" } else { "ArrowRight" })
+        .await?;
+    focused(&tab, ACTIVITY).await?;
+    select_state(&tab, OVERVIEW, 0).await?;
+
+    let locked = bounds(&tab, LOCK).await?;
+    let ring = bounds(&tab, &part(ACTIVITY, "focus-ring")).await?;
+    let mark = indicator(&tab, 0).await?;
+    let focus_at = [middle(ring), ring[1] + 1.5];
+    let mark_at = [middle(mark), mark[1] + 1.];
+    let surface_at = [middle(locked), locked[1] + 4.];
+    let profile = if compact {
+        "compact-dark-rtl-200"
+    } else {
+        "wide-light"
+    };
+    let standard = picture(env, &tab, &format!("contrast-normal-{profile}")).await?;
+    let normal = demo(&tab).await?;
+
+    media(&tab, false, true).await?;
+    let increased = contrast(&tab, "increased").await?;
+    check_eq!(
+        increased["theme"]["is_dark"],
+        json!(compact),
+        "theme stays light or dark"
+    );
+    check!(increased["system_colors"].is_null(), "no forced palette");
+    focused(&tab, ACTIVITY).await?;
+    select_state(&tab, OVERVIEW, 0).await?;
+    check_eq!(
+        bounds(&tab, LOCK).await?,
+        locked,
+        "disabled hit geometry stays stable"
+    );
+    check_eq!(
+        bounds(&tab, &part(ACTIVITY, "focus-ring")).await?,
+        ring,
+        "focus geometry stays stable"
+    );
+    check_eq!(
+        indicator(&tab, 0).await?,
+        mark,
+        "selection geometry stays stable"
+    );
+    let links = panel_links(&tab, [OVERVIEW, UNREAD]).await?;
+    let model = demo(&tab).await?;
+    let focused_ink = ink(&model, "secondary")?;
+    let selected_ink = ink(&model, "primary")?;
+    let frame = picture(env, &tab, &format!("contrast-increased-{profile}")).await?;
+    let surface_before = standard.sample(surface_at[0], surface_at[1])?;
+    let surface_increased = frame.sample(surface_at[0], surface_at[1])?;
+    check_eq!(
+        surface_before,
+        ink(&normal, "surface")?,
+        "standard tab surface pixels"
+    );
+    check_eq!(
+        surface_increased,
+        ink(&model, "surface")?,
+        "increased tab surface pixels"
+    );
+    let focus_before = standard.sample(focus_at[0], focus_at[1])?;
+    let mark_before = standard.sample(mark_at[0], mark_at[1])?;
+    check_eq!(
+        focus_before,
+        ink(&normal, "secondary")?,
+        "standard focus pixels"
+    );
+    check_eq!(
+        mark_before,
+        ink(&normal, "primary")?,
+        "standard selection pixels"
+    );
+    check_eq!(
+        frame.sample(focus_at[0], focus_at[1])?,
+        focused_ink,
+        "increased focus pixels"
+    );
+    check_eq!(
+        frame.sample(mark_at[0], mark_at[1])?,
+        selected_ink,
+        "increased selection pixels"
+    );
+    check!(
+        focus_before != focused_ink && mark_before != selected_ink,
+        "preference updates both painted roles"
+    );
+
+    tab.press("Enter").await?;
+    let entered = select_state(&tab, ACTIVITY, 1).await?;
+    fitted_active_panel(&tab, ACTIVITY, "最新活動").await?;
+    let viewport = bounds(&tab, &part(PRIMARY, "scroll")).await?;
+    for id in [LOCK, OVERVIEW] {
+        let cell = bounds(&tab, id).await?;
+        check!(
+            middle(cell) > viewport[0] && middle(cell) < right(viewport),
+            "pointer can reach the visible tab center: {id}"
+        );
+    }
+    super::click(&tab, LOCK).await?;
+    let blocked = select_state(&tab, ACTIVITY, 1).await?;
+    super::click(&tab, OVERVIEW).await?;
+    let clicked = select_state(&tab, OVERVIEW, 2).await?;
+    fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
+    media(&tab, false, false).await?;
+    contrast(&tab, "normal").await?;
+    select_state(&tab, OVERVIEW, 2).await?;
+    check_eq!(
+        demo(&tab).await?["palette"],
+        normal["palette"],
+        "leaving Increased restores theme roles"
+    );
+    check!(tab.errors().is_empty(), "no Tabs contrast browser errors");
+
+    Ok(json!({
+        "profile": profile, "links_at_increased": links,
+        "focus": {"point":focus_at, "normal":focus_before, "increased":focused_ink},
+        "selection": {"point":mark_at, "normal":mark_before, "increased":selected_ink},
+        "surface": {"point":surface_at, "normal":surface_before, "increased":surface_increased},
+        "activation": {
+            "entered": [entered["selected"][0].clone(), entered["requests"][0].clone()],
+            "blocked": [blocked["selected"][0].clone(), blocked["requests"][0].clone()],
+            "clicked": [clicked["selected"][0].clone(), clicked["requests"][0].clone()]
+        },
+        "normal_file": format!("material-tabs-contrast-normal-{profile}.png"),
+        "increased_file": format!("material-tabs-contrast-increased-{profile}.png"),
+        "canvas": tab.canvas_box().await?, "dpr": tab.eval("devicePixelRatio").await?,
+        "viewport": [tab.eval("innerWidth").await?, tab.eval("innerHeight").await?],
+    }))
+}
+
+pub(super) async fn run_increased_contrast(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        INCREASED_CONTRAST_STEPS[0],
+        "Increased contrast updates Tabs paint and keeps keyboard focus, selection and geometry",
+    );
+    let light = increased_contrast_tabs(env, chrome, url, false).await?;
+    let dark = increased_contrast_tabs(env, chrome, url, true).await?;
+    env.write_json(
+        "material-tabs-increased-contrast.json",
+        &json!({"browser":chrome.version,"steps":INCREASED_CONTRAST_STEPS,"light":light,"dark":dark}),
+    )
+}
