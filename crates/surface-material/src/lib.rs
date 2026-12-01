@@ -194,7 +194,10 @@ pub use outlined_text_field::OutlinedTextFieldOptions as TextFieldOptions;
 pub use outlined_text_field::{
     MultilineTextFieldSize, OutlinedTextFieldOptions, TextFieldEditability, TextFieldTheme,
 };
-pub use progress_indicator::{ProgressIndicatorOptions, ProgressShape, ProgressState};
+pub use progress_indicator::{
+    ProgressIndicatorColors, ProgressIndicatorOptions, ProgressIndicatorThickness, ProgressShape,
+    ProgressState,
+};
 pub use radio::{RadioGroupLayout, RadioGroupOptions, RadioMotion, RadioOptions, RadioPose};
 pub use scroll_choice_catalog::{
     ScrollChoice, ScrollChoiceCatalog, ScrollChoiceCatalogError, ScrollChoiceItem,
