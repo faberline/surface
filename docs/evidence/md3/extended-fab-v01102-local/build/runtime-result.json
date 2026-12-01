@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "source_commit": "51c37ec81c77fa5f38135b95e8c2205cc1d18c4c",
+  "source_tree": "0b06859fc2b1c0e470c82bf33ad619e2e66934fc",
+  "steps": 429,
+  "native_report_sha256": "eaf9d48c718dcb54a7f8a4ff3aaeba4de329097372549cbb8e875d4a9507c386",
+  "browser_result_sha256": "18a51555ab0977c715bd6264583e445198b23e4cbecdf4794d0d1e8ad955d151",
+  "offline_readbacks": [
+    "independent-extended-fab-motion.json",
+    "independent-extended-fab-ripple.json",
+    "independent-card-artwork.json",
+    "independent-card-ripple.json",
+    "independent-tabs-contrast.json"
+  ],
+  "native_scope": "reduced-motion endpoints only; intermediate motion is not claimed"
+}

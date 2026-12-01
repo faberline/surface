@@ -1,0 +1,242 @@
+{
+  "status": "PASS",
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M439",
+    "M440"
+  ],
+  "profiles": {
+    "wide-light": {
+      "cards": {
+        "card-artwork-filled": {
+          "bounds": [
+            36.0,
+            76.0,
+            288.0,
+            270.0
+          ],
+          "media_bounds": [
+            36.0,
+            76.0,
+            294.0,
+            118.0
+          ],
+          "asset": "probe",
+          "center": [
+            250,
+            205,
+            41
+          ],
+          "top_right": [
+            253,
+            247,
+            255
+          ],
+          "outside_right": [
+            253,
+            247,
+            255
+          ],
+          "action_id": "card-artwork-filled-independent-action"
+        },
+        "card-artwork-elevated": {
+          "bounds": [
+            336.0,
+            76.0,
+            288.0,
+            214.0
+          ],
+          "media_bounds": [
+            336.0,
+            76.0,
+            294.0,
+            118.0
+          ],
+          "asset": "ISS042-E-170757",
+          "center": [
+            57,
+            76,
+            96
+          ],
+          "top_right": [
+            253,
+            247,
+            255
+          ],
+          "outside_right": [
+            253,
+            247,
+            255
+          ],
+          "action_id": "card-artwork-elevated"
+        },
+        "card-artwork-outlined": {
+          "bounds": [
+            636.0,
+            76.0,
+            288.0,
+            246.0
+          ],
+          "media_bounds": [
+            636.0,
+            108.0,
+            294.0,
+            118.0
+          ],
+          "asset": "AS17-148-22727",
+          "center": [
+            92,
+            104,
+            124
+          ],
+          "top_right": [
+            253,
+            247,
+            255
+          ],
+          "outside_right": [
+            253,
+            247,
+            255
+          ],
+          "action_id": "card-artwork-outlined"
+        }
+      },
+      "page_background": [
+        253,
+        247,
+        255
+      ],
+      "pointer_changed_artwork_samples": 12,
+      "focus_changed_samples": 2,
+      "chrome_ax": true,
+      "rtl": false,
+      "text_scale": 1.0
+    },
+    "compact-dark-rtl-200": {
+      "cards": {
+        "card-artwork-filled": {
+          "bounds": [
+            16.0,
+            148.0,
+            288.0,
+            366.0
+          ],
+          "media_bounds": [
+            16.0,
+            148.0,
+            294.0,
+            118.0
+          ],
+          "asset": "probe",
+          "center": [
+            250,
+            205,
+            41
+          ],
+          "top_right": [
+            20,
+            18,
+            24
+          ],
+          "outside_right": [
+            20,
+            18,
+            24
+          ],
+          "action_id": "card-artwork-filled-independent-action"
+        },
+        "card-artwork-elevated": {
+          "bounds": [
+            16.0,
+            526.0,
+            288.0,
+            310.0
+          ],
+          "media_bounds": [
+            16.0,
+            526.0,
+            294.0,
+            118.0
+          ],
+          "asset": "ISS042-E-170757",
+          "center": [
+            57,
+            76,
+            96
+          ],
+          "top_right": [
+            20,
+            18,
+            24
+          ],
+          "outside_right": [
+            20,
+            18,
+            24
+          ],
+          "action_id": "card-artwork-elevated"
+        },
+        "card-artwork-outlined": {
+          "bounds": [
+            16.0,
+            606.0,
+            288.0,
+            342.0
+          ],
+          "media_bounds": [
+            16.0,
+            638.0,
+            294.0,
+            118.0
+          ],
+          "asset": "AS17-148-22727",
+          "center": [
+            92,
+            104,
+            124
+          ],
+          "top_right": [
+            20,
+            18,
+            24
+          ],
+          "outside_right": [
+            20,
+            18,
+            24
+          ],
+          "action_id": "card-artwork-outlined"
+        }
+      },
+      "page_background": [
+        20,
+        18,
+        24
+      ],
+      "pointer_changed_artwork_samples": 12,
+      "focus_changed_samples": 2,
+      "chrome_ax": true,
+      "rtl": true,
+      "text_scale": 2.0
+    }
+  },
+  "png_sha256": {
+    "material-card-artwork-wide-light-card-artwork-filled-rest.png": "eaec29fdaf09ad8819190c0db2ab41ac29504f2df79e2a535edc28ae551bdcc5",
+    "material-card-artwork-wide-light-card-artwork-elevated-rest.png": "eaec29fdaf09ad8819190c0db2ab41ac29504f2df79e2a535edc28ae551bdcc5",
+    "material-card-artwork-wide-light-card-artwork-outlined-rest.png": "eaec29fdaf09ad8819190c0db2ab41ac29504f2df79e2a535edc28ae551bdcc5",
+    "material-card-artwork-wide-light-state-rest.png": "eaec29fdaf09ad8819190c0db2ab41ac29504f2df79e2a535edc28ae551bdcc5",
+    "material-card-artwork-wide-light-state-hover.png": "ec4e8affff3a5d5886bb6426529ef9396b7fd024b4a11d64f7639163ea85db48",
+    "material-card-artwork-wide-light-state-press.png": "4462529a02742884784e7e40cfb6b4d02eeac40b3b7a12a677e6798434d0071c",
+    "material-card-artwork-wide-light-before-focus.png": "b46196ac42d95e835776d57e7073efa5af47b830e3a988e93a1af97afff0f84b",
+    "material-card-artwork-wide-light-focus.png": "f654d69ceb107abfa7047e2ef24869d9331ed49dcab7f4fd7165e228f9d04c15",
+    "material-card-artwork-compact-dark-rtl-200-card-artwork-filled-rest.png": "8e1f148c0499d3eeae7bb4cb78e347b98892d6ac582d3df2c563182cd0898fd3",
+    "material-card-artwork-compact-dark-rtl-200-card-artwork-elevated-rest.png": "8e1f148c0499d3eeae7bb4cb78e347b98892d6ac582d3df2c563182cd0898fd3",
+    "material-card-artwork-compact-dark-rtl-200-card-artwork-outlined-rest.png": "b39f9c4f03b9151cbdb03138952c68646e7059a5e01a8db2e69242684512482d",
+    "material-card-artwork-compact-dark-rtl-200-state-rest.png": "b39f9c4f03b9151cbdb03138952c68646e7059a5e01a8db2e69242684512482d",
+    "material-card-artwork-compact-dark-rtl-200-state-hover.png": "9455d470995b39c006ada37a83bb972b81f9ecab8880533e789f46dec068fd0b",
+    "material-card-artwork-compact-dark-rtl-200-state-press.png": "e52ab86257df502874304453c7f701faad61d135055cdb59ce136869103b604b",
+    "material-card-artwork-compact-dark-rtl-200-before-focus.png": "f4409c67c63838626698b24603c91eaf4de9b22e34d2bb9e1d97aa3a9cdcbfbd",
+    "material-card-artwork-compact-dark-rtl-200-focus.png": "4c101c96540fa94b8a0402283b469f847dcf70659e024ae3f4961db825d1d74f"
+  }
+}

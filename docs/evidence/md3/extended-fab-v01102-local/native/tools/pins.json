@@ -1,0 +1,8 @@
+{
+  "commit": "51c37ec81c77fa5f38135b95e8c2205cc1d18c4c",
+  "parent": "122d8da4545443770125b8cca67f5ab4b32aa859",
+  "source": "/private/tmp/surface-md3-recovery/extended-fab-v01102-candidate",
+  "source_files": 789,
+  "source_manifest_sha256": "452c95077802d93535607964e0a1fe095fff85b5a8ccda6f84d06ae230d5fa9b",
+  "tree": "0b06859fc2b1c0e470c82bf33ad619e2e66934fc"
+}

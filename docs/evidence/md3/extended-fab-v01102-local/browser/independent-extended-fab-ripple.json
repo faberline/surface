@@ -1,0 +1,129 @@
+{
+  "status": "PASS",
+  "browser": "Chrome/158.0.8127.37",
+  "report": "browser-material-extended-fab-ripple.json",
+  "profile": "compact-dark-rtl-200",
+  "original_png_sha256": {
+    "material-extended-fab-ripple-compact-dark-rtl-200-baseline.png": "c9b1cd5d8b3cf1d5f9c0ea89eca51ced968d633f8a67bf19680c05891ed49ee8",
+    "material-extended-fab-ripple-compact-dark-rtl-200-early.png": "eff7b1ba8114d142de891f21a90a8778d833c4cbc668599b3832d0416d6b808b",
+    "material-extended-fab-ripple-compact-dark-rtl-200-held.png": "1957ac9305dd0f59ce42a0e1954c5b4e5175b92400f0fa1719526688d5e43b86",
+    "material-extended-fab-ripple-compact-dark-rtl-200-cancelled.png": "051a65bef2cc7951c48fae7ff376fed5b48bbb6f867ce2876bd68df116a994dd",
+    "material-extended-fab-ripple-compact-dark-rtl-200-reduced-baseline.png": "051a65bef2cc7951c48fae7ff376fed5b48bbb6f867ce2876bd68df116a994dd",
+    "material-extended-fab-ripple-compact-dark-rtl-200-reduced-pressed.png": "8642503502eca1abdd34e76e7f680aeeb36a412d9351038297b1bea0bad8326c"
+  },
+  "pixels": {
+    "baseline": {
+      "near": [
+        77,
+        61,
+        117
+      ],
+      "far": [
+        77,
+        61,
+        117
+      ],
+      "corner": [
+        29,
+        27,
+        32
+      ]
+    },
+    "early": {
+      "near": [
+        87,
+        71,
+        126
+      ],
+      "far": [
+        77,
+        61,
+        117
+      ],
+      "corner": [
+        29,
+        27,
+        32
+      ]
+    },
+    "held": {
+      "near": [
+        93,
+        77,
+        131
+      ],
+      "far": [
+        93,
+        77,
+        131
+      ],
+      "corner": [
+        29,
+        27,
+        32
+      ]
+    },
+    "cancelled": {
+      "near": [
+        77,
+        61,
+        117
+      ],
+      "far": [
+        77,
+        61,
+        117
+      ],
+      "corner": [
+        29,
+        27,
+        32
+      ]
+    },
+    "reduced-baseline": {
+      "near": [
+        77,
+        61,
+        117
+      ],
+      "far": [
+        77,
+        61,
+        117
+      ],
+      "corner": [
+        29,
+        27,
+        32
+      ]
+    },
+    "reduced-pressed": {
+      "near": [
+        93,
+        77,
+        131
+      ],
+      "far": [
+        93,
+        77,
+        131
+      ],
+      "corner": [
+        29,
+        27,
+        32
+      ]
+    }
+  },
+  "cancel_events": [
+    {
+      "phase": "pointerdown",
+      "device": "touch"
+    },
+    {
+      "phase": "pointercancel",
+      "device": "touch"
+    }
+  ],
+  "actions_after_cancel": 0
+}

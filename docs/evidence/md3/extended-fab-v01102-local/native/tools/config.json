@@ -1,0 +1,16 @@
+{
+  "binary_manifest": "/private/tmp/surface-md3-recovery/extended-fab-v01102-prebuild/build/native/SHA256SUMS",
+  "binary_manifest_sha256": "d777cad1637568eb97668f9f0dac56f041662049401fb826444bdd7a300e0072",
+  "build": "/private/tmp/surface-md3-recovery/extended-fab-v01102-prebuild/build",
+  "build_complete_sha256": "a7971e21b82442c3ccce984369fd30abcfaf3765cab847457621356bc96f5901",
+  "devtools_binary_sha256": "85f3e9953cc09e09453180bed3df6644d3ab0822f24899fb0a5562094caf7bea",
+  "gallery_binary_sha256": "b66ca042f945eefab6866a0732dfd84dde4f6d966d00cee4c2c4d8887a1eae00",
+  "pins_sha256": "b066930c747d741780e754bff67566171fb9b1c6d89faac7a26a64c2e805bd4e",
+  "source": "/private/tmp/surface-md3-recovery/extended-fab-v01102-candidate",
+  "source_commit": "51c37ec81c77fa5f38135b95e8c2205cc1d18c4c",
+  "source_files": 789,
+  "source_manifest_sha256": "452c95077802d93535607964e0a1fe095fff85b5a8ccda6f84d06ae230d5fa9b",
+  "source_parent": "122d8da4545443770125b8cca67f5ab4b32aa859",
+  "source_tree": "0b06859fc2b1c0e470c82bf33ad619e2e66934fc",
+  "stock_manifest_sha256": "bb8f765e222cc74e9dc078a70523adc83b6c399d013c3a3bc9978502e34bb3b8"
+}
