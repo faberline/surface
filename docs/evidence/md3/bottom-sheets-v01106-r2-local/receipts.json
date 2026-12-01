@@ -1,0 +1,209 @@
+{
+  "source": "1d9611914e5316f65ec0e66b19532b784dcaa38d",
+  "tree": "0bb17d43568a3974438fdee6d0e24624962ab17a",
+  "parent": "1db887ccc747c57a1982aaf15f9886c44f71d144",
+  "source_manifest_sha256": "368094a523a3962bf0761fa332c48a6c366fd3ab17ff42781d43e2d167a82a00",
+  "source_files": 798,
+  "rust": {
+    "passed": 1764,
+    "ignored": 24
+  },
+  "browser": {
+    "material_steps": 453,
+    "checks": 37736,
+    "reader": {
+      "status": "PASS",
+      "browser": "Chrome/158.0.8127.37",
+      "independent_pixels": {
+        "standard_probe_changed": 19840,
+        "modal_exit_probe_changed": 16714,
+        "reduced_probe_changed": 693084,
+        "nested_whole_image_changes": {
+          "wide_partial_to_expanded": 1053030,
+          "compact_partial_to_scrolled": 396165,
+          "compact_partial_to_cancelled": 0
+        },
+        "png_sha256": {
+          "material-bottom-sheet-standard-emphasized-before.png": "c15cd9337a1a84974a666913e372711077db6442c8b4e1e473e5d4200c6fcb0e",
+          "material-bottom-sheet-standard-emphasized-painted-300.png": "7460d7d05721ef0fbd076f61b9e1003afeee91e01820fb53819bb87b83042d57",
+          "material-bottom-sheet-standard-emphasized-expanded.png": "a06a76194f19c1be1d85e82d104b7b878b0f2b884f0e3113257ef42546122b8f",
+          "material-bottom-sheet-modal-emphasized-exit-before.png": "77a3683c5e47f96eccdc72b32da5648ceaa9155376b41e17a79d66994d306324",
+          "material-bottom-sheet-modal-emphasized-exit-mid.png": "a184e05546c3290d7fe6a52be5ad4860d2cd01ebc9c9effca804f3304d9a1843",
+          "material-bottom-sheet-modal-emphasized-exit-closed.png": "db4e3088b7bea74fe6e9f55e8f53e8cc305f8368326e7be1222331f6a07feaa5",
+          "material-bottom-sheet-modal-reduced-expanded.png": "77a3683c5e47f96eccdc72b32da5648ceaa9155376b41e17a79d66994d306324",
+          "material-bottom-sheet-modal-reduced-closed.png": "db4e3088b7bea74fe6e9f55e8f53e8cc305f8368326e7be1222331f6a07feaa5",
+          "material-bottom-sheet-nested-wide-light-partial.png": "a7aa8ba22929bd4d97cc7de68be23bc894eaea83a99eda7df5e3c83373e5e889",
+          "material-bottom-sheet-nested-wide-light-expanded.png": "3855b6f593171c6b18ad0ca14aa921d8261ae03d5c00d8cc0b28dde59abd29d7",
+          "material-bottom-sheet-nested-compact-dark-rtl-partial.png": "144160a13a34b0ce5da9cbf010ce83dfef6ff932c1eb4c06f90fb62ab7043f42",
+          "material-bottom-sheet-nested-compact-dark-rtl-content-scrolled.png": "ad15c34eb7228671abf1813dda0ab4f27ca9513f7e3fd912dca590ee25665516",
+          "material-bottom-sheet-nested-compact-dark-rtl-cancelled.png": "144160a13a34b0ce5da9cbf010ce83dfef6ff932c1eb4c06f90fb62ab7043f42"
+        }
+      },
+      "recorded_runtime_only": [
+        "motion geometry and timing",
+        "keyboard and focus restoration",
+        "touch event trust and scroll handoff",
+        "reduced-motion state"
+      ],
+      "limits": [
+        "canvas origin and device scale follow the checked-in Gallery HTML and test setup",
+        "nested whole-image differences do not isolate sheet behavior"
+      ]
+    },
+    "desktop_reader": {
+      "status": "PASS",
+      "steps": [
+        "M462",
+        "M463"
+      ],
+      "browser": "Chrome/158.0.8127.37",
+      "report_sha256": "49bee13ba241238eb21efbdb8d17494294c942bc97427b929e4f21540be2c362",
+      "png_sha256": {
+        "material-bottom-sheet-desktop-standard-partial.png": "9ca1885e3ac8f3e52d71d8a364f9b4e423c1950467c9c7b22bb15d9bfb429e5c",
+        "material-bottom-sheet-desktop-standard-expanded.png": "bbe612e63b07f092906e6bdc43e62f814c918e19e2bb61653a8f05f4714e36d4",
+        "material-bottom-sheet-desktop-modal-expanded.png": "a9a4eb5e6f9b473623fd3201a9e810cb9f768c506cfb93499765f405e907c22c",
+        "material-bottom-sheet-desktop-modal-gap-before.png": "40e911fe8109892c785dd4125034285b86819628113a47fd3a65c04c0fe9eb0f",
+        "material-bottom-sheet-desktop-modal-gap-scrim.png": "a9a4eb5e6f9b473623fd3201a9e810cb9f768c506cfb93499765f405e907c22c",
+        "material-bottom-sheet-desktop-modal-gap-closed.png": "68f68e9cf547e18d0ecf2611762a360cfb2a0a669064c264b29345c5a3162cd2"
+      },
+      "page_png_dimensions": [
+        2560,
+        2048
+      ],
+      "bottom_gap_probe_canvas_dp": [
+        635,
+        968,
+        10,
+        8
+      ],
+      "bottom_gap_crop_pixels": [
+        12,
+        8
+      ],
+      "independent_pixel_checks": {
+        "open_vs_closed_baseline": {
+          "pixels": 96,
+          "darkened_pixels": 96,
+          "brightened_pixels": 0,
+          "all_channels_darkened": true
+        },
+        "open_vs_dismissed_capture": {
+          "pixels": 96,
+          "darkened_pixels": 96,
+          "brightened_pixels": 0,
+          "all_channels_darkened": true
+        }
+      },
+      "recorded_runtime_fields": [
+        "keyboard and outside click actions",
+        "focus restoration",
+        "viewport geometry and resize persistence",
+        "blocked underlying action",
+        "browser errors"
+      ],
+      "limits": [
+        "This reader checks saved report fields and PNG pixels only.",
+        "It does not repeat Browser input or prove that recorded actions occurred.",
+        "The canvas origin and device scale follow the checked-in test capture helper."
+      ]
+    }
+  },
+  "native": {
+    "profiles": [
+      "compact-dark-rtl-attached-modal",
+      "wide-dark-rtl-detached-modal",
+      "wide-light-detached-standard"
+    ],
+    "transport_parity": true
+  },
+  "direct_metal": {
+    "frames": 15,
+    "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+    "reader": {
+      "status": "PASS",
+      "independent_png_pixels": {
+        "standard_peek_to_300": {
+          "box": [
+            770,
+            180,
+            782,
+            192
+          ],
+          "changed_pixels": 144,
+          "rgb_distance": 2592
+        },
+        "modal_expanded_to_280": {
+          "box": [
+            290,
+            68,
+            302,
+            80
+          ],
+          "changed_pixels": 144,
+          "rgb_distance": 1728
+        },
+        "modal_expanded_to_reduced_closed": {
+          "box": [
+            290,
+            68,
+            302,
+            80
+          ],
+          "changed_pixels": 144,
+          "rgb_distance": 1728
+        },
+        "png_sha256": {
+          "standard-peek.png": "72be06811e281acff75bd70dfa7e82106ca17eb8b1b93e2ccaac214e3f532c44",
+          "standard-start-0.png": "72be06811e281acff75bd70dfa7e82106ca17eb8b1b93e2ccaac214e3f532c44",
+          "standard-40.png": "173dcf1abc9d592c1c6743c8ca34e923e1e6f001115fc3342b976ffdedcb062a",
+          "standard-100.png": "7243658117384f72cfa4d353b2d418b559c84ddec937c857ddfb96e6c11f9385",
+          "standard-200.png": "081bffab304165d36d155483fb31b48ce9a60dfb5a3c26bfb29b08a95cce494f",
+          "standard-300.png": "babf30985f045ff961e6d21d475381601a4500c209a1fa40342efbb652b2c8c2",
+          "standard-expanded-400.png": "af804666c8424a1856136d0be8e4439f7ea3cc454e299ec8ae394a2a5a5540d4",
+          "modal-expanded.png": "0fafb02567c91cb6be9e6f82f9d6c734ec3a266a7ec78b36cd144a57a139d539",
+          "modal-start-0.png": "6e33f314700cb283c0074fb57ceb23817c3655ee6372ed8b99317b932f0f3794",
+          "modal-70.png": "24de03876a4e836c0733468401fa0b8c52c1e42e4ba8560fa27d4eb2bed16c6e",
+          "modal-175.png": "1bfd9116064bb2951dc88cc9668a42dd65687d5a3587cf4329b41db6516da7ef",
+          "modal-280.png": "7c051b8d2acdf5f86f40577959eba55f816671192443309ef1e853ae692d81a3",
+          "modal-closed-350.png": "66e129e33dfe989def2e1dea1f0277a09eeac1203aff74a869232a6bd8c1b35f",
+          "standard-reduced-expanded.png": "af804666c8424a1856136d0be8e4439f7ea3cc454e299ec8ae394a2a5a5540d4",
+          "modal-reduced-closed.png": "66e129e33dfe989def2e1dea1f0277a09eeac1203aff74a869232a6bd8c1b35f"
+        }
+      },
+      "recorded_runtime_only": [
+        "focus and keyboard dispatch",
+        "timed geometry and reduced preference",
+        "source and fixture pins"
+      ],
+      "guard": {
+        "binary_sha256": "19f09954978126aeda01ad3c0b9094972b287783f974b4a6e825f18602fb327a",
+        "reference_sha256": "963124997f9448e97f228c19820a7bd96548aa4cfe8dd315d4ecc2a09d00d699",
+        "window_samples": 104
+      },
+      "limits": [
+        "fixed interior pixel probes do not independently prove the easing curve or accessibility",
+        "source and build identity require separate receipts",
+        "no stock Gallery transport, physical touch or spoken screen-reader output"
+      ]
+    }
+  },
+  "gpu": {
+    "executed_passed": 21,
+    "adapters": [
+      "GPU Badge fade evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Basic motion evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Full-screen FAB evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU opacity evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU rounded scope evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU text alignment evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU transformed-group evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }"
+    ],
+    "window_samples": 108
+  },
+  "limits": [
+    "stock native run requests Reduce Motion; timed motion uses a separate direct Metal fixture",
+    "native single-pixel probes are not independent token-color proof",
+    "physical touch and spoken screen-reader output did not run"
+  ]
+}

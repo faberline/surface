@@ -1,0 +1,189 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M447",
+    "M448"
+  ],
+  "authorship": "newly authored equivalent tests; not recovered historical test bodies",
+  "standard_expansion": {
+    "peek": [
+      160.0,
+      554.0,
+      640.0,
+      206.0
+    ],
+    "expanded": [
+      160.0,
+      136.0,
+      640.0,
+      624.0
+    ],
+    "frames": [
+      {
+        "ms": 40,
+        "height": 245.0745849609375,
+        "expected_fraction": 0.09348,
+        "bounds": [
+          160.0,
+          515.0,
+          640.0,
+          245.0
+        ]
+      },
+      {
+        "ms": 100,
+        "height": 529.04345703125,
+        "expected_fraction": 0.772831,
+        "bounds": [
+          160.0,
+          231.0,
+          640.0,
+          529.0
+        ]
+      },
+      {
+        "ms": 200,
+        "height": 603.35595703125,
+        "expected_fraction": 0.950612,
+        "bounds": [
+          160.0,
+          157.0,
+          640.0,
+          603.0
+        ]
+      },
+      {
+        "ms": 300,
+        "height": 620.4053955078125,
+        "expected_fraction": 0.9914,
+        "bounds": [
+          160.0,
+          140.0,
+          640.0,
+          620.0
+        ]
+      }
+    ],
+    "paint_probe": [
+      168.0,
+      166.0,
+      624.0,
+      12.0
+    ],
+    "changed_pixels_at_300_ms": 19840,
+    "reduced_motion": false,
+    "capture": "material-bottom-sheet-standard-emphasized-expanded.png"
+  },
+  "compact_modal_exit": {
+    "profile": {
+      "viewport": [
+        320,
+        580
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "presentation": "modal",
+      "anchors_mode": true
+    },
+    "expanded": [
+      0.0,
+      24.0,
+      320.0,
+      556.0
+    ],
+    "normal_exit_frames": [
+      {
+        "ms": 70,
+        "height": 202.54998779296875,
+        "expected_fraction": 0.635701,
+        "bounds": [
+          0.0,
+          377.0,
+          320.0,
+          203.0
+        ]
+      },
+      {
+        "ms": 175,
+        "height": 27.45947265625,
+        "expected_fraction": 0.950612,
+        "bounds": [
+          0.0,
+          553.0,
+          320.0,
+          27.0
+        ]
+      },
+      {
+        "ms": 280,
+        "height": 2.8905029296875,
+        "expected_fraction": 0.994801,
+        "bounds": [
+          0.0,
+          577.0,
+          320.0,
+          3.0
+        ]
+      }
+    ],
+    "normal_exit_changed_pixels": 16714,
+    "closed": {
+      "anchor": "closed",
+      "anchors_mode": true,
+      "desktop_detached": false,
+      "dismissals": 1,
+      "dragging": false,
+      "edge_inset": 0.0,
+      "expanded_height": 556.0,
+      "main_actions": 0,
+      "panel_actions": 0,
+      "partial_height": null,
+      "peek_height": 556.0,
+      "presentation": "modal",
+      "reduced_motion": false,
+      "rtl": true,
+      "settling": false,
+      "skip_peek": true,
+      "state": "closed",
+      "text_scale": 2.0,
+      "visible_height": 0.0
+    },
+    "reduced_motion": {
+      "expanded": [
+        0.0,
+        24.0,
+        320.0,
+        556.0
+      ],
+      "closed": {
+        "anchor": "closed",
+        "anchors_mode": true,
+        "desktop_detached": false,
+        "dismissals": 2,
+        "dragging": false,
+        "edge_inset": 0.0,
+        "expanded_height": 556.0,
+        "main_actions": 0,
+        "panel_actions": 0,
+        "partial_height": null,
+        "peek_height": 556.0,
+        "presentation": "modal",
+        "reduced_motion": true,
+        "rtl": true,
+        "settling": false,
+        "skip_peek": true,
+        "state": "closed",
+        "text_scale": 2.0,
+        "visible_height": 0.0
+      },
+      "clock_before": 350,
+      "clock_after": 350,
+      "changed_pixels": 693084
+    }
+  },
+  "errors": [
+    [],
+    []
+  ]
+}

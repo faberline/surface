@@ -1,0 +1,155 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M456",
+    "M457"
+  ],
+  "wide": {
+    "partial": {
+      "panel": [
+        160.0,
+        345.0,
+        640.0,
+        415.0
+      ],
+      "header": [
+        160.0,
+        345.0,
+        640.0,
+        48.0
+      ],
+      "scroll_y": 0.0
+    },
+    "expanded": {
+      "panel": [
+        160.0,
+        136.0,
+        640.0,
+        624.0
+      ],
+      "header": [
+        160.0,
+        136.0,
+        640.0,
+        48.0
+      ],
+      "scroll_y": 0.0
+    },
+    "restored_focus": "bottom-sheet-demo-open"
+  },
+  "compact": {
+    "start": {
+      "panel": [
+        0.0,
+        179.0,
+        320.0,
+        401.0
+      ],
+      "header": [
+        0.0,
+        179.0,
+        320.0,
+        48.0
+      ],
+      "scroll_y": 0.0
+    },
+    "opening": {
+      "panel": [
+        0.0,
+        102.0,
+        320.0,
+        478.0
+      ],
+      "header": [
+        0.0,
+        102.0,
+        320.0,
+        48.0
+      ],
+      "scroll_y": 0.0
+    },
+    "scrolling": {
+      "panel": [
+        0.0,
+        24.0,
+        320.0,
+        556.0
+      ],
+      "header": [
+        0.0,
+        24.0,
+        320.0,
+        48.0
+      ],
+      "scroll_y": 32.0
+    },
+    "reversed": {
+      "panel": [
+        0.0,
+        48.0,
+        320.0,
+        532.0
+      ],
+      "header": [
+        0.0,
+        48.0,
+        320.0,
+        48.0
+      ],
+      "scroll_y": 0.0
+    },
+    "restored": {
+      "panel": [
+        0.0,
+        179.0,
+        320.0,
+        401.0
+      ],
+      "header": [
+        0.0,
+        179.0,
+        320.0,
+        48.0
+      ],
+      "scroll_y": 0.0
+    },
+    "committed": {
+      "panel": [
+        0.0,
+        24.0,
+        320.0,
+        556.0
+      ],
+      "header": [
+        0.0,
+        24.0,
+        320.0,
+        48.0
+      ],
+      "scroll_y": 32.0
+    },
+    "trusted_touch_events": [
+      {
+        "kind": "pointerdown",
+        "id": 2,
+        "trusted": true
+      },
+      {
+        "kind": "pointercancel",
+        "id": 2,
+        "trusted": true
+      },
+      {
+        "kind": "pointerdown",
+        "id": 3,
+        "trusted": true
+      },
+      {
+        "kind": "pointerup",
+        "id": 3,
+        "trusted": true
+      }
+    ],
+    "restored_focus": "bottom-sheet-demo-open"
+  }
+}

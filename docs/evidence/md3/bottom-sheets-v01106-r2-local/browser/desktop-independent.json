@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "steps": [
+    "M462",
+    "M463"
+  ],
+  "browser": "Chrome/158.0.8127.37",
+  "report_sha256": "49bee13ba241238eb21efbdb8d17494294c942bc97427b929e4f21540be2c362",
+  "png_sha256": {
+    "material-bottom-sheet-desktop-standard-partial.png": "9ca1885e3ac8f3e52d71d8a364f9b4e423c1950467c9c7b22bb15d9bfb429e5c",
+    "material-bottom-sheet-desktop-standard-expanded.png": "bbe612e63b07f092906e6bdc43e62f814c918e19e2bb61653a8f05f4714e36d4",
+    "material-bottom-sheet-desktop-modal-expanded.png": "a9a4eb5e6f9b473623fd3201a9e810cb9f768c506cfb93499765f405e907c22c",
+    "material-bottom-sheet-desktop-modal-gap-before.png": "40e911fe8109892c785dd4125034285b86819628113a47fd3a65c04c0fe9eb0f",
+    "material-bottom-sheet-desktop-modal-gap-scrim.png": "a9a4eb5e6f9b473623fd3201a9e810cb9f768c506cfb93499765f405e907c22c",
+    "material-bottom-sheet-desktop-modal-gap-closed.png": "68f68e9cf547e18d0ecf2611762a360cfb2a0a669064c264b29345c5a3162cd2"
+  },
+  "page_png_dimensions": [
+    2560,
+    2048
+  ],
+  "bottom_gap_probe_canvas_dp": [
+    635,
+    968,
+    10,
+    8
+  ],
+  "bottom_gap_crop_pixels": [
+    12,
+    8
+  ],
+  "independent_pixel_checks": {
+    "open_vs_closed_baseline": {
+      "pixels": 96,
+      "darkened_pixels": 96,
+      "brightened_pixels": 0,
+      "all_channels_darkened": true
+    },
+    "open_vs_dismissed_capture": {
+      "pixels": 96,
+      "darkened_pixels": 96,
+      "brightened_pixels": 0,
+      "all_channels_darkened": true
+    }
+  },
+  "recorded_runtime_fields": [
+    "keyboard and outside click actions",
+    "focus restoration",
+    "viewport geometry and resize persistence",
+    "blocked underlying action",
+    "browser errors"
+  ],
+  "limits": [
+    "This reader checks saved report fields and PNG pixels only.",
+    "It does not repeat Browser input or prove that recorded actions occurred.",
+    "The canvas origin and device scale follow the checked-in test capture helper."
+  ]
+}

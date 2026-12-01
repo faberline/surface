@@ -1,0 +1,12 @@
+{
+  "scope": "v0.1.106 R2 exact Bottom Sheets candidate direct Runtime replay",
+  "commit": "1d9611914e5316f65ec0e66b19532b784dcaa38d",
+  "tree": "0bb17d43568a3974438fdee6d0e24624962ab17a",
+  "parent": "1db887ccc747c57a1982aaf15f9886c44f71d144",
+  "manifest_sha256": "368094a523a3962bf0761fa332c48a6c366fd3ab17ff42781d43e2d167a82a00",
+  "fixture_source_sha256": "1990cf7965bafc2060e5af65e0ba1d2724c7eefa2505e357da704065ad84057c",
+  "reference_sha256": "963124997f9448e97f228c19820a7bd96548aa4cfe8dd315d4ecc2a09d00d699",
+  "normalized_dependencies_match_workspace": true,
+  "dependencies_pinned": 334,
+  "cargo_lock_sha256": "0879cfd8b48dd8f95664efc251c49032a7e79f102c458bfef7810730516b72e1"
+}

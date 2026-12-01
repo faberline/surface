@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "independent_png_pixels": {
+    "standard_peek_to_300": {
+      "box": [
+        770,
+        180,
+        782,
+        192
+      ],
+      "changed_pixels": 144,
+      "rgb_distance": 2592
+    },
+    "modal_expanded_to_280": {
+      "box": [
+        290,
+        68,
+        302,
+        80
+      ],
+      "changed_pixels": 144,
+      "rgb_distance": 1728
+    },
+    "modal_expanded_to_reduced_closed": {
+      "box": [
+        290,
+        68,
+        302,
+        80
+      ],
+      "changed_pixels": 144,
+      "rgb_distance": 1728
+    },
+    "png_sha256": {
+      "standard-peek.png": "72be06811e281acff75bd70dfa7e82106ca17eb8b1b93e2ccaac214e3f532c44",
+      "standard-start-0.png": "72be06811e281acff75bd70dfa7e82106ca17eb8b1b93e2ccaac214e3f532c44",
+      "standard-40.png": "173dcf1abc9d592c1c6743c8ca34e923e1e6f001115fc3342b976ffdedcb062a",
+      "standard-100.png": "7243658117384f72cfa4d353b2d418b559c84ddec937c857ddfb96e6c11f9385",
+      "standard-200.png": "081bffab304165d36d155483fb31b48ce9a60dfb5a3c26bfb29b08a95cce494f",
+      "standard-300.png": "babf30985f045ff961e6d21d475381601a4500c209a1fa40342efbb652b2c8c2",
+      "standard-expanded-400.png": "af804666c8424a1856136d0be8e4439f7ea3cc454e299ec8ae394a2a5a5540d4",
+      "modal-expanded.png": "0fafb02567c91cb6be9e6f82f9d6c734ec3a266a7ec78b36cd144a57a139d539",
+      "modal-start-0.png": "6e33f314700cb283c0074fb57ceb23817c3655ee6372ed8b99317b932f0f3794",
+      "modal-70.png": "24de03876a4e836c0733468401fa0b8c52c1e42e4ba8560fa27d4eb2bed16c6e",
+      "modal-175.png": "1bfd9116064bb2951dc88cc9668a42dd65687d5a3587cf4329b41db6516da7ef",
+      "modal-280.png": "7c051b8d2acdf5f86f40577959eba55f816671192443309ef1e853ae692d81a3",
+      "modal-closed-350.png": "66e129e33dfe989def2e1dea1f0277a09eeac1203aff74a869232a6bd8c1b35f",
+      "standard-reduced-expanded.png": "af804666c8424a1856136d0be8e4439f7ea3cc454e299ec8ae394a2a5a5540d4",
+      "modal-reduced-closed.png": "66e129e33dfe989def2e1dea1f0277a09eeac1203aff74a869232a6bd8c1b35f"
+    }
+  },
+  "recorded_runtime_only": [
+    "focus and keyboard dispatch",
+    "timed geometry and reduced preference",
+    "source and fixture pins"
+  ],
+  "guard": {
+    "binary_sha256": "19f09954978126aeda01ad3c0b9094972b287783f974b4a6e825f18602fb327a",
+    "reference_sha256": "963124997f9448e97f228c19820a7bd96548aa4cfe8dd315d4ecc2a09d00d699",
+    "window_samples": 104
+  },
+  "limits": [
+    "fixed interior pixel probes do not independently prove the easing curve or accessibility",
+    "source and build identity require separate receipts",
+    "no stock Gallery transport, physical touch or spoken screen-reader output"
+  ]
+}

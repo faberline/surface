@@ -1,0 +1,10 @@
+{
+  "candidate": "1d9611914e5316f65ec0e66b19532b784dcaa38d",
+  "tree": "0bb17d43568a3974438fdee6d0e24624962ab17a",
+  "parent": "1db887ccc747c57a1982aaf15f9886c44f71d144",
+  "manifest_sha256": "368094a523a3962bf0761fa332c48a6c366fd3ab17ff42781d43e2d167a82a00",
+  "source_files": 798,
+  "material_steps": 453,
+  "runtime": "NOT_RUN",
+  "branch": "codex/bottom-sheets-v01106-r2"
+}

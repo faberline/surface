@@ -1,0 +1,160 @@
+{
+  "browser": "Chrome/158.0.8127.37",
+  "steps": [
+    "M462",
+    "M463"
+  ],
+  "standard_light": {
+    "profile": {
+      "viewport": [
+        1280,
+        980
+      ],
+      "theme": "light",
+      "direction": "ltr",
+      "presentation": "standard"
+    },
+    "initial": {
+      "desktop_detached": false,
+      "edge_inset": 0.0
+    },
+    "resized": {
+      "viewport": [
+        1280,
+        900
+      ],
+      "desktop_detached": true,
+      "edge_inset": 16.0
+    },
+    "partial": {
+      "bounds": [
+        320.0,
+        549.0,
+        640.0,
+        415.0
+      ],
+      "edge_inset": 16.0,
+      "corners": {
+        "top_left": 28.0,
+        "top_right": 28.0,
+        "bottom_right": 28.0,
+        "bottom_left": 28.0
+      },
+      "outside_action_count": 1,
+      "capture": "material-bottom-sheet-desktop-standard-partial.png"
+    },
+    "expanded": {
+      "bounds": [
+        320.0,
+        340.0,
+        640.0,
+        624.0
+      ],
+      "edge_inset": 16.0,
+      "corners": {
+        "top_left": 28.0,
+        "top_right": 28.0,
+        "bottom_right": 28.0,
+        "bottom_left": 28.0
+      },
+      "capture": "material-bottom-sheet-desktop-standard-expanded.png"
+    },
+    "closed": {
+      "anchor": "closed",
+      "anchors_mode": true,
+      "desktop_detached": true,
+      "dismissals": 1,
+      "dragging": false,
+      "edge_inset": 16.0,
+      "expanded_height": 624.0,
+      "main_actions": 1,
+      "panel_actions": 0,
+      "partial_height": 415.0,
+      "peek_height": 206.0,
+      "presentation": "standard",
+      "reduced_motion": false,
+      "rtl": false,
+      "settling": false,
+      "skip_peek": false,
+      "state": "closed",
+      "text_scale": 1.0,
+      "visible_height": 0.0
+    },
+    "restored_focus": "bottom-sheet-demo-open"
+  },
+  "modal_dark_rtl": {
+    "profile": {
+      "viewport": [
+        1280,
+        980
+      ],
+      "theme": "dark",
+      "direction": "rtl",
+      "presentation": "modal"
+    },
+    "expanded": {
+      "bounds": [
+        320.0,
+        340.0,
+        640.0,
+        624.0
+      ],
+      "edge_inset": 16.0,
+      "corners": {
+        "top_left": 28.0,
+        "top_right": 28.0,
+        "bottom_right": 28.0,
+        "bottom_left": 28.0
+      },
+      "capture": "material-bottom-sheet-desktop-modal-expanded.png"
+    },
+    "bottom_gap": {
+      "probe": [
+        635.0,
+        968.0,
+        10.0,
+        8.0
+      ],
+      "changed_pixels": 96,
+      "scrim_capture": "material-bottom-sheet-desktop-modal-gap-scrim.png",
+      "closed_capture": "material-bottom-sheet-desktop-modal-gap-closed.png"
+    },
+    "blocked_action": {
+      "bounds": [
+        105.0,
+        252.0,
+        81.0,
+        48.0
+      ],
+      "main_actions_before": 0,
+      "main_actions_after": 0,
+      "modal_dismissed": true
+    },
+    "focus_after_outside_dismissal": "bottom-sheet-demo-open",
+    "closed": {
+      "anchor": "closed",
+      "anchors_mode": true,
+      "desktop_detached": true,
+      "dismissals": 2,
+      "dragging": false,
+      "edge_inset": 16.0,
+      "expanded_height": 624.0,
+      "main_actions": 0,
+      "panel_actions": 0,
+      "partial_height": 415.0,
+      "peek_height": 206.0,
+      "presentation": "modal",
+      "reduced_motion": false,
+      "rtl": true,
+      "settling": false,
+      "skip_peek": false,
+      "state": "closed",
+      "text_scale": 1.0,
+      "visible_height": 0.0
+    }
+  },
+  "errors": [
+    [],
+    []
+  ]
+}
