@@ -420,6 +420,17 @@ and the [AndroidX badge tokens](https://android.googlesource.com/platform/framew
 The [pinned AndroidX placement](https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Badge.kt#104)
 sets the overlap with the top and trailing edges.
 
+Standalone Badge qualification covers the dot, label and count face, hidden
+content, mirrored placement, optional owner and clip bounds, and `999+` count
+overflow. The application keeps the full status in the owner's accessible
+name. The decorative face does not create a second focus stop. The optional
+`localized_label` helper checks four graphemes; the legacy `Label` stays
+unrestricted. Opt-in `BadgeMotion` checks exit fade, reversal and immediate
+clearing with Reduce Motion. Headless input checks retain the owner's focus and
+hit bounds. Native input is synthetic. Physical touch and spoken VoiceOver
+output did not run. Browser forced-color checks cover the tested short-label
+sample only. https://github.com/faberline/surface/tree/6611dd03bf01a187e4c84cedbdd384659b2434d7/docs/evidence/md3/badge-v01107-local
+
 ## Flexible navigation bar
 
 Use `Theme::flexible_navigation_bar` for the compact Expressive layout.
