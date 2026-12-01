@@ -1,0 +1,96 @@
+{
+  "browser": "Chrome/158.0.8127.88",
+  "steps": [
+    "M423"
+  ],
+  "wide": {
+    "profile": "wide-light",
+    "card": [
+      208.0,
+      306.0,
+      544.0,
+      148.0
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      760.0
+    ],
+    "dpr": 2,
+    "near": [
+      216.0,
+      380.0
+    ],
+    "far": [
+      744.0,
+      380.0
+    ],
+    "corner": [
+      209.0,
+      307.0
+    ],
+    "baseline": [
+      [
+        230,
+        224,
+        233
+      ],
+      [
+        230,
+        224,
+        233
+      ],
+      [
+        253,
+        247,
+        255
+      ]
+    ],
+    "early": [
+      [
+        218,
+        212,
+        221
+      ],
+      [
+        230,
+        224,
+        233
+      ],
+      [
+        253,
+        247,
+        255
+      ]
+    ],
+    "held": [
+      [
+        211,
+        205,
+        214
+      ],
+      [
+        211,
+        205,
+        214
+      ],
+      [
+        253,
+        247,
+        255
+      ]
+    ],
+    "early_ms": 46,
+    "held_ms": 300,
+    "reduced_motion": false,
+    "activations_before": 0,
+    "activations_after": 1,
+    "images": [
+      "material-card-ripple-wide-light-baseline.png",
+      "material-card-ripple-wide-light-early.png",
+      "material-card-ripple-wide-light-held.png"
+    ]
+  },
+  "errors": []
+}
