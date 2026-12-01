@@ -1,0 +1,28 @@
+{
+  "kind": "original hosted push failure archive receipt",
+  "workflow_run_id": 46577579483,
+  "attempt": 1,
+  "job_id": 142403820535,
+  "artifact_id": 15457358239,
+  "artifact_name": "surface-e2e-artifacts",
+  "artifact_size_bytes": 88881454,
+  "artifact_sha256": "5a3a8821a6d8f0fcc890cb078c05fc00cea7073696493782f29bb19b908c0577",
+  "zip_member_count": 1098,
+  "zip_testzip": null,
+  "browser_job_conclusion": "failure",
+  "build_and_behavior_job_id": 142403820872,
+  "build_and_behavior_conclusion": "success",
+  "failed_step": "M421",
+  "failure": "Timed out after 30 seconds waiting for viewport width 960 and height 800. Last step M421.",
+  "last_saved_tabs_related_report": "material-snackbar-keyboard-feedback.json",
+  "last_saved_tabs_related_steps": [
+    "M419",
+    "M420"
+  ],
+  "m421_report_or_png_present": false,
+  "m421_started_but_wrote_no_artifact_files": true,
+  "source_sha256_manifest_verified": true,
+  "zip_digest_matches_artifact_metadata": true,
+  "zip_size_matches_artifact_metadata": true,
+  "retained_m420_report_sha256": "6058191e5e9a0b98957f717b7dbab5f44f68f5550cbde7ee89de7b4675a4fadd"
+}

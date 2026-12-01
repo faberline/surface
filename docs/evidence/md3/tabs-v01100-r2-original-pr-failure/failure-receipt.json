@@ -1,0 +1,26 @@
+{
+  "kind": "original hosted pull_request failure archive receipt",
+  "workflow_run_id": 46577586128,
+  "attempt": 1,
+  "job_id": 142403842601,
+  "artifact_id": 15456508747,
+  "artifact_name": "surface-e2e-artifacts",
+  "artifact_size_bytes": 89037153,
+  "artifact_sha256": "39974d3a927210494a1a307439b683b7dc61ddc25fba08288bbb273d944078ca",
+  "zip_member_count": 1101,
+  "zip_testzip": null,
+  "browser_job_conclusion": "failure",
+  "build_and_behavior_job_id": 142403842911,
+  "build_and_behavior_conclusion": "success",
+  "failed_step": "M422",
+  "failure": "Timed out after 30 seconds waiting for viewport width 960 and height 800. Last step M422.",
+  "m422_report_or_png_present": false,
+  "m421_retained_files": {
+    "material-tabs-divider.json": "9f6abe89ead35ee9146ffc809e8700b016947b3ce435ac3450fb090c06eca45d",
+    "material-tabs-divider-light.png": "2a45fc3bb827f43f8faf5c1236589fa86cb0d741ecd074cee05d21083a0eb777",
+    "material-tabs-divider-dark.png": "b2aecde9cf4f95f40d27e3723b26930e9c6ea85e98805bd55ec0a1aace95d23e"
+  },
+  "source_sha256_manifest_verified": true,
+  "zip_digest_matches_artifact_metadata": true,
+  "zip_size_matches_artifact_metadata": true
+}

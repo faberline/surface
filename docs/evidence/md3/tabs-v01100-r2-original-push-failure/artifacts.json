@@ -1,0 +1,25 @@
+{
+  "artifacts": [
+    {
+      "archive_download_url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15457358239/zip",
+      "created_at": "2026-12-01T06:04:05Z",
+      "digest": "sha256:5a3a8821a6d8f0fcc890cb078c05fc00cea7073696493782f29bb19b908c0577",
+      "expired": false,
+      "expires_at": "2027-03-01T04:41:45Z",
+      "id": 15457358239,
+      "name": "surface-e2e-artifacts",
+      "node_id": "MDg6QXJ0aWZhY3QxNTQ1NzM1ODIzOQ==",
+      "size_in_bytes": 88881454,
+      "updated_at": "2026-12-01T06:04:05Z",
+      "url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15457358239",
+      "workflow_run": {
+        "head_branch": "codex/md3-tabs-v01100",
+        "head_repository_id": 1444489189,
+        "head_sha": "672c0c54dd4e001ed28072a0df7541bfb079da88",
+        "id": 46577579483,
+        "repository_id": 1444489189
+      }
+    }
+  ],
+  "total_count": 1
+}
