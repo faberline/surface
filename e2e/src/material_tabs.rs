@@ -1716,6 +1716,11 @@ async fn increased_contrast_tabs(
 ) -> Result<Value> {
     use super::material_web_contrast::{contrast, media};
 
+    let profile = if compact {
+        "compact-dark-rtl-200"
+    } else {
+        "wide-light"
+    };
     let tab = chrome.page(960, 1844, 2.).await?;
     tab.goto(url).await?;
     crate::smoke::ready(&tab, "gallery").await?;
@@ -1736,7 +1741,11 @@ async fn increased_contrast_tabs(
     }
     reduced_motion(&tab, true).await?;
 
-    focus_projected(&tab, OVERVIEW).await?;
+    focus_projected(&tab, AUTOMATIC).await?;
+    tab.press("Tab").await?;
+    focused(&tab, OVERVIEW)
+        .await
+        .with_context(|| format!("{profile}: enter Primary tabs from the activation control"))?;
     tab.press(if compact { "ArrowLeft" } else { "ArrowRight" })
         .await?;
     focused(&tab, ACTIVITY).await?;
@@ -1748,11 +1757,6 @@ async fn increased_contrast_tabs(
     let focus_at = [middle(ring), ring[1] + 1.5];
     let mark_at = [middle(mark), mark[1] + 1.];
     let surface_at = [middle(locked), locked[1] + 4.];
-    let profile = if compact {
-        "compact-dark-rtl-200"
-    } else {
-        "wide-light"
-    };
     let standard = picture(env, &tab, &format!("contrast-normal-{profile}")).await?;
     let normal = demo(&tab).await?;
 
