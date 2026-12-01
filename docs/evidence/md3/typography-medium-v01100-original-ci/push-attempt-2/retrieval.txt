@@ -1,0 +1,4 @@
+Original push run 46540364171, failed-job retry attempt 2, Browser job 142325763552.
+Job log API returned HTTP 404 after terminal failure. Artifact inventory is empty.
+The check-run annotation states that the hosted runner lost communication with the server. No Material step or assertion can be established from the unavailable log.
+The saved build log is the original attempt 1 successful job 142277135191, not a separate retry build.

@@ -14,7 +14,9 @@ Its tree matches the candidate tree
   run metadata are preserved in `push-attempt-1`. Its workflow log download
   returned BlobNotFound. [Push attempt 1](https://github.com/faberline/surface/actions/runs/46540364171/attempts/1)
 - GitHub started a scoped retry of the failed browser job on the same
-  head. That run has a separate result. [Push attempt 2](https://github.com/faberline/surface/actions/runs/46540364171/attempts/2)
+  head. The hosted runner for this attempt also lost communication. The
+  Browser log download returned HTTP 404 and no artifact was uploaded.
+  Its own metadata is saved in `push-attempt-2`. [Push attempt 2](https://github.com/faberline/surface/actions/runs/46540364171/attempts/2)
 
 The saved PR collector corrects the expected Snackbar report filename.
 The source bytes and original GitHub Actions artifact are unchanged.
@@ -25,4 +27,5 @@ Run these commands from this directory to check the saved bytes.
 shasum -a 256 -c SHA256SUMS
 (cd pull-request-attempt-1 && shasum -a 256 -c SHA256SUMS)
 (cd push-attempt-1 && shasum -a 256 -c SHA256SUMS)
+(cd push-attempt-2 && shasum -a 256 -c SHA256SUMS)
 ```
