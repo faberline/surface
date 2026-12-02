@@ -978,6 +978,7 @@ impl Application for Gallery {
                 || bottom_sheet.request_next
                 || carousel.request_next
                 || app_bar.request_next
+                || toolbar.request_next
                 || time_dial.request_next
                 || time_scroll.request_next
                 || scroll_field.request_next
