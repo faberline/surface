@@ -1045,15 +1045,7 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
     let expanded_clip = bounds(&tab, "toolbar-demo-bar-visibility").await?;
     let fab = bounds(&tab, FAB).await?;
     let full_image = Image::capture(env, &tab, "touch-collapse-full").await?;
-    let sample = [expanded[0] + 3., expanded[1] + expanded[3] / 2.];
-    let outside = [expanded[0] - 3., sample[1]];
-    let full_pixel = full_image.pixel(sample[0], sample[1])?;
-    let outside_pixel = full_image.pixel(outside[0], outside[1])?;
     let bar_color = color(&toolbar(&tab).await?["container"])?;
-    check!(
-        similar(full_pixel, bar_color),
-        "leading-side sample starts inside the toolbar surface"
-    );
     touch_mode(&tab, true).await?;
     motion_trace(&tab).await?;
     super::material_list_corners::freeze(&tab).await?;
@@ -1085,6 +1077,21 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
         !same_rect(expanded_clip, partial),
         "the browser reports a changed toolbar visibility clip during collapse"
     );
+    let removed_width = partial[0].min(expanded[0] + expanded[2]) - expanded[0];
+    check!(
+        removed_width > 24.,
+        "the partial toolbar leaves a measurable gap inside its former leading edge"
+    );
+    let sample = [
+        expanded[0] + removed_width / 2.,
+        expanded[1] + expanded[3] / 2.,
+    ];
+    let outside = [expanded[0] - 12., sample[1]];
+    let full_pixel = full_image.pixel(sample[0], sample[1])?;
+    check!(
+        similar(full_pixel, bar_color),
+        "the removed part starts inside the toolbar surface"
+    );
     focused(&tab, FAB).await?;
     let fab_mid = bounds(&tab, FAB).await?;
     check!(
@@ -1093,9 +1100,10 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
     );
     let partial_image = Image::capture(env, &tab, "touch-collapse-partial").await?;
     let partial_pixel = partial_image.pixel(sample[0], sample[1])?;
+    let outside_pixel = partial_image.pixel(outside[0], outside[1])?;
     check!(
-        similar(partial_pixel, outside_pixel),
-        "the leading-side surface pixel becomes the adjacent background during collapse"
+        similar(partial_pixel, outside_pixel) && !similar(partial_pixel, full_pixel),
+        "the removed part paints the background from the same scrolled frame"
     );
     let before_action = toolbar(&tab).await?["actions"]
         .as_u64()
