@@ -28,7 +28,7 @@ pub(super) const STEPS: [&str; 1] = ["M470"];
 async fn route(tab: &Tab, url: &str) -> Result<()> {
     tab.goto(url).await?;
     crate::smoke::ready(tab, "gallery").await?;
-    resize(tab, 960, 2040).await?;
+    resize(tab, 960, 2600).await?;
     activate(tab, "section-2").await?;
     until(tab, "s.section === 2").await?;
     activate(tab, SHOW).await?;
