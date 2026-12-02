@@ -1,5 +1,6 @@
 //! Material 3 chips with caller-owned choices and separate action targets.
 
+use crate::chip_reorder::ChipDragBinding;
 use surface::{
     Align, Color, Corners, FillContour, GridRole, Insets, Length, MeasuredGroupLayout, Node,
     RasterImage, Rect, Role, Style, TextAlignment, TextMeasurer, TextScaling, TextStyle,
@@ -485,7 +486,7 @@ impl Theme {
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
     ) -> Option<View<M>> {
-        self.build_chip(options, content, false, None)
+        self.build_chip(options, content, false, None, None)
     }
 
     /// Build a standalone chip with the supplied host forced-color pairs.
@@ -514,9 +515,9 @@ impl Theme {
                     (colors.button.background, colors.button.foreground),
                     self.is_dark,
                 );
-                theme.build_chip(options, content, grid, Some(colors))
+                theme.build_chip(options, content, grid, Some(colors), None)
             }
-            _ => self.build_chip(options, content, grid, None),
+            _ => self.build_chip(options, content, grid, None, None),
         }
     }
 
@@ -528,7 +529,7 @@ impl Theme {
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
     ) -> Option<View<M>> {
-        self.build_chip(options, content, true, None)
+        self.build_chip(options, content, true, None, None)
     }
 
     /// Build a grid chip with the supplied host contrast colors.
@@ -542,12 +543,13 @@ impl Theme {
         self.chip_with_contrast(options, content, contrast, true)
     }
 
-    fn build_chip<M: Clone + 'static>(
+    pub(crate) fn build_chip<M: Clone + 'static>(
         &self,
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
         grid: bool,
         forced: Option<SystemContrastColors>,
+        drag: Option<ChipDragBinding<M>>,
     ) -> Option<View<M>> {
         let chip = Chip::new(options, content);
         if !chip.valid(options) {
@@ -560,10 +562,20 @@ impl Theme {
             1.
         });
         let geometry = Geometry::new(&chip, &font, options.max_width)?;
-        let palette = forced.map_or_else(
+        let mut palette = forced.map_or_else(
             || Palette::new(self, &chip, options.disabled),
             |colors| Palette::forced(self, &chip, options.disabled, colors),
         );
+        if drag.as_ref().is_some_and(|binding| binding.dragged) {
+            let base = if palette.background.3 == 0 {
+                self.colors.surface
+            } else {
+                palette.background
+            };
+            palette.background = crate::tokens::blend(base, palette.layer, 0.16);
+            palette.elevation = Elevation::Level4;
+            palette.hover_elevation = Elevation::Level4;
+        }
         let face = self.chip_face(options, &geometry, &palette);
         let content = body_content(options, &chip, &geometry, font, &palette);
         let inset = |outset: f32| {
@@ -609,6 +621,7 @@ impl Theme {
         let second = chip
             .secondary
             .map(|part| self.chip_secondary(options, part, &palette, keyboard_removal, grid));
+        let drag = drag.map(|binding| (binding, chip.body_message.clone()));
         let body = bind_action(
             body,
             options.disabled,
@@ -627,6 +640,11 @@ impl Theme {
             .into_iter()
             .chain(border),
         );
+        let body = if let Some((binding, tap_message)) = drag {
+            binding.bind(body, tap_message)
+        } else {
+            body
+        };
         let mut root_style = Style::row();
         root_style.min_width = geometry.min_body + if second.is_some() { TOUCH } else { 0. };
         root_style.max_width = Length::Px(options.max_width);

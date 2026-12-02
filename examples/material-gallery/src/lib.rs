@@ -9,6 +9,7 @@ mod card_demo;
 mod carousel_demo;
 mod checkbox_demo;
 mod chip_demo;
+mod chip_reorder_demo;
 mod date_picker_demo;
 mod date_range_picker_demo;
 mod dialog_demo;
@@ -808,6 +809,7 @@ impl Application for Gallery {
             || (self.fab_demo.is_open() && self.fab_demo.dismiss_tooltip())
             || (self.icon_button_demo.visible() && self.icon_button_demo.dismiss_tooltip())
             || self.list_reorder_demo.cancel()
+            || self.chip_demo.cancel_reorder()
     }
     fn nonmodal_primary_press(&mut self, frame: AnimationFrame<'_>, position: (f32, f32)) -> bool {
         self.tooltip_demo.nonmodal_primary_press(frame, position)

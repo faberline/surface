@@ -6,7 +6,12 @@ use surface_material::{
     CommandMenuMeasurement, CommandMenuOptions, Theme,
 };
 
-use crate::{rail_icons, scroll_field_demo::control_row, Message};
+use crate::{
+    chip_reorder_demo::{ChipReorderDemo, ChipReorderDemoEvent},
+    rail_icons,
+    scroll_field_demo::control_row,
+    Message,
+};
 
 pub(crate) const SECTION: usize = 0;
 const SHOW: &str = "chip-demo-show";
@@ -42,6 +47,7 @@ pub enum ChipDemoEvent {
     ToggleMenu,
     DismissMenu,
     ChooseType,
+    Reorder(ChipReorderDemoEvent),
 }
 
 pub(crate) struct ChipDemo {
@@ -60,6 +66,7 @@ pub(crate) struct ChipDemo {
     layouts: [ChipGridLayout; 3],
     menu: CommandMenuMeasurement,
     avatar: RasterImage,
+    reorder: ChipReorderDemo,
 }
 
 impl Default for ChipDemo {
@@ -80,6 +87,7 @@ impl Default for ChipDemo {
             layouts: std::array::from_fn(|_| ChipGridLayout::default()),
             menu: CommandMenuMeasurement::default(),
             avatar: avatar(),
+            reorder: ChipReorderDemo::default(),
         }
     }
 }
@@ -105,7 +113,12 @@ impl ChipDemo {
         self.visible
     }
 
+    pub(crate) fn cancel_reorder(&mut self) -> bool {
+        self.reorder.cancel()
+    }
+
     pub(crate) fn leave(&mut self) {
+        self.reorder.leave();
         self.visible = false;
         self.menu_open = false;
         self.layouts = std::array::from_fn(|_| ChipGridLayout::default());
@@ -113,6 +126,9 @@ impl ChipDemo {
     }
 
     pub(crate) fn text_scale(&self) -> f32 {
+        if self.reorder.visible() {
+            return self.reorder.text_scale();
+        }
         if self.large_text {
             2.
         } else {
@@ -123,6 +139,9 @@ impl ChipDemo {
     pub(crate) fn viewport_changed(&mut self, width: f32) -> bool {
         let inner = (width - 44.).clamp(48., 720.);
         let changed = self.width != inner;
+        if changed {
+            self.reorder.cancel();
+        }
         self.width = inner;
         changed && self.visible
     }
@@ -197,12 +216,19 @@ impl ChipDemo {
                 self.filter(2);
                 self.menu_open = false;
             }
+            Reorder(event) => {
+                self.menu_open = false;
+                self.reorder.update(event);
+            }
         }
     }
 
     pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
         if !self.visible {
             return AnimationUpdate::default();
+        }
+        if self.reorder.visible() {
+            return self.reorder.frame(frame, self.width);
         }
         let trigger = if self.compact() {
             FILTER_MENU
@@ -412,6 +438,9 @@ impl ChipDemo {
         contrast: DisplayContrast,
     ) -> View<Message> {
         use ChipDemoEvent::*;
+        if self.reorder.visible() {
+            return self.reorder.view(theme, dark, self.width, contrast);
+        }
         let toggle = |id, label, selected, message| {
             theme
                 .segmented_button(
@@ -479,6 +508,7 @@ impl ChipDemo {
             self.grid(theme, 2, "收件人", &ids, |index| {
                 self.contact(theme, contacts[index], contrast)
             }),
+            ChipReorderDemo::show_button(theme),
         ]);
         View::new(
             Node::new(Role::Window, "Material gallery")
@@ -513,6 +543,7 @@ impl ChipDemo {
             "edits": self.edits,
             "removals": self.removals,
             "last": self.last,
+            "reorder": self.reorder.inspect(),
             "palette": {
                 "surface": theme.colors.surface,
                 "surface_container_low": theme.colors.surface_container_low,
