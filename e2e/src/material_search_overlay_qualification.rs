@@ -143,16 +143,16 @@ async fn browser_editor(tab: &Tab) -> Result<Value> {
     .await
 }
 
-async fn search_status(tab: &Tab, expected: &str) -> Result<Value> {
+async fn search_status(tab: &Tab, expected: &str, expect_announcement: bool) -> Result<Value> {
     let status = projected(STATUS);
     let value = js(expected);
     let expression = format!(
         r#"(() => {{
           const current = {status};
-          const region = [...document.querySelectorAll('#surface-accessibility [aria-live="polite"]')]
-            .find(n => n.textContent.includes({value}));
+          const region = document.querySelector('#surface-accessibility [aria-live="polite"]');
           return current?.getAttribute('role') === 'status' &&
-            current.textContent.trim() === {value} && region ? {{
+            current.textContent.trim() === {value} && region &&
+            (!{expect_announcement} || region.textContent.includes({value})) ? {{
             text: current.textContent, role: current.getAttribute('role'),
             projection_live: current.getAttribute('aria-live'),
             live_text: region.textContent, live: region.getAttribute('aria-live')
@@ -220,7 +220,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             Some(&json!(true)),
             "the caller-owned disabled result remains disabled in Chrome AX"
         );
-        search_status(&tab, "找到 4 筆文件").await?;
+        let status_before = search_status(&tab, "找到 4 筆文件", true).await?;
 
         let normal = CanvasPng::capture(env, &tab, "search-qualification-m472-normal-before").await?;
         let normal_samples = json!({
@@ -370,7 +370,9 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             Some(&json!(true)),
             "forced colors keep focus in the same editor"
         );
-        let status_forced = search_status(&tab, "找到 4 筆文件").await?;
+        // The browser may remount its live region after a palette change.
+        // The unchanged count remains readable without a new announcement.
+        let status_forced = search_status(&tab, "找到 4 筆文件", false).await?;
         check_eq!(
             state(&tab).await?["search_overlay"]["query"],
             "設計",
@@ -407,6 +409,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         // Empty the query only for the touch-scroll path, then restore the
         // same nonempty query before testing disabled and enabled results.
         set_query(&tab, "").await?;
+        let status_recent = search_status(&tab, "近期文件，共 12 筆", true).await?;
         let scroll_before = bounds(&tab, DESIGN).await?;
         let results_rect = bounds(&tab, RESULTS).await?;
         tab.eval(
@@ -486,7 +489,8 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
                 "gray_headline_pixels":headline_gray,"gray_supporting_pixels":support_gray,
                 "focus":{"ring":ring,"caret":caret_ink,"gap":caret_gap,"separation_dp":(focus_x-caret_x).abs()}},
             "normal_before":normal_samples,"normal_restored":normal_restored_samples,
-            "modal":{"before":modal_before,"forced":modal_forced,"status":status_forced,
+            "modal":{"before":modal_before,"forced":modal_forced,
+                "status":{"normal":status_before,"forced":status_forced,"recent":status_recent},
                 "editor_before":editor_ax_before,"editor_forced":editor_forced,"disabled":disabled_before},
             "geometry":{"anchor":anchor_before,"opener":opener_before,"dialog":dialog_before,
                 "bar":bar_before,"input":input_before,"back":back_before,"clear":clear_before,
