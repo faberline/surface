@@ -1,5 +1,8 @@
 use surface::{Color, Insets, Length, Node, PaintOp, Rect, Role, Style, TextMeasurer};
-use surface_app::{Application, Event, ImeEvent, Key, KeyPress, Modifiers, Runtime, View};
+use surface_app::{
+    Application, DisplayContrast, Event, ImeEvent, Key, KeyPress, Modifiers, Runtime,
+    SystemColorPair, SystemContrastColors, View,
+};
 use surface_material::{
     full_screen_dialog_layout, shape::LayoutDirection, FullScreenDialogOptions, Theme,
 };
@@ -29,6 +32,7 @@ enum Message {
 }
 
 struct Fixture {
+    contrast: DisplayContrast,
     viewport: Rect,
     direction: LayoutDirection,
     scale: f32,
@@ -49,6 +53,7 @@ struct Fixture {
 impl Fixture {
     fn new(direction: LayoutDirection, scale: f32) -> Self {
         Self {
+            contrast: DisplayContrast::Normal,
             viewport: Rect::default(),
             direction,
             scale,
@@ -162,7 +167,7 @@ impl Application for Fixture {
                     ));
                 }
                 rows.push(command("last", "最後欄位", Message::Background));
-                self.theme().full_screen_dialog(
+                self.theme().full_screen_dialog_with_display_contrast(
                     self.options(),
                     View::new(
                         Node::new(Role::Group, "")
@@ -172,6 +177,7 @@ impl Application for Fixture {
                     .children(rows),
                     Message::Close,
                     Message::Save,
+                    self.contrast,
                 )
             })
             .flatten();
@@ -504,4 +510,31 @@ fn invalid_or_unfit_viewports_do_not_mount_partial_dialogs() {
     assert_eq!(layout.bounds, fixture.viewport);
     assert_eq!(layout.content_width, 272.);
     assert_ne!(fixture.theme().colors.surface, Color::TRANSPARENT);
+}
+
+#[test]
+fn forced_header_uses_host_colors_and_keeps_controls_in_header() {
+    let canvas = SystemColorPair {
+        background: Color::rgb(1, 2, 3),
+        foreground: Color::rgb(240, 241, 242),
+    };
+    let button = SystemColorPair {
+        background: Color::rgb(30, 40, 50),
+        foreground: Color::rgb(200, 210, 220),
+    };
+    let mut fixture = Fixture::new(LayoutDirection::LeftToRight, 1.);
+    fixture.contrast = DisplayContrast::Forced(SystemContrastColors::new(canvas, button, canvas));
+    let rt = open(fixture, (320., 400.));
+    let panel = rt
+        .dom()
+        .get(rt.dom().by_id(DIALOG).unwrap())
+        .unwrap()
+        .style();
+    assert_eq!(panel.background, canvas.background);
+    for id in [CLOSE, ACTION] {
+        let style = rt.dom().get(rt.dom().by_id(id).unwrap()).unwrap().style();
+        assert_eq!(style.background, button.background);
+        assert_eq!(style.border_color, button.foreground);
+        contained(bounds(&rt, HEADER), bounds(&rt, id));
+    }
 }

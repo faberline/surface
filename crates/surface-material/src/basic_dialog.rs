@@ -4,7 +4,7 @@ use surface::{
     Align, Color, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
     TextMeasurer, TextScaling,
 };
-use surface_app::{CursorStyle, ModalDismissal, View};
+use surface_app::{CursorStyle, DisplayContrast, ModalDismissal, SystemContrastColors, View};
 
 use crate::{shape, shape::LayoutDirection, typography, Elevation, Theme};
 
@@ -67,7 +67,17 @@ impl Theme {
         options: BasicDialogOptions<'_>,
         content: BasicDialogContent<'_, M>,
     ) -> Option<View<M>> {
-        self.build_basic_dialog(options, content, None)
+        self.build_basic_dialog(options, content, None, None)
+    }
+
+    /// Build a Basic dialog using the host display contrast colors.
+    pub fn basic_dialog_with_display_contrast<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.build_basic_dialog(options, content, None, forced_colors(contrast))
     }
 
     /// Build the current live or retiring frame of a Basic dialog.
@@ -85,7 +95,29 @@ impl Theme {
     ) -> Option<View<M>> {
         motion
             .should_mount(open)
-            .then(|| self.build_basic_dialog(options, content, Some((open, motion))))
+            .then(|| self.build_basic_dialog(options, content, Some((open, motion)), None))
+            .flatten()
+    }
+
+    /// Build a moving Basic dialog using the host display contrast colors.
+    pub fn basic_dialog_with_motion_and_display_contrast<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        open: bool,
+        motion: &BasicDialogMotion,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        motion
+            .should_mount(open)
+            .then(|| {
+                self.build_basic_dialog(
+                    options,
+                    content,
+                    Some((open, motion)),
+                    forced_colors(contrast),
+                )
+            })
             .flatten()
     }
 
@@ -94,6 +126,7 @@ impl Theme {
         options: BasicDialogOptions<'_>,
         content: BasicDialogContent<'_, M>,
         motion: Option<(bool, &BasicDialogMotion)>,
+        forced: Option<SystemContrastColors>,
     ) -> Option<View<M>> {
         let (window_width, window_height) = options.window_size;
         if [window_width, window_height, options.preferred_width]
@@ -124,7 +157,7 @@ impl Theme {
                 .height(Length::Px(24.))
                 .font_size(24.)
                 .line_height(24.)
-                .foreground(self.colors.secondary);
+                .foreground(forced.map_or(self.colors.secondary, |c| c.canvas.foreground));
             icon.align = Align::Center;
             children.push(
                 View::new(
@@ -144,7 +177,7 @@ impl Theme {
             let mut style = Style::column()
                 .width(Length::Percent(1.))
                 .with_text_style(typography::HEADLINE_SMALL)
-                .foreground(self.colors.on_surface);
+                .foreground(forced.map_or(self.colors.on_surface, |c| c.canvas.foreground));
             style.max_width = Length::Percent(1.);
             children.push(View::new(
                 Node::new(Role::Heading, heading)
@@ -174,7 +207,9 @@ impl Theme {
                             Style::column()
                                 .width(Length::Percent(1.))
                                 .with_text_style(typography::BODY_MEDIUM)
-                                .foreground(self.colors.on_surface_variant),
+                                .foreground(forced.map_or(self.colors.on_surface_variant, |c| {
+                                    c.canvas.foreground
+                                })),
                         ),
                 )
             });
@@ -199,11 +234,13 @@ impl Theme {
         }
         let actions = content
             .cancel
-            .map(|action| self.basic_dialog_action(&id("cancel"), action))
+            .map(|action| self.basic_dialog_action(&id("cancel"), action, forced))
             .into_iter()
-            .chain(std::iter::once(
-                self.basic_dialog_action(&id("confirm"), content.confirm),
-            ))
+            .chain(std::iter::once(self.basic_dialog_action(
+                &id("confirm"),
+                content.confirm,
+                forced,
+            )))
             .flatten();
         children.push(
             View::new(
@@ -221,8 +258,11 @@ impl Theme {
             .width(Length::Px(width))
             .padding(inset)
             .corners(shape::EXTRA_LARGE)
-            .background(self.colors.surface_container_high)
+            .background(forced.map_or(self.colors.surface_container_high, |c| c.canvas.background))
             .clip(true);
+        if let Some(colors) = forced {
+            style = style.border(2., colors.canvas.foreground);
+        }
         style.max_height = Length::Px(max_height);
         if options.icon.is_some() {
             style.align = Align::Center;
@@ -230,7 +270,7 @@ impl Theme {
         let mut panel = Node::new(Role::Dialog, options.label)
             .id(options.id)
             .tab_index(-1)
-            .focus_color(Color::TRANSPARENT)
+            .focus_color(forced.map_or(Color::TRANSPARENT, |c| c.canvas.foreground))
             .styled(style)
             .box_shadows(self.elevation(Elevation::Level3));
         if options.alert {
@@ -278,21 +318,36 @@ impl Theme {
         ))
     }
 
-    fn basic_dialog_action<M>(&self, id: &str, (label, action): (&str, M)) -> [View<M>; 2] {
-        let ink = self.colors.primary;
+    fn basic_dialog_action<M>(
+        &self,
+        id: &str,
+        (label, action): (&str, M),
+        forced: Option<SystemContrastColors>,
+    ) -> [View<M>; 2] {
+        let ink = forced.map_or(self.colors.primary, |c| c.button.foreground);
+        let mut target = Node::new(Role::Button, label).id(id);
+        let mut style = Style::column()
+            .corners(shape::FULL)
+            .foreground(ink)
+            .state_layer(ink);
+        if let Some(colors) = forced {
+            target = target
+                .focus_color(Color::TRANSPARENT)
+                .measured_group(DialogFocusLayout);
+            style = style
+                .background(colors.button.background)
+                .border(2., colors.button.foreground);
+        }
+        let mut button = View::new(target.styled(style));
+        if let Some(colors) = forced {
+            button = button.children([dialog_focus_outline(colors.canvas.foreground)]);
+        }
         [
-            View::new(
-                Node::new(Role::Button, label).id(id).styled(
-                    Style::column()
-                        .corners(shape::FULL)
-                        .foreground(ink)
-                        .state_layer(ink),
-                ),
-            )
-            .on_press(action)
-            .accessible_activation()
-            .protect_composition_on_press()
-            .cursor(CursorStyle::Pointer),
+            button
+                .on_press(action)
+                .accessible_activation()
+                .protect_composition_on_press()
+                .cursor(CursorStyle::Pointer),
             View::new(
                 Node::new(Role::Group, "").text(label).styled(
                     Style::column()
@@ -315,6 +370,10 @@ struct ActionLayout {
 }
 
 impl MeasuredGroupLayout for ActionLayout {
+    fn places_measured_groups(&self) -> bool {
+        true
+    }
+
     fn measure(
         &self,
         children: &[&Node],
@@ -406,4 +465,46 @@ impl ActionLayout {
         }
         (placed, height)
     }
+}
+
+fn forced_colors(contrast: DisplayContrast) -> Option<SystemContrastColors> {
+    match contrast {
+        DisplayContrast::Forced(colors) => Some(colors),
+        _ => None,
+    }
+}
+
+/// Places a passive focus outline outside a measured dialog action.
+#[derive(Debug)]
+pub(crate) struct DialogFocusLayout;
+
+impl MeasuredGroupLayout for DialogFocusLayout {
+    fn measure(
+        &self,
+        _: &[&Node],
+        available_width: Option<f32>,
+        _: &mut dyn TextMeasurer,
+    ) -> (f32, f32) {
+        (available_width.unwrap_or(TOUCH_TARGET), TOUCH_TARGET)
+    }
+
+    fn place(
+        &self,
+        _: &[&Node],
+        (width, height): (f32, f32),
+        _: &mut dyn TextMeasurer,
+    ) -> Vec<Rect> {
+        vec![Rect::new(-4., -4., width + 8., height + 8.)]
+    }
+}
+
+pub(crate) fn dialog_focus_outline<M>(color: Color) -> View<M> {
+    View::new(
+        Node::new(Role::Group, "")
+            .styled(Style::column().corners(shape::FULL))
+            .focus_outline_from_parent()
+            .focus_color(color)
+            .focus_outline_width(2.),
+    )
+    .without_interaction(None)
 }

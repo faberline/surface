@@ -1,7 +1,7 @@
-use surface::{Length, Node, Rect, Role, Style, TextMeasurer};
+use surface::{Color, Length, Node, Rect, Role, Style, TextMeasurer};
 use surface_app::{
-    AccessibilityScrollDirection, Application, Event, ImeEvent, Key, KeyPress, ModalDismissal,
-    Modifiers, Runtime, Shortcut, View,
+    AccessibilityScrollDirection, Application, DisplayContrast, Event, ImeEvent, Key, KeyPress,
+    ModalDismissal, Modifiers, Runtime, Shortcut, SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     shape::{self, LayoutDirection},
@@ -30,6 +30,7 @@ enum Message {
 }
 
 struct App {
+    contrast: DisplayContrast,
     open: bool,
     nested: bool,
     viewport: (f32, f32),
@@ -131,7 +132,7 @@ impl Application for App {
             } else {
                 ("Save", "Cancel")
             };
-            children.extend(theme.basic_dialog(
+            children.extend(theme.basic_dialog_with_display_contrast(
                 BasicDialogOptions {
                     id: "d",
                     label: "Rename document",
@@ -156,6 +157,7 @@ impl Application for App {
                     cancel: Some((cancel, Message::Cancel)),
                     on_dismiss: Message::Dismiss,
                 },
+                self.contrast,
             ));
         }
         theme.page(children)
@@ -164,6 +166,7 @@ impl Application for App {
 
 fn runtime(policy: ModalDismissal, rtl: bool, big: bool, long: bool, editor: bool) -> Runtime<App> {
     Runtime::new(App {
+        contrast: DisplayContrast::Normal,
         open: false,
         nested: false,
         viewport: (640., 480.),
@@ -395,4 +398,41 @@ fn nested_legacy_modal_inherits_the_new_parent_shortcut_block() {
             Message::Background
         ]
     );
+}
+
+#[test]
+fn forced_dialog_uses_host_panel_and_action_colors() {
+    let canvas = SystemColorPair {
+        background: Color::rgb(1, 2, 3),
+        foreground: Color::rgb(240, 241, 242),
+    };
+    let button = SystemColorPair {
+        background: Color::rgb(30, 40, 50),
+        foreground: Color::rgb(200, 210, 220),
+    };
+    let mut rt = Runtime::new(App {
+        contrast: DisplayContrast::Forced(SystemContrastColors::new(canvas, button, canvas)),
+        open: true,
+        nested: false,
+        viewport: (640., 480.),
+        rtl: false,
+        big: false,
+        long_labels: false,
+        long_body: false,
+        editor: false,
+        policy: ModalDismissal::ActionOnly,
+        actions: vec![],
+    })
+    .unwrap();
+    render(&mut rt, (640., 480.));
+    let panel = rt.dom().get(rt.dom().by_id("d").unwrap()).unwrap().style();
+    assert_eq!(panel.background, canvas.background);
+    assert_eq!(panel.border_color, canvas.foreground);
+    let action = rt
+        .dom()
+        .get(rt.dom().by_id("d-confirm").unwrap())
+        .unwrap()
+        .style();
+    assert_eq!(action.background, button.background);
+    assert_eq!(action.border_color, button.foreground);
 }
