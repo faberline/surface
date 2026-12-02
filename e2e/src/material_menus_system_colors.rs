@@ -1,16 +1,16 @@
 //! M471 compact expressive menu paint and keyboard behavior in forced colors.
 
 use anyhow::{Context, Result};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::material_time_input::{
-    activate, ax, ax_property, ax_tree, bounds, contains, focused, projected, resize, Raster,
+    Raster, activate, ax, ax_property, ax_tree, bounds, contains, focused, projected, resize,
 };
 use super::material_web_contrast::{contrast, media_scheme, palette_with_disabled};
 use super::{state, until};
 use crate::browser::{Chrome, Tab};
 use crate::check::step;
-use crate::{check, check_eq, Env};
+use crate::{Env, check, check_eq};
 
 const SHOW: &str = "menu-demo-expressive-show";
 const OPEN: &str = "menu-demo-opener";
@@ -24,6 +24,7 @@ const LONG: &str = "menu-demo-choice-size";
 const RECENT: &str = "menu-demo-choice-recent";
 const VIEWPORT: &str = "menu-demo-panel-viewport";
 const THUMB: &str = "menu-demo-panel-scroll-thumb";
+const INBOX: &str = "menu-demo-inbox";
 
 pub(super) const STEPS: [&str; 1] = ["M471"];
 
@@ -111,6 +112,133 @@ async fn disabled_paint(tab: &Tab, image: &Raster, css: &Value) -> Result<Value>
     Ok(json!({"gray_text":gray,"face_pixels":face_ink,"mark_pixels":mark_ink}))
 }
 
+fn linear(channel: u8) -> f64 {
+    let value = f64::from(channel) / 255.;
+    if value <= 0.04045 {
+        value / 12.92
+    } else {
+        ((value + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn projected_alpha(
+    base: [u8; 4],
+    ink: [u8; 4],
+    sample: [u8; 3],
+    linear_blend: bool,
+) -> Result<f64> {
+    let channel = |value: u8| {
+        if linear_blend {
+            linear(value)
+        } else {
+            f64::from(value)
+        }
+    };
+    let mut dot = 0.;
+    let mut length = 0.;
+    for index in 0..3 {
+        let delta = channel(ink[index]) - channel(base[index]);
+        if delta.abs() < 0.08 {
+            continue;
+        }
+        let movement = channel(sample[index]) - channel(base[index]);
+        dot += delta * movement;
+        length += delta * delta;
+    }
+    check!(
+        length > 0.08,
+        "ButtonText and ButtonFace have enough measured channel contrast to inspect the state layer"
+    );
+    Ok(dot / length)
+}
+
+async fn command_state_layer(env: &Env, tab: &Tab, css: &Value) -> Result<Value> {
+    let base = rgba(&css["pairs"]["button"]["background"], "ButtonFace")?;
+    let ink = rgba(&css["pairs"]["button"]["foreground"], "ButtonText")?;
+    let state = state(tab).await?;
+    check_eq!(
+        state["menu_demo"]["commands_executed"],
+        json!(0),
+        "the enabled inbox command has not run before paint measurement"
+    );
+    check_eq!(
+        state["focused"],
+        json!("menu-demo-choice-name"),
+        "pointer paint is independent of keyboard focus"
+    );
+    let face = bounds(tab, &format!("{INBOX}-face")).await?;
+    // This point lies in the row's inner leading padding in RTL, away from its label and panel edge.
+    let point = [face[0] + 7., face[1] + face[3] * 0.5];
+    let [canvas_x, canvas_y, _, _] = tab.canvas_box().await?;
+    tab.mouse_move(canvas_x + point[0], canvas_y + point[1])
+        .await?;
+    let hover_image = capture(env, tab, "material-menu-system-colors-command-hover.png").await?;
+    let hover = hover_image.sample(point[0], point[1])?;
+    tab.mouse_down().await?;
+    let pressed_result = async {
+        let image = capture(env, tab, "material-menu-system-colors-command-pressed.png").await?;
+        image.sample(point[0], point[1])
+    }
+    .await;
+    // Always release the real pointer, including when screenshot capture fails.
+    let released = tab.mouse_up().await;
+    let pressed = pressed_result?;
+    released?;
+
+    let estimates = |sample| -> Result<[f64; 2]> {
+        Ok([
+            projected_alpha(base, ink, sample, false)?,
+            projected_alpha(base, ink, sample, true)?,
+        ])
+    };
+    let hover_alpha = estimates(hover)?;
+    let press_alpha = estimates(pressed)?;
+    let expected_hover = 20. / 255.;
+    let expected_press = 31. / 255.;
+    let close = |values: [f64; 2], target: f64| {
+        values
+            .into_iter()
+            .map(|value| (value - target).abs())
+            .fold(f64::INFINITY, f64::min)
+    };
+    let hover_error = close(hover_alpha, expected_hover);
+    let press_error = close(press_alpha, expected_press);
+    check!(
+        hover_error < 0.035,
+        "the real hovered row pixel matches the measured ButtonFace/ButtonText 20/255 state layer: pixel {hover:?}, estimate {hover_alpha:?}"
+    );
+    check!(
+        press_error < 0.04,
+        "the real pressed row pixel matches the measured ButtonFace/ButtonText 31/255 state layer: pixel {pressed:?}, estimate {press_alpha:?}"
+    );
+    check!(
+        press_alpha
+            .into_iter()
+            .any(|press| hover_alpha.into_iter().any(|hover| press > hover + 0.02)),
+        "the pressed pixel moves farther toward ButtonText than the hovered pixel"
+    );
+    let after = state(tab).await?;
+    check_eq!(
+        after["menu_demo"]["commands_executed"],
+        json!(1),
+        "pointer release completes one enabled command after the paint sample"
+    );
+    check_eq!(
+        after["menu_demo"]["open"],
+        json!(false),
+        "the command closes its menu after pointer cleanup"
+    );
+    Ok(
+        json!({"command":INBOX,"face_bounds":face,"sample_point":point,"button_face":base,"button_text":ink,
+        "hover_rgb":hover,"pressed_rgb":pressed,"hover_alpha_estimates_byte_and_linear":hover_alpha,
+        "press_alpha_estimates_byte_and_linear":press_alpha,"expected_alpha":{"hover":expected_hover,"press":expected_press},
+        "hover_error":hover_error,"press_error":press_error,
+        "hover_screenshot":"material-menu-system-colors-command-hover.png",
+        "pressed_screenshot":"material-menu-system-colors-command-pressed.png",
+        "pointer_released":true,"single_command_after_release":after["menu_demo"]["commands_executed"]}),
+    )
+}
+
 async fn journey(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     step(
         STEPS[0],
@@ -189,6 +317,32 @@ async fn journey(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     focused(tab, PDF).await?;
     let child_bounds = bounds(tab, CHILD).await?;
     let child_focus = state(tab).await?["focused"].clone();
+    let pdf_row = bounds(tab, PDF).await?;
+    let pdf_label = bounds(tab, "menu-demo-export-pdf-label").await?;
+    let pdf_description = bounds(tab, "menu-demo-export-pdf-description").await?;
+    let pdf_shortcut = bounds(tab, "menu-demo-export-pdf-trailing-label").await?;
+    check!(
+        [pdf_label, pdf_description, pdf_shortcut]
+            .into_iter()
+            .all(|rect| contains(pdf_row, rect))
+            && pdf_shortcut[0] + pdf_shortcut[2] < pdf_label[0]
+            && pdf_shortcut[0] + pdf_shortcut[2] < pdf_description[0],
+        "the label, description and shortcut fit inside the compact RTL row without overlap"
+    );
+    let child_screenshot = "material-menu-system-colors-child-shortcut.png";
+    let child_image = capture(env, tab, child_screenshot).await?;
+    let button_text = rgba(&css["pairs"]["button"]["foreground"], "ButtonText")?;
+    let [x, y, w, h] = pdf_shortcut;
+    let ink_left = child_image.colors([x, y, w / 2., h])?;
+    let ink_right = child_image.colors([x + w / 2., y, w / 2., h])?;
+    check!(
+        [&ink_left, &ink_right].into_iter().all(|ink| ink
+            .get(&button_text[..3])
+            .copied()
+            .unwrap_or(0)
+            >= 6),
+        "both halves of the full shortcut have visible ButtonText ink in the real Canvas"
+    );
     tab.press("ArrowRight").await?;
     until(tab, "s.menu_demo.active_submenu === null").await?;
     focused(tab, PARENT).await?;
@@ -244,11 +398,24 @@ async fn journey(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         before_disabled["menu_demo"]["active_submenu"],
         "disabled CSV activation keeps the submenu state"
     );
+    tab.press("ArrowRight").await?;
+    until(
+        tab,
+        "s.menu_demo.open && s.menu_demo.active_submenu === null",
+    )
+    .await?;
+    for _ in 0..5 {
+        tab.press("ArrowDown").await?;
+    }
+    focused(tab, "menu-demo-choice-name").await?;
+    let command_paint = command_state_layer(env, tab, &css).await?;
     Ok(
         json!({"viewport":[320,600],"rtl":true,"dark":true,"text_scale":2,
         "forced_colors":forced,"css_system_colors":css,"paint":top_paint,"disabled_paint":disabled_colors,
         "focus_independent_of_checked":true,"long_label":{"thumb_before":thumb_before,"thumb_after":thumb_after,"menu_viewport":menu_viewport,"bounds_before":label,"bounds_after":scrolled_label,"text":long_label,"screenshot":"material-menu-system-colors-long-label.png"},
-        "submenu_bounds":child_bounds,
+        "submenu_bounds":child_bounds,"compact_shortcut":{"row":pdf_row,"label":pdf_label,
+        "description":pdf_description,"shortcut":pdf_shortcut,"screenshot":child_screenshot},
+        "enabled_command_state_layer":command_paint,
         "rtl_submenu_keys":rtl_child,"escape_returns_to_parent_then_opener":true,
         "disabled_csv_no_action":true,"errors":tab.errors()}),
     )

@@ -21,6 +21,7 @@ struct Fixture {
     measurement: CommandMenuMeasurement,
     contrast: DisplayContrast,
     boundary: VerticalMenuGroupBoundary,
+    rtl_large: bool,
 }
 impl Application for Fixture {
     type Message = Message;
@@ -31,6 +32,13 @@ impl Application for Fixture {
             Message::Pick => {}
         }
     }
+    fn text_scale(&self) -> f32 {
+        if self.rtl_large {
+            2.
+        } else {
+            1.
+        }
+    }
     fn animation_frame(&mut self, frame: AnimationFrame<'_>) -> AnimationUpdate {
         self.measurement.advance("menu", "trigger", &frame)
     }
@@ -39,14 +47,36 @@ impl Application for Fixture {
         let item = |id, disabled| VerticalMenuDetailItem {
             item: CommandMenuItem {
                 id,
-                label: id,
+                label: if id == "shortcut" {
+                    "Export a long document title"
+                } else {
+                    id
+                },
                 leading_icon: None,
                 trailing_icon: None,
                 disabled,
                 on_press: Message::Pick,
             },
-            description: Some("Details"),
-            trailing: Some(surface_material::VerticalMenuTrailing::Label("New")),
+            description: Some(if id == "shortcut" {
+                "Preserve the document layout"
+            } else {
+                "Details"
+            }),
+            trailing: Some(if id == "shortcut" {
+                surface_material::VerticalMenuTrailing::Label("⌘ E")
+            } else if id == "disabled-dot" {
+                surface_material::VerticalMenuTrailing::Badge {
+                    accessible_name: "New",
+                    label: None,
+                }
+            } else if id == "command" || id == "disabled-badge" {
+                surface_material::VerticalMenuTrailing::Badge {
+                    accessible_name: "New",
+                    label: Some("New"),
+                }
+            } else {
+                surface_material::VerticalMenuTrailing::Label("New")
+            }),
         };
         let menu = theme.vertical_detail_menu(
             CommandMenuOptions {
@@ -54,7 +84,11 @@ impl Application for Fixture {
                 label: "Menu",
                 trigger_id: "trigger",
                 open: self.open,
-                direction: LayoutDirection::LeftToRight,
+                direction: if self.rtl_large {
+                    LayoutDirection::RightToLeft
+                } else {
+                    LayoutDirection::LeftToRight
+                },
                 preferred_width: 240.,
                 restore_focus_to: None,
             },
@@ -75,9 +109,14 @@ impl Application for Fixture {
                 },
                 VerticalMenuDetailGroup {
                     id: "second",
-                    label: None,
+                    label: Some("Actions"),
                     mode: VerticalMenuSelection::Commands,
-                    items: vec![item("command", false)],
+                    items: vec![
+                        item("command", false),
+                        item("disabled-badge", true),
+                        item("disabled-dot", true),
+                        item("shortcut", false),
+                    ],
                 },
             ],
             Message::Dismiss,
@@ -106,6 +145,7 @@ fn open(contrast: DisplayContrast, boundary: VerticalMenuGroupBoundary) -> Runti
         measurement: CommandMenuMeasurement::default(),
         contrast,
         boundary,
+        rtl_large: false,
     })
     .unwrap();
     render(&mut rt);
@@ -203,7 +243,68 @@ fn forced_colors_use_system_pairs_and_disabled_marker() {
             selected.foreground
         );
         let gray = system.disabled_text.unwrap();
-        assert_eq!(node(&rt, "disabled-label").style().foreground, gray);
+        assert_eq!(
+            node(&rt, "second-header").style().foreground,
+            system.canvas.foreground
+        );
+        for id in ["disabled", "disabled-badge", "disabled-dot"] {
+            assert_eq!(
+                node(&rt, &format!("{id}-face")).style().background,
+                system.canvas.background
+            );
+            assert_eq!(node(&rt, &format!("{id}-label")).style().foreground, gray);
+            assert_eq!(
+                node(&rt, &format!("{id}-description")).style().foreground,
+                gray
+            );
+        }
+        assert_eq!(
+            node(&rt, "disabled-trailing-label").style().foreground,
+            gray
+        );
+        assert_eq!(
+            node(&rt, "enabled-trailing-label").style().foreground,
+            selected.foreground
+        );
+        assert_eq!(
+            node(&rt, "command-trailing-badge").style().background,
+            system.canvas.foreground
+        );
+        assert_eq!(
+            node(&rt, "command-trailing-badge").style().foreground,
+            system.canvas.background
+        );
+        assert_eq!(
+            node(&rt, "disabled-badge-trailing-badge")
+                .style()
+                .background,
+            system.canvas.background
+        );
+        assert_eq!(
+            node(&rt, "disabled-badge-trailing-badge")
+                .style()
+                .foreground,
+            gray
+        );
+        assert_eq!(
+            node(&rt, "disabled-dot-trailing-badge").style().background,
+            gray
+        );
+        for (id, ink) in [
+            ("command-trailing-badge", system.canvas.background),
+            ("disabled-badge-trailing-badge", gray),
+        ] {
+            let badge = rt.dom().by_id(id).unwrap();
+            let text = rt
+                .dom()
+                .children(badge)
+                .find_map(|child| {
+                    let node = rt.dom().get(child).unwrap();
+                    (node.text_value() == Some("New")).then_some(node)
+                })
+                .expect("badge text");
+            assert_eq!(text.style().foreground, ink);
+        }
         let mark = rt.computed().unwrap().nodes
             [rt.dom().by_id("disabled-leading").unwrap().index()]
         .bounds;
@@ -211,4 +312,65 @@ fn forced_colors_use_system_pairs_and_disabled_marker() {
         let paint = rt.render_extended(720., 760., &mut fonts).unwrap();
         assert!(paint.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color() == gray && path.rect().intersect(mark) == path.rect())));
     }
+}
+
+#[test]
+fn disabled_fallback_uses_canvas_text_when_gray_is_unavailable() {
+    let colors = palette(false);
+    let system = SystemContrastColors::new(colors.canvas, colors.button, colors.highlight);
+    let rt = open(
+        DisplayContrast::Forced(system),
+        VerticalMenuGroupBoundary::Divider,
+    );
+    let Color(r, g, b, _) = system.canvas.foreground;
+    assert_eq!(
+        node(&rt, "disabled-face").style().background,
+        system.canvas.background
+    );
+    assert_eq!(
+        node(&rt, "disabled-label").style().foreground,
+        Color(r, g, b, 97)
+    );
+}
+
+#[test]
+fn compact_large_rtl_details_reserve_the_complete_trailing_label() {
+    let mut rt = Runtime::new(Fixture {
+        open: false,
+        measurement: CommandMenuMeasurement::default(),
+        contrast: DisplayContrast::Normal,
+        boundary: VerticalMenuGroupBoundary::Divider,
+        rtl_large: true,
+    })
+    .unwrap();
+    let mut fonts = TextSystem::default();
+    for _ in 0..8 {
+        rt.render_extended(320., 1200., &mut fonts).unwrap();
+        if !rt.needs_frame() {
+            break;
+        }
+    }
+    assert!(rt.activate("trigger").unwrap());
+    for _ in 0..8 {
+        rt.render_extended(320., 1200., &mut fonts).unwrap();
+        if !rt.needs_frame() {
+            break;
+        }
+    }
+    let bounds = |id| rt.computed().unwrap().nodes[rt.dom().by_id(id).unwrap().index()].bounds;
+    let row = bounds("shortcut");
+    let text = bounds("shortcut-label");
+    let description = bounds("shortcut-description");
+    let trailing = bounds("shortcut-trailing-label");
+    assert_eq!(
+        node(&rt, "shortcut-trailing-label").text_value(),
+        Some("⌘ E")
+    );
+    assert!(trailing.x >= row.x && trailing.x + trailing.width <= row.x + row.width);
+    let trailing_node =
+        &rt.computed().unwrap().nodes[rt.dom().by_id("shortcut-trailing-label").unwrap().index()];
+    assert_eq!(trailing.intersect(trailing_node.clip), trailing);
+    assert!(trailing.x + trailing.width <= text.x + 0.5);
+    assert!(trailing.x + trailing.width <= description.x + 0.5);
+    assert!(text.height > 24. && description.height > 20.);
 }

@@ -374,8 +374,8 @@ impl Theme {
     /// Build a vertical menu with supporting text and passive trailing content.
     /// The caller owns choice state and decides when actions close the menu.
     /// The caller also supplies a trigger styled for the same display contrast.
-    /// Forced colors use the Button pair for rows and the selected-item pair,
-    /// or Highlight when selected-item colors are unavailable. The focus
+    /// Forced colors use the Button pair for enabled rows, Canvas for disabled
+    /// rows, and the selected-item pair, or Highlight when it is unavailable. The focus
     /// outline is separate from selection paint.
     pub fn vertical_detail_menu<'a, M: 'a>(
         &self,
@@ -939,7 +939,11 @@ impl Theme {
                         Style::column()
                             .padding(GROUP_PADDING)
                             .with_text_style(typography::BODY_MEDIUM)
-                            .foreground(colors.icon),
+                            .foreground(
+                                colors
+                                    .forced
+                                    .map_or(colors.icon, |system| system.canvas.foreground),
+                            ),
                     ),
             )
             .without_interaction(None)
@@ -1016,7 +1020,13 @@ impl Theme {
             let ink = colors
                 .forced
                 .and_then(|system| system.disabled_text)
-                .unwrap_or_else(|| disabled_color(colors.label));
+                .unwrap_or_else(|| {
+                    disabled_color(
+                        colors
+                            .forced
+                            .map_or(colors.label, |system| system.canvas.foreground),
+                    )
+                });
             (ink, ink)
         } else {
             (colors.label, colors.icon)
@@ -1075,6 +1085,7 @@ impl Theme {
                     .id(format!("{}-description", item.id))
                     .text(description)
                     .text_alignment(text_alignment(direction))
+                    .shrink_to_fit_width()
                     .styled(
                         Style::column()
                             .with_text_style(typography::BODY_MEDIUM)
@@ -1083,8 +1094,10 @@ impl Theme {
             )
         });
         let text = if let Some(description) = description {
-            View::new(Node::new(Role::Group, "").styled(Style::column().grow(1.)))
-                .children([text, description])
+            View::new(
+                Node::new(Role::Group, "").styled(Style::column().width(Length::Px(0.)).grow(1.)),
+            )
+            .children([text, description])
         } else {
             text
         };
@@ -1103,11 +1116,31 @@ impl Theme {
             VerticalMenuTrailing::Badge {
                 accessible_name,
                 label,
-            } => self.badge(
-                &format!("{}-trailing-badge", item.id),
-                accessible_name,
-                label,
-            ),
+            } => {
+                let id = format!("{}-trailing-badge", item.id);
+                if let Some(system) = colors.forced {
+                    // Badge paints its own surface and text. Keep them as a
+                    // matched system pair, including when its row is disabled.
+                    let has_badge_label = label
+                        .and_then(|label| label.lines().next())
+                        .is_some_and(|label| !label.trim().is_empty());
+                    let canvas = if item.disabled && has_badge_label {
+                        (icon_ink, system.canvas.background)
+                    } else if item.disabled {
+                        (system.canvas.background, icon_ink)
+                    } else {
+                        (system.canvas.background, system.canvas.foreground)
+                    };
+                    Theme::from_forced_colors(
+                        canvas,
+                        (system.button.background, system.button.foreground),
+                        self.is_dark,
+                    )
+                    .badge(&id, accessible_name, label)
+                } else {
+                    self.badge(&id, accessible_name, label)
+                }
+            }
         });
         let interior = View::new(row).children(
             leading
@@ -1132,9 +1165,13 @@ impl Theme {
         if let Some((surface, ink)) = selected_colors {
             face = face.background(surface).state_layer(ink);
         } else if let Some(system) = colors.forced {
-            face = face
-                .background(system.button.background)
-                .state_layer(system.button.foreground);
+            if item.disabled {
+                face = face.background(system.canvas.background);
+            } else {
+                face = face
+                    .background(system.button.background)
+                    .state_layer(system.button.foreground);
+            }
         }
         let mut face = Node::new(Role::Group, "")
             .id(format!("{}-face", item.id))
