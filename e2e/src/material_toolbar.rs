@@ -902,17 +902,27 @@ async fn touch_motion(env: &Env, tab: &Tab) -> Result<Value> {
     )
 }
 
-async fn compact_reduced_motion(env: &Env, tab: &Tab) -> Result<Value> {
+async fn compact_reduced_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
     step(
         "M479",
         "compact dark RTL toolbar snaps to hidden and keeps clipped actions inert",
     );
+    let page = chrome.page(960, 804, 2.).await?;
+    let tab = &page;
+    tab.goto(url).await?;
+    crate::smoke::ready(tab, "gallery").await?;
+    resize(tab, 960, 760).await?;
+    click(tab, "section-1").await?;
+    until(tab, "s.section === 1").await?;
+    click(tab, "toolbar-demo-show").await?;
     choice(tab, "kind", "vertical").await?;
     choice(tab, "edge", "end").await?;
     if toolbar(tab).await?["rtl"] != true {
         select(tab, "toolbar-demo-rtl", "d.rtl").await?;
     }
-    select(tab, "toolbar-demo-scale", "d.text_scale === 2").await?;
+    if toolbar(tab).await?["text_scale"].as_f64() != Some(2.) {
+        select(tab, "toolbar-demo-scale", "d.text_scale === 2").await?;
+    }
     if toolbar(tab).await?["palette"] != "vibrant" {
         choice(tab, "palette", "vibrant").await?;
     }
@@ -920,8 +930,8 @@ async fn compact_reduced_motion(env: &Env, tab: &Tab) -> Result<Value> {
         click(tab, "theme").await?;
         until(tab, "s.dark").await?;
     }
-    resize(tab, 320, 580).await?;
     choice(tab, "behavior", "hide-on-scroll").await?;
+    resize(tab, 320, 580).await?;
     if toolbar(tab).await?["keep_visible"] == true {
         select(tab, KEEP_VISIBLE, "!d.keep_visible").await?;
     }
@@ -929,7 +939,7 @@ async fn compact_reduced_motion(env: &Env, tab: &Tab) -> Result<Value> {
     wheel(tab, -900.).await?;
     ready(
         tab,
-        "d.visibility === 'expanded' && d.scrolled_offset === 0",
+        "d.visibility === 'expanded' && d.slide_progress === 1 && d.scrolled_offset === 0",
     )
     .await?;
     let workspace = bounds(tab, WORKSPACE).await?;
@@ -1136,7 +1146,7 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab, url: &str) -> Result<()>
     let compact = compact(env, tab).await?;
     let compact_pair = compact_pair(env, tab).await?;
     let touch_motion = touch_motion(env, tab).await?;
-    let reduced_motion = compact_reduced_motion(env, tab).await?;
+    let reduced_motion = compact_reduced_motion(env, chrome, url).await?;
     let collapse_motion = collapse_motion(env, chrome, url).await?;
     let errors = tab.errors();
     check!(errors.is_empty(), "toolbar page errors: {errors:?}");
