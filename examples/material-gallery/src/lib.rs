@@ -1465,7 +1465,9 @@ impl Application for Gallery {
             return self.chip_demo.view(&t, self.dark);
         }
         if self.icon_button_demo.visible() {
-            return self.icon_button_demo.view(&t, self.dark);
+            return self
+                .icon_button_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.button_demo.visible() {
             return self.button_demo.view(&t, self.dark);

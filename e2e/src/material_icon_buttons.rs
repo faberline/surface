@@ -14,6 +14,8 @@ use crate::browser::{Chrome, Tab};
 use crate::check::step;
 use crate::{check, check_eq, Env};
 
+pub(super) const FORCED_STEPS: [&str; 1] = ["M464"];
+
 const SHOW: &str = "icon-button-demo-show";
 const BACK: &str = "icon-button-demo-back";
 const THEME: &str = "icon-button-demo-theme";
@@ -764,4 +766,159 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         "Icon Button Chrome page has no errors"
     );
     Ok(())
+}
+
+pub(super) async fn run_forced(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        FORCED_STEPS[0],
+        "Icon Buttons keep system color pairs, disabled ink, focus, and controlled state",
+    );
+    let tab = chrome.page(960, 1800, 2.).await?;
+    let wide = forced_profile(env, &tab, url, false).await?;
+    let compact = forced_profile(env, &tab, url, true).await?;
+    env.write_json(
+        "material-icon-buttons-forced.json",
+        &json!({"browser":chrome.version,"wide":wide,"compact":compact}),
+    )?;
+    check!(
+        tab.errors().is_empty(),
+        "forced Icon Button page has no errors"
+    );
+    Ok(())
+}
+
+async fn forced_profile(env: &Env, tab: &Tab, url: &str, compact: bool) -> Result<Value> {
+    use super::material_web_contrast as contrast;
+
+    route(tab, url).await?;
+    if compact {
+        for id in [THEME, RTL, LARGE_TEXT] {
+            activate(tab, id).await?;
+        }
+        resize(tab, 320, 760).await?;
+        until(tab, "s.dark").await?;
+        ready(tab, "d.rtl && d.text_scale === 2 && d.width === 320").await?;
+    }
+    focus_projected(tab, TOGGLE).await?;
+    let scheme = if compact { "dark" } else { "light" };
+    contrast::media_scheme(tab, true, false, Some(scheme)).await?;
+    let appearance = contrast::contrast(tab, "forced").await?;
+    let css = contrast::palette_with_disabled(tab, &appearance).await?;
+    focused(tab, TOGGLE).await?;
+    let color = |value: &Value| -> Result<Rgb> {
+        let rgba: [u8; 4] = serde_json::from_value(value.clone())?;
+        check_eq!(rgba[3], 255, "system color keeps an opaque alpha");
+        Ok(rgb(rgba))
+    };
+    let canvas = color(&css["pairs"]["canvas"]["background"])?;
+    let canvas_text = color(&css["pairs"]["canvas"]["foreground"])?;
+    let button_face = color(&css["pairs"]["button"]["background"])?;
+    let button_text = color(&css["pairs"]["button"]["foreground"])?;
+    let disabled_ink = color(&css["disabled_text"]["rgba"])?;
+
+    let scroll = bounds(tab, SCROLL).await?;
+    let mut geometry = Vec::new();
+    for item in &SPECIMENS[..5] {
+        let g = geom(tab, item).await?;
+        check!(
+            contains(scroll, g.hit),
+            "forced colors preserve the action bounds"
+        );
+        geometry.push(g);
+    }
+    if compact {
+        check!(
+            geometry[0].hit[0] > geometry[1].hit[0],
+            "compact force-color layout stays right to left"
+        );
+    }
+    let tree = ax_tree(tab).await?;
+    let ax_off = SPECIMENS[..5]
+        .iter()
+        .map(|item| ax_action(&tree, item, (item.id == TOGGLE).then_some(false)))
+        .collect::<Result<Vec<_>>>()?;
+
+    let off_artifact = format!("material-icon-buttons-forced-{scheme}-off.png");
+    let on_artifact = format!("material-icon-buttons-forced-{scheme}-on.png");
+    let off = image(env, tab, &off_artifact).await?;
+    let command = &geometry[0];
+    let toggle = &geometry[1];
+    let disabled = &geometry[2];
+    let outlined = &geometry[3];
+    let standard = &geometry[4];
+    check_eq!(
+        fill(&off, command.face)?,
+        canvas_text,
+        "filled command uses CanvasText face"
+    );
+    check!(
+        ink(&off, command.icon, canvas)? > 30,
+        "filled command uses Canvas artwork"
+    );
+    check!(
+        focus_fill(fill(&off, toggle.face)?, button_face, button_text),
+        "focused off tonal face blends the Button pair"
+    );
+    let off_mask = mask(&off, toggle.icon, button_text)?;
+    check!(off_mask.len() > 12, "off tonal icon uses ButtonText");
+    let gray_pixels = ink(&off, disabled.icon, disabled_ink)?;
+    check!(gray_pixels > 12, "disabled artwork uses measured GrayText");
+    check_eq!(
+        off.sample(outlined.face[0] + 0.5, middle(outlined.face)[1])?,
+        canvas_text,
+        "outlined edge uses CanvasText"
+    );
+    check_eq!(
+        fill(&off, standard.face)?,
+        canvas,
+        "standard face remains clear on Canvas"
+    );
+    check!(
+        ink(&off, standard.icon, canvas_text)? > 12,
+        "standard artwork uses CanvasText"
+    );
+
+    tab.press("Space").await?;
+    ready(tab, "d.requests === 1 && d.checked").await?;
+    focused(tab, TOGGLE).await?;
+    let ax_on = ax_action(&ax_tree(tab).await?, &SPECIMENS[1], Some(true))?;
+    let on = image(env, tab, &on_artifact).await?;
+    let on_mask = mask(&on, toggle.icon, canvas)?;
+    let ring_pixels =
+        ink(&on, toggle.focus, canvas_text)?.saturating_sub(ink(&on, toggle.face, canvas_text)?);
+    check!(
+        focus_fill(fill(&on, toggle.face)?, canvas_text, canvas),
+        "focused checked tonal face blends the Canvas pair"
+    );
+    check!(
+        on_mask.len() > 12 && on_mask != off_mask,
+        "checked artwork uses Canvas and a different shape"
+    );
+    check!(
+        ring_pixels > 40,
+        "outside focus paint stays visible in CanvasText"
+    );
+
+    let point = super::point(tab, DISABLED).await?;
+    tab.click(point.x, point.y).await?;
+    tab.settle().await?;
+    check_eq!(
+        state(tab).await?["icon_button_demo"]["requests"],
+        1,
+        "disabled trusted pointer input does not dispatch an action"
+    );
+    focus_projected(tab, TOGGLE).await?;
+    tab.press("Enter").await?;
+    ready(tab, "d.requests === 2 && !d.checked").await?;
+    focused(tab, TOGGLE).await?;
+    ax_action(&ax_tree(tab).await?, &SPECIMENS[1], Some(false))?;
+    focus_projected(tab, BACK).await?;
+    tab.press("Enter").await?;
+    until(tab, "!s.icon_button_demo.visible").await?;
+    focused(tab, SHOW).await?;
+    Ok(
+        json!({"scheme":scheme,"appearance":appearance,"css":css,"geometry":geometry,
+        "ax_off":ax_off,"ax_on":ax_on,"disabled_gray_pixels":gray_pixels,"focus_ring_pixels":ring_pixels,
+        "captures":[off_artifact,on_artifact],"focus_after_back":SHOW}),
+    )
 }

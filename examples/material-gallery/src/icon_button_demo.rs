@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
 use surface::{Align, Length, Node, Rect, Role, Style};
-use surface_app::{AnimationFrame, FrameInput, InputAnimationUpdate, View};
+use surface_app::{AnimationFrame, DisplayContrast, FrameInput, InputAnimationUpdate, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChoiceState, IconButtonKind, IconButtonOptions,
     IconButtonShape, IconButtonSize, IconButtonWidth, MaterialIcon, Theme, TooltipInput,
@@ -239,7 +239,12 @@ impl IconButtonDemo {
         View::new(if self.rtl { node.reverse_row() } else { node }).children(children)
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use IconButtonDemoEvent::*;
         let toggle = |id, label, selected, message| {
             theme
@@ -290,9 +295,10 @@ impl IconButtonDemo {
             std::array::from_fn(|index| {
                 let options = SAMPLES[index];
                 theme
-                    .icon_button_with_options(
+                    .icon_button_with_options_and_display_contrast(
                         options,
                         assets[index],
+                        contrast,
                         Message::IconButtonDemo(Activate(options.id)),
                     )
                     .expect("valid Gallery icon button")
