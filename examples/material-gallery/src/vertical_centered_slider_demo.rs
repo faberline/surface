@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{FrameInput, View};
+use surface_app::{FrameInput, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChoiceState, StandardSliderMode, StandardSliderOptions,
     StandardSliderSize, Theme, VerticalStandardSliderPlacement,
@@ -186,7 +186,13 @@ impl VerticalCenteredSliderDemo {
             .accessible_activation()
     }
 
-    fn sample(&self, theme: &Theme, index: usize, wide: bool) -> View<Message> {
+    fn sample(
+        &self,
+        theme: &Theme,
+        index: usize,
+        wide: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let sample = &SAMPLES[index];
         let value = self.values[index];
         let label = signed_value(value);
@@ -197,33 +203,33 @@ impl VerticalCenteredSliderDemo {
         };
         let available = self.viewport.0 - 2. * (ROUTE_PADDING + SCROLL_PADDING);
         let label_room = (available - TARGET_WIDTH - LEADING_ROOM).clamp(0., LABEL_ROOM);
-        let slider = theme
-            .vertical_centered_slider(
-                StandardSliderOptions {
-                    id: sample.id,
-                    name: sample.name,
-                    min: MIN,
-                    max: MAX,
-                    value,
-                    mode: sample.mode,
-                    size: StandardSliderSize::Small,
-                    direction,
-                    disabled: sample.disabled,
-                    engaged: self.engaged == Some(index),
-                    value_label: Some(&label),
-                },
-                VerticalStandardSliderPlacement {
-                    height: HEIGHT,
-                    label_room,
-                },
-                NEUTRAL,
-                move |value| {
-                    Message::VerticalCenteredSlider(VerticalCenteredSliderEvent::Change(
-                        index, value,
-                    ))
-                },
-            )
-            .expect("valid Gallery vertical centered slider");
+        let options = StandardSliderOptions {
+            id: sample.id,
+            name: sample.name,
+            min: MIN,
+            max: MAX,
+            value,
+            mode: sample.mode,
+            size: StandardSliderSize::Small,
+            direction,
+            disabled: sample.disabled,
+            engaged: self.engaged == Some(index),
+            value_label: Some(&label),
+        };
+        let placement = VerticalStandardSliderPlacement {
+            height: HEIGHT,
+            label_room,
+        };
+        let change = move |value| {
+            Message::VerticalCenteredSlider(VerticalCenteredSliderEvent::Change(index, value))
+        };
+        let slider = match system_colors {
+            Some(colors) => theme.vertical_centered_slider_with_system_colors(
+                options, placement, NEUTRAL, colors, change,
+            ),
+            None => theme.vertical_centered_slider(options, placement, NEUTRAL, change),
+        }
+        .expect("valid Gallery vertical centered slider");
         let lane = Node::new(Role::Group, "").styled(Style::row());
         let lane = if self.rtl { lane.reverse_row() } else { lane };
         let space = |width| {
@@ -248,7 +254,12 @@ impl VerticalCenteredSliderDemo {
         ])
     }
 
-    fn sample_row(&self, theme: &Theme, indices: std::ops::Range<usize>) -> View<Message> {
+    fn sample_row(
+        &self,
+        theme: &Theme,
+        indices: std::ops::Range<usize>,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let row = Node::new(Role::Group, "").styled(
             Style::row()
                 .width(Length::Percent(1.))
@@ -256,10 +267,15 @@ impl VerticalCenteredSliderDemo {
                 .gap(24.),
         );
         let row = if self.rtl { row.reverse_row() } else { row };
-        View::new(row).children(indices.map(|index| self.sample(theme, index, true)))
+        View::new(row).children(indices.map(|index| self.sample(theme, index, true, system_colors)))
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         use VerticalCenteredSliderEvent::*;
         let toggle = |id, label, selected, message| {
             theme
@@ -310,11 +326,13 @@ impl VerticalCenteredSliderDemo {
         .accessibility_scroll_pages();
         let scroll = if self.viewport.0 >= WIDE_AT {
             scroll.children([
-                self.sample_row(theme, 0..3),
-                self.sample_row(theme, 3..SAMPLES.len()),
+                self.sample_row(theme, 0..3, system_colors),
+                self.sample_row(theme, 3..SAMPLES.len(), system_colors),
             ])
         } else {
-            scroll.children((0..SAMPLES.len()).map(|index| self.sample(theme, index, false)))
+            scroll.children(
+                (0..SAMPLES.len()).map(|index| self.sample(theme, index, false, system_colors)),
+            )
         };
         View::new(
             Node::new(Role::Window, "Material gallery")

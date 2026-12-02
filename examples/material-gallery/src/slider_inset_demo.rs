@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{FrameInput, View};
+use surface_app::{FrameInput, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChoiceState, SliderInsetIcon,
     StandardSliderMode, StandardSliderOptions, StandardSliderSize, Theme, VectorIcon,
@@ -237,7 +237,13 @@ impl SliderInsetDemo {
         (route - 2. * SCROLL_PADDING - (columns - 1) as f32 * COLUMN_GAP) / columns as f32
     }
 
-    fn sample(&self, theme: &Theme, index: usize, columns: usize) -> View<Message> {
+    fn sample(
+        &self,
+        theme: &Theme,
+        index: usize,
+        columns: usize,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let sample = &SAMPLES[index];
         let label = value_label(self.values[index]);
         let options = StandardSliderOptions {
@@ -266,17 +272,18 @@ impl SliderInsetDemo {
         let contents = if matches!(sample.axis, Axis::Vertical) {
             let label_room = (self.column_width(columns) - sample.target_width() - LEADING_ROOM)
                 .clamp(0., LABEL_ROOM);
-            let slider = theme
-                .vertical_standard_slider_with_inset_icon(
-                    options,
-                    VerticalStandardSliderPlacement {
-                        height: VERTICAL_HEIGHT,
-                        label_room,
-                    },
-                    icon,
-                    changed,
-                )
-                .expect("valid Gallery vertical inset slider");
+            let placement = VerticalStandardSliderPlacement {
+                height: VERTICAL_HEIGHT,
+                label_room,
+            };
+            let slider = match system_colors {
+                Some(colors) => theme.vertical_standard_slider_with_inset_icon_and_system_colors(
+                    options, placement, icon, colors, changed,
+                ),
+                None => theme
+                    .vertical_standard_slider_with_inset_icon(options, placement, icon, changed),
+            }
+            .expect("valid Gallery vertical inset slider");
             let lane = Node::new(Role::Group, "").styled(Style::row());
             let lane = if self.rtl { lane.reverse_row() } else { lane };
             let space = |width| {
@@ -286,9 +293,13 @@ impl SliderInsetDemo {
             };
             View::new(lane).children([space(LEADING_ROOM), slider, space(label_room)])
         } else {
-            let slider = theme
-                .standard_slider_with_inset_icon(options, icon, changed)
-                .expect("valid Gallery horizontal inset slider");
+            let slider = match system_colors {
+                Some(colors) => theme.standard_slider_with_inset_icon_and_system_colors(
+                    options, icon, colors, changed,
+                ),
+                None => theme.standard_slider_with_inset_icon(options, icon, changed),
+            }
+            .expect("valid Gallery horizontal inset slider");
             let width = if matches!(sample.axis, Axis::Short) {
                 Length::Px(SHORT_WIDTH)
             } else {
@@ -321,7 +332,13 @@ impl SliderInsetDemo {
         ])
     }
 
-    fn sample_row(&self, theme: &Theme, start: usize, columns: usize) -> View<Message> {
+    fn sample_row(
+        &self,
+        theme: &Theme,
+        start: usize,
+        columns: usize,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let row = Node::new(Role::Group, "").styled(
             Style::row()
                 .width(Length::Percent(1.))
@@ -329,11 +346,17 @@ impl SliderInsetDemo {
                 .gap(COLUMN_GAP),
         );
         let row = if self.rtl { row.reverse_row() } else { row };
-        View::new(row)
-            .children((start..start + columns).map(|index| self.sample(theme, index, columns)))
+        View::new(row).children(
+            (start..start + columns).map(|index| self.sample(theme, index, columns, system_colors)),
+        )
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         use SliderInsetDemoEvent::*;
         let toggle = |id, label, selected, message| {
             theme
@@ -377,13 +400,13 @@ impl SliderInsetDemo {
         samples.extend(
             (0..HORIZONTAL_COUNT)
                 .step_by(horizontal_columns)
-                .map(|start| self.sample_row(theme, start, horizontal_columns)),
+                .map(|start| self.sample_row(theme, start, horizontal_columns, system_colors)),
         );
         samples.push(theme.heading("slider-inset-demo-vertical-title", "垂直滑桿"));
         samples.extend(
             (HORIZONTAL_COUNT..SAMPLES.len())
                 .step_by(vertical_columns)
-                .map(|start| self.sample_row(theme, start, vertical_columns)),
+                .map(|start| self.sample_row(theme, start, vertical_columns, system_colors)),
         );
         let mut scroll_style = Style::column()
             .width(Length::Percent(1.))

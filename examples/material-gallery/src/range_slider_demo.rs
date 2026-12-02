@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{FrameInput, View};
+use surface_app::{FrameInput, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChoiceState, RangeSliderChange,
     RangeSliderOptions, RangeSliderThumb, StandardSliderMode, StandardSliderSize, Theme,
@@ -215,7 +215,13 @@ impl RangeSliderDemo {
             .accessible_activation()
     }
 
-    fn sample(&self, theme: &Theme, index: usize, sample: &Sample) -> View<Message> {
+    fn sample(
+        &self,
+        theme: &Theme,
+        index: usize,
+        sample: &Sample,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let [lower, upper] = self.values[index];
         let [lower_label, upper_label] = sample.labels([lower, upper]);
         let direction = if self.rtl {
@@ -223,28 +229,30 @@ impl RangeSliderDemo {
         } else {
             LayoutDirection::LeftToRight
         };
-        let slider = theme
-            .range_slider(
-                RangeSliderOptions {
-                    id: sample.id,
-                    name: sample.name,
-                    lower_name: sample.thumb_names[0],
-                    upper_name: sample.thumb_names[1],
-                    min: sample.bounds[0],
-                    max: sample.bounds[1],
-                    lower,
-                    upper,
-                    mode: sample.mode,
-                    size: sample.size,
-                    direction,
-                    disabled: sample.disabled,
-                    engaged: self.engaged_thumb(index),
-                    lower_label: Some(lower_label.as_str()),
-                    upper_label: Some(upper_label.as_str()),
-                },
-                move |change| Message::RangeSliderDemo(RangeSliderDemoEvent::Change(index, change)),
-            )
-            .expect("valid Gallery range slider");
+        let options = RangeSliderOptions {
+            id: sample.id,
+            name: sample.name,
+            lower_name: sample.thumb_names[0],
+            upper_name: sample.thumb_names[1],
+            min: sample.bounds[0],
+            max: sample.bounds[1],
+            lower,
+            upper,
+            mode: sample.mode,
+            size: sample.size,
+            direction,
+            disabled: sample.disabled,
+            engaged: self.engaged_thumb(index),
+            lower_label: Some(lower_label.as_str()),
+            upper_label: Some(upper_label.as_str()),
+        };
+        let change =
+            move |value| Message::RangeSliderDemo(RangeSliderDemoEvent::Change(index, value));
+        let slider = match system_colors {
+            Some(colors) => theme.range_slider_with_system_colors(options, colors, change),
+            None => theme.range_slider(options, change),
+        }
+        .expect("valid Gallery range slider");
         // The label, padding and focus ring fit here without shifting the rail.
         let label_room = typography::LABEL_LARGE.line_height_px() * self.text_scale() + 24. + 9.;
         let clearance = View::new(
@@ -270,7 +278,12 @@ impl RangeSliderDemo {
         ])
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         use RangeSliderDemoEvent::*;
         let toggle = |id, label, selected, message| {
             theme
@@ -325,7 +338,7 @@ impl RangeSliderDemo {
             SAMPLES
                 .iter()
                 .enumerate()
-                .map(|(index, sample)| self.sample(theme, index, sample)),
+                .map(|(index, sample)| self.sample(theme, index, sample, system_colors)),
         );
 
         View::new(

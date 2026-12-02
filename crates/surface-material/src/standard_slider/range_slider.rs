@@ -76,6 +76,25 @@ impl Theme {
         options: RangeSliderOptions<'_>,
         on_change: impl Fn(RangeSliderChange) -> M + 'static,
     ) -> Option<View<M>> {
+        self.range_slider_with_optional_system_colors(options, None, on_change)
+    }
+
+    /// Build a Range slider with the host's system color pairs.
+    pub fn range_slider_with_system_colors<M>(
+        &self,
+        options: RangeSliderOptions<'_>,
+        colors: surface_app::SystemContrastColors,
+        on_change: impl Fn(RangeSliderChange) -> M + 'static,
+    ) -> Option<View<M>> {
+        self.range_slider_with_optional_system_colors(options, Some(colors), on_change)
+    }
+
+    fn range_slider_with_optional_system_colors<M>(
+        &self,
+        options: RangeSliderOptions<'_>,
+        system: Option<surface_app::SystemContrastColors>,
+        on_change: impl Fn(RangeSliderChange) -> M + 'static,
+    ) -> Option<View<M>> {
         if [
             options.id,
             options.name,
@@ -121,7 +140,7 @@ impl Theme {
         .filter(|text| !text.trim().is_empty());
 
         let size = options.size.tokens();
-        let palette = Palette::new(self, options.disabled);
+        let palette = Palette::with_system(self, options.disabled, system);
         let reverse = input.reverse_horizontal;
         let inactive_caps = if reverse {
             [
@@ -147,11 +166,11 @@ impl Theme {
             ),
             passive(
                 id("inactive-min"),
-                track_style(palette.inactive, inactive_caps[0]),
+                palette.inactive_track(track_style(palette.inactive, inactive_caps[0])),
             ),
             passive(
                 id("inactive-max"),
-                track_style(palette.inactive, inactive_caps[1]),
+                palette.inactive_track(track_style(palette.inactive, inactive_caps[1])),
             ),
             passive(id("stop-min"), pill(palette.inactive_stop)),
             passive(id("stop-max"), pill(palette.inactive_stop)),
@@ -178,7 +197,7 @@ impl Theme {
             &options,
             RangeSliderThumb::Lower,
             lower,
-            palette.active,
+            &palette,
             draw_handle(RangeSliderThumb::Lower),
             engaged == Some(RangeSliderThumb::Lower),
         )
@@ -188,7 +207,7 @@ impl Theme {
             &options,
             RangeSliderThumb::Upper,
             upper,
-            palette.active,
+            &palette,
             draw_handle(RangeSliderThumb::Upper),
             engaged == Some(RangeSliderThumb::Upper),
         )
@@ -222,12 +241,12 @@ impl Theme {
         let label_thumb = engaged.filter(|_| label.is_some());
         if let (Some(thumb), Some(label)) = (label_thumb, label) {
             let label_id = format!("{}-{}-label", options.id, thumb.suffix());
-            let mut label_style = pill(self.colors.inverse_surface);
+            let mut label_style = pill(palette.label_background);
             label_style.z_index = 2;
             parts.push(passive(label_id.clone(), label_style));
             let mut text_style = Style::default()
                 .with_text_style(typography::LABEL_LARGE)
-                .foreground(self.colors.inverse_on_surface);
+                .foreground(palette.label_foreground);
             text_style.z_index = 2;
             parts.push(
                 View::new(
@@ -295,7 +314,7 @@ fn thumb<M>(
     options: &RangeSliderOptions<'_>,
     thumb: RangeSliderThumb,
     range: RangeValue,
-    color: Color,
+    palette: &Palette,
     draw_handle: bool,
     engaged: bool,
 ) -> View<M> {
@@ -313,7 +332,7 @@ fn thumb<M>(
     // When both handles meet their targets remain separate. Paint only the
     // front one at that position so its width and shadow stay exact.
     let ink = if draw_handle {
-        color
+        palette.active
     } else {
         Color::TRANSPARENT
     };
@@ -330,7 +349,7 @@ fn thumb<M>(
             .styled(Style::default().corners(Corners::full()))
             .focus_outline_from_parent()
             .focus_outline_width(FOCUS_STROKE)
-            .focus_color(theme.colors.secondary),
+            .focus_color(palette.focus),
     )
     .without_interaction(None);
     // The paint ordering does not change authored lower/upper focus order.
