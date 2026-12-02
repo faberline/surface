@@ -12,11 +12,11 @@ pub use reorder::{
     ReorderableListOptions,
 };
 
-use surface::{Align, Color, Corners, FillContour, Length, Node, Role, Style};
+use surface::{Align, Color, Corners, FillContour, Length, Node, Role, Style, TextAlignment};
 use surface_app::{DisplayContrast, Roving, View};
 
 use crate::{
-    date_picker::{button, disabled_ink, text},
+    date_picker::{button, disabled_ink, text_node},
     motion,
     shape::{self, LayoutDirection},
     typography, DividerKind, DividerLayout, Theme, VectorIcon,
@@ -156,6 +156,7 @@ struct ListPresentation<'a> {
     direction: LayoutDirection,
     interaction: ListInteraction<'a>,
     disabled_foreground: Option<Color>,
+    copy_alignment: Option<TextAlignment>,
 }
 
 impl<'a> ListPresentation<'a> {
@@ -170,6 +171,7 @@ impl<'a> ListPresentation<'a> {
             direction: options.direction,
             interaction,
             disabled_foreground,
+            copy_alignment: None,
         }
     }
 }
@@ -200,6 +202,7 @@ impl Theme {
 
     /// Build a list whose disabled rows use the host GrayText color when supplied.
     /// Use the theme for the same display contrast for the other list colors.
+    /// Labels follow the reading direction in the options.
     pub fn list_with_display_contrast<'a, M>(
         &self,
         options: ListOptions<'a>,
@@ -210,13 +213,12 @@ impl Theme {
             DisplayContrast::Forced(colors) => colors.disabled_text,
             _ => None,
         };
-        self.list_with(
-            options.id,
-            options.name,
-            ListPresentation::regular(&options, disabled_foreground),
-            items,
-            |_| None,
-        )
+        let mut presentation = ListPresentation::regular(&options, disabled_foreground);
+        presentation.copy_alignment = Some(match options.direction {
+            LayoutDirection::LeftToRight => TextAlignment::Left,
+            LayoutDirection::RightToLeft => TextAlignment::Right,
+        });
+        self.list_with(options.id, options.name, presentation, items, |_| None)
     }
 
     /// Build one list with optional decorative dividers between its rows.
@@ -258,6 +260,7 @@ impl Theme {
                 direction: options.direction,
                 interaction: ListInteraction::MultiSelect(options.is_selected),
                 disabled_foreground: None,
+                copy_alignment: None,
             },
             items,
             |_| None,
@@ -553,7 +556,7 @@ fn row_content<M>(
     let passive = matches!(options.interaction, ListInteraction::Passive);
     let icon_size = list_icon_size(options.style);
     let align = row_alignment(item.lines);
-    let copy = row_copy(item, ink, supporting_ink, passive);
+    let copy = row_copy(item, ink, supporting_ink, passive, options.copy_alignment);
     let leading = item.leading.map(|icon| {
         list_icon(
             id("leading"),
@@ -631,10 +634,19 @@ fn row_copy<M>(
     ink: Color,
     supporting_ink: Color,
     passive: bool,
+    alignment: Option<TextAlignment>,
 ) -> View<M> {
     let id = item.id;
+    let copy_view = |part, copy, style, ink| {
+        let node = text_node(format!("{id}-{part}"), copy, style, ink);
+        View::new(if let Some(alignment) = alignment {
+            node.text_alignment(alignment)
+        } else {
+            node
+        })
+    };
     let caption = |part, copy, typography, ink| {
-        let label = text(format!("{id}-{part}"), copy, typography, ink);
+        let label = copy_view(part, copy, typography, ink);
         if passive {
             label
         } else {
@@ -645,14 +657,9 @@ fn row_copy<M>(
         .overline
         .map(|copy| caption("overline", copy, typography::LABEL_SMALL, supporting_ink));
     let headline = caption("headline", item.headline, typography::BODY_LARGE, ink);
-    let supporting = item.supporting.map(|copy| {
-        text(
-            format!("{id}-supporting"),
-            copy,
-            typography::BODY_MEDIUM,
-            supporting_ink,
-        )
-    });
+    let supporting = item
+        .supporting
+        .map(|copy| copy_view("supporting", copy, typography::BODY_MEDIUM, supporting_ink));
     View::new(Node::new(Role::Group, "").styled(Style::column().width(Length::Px(0.)).grow(1.)))
         .children(overline.into_iter().chain([headline]).chain(supporting))
 }

@@ -363,7 +363,7 @@ pub(super) fn list_action_copy<M>(
     ink: Color,
     secondary_ink: Color,
 ) -> View<M> {
-    let copy = row_copy(item, ink, secondary_ink, false);
+    let copy = row_copy(item, ink, secondary_ink, false, None);
     let leading = item.leading.map(|icon| {
         let size = list_icon_size(options.style);
         list_icon(

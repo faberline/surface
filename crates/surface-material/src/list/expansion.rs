@@ -169,6 +169,7 @@ impl Theme {
             direction: options.direction,
             interaction: ListInteraction::Action,
             disabled_foreground: None,
+            copy_alignment: None,
         };
         let gap = list_gap(options.style);
         let style = Style::column().width(Length::Percent(1.)).gap(gap);

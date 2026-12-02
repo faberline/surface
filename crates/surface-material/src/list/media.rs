@@ -115,6 +115,7 @@ impl Theme {
             direction: options.direction,
             interaction,
             disabled_foreground: None,
+            copy_alignment: None,
         };
         let items: Vec<_> = items.into_iter().collect();
         let end = items.len().saturating_sub(1);
@@ -200,7 +201,7 @@ impl MediaRow<'_> {
             (EDGE_INSET, EDGE_INSET, SLOT_GAP)
         };
         let available = self.width - start - end;
-        let copy = row_copy(item, ink, supporting_ink, passive);
+        let copy = row_copy(item, ink, supporting_ink, passive, options.copy_alignment);
 
         // Cap optional trailing text before allocating the leading slot. The
         // middle keeps more room than either side, even with a trailing mark.

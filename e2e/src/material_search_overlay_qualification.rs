@@ -149,20 +149,21 @@ async fn search_status(tab: &Tab, expected: &str) -> Result<Value> {
     let expression = format!(
         r#"(() => {{
           const current = {status};
-          const nodes = [current, ...document.querySelectorAll('[aria-live]')];
-          const announcement = nodes.find(n => n &&
-            (n.textContent.trim() === {value} || n.getAttribute('aria-label') === {value}));
-          return announcement && {{
-            text: {value}, role: announcement.getAttribute('role'),
-            live: announcement.getAttribute('aria-live')
-          }};
+          const region = [...document.querySelectorAll('#surface-accessibility [aria-live="polite"]')]
+            .find(n => n.textContent.includes({value}));
+          return current?.getAttribute('role') === 'status' &&
+            current.textContent.trim() === {value} && region ? {{
+            text: current.textContent, role: current.getAttribute('role'),
+            projection_live: current.getAttribute('aria-live'),
+            live_text: region.textContent, live: region.getAttribute('aria-live')
+          }} : null;
         }})()"#
     );
     tab.wait_for(&format!("Boolean({expression})")).await?;
-    let status = tab.eval_json(&expression).await?;
+    let status = tab.eval(&expression).await?;
     check!(
-        status["role"] == "status" || status["live"] == "polite",
-        "the result count uses a polite browser live region"
+        status["projection_live"] == "off" && status["live"] == "polite",
+        "the result count uses the polite live region without a duplicate live announcement"
     );
     Ok(status)
 }
@@ -314,6 +315,10 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let archive = node(&tab, ARCHIVE).await?;
         let archive_headline = node(&tab, ARCHIVE_HEADLINE).await?;
         let archive_support = node(&tab, ARCHIVE_SUPPORTING).await?;
+        check!(
+            archive_headline["text_alignment"] == "Right" && archive_support["text_alignment"] == "Right",
+            "the compact RTL result aligns both pieces of copy to its logical start"
+        );
         for (label, actual) in [
             ("disabled result", &archive),
             ("disabled headline", &archive_headline),
@@ -498,7 +503,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
 
     if let Err(error) = run {
         let live = tab
-            .eval_json(
+            .eval(
                 "[...document.querySelectorAll('[aria-live]')].map(n=>({\
                     role:n.getAttribute('role'),live:n.getAttribute('aria-live'),text:n.textContent}))",
             )

@@ -604,12 +604,25 @@ pub(crate) fn text<M>(
     style: TextStyle,
     color: Color,
 ) -> View<M> {
+    View::new(text_node(id, label, style, color))
+}
+
+pub(crate) fn text_node(
+    id: impl Into<String>,
+    label: &str,
+    style: TextStyle,
+    color: Color,
+) -> Node {
     let id = id.into();
     let node = Node::new(Role::Text, label)
         .text(label)
         .shrink_to_fit_width()
         .styled(Style::column().with_text_style(style).foreground(color));
-    View::new(if id.is_empty() { node } else { node.id(id) })
+    if id.is_empty() {
+        node
+    } else {
+        node.id(id)
+    }
 }
 
 fn centered(width: f32, height: f32) -> Style {
