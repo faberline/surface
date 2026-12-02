@@ -333,15 +333,19 @@ impl Theme {
         ink: Color,
         on_activate: Option<M>,
     ) -> View<M> {
-        button(
-            node.styled(style.state_layer(ink).transition(motion::STATE_CHANGE))
-                .state_layer_alphas(20, 26, 26)
-                .focus_color(self.colors.secondary)
-                .focus_outline_width(FOCUS_WIDTH),
-            on_activate,
-        )
-        .suppress_repeated_activation()
-        .accessibility_scroll_into_view()
+        let node = node
+            .styled(style.state_layer(ink).transition(motion::STATE_CHANGE))
+            .state_layer_alphas(20, 26, 26)
+            .focus_color(self.colors.secondary)
+            .focus_outline_width(FOCUS_WIDTH);
+        let node = if on_activate.is_some() {
+            node.press_ripple(None)
+        } else {
+            node
+        };
+        button(node, on_activate)
+            .suppress_repeated_activation()
+            .accessibility_scroll_into_view()
     }
 }
 

@@ -4,7 +4,10 @@ use surface::{
     Color, Corners, DisplayList, ExtendedPaintOp, Length, Node, NodeId, PaintOp, Rect, Role, Style,
     TextMeasurer,
 };
-use surface_app::{AccessibilityActivationResult, Application, EditKey, Event, Runtime, View};
+use surface_app::{
+    AccessibilityActivationResult, Application, EditKey, Event, Runtime, SystemColorPair,
+    SystemContrastColors, View,
+};
 use surface_material::{
     shape::{self, LayoutDirection},
     typography, DividerKind, ListItem, ListLines, ListMode, ListOptions, ListStyle,
@@ -21,6 +24,7 @@ enum Message {
 }
 
 struct App {
+    system: Option<SystemContrastColors>,
     mode: ListMode<'static>,
     checked: Option<BTreeSet<&'static str>>,
     dividers: bool,
@@ -38,6 +42,7 @@ impl App {
     fn new(style: ListStyle, mode: ListMode<'static>) -> Self {
         Self {
             style,
+            system: None,
             mode,
             checked: None,
             dividers: false,
@@ -127,16 +132,18 @@ impl Application for App {
             }
         });
         let list = if let Some(selected) = &self.checked {
-            theme.multi_select_list(
-                MultiSelectListOptions {
-                    id: "list",
-                    name: "專案",
-                    style: self.style,
-                    direction: self.direction,
-                    is_selected: &|id| selected.contains(id),
-                },
-                items,
-            )
+            let options = MultiSelectListOptions {
+                id: "list",
+                name: "專案",
+                style: self.style,
+                direction: self.direction,
+                is_selected: &|id| selected.contains(id),
+            };
+            if let Some(colors) = self.system {
+                theme.multi_select_list_with_system_colors(options, items, colors)
+            } else {
+                theme.multi_select_list(options, items)
+            }
         } else {
             let options = ListOptions {
                 id: "list",
@@ -145,7 +152,9 @@ impl Application for App {
                 mode: self.mode,
                 direction: self.direction,
             };
-            if self.dividers {
+            if let Some(colors) = self.system {
+                theme.list_with_system_colors(options, items, colors)
+            } else if self.dividers {
                 theme.list_with_dividers(options, items, |id| match id {
                     "a" => Some(("first-rule", DividerKind::Inset)),
                     "c" => Some(("tail-rule", DividerKind::Full)),
@@ -705,4 +714,58 @@ fn multi_select_keeps_18_dp_checkbox_tokens_and_wrapped_rows_in_compact_rtl() {
             ExtendedPaintOp::FillPath(path) if path.rect().intersect(unchecked) == path.rect()
         )));
     }
+}
+
+#[test]
+fn system_colors_follow_the_row_backing_and_selection() {
+    let pair = |background, foreground| SystemColorPair {
+        background,
+        foreground,
+    };
+    let colors = SystemContrastColors::new(
+        pair(Color(1, 2, 3, 255), Color(4, 5, 6, 255)),
+        pair(Color(7, 8, 9, 255), Color(10, 11, 12, 255)),
+        pair(Color(13, 14, 15, 255), Color(16, 17, 18, 255)),
+    )
+    .with_disabled_text(Color(19, 20, 21, 255));
+    for mode in [
+        ListMode::Passive,
+        ListMode::Action,
+        ListMode::SingleSelect {
+            selected_id: Some("a"),
+        },
+    ] {
+        let mut app = App::new(ListStyle::Standard, mode);
+        app.system = Some(colors);
+        let runtime = runtime(app);
+        let (background, ink) = match mode {
+            ListMode::Passive => (colors.canvas.background, colors.canvas.foreground),
+            ListMode::Action => (colors.button.background, colors.button.foreground),
+            ListMode::SingleSelect { .. } => {
+                (colors.highlight.background, colors.highlight.foreground)
+            }
+        };
+        assert_eq!(node(&runtime, "a").style().background, background);
+        assert_eq!(node(&runtime, "a-headline").style().foreground, ink);
+        assert_eq!(
+            node(&runtime, "b").style().background,
+            colors.canvas.background
+        );
+        assert_eq!(
+            node(&runtime, "b-headline").style().foreground,
+            colors.disabled_text.unwrap()
+        );
+    }
+    let mut app = App::new(ListStyle::Standard, ListMode::Action);
+    app.system = Some(colors);
+    app.checked = Some(BTreeSet::from(["a", "b"]));
+    let runtime = runtime(app);
+    assert_eq!(
+        node(&runtime, "a-mark").style().background,
+        colors.highlight.foreground
+    );
+    assert_eq!(
+        node(&runtime, "b-mark").style().background,
+        colors.disabled_text.unwrap()
+    );
 }

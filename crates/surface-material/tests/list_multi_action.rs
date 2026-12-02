@@ -427,3 +427,54 @@ fn pointer_targets_and_gaps_do_not_route_into_neighbor_actions() {
     tap(&mut runtime, center(more));
     assert_eq!(runtime.app().shown, ["primary", "more"]);
 }
+
+#[test]
+fn independent_buttons_paint_and_cancel_their_own_press_wave() {
+    use surface::ExtendedPaintOp;
+    for name in ["primary", "bookmark", "more"] {
+        let mut demo = Demo::new(480., ListStyle::Segmented, LayoutDirection::LeftToRight);
+        demo.a.push("disabled");
+        demo.a.push("missing");
+        let mut r = runtime(demo);
+        let rect = bounds(&r, name);
+        let (x, y) = center(rect);
+        r.set_time(0.);
+        r.dispatch(Event::PointerDown { x, y }).unwrap();
+        r.render_extended(480., 640., &mut Metrics).unwrap();
+        r.set_time(75.);
+        let frame = r.render_extended(480., 640., &mut Metrics).unwrap();
+        let waves: Vec<_> = frame
+            .ops()
+            .iter()
+            .filter_map(|op| match op {
+                ExtendedPaintOp::FillPath(path) if path.color().3 == 26 => Some(path),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(waves.len(), 1, "{name} owns one press wave");
+        assert!(waves[0].rect().contains(x, y));
+        assert!(rect.contains(waves[0].rect().x, waves[0].rect().y));
+        r.dispatch(Event::PointerUp { x: 479., y: 639. }).unwrap();
+        let after = r.render_extended(480., 640., &mut Metrics).unwrap();
+        assert!(!after
+            .ops()
+            .iter()
+            .any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 == 26)));
+        assert!(r.app().shown.is_empty());
+    }
+    for name in ["disabled", "missing"] {
+        let mut demo = Demo::new(480., ListStyle::Segmented, LayoutDirection::LeftToRight);
+        demo.a = vec![name];
+        let mut r = runtime(demo);
+        let (x, y) = center(bounds(&r, name));
+        assert!(node(&r, name).is_disabled());
+        r.dispatch(Event::PointerDown { x, y }).unwrap();
+        r.set_time(75.);
+        let frame = r.render_extended(480., 640., &mut Metrics).unwrap();
+        assert!(!frame
+            .ops()
+            .iter()
+            .any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 == 26)));
+        assert!(r.app().shown.is_empty());
+    }
+}

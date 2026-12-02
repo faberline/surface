@@ -1,10 +1,12 @@
 use std::collections::BTreeSet;
 
 use surface::{
-    ExtendedDisplayList, ExtendedPaintOp, Length, Node, NodeId, RasterImage, Rect, Role, Style,
-    TextMeasurer,
+    Color, ExtendedDisplayList, ExtendedPaintOp, Length, Node, NodeId, RasterImage, Rect, Role,
+    Style, TextMeasurer,
 };
-use surface_app::{Application, EditKey, Event, Runtime, View};
+use surface_app::{
+    Application, EditKey, Event, Runtime, SystemColorPair, SystemContrastColors, View,
+};
 use surface_material::{
     shape::{self, LayoutDirection},
     ListItem, ListLines, ListMedia, ListMediaKind, ListStyle, MediaListItem, MediaListMode,
@@ -25,6 +27,7 @@ enum Message {
 }
 
 struct App {
+    system: Option<SystemContrastColors>,
     image: RasterImage,
     style: ListStyle,
     mode: Mode,
@@ -43,6 +46,7 @@ impl App {
         let image = RasterImage::new(8, 4, vec![120; 8 * 4 * 4]).unwrap();
         Self {
             image,
+            system: None,
             style,
             mode,
             direction: LayoutDirection::LeftToRight,
@@ -159,17 +163,19 @@ impl Application for App {
                 }),
             }
         });
-        let list = theme.media_list(
-            MediaListOptions {
-                id: "list",
-                name: "旅程",
-                style: self.style,
-                mode,
-                direction: self.direction,
-                available_width: self.width,
-            },
-            rows,
-        );
+        let options = MediaListOptions {
+            id: "list",
+            name: "旅程",
+            style: self.style,
+            mode,
+            direction: self.direction,
+            available_width: self.width,
+        };
+        let list = if let Some(colors) = self.system {
+            theme.media_list_with_system_colors(options, rows, colors)
+        } else {
+            theme.media_list(options, rows)
+        };
         let scroller = View::new(
             Node::new(Role::Group, "旅程捲動區").id("scroll").styled(
                 Style::column()
@@ -521,4 +527,37 @@ fn smallest_width_stacks_and_rejects_unusable_allocations() {
     assert!(text.width > artwork.width);
     assert!(artwork.y + artwork.height < text.y);
     assert!(text.y + text.height < mark.y);
+}
+
+#[test]
+fn media_system_colors_use_selected_and_disabled_backings() {
+    let pair = |background, foreground| SystemColorPair {
+        background,
+        foreground,
+    };
+    let colors = SystemContrastColors::new(
+        pair(Color(1, 2, 3, 255), Color(4, 5, 6, 255)),
+        pair(Color(7, 8, 9, 255), Color(10, 11, 12, 255)),
+        pair(Color(13, 14, 15, 255), Color(16, 17, 18, 255)),
+    )
+    .with_disabled_text(Color(19, 20, 21, 255));
+    let mut app = App::new(ListStyle::Standard, Mode::MultiSelect);
+    app.system = Some(colors);
+    let runtime = runtime(app);
+    assert_eq!(
+        node(&runtime, "c").style().background,
+        colors.highlight.background
+    );
+    assert_eq!(
+        node(&runtime, "c-headline").style().foreground,
+        colors.highlight.foreground
+    );
+    assert_eq!(
+        node(&runtime, "b").style().background,
+        colors.canvas.background
+    );
+    assert_eq!(
+        node(&runtime, "b-headline").style().foreground,
+        colors.disabled_text.unwrap()
+    );
 }

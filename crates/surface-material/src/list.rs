@@ -13,7 +13,7 @@ pub use reorder::{
 };
 
 use surface::{Align, Color, Corners, FillContour, Length, Node, Role, Style, TextAlignment};
-use surface_app::{DisplayContrast, Roving, View};
+use surface_app::{DisplayContrast, Roving, SystemContrastColors, View};
 
 use crate::{
     date_picker::{button, disabled_ink, text_node},
@@ -221,6 +221,47 @@ impl Theme {
         self.list_with(options.id, options.name, presentation, items, |_| None)
     }
 
+    /// Build a list using the host's resolved system color pairs.
+    pub fn list_with_system_colors<'a, M>(
+        &self,
+        options: ListOptions<'a>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.list_with_colors(
+            options.id,
+            options.name,
+            ListPresentation::regular(&options, None),
+            items,
+            |_| None,
+            Some(colors),
+        )
+    }
+
+    /// Build a multi-select list using the host's resolved system color pairs.
+    pub fn multi_select_list_with_system_colors<'a, M>(
+        &self,
+        options: MultiSelectListOptions<'_>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let presentation = ListPresentation {
+            style: options.style,
+            direction: options.direction,
+            interaction: ListInteraction::MultiSelect(options.is_selected),
+            disabled_foreground: None,
+            copy_alignment: None,
+        };
+        self.list_with_colors(
+            options.id,
+            options.name,
+            presentation,
+            items,
+            |_| None,
+            Some(colors),
+        )
+    }
+
     /// Build one list with optional decorative dividers between its rows.
     /// Return a stable divider ID and layout for each row that needs a
     /// divider below it. The final row has no divider. Dividers follow the
@@ -273,7 +314,19 @@ impl Theme {
         name: &str,
         options: ListPresentation<'_>,
         items: impl IntoIterator<Item = ListItem<'a, M>>,
+        divider_after: impl FnMut(&str) -> Option<(&'a str, DividerKind)>,
+    ) -> View<M> {
+        self.list_with_colors(id, name, options, items, divider_after, None)
+    }
+
+    fn list_with_colors<'a, M>(
+        &self,
+        id: &str,
+        name: &str,
+        options: ListPresentation<'_>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
         mut divider_after: impl FnMut(&str) -> Option<(&'a str, DividerKind)>,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
         let items: Vec<_> = items.into_iter().collect();
         let last = items.len().saturating_sub(1);
@@ -291,7 +344,27 @@ impl Theme {
             } else {
                 None
             };
-            let row = self.list_row(options, item, index == 0, index == last);
+            let row = if let Some(colors) = colors {
+                let id = item.id;
+                let row = self.list_row_control_system(
+                    options,
+                    item,
+                    RowPlacement::Regular {
+                        first: index == 0,
+                        last: index == last,
+                    },
+                    None,
+                    None,
+                    Some(colors),
+                );
+                if options.interaction.row_role() == Role::Button {
+                    action_item(id, row)
+                } else {
+                    row
+                }
+            } else {
+                self.list_row(options, item, index == 0, index == last)
+            };
             std::iter::once(row).chain(divider)
         });
         self.list_container(id, name, options, Length::Percent(1.), rows)
@@ -356,6 +429,18 @@ impl Theme {
         accessory: Option<View<M>>,
         media: Option<media::MediaRow<'_>>,
     ) -> View<M> {
+        self.list_row_control_system(options, item, placement, accessory, media, None)
+    }
+
+    fn list_row_control_system<M>(
+        &self,
+        options: ListPresentation<'_>,
+        item: ListItem<'_, M>,
+        placement: RowPlacement,
+        accessory: Option<View<M>>,
+        media: Option<media::MediaRow<'_>>,
+        system: Option<SystemContrastColors>,
+    ) -> View<M> {
         let passive = matches!(options.interaction, ListInteraction::Passive);
         let disabled = item.disabled || (!passive && item.on_activate.is_none());
         let role = options.interaction.row_role();
@@ -371,7 +456,18 @@ impl Theme {
         } else {
             self.colors.on_surface
         };
-        let supporting_ink = if disabled || selected {
+        let ink = system.map_or(ink, |c| {
+            if disabled {
+                c.disabled_text.unwrap_or(c.canvas.foreground)
+            } else if selected {
+                c.highlight.foreground
+            } else if role == Role::Button {
+                c.button.foreground
+            } else {
+                c.canvas.foreground
+            }
+        });
+        let supporting_ink = if system.is_some() || disabled || selected {
             ink
         } else {
             self.colors.on_surface_variant
@@ -386,6 +482,17 @@ impl Theme {
         } else {
             Color::TRANSPARENT
         };
+        let regular_background = system.map_or(regular_background, |c| {
+            if disabled {
+                c.canvas.background
+            } else if selected {
+                c.highlight.background
+            } else if role == Role::Button {
+                c.button.background
+            } else {
+                c.canvas.background
+            }
+        });
         let segmented = options.style == ListStyle::Segmented;
         let (corners, background, indent) = match placement {
             RowPlacement::Regular { first, last } => (
@@ -433,26 +540,32 @@ impl Theme {
             .styled(style);
         if !passive {
             node = node
-                .focus_color(self.colors.secondary)
+                .focus_color(system.map_or(self.colors.secondary, |c| {
+                    if selected && !disabled {
+                        c.highlight.foreground
+                    } else if role == Role::Button && !disabled {
+                        c.button.foreground
+                    } else {
+                        c.canvas.foreground
+                    }
+                }))
                 .focus_outline_width(FOCUS_WIDTH)
                 .state_layer_alphas(20, 26, 26);
             if item.supporting.is_some() {
                 node = node.described_by_text(format!("{}-supporting", item.id));
             }
-            if matches!(placement, RowPlacement::Regular { .. }) {
-                if !disabled {
-                    node = node
-                        .press_ripple(media.and_then(|layout| layout.raster_checkpoint(item.id)));
-                }
-                if !baseline {
-                    node = node.animate_interaction_corners();
-                    if !selected {
-                        node = node.interaction_corners(
-                            Some(shape::MEDIUM),
-                            Some(shape::LARGE),
-                            Some(shape::LARGE),
-                        );
-                    }
+            if !disabled {
+                node =
+                    node.press_ripple(media.and_then(|layout| layout.raster_checkpoint(item.id)));
+            }
+            if matches!(placement, RowPlacement::Regular { .. }) && !baseline {
+                node = node.animate_interaction_corners();
+                if !selected {
+                    node = node.interaction_corners(
+                        Some(shape::MEDIUM),
+                        Some(shape::LARGE),
+                        Some(shape::LARGE),
+                    );
                 }
             }
         }
@@ -464,7 +577,7 @@ impl Theme {
             selection.map(|checked| {
                 let id = format!("{}-mark", item.id);
                 if role == Role::Checkbox {
-                    self.list_checkbox(id, checked, disabled)
+                    self.list_checkbox_system(id, checked, disabled, system)
                 } else {
                     let size = list_icon_size(options.style);
                     let contour = if checked {
@@ -493,7 +606,13 @@ impl Theme {
         }
     }
 
-    fn list_checkbox<M>(&self, id: String, checked: bool, disabled: bool) -> View<M> {
+    fn list_checkbox_system<M>(
+        &self,
+        id: String,
+        checked: bool,
+        disabled: bool,
+        system: Option<SystemContrastColors>,
+    ) -> View<M> {
         let colors = self.colors;
         let ink = if disabled {
             disabled_ink(self)
@@ -502,6 +621,15 @@ impl Theme {
         } else {
             colors.on_surface_variant
         };
+        let ink = system.map_or(ink, |c| {
+            if disabled {
+                c.disabled_text.unwrap_or(c.canvas.foreground)
+            } else if checked {
+                c.highlight.foreground
+            } else {
+                c.canvas.foreground
+            }
+        });
         let size = Length::Px(CHECKBOX_SIZE);
         let style = Style::column()
             .width(size)
@@ -514,11 +642,22 @@ impl Theme {
         };
         let mut node = Node::new(Role::Group, "").id(id).styled(style);
         if checked {
-            let color = if disabled {
-                colors.surface
-            } else {
-                colors.on_primary
-            };
+            let color = system.map_or_else(
+                || {
+                    if disabled {
+                        colors.surface
+                    } else {
+                        colors.on_primary
+                    }
+                },
+                |c| {
+                    if disabled {
+                        c.canvas.background
+                    } else {
+                        c.highlight.background
+                    }
+                },
+            );
             if let Some(check) = selection_mark(CHECKBOX_SIZE, color) {
                 node = node.fill_contour(check);
             }

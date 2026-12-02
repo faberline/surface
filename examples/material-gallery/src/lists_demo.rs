@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{DisplayContrast, View};
 use surface_material::{
     shape::LayoutDirection, ChipKind, ChoiceState, ListItem, ListLines, ListMode, ListOptions,
     ListStyle, MultiSelectListOptions, Theme,
@@ -168,7 +168,7 @@ impl ListsDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let mode = match self.mode {
             ListsMode::Passive => Some(ListMode::Passive),
             ListsMode::Action => Some(ListMode::Action),
@@ -184,27 +184,33 @@ impl ListsDemo {
         };
         let items = self.rows().map(Self::item);
         let list = if let Some(mode) = mode {
-            theme.list(
-                ListOptions {
-                    id: LIST,
-                    name: "書籤",
-                    style: self.style,
-                    mode,
-                    direction,
-                },
-                items,
-            )
+            let options = ListOptions {
+                id: LIST,
+                name: "書籤",
+                style: self.style,
+                mode,
+                direction,
+            };
+            match contrast {
+                DisplayContrast::Forced(colors) => {
+                    theme.list_with_system_colors(options, items, colors)
+                }
+                _ => theme.list(options, items),
+            }
         } else {
-            theme.multi_select_list(
-                MultiSelectListOptions {
-                    id: LIST,
-                    name: "書籤",
-                    style: self.style,
-                    direction,
-                    is_selected: &|key| self.multi_selected.contains(key),
-                },
-                items,
-            )
+            let options = MultiSelectListOptions {
+                id: LIST,
+                name: "書籤",
+                style: self.style,
+                direction,
+                is_selected: &|key| self.multi_selected.contains(key),
+            };
+            match contrast {
+                DisplayContrast::Forced(colors) => {
+                    theme.multi_select_list_with_system_colors(options, items, colors)
+                }
+                _ => theme.multi_select_list(options, items),
+            }
         };
         let body = View::new(Node::new(Role::Group, "").id(SCROLL).styled(Style {
             height: Length::Px(0.),

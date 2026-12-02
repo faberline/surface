@@ -1,7 +1,7 @@
 use std::{collections::BTreeSet, sync::OnceLock};
 
 use surface::{Align, Length, Node, RasterImage, Role, Style};
-use surface_app::View;
+use surface_app::{DisplayContrast, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChipKind, ChoiceState, ListItem, ListLines,
     ListMedia, ListMediaKind, ListStyle, MediaListItem, MediaListMode, MediaListOptions, Theme,
@@ -266,7 +266,7 @@ impl ListMediaDemo {
         }
     }
 
-    fn list(&self, theme: &Theme) -> Option<View<Message>> {
+    fn list(&self, theme: &Theme, contrast: DisplayContrast) -> Option<View<Message>> {
         let direction = if self.rtl {
             LayoutDirection::RightToLeft
         } else {
@@ -288,32 +288,35 @@ impl ListMediaDemo {
             available_width: (self.width - 2. * PAGE_PADDING).max(0.),
             mode,
         };
-        theme.media_list(
-            options,
-            ENTRIES.iter().enumerate().map(|(index, entry)| {
-                let row = ListItem {
-                    id: entry.id,
-                    headline: entry.label,
-                    overline: entry.overline,
-                    supporting: entry.caption,
-                    leading: None,
-                    trailing: None,
-                    lines: match (entry.overline, entry.caption) {
-                        (None, None) => ListLines::One,
-                        (Some(_), Some(_)) => ListLines::Three,
-                        _ => ListLines::Two,
-                    },
-                    disabled: entry.disabled,
-                    on_activate: (!entry.disabled)
-                        .then_some(Message::ListMedia(ListMediaEvent::Press(index))),
-                };
-                let media = entry.asset.map(|asset| ListMedia {
-                    image: asset.image(),
-                    kind: asset.kind(self.width >= WIDE),
-                });
-                MediaListItem { row, media }
-            }),
-        )
+        let items = ENTRIES.iter().enumerate().map(|(index, entry)| {
+            let row = ListItem {
+                id: entry.id,
+                headline: entry.label,
+                overline: entry.overline,
+                supporting: entry.caption,
+                leading: None,
+                trailing: None,
+                lines: match (entry.overline, entry.caption) {
+                    (None, None) => ListLines::One,
+                    (Some(_), Some(_)) => ListLines::Three,
+                    _ => ListLines::Two,
+                },
+                disabled: entry.disabled,
+                on_activate: (!entry.disabled)
+                    .then_some(Message::ListMedia(ListMediaEvent::Press(index))),
+            };
+            let media = entry.asset.map(|asset| ListMedia {
+                image: asset.image(),
+                kind: asset.kind(self.width >= WIDE),
+            });
+            MediaListItem { row, media }
+        });
+        match contrast {
+            DisplayContrast::Forced(colors) => {
+                theme.media_list_with_system_colors(options, items, colors)
+            }
+            _ => theme.media_list(options, items),
+        }
     }
 
     fn detail(&self, theme: &Theme, index: usize) -> View<Message> {
@@ -360,7 +363,7 @@ impl ListMediaDemo {
         )
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let scroller = View::new(Node::new(Role::Group, "影像清單捲動區").id(SCROLL).styled(
             Style {
                 height: Length::Px(0.),
@@ -372,7 +375,7 @@ impl ListMediaDemo {
             },
         ))
         .accessibility_scroll_pages()
-        .children(self.list(theme));
+        .children(self.list(theme, contrast));
         let mut children = vec![self.controls(theme), scroller];
         if self.mode == Mode::Select {
             let label = format!("已選 {} 項", self.selected.len());
