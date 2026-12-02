@@ -8,6 +8,8 @@ mod material_adaptive_navigation_badges;
 mod material_adaptive_navigation_scaffold;
 #[path = "material_app_bar.rs"]
 mod material_app_bar;
+#[path = "material_app_bar_touch.rs"]
+mod material_app_bar_touch;
 #[path = "material_badge.rs"]
 mod material_badge;
 #[path = "material_badge_motion.rs"]
@@ -226,7 +228,8 @@ pub const STEPS: &[&str] = &[
     "M419", "M420", "M421", "M422", "M441", "M442", "M423", "M439", "M440", "M453", "M424", "M451",
     "M458", "M459", "M425", "M426", "M427", "M428", "M429", "M430", "M431", "M432", "M435", "M436",
     "M437", "M438", "M433", "M434", "M454", "M455", "M447", "M448", "M456", "M457", "M462", "M463",
-    "M460", "M461", "M464", "M465", "M466", "M467", "M468", "M469", "M470", "M471", "M472",
+    "M460", "M461", "M464", "M465", "M466", "M467", "M468", "M469", "M470", "M471", "M472", "M473",
+    "M474",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -427,6 +430,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_menus_expressive::run(env, chrome, &url).await?;
     material_menus_system_colors::run(env, chrome, &url).await?;
     material_search_overlay_qualification::run(env, chrome, &url).await?;
+    material_app_bar::run_search_motion(env, chrome, &url).await?;
+    material_app_bar_touch::run(env, chrome, &url).await?;
     Ok(())
 }
 

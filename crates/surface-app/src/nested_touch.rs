@@ -5,6 +5,18 @@
 
 use crate::drag_motion::SLOP;
 
+/// How reverse movement is shared between a sheet and its content.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum NestedTouchOrder {
+    /// Expand the sheet before content on upward movement. On reversal,
+    /// return content to its start before moving the sheet.
+    #[default]
+    ContentFirstOnReveal,
+    /// Move the sheet first in either direction, then pass residual movement
+    /// to content. Each update starts at the last presented positions.
+    SheetFirst,
+}
+
 /// The starting positions and bounds for one contact, in logical pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NestedTouchBounds {
@@ -55,12 +67,24 @@ pub struct NestedTouchMotion {
     last_y: f32,
     last_ms: Option<f64>,
     velocity: f32,
+    order: NestedTouchOrder,
+    scroll: f32,
+    sheet: f32,
 }
 
 impl NestedTouchMotion {
     /// Reject invalid geometry. A sheet at either end and a non-scrolling
     /// content region are valid.
     pub fn new(bounds: NestedTouchBounds, now_ms: Option<f64>) -> Option<Self> {
+        Self::new_with_order(bounds, now_ms, NestedTouchOrder::default())
+    }
+
+    /// Create a contact using the requested movement order.
+    pub fn new_with_order(
+        bounds: NestedTouchBounds,
+        now_ms: Option<f64>,
+        order: NestedTouchOrder,
+    ) -> Option<Self> {
         let values = [
             bounds.scroll,
             bounds.scroll_max,
@@ -85,6 +109,9 @@ impl NestedTouchMotion {
             last_y: 0.,
             last_ms: now_ms.filter(|v| v.is_finite()),
             velocity: 0.,
+            order,
+            scroll: bounds.scroll,
+            sheet: bounds.sheet,
         })
     }
 
@@ -92,6 +119,7 @@ impl NestedTouchMotion {
     pub(crate) fn set_scroll_max(&mut self, max: f32) {
         if max.is_finite() && max >= 0. {
             self.scroll_max = max;
+            self.scroll = self.scroll.min(max);
         }
     }
 
@@ -122,6 +150,7 @@ impl NestedTouchMotion {
             }
             self.phase = Phase::Vertical;
         }
+        let step = dy - self.last_y;
         let now = now_ms.filter(|v| v.is_finite());
         if let Some(elapsed) = now.zip(self.last_ms).map(|(n, last)| n - last) {
             if elapsed > 100. {
@@ -138,7 +167,19 @@ impl NestedTouchMotion {
             self.last_y = dy;
             self.last_ms = now;
         }
-        let position = self.position(dy);
+        let position = if self.order == NestedTouchOrder::SheetFirst {
+            let sheet = (self.sheet - step).clamp(self.bounds.sheet_min, self.bounds.sheet_max);
+            let consumed = sheet - self.sheet;
+            self.scroll = (self.scroll - step - consumed).clamp(0., self.scroll_max);
+            self.sheet = sheet;
+            NestedTouchPosition {
+                scroll: self.scroll,
+                sheet,
+                velocity_y: self.velocity,
+            }
+        } else {
+            self.position(dy)
+        };
         if release {
             self.phase = Phase::Retired;
             NestedTouchResult::End(position)
@@ -189,6 +230,47 @@ impl NestedTouchMotion {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sheet_first_reverses_immediately_and_discards_clamped_overtravel() {
+        let bounds = NestedTouchBounds {
+            scroll: 40.,
+            scroll_max: 100.,
+            sheet: 50.,
+            sheet_min: 0.,
+            sheet_max: 100.,
+        };
+        let mut motion =
+            NestedTouchMotion::new_with_order(bounds, Some(0.), NestedTouchOrder::SheetFirst)
+                .unwrap();
+        let NestedTouchResult::Preview(forward) = motion.update(0., -80., Some(20.), false) else {
+            panic!("forward");
+        };
+        assert_eq!((forward.sheet, forward.scroll), (100., 70.));
+        let NestedTouchResult::Preview(reverse) = motion.update(0., -70., Some(40.), false) else {
+            panic!("reverse");
+        };
+        assert_eq!((reverse.sheet, reverse.scroll), (90., 70.));
+        assert!(reverse.velocity_y > forward.velocity_y);
+        let NestedTouchResult::Preview(at_end) = motion.update(0., -270., Some(60.), false) else {
+            panic!("end");
+        };
+        assert_eq!((at_end.sheet, at_end.scroll), (100., 100.));
+        let NestedTouchResult::Preview(back) = motion.update(0., -260., Some(80.), false) else {
+            panic!("back");
+        };
+        assert_eq!((back.sheet, back.scroll), (90., 100.));
+        motion.set_scroll_max(60.);
+        let NestedTouchResult::Preview(clamped) = motion.update(0., -250., Some(100.), false)
+        else {
+            panic!("clamp");
+        };
+        assert_eq!((clamped.sheet, clamped.scroll), (80., 60.));
+        let NestedTouchResult::Cancel(cancel) = motion.cancel() else {
+            panic!("cancel");
+        };
+        assert_eq!((cancel.sheet, cancel.scroll), (50., 40.));
+    }
     fn owner() -> NestedTouchMotion {
         NestedTouchMotion::new(
             NestedTouchBounds {

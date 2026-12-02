@@ -1,9 +1,13 @@
-use surface::{Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface::{Length, Node, Rect, Role, Style};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, NestedSheetBounds, NestedSheetEvent, NestedTouchOrder,
+    NestedTouchSession, View,
+};
 use surface_material::{
     shape::LayoutDirection, AppBarContent, AppBarKind, AppBarOptions, AppBarScroll,
-    AppBarScrollBehavior, AppBarScrollUpdate, AppBarSearchContent, AppBarSearchOptions, ButtonKind,
-    ChoiceState, Theme,
+    AppBarScrollBehavior, AppBarScrollSettle, AppBarScrollUpdate, AppBarSearchContent,
+    AppBarSearchMotion, AppBarSearchOptions, AppBarSearchTransition, AppBarVisibility,
+    AppBarVisibilityMeasurement, ButtonKind, ChoiceState, Theme,
 };
 
 use crate::Message;
@@ -16,6 +20,7 @@ const SCROLL: &str = "app-bar-demo-scroll";
 const SEARCH: &str = "app-bar-demo-search";
 const ENTRY: &str = "app-bar-demo-search-entry";
 const CONTEXT: &str = "app-bar-demo-context";
+const HIDE_ON_SCROLL: &str = "app-bar-demo-hide-on-scroll";
 const TITLE: &str = "工作區總覽";
 const SUBTITLE: &str = "專案與最近更新";
 const RESULTS: [(&str, &str); 3] = [
@@ -30,11 +35,13 @@ pub enum AppBarEvent {
     Back,
     Kind(AppBarKind),
     Behavior(AppBarScrollBehavior),
+    HideOnScroll,
     Subtitle,
     Direction,
     TextScale,
     Preview,
     Scroll(AppBarScrollUpdate),
+    Touch(NestedSheetEvent),
     OpenSearch,
     CloseSearch,
     Query(String),
@@ -51,10 +58,18 @@ pub(crate) struct AppBarDemo {
     scroll: AppBarScroll,
     body_offset: f32,
     width: f32,
+    height: f32,
+    hide_on_scroll: bool,
+    visibility: AppBarVisibilityMeasurement,
+    touch_session: NestedTouchSession,
+    touch_origin: Option<(f32, f32)>,
+    touch_settle: Option<AppBarScrollSettle>,
     rtl: bool,
     large_text: bool,
     subtitle: bool,
     search_open: bool,
+    search_anchor: Option<Rect>,
+    search_motion: AppBarSearchMotion,
     query: String,
     selected: Option<&'static str>,
     contextual: bool,
@@ -71,10 +86,18 @@ impl Default for AppBarDemo {
             scroll: AppBarScroll::default(),
             body_offset: 0.,
             width: 960.,
+            height: 760.,
+            hide_on_scroll: false,
+            visibility: AppBarVisibilityMeasurement::default(),
+            touch_session: NestedTouchSession::new(),
+            touch_origin: None,
+            touch_settle: None,
             rtl: false,
             large_text: false,
             subtitle: true,
             search_open: false,
+            search_anchor: None,
+            search_motion: AppBarSearchMotion::new(false),
             query: String::new(),
             selected: None,
             contextual: false,
@@ -92,6 +115,11 @@ impl AppBarDemo {
     pub(crate) fn leave(&mut self) {
         self.visible = false;
         self.search_open = false;
+        self.search_anchor = None;
+        self.search_motion = AppBarSearchMotion::new(false);
+        self.hide_on_scroll = false;
+        self.visibility = AppBarVisibilityMeasurement::default();
+        self.reset_touch();
         self.contextual = false;
         self.body_offset = 0.;
         self.scroll = AppBarScroll::default();
@@ -105,10 +133,74 @@ impl AppBarDemo {
         }
     }
 
-    pub(crate) fn viewport_changed(&mut self, width: f32) -> bool {
-        let changed = self.width != width;
+    pub(crate) fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
+        let changed = self.width != width || self.height != height;
         self.width = width;
+        self.height = height;
         changed && self.visible
+    }
+
+    fn viewport(&self) -> Rect {
+        Rect::new(0., 0., self.width, self.height)
+    }
+
+    fn supports_hiding(&self) -> bool {
+        matches!(self.kind, AppBarKind::Small | AppBarKind::CenterAligned) && !self.contextual
+    }
+
+    fn hiding(&self) -> bool {
+        self.hide_on_scroll && self.supports_hiding()
+    }
+
+    fn visible_fraction(&self) -> f32 {
+        if self.hiding() {
+            1. - self.scroll.collapse()
+        } else {
+            1.
+        }
+    }
+
+    fn reset_touch(&mut self) {
+        self.touch_session = NestedTouchSession::new();
+        self.touch_origin = None;
+        self.touch_settle = None;
+    }
+
+    fn update_touch(&mut self, event: NestedSheetEvent) {
+        match event {
+            NestedSheetEvent::Preview { position, .. } => {
+                let Some(height) = self.visibility.height() else {
+                    return;
+                };
+                self.touch_settle = None;
+                let (_, height) = *self
+                    .touch_origin
+                    .get_or_insert((self.scroll.collapse(), height));
+                self.scroll = AppBarScroll::new(position / height, self.body_offset);
+            }
+            NestedSheetEvent::End {
+                position,
+                velocity_y,
+            } => {
+                let height = self
+                    .touch_origin
+                    .take()
+                    .map(|(_, height)| height)
+                    .or_else(|| self.visibility.height());
+                if let Some(height) = height {
+                    self.scroll = AppBarScroll::new(position / height, self.body_offset);
+                    self.touch_settle =
+                        AppBarScrollSettle::new(self.scroll.collapse(), height, velocity_y);
+                }
+            }
+            NestedSheetEvent::Cancel => {
+                if let Some((origin, _)) = self.touch_origin.take() {
+                    self.scroll = AppBarScroll::new(origin, self.body_offset);
+                }
+                self.touch_settle = None;
+            }
+            _ => {}
+        }
     }
 
     pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
@@ -120,12 +212,39 @@ impl AppBarDemo {
             return AnimationUpdate::default();
         };
         let offset = body.style().scroll_y;
-        let rebuild = self.scroll.scrolled() != self.scroll.with_content_offset(offset).scrolled();
+        let mut rebuild =
+            self.scroll.scrolled() != self.scroll.with_content_offset(offset).scrolled();
         self.body_offset = offset;
         self.scroll = self.scroll.with_content_offset(offset);
+        let visibility = if self.hiding() {
+            self.visibility.advance(BAR, frame)
+        } else {
+            AnimationUpdate::default()
+        };
+        let mut settling = false;
+        if let Some(settle) = self.touch_settle.as_mut() {
+            let (fraction, moving) = settle.advance(frame.now_ms, frame.reduced_motion);
+            rebuild |= self.scroll.collapse() != fraction;
+            self.scroll = AppBarScroll::new(fraction, offset);
+            settling = moving;
+            if !settling {
+                self.touch_settle = None;
+            }
+        }
+        if !self.search_open && self.search_motion.progress() == 0. && frame.layout.is_some() {
+            self.search_anchor = if self.kind == AppBarKind::Search {
+                AppBarSearchMotion::measured_anchor(frame, BAR)
+            } else {
+                None
+            };
+        }
+        let viewport = self.viewport();
+        let search =
+            self.search_motion
+                .advance(frame, self.search_open, self.search_anchor, viewport);
         AnimationUpdate {
-            rebuild,
-            request_next: false,
+            rebuild: rebuild || visibility.rebuild || search.rebuild,
+            request_next: settling || visibility.request_next || search.request_next,
         }
     }
 
@@ -135,6 +254,9 @@ impl AppBarDemo {
             AppBarEvent::Back => self.leave(),
             AppBarEvent::Kind(kind) => {
                 self.kind = kind;
+                self.hide_on_scroll = false;
+                self.visibility = AppBarVisibilityMeasurement::default();
+                self.reset_touch();
                 if self.options().collapse_distance() == 0. {
                     self.behavior = AppBarScrollBehavior::Pinned;
                 }
@@ -142,6 +264,20 @@ impl AppBarDemo {
             }
             AppBarEvent::Behavior(behavior) => {
                 self.behavior = behavior;
+                if behavior == AppBarScrollBehavior::Pinned {
+                    self.hide_on_scroll = false;
+                }
+                self.reset_touch();
+                self.scroll = AppBarScroll::new(0., self.body_offset);
+            }
+            AppBarEvent::HideOnScroll => {
+                self.hide_on_scroll = !self.hide_on_scroll;
+                self.reset_touch();
+                self.behavior = if self.hide_on_scroll {
+                    AppBarScrollBehavior::EnterAlways
+                } else {
+                    AppBarScrollBehavior::Pinned
+                };
                 self.scroll = AppBarScroll::new(0., self.body_offset);
             }
             AppBarEvent::Subtitle => self.subtitle = !self.subtitle,
@@ -152,9 +288,11 @@ impl AppBarDemo {
                 self.scroll = AppBarScroll::new(collapse, self.body_offset);
             }
             AppBarEvent::Scroll(update) => {
+                self.reset_touch();
                 self.scroll = update.bar;
                 self.body_offset = update.content_offset;
             }
+            AppBarEvent::Touch(event) => self.update_touch(event),
             AppBarEvent::OpenSearch => self.search_open = true,
             AppBarEvent::CloseSearch => self.search_open = false,
             AppBarEvent::Query(query) => self.query = query,
@@ -163,7 +301,10 @@ impl AppBarDemo {
                 self.search_open = false;
                 self.search_selections += 1;
             }
-            AppBarEvent::SelectContext(selected) => self.contextual = selected,
+            AppBarEvent::SelectContext(selected) => {
+                self.contextual = selected;
+                self.reset_touch();
+            }
             AppBarEvent::Leading => self.selected = None,
             AppBarEvent::Action => self.actions += 1,
         }
@@ -184,7 +325,21 @@ impl AppBarDemo {
 
     pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
         let options = self.options();
-        let mut children = vec![theme.app_bar(options, self.bar_content(theme))];
+        let content = self.bar_content(theme);
+        let bar = if self.hiding() {
+            theme.app_bar_with_visibility(
+                options,
+                content,
+                AppBarVisibility {
+                    fraction: self.visible_fraction(),
+                    focus_fallback: Some(HIDE_ON_SCROLL),
+                },
+                &self.visibility,
+            )
+        } else {
+            theme.app_bar(options, content)
+        };
+        let mut children = vec![bar];
         let controls = self.controls(theme, dark);
         let scroll_controls = if self.width < 560. {
             Some(controls)
@@ -193,10 +348,10 @@ impl AppBarDemo {
             None
         };
         children.push(self.scroll_view(theme, options, scroll_controls));
-        if self.search_open {
-            children.push(self.search_view(theme));
+        if let Some(search) = self.search_view(theme) {
+            children.push(search);
         }
-        View::new(
+        let page = View::new(
             Node::new(Role::Window, "頂部應用列")
                 .id("app-bar-demo-page")
                 .styled(
@@ -205,7 +360,22 @@ impl AppBarDemo {
                         .background(theme.colors.surface),
                 ),
         )
-        .children(children)
+        .children(children);
+        if let Some(height) = self.visibility.height().filter(|_| self.hiding()) {
+            page.on_nested_vertical_touch_with_order(
+                self.touch_session.clone(),
+                SCROLL,
+                NestedSheetBounds {
+                    position: self.scroll.collapse() * height,
+                    min: 0.,
+                    max: height,
+                },
+                NestedTouchOrder::SheetFirst,
+                |event| app(AppBarEvent::Touch(event)),
+            )
+        } else {
+            page
+        }
     }
 
     fn direction(&self) -> LayoutDirection {
@@ -358,6 +528,14 @@ impl AppBarDemo {
         ]);
         let flexible = self.options().collapse_distance() > 0.;
         let mut behaviors = vec![behavior("app-bar-demo-pinned", "固定", Pinned)];
+        if self.supports_hiding() {
+            behaviors.push(control(
+                HIDE_ON_SCROLL,
+                "捲動時隱藏",
+                self.hide_on_scroll,
+                AppBarEvent::HideOnScroll,
+            ));
+        }
         if flexible {
             behaviors.extend([
                 behavior("app-bar-demo-enter-always", "反向展開", EnterAlways),
@@ -436,8 +614,12 @@ impl AppBarDemo {
         };
         let motion = self.scroll;
         let behavior = self.behavior;
-        let distance = options.collapse_distance();
-        View::new(
+        let distance = if self.hiding() {
+            self.visibility.height().unwrap_or(0.)
+        } else {
+            options.collapse_distance()
+        };
+        let content = View::new(
             Node::new(Role::Group, "工作區內容")
                 .id(SCROLL)
                 .styled(Style::column().height(Length::Px(0.)).grow(1.).clip(true)),
@@ -451,15 +633,22 @@ impl AppBarDemo {
                 .chain(std::iter::once(theme.text("app-bar-demo-status", status)))
                 .chain(contents),
         )])
-        .accessibility_scroll_pages()
-        .on_vertical_scroll(move |event| {
-            motion.apply(event, behavior, distance, |update| {
-                app(AppBarEvent::Scroll(update))
+        .accessibility_scroll_pages();
+        if behavior == AppBarScrollBehavior::Pinned {
+            content.vertical_touch_scroll()
+        } else {
+            content.on_vertical_scroll(move |event| {
+                motion.apply(event, behavior, distance, |update| {
+                    app(AppBarEvent::Scroll(update))
+                })
             })
-        })
+        }
     }
 
-    fn search_view(&self, theme: &Theme) -> View<Message> {
+    fn search_view(&self, theme: &Theme) -> Option<View<Message>> {
+        if !self.search_open && self.search_motion.progress() == 0. {
+            return None;
+        }
         let matches: Vec<_> = RESULTS
             .into_iter()
             .filter(|(_, label)| label.contains(self.query.trim()))
@@ -474,7 +663,7 @@ impl AppBarDemo {
         } else {
             matches
         };
-        theme.app_bar_search_view(
+        theme.app_bar_search_view_with_motion(
             AppBarSearchOptions {
                 id: SEARCH,
                 title: "搜尋工作區",
@@ -493,6 +682,13 @@ impl AppBarDemo {
                 on_clear: app(AppBarEvent::Query(String::new())),
             },
             |query| app(AppBarEvent::Query(query)),
+            AppBarSearchTransition {
+                open: self.search_open,
+                anchor: self.search_anchor,
+                viewport: self.viewport(),
+                motion: &self.search_motion,
+                restore_focus_to: Some(BACK),
+            },
         )
     }
 
@@ -514,7 +710,10 @@ impl AppBarDemo {
             "kind": kind, "behavior": behavior, "collapse": self.scroll.collapse(),
             "scrolled": self.scroll.scrolled(), "body_offset": self.body_offset,
             "rtl": self.rtl, "text_scale": self.text_scale(), "subtitle": self.subtitle,
-            "search_open": self.search_open, "query": self.query, "actions": self.actions,
+            "search_open": self.search_open, "search_progress": self.search_motion.progress(),
+            "query": self.query, "actions": self.actions,
+            "hide_on_scroll": self.hide_on_scroll, "visible_fraction": self.visible_fraction(),
+            "full_bar_height": self.visibility.height(),
             "search_selections": self.search_selections, "selected": self.selected,
             "contextual": self.contextual, "surface": theme.colors.surface,
             "scrolled_surface": theme.colors.surface_container,

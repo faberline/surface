@@ -1,5 +1,5 @@
-use surface::{Align, Insets, Length, Node, Role, Style, TextScaling};
-use surface_app::{CursorStyle, View};
+use surface::{Align, Insets, Length, Node, Rect, Role, Style, TextScaling};
+use surface_app::{AnimationFrame, AnimationUpdate, CursorStyle, ToggleMotion, ToggleSpring, View};
 
 use crate::{shape::LayoutDirection, typography, IconButtonKind, Theme};
 
@@ -22,6 +22,99 @@ pub struct AppBarSearchContent<M> {
     pub on_clear: M,
 }
 
+/// Retained transition for one caller-controlled app bar Search View.
+#[derive(Default)]
+pub struct AppBarSearchMotion {
+    spring: ToggleMotion,
+    progress: f32,
+}
+
+impl AppBarSearchMotion {
+    /// Start at the requested resting state.
+    pub fn new(open: bool) -> Self {
+        Self {
+            spring: ToggleMotion::new(open),
+            progress: if open { 1. } else { 0. },
+        }
+    }
+
+    /// Fraction from the measured app bar to the full viewport.
+    pub fn progress(&self) -> f32 {
+        self.progress
+    }
+
+    /// Measure a fully visible app bar in the last completed layout.
+    pub fn measured_anchor(frame: &AnimationFrame<'_>, id: &str) -> Option<Rect> {
+        let layout = frame.layout?;
+        let node = layout.nodes.get(frame.dom.by_id(id)?.index())?;
+        (fits(node.bounds, layout.viewport) && fits(node.bounds, node.clip)).then_some(node.bounds)
+    }
+
+    /// Advance the transition using the same geometry passed to the builder.
+    /// Missing geometry, a missing clock, and Reduce Motion snap to the target.
+    pub fn advance(
+        &mut self,
+        frame: &AnimationFrame<'_>,
+        open: bool,
+        anchor: Option<Rect>,
+        viewport: Rect,
+    ) -> AnimationUpdate {
+        let (progress, request_next) = self.spring.sample(
+            open,
+            frame.now_ms,
+            frame.reduced_motion || !anchor.is_some_and(|r| fits(r, viewport)),
+            ToggleSpring::StandardDefaultSpatial,
+        );
+        let rebuild = self.progress != progress;
+        self.progress = progress;
+        AnimationUpdate {
+            rebuild,
+            request_next,
+        }
+    }
+
+    /// Current finite container bounds, or the viewport when geometry is unavailable.
+    pub fn container_bounds(&self, anchor: Option<Rect>, viewport: Rect) -> Rect {
+        let Some(start) = anchor.filter(|r| fits(*r, viewport)) else {
+            return viewport;
+        };
+        let p = self.progress;
+        let lerp = |a: f32, b: f32| a + (b - a) * p;
+        Rect::new(
+            lerp(start.x, viewport.x),
+            lerp(start.y, viewport.y),
+            lerp(start.width, viewport.width),
+            lerp(start.height, viewport.height),
+        )
+    }
+}
+
+fn fits(inner: Rect, outer: Rect) -> bool {
+    fn valid(r: Rect) -> bool {
+        r.width > 0.
+            && r.height > 0.
+            && [r.x, r.y, r.x + r.width, r.y + r.height]
+                .into_iter()
+                .all(f32::is_finite)
+    }
+    valid(inner)
+        && valid(outer)
+        && inner.x >= outer.x
+        && inner.y >= outer.y
+        && inner.x + inner.width <= outer.x + outer.width
+        && inner.y + inner.height <= outer.y + outer.height
+}
+
+/// Geometry and lifecycle for the opt-in Search View transition.
+pub struct AppBarSearchTransition<'a> {
+    pub open: bool,
+    pub anchor: Option<Rect>,
+    pub viewport: Rect,
+    pub motion: &'a AppBarSearchMotion,
+    /// Used if the previous focus target no longer exists.
+    pub restore_focus_to: Option<&'a str>,
+}
+
 impl Theme {
     /// Open a full-viewport modal Search View. The caller owns open state,
     /// query and results. Render it as a sibling above the app bar or page.
@@ -35,6 +128,65 @@ impl Theme {
         options: AppBarSearchOptions<'_>,
         content: AppBarSearchContent<M>,
         on_query: impl Fn(String) -> M + 'static,
+    ) -> View<M> {
+        let on_close = content.on_close.clone();
+        let id = options.id;
+        let panel = self.app_bar_search_panel(options, content, on_query, None);
+        let mut backdrop = Style::column()
+            .fixed(Insets::all(0.))
+            .background(self.colors.surface);
+        backdrop.z_index = 1000;
+        panel.modal_with_backdrop(
+            Node::new(Role::Group, "")
+                .id(format!("{id}-layer"))
+                .styled(backdrop),
+            on_close,
+        )
+    }
+
+    /// Build a live modal while open and inert paint during its exit.
+    /// Advance the retained motion before building each frame.
+    pub fn app_bar_search_view_with_motion<M: Clone>(
+        &self,
+        options: AppBarSearchOptions<'_>,
+        content: AppBarSearchContent<M>,
+        on_query: impl Fn(String) -> M + 'static,
+        transition: AppBarSearchTransition<'_>,
+    ) -> Option<View<M>> {
+        let valid = transition
+            .anchor
+            .is_some_and(|r| fits(r, transition.viewport));
+        if !transition.open && (!valid || transition.motion.progress() == 0.) {
+            return None;
+        }
+        let on_close = content.on_close.clone();
+        let id = options.id;
+        let bounds = transition
+            .motion
+            .container_bounds(transition.anchor, transition.viewport);
+        let mut panel =
+            self.app_bar_search_panel(options, content, on_query, valid.then_some(bounds));
+        if let Some(fallback) = transition.restore_focus_to {
+            panel = panel.modal_focus_fallback(fallback);
+        }
+        let mut backdrop = Style::column().fixed(Insets::all(0.));
+        backdrop.z_index = 1000;
+        let backdrop = Node::new(Role::Group, "")
+            .id(format!("{id}-layer"))
+            .styled(backdrop);
+        Some(if transition.open {
+            panel.modal_with_backdrop(backdrop, on_close)
+        } else {
+            panel.retiring_modal_with_backdrop(backdrop)
+        })
+    }
+
+    fn app_bar_search_panel<M: Clone>(
+        &self,
+        options: AppBarSearchOptions<'_>,
+        content: AppBarSearchContent<M>,
+        on_query: impl Fn(String) -> M + 'static,
+        bounds: Option<Rect>,
     ) -> View<M> {
         let AppBarSearchContent {
             results,
@@ -118,27 +270,73 @@ impl Theme {
         )
         .children([results])
         .accessibility_scroll_pages();
-        let mut backdrop = Style::column()
-            .fixed(Insets::all(0.))
+        let mut panel_style = Style::column()
+            .width(Length::Percent(1.))
+            .height(Length::Percent(1.))
             .background(self.colors.surface);
-        backdrop.z_index = 1000;
+        if let Some(bounds) = bounds {
+            panel_style = Style::column()
+                .width(Length::Px(bounds.width))
+                .height(Length::Px(bounds.height))
+                .fixed(Insets {
+                    left: Length::Px(bounds.x),
+                    top: Length::Px(bounds.y),
+                    ..Insets::default()
+                })
+                .background(self.colors.surface)
+                .clip(true);
+        }
         View::new(
             Node::new(Role::Dialog, options.title)
                 .id(format!("{id}-view"))
                 .tab_index(-1)
-                .styled(
-                    Style::column()
-                        .width(Length::Percent(1.))
-                        .height(Length::Percent(1.))
-                        .background(self.colors.surface),
-                ),
+                .styled(panel_style),
         )
         .children([header, self.divider(&format!("{id}-divider")), results])
-        .modal_with_backdrop(
-            Node::new(Role::Group, "")
-                .id(format!("{id}-layer"))
-                .styled(backdrop),
-            on_close,
-        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use surface::MicroDom;
+
+    #[test]
+    fn motion_reverses_without_jumping_and_snaps_when_needed() {
+        let dom = MicroDom::new(Node::new(Role::Window, ""));
+        let frame = |now_ms, reduced_motion| AnimationFrame {
+            now_ms,
+            reduced_motion,
+            dom: &dom,
+            layout: None,
+        };
+        let viewport = Rect::new(0., 0., 320., 600.);
+        let anchor = Some(Rect::new(0., 0., 320., 64.));
+        let mut motion = AppBarSearchMotion::new(false);
+        assert_eq!(motion.container_bounds(anchor, viewport), anchor.unwrap());
+        motion.advance(&frame(Some(0.), false), true, anchor, viewport);
+        assert!(
+            motion
+                .advance(&frame(Some(60.), false), true, anchor, viewport)
+                .request_next
+        );
+        let middle = motion.container_bounds(anchor, viewport);
+        assert!(middle.height > 64. && middle.height < 600.);
+        motion.advance(&frame(Some(60.), false), false, anchor, viewport);
+        assert_eq!(motion.container_bounds(anchor, viewport), middle);
+        assert!(
+            !motion
+                .advance(&frame(Some(70.), true), false, anchor, viewport)
+                .request_next
+        );
+        assert_eq!(motion.progress(), 0.);
+        assert!(
+            !motion
+                .advance(&frame(Some(80.), false), true, None, viewport)
+                .request_next
+        );
+        assert_eq!(motion.progress(), 1.);
+        assert_eq!(motion.container_bounds(anchor, viewport), viewport);
+        assert!(!fits(Rect::new(f32::NAN, 0., 2., 2.), viewport));
     }
 }

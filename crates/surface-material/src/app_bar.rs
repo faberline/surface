@@ -1,7 +1,7 @@
 //! Material 3 app bars for titles, navigation, actions and entry to Search.
 
-use surface::{Align, Length, Node, Role, Style, TextScaling, TextStyle};
-use surface_app::{CursorStyle, View};
+use surface::{Align, Insets, Length, Node, Role, Style, TextScaling, TextStyle};
+use surface_app::{AnimationFrame, AnimationUpdate, CursorStyle, View};
 
 use crate::{
     motion::STATE_CHANGE, shape, shape::LayoutDirection, typography, vector_icon::VectorIconSize,
@@ -73,7 +73,88 @@ pub struct AppBarContent<M> {
     pub search: Option<View<M>>,
 }
 
+/// Caller-controlled visibility. One is fully visible; zero is hidden.
+#[derive(Clone, Copy, Debug)]
+pub struct AppBarVisibility<'a> {
+    pub fraction: f32,
+    /// Focus destination when the focused bar control becomes hidden.
+    pub focus_fallback: Option<&'a str>,
+}
+
+/// Retained measurement of the bar's full, unclipped layout height.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct AppBarVisibilityMeasurement {
+    height: Option<f32>,
+}
+
+impl AppBarVisibilityMeasurement {
+    /// Update from the application's frame callback using the bar's stable ID.
+    pub fn advance(&mut self, bar_id: &str, frame: &AnimationFrame<'_>) -> AnimationUpdate {
+        let previous = self.height;
+        if let Some(layout) = frame.layout {
+            self.height = frame
+                .dom
+                .by_id(bar_id)
+                .and_then(|id| layout.nodes.get(id.index()))
+                .map(|node| node.bounds.height)
+                .filter(|height| height.is_finite() && *height > 0.);
+        }
+        let changed = previous != self.height;
+        AnimationUpdate {
+            rebuild: changed,
+            request_next: changed || (frame.layout.is_none() && frame.dom.by_id(bar_id).is_some()),
+        }
+    }
+
+    /// The last measured full height, before the viewport clips the bar.
+    pub fn height(&self) -> Option<f32> {
+        self.height
+    }
+}
+
 impl Theme {
+    /// Wrap an ordinary app bar in a measured, clipped visibility viewport.
+    /// Keep the measurement and bar ID stable across updates. Before the first
+    /// measurement a partly visible bar remains fully visible for one frame.
+    /// A hidden bar takes no space and cannot receive input or accessibility.
+    pub fn app_bar_with_visibility<M>(
+        &self,
+        options: AppBarOptions<'_>,
+        content: AppBarContent<M>,
+        visibility: AppBarVisibility<'_>,
+        measurement: &AppBarVisibilityMeasurement,
+    ) -> View<M> {
+        let fraction = if visibility.fraction.is_finite() {
+            visibility.fraction.clamp(0., 1.)
+        } else {
+            1.
+        };
+        let id = format!("{}-visibility", options.id);
+        let mut style = Style::column().width(Length::Percent(1.)).clip(true);
+        let mut content_style = Style::column().width(Length::Percent(1.));
+        if let Some(height) = measurement.height {
+            content_style = content_style.absolute(Insets {
+                left: Length::Px(0.),
+                top: Length::Px(-height * (1. - fraction)),
+                ..Insets::default()
+            });
+        }
+        if fraction == 0. {
+            style.height = Length::Px(0.);
+        } else if let Some(height) = measurement.height {
+            style.height = Length::Px(height * fraction);
+        }
+        let viewport = View::new(Node::new(Role::Group, "").id(id).styled(style))
+            .children([View::new(Node::new(Role::Group, "").styled(content_style))
+                .children([self.app_bar(options, content)])])
+            .observe_scroll_geometry();
+        if fraction == 0. {
+            viewport.without_interaction(visibility.focus_fallback)
+        } else {
+            viewport
+        }
+    }
+
     /// A named 48 dp tap target with a fixed 24 dp icon for app bar slots.
     pub fn app_bar_icon_button<M>(
         &self,

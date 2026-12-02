@@ -554,6 +554,88 @@ async fn search(env: &Env, tab: &Tab) -> Result<Value> {
     Ok(json!({"entry":entry,"query":query,"after_selection":bar(tab).await?}))
 }
 
+async fn search_motion(env: &Env, tab: &Tab) -> Result<Value> {
+    step(
+        "M473",
+        "app bar Search moves between measured bounds and preserves input and focus",
+    );
+    choice(tab, "kind", "search").await?;
+    let anchor = bounds(tab, BAR).await?;
+    tab.eval(r#"(() => {
+        const origin = performance.now();
+        window.__appBarTime = 0;
+        Object.defineProperty(performance, "now", {configurable:true, value:()=>origin + window.__appBarTime});
+        return true;
+    })()"#).await?;
+    tab.settle().await?;
+    open_search(tab).await?;
+    let start = bounds(tab, SEARCH_VIEW).await?;
+    check_eq!(start, anchor, "entry starts at the measured app bar");
+    Image::capture(env, tab, "search-motion-start").await?;
+    tab.eval("window.__appBarTime = 64").await?;
+    ready(tab, "d.search_progress > 0 && d.search_progress < 1").await?;
+    let entering = bounds(tab, SEARCH_VIEW).await?;
+    tab.insert_text("設計").await?;
+    ready(tab, "d.query === '設計'").await?;
+    let entering_image = Image::capture(env, tab, "search-motion-entering").await?;
+    tab.eval("window.__appBarTime = 1000").await?;
+    ready(tab, "d.search_progress === 1").await?;
+    let full = bounds(tab, SEARCH_VIEW).await?;
+    let canvas = tab.canvas_box().await?;
+    check_eq!(
+        full,
+        [0., 0., canvas[2], canvas[3]],
+        "Search reaches the full viewport"
+    );
+    check!(
+        entering[3] > start[3] && entering[3] < full[3],
+        "entry has a strict intermediate height: {start:?} {entering:?} {full:?}"
+    );
+    check!(
+        find_node(&dom(tab).await?, SEARCH_RESULT).is_ok(),
+        "typed query retains its matching result"
+    );
+    let full_image = Image::capture(env, tab, "search-motion-full").await?;
+    let mut covered_samples = 0;
+    for row in ((entering[1] + entering[3]).ceil() as usize + 8..full[3] as usize - 8).step_by(12) {
+        let column = full[2] * 0.75;
+        let row = row as f64;
+        if !similar(
+            entering_image.pixel(column, row)?,
+            full_image.pixel(column, row)?,
+        ) {
+            covered_samples += 1;
+        }
+    }
+    check!(
+        covered_samples > 0,
+        "the full Search View paints over content that the moving panel leaves visible"
+    );
+    tab.press("Escape").await?;
+    ready(tab, "!d.search_open").await?;
+    focused(tab, SEARCH).await?;
+    tab.eval("window.__appBarTime = 1064").await?;
+    ready(tab, "d.search_progress > 0 && d.search_progress < 1").await?;
+    let exit = bounds(tab, SEARCH_VIEW).await?;
+    check!(
+        exit[3] > start[3] && exit[3] < full[3],
+        "exit has a strict intermediate height: {exit:?}"
+    );
+    check_eq!(
+        tab.eval(&format!("{} === null", projected(SEARCH_VIEW)))
+            .await?,
+        true,
+        "exit has no live dialog in accessibility tree"
+    );
+    Image::capture(env, tab, "search-motion-exit").await?;
+    tab.eval("window.__appBarTime = 2000").await?;
+    ready(tab, "d.search_progress === 0").await?;
+    tab.eval("delete performance.now").await?;
+    Ok(
+        json!({"anchor":anchor,"start":start,"entering":entering,"full":full,"exit":exit,"query":"設計","covered_pixel_samples":covered_samples}),
+    )
+}
+
 async fn compact_choice(tab: &Tab, property: &str, option: &str) -> Result<()> {
     let id = format!("app-bar-demo-{option}");
     let control = bounds(tab, &id).await?;
@@ -639,12 +721,21 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
         contains(bounds(tab, BAR).await?, bounds(tab, SEARCH).await?),
         "scaled search entry fits"
     );
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}),
+    )
+    .await?;
+    tab.wait_for("matchMedia('(prefers-reduced-motion: reduce)').matches")
+        .await?;
     open_search(tab).await?;
+    ready(tab, "d.search_progress === 1").await?;
     let view = bounds(tab, SEARCH_VIEW).await?;
     let canvas = tab.canvas_box().await?;
-    check!(
-        contains([0., 0., canvas[2], canvas[3]], view),
-        "scaled search modal fits the viewport"
+    check_eq!(
+        view,
+        [0., 0., canvas[2], canvas[3]],
+        "Reduce Motion reaches the exact full viewport in RTL at 200%"
     );
     for id in [SEARCH_INPUT, SEARCH_CLOSE, SEARCH_RESULT] {
         check!(
@@ -656,7 +747,13 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     tab.press("Escape").await?;
     ready(tab, "!d.search_open").await?;
     focused(tab, SEARCH).await?;
-    Ok(json!({"variants":layouts,"search_view":view}))
+    ready(tab, "d.search_progress === 0").await?;
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion","value":"no-preference"}]}),
+    )
+    .await?;
+    Ok(json!({"variants":layouts,"search_view":view,"reduced_motion_endpoints":true}))
 }
 
 async fn contextual(env: &Env, tab: &Tab) -> Result<Value> {
@@ -740,6 +837,40 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let _ = env.write_json("material-app-bar-failure.json", &dump);
         let _ = tab
             .screenshot(&env.artifact("material-app-bar-failure.png"))
+            .await;
+    }
+    result
+}
+
+/// Independent Search motion case. Its step is registered at the end of the material suite.
+pub(super) async fn run_search_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    let result = async {
+        crate::smoke::ready(&tab, "gallery").await?;
+        resize(&tab, 960, 760).await?;
+        click(&tab, "section-1").await?;
+        until(&tab, "s.section === 1").await?;
+        click(&tab, "app-bar-demo-show").await?;
+        let mut motion = search_motion(env, &tab).await?;
+        let adapter = tab.eval("(async()=>{const a=await navigator.gpu?.requestAdapter(); if(!a)return null; const {isFallbackAdapter,vendor,architecture}=a.info; return {isFallbackAdapter,vendor,architecture};})()").await?;
+        check!(adapter["isFallbackAdapter"].is_boolean(), "Chrome reports the WebGPU adapter");
+        motion["adapter"] = adapter;
+        check!(
+            tab.errors().is_empty(),
+            "search motion page errors: {:?}",
+            tab.errors()
+        );
+        env.write_json("browser-material-app-bar-search-motion.json", &motion)
+    }
+    .await;
+    if let Err(error) = &result {
+        let dump = json!({"error":format!("{error:#}"),"state":state(&tab).await.ok(),
+            "dom":dom(&tab).await.ok(),"active":tab.eval("document.activeElement?.outerHTML").await.ok(),
+            "errors":tab.errors()});
+        let _ = env.write_json("material-app-bar-search-motion-failure.json", &dump);
+        let _ = tab
+            .screenshot(&env.artifact("material-app-bar-search-motion-failure.png"))
             .await;
     }
     result

@@ -721,7 +721,7 @@ impl Application for Gallery {
         let fab = self.fab_demo.viewport_changed(width, height);
         let fab_menu = self.fab_menu_demo.viewport_changed(width, height);
         let carousel = self.carousel_demo.viewport_changed(width, height);
-        let app_bar = self.app_bar_demo.viewport_changed(width);
+        let app_bar = self.app_bar_demo.viewport_changed(width, height);
         let toolbar = self.toolbar_demo.viewport_changed(width, height);
         let tooltip = self.tooltip_demo.viewport_changed(width, height);
         (self.section == wide_navigation_rail_demo::SECTION && (inline || modal))
@@ -977,6 +977,7 @@ impl Application for Gallery {
                 || side_sheet.request_next
                 || bottom_sheet.request_next
                 || carousel.request_next
+                || app_bar.request_next
                 || time_dial.request_next
                 || time_scroll.request_next
                 || scroll_field.request_next

@@ -328,3 +328,145 @@ fn search_entry_has_a_name_and_activates_without_a_text_field() {
         .activation_target(app.dom().by_id("search").unwrap())
         .is_some());
 }
+
+#[derive(Clone, Copy)]
+enum VisibilityMessage {
+    Set(f32),
+    Press,
+}
+struct VisibilityDemo {
+    visible: f32,
+    measurement: surface_material::AppBarVisibilityMeasurement,
+    presses: usize,
+}
+impl Application for VisibilityDemo {
+    type Message = VisibilityMessage;
+    fn update(&mut self, message: VisibilityMessage) {
+        match message {
+            VisibilityMessage::Set(fraction) => self.visible = fraction,
+            VisibilityMessage::Press => self.presses += 1,
+        }
+    }
+    fn text_scale(&self) -> f32 {
+        2.
+    }
+    fn animation_frame(
+        &mut self,
+        frame: surface_app::AnimationFrame<'_>,
+    ) -> surface_app::AnimationUpdate {
+        self.measurement.advance("measured-bar", &frame)
+    }
+    fn view(&self) -> View<VisibilityMessage> {
+        let theme = Theme::light();
+        let action = |id, disabled| {
+            View::new(
+                Node::new(Role::Button, id)
+                    .id(id)
+                    .disabled(disabled)
+                    .styled(
+                        Style::column()
+                            .width(Length::Px(48.))
+                            .height(Length::Px(48.)),
+                    ),
+            )
+            .on_press(VisibilityMessage::Press)
+            .accessible_activation()
+        };
+        let bar = theme.app_bar_with_visibility(
+            AppBarOptions {
+                id: "measured-bar",
+                title: CHINESE_TITLE,
+                subtitle: Some(CHINESE_SUBTITLE),
+                kind: AppBarKind::LargeFlexible,
+                direction: LayoutDirection::LeftToRight,
+                collapse: 0.,
+                scrolled: false,
+            },
+            AppBarContent {
+                leading: Some(action("visible-back", false)),
+                actions: vec![
+                    action("visible-action", false),
+                    action("disabled-action", true),
+                ],
+                search: None,
+            },
+            surface_material::AppBarVisibility {
+                fraction: self.visible,
+                focus_fallback: Some("fallback"),
+            },
+            &self.measurement,
+        );
+        let fallback = View::new(
+            Node::new(Role::Button, "Fallback")
+                .id("fallback")
+                .styled(Style::column().height(Length::Px(48.))),
+        )
+        .on_press(VisibilityMessage::Press)
+        .accessible_activation();
+        View::new(Node::new(Role::Window, "Window").styled(Style::column()))
+            .children([bar, fallback])
+    }
+}
+fn draw_visibility(rt: &mut Runtime<VisibilityDemo>, width: f32) {
+    for _ in 0..8 {
+        rt.render(width, 900., &mut Wrapping).unwrap();
+        if !rt.needs_frame() {
+            return;
+        }
+    }
+    panic!("visibility measurement did not settle")
+}
+#[test]
+fn visibility_tracks_measured_height_and_hidden_actions_are_inert() {
+    let mut rt = Runtime::new(VisibilityDemo {
+        visible: 1.,
+        measurement: Default::default(),
+        presses: 0,
+    })
+    .unwrap();
+    draw_visibility(&mut rt, 320.);
+    let measure = rt.app().measurement.height().unwrap();
+    let geometry = |rt: &Runtime<VisibilityDemo>, key: &str| {
+        rt.computed().unwrap().nodes[rt.dom().by_id(key).unwrap().index()].bounds
+    };
+    assert!(measure > 152.);
+    assert_eq!(geometry(&rt, "measured-bar").height, measure);
+    assert_eq!(geometry(&rt, "measured-bar-visibility").height, measure);
+    assert_eq!(geometry(&rt, "visible-action").height, 48.);
+    assert!(rt.activate("disabled-action").is_err());
+    assert!(rt.activate("visible-action").unwrap());
+    assert_eq!(rt.focused(), Some("visible-action"));
+    rt.apply(VisibilityMessage::Set(0.5)).unwrap();
+    draw_visibility(&mut rt, 320.);
+    assert_eq!(
+        geometry(&rt, "measured-bar-visibility").height,
+        measure * 0.5
+    );
+    assert_eq!(geometry(&rt, "measured-bar").height, measure);
+    assert_eq!(geometry(&rt, "measured-bar").y, -measure * 0.5);
+    let bar_node = rt.dom().by_id("measured-bar").unwrap();
+    let bar_layout = &rt.computed().unwrap().nodes[bar_node.index()];
+    assert!(bar_layout.clip.height <= measure * 0.5);
+    rt.apply(VisibilityMessage::Set(0.)).unwrap();
+    assert_eq!(rt.focused(), Some("fallback"));
+    draw_visibility(&mut rt, 320.);
+    assert_eq!(geometry(&rt, "measured-bar-visibility").height, 0.);
+    assert_eq!(geometry(&rt, "fallback").y, 0.);
+    assert!(rt.activate("visible-action").is_err());
+    assert_eq!(
+        rt.computed().unwrap().hit_test(rt.dom(), 24., 24.),
+        rt.dom().by_id("fallback")
+    );
+    let frame = rt.accessibility_frame().unwrap();
+    assert!(frame
+        .node(rt.dom().by_id("visible-action").unwrap())
+        .is_none());
+    assert_eq!(rt.app().presses, 1);
+    draw_visibility(&mut rt, 240.);
+    let resized = rt.app().measurement.height().unwrap();
+    assert!(resized >= measure);
+    rt.apply(VisibilityMessage::Set(1.)).unwrap();
+    draw_visibility(&mut rt, 240.);
+    assert_eq!(geometry(&rt, "measured-bar-visibility").height, resized);
+    assert!(rt.activate("visible-action").unwrap());
+}
