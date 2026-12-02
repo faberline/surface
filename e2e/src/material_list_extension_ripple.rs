@@ -317,7 +317,14 @@ async fn expansion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
         "s.list_expand.expanded && s.list_expand.toggles === 1",
     )
     .await?;
-    tick(&tab, 1000).await?;
+    // Settle disclosure before checking the child ripple's own clock.
+    reduced_motion(&tab, true).await?;
+    let child_node = projected("list-expand-child-a");
+    tab.wait_for(&format!(
+        "{child_node}?.getAttribute('data-surface-action') === 'press'"
+    ))
+    .await?;
+    reduced_motion(&tab, false).await?;
     let child_keyboard = keyboard_focus(&tab, "list-expand", "list-expand-child-a").await?;
     let child = held(env, &tab, "list-expand-child-a", "child").await?;
     let canceled_pixels = cancel(env, &tab, "list_expand", "activations", &child, "child").await?;
