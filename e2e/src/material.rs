@@ -216,7 +216,7 @@ pub const STEPS: &[&str] = &[
     "M419", "M420", "M421", "M422", "M441", "M442", "M423", "M439", "M440", "M453", "M424", "M451",
     "M458", "M459", "M425", "M426", "M427", "M428", "M429", "M430", "M431", "M432", "M435", "M436",
     "M437", "M438", "M433", "M434", "M454", "M455", "M447", "M448", "M456", "M457", "M462", "M463",
-    "M460", "M461", "M464", "M465", "M466",
+    "M460", "M461", "M464", "M465", "M466", "M467",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -410,7 +410,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_tooltip::run_persistence(env, chrome, &url).await?;
     material_icon_buttons::run_forced(env, chrome, &url).await?;
     material_loading::run_determinate(env, chrome, &url).await?;
-    material_loading::run_pull_refresh(env, chrome, &url).await
+    material_loading::run_pull_refresh(env, chrome, &url).await?;
+    material_chips::run_forced(env, chrome, &url).await
 }
 
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
@@ -759,7 +760,7 @@ mod tests {
                 super::material_bottom_sheet::DESKTOP_STEPS.as_slice(),
                 super::material_tooltip::PERSISTENCE_STEPS.as_slice(),
                 super::material_icon_buttons::FORCED_STEPS.as_slice(),
-                ["M465", "M466"].as_slice(),
+                ["M465", "M466", "M467"].as_slice(),
             ]
             .concat()
         ));

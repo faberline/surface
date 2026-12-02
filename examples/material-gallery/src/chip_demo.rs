@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, RasterImage, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChipContent, ChipGridLayout, ChipLeading, ChipOptions,
     ChipRemove, ChipStyle, ChipTrailing, ChoiceState, CommandMenuEntry, CommandMenuItem,
@@ -258,7 +258,12 @@ impl ChipDemo {
         }
     }
 
-    fn action(&self, theme: &Theme, index: usize) -> Option<View<Message>> {
+    fn action(
+        &self,
+        theme: &Theme,
+        index: usize,
+        contrast: DisplayContrast,
+    ) -> Option<View<Message>> {
         let message = Message::ChipDemo(ChipDemoEvent::Action(ACTIONS[index]));
         let style = if matches!(index, 1 | 3) {
             ChipStyle::Elevated
@@ -282,13 +287,19 @@ impl ChipDemo {
                 message,
             }
         };
-        theme.chip_in_grid(
+        theme.chip_in_grid_with_display_contrast(
             self.options(ACTIONS[index], ACTION_TEXT[index], index == 4),
             content,
+            contrast,
         )
     }
 
-    fn filter_chip(&self, theme: &Theme, index: usize) -> Option<View<Message>> {
+    fn filter_chip(
+        &self,
+        theme: &Theme,
+        index: usize,
+        contrast: DisplayContrast,
+    ) -> Option<View<Message>> {
         use ChipDemoEvent::*;
         let compact_menu = index == 2 && self.compact();
         let trailing = if index != 2 {
@@ -304,7 +315,7 @@ impl ChipDemo {
                 message: Message::ChipDemo(ToggleMenu),
             })
         };
-        let filter = theme.chip_in_grid(
+        let filter = theme.chip_in_grid_with_display_contrast(
             self.options(FILTERS[index], FILTER_TEXT[index], false),
             ChipContent::Filter {
                 style: if index == 1 {
@@ -322,6 +333,7 @@ impl ChipDemo {
                 }),
                 trailing,
             },
+            contrast,
         )?;
         if index != 2 {
             return Some(filter);
@@ -350,9 +362,14 @@ impl ChipDemo {
         ))
     }
 
-    fn contact(&self, theme: &Theme, index: usize) -> Option<View<Message>> {
+    fn contact(
+        &self,
+        theme: &Theme,
+        index: usize,
+        contrast: DisplayContrast,
+    ) -> Option<View<Message>> {
         use ChipDemoEvent::*;
-        theme.chip_in_grid(
+        theme.chip_in_grid_with_display_contrast(
             self.options(CONTACTS[index], CONTACT_NAMES[index], false),
             ChipContent::Input {
                 leading: (index != 1).then_some(ChipLeading::Avatar(&self.avatar)),
@@ -363,6 +380,7 @@ impl ChipDemo {
                     message: Message::ChipDemo(Remove(index)),
                 },
             },
+            contrast,
         )
     }
 
@@ -387,7 +405,12 @@ impl ChipDemo {
         theme.chip_grid(id, name, self.direction(), rows)
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use ChipDemoEvent::*;
         let toggle = |id, label, selected, message| {
             theme
@@ -446,15 +469,15 @@ impl ChipDemo {
         .children([
             theme.heading("chip-demo-action-heading", "動作與建議"),
             self.grid(theme, 0, "動作與建議", &ACTIONS, |index| {
-                self.action(theme, index)
+                self.action(theme, index, contrast)
             }),
             theme.heading("chip-demo-filter-heading", "搜尋篩選"),
             self.grid(theme, 1, "搜尋篩選", &FILTERS, |index| {
-                self.filter_chip(theme, index)
+                self.filter_chip(theme, index, contrast)
             }),
             theme.heading("chip-demo-contact-heading", "收件人"),
             self.grid(theme, 2, "收件人", &ids, |index| {
-                self.contact(theme, contacts[index])
+                self.contact(theme, contacts[index], contrast)
             }),
         ]);
         View::new(
@@ -498,5 +521,57 @@ impl ChipDemo {
                 "secondary": theme.colors.secondary,
             },
         })
+    }
+}
+
+#[cfg(test)]
+mod forced_tests {
+    use super::*;
+    use crate::Gallery;
+    use surface::{Color, GridRole, TextMeasurer};
+    use surface_app::{Runtime, SystemColorPair, SystemContrastColors};
+
+    struct Fonts;
+    impl TextMeasurer for Fonts {
+        fn measure(&mut self, text: &str, size: f32, _: Option<f32>) -> (f32, f32) {
+            (text.chars().count() as f32 * size * 0.5, size * 1.5)
+        }
+    }
+    #[test]
+    fn gallery_grid_receives_forced_pairs_and_keeps_named_cells() {
+        let mut rt = Runtime::new(Gallery::default()).unwrap();
+        let canvas = SystemColorPair {
+            background: Color::rgb(9, 21, 33),
+            foreground: Color::rgb(235, 225, 215),
+        };
+        let button = SystemColorPair {
+            background: Color::rgb(70, 60, 50),
+            foreground: Color::rgb(210, 220, 230),
+        };
+        let gray = Color::rgb(101, 151, 111);
+        rt.set_display_contrast(DisplayContrast::Forced(
+            SystemContrastColors::new(canvas, button, canvas).with_disabled_text(gray),
+        ))
+        .unwrap();
+        rt.render_extended(960., 804., &mut Fonts).unwrap();
+        assert!(rt.activate(SHOW).unwrap());
+        rt.render_extended(960., 804., &mut Fonts).unwrap();
+        let node = |id: &str| rt.dom().get(rt.dom().by_id(id).unwrap()).unwrap();
+        assert_eq!(node("chip-demo-disabled-label").style().foreground, gray);
+        assert_eq!(
+            node("chip-demo-news-face").style().background,
+            button.background
+        );
+        let cell = rt.dom().by_id("chip-demo-news-cell").unwrap();
+        assert_eq!(
+            rt.accessibility_frame()
+                .unwrap()
+                .node(cell)
+                .unwrap()
+                .node
+                .accessibility_grid_role(),
+            Some(GridRole::GridCell)
+        );
+        assert!(rt.activate("chip-demo-disabled").is_err());
     }
 }

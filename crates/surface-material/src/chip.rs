@@ -4,7 +4,7 @@ use surface::{
     Align, Color, Corners, FillContour, GridRole, Insets, Length, MeasuredGroupLayout, Node,
     RasterImage, Rect, Role, Style, TextAlignment, TextMeasurer, TextScaling, TextStyle,
 };
-use surface_app::{CursorStyle, Key, View};
+use surface_app::{CursorStyle, DisplayContrast, Key, SystemContrastColors, View};
 
 use crate::{
     motion::STATE_CHANGE,
@@ -429,6 +429,48 @@ impl Palette {
             hover_elevation: hover,
         }
     }
+
+    fn forced<M>(
+        theme: &Theme,
+        chip: &Chip<'_, M>,
+        disabled: bool,
+        colors: SystemContrastColors,
+    ) -> Self {
+        let mut palette = Self::new(theme, chip, disabled);
+        if disabled {
+            if let Some(gray) = colors.disabled_text {
+                palette.background = colors.canvas.background;
+                palette.border = gray;
+                palette.label = gray;
+                palette.leading = gray;
+                palette.trailing = gray;
+            }
+            return palette;
+        }
+        let filled = chip.selected || chip.style == ChipStyle::Elevated;
+        let pair = if filled { colors.button } else { colors.canvas };
+        palette.background = if filled {
+            pair.background
+        } else {
+            Color::TRANSPARENT
+        };
+        palette.border = if filled {
+            Color::TRANSPARENT
+        } else {
+            pair.foreground
+        };
+        palette.focused_border = if filled {
+            Color::TRANSPARENT
+        } else {
+            pair.foreground
+        };
+        palette.label = pair.foreground;
+        palette.leading = pair.foreground;
+        palette.trailing = pair.foreground;
+        palette.layer = pair.foreground;
+        palette.pressed = pair.foreground;
+        palette
+    }
 }
 
 impl Theme {
@@ -443,7 +485,39 @@ impl Theme {
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
     ) -> Option<View<M>> {
-        self.build_chip(options, content, false)
+        self.build_chip(options, content, false, None)
+    }
+
+    /// Build a standalone chip with the supplied host forced-color pairs.
+    /// Without disabled text, retain the authored disabled-opacity fallback.
+    /// Normal and increased contrast preserve the supplied theme.
+    pub fn chip_with_options_and_display_contrast<M: Clone + 'static>(
+        &self,
+        options: ChipOptions<'_>,
+        content: ChipContent<'_, M>,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.chip_with_contrast(options, content, contrast, false)
+    }
+
+    fn chip_with_contrast<M: Clone + 'static>(
+        &self,
+        options: ChipOptions<'_>,
+        content: ChipContent<'_, M>,
+        contrast: DisplayContrast,
+        grid: bool,
+    ) -> Option<View<M>> {
+        match contrast {
+            DisplayContrast::Forced(colors) => {
+                let theme = Theme::from_forced_colors(
+                    (colors.canvas.background, colors.canvas.foreground),
+                    (colors.button.background, colors.button.foreground),
+                    self.is_dark,
+                );
+                theme.build_chip(options, content, grid, Some(colors))
+            }
+            _ => self.build_chip(options, content, grid, None),
+        }
     }
 
     /// Build the same chip with a passive grid cell around each action.
@@ -454,7 +528,18 @@ impl Theme {
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
     ) -> Option<View<M>> {
-        self.build_chip(options, content, true)
+        self.build_chip(options, content, true, None)
+    }
+
+    /// Build a grid chip with the supplied host contrast colors.
+    /// The grid cells and their independent action targets are unchanged.
+    pub fn chip_in_grid_with_display_contrast<M: Clone + 'static>(
+        &self,
+        options: ChipOptions<'_>,
+        content: ChipContent<'_, M>,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.chip_with_contrast(options, content, contrast, true)
     }
 
     fn build_chip<M: Clone + 'static>(
@@ -462,6 +547,7 @@ impl Theme {
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
         grid: bool,
+        forced: Option<SystemContrastColors>,
     ) -> Option<View<M>> {
         let chip = Chip::new(options, content);
         if !chip.valid(options) {
@@ -474,7 +560,10 @@ impl Theme {
             1.
         });
         let geometry = Geometry::new(&chip, &font, options.max_width)?;
-        let palette = Palette::new(self, &chip, options.disabled);
+        let palette = forced.map_or_else(
+            || Palette::new(self, &chip, options.disabled),
+            |colors| Palette::forced(self, &chip, options.disabled, colors),
+        );
         let face = self.chip_face(options, &geometry, &palette);
         let content = body_content(options, &chip, &geometry, font, &palette);
         let inset = |outset: f32| {

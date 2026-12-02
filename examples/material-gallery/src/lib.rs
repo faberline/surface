@@ -1478,7 +1478,7 @@ impl Application for Gallery {
             return self.tabs_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.chip_demo.visible() {
-            return self.chip_demo.view(&t, self.dark);
+            return self.chip_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.icon_button_demo.visible() {
             return self
