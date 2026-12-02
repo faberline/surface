@@ -110,9 +110,14 @@ impl Theme {
         let margin = options.margin();
         self.side_sheet_layout(options, open, motion.reveal(), content, |panel| {
             if open && !motion.is_settling() {
-                panel.on_horizontal_drag_with_bounds(motion.session(), move |event, bounds| {
-                    on_drag(event, bounds.width + margin)
-                })
+                panel
+                    .horizontal_drag_vertical_touch(
+                        motion.session(),
+                        format!("{}-content", options.id),
+                    )
+                    .on_horizontal_drag_with_bounds(motion.session(), move |event, bounds| {
+                        on_drag(event, bounds.width + margin)
+                    })
             } else {
                 panel
             }

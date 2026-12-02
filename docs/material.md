@@ -2365,6 +2365,10 @@ presentation. The variants follow [Material 3 side sheets](https://m3.material.i
 and the [MDC Android 1.14.0 implementation](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/SideSheet.md).
 The size, color and elevation come from the [pinned tokens](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/lib/java/com/google/android/material/sidesheet/res/values/tokens.xml).
 
+
+Vertical touch movement that begins in sheet content scrolls the body while the heading, panel and modal scrim stay in place. A normal release keeps the new content offset. Cancellation restores the offset from the start of that contact. Horizontal movement toward the logical dismiss edge can still close the sheet. Browser touch evidence uses Chrome emulation; physical-device touch and spoken VoiceOver were not tested.
+
+[Exact Side Sheets verification](https://github.com/faberline/surface/tree/fadea28428d4717f9421d858c0da8ea9a126fd16/docs/evidence/md3/side-sheets-v01110-local)
 ## Motion
 
 `surface_material::motion` holds the Material 3 motion tokens, copied from

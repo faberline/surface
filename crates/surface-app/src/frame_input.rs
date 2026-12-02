@@ -332,6 +332,13 @@ impl<A: Application> Runtime<A> {
                 let Some(touch) = &mut self.touch else {
                     return Ok(observed);
                 };
+                if touch
+                    .scroll
+                    .as_ref()
+                    .is_some_and(|scroll| scroll.handoff_to_drag((x - origin.0, y - origin.1)))
+                {
+                    touch.scroll = None;
+                }
                 let deferred_editor = touch
                     .scroll
                     .as_ref()
@@ -377,6 +384,14 @@ impl<A: Application> Runtime<A> {
                 let Some(mut touch) = self.touch.take() else {
                     return Ok(false);
                 };
+                let origin = touch.contact.origin;
+                if touch
+                    .scroll
+                    .as_ref()
+                    .is_some_and(|scroll| scroll.handoff_to_drag((x - origin.0, y - origin.1)))
+                {
+                    touch.scroll = None;
+                }
                 if let Some(scroll) = &mut touch.scroll {
                     let origin = touch.contact.origin;
                     if let Some(changed) =
