@@ -1,0 +1,21 @@
+{
+  "adapters": [
+    "GPU Badge fade evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+    "GPU Basic motion evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+    "GPU Full-screen FAB evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+    "GPU evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+    "GPU opacity evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+    "GPU rounded scope evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+    "GPU text alignment evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+    "GPU transformed-group evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }"
+  ],
+  "executed_passed": 21,
+  "remaining_observed_processes": [],
+  "source_commit": "a145cf7f20e4d096c74f703534e9f6451af00fef",
+  "source_manifest_sha256": "b0b7aec81ade6d2b4e95aac0ce871bf4077e83a3eeb4cc88ff466e1090cae62a",
+  "source_parent": "2213ca68ca3b10c31498d5e60d822a70695ba1df",
+  "source_tree": "364b530a00160fdbe6dc5dd857aca093940a677b",
+  "status": "PASS",
+  "visible_owned_windows": [],
+  "window_samples": 118
+}

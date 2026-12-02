@@ -1,0 +1,1155 @@
+{
+  "browser_palette": {
+    "disabled_text": {
+      "css": "rgb(63, 242, 63)",
+      "rgba": [
+        63,
+        242,
+        63,
+        255
+      ]
+    },
+    "field": {
+      "background": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "foreground": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    "field_raw": {
+      "background": "rgb(0, 0, 0)",
+      "foreground": "rgb(255, 255, 255)"
+    },
+    "pairs": {
+      "button": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "canvas": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "highlight": {
+        "background": [
+          26,
+          235,
+          255,
+          204
+        ],
+        "foreground": [
+          0,
+          0,
+          0,
+          255
+        ]
+      }
+    },
+    "raw": {
+      "button": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "canvas": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "highlight": {
+        "background": "rgba(26, 235, 255, 0.8)",
+        "foreground": "rgb(0, 0, 0)"
+      }
+    },
+    "scheme": "light dark",
+    "selected_item": {
+      "background": [
+        153,
+        200,
+        255,
+        255
+      ],
+      "foreground": [
+        59,
+        59,
+        59,
+        255
+      ]
+    },
+    "selected_item_raw": {
+      "background": "rgb(153, 200, 255)",
+      "foreground": "rgb(59, 59, 59)"
+    }
+  },
+  "captures": {
+    "forced": [
+      640,
+      800
+    ],
+    "normal_before": [
+      640,
+      800
+    ],
+    "normal_restored": [
+      640,
+      800
+    ]
+  },
+  "collapsed_opener": {
+    "compact_dark_rtl_200": {
+      "anchor": [
+        28.0,
+        364.0,
+        264.0,
+        56.0
+      ],
+      "background": [
+        43,
+        41,
+        47
+      ],
+      "captures": {
+        "focus": [
+          640,
+          1640
+        ],
+        "held": [
+          640,
+          1640
+        ],
+        "hover": [
+          640,
+          1640
+        ],
+        "rest": [
+          640,
+          1640
+        ]
+      },
+      "held_press": {
+        "clock_ms": 46,
+        "early_far": [
+          43,
+          41,
+          47
+        ],
+        "early_near": [
+          53,
+          51,
+          57
+        ],
+        "far_point": [
+          224.8,
+          374.0
+        ],
+        "first_far": [
+          43,
+          41,
+          47
+        ],
+        "first_near": [
+          43,
+          41,
+          47
+        ],
+        "point": [
+          116.8,
+          374.0
+        ]
+      },
+      "hover": {
+        "expected": [
+          55,
+          53,
+          60
+        ],
+        "pixel": [
+          55,
+          53,
+          60
+        ]
+      },
+      "icon": [
+        228.0,
+        380.0,
+        24.0,
+        24.0
+      ],
+      "icon_ink_pixels": 338,
+      "keyboard_focus": {
+        "expected": [
+          59,
+          57,
+          63
+        ],
+        "outline_pixel": [
+          203,
+          194,
+          219
+        ],
+        "pixel": [
+          59,
+          57,
+          63
+        ]
+      },
+      "label": [
+        89.0,
+        368.0,
+        131.0,
+        48.0
+      ],
+      "layer_sample": [
+        160.0,
+        372.0
+      ],
+      "opener": [
+        52.0,
+        364.0,
+        216.0,
+        56.0
+      ],
+      "profile": "compact-dark-rtl-200",
+      "rest_pixel": [
+        43,
+        41,
+        47
+      ],
+      "rtl": true,
+      "semantic_icon_ink": [
+        202,
+        196,
+        207
+      ],
+      "state_layer": [
+        202,
+        196,
+        207
+      ],
+      "state_layer_alphas": [
+        20,
+        26,
+        26
+      ]
+    },
+    "wide_light": {
+      "anchor": [
+        28.0,
+        172.0,
+        620.0,
+        56.0
+      ],
+      "background": [
+        236,
+        230,
+        238
+      ],
+      "captures": {
+        "focus": [
+          1920,
+          3600
+        ],
+        "held": [
+          1920,
+          3600
+        ],
+        "hover": [
+          1920,
+          3600
+        ],
+        "rest": [
+          1920,
+          3600
+        ]
+      },
+      "held_press": {
+        "clock_ms": 46,
+        "early_far": [
+          236,
+          230,
+          238
+        ],
+        "early_near": [
+          226,
+          220,
+          228
+        ],
+        "far_point": [
+          509.6,
+          182.0
+        ],
+        "first_far": [
+          236,
+          230,
+          238
+        ],
+        "first_near": [
+          236,
+          230,
+          238
+        ],
+        "point": [
+          223.6,
+          182.0
+        ]
+      },
+      "hover": {
+        "expected": [
+          223,
+          217,
+          225
+        ],
+        "pixel": [
+          223,
+          217,
+          225
+        ]
+      },
+      "icon": [
+        68.0,
+        188.0,
+        24.0,
+        24.0
+      ],
+      "icon_ink_pixels": 338,
+      "keyboard_focus": {
+        "expected": [
+          219,
+          214,
+          222
+        ],
+        "outline_pixel": [
+          98,
+          91,
+          113
+        ],
+        "pixel": [
+          219,
+          214,
+          222
+        ]
+      },
+      "label": [
+        100.0,
+        188.0,
+        66.0,
+        24.0
+      ],
+      "layer_sample": [
+        338.0,
+        180.0
+      ],
+      "opener": [
+        52.0,
+        172.0,
+        572.0,
+        56.0
+      ],
+      "profile": "wide-light",
+      "rest_pixel": [
+        236,
+        230,
+        238
+      ],
+      "rtl": false,
+      "semantic_icon_ink": [
+        73,
+        69,
+        78
+      ],
+      "state_layer": [
+        73,
+        69,
+        78
+      ],
+      "state_layer_alphas": [
+        20,
+        26,
+        26
+      ]
+    }
+  },
+  "forced_paint": {
+    "back": {
+      "border": [
+        255,
+        255,
+        255
+      ],
+      "button_text_pixels": 179,
+      "face": [
+        0,
+        0,
+        0
+      ]
+    },
+    "clear": {
+      "border": [
+        255,
+        255,
+        255
+      ],
+      "button_text_pixels": 112,
+      "face": [
+        0,
+        0,
+        0
+      ]
+    },
+    "field": [
+      0,
+      0,
+      0
+    ],
+    "field_text_pixels": 4967,
+    "focus": {
+      "caret": [
+        255,
+        255,
+        255
+      ],
+      "gap": [
+        0,
+        0,
+        0
+      ],
+      "ring": [
+        255,
+        255,
+        255
+      ],
+      "separation_dp": 5.25
+    },
+    "gray_headline_pixels": 3662,
+    "gray_supporting_pixels": 5885,
+    "panel_edge": [
+      255,
+      255,
+      255
+    ],
+    "panel_inside": [
+      0,
+      0,
+      0
+    ]
+  },
+  "geometry": {
+    "anchor": [
+      28.0,
+      364.0,
+      264.0,
+      56.0
+    ],
+    "back": [
+      256.0,
+      16.0,
+      48.0,
+      48.0
+    ],
+    "bar": [
+      12.0,
+      12.0,
+      296.0,
+      56.0
+    ],
+    "clear": [
+      16.0,
+      16.0,
+      48.0,
+      48.0
+    ],
+    "dialog": [
+      0.0,
+      0.0,
+      320.0,
+      400.0
+    ],
+    "input": [
+      68.0,
+      16.0,
+      184.0,
+      48.0
+    ],
+    "opener": [
+      52.0,
+      364.0,
+      216.0,
+      56.0
+    ],
+    "results": [
+      0.0,
+      68.0,
+      320.0,
+      332.0
+    ]
+  },
+  "modal": {
+    "before": {
+      "backendDOMNodeId": 22,
+      "childIds": [
+        "23",
+        "32",
+        "54",
+        "56",
+        "58"
+      ],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 35
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "搜尋工作區"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "搜尋工作區"
+            }
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "搜尋工作區"
+      },
+      "nodeId": "22",
+      "parentId": "7",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "modal",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "dialog"
+      }
+    },
+    "disabled": {
+      "backendDOMNodeId": 41,
+      "childIds": [
+        "42"
+      ],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 9
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "設計封存"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "設計封存"
+            }
+          },
+          {
+            "superseded": true,
+            "type": "contents",
+            "value": {
+              "type": "computedString",
+              "value": "封存文件暫停開啟"
+            }
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "設計封存"
+      },
+      "nodeId": "41",
+      "parentId": "40",
+      "properties": [
+        {
+          "name": "disabled",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "button"
+      }
+    },
+    "editor_before": {
+      "backendDOMNodeId": 5,
+      "childIds": [
+        "20"
+      ],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 170
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "搜尋文件"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "搜尋文件"
+            }
+          },
+          {
+            "nativeSource": "label",
+            "superseded": true,
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          },
+          {
+            "attribute": "placeholder",
+            "superseded": true,
+            "type": "placeholder"
+          },
+          {
+            "attribute": "aria-placeholder",
+            "superseded": true,
+            "type": "placeholder"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "搜尋文件"
+      },
+      "nodeId": "5",
+      "parentId": "8",
+      "properties": [
+        {
+          "name": "invalid",
+          "value": {
+            "type": "token",
+            "value": "false"
+          }
+        },
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "focused",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "editable",
+          "value": {
+            "type": "token",
+            "value": "plaintext"
+          }
+        },
+        {
+          "name": "settable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "multiline",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        {
+          "name": "readonly",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        {
+          "name": "required",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "textbox"
+      },
+      "value": {
+        "type": "string",
+        "value": "設計"
+      }
+    },
+    "editor_forced": {
+      "backendDOMNodeId": 5,
+      "childIds": [
+        "20"
+      ],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 170
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "搜尋文件"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "搜尋文件"
+            }
+          },
+          {
+            "nativeSource": "label",
+            "superseded": true,
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          },
+          {
+            "attribute": "placeholder",
+            "superseded": true,
+            "type": "placeholder"
+          },
+          {
+            "attribute": "aria-placeholder",
+            "superseded": true,
+            "type": "placeholder"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "搜尋文件"
+      },
+      "nodeId": "5",
+      "parentId": "59",
+      "properties": [
+        {
+          "name": "invalid",
+          "value": {
+            "type": "token",
+            "value": "false"
+          }
+        },
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "focused",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "editable",
+          "value": {
+            "type": "token",
+            "value": "plaintext"
+          }
+        },
+        {
+          "name": "settable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "multiline",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        {
+          "name": "readonly",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        {
+          "name": "required",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "textbox"
+      },
+      "value": {
+        "type": "string",
+        "value": "設計"
+      }
+    },
+    "forced": {
+      "backendDOMNodeId": 70,
+      "childIds": [
+        "71",
+        "80",
+        "102",
+        "56",
+        "58"
+      ],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 35
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "搜尋工作區"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "搜尋工作區"
+            }
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "搜尋工作區"
+      },
+      "nodeId": "70",
+      "parentId": "7",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "modal",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "dialog"
+      }
+    },
+    "status": {
+      "forced": {
+        "live": "polite",
+        "live_text": "",
+        "projection_live": "off",
+        "role": "status",
+        "text": "找到 4 筆文件"
+      },
+      "normal": {
+        "live": "polite",
+        "live_text": "找到 4 筆文件",
+        "projection_live": "off",
+        "role": "status",
+        "text": "找到 4 筆文件"
+      },
+      "recent": {
+        "live": "polite",
+        "live_text": "近期文件，共 12 筆",
+        "projection_live": "off",
+        "role": "status",
+        "text": "近期文件，共 12 筆"
+      }
+    }
+  },
+  "normal_before": {
+    "back_face": [
+      43,
+      41,
+      47
+    ],
+    "clear_face": [
+      43,
+      41,
+      47
+    ],
+    "field": [
+      43,
+      41,
+      47
+    ],
+    "panel_edge": [
+      29,
+      27,
+      32
+    ],
+    "panel_interior": [
+      29,
+      27,
+      32
+    ]
+  },
+  "normal_restored": {
+    "back_face": [
+      43,
+      41,
+      47
+    ],
+    "clear_face": [
+      43,
+      41,
+      47
+    ],
+    "field": [
+      43,
+      41,
+      47
+    ],
+    "panel_edge": [
+      29,
+      27,
+      32
+    ],
+    "panel_interior": [
+      29,
+      27,
+      32
+    ]
+  },
+  "profile": {
+    "direction": "rtl",
+    "height_dp": 400,
+    "scheme": "dark",
+    "text_scale": 2,
+    "width_dp": 320
+  },
+  "query": "設計",
+  "role_source": {
+    "button": "ButtonFace/ButtonText",
+    "field": "Field/FieldText",
+    "gray_text": "GrayText",
+    "panel": "Canvas/CanvasText"
+  },
+  "step": "M472",
+  "touch": {
+    "bar_pinned": true,
+    "cancellation_restores_scroll": true,
+    "contacts": [
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "x": 160,
+        "y": 274
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "x": 160,
+        "y": 218
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "x": 160,
+        "y": 162
+      },
+      {
+        "kind": "pointercancel",
+        "trusted": true,
+        "x": 160,
+        "y": 162
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "x": 160,
+        "y": 382
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "x": 160,
+        "y": 326
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "x": 160,
+        "y": 270
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "x": 160,
+        "y": 270
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "x": 160,
+        "y": 274
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "x": 160,
+        "y": 274
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "x": 160,
+        "y": 166
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "x": 160,
+        "y": 166
+      }
+    ],
+    "design_after_scroll": [
+      0.0,
+      -44.0,
+      320.0,
+      108.0
+    ],
+    "design_before_scroll": [
+      0.0,
+      68.0,
+      320.0,
+      108.0
+    ],
+    "design_selected": true,
+    "design_while_held": [
+      0.0,
+      -44.0,
+      320.0,
+      108.0
+    ],
+    "disabled_drag_start": [
+      0.0,
+      176.0,
+      320.0,
+      108.0
+    ],
+    "disabled_result_rejected": true,
+    "review_drag_start": [
+      0.0,
+      284.0,
+      320.0,
+      108.0
+    ]
+  }
+}

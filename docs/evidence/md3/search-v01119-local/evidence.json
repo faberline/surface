@@ -1,0 +1,17 @@
+{
+  "browser_checks": 39564,
+  "browser_steps": 464,
+  "limits": [
+    "Native forced colors use injected palettes; Chrome forced colors are emulated.",
+    "These runs do not prove physical OS input or spoken screen-reader output."
+  ],
+  "material_registry_steps": 464,
+  "metal_tests": 21,
+  "native_screenshot_triples": 7,
+  "parent": "2213ca68ca3b10c31498d5e60d822a70695ba1df",
+  "source": "a145cf7f20e4d096c74f703534e9f6451af00fef",
+  "source_manifest_sha256": "b0b7aec81ade6d2b4e95aac0ce871bf4077e83a3eeb4cc88ff466e1090cae62a",
+  "status": "PASS",
+  "tree": "364b530a00160fdbe6dc5dd857aca093940a677b",
+  "workspace_rust_tests": 1820
+}

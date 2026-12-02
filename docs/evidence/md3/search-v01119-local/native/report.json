@@ -1,0 +1,855 @@
+{
+  "limits": [
+    "A native run is required before this helper provides measured acceptance evidence.",
+    "Forced-color values are synthetic and do not prove live operating-system color delivery.",
+    "Logical keys and devtools-filled text do not prove physical keyboard or touch input.",
+    "Screenshot triples prove only that Page.screenshot, CLI, and MCP returned the same private PNG bytes.",
+    "The window observer measures the Gallery process and does not prove that every child process exited.",
+    "Visible text probes cover the captured rows only; they do not prove screen-reader speech or every result state."
+  ],
+  "pins": {
+    "cli_sha256": "e4aeb17ef17fe34cfc0b3b53fe1a202ffc3fe6789e666e255121e6bff177ff5b",
+    "commit": "a145cf7f20e4d096c74f703534e9f6451af00fef",
+    "gallery_sha256": "08a697bc816886e67fbac383bf8063b41021d7a1bf8df3168a75e8de12ca7d35",
+    "parent": "2213ca68ca3b10c31498d5e60d822a70695ba1df",
+    "source_files": 817,
+    "source_manifest_sha256": "b0b7aec81ade6d2b4e95aac0ce871bf4077e83a3eeb4cc88ff466e1090cae62a",
+    "tree": "364b530a00160fdbe6dc5dd857aca093940a677b"
+  },
+  "profiles": [
+    {
+      "appearance": "light",
+      "disabled_gray_text": {
+        "disabled_row": {
+          "height": 72.0,
+          "width": 588.0,
+          "x": 44.0,
+          "y": 306.0
+        },
+        "gray_text": [
+          119,
+          56,
+          71,
+          255
+        ],
+        "headline_ink": {
+          "bounds": {
+            "height": 24.0,
+            "width": 556.0,
+            "x": 60.0,
+            "y": 320.0
+          },
+          "ink_bounds": [
+            61,
+            325,
+            64,
+            16
+          ],
+          "ink_pixels": 235,
+          "rgb_tolerance": 64,
+          "rgba": [
+            119,
+            56,
+            71,
+            255
+          ]
+        },
+        "supporting_ink": {
+          "bounds": {
+            "height": 20.0,
+            "width": 556.0,
+            "x": 60.0,
+            "y": 344.0
+          },
+          "ink_bounds": [
+            61,
+            348,
+            112,
+            14
+          ],
+          "ink_pixels": 416,
+          "rgb_tolerance": 64,
+          "rgba": [
+            119,
+            56,
+            71,
+            255
+          ]
+        }
+      },
+      "forced_palette": "field-pair",
+      "opener_paint": {
+        "bar": {
+          "height": 56.0,
+          "width": 572.0,
+          "x": 52.0,
+          "y": 172.0
+        },
+        "button_text": [
+          255,
+          232,
+          216,
+          255
+        ],
+        "exterior_focus_pixels": 858,
+        "icon": {
+          "height": 24.0,
+          "width": 24.0,
+          "x": 68.0,
+          "y": 188.0
+        },
+        "icon_pixels": 75,
+        "logical_start_edge_inset": 16.0
+      },
+      "profile": "wide-light-contained-field-pair",
+      "query": {
+        "disabled_archive_ink": {
+          "bounds": {
+            "height": 24.0,
+            "width": 556.0,
+            "x": 60.0,
+            "y": 320.0
+          },
+          "ink_bounds": [
+            61,
+            325,
+            64,
+            16
+          ],
+          "ink_pixels": 235,
+          "rgb_tolerance": 64,
+          "rgba": [
+            119,
+            56,
+            71,
+            255
+          ]
+        },
+        "first_result_ink": {
+          "bounds": {
+            "height": 24.0,
+            "width": 556.0,
+            "x": 60.0,
+            "y": 248.0
+          },
+          "ink_bounds": [
+            61,
+            254,
+            64,
+            15
+          ],
+          "ink_pixels": 236,
+          "rgb_tolerance": 64,
+          "rgba": [
+            28,
+            23,
+            38,
+            255
+          ]
+        },
+        "selection_anchor": 6,
+        "selection_cursor": 6,
+        "value": "設計"
+      },
+      "roles": {
+        "back_button_bounds": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 44.0,
+          "y": 176.0
+        },
+        "bar_field_bounds": {
+          "height": 56.0,
+          "width": 596.0,
+          "x": 40.0,
+          "y": 172.0
+        },
+        "button_face_pixels": {
+          "back": 867,
+          "clear": 842
+        },
+        "button_text_pixels": {
+          "back": 125,
+          "clear": 102
+        },
+        "canvas_background": [
+          248,
+          247,
+          250,
+          255
+        ],
+        "canvas_background_pixels": 218361,
+        "clear_button_bounds": {
+          "height": 48.0,
+          "width": 48.0,
+          "x": 584.0,
+          "y": 176.0
+        },
+        "clear_focus": {
+          "bounds": {
+            "height": 48.0,
+            "width": 48.0,
+            "x": 584.0,
+            "y": 176.0
+          },
+          "edge_pixels": 20,
+          "field_pixels": 360,
+          "focus_rgba": [
+            249,
+            220,
+            126,
+            255
+          ]
+        },
+        "editor_focus": {
+          "bounds": {
+            "height": 48.0,
+            "width": 484.0,
+            "x": 96.0,
+            "y": 176.0
+          },
+          "edge_pixels": 20,
+          "field_pixels": 20770,
+          "focus_rgba": [
+            249,
+            220,
+            126,
+            255
+          ]
+        },
+        "field_background": [
+          19,
+          45,
+          47,
+          255
+        ],
+        "field_background_pixels": 24994,
+        "field_text": [
+          249,
+          220,
+          126,
+          255
+        ],
+        "query_ink": {
+          "bounds": {
+            "height": 48.0,
+            "width": 484.0,
+            "x": 96.0,
+            "y": 176.0
+          },
+          "ink_bounds": [
+            96,
+            176,
+            484,
+            48
+          ],
+          "ink_pixels": 2090,
+          "rgb_tolerance": 64,
+          "rgba": [
+            249,
+            220,
+            126,
+            255
+          ]
+        },
+        "results_canvas_bounds": {
+          "height": 382.0,
+          "width": 596.0,
+          "x": 40.0,
+          "y": 230.0
+        }
+      },
+      "rtl": false,
+      "screenshots": {
+        "clear_focused": {
+          "format": "png",
+          "height": 804,
+          "name": "wide-clear-focused.png",
+          "scale": 1.0,
+          "sha256": "d86b66df79f260062ba9141ac4c82ffa9764ef84459c68233140c6fd928e2e15",
+          "transport_pngs": {
+            "CLI": {
+              "name": "wide-clear-focused.png",
+              "sha256": "d86b66df79f260062ba9141ac4c82ffa9764ef84459c68233140c6fd928e2e15"
+            },
+            "MCP": {
+              "name": "wide-clear-focused-mcp.png",
+              "sha256": "d86b66df79f260062ba9141ac4c82ffa9764ef84459c68233140c6fd928e2e15"
+            },
+            "Page.screenshot": {
+              "name": "wide-clear-focused-page.png",
+              "sha256": "d86b66df79f260062ba9141ac4c82ffa9764ef84459c68233140c6fd928e2e15"
+            }
+          },
+          "width": 960
+        },
+        "open": {
+          "format": "png",
+          "height": 804,
+          "name": "wide-search-open.png",
+          "scale": 1.0,
+          "sha256": "f1c014466471d480b7cec40d13a44894276dfd2de6a6991da18a1628e5db523b",
+          "transport_pngs": {
+            "CLI": {
+              "name": "wide-search-open.png",
+              "sha256": "f1c014466471d480b7cec40d13a44894276dfd2de6a6991da18a1628e5db523b"
+            },
+            "MCP": {
+              "name": "wide-search-open-mcp.png",
+              "sha256": "f1c014466471d480b7cec40d13a44894276dfd2de6a6991da18a1628e5db523b"
+            },
+            "Page.screenshot": {
+              "name": "wide-search-open-page.png",
+              "sha256": "f1c014466471d480b7cec40d13a44894276dfd2de6a6991da18a1628e5db523b"
+            }
+          },
+          "width": 960
+        },
+        "opener_focused": {
+          "format": "png",
+          "height": 804,
+          "name": "wide-return-focus-opener.png",
+          "scale": 1.0,
+          "sha256": "cd7649156423123de4a5c77a10fa43dd56fdb34aff0fe262422f068d44cdf5ca",
+          "transport_pngs": {
+            "CLI": {
+              "name": "wide-return-focus-opener.png",
+              "sha256": "cd7649156423123de4a5c77a10fa43dd56fdb34aff0fe262422f068d44cdf5ca"
+            },
+            "MCP": {
+              "name": "wide-return-focus-opener-mcp.png",
+              "sha256": "cd7649156423123de4a5c77a10fa43dd56fdb34aff0fe262422f068d44cdf5ca"
+            },
+            "Page.screenshot": {
+              "name": "wide-return-focus-opener-page.png",
+              "sha256": "cd7649156423123de4a5c77a10fa43dd56fdb34aff0fe262422f068d44cdf5ca"
+            }
+          },
+          "width": 960
+        }
+      },
+      "style": "contained",
+      "text_scale": 1,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_guard": {
+        "errors": [],
+        "samples": 146,
+        "visible_window_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "escape_focus_return": "search-overlay-demo-opener",
+      "forced_palette": "dark",
+      "opener_paint": {
+        "bar": {
+          "height": 56.0,
+          "width": 264.0,
+          "x": 28.0,
+          "y": 364.0
+        },
+        "button_text": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "exterior_focus_pixels": 396,
+        "icon": {
+          "height": 24.0,
+          "width": 24.0,
+          "x": 252.0,
+          "y": 380.0
+        },
+        "icon_pixels": 75,
+        "logical_start_edge_inset": 16.0
+      },
+      "profile": "compact-dark-rtl-200-divided",
+      "query_retained_after_escape": " ",
+      "rtl": true,
+      "screenshots": {
+        "opener_focused": {
+          "format": "png",
+          "height": 820,
+          "name": "compact-return-focus-opener.png",
+          "scale": 1.0,
+          "sha256": "49ae3c1b1e3be6f073433db5b899b9c71de85fec56018776d00d0b4b46de0b90",
+          "transport_pngs": {
+            "CLI": {
+              "name": "compact-return-focus-opener.png",
+              "sha256": "49ae3c1b1e3be6f073433db5b899b9c71de85fec56018776d00d0b4b46de0b90"
+            },
+            "MCP": {
+              "name": "compact-return-focus-opener-mcp.png",
+              "sha256": "49ae3c1b1e3be6f073433db5b899b9c71de85fec56018776d00d0b4b46de0b90"
+            },
+            "Page.screenshot": {
+              "name": "compact-return-focus-opener-page.png",
+              "sha256": "49ae3c1b1e3be6f073433db5b899b9c71de85fec56018776d00d0b4b46de0b90"
+            }
+          },
+          "width": 320
+        },
+        "results_scrolled": {
+          "format": "png",
+          "height": 820,
+          "name": "compact-results-scrolled.png",
+          "scale": 1.0,
+          "sha256": "0ff60516239418af61461138eaed11d3c7f56868f7cc83714c2ee6698b762277",
+          "transport_pngs": {
+            "CLI": {
+              "name": "compact-results-scrolled.png",
+              "sha256": "0ff60516239418af61461138eaed11d3c7f56868f7cc83714c2ee6698b762277"
+            },
+            "MCP": {
+              "name": "compact-results-scrolled-mcp.png",
+              "sha256": "0ff60516239418af61461138eaed11d3c7f56868f7cc83714c2ee6698b762277"
+            },
+            "Page.screenshot": {
+              "name": "compact-results-scrolled-page.png",
+              "sha256": "0ff60516239418af61461138eaed11d3c7f56868f7cc83714c2ee6698b762277"
+            }
+          },
+          "width": 320
+        },
+        "results_top": {
+          "format": "png",
+          "height": 820,
+          "name": "compact-results-top.png",
+          "scale": 1.0,
+          "sha256": "d6e20db337e2266ca95ebf97e71fa50de6ba20093c75e80dc747e84f7c6e0ebb",
+          "transport_pngs": {
+            "CLI": {
+              "name": "compact-results-top.png",
+              "sha256": "d6e20db337e2266ca95ebf97e71fa50de6ba20093c75e80dc747e84f7c6e0ebb"
+            },
+            "MCP": {
+              "name": "compact-results-top-mcp.png",
+              "sha256": "d6e20db337e2266ca95ebf97e71fa50de6ba20093c75e80dc747e84f7c6e0ebb"
+            },
+            "Page.screenshot": {
+              "name": "compact-results-top-page.png",
+              "sha256": "d6e20db337e2266ca95ebf97e71fa50de6ba20093c75e80dc747e84f7c6e0ebb"
+            }
+          },
+          "width": 320
+        },
+        "scrolled_editor_focused": {
+          "format": "png",
+          "height": 820,
+          "name": "compact-scrolled-editor-focus.png",
+          "scale": 1.0,
+          "sha256": "a5a6cb97b58ff33a5b9aa7770d42cf56210dd0c17d2fc601f3e69ade53db81b1",
+          "transport_pngs": {
+            "CLI": {
+              "name": "compact-scrolled-editor-focus.png",
+              "sha256": "a5a6cb97b58ff33a5b9aa7770d42cf56210dd0c17d2fc601f3e69ade53db81b1"
+            },
+            "MCP": {
+              "name": "compact-scrolled-editor-focus-mcp.png",
+              "sha256": "a5a6cb97b58ff33a5b9aa7770d42cf56210dd0c17d2fc601f3e69ade53db81b1"
+            },
+            "Page.screenshot": {
+              "name": "compact-scrolled-editor-focus-page.png",
+              "sha256": "a5a6cb97b58ff33a5b9aa7770d42cf56210dd0c17d2fc601f3e69ade53db81b1"
+            }
+          },
+          "width": 320
+        }
+      },
+      "scroll": {
+        "arrow_down_focus_trace": [
+          "search-doc-design",
+          "search-doc-review",
+          "search-doc-tests",
+          "search-doc-accessibility",
+          "search-doc-release",
+          "search-doc-palette",
+          "search-doc-localization",
+          "search-doc-gesture",
+          "search-doc-guide",
+          "search-doc-notes",
+          "search-doc-handoff"
+        ],
+        "first_result_before": {
+          "height": 108.0,
+          "width": 320.0,
+          "x": 0.0,
+          "y": 73.0
+        },
+        "first_result_clipped_after": true,
+        "last_result_after": {
+          "height": 108.0,
+          "width": 320.0,
+          "x": 0.0,
+          "y": 712.0
+        },
+        "last_result_before": {
+          "height": 108.0,
+          "width": 320.0,
+          "x": 0.0,
+          "y": 1261.0
+        },
+        "last_result_ink": {
+          "bounds": {
+            "height": 48.0,
+            "width": 280.0,
+            "x": 24.0,
+            "y": 722.0
+          },
+          "ink_bounds": [
+            175,
+            733,
+            127,
+            30
+          ],
+          "ink_pixels": 1121,
+          "rgb_tolerance": 64,
+          "rgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "last_result_visible_after": {
+          "height": 108.0,
+          "width": 320.0,
+          "x": 0.0,
+          "y": 712.0
+        },
+        "query_and_caret_after_scroll": {
+          "composing": false,
+          "selection_anchor": 0,
+          "selection_cursor": 0,
+          "value": " "
+        },
+        "reverse_tab_focus_trace": [
+          "search-overlay-demo-clear",
+          "search-overlay-demo-input"
+        ]
+      },
+      "style": "divided",
+      "text_scale": 2,
+      "viewport": [
+        320,
+        820
+      ],
+      "visible_ink": {
+        "disabled_archive": {
+          "bounds": {
+            "height": 48.0,
+            "width": 280.0,
+            "x": 24.0,
+            "y": 191.0
+          },
+          "ink_bounds": [
+            175,
+            202,
+            127,
+            30
+          ],
+          "ink_pixels": 984,
+          "rgb_tolerance": 64,
+          "rgba": [
+            63,
+            242,
+            63,
+            255
+          ]
+        },
+        "first_result": {
+          "bounds": {
+            "height": 48.0,
+            "width": 280.0,
+            "x": 24.0,
+            "y": 83.0
+          },
+          "ink_bounds": [
+            175,
+            94,
+            127,
+            30
+          ],
+          "ink_pixels": 1031,
+          "rgb_tolerance": 64,
+          "rgba": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "window_guard": {
+        "errors": [],
+        "samples": 112,
+        "visible_window_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "status": "PASS_NATIVE_MEASURED"
+}
