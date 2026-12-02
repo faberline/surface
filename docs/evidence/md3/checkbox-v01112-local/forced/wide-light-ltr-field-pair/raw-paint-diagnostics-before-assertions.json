@@ -1,0 +1,1043 @@
+{
+  "variant": "field-pair",
+  "captures": {
+    "mixed-focused.png": {
+      "viewport": [
+        960,
+        804
+      ],
+      "kind": "base",
+      "paint": {
+        "checkbox-demo-all": {
+          "id": "checkbox-demo-all",
+          "state": "mixed",
+          "error": false,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 152.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 152.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_width": 0.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            155.0
+          ],
+          "fill_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "outline_sample_xy": null,
+          "outline_sample_rgba": null,
+          "mark_exact_pixels": 20
+        },
+        "checkbox-demo-notes": {
+          "id": "checkbox-demo-notes",
+          "state": "checked",
+          "error": false,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 206.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 206.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_width": 0.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            209.0
+          ],
+          "fill_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "outline_sample_xy": null,
+          "outline_sample_rgba": null,
+          "mark_exact_pixels": 20
+        },
+        "checkbox-demo-attachments": {
+          "id": "checkbox-demo-attachments",
+          "state": "unchecked",
+          "error": false,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 260.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 260.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_color": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_width": 2.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected_mark": null,
+          "fill_sample_xy": [
+            43.0,
+            263.0
+          ],
+          "fill_sample_rgba": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "outline_sample_xy": [
+            49.0,
+            261.0
+          ],
+          "outline_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "mark_exact_pixels": 0
+        },
+        "checkbox-demo-locked": {
+          "id": "checkbox-demo-locked",
+          "state": "mixed",
+          "error": false,
+          "disabled": true,
+          "bounds": {
+            "x": 40.0,
+            "y": 314.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 314.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "style_border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_width": 0.0,
+          "style_label_foreground": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "expected_fill": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            317.0
+          ],
+          "fill_sample_rgba": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "outline_sample_xy": null,
+          "outline_sample_rgba": null,
+          "mark_exact_pixels": 20
+        },
+        "checkbox-demo-consent": {
+          "id": "checkbox-demo-consent",
+          "state": "unchecked",
+          "error": true,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 372.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 372.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_color": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_width": 2.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            375.0
+          ],
+          "fill_sample_rgba": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "outline_sample_xy": [
+            49.0,
+            373.0
+          ],
+          "outline_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "mark_exact_pixels": 0
+        }
+      },
+      "help": {
+        "id": "checkbox-demo-error-hint",
+        "text": "請勾選後再繼續。",
+        "foreground": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "ink": {
+          "bounds": {
+            "x": 24.0,
+            "y": 414.0,
+            "width": 464.0,
+            "height": 20.0
+          },
+          "ink_bounds": [
+            25,
+            418,
+            106,
+            14
+          ],
+          "rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "rgb_tolerance": 64,
+          "ink_pixels": 363
+        }
+      }
+    },
+    "space-checked.png": {
+      "viewport": [
+        960,
+        804
+      ],
+      "kind": "base",
+      "paint": {
+        "checkbox-demo-all": {
+          "id": "checkbox-demo-all",
+          "state": "checked",
+          "error": false,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 152.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 152.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_width": 0.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            155.0
+          ],
+          "fill_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "outline_sample_xy": null,
+          "outline_sample_rgba": null,
+          "mark_exact_pixels": 20
+        },
+        "checkbox-demo-notes": {
+          "id": "checkbox-demo-notes",
+          "state": "checked",
+          "error": false,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 206.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 206.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_width": 0.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            209.0
+          ],
+          "fill_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "outline_sample_xy": null,
+          "outline_sample_rgba": null,
+          "mark_exact_pixels": 20
+        },
+        "checkbox-demo-attachments": {
+          "id": "checkbox-demo-attachments",
+          "state": "checked",
+          "error": false,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 260.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 260.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_width": 0.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            263.0
+          ],
+          "fill_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "outline_sample_xy": null,
+          "outline_sample_rgba": null,
+          "mark_exact_pixels": 20
+        },
+        "checkbox-demo-locked": {
+          "id": "checkbox-demo-locked",
+          "state": "mixed",
+          "error": false,
+          "disabled": true,
+          "bounds": {
+            "x": 40.0,
+            "y": 314.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 314.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "style_border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_width": 0.0,
+          "style_label_foreground": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "expected_fill": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            317.0
+          ],
+          "fill_sample_rgba": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "outline_sample_xy": null,
+          "outline_sample_rgba": null,
+          "mark_exact_pixels": 20
+        },
+        "checkbox-demo-consent": {
+          "id": "checkbox-demo-consent",
+          "state": "unchecked",
+          "error": true,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 372.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 372.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_color": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_width": 2.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            375.0
+          ],
+          "fill_sample_rgba": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "outline_sample_xy": [
+            49.0,
+            373.0
+          ],
+          "outline_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "mark_exact_pixels": 0
+        }
+      },
+      "help": {
+        "id": "checkbox-demo-error-hint",
+        "text": "請勾選後再繼續。",
+        "foreground": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "ink": {
+          "bounds": {
+            "x": 24.0,
+            "y": 414.0,
+            "width": 464.0,
+            "height": 20.0
+          },
+          "ink_bounds": [
+            25,
+            418,
+            106,
+            14
+          ],
+          "rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "rgb_tolerance": 64,
+          "ink_pixels": 363
+        }
+      }
+    },
+    "checkbox-error-unchecked.png": {
+      "viewport": [
+        960,
+        804
+      ],
+      "kind": "errors",
+      "paint": {
+        "checkbox-error-unchecked": {
+          "id": "checkbox-error-unchecked",
+          "state": "unchecked",
+          "error": true,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 208.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 208.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_color": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_width": 2.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            211.0
+          ],
+          "fill_sample_rgba": [
+            226,
+            224,
+            228,
+            255
+          ],
+          "outline_sample_xy": [
+            49.0,
+            209.0
+          ],
+          "outline_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "mark_exact_pixels": 0
+        }
+      },
+      "help": {
+        "id": "checkbox-error-unchecked-hint",
+        "text": "請確認未選取項目。",
+        "foreground": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "ink": {
+          "bounds": {
+            "x": 24.0,
+            "y": 250.0,
+            "width": 464.0,
+            "height": 20.0
+          },
+          "ink_bounds": [
+            25,
+            254,
+            120,
+            14
+          ],
+          "rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "rgb_tolerance": 64,
+          "ink_pixels": 430
+        }
+      }
+    },
+    "checkbox-error-checked.png": {
+      "viewport": [
+        960,
+        804
+      ],
+      "kind": "errors",
+      "paint": {
+        "checkbox-error-checked": {
+          "id": "checkbox-error-checked",
+          "state": "checked",
+          "error": true,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 294.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 294.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_width": 0.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            297.0
+          ],
+          "fill_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "outline_sample_xy": null,
+          "outline_sample_rgba": null,
+          "mark_exact_pixels": 20
+        }
+      },
+      "help": {
+        "id": "checkbox-error-checked-hint",
+        "text": "請確認已選取項目。",
+        "foreground": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "ink": {
+          "bounds": {
+            "x": 24.0,
+            "y": 336.0,
+            "width": 464.0,
+            "height": 20.0
+          },
+          "ink_bounds": [
+            25,
+            340,
+            120,
+            14
+          ],
+          "rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "rgb_tolerance": 64,
+          "ink_pixels": 420
+        }
+      }
+    },
+    "checkbox-error-mixed.png": {
+      "viewport": [
+        960,
+        804
+      ],
+      "kind": "errors",
+      "paint": {
+        "checkbox-error-mixed": {
+          "id": "checkbox-error-mixed",
+          "state": "mixed",
+          "error": true,
+          "disabled": false,
+          "bounds": {
+            "x": 40.0,
+            "y": 380.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "mark_bounds": {
+            "x": 40.0,
+            "y": 380.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "style_background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "style_border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "style_border_width": 0.0,
+          "style_label_foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_fill": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_mark": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "fill_sample_xy": [
+            43.0,
+            383.0
+          ],
+          "fill_sample_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "outline_sample_xy": null,
+          "outline_sample_rgba": null,
+          "mark_exact_pixels": 20
+        }
+      },
+      "help": {
+        "id": "checkbox-error-mixed-hint",
+        "text": "請確認部分選取項目。",
+        "foreground": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "ink": {
+          "bounds": {
+            "x": 24.0,
+            "y": 422.0,
+            "width": 464.0,
+            "height": 20.0
+          },
+          "ink_bounds": [
+            25,
+            426,
+            136,
+            14
+          ],
+          "rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "rgb_tolerance": 64,
+          "ink_pixels": 497
+        }
+      }
+    }
+  }
+}

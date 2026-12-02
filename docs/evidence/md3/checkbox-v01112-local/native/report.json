@@ -1,0 +1,1238 @@
+{
+  "status": "PASS",
+  "pins": {
+    "commit": "c43fa92e6cd37e133f279405bfa1d4f3688ddcb6",
+    "tree": "8a9e03d9927b221a5f0c51d61020298bad152d9a",
+    "parent": "41d0836ab314ab1a945f0c83e301a46e27e83f5f",
+    "source_manifest_sha256": "3fd18963d2b17ea185e9e2d1a73618af2a421ae78a0c47d87a7a8abb55c639bf",
+    "source_files": 801,
+    "gallery_sha256": "a85e320034e0065e6e19af18a772c1c6b602b7438fbd6b258b08d2c753c3aefc",
+    "cli_sha256": "04a0148568a270de67c06356994a8cd8a41b98d6cfdd80417f155c116709fc05"
+  },
+  "cases": [
+    {
+      "profile": "wide-light-ltr",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "initial_rows": {
+        "checkbox-demo-all": {
+          "id": "checkbox-demo-all",
+          "role": "Checkbox",
+          "name": "同步全部",
+          "checked": true,
+          "mixed": true,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 136.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 149.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 152.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-notes": {
+          "id": "checkbox-demo-notes",
+          "role": "Checkbox",
+          "name": "筆記",
+          "checked": true,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 190.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 203.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 206.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-attachments": {
+          "id": "checkbox-demo-attachments",
+          "role": "Checkbox",
+          "name": "附件",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 244.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 257.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 260.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-locked": {
+          "id": "checkbox-demo-locked",
+          "role": "Checkbox",
+          "name": "已鎖定的專案",
+          "checked": true,
+          "mixed": true,
+          "disabled": true,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 298.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 311.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 314.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-consent": {
+          "id": "checkbox-demo-consent",
+          "role": "Checkbox",
+          "name": "允許在行動網路上同步大型附件",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": true,
+          "described_by_text": "checkbox-demo-error-hint",
+          "description_text_node": "請勾選後再繼續。",
+          "bounds": {
+            "x": 24.0,
+            "y": 356.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 369.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 372.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        }
+      },
+      "after_space": {
+        "checkbox-demo-all": {
+          "id": "checkbox-demo-all",
+          "role": "Checkbox",
+          "name": "同步全部",
+          "checked": true,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 136.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 149.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 152.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-notes": {
+          "id": "checkbox-demo-notes",
+          "role": "Checkbox",
+          "name": "筆記",
+          "checked": true,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 190.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 203.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 206.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-attachments": {
+          "id": "checkbox-demo-attachments",
+          "role": "Checkbox",
+          "name": "附件",
+          "checked": true,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 244.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 257.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 260.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-locked": {
+          "id": "checkbox-demo-locked",
+          "role": "Checkbox",
+          "name": "已鎖定的專案",
+          "checked": true,
+          "mixed": true,
+          "disabled": true,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 298.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 311.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 314.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-consent": {
+          "id": "checkbox-demo-consent",
+          "role": "Checkbox",
+          "name": "允許在行動網路上同步大型附件",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": true,
+          "described_by_text": "checkbox-demo-error-hint",
+          "description_text_node": "請勾選後再繼續。",
+          "bounds": {
+            "x": 24.0,
+            "y": 356.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 369.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 372.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        }
+      },
+      "after_enter": {
+        "checkbox-demo-all": {
+          "id": "checkbox-demo-all",
+          "role": "Checkbox",
+          "name": "同步全部",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 136.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 149.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 152.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-notes": {
+          "id": "checkbox-demo-notes",
+          "role": "Checkbox",
+          "name": "筆記",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 190.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 203.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 206.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-attachments": {
+          "id": "checkbox-demo-attachments",
+          "role": "Checkbox",
+          "name": "附件",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 244.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 257.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 260.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-locked": {
+          "id": "checkbox-demo-locked",
+          "role": "Checkbox",
+          "name": "已鎖定的專案",
+          "checked": true,
+          "mixed": true,
+          "disabled": true,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 298.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 311.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 314.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        },
+        "checkbox-demo-consent": {
+          "id": "checkbox-demo-consent",
+          "role": "Checkbox",
+          "name": "允許在行動網路上同步大型附件",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": true,
+          "described_by_text": "checkbox-demo-error-hint",
+          "description_text_node": "請勾選後再繼續。",
+          "bounds": {
+            "x": 24.0,
+            "y": 356.0,
+            "width": 464.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 82.0,
+            "y": 369.0,
+            "width": 406.0,
+            "height": 24.0
+          },
+          "box_bounds": {
+            "x": 40.0,
+            "y": 372.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 128.0,
+            "width": 480.0,
+            "height": 660.0
+          }
+        }
+      },
+      "tab_trace_to_parent": [
+        "checkbox-demo-theme",
+        "checkbox-demo-rtl",
+        "checkbox-demo-large-text",
+        "checkbox-demo-all"
+      ],
+      "captures": {
+        "mixed_focused": {
+          "screenshot": {
+            "name": "wide-mixed-focused.png",
+            "sha256": "ac1054b67a809742a31ca5345e5b5867b1b5ff3d900433e4d0a7e32534267668",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "wide-mixed-focused-page.png",
+                "sha256": "ac1054b67a809742a31ca5345e5b5867b1b5ff3d900433e4d0a7e32534267668"
+              },
+              "CLI": {
+                "name": "wide-mixed-focused.png",
+                "sha256": "ac1054b67a809742a31ca5345e5b5867b1b5ff3d900433e4d0a7e32534267668"
+              },
+              "MCP": {
+                "name": "wide-mixed-focused-mcp.png",
+                "sha256": "ac1054b67a809742a31ca5345e5b5867b1b5ff3d900433e4d0a7e32534267668"
+              }
+            }
+          },
+          "frame": "wide-mixed-focused.json",
+          "focus": "checkbox-demo-all"
+        },
+        "space_checked": {
+          "screenshot": {
+            "name": "wide-space-checked.png",
+            "sha256": "9706ab4cd6c0ece2131d2bd4b5e35b04135a07f9d40b5df4456f6ed596e5a884",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "wide-space-checked-page.png",
+                "sha256": "9706ab4cd6c0ece2131d2bd4b5e35b04135a07f9d40b5df4456f6ed596e5a884"
+              },
+              "CLI": {
+                "name": "wide-space-checked.png",
+                "sha256": "9706ab4cd6c0ece2131d2bd4b5e35b04135a07f9d40b5df4456f6ed596e5a884"
+              },
+              "MCP": {
+                "name": "wide-space-checked-mcp.png",
+                "sha256": "9706ab4cd6c0ece2131d2bd4b5e35b04135a07f9d40b5df4456f6ed596e5a884"
+              }
+            }
+          },
+          "frame": "wide-space-checked.json",
+          "focus": "checkbox-demo-all"
+        },
+        "enter_unchecked": {
+          "screenshot": {
+            "name": "wide-enter-unchecked.png",
+            "sha256": "e7658f18ab082ca562665b75d651630c4372ce8724c30a5bb2392f00f6d9abab",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "wide-enter-unchecked-page.png",
+                "sha256": "e7658f18ab082ca562665b75d651630c4372ce8724c30a5bb2392f00f6d9abab"
+              },
+              "CLI": {
+                "name": "wide-enter-unchecked.png",
+                "sha256": "e7658f18ab082ca562665b75d651630c4372ce8724c30a5bb2392f00f6d9abab"
+              },
+              "MCP": {
+                "name": "wide-enter-unchecked-mcp.png",
+                "sha256": "e7658f18ab082ca562665b75d651630c4372ce8724c30a5bb2392f00f6d9abab"
+              }
+            }
+          },
+          "frame": "wide-enter-unchecked.json",
+          "focus": "checkbox-demo-all"
+        }
+      },
+      "process_exited": true,
+      "process_exit_status": -15,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "base_rows": {
+        "checkbox-demo-all": {
+          "id": "checkbox-demo-all",
+          "role": "Checkbox",
+          "name": "同步全部",
+          "checked": true,
+          "mixed": true,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 232.0,
+            "width": 272.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 24.0,
+            "y": 233.0,
+            "width": 214.0,
+            "height": 48.0
+          },
+          "box_bounds": {
+            "x": 262.0,
+            "y": 248.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 224.0,
+            "width": 288.0,
+            "height": 720.0
+          }
+        },
+        "checkbox-demo-notes": {
+          "id": "checkbox-demo-notes",
+          "role": "Checkbox",
+          "name": "筆記",
+          "checked": true,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 286.0,
+            "width": 272.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 24.0,
+            "y": 287.0,
+            "width": 214.0,
+            "height": 48.0
+          },
+          "box_bounds": {
+            "x": 262.0,
+            "y": 302.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 224.0,
+            "width": 288.0,
+            "height": 720.0
+          }
+        },
+        "checkbox-demo-attachments": {
+          "id": "checkbox-demo-attachments",
+          "role": "Checkbox",
+          "name": "附件",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 340.0,
+            "width": 272.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 24.0,
+            "y": 341.0,
+            "width": 214.0,
+            "height": 48.0
+          },
+          "box_bounds": {
+            "x": 262.0,
+            "y": 356.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 224.0,
+            "width": 288.0,
+            "height": 720.0
+          }
+        },
+        "checkbox-demo-locked": {
+          "id": "checkbox-demo-locked",
+          "role": "Checkbox",
+          "name": "已鎖定的專案",
+          "checked": true,
+          "mixed": true,
+          "disabled": true,
+          "invalid": false,
+          "described_by_text": null,
+          "description_text_node": null,
+          "bounds": {
+            "x": 24.0,
+            "y": 394.0,
+            "width": 272.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 24.0,
+            "y": 395.0,
+            "width": 214.0,
+            "height": 48.0
+          },
+          "box_bounds": {
+            "x": 262.0,
+            "y": 410.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 224.0,
+            "width": 288.0,
+            "height": 720.0
+          }
+        },
+        "checkbox-demo-consent": {
+          "id": "checkbox-demo-consent",
+          "role": "Checkbox",
+          "name": "允許在行動網路上同步大型附件",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": true,
+          "described_by_text": "checkbox-demo-error-hint",
+          "description_text_node": "請勾選後再繼續。",
+          "bounds": {
+            "x": 24.0,
+            "y": 452.0,
+            "width": 272.0,
+            "height": 144.0
+          },
+          "label_bounds": {
+            "x": 24.0,
+            "y": 452.0,
+            "width": 214.0,
+            "height": 144.0
+          },
+          "box_bounds": {
+            "x": 262.0,
+            "y": 515.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 224.0,
+            "width": 288.0,
+            "height": 720.0
+          }
+        }
+      },
+      "tab_trace_to_consent": [
+        "checkbox-demo-all",
+        "checkbox-demo-notes",
+        "checkbox-demo-attachments",
+        "checkbox-demo-consent"
+      ],
+      "tab_trace_to_error_samples": [
+        "checkbox-demo-errors-show"
+      ],
+      "error_rows": {
+        "checkbox-error-unchecked": {
+          "id": "checkbox-error-unchecked",
+          "role": "Checkbox",
+          "name": "未選取錯誤",
+          "checked": false,
+          "mixed": false,
+          "disabled": false,
+          "invalid": true,
+          "described_by_text": "checkbox-error-unchecked-hint",
+          "description_text_node": "請確認未選取項目。",
+          "bounds": {
+            "x": 24.0,
+            "y": 288.0,
+            "width": 272.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 24.0,
+            "y": 289.0,
+            "width": 214.0,
+            "height": 48.0
+          },
+          "box_bounds": {
+            "x": 262.0,
+            "y": 304.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 224.0,
+            "width": 288.0,
+            "height": 720.0
+          },
+          "focus_trace": [
+            "checkbox-error-unchecked"
+          ]
+        },
+        "checkbox-error-checked": {
+          "id": "checkbox-error-checked",
+          "role": "Checkbox",
+          "name": "已選取錯誤",
+          "checked": true,
+          "mixed": false,
+          "disabled": false,
+          "invalid": true,
+          "described_by_text": "checkbox-error-checked-hint",
+          "description_text_node": "請確認已選取項目。",
+          "bounds": {
+            "x": 24.0,
+            "y": 394.0,
+            "width": 272.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 24.0,
+            "y": 395.0,
+            "width": 214.0,
+            "height": 48.0
+          },
+          "box_bounds": {
+            "x": 262.0,
+            "y": 410.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 224.0,
+            "width": 288.0,
+            "height": 720.0
+          },
+          "focus_trace": [
+            "checkbox-error-checked"
+          ]
+        },
+        "checkbox-error-mixed": {
+          "id": "checkbox-error-mixed",
+          "role": "Checkbox",
+          "name": "部分選取錯誤",
+          "checked": true,
+          "mixed": true,
+          "disabled": false,
+          "invalid": true,
+          "described_by_text": "checkbox-error-mixed-hint",
+          "description_text_node": "請確認部分選取項目。",
+          "bounds": {
+            "x": 24.0,
+            "y": 500.0,
+            "width": 272.0,
+            "height": 50.0
+          },
+          "label_bounds": {
+            "x": 24.0,
+            "y": 501.0,
+            "width": 214.0,
+            "height": 48.0
+          },
+          "box_bounds": {
+            "x": 262.0,
+            "y": 516.0,
+            "width": 18.0,
+            "height": 18.0
+          },
+          "clip": {
+            "x": 16.0,
+            "y": 224.0,
+            "width": 288.0,
+            "height": 720.0
+          },
+          "focus_trace": [
+            "checkbox-error-mixed"
+          ]
+        }
+      },
+      "captures": {
+        "consent_error": {
+          "screenshot": {
+            "name": "compact-consent-error.png",
+            "sha256": "8048fdd10e60779298ba869e6b140019d78f90f1cf6021e1557293db2710c5bb",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "compact-consent-error-page.png",
+                "sha256": "8048fdd10e60779298ba869e6b140019d78f90f1cf6021e1557293db2710c5bb"
+              },
+              "CLI": {
+                "name": "compact-consent-error.png",
+                "sha256": "8048fdd10e60779298ba869e6b140019d78f90f1cf6021e1557293db2710c5bb"
+              },
+              "MCP": {
+                "name": "compact-consent-error-mcp.png",
+                "sha256": "8048fdd10e60779298ba869e6b140019d78f90f1cf6021e1557293db2710c5bb"
+              }
+            }
+          },
+          "frame": "compact-consent-error.json",
+          "focus": "checkbox-demo-consent"
+        },
+        "error_values": {
+          "checkbox-error-unchecked": {
+            "screenshot": {
+              "name": "checkbox-error-unchecked.png",
+              "sha256": "6331ae0c8b66db4a9d1bcb7e1f66e51319a0f31fbd0f1ad29fc7a15e924a6a81",
+              "format": "png",
+              "width": 320,
+              "height": 960,
+              "scale": 1.0,
+              "transport_pngs": {
+                "Page.screenshot": {
+                  "name": "checkbox-error-unchecked-page.png",
+                  "sha256": "6331ae0c8b66db4a9d1bcb7e1f66e51319a0f31fbd0f1ad29fc7a15e924a6a81"
+                },
+                "CLI": {
+                  "name": "checkbox-error-unchecked.png",
+                  "sha256": "6331ae0c8b66db4a9d1bcb7e1f66e51319a0f31fbd0f1ad29fc7a15e924a6a81"
+                },
+                "MCP": {
+                  "name": "checkbox-error-unchecked-mcp.png",
+                  "sha256": "6331ae0c8b66db4a9d1bcb7e1f66e51319a0f31fbd0f1ad29fc7a15e924a6a81"
+                }
+              }
+            },
+            "frame": "checkbox-error-unchecked.json",
+            "focus": "checkbox-error-unchecked"
+          },
+          "checkbox-error-checked": {
+            "screenshot": {
+              "name": "checkbox-error-checked.png",
+              "sha256": "c8c5fd81c1a7a770f87d94598ced62927186e95e8866172099142a4978bfb967",
+              "format": "png",
+              "width": 320,
+              "height": 960,
+              "scale": 1.0,
+              "transport_pngs": {
+                "Page.screenshot": {
+                  "name": "checkbox-error-checked-page.png",
+                  "sha256": "c8c5fd81c1a7a770f87d94598ced62927186e95e8866172099142a4978bfb967"
+                },
+                "CLI": {
+                  "name": "checkbox-error-checked.png",
+                  "sha256": "c8c5fd81c1a7a770f87d94598ced62927186e95e8866172099142a4978bfb967"
+                },
+                "MCP": {
+                  "name": "checkbox-error-checked-mcp.png",
+                  "sha256": "c8c5fd81c1a7a770f87d94598ced62927186e95e8866172099142a4978bfb967"
+                }
+              }
+            },
+            "frame": "checkbox-error-checked.json",
+            "focus": "checkbox-error-checked"
+          },
+          "checkbox-error-mixed": {
+            "screenshot": {
+              "name": "checkbox-error-mixed.png",
+              "sha256": "12c8892983f345c251bca72ae8925151984110a373ed733c381acb10a9b92d23",
+              "format": "png",
+              "width": 320,
+              "height": 960,
+              "scale": 1.0,
+              "transport_pngs": {
+                "Page.screenshot": {
+                  "name": "checkbox-error-mixed-page.png",
+                  "sha256": "12c8892983f345c251bca72ae8925151984110a373ed733c381acb10a9b92d23"
+                },
+                "CLI": {
+                  "name": "checkbox-error-mixed.png",
+                  "sha256": "12c8892983f345c251bca72ae8925151984110a373ed733c381acb10a9b92d23"
+                },
+                "MCP": {
+                  "name": "checkbox-error-mixed-mcp.png",
+                  "sha256": "12c8892983f345c251bca72ae8925151984110a373ed733c381acb10a9b92d23"
+                }
+              }
+            },
+            "frame": "checkbox-error-mixed.json",
+            "focus": "checkbox-error-mixed"
+          }
+        }
+      },
+      "process_exited": true,
+      "process_exit_status": -15,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    }
+  ],
+  "limits": [
+    "Native DOM snapshots verify Surface role, name, checked, mixed, disabled, invalid, and visible help-node linkage; they do not prove screen-reader speech.",
+    "This protocol uses semantic key and activation actions only; it does not send pointer or physical touch input.",
+    "The compact profile uses a 320 by 960 logical viewport to keep long labels, help, and all error samples reachable.",
+    "PNG parity proves identical bytes from Page.screenshot, CLI, and MCP for each saved frame; it is not a cross-platform visual comparison.",
+    "Source and executable digests must also be bound to the separate exact stock build receipt."
+  ]
+}

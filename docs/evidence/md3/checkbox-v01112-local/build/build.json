@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "mode": "stock",
+  "candidate": "c43fa92e6cd37e133f279405bfa1d4f3688ddcb6",
+  "tree": "8a9e03d9927b221a5f0c51d61020298bad152d9a",
+  "parent": "41d0836ab314ab1a945f0c83e301a46e27e83f5f",
+  "manifest_sha256": "3fd18963d2b17ea185e9e2d1a73618af2a421ae78a0c47d87a7a8abb55c639bf",
+  "version": "0.1.112",
+  "source_files": 801,
+  "material_steps": 455
+}

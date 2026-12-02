@@ -1,0 +1,838 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "steps": [
+    "M395",
+    "M396"
+  ],
+  "light": {
+    "profile": "wide-light",
+    "rows": [
+      {
+        "id": "checkbox-error-unchecked",
+        "layout": {
+          "row": [
+            24.0,
+            192.0,
+            464.0,
+            50.0
+          ],
+          "art": [
+            40.0,
+            208.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            40.0,
+            208.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            29.0,
+            197.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            24.0,
+            192.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            82.0,
+            205.0,
+            406.0,
+            24.0
+          ]
+        },
+        "node": {
+          "nodeId": "8",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "未選取錯誤",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "未選取錯誤"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "未選取錯誤"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "description": {
+            "type": "computedString",
+            "value": "請確認未選取項目。"
+          },
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "true"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "false"
+              }
+            },
+            {
+              "name": "describedby",
+              "value": {
+                "type": "idrefList",
+                "value": "surface-accessibility-text-23",
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 9,
+                    "idref": "surface-accessibility-text-23"
+                  }
+                ]
+              }
+            }
+          ],
+          "parentId": "40",
+          "childIds": [],
+          "backendDOMNodeId": 8
+        },
+        "error_pixels": 476,
+        "on_error_pixels": 0
+      },
+      {
+        "id": "checkbox-error-checked",
+        "layout": {
+          "row": [
+            24.0,
+            278.0,
+            464.0,
+            50.0
+          ],
+          "art": [
+            40.0,
+            294.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            40.0,
+            294.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            29.0,
+            283.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            24.0,
+            278.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            82.0,
+            291.0,
+            406.0,
+            24.0
+          ]
+        },
+        "node": {
+          "nodeId": "10",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "已選取錯誤",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "已選取錯誤"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "已選取錯誤"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "description": {
+            "type": "computedString",
+            "value": "請確認已選取項目。"
+          },
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "true"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "true"
+              }
+            },
+            {
+              "name": "describedby",
+              "value": {
+                "type": "idrefList",
+                "value": "surface-accessibility-text-31",
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 11,
+                    "idref": "surface-accessibility-text-31"
+                  }
+                ]
+              }
+            }
+          ],
+          "parentId": "40",
+          "childIds": [],
+          "backendDOMNodeId": 10
+        },
+        "error_pixels": 1114,
+        "on_error_pixels": 102
+      },
+      {
+        "id": "checkbox-error-mixed",
+        "layout": {
+          "row": [
+            24.0,
+            364.0,
+            464.0,
+            50.0
+          ],
+          "art": [
+            40.0,
+            380.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            40.0,
+            380.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            29.0,
+            369.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            24.0,
+            364.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            82.0,
+            377.0,
+            406.0,
+            24.0
+          ]
+        },
+        "node": {
+          "nodeId": "12",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "部分選取錯誤",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "部分選取錯誤"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "部分選取錯誤"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "description": {
+            "type": "computedString",
+            "value": "請確認部分選取項目。"
+          },
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "true"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "mixed"
+              }
+            },
+            {
+              "name": "describedby",
+              "value": {
+                "type": "idrefList",
+                "value": "surface-accessibility-text-39",
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 13,
+                    "idref": "surface-accessibility-text-39"
+                  }
+                ]
+              }
+            }
+          ],
+          "parentId": "40",
+          "childIds": [],
+          "backendDOMNodeId": 12
+        },
+        "error_pixels": 1176,
+        "on_error_pixels": 88
+      }
+    ],
+    "error": [
+      186,
+      26,
+      26
+    ],
+    "on_error": [
+      255,
+      255,
+      255
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      960.0,
+      800.0
+    ],
+    "dpr": 2,
+    "capture": "material-checkbox-errors-wide-light.png",
+    "after_space": [
+      "checked",
+      "checked",
+      "mixed"
+    ]
+  },
+  "dark": {
+    "profile": "compact-dark-rtl-200",
+    "rows": [
+      {
+        "id": "checkbox-error-unchecked",
+        "layout": {
+          "row": [
+            24.0,
+            288.0,
+            272.0,
+            50.0
+          ],
+          "art": [
+            262.0,
+            304.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            262.0,
+            304.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            251.0,
+            293.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            246.0,
+            288.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            24.0,
+            289.0,
+            214.0,
+            48.0
+          ]
+        },
+        "node": {
+          "nodeId": "266",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "未選取錯誤",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "未選取錯誤"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "未選取錯誤"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "description": {
+            "type": "computedString",
+            "value": "請確認未選取項目。"
+          },
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "true"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "false"
+              }
+            },
+            {
+              "name": "describedby",
+              "value": {
+                "type": "idrefList",
+                "value": "surface-accessibility-text-23",
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 269,
+                    "idref": "surface-accessibility-text-23"
+                  }
+                ]
+              }
+            }
+          ],
+          "parentId": "289",
+          "childIds": [],
+          "backendDOMNodeId": 266
+        },
+        "error_pixels": 476,
+        "on_error_pixels": 0
+      },
+      {
+        "id": "checkbox-error-checked",
+        "layout": {
+          "row": [
+            24.0,
+            394.0,
+            272.0,
+            50.0
+          ],
+          "art": [
+            262.0,
+            410.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            262.0,
+            410.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            251.0,
+            399.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            246.0,
+            394.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            24.0,
+            395.0,
+            214.0,
+            48.0
+          ]
+        },
+        "node": {
+          "nodeId": "267",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "已選取錯誤",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "已選取錯誤"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "已選取錯誤"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "description": {
+            "type": "computedString",
+            "value": "請確認已選取項目。"
+          },
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "true"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "true"
+              }
+            },
+            {
+              "name": "describedby",
+              "value": {
+                "type": "idrefList",
+                "value": "surface-accessibility-text-31",
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 270,
+                    "idref": "surface-accessibility-text-31"
+                  }
+                ]
+              }
+            }
+          ],
+          "parentId": "289",
+          "childIds": [],
+          "backendDOMNodeId": 267
+        },
+        "error_pixels": 1114,
+        "on_error_pixels": 102
+      },
+      {
+        "id": "checkbox-error-mixed",
+        "layout": {
+          "row": [
+            24.0,
+            500.0,
+            272.0,
+            50.0
+          ],
+          "art": [
+            262.0,
+            516.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            262.0,
+            516.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            251.0,
+            505.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            246.0,
+            500.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            24.0,
+            501.0,
+            214.0,
+            48.0
+          ]
+        },
+        "node": {
+          "nodeId": "268",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "部分選取錯誤",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "部分選取錯誤"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "部分選取錯誤"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "description": {
+            "type": "computedString",
+            "value": "請確認部分選取項目。"
+          },
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "true"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "mixed"
+              }
+            },
+            {
+              "name": "describedby",
+              "value": {
+                "type": "idrefList",
+                "value": "surface-accessibility-text-39",
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 271,
+                    "idref": "surface-accessibility-text-39"
+                  }
+                ]
+              }
+            }
+          ],
+          "parentId": "289",
+          "childIds": [],
+          "backendDOMNodeId": 268
+        },
+        "error_pixels": 1176,
+        "on_error_pixels": 88
+      }
+    ],
+    "error": [
+      255,
+      180,
+      171
+    ],
+    "on_error": [
+      105,
+      0,
+      5
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      960.0
+    ],
+    "dpr": 2,
+    "capture": "material-checkbox-errors-compact-dark-rtl-200.png",
+    "after_space": [
+      "checked",
+      "checked",
+      "mixed"
+    ]
+  },
+  "errors": []
+}

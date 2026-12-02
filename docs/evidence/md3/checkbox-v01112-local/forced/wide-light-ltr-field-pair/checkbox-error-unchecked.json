@@ -1,0 +1,3876 @@
+{
+  "version": 1,
+  "dom": {
+    "version": 4,
+    "nodes": [
+      {
+        "stable_id": "checkbox-demo",
+        "role": "Window",
+        "name": "Material gallery",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Percent": 1.0
+          },
+          "height": {
+            "Percent": 1.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Start",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 12.0,
+          "padding": 16.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": true,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": null,
+        "first_child": 1,
+        "last_child": 12,
+        "next_sibling": null
+      },
+      {
+        "stable_id": "checkbox-demo-title",
+        "role": "Heading",
+        "name": "核取方塊",
+        "text": "核取方塊",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 32.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "line_height": 40.0
+        },
+        "parent": 0,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 2
+      },
+      {
+        "stable_id": null,
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Percent": 1.0
+          },
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 8.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": true,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 0,
+        "first_child": 3,
+        "last_child": 10,
+        "next_sibling": 12
+      },
+      {
+        "stable_id": "checkbox-demo-back",
+        "role": "Button",
+        "name": "返回",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": {
+            "Px": 48.0
+          },
+          "min_width": 80.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 4.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 2,
+        "first_child": 4,
+        "last_child": 4,
+        "next_sibling": 6
+      },
+      {
+        "stable_id": null,
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": {
+            "Px": 40.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Center",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 8.0,
+          "grow": 1.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            92,
+            35,
+            45,
+            255
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            255,
+            232,
+            216,
+            255
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "parent": 3,
+        "first_child": 5,
+        "last_child": 5,
+        "next_sibling": null
+      },
+      {
+        "stable_id": null,
+        "role": "Text",
+        "name": "返回",
+        "text": "返回",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            255,
+            232,
+            216,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 14.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "font_weight": 500,
+          "line_height": 20.0,
+          "letter_spacing": 0.10000000149011612
+        },
+        "parent": 4,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "stable_id": "checkbox-demo-theme",
+        "role": "Button",
+        "name": "深色",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": false,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": {
+            "Px": 48.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Center",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 12.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 1.0,
+          "border_color": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "state_layer": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "parent": 2,
+        "first_child": 7,
+        "last_child": 7,
+        "next_sibling": 8
+      },
+      {
+        "stable_id": null,
+        "role": "Text",
+        "name": "深色",
+        "text": "深色",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 14.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "font_weight": 500,
+          "line_height": 20.0,
+          "letter_spacing": 0.10000000149011612
+        },
+        "parent": 6,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "stable_id": "checkbox-demo-rtl",
+        "role": "Button",
+        "name": "右起",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": false,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": {
+            "Px": 48.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Center",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 12.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 1.0,
+          "border_color": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "state_layer": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "parent": 2,
+        "first_child": 9,
+        "last_child": 9,
+        "next_sibling": 10
+      },
+      {
+        "stable_id": null,
+        "role": "Text",
+        "name": "右起",
+        "text": "右起",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 14.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "font_weight": 500,
+          "line_height": 20.0,
+          "letter_spacing": 0.10000000149011612
+        },
+        "parent": 8,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "stable_id": "checkbox-demo-large-text",
+        "role": "Button",
+        "name": "大字",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": false,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": {
+            "Px": 48.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Center",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 12.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 1.0,
+          "border_color": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "state_layer": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "parent": 2,
+        "first_child": 11,
+        "last_child": 11,
+        "next_sibling": null
+      },
+      {
+        "stable_id": null,
+        "role": "Text",
+        "name": "大字",
+        "text": "大字",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 14.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "font_weight": 500,
+          "line_height": 20.0,
+          "letter_spacing": 0.10000000149011612
+        },
+        "parent": 10,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "stable_id": "checkbox-demo-scroll",
+        "role": "Group",
+        "name": "同步設定",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Percent": 1.0
+          },
+          "height": {
+            "Px": 0.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": {
+            "Px": 480.0
+          },
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 8.0,
+          "padding": 8.0,
+          "grow": 1.0,
+          "wrap": false,
+          "clip": true,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 0,
+        "first_child": 13,
+        "last_child": 39,
+        "next_sibling": null
+      },
+      {
+        "stable_id": "checkbox-demo-errors-show",
+        "role": "Button",
+        "name": "錯誤狀態範例",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": {
+            "Px": 48.0
+          },
+          "min_width": 80.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 4.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 12,
+        "first_child": 14,
+        "last_child": 14,
+        "next_sibling": 16
+      },
+      {
+        "stable_id": null,
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": {
+            "Px": 40.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Center",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 8.0,
+          "grow": 1.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "parent": 13,
+        "first_child": 15,
+        "last_child": 15,
+        "next_sibling": null
+      },
+      {
+        "stable_id": null,
+        "role": "Text",
+        "name": "錯誤狀態範例",
+        "text": "錯誤狀態範例",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            248,
+            247,
+            250,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 14.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "font_weight": 500,
+          "line_height": 20.0,
+          "letter_spacing": 0.10000000149011612
+        },
+        "parent": 14,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "described_by_text": "checkbox-error-unchecked-hint",
+        "focus_color": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stable_id": "checkbox-error-unchecked",
+        "role": "Checkbox",
+        "name": "未選取錯誤",
+        "text": null,
+        "disabled": false,
+        "invalid": true,
+        "checked": false,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 48.0,
+          "min_height": 48.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 8.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 12,
+        "first_child": 17,
+        "last_child": 22,
+        "next_sibling": 23
+      },
+      {
+        "stable_id": null,
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 50.0
+          },
+          "height": {
+            "Px": 50.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 16,
+        "first_child": 18,
+        "last_child": 21,
+        "next_sibling": 22
+      },
+      {
+        "stable_id": "checkbox-error-unchecked-state-layer",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 40.0
+          },
+          "height": {
+            "Px": 40.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 5.0
+            },
+            "top": {
+              "Px": 5.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            28,
+            23,
+            38,
+            26
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 17,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 19
+      },
+      {
+        "stable_id": "checkbox-error-unchecked-box",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 18.0
+          },
+          "height": {
+            "Px": 18.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 16.0
+            },
+            "top": {
+              "Px": 16.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 2.0,
+            "top_right": 2.0,
+            "bottom_right": 2.0,
+            "bottom_left": 2.0
+          },
+          "font_size": 16.0,
+          "border_width": 2.0,
+          "border_color": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "parent": 17,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 20
+      },
+      {
+        "stable_id": "checkbox-error-unchecked-mark",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 18.0
+          },
+          "height": {
+            "Px": 18.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 16.0
+            },
+            "top": {
+              "Px": 16.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 17,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 21
+      },
+      {
+        "stable_id": "checkbox-error-unchecked-focus-ring",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 50.0
+          },
+          "height": {
+            "Px": 50.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 0.0
+            },
+            "top": {
+              "Px": 0.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 3.0,
+          "border_color": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 17,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "shrink_to_fit_width": true,
+        "text_scaling": "Fixed",
+        "text_alignment": "Left",
+        "stable_id": "checkbox-error-unchecked-label",
+        "role": "Text",
+        "name": "",
+        "text": "未選取錯誤",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 1.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "line_height": 24.0,
+          "letter_spacing": 0.5
+        },
+        "parent": 16,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "shrink_to_fit_width": true,
+        "stable_id": "checkbox-error-unchecked-hint",
+        "role": "Text",
+        "name": "請確認未選取項目。",
+        "text": "請確認未選取項目。",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 14.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "line_height": 20.0,
+          "letter_spacing": 0.20000000298023224
+        },
+        "parent": 12,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 24
+      },
+      {
+        "described_by_text": "checkbox-error-checked-hint",
+        "focus_color": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stable_id": "checkbox-error-checked",
+        "role": "Checkbox",
+        "name": "已選取錯誤",
+        "text": null,
+        "disabled": false,
+        "invalid": true,
+        "checked": true,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 48.0,
+          "min_height": 48.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 8.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 12,
+        "first_child": 25,
+        "last_child": 30,
+        "next_sibling": 31
+      },
+      {
+        "stable_id": null,
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 50.0
+          },
+          "height": {
+            "Px": 50.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 24,
+        "first_child": 26,
+        "last_child": 29,
+        "next_sibling": 30
+      },
+      {
+        "stable_id": "checkbox-error-checked-state-layer",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 40.0
+          },
+          "height": {
+            "Px": 40.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 5.0
+            },
+            "top": {
+              "Px": 5.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            28,
+            23,
+            38,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 25,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 27
+      },
+      {
+        "stable_id": "checkbox-error-checked-box",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 18.0
+          },
+          "height": {
+            "Px": 18.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 16.0
+            },
+            "top": {
+              "Px": 16.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 2.0,
+            "top_right": 2.0,
+            "bottom_right": 2.0,
+            "bottom_left": 2.0
+          },
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "parent": 25,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 28
+      },
+      {
+        "fill_contour": {
+          "points": [
+            [
+              3.0857863426208496,
+              9.0
+            ],
+            [
+              7.199999809265137,
+              13.114213943481445
+            ],
+            [
+              14.914213180541992,
+              5.40000057220459
+            ],
+            [
+              13.5,
+              3.9857866764068604
+            ],
+            [
+              7.199999809265137,
+              10.285785675048828
+            ],
+            [
+              4.5,
+              7.585786819458008
+            ]
+          ],
+          "color": [
+            248,
+            247,
+            250,
+            255
+          ]
+        },
+        "stable_id": "checkbox-error-checked-mark",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 18.0
+          },
+          "height": {
+            "Px": 18.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 16.0
+            },
+            "top": {
+              "Px": 16.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 25,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 29
+      },
+      {
+        "stable_id": "checkbox-error-checked-focus-ring",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 50.0
+          },
+          "height": {
+            "Px": 50.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 0.0
+            },
+            "top": {
+              "Px": 0.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 3.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 25,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "shrink_to_fit_width": true,
+        "text_scaling": "Fixed",
+        "text_alignment": "Left",
+        "stable_id": "checkbox-error-checked-label",
+        "role": "Text",
+        "name": "",
+        "text": "已選取錯誤",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 1.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "line_height": 24.0,
+          "letter_spacing": 0.5
+        },
+        "parent": 24,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "shrink_to_fit_width": true,
+        "stable_id": "checkbox-error-checked-hint",
+        "role": "Text",
+        "name": "請確認已選取項目。",
+        "text": "請確認已選取項目。",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 14.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "line_height": 20.0,
+          "letter_spacing": 0.20000000298023224
+        },
+        "parent": 12,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 32
+      },
+      {
+        "described_by_text": "checkbox-error-mixed-hint",
+        "focus_color": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stable_id": "checkbox-error-mixed",
+        "role": "Checkbox",
+        "name": "部分選取錯誤",
+        "text": null,
+        "disabled": false,
+        "invalid": true,
+        "checked": true,
+        "selected": null,
+        "mixed": true,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 48.0,
+          "min_height": 48.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Row",
+          "align": "Center",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 8.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 12,
+        "first_child": 33,
+        "last_child": 38,
+        "next_sibling": 39
+      },
+      {
+        "stable_id": null,
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 50.0
+          },
+          "height": {
+            "Px": 50.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 32,
+        "first_child": 34,
+        "last_child": 37,
+        "next_sibling": 38
+      },
+      {
+        "stable_id": "checkbox-error-mixed-state-layer",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 40.0
+          },
+          "height": {
+            "Px": 40.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 5.0
+            },
+            "top": {
+              "Px": 5.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            28,
+            23,
+            38,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 33,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 35
+      },
+      {
+        "stable_id": "checkbox-error-mixed-box",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 18.0
+          },
+          "height": {
+            "Px": 18.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 16.0
+            },
+            "top": {
+              "Px": 16.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 2.0,
+            "top_right": 2.0,
+            "bottom_right": 2.0,
+            "bottom_left": 2.0
+          },
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "transition": {
+            "duration_ms": 200.0,
+            "easing": {
+              "CubicBezier": [
+                0.20000000298023224,
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "parent": 33,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 36
+      },
+      {
+        "fill_contour": {
+          "points": [
+            [
+              3.5,
+              10.0
+            ],
+            [
+              9.0,
+              10.0
+            ],
+            [
+              14.5,
+              10.0
+            ],
+            [
+              14.5,
+              8.0
+            ],
+            [
+              9.0,
+              8.0
+            ],
+            [
+              3.5,
+              8.0
+            ]
+          ],
+          "color": [
+            248,
+            247,
+            250,
+            255
+          ]
+        },
+        "stable_id": "checkbox-error-mixed-mark",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 18.0
+          },
+          "height": {
+            "Px": 18.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 16.0
+            },
+            "top": {
+              "Px": 16.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 33,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": 37
+      },
+      {
+        "stable_id": "checkbox-error-mixed-focus-ring",
+        "role": "Group",
+        "name": "",
+        "text": null,
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": {
+            "Px": 50.0
+          },
+          "height": {
+            "Px": 50.0
+          },
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Absolute",
+          "inset": {
+            "left": {
+              "Px": 0.0
+            },
+            "top": {
+              "Px": 0.0
+            },
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "radius": 0.0,
+          "corners": {
+            "top_left": 3.4028234663852886e+38,
+            "top_right": 3.4028234663852886e+38,
+            "bottom_right": 3.4028234663852886e+38,
+            "bottom_left": 3.4028234663852886e+38
+          },
+          "font_size": 16.0,
+          "border_width": 3.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "parent": 33,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "shrink_to_fit_width": true,
+        "text_scaling": "Fixed",
+        "text_alignment": "Left",
+        "stable_id": "checkbox-error-mixed-label",
+        "role": "Text",
+        "name": "",
+        "text": "部分選取錯誤",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 1.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 16.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "line_height": 24.0,
+          "letter_spacing": 0.5
+        },
+        "parent": 32,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      },
+      {
+        "shrink_to_fit_width": true,
+        "stable_id": "checkbox-error-mixed-hint",
+        "role": "Text",
+        "name": "請確認部分選取項目。",
+        "text": "請確認部分選取項目。",
+        "disabled": false,
+        "checked": null,
+        "selected": null,
+        "mixed": false,
+        "range": null,
+        "tab_index": null,
+        "style": {
+          "width": "Auto",
+          "height": "Auto",
+          "min_width": 0.0,
+          "min_height": 0.0,
+          "max_width": "Auto",
+          "max_height": "Auto",
+          "direction": "Column",
+          "align": "Stretch",
+          "justify": "Start",
+          "position": "Flow",
+          "inset": {
+            "left": "Auto",
+            "top": "Auto",
+            "right": "Auto",
+            "bottom": "Auto"
+          },
+          "gap": 0.0,
+          "padding": 0.0,
+          "grow": 0.0,
+          "wrap": false,
+          "clip": false,
+          "scroll_x": 0.0,
+          "scroll_y": 0.0,
+          "z_index": 0,
+          "background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "radius": 0.0,
+          "font_size": 14.0,
+          "border_width": 0.0,
+          "border_color": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "state_layer": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "line_height": 20.0,
+          "letter_spacing": 0.20000000298023224
+        },
+        "parent": 12,
+        "first_child": null,
+        "last_child": null,
+        "next_sibling": null
+      }
+    ]
+  },
+  "layout": {
+    "viewport": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 960.0,
+      "height": 804.0
+    },
+    "nodes": [
+      {
+        "id": 0,
+        "bounds": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 1,
+        "bounds": {
+          "x": 16.0,
+          "y": 16.0,
+          "width": 128.0,
+          "height": 40.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 2,
+        "bounds": {
+          "x": 16.0,
+          "y": 68.0,
+          "width": 928.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 3,
+        "bounds": {
+          "x": 16.0,
+          "y": 68.0,
+          "width": 80.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 4,
+        "bounds": {
+          "x": 20.0,
+          "y": 72.0,
+          "width": 72.0,
+          "height": 40.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 5,
+        "bounds": {
+          "x": 42.0,
+          "y": 82.0,
+          "width": 29.0,
+          "height": 20.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 6,
+        "bounds": {
+          "x": 104.0,
+          "y": 68.0,
+          "width": 53.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 7,
+        "bounds": {
+          "x": 116.0,
+          "y": 82.0,
+          "width": 29.0,
+          "height": 20.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 8,
+        "bounds": {
+          "x": 165.0,
+          "y": 68.0,
+          "width": 53.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 9,
+        "bounds": {
+          "x": 177.0,
+          "y": 82.0,
+          "width": 29.0,
+          "height": 20.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 10,
+        "bounds": {
+          "x": 226.0,
+          "y": 68.0,
+          "width": 53.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 11,
+        "bounds": {
+          "x": 238.0,
+          "y": 82.0,
+          "width": 29.0,
+          "height": 20.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 12,
+        "bounds": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      {
+        "id": 13,
+        "bounds": {
+          "x": 24.0,
+          "y": 136.0,
+          "width": 464.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 14,
+        "bounds": {
+          "x": 28.0,
+          "y": 140.0,
+          "width": 456.0,
+          "height": 40.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 15,
+        "bounds": {
+          "x": 214.0,
+          "y": 150.0,
+          "width": 85.0,
+          "height": 20.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 16,
+        "bounds": {
+          "x": 24.0,
+          "y": 192.0,
+          "width": 464.0,
+          "height": 50.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 17,
+        "bounds": {
+          "x": 24.0,
+          "y": 192.0,
+          "width": 50.0,
+          "height": 50.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 18,
+        "bounds": {
+          "x": 29.0,
+          "y": 197.0,
+          "width": 40.0,
+          "height": 40.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 19,
+        "bounds": {
+          "x": 40.0,
+          "y": 208.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 20,
+        "bounds": {
+          "x": 40.0,
+          "y": 208.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 21,
+        "bounds": {
+          "x": 24.0,
+          "y": 192.0,
+          "width": 50.0,
+          "height": 50.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 22,
+        "bounds": {
+          "x": 82.0,
+          "y": 205.0,
+          "width": 406.0,
+          "height": 24.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 23,
+        "bounds": {
+          "x": 24.0,
+          "y": 250.0,
+          "width": 464.0,
+          "height": 20.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 24,
+        "bounds": {
+          "x": 24.0,
+          "y": 278.0,
+          "width": 464.0,
+          "height": 50.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 25,
+        "bounds": {
+          "x": 24.0,
+          "y": 278.0,
+          "width": 50.0,
+          "height": 50.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 26,
+        "bounds": {
+          "x": 29.0,
+          "y": 283.0,
+          "width": 40.0,
+          "height": 40.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 27,
+        "bounds": {
+          "x": 40.0,
+          "y": 294.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 28,
+        "bounds": {
+          "x": 40.0,
+          "y": 294.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 29,
+        "bounds": {
+          "x": 24.0,
+          "y": 278.0,
+          "width": 50.0,
+          "height": 50.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 30,
+        "bounds": {
+          "x": 82.0,
+          "y": 291.0,
+          "width": 406.0,
+          "height": 24.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 31,
+        "bounds": {
+          "x": 24.0,
+          "y": 336.0,
+          "width": 464.0,
+          "height": 20.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 32,
+        "bounds": {
+          "x": 24.0,
+          "y": 364.0,
+          "width": 464.0,
+          "height": 50.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 33,
+        "bounds": {
+          "x": 24.0,
+          "y": 364.0,
+          "width": 50.0,
+          "height": 50.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 34,
+        "bounds": {
+          "x": 29.0,
+          "y": 369.0,
+          "width": 40.0,
+          "height": 40.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 35,
+        "bounds": {
+          "x": 40.0,
+          "y": 380.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 36,
+        "bounds": {
+          "x": 40.0,
+          "y": 380.0,
+          "width": 18.0,
+          "height": 18.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 37,
+        "bounds": {
+          "x": 24.0,
+          "y": 364.0,
+          "width": 50.0,
+          "height": 50.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 38,
+        "bounds": {
+          "x": 82.0,
+          "y": 377.0,
+          "width": 406.0,
+          "height": 24.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      },
+      {
+        "id": 39,
+        "bounds": {
+          "x": 24.0,
+          "y": 422.0,
+          "width": 464.0,
+          "height": 20.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 128.0,
+          "width": 480.0,
+          "height": 660.0
+        }
+      }
+    ],
+    "paint_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ]
+  },
+  "interaction": {
+    "focused": "checkbox-error-unchecked",
+    "hovered": null,
+    "pressed": null
+  },
+  "text_inputs": {}
+}
