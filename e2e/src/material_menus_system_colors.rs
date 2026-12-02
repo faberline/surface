@@ -349,7 +349,7 @@ async fn journey(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     check!(
         [&ink_left, &ink_right].into_iter().all(|ink| ink
             .iter()
-            .filter(|(pixel, _)| f64::from(color_distance(pixel)) <= antialias_tolerance)
+            .filter(|(pixel, _)| f64::from(color_distance(*pixel)) <= antialias_tolerance)
             .map(|(_, count)| count)
             .sum::<usize>()
             >= 6),
