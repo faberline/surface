@@ -1,0 +1,773 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "environment": "Chrome CDP emulates forced-colors and color-scheme; it does not prove OS settings, live speech, or physical input",
+  "spoken_output_claim": false,
+  "webgpu_adapter": {
+    "available": true,
+    "isFallbackAdapter": true
+  },
+  "wide_light": {
+    "scheme": "light",
+    "appearance": {
+      "mode": "forced",
+      "system_colors": {
+        "button": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "canvas": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "disabled_text": [
+          96,
+          0,
+          0,
+          255
+        ],
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            5,
+            0,
+            73,
+            204
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "selected_item": {
+          "background": [
+            25,
+            103,
+            210,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "theme": {
+        "error": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "focus": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "is_dark": false,
+        "on_primary": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_surface": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "on_tonal": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "outline": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "primary": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "surface_container": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "surface_container_lowest": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "tonal": [
+          255,
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "css_system_colors": {
+      "scheme": "light dark",
+      "pairs": {
+        "canvas": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "button": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            5,
+            0,
+            73,
+            204
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "canvas": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "button": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "highlight": {
+          "background": "rgba(5, 0, 73, 0.8)",
+          "foreground": "rgb(255, 255, 255)"
+        }
+      },
+      "field": {
+        "background": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "foreground": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(255, 255, 255)",
+        "foreground": "rgb(0, 0, 0)"
+      },
+      "selected_item": {
+        "background": [
+          25,
+          103,
+          210,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(25, 103, 210)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "disabled_text": {
+        "css": "rgb(96, 0, 0)",
+        "rgba": [
+          96,
+          0,
+          0,
+          255
+        ]
+      }
+    },
+    "basic": {
+      "panel_bounds": [
+        280.0,
+        92.0,
+        400.0,
+        536.0
+      ],
+      "action_bounds": [
+        575.0,
+        556.0,
+        81.0,
+        48.0
+      ],
+      "canvas_pixels": 785427,
+      "button_face_pixels": 11066,
+      "panel_boundary_rgb": [
+        0,
+        0,
+        0
+      ],
+      "action_boundary_rgb": [
+        0,
+        0,
+        0
+      ],
+      "action_focus_canvas_text_pixels": 126,
+      "screenshot": "material-dialog-contrast-wide-light-basic.png"
+    },
+    "alert": {
+      "panel_bounds": [
+        280.0,
+        252.0,
+        400.0,
+        216.0
+      ],
+      "action_bounds": [
+        589.0,
+        368.0,
+        67.0,
+        48.0
+      ],
+      "canvas_pixels": 317745,
+      "button_face_pixels": 9340,
+      "panel_boundary_rgb": [
+        0,
+        0,
+        0
+      ],
+      "action_boundary_rgb": [
+        0,
+        0,
+        0
+      ],
+      "action_focus_canvas_text_pixels": 126,
+      "screenshot": "material-dialog-contrast-wide-light-alert.png"
+    },
+    "basic_editor": {
+      "panel_bounds": [
+        280.0,
+        150.0,
+        400.0,
+        420.0
+      ],
+      "action_bounds": [
+        603.0,
+        498.0,
+        53.0,
+        48.0
+      ],
+      "canvas_pixels": 627286,
+      "button_face_pixels": 7052,
+      "panel_boundary_rgb": [
+        0,
+        0,
+        0
+      ],
+      "action_boundary_rgb": [
+        0,
+        0,
+        0
+      ],
+      "action_focus_canvas_text_pixels": 126,
+      "screenshot": "material-dialog-contrast-wide-light-edit.png"
+    }
+  },
+  "compact_dark": {
+    "scheme": "dark",
+    "emulated_dark_theme": true,
+    "rtl": true,
+    "text_scale": 2,
+    "appearance": {
+      "mode": "forced",
+      "system_colors": {
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "disabled_text": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "field": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            0,
+            230,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item": {
+          "background": [
+            153,
+            200,
+            255,
+            255
+          ],
+          "foreground": [
+            59,
+            59,
+            59,
+            255
+          ]
+        }
+      },
+      "theme": {
+        "error": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "focus": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "is_dark": true,
+        "on_primary": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "on_surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_tonal": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "outline": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "primary": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "surface": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "surface_container": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "surface_container_lowest": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "tonal": [
+          0,
+          0,
+          0,
+          255
+        ]
+      }
+    },
+    "css_system_colors": {
+      "scheme": "light dark",
+      "pairs": {
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            0,
+            230,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "canvas": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "button": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "highlight": {
+          "background": "rgba(0, 230, 255, 0.8)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "field": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(153, 200, 255)",
+        "foreground": "rgb(59, 59, 59)"
+      },
+      "disabled_text": {
+        "css": "rgb(63, 242, 63)",
+        "rgba": [
+          63,
+          242,
+          63,
+          255
+        ]
+      }
+    },
+    "panel_bounds": [
+      0.0,
+      0.0,
+      320.0,
+      400.0
+    ],
+    "field_bounds": [
+      24.0,
+      200.0,
+      272.0,
+      72.0
+    ],
+    "field_boundary_rgb": [
+      255,
+      255,
+      255
+    ],
+    "close_before": [
+      260.0,
+      36.0,
+      48.0,
+      48.0
+    ],
+    "close_after": [
+      260.0,
+      36.0,
+      48.0,
+      48.0
+    ],
+    "save_before": [
+      12.0,
+      36.0,
+      73.0,
+      48.0
+    ],
+    "save_after": [
+      12.0,
+      36.0,
+      73.0,
+      48.0
+    ],
+    "close_focus_canvas_text_pixels": 126,
+    "save_focus_canvas_text_pixels": 126,
+    "notice_before": [
+      33.0,
+      528.0,
+      263.0,
+      96.0
+    ],
+    "notice_after": [
+      33.0,
+      280.0,
+      263.0,
+      96.0
+    ],
+    "discard": {
+      "panel": [
+        20.0,
+        24.0,
+        280.0,
+        352.0
+      ],
+      "continue": [
+        44.0,
+        304.0,
+        137.0,
+        48.0
+      ],
+      "discard": [
+        44.0,
+        248.0,
+        137.0,
+        48.0
+      ],
+      "ax_names": [
+        "繼續編輯",
+        "捨棄變更"
+      ],
+      "warning_ax": "未儲存的行程變更會遺失。",
+      "warning_last_line_pixels": 2401,
+      "escape_keep_focus_return": "dialog-demo-editor"
+    },
+    "save_count": 1,
+    "discard_count": 1,
+    "close_focus_return": "dialog-demo-edit-open",
+    "normal_restore": {
+      "mode": "normal",
+      "system_colors": null,
+      "theme": {
+        "error": [
+          255,
+          180,
+          171,
+          255
+        ],
+        "focus": [
+          203,
+          194,
+          219,
+          255
+        ],
+        "is_dark": true,
+        "on_primary": [
+          54,
+          39,
+          93,
+          255
+        ],
+        "on_surface": [
+          230,
+          224,
+          233,
+          255
+        ],
+        "on_tonal": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "outline": [
+          148,
+          143,
+          153,
+          255
+        ],
+        "primary": [
+          207,
+          189,
+          254,
+          255
+        ],
+        "surface": [
+          20,
+          18,
+          24,
+          255
+        ],
+        "surface_container": [
+          33,
+          31,
+          36,
+          255
+        ],
+        "surface_container_lowest": [
+          15,
+          13,
+          19,
+          255
+        ],
+        "tonal": [
+          74,
+          68,
+          88,
+          255
+        ]
+      }
+    }
+  },
+  "errors": []
+}
