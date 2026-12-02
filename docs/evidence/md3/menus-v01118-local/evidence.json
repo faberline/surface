@@ -1,0 +1,17 @@
+{
+  "limits": [
+    "Native palette injection and Chrome emulation exercise system colors.",
+    "Accessibility structure and focus were measured. Speech and physical inputs remain unverified."
+  ],
+  "material_browser_checks": 39293,
+  "material_browser_steps": 463,
+  "native_screenshot_sets": 8,
+  "native_window_samples": 381,
+  "parent": "0d138992475047c542384a55efd50553ce3445f6",
+  "source": "bbc9ceef15543669b104124bda2d7f8b1ddcbcd8",
+  "source_manifest_sha256": "82e82b41ac149e370048e7db86f2be334e107be5f5b9e463e097ff24ca93af66",
+  "status": "PASS",
+  "stock_metal_tests": 21,
+  "tree": "552a514c852b9e71dd44f569d294a4d6a7d2a319",
+  "workspace_rust_tests": 1812
+}

@@ -1,0 +1,444 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "errors": [],
+  "result": {
+    "viewport": [
+      320,
+      600
+    ],
+    "rtl": true,
+    "dark": true,
+    "text_scale": 2,
+    "forced_colors": {
+      "mode": "forced",
+      "system_colors": {
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "disabled_text": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "field": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            26,
+            235,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item": {
+          "background": [
+            153,
+            200,
+            255,
+            255
+          ],
+          "foreground": [
+            59,
+            59,
+            59,
+            255
+          ]
+        }
+      },
+      "theme": {
+        "error": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "focus": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "is_dark": true,
+        "on_primary": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "on_surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_tonal": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "outline": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "primary": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "surface": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "surface_container": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "surface_container_lowest": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "tonal": [
+          0,
+          0,
+          0,
+          255
+        ]
+      }
+    },
+    "css_system_colors": {
+      "scheme": "light dark",
+      "pairs": {
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            26,
+            235,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "canvas": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "button": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "highlight": {
+          "background": "rgba(26, 235, 255, 0.8)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "field": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(153, 200, 255)",
+        "foreground": "rgb(59, 59, 59)"
+      },
+      "disabled_text": {
+        "css": "rgb(63, 242, 63)",
+        "rgba": [
+          63,
+          242,
+          63,
+          255
+        ]
+      }
+    },
+    "paint": {
+      "menu_bounds": [
+        52.0,
+        8.0,
+        240.0,
+        512.0
+      ],
+      "boundary_canvas_text_pixels": 3906,
+      "canvas": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "canvas_text": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "selected_pair_source": "SelectedItem",
+      "selected_background": [
+        153,
+        200,
+        255,
+        255
+      ],
+      "selected_foreground": [
+        59,
+        59,
+        59,
+        255
+      ],
+      "selected_radio_background_pixels": 45340,
+      "screenshot": "material-menu-system-colors-compact-rtl.png"
+    },
+    "disabled_paint": {
+      "gray_text": [
+        63,
+        242,
+        63,
+        255
+      ],
+      "face_pixels": 4024,
+      "mark_pixels": 106
+    },
+    "focus_independent_of_checked": true,
+    "long_label": {
+      "thumb_before": [
+        54.0,
+        20.0,
+        4.0,
+        332.0
+      ],
+      "thumb_after": [
+        54.0,
+        176.0,
+        4.0,
+        332.0
+      ],
+      "menu_viewport": [
+        52.0,
+        8.0,
+        240.0,
+        512.0
+      ],
+      "bounds_before": [
+        56.0,
+        577.0,
+        232.0,
+        136.0
+      ],
+      "bounds_after": [
+        56.0,
+        337.0,
+        232.0,
+        136.0
+      ],
+      "text": "檔案大小與可用空間的詳細資料",
+      "screenshot": "material-menu-system-colors-long-label.png"
+    },
+    "submenu_bounds": [
+      64.0,
+      76.0,
+      224.0,
+      304.0
+    ],
+    "compact_shortcut": {
+      "row": [
+        68.0,
+        80.0,
+        216.0,
+        232.0
+      ],
+      "label": [
+        192.0,
+        88.0,
+        76.0,
+        96.0
+      ],
+      "description": [
+        192.0,
+        184.0,
+        76.0,
+        120.0
+      ],
+      "shortcut": [
+        84.0,
+        176.0,
+        96.0,
+        40.0
+      ],
+      "screenshot": "material-menu-system-colors-child-shortcut.png"
+    },
+    "enabled_command_state_layer": {
+      "command": "menu-demo-inbox",
+      "face_bounds": [
+        56.0,
+        72.0,
+        232.0,
+        64.0
+      ],
+      "sample_point": [
+        63.0,
+        104.0
+      ],
+      "button_face": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "button_text": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "hover_rgb": [
+        20,
+        20,
+        20
+      ],
+      "pressed_rgb": [
+        31,
+        31,
+        31
+      ],
+      "hover_alpha_estimates_byte_and_linear": [
+        0.0784313725490196,
+        0.006995410187265387
+      ],
+      "press_alpha_estimates_byte_and_linear": [
+        0.12156862745098039,
+        0.013702083047289685
+      ],
+      "expected_alpha": {
+        "hover": 0.0784313725490196,
+        "press": 0.12156862745098039
+      },
+      "hover_error": 0.0,
+      "press_error": 0.0,
+      "hover_screenshot": "material-menu-system-colors-command-hover.png",
+      "pressed_screenshot": "material-menu-system-colors-command-pressed.png",
+      "pointer_released": true,
+      "single_command_after_release": 1
+    },
+    "rtl_submenu_keys": {
+      "open_key": "ArrowLeft",
+      "return_key": "ArrowRight",
+      "child_focus": "menu-demo-export-pdf"
+    },
+    "escape_returns_to_parent_then_opener": true,
+    "disabled_csv_no_action": true,
+    "errors": []
+  }
+}

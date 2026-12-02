@@ -1,0 +1,11 @@
+# Material 3 Menus scope
+
+The [Google Menus catalog](https://m3.material.io/components/menus/overview) lists the Baseline and Expressive vertical variants. The [Google specifications](https://m3.material.io/components/menus/specs) and [Compose menu defaults](https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MenuDefaults.kt) show surface-based Standard and tertiary-based Vibrant color roles, group boundaries, and item and group shapes.
+
+The [Compose menu examples](https://developer.android.com/develop/ui/compose/components/menu) cover anchored placement, long scrollable content, icons and dividers. The [Compose Material 3 release notes](https://developer.android.com/jetpack/androidx/releases/compose-material3) cover Expressive radio and checkbox items, supporting text and submenu positioning. Google's [pinned menu source](https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Menu.kt) supplies separate slots for label, supporting text and trailing content.
+
+The implementation under review includes the Baseline command menu and first-level child. The Expressive gallery covers both palettes, separate groups or dividers, command and controlled choice rows, supporting text, trailing shortcut and status badge, and a first-level child without recursive submenu data. The host owns selection, opening and dismissal.
+
+The [WAI menu pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/) gives the interaction reference for arrow navigation, disabled rows, submenu focus, Escape, Tab and choice roles. Surface follows logical direction for the submenu arrow. A closing panel can continue to paint after input and accessibility retire. Reduced Motion settles before the next visible state.
+
+System-color paint uses the host roles from [CSS Color 4](https://www.w3.org/TR/css-color-4/#css-system-colors). Verification records when the browser supplies SelectedItem or uses Highlight and when Native Gallery injects test colors. Original screenshots show the measured states. Spoken screen-reader output, physical input and live system palette delivery remain outside this replay.
