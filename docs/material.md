@@ -1950,6 +1950,15 @@ activation. Escape dismisses transient content after IME and modal
 handling. The caller can use `cancel_transient` to dismiss even when
 the hovered anchor did not take focus.
 
+The Gallery's rich action sample can opt into persistent visibility.
+Call `TooltipState::activate_persistent` with its stable anchor. The caller
+handles Escape, the rich action, and outside input. The Gallery uses the
+optional `Application::nonmodal_primary_press` hook to dismiss on an
+outside press and deliver that press to its original target. Choose
+`TooltipState::activate` for the existing transient lifetime. Dismissing
+from the action returns focus to the anchor. Dismissing after focus moved
+outside keeps the outside focus.
+
 For optional entrance and exit motion, keep one `TooltipMotion` with the
 stable tooltip ID. Call `advance` from the animation-frame hook. Build with
 `plain_tooltip_with_motion` or `rich_tooltip_with_motion`, and keep the
@@ -1967,6 +1976,8 @@ top and bottom, with and without the caret.
 [Pinned Compose layout](https://android.googlesource.com/platform/frameworks/support/+/ffbddbd1295b99a57b395a5dcfb86af31f451492/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt) ·
 [Pinned Compose motion](https://android.googlesource.com/platform/frameworks/support/+/c4cb9c1561c1d4315d2a5836b3ed88d1bd039514/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt) ·
 [W3C hover and focus guidance](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
+
+[Exact Tooltip verification](https://github.com/faberline/surface/tree/618f64e8fa1b0bd9f9ab75e1e337f69ffc35d894/docs/evidence/md3/tooltip-v01108-local)
 
 ## Toolbars
 
