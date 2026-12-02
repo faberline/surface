@@ -138,6 +138,8 @@ mod material_side_sheet;
 mod material_slider_forms;
 #[path = "material_slider_inset.rs"]
 mod material_slider_inset;
+#[path = "material_slider_system_colors.rs"]
+mod material_slider_system_colors;
 #[path = "material_snackbar.rs"]
 mod material_snackbar;
 #[path = "material_split_button.rs"]
@@ -233,7 +235,7 @@ pub const STEPS: &[&str] = &[
     "M458", "M459", "M425", "M426", "M427", "M428", "M429", "M430", "M431", "M432", "M435", "M436",
     "M437", "M438", "M433", "M434", "M454", "M455", "M447", "M448", "M456", "M457", "M462", "M463",
     "M460", "M461", "M464", "M465", "M466", "M467", "M468", "M469", "M470", "M471", "M472", "M473",
-    "M474", "M475", "M476", "M477", "M478", "M479", "M480",
+    "M474", "M475", "M476", "M477", "M478", "M479", "M480", "M481", "M482",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -364,6 +366,7 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_range_slider::run(env, chrome, &url).await?;
     material_vertical_centered_slider::run(env, chrome, &url).await?;
     material_slider_inset::run(env, chrome, &url).await?;
+    material_slider_system_colors::run(env, chrome, &url).await?;
     material_buttons::run(env, chrome, &url).await?;
     material_segmented::run(env, chrome, &url).await?;
     material_outlined_text_field::run(env, chrome, &url).await?;
@@ -797,6 +800,7 @@ mod tests {
                 ["M476", "M477"].as_slice(),
                 ["M478", "M479"].as_slice(),
                 ["M480"].as_slice(),
+                super::material_slider_system_colors::STEPS.as_slice(),
             ]
             .concat()
         ));
