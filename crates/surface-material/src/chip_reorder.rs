@@ -242,19 +242,17 @@ fn destination(
             ),
         ));
     }
+    let center_y = |chip: &Rect| chip.y + chip.height / 2.;
     let row_y = geom
         .chips
         .iter()
-        .min_by(|a, b| {
-            let distance = |r: &Rect| (point.1 - (r.y + r.height / 2.)).abs();
-            distance(a).total_cmp(&distance(b))
-        })?
-        .y;
+        .map(center_y)
+        .min_by(|a, b| (point.1 - *a).abs().total_cmp(&(point.1 - *b).abs()))?;
     let row: Vec<_> = geom
         .chips
         .iter()
         .enumerate()
-        .filter_map(|(i, r)| ((r.y - row_y).abs() < 1.).then_some(i))
+        .filter_map(|(i, r)| ((center_y(r) - row_y).abs() < 1.).then_some(i))
         .collect();
     let rtl = field.direction == LayoutDirection::RightToLeft;
     let chosen = row.iter().copied().find(|&j| {
@@ -449,12 +447,12 @@ mod tests {
         ];
         let g = vec![
             Geometry {
-                bounds: Rect::new(0., 0., 200., 110.),
-                visible: Rect::new(0., 0., 200., 110.),
+                bounds: Rect::new(0., 0., 200., 128.),
+                visible: Rect::new(0., 0., 200., 128.),
                 chips: vec![
-                    Rect::new(0., 0., 80., 48.),
-                    Rect::new(88., 0., 80., 48.),
-                    Rect::new(0., 56., 80., 48.),
+                    Rect::new(0., 8., 80., 48.),
+                    Rect::new(88., 0., 80., 64.),
+                    Rect::new(0., 72., 80., 48.),
                 ],
             },
             Geometry {
@@ -475,6 +473,10 @@ mod tests {
         assert_eq!(
             destination(&fields, &g, (25., 45.)).unwrap().1.as_deref(),
             Some("one")
+        );
+        assert_eq!(
+            destination(&fields, &g, (150., 34.)).unwrap().1.as_deref(),
+            Some("three")
         );
         assert_eq!(
             destination(&fields, &g, (390., 20.)).unwrap().1.as_deref(),

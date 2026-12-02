@@ -490,3 +490,85 @@ impl ChipReorderDemo {
 fn event(message: ChipReorderDemoEvent) -> Message {
     Message::ChipDemo(ChipDemoEvent::Reorder(message))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Gallery;
+    use surface::{Rect, TextMeasurer};
+    use surface_app::{Event, Runtime};
+
+    struct Fonts;
+
+    impl TextMeasurer for Fonts {
+        fn measure(&mut self, text: &str, size: f32, max: Option<f32>) -> (f32, f32) {
+            let width = text.chars().count() as f32 * size * 0.6;
+            (width.min(max.unwrap_or(width)), size * 1.5)
+        }
+    }
+
+    fn draw(runtime: &mut Runtime<Gallery>) {
+        runtime.render(960., 804., &mut Fonts).unwrap();
+    }
+
+    fn bounds(runtime: &Runtime<Gallery>, id: &str) -> Rect {
+        runtime.computed().unwrap().nodes[runtime.dom().by_id(id).unwrap().index()].bounds
+    }
+
+    fn center(runtime: &Runtime<Gallery>, id: &str) -> (f32, f32) {
+        let rect = bounds(runtime, id);
+        (rect.x + rect.width / 2., rect.y + rect.height / 2.)
+    }
+
+    #[test]
+    fn gallery_drag_keeps_order_during_preview_then_moves_between_fields() {
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        runtime
+            .apply(Message::ChipDemo(ChipDemoEvent::Show))
+            .unwrap();
+        runtime.apply(event(ChipReorderDemoEvent::Show)).unwrap();
+        draw(&mut runtime);
+
+        let (x, y) = center(&runtime, PEOPLE[0]);
+        runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+        runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+        draw(&mut runtime);
+        assert_eq!(runtime.focused(), Some(PEOPLE[0]));
+        let original = bounds(&runtime, PEOPLE[0]);
+
+        let (to_x, to_y) = center(&runtime, PEOPLE[3]);
+        runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+        runtime
+            .dispatch(Event::PointerMove { x: to_x, y: to_y })
+            .unwrap();
+        draw(&mut runtime);
+        let marker = "chip-reorder-cc-reorder-marker";
+        assert!(bounds(&runtime, marker).height > 0.);
+        assert_eq!(bounds(&runtime, PEOPLE[0]), original);
+        assert_eq!(runtime.focused(), Some(PEOPLE[0]));
+        assert!(runtime.cancel_point_drag().unwrap());
+        draw(&mut runtime);
+        assert!(runtime.dom().by_id(marker).is_none());
+        assert_eq!(bounds(&runtime, PEOPLE[0]), original);
+
+        runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+        runtime
+            .dispatch(Event::PointerMove { x: to_x, y: to_y })
+            .unwrap();
+        draw(&mut runtime);
+        runtime
+            .dispatch(Event::PointerUp { x: to_x, y: to_y })
+            .unwrap();
+        draw(&mut runtime);
+        let moved = bounds(&runtime, PEOPLE[0]);
+        let cc = bounds(&runtime, FIELDS[1]);
+        assert_eq!(moved.intersect(cc), moved);
+        assert!(runtime.dom().by_id(marker).is_none());
+        assert_eq!(runtime.focused(), Some(PEOPLE[0]));
+
+        let remove = format!("{}-remove", PEOPLE[0]);
+        let remove_bounds = bounds(&runtime, &remove);
+        assert!(remove_bounds.width >= 48. && remove_bounds.height >= 48.);
+        assert_eq!(moved.intersect(remove_bounds).width, 0.);
+    }
+}
