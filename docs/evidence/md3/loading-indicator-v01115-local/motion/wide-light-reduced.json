@@ -1,0 +1,60 @@
+{
+  "bounds": [
+    [
+      24.0,
+      24.0,
+      48.0,
+      48.0
+    ],
+    [
+      88.0,
+      24.0,
+      48.0,
+      48.0
+    ],
+    [
+      152.0,
+      24.0,
+      48.0,
+      48.0
+    ]
+  ],
+  "indeterminate_elapsed_ms": 0.0,
+  "ink_extents": [
+    [
+      8,
+      9,
+      39,
+      38
+    ],
+    [
+      8,
+      9,
+      39,
+      38
+    ],
+    [
+      6,
+      6,
+      41,
+      41
+    ]
+  ],
+  "ink_pixels": [
+    604,
+    604,
+    930
+  ],
+  "morph": 0.0,
+  "needs_frame": false,
+  "phase": "reduced",
+  "png": "wide-light-reduced.png",
+  "profile": "wide-light",
+  "rotation_degrees": 90.0,
+  "shape_index": 0,
+  "time_ms": 4600,
+  "viewport": [
+    960,
+    804
+  ]
+}

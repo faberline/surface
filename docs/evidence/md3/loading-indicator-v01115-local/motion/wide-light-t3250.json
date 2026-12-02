@@ -1,0 +1,60 @@
+{
+  "bounds": [
+    [
+      24.0,
+      24.0,
+      48.0,
+      48.0
+    ],
+    [
+      88.0,
+      24.0,
+      48.0,
+      48.0
+    ],
+    [
+      152.0,
+      24.0,
+      48.0,
+      48.0
+    ]
+  ],
+  "indeterminate_elapsed_ms": 3250.0,
+  "ink_extents": [
+    [
+      8,
+      8,
+      39,
+      39
+    ],
+    [
+      8,
+      8,
+      39,
+      39
+    ],
+    [
+      6,
+      6,
+      41,
+      41
+    ]
+  ],
+  "ink_pixels": [
+    676,
+    676,
+    930
+  ],
+  "morph": 0.0,
+  "needs_frame": true,
+  "phase": "t3250",
+  "png": "wide-light-t3250.png",
+  "profile": "wide-light",
+  "rotation_degrees": 70.7501220703125,
+  "shape_index": 5,
+  "time_ms": 3250,
+  "viewport": [
+    960,
+    804
+  ]
+}

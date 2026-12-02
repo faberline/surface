@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "scope": "loading-indicator",
+  "version": "0.1.115",
+  "source": {
+    "commit": "5f2a5643fa7b713f29db06b1a45b0737c38e6038",
+    "tree": "6f4eeea7d2f61b487192a12c2a124d17a839041d",
+    "parent": "7639ef88cc4998ad6976692380eb96d9dd93d2f3",
+    "manifest_sha256": "b6b3d077e3be0905423bbd5797c8f060df07abd74332765a7b2b4cc71a8b4243",
+    "files": 803
+  },
+  "material_steps": 458,
+  "browser_checks": 38486,
+  "rust_passed": 1789,
+  "native_screenshot_sets": 6,
+  "motion": {
+    "profiles": {
+      "wide-light": {
+        "frames": 11,
+        "distinct_normal_masks": 9,
+        "determinate_stable": true,
+        "reduced_fixed": true
+      },
+      "compact-dark": {
+        "frames": 11,
+        "distinct_normal_masks": 9,
+        "determinate_stable": true,
+        "reduced_fixed": true
+      }
+    },
+    "frames": 22,
+    "binary_sha256": "cf6d3b5068f4f9a0f4b5559ccb04281b6103dff2c129e931ea33f13c8c156394",
+    "guard_samples": 14
+  },
+  "gpu": {
+    "executed_passed": 21,
+    "window_samples": 6
+  },
+  "forced_web": {
+    "original_pngs": 4,
+    "adapter": "Apple Metal nonfallback"
+  },
+  "omitted_source_paths_with_local_paths": [
+    "third-party/androidx-loading-contours/README.md"
+  ],
+  "commands": [
+    "cap sh scripts/check.sh",
+    "stock Native and Web build",
+    "full ordered Material Browser sequence",
+    "controlled offscreen Metal motion fixture",
+    "sh scripts/check-gpu.sh"
+  ],
+  "limits": [
+    "Injected and emulated colors are not live OS delivery.",
+    "Headless input is not physical touch or spoken output.",
+    "Native Gallery window sampling does not prove every descendant exited."
+  ]
+}

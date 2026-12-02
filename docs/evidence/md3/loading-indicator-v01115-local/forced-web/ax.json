@@ -1,0 +1,70 @@
+{
+  "compact-dark-animated-0.png": [
+    {
+      "role": "progressbar",
+      "name": "載入資料",
+      "value": null
+    },
+    {
+      "role": "progressbar",
+      "name": "讀取快取",
+      "value": null
+    }
+  ],
+  "compact-dark-determinate-0.png": [
+    {
+      "role": "progressbar",
+      "name": "主題預設 · 無容器",
+      "value": 0.5
+    },
+    {
+      "role": "progressbar",
+      "name": "自訂色 · 無容器",
+      "value": 0.5
+    },
+    {
+      "role": "progressbar",
+      "name": "主題預設 · 含容器",
+      "value": 0.5
+    },
+    {
+      "role": "progressbar",
+      "name": "自訂色 · 含容器",
+      "value": 0.5
+    }
+  ],
+  "wide-light-animated-0.png": [
+    {
+      "role": "progressbar",
+      "name": "載入資料",
+      "value": null
+    },
+    {
+      "role": "progressbar",
+      "name": "讀取快取",
+      "value": null
+    }
+  ],
+  "wide-light-determinate-0.png": [
+    {
+      "role": "progressbar",
+      "name": "主題預設 · 無容器",
+      "value": 0.5
+    },
+    {
+      "role": "progressbar",
+      "name": "自訂色 · 無容器",
+      "value": 0.5
+    },
+    {
+      "role": "progressbar",
+      "name": "主題預設 · 含容器",
+      "value": 0.5
+    },
+    {
+      "role": "progressbar",
+      "name": "自訂色 · 含容器",
+      "value": 0.5
+    }
+  ]
+}

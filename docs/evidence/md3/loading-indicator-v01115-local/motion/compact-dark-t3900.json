@@ -1,0 +1,60 @@
+{
+  "bounds": [
+    [
+      24.0,
+      24.0,
+      48.0,
+      48.0
+    ],
+    [
+      88.0,
+      24.0,
+      48.0,
+      48.0
+    ],
+    [
+      152.0,
+      24.0,
+      48.0,
+      48.0
+    ]
+  ],
+  "indeterminate_elapsed_ms": 3900.0,
+  "ink_extents": [
+    [
+      6,
+      12,
+      41,
+      35
+    ],
+    [
+      6,
+      12,
+      41,
+      35
+    ],
+    [
+      6,
+      6,
+      41,
+      41
+    ]
+  ],
+  "ink_pixels": [
+    668,
+    668,
+    930
+  ],
+  "morph": 0.0,
+  "needs_frame": true,
+  "phase": "t3900",
+  "png": "compact-dark-t3900.png",
+  "profile": "compact-dark",
+  "rotation_degrees": 210.900146484375,
+  "shape_index": 6,
+  "time_ms": 3900,
+  "viewport": [
+    320,
+    640
+  ]
+}
