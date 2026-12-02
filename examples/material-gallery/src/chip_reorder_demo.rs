@@ -433,24 +433,24 @@ impl ChipReorderDemo {
         );
         let members = self.members();
         let fields = self.fields(&members);
+        let mut scroll_style = Style::column()
+            .width(Length::Percent(1.))
+            .height(Length::Px(0.))
+            .grow(1.)
+            .gap(10.)
+            .padding(4.)
+            .clip(true);
+        scroll_style.max_width = Length::Px(728.);
         let scroll = View::new(
             Node::new(Role::Group, "輸入標籤欄位")
                 .id("chip-reorder-scroll")
-                .styled(
-                    Style::column()
-                        .width(Length::Percent(1.))
-                        .height(Length::Px(0.))
-                        .grow(1.)
-                        .gap(10.)
-                        .padding(4.)
-                        .clip(true),
-                ),
+                .styled(scroll_style),
         )
         .accessibility_scroll_pages()
         .children(
             (0..FIELDS.len()).map(|field| self.field(theme, field, &fields, width, contrast)),
         );
-        let mut style = Style::column()
+        let style = Style::column()
             .width(Length::Percent(1.))
             .height(Length::Percent(1.))
             .align(Align::Start)
@@ -459,7 +459,6 @@ impl ChipReorderDemo {
             .clip(true)
             .background(theme.background)
             .foreground(theme.on_background);
-        style.max_width = Length::Px(760.);
         View::new(
             Node::new(Role::Window, "輸入標籤排序")
                 .id("chip-reorder-page")
@@ -528,6 +527,12 @@ mod tests {
             .unwrap();
         runtime.apply(event(ChipReorderDemoEvent::Show)).unwrap();
         draw(&mut runtime);
+
+        assert_eq!(
+            bounds(&runtime, "chip-reorder-page"),
+            Rect::new(0., 0., 960., 804.)
+        );
+        assert_eq!(bounds(&runtime, "chip-reorder-scroll").width, 728.);
 
         let (x, y) = center(&runtime, PEOPLE[0]);
         runtime.dispatch(Event::PointerDown { x, y }).unwrap();
