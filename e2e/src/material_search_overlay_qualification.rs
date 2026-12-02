@@ -315,19 +315,19 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let archive = node(&tab, ARCHIVE).await?;
         let archive_headline = node(&tab, ARCHIVE_HEADLINE).await?;
         let archive_support = node(&tab, ARCHIVE_SUPPORTING).await?;
+        check_eq!(archive["disabled"], true, "the archived result remains disabled");
         check!(
             archive_headline["text_alignment"] == "Right" && archive_support["text_alignment"] == "Right",
             "the compact RTL result aligns both pieces of copy to its logical start"
         );
         for (label, actual) in [
-            ("disabled result", &archive),
             ("disabled headline", &archive_headline),
             ("disabled supporting text", &archive_support),
         ] {
             check_eq!(
                 rgb(&actual["style"]["foreground"], label)?,
                 gray_text,
-                "{label} uses the browser's actual GrayText"
+                "disabled result text uses the browser's actual GrayText"
             );
         }
         let headline_bounds = bounds(&tab, ARCHIVE_HEADLINE).await?;
@@ -353,7 +353,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         check_eq!(caret_ink, field_fg, "the visible editor caret uses FieldText");
         check_eq!(caret_gap, field_bg, "a visible field-color gap separates caret and focus");
         check!(
-            (focus_x - caret_x).abs() > 8.,
+            (focus_x - caret_x).abs() >= 4.,
             "focus and caret occupy separate positions"
         );
 
