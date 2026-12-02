@@ -1,0 +1,128 @@
+{
+  "status": "PASS",
+  "browser": "Chrome/158.0.8127.107",
+  "steps": [
+    "M460",
+    "M461"
+  ],
+  "original_png_sha256": {
+    "material-tooltip-persistent-wide-open.png": "e98cf7d19ca4900760381df8f4da6fa3dcd4f85c98fd2457a3a7c9d8141a1628",
+    "material-tooltip-persistent-wide-after-idle.png": "1d22a7d0d56947796b300d64272d24968f5e6dd667314b004ccebd00c7496086",
+    "material-tooltip-persistent-compact-dark-rtl.png": "5f012068ec9eab72a10f6903d807ff860f8e25d7ddcebcf01c7e04da26e03786"
+  },
+  "independent_png_checks": {
+    "sampled_tooltip_surface_rgb": {
+      "wide_open": {
+        "popup_bounds": [
+          366.0,
+          572.0,
+          316.0,
+          128.0
+        ],
+        "sample_point_px": [
+          1048,
+          1236
+        ],
+        "rgb": [
+          242,
+          236,
+          244
+        ]
+      },
+      "wide_idle": {
+        "popup_bounds": [
+          366.0,
+          572.0,
+          316.0,
+          128.0
+        ],
+        "sample_point_px": [
+          1048,
+          1236
+        ],
+        "rgb": [
+          242,
+          236,
+          244
+        ]
+      },
+      "compact": {
+        "popup_bounds": [
+          0.0,
+          60.0,
+          320.0,
+          208.0
+        ],
+        "sample_point_px": [
+          320,
+          212
+        ],
+        "rgb": [
+          33,
+          31,
+          36
+        ]
+      }
+    },
+    "light_dark_samples_differ": true,
+    "wide_sample_unchanged_after_idle": true,
+    "compact_popup_within_viewport": true,
+    "compact_declares_flipped_below_and_caret_disabled": true
+  },
+  "recorded_test_results": {
+    "nonmodal_accessibility": {
+      "wide": {
+        "role": "dialog",
+        "name": "\u5206\u4eab\u8a2d\u5b9a",
+        "modal": false
+      },
+      "compact": {
+        "role": "dialog",
+        "name": "\u5206\u4eab\u8a2d\u5b9a",
+        "modal": false
+      }
+    },
+    "focus_restore_and_outside_focus": {
+      "wide_outside_focus_allowed": true,
+      "wide_escape_outside": "tooltip-demo-body-action",
+      "wide_escape": "tooltip-demo-rich",
+      "wide_action": "tooltip-demo-rich",
+      "compact_escape": "tooltip-demo-rich"
+    },
+    "outside_and_action_counts": {
+      "wide_body_after_mouse": 1,
+      "wide_action_after_enter": 1,
+      "compact_body_after_touch": 1,
+      "compact_rich_action_unchanged": 0
+    },
+    "trusted_touch_pointerdown": 2,
+    "trusted_touch_pointerup": 2,
+    "blank_mouse_coordinates": [
+      4.0,
+      48.0
+    ],
+    "blank_touch_coordinates": [
+      4.0,
+      48.0
+    ],
+    "body_touch_viewport": [
+      320,
+      760
+    ],
+    "wide_persistent_idle_ms": 10000,
+    "page_errors": {
+      "wide": [],
+      "compact": []
+    }
+  },
+  "not_recorded_by_M460_M461": [
+    "Reduce Motion result",
+    "compact anchor bounds for an independent flip calculation",
+    "caret pixel bounds"
+  ],
+  "limits": [
+    "Recorded interaction and accessibility fields are audited from JSON; this reader does not send input or inspect a live browser.",
+    "RGB checks prove that the saved PNG contains the test-recorded surface sample at its popup probe. They do not independently read the Material theme or prove input behavior.",
+    "Caret absence and below placement are read from saved fields. The JSON has no caret or anchor bounds for a separate pixel geometry check."
+  ]
+}
