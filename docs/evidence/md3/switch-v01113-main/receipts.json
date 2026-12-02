@@ -1,0 +1,138 @@
+{
+  "status": "PASS",
+  "mode": "main",
+  "pins": {
+    "base": "d02cf91d0faafaf73d95542dd29b604b37ff1b7f",
+    "branch": "codex/switch-v01113",
+    "docs_chain": [
+      "072d8d437da7650a26e360a54a51545d1dc370fa"
+    ],
+    "issue_reference": "Refs #43",
+    "pr": 303,
+    "repo": "faberline/surface",
+    "source_file_count": 801,
+    "source_manifest_sha256": "80b6805747b6cd147eff88d9e2aa9a2a57892a6f3817a17c81f51b577d2e4243",
+    "submitted_head": "072d8d437da7650a26e360a54a51545d1dc370fa",
+    "submitted_tree": "af758533cd6c7e872503d1eef1bfc8cb9fc168fd",
+    "tested_head": "9200f0b79baec43ec9bfc9b581bd2325cd3832ac",
+    "tested_source_manifest_sha256": "3f203e32ee493b7c7a4a022e61605a84ff244b08ef9cab5a0743f4c0cbd5ce26",
+    "tested_tree": "19752d994640492ce57d5c2a158bc20d41c2ee34",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "candidate_manifest_sha256": "b7d786d434032ea8feb649bc248667c51c3329c86fc906774b22ed3fc447ce85",
+  "receipts": [
+    {
+      "phase": "main",
+      "run_id": 46848292276,
+      "checkout": "b7aee0bfe50ffa89c0d3f16ce2585e0c10590363",
+      "artifact_sha256": "41d66679785f56cee57be630a217457b92733a2c2aa0b13f943339b0f0c25bd6",
+      "original_packet_sha256": "80e49b7f56bd936028b0b286b84e9c7ede9e060f4e97e3043ea746991e3a9796",
+      "browser": "Chrome/158.0.8127.107",
+      "readers": {
+        "verify-switch-browser.py": {
+          "status": "PASS",
+          "adapter": {
+            "isFallbackAdapter": true,
+            "vendor": "google",
+            "architecture": "swiftshader"
+          },
+          "adapter_mode": "swiftshader",
+          "steps": [
+            "M274",
+            "M275",
+            "M276",
+            "M277",
+            "M397",
+            "M398"
+          ],
+          "source_originals_sha256": {
+            "browser-material-switch.json": "239ca872d13b33d3ac34de2deacc8732277b01e269fc1e905779e5aaf2c69516",
+            "browser-material-switch-forced.json": "0ae7ed8479b34e12ce1f7ad76061f0286b0ca550de448c7ee4a60cfdbc8a0793",
+            "browser-material-switch-thumb-drag.json": "99c4777ee7f63332c984ea18e2d557767e3a1b9975efa1b2633f85a4d1a88e2b",
+            "material-switch-wide-settled.png": "6ba4c74d60e8ffc97c620225da040e3c939b644607babe9a2b855bad48711a33",
+            "material-switch-hovered.png": "113f7e833430bdac201f258b1d51569f6c2a16e680f621e2ad76b355a17cc69c",
+            "material-switch-held.png": "f8e3b7131e41eebe0b1b72fb9f014b73777a199a8a1bc33d94c07d6576304676",
+            "material-switch-compact-dark-rtl-200.png": "925e9ed620d9ac1e3dfc1b8d62e923796d0fbd3aca9477319f41dc334757051d",
+            "material-switch-contrast-normal.png": "6ba4c74d60e8ffc97c620225da040e3c939b644607babe9a2b855bad48711a33",
+            "material-switch-forced.png": "888958c19b42ca9c658fc6b0a543233b576680273133c979eb0fabe705617ba9",
+            "material-switch-contrast-restored.png": "0783596f584bc3828349ed977020c3185dc51e5e6df1b112a5b98dd77f9d9b3f",
+            "material-switch-thumb-drag-compact-dark-rtl-200.png": "9f16b253d9cbefe27ceca08fb40904df2c1e0a1b46bc7938cc547865d4554ebf"
+          },
+          "forced_pixels": {
+            "switch-demo-plain": {
+              "track_point": [
+                473.0,
+                160.0
+              ],
+              "track_rgb": [
+                255,
+                255,
+                255
+              ],
+              "handle_pixels": 732
+            },
+            "switch-demo-selected-icon": {
+              "track_point": [
+                441.0,
+                216.0
+              ],
+              "track_rgb": [
+                25,
+                103,
+                210
+              ],
+              "handle_pixels": 1523
+            },
+            "switch-demo-both-icons": {
+              "track_point": [
+                473.0,
+                272.0
+              ],
+              "track_rgb": [
+                255,
+                255,
+                255
+              ],
+              "handle_pixels": 1631
+            },
+            "switch-demo-disabled-off": {
+              "track_point": [
+                473.0,
+                328.0
+              ],
+              "track_rgb": [
+                255,
+                255,
+                255
+              ],
+              "handle_pixels": 1631
+            },
+            "switch-demo-disabled-on": {
+              "track_point": [
+                441.0,
+                384.0
+              ],
+              "track_rgb": [
+                25,
+                103,
+                210
+              ],
+              "handle_pixels": 1523
+            }
+          },
+          "restored_track_rgb": [
+            101,
+            85,
+            143
+          ],
+          "limits": [
+            "Offline recorded evidence; provenance requires a separate source/runner seal.",
+            "Browser touch is CDP emulation, not physical touch.",
+            "These browser cases use no-preference motion; Reduce Motion is not established by these reports.",
+            "No live screen-reader speech or system-level color delivery is established."
+          ]
+        }
+      }
+    }
+  ]
+}
