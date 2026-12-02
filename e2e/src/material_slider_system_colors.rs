@@ -552,7 +552,7 @@ async fn compact(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
 
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     step(
-        "M481",
+        STEPS[0],
         "real browser system colors paint standard, centered, range, and inset sliders",
     );
     let wide = wide(env, chrome, url).await?;
@@ -561,7 +561,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         "wide slider system-color pages have no errors"
     );
     step(
-        "M482",
+        STEPS[1],
         "compact dark RTL Range keeps independent keyboard values and restores normal paint",
     );
     let compact = compact(env, chrome, url).await?;
