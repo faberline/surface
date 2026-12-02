@@ -1,0 +1,8 @@
+{
+  "mode": "stock",
+  "candidate": "6935867f090e6851cca5a169b5870a07a58a9310",
+  "tree": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+  "parent": "f484b1d656f553addabf4b57cee2f62b04060462",
+  "source_manifest_sha256": "18b96a8a3b4f1f7bb7f47ca82132c5ab5a8e1cec1b9e3479bec4729fcd985164",
+  "build_json_sha256": "a8aa198a54247db544c38c5b2c6f0860d07f416b4449b088a461d8a378a2255e"
+}

@@ -1,0 +1,685 @@
+{
+  "pins": {
+    "commit": "6935867f090e6851cca5a169b5870a07a58a9310",
+    "tree": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+    "parent": "f484b1d656f553addabf4b57cee2f62b04060462",
+    "source_manifest_sha256": "18b96a8a3b4f1f7bb7f47ca82132c5ab5a8e1cec1b9e3479bec4729fcd985164",
+    "source_files": 801,
+    "gallery_sha256": "76b58d83ef1088925434fce2cdf605947e9d251bff86af29cf4d1287ebfc2a45",
+    "cli_sha256": "4e290213c6e62a6e19292681cb56a9036bdee155818cf9931aaeffffaa4ab68b"
+  },
+  "cases": [
+    {
+      "profile": "wide-light-coplanar-docked-end",
+      "viewport": [
+        960,
+        804
+      ],
+      "theme": "light",
+      "text_scale": 1,
+      "presentation": "coplanar",
+      "style": "docked",
+      "edge": "end",
+      "panel": {
+        "id": "sheet-demo-panel",
+        "role": "Group",
+        "name": "工作區詳細資料",
+        "bounds": {
+          "x": 704.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 804.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "layer": {
+        "id": 42,
+        "bounds": {
+          "x": 704.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 804.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "main_closed": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 960.0,
+        "height": 804.0
+      },
+      "main_open": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 704.0,
+        "height": 804.0
+      },
+      "capture": {
+        "screenshot": {
+          "name": "open.png",
+          "sha256": "658de427cbb476e65fa158d9007d26e47a19409417aa204c84bf64b2623bf2d0",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "open-page.png",
+              "sha256": "658de427cbb476e65fa158d9007d26e47a19409417aa204c84bf64b2623bf2d0"
+            },
+            "CLI": {
+              "name": "open.png",
+              "sha256": "658de427cbb476e65fa158d9007d26e47a19409417aa204c84bf64b2623bf2d0"
+            },
+            "MCP": {
+              "name": "open-mcp.png",
+              "sha256": "658de427cbb476e65fa158d9007d26e47a19409417aa204c84bf64b2623bf2d0"
+            }
+          }
+        },
+        "frame": "open.json",
+        "focus": "sheet-demo-open"
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "wide-light-overlay-docked-start",
+      "viewport": [
+        960,
+        804
+      ],
+      "theme": "light",
+      "text_scale": 1,
+      "presentation": "overlay",
+      "style": "docked",
+      "edge": "start",
+      "panel": {
+        "id": "sheet-demo-panel",
+        "role": "Group",
+        "name": "工作區詳細資料",
+        "bounds": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 804.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "layer": {
+        "id": 41,
+        "bounds": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 804.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "main_closed": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 960.0,
+        "height": 804.0
+      },
+      "main_open": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 960.0,
+        "height": 804.0
+      },
+      "capture": {
+        "screenshot": {
+          "name": "open.png",
+          "sha256": "4cee4c62ae8b13e008cc3dbefdac8706bab20f634452aa6739c322bc3e44a5df",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "open-page.png",
+              "sha256": "4cee4c62ae8b13e008cc3dbefdac8706bab20f634452aa6739c322bc3e44a5df"
+            },
+            "CLI": {
+              "name": "open.png",
+              "sha256": "4cee4c62ae8b13e008cc3dbefdac8706bab20f634452aa6739c322bc3e44a5df"
+            },
+            "MCP": {
+              "name": "open-mcp.png",
+              "sha256": "4cee4c62ae8b13e008cc3dbefdac8706bab20f634452aa6739c322bc3e44a5df"
+            }
+          }
+        },
+        "frame": "open.json",
+        "focus": "sheet-demo-open"
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "wide-light-overlay-docked-end",
+      "viewport": [
+        960,
+        804
+      ],
+      "theme": "light",
+      "text_scale": 1,
+      "presentation": "overlay",
+      "style": "docked",
+      "edge": "end",
+      "panel": {
+        "id": "sheet-demo-panel",
+        "role": "Group",
+        "name": "工作區詳細資料",
+        "bounds": {
+          "x": 704.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 804.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "layer": {
+        "id": 41,
+        "bounds": {
+          "x": 704.0,
+          "y": 0.0,
+          "width": 256.0,
+          "height": 804.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "main_closed": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 960.0,
+        "height": 804.0
+      },
+      "main_open": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 960.0,
+        "height": 804.0
+      },
+      "capture": {
+        "screenshot": {
+          "name": "open.png",
+          "sha256": "72656633a2b9dd0c416cce329a771917a46cf4a9e0e0403cefdb20ca209f7955",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "open-page.png",
+              "sha256": "72656633a2b9dd0c416cce329a771917a46cf4a9e0e0403cefdb20ca209f7955"
+            },
+            "CLI": {
+              "name": "open.png",
+              "sha256": "72656633a2b9dd0c416cce329a771917a46cf4a9e0e0403cefdb20ca209f7955"
+            },
+            "MCP": {
+              "name": "open-mcp.png",
+              "sha256": "72656633a2b9dd0c416cce329a771917a46cf4a9e0e0403cefdb20ca209f7955"
+            }
+          }
+        },
+        "frame": "open.json",
+        "focus": "sheet-demo-open"
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-detached-modal-200",
+      "viewport": [
+        320,
+        580
+      ],
+      "theme": "dark",
+      "rtl": true,
+      "text_scale": 2,
+      "presentation": "modal",
+      "style": "detached",
+      "edge": "end",
+      "opener": {
+        "id": "sheet-demo-open",
+        "role": "Button",
+        "name": "收起面板",
+        "bounds": {
+          "x": 12.0,
+          "y": 324.0,
+          "width": 137.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 320.0,
+          "height": 580.0
+        }
+      },
+      "panel": {
+        "id": "sheet-demo-panel",
+        "role": "Dialog",
+        "name": "工作區詳細資料",
+        "bounds": {
+          "x": 16.0,
+          "y": 16.0,
+          "width": 256.0,
+          "height": 548.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 320.0,
+          "height": 580.0
+        }
+      },
+      "close": {
+        "id": "sheet-demo-panel-close",
+        "role": "Button",
+        "name": "關閉側邊面板",
+        "bounds": {
+          "x": 28.0,
+          "y": 88.0,
+          "width": 48.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 16.0,
+          "width": 256.0,
+          "height": 548.0
+        }
+      },
+      "content": {
+        "id": 48,
+        "bounds": {
+          "x": 16.0,
+          "y": 208.0,
+          "width": 256.0,
+          "height": 356.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 16.0,
+          "width": 256.0,
+          "height": 548.0
+        }
+      },
+      "last_row_before_scroll": {
+        "id": 59,
+        "bounds": {
+          "x": 32.0,
+          "y": 1060.0,
+          "width": 224.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 208.0,
+          "width": 256.0,
+          "height": 356.0
+        }
+      },
+      "last_row_after_focus": {
+        "id": "sheet-demo-last",
+        "role": "Button",
+        "name": "更新紀錄",
+        "bounds": {
+          "x": 32.0,
+          "y": 500.0,
+          "width": 224.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 16.0,
+          "y": 208.0,
+          "width": 256.0,
+          "height": 356.0
+        }
+      },
+      "open_tab_path": [
+        "sheet-demo-edge-start",
+        "sheet-demo-edge-end",
+        "sheet-demo-open"
+      ],
+      "focus_to_last_path": [
+        "sheet-demo-action",
+        "sheet-demo-last"
+      ],
+      "escape_focus": "sheet-demo-open",
+      "captures": {
+        "open_clipped": {
+          "screenshot": {
+            "name": "modal-open-clipped.png",
+            "sha256": "0eeca54d207d696e1f50475f7b872453d136ee0c2f0ad17988ac0d396c37308c",
+            "format": "png",
+            "width": 320,
+            "height": 580,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "modal-open-clipped-page.png",
+                "sha256": "0eeca54d207d696e1f50475f7b872453d136ee0c2f0ad17988ac0d396c37308c"
+              },
+              "CLI": {
+                "name": "modal-open-clipped.png",
+                "sha256": "0eeca54d207d696e1f50475f7b872453d136ee0c2f0ad17988ac0d396c37308c"
+              },
+              "MCP": {
+                "name": "modal-open-clipped-mcp.png",
+                "sha256": "0eeca54d207d696e1f50475f7b872453d136ee0c2f0ad17988ac0d396c37308c"
+              }
+            }
+          },
+          "frame": "modal-open-clipped.json",
+          "focus": "sheet-demo-panel-close"
+        },
+        "last_focused": {
+          "screenshot": {
+            "name": "modal-final-row-focused.png",
+            "sha256": "442658883fe0c76251033c8b42268a98ff8d644234bd5f04d8f6785c02bf81cd",
+            "format": "png",
+            "width": 320,
+            "height": 580,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "modal-final-row-focused-page.png",
+                "sha256": "442658883fe0c76251033c8b42268a98ff8d644234bd5f04d8f6785c02bf81cd"
+              },
+              "CLI": {
+                "name": "modal-final-row-focused.png",
+                "sha256": "442658883fe0c76251033c8b42268a98ff8d644234bd5f04d8f6785c02bf81cd"
+              },
+              "MCP": {
+                "name": "modal-final-row-focused-mcp.png",
+                "sha256": "442658883fe0c76251033c8b42268a98ff8d644234bd5f04d8f6785c02bf81cd"
+              }
+            }
+          },
+          "frame": "modal-final-row-focused.json",
+          "focus": "sheet-demo-last"
+        },
+        "escape_closed": {
+          "screenshot": {
+            "name": "modal-escape-closed.png",
+            "sha256": "3c660b1ef5aca547307807bab3a4758e9d234c4fcf9be39f9c143b5dda9d684b",
+            "format": "png",
+            "width": 320,
+            "height": 580,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "modal-escape-closed-page.png",
+                "sha256": "3c660b1ef5aca547307807bab3a4758e9d234c4fcf9be39f9c143b5dda9d684b"
+              },
+              "CLI": {
+                "name": "modal-escape-closed.png",
+                "sha256": "3c660b1ef5aca547307807bab3a4758e9d234c4fcf9be39f9c143b5dda9d684b"
+              },
+              "MCP": {
+                "name": "modal-escape-closed-mcp.png",
+                "sha256": "3c660b1ef5aca547307807bab3a4758e9d234c4fcf9be39f9c143b5dda9d684b"
+              }
+            }
+          },
+          "frame": "modal-escape-closed.json",
+          "focus": "sheet-demo-open"
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    }
+  ],
+  "limits": [
+    "headless Native input does not prove physical or trusted touch",
+    "captures prove matching Page.screenshot, CLI, and MCP bytes, not spoken screen-reader output",
+    "reduced motion is requested; timed motion needs a separate direct runtime probe",
+    "source and executable digests are checked here and must also be bound to a stock build receipt"
+  ]
+}

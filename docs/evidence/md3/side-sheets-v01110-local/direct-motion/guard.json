@@ -1,0 +1,28 @@
+{
+  "binary_sha256": "7cefae860417cf4d8404e6a19a72321f754bc8567fcb34fe5a98f97bd118721d",
+  "binary_sha256_after": "7cefae860417cf4d8404e6a19a72321f754bc8567fcb34fe5a98f97bd118721d",
+  "status": 0,
+  "samples": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "owned_samples": 8,
+  "errors": [],
+  "command": [
+    "/private/tmp/cargo-target/surface-side-sheets-v01110-actual/debug/surface-side-sheet-motion-actual-probe",
+    "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/side-sheets-v01110-actual-motion-02"
+  ],
+  "deadline_seconds": 120,
+  "visible_owned_windows": [],
+  "remaining_observed_processes": {},
+  "observer": "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/trace-tools/extended-fab/browser/tools/observer.py",
+  "observer_sha256": "e3ad0e83d9c4f0527707ebd084346e60cdf39e8112c797fc421d8fe98ff2a69c",
+  "cleanup_scope": "original process group only; detached survivors reported"
+}

@@ -1,0 +1,13 @@
+[package]
+name = "surface-side-sheet-motion-actual-probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+surface-app = { path = "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/side-sheets-v01110-actual/crates/surface-app" }
+surface-material-gallery = { path = "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/side-sheets-v01110-actual/examples/material-gallery" }
+surface-wgpu = { path = "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/side-sheets-v01110-actual/crates/surface-wgpu" }
+png = "0.17"
+pollster = "0.4"
+serde_json = "1"
+wgpu = "24.0.5"

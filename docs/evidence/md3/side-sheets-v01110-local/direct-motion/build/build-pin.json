@@ -1,0 +1,14 @@
+{
+  "mode": "motion",
+  "candidate": "6935867f090e6851cca5a169b5870a07a58a9310",
+  "tree": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+  "parent": "f484b1d656f553addabf4b57cee2f62b04060462",
+  "source_manifest_sha256": "18b96a8a3b4f1f7bb7f47ca82132c5ab5a8e1cec1b9e3479bec4729fcd985164",
+  "build_json_sha256": "afe9c2509944178aa8100233abbcc4f1b10fda32cddba4ff4c93bcefb4d2eacb",
+  "motion_fixture_sha256": "8620aa269efd5dd760edad6c45decbf9c9e1953d3280888bf67631beb4d8638b",
+  "motion_reference_cargo_sha256": "e09bf48bcd2069635b8cccb88aa86bee35fa4f8dc9a9b71ea078167389f0a5d8",
+  "motion_package": "surface-side-sheet-motion-actual-probe",
+  "motion_binary": "/private/tmp/cargo-target/surface-side-sheets-v01110-actual/debug/surface-side-sheet-motion-actual-probe",
+  "motion_binary_sha256": "7cefae860417cf4d8404e6a19a72321f754bc8567fcb34fe5a98f97bd118721d",
+  "motion_workspace_packages_pinned": 334
+}

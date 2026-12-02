@@ -1,0 +1,56 @@
+{
+  "scope": "side-sheets",
+  "status": "PASS",
+  "source": {
+    "candidate": "6935867f090e6851cca5a169b5870a07a58a9310",
+    "tree": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+    "parent": "f484b1d656f553addabf4b57cee2f62b04060462",
+    "manifest_sha256": "18b96a8a3b4f1f7bb7f47ca82132c5ab5a8e1cec1b9e3479bec4729fcd985164",
+    "source_files": 801,
+    "material_steps": 455,
+    "version": "0.1.110"
+  },
+  "rust": {
+    "passed": 1781,
+    "ignored": 24
+  },
+  "browser": {
+    "material_steps": 455,
+    "checks": 37954,
+    "touch_reader": "PASS"
+  },
+  "native": {
+    "profiles": [
+      "compact-dark-rtl-detached-modal-200",
+      "wide-light-coplanar-docked-end",
+      "wide-light-overlay-docked-end",
+      "wide-light-overlay-docked-start"
+    ],
+    "screenshot_sets": 6,
+    "transport_pngs": 18,
+    "transport_parity": true
+  },
+  "direct_metal": {
+    "frames": 20,
+    "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+    "reader": "PASS"
+  },
+  "gpu": {
+    "executed_passed": 21,
+    "adapters": [
+      "GPU Badge fade evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Basic motion evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Full-screen FAB evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU opacity evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU rounded scope evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU text alignment evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU transformed-group evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }"
+    ],
+    "window_samples": 188
+  },
+  "limits": [
+    "Chrome touch is emulated; physical touch hardware did not run.",
+    "Headless runs do not establish spoken screen-reader behavior."
+  ]
+}

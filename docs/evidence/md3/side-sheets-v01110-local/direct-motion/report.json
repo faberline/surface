@@ -1,0 +1,1078 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "backend": "Metal",
+  "frames": [
+    {
+      "close": null,
+      "content": null,
+      "focused": "sheet-demo-back",
+      "header": null,
+      "label": "closed-before",
+      "layer": null,
+      "main_status": "頁面更新 0 次",
+      "panel": null,
+      "png": "wide-standard-coplanar-closed-before.png",
+      "profile": "wide-standard-coplanar",
+      "reduced_motion": false,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "close": {
+        "bounds": [
+          1156.0,
+          12.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          960.0,
+          72.0,
+          256.0,
+          732.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-open",
+      "header": {
+        "bounds": [
+          960.0,
+          0.0,
+          256.0,
+          72.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "open-start",
+      "layer": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          960.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Group",
+        "text": null
+      },
+      "png": "wide-standard-coplanar-open-start.png",
+      "profile": "wide-standard-coplanar",
+      "reduced_motion": false,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "close": {
+        "bounds": [
+          931.2745971679688,
+          12.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          735.2745971679688,
+          72.0,
+          256.0,
+          732.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-open",
+      "header": {
+        "bounds": [
+          735.2745971679688,
+          0.0,
+          256.0,
+          72.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "open-mid",
+      "layer": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          735.2745971679688,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Group",
+        "text": null
+      },
+      "png": "wide-standard-coplanar-open-mid.png",
+      "profile": "wide-standard-coplanar",
+      "reduced_motion": false,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 137.5
+    },
+    {
+      "close": {
+        "bounds": [
+          900.0,
+          12.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          704.0,
+          72.0,
+          256.0,
+          732.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-open",
+      "header": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          72.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "open-end",
+      "layer": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Group",
+        "text": null
+      },
+      "png": "wide-standard-coplanar-open-end.png",
+      "profile": "wide-standard-coplanar",
+      "reduced_motion": false,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 300.0
+    },
+    {
+      "close": {
+        "bounds": [
+          900.0,
+          12.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          704.0,
+          72.0,
+          256.0,
+          732.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-open",
+      "header": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          72.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "close-start",
+      "layer": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Group",
+        "text": null
+      },
+      "png": "wide-standard-coplanar-close-start.png",
+      "profile": "wide-standard-coplanar",
+      "reduced_motion": false,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 300.0
+    },
+    {
+      "close": {
+        "bounds": [
+          1124.725341796875,
+          12.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          928.7254028320312,
+          72.0,
+          256.0,
+          732.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-open",
+      "header": {
+        "bounds": [
+          928.7254028320312,
+          0.0,
+          256.0,
+          72.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "close-mid",
+      "layer": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          928.7254028320312,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Group",
+        "text": null
+      },
+      "png": "wide-standard-coplanar-close-mid.png",
+      "profile": "wide-standard-coplanar",
+      "reduced_motion": false,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 437.5
+    },
+    {
+      "close": null,
+      "content": null,
+      "focused": "sheet-demo-open",
+      "header": null,
+      "label": "close-end",
+      "layer": null,
+      "main_status": "頁面更新 0 次",
+      "panel": null,
+      "png": "wide-standard-coplanar-close-end.png",
+      "profile": "wide-standard-coplanar",
+      "reduced_motion": false,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 650.0
+    },
+    {
+      "close": null,
+      "content": null,
+      "focused": "sheet-demo-back",
+      "header": null,
+      "label": "closed-before",
+      "layer": null,
+      "main_status": "頁面更新 0 次",
+      "panel": null,
+      "png": "wide-standard-coplanar-reduced-closed-before.png",
+      "profile": "wide-standard-coplanar-reduced",
+      "reduced_motion": true,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "close": {
+        "bounds": [
+          900.0,
+          12.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          704.0,
+          72.0,
+          256.0,
+          732.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-open",
+      "header": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          72.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "open-immediate",
+      "layer": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          704.0,
+          0.0,
+          256.0,
+          804.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Group",
+        "text": null
+      },
+      "png": "wide-standard-coplanar-reduced-open-immediate.png",
+      "profile": "wide-standard-coplanar-reduced",
+      "reduced_motion": true,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "close": null,
+      "content": null,
+      "focused": "sheet-demo-open",
+      "header": null,
+      "label": "close-immediate",
+      "layer": null,
+      "main_status": "頁面更新 0 次",
+      "panel": null,
+      "png": "wide-standard-coplanar-reduced-close-immediate.png",
+      "profile": "wide-standard-coplanar-reduced",
+      "reduced_motion": true,
+      "size": [
+        960,
+        804
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "close": null,
+      "content": null,
+      "focused": "sheet-demo-modal",
+      "header": null,
+      "label": "closed-before",
+      "layer": null,
+      "main_status": "頁面更新 0 次",
+      "panel": null,
+      "png": "compact-modal-detached-dark-rtl-200-closed-before.png",
+      "profile": "compact-modal-detached-dark-rtl-200",
+      "reduced_motion": false,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "close": {
+        "bounds": [
+          -244.0,
+          88.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          -256.0,
+          208.0,
+          256.0,
+          356.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-panel-close",
+      "header": {
+        "bounds": [
+          -256.0,
+          16.0,
+          256.0,
+          192.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "open-start",
+      "layer": {
+        "bounds": [
+          0.0,
+          0.0,
+          320.0,
+          580.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          -256.0,
+          16.0,
+          256.0,
+          548.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Dialog",
+        "text": null
+      },
+      "png": "compact-modal-detached-dark-rtl-200-open-start.png",
+      "profile": "compact-modal-detached-dark-rtl-200",
+      "reduced_motion": false,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "close": {
+        "bounds": [
+          -5.27459716796875,
+          88.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          -17.27459716796875,
+          208.0,
+          256.0,
+          356.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-panel-close",
+      "header": {
+        "bounds": [
+          -17.27459716796875,
+          16.0,
+          256.0,
+          192.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "open-mid",
+      "layer": {
+        "bounds": [
+          0.0,
+          0.0,
+          320.0,
+          580.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          -17.27459716796875,
+          16.0,
+          256.0,
+          548.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Dialog",
+        "text": null
+      },
+      "png": "compact-modal-detached-dark-rtl-200-open-mid.png",
+      "profile": "compact-modal-detached-dark-rtl-200",
+      "reduced_motion": false,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 137.5
+    },
+    {
+      "close": {
+        "bounds": [
+          28.0,
+          88.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          16.0,
+          208.0,
+          256.0,
+          356.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-panel-close",
+      "header": {
+        "bounds": [
+          16.0,
+          16.0,
+          256.0,
+          192.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "open-end",
+      "layer": {
+        "bounds": [
+          0.0,
+          0.0,
+          320.0,
+          580.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          16.0,
+          16.0,
+          256.0,
+          548.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Dialog",
+        "text": null
+      },
+      "png": "compact-modal-detached-dark-rtl-200-open-end.png",
+      "profile": "compact-modal-detached-dark-rtl-200",
+      "reduced_motion": false,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 300.0
+    },
+    {
+      "close": {
+        "bounds": [
+          28.0,
+          88.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          16.0,
+          208.0,
+          256.0,
+          356.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-open",
+      "header": {
+        "bounds": [
+          16.0,
+          16.0,
+          256.0,
+          192.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "close-start",
+      "layer": {
+        "bounds": [
+          0.0,
+          0.0,
+          320.0,
+          580.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          16.0,
+          16.0,
+          256.0,
+          548.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Dialog",
+        "text": null
+      },
+      "png": "compact-modal-detached-dark-rtl-200-close-start.png",
+      "profile": "compact-modal-detached-dark-rtl-200",
+      "reduced_motion": false,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 300.0
+    },
+    {
+      "close": {
+        "bounds": [
+          -210.72540283203125,
+          88.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          -222.72540283203125,
+          208.0,
+          256.0,
+          356.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-open",
+      "header": {
+        "bounds": [
+          -222.72540283203125,
+          16.0,
+          256.0,
+          192.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "close-mid",
+      "layer": {
+        "bounds": [
+          0.0,
+          0.0,
+          320.0,
+          580.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          -222.72540283203125,
+          16.0,
+          256.0,
+          548.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Dialog",
+        "text": null
+      },
+      "png": "compact-modal-detached-dark-rtl-200-close-mid.png",
+      "profile": "compact-modal-detached-dark-rtl-200",
+      "reduced_motion": false,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 437.5
+    },
+    {
+      "close": null,
+      "content": null,
+      "focused": "sheet-demo-open",
+      "header": null,
+      "label": "close-end",
+      "layer": null,
+      "main_status": "頁面更新 0 次",
+      "panel": null,
+      "png": "compact-modal-detached-dark-rtl-200-close-end.png",
+      "profile": "compact-modal-detached-dark-rtl-200",
+      "reduced_motion": false,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 650.0
+    },
+    {
+      "close": null,
+      "content": null,
+      "focused": "sheet-demo-modal",
+      "header": null,
+      "label": "closed-before",
+      "layer": null,
+      "main_status": "頁面更新 0 次",
+      "panel": null,
+      "png": "compact-modal-detached-dark-rtl-200-reduced-closed-before.png",
+      "profile": "compact-modal-detached-dark-rtl-200-reduced",
+      "reduced_motion": true,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "close": {
+        "bounds": [
+          28.0,
+          88.0,
+          48.0,
+          48.0
+        ],
+        "id": "sheet-demo-panel-close",
+        "name": "關閉側邊面板",
+        "role": "Button",
+        "text": null
+      },
+      "content": {
+        "bounds": [
+          16.0,
+          208.0,
+          256.0,
+          356.0
+        ],
+        "id": "sheet-demo-panel-content",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "focused": "sheet-demo-panel-close",
+      "header": {
+        "bounds": [
+          16.0,
+          16.0,
+          256.0,
+          192.0
+        ],
+        "id": "sheet-demo-panel-header",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "label": "open-immediate",
+      "layer": {
+        "bounds": [
+          0.0,
+          0.0,
+          320.0,
+          580.0
+        ],
+        "id": "sheet-demo-panel-layer",
+        "name": "",
+        "role": "Group",
+        "text": null
+      },
+      "main_status": "頁面更新 0 次",
+      "panel": {
+        "bounds": [
+          16.0,
+          16.0,
+          256.0,
+          548.0
+        ],
+        "id": "sheet-demo-panel",
+        "name": "工作區詳細資料",
+        "role": "Dialog",
+        "text": null
+      },
+      "png": "compact-modal-detached-dark-rtl-200-reduced-open-immediate.png",
+      "profile": "compact-modal-detached-dark-rtl-200-reduced",
+      "reduced_motion": true,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "close": null,
+      "content": null,
+      "focused": "sheet-demo-open",
+      "header": null,
+      "label": "close-immediate",
+      "layer": null,
+      "main_status": "頁面更新 0 次",
+      "panel": null,
+      "png": "compact-modal-detached-dark-rtl-200-reduced-close-immediate.png",
+      "profile": "compact-modal-detached-dark-rtl-200-reduced",
+      "reduced_motion": true,
+      "size": [
+        320,
+        580
+      ],
+      "time_ms": 0.0
+    }
+  ],
+  "path": "controlled Gallery Runtime clock with offscreen WebGPU Metal captures",
+  "profiles": [
+    {
+      "dark": false,
+      "name": "wide-standard-coplanar",
+      "reduced_motion": false,
+      "rtl": false,
+      "size": [
+        960,
+        804
+      ],
+      "text_scale": 1
+    },
+    {
+      "dark": false,
+      "name": "wide-standard-coplanar-reduced",
+      "reduced_motion": true,
+      "rtl": false,
+      "size": [
+        960,
+        804
+      ],
+      "text_scale": 1
+    },
+    {
+      "dark": true,
+      "name": "compact-modal-detached-dark-rtl-200",
+      "reduced_motion": false,
+      "rtl": true,
+      "size": [
+        320,
+        580
+      ],
+      "text_scale": 2
+    },
+    {
+      "dark": true,
+      "name": "compact-modal-detached-dark-rtl-200-reduced",
+      "reduced_motion": true,
+      "rtl": true,
+      "size": [
+        320,
+        580
+      ],
+      "text_scale": 2
+    }
+  ],
+  "settle_ms": 275.0,
+  "warnings": [
+    "This direct Runtime fixture does not exercise the native platform touch router.",
+    "Offscreen Metal captures do not prove physical touch or spoken screen-reader output."
+  ]
+}

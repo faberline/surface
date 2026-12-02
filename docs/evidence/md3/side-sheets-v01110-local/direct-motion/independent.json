@@ -1,0 +1,353 @@
+{
+  "status": "PASS",
+  "backend": "Metal",
+  "guard_binary_sha256": "7cefae860417cf4d8404e6a19a72321f754bc8567fcb34fe5a98f97bd118721d",
+  "clean_exit": true,
+  "zero_window_samples": 9,
+  "frames": 20,
+  "original_png_sha256": {
+    "wide-standard-coplanar-closed-before.png": "eb23afcfde2064549766daeebb32e084c25f44be1dc2928219b87a085ea520aa",
+    "wide-standard-coplanar-open-start.png": "9ef6d7bc910075521eabb0a87c5de69e879c0d2d7f96923d1f49d51fa9fc9479",
+    "wide-standard-coplanar-open-mid.png": "5257ed3f7429de55919ac87c36ec0c09a0f3bc92261630ca5e8452e38957f339",
+    "wide-standard-coplanar-open-end.png": "bd87bd5affcbf83537b7ba0eacc5fe600d0468bcfa4cba66c8ded88da82788b3",
+    "wide-standard-coplanar-close-start.png": "fe7f6a624a1f764ef5c734ed4fbfae1710b07534bdac49ab4e09c7338766afac",
+    "wide-standard-coplanar-close-mid.png": "de7ef6137b86c9732f8938d9f859b1466f176a44bc8b3a09a1901a90f854a052",
+    "wide-standard-coplanar-close-end.png": "6ed4c6d4eed3e432a9ef3b0c5b06c652d80890a8fd9d4a86451eb794cbca4053",
+    "wide-standard-coplanar-reduced-closed-before.png": "eb23afcfde2064549766daeebb32e084c25f44be1dc2928219b87a085ea520aa",
+    "wide-standard-coplanar-reduced-open-immediate.png": "bd87bd5affcbf83537b7ba0eacc5fe600d0468bcfa4cba66c8ded88da82788b3",
+    "wide-standard-coplanar-reduced-close-immediate.png": "6ed4c6d4eed3e432a9ef3b0c5b06c652d80890a8fd9d4a86451eb794cbca4053",
+    "compact-modal-detached-dark-rtl-200-closed-before.png": "2b7282ee5d1f026948650b9c381d330da48bcac7174e54d1c8cc21bc46efa458",
+    "compact-modal-detached-dark-rtl-200-open-start.png": "3bf6c024b559a4d8a28194f20c3fcb810b8cbadd8d88823469756204a72318cd",
+    "compact-modal-detached-dark-rtl-200-open-mid.png": "68f82c9e5233d2b5a5ba65476a91b8582e5ce9565047deb4d5485eb9af3b13c8",
+    "compact-modal-detached-dark-rtl-200-open-end.png": "4cd764103ac19750b08e948600dca181536079bdf327a90935830d3b871903ac",
+    "compact-modal-detached-dark-rtl-200-close-start.png": "d4b474dbdc30d8c07adac6ed09fe923b6d5c79105c870d769549ebc89cefe5db",
+    "compact-modal-detached-dark-rtl-200-close-mid.png": "fa77c3cb5d8c388df05424a525bb19e1c2183e9b3e29c257b86c5ab70f37667f",
+    "compact-modal-detached-dark-rtl-200-close-end.png": "e7ed556cf3410ac1470996cc8aca0e2b451363df73cd14f5408eb3dbd17103b5",
+    "compact-modal-detached-dark-rtl-200-reduced-closed-before.png": "2b7282ee5d1f026948650b9c381d330da48bcac7174e54d1c8cc21bc46efa458",
+    "compact-modal-detached-dark-rtl-200-reduced-open-immediate.png": "4cd764103ac19750b08e948600dca181536079bdf327a90935830d3b871903ac",
+    "compact-modal-detached-dark-rtl-200-reduced-close-immediate.png": "e7ed556cf3410ac1470996cc8aca0e2b451363df73cd14f5408eb3dbd17103b5"
+  },
+  "expected_pixel_paint_states": {
+    "wide-standard-coplanar": {
+      "points": [
+        [
+          735,
+          402
+        ],
+        [
+          704,
+          402
+        ]
+      ],
+      "rgb_by_frame": {
+        "closed-before": [
+          [
+            242,
+            236,
+            244
+          ],
+          [
+            242,
+            236,
+            244
+          ]
+        ],
+        "open-start": [
+          [
+            242,
+            236,
+            244
+          ],
+          [
+            242,
+            236,
+            244
+          ]
+        ],
+        "open-mid": [
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            242,
+            236,
+            244
+          ]
+        ],
+        "open-end": [
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            253,
+            247,
+            255
+          ]
+        ],
+        "close-start": [
+          [
+            253,
+            247,
+            255
+          ],
+          [
+            253,
+            247,
+            255
+          ]
+        ],
+        "close-mid": [
+          [
+            242,
+            236,
+            244
+          ],
+          [
+            242,
+            236,
+            244
+          ]
+        ],
+        "close-end": [
+          [
+            242,
+            236,
+            244
+          ],
+          [
+            242,
+            236,
+            244
+          ]
+        ]
+      }
+    },
+    "wide-standard-coplanar-reduced": {
+      "points": [
+        [
+          704,
+          402
+        ]
+      ],
+      "rgb_by_frame": {
+        "closed-before": [
+          [
+            242,
+            236,
+            244
+          ]
+        ],
+        "open-immediate": [
+          [
+            253,
+            247,
+            255
+          ]
+        ],
+        "close-immediate": [
+          [
+            242,
+            236,
+            244
+          ]
+        ]
+      }
+    },
+    "compact-modal-detached-dark-rtl-200": {
+      "points": [
+        [
+          32,
+          319
+        ],
+        [
+          241,
+          290
+        ],
+        [
+          275,
+          290
+        ]
+      ],
+      "rgb_by_frame": {
+        "closed-before": [
+          [
+            33,
+            31,
+            36
+          ],
+          [
+            33,
+            31,
+            36
+          ],
+          [
+            33,
+            31,
+            36
+          ]
+        ],
+        "open-start": [
+          [
+            33,
+            31,
+            36
+          ],
+          [
+            33,
+            31,
+            36
+          ],
+          [
+            33,
+            31,
+            36
+          ]
+        ],
+        "open-mid": [
+          [
+            29,
+            27,
+            32
+          ],
+          [
+            24,
+            22,
+            26
+          ],
+          [
+            24,
+            22,
+            26
+          ]
+        ],
+        "open-end": [
+          [
+            29,
+            27,
+            32
+          ],
+          [
+            29,
+            27,
+            32
+          ],
+          [
+            22,
+            21,
+            24
+          ]
+        ],
+        "close-start": [
+          [
+            29,
+            27,
+            32
+          ],
+          [
+            29,
+            27,
+            32
+          ],
+          [
+            22,
+            21,
+            24
+          ]
+        ],
+        "close-mid": [
+          [
+            29,
+            27,
+            32
+          ],
+          [
+            32,
+            30,
+            35
+          ],
+          [
+            32,
+            30,
+            35
+          ]
+        ],
+        "close-end": [
+          [
+            33,
+            31,
+            36
+          ],
+          [
+            33,
+            31,
+            36
+          ],
+          [
+            33,
+            31,
+            36
+          ]
+        ]
+      }
+    },
+    "compact-modal-detached-dark-rtl-200-reduced": {
+      "points": [
+        [
+          160,
+          290
+        ],
+        [
+          275,
+          290
+        ]
+      ],
+      "rgb_by_frame": {
+        "closed-before": [
+          [
+            33,
+            31,
+            36
+          ],
+          [
+            33,
+            31,
+            36
+          ]
+        ],
+        "open-immediate": [
+          [
+            29,
+            27,
+            32
+          ],
+          [
+            22,
+            21,
+            24
+          ]
+        ],
+        "close-immediate": [
+          [
+            33,
+            31,
+            36
+          ],
+          [
+            33,
+            31,
+            36
+          ]
+        ]
+      }
+    }
+  },
+  "focus_and_geometry": "matched saved Runtime fields; not an independent accessibility or clock measurement",
+  "limits": [
+    "offscreen Metal does not prove physical touch or spoken screen-reader output",
+    "this verifier checks saved evidence and does not launch or inspect the binary"
+  ]
+}
