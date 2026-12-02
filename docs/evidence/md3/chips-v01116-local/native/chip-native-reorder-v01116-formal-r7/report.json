@@ -1,0 +1,444 @@
+{
+  "status": "PASS",
+  "pins": {
+    "source": {
+      "commit": "9ce9ebd0c426468151ca18f0d8ec950d3bd59f6c",
+      "tree": "cfd7db5d67d5fc9d98da3381f80c00251ea3be9f",
+      "parent": "8dc91bc0f077640c94c81835c65feb7aa677be7f",
+      "source_manifest_sha256": "498bcb2bddc09b78c24852826dbf9df7ae568908988aceb2db1abc95cd258599",
+      "source_files": 808,
+      "gallery_sha256": "1dcbdfb816061ad339636d570e6a6486d266a670d450a973798701e8ffd801f2",
+      "cli_sha256": "cd4ece78a43cca3d8c05ace3933d1aeab510acbb6b6a9d9800baefd938dff332"
+    },
+    "build_json_sha256": "1410bbc81846e9c372bfb0b3f4300610e9891e3dbdf5cd7ad68aeb8446198328",
+    "native_manifest_sha256": "4892edb3149188cbb66d23960239086baf705357c7b9060b85e073323abb60e9",
+    "binaries": {
+      "surface-devtools": "cd4ece78a43cca3d8c05ace3933d1aeab510acbb6b6a9d9800baefd938dff332",
+      "surface-material-gallery": "1dcbdfb816061ad339636d570e6a6486d266a670d450a973798701e8ffd801f2"
+    }
+  },
+  "profiles": [
+    {
+      "name": "wide-light",
+      "size": [
+        960,
+        804
+      ],
+      "before": {
+        "capture": {
+          "name": "wide-light-before.png",
+          "sha256": "da48de3d7520c281b5c3871c08c1557497293f187feb8ffaa11a798978d52c09",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "wide-light-before-page.png",
+              "sha256": "da48de3d7520c281b5c3871c08c1557497293f187feb8ffaa11a798978d52c09"
+            },
+            "CLI": {
+              "name": "wide-light-before.png",
+              "sha256": "da48de3d7520c281b5c3871c08c1557497293f187feb8ffaa11a798978d52c09"
+            },
+            "MCP": {
+              "name": "wide-light-before-mcp.png",
+              "sha256": "da48de3d7520c281b5c3871c08c1557497293f187feb8ffaa11a798978d52c09"
+            }
+          }
+        },
+        "dom": "wide-light-before-dom.json",
+        "visual_order": {
+          "to": [
+            "chip-reorder-chen",
+            "chip-reorder-mei",
+            "chip-reorder-lin"
+          ],
+          "cc": [
+            "chip-reorder-tan"
+          ]
+        },
+        "focused": "chip-reorder-back",
+        "targets": {
+          "chip-reorder-chen": {
+            "x": 30.0,
+            "y": 262.0,
+            "width": 54.0,
+            "height": 48.0
+          },
+          "chip-reorder-mei": {
+            "x": 140.0,
+            "y": 262.0,
+            "width": 54.0,
+            "height": 48.0
+          },
+          "chip-reorder-lin": {
+            "x": 250.0,
+            "y": 262.0,
+            "width": 55.0,
+            "height": 48.0
+          },
+          "chip-reorder-tan": {
+            "x": 30.0,
+            "y": 384.0,
+            "width": 54.0,
+            "height": 48.0
+          },
+          "chip-reorder-chen-remove": {
+            "x": 84.0,
+            "y": 262.0,
+            "width": 48.0,
+            "height": 48.0
+          }
+        }
+      },
+      "after_same_field": {
+        "capture": {
+          "name": "wide-light-after-same-field-keyboard.png",
+          "sha256": "fc15623b25c71e8c8a0c3e09a309922d39fe7274c3db844599cce2ea4ea5c63f",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "wide-light-after-same-field-keyboard-page.png",
+              "sha256": "fc15623b25c71e8c8a0c3e09a309922d39fe7274c3db844599cce2ea4ea5c63f"
+            },
+            "CLI": {
+              "name": "wide-light-after-same-field-keyboard.png",
+              "sha256": "fc15623b25c71e8c8a0c3e09a309922d39fe7274c3db844599cce2ea4ea5c63f"
+            },
+            "MCP": {
+              "name": "wide-light-after-same-field-keyboard-mcp.png",
+              "sha256": "fc15623b25c71e8c8a0c3e09a309922d39fe7274c3db844599cce2ea4ea5c63f"
+            }
+          }
+        },
+        "dom": "wide-light-after-same-field-keyboard-dom.json",
+        "visual_order": {
+          "to": [
+            "chip-reorder-mei",
+            "chip-reorder-chen",
+            "chip-reorder-lin"
+          ],
+          "cc": [
+            "chip-reorder-tan"
+          ]
+        },
+        "focused": "chip-reorder-chen",
+        "targets": {
+          "chip-reorder-chen": {
+            "x": 140.0,
+            "y": 262.0,
+            "width": 54.0,
+            "height": 48.0
+          },
+          "chip-reorder-mei": {
+            "x": 30.0,
+            "y": 262.0,
+            "width": 54.0,
+            "height": 48.0
+          },
+          "chip-reorder-lin": {
+            "x": 250.0,
+            "y": 262.0,
+            "width": 55.0,
+            "height": 48.0
+          },
+          "chip-reorder-tan": {
+            "x": 30.0,
+            "y": 384.0,
+            "width": 54.0,
+            "height": 48.0
+          }
+        }
+      },
+      "after_cross_field": {
+        "capture": {
+          "name": "wide-light-after-cross-field-keyboard.png",
+          "sha256": "377e62fab1dbf3bef9c63413ad2502292635bb3ddfe4a894b31dbff9eb0cdfef",
+          "format": "png",
+          "width": 960,
+          "height": 804,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "wide-light-after-cross-field-keyboard-page.png",
+              "sha256": "377e62fab1dbf3bef9c63413ad2502292635bb3ddfe4a894b31dbff9eb0cdfef"
+            },
+            "CLI": {
+              "name": "wide-light-after-cross-field-keyboard.png",
+              "sha256": "377e62fab1dbf3bef9c63413ad2502292635bb3ddfe4a894b31dbff9eb0cdfef"
+            },
+            "MCP": {
+              "name": "wide-light-after-cross-field-keyboard-mcp.png",
+              "sha256": "377e62fab1dbf3bef9c63413ad2502292635bb3ddfe4a894b31dbff9eb0cdfef"
+            }
+          }
+        },
+        "dom": "wide-light-after-cross-field-keyboard-dom.json",
+        "visual_order": {
+          "to": [
+            "chip-reorder-mei",
+            "chip-reorder-lin"
+          ],
+          "cc": [
+            "chip-reorder-tan",
+            "chip-reorder-chen"
+          ]
+        },
+        "focused": "chip-reorder-chen",
+        "targets": {
+          "chip-reorder-chen": {
+            "x": 140.0,
+            "y": 384.0,
+            "width": 54.0,
+            "height": 48.0
+          },
+          "chip-reorder-mei": {
+            "x": 30.0,
+            "y": 262.0,
+            "width": 54.0,
+            "height": 48.0
+          },
+          "chip-reorder-lin": {
+            "x": 140.0,
+            "y": 262.0,
+            "width": 55.0,
+            "height": 48.0
+          },
+          "chip-reorder-tan": {
+            "x": 30.0,
+            "y": 384.0,
+            "width": 54.0,
+            "height": 48.0
+          }
+        }
+      },
+      "remove_targets": {
+        "body": {
+          "x": 30.0,
+          "y": 262.0,
+          "width": 54.0,
+          "height": 48.0
+        },
+        "remove": {
+          "x": 84.0,
+          "y": 262.0,
+          "width": 48.0,
+          "height": 48.0
+        },
+        "remove_name": "移除小陳"
+      },
+      "focus_restored": "chip-reorder-chen",
+      "window_observation": {
+        "samples": 103,
+        "maximum_onscreen_windows": 0,
+        "parent_stopped": true
+      }
+    },
+    {
+      "name": "compact-dark-rtl-200",
+      "size": [
+        320,
+        960
+      ],
+      "before": {
+        "capture": {
+          "name": "compact-dark-rtl-200-before.png",
+          "sha256": "a6aebf6504a63b03b3c8a705f8d399c253e3a16517990be32bc7509df6f53bd9",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "compact-dark-rtl-200-before-page.png",
+              "sha256": "a6aebf6504a63b03b3c8a705f8d399c253e3a16517990be32bc7509df6f53bd9"
+            },
+            "CLI": {
+              "name": "compact-dark-rtl-200-before.png",
+              "sha256": "a6aebf6504a63b03b3c8a705f8d399c253e3a16517990be32bc7509df6f53bd9"
+            },
+            "MCP": {
+              "name": "compact-dark-rtl-200-before-mcp.png",
+              "sha256": "a6aebf6504a63b03b3c8a705f8d399c253e3a16517990be32bc7509df6f53bd9"
+            }
+          }
+        },
+        "dom": "compact-dark-rtl-200-before-dom.json",
+        "visual_order": {
+          "to": [
+            "chip-reorder-chen",
+            "chip-reorder-mei",
+            "chip-reorder-lin"
+          ],
+          "cc": [
+            "chip-reorder-tan"
+          ]
+        },
+        "focused": "chip-reorder-large",
+        "targets": {
+          "chip-reorder-chen": {
+            "x": 221.0,
+            "y": 594.0,
+            "width": 69.0,
+            "height": 68.0
+          },
+          "chip-reorder-mei": {
+            "x": 96.0,
+            "y": 594.0,
+            "width": 69.0,
+            "height": 68.0
+          },
+          "chip-reorder-lin": {
+            "x": 193.0,
+            "y": 670.0,
+            "width": 97.0,
+            "height": 68.0
+          },
+          "chip-reorder-tan": {
+            "x": 221.0,
+            "y": 852.0,
+            "width": 69.0,
+            "height": 68.0
+          }
+        }
+      },
+      "after": {
+        "capture": {
+          "name": "compact-dark-rtl-200-after-keyboard.png",
+          "sha256": "46ad6b0b7c906c5681b5934c1cfb4aabe5b3d6d2985dbbe722bf9bfbbc8093bc",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "compact-dark-rtl-200-after-keyboard-page.png",
+              "sha256": "46ad6b0b7c906c5681b5934c1cfb4aabe5b3d6d2985dbbe722bf9bfbbc8093bc"
+            },
+            "CLI": {
+              "name": "compact-dark-rtl-200-after-keyboard.png",
+              "sha256": "46ad6b0b7c906c5681b5934c1cfb4aabe5b3d6d2985dbbe722bf9bfbbc8093bc"
+            },
+            "MCP": {
+              "name": "compact-dark-rtl-200-after-keyboard-mcp.png",
+              "sha256": "46ad6b0b7c906c5681b5934c1cfb4aabe5b3d6d2985dbbe722bf9bfbbc8093bc"
+            }
+          }
+        },
+        "dom": "compact-dark-rtl-200-after-keyboard-dom.json",
+        "visual_order": {
+          "to": [
+            "chip-reorder-mei",
+            "chip-reorder-lin"
+          ],
+          "cc": [
+            "chip-reorder-tan",
+            "chip-reorder-chen"
+          ]
+        },
+        "focused": "chip-reorder-chen",
+        "targets": {
+          "chip-reorder-chen": {
+            "x": 96.0,
+            "y": 852.0,
+            "width": 69.0,
+            "height": 68.0
+          },
+          "chip-reorder-mei": {
+            "x": 221.0,
+            "y": 594.0,
+            "width": 69.0,
+            "height": 68.0
+          },
+          "chip-reorder-lin": {
+            "x": 193.0,
+            "y": 670.0,
+            "width": 97.0,
+            "height": 68.0
+          },
+          "chip-reorder-tan": {
+            "x": 221.0,
+            "y": 852.0,
+            "width": 69.0,
+            "height": 68.0
+          }
+        },
+        "text_scale": 2,
+        "rtl": true
+      },
+      "remove_targets": {
+        "body": {
+          "x": 221.0,
+          "y": 594.0,
+          "width": 69.0,
+          "height": 68.0
+        },
+        "remove": {
+          "x": 173.0,
+          "y": 594.0,
+          "width": 48.0,
+          "height": 68.0
+        },
+        "remove_name": "移除小陳"
+      },
+      "focus_restored": "chip-reorder-chen",
+      "remove_after_reorder": {
+        "capture": {
+          "name": "compact-dark-rtl-200-separate-remove.png",
+          "sha256": "ed93b4bc67c7970af53438ea848dff4c53674a48d10b9a5ec069d5ab7dabdf5d",
+          "format": "png",
+          "width": 320,
+          "height": 960,
+          "scale": 1.0,
+          "transport_pngs": {
+            "Page.screenshot": {
+              "name": "compact-dark-rtl-200-separate-remove-page.png",
+              "sha256": "ed93b4bc67c7970af53438ea848dff4c53674a48d10b9a5ec069d5ab7dabdf5d"
+            },
+            "CLI": {
+              "name": "compact-dark-rtl-200-separate-remove.png",
+              "sha256": "ed93b4bc67c7970af53438ea848dff4c53674a48d10b9a5ec069d5ab7dabdf5d"
+            },
+            "MCP": {
+              "name": "compact-dark-rtl-200-separate-remove-mcp.png",
+              "sha256": "ed93b4bc67c7970af53438ea848dff4c53674a48d10b9a5ec069d5ab7dabdf5d"
+            }
+          }
+        },
+        "dom": "compact-dark-rtl-200-separate-remove-dom.json",
+        "visual_order": {
+          "to": [
+            "chip-reorder-mei",
+            "chip-reorder-lin"
+          ],
+          "cc": [
+            "chip-reorder-tan"
+          ]
+        },
+        "focused": "chip-reorder-tan",
+        "targets": {
+          "chip-reorder-mei-chip": {
+            "x": 173.0,
+            "y": 554.0,
+            "width": 117.0,
+            "height": 68.0
+          }
+        }
+      },
+      "window_observation": {
+        "samples": 49,
+        "maximum_onscreen_windows": 0,
+        "parent_stopped": true
+      }
+    }
+  ],
+  "limits": [
+    "Native DevTools in this candidate has no pointer dispatch. This run does not test drag, marker, Escape-drag, or outside-drop behavior.",
+    "Native headless semantic keyboard input does not prove physical keyboard or touch input.",
+    "This run does not test spoken screen-reader output."
+  ]
+}

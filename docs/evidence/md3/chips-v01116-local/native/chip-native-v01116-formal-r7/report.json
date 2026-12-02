@@ -1,0 +1,2465 @@
+{
+  "status": "PASS",
+  "pins": {
+    "source": {
+      "commit": "9ce9ebd0c426468151ca18f0d8ec950d3bd59f6c",
+      "tree": "cfd7db5d67d5fc9d98da3381f80c00251ea3be9f",
+      "parent": "8dc91bc0f077640c94c81835c65feb7aa677be7f",
+      "source_manifest_sha256": "498bcb2bddc09b78c24852826dbf9df7ae568908988aceb2db1abc95cd258599",
+      "source_files": 808,
+      "gallery_sha256": "1dcbdfb816061ad339636d570e6a6486d266a670d450a973798701e8ffd801f2",
+      "cli_sha256": "cd4ece78a43cca3d8c05ace3933d1aeab510acbb6b6a9d9800baefd938dff332"
+    },
+    "build_json_sha256": "1410bbc81846e9c372bfb0b3f4300610e9891e3dbdf5cd7ad68aeb8446198328",
+    "native_manifest_sha256": "4892edb3149188cbb66d23960239086baf705357c7b9060b85e073323abb60e9",
+    "native_binaries": {
+      "surface-devtools": "cd4ece78a43cca3d8c05ace3933d1aeab510acbb6b6a9d9800baefd938dff332",
+      "surface-material-gallery": "1dcbdfb816061ad339636d570e6a6486d266a670d450a973798701e8ffd801f2"
+    }
+  },
+  "profiles": [
+    {
+      "viewport": [
+        960,
+        804
+      ],
+      "dark_rtl_200": false,
+      "captures": {
+        "suggestion-disabled": {
+          "png": {
+            "name": "suggestion-disabled.png",
+            "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "suggestion-disabled-page.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "CLI": {
+                "name": "suggestion-disabled.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "MCP": {
+                "name": "suggestion-disabled-mcp.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-disabled-face": {
+              "rgba_from_dom_and_state": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  248,
+                  247,
+                  250,
+                  255
+                ]
+              },
+              "exact_pixels": 1481,
+              "bounds": {
+                "x": 422.0,
+                "y": 194.0,
+                "width": 61.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-disabled-label": {
+              "rgba_from_dom_and_state": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 56,
+              "bounds": {
+                "x": 438.0,
+                "y": 200.0,
+                "width": 29.0,
+                "height": 20.0
+              }
+            }
+          }
+        },
+        "assist-flat": {
+          "png": {
+            "name": "assist-flat.png",
+            "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "assist-flat-page.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "CLI": {
+                "name": "assist-flat.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "MCP": {
+                "name": "assist-flat-mcp.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-assist-face": {
+              "bounds": {
+                "x": 22.0,
+                "y": 194.0,
+                "width": 79.0,
+                "height": 32.0
+              },
+              "transparent_rgba": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "backdrop_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "backdrop_strip": {
+                "x0": 30,
+                "x1_exclusive": 93,
+                "y": 196,
+                "exact_pixels": 63
+              },
+              "outline_rgba": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "outline_point": [
+                61,
+                194
+              ],
+              "outline_pixel": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "chip-demo-assist-label": {
+              "rgba_from_dom_and_state": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 59,
+              "bounds": {
+                "x": 56.0,
+                "y": 200.0,
+                "width": 29.0,
+                "height": 20.0
+              }
+            }
+          }
+        },
+        "assist-elevated": {
+          "png": {
+            "name": "assist-elevated.png",
+            "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "assist-elevated-page.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "CLI": {
+                "name": "assist-elevated.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "MCP": {
+                "name": "assist-elevated-mcp.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-assist-elevated-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 2482,
+              "bounds": {
+                "x": 109.0,
+                "y": 194.0,
+                "width": 107.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-assist-elevated-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 113,
+              "bounds": {
+                "x": 143.0,
+                "y": 200.0,
+                "width": 57.0,
+                "height": 20.0
+              }
+            }
+          }
+        },
+        "suggestion-flat": {
+          "png": {
+            "name": "suggestion-flat.png",
+            "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "suggestion-flat-page.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "CLI": {
+                "name": "suggestion-flat.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "MCP": {
+                "name": "suggestion-flat-mcp.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-suggest-face": {
+              "bounds": {
+                "x": 224.0,
+                "y": 194.0,
+                "width": 61.0,
+                "height": 32.0
+              },
+              "transparent_rgba": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "backdrop_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "backdrop_strip": {
+                "x0": 232,
+                "x1_exclusive": 277,
+                "y": 196,
+                "exact_pixels": 45
+              },
+              "outline_rgba": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "outline_point": [
+                254,
+                194
+              ],
+              "outline_pixel": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "chip-demo-suggest-label": {
+              "rgba_from_dom_and_state": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 45,
+              "bounds": {
+                "x": 240.0,
+                "y": 200.0,
+                "width": 29.0,
+                "height": 20.0
+              }
+            }
+          }
+        },
+        "suggestion-elevated": {
+          "png": {
+            "name": "suggestion-elevated.png",
+            "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "suggestion-elevated-page.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "CLI": {
+                "name": "suggestion-elevated.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "MCP": {
+                "name": "suggestion-elevated-mcp.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-suggest-elevated-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 3177,
+              "bounds": {
+                "x": 293.0,
+                "y": 194.0,
+                "width": 121.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-suggest-elevated-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 120,
+              "bounds": {
+                "x": 327.0,
+                "y": 200.0,
+                "width": 71.0,
+                "height": 20.0
+              }
+            }
+          }
+        },
+        "filter-flat-selected": {
+          "png": {
+            "name": "filter-flat-selected.png",
+            "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "filter-flat-selected-page.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "CLI": {
+                "name": "filter-flat-selected.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "MCP": {
+                "name": "filter-flat-selected-mcp.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-news-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 2107,
+              "bounds": {
+                "x": 22.0,
+                "y": 306.0,
+                "width": 79.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-news-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 36,
+              "bounds": {
+                "x": 56.0,
+                "y": 312.0,
+                "width": 29.0,
+                "height": 20.0
+              }
+            }
+          }
+        },
+        "filter-elevated-unselected": {
+          "png": {
+            "name": "filter-elevated-unselected.png",
+            "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "filter-elevated-unselected-page.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "CLI": {
+                "name": "filter-elevated-unselected.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "MCP": {
+                "name": "filter-elevated-unselected-mcp.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-images-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 1628,
+              "bounds": {
+                "x": 109.0,
+                "y": 306.0,
+                "width": 61.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-images-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 40,
+              "bounds": {
+                "x": 125.0,
+                "y": 312.0,
+                "width": 29.0,
+                "height": 20.0
+              }
+            }
+          }
+        },
+        "input-selected": {
+          "png": {
+            "name": "input-selected.png",
+            "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "input-selected-page.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "CLI": {
+                "name": "input-selected.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              },
+              "MCP": {
+                "name": "input-selected-mcp.png",
+                "sha256": "3b9cb77d11dc2995d8b40e67d0998fa19475244fdec1b9257888def0b49f4dd9"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-chen-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 2324,
+              "bounds": {
+                "x": 22.0,
+                "y": 418.0,
+                "width": 99.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-chen-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 15,
+              "bounds": {
+                "x": 58.0,
+                "y": 424.0,
+                "width": 29.0,
+                "height": 20.0
+              }
+            }
+          }
+        },
+        "filter-elevated-selected": {
+          "png": {
+            "name": "filter-elevated-selected.png",
+            "sha256": "8b10f98e9b0f0e54e2b8f751797df935f6a012dca6132fc7e1ad57f0bb10689e",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "filter-elevated-selected-page.png",
+                "sha256": "8b10f98e9b0f0e54e2b8f751797df935f6a012dca6132fc7e1ad57f0bb10689e"
+              },
+              "CLI": {
+                "name": "filter-elevated-selected.png",
+                "sha256": "8b10f98e9b0f0e54e2b8f751797df935f6a012dca6132fc7e1ad57f0bb10689e"
+              },
+              "MCP": {
+                "name": "filter-elevated-selected-mcp.png",
+                "sha256": "8b10f98e9b0f0e54e2b8f751797df935f6a012dca6132fc7e1ad57f0bb10689e"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-images-face": {
+              "rgba_from_dom_and_state": [
+                109,
+                55,
+                62,
+                255
+              ],
+              "state_layer": {
+                "state": "focused-state-layer",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "underlay_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "layer_rgba": [
+                  255,
+                  232,
+                  216,
+                  255
+                ],
+                "alpha_255": 26
+              },
+              "exact_pixels": 2158,
+              "bounds": {
+                "x": 109.0,
+                "y": 306.0,
+                "width": 79.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-images-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 40,
+              "bounds": {
+                "x": 143.0,
+                "y": 312.0,
+                "width": 29.0,
+                "height": 20.0
+              }
+            }
+          }
+        },
+        "filter-elevated-focus": {
+          "png": {
+            "name": "filter-elevated-focus.png",
+            "sha256": "8b10f98e9b0f0e54e2b8f751797df935f6a012dca6132fc7e1ad57f0bb10689e",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "filter-elevated-focus-page.png",
+                "sha256": "8b10f98e9b0f0e54e2b8f751797df935f6a012dca6132fc7e1ad57f0bb10689e"
+              },
+              "CLI": {
+                "name": "filter-elevated-focus.png",
+                "sha256": "8b10f98e9b0f0e54e2b8f751797df935f6a012dca6132fc7e1ad57f0bb10689e"
+              },
+              "MCP": {
+                "name": "filter-elevated-focus-mcp.png",
+                "sha256": "8b10f98e9b0f0e54e2b8f751797df935f6a012dca6132fc7e1ad57f0bb10689e"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-images-face": {
+              "rgba_from_dom_and_state": [
+                109,
+                55,
+                62,
+                255
+              ],
+              "state_layer": {
+                "state": "focused-state-layer",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "underlay_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "layer_rgba": [
+                  255,
+                  232,
+                  216,
+                  255
+                ],
+                "alpha_255": 26
+              },
+              "exact_pixels": 2158,
+              "bounds": {
+                "x": 109.0,
+                "y": 306.0,
+                "width": 79.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-images-focus": {
+              "rgba_from_dom_and_state": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "state_layer": {
+                "state": "focus-outline",
+                "focus_outline_width": 3.0
+              },
+              "exact_pixels": 604,
+              "bounds": {
+                "x": 104.0,
+                "y": 301.0,
+                "width": 89.0,
+                "height": 42.0
+              }
+            }
+          }
+        },
+        "input-body-focus": {
+          "png": {
+            "name": "input-body-focus.png",
+            "sha256": "cd250ac7f32d64e7f74dc1b85c62e1b9448435b875d2a66ec19d405dcc681adf",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "input-body-focus-page.png",
+                "sha256": "cd250ac7f32d64e7f74dc1b85c62e1b9448435b875d2a66ec19d405dcc681adf"
+              },
+              "CLI": {
+                "name": "input-body-focus.png",
+                "sha256": "cd250ac7f32d64e7f74dc1b85c62e1b9448435b875d2a66ec19d405dcc681adf"
+              },
+              "MCP": {
+                "name": "input-body-focus-mcp.png",
+                "sha256": "cd250ac7f32d64e7f74dc1b85c62e1b9448435b875d2a66ec19d405dcc681adf"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-chen-face": {
+              "rgba_from_dom_and_state": [
+                109,
+                55,
+                62,
+                255
+              ],
+              "state_layer": {
+                "state": "focused-state-layer",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "underlay_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "layer_rgba": [
+                  255,
+                  232,
+                  216,
+                  255
+                ],
+                "alpha_255": 26
+              },
+              "exact_pixels": 2324,
+              "bounds": {
+                "x": 22.0,
+                "y": 418.0,
+                "width": 99.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-chen-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 15,
+              "bounds": {
+                "x": 58.0,
+                "y": 424.0,
+                "width": 29.0,
+                "height": 20.0
+              }
+            },
+            "chip-demo-chen-remove-icon": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": {
+                "state": "vector-fill"
+              },
+              "exact_pixels": 16,
+              "bounds": {
+                "x": 95.0,
+                "y": 425.0,
+                "width": 18.0,
+                "height": 18.0
+              }
+            }
+          }
+        },
+        "input-remove-focus": {
+          "png": {
+            "name": "input-remove-focus.png",
+            "sha256": "fed88ec54f1ab8c3e9cfe2d55b24e495436690bf570fde1f563de440401adf2a",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "input-remove-focus-page.png",
+                "sha256": "fed88ec54f1ab8c3e9cfe2d55b24e495436690bf570fde1f563de440401adf2a"
+              },
+              "CLI": {
+                "name": "input-remove-focus.png",
+                "sha256": "fed88ec54f1ab8c3e9cfe2d55b24e495436690bf570fde1f563de440401adf2a"
+              },
+              "MCP": {
+                "name": "input-remove-focus-mcp.png",
+                "sha256": "fed88ec54f1ab8c3e9cfe2d55b24e495436690bf570fde1f563de440401adf2a"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-chen-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 1720,
+              "bounds": {
+                "x": 22.0,
+                "y": 418.0,
+                "width": 99.0,
+                "height": 32.0
+              }
+            },
+            "chip-demo-chen-remove-focus": {
+              "rgba_from_dom_and_state": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "state_layer": {
+                "state": "focus-outline",
+                "focus_outline_width": 3.0
+              },
+              "exact_pixels": 148,
+              "bounds": {
+                "x": 90.0,
+                "y": 420.0,
+                "width": 28.0,
+                "height": 28.0
+              }
+            }
+          }
+        }
+      },
+      "focus_trace": [
+        "chip-demo-chen",
+        "chip-reorder-show",
+        "chip-demo-back"
+      ],
+      "disabled_action": "rejected",
+      "back_focus": "chip-demo-show",
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "parent_exited": true
+    },
+    {
+      "viewport": [
+        320,
+        960
+      ],
+      "dark_rtl_200": true,
+      "captures": {
+        "suggestion-disabled": {
+          "png": {
+            "name": "suggestion-disabled.png",
+            "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "suggestion-disabled-page.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "CLI": {
+                "name": "suggestion-disabled.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "MCP": {
+                "name": "suggestion-disabled-mcp.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-disabled-face": {
+              "rgba_from_dom_and_state": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  248,
+                  247,
+                  250,
+                  255
+                ]
+              },
+              "exact_pixels": 3519,
+              "bounds": {
+                "x": 209.0,
+                "y": 638.0,
+                "width": 89.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-disabled-label": {
+              "rgba_from_dom_and_state": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 407,
+              "bounds": {
+                "x": 225.0,
+                "y": 644.0,
+                "width": 57.0,
+                "height": 40.0
+              }
+            }
+          }
+        },
+        "assist-flat": {
+          "png": {
+            "name": "assist-flat.png",
+            "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "assist-flat-page.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "CLI": {
+                "name": "assist-flat.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "MCP": {
+                "name": "assist-flat-mcp.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-assist-face": {
+              "bounds": {
+                "x": 191.0,
+                "y": 410.0,
+                "width": 107.0,
+                "height": 52.0
+              },
+              "transparent_rgba": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "backdrop_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "backdrop_strip": {
+                "x0": 204,
+                "x1_exclusive": 285,
+                "y": 412,
+                "exact_pixels": 81
+              },
+              "outline_rgba": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "outline_point": [
+                244,
+                410
+              ],
+              "outline_pixel": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "chip-demo-assist-label": {
+              "rgba_from_dom_and_state": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 400,
+              "bounds": {
+                "x": 207.0,
+                "y": 416.0,
+                "width": 57.0,
+                "height": 40.0
+              }
+            }
+          }
+        },
+        "assist-elevated": {
+          "png": {
+            "name": "assist-elevated.png",
+            "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "assist-elevated-page.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "CLI": {
+                "name": "assist-elevated.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "MCP": {
+                "name": "assist-elevated-mcp.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-assist-elevated-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 6420,
+              "bounds": {
+                "x": 135.0,
+                "y": 486.0,
+                "width": 163.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-assist-elevated-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 835,
+              "bounds": {
+                "x": 151.0,
+                "y": 492.0,
+                "width": 113.0,
+                "height": 40.0
+              }
+            }
+          }
+        },
+        "suggestion-flat": {
+          "png": {
+            "name": "suggestion-flat.png",
+            "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "suggestion-flat-page.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "CLI": {
+                "name": "suggestion-flat.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "MCP": {
+                "name": "suggestion-flat-mcp.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-suggest-face": {
+              "bounds": {
+                "x": 38.0,
+                "y": 486.0,
+                "width": 89.0,
+                "height": 52.0
+              },
+              "transparent_rgba": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "backdrop_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "backdrop_strip": {
+                "x0": 51,
+                "x1_exclusive": 114,
+                "y": 488,
+                "exact_pixels": 63
+              },
+              "outline_rgba": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "outline_point": [
+                82,
+                486
+              ],
+              "outline_pixel": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "chip-demo-suggest-label": {
+              "rgba_from_dom_and_state": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 278,
+              "bounds": {
+                "x": 54.0,
+                "y": 492.0,
+                "width": 57.0,
+                "height": 40.0
+              }
+            }
+          }
+        },
+        "suggestion-elevated": {
+          "png": {
+            "name": "suggestion-elevated.png",
+            "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "suggestion-elevated-page.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "CLI": {
+                "name": "suggestion-elevated.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "MCP": {
+                "name": "suggestion-elevated-mcp.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-suggest-elevated-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 8140,
+              "bounds": {
+                "x": 107.0,
+                "y": 562.0,
+                "width": 191.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-suggest-elevated-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 774,
+              "bounds": {
+                "x": 123.0,
+                "y": 568.0,
+                "width": 141.0,
+                "height": 40.0
+              }
+            }
+          }
+        },
+        "filter-flat-selected": {
+          "png": {
+            "name": "filter-flat-selected.png",
+            "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "filter-flat-selected-page.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "CLI": {
+                "name": "filter-flat-selected.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "MCP": {
+                "name": "filter-flat-selected-mcp.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-news-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 4565,
+              "bounds": {
+                "x": 191.0,
+                "y": 810.0,
+                "width": 107.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-news-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 360,
+              "bounds": {
+                "x": 207.0,
+                "y": 816.0,
+                "width": 57.0,
+                "height": 40.0
+              }
+            }
+          }
+        },
+        "filter-elevated-unselected": {
+          "png": {
+            "name": "filter-elevated-unselected.png",
+            "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "filter-elevated-unselected-page.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "CLI": {
+                "name": "filter-elevated-unselected.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              },
+              "MCP": {
+                "name": "filter-elevated-unselected-mcp.png",
+                "sha256": "4ffa7130db0500c1b1c5786a7d3431254c67e2d89a5311e866fcafcee6af9d3e"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-images-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 3792,
+              "bounds": {
+                "x": 94.0,
+                "y": 810.0,
+                "width": 89.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-images-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 361,
+              "bounds": {
+                "x": 110.0,
+                "y": 816.0,
+                "width": 57.0,
+                "height": 40.0
+              }
+            }
+          }
+        },
+        "input-selected": {
+          "png": {
+            "name": "input-selected.png",
+            "sha256": "17215ffb5f789bd911dbb3546e85d9cf81211ab322d4ddb519bd406de1be2468",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "input-selected-page.png",
+                "sha256": "17215ffb5f789bd911dbb3546e85d9cf81211ab322d4ddb519bd406de1be2468"
+              },
+              "CLI": {
+                "name": "input-selected.png",
+                "sha256": "17215ffb5f789bd911dbb3546e85d9cf81211ab322d4ddb519bd406de1be2468"
+              },
+              "MCP": {
+                "name": "input-selected-mcp.png",
+                "sha256": "17215ffb5f789bd911dbb3546e85d9cf81211ab322d4ddb519bd406de1be2468"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-chen-face": {
+              "rgba_from_dom_and_state": [
+                109,
+                55,
+                62,
+                255
+              ],
+              "state_layer": {
+                "state": "focused-state-layer",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "underlay_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "layer_rgba": [
+                  255,
+                  232,
+                  216,
+                  255
+                ],
+                "alpha_255": 26
+              },
+              "exact_pixels": 5278,
+              "bounds": {
+                "x": 171.0,
+                "y": 878.0,
+                "width": 127.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-chen-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 286,
+              "bounds": {
+                "x": 205.0,
+                "y": 884.0,
+                "width": 57.0,
+                "height": 40.0
+              }
+            }
+          }
+        },
+        "filter-elevated-selected": {
+          "png": {
+            "name": "filter-elevated-selected.png",
+            "sha256": "a793933cfd00a52d649b6d771f461c2717f8254b977374ea5590aa82c96a6ee3",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "filter-elevated-selected-page.png",
+                "sha256": "a793933cfd00a52d649b6d771f461c2717f8254b977374ea5590aa82c96a6ee3"
+              },
+              "CLI": {
+                "name": "filter-elevated-selected.png",
+                "sha256": "a793933cfd00a52d649b6d771f461c2717f8254b977374ea5590aa82c96a6ee3"
+              },
+              "MCP": {
+                "name": "filter-elevated-selected-mcp.png",
+                "sha256": "a793933cfd00a52d649b6d771f461c2717f8254b977374ea5590aa82c96a6ee3"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-images-face": {
+              "rgba_from_dom_and_state": [
+                109,
+                55,
+                62,
+                255
+              ],
+              "state_layer": {
+                "state": "focused-state-layer",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "underlay_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "layer_rgba": [
+                  255,
+                  232,
+                  216,
+                  255
+                ],
+                "alpha_255": 26
+              },
+              "exact_pixels": 4682,
+              "bounds": {
+                "x": 76.0,
+                "y": 630.0,
+                "width": 107.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-images-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 361,
+              "bounds": {
+                "x": 92.0,
+                "y": 636.0,
+                "width": 57.0,
+                "height": 40.0
+              }
+            }
+          }
+        },
+        "filter-elevated-focus": {
+          "png": {
+            "name": "filter-elevated-focus.png",
+            "sha256": "a793933cfd00a52d649b6d771f461c2717f8254b977374ea5590aa82c96a6ee3",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "filter-elevated-focus-page.png",
+                "sha256": "a793933cfd00a52d649b6d771f461c2717f8254b977374ea5590aa82c96a6ee3"
+              },
+              "CLI": {
+                "name": "filter-elevated-focus.png",
+                "sha256": "a793933cfd00a52d649b6d771f461c2717f8254b977374ea5590aa82c96a6ee3"
+              },
+              "MCP": {
+                "name": "filter-elevated-focus-mcp.png",
+                "sha256": "a793933cfd00a52d649b6d771f461c2717f8254b977374ea5590aa82c96a6ee3"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-images-face": {
+              "rgba_from_dom_and_state": [
+                109,
+                55,
+                62,
+                255
+              ],
+              "state_layer": {
+                "state": "focused-state-layer",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "underlay_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "layer_rgba": [
+                  255,
+                  232,
+                  216,
+                  255
+                ],
+                "alpha_255": 26
+              },
+              "exact_pixels": 4682,
+              "bounds": {
+                "x": 76.0,
+                "y": 630.0,
+                "width": 107.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-images-focus": {
+              "rgba_from_dom_and_state": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "state_layer": {
+                "state": "focus-outline",
+                "focus_outline_width": 3.0
+              },
+              "exact_pixels": 892,
+              "bounds": {
+                "x": 71.0,
+                "y": 625.0,
+                "width": 117.0,
+                "height": 62.0
+              }
+            }
+          }
+        },
+        "input-body-focus": {
+          "png": {
+            "name": "input-body-focus.png",
+            "sha256": "3d5fb0bd1aa86bab7059ab8ec7d8be4a3ecbd79c6e34d51bf137a7c0c8d2a68c",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "input-body-focus-page.png",
+                "sha256": "3d5fb0bd1aa86bab7059ab8ec7d8be4a3ecbd79c6e34d51bf137a7c0c8d2a68c"
+              },
+              "CLI": {
+                "name": "input-body-focus.png",
+                "sha256": "3d5fb0bd1aa86bab7059ab8ec7d8be4a3ecbd79c6e34d51bf137a7c0c8d2a68c"
+              },
+              "MCP": {
+                "name": "input-body-focus-mcp.png",
+                "sha256": "3d5fb0bd1aa86bab7059ab8ec7d8be4a3ecbd79c6e34d51bf137a7c0c8d2a68c"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-chen-face": {
+              "rgba_from_dom_and_state": [
+                109,
+                55,
+                62,
+                255
+              ],
+              "state_layer": {
+                "state": "focused-state-layer",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "underlay_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ],
+                "layer_rgba": [
+                  255,
+                  232,
+                  216,
+                  255
+                ],
+                "alpha_255": 26
+              },
+              "exact_pixels": 5278,
+              "bounds": {
+                "x": 171.0,
+                "y": 878.0,
+                "width": 127.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-chen-label": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": null,
+              "exact_pixels": 286,
+              "bounds": {
+                "x": 205.0,
+                "y": 884.0,
+                "width": 57.0,
+                "height": 40.0
+              }
+            },
+            "chip-demo-chen-remove-icon": {
+              "rgba_from_dom_and_state": [
+                255,
+                232,
+                216,
+                255
+              ],
+              "state_layer": {
+                "state": "vector-fill"
+              },
+              "exact_pixels": 16,
+              "bounds": {
+                "x": 179.0,
+                "y": 895.0,
+                "width": 18.0,
+                "height": 18.0
+              }
+            }
+          }
+        },
+        "input-remove-focus": {
+          "png": {
+            "name": "input-remove-focus.png",
+            "sha256": "d65812910194d662ccbec8f19087fd1cdf4b6d61fd75327a35becc00ad03e695",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "input-remove-focus-page.png",
+                "sha256": "d65812910194d662ccbec8f19087fd1cdf4b6d61fd75327a35becc00ad03e695"
+              },
+              "CLI": {
+                "name": "input-remove-focus.png",
+                "sha256": "d65812910194d662ccbec8f19087fd1cdf4b6d61fd75327a35becc00ad03e695"
+              },
+              "MCP": {
+                "name": "input-remove-focus-mcp.png",
+                "sha256": "d65812910194d662ccbec8f19087fd1cdf4b6d61fd75327a35becc00ad03e695"
+              }
+            }
+          },
+          "samples": {
+            "chip-demo-chen-face": {
+              "rgba_from_dom_and_state": [
+                92,
+                35,
+                45,
+                255
+              ],
+              "state_layer": {
+                "state": "base",
+                "base_rgba": [
+                  92,
+                  35,
+                  45,
+                  255
+                ]
+              },
+              "exact_pixels": 4674,
+              "bounds": {
+                "x": 171.0,
+                "y": 878.0,
+                "width": 127.0,
+                "height": 52.0
+              }
+            },
+            "chip-demo-chen-remove-focus": {
+              "rgba_from_dom_and_state": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "state_layer": {
+                "state": "focus-outline",
+                "focus_outline_width": 3.0
+              },
+              "exact_pixels": 148,
+              "bounds": {
+                "x": 174.0,
+                "y": 890.0,
+                "width": 28.0,
+                "height": 28.0
+              }
+            }
+          }
+        }
+      },
+      "focus_trace": [
+        "chip-demo-single",
+        "chip-demo-assist",
+        "chip-demo-news",
+        "chip-demo-chen",
+        "chip-demo-chen",
+        "chip-reorder-show",
+        "chip-demo-back"
+      ],
+      "disabled_action": "rejected",
+      "back_focus": "chip-demo-show",
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "parent_exited": true
+    }
+  ],
+  "appearance_count": 7,
+  "forced_palette": "field-pair",
+  "limits": [
+    "Injected colors do not prove live operating-system color delivery.",
+    "Native logical keys do not prove physical keyboard or touch input.",
+    "The window observer samples windows and parent exit; it does not prove every descendant exited.",
+    "This run does not measure spoken screen-reader output."
+  ]
+}

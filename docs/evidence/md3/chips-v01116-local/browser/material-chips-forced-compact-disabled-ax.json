@@ -1,0 +1,2442 @@
+[
+  {
+    "nodeId": "685",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "RootWebArea"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 144
+    },
+    "name": {
+      "type": "computedString",
+      "value": "Surface · Material gallery",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label",
+          "superseded": true
+        },
+        {
+          "type": "relatedElement",
+          "value": {
+            "type": "computedString",
+            "value": "Surface · Material gallery"
+          },
+          "nativeSource": "title"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      },
+      {
+        "name": "focused",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      },
+      {
+        "name": "url",
+        "value": {
+          "type": "string",
+          "value": "http://127.0.0.1:57487/"
+        }
+      }
+    ],
+    "childIds": [
+      "692"
+    ],
+    "backendDOMNodeId": 685,
+    "frameId": "537FE582C14BEDCAD1FCB66E3B05DB32"
+  },
+  {
+    "nodeId": "692",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "685",
+    "childIds": [
+      "693"
+    ],
+    "backendDOMNodeId": 692
+  },
+  {
+    "nodeId": "693",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "692",
+    "childIds": [
+      "694",
+      "687",
+      "699",
+      "691"
+    ],
+    "backendDOMNodeId": 693
+  },
+  {
+    "nodeId": "694",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "banner"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 94
+    },
+    "name": {
+      "type": "computedString",
+      "value": "",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "attribute",
+          "attribute": "title"
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "693",
+    "childIds": [
+      "689",
+      "686"
+    ],
+    "backendDOMNodeId": 694
+  },
+  {
+    "nodeId": "687",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "Canvas"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 10
+    },
+    "name": {
+      "type": "computedString",
+      "value": "Material gallery",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "Material gallery"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "Material gallery"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      }
+    ],
+    "parentId": "693",
+    "childIds": [],
+    "backendDOMNodeId": 687
+  },
+  {
+    "nodeId": "699",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "notRendered",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "693",
+    "childIds": [],
+    "backendDOMNodeId": 699
+  },
+  {
+    "nodeId": "691",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "generic"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 88
+    },
+    "name": {
+      "type": "computedString",
+      "value": "",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "693",
+    "childIds": [
+      "700",
+      "743",
+      "744"
+    ],
+    "backendDOMNodeId": 691
+  },
+  {
+    "nodeId": "689",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "694",
+    "childIds": [
+      "695"
+    ],
+    "backendDOMNodeId": 689
+  },
+  {
+    "nodeId": "695",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "StaticText"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 158
+    },
+    "name": {
+      "type": "computedString",
+      "value": "Surface · Material gallery",
+      "sources": [
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "Surface · Material gallery"
+          }
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "689",
+    "childIds": [
+      "-1000000178",
+      "-1000000179"
+    ],
+    "backendDOMNodeId": 695
+  },
+  {
+    "nodeId": "686",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "generic"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 88
+    },
+    "name": {
+      "type": "computedString",
+      "value": "",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "694",
+    "childIds": [
+      "696"
+    ],
+    "backendDOMNodeId": 686
+  },
+  {
+    "nodeId": "700",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "group"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 93
+    },
+    "name": {
+      "type": "computedString",
+      "value": "Material gallery",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "Material gallery"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "Material gallery"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "691",
+    "childIds": [
+      "701",
+      "703",
+      "720"
+    ],
+    "backendDOMNodeId": 700
+  },
+  {
+    "nodeId": "743",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "generic"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 88
+    },
+    "name": {
+      "type": "computedString",
+      "value": "",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "live",
+        "value": {
+          "type": "token",
+          "value": "polite"
+        }
+      },
+      {
+        "name": "atomic",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      },
+      {
+        "name": "relevant",
+        "value": {
+          "type": "tokenList",
+          "value": "additions text"
+        }
+      }
+    ],
+    "parentId": "691",
+    "childIds": [],
+    "backendDOMNodeId": 743
+  },
+  {
+    "nodeId": "744",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "generic"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 88
+    },
+    "name": {
+      "type": "computedString",
+      "value": "",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "live",
+        "value": {
+          "type": "token",
+          "value": "assertive"
+        }
+      },
+      {
+        "name": "atomic",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      },
+      {
+        "name": "relevant",
+        "value": {
+          "type": "tokenList",
+          "value": "additions text"
+        }
+      }
+    ],
+    "parentId": "691",
+    "childIds": [],
+    "backendDOMNodeId": 744
+  },
+  {
+    "nodeId": "-1000000178",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "Surface · Material "
+    },
+    "properties": [],
+    "parentId": "695",
+    "childIds": []
+  },
+  {
+    "nodeId": "-1000000179",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "gallery"
+    },
+    "properties": [],
+    "parentId": "695",
+    "childIds": []
+  },
+  {
+    "nodeId": "696",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "StaticText"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 158
+    },
+    "name": {
+      "type": "computedString",
+      "value": "Ready · Rust / WASM / WebGPU",
+      "sources": [
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "Ready · Rust / WASM / WebGPU"
+          }
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "686",
+    "childIds": [
+      "-1000000180",
+      "-1000000181"
+    ],
+    "backendDOMNodeId": 696
+  },
+  {
+    "nodeId": "701",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "heading"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 96
+    },
+    "name": {
+      "type": "computedString",
+      "value": "標籤",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "標籤"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "level",
+        "value": {
+          "type": "integer",
+          "value": 2
+        }
+      }
+    ],
+    "parentId": "700",
+    "childIds": [
+      "702"
+    ],
+    "backendDOMNodeId": 701
+  },
+  {
+    "nodeId": "703",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "700",
+    "childIds": [
+      "704",
+      "708",
+      "711",
+      "714",
+      "717"
+    ],
+    "backendDOMNodeId": 703
+  },
+  {
+    "nodeId": "704",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 9
+    },
+    "name": {
+      "type": "computedString",
+      "value": "返回",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "返回"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "返回"
+          }
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "返回"
+          },
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      }
+    ],
+    "parentId": "703",
+    "childIds": [
+      "705"
+    ],
+    "backendDOMNodeId": 704
+  },
+  {
+    "nodeId": "708",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 175
+    },
+    "name": {
+      "type": "computedString",
+      "value": "深色",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "深色"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "深色"
+          }
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "深色"
+          },
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      },
+      {
+        "name": "pressed",
+        "value": {
+          "type": "tristate",
+          "value": "true"
+        }
+      }
+    ],
+    "parentId": "703",
+    "childIds": [
+      "710"
+    ],
+    "backendDOMNodeId": 708
+  },
+  {
+    "nodeId": "711",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 175
+    },
+    "name": {
+      "type": "computedString",
+      "value": "右起",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "右起"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "右起"
+          }
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "右起"
+          },
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      },
+      {
+        "name": "pressed",
+        "value": {
+          "type": "tristate",
+          "value": "true"
+        }
+      }
+    ],
+    "parentId": "703",
+    "childIds": [
+      "713"
+    ],
+    "backendDOMNodeId": 711
+  },
+  {
+    "nodeId": "714",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 175
+    },
+    "name": {
+      "type": "computedString",
+      "value": "大字",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "大字"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "大字"
+          }
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "大字"
+          },
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      },
+      {
+        "name": "focused",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      },
+      {
+        "name": "pressed",
+        "value": {
+          "type": "tristate",
+          "value": "true"
+        }
+      }
+    ],
+    "parentId": "703",
+    "childIds": [
+      "716"
+    ],
+    "backendDOMNodeId": 714
+  },
+  {
+    "nodeId": "717",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 175
+    },
+    "name": {
+      "type": "computedString",
+      "value": "單選",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "單選"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "單選"
+          }
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "單選"
+          },
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      },
+      {
+        "name": "pressed",
+        "value": {
+          "type": "tristate",
+          "value": "false"
+        }
+      }
+    ],
+    "parentId": "703",
+    "childIds": [
+      "719"
+    ],
+    "backendDOMNodeId": 717
+  },
+  {
+    "nodeId": "720",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "700",
+    "childIds": [
+      "721",
+      "723"
+    ],
+    "backendDOMNodeId": 720
+  },
+  {
+    "nodeId": "721",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "heading"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 96
+    },
+    "name": {
+      "type": "computedString",
+      "value": "動作與建議",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "動作與建議"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "level",
+        "value": {
+          "type": "integer",
+          "value": 2
+        }
+      }
+    ],
+    "parentId": "720",
+    "childIds": [
+      "722"
+    ],
+    "backendDOMNodeId": 721
+  },
+  {
+    "nodeId": "723",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "grid"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 92
+    },
+    "name": {
+      "type": "computedString",
+      "value": "動作與建議",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "動作與建議"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "動作與建議"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "multiselectable",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      {
+        "name": "readonly",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      }
+    ],
+    "parentId": "720",
+    "childIds": [
+      "724",
+      "728",
+      "735",
+      "739"
+    ],
+    "backendDOMNodeId": 723
+  },
+  {
+    "nodeId": "-1000000180",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "Ready · Rust / WASM / "
+    },
+    "properties": [],
+    "parentId": "696",
+    "childIds": []
+  },
+  {
+    "nodeId": "-1000000181",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "WebGPU"
+    },
+    "properties": [],
+    "parentId": "696",
+    "childIds": []
+  },
+  {
+    "nodeId": "702",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "StaticText"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 158
+    },
+    "name": {
+      "type": "computedString",
+      "value": "標籤",
+      "sources": [
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "標籤"
+          }
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "701",
+    "childIds": [
+      "-1000000182"
+    ],
+    "backendDOMNodeId": 702
+  },
+  {
+    "nodeId": "705",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "generic"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 88
+    },
+    "name": {
+      "type": "computedString",
+      "value": "",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "704",
+    "childIds": [
+      "707"
+    ],
+    "backendDOMNodeId": 705
+  },
+  {
+    "nodeId": "710",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "StaticText"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 158
+    },
+    "name": {
+      "type": "computedString",
+      "value": "深色",
+      "sources": [
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "深色"
+          }
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "708",
+    "childIds": [
+      "-1000000184"
+    ],
+    "backendDOMNodeId": 710
+  },
+  {
+    "nodeId": "713",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "StaticText"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 158
+    },
+    "name": {
+      "type": "computedString",
+      "value": "右起",
+      "sources": [
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "右起"
+          }
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "711",
+    "childIds": [
+      "-1000000185"
+    ],
+    "backendDOMNodeId": 713
+  },
+  {
+    "nodeId": "716",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "StaticText"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 158
+    },
+    "name": {
+      "type": "computedString",
+      "value": "大字",
+      "sources": [
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "大字"
+          }
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "714",
+    "childIds": [
+      "-1000000186"
+    ],
+    "backendDOMNodeId": 716
+  },
+  {
+    "nodeId": "719",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "StaticText"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 158
+    },
+    "name": {
+      "type": "computedString",
+      "value": "單選",
+      "sources": [
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "單選"
+          }
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "717",
+    "childIds": [
+      "-1000000187"
+    ],
+    "backendDOMNodeId": 719
+  },
+  {
+    "nodeId": "722",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "StaticText"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 158
+    },
+    "name": {
+      "type": "computedString",
+      "value": "動作與建議",
+      "sources": [
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "動作與建議"
+          }
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "721",
+    "childIds": [
+      "-1000000188"
+    ],
+    "backendDOMNodeId": 722
+  },
+  {
+    "nodeId": "724",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "row"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 145
+    },
+    "name": {
+      "type": "computedString",
+      "value": "排程",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "排程"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "723",
+    "childIds": [
+      "725"
+    ],
+    "backendDOMNodeId": 724
+  },
+  {
+    "nodeId": "728",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "row"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 145
+    },
+    "name": {
+      "type": "computedString",
+      "value": "查看行程 今天",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "查看行程 今天"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "723",
+    "childIds": [
+      "729",
+      "732"
+    ],
+    "backendDOMNodeId": 728
+  },
+  {
+    "nodeId": "735",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "row"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 145
+    },
+    "name": {
+      "type": "computedString",
+      "value": "建議下一步",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "建議下一步"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "723",
+    "childIds": [
+      "736"
+    ],
+    "backendDOMNodeId": 735
+  },
+  {
+    "nodeId": "739",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "row"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 145
+    },
+    "name": {
+      "type": "computedString",
+      "value": "停用",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "停用"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "723",
+    "childIds": [
+      "740"
+    ],
+    "backendDOMNodeId": 739
+  },
+  {
+    "nodeId": "-1000000182",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "標籤"
+    },
+    "properties": [],
+    "parentId": "702",
+    "childIds": []
+  },
+  {
+    "nodeId": "707",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "StaticText"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 158
+    },
+    "name": {
+      "type": "computedString",
+      "value": "返回",
+      "sources": [
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "返回"
+          }
+        }
+      ]
+    },
+    "properties": [],
+    "parentId": "705",
+    "childIds": [
+      "-1000000183"
+    ],
+    "backendDOMNodeId": 707
+  },
+  {
+    "nodeId": "-1000000184",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "深色"
+    },
+    "properties": [],
+    "parentId": "710",
+    "childIds": []
+  },
+  {
+    "nodeId": "-1000000185",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "右起"
+    },
+    "properties": [],
+    "parentId": "713",
+    "childIds": []
+  },
+  {
+    "nodeId": "-1000000186",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "大字"
+    },
+    "properties": [],
+    "parentId": "716",
+    "childIds": []
+  },
+  {
+    "nodeId": "-1000000187",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "單選"
+    },
+    "properties": [],
+    "parentId": "719",
+    "childIds": []
+  },
+  {
+    "nodeId": "-1000000188",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "動作與建議"
+    },
+    "properties": [],
+    "parentId": "722",
+    "childIds": []
+  },
+  {
+    "nodeId": "725",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "724",
+    "childIds": [
+      "726"
+    ],
+    "backendDOMNodeId": 725
+  },
+  {
+    "nodeId": "726",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "gridcell"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 212
+    },
+    "name": {
+      "type": "computedString",
+      "value": "排程",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "排程"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "readonly",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      {
+        "name": "required",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      }
+    ],
+    "parentId": "725",
+    "childIds": [
+      "727"
+    ],
+    "backendDOMNodeId": 726
+  },
+  {
+    "nodeId": "729",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "728",
+    "childIds": [
+      "730"
+    ],
+    "backendDOMNodeId": 729
+  },
+  {
+    "nodeId": "730",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "gridcell"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 212
+    },
+    "name": {
+      "type": "computedString",
+      "value": "查看行程",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "查看行程"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "readonly",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      {
+        "name": "required",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      }
+    ],
+    "parentId": "729",
+    "childIds": [
+      "731"
+    ],
+    "backendDOMNodeId": 730
+  },
+  {
+    "nodeId": "732",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "728",
+    "childIds": [
+      "733"
+    ],
+    "backendDOMNodeId": 732
+  },
+  {
+    "nodeId": "733",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "gridcell"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 212
+    },
+    "name": {
+      "type": "computedString",
+      "value": "今天",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "今天"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "readonly",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      {
+        "name": "required",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      }
+    ],
+    "parentId": "732",
+    "childIds": [
+      "734"
+    ],
+    "backendDOMNodeId": 733
+  },
+  {
+    "nodeId": "736",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "735",
+    "childIds": [
+      "737"
+    ],
+    "backendDOMNodeId": 736
+  },
+  {
+    "nodeId": "737",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "gridcell"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 212
+    },
+    "name": {
+      "type": "computedString",
+      "value": "建議下一步",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "建議下一步"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "readonly",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      {
+        "name": "required",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      }
+    ],
+    "parentId": "736",
+    "childIds": [
+      "738"
+    ],
+    "backendDOMNodeId": 737
+  },
+  {
+    "nodeId": "740",
+    "ignored": true,
+    "ignoredReasons": [
+      {
+        "name": "uninteresting",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "role": {
+      "type": "role",
+      "value": "none"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 0
+    },
+    "parentId": "739",
+    "childIds": [
+      "741"
+    ],
+    "backendDOMNodeId": 740
+  },
+  {
+    "nodeId": "741",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "gridcell"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 212
+    },
+    "name": {
+      "type": "computedString",
+      "value": "停用",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "attribute": "aria-label"
+        },
+        {
+          "type": "contents",
+          "value": {
+            "type": "computedString",
+            "value": "停用"
+          }
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "readonly",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      {
+        "name": "required",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      }
+    ],
+    "parentId": "740",
+    "childIds": [
+      "742"
+    ],
+    "backendDOMNodeId": 741
+  },
+  {
+    "nodeId": "-1000000183",
+    "ignored": false,
+    "role": {
+      "type": "internalRole",
+      "value": "InlineTextBox"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 101
+    },
+    "name": {
+      "type": "computedString",
+      "value": "返回"
+    },
+    "properties": [],
+    "parentId": "707",
+    "childIds": []
+  },
+  {
+    "nodeId": "727",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 9
+    },
+    "name": {
+      "type": "computedString",
+      "value": "排程",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "排程"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "排程"
+          }
+        },
+        {
+          "type": "contents",
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      }
+    ],
+    "parentId": "726",
+    "childIds": [],
+    "backendDOMNodeId": 727
+  },
+  {
+    "nodeId": "731",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 9
+    },
+    "name": {
+      "type": "computedString",
+      "value": "查看行程",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "查看行程"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "查看行程"
+          }
+        },
+        {
+          "type": "contents",
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      }
+    ],
+    "parentId": "730",
+    "childIds": [],
+    "backendDOMNodeId": 731
+  },
+  {
+    "nodeId": "734",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 9
+    },
+    "name": {
+      "type": "computedString",
+      "value": "今天",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "今天"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "今天"
+          }
+        },
+        {
+          "type": "contents",
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      }
+    ],
+    "parentId": "733",
+    "childIds": [],
+    "backendDOMNodeId": 734
+  },
+  {
+    "nodeId": "738",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 9
+    },
+    "name": {
+      "type": "computedString",
+      "value": "建議下一步",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "建議下一步"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "建議下一步"
+          }
+        },
+        {
+          "type": "contents",
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "focusable",
+        "value": {
+          "type": "booleanOrUndefined",
+          "value": true
+        }
+      }
+    ],
+    "parentId": "737",
+    "childIds": [],
+    "backendDOMNodeId": 738
+  },
+  {
+    "nodeId": "742",
+    "ignored": false,
+    "role": {
+      "type": "role",
+      "value": "button"
+    },
+    "chromeRole": {
+      "type": "internalRole",
+      "value": 9
+    },
+    "name": {
+      "type": "computedString",
+      "value": "停用",
+      "sources": [
+        {
+          "type": "relatedElement",
+          "attribute": "aria-labelledby"
+        },
+        {
+          "type": "attribute",
+          "value": {
+            "type": "computedString",
+            "value": "停用"
+          },
+          "attribute": "aria-label",
+          "attributeValue": {
+            "type": "string",
+            "value": "停用"
+          }
+        },
+        {
+          "type": "contents",
+          "superseded": true
+        },
+        {
+          "type": "attribute",
+          "attribute": "title",
+          "superseded": true
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "disabled",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      }
+    ],
+    "parentId": "741",
+    "childIds": [],
+    "backendDOMNodeId": 742
+  }
+]

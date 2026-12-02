@@ -1,0 +1,23 @@
+{
+  "browser_window_samples": 2224,
+  "limits": [
+    "Native system colors were injected and Chrome system colors were emulated.",
+    "Browser touch used Chrome emulation. Spoken screen-reader output was not measured."
+  ],
+  "material_browser_checks": 38768,
+  "material_browser_steps": 460,
+  "native_appearance_screens": 24,
+  "native_reorder_screens": 6,
+  "original_local_receipt_seals": {
+    "appearance": "9990768156d08ff100da1700325762ccf5dcde52baa1a1a561b9f4c3c837efdb",
+    "gpu": "9a38968afbe0f7341405044c008af0a4003e7810ac2b2c96481c28b20527d14c",
+    "reorder": "ce550f843294a9bb8177d9aee5eceaf03c595f0c82dc0cef6c0bb07bc78be22b"
+  },
+  "parent": "8dc91bc0f077640c94c81835c65feb7aa677be7f",
+  "source": "9ce9ebd0c426468151ca18f0d8ec950d3bd59f6c",
+  "source_manifest_sha256": "498bcb2bddc09b78c24852826dbf9df7ae568908988aceb2db1abc95cd258599",
+  "status": "PASS",
+  "stock_metal_tests": 21,
+  "tree": "cfd7db5d67d5fc9d98da3381f80c00251ea3be9f",
+  "workspace_rust_tests": 1798
+}

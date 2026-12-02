@@ -1,0 +1,122 @@
+{
+  "artifact_sha256": {
+    "material-chip-reorder-compact-ax.json": "b30197f48261bbf0b42e467da81f7d5b0d74e9efe0c80b9f9e901d2dfbe0b6a2",
+    "material-chip-reorder-compact.png": "a31b852eebd2e63569b240e81878e17d62bd2680e1ef10ac99f2e6fbde05f00e",
+    "material-chip-reorder-moving.png": "baa52495f95b089e7ed27a78184ff8ffe33e8641d53b705a8ae181f7c53763b5",
+    "material-chip-reorder-wide-ax.json": "4339337281ab6663a4fa0fef1dfb1bc13483e1b4964d68c3e4f10318d01fbd15",
+    "material-chip-reorder-wide.png": "30255087bd5749686f527caab8fb0b0eb8b892eb0732a9ef753127669fd61738",
+    "material-chip-reorder.json": "69525c55ab4660c7b515741da4f0a0fb72f5746ea97c3ccd0e522d024c81eded"
+  },
+  "ax_checks": {
+    "material-chip-reorder-compact-ax.json": {
+      "button_labels_observed": [
+        "小陳",
+        "移除小陳"
+      ],
+      "claim": "AX tree labels only; no spoken-output claim",
+      "sha256": "b30197f48261bbf0b42e467da81f7d5b0d74e9efe0c80b9f9e901d2dfbe0b6a2"
+    },
+    "material-chip-reorder-wide-ax.json": {
+      "button_labels_observed": [
+        "小陳",
+        "移除小陳"
+      ],
+      "claim": "AX tree labels only; no spoken-output claim",
+      "sha256": "4339337281ab6663a4fa0fef1dfb1bc13483e1b4964d68c3e4f10318d01fbd15"
+    }
+  },
+  "case_counters": {
+    "before": {
+      "edits": 1,
+      "moves": 0,
+      "removals": 0
+    },
+    "canceled": {
+      "edits": 1,
+      "moves": 2,
+      "removals": 0
+    },
+    "compact": {
+      "edits": 1,
+      "moves": 3,
+      "removals": 0
+    },
+    "cross": {
+      "edits": 1,
+      "moves": 2,
+      "removals": 0
+    },
+    "invalid": {
+      "edits": 1,
+      "moves": 2,
+      "removals": 0
+    },
+    "same": {
+      "edits": 1,
+      "moves": 1,
+      "removals": 0
+    },
+    "touch_cancel": {
+      "edits": 1,
+      "moves": 3,
+      "removals": 0
+    },
+    "touch_move": {
+      "edits": 1,
+      "moves": 4,
+      "removals": 0
+    }
+  },
+  "json_case_order": [
+    "before",
+    "same",
+    "cross",
+    "canceled",
+    "invalid",
+    "compact",
+    "touch_cancel",
+    "touch_move",
+    "limits"
+  ],
+  "png_checks": {
+    "material-chip-reorder-compact.png": {
+      "height": 1688,
+      "sha256": "a31b852eebd2e63569b240e81878e17d62bd2680e1ef10ac99f2e6fbde05f00e",
+      "valid_png": true,
+      "width": 640
+    },
+    "material-chip-reorder-moving.png": {
+      "height": 1696,
+      "sha256": "baa52495f95b089e7ed27a78184ff8ffe33e8641d53b705a8ae181f7c53763b5",
+      "valid_png": true,
+      "width": 1920
+    },
+    "material-chip-reorder-wide.png": {
+      "height": 1696,
+      "sha256": "30255087bd5749686f527caab8fb0b0eb8b892eb0732a9ef753127669fd61738",
+      "valid_png": true,
+      "width": 1920
+    },
+    "wide_vs_moving_changed_pixels": 65467
+  },
+  "product": {
+    "commit": "9ce9ebd0c426468151ca18f0d8ec950d3bd59f6c",
+    "parent": "8dc91bc0f077640c94c81835c65feb7aa677be7f",
+    "source_path": "e2e/src/material_chip_reorder.rs",
+    "source_sha256": "2522d6ff6cf81c42405ddbc061222526cb0af41f933b75bc195aac88ae75f957",
+    "tree": "cfd7db5d67d5fc9d98da3381f80c00251ea3be9f"
+  },
+  "source_receipt": {
+    "commit": "9ce9ebd0c426468151ca18f0d8ec950d3bd59f6c",
+    "parent": "8dc91bc0f077640c94c81835c65feb7aa677be7f",
+    "source_path": "e2e/src/material_chip_reorder.rs",
+    "source_sha256": "2522d6ff6cf81c42405ddbc061222526cb0af41f933b75bc195aac88ae75f957",
+    "tree": "cfd7db5d67d5fc9d98da3381f80c00251ea3be9f"
+  },
+  "status": "PASS",
+  "unchanged_cancel_checks": [
+    "canceled == cross",
+    "invalid == cross",
+    "touch_cancel == compact"
+  ]
+}

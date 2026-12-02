@@ -1,0 +1,490 @@
+{
+  "profiles": [
+    {
+      "compact": false,
+      "css": {
+        "scheme": "light dark",
+        "pairs": {
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "canvas": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "button": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "highlight": {
+            "background": "rgba(5, 0, 73, 0.8)",
+            "foreground": "rgb(255, 255, 255)"
+          }
+        },
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "selected_item": {
+          "background": [
+            179,
+            215,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(179, 215, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "disabled_text": {
+          "css": "rgb(96, 0, 0)",
+          "rgba": [
+            96,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "samples": [
+        {
+          "id": "chip-demo-assist-face",
+          "rgba": [
+            255,
+            255,
+            255
+          ],
+          "pixels": 8047,
+          "rect": [
+            22.0,
+            194.0,
+            79.0,
+            32.0
+          ],
+          "png": "material-chips-forced-wide-0.png"
+        },
+        {
+          "id": "chip-demo-assist-label",
+          "rgba": [
+            0,
+            0,
+            0
+          ],
+          "pixels": 388,
+          "rect": [
+            56.0,
+            200.0,
+            29.0,
+            20.0
+          ],
+          "png": "material-chips-forced-wide-0.png"
+        },
+        {
+          "id": "chip-demo-assist-elevated-face",
+          "rgba": [
+            255,
+            255,
+            255
+          ],
+          "pixels": 10786,
+          "rect": [
+            109.0,
+            194.0,
+            107.0,
+            32.0
+          ],
+          "png": "material-chips-forced-wide-0.png"
+        },
+        {
+          "id": "chip-demo-assist-elevated-label",
+          "rgba": [
+            0,
+            0,
+            0
+          ],
+          "pixels": 788,
+          "rect": [
+            143.0,
+            200.0,
+            57.0,
+            20.0
+          ],
+          "png": "material-chips-forced-wide-0.png"
+        },
+        {
+          "id": "chip-demo-news-face",
+          "rgba": [
+            255,
+            255,
+            255
+          ],
+          "pixels": 9027,
+          "rect": [
+            22.0,
+            306.0,
+            79.0,
+            32.0
+          ],
+          "png": "material-chips-forced-wide-0.png"
+        },
+        {
+          "id": "chip-demo-news-leading",
+          "rgba": [
+            0,
+            0,
+            0
+          ],
+          "pixels": 88,
+          "rect": [
+            30.0,
+            313.0,
+            18.0,
+            18.0
+          ],
+          "png": "material-chips-forced-wide-0.png"
+        },
+        {
+          "id": "chip-demo-disabled-label",
+          "rgba": [
+            96,
+            0,
+            0
+          ],
+          "pixels": 376,
+          "rect": [
+            438.0,
+            200.0,
+            29.0,
+            20.0
+          ],
+          "png": "material-chips-forced-wide-0.png"
+        },
+        {
+          "id": "chip-demo-disabled-face",
+          "rgba": [
+            96,
+            0,
+            0
+          ],
+          "pixels": 932,
+          "rect": [
+            422.0,
+            194.0,
+            61.0,
+            32.0
+          ],
+          "png": "material-chips-forced-wide-0.png"
+        }
+      ],
+      "disabled_ax": true,
+      "back_focus": "chip-demo-show"
+    },
+    {
+      "compact": true,
+      "css": {
+        "scheme": "light dark",
+        "pairs": {
+          "canvas": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "button": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              26,
+              235,
+              255,
+              204
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "canvas": {
+            "background": "rgb(0, 0, 0)",
+            "foreground": "rgb(255, 255, 255)"
+          },
+          "button": {
+            "background": "rgb(0, 0, 0)",
+            "foreground": "rgb(255, 255, 255)"
+          },
+          "highlight": {
+            "background": "rgba(26, 235, 255, 0.8)",
+            "foreground": "rgb(0, 0, 0)"
+          }
+        },
+        "field": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "selected_item": {
+          "background": [
+            153,
+            200,
+            255,
+            255
+          ],
+          "foreground": [
+            59,
+            59,
+            59,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(153, 200, 255)",
+          "foreground": "rgb(59, 59, 59)"
+        },
+        "disabled_text": {
+          "css": "rgb(63, 242, 63)",
+          "rgba": [
+            63,
+            242,
+            63,
+            255
+          ]
+        }
+      },
+      "samples": [
+        {
+          "id": "chip-demo-assist-face",
+          "rgba": [
+            0,
+            0,
+            0
+          ],
+          "pixels": 17751,
+          "rect": [
+            191.0,
+            410.0,
+            107.0,
+            52.0
+          ],
+          "png": "material-chips-forced-compact-0.png"
+        },
+        {
+          "id": "chip-demo-assist-label",
+          "rgba": [
+            255,
+            255,
+            255
+          ],
+          "pixels": 1978,
+          "rect": [
+            207.0,
+            416.0,
+            57.0,
+            40.0
+          ],
+          "png": "material-chips-forced-compact-0.png"
+        },
+        {
+          "id": "chip-demo-assist-elevated-face",
+          "rgba": [
+            0,
+            0,
+            0
+          ],
+          "pixels": 27022,
+          "rect": [
+            135.0,
+            486.0,
+            163.0,
+            52.0
+          ],
+          "png": "material-chips-forced-compact-0.png"
+        },
+        {
+          "id": "chip-demo-assist-elevated-label",
+          "rgba": [
+            255,
+            255,
+            255
+          ],
+          "pixels": 3925,
+          "rect": [
+            151.0,
+            492.0,
+            113.0,
+            40.0
+          ],
+          "png": "material-chips-forced-compact-0.png"
+        },
+        {
+          "id": "chip-demo-disabled-label",
+          "rgba": [
+            63,
+            242,
+            63
+          ],
+          "pixels": 2022,
+          "rect": [
+            225.0,
+            584.0,
+            57.0,
+            40.0
+          ],
+          "png": "material-chips-forced-compact-1.png"
+        },
+        {
+          "id": "chip-demo-disabled-face",
+          "rgba": [
+            63,
+            242,
+            63
+          ],
+          "pixels": 2962,
+          "rect": [
+            209.0,
+            518.0,
+            89.0,
+            52.0
+          ],
+          "png": "material-chips-forced-compact-2.png"
+        },
+        {
+          "id": "chip-demo-news-face",
+          "rgba": [
+            0,
+            0,
+            0
+          ],
+          "pixels": 19038,
+          "rect": [
+            191.0,
+            570.0,
+            107.0,
+            52.0
+          ],
+          "png": "material-chips-forced-compact-4.png"
+        },
+        {
+          "id": "chip-demo-news-leading",
+          "rgba": [
+            255,
+            255,
+            255
+          ],
+          "pixels": 88,
+          "rect": [
+            272.0,
+            587.0,
+            18.0,
+            18.0
+          ],
+          "png": "material-chips-forced-compact-4.png"
+        }
+      ],
+      "disabled_ax": true,
+      "back_focus": "chip-demo-show"
+    }
+  ],
+  "page_errors": [],
+  "limits": [
+    "emulated colors and input; no OS or spoken accessibility claim"
+  ]
+}

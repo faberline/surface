@@ -1,0 +1,59 @@
+{
+  "captures_with_viewport_gap": [],
+  "commit": "9ce9ebd0c426468151ca18f0d8ec950d3bd59f6c",
+  "opaque_wide_background": {
+    "wide-light-after-cross-field-keyboard.png": {
+      "left_background": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "page_width": 960.0,
+      "right_samples": [
+        [
+          253,
+          247,
+          255,
+          255
+        ]
+      ]
+    },
+    "wide-light-after-same-field-keyboard.png": {
+      "left_background": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "page_width": 960.0,
+      "right_samples": [
+        [
+          253,
+          247,
+          255,
+          255
+        ]
+      ]
+    },
+    "wide-light-before.png": {
+      "left_background": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "page_width": 960.0,
+      "right_samples": [
+        [
+          253,
+          247,
+          255,
+          255
+        ]
+      ]
+    }
+  },
+  "screens": 6,
+  "status": "PASS"
+}

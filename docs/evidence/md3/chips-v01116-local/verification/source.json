@@ -1,0 +1,7 @@
+{
+  "commit": "9ce9ebd0c426468151ca18f0d8ec950d3bd59f6c",
+  "parent": "8dc91bc0f077640c94c81835c65feb7aa677be7f",
+  "source_path": "e2e/src/material_chip_reorder.rs",
+  "source_sha256": "2522d6ff6cf81c42405ddbc061222526cb0af41f933b75bc195aac88ae75f957",
+  "tree": "cfd7db5d67d5fc9d98da3381f80c00251ea3be9f"
+}
