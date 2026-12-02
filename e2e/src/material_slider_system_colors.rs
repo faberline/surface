@@ -535,44 +535,6 @@ async fn compact(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
     );
     focused(&tab, RANGE_UPPER).await?;
 
-    let disabled = state(&tab).await?["range_slider_demo"]["samples"][3].clone();
-    check_eq!(
-        disabled["disabled"],
-        json!(true),
-        "disabled Range model flag"
-    );
-    let tree = ax_tree(&tab).await?;
-    for name in ["停用下限", "停用上限"] {
-        check_eq!(
-            ax_property(ax(&tree, "slider", name)?, "disabled"),
-            Some(&json!(true)),
-            "Chrome exposes the disabled Range thumb"
-        );
-    }
-    let disabled_target = bounds(&tab, RANGE_DISABLED).await?;
-    check!(
-        contains(viewport, disabled_target),
-        "disabled Range target is inside the compact viewport"
-    );
-    let canvas = tab.canvas_box().await?;
-    let (x, y) = (
-        canvas[0] + center(disabled_target)[0],
-        canvas[1] + center(disabled_target)[1],
-    );
-    tab.mouse_move(x, y).await?;
-    tab.mouse_down().await?;
-    check_eq!(
-        tab.eval_json("window.gallery.export_dom()").await?["interaction"]["pressed"],
-        Value::Null,
-        "disabled Range does not enter the pressed state"
-    );
-    tab.mouse_up().await?;
-    check_eq!(
-        state(&tab).await?["range_slider_demo"]["samples"][3]["requests"],
-        json!([0, 0]),
-        "disabled Range ignores real pointer input"
-    );
-
     focus_projected(&tab, RANGE_UPPER).await?;
     focused(&tab, RANGE_UPPER).await?;
     let forced_name = "browser-material-slider-system-range-compact-forced.png";
@@ -595,6 +557,50 @@ async fn compact(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
         shape,
         "normal restoration keeps the same Range geometry"
     );
+    forced_colors(&tab, "dark").await?;
+    let canvas = tab.canvas_box().await?;
+    let scroll = center(bounds(&tab, "range-slider-demo-scroll").await?);
+    tab.mouse_move(canvas[0] + scroll[0], canvas[1] + scroll[1])
+        .await?;
+    tab.wheel(0., 720.).await?;
+    tab.settle().await?;
+    let disabled = state(&tab).await?["range_slider_demo"]["samples"][3].clone();
+    check_eq!(
+        disabled["disabled"],
+        json!(true),
+        "disabled Range model flag"
+    );
+    let tree = ax_tree(&tab).await?;
+    for name in ["停用下限", "停用上限"] {
+        check_eq!(
+            ax_property(ax(&tree, "slider", name)?, "disabled"),
+            Some(&json!(true)),
+            "Chrome exposes the disabled Range thumb"
+        );
+    }
+    let disabled_target = bounds(&tab, RANGE_DISABLED).await?;
+    check!(
+        contains(viewport, disabled_target),
+        "disabled Range target is inside the compact viewport"
+    );
+    let (x, y) = (
+        canvas[0] + center(disabled_target)[0],
+        canvas[1] + center(disabled_target)[1],
+    );
+    tab.mouse_move(x, y).await?;
+    tab.mouse_down().await?;
+    check_eq!(
+        tab.eval_json("window.gallery.export_dom()").await?["interaction"]["pressed"],
+        Value::Null,
+        "disabled Range does not enter the pressed state"
+    );
+    tab.mouse_up().await?;
+    check_eq!(
+        state(&tab).await?["range_slider_demo"]["samples"][3]["requests"],
+        json!([0, 0]),
+        "disabled Range ignores real pointer input"
+    );
+
     Ok(
         json!({"viewport":[320,880],"css":css,"targets":before_geometry,
         "before":before_model,"after":state(&tab).await?["range_slider_demo"]["samples"][0],
