@@ -3,6 +3,7 @@
 use anyhow::{Context, Result};
 use serde_json::{json, Value};
 
+use super::material_list_corners::{freeze, tick};
 use super::material_time_input::{
     activate, ax, ax_property, ax_tree, bounds, focused, projected, resize,
 };
@@ -323,7 +324,9 @@ async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Resul
         "the keyboard-focused opener paints its visible exterior outline"
     );
 
-    let press_at = [opener[0] + opener[2] * 0.5, opener[1] + opener[3] * 0.5];
+    let press_at = [opener[0] + opener[2] * 0.30, opener[1] + 10.];
+    let far = [opener[0] + opener[2] * 0.80, press_at[1]];
+    freeze(tab).await?;
     tab.mouse_move(canvas[0] + press_at[0], canvas[1] + press_at[1])
         .await?;
     tab.mouse_down().await?;
@@ -332,7 +335,9 @@ async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Resul
         js(OPENER)
     ))
     .await?;
-    wait_ms(tab, 140).await?;
+    let first =
+        CanvasPng::capture(env, tab, &format!("search-opener-{profile}-held-first")).await?;
+    tick(tab, 46).await?;
     let held = CanvasPng::capture(env, tab, &format!("search-opener-{profile}-held")).await?;
     let held_state = interaction(tab).await?;
     check_eq!(
@@ -340,12 +345,20 @@ async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Resul
         OPENER,
         "one real mouse contact holds the opener"
     );
-    let held_pixel = held.sample(press_at[0], press_at[1])?;
-    let hover_center = hover.sample(press_at[0], press_at[1])?;
+    let first_near = first.sample(press_at[0], press_at[1])?;
+    let first_far = first.sample(far[0], far[1])?;
+    let held_near = held.sample(press_at[0], press_at[1])?;
+    let held_far = held.sample(far[0], far[1])?;
     check!(
-        held_pixel != hover_center,
-        "the held press ripple changes actual opener pixels"
+        color_distance(held_near, first_near) > color_distance(held_far, first_far) + 5,
+        "the first press wave changes the contact region before the far side: +         near {first_near:?}->{held_near:?}, far {first_far:?}->{held_far:?}"
     );
+    check_eq!(
+        state(tab).await?["search_overlay"]["open"],
+        false,
+        "holding the pointer does not open Search before release"
+    );
+    tab.eval("delete performance.now").await?;
     tab.mouse_up().await?;
     until(
         tab,
@@ -361,7 +374,9 @@ async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Resul
         "rest_pixel":normal_pixel,"layer_sample":layer_sample,
         "hover":{"pixel":hover_pixel,"expected":expected_hover},
         "keyboard_focus":{"pixel":focus_pixel,"expected":expected_focus,"outline_pixel":focus_edge},
-        "held_press":{"point":press_at,"pixel":held_pixel,"hover_reference":hover_center},
+        "held_press":{"clock_ms":46,"point":press_at,"far_point":far,
+                      "first_near":first_near,"first_far":first_far,
+                      "early_near":held_near,"early_far":held_far},
         "captures":{"rest":rest.dimensions(),"hover":hover.dimensions(),
             "focus":focused_png.dimensions(),"held":held.dimensions()}
     }))
