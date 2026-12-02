@@ -499,7 +499,7 @@ impl Theme {
                     && active_submenu == Some(id)
                     && available.is_some()
                     && child_panel.is_none();
-                let departing = active_submenu.is_none()
+                let departing = (!menu.open || active_submenu.is_none())
                     && child_panel.is_none()
                     && submenu
                         .motion
@@ -610,7 +610,14 @@ impl Theme {
                         child_panel = Some(if open {
                             panel
                         } else {
-                            panel.retiring_modal_overlay()
+                            let fallback = if menu.open {
+                                id
+                            } else {
+                                menu.restore_focus_to.unwrap_or(menu.trigger_id)
+                            };
+                            panel
+                                .retiring_modal_overlay()
+                                .without_interaction(Some(fallback))
                         });
                         if open {
                             escape = Some(submenu.on_close);
@@ -649,7 +656,9 @@ impl Theme {
         let panel = if menu.open {
             panel
         } else {
-            panel.retiring_modal_overlay()
+            panel
+                .retiring_modal_overlay()
+                .without_interaction(Some(menu.restore_focus_to.unwrap_or(menu.trigger_id)))
         };
         let scope = scope.children(
             std::iter::once(trigger.menu_expanded(menu.open))
@@ -1029,7 +1038,8 @@ impl Theme {
                         })
                         .foreground(label_ink),
                 ),
-        );
+        )
+        .without_interaction(None);
         let leading_id = || format!("{}-leading", item.id);
         let leading = if checkable {
             Some(choice_leading(
@@ -1059,6 +1069,7 @@ impl Theme {
             row = row.reverse_row();
         }
         let has_description = description.is_some();
+        let has_details = has_description || detail_trailing.is_some();
         let description = description.map(|description| {
             View::new(
                 Node::new(Role::Text, "")
@@ -1071,7 +1082,6 @@ impl Theme {
                             .foreground(icon_ink),
                     ),
             )
-            .without_interaction(None)
         });
         let text = if let Some(description) = description {
             View::new(Node::new(Role::Group, "").styled(Style::column().grow(1.)))
@@ -1090,8 +1100,7 @@ impl Theme {
                             .with_text_style(typography::LABEL_LARGE)
                             .foreground(icon_ink),
                     ),
-            )
-            .without_interaction(None),
+            ),
             VerticalMenuTrailing::Badge {
                 accessible_name,
                 label,
@@ -1134,9 +1143,12 @@ impl Theme {
         if checked {
             face = face.state_layer_alphas(20, 26, 26);
         }
-        let face = View::new(face)
-            .children([side(), interior, side()])
-            .without_interaction(None);
+        let face = View::new(face).children([side(), interior, side()]);
+        let face = if has_details {
+            face
+        } else {
+            face.without_interaction(None)
+        };
         let mut owner = Style::column().justify(Align::Center).corners(corners);
         owner.min_height = MIN_ITEM_HEIGHT;
         let node = Node::new(Role::MenuItem, item.label)

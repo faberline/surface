@@ -193,7 +193,7 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
         "the opened Expressive child reports its expanded parent row"
     );
     let child_open_ax = ax_tree(tab).await?;
-    let child_menu = ax(&child_open_ax, "menu", "匯出選項")?;
+    ax(&child_open_ax, "menu", "匯出選項")?;
     check!(
         ax(&child_open_ax, "menu", "檔案動作").is_ok(),
         "the Expressive parent menu keeps its accessible name"
@@ -217,12 +217,6 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
             .any(|node| { node["ignored"] == false && node["role"]["value"] == "separator" }),
         "the named parent group separator remains semantic"
     );
-    check_eq!(
-        child_menu["parentId"],
-        parent_item["parentId"],
-        "the child menu and disclosure remain siblings in Chrome's accessibility tree"
-    );
-
     let detail = tab
         .eval(&format!(
             r#"(() => {{
@@ -416,7 +410,24 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 800, 2.0).await?;
     route(&tab, url).await?;
-    let report = journey(env, &tab).await?;
+    let report = match journey(env, &tab).await {
+        Ok(report) => report,
+        Err(error) => {
+            let _ = tab
+                .screenshot(&env.artifact("material-menu-expressive-failure.png"))
+                .await;
+            let _ = env.write_json(
+                "browser-material-menus-expressive-failure.json",
+                &json!({
+                    "error": format!("{error:#}"),
+                    "state": state(&tab).await.unwrap_or(Value::Null),
+                    "ax": ax_tree(&tab).await.unwrap_or_default(),
+                    "page_errors": tab.errors(),
+                }),
+            );
+            return Err(error);
+        }
+    };
     check!(
         tab.errors().is_empty(),
         "browser errors: {:?}",

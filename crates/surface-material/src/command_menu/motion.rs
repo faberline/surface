@@ -59,7 +59,6 @@ impl MenuPopupMotion {
     ) -> impl Fn() -> Option<PaintTransform> + 'static {
         let pose = self.pose.clone();
         let origin_x = (anchor.x + anchor.width / 2.).clamp(panel.x, panel.x + panel.width);
-        let origin_y = (anchor.y + anchor.height / 2.).clamp(panel.y, panel.y + panel.height);
         move || {
             let progress = pose.get();
             if progress == 1. {
@@ -68,14 +67,13 @@ impl MenuPopupMotion {
             // Use the full viewport as the source so the panel's elevation
             // shadow can travel with it. Only this panel's paint is transformed.
             let width = 0.8 + progress * 0.2;
-            let height = 0.94 + progress * 0.06;
             Some(PaintTransform {
                 source: viewport,
                 destination: Rect::new(
                     origin_x + (viewport.x - origin_x) * width,
-                    origin_y + (viewport.y - origin_y) * height,
+                    viewport.y,
                     viewport.width * width,
-                    viewport.height * height,
+                    viewport.height,
                 ),
                 clip: viewport,
                 radius: 0.,

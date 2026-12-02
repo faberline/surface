@@ -140,6 +140,12 @@ fn detail_and_divider_are_passive_and_keyboard_skips_separator() {
         node(&rt, "enabled").description_text_target(),
         Some("enabled-description")
     );
+    assert_eq!(
+        rt.accessibility_frame()
+            .unwrap()
+            .description_target(rt.dom().by_id("enabled").unwrap()),
+        rt.dom().by_id("enabled-description")
+    );
     assert_eq!(node(&rt, "second-separator").role(), Role::Separator);
     assert!(!node(&rt, "second-separator").is_focusable());
     assert_eq!(rt.focused(), Some("enabled"));

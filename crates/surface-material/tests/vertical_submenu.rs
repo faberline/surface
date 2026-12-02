@@ -1,9 +1,10 @@
-use surface::{Node, Role, Style};
+use surface::{ExtendedPaintOp, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, Application, EditKey, Event, Runtime, View};
 use surface_material::{
-    shape::LayoutDirection, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, Theme,
-    VerticalDetailMenuAppearance, VerticalMenuDetailGroup, VerticalMenuDetailItem,
-    VerticalMenuSelection, VerticalMenuSubmenu, VerticalMenuSubmenusOptions,
+    shape::LayoutDirection, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions,
+    MenuPopupMotion, Theme, VerticalDetailMenuAppearance, VerticalMenuDetailGroup,
+    VerticalMenuDetailItem, VerticalMenuSelection, VerticalMenuSubmenu,
+    VerticalMenuSubmenusOptions,
 };
 use surface_wgpu::TextSystem;
 
@@ -22,6 +23,9 @@ struct Fixture {
     main: CommandMenuMeasurement,
     sub: CommandMenuMeasurement,
     opens: usize,
+    picks: usize,
+    first_row: bool,
+    child_motion: Option<MenuPopupMotion>,
 }
 impl Application for Fixture {
     type Message = Msg;
@@ -37,15 +41,21 @@ impl Application for Fixture {
                 self.opens += 1;
             }
             Msg::CloseChild => self.child = false,
-            Msg::Pick => {}
+            Msg::Pick => self.picks += 1,
         }
     }
     fn animation_frame(&mut self, frame: AnimationFrame<'_>) -> AnimationUpdate {
         let a = self.main.advance("menu", "trigger", &frame);
         let b = self.sub.advance("child", "parent", &frame);
+        let motion = self
+            .child_motion
+            .as_mut()
+            .map(|track| track.advance(&frame, self.open && self.child));
         AnimationUpdate {
-            rebuild: a.rebuild || b.rebuild,
-            request_next: a.request_next || b.request_next,
+            rebuild: a.rebuild || b.rebuild || motion.is_some_and(|update| update.rebuild),
+            request_next: a.request_next
+                || b.request_next
+                || motion.is_some_and(|update| update.request_next),
         }
     }
     fn view(&self) -> View<Msg> {
@@ -92,14 +102,23 @@ impl Application for Fixture {
                     preferred_width: 180.,
                     groups: vec![group("child-group", "child-row")],
                     measurement: &self.sub,
-                    motion: None,
+                    motion: self.child_motion.as_ref(),
                     on_open: Msg::OpenChild,
                     on_close: Msg::CloseChild,
                 }],
                 motion: None,
             },
             theme.button("trigger", "Open", Msg::Show),
-            [group("parent-group", "parent")],
+            [VerticalMenuDetailGroup {
+                id: "parent-group",
+                label: None,
+                mode: VerticalMenuSelection::Commands,
+                items: if self.first_row {
+                    vec![item("first"), item("parent")]
+                } else {
+                    vec![item("parent")]
+                },
+            }],
             Msg::Dismiss,
             &self.main,
         );
@@ -136,6 +155,9 @@ fn arrows_and_escape_restore_focus_and_active_parent_in_both_directions() {
             main: Default::default(),
             sub: Default::default(),
             opens: 0,
+            picks: 0,
+            first_row: false,
+            child_motion: None,
         })
         .unwrap();
         render(&mut rt);
@@ -180,6 +202,9 @@ fn pointer_and_accessible_activation_open_once_and_outside_closes_all() {
         main: Default::default(),
         sub: Default::default(),
         opens: 0,
+        picks: 0,
+        first_row: false,
+        child_motion: None,
     })
     .unwrap();
     render(&mut rt);
@@ -219,4 +244,64 @@ fn pointer_and_accessible_activation_open_once_and_outside_closes_all() {
     render(&mut rt);
     assert!(!rt.app().open);
     assert!(!rt.app().child);
+}
+
+#[test]
+fn escape_returns_to_nonfirst_parent_while_child_exit_is_inert() {
+    let mut rt = Runtime::new(Fixture {
+        open: false,
+        child: false,
+        rtl: false,
+        main: Default::default(),
+        sub: Default::default(),
+        opens: 0,
+        picks: 0,
+        first_row: true,
+        child_motion: Some(MenuPopupMotion::new(false)),
+    })
+    .unwrap();
+    let mut fonts = TextSystem::default();
+    rt.set_time(0.);
+    render(&mut rt);
+    assert!(rt.activate("trigger").unwrap());
+    render(&mut rt);
+    assert_eq!(rt.focused(), Some("first"));
+    key(&mut rt, EditKey::Down);
+    assert_eq!(rt.focused(), Some("parent"));
+    key(&mut rt, EditKey::Right);
+    rt.render_extended(720., 760., &mut fonts).unwrap();
+    rt.set_time(100.);
+    rt.render_extended(720., 760., &mut fonts).unwrap();
+    assert_eq!(rt.focused(), Some("child-row"));
+    assert!(rt.app().child_motion.as_ref().unwrap().progress() > 0.);
+    assert!(rt.dispatch(Event::Cancel).unwrap());
+    assert_eq!(rt.focused(), Some("parent"));
+    rt.render_extended(720., 760., &mut fonts).unwrap();
+    let child = rt.dom().by_id("child").expect("exiting panel is retained");
+    let row = rt
+        .dom()
+        .by_id("child-row")
+        .expect("exiting row is retained");
+    let frame = rt.accessibility_frame().unwrap();
+    assert!(frame.node(child).is_none());
+    assert!(frame.node(row).is_none());
+    assert!(frame.activation_target(row).is_none());
+    assert!(rt.activate("child-row").is_err());
+    assert_eq!(rt.app().picks, 0);
+    assert_eq!(rt.focused(), Some("parent"));
+    rt.set_time(150.);
+    let paint = rt.render_extended(720., 760., &mut fonts).unwrap();
+    assert!(rt.dom().by_id("child").is_some());
+    assert!(paint.ops().iter().any(|op| matches!(op,
+        ExtendedPaintOp::BeginTransformGroup { transform } if transform.opacity > 0. && transform.opacity < 1.
+    )), "retained child still paints during exit");
+    for time in (200..=2200).step_by(100) {
+        rt.set_time(time as f64);
+        rt.render_extended(720., 760., &mut fonts).unwrap();
+        if rt.dom().by_id("child").is_none() {
+            break;
+        }
+    }
+    assert!(rt.dom().by_id("child").is_none());
+    assert_eq!(rt.focused(), Some("parent"));
 }
