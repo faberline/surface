@@ -96,30 +96,13 @@ impl<A: Application> Runtime<A> {
         {
             return None;
         }
-        // A modal sheet can itself be focusable with tab_index(-1). Its
-        // blank content then hits the sheet before the non-focusable child.
-        // Refine only this owner's declared content, and respect the topmost
-        // painted node so an unrelated overlay cannot be crossed.
-        let refined = raw_hit.and_then(|owner| {
-            let child = self
-                .dom
-                .by_id(&self.bindings.get(&owner)?.nested_touch.as_ref()?.child)?;
-            let top = layout.paint_order.iter().rev().copied().find(|id| {
-                self.in_scope(*id)
-                    && self.dom.get(*id).is_ok_and(|node| !node.is_disabled())
-                    && layout.nodes.get(id.index()).is_some_and(|geometry| {
-                        geometry
-                            .bounds
-                            .intersect(geometry.clip)
-                            .intersect(layout.viewport)
-                            .contains(point.0, point.1)
-                    })
-            })?;
-            (self.descendant(top, child) && self.descendant(child, owner)).then_some(top)
-        });
-        let hit = refined.or(raw_hit).or_else(|| {
+        let top_at_point = || {
             layout.paint_order.iter().rev().copied().find(|id| {
                 self.in_scope(*id)
+                    && !self
+                        .bindings
+                        .get(id)
+                        .is_some_and(|bindings| bindings.nested_touch_layout_passthrough)
                     && self.dom.get(*id).is_ok_and(|node| !node.is_disabled())
                     && layout.nodes.get(id.index()).is_some_and(|geometry| {
                         geometry
@@ -129,7 +112,19 @@ impl<A: Application> Runtime<A> {
                             .contains(point.0, point.1)
                     })
             })
-        })?;
+        };
+        // A modal sheet can itself be focusable with tab_index(-1). Its
+        // blank content then hits the sheet before the non-focusable child.
+        // Refine only this owner's declared content, and respect the topmost
+        // painted node so an unrelated overlay cannot be crossed.
+        let refined = raw_hit.and_then(|owner| {
+            let child = self
+                .dom
+                .by_id(&self.bindings.get(&owner)?.nested_touch.as_ref()?.child)?;
+            let top = top_at_point()?;
+            (self.descendant(top, child) && self.descendant(child, owner)).then_some(top)
+        });
+        let hit = refined.or(raw_hit).or_else(top_at_point)?;
         let hit = if raw_hit.is_none() || refined.is_some() {
             std::iter::successors(Some(hit), |id| self.dom.get(*id).ok()?.parent()).find(|id| {
                 self.dom

@@ -370,6 +370,7 @@ impl ToolbarDemo {
                 .styled(style),
         )
         .children([bar])
+        .pass_nested_touch_through_layout()
     }
 
     fn floating_on_left(&self) -> bool {

@@ -149,6 +149,7 @@ pub struct View<M> {
     vertical_touch_scroll: bool,
     drag_vertical_touch: Option<(HorizontalDragSession, String)>,
     nested_touch: Option<nested_touch_route::Binding<M>>,
+    nested_touch_layout_passthrough: bool,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
     gestures: gesture_input::Bindings<M>,
@@ -253,6 +254,7 @@ impl<M> View<M> {
             vertical_touch_scroll: false,
             drag_vertical_touch: None,
             nested_touch: None,
+            nested_touch_layout_passthrough: false,
             vertical_scroll: None,
             horizontal_scroll: None,
             gestures: gesture_input::Bindings::default(),
@@ -1186,6 +1188,14 @@ impl<M> View<M> {
         self
     }
 
+    /// Let nested vertical touch hit testing cross the blank area in this
+    /// layout wrapper. Interactive descendants still keep their own hit
+    /// targets. Use this on an unpainted, noninteractive overlay wrapper.
+    pub fn pass_nested_touch_through_layout(mut self) -> Self {
+        self.nested_touch_layout_passthrough = true;
+        self
+    }
+
     /// Pan a named, clipped viewport with a primary touch when it overflows
     /// horizontally. A vertical gesture can scroll the nearest ordinary
     /// outer scroll container. A custom vertical scroll handler reserves
@@ -1625,6 +1635,7 @@ struct Binding<M> {
     vertical_touch_scroll: bool,
     drag_vertical_touch: Option<(HorizontalDragSession, String)>,
     nested_touch: Option<nested_touch_route::Binding<M>>,
+    nested_touch_layout_passthrough: bool,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
     gestures: gesture_input::Bindings<M>,
@@ -2206,6 +2217,7 @@ impl<A: Application> Runtime<A> {
                     vertical_touch_scroll: view.vertical_touch_scroll,
                     drag_vertical_touch: view.drag_vertical_touch,
                     nested_touch: view.nested_touch,
+                    nested_touch_layout_passthrough: view.nested_touch_layout_passthrough,
                     vertical_scroll: view.vertical_scroll,
                     horizontal_scroll: view.horizontal_scroll,
                     gestures: view.gestures,
