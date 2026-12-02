@@ -5,10 +5,10 @@ use serde_json::{json, Value};
 
 use super::material_list_corners::reduced_motion;
 use super::material_time_input::{
-    activate, ax_property, ax_tree, bounds, contains, focus_projected, projected, resize, Raster,
+    activate, ax_property, ax_tree, bounds, contains, projected, resize, Raster,
 };
 use super::material_web_contrast::{contrast, media_scheme, palette_with_disabled};
-use super::{click, state, until};
+use super::{click, focus, state, until};
 use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
 use crate::{check, check_eq, Env};
@@ -90,9 +90,8 @@ async fn open(tab: &Tab, url: &str, show: &str, name: &str) -> Result<()> {
 
 async fn focus_editor(tab: &Tab, id: &str) -> Result<()> {
     click(tab, id).await?;
-    tab.wait_for("document.activeElement?.id === 'surface-text-input'")
-        .await?;
-    Ok(())
+    focus(tab, id, "surface-text-input").await?;
+    tab.settle().await
 }
 
 async fn capture(tab: &Tab, env: &Env, name: &str) -> Result<Raster> {
@@ -315,7 +314,7 @@ async fn m486(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
         "d.visible && d.dark && d.rtl && d.text_scale === 2 && d.narrow && d.show_error",
     )
     .await?;
-    focus_projected(tab, ADORNMENTS_FIELD).await?;
+    focus_editor(tab, ADORNMENTS_FIELD).await?;
     let face_id = format!("{ADORNMENTS_FIELD}-outline");
     let face = bounds(tab, &face_id).await?;
     let editor = bounds(tab, ADORNMENTS_FIELD).await?;
