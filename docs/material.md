@@ -274,6 +274,14 @@ Open `checkbox-demo-show` in the Gallery to try one mixed parent,
 its child controls, a disabled row and a check that has error help.
 [Material 3 Checkbox specifications](https://m3.material.io/components/checkbox/specs)
 
+The native headless gallery supports two injected Forced Colors palettes.
+Use `--forced-colors field-pair` for Canvas fallback. Use
+`--forced-colors radio-selected-pair` for the shared palette with a supplied
+SelectedItem pair. The captures verify checked and mixed marks, disabled
+ink, focus, and the three error states in both widths. Browser M278–M281
+and M394–M396 check input, accessibility, and dark RTL at 200% text.
+[Checkbox v0.1.112 verification](https://github.com/faberline/surface/tree/3b3abbad55f711b814b3bd2845d10060d739cb11/docs/evidence/md3/checkbox-v01112-local)
+
 ## Radio button
 
 Use `radio_with_options(options, &motion, message)` for a selectable
