@@ -226,12 +226,12 @@
     {
       "id": "chips",
       "spec": "https://m3.material.io/components/chips/overview",
-      "status": "partial",
-      "variant_review": "pending",
-      "desktop_evidence": "The dedicated headless Gallery route tests wide and dark 320 dp RTL chips, separate body and Remove targets, menu focus, deletion and PNG parity through Page.screenshot, CLI and MCP.",
-      "web_evidence": "Material Gallery M290 through M293 exercise real Chrome grid and action roles, the seven appearances, keyboard and pointer input, and compact 200% text.",
-      "implemented": "Additive flat and elevated Assist, Filter and Suggestion, and flat Input with an optional avatar. Covers controlled selection and Remove, measured reflow, named grid cells, 48 dp hit areas, face-bounded ripples, separate focus rings, and compact single-action Filter menus. Drag to reorder, system high contrast and live screen-reader speech remain open.",
-      "unit_evidence": "Material and Runtime tests cover the seven appearances, measured text in both directions, independent action cells, focus and elevation paint, contained pointer ripple, Reduce Motion, grid navigation and focus recovery, and the DevTools deletion route."
+      "status": "complete",
+      "variant_review": "Reviewed Google Material 3 Chips specs, guidelines, and accessibility guidance. Surface covers flat Assist, Filter, Input and Suggestion and elevated Assist, Filter and Suggestion. Input can show an avatar and an independent Remove action. The guidelines show reordering within and between fields. https://m3.material.io/components/chips/specs https://m3.material.io/components/chips/guidelines https://m3.material.io/components/chips/accessibility",
+      "desktop_evidence": "The headless Gallery produced 30 PNG sets with matching Page.screenshot, CLI and MCP bytes. Wide light and 320 dp dark RTL at 200% text cover all seven appearances, injected system colors, named keyboard moves, retained focus, and a separate 48 dp Remove target. Stock offscreen Metal passed 21 tests. https://github.com/faberline/surface/tree/e8cb32e171e977027d2b7e6809eb74bf9eaf9d57/docs/evidence/md3/chips-v01116-local",
+      "web_evidence": "Headless Chrome WebGPU passed 460 Material cases and 38,768 checks. M290–M293 cover the chip grid and seven appearances. M467 checks emulated Forced Colors. M468 checks pointer and keyboard moves, cancellation, invalid drops, named AX actions, emulated touch, and keyboard reveal at 320 × 440 with 200% text. https://github.com/faberline/surface/tree/e8cb32e171e977027d2b7e6809eb74bf9eaf9d57/docs/evidence/md3/chips-v01116-local",
+      "implemented": "The chip family preserves app-owned selection, removal and field order. It supports measured reflow, named grid actions, separate 48 dp targets, face-bounded state paint, and focus rings. Chip builders can use host Canvas, Button and GrayText colors. Split Input chips support drag previews, moves within and between fields, and named Move commands. Live OS color delivery, physical touch and spoken screen-reader output remain unverified.",
+      "unit_evidence": "The workspace passed 1,798 Rust tests. Material and Runtime tests cover chip state paint and forced-color role mapping. The Gallery tests check drag preview order, a committed move between fields, and keyboard reveal when 200% text fills a short viewport. https://github.com/faberline/surface/tree/e8cb32e171e977027d2b7e6809eb74bf9eaf9d57/docs/evidence/md3/chips-v01116-local"
     },
     {
       "id": "dialogs",

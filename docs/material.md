@@ -2627,6 +2627,31 @@ focus ring and press paint. At narrow widths, a Filter menu can use
 `MenuOnBody` for a single action. The Gallery makes every row available
 in one vertical viewport.
 
+Pass the host contrast setting to `Theme::chip_with_options_and_display_contrast`
+or `Theme::chip_in_grid_with_display_contrast` to use system colors. A flat chip
+uses Canvas ink. Selected and elevated chips use the Button pair. A supplied
+GrayText colors the disabled label, icons and outline. If the host has no
+GrayText, the chip uses its disabled-opacity values.
+
+For reordering split Input chips, retain one `ChipReorderState` across the
+fields that can exchange items. Build each chip with
+`Theme::reorderable_input_chip` or its display-contrast variant. Supply the
+field IDs, each field's ordered chip IDs and direction, and the model revision
+in `ChipReorderBinding`. Keep the field IDs and item IDs stable after a move.
+Put `Theme::chip_reorder_overlay` inside the matching field wrapper. Give empty
+fields enough room to receive a drop.
+
+Forward `ChipReorderInput` to the state. Apply the returned move in the same
+model update and advance the revision. A move names the source and destination
+fields. Insert before the returned item, or append when it is absent. Call
+`cancel` on Escape, route exit or a layout change that retires the gesture.
+
+Use `request_move` for named commands that move a chip earlier, later or into
+another field. A Move command keeps keyboard and single-pointer operation
+available. Retain focus on the moved chip and publish the new position as
+a status. The chip's independent Remove action retains its name and target.
+Open **排序輸入標籤** inside **標籤範例** in the Material Gallery.
+
 [Material 3 Chips](https://m3.material.io/components/chips/specs) ·
 [WAI layout grids](https://www.w3.org/WAI/ARIA/apg/patterns/grid/#layoutGrid)
 

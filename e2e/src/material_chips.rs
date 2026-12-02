@@ -915,3 +915,162 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     env.write_json("material-chips.json", &serde_json::to_value(&report)?)?;
     result
 }
+
+async fn reveal_forced(tab: &Tab, target: &str) -> Result<()> {
+    for _ in 0..12 {
+        let viewport = bounds(tab, "chip-demo-preview").await?;
+        let item = bounds(tab, target).await?;
+        if contains(viewport, item) {
+            return Ok(());
+        }
+        let [x, y] = browser_point(tab, center(viewport)).await?;
+        tab.mouse_move(x, y).await?;
+        tab.wheel(0., if item[1] < viewport[1] { -120. } else { 120. })
+            .await?;
+        tab.settle().await?;
+    }
+    anyhow::bail!("could not reveal {target} in the scroll viewport")
+}
+
+/// Provisional host-color coverage; it does not claim physical OS delivery.
+pub(super) async fn run_forced(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    use super::material_web_contrast::{contrast, media_scheme, palette_with_disabled};
+    step(
+        "M467",
+        "forced-color chips retain system ink, grid input and focus",
+    );
+    let tab = chrome.page(960, 1844, 2.).await?;
+    let mut profiles = Vec::new();
+    for compact in [false, true] {
+        route(&tab, url).await?;
+        media_scheme(
+            &tab,
+            true,
+            false,
+            Some(if compact { "dark" } else { "light" }),
+        )
+        .await?;
+        let appearance = contrast(&tab, "forced").await?;
+        let css = palette_with_disabled(&tab, &appearance).await?;
+        if compact {
+            for toggle in [THEME, RTL, LARGE] {
+                activate(&tab, toggle).await?;
+            }
+            ready(&tab, "d.rtl && d.text_scale === 2").await?;
+            resize(&tab, 320, 640).await?;
+        }
+        let rgba = |value: &Value| -> Result<Rgb> {
+            let color: [u8; 4] = serde_json::from_value(value.clone())?;
+            Ok(rgb(color))
+        };
+        let canvas = rgba(&css["pairs"]["canvas"]["background"])?;
+        let ink = rgba(&css["pairs"]["canvas"]["foreground"])?;
+        let button = rgba(&css["pairs"]["button"]["background"])?;
+        let button_ink = rgba(&css["pairs"]["button"]["foreground"])?;
+        let gray = rgba(&css["disabled_text"]["rgba"])?;
+        let expected = [
+            ("chip-demo-assist-face", canvas, 20),
+            ("chip-demo-assist-label", ink, 3),
+            ("chip-demo-assist-elevated-face", button, 20),
+            ("chip-demo-assist-elevated-label", button_ink, 3),
+            ("chip-demo-news-face", button, 20),
+            ("chip-demo-news-leading", button_ink, 3),
+            ("chip-demo-disabled-label", gray, 3),
+            ("chip-demo-disabled-face", gray, 3),
+        ];
+        let mut pending = expected.to_vec();
+        let mut samples = Vec::new();
+        let mut disabled_seen = false;
+        for attempt in 0..10 {
+            let preview = bounds(&tab, "chip-demo-preview").await?;
+            let filename = format!(
+                "material-chips-forced-{}-{attempt}.png",
+                if compact { "compact" } else { "wide" }
+            );
+            let image = photo(env, &tab, &filename).await?;
+            for (id, color, minimum) in pending.clone() {
+                let rect = bounds(&tab, id).await?;
+                if contains(preview, rect) {
+                    let count = image.colors(rect)?.get(&color).copied().unwrap_or(0);
+                    check!(count >= minimum, format!("{id} system ink is painted"));
+                    if id == "chip-demo-disabled-label" {
+                        let tree = ax_tree(&tab).await?;
+                        let disabled = ax(&tree, "button", "停用")?;
+                        check_eq!(
+                            ax_property(disabled, "disabled"),
+                            Some(&json!(true)),
+                            "disabled Chrome AX"
+                        );
+                        env.write_json(
+                            &format!(
+                                "material-chips-forced-{}-disabled-ax.json",
+                                if compact { "compact" } else { "wide" }
+                            ),
+                            &json!(tree),
+                        )?;
+                        disabled_seen = true;
+                    }
+                    samples.push(
+                        json!({"id":id,"rgba":color,"pixels":count,"rect":rect,"png":filename}),
+                    );
+                    pending.retain(|entry| entry.0 != id);
+                }
+            }
+            if pending.is_empty() {
+                break;
+            }
+            let [x, y] = browser_point(&tab, center(preview)).await?;
+            tab.mouse_move(x, y).await?;
+            tab.wheel(0., 120.).await?;
+            tab.settle().await?;
+        }
+        check!(
+            pending.is_empty() && disabled_seen,
+            "all paint samples and disabled AX are visible"
+        );
+        reveal_forced(&tab, NEWS).await?;
+        focus_projected(&tab, NEWS).await?;
+        tab.press("Enter").await?;
+        ready(&tab, "!d.selected[0]").await?;
+        tab.press("Enter").await?;
+        ready(&tab, "d.selected[0]").await?;
+        reveal_forced(&tab, CHEN).await?;
+        focus_projected(&tab, CHEN).await?;
+        tab.press("Enter").await?;
+        ready(&tab, "d.edits === 1 && d.removals === 0").await?;
+        tab.press(if compact { "ArrowLeft" } else { "ArrowRight" })
+            .await?;
+        focused(&tab, CHEN_REMOVE).await?;
+        for target in [CHEN, CHEN_REMOVE] {
+            let target = bounds(&tab, target).await?;
+            check!(
+                target[2] >= 48. && target[3] >= 48.,
+                "input and remove targets are at least 48 dp"
+            );
+        }
+        let tree = ax_tree(&tab).await?;
+        ax(&tree, "button", "小陳")?;
+        let remove = ax(&tree, "button", "移除小陳")?;
+        check_eq!(
+            ax_property(remove, "focused"),
+            Some(&json!(true)),
+            "Remove Chrome AX focus"
+        );
+        env.write_json(
+            &format!(
+                "material-chips-forced-{}-remove-ax.json",
+                if compact { "compact" } else { "wide" }
+            ),
+            &json!(tree),
+        )?;
+        tab.press("Enter").await?;
+        ready(&tab, "d.removals === 1 && d.removed[0]").await?;
+        activate(&tab, BACK).await?;
+        ready(&tab, "!d.visible").await?;
+        focused(&tab, SHOW).await?;
+        profiles.push(json!({"compact":compact,"css":css,"samples":samples,"disabled_ax":disabled_seen,"back_focus":SHOW}));
+    }
+    check!(tab.errors().is_empty(), "forced Chips page errors");
+    env.write_json("material-chips-forced.json", &json!({"profiles":profiles,"page_errors":tab.errors(),"limits":["emulated colors and input; no OS or spoken accessibility claim"]}))?;
+    Ok(())
+}
