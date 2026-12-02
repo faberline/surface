@@ -2299,6 +2299,52 @@ when the browser resolves both colors. When the pair is absent, the menu
 uses its Standard or Vibrant palette.
 [W3C system colors](https://www.w3.org/TR/css-color-4/#css-system-colors)
 
+### Expressive detail rows and child menus
+
+Use `Theme::vertical_detail_menu` for commands and choices with supporting
+text. A `VerticalMenuDetailItem` can add a trailing label or badge.
+The full row owns the action. Supporting text describes the row.
+A trailing badge has no separate focus or action.
+
+Use `VerticalMenuGroupBoundary::Gap` for separated groups where space
+permits. Use `Divider` for a continuous surface with named groups and
+semantic separators. The menu scrolls when its contents exceed the
+available height. The label and description can wrap around trailing
+content.
+
+Use `Theme::vertical_detail_menu_with_submenus` to add one open child
+at a time. Give each child a stable panel ID. Match its row ID to a
+parent command. Store the active row in application state. Measure
+the child with `CommandMenuMeasurement::advance(panel_id, row_id, &frame)`.
+
+For animated menus, give the parent and each child their own
+`MenuPopupMotion`. Advance each with its controlled open state.
+The closing panel immediately stops taking input. The owner recovers
+focus while the closing paint finishes. Reduced Motion settles the
+panel at once. The opposite arrow and Escape return focus to the
+parent row. Escape from the parent returns focus to the trigger.
+
+### Menus in forced colors
+
+For Baseline, use `Theme::command_menu_with_display_contrast` or
+`Theme::command_menu_with_submenus_and_display_contrast`.
+For Expressive details, pass `DisplayContrast` in
+`VerticalDetailMenuAppearance`. The host supplies this value.
+
+The panel uses Canvas and a CanvasText edge. Expressive enabled rows
+use the Button pair and keep its text color during hover and press.
+A selected row uses the selected-item pair or the Highlight pair.
+Disabled rows use GrayText on Canvas when the host supplies GrayText.
+The focus ring stays visible separately from checked or active paint.
+
+Open **Expressive 選單** in the Gallery's **浮層** tab. Try **鮮明**,
+**群組間距**, **右起**, **大字**, and **底部入口**. Open **匯出選項** to
+exercise the nested menu, then use Escape to return to the trigger.
+
+[Google Material Menus specifications](https://m3.material.io/components/menus/specs) ·
+[WAI menu keyboard guidance](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/) ·
+[W3C system colors](https://www.w3.org/TR/css-color-4/#css-system-colors)
+
 ## Dividers
 
 Use `Theme::decorative_divider` to separate adjacent content with a 1 dp
