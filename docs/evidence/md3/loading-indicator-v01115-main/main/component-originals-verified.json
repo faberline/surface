@@ -1,0 +1,91 @@
+{
+  "artifact_files": [
+    "browser-material-loading-determinate.json",
+    "browser-material-loading-pull-refresh.json",
+    "material-loading-determinate-10.png",
+    "material-loading-determinate-50.png",
+    "material-loading-determinate-90.png",
+    "material-loading-pull-below.png",
+    "material-loading-pull-busy.png"
+  ],
+  "determinate": {
+    "browser": "Chrome/158.0.8127.107",
+    "capture_sha256": {
+      "material-loading-determinate-10.png": "bc3af1f98267e4dcdd4c0e1b88cfb64a0bd11c3d6e8cdfbcd663d46cf598961f",
+      "material-loading-determinate-50.png": "073a4ee60004826b3e9a0147c64f5ba9ff4bcb5fb3472e31208dbdcaaac1ca91",
+      "material-loading-determinate-90.png": "b5748e01d221a726e8f1dede1d485c954f6ea3ba423cb7e203e27b4ee077b642"
+    },
+    "focus_restored_to": "loading-determinate-show",
+    "image_dimensions": {
+      "material-loading-determinate-10.png": [
+        1920,
+        1728
+      ],
+      "material-loading-determinate-50.png": [
+        1920,
+        1728
+      ],
+      "material-loading-determinate-90.png": [
+        1920,
+        1728
+      ]
+    },
+    "named_progress_samples": 12,
+    "progress_states": [
+      10,
+      50,
+      90
+    ]
+  },
+  "full_material_run": null,
+  "limits": [
+    "Component reports and original PNGs were checked; without runner observations this does not prove a full Material run.",
+    "Browser reports do not prove native platform rendering or physical touch.",
+    "CDP touch was emulated and does not prove physical-device input.",
+    "Reports retain selected AX names, values, and node IDs, not full AX trees or spoken output.",
+    "Chrome AX node identifiers are recorded per scenario and are not compared across progress updates."
+  ],
+  "pull_refresh": {
+    "capture_sha256": {
+      "material-loading-pull-below.png": "85803579faf4eae4a03e54642ef707a0b702d98337ceaea358b39731862dbe7a",
+      "material-loading-pull-busy.png": "94dd4879c88176472ea6f5bba79b90e3c334459bf9cae243b5285a97548797ed"
+    },
+    "focus_restored_to": "loading-pull-refresh-show",
+    "handle": [
+      12.0,
+      204.0,
+      936.0,
+      72.0
+    ],
+    "image_dimensions": {
+      "material-loading-pull-below.png": [
+        1920,
+        1696
+      ],
+      "material-loading-pull-busy.png": [
+        1920,
+        1696
+      ]
+    },
+    "named_progress_samples": 4,
+    "profile": "wide-light",
+    "requests_after_touch": 1,
+    "requests_final": 2,
+    "trusted_emulated_touch_events": [
+      "pointerdown",
+      "pointermove",
+      "pointerup"
+    ]
+  },
+  "sha256sums_verified": true,
+  "source_originals_sha256": {
+    "browser-material-loading-determinate.json": "8f4c3fecce9008e4afab5dbf98c8d0a394c98185e21b3309e67222aae726416e",
+    "browser-material-loading-pull-refresh.json": "b5dc423137c5564429494dce97566802827547d635fa205d9713687e7e7d2c3d",
+    "material-loading-determinate-10.png": "bc3af1f98267e4dcdd4c0e1b88cfb64a0bd11c3d6e8cdfbcd663d46cf598961f",
+    "material-loading-determinate-50.png": "073a4ee60004826b3e9a0147c64f5ba9ff4bcb5fb3472e31208dbdcaaac1ca91",
+    "material-loading-determinate-90.png": "b5748e01d221a726e8f1dede1d485c954f6ea3ba423cb7e203e27b4ee077b642",
+    "material-loading-pull-below.png": "85803579faf4eae4a03e54642ef707a0b702d98337ceaea358b39731862dbe7a",
+    "material-loading-pull-busy.png": "94dd4879c88176472ea6f5bba79b90e3c334459bf9cae243b5285a97548797ed"
+  },
+  "status": "PASS_LOADING_COMPONENT_ARTIFACTS"
+}
