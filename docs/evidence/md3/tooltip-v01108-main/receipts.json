@@ -1,0 +1,163 @@
+{
+  "status": "PASS",
+  "mode": "main",
+  "pins": {
+    "base": "cc03c1c9a64b1448a1f72bf7327e63c6e1d05ab9",
+    "branch": "codex/tooltip-v01108",
+    "docs_chain": [
+      "02219f09ed88dd943a808f0d2728a7747dbe86d6"
+    ],
+    "issue_reference": "Refs #47",
+    "pr": 298,
+    "repo": "faberline/surface",
+    "source_file_count": 799,
+    "source_manifest_sha256": "891a36e19d30f1f7534267af05223f00eb59f21683e96346af7389013aefb245",
+    "submitted_head": "02219f09ed88dd943a808f0d2728a7747dbe86d6",
+    "submitted_tree": "ed735f9fc74400698f5edd17343dbf324819a2f8",
+    "tested_head": "7f136de0b296795a927aa1bcd915814a3f7f3425",
+    "tested_source_manifest_sha256": "ef2cb051cc8bbde21b3dbf0d38e8d2fa2ea36ae9f4c91375fcd88d0de76f5bde",
+    "tested_tree": "e7b1fc91c0e2da30215131299ac2243f20c706a3",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "candidate_manifest_sha256": "fa814e6465bb181297e3da26e5e79eed60e2e7a8d4cdcf8f0c5a9a78a3b55bcb",
+  "receipts": [
+    {
+      "phase": "main",
+      "run_id": 46784312270,
+      "checkout": "bbf44014a2b80f835b2a4f8923151fd48d097858",
+      "artifact_sha256": "175ef639bf1216d5cbb5583be07c75514b194b01d31c0c618e6cb9983e2ee856",
+      "original_packet_sha256": "0be0d8bae8f02099c35dc4a4197822623f11472054c133326436fdb8c433c708",
+      "browser": "Chrome/158.0.8127.107",
+      "readers": {
+        "verify-browser-persistence.py": {
+          "status": "PASS",
+          "browser": "Chrome/158.0.8127.107",
+          "steps": [
+            "M460",
+            "M461"
+          ],
+          "original_png_sha256": {
+            "material-tooltip-persistent-wide-open.png": "e98cf7d19ca4900760381df8f4da6fa3dcd4f85c98fd2457a3a7c9d8141a1628",
+            "material-tooltip-persistent-wide-after-idle.png": "1d22a7d0d56947796b300d64272d24968f5e6dd667314b004ccebd00c7496086",
+            "material-tooltip-persistent-compact-dark-rtl.png": "5f012068ec9eab72a10f6903d807ff860f8e25d7ddcebcf01c7e04da26e03786"
+          },
+          "independent_png_checks": {
+            "sampled_tooltip_surface_rgb": {
+              "wide_open": {
+                "popup_bounds": [
+                  366.0,
+                  572.0,
+                  316.0,
+                  128.0
+                ],
+                "sample_point_px": [
+                  1048,
+                  1236
+                ],
+                "rgb": [
+                  242,
+                  236,
+                  244
+                ]
+              },
+              "wide_idle": {
+                "popup_bounds": [
+                  366.0,
+                  572.0,
+                  316.0,
+                  128.0
+                ],
+                "sample_point_px": [
+                  1048,
+                  1236
+                ],
+                "rgb": [
+                  242,
+                  236,
+                  244
+                ]
+              },
+              "compact": {
+                "popup_bounds": [
+                  0.0,
+                  60.0,
+                  320.0,
+                  208.0
+                ],
+                "sample_point_px": [
+                  320,
+                  212
+                ],
+                "rgb": [
+                  33,
+                  31,
+                  36
+                ]
+              }
+            },
+            "light_dark_samples_differ": true,
+            "wide_sample_unchanged_after_idle": true,
+            "compact_popup_within_viewport": true,
+            "compact_declares_flipped_below_and_caret_disabled": true
+          },
+          "recorded_test_results": {
+            "nonmodal_accessibility": {
+              "wide": {
+                "role": "dialog",
+                "name": "分享設定",
+                "modal": false
+              },
+              "compact": {
+                "role": "dialog",
+                "name": "分享設定",
+                "modal": false
+              }
+            },
+            "focus_restore_and_outside_focus": {
+              "wide_outside_focus_allowed": true,
+              "wide_escape_outside": "tooltip-demo-body-action",
+              "wide_escape": "tooltip-demo-rich",
+              "wide_action": "tooltip-demo-rich",
+              "compact_escape": "tooltip-demo-rich"
+            },
+            "outside_and_action_counts": {
+              "wide_body_after_mouse": 1,
+              "wide_action_after_enter": 1,
+              "compact_body_after_touch": 1,
+              "compact_rich_action_unchanged": 0
+            },
+            "trusted_touch_pointerdown": 2,
+            "trusted_touch_pointerup": 2,
+            "blank_mouse_coordinates": [
+              4.0,
+              48.0
+            ],
+            "blank_touch_coordinates": [
+              4.0,
+              48.0
+            ],
+            "body_touch_viewport": [
+              320,
+              760
+            ],
+            "wide_persistent_idle_ms": 10000,
+            "page_errors": {
+              "wide": [],
+              "compact": []
+            }
+          },
+          "not_recorded_by_M460_M461": [
+            "Reduce Motion result",
+            "compact anchor bounds for an independent flip calculation",
+            "caret pixel bounds"
+          ],
+          "limits": [
+            "Recorded interaction and accessibility fields are audited from JSON; this reader does not send input or inspect a live browser.",
+            "RGB checks prove that the saved PNG contains the test-recorded surface sample at its popup probe. They do not independently read the Material theme or prove input behavior.",
+            "Caret absence and below placement are read from saved fields. The JSON has no caret or anchor bounds for a separate pixel geometry check."
+          ]
+        }
+      }
+    }
+  ]
+}

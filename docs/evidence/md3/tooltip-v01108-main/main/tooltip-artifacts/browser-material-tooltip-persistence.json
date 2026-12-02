@@ -1,0 +1,258 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "steps": [
+    "M460",
+    "M461"
+  ],
+  "wide_light": {
+    "profile": {
+      "viewport": [
+        960,
+        760
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1
+    },
+    "popup": [
+      366.0,
+      572.0,
+      316.0,
+      128.0
+    ],
+    "ax_dialog": {
+      "nodeId": "78",
+      "ignored": false,
+      "role": {
+        "type": "role",
+        "value": "dialog"
+      },
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 35
+      },
+      "name": {
+        "type": "computedString",
+        "value": "分享設定",
+        "sources": [
+          {
+            "type": "relatedElement",
+            "attribute": "aria-labelledby"
+          },
+          {
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "分享設定"
+            },
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "分享設定"
+            }
+          },
+          {
+            "type": "attribute",
+            "attribute": "title",
+            "superseded": true
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "modal",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "parentId": "17",
+      "childIds": [
+        "79",
+        "94"
+      ],
+      "backendDOMNodeId": 78
+    },
+    "surface_pixel": [
+      242,
+      236,
+      244
+    ],
+    "after_idle_pixel": [
+      242,
+      236,
+      244
+    ],
+    "idle_ms": 10000,
+    "outside_focus_allowed": true,
+    "outside_escape_focus": "tooltip-demo-body-action",
+    "escape_focus_restored_to": "tooltip-demo-rich",
+    "action_focus_restored_to": "tooltip-demo-rich",
+    "body_actions_after_mouse": 1,
+    "actions_after_action": 1,
+    "blank_mouse": [
+      4.0,
+      48.0
+    ],
+    "screenshots": [
+      "material-tooltip-persistent-wide-open.png",
+      "material-tooltip-persistent-wide-after-idle.png"
+    ],
+    "errors": []
+  },
+  "compact_dark_rtl": {
+    "profile": {
+      "viewport": [
+        320,
+        580
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "side": "below",
+      "caret": false
+    },
+    "popup": [
+      0.0,
+      60.0,
+      320.0,
+      208.0
+    ],
+    "text": [
+      20.0,
+      116.0,
+      284.0,
+      80.0
+    ],
+    "title": [
+      191.0,
+      72.0,
+      113.0,
+      40.0
+    ],
+    "action": [
+      167.0,
+      212.0,
+      137.0,
+      48.0
+    ],
+    "ax_dialog": {
+      "nodeId": "27",
+      "ignored": false,
+      "role": {
+        "type": "role",
+        "value": "dialog"
+      },
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 35
+      },
+      "name": {
+        "type": "computedString",
+        "value": "分享設定",
+        "sources": [
+          {
+            "type": "relatedElement",
+            "attribute": "aria-labelledby"
+          },
+          {
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "分享設定"
+            },
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "分享設定"
+            }
+          },
+          {
+            "type": "attribute",
+            "attribute": "title",
+            "superseded": true
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "modal",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      ],
+      "parentId": "17",
+      "childIds": [
+        "28"
+      ],
+      "backendDOMNodeId": 27
+    },
+    "surface_pixel": [
+      33,
+      31,
+      36
+    ],
+    "blank_touch": [
+      4.0,
+      48.0
+    ],
+    "body_touch_viewport": [
+      320,
+      760
+    ],
+    "trusted_touch_events": [
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "target": "surface",
+        "x": 4,
+        "y": 48
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "target": "surface",
+        "x": 4,
+        "y": 48
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "target": "surface",
+        "x": 76.5,
+        "y": 412
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "target": "surface",
+        "x": 76.5,
+        "y": 412
+      }
+    ],
+    "body_actions_after_touch": 1,
+    "actions_unchanged": 0,
+    "escape_focus_restored_to": "tooltip-demo-rich",
+    "screenshots": [
+      "material-tooltip-persistent-compact-dark-rtl.png"
+    ],
+    "errors": []
+  }
+}

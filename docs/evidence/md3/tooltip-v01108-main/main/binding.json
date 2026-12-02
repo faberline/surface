@@ -1,0 +1,33 @@
+{
+  "attempt": 1,
+  "branch": "main",
+  "checkout": "bbf44014a2b80f835b2a4f8923151fd48d097858",
+  "checkout_tree": "ed735f9fc74400698f5edd17343dbf324819a2f8",
+  "event": "push",
+  "head": "bbf44014a2b80f835b2a4f8923151fd48d097858",
+  "jobs": {
+    "browser-e2e": 143130232330,
+    "build-and-behavior": 143130232782
+  },
+  "phase": "main",
+  "pins": {
+    "base": "cc03c1c9a64b1448a1f72bf7327e63c6e1d05ab9",
+    "branch": "codex/tooltip-v01108",
+    "docs_chain": [
+      "02219f09ed88dd943a808f0d2728a7747dbe86d6"
+    ],
+    "issue_reference": "Refs #47",
+    "pr": 298,
+    "repo": "faberline/surface",
+    "source_file_count": 799,
+    "source_manifest_sha256": "891a36e19d30f1f7534267af05223f00eb59f21683e96346af7389013aefb245",
+    "submitted_head": "02219f09ed88dd943a808f0d2728a7747dbe86d6",
+    "submitted_tree": "ed735f9fc74400698f5edd17343dbf324819a2f8",
+    "tested_head": "7f136de0b296795a927aa1bcd915814a3f7f3425",
+    "tested_source_manifest_sha256": "ef2cb051cc8bbde21b3dbf0d38e8d2fa2ea36ae9f4c91375fcd88d0de76f5bde",
+    "tested_tree": "e7b1fc91c0e2da30215131299ac2243f20c706a3",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "pins_sha256": "8ba3adc14325fd19f05a79e7825a30e1674f729b885ca3d4d32826f7f205507f",
+  "run_id": 46784312270
+}
