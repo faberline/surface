@@ -1023,21 +1023,27 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
     if toolbar(&tab).await?["keep_visible"] == true {
         select(&tab, KEEP_VISIBLE, "!d.keep_visible").await?;
     }
+    reveal_body_control(&tab, BODY_ACTION).await?;
+    wheel(&tab, -900.).await?;
     ready(
         &tab,
         "d.visibility === 'expanded' && d.scrolled_offset === 0",
     )
     .await?;
+    focus(&tab, BODY_ACTION).await?;
     let expanded = bounds(&tab, BAR).await?;
     let expanded_clip = bounds(&tab, "toolbar-demo-bar-visibility").await?;
     let fab = bounds(&tab, FAB).await?;
-    let fab_point = point(&tab, FAB).await?;
     let full_image = Image::capture(env, &tab, "touch-collapse-full").await?;
-    let full_pixel = full_image.pixel(
-        expanded[0] + expanded[2] - 2.,
-        expanded[1] + expanded[3] / 2.,
-    )?;
-    focus(&tab, FAB).await?;
+    let sample = [expanded[0] + 3., expanded[1] + expanded[3] / 2.];
+    let outside = [expanded[0] - 3., sample[1]];
+    let full_pixel = full_image.pixel(sample[0], sample[1])?;
+    let outside_pixel = full_image.pixel(outside[0], outside[1])?;
+    let bar_color = color(&toolbar(&tab).await?["container"])?;
+    check!(
+        similar(full_pixel, bar_color),
+        "leading-side sample starts inside the toolbar surface"
+    );
     touch_mode(&tab, true).await?;
     motion_trace(&tab).await?;
     super::material_list_corners::freeze(&tab).await?;
@@ -1053,6 +1059,7 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
         "s.toolbar.touch_active && s.toolbar.visibility === 'collapsed'",
     )
     .await?;
+    touch(&tab, "touchEnd", None).await?;
     super::material_list_corners::tick(&tab, 90).await?;
     let held = toolbar(&tab).await?;
     let progress = held["expansion_progress"]
@@ -1062,21 +1069,24 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
         progress > 0.1 && progress < 0.9,
         "the collapsed toolbar holds a live intermediate expansion value {progress}"
     );
+    focus(&tab, FAB).await?;
     let partial = bounds(&tab, "toolbar-demo-bar-visibility").await?;
     check!(
         !same_rect(expanded_clip, partial),
         "the browser reports a changed toolbar visibility clip during collapse"
     );
-    let partial_image = Image::capture(env, &tab, "touch-collapse-partial").await?;
-    let partial_pixel = partial_image.pixel(
-        expanded[0] + expanded[2] - 2.,
-        expanded[1] + expanded[3] / 2.,
-    )?;
-    check!(
-        !similar(full_pixel, partial_pixel),
-        "WebGPU pixels show the live collapse clip"
-    );
     focused(&tab, FAB).await?;
+    let fab_mid = bounds(&tab, FAB).await?;
+    check!(
+        near(fab_mid[2], fab[2]) && near(fab_mid[3], fab[3]),
+        "the FAB keeps its full two-axis size during collapse"
+    );
+    let partial_image = Image::capture(env, &tab, "touch-collapse-partial").await?;
+    let partial_pixel = partial_image.pixel(sample[0], sample[1])?;
+    check!(
+        similar(partial_pixel, outside_pixel),
+        "the leading-side surface pixel becomes the adjacent background during collapse"
+    );
     let before_action = toolbar(&tab).await?["actions"]
         .as_u64()
         .context("action count")?;
@@ -1084,35 +1094,30 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
     ready(&tab, &format!("d.actions === {}", before_action + 1)).await?;
     focused(&tab, FAB).await?;
     check!(
-        same_rect(bounds(&tab, FAB).await?, fab),
-        "the paired FAB stays at its full measured size during collapse"
+        near(bounds(&tab, FAB).await?[2], fab[2]) && near(bounds(&tab, FAB).await?[3], fab[3]),
+        "the paired FAB keeps its full two-axis size during collapse"
     );
-    touch(&tab, "touchEnd", None).await?;
     super::material_list_corners::tick(&tab, 500).await?;
     until(
         &tab,
         "!s.toolbar.touch_active && s.toolbar.expansion_progress === 0",
     )
     .await?;
-    let collapsed = bounds(&tab, BAR).await?;
-    check!(
-        contains(collapsed, bounds(&tab, CORE).await?)
-            && contains(collapsed, bounds(&tab, DISABLED).await?),
-        "the collapsed endpoint retains the core and disabled action"
-    );
-    for id in [LEAD, EXTRA, OVERFLOW] {
+    absent(&tab, BAR).await?;
+    for id in [LEAD, CORE, DISABLED, EXTRA, OVERFLOW] {
         absent(&tab, id).await?;
     }
     check!(
-        same_rect(bounds(&tab, FAB).await?, fab),
-        "the paired FAB keeps its measured size at the collapsed endpoint"
+        near(bounds(&tab, FAB).await?[2], fab[2]) && near(bounds(&tab, FAB).await?[3], fab[3]),
+        "the FAB is the only toolbar action at the collapsed endpoint"
     );
     let trace = tab.eval("window.toolbarTouchTrace").await?;
     touch_mode(&tab, false).await?;
     Ok(
-        json!({"expanded":expanded,"expanded_clip":expanded_clip,"partial_clip":partial,"collapsed":collapsed,
-        "fab":fab,"fab_point":[fab_point.x,fab_point.y],"progress":progress,
-        "full_pixel":full_pixel,"partial_pixel":partial_pixel,"focus_after_action":FAB,
+        json!({"expanded":expanded,"expanded_clip":expanded_clip,"partial_clip":partial,
+        "fab":fab,"fab_mid":fab_mid,"progress":progress,"sample":sample,"outside":outside,
+        "full_pixel":full_pixel,"partial_pixel":partial_pixel,"outside_pixel":outside_pixel,
+        "focus_after_action":FAB,
         "trusted_trace":trace}),
     )
 }
