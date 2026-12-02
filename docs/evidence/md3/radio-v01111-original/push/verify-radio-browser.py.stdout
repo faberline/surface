@@ -1,0 +1,80 @@
+{
+  "status": "PASS",
+  "steps": [
+    "M282",
+    "M283",
+    "M284",
+    "M285",
+    "M391"
+  ],
+  "adapter": {
+    "isFallbackAdapter": true,
+    "vendor": "google",
+    "architecture": "swiftshader"
+  },
+  "files": {
+    "browser-material-radio.json": "dd0e6022e3f4add6f8fdb767b9f60c2c51aa8013d6225b33ab8bda8c4da66f01",
+    "browser-material-radio-forced.json": "e09318ac7af15de40a9930030d2a61e218370bb83083d02187e6dd905915696d",
+    "material-radio-contrast-forced.png": "f3998e865f880e2b7e7cac129c5da8e86113ac8a07891ab2287c8a9ce7010700",
+    "material-radio-contrast-normal.png": "fa03a5046e7ad44e40ca161908a33a22b12a2b4e95a58b6f868e3fb83268ed5e",
+    "material-radio-compact-dark-rtl-200.png": "f0f5d694f45d6ebcd40464da8edd86646fb10e5d8f3c7cd15732e840f8e47311"
+  },
+  "screenshots": [
+    {
+      "name": "material-radio-contrast-forced.png",
+      "sha256": "f3998e865f880e2b7e7cac129c5da8e86113ac8a07891ab2287c8a9ce7010700",
+      "dimensions": [
+        1920,
+        1688
+      ],
+      "point": [
+        96,
+        784
+      ],
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "name": "material-radio-contrast-normal.png",
+      "sha256": "fa03a5046e7ad44e40ca161908a33a22b12a2b4e95a58b6f868e3fb83268ed5e",
+      "dimensions": [
+        1920,
+        1688
+      ],
+      "point": [
+        96,
+        680
+      ],
+      "rgb": [
+        101,
+        85,
+        143
+      ]
+    },
+    {
+      "name": "material-radio-compact-dark-rtl-200.png",
+      "sha256": "f0f5d694f45d6ebcd40464da8edd86646fb10e5d8f3c7cd15732e840f8e47311",
+      "dimensions": [
+        640,
+        1368
+      ],
+      "point": [
+        544,
+        1016
+      ],
+      "rgb": [
+        207,
+        189,
+        254
+      ]
+    }
+  ],
+  "limits": [
+    "Report values and browser accessibility nodes are saved runner observations, not independently replayed input.",
+    "Touch is emulated; OS contrast, physical input and spoken accessibility are not proven.",
+    "Pixel checks cover selected dots at fixed verified screenshot coordinates."
+  ]
+}

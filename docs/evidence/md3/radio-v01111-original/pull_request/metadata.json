@@ -1,0 +1,548 @@
+{
+  "run": {
+    "id": 46816119177,
+    "name": "Rust",
+    "node_id": "WFR_kwLOVhkn5c8AAAAK5nVJiQ",
+    "head_branch": "codex/radio-v01111",
+    "head_sha": "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e",
+    "path": ".github/workflows/ci.yml",
+    "display_title": "feat(material): complete Radio Buttons for Surface v0.1.111",
+    "run_number": 889,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 405904397,
+    "check_suite_id": 126611148706,
+    "check_suite_node_id": "CS_kwDOVhkn5c8AAAAdepzPog",
+    "url": "https://api.github.com/repos/faberline/surface/actions/runs/46816119177",
+    "html_url": "https://github.com/faberline/surface/actions/runs/46816119177",
+    "pull_requests": [
+      {
+        "url": "https://api.github.com/repos/faberline/surface/pulls/301",
+        "id": 5600368390,
+        "number": 301,
+        "head": {
+          "ref": "codex/radio-v01111",
+          "sha": "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e",
+          "repo": {
+            "id": 1444489189,
+            "url": "https://api.github.com/repos/faberline/surface",
+            "name": "surface"
+          }
+        },
+        "base": {
+          "ref": "main",
+          "sha": "1a63eaf0bf8ae1c6200522f400fc5711f0b69e64",
+          "repo": {
+            "id": 1444489189,
+            "url": "https://api.github.com/repos/faberline/surface",
+            "name": "surface"
+          }
+        }
+      }
+    ],
+    "created_at": "2026-12-02T05:18:15Z",
+    "updated_at": "2026-12-02T05:51:52Z",
+    "actor": {
+      "login": "chrischeng-c4",
+      "id": 210726774,
+      "node_id": "U_kgDODI9vdg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/chrischeng-c4",
+      "html_url": "https://github.com/chrischeng-c4",
+      "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+      "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+      "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+      "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+      "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+      "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [],
+    "run_started_at": "2026-12-02T05:18:15Z",
+    "triggering_actor": {
+      "login": "chrischeng-c4",
+      "id": 210726774,
+      "node_id": "U_kgDODI9vdg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/chrischeng-c4",
+      "html_url": "https://github.com/chrischeng-c4",
+      "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+      "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+      "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+      "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+      "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+      "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/faberline/surface/actions/runs/46816119177/attempts/1/jobs",
+    "logs_url": "https://api.github.com/repos/faberline/surface/actions/runs/46816119177/attempts/1/logs",
+    "check_suite_url": "https://api.github.com/repos/faberline/surface/check-suites/126611148706",
+    "artifacts_url": "https://api.github.com/repos/faberline/surface/actions/runs/46816119177/artifacts",
+    "cancel_url": "https://api.github.com/repos/faberline/surface/actions/runs/46816119177/cancel",
+    "rerun_url": "https://api.github.com/repos/faberline/surface/actions/runs/46816119177/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/faberline/surface/actions/workflows/405904397",
+    "head_commit": {
+      "id": "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e",
+      "tree_id": "b34fb956515a48b07a6a99c4a9d2b2a1ad13692b",
+      "message": "docs(material): qualify Radio Buttons with exact runtime evidence",
+      "timestamp": "2026-12-02T05:17:26Z",
+      "author": {
+        "name": "chrischeng-c4",
+        "email": "chris.cheng.c4@gmail.com"
+      },
+      "committer": {
+        "name": "chrischeng-c4",
+        "email": "chris.cheng.c4@gmail.com"
+      }
+    },
+    "repository": {
+      "id": 1444489189,
+      "node_id": "R_kgDOVhkn5Q",
+      "name": "surface",
+      "full_name": "faberline/surface",
+      "private": false,
+      "owner": {
+        "login": "faberline",
+        "id": 333294630,
+        "node_id": "O_kgDOE92sJg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/faberline",
+        "html_url": "https://github.com/faberline",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "type": "Organization",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/faberline/surface",
+      "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+      "fork": false,
+      "url": "https://api.github.com/repos/faberline/surface",
+      "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+      "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+      "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+      "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/faberline/surface/events",
+      "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+      "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+      "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+      "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+      "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+      "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+      "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+      "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+      "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+      "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/faberline/surface/deployments"
+    },
+    "head_repository": {
+      "id": 1444489189,
+      "node_id": "R_kgDOVhkn5Q",
+      "name": "surface",
+      "full_name": "faberline/surface",
+      "private": false,
+      "owner": {
+        "login": "faberline",
+        "id": 333294630,
+        "node_id": "O_kgDOE92sJg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/faberline",
+        "html_url": "https://github.com/faberline",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "type": "Organization",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/faberline/surface",
+      "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+      "fork": false,
+      "url": "https://api.github.com/repos/faberline/surface",
+      "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+      "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+      "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+      "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/faberline/surface/events",
+      "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+      "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+      "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+      "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+      "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+      "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+      "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+      "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+      "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+      "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/faberline/surface/deployments"
+    }
+  },
+  "jobs": {
+    "total_count": 2,
+    "jobs": [
+      {
+        "id": 143238043900,
+        "run_id": 46816119177,
+        "workflow_name": "Rust",
+        "head_branch": "codex/radio-v01111",
+        "run_url": "https://api.github.com/repos/faberline/surface/actions/runs/46816119177",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVhkn5c8AAAAhWacY_A",
+        "head_sha": "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e",
+        "url": "https://api.github.com/repos/faberline/surface/actions/jobs/143238043900",
+        "html_url": "https://github.com/faberline/surface/actions/runs/46816119177/job/143238043900",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-02T05:18:15Z",
+        "started_at": "2026-12-02T05:18:17Z",
+        "completed_at": "2026-12-02T05:25:03Z",
+        "name": "build-and-behavior",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-02T05:18:18Z",
+            "completed_at": "2026-12-02T05:18:19Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-02T05:18:19Z",
+            "completed_at": "2026-12-02T05:18:22Z"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@1.96.1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-02T05:18:22Z",
+            "completed_at": "2026-12-02T05:18:31Z"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-02T05:18:31Z",
+            "completed_at": "2026-12-02T05:18:37Z"
+          },
+          {
+            "name": "Run cargo xtask provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-02T05:18:37Z",
+            "completed_at": "2026-12-02T05:18:45Z"
+          },
+          {
+            "name": "Run cargo fmt --all --check",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-02T05:18:45Z",
+            "completed_at": "2026-12-02T05:18:47Z"
+          },
+          {
+            "name": "Run cargo clippy --locked --workspace --all-targets --all-features -- -D warnings",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-02T05:18:47Z",
+            "completed_at": "2026-12-02T05:20:14Z"
+          },
+          {
+            "name": "Run cargo test --locked --workspace --all-features",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-02T05:20:14Z",
+            "completed_at": "2026-12-02T05:24:28Z"
+          },
+          {
+            "name": "Run cargo check --locked --target wasm32-unknown-unknown -p surface-showcase -p surface-material-gallery --all-features --lib",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-02T05:24:28Z",
+            "completed_at": "2026-12-02T05:24:57Z"
+          },
+          {
+            "name": "Run cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --all-features --lib --test consumer_contract",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-02T05:24:57Z",
+            "completed_at": "2026-12-02T05:25:00Z"
+          },
+          {
+            "name": "Run cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --no-default-features --lib --test consumer_contract",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-02T05:25:00Z",
+            "completed_at": "2026-12-02T05:25:01Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-02T05:25:01Z",
+            "completed_at": "2026-12-02T05:25:01Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-02T05:25:01Z",
+            "completed_at": "2026-12-02T05:25:01Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/faberline/surface/check-runs/143238043900",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000083779,
+        "runner_name": "GitHub Actions 1000083779",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 143238044363,
+        "run_id": 46816119177,
+        "workflow_name": "Rust",
+        "head_branch": "codex/radio-v01111",
+        "run_url": "https://api.github.com/repos/faberline/surface/actions/runs/46816119177",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOVhkn5c8AAAAhWacayw",
+        "head_sha": "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e",
+        "url": "https://api.github.com/repos/faberline/surface/actions/jobs/143238044363",
+        "html_url": "https://github.com/faberline/surface/actions/runs/46816119177/job/143238044363",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-02T05:18:15Z",
+        "started_at": "2026-12-02T05:18:17Z",
+        "completed_at": "2026-12-02T05:51:51Z",
+        "name": "browser-e2e",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-02T05:18:18Z",
+            "completed_at": "2026-12-02T05:18:19Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-02T05:18:19Z",
+            "completed_at": "2026-12-02T05:18:22Z"
+          },
+          {
+            "name": "Run dtolnay/rust-toolchain@1.96.1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-02T05:18:22Z",
+            "completed_at": "2026-12-02T05:18:31Z"
+          },
+          {
+            "name": "Run sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev xvfb libxkbcommon-x11-0 mesa-vulkan-drivers libvulkan1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-02T05:18:31Z",
+            "completed_at": "2026-12-02T05:18:48Z"
+          },
+          {
+            "name": "Install wasm-bindgen CLI",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-02T05:18:48Z",
+            "completed_at": "2026-12-02T05:19:57Z"
+          },
+          {
+            "name": "Install wasm-opt",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-02T05:19:57Z",
+            "completed_at": "2026-12-02T05:19:59Z"
+          },
+          {
+            "name": "Run browser-actions/setup-chrome@v1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-02T05:19:59Z",
+            "completed_at": "2026-12-02T05:20:07Z"
+          },
+          {
+            "name": "Run surface-e2e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-02T05:20:07Z",
+            "completed_at": "2026-12-02T05:51:44Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-02T05:51:44Z",
+            "completed_at": "2026-12-02T05:51:49Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-02T05:51:49Z",
+            "completed_at": "2026-12-02T05:51:49Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-02T05:51:49Z",
+            "completed_at": "2026-12-02T05:51:49Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/faberline/surface/check-runs/143238044363",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000083780,
+        "runner_name": "GitHub Actions 1000083780",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      }
+    ]
+  },
+  "artifact_listing": {
+    "total_count": 1,
+    "artifacts": [
+      {
+        "id": 15574652723,
+        "node_id": "MDg6QXJ0aWZhY3QxNTU3NDY1MjcyMw==",
+        "name": "surface-e2e-artifacts",
+        "size_in_bytes": 111269600,
+        "url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15574652723",
+        "archive_download_url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15574652723/zip",
+        "expired": false,
+        "digest": "sha256:2d7bcf337850647d1691e48562cca8974774e4245a2612dc72975e7aff95593d",
+        "created_at": "2026-12-02T05:51:49Z",
+        "updated_at": "2026-12-02T05:51:49Z",
+        "expires_at": "2027-03-02T05:18:15Z",
+        "workflow_run": {
+          "id": 46816119177,
+          "repository_id": 1444489189,
+          "head_repository_id": 1444489189,
+          "head_branch": "codex/radio-v01111",
+          "head_sha": "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e"
+        }
+      }
+    ]
+  },
+  "artifact": {
+    "id": 15574652723,
+    "node_id": "MDg6QXJ0aWZhY3QxNTU3NDY1MjcyMw==",
+    "name": "surface-e2e-artifacts",
+    "size_in_bytes": 111269600,
+    "url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15574652723",
+    "archive_download_url": "https://api.github.com/repos/faberline/surface/actions/artifacts/15574652723/zip",
+    "expired": false,
+    "digest": "sha256:2d7bcf337850647d1691e48562cca8974774e4245a2612dc72975e7aff95593d",
+    "created_at": "2026-12-02T05:51:49Z",
+    "updated_at": "2026-12-02T05:51:49Z",
+    "expires_at": "2027-03-02T05:18:15Z",
+    "workflow_run": {
+      "id": 46816119177,
+      "repository_id": 1444489189,
+      "head_repository_id": 1444489189,
+      "head_branch": "codex/radio-v01111",
+      "head_sha": "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e"
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "format": "surface-radio-compact-v1",
+  "mode": "candidate",
+  "packets": [
+    {
+      "original_zip_sha256": "3e7ccee3422826d4028031944376da2d1277cda5e1ab88b66fcfcb9db03fead3",
+      "phase": "push",
+      "raw_packet_sha256": "427841c3f417d219ede1fa45f882b00d253f7e4f0ae689f408c43d1527ddf600"
+    },
+    {
+      "original_zip_sha256": "2d7bcf337850647d1691e48562cca8974774e4245a2612dc72975e7aff95593d",
+      "phase": "pull_request",
+      "raw_packet_sha256": "d95ce75bfd3460b96156f59d64d3b3c48ea47afdad0cfcc0a65b78fd09a934f2"
+    }
+  ],
+  "pins": {
+    "base": "1a63eaf0bf8ae1c6200522f400fc5711f0b69e64",
+    "branch": "codex/radio-v01111",
+    "docs_chain": [
+      "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e"
+    ],
+    "issue_reference": "Refs #39",
+    "pr": 301,
+    "repo": "faberline/surface",
+    "source_file_count": 801,
+    "source_manifest_sha256": "fb0933ebaabfe0921ad31da0958a62152f40eed44939a1b4dfcbdbf287ac3de0",
+    "submitted_head": "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e",
+    "submitted_tree": "b34fb956515a48b07a6a99c4a9d2b2a1ad13692b",
+    "tested_head": "f85687dd4c135b323a12af4d36e2ea84c63f72e1",
+    "tested_source_manifest_sha256": "7cad89a766368ae3eba76175f651dd4de4f7d63c947d8fdd4d92941e9a177185",
+    "tested_tree": "f605ee07d1807e421a19a32281a1dff0f96e05cd",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "raw_stage_sha256": "10dddaeab45f488099448035b18ec94abae931a800af70506369130285c259d5",
+  "receipts": [
+    {
+      "artifact_sha256": "3e7ccee3422826d4028031944376da2d1277cda5e1ab88b66fcfcb9db03fead3",
+      "browser": "Chrome/158.0.8127.107",
+      "checkout": "ac15c3c5c6933e80bcaf0fe2b555ae3cd834bb2e",
+      "original_packet_sha256": "427841c3f417d219ede1fa45f882b00d253f7e4f0ae689f408c43d1527ddf600",
+      "phase": "push",
+      "readers": {
+        "verify-radio-browser.py": {
+          "adapter": {
+            "architecture": "swiftshader",
+            "isFallbackAdapter": true,
+            "vendor": "google"
+          },
+          "files": {
+            "browser-material-radio-forced.json": "e09318ac7af15de40a9930030d2a61e218370bb83083d02187e6dd905915696d",
+            "browser-material-radio.json": "dd0e6022e3f4add6f8fdb767b9f60c2c51aa8013d6225b33ab8bda8c4da66f01",
+            "material-radio-compact-dark-rtl-200.png": "f0f5d694f45d6ebcd40464da8edd86646fb10e5d8f3c7cd15732e840f8e47311",
+            "material-radio-contrast-forced.png": "f3998e865f880e2b7e7cac129c5da8e86113ac8a07891ab2287c8a9ce7010700",
+            "material-radio-contrast-normal.png": "fa03a5046e7ad44e40ca161908a33a22b12a2b4e95a58b6f868e3fb83268ed5e"
+          },
+          "limits": [
+            "Report values and browser accessibility nodes are saved runner observations, not independently replayed input.",
+            "Touch is emulated; OS contrast, physical input and spoken accessibility are not proven.",
+            "Pixel checks cover selected dots at fixed verified screenshot coordinates."
+          ],
+          "screenshots": [
+            {
+              "dimensions": [
+                1920,
+                1688
+              ],
+              "name": "material-radio-contrast-forced.png",
+              "point": [
+                96,
+                784
+              ],
+              "rgb": [
+                255,
+                255,
+                255
+              ],
+              "sha256": "f3998e865f880e2b7e7cac129c5da8e86113ac8a07891ab2287c8a9ce7010700"
+            },
+            {
+              "dimensions": [
+                1920,
+                1688
+              ],
+              "name": "material-radio-contrast-normal.png",
+              "point": [
+                96,
+                680
+              ],
+              "rgb": [
+                101,
+                85,
+                143
+              ],
+              "sha256": "fa03a5046e7ad44e40ca161908a33a22b12a2b4e95a58b6f868e3fb83268ed5e"
+            },
+            {
+              "dimensions": [
+                640,
+                1368
+              ],
+              "name": "material-radio-compact-dark-rtl-200.png",
+              "point": [
+                544,
+                1016
+              ],
+              "rgb": [
+                207,
+                189,
+                254
+              ],
+              "sha256": "f0f5d694f45d6ebcd40464da8edd86646fb10e5d8f3c7cd15732e840f8e47311"
+            }
+          ],
+          "status": "PASS",
+          "steps": [
+            "M282",
+            "M283",
+            "M284",
+            "M285",
+            "M391"
+          ]
+        }
+      },
+      "run_id": 46816095008
+    },
+    {
+      "artifact_sha256": "2d7bcf337850647d1691e48562cca8974774e4245a2612dc72975e7aff95593d",
+      "browser": "Chrome/158.0.8127.107",
+      "checkout": "f536f7baf57e97f295d935541b1b97029cab7e93",
+      "original_packet_sha256": "d95ce75bfd3460b96156f59d64d3b3c48ea47afdad0cfcc0a65b78fd09a934f2",
+      "phase": "pull_request",
+      "readers": {
+        "verify-radio-browser.py": {
+          "adapter": {
+            "architecture": "swiftshader",
+            "isFallbackAdapter": true,
+            "vendor": "google"
+          },
+          "files": {
+            "browser-material-radio-forced.json": "e09318ac7af15de40a9930030d2a61e218370bb83083d02187e6dd905915696d",
+            "browser-material-radio.json": "dd0e6022e3f4add6f8fdb767b9f60c2c51aa8013d6225b33ab8bda8c4da66f01",
+            "material-radio-compact-dark-rtl-200.png": "f0f5d694f45d6ebcd40464da8edd86646fb10e5d8f3c7cd15732e840f8e47311",
+            "material-radio-contrast-forced.png": "f3998e865f880e2b7e7cac129c5da8e86113ac8a07891ab2287c8a9ce7010700",
+            "material-radio-contrast-normal.png": "fa03a5046e7ad44e40ca161908a33a22b12a2b4e95a58b6f868e3fb83268ed5e"
+          },
+          "limits": [
+            "Report values and browser accessibility nodes are saved runner observations, not independently replayed input.",
+            "Touch is emulated; OS contrast, physical input and spoken accessibility are not proven.",
+            "Pixel checks cover selected dots at fixed verified screenshot coordinates."
+          ],
+          "screenshots": [
+            {
+              "dimensions": [
+                1920,
+                1688
+              ],
+              "name": "material-radio-contrast-forced.png",
+              "point": [
+                96,
+                784
+              ],
+              "rgb": [
+                255,
+                255,
+                255
+              ],
+              "sha256": "f3998e865f880e2b7e7cac129c5da8e86113ac8a07891ab2287c8a9ce7010700"
+            },
+            {
+              "dimensions": [
+                1920,
+                1688
+              ],
+              "name": "material-radio-contrast-normal.png",
+              "point": [
+                96,
+                680
+              ],
+              "rgb": [
+                101,
+                85,
+                143
+              ],
+              "sha256": "fa03a5046e7ad44e40ca161908a33a22b12a2b4e95a58b6f868e3fb83268ed5e"
+            },
+            {
+              "dimensions": [
+                640,
+                1368
+              ],
+              "name": "material-radio-compact-dark-rtl-200.png",
+              "point": [
+                544,
+                1016
+              ],
+              "rgb": [
+                207,
+                189,
+                254
+              ],
+              "sha256": "f0f5d694f45d6ebcd40464da8edd86646fb10e5d8f3c7cd15732e840f8e47311"
+            }
+          ],
+          "status": "PASS",
+          "steps": [
+            "M282",
+            "M283",
+            "M284",
+            "M285",
+            "M391"
+          ]
+        }
+      },
+      "run_id": 46816119177
+    }
+  ]
+}
