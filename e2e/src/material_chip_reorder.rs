@@ -3,7 +3,7 @@ use super::material_list_corners::reduced_motion;
 use super::material_time_input::{
     activate, ax, ax_tree, bounds, contains, focus_projected, focused, resize,
 };
-use super::{state, until};
+use super::{focus, state, until};
 use crate::browser::{Chrome, Tab};
 use crate::check::step;
 use crate::{check, Env};
@@ -92,7 +92,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         "d.selected === 'chip-reorder-chen' && d.edits === 1 && d.removals === 0",
     )
     .await?;
-    focused(&tab, CHEN).await?;
+    focus(&tab, CHEN, "surface").await?;
     reveal(&tab, SCROLL, LIN).await?;
     let after_lin = fractional_point(&tab, &format!("{LIN}-chip"), 0.75).await?;
     start_drag(&tab, CHEN, after_lin).await?;
@@ -129,7 +129,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         cross["fields"]["cc"] == json!([CHEN, TAN]),
         "Cc receives Chen before Tan"
     );
-    focused(&tab, CHEN).await?;
+    focus(&tab, CHEN, "surface").await?;
     let [x, y] = point(&tab, CHEN).await?;
     tab.mouse_move(x, y).await?;
     tab.mouse_down().await?;
@@ -174,6 +174,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     )
     .await?;
     reveal(&tab, SCROLL, CHEN).await?;
+    focused(&tab, CHEN).await?;
     reveal(&tab, SCROLL, MEI).await?;
     let at = point(&tab, CHEN).await?;
     let before_mei = fractional_point(&tab, &format!("{MEI}-chip"), 0.75).await?;
