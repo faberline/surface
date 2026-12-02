@@ -255,7 +255,7 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
     );
     check_eq!(
         detail["trailing"],
-        json!("⌘ E"),
+        json!("Cmd+E"),
         "the PDF item retains its trailing shortcut label"
     );
 

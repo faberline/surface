@@ -63,7 +63,7 @@ impl Application for Fixture {
                 "Details"
             }),
             trailing: Some(if id == "shortcut" {
-                surface_material::VerticalMenuTrailing::Label("⌘ E")
+                surface_material::VerticalMenuTrailing::Label("Cmd+E")
             } else if id == "disabled-dot" {
                 surface_material::VerticalMenuTrailing::Badge {
                     accessible_name: "New",
@@ -364,7 +364,7 @@ fn compact_large_rtl_details_reserve_the_complete_trailing_label() {
     let trailing = bounds("shortcut-trailing-label");
     assert_eq!(
         node(&rt, "shortcut-trailing-label").text_value(),
-        Some("⌘ E")
+        Some("Cmd+E")
     );
     assert!(trailing.x >= row.x && trailing.x + trailing.width <= row.x + row.width);
     let trailing_node =

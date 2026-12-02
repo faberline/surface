@@ -84,7 +84,7 @@ impl MenuDemo {
                 items: vec![
                     VerticalMenuDetailItem {
                         description: Some("保留文件版面"),
-                        trailing: Some(VerticalMenuTrailing::Label("⌘ E")),
+                        trailing: Some(VerticalMenuTrailing::Label("Cmd+E")),
                         ..row(
                             "menu-demo-export-pdf",
                             "匯出 PDF",
