@@ -163,7 +163,7 @@ async fn command_state_layer(env: &Env, tab: &Tab, css: &Value) -> Result<Value>
     );
     check_eq!(
         before["focused"],
-        json!("menu-demo-choice-name"),
+        json!(PARENT),
         "pointer paint is independent of keyboard focus"
     );
     let face = bounds(tab, &format!("{INBOX}-face")).await?;
@@ -413,13 +413,10 @@ async fn journey(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     tab.press("ArrowRight").await?;
     until(
         tab,
-        "s.menu_demo.open && s.menu_demo.active_submenu === null",
+        "s.menu_demo.open && s.menu_demo.active_submenu === null && s.menu_demo.submenu_progress === 0",
     )
     .await?;
-    for _ in 0..5 {
-        tab.press("ArrowDown").await?;
-    }
-    focused(tab, "menu-demo-choice-name").await?;
+    focused(tab, PARENT).await?;
     let command_paint = command_state_layer(env, tab, &css).await?;
     Ok(
         json!({"viewport":[320,600],"rtl":true,"dark":true,"text_scale":2,
