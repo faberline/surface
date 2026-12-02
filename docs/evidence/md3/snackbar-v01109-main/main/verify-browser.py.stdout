@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "sha256": {
+    "browser-material-snackbar.json": "6049e4532208cb91e8c8f5d067bddcc429deb43f5acbd1ce8f6e730437c013b2",
+    "material-snackbar-motion.json": "73c30efbf591bf5d79ff6552e7771aaa38f4aa30bfedc15dcfaab067c2a50667",
+    "material-snackbar-keyboard-feedback.json": "2493b97ad1b1de09e98713e69be65df08bea92489fbfd462f4430dba2b145cf0",
+    "material-snackbar-dark-rtl-compact-200.png": "498df5472230cbd91f24f05f9716a07551c19586dd7a4a4697108e5c4d3b38a3",
+    "material-snackbar-inline-after.png": "e10936e6ba3dc661bc25072843295e6688631c4698125306f8049a67a0d7d696",
+    "material-snackbar-inline-before.png": "2727e47ab30ef65940f53662035a1013f409eb855d1eb37e3d70aae1419fc065",
+    "material-snackbar-light-action.png": "70f2bffcc064579d1ab04790b7ebfd7a2e9ee1de422cc63f6d12392709262028",
+    "material-snackbar-light-long.png": "e210c819ef0739334e01aa01575b0f46f338d2c661e550f62b25e574d3e25851",
+    "material-snackbar-light-text.png": "2727e47ab30ef65940f53662035a1013f409eb855d1eb37e3d70aae1419fc065",
+    "material-snackbar-motion-dark-rtl-200.png": "b737728ab09f93d6c558d3cb3374464ef0c30fc26ef2f2b42f1138dd6cec05f9",
+    "material-snackbar-motion-light-exit.png": "3e63a83cb0eb7f65e2ca16959e4518ef29ea41fb32501f75a65f69f1358dba0a",
+    "material-snackbar-motion-light-rest.png": "8a51fdb2650ddcb6741bbcf39cf06d8561b4162c736e35b56585d4d4cb4edf66",
+    "material-snackbar-shortcut-action.png": "d683810461b27ef945809221eac0bde7047ee74b1dbdd4a78555e22608e03cba"
+  },
+  "fill": {
+    "light": [
+      50,
+      47,
+      53
+    ],
+    "dark": [
+      230,
+      224,
+      233
+    ]
+  },
+  "inline_pixels": {
+    "before_panel_fill_pixels": 56216,
+    "after_panel_fill_pixels": 0,
+    "after_dark_ink_pixels": 1300
+  },
+  "scope": "Original PNG pixels and recorded layout and semantics only."
+}
