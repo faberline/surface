@@ -439,6 +439,7 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_app_bar::run_title_variants(env, chrome, &url).await?;
     material_list_system_colors::run(env, chrome, &url).await?;
     material_list_extension_ripple::run(env, chrome, &url).await?;
+    material_toolbar::run_touch_motion(env, chrome, &url).await?;
     Ok(())
 }
 

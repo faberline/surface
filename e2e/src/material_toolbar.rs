@@ -1140,21 +1140,28 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
     )
 }
 
-async fn journey(env: &Env, chrome: &Chrome, tab: &Tab, url: &str) -> Result<()> {
+async fn open_wide_toolbar(tab: &Tab) -> Result<()> {
     crate::smoke::ready(tab, "gallery").await?;
     resize(tab, 960, 760).await?;
     click(tab, "section-1").await?;
     until(tab, "s.section === 1").await?;
     click(tab, "toolbar-demo-show").await?;
+    until(
+        tab,
+        "window.gallery.control_bounds('toolbar-demo-bar').length === 4",
+    )
+    .await?;
+    tab.settle().await
+}
+
+async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+    open_wide_toolbar(tab).await?;
     let variants = variants(env, tab).await?;
     let navigation = navigation(env, tab).await?;
     let paired = paired(env, tab).await?;
     let visibility = visibility(env, tab).await?;
     let compact = compact(env, tab).await?;
     let compact_pair = compact_pair(env, tab).await?;
-    let touch_motion = touch_motion(env, tab).await?;
-    let reduced_motion = compact_reduced_motion(env, chrome, url).await?;
-    let collapse_motion = collapse_motion(env, chrome, url).await?;
     let errors = tab.errors();
     check!(errors.is_empty(), "toolbar page errors: {errors:?}");
     env.write_json(
@@ -1162,8 +1169,6 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab, url: &str) -> Result<()>
         &json!({
             "browser":chrome.version,"variants":variants,"navigation":navigation,
             "paired":paired,"visibility":visibility,"compact":compact,"compact_pair":compact_pair,
-            "touch_motion":touch_motion,"reduced_motion":reduced_motion,
-            "collapse_motion":collapse_motion,
             "errors":errors
         }),
     )
@@ -1172,7 +1177,7 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab, url: &str) -> Result<()>
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 804, 2.).await?;
     tab.goto(url).await?;
-    let result = journey(env, chrome, &tab, url).await;
+    let result = journey(env, chrome, &tab).await;
     if let Err(error) = &result {
         let dump = json!({"error":format!("{error:#}"),"state":state(&tab).await.ok(),
             "dom":dom(&tab).await.ok(),"active":tab.eval("document.activeElement?.outerHTML").await.ok(),
@@ -1183,4 +1188,25 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             .await;
     }
     result
+}
+
+pub(super) async fn run_touch_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    open_wide_toolbar(&tab).await?;
+    let touch = touch_motion(env, &tab).await?;
+    let reduced = compact_reduced_motion(env, chrome, url).await?;
+    let collapse = collapse_motion(env, chrome, url).await?;
+    let errors = tab.errors();
+    check!(errors.is_empty(), "toolbar motion page errors: {errors:?}");
+    env.write_json(
+        "browser-material-toolbar-motion.json",
+        &json!({
+            "browser": chrome.version,
+            "touch_motion": touch,
+            "reduced_motion": reduced,
+            "collapse_motion": collapse,
+            "errors": errors,
+        }),
+    )
 }
