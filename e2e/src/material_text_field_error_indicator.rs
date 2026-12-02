@@ -221,9 +221,9 @@ async fn m485(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
         rgb(&data["palette"]["error"], "Outlined error")?,
     )
     .await?;
+    focus_editor(tab, ADORNMENTS_FIELD).await?;
     let outlined_description = described_error(tab, "大於零").await?;
 
-    focus_editor(tab, ADORNMENTS_FIELD).await?;
     tab.press("Tab").await?;
     until(tab, &format!("s.focused === {}", js(ADORNMENTS_ACTION))).await?;
     tab.wait_for(&format!(
@@ -281,6 +281,7 @@ async fn m485(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
         rgb(&data["palette"]["error"], "Filled error")?,
     )
     .await?;
+    focus_editor(tab, ADORNMENTS_FIELD).await?;
     let filled_description = described_error(tab, "大於零").await?;
     activate(tab, ADORNMENTS_ERROR).await?;
     model(
