@@ -39,6 +39,33 @@ async fn ready(tab: &Tab, condition: &str) -> Result<()> {
     tab.settle().await
 }
 
+// The section is taller than its viewport. Wheel the real page, then require
+// both visible layout and the accessibility projection before using Enter.
+async fn reveal_gallery_opener(tab: &Tab, id: &str) -> Result<()> {
+    let [canvas_x, canvas_y, width, height] = tab.canvas_box().await?;
+    let viewport = [0., 0., width, height];
+    let mut previous = bounds(tab, id).await?;
+    for _ in 0..20 {
+        if contains(viewport, previous) {
+            tab.wait_for(&format!("{} !== null", projected(id))).await?;
+            return Ok(());
+        }
+        let delta = if previous[1] < 0. { -400. } else { 400. };
+        // The page padding is outside nested cards and their scroll areas.
+        tab.mouse_move(canvas_x + 12., canvas_y + height / 2.)
+            .await?;
+        tab.wheel(0., delta).await?;
+        tab.settle().await?;
+        let current = bounds(tab, id).await?;
+        check!(
+            (current[1] - previous[1]) * delta < -0.5,
+            "gallery wheel must move the clipped opener: {previous:?} -> {current:?}"
+        );
+        previous = current;
+    }
+    anyhow::bail!("gallery opener remained clipped: {id}")
+}
+
 async fn loading(tab: &Tab) -> Result<Value> {
     Ok(state(tab).await?["loading"].take())
 }
@@ -832,4 +859,315 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             .await;
     }
     result.context("Material 3 Expressive loading indicators")
+}
+
+/// Check the caller-owned determinate sample through Chrome AX and pixels.
+pub(super) async fn run_determinate(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        "M465",
+        "determinate colors follow progress with named read-only AX and focus return",
+    );
+    let tab = chrome.page(960, 2044, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    resize(&tab, 960, 2000).await?;
+    activate(&tab, "section-1").await?;
+    until(&tab, "s.section === 1").await?;
+    reveal_gallery_opener(&tab, "loading-determinate-show").await?;
+    activate(&tab, "loading-determinate-show").await?;
+    tab.wait_for(&format!(
+        "{} !== null",
+        projected("loading-determinate-back")
+    ))
+    .await?;
+    resize(&tab, 960, 820).await?;
+    tab.cdp("Accessibility.enable", json!({})).await?;
+    let variants = [
+        (
+            "loading-determinate-default",
+            "主題預設 · 無容器",
+            [101, 85, 143],
+            None,
+        ),
+        (
+            "loading-determinate-default-custom",
+            "自訂色 · 無容器",
+            [0, 104, 116],
+            None,
+        ),
+        (
+            "loading-determinate-contained",
+            "主題預設 · 含容器",
+            [32, 16, 71],
+            Some([233, 221, 255]),
+        ),
+        (
+            "loading-determinate-contained-custom",
+            "自訂色 · 含容器",
+            [232, 255, 248],
+            Some([0, 77, 64]),
+        ),
+    ];
+    let background = [253, 247, 255];
+    let mut all_masks: Vec<Vec<Mask>> = Vec::new();
+    let mut states = Vec::new();
+    for percent in [10, 50, 90] {
+        let control = format!("loading-determinate-progress-{percent}");
+        activate(&tab, &control).await?;
+        focused(&tab, &control).await?;
+        tab.wait_for(&format!(r#"JSON.parse(window.gallery.export_dom()).dom.nodes.some(n=>n.stable_id==="loading-determinate-current" && (n.text||n.name||"").includes("{percent}%"))"#)).await?;
+        let image = capture(env, &tab, &format!("determinate-{percent}")).await?;
+        let ax = ax_tree(&tab).await?;
+        let mut sample_masks = Vec::new();
+        let mut evidence = Vec::new();
+        for (id, name, ink, container) in variants {
+            let body = bounds(&tab, id).await?;
+            let active = bounds(&tab, &format!("{id}-shape")).await?;
+            let [_, _, vw, vh] = tab.canvas_box().await?;
+            check!(
+                contains([0., 0., vw, vh], body)
+                    && contains(body, active)
+                    && (body[2] - 48.).abs() < 0.2
+                    && (body[3] - 48.).abs() < 0.2
+                    && (active[2] - 38.).abs() < 0.2
+                    && (active[3] - 38.).abs() < 0.2,
+                "determinate shape is visible and bounded: {id} {body:?} {active:?}"
+            );
+            let top = image.sample(body[0] + 24., body[1] + 3.)?;
+            let corner = image.sample(body[0] + 2., body[1] + 2.)?;
+            check!(
+                distance(top, container.unwrap_or(background)) <= 8
+                    && distance(corner, background) <= 8,
+                "actual container or transparent corner differs: {id} {top:?} {corner:?}"
+            );
+            let contour = mask(&image, body, ink, 0.)?;
+            let proxy = projected(id);
+            tab.wait_for(&format!("{proxy}?.getAttribute('role') === 'progressbar'"))
+                .await?;
+            let attrs=tab.eval(&format!(r#"(() => {{ const n={proxy}; return {{label:n.getAttribute('aria-label'), now:n.getAttribute('aria-valuenow'), min:n.getAttribute('aria-valuemin'), max:n.getAttribute('aria-valuemax'), tab:n.tabIndex}}; }})()"#)).await?;
+            let nodes: Vec<_> = ax
+                .iter()
+                .filter(|n| {
+                    n["ignored"] == false
+                        && n["role"]["value"] == "progressbar"
+                        && n["name"]["value"] == name
+                })
+                .collect();
+            check_eq!(nodes.len(), 1, "one named actual Chrome AX progressbar");
+            let node = nodes[0];
+            let props = node["properties"]
+                .as_array()
+                .context("AX progress properties")?;
+            let value = node["value"]["value"]
+                .as_f64()
+                .context("AX progress value")?;
+            let property = |key: &str| {
+                props
+                    .iter()
+                    .find(|p| p["name"] == key)
+                    .map(|p| p["value"]["value"].clone())
+            };
+            check!(
+                attrs["label"] == name
+                    && attrs["tab"].as_i64().is_some_and(|n| n < 0)
+                    && (attrs["now"]
+                        .as_str()
+                        .and_then(|s| s.parse::<f64>().ok())
+                        .unwrap_or(-1.)
+                        - f64::from(percent) / 100.)
+                        .abs()
+                        < 0.0001
+                    && (value - f64::from(percent) / 100.).abs() < 0.0001
+                    && property("valuemin") == Some(json!(0))
+                    && property("valuemax") == Some(json!(1))
+                    && property("focusable") != Some(json!(true)),
+                "named progress value or focus differs: {id} {attrs} {node}"
+            );
+            evidence.push(json!({"id":id,"name":name,"value":value,"bounds":body,"active":active,"ink":ink,"top":top,"corner":corner,"mask":contour.value(),"ax_node":node["nodeId"],"proxy":attrs}));
+            sample_masks.push(contour);
+        }
+        all_masks.push(sample_masks);
+        states.push(json!({"percent":percent,"capture":format!("material-loading-determinate-{percent}.png"),"variants":evidence}));
+    }
+    for index in 0..variants.len() {
+        check!(
+            all_masks[0][index].difference(&all_masks[1][index]) >= 10
+                && all_masks[1][index].difference(&all_masks[2][index]) >= 10,
+            "actual shape changes with progress: {}",
+            variants[index].0
+        );
+    }
+    activate(&tab, "loading-determinate-back").await?;
+    reveal_gallery_opener(&tab, "loading-determinate-show").await?;
+    focused(&tab, "loading-determinate-show").await?;
+    let errors = tab.errors();
+    check!(
+        errors.is_empty(),
+        "determinate loading page errors: {errors:?}"
+    );
+    env.write_json("browser-material-loading-determinate.json",&json!({"browser":chrome.version,"profile":"wide-light","states":states,"focus_restored_to":"loading-determinate-show","errors":errors,
+        "limits":["headless browser keyboard, not physical input or spoken accessibility","no assertion of AX numeric identity across progress updates"]}))
+}
+
+async fn refresh_touch(tab: &Tab, kind: &str, point: Option<[f64; 2]>) -> Result<()> {
+    let points = point.map_or_else(
+        || json!([]),
+        |[x, y]| json!([{"x":x,"y":y,"id":1,"force":1.0}]),
+    );
+    tab.cdp(
+        "Input.dispatchTouchEvent",
+        json!({"type":kind,"touchPoints":points}),
+    )
+    .await?;
+    tab.settle().await
+}
+
+async fn refresh_count(tab: &Tab, expected: usize, busy: bool) -> Result<()> {
+    let expr = format!(
+        r#"(() => {{
+        const n=JSON.parse(window.gallery.export_dom()).dom.nodes;
+        const count=n.find(x=>x.stable_id==="loading-pull-refresh-count");
+        const indicator=n.find(x=>x.stable_id==="loading-pull-refresh-indicator");
+        return !!count && (count.text||count.name||"").endsWith("：{expected}") &&
+            (indicator?.name === "重新整理中") === {busy};
+    }})()"#
+    );
+    tab.wait_for(&expr).await
+}
+
+async fn refresh_ax(tab: &Tab, name: &str, expected: Option<f64>) -> Result<Value> {
+    let nodes = ax_tree(tab).await?;
+    let found: Vec<_> = nodes
+        .iter()
+        .filter(|n| {
+            n["ignored"] == false
+                && n["role"]["value"] == "progressbar"
+                && n["name"]["value"] == name
+        })
+        .collect();
+    check_eq!(found.len(), 1, "one named browser AX refresh progressbar");
+    let node = found[0];
+    let props = node["properties"]
+        .as_array()
+        .context("refresh AX properties")?;
+    check!(
+        !props
+            .iter()
+            .any(|p| p["name"] == "focusable" && p["value"]["value"] == true),
+        "refresh progress is passive"
+    );
+    match expected {
+        Some(expected) => {
+            let value = node["value"]["value"]
+                .as_f64()
+                .context("pull progress value")?;
+            check!(
+                (value - expected).abs() < 0.02,
+                "pull value differs: {value}"
+            );
+        }
+        None => check!(
+            node["value"]["value"].is_null(),
+            "busy status must be indeterminate"
+        ),
+    }
+    Ok(json!({"name":name,"value":node["value"],"node_id":node["nodeId"]}))
+}
+
+/// The dedicated top handle owns its drag; this is not general scroll handoff.
+pub(super) async fn run_pull_refresh(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        "M466",
+        "dedicated pull handle cancels below threshold, triggers once, and restores keyboard focus",
+    );
+    let tab = chrome.page(960, 2044, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    resize(&tab, 960, 2000).await?;
+    activate(&tab, "section-1").await?;
+    until(&tab, "s.section === 1").await?;
+    reveal_gallery_opener(&tab, "loading-pull-refresh-show").await?;
+    activate(&tab, "loading-pull-refresh-show").await?;
+    tab.wait_for(&format!(
+        "{} !== null",
+        projected("loading-pull-refresh-back")
+    ))
+    .await?;
+    resize(&tab, 960, 804).await?;
+    tab.cdp("Accessibility.enable", json!({})).await?;
+    refresh_count(&tab, 0, false).await?;
+    let action = projected("loading-pull-refresh-action");
+    tab.wait_for(&format!("{action}?.getAttribute('role') === 'button' && {action}.getAttribute('aria-label') === '重新整理'")).await?;
+    tab.eval(r#"(() => { window.pullTrace=[]; for (const t of ["pointerdown","pointermove","pointerup"])
+        document.addEventListener(t,e=>window.pullTrace.push({type:t,trusted:e.isTrusted,pointerType:e.pointerType}),true); })()"#).await?;
+    let handle = bounds(&tab, "loading-pull-refresh-handle").await?;
+    let [cx, cy, cw, ch] = tab.canvas_box().await?;
+    check!(
+        contains([0., 0., cw, ch], handle) && handle[3] >= 72.,
+        "dedicated handle is fully visible: {handle:?}"
+    );
+    let start = [cx + handle[0] + handle[2] / 2., cy + handle[1] + 12.];
+    let moved = |delta: f64| [start[0], start[1] + delta];
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":true,"maxTouchPoints":1}),
+    )
+    .await?;
+    refresh_touch(&tab, "touchStart", Some(start)).await?;
+    refresh_touch(&tab, "touchMove", Some(moved(32.))).await?;
+    let below = refresh_ax(&tab, "下拉進度", Some(0.5)).await?;
+    refresh_count(&tab, 0, false).await?;
+    tab.screenshot(&env.artifact("material-loading-pull-below.png"))
+        .await?;
+    refresh_touch(&tab, "touchEnd", None).await?;
+    refresh_count(&tab, 0, false).await?;
+    tab.wait_for(&format!(
+        "{} === null",
+        projected("loading-pull-refresh-indicator")
+    ))
+    .await?;
+    refresh_touch(&tab, "touchStart", Some(start)).await?;
+    refresh_touch(&tab, "touchMove", Some(moved(64.))).await?;
+    let threshold = refresh_ax(&tab, "下拉進度", Some(1.)).await?;
+    refresh_count(&tab, 0, false).await?;
+    refresh_touch(&tab, "touchEnd", None).await?;
+    refresh_count(&tab, 1, true).await?;
+    let busy = refresh_ax(&tab, "重新整理中", None).await?;
+    tab.screenshot(&env.artifact("material-loading-pull-busy.png"))
+        .await?;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":false}),
+    )
+    .await?;
+    activate(&tab, "loading-pull-refresh-complete").await?;
+    refresh_count(&tab, 1, false).await?;
+    focused(&tab, "loading-pull-refresh-action").await?;
+    activate(&tab, "loading-pull-refresh-action").await?;
+    refresh_count(&tab, 2, true).await?;
+    focused(&tab, "loading-pull-refresh-complete").await?;
+    let keyboard_busy = refresh_ax(&tab, "重新整理中", None).await?;
+    activate(&tab, "loading-pull-refresh-complete").await?;
+    refresh_count(&tab, 2, false).await?;
+    focused(&tab, "loading-pull-refresh-action").await?;
+    activate(&tab, "loading-pull-refresh-back").await?;
+    reveal_gallery_opener(&tab, "loading-pull-refresh-show").await?;
+    focused(&tab, "loading-pull-refresh-show").await?;
+    let events = tab.eval("window.pullTrace").await?;
+    for kind in ["pointerdown", "pointermove", "pointerup"] {
+        check!(
+            events.as_array().is_some_and(|es| es
+                .iter()
+                .any(|e| e["type"] == kind && e["trusted"] == true && e["pointerType"] == "touch")),
+            "trusted emulated {kind} missing"
+        );
+    }
+    let errors = tab.errors();
+    check!(errors.is_empty(), "pull refresh browser errors: {errors:?}");
+    env.write_json("browser-material-loading-pull-refresh.json",&json!({
+        "browser":chrome.version,"profile":"wide-light","handle":handle,"below":below,"threshold":threshold,
+        "busy":busy,"keyboard_busy":keyboard_busy,"requests_after_touch":1,"requests_final":2,
+        "focus_restored_to":"loading-pull-refresh-show","events":events,"errors":errors,
+        "limits":["CDP touch is emulated, not physical input","dedicated handle only; general touch scroll handoff was not tested","live screen-reader speech was not tested"]
+    }))
 }

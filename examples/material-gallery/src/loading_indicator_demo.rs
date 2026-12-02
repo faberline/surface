@@ -1,8 +1,8 @@
-use surface::{Align, Length, Node, Role, Style};
+use surface::{Align, Color, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, View};
 use surface_material::{
-    typography, ButtonKind, ChoiceState, LoadingIndicatorMotion, LoadingIndicatorOptions,
-    LoadingKind, Theme,
+    typography, ButtonKind, ChoiceState, LoadingIndicatorColors, LoadingIndicatorMotion,
+    LoadingIndicatorOptions, LoadingKind, Theme,
 };
 
 use crate::Message;
@@ -10,6 +10,8 @@ use crate::Message;
 pub(crate) const SECTION: usize = 1;
 const SHOW: &str = "loading-demo-show";
 const BACK: &str = "loading-demo-back";
+const DETERMINATE_SHOW: &str = "loading-determinate-show";
+const DETERMINATE_BACK: &str = "loading-determinate-back";
 const PAGE_PADDING: f32 = 12.;
 const PANEL_PADDING: f32 = 16.;
 const GAP: f32 = 12.;
@@ -22,6 +24,7 @@ const SIZES: [(&str, &str, f32); 3] = [
 #[derive(Clone, Copy)]
 pub enum LoadingEvent {
     Show,
+    ShowDeterminate,
     Back,
     RightToLeft,
     LargeText,
@@ -29,11 +32,19 @@ pub enum LoadingEvent {
     Run,
     Stop,
     Reset,
+    Progress(f32),
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Route {
+    Closed,
+    Animated,
+    Determinate,
 }
 
 pub(crate) struct LoadingDemo {
     motion: LoadingIndicatorMotion,
-    visible: bool,
+    route: Route,
     running: bool,
     reduced_motion: bool,
     requests_frame: bool,
@@ -41,13 +52,14 @@ pub(crate) struct LoadingDemo {
     large_text: bool,
     size: f32,
     width: f32,
+    progress: f32,
 }
 
 impl Default for LoadingDemo {
     fn default() -> Self {
         Self {
             motion: LoadingIndicatorMotion::default(),
-            visible: false,
+            route: Route::Closed,
             running: false,
             reduced_motion: false,
             requests_frame: false,
@@ -55,17 +67,18 @@ impl Default for LoadingDemo {
             large_text: false,
             size: 48.,
             width: 960.,
+            progress: 0.1,
         }
     }
 }
 
 impl LoadingDemo {
     pub(crate) fn visible(&self) -> bool {
-        self.visible
+        self.route != Route::Closed
     }
 
     pub(crate) fn leave(&mut self) {
-        self.visible = false;
+        self.route = Route::Closed;
         self.stop();
     }
 
@@ -87,7 +100,9 @@ impl LoadingDemo {
 
     pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
         self.reduced_motion = frame.reduced_motion;
-        let update = self.motion.advance(frame, self.visible && self.running);
+        let update = self
+            .motion
+            .advance(frame, self.route == Route::Animated && self.running);
         self.requests_frame = update.request_next;
         update
     }
@@ -101,8 +116,12 @@ impl LoadingDemo {
     pub(crate) fn update(&mut self, event: LoadingEvent) {
         match event {
             LoadingEvent::Show => {
-                self.visible = true;
+                self.route = Route::Animated;
                 self.running = true;
+            }
+            LoadingEvent::ShowDeterminate => {
+                self.route = Route::Determinate;
+                self.stop();
             }
             LoadingEvent::Back => self.leave(),
             LoadingEvent::RightToLeft => self.rtl = !self.rtl,
@@ -111,6 +130,7 @@ impl LoadingDemo {
             LoadingEvent::Run => self.running = true,
             LoadingEvent::Stop => self.stop(),
             LoadingEvent::Reset => self.motion = LoadingIndicatorMotion::default(),
+            LoadingEvent::Progress(progress) => self.progress = progress.clamp(0., 1.),
         }
     }
 
@@ -125,6 +145,197 @@ impl LoadingDemo {
             )
             .restore_focus_on_removal(BACK)
             .accessible_activation()
+    }
+
+    pub(crate) fn determinate_button(theme: &Theme) -> View<Message> {
+        theme
+            .button_with(
+                DETERMINATE_SHOW,
+                "可量測載入",
+                ButtonKind::Outlined,
+                false,
+                Message::Loading(LoadingEvent::ShowDeterminate),
+            )
+            .restore_focus_on_removal(DETERMINATE_BACK)
+            .accessible_activation()
+    }
+
+    fn determinate_samples(&self, theme: &Theme, dark: bool) -> View<Message> {
+        let (custom_indicator, custom_container) = if dark {
+            (Color::rgb(166, 228, 255), Color::rgb(184, 241, 227))
+        } else {
+            (Color::rgb(0, 104, 116), Color::rgb(0, 77, 64))
+        };
+        let custom_on_container = if dark {
+            Color::rgb(0, 59, 54)
+        } else {
+            Color::rgb(232, 255, 248)
+        };
+        let custom_on_container_hex = if dark {
+            "#B8F1E3 / #003B36"
+        } else {
+            "#004D40 / #E8FFF8"
+        };
+        let samples = [
+            (
+                "loading-determinate-default",
+                "主題預設 · 無容器",
+                "primary",
+                LoadingKind::Default,
+                LoadingIndicatorColors::default(),
+            ),
+            (
+                "loading-determinate-default-custom",
+                "自訂色 · 無容器",
+                if dark { "#A6E4FF" } else { "#006874" },
+                LoadingKind::Default,
+                LoadingIndicatorColors {
+                    indicator: Some(custom_indicator),
+                    container: None,
+                },
+            ),
+            (
+                "loading-determinate-contained",
+                "主題預設 · 含容器",
+                "primary container",
+                LoadingKind::Contained,
+                LoadingIndicatorColors::default(),
+            ),
+            (
+                "loading-determinate-contained-custom",
+                "自訂色 · 含容器",
+                custom_on_container_hex,
+                LoadingKind::Contained,
+                LoadingIndicatorColors {
+                    indicator: Some(custom_on_container),
+                    container: Some(custom_container),
+                },
+            ),
+        ];
+        let specimens = samples
+            .into_iter()
+            .map(|(id, title, colors_text, kind, colors)| {
+                View::new(
+                    Node::new(Role::Group, title)
+                        .id(format!("{id}-specimen"))
+                        .styled(
+                            Style::column()
+                                .width(Length::Px(132.))
+                                .padding(6.)
+                                .gap(4.)
+                                .align(Align::Center)
+                                .radius(12.)
+                                .border(1., theme.colors.outline_variant),
+                        ),
+                )
+                .children([
+                    theme.loading_indicator_with_progress_and_colors(
+                        LoadingIndicatorOptions {
+                            id,
+                            name: title,
+                            kind,
+                            size: 48.,
+                        },
+                        self.progress,
+                        colors,
+                    ),
+                    theme.text(&format!("{id}-label"), title),
+                    theme.text(&format!("{id}-colors"), colors_text),
+                ])
+            });
+        View::new(
+            Node::new(Role::Group, "載入指示器色彩樣本")
+                .id("loading-determinate-samples")
+                .styled(Style::column().width(Length::Percent(1.)).gap(6.)),
+        )
+        .children([View::new(
+            Node::new(Role::Group, "四種色彩樣本")
+                .styled(Style::row().width(Length::Percent(1.)).gap(8.).wrap(true)),
+        )
+        .children(specimens)])
+    }
+
+    fn determinate_view(&self, theme: &Theme, dark: bool) -> View<Message> {
+        let progress_options = [("10", "10%", 0.1), ("50", "50%", 0.5), ("90", "90%", 0.9)];
+        let progress_controls = View::new(
+            Node::new(Role::Group, "選擇載入進度")
+                .id("loading-determinate-progress-controls")
+                .styled(Style::column().width(Length::Percent(1.)).gap(4.)),
+        )
+        .children([
+            theme.text(
+                "loading-determinate-current",
+                format!("目前進度：{:.0}%", self.progress * 100.),
+            ),
+            View::new(
+                Node::new(Role::Group, "進度選擇")
+                    .id("loading-determinate-progress-options")
+                    .styled(Style::row().width(Length::Percent(1.)).gap(8.).wrap(true)),
+            )
+            .children(progress_options.into_iter().map(|(id, label, progress)| {
+                theme
+                    .segmented_button(
+                        &format!("loading-determinate-progress-{id}"),
+                        label,
+                        ChoiceState {
+                            selected: self.progress == progress,
+                            disabled: false,
+                        },
+                        Message::Loading(LoadingEvent::Progress(progress)),
+                    )
+                    .accessible_activation()
+            })),
+        ]);
+        let scroll = View::new(
+            Node::new(Role::Group, "進度樣本")
+                .id("loading-determinate-scroll")
+                .styled(
+                    Style::column()
+                        .height(Length::Px(0.))
+                        .grow(1.)
+                        .gap(12.)
+                        .clip(true),
+                ),
+        )
+        .accessibility_scroll_pages()
+        .children([self.determinate_samples(theme, dark)]);
+        View::new(
+            Node::new(Role::Window, "可量測載入")
+                .id("loading-determinate-page")
+                .styled(
+                    Style::column()
+                        .width(Length::Percent(1.))
+                        .height(Length::Percent(1.))
+                        .padding(PAGE_PADDING)
+                        .gap(8.)
+                        .background(theme.background)
+                        .foreground(theme.on_background),
+                ),
+        )
+        .children([
+            theme.heading("loading-determinate-title", "可量測載入"),
+            theme.row([
+                theme
+                    .tonal_button(
+                        DETERMINATE_BACK,
+                        "返回",
+                        Message::Loading(LoadingEvent::Back),
+                    )
+                    .restore_focus_on_removal(DETERMINATE_SHOW)
+                    .accessible_activation(),
+                theme.switch(
+                    "loading-determinate-theme",
+                    "深色",
+                    ChoiceState {
+                        selected: dark,
+                        disabled: false,
+                    },
+                    Message::Theme,
+                ),
+            ]),
+            progress_controls,
+            scroll,
+        ])
     }
 
     fn available_width(&self) -> f32 {
@@ -147,6 +358,10 @@ impl LoadingDemo {
     }
 
     pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+        if self.route == Route::Determinate {
+            return self.determinate_view(theme, dark);
+        }
+
         let choice = |selected| ChoiceState {
             selected,
             disabled: false,
@@ -303,7 +518,7 @@ impl LoadingDemo {
         let pose = self.motion.pose();
         let size = self.indicator_size();
         serde_json::json!({
-            "visible": self.visible,
+            "visible": self.visible(),
             "running": self.running,
             "reduced_motion": self.reduced_motion,
             "requests_frame": self.requests_frame,

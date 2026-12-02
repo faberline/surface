@@ -4,7 +4,8 @@ use surface::{
 };
 use surface_app::{AnimationFrame, AnimationUpdate, Application, Runtime, View};
 use surface_material::{
-    shape, LoadingIndicatorMotion, LoadingIndicatorOptions, LoadingKind, Theme,
+    shape, LoadingIndicatorColors, LoadingIndicatorMotion, LoadingIndicatorOptions, LoadingKind,
+    Theme,
 };
 
 type Build = Box<dyn Fn(&Theme) -> View<()>>;
@@ -406,4 +407,139 @@ fn expressive_reduced_or_idle_indicator_stops_and_restarts_at_the_first_pose() {
     runtime.apply(true).unwrap();
     assert_eq!(tick(&mut runtime, 9000.).ops(), still.ops());
     assert!(runtime.needs_frame());
+}
+
+#[test]
+fn expressive_color_overrides_preserve_defaults_and_semantics() {
+    for dark in [false, true] {
+        let theme = if dark { Theme::dark() } else { Theme::light() };
+        let ink = theme.colors.error;
+        let container = theme.colors.tertiary_container;
+        for kind in [LoadingKind::Default, LoadingKind::Contained] {
+            for determinate in [false, true] {
+                for colors in [
+                    LoadingIndicatorColors::default(),
+                    LoadingIndicatorColors {
+                        indicator: Some(ink),
+                        container: None,
+                    },
+                    LoadingIndicatorColors {
+                        indicator: None,
+                        container: Some(container),
+                    },
+                    LoadingIndicatorColors {
+                        indicator: Some(ink),
+                        container: Some(container),
+                    },
+                ] {
+                    let build: Build = Box::new(move |t| {
+                        let options = LoadingIndicatorOptions {
+                            id: "li",
+                            name: "Loading",
+                            kind,
+                            size: 48.,
+                        };
+                        if determinate {
+                            t.loading_indicator_with_progress_and_colors(options, 0.5, colors)
+                        } else {
+                            t.loading_indicator_with_motion_and_colors(
+                                options,
+                                &LoadingIndicatorMotion::default(),
+                                colors,
+                            )
+                        }
+                    });
+                    let mut runtime =
+                        Runtime::new(App(dark, Box::new(move |t| t.page([build(t)])))).unwrap();
+                    let frame = runtime.render_extended(320., 320., &mut Metrics).unwrap();
+                    let root = runtime.dom().by_id("li").unwrap();
+                    let node = runtime.dom().get(root).unwrap();
+                    let (default_ink, default_container) = match kind {
+                        LoadingKind::Default => (theme.colors.primary, Color::TRANSPARENT),
+                        LoadingKind::Contained => (
+                            theme.colors.on_primary_container,
+                            theme.colors.primary_container,
+                        ),
+                    };
+                    let actual_ink = frame
+                        .ops()
+                        .iter()
+                        .find_map(|op| match op {
+                            ExtendedPaintOp::FillPath(path) => Some(path.color()),
+                            _ => None,
+                        })
+                        .expect("active contour");
+                    assert_eq!(actual_ink, colors.indicator.unwrap_or(default_ink));
+                    assert_eq!(
+                        node.style().background,
+                        if kind == LoadingKind::Contained {
+                            colors.container.unwrap_or(default_container)
+                        } else {
+                            default_container
+                        }
+                    );
+                    if kind == LoadingKind::Contained {
+                        assert_eq!(node.style().corners, Some(shape::FULL));
+                    }
+                    assert_eq!(node.role(), Role::Progress);
+                    if determinate {
+                        assert_eq!(node.range_value().unwrap().value, 0.5);
+                    } else {
+                        assert!(node.range_value().is_none());
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct ChangingProgress(f32, Color);
+impl Application for ChangingProgress {
+    type Message = (f32, Color);
+    fn update(&mut self, (progress, color): Self::Message) {
+        self.0 = progress;
+        self.1 = color;
+    }
+    fn view(&self) -> View<Self::Message> {
+        let theme = Theme::light();
+        theme.page([theme.loading_indicator_with_progress_and_colors(
+            LoadingIndicatorOptions {
+                id: "li",
+                name: "Loading",
+                kind: LoadingKind::Contained,
+                size: 48.,
+            },
+            self.0,
+            LoadingIndicatorColors {
+                indicator: Some(self.1),
+                container: None,
+            },
+        )])
+    }
+}
+
+#[test]
+fn determinate_caller_can_update_progress_and_color() {
+    let theme = Theme::light();
+    let mut runtime = Runtime::new(ChangingProgress(0.1, theme.colors.error)).unwrap();
+    let first = runtime.render_extended(320., 320., &mut Metrics).unwrap();
+    assert_eq!(active_outline(&first).color(), theme.colors.error);
+    runtime.apply((0.75, theme.colors.tertiary)).unwrap();
+    let second = runtime.render_extended(320., 320., &mut Metrics).unwrap();
+    let root = runtime.dom().by_id("li").unwrap();
+    assert_eq!(
+        runtime
+            .dom()
+            .get(root)
+            .unwrap()
+            .range_value()
+            .unwrap()
+            .value,
+        0.75
+    );
+    assert_eq!(active_outline(&second).color(), theme.colors.tertiary);
+    assert_ne!(
+        active_outline(&first).points(),
+        active_outline(&second).points()
+    );
 }

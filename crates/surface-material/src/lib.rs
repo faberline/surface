@@ -187,7 +187,7 @@ pub use list::{
     ReorderableListItem, ReorderableListOptions,
 };
 pub use loading_indicator::{
-    LoadingIndicatorMotion, LoadingIndicatorOptions, LoadingIndicatorPose,
+    LoadingIndicatorColors, LoadingIndicatorMotion, LoadingIndicatorOptions, LoadingIndicatorPose,
 };
 pub use menu_layout::{place_menu, MenuAnchor, MenuLayout, MenuPlacement};
 pub use navigation_drawer::{

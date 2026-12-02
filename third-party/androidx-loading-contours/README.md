@@ -20,6 +20,16 @@ for each source and build-only jar. It verifies every input, including cached
 files. Python and the Kotlin compiler run only when producing the data.
 Surface renders its shipped point samples with its existing contour painter.
 
+The optional determinate pair uses the same pinned source and matched-cubic
+algorithm. It extracts the actual Circle factory, normalizes it, rotates it
+18 degrees as in the pinned LoadingIndicator, and normalizes it again for the
+noncyclic Morph to normalized SoftBurst. The generated 180 matched vertices
+are bounded and quantized samples; they are not the original cubic curves.
+The JVM harness independently checks that AndroidX's scale factor for this
+default pair is 1.0. It checks progress through 1.10 for a conservative
+rotation envelope, even though determinate progress uses only 0 through 1.
+Progress-dependent rotation is applied by the caller, not baked into this pair.
+
 ## Reproduce
 
 Run from the Surface root with Python 3.10 or newer and a JDK. The first
@@ -30,6 +40,9 @@ scratch=$(mktemp -d /tmp/surface-loading-contours.XXXXXXXX)
 python3 -B scripts/generate-loading-contours.py \
   --workdir "$scratch" --output "$scratch/contour_data.rs"
 cmp "$scratch/contour_data.rs" crates/surface-material/src/loading_indicator/contour_data.rs
+python3 -B scripts/generate-loading-contours.py --determinate \
+  --workdir "$scratch" --output "$scratch/determinate_contour_data.rs"
+cmp "$scratch/determinate_contour_data.rs" crates/surface-material/src/loading_indicator/determinate_contour_data.rs
 ```
 
 The generator subdivides both cubics of each match at the same parameters.

@@ -1,7 +1,8 @@
 use std::{cell::Cell, rc::Rc};
 
 use surface::{
-    Align, Color, FillContour, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextMeasurer,
+    Align, Color, FillContour, Length, MeasuredGroupLayout, Node, RangeValue, Rect, Role, Style,
+    TextMeasurer,
 };
 use surface_app::{AnimationFrame, AnimationUpdate, View};
 
@@ -29,6 +30,14 @@ pub struct LoadingIndicatorOptions<'a> {
     /// Side length in logical pixels. Finite sizes are clamped to 24–240.
     /// A non-finite size uses the 48 dp default.
     pub size: f32,
+}
+
+/// Optional indicator and container colors. Missing colors use theme defaults.
+/// The container color is used only for a contained indicator.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct LoadingIndicatorColors {
+    pub indicator: Option<Color>,
+    pub container: Option<Color>,
 }
 
 /// The visible pose of the active contour.
@@ -130,6 +139,52 @@ fn morph_progress(elapsed_ms: f64) -> f64 {
 }
 
 impl Theme {
+    /// Draw a determinate contour for the supplied fraction.
+    ///
+    /// Progress is clamped to 0–1. NaN is treated as zero. The contour and
+    /// its rotation depend only on that value; this builder has no clock.
+    pub fn loading_indicator_with_progress<M>(
+        &self,
+        options: LoadingIndicatorOptions<'_>,
+        progress: f32,
+    ) -> View<M> {
+        self.loading_indicator_with_progress_and_colors(
+            options,
+            progress,
+            LoadingIndicatorColors::default(),
+        )
+    }
+
+    /// Draw a determinate indicator with optional color overrides.
+    pub fn loading_indicator_with_progress_and_colors<M>(
+        &self,
+        options: LoadingIndicatorOptions<'_>,
+        progress: f32,
+        colors: LoadingIndicatorColors,
+    ) -> View<M> {
+        let progress = determinate_progress(progress);
+        let size = if options.size.is_finite() {
+            options.size.clamp(24., 240.)
+        } else {
+            DEFAULT_SIZE
+        };
+        let (outer, ink) = loading_container_with_colors(self, options.kind, size, colors);
+        let active_size = size * (ACTIVE_SIZE / DEFAULT_SIZE);
+        let shape = View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-shape", options.id))
+                .styled(square(active_size)),
+        )
+        .paint_fill_contour(move || paint_determinate_outline(active_size, ink, progress))
+        .without_interaction(None);
+        let indicator = Node::new(Role::Progress, options.name)
+            .id(options.id)
+            .range(determinate_range(progress))
+            .styled(outer.clip(true))
+            .measured_group(LoadingLayout { size, active_size });
+        View::new(indicator).children([shape])
+    }
+
     /// Draw a continuously morphing indeterminate indicator.
     /// Retain the motion in the application and advance it on each frame.
     pub fn loading_indicator_with_motion<M>(
@@ -137,12 +192,26 @@ impl Theme {
         options: LoadingIndicatorOptions<'_>,
         motion: &LoadingIndicatorMotion,
     ) -> View<M> {
+        self.loading_indicator_with_motion_and_colors(
+            options,
+            motion,
+            LoadingIndicatorColors::default(),
+        )
+    }
+
+    /// Draw an indeterminate indicator with optional color overrides.
+    pub fn loading_indicator_with_motion_and_colors<M>(
+        &self,
+        options: LoadingIndicatorOptions<'_>,
+        motion: &LoadingIndicatorMotion,
+        colors: LoadingIndicatorColors,
+    ) -> View<M> {
         let size = if options.size.is_finite() {
             options.size.clamp(24., 240.)
         } else {
             DEFAULT_SIZE
         };
-        let (outer, ink) = loading_container(self, options.kind, size);
+        let (outer, ink) = loading_container_with_colors(self, options.kind, size, colors);
         let active_size = size * (ACTIVE_SIZE / DEFAULT_SIZE);
         let pose = Rc::clone(&motion.pose);
         let shape = View::new(
@@ -159,6 +228,62 @@ impl Theme {
                 .measured_group(LoadingLayout { size, active_size }),
         )
         .children([shape])
+    }
+}
+
+fn determinate_progress(progress: f32) -> f32 {
+    if progress.is_nan() {
+        0.
+    } else {
+        progress.clamp(0., 1.)
+    }
+}
+
+fn determinate_range(progress: f32) -> RangeValue {
+    RangeValue {
+        min: 0.,
+        max: 1.,
+        value: f64::from(determinate_progress(progress)),
+        step: 0.01,
+    }
+}
+
+fn paint_determinate_outline(active_size: f32, ink: Color, progress: f32) -> FillContour {
+    let center = active_size * 0.5;
+    let (sin, cos) = (-180. * progress).to_radians().sin_cos();
+    let points = contours::determinate_contour(progress).map(|[x, y]| {
+        [
+            center + (x * cos - y * sin) * active_size,
+            center + (x * sin + y * cos) * active_size,
+        ]
+    });
+    FillContour::new(points, ink).expect("valid determinate loading indicator contour")
+}
+
+#[cfg(test)]
+mod determinate_tests {
+    use super::{determinate_progress, determinate_range};
+
+    #[test]
+    fn determinate_progress_clamps_and_maps_nan_to_zero() {
+        for (input, expected) in [
+            (f32::NEG_INFINITY, 0.),
+            (-0.25, 0.),
+            (0.0, 0.),
+            (0.35, 0.35),
+            (1.0, 1.),
+            (2.0, 1.),
+            (f32::INFINITY, 1.),
+            (f32::NAN, 0.),
+        ] {
+            assert_eq!(determinate_progress(input), expected);
+            let range = determinate_range(input);
+            assert!(range.is_valid());
+            assert_eq!(
+                (range.min, range.max, range.value),
+                (0., 1., f64::from(expected))
+            );
+        }
     }
 }
 
@@ -223,6 +348,21 @@ pub(super) fn loading_container(theme: &Theme, kind: LoadingKind, size: f32) -> 
             theme.colors.on_primary_container,
         ),
     }
+}
+
+fn loading_container_with_colors(
+    theme: &Theme,
+    kind: LoadingKind,
+    size: f32,
+    colors: LoadingIndicatorColors,
+) -> (Style, Color) {
+    let (mut outer, ink) = loading_container(theme, kind, size);
+    if kind == LoadingKind::Contained {
+        if let Some(container) = colors.container {
+            outer = outer.background(container);
+        }
+    }
+    (outer, colors.indicator.unwrap_or(ink))
 }
 
 fn square(size: f32) -> Style {
