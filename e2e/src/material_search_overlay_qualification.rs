@@ -223,6 +223,18 @@ async fn search_status(tab: &Tab, expected: &str, expect_announcement: bool) -> 
 }
 
 async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Result<Value> {
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[
+            {"name":"forced-colors","value":"none"},
+            {"name":"prefers-reduced-motion","value":"no-preference"},
+            {"name":"prefers-color-scheme","value":if rtl { "dark" } else { "light" }}
+        ]}),
+    )
+    .await?;
+    tab.wait_for("matchMedia('(prefers-reduced-motion: no-preference)').matches")
+        .await?;
+    tab.settle().await?;
     let icon_id = format!("{OPENER}-icon");
     let opener = bounds(tab, OPENER).await?;
     let icon = bounds(tab, &icon_id).await?;
@@ -351,7 +363,7 @@ async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Resul
     let held_far = held.sample(far[0], far[1])?;
     check!(
         color_distance(held_near, first_near) > color_distance(held_far, first_far) + 5,
-        "the first press wave changes the contact region before the far side: +         near {first_near:?}->{held_near:?}, far {first_far:?}->{held_far:?}"
+        "the first press wave changes the contact region before the far side: near {first_near:?}->{held_near:?}, far {first_far:?}->{held_far:?}"
     );
     check_eq!(
         state(tab).await?["search_overlay"]["open"],
