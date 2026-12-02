@@ -1,0 +1,381 @@
+{
+  "browser": {
+    "viewport": [
+      960,
+      800
+    ],
+    "device_pixel_ratio": 2
+  },
+  "expressive": true,
+  "parent": [
+    28.0,
+    224.0,
+    240.0,
+    506.0
+  ],
+  "child": [
+    268.0,
+    256.0,
+    224.0,
+    116.0
+  ],
+  "pdf": [
+    272.0,
+    260.0,
+    216.0,
+    60.0
+  ],
+  "detail": {
+    "item": "保留文件版面Cmd+E",
+    "description": "保留文件版面",
+    "description_referenced": true,
+    "trailing": "Cmd+E"
+  },
+  "opening_motion": {
+    "at_ms": 128,
+    "progress_field": "submenu_progress",
+    "progress": 0.25920361280441284,
+    "screenshot": "material-menu-expressive-wide-opening.png",
+    "state": {
+      "active_submenu": "menu-demo-export",
+      "baseline_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "bottom_anchor": false,
+      "choice": {
+        "changes": 0,
+        "checked": [
+          "menu-demo-choice-kind",
+          "menu-demo-choice-locked"
+        ],
+        "density": "menu-demo-choice-comfortable",
+        "palette": [
+          [
+            255,
+            217,
+            227,
+            255
+          ],
+          [
+            49,
+            16,
+            29,
+            255
+          ]
+        ],
+        "sort": "menu-demo-choice-recent"
+      },
+      "commands_executed": 0,
+      "expressive": true,
+      "grouped": false,
+      "last": null,
+      "menu_progress": 1.0,
+      "open": true,
+      "outside_actions": 0,
+      "palette": [
+        [
+          248,
+          242,
+          250,
+          255
+        ],
+        [
+          29,
+          27,
+          32,
+          255
+        ]
+      ],
+      "rtl": false,
+      "submenu_exported": false,
+      "submenu_progress": 0.25920361280441284,
+      "submenus": false,
+      "text_scale": 1.0,
+      "vertical": false,
+      "vibrant": false,
+      "visible": true
+    }
+  },
+  "menu_opening_motion": {
+    "at_ms": 16,
+    "progress_field": "menu_progress",
+    "progress": 0.25920361280441284,
+    "screenshot": "material-menu-expressive-wide-menu-opening.png",
+    "state": {
+      "active_submenu": null,
+      "baseline_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "bottom_anchor": false,
+      "choice": {
+        "changes": 0,
+        "checked": [
+          "menu-demo-choice-kind",
+          "menu-demo-choice-locked"
+        ],
+        "density": "menu-demo-choice-comfortable",
+        "palette": [
+          [
+            255,
+            217,
+            227,
+            255
+          ],
+          [
+            49,
+            16,
+            29,
+            255
+          ]
+        ],
+        "sort": "menu-demo-choice-recent"
+      },
+      "commands_executed": 0,
+      "expressive": true,
+      "grouped": false,
+      "last": null,
+      "menu_progress": 0.25920361280441284,
+      "open": true,
+      "outside_actions": 0,
+      "palette": [
+        [
+          248,
+          242,
+          250,
+          255
+        ],
+        [
+          29,
+          27,
+          32,
+          255
+        ]
+      ],
+      "rtl": false,
+      "submenu_exported": false,
+      "submenu_progress": 0.0,
+      "submenus": false,
+      "text_scale": 1.0,
+      "vertical": false,
+      "vibrant": false,
+      "visible": true
+    }
+  },
+  "child_closing_motion": {
+    "at_ms": 256,
+    "progress_field": "submenu_progress",
+    "progress": 0.7407963871955872,
+    "screenshot": "material-menu-expressive-wide-child-closing.png",
+    "state": {
+      "active_submenu": null,
+      "baseline_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "bottom_anchor": false,
+      "choice": {
+        "changes": 0,
+        "checked": [
+          "menu-demo-choice-kind",
+          "menu-demo-choice-locked"
+        ],
+        "density": "menu-demo-choice-comfortable",
+        "palette": [
+          [
+            255,
+            217,
+            227,
+            255
+          ],
+          [
+            49,
+            16,
+            29,
+            255
+          ]
+        ],
+        "sort": "menu-demo-choice-recent"
+      },
+      "commands_executed": 0,
+      "expressive": true,
+      "grouped": false,
+      "last": null,
+      "menu_progress": 1.0,
+      "open": true,
+      "outside_actions": 0,
+      "palette": [
+        [
+          248,
+          242,
+          250,
+          255
+        ],
+        [
+          29,
+          27,
+          32,
+          255
+        ]
+      ],
+      "rtl": false,
+      "submenu_exported": false,
+      "submenu_progress": 0.7407963871955872,
+      "submenus": false,
+      "text_scale": 1.0,
+      "vertical": false,
+      "vibrant": false,
+      "visible": true
+    }
+  },
+  "child_reverses_from_intermediate_pose": true,
+  "reduced_motion_settles": true,
+  "menu_closing_motion": {
+    "at_ms": 528,
+    "progress_field": "menu_progress",
+    "progress": 0.7407963871955872,
+    "screenshot": "material-menu-expressive-wide-menu-closing.png",
+    "state": {
+      "active_submenu": null,
+      "baseline_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "bottom_anchor": false,
+      "choice": {
+        "changes": 0,
+        "checked": [
+          "menu-demo-choice-kind",
+          "menu-demo-choice-locked"
+        ],
+        "density": "menu-demo-choice-comfortable",
+        "palette": [
+          [
+            255,
+            217,
+            227,
+            255
+          ],
+          [
+            49,
+            16,
+            29,
+            255
+          ]
+        ],
+        "sort": "menu-demo-choice-recent"
+      },
+      "commands_executed": 0,
+      "expressive": true,
+      "grouped": false,
+      "last": null,
+      "menu_progress": 0.7407963871955872,
+      "open": false,
+      "outside_actions": 0,
+      "palette": [
+        [
+          248,
+          242,
+          250,
+          255
+        ],
+        [
+          29,
+          27,
+          32,
+          255
+        ]
+      ],
+      "rtl": false,
+      "submenu_exported": false,
+      "submenu_progress": 0.0,
+      "submenus": false,
+      "text_scale": 1.0,
+      "vertical": false,
+      "vibrant": false,
+      "visible": true
+    }
+  },
+  "screenshots": [
+    "material-menu-expressive-wide-open.png"
+  ],
+  "disabled_keyboard_action": false,
+  "pointer_export_actions": 1,
+  "escape_focus_return": [
+    "menu-demo-export",
+    "menu-demo-opener"
+  ],
+  "tab_exit": "menu-demo-list",
+  "outside_action": 0,
+  "state": {
+    "active_submenu": null,
+    "baseline_surface": [
+      242,
+      236,
+      244,
+      255
+    ],
+    "bottom_anchor": false,
+    "choice": {
+      "changes": 0,
+      "checked": [
+        "menu-demo-choice-kind",
+        "menu-demo-choice-locked"
+      ],
+      "density": "menu-demo-choice-comfortable",
+      "palette": [
+        [
+          255,
+          217,
+          227,
+          255
+        ],
+        [
+          49,
+          16,
+          29,
+          255
+        ]
+      ],
+      "sort": "menu-demo-choice-recent"
+    },
+    "commands_executed": 1,
+    "expressive": true,
+    "grouped": false,
+    "last": "匯出 PDF",
+    "menu_progress": 0.0,
+    "open": false,
+    "outside_actions": 0,
+    "palette": [
+      [
+        248,
+        242,
+        250,
+        255
+      ],
+      [
+        29,
+        27,
+        32,
+        255
+      ]
+    ],
+    "rtl": false,
+    "submenu_exported": true,
+    "submenu_progress": 0.0,
+    "submenus": false,
+    "text_scale": 1.0,
+    "vertical": false,
+    "vibrant": false,
+    "visible": true
+  }
+}
