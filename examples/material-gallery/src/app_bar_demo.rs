@@ -6,8 +6,8 @@ use surface_app::{
 use surface_material::{
     shape::LayoutDirection, AppBarContent, AppBarKind, AppBarOptions, AppBarScroll,
     AppBarScrollBehavior, AppBarScrollSettle, AppBarScrollUpdate, AppBarSearchContent,
-    AppBarSearchMotion, AppBarSearchOptions, AppBarSearchTransition, AppBarVisibility,
-    AppBarVisibilityMeasurement, ButtonKind, ChoiceState, Theme,
+    AppBarSearchMotion, AppBarSearchOptions, AppBarSearchTransition, AppBarTitleAlignment,
+    AppBarVisibility, AppBarVisibilityMeasurement, ButtonKind, ChoiceState, Theme,
 };
 
 use crate::Message;
@@ -22,6 +22,7 @@ const ENTRY: &str = "app-bar-demo-search-entry";
 const CONTEXT: &str = "app-bar-demo-context";
 const HIDE_ON_SCROLL: &str = "app-bar-demo-hide-on-scroll";
 const TITLE: &str = "工作區總覽";
+const LONG_TITLE: &str = "協作工作區的完整顯示設定";
 const SUBTITLE: &str = "專案與最近更新";
 const RESULTS: [(&str, &str); 3] = [
     ("app-bar-demo-search-result", "設計紀錄"),
@@ -37,6 +38,8 @@ pub enum AppBarEvent {
     Behavior(AppBarScrollBehavior),
     HideOnScroll,
     Subtitle,
+    AlignTitle,
+    LongTitle,
     Direction,
     TextScale,
     Preview,
@@ -67,6 +70,9 @@ pub(crate) struct AppBarDemo {
     rtl: bool,
     large_text: bool,
     subtitle: bool,
+    small_subtitle: bool,
+    center_title: bool,
+    long_title: bool,
     search_open: bool,
     search_anchor: Option<Rect>,
     search_motion: AppBarSearchMotion,
@@ -95,6 +101,9 @@ impl Default for AppBarDemo {
             rtl: false,
             large_text: false,
             subtitle: true,
+            small_subtitle: false,
+            center_title: false,
+            long_title: false,
             search_open: false,
             search_anchor: None,
             search_motion: AppBarSearchMotion::new(false),
@@ -280,7 +289,12 @@ impl AppBarDemo {
                 };
                 self.scroll = AppBarScroll::new(0., self.body_offset);
             }
+            AppBarEvent::Subtitle if self.supports_hiding() => {
+                self.small_subtitle = !self.small_subtitle;
+            }
             AppBarEvent::Subtitle => self.subtitle = !self.subtitle,
+            AppBarEvent::AlignTitle => self.center_title = !self.center_title,
+            AppBarEvent::LongTitle => self.long_title = !self.long_title,
             AppBarEvent::Direction => self.rtl = !self.rtl,
             AppBarEvent::TextScale => self.large_text = !self.large_text,
             AppBarEvent::Preview => {
@@ -326,10 +340,11 @@ impl AppBarDemo {
     pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
         let options = self.options();
         let content = self.bar_content(theme);
+        let bar = theme.expressive_app_bar(options, content, self.title_alignment());
         let bar = if self.hiding() {
             theme.app_bar_with_visibility(
-                options,
-                content,
+                BAR,
+                bar,
                 AppBarVisibility {
                     fraction: self.visible_fraction(),
                     focus_fallback: Some(HIDE_ON_SCROLL),
@@ -337,7 +352,7 @@ impl AppBarDemo {
                 &self.visibility,
             )
         } else {
-            theme.app_bar(options, content)
+            bar
         };
         let mut children = vec![bar];
         let controls = self.controls(theme, dark);
@@ -386,21 +401,25 @@ impl AppBarDemo {
         }
     }
 
+    fn title_alignment(&self) -> AppBarTitleAlignment {
+        if !self.contextual && (self.center_title || self.kind == AppBarKind::CenterAligned) {
+            AppBarTitleAlignment::Center
+        } else {
+            AppBarTitleAlignment::Start
+        }
+    }
+
     fn options(&self) -> AppBarOptions<'static> {
         AppBarOptions {
             id: BAR,
             title: if self.contextual {
                 "已選取 1 項"
+            } else if self.long_title && self.kind != AppBarKind::Search {
+                LONG_TITLE
             } else {
                 TITLE
             },
-            subtitle: (self.subtitle
-                && !self.contextual
-                && matches!(
-                    self.kind,
-                    AppBarKind::MediumFlexible | AppBarKind::LargeFlexible
-                ))
-            .then_some(SUBTITLE),
+            subtitle: self.shows_subtitle().then_some(SUBTITLE),
             kind: if self.contextual {
                 AppBarKind::Small
             } else {
@@ -413,6 +432,18 @@ impl AppBarDemo {
                 self.scroll.collapse()
             },
             scrolled: self.scroll.scrolled(),
+        }
+    }
+
+    fn shows_subtitle(&self) -> bool {
+        if self.contextual {
+            false
+        } else {
+            match self.kind {
+                AppBarKind::Small | AppBarKind::CenterAligned => self.small_subtitle,
+                AppBarKind::MediumFlexible | AppBarKind::LargeFlexible => self.subtitle,
+                AppBarKind::Search => false,
+            }
         }
     }
 
@@ -470,10 +501,11 @@ impl AppBarDemo {
             ],
             search: (self.kind == AppBarKind::Search).then(|| {
                 theme
-                    .app_bar_search_entry_in_direction(
+                    .app_bar_search_entry_aligned(
                         ENTRY,
                         "搜尋工作區",
                         self.direction(),
+                        self.title_alignment(),
                         app(AppBarEvent::OpenSearch),
                     )
                     .disclosure_expanded(self.search_open)
@@ -549,16 +581,37 @@ impl AppBarDemo {
         let mut children = vec![tools, theme.row(variants)];
         children.extend(more_variants);
         children.push(theme.row(behaviors));
-        if flexible {
-            children.push(
-                theme.row([
-                    theme.switch(
-                        "app-bar-demo-subtitle",
-                        "副標題",
-                        choice(self.subtitle),
-                        app(AppBarEvent::Subtitle),
-                    ),
-                    theme
+        if !self.contextual {
+            let mut title_controls = Vec::new();
+            if self.kind != AppBarKind::Search {
+                title_controls.push(control(
+                    "app-bar-demo-long-title",
+                    "長標題",
+                    self.long_title,
+                    AppBarEvent::LongTitle,
+                ));
+                title_controls.push(theme.switch(
+                    "app-bar-demo-subtitle",
+                    "副標題",
+                    choice(self.shows_subtitle()),
+                    app(AppBarEvent::Subtitle),
+                ));
+            }
+            if self.kind != AppBarKind::CenterAligned {
+                title_controls.push(control(
+                    "app-bar-demo-center-title",
+                    "文字置中",
+                    self.center_title,
+                    AppBarEvent::AlignTitle,
+                ));
+            }
+            let compact_alignment = (self.width < 560. && title_controls.len() > 2)
+                .then(|| theme.row(title_controls.split_off(2)));
+            children.push(theme.row(title_controls));
+            children.extend(compact_alignment);
+            if flexible {
+                children.push(
+                    theme.row([theme
                         .tonal_button(
                             "app-bar-demo-preview",
                             if self.scroll.collapse() > 0. {
@@ -568,9 +621,9 @@ impl AppBarDemo {
                             },
                             app(AppBarEvent::Preview),
                         )
-                        .accessible_activation(),
-                ]),
-            );
+                        .accessible_activation()]),
+                );
+            }
         }
         View::new(Node::new(Role::Group, "應用列設定").styled(Style::column().padding(6.).gap(4.)))
             .children(children)
@@ -709,7 +762,9 @@ impl AppBarDemo {
         serde_json::json!({
             "kind": kind, "behavior": behavior, "collapse": self.scroll.collapse(),
             "scrolled": self.scroll.scrolled(), "body_offset": self.body_offset,
-            "rtl": self.rtl, "text_scale": self.text_scale(), "subtitle": self.subtitle,
+            "rtl": self.rtl, "text_scale": self.text_scale(), "subtitle": self.shows_subtitle(),
+            "center_title": self.title_alignment() == AppBarTitleAlignment::Center,
+            "long_title": self.long_title,
             "search_open": self.search_open, "search_progress": self.search_motion.progress(),
             "query": self.query, "actions": self.actions,
             "hide_on_scroll": self.hide_on_scroll, "visible_fraction": self.visible_fraction(),

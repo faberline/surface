@@ -875,3 +875,233 @@ pub(super) async fn run_search_motion(env: &Env, chrome: &Chrome, url: &str) -> 
     }
     result
 }
+
+/// Verify the title variants on a fresh Gallery page.
+pub(super) async fn run_title_variants(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    let result = title_variants(env, &tab).await;
+    if let Err(error) = &result {
+        let dump = json!({"error":format!("{error:#}"),"state":state(&tab).await.ok(),
+            "dom":dom(&tab).await.ok(),"errors":tab.errors()});
+        let _ = env.write_json("material-app-bar-title-variants-failure.json", &dump);
+        let _ = tab
+            .screenshot(&env.artifact("material-app-bar-title-variants-failure.png"))
+            .await;
+    }
+    result
+}
+
+async fn title_ink(env: &Env, tab: &Tab, id: &str, label: &str) -> Result<Value> {
+    let rect = bounds(tab, id).await?;
+    let export = dom(tab).await?;
+    let node = find_node(&export, id)?;
+    let foreground = rgb(&node["style"]["foreground"])?;
+    let line_height = node["style"]["line_height"]
+        .as_f64()
+        .context("text line height")?;
+    let image = Image::capture(env, tab, label).await?;
+    check!(image.scale >= 1.9, "title evidence uses a 2x screenshot");
+    let [x, y, w, h] = rect;
+    let mut edges = [
+        f64::INFINITY,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::NEG_INFINITY,
+    ];
+    // Test each physical pixel rather than only one point per logical pixel.
+    for px in (x * image.scale).ceil() as usize..((x + w) * image.scale).floor() as usize {
+        for py in (y * image.scale).ceil() as usize..((y + h) * image.scale).floor() as usize {
+            let (x, y) = (px as f64 / image.scale, py as f64 / image.scale);
+            if similar(image.pixel(x, y)?, foreground) {
+                edges[0] = edges[0].min(x);
+                edges[1] = edges[1].min(y);
+                edges[2] = edges[2].max(x);
+                edges[3] = edges[3].max(y);
+            }
+        }
+    }
+    check!(
+        edges.iter().all(|v| v.is_finite()),
+        "{id} has visible foreground ink"
+    );
+    Ok(json!({"bounds":rect,"ink":edges,"line_height":line_height}))
+}
+
+fn measured(value: &Value, key: &str) -> Result<Rect> {
+    serde_json::from_value(value[key].clone()).with_context(|| format!("{key} rectangle"))
+}
+
+async fn title_variants(env: &Env, tab: &Tab) -> Result<()> {
+    step(
+        "M475",
+        "app bar title variants render aligned text without cast shadows",
+    );
+    crate::smoke::ready(tab, "gallery").await?;
+    resize(tab, 960, 760).await?;
+    click(tab, "section-1").await?;
+    until(tab, "s.section === 1").await?;
+    click(tab, "app-bar-demo-show").await?;
+    select(tab, "app-bar-demo-subtitle", "d.subtitle").await?;
+    let mut short = Vec::new();
+    for kind in ["small", "center"] {
+        choice(tab, "kind", kind).await?;
+        ready(tab, "d.subtitle && !d.scrolled").await?;
+        let bar_rect = bounds(tab, BAR).await?;
+        let title = bounds(tab, TITLE).await?;
+        let subtitle = bounds(tab, SUBTITLE).await?;
+        check!(
+            contains(bar_rect, title) && contains(bar_rect, subtitle) && disjoint(title, subtitle),
+            "{kind} fits title and subtitle on separate lines"
+        );
+        let mut tones = Vec::new();
+        for scrolled in [false, true] {
+            if scrolled {
+                wheel(tab, 80.).await?;
+                ready(tab, "d.scrolled").await?;
+            }
+            let pixel = surface(
+                env,
+                tab,
+                &format!("variants-{kind}-{scrolled}"),
+                if scrolled {
+                    "scrolled_surface"
+                } else {
+                    "surface"
+                },
+            )
+            .await?;
+            let export = dom(tab).await?;
+            let shadows = &find_node(&export, BAR)?["box_shadows"];
+            check!(
+                shadows.as_array().is_none_or(Vec::is_empty),
+                "{kind} scrolled={scrolled} has no cast shadow: {shadows}"
+            );
+            tones.push(pixel);
+        }
+        check!(
+            !similar(tones[0], tones[1]),
+            "{kind} paints distinct normal and scrolled fills"
+        );
+        wheel(tab, -900.).await?;
+        ready(tab, "!d.scrolled").await?;
+        short.push(json!({"kind":kind,"title":title,"subtitle":subtitle,"fills":tones}));
+    }
+    let mut flexible = Vec::new();
+    for kind in ["medium", "large"] {
+        choice(tab, "kind", kind).await?;
+        ready(tab, "d.subtitle && !d.center_title").await?;
+        let mut alignments = Vec::new();
+        for centered in [false, true] {
+            if centered {
+                select(tab, "app-bar-demo-center-title", "d.center_title").await?;
+            }
+            let bar_rect = bounds(tab, BAR).await?;
+            let title = title_ink(
+                env,
+                tab,
+                TITLE,
+                &format!("variants-{kind}-{centered}-title"),
+            )
+            .await?;
+            let subtitle = title_ink(
+                env,
+                tab,
+                SUBTITLE,
+                &format!("variants-{kind}-{centered}-subtitle"),
+            )
+            .await?;
+            for item in [&title, &subtitle] {
+                let ink = measured(item, "ink")?;
+                let ink_center = (ink[0] + ink[2]) / 2.;
+                if centered {
+                    check!(
+                        (ink_center - (bar_rect[0] + bar_rect[2] / 2.)).abs() <= 4.,
+                        "{kind} centered ink aligns to the bar: {ink:?}"
+                    );
+                } else {
+                    check!(
+                        ink_center < bar_rect[0] + bar_rect[2] * 0.4,
+                        "{kind} start ink stays near leading edge: {ink:?}"
+                    );
+                }
+            }
+            alignments.push(json!({"centered":centered,"title":title,"subtitle":subtitle}));
+        }
+        select(tab, "app-bar-demo-center-title", "!d.center_title").await?;
+        flexible.push(json!({"kind":kind,"alignments":alignments}));
+    }
+    select(tab, "app-bar-demo-scale", "d.text_scale === 2").await?;
+    select(tab, "app-bar-demo-rtl", "d.rtl").await?;
+    resize(tab, 320, 580).await?;
+    compact_choice(tab, "kind", "medium").await?;
+    let long_control = bounds(tab, "app-bar-demo-long-title").await?;
+    let clip = bounds(tab, SCROLL).await?;
+    if !contains(clip, long_control) {
+        wheel(
+            tab,
+            long_control[1] + long_control[3] / 2. - clip[1] - clip[3] / 2.,
+        )
+        .await?;
+    }
+    select(tab, "app-bar-demo-long-title", "d.long_title").await?;
+    let mut compact = Vec::new();
+    for kind in ["medium", "large"] {
+        compact_choice(tab, "kind", kind).await?;
+        let bar_rect = bounds(tab, BAR).await?;
+        let title = title_ink(env, tab, TITLE, &format!("variants-compact-{kind}")).await?;
+        let title_bounds = measured(&title, "bounds")?;
+        let line_height = title["line_height"].as_f64().context("line height")?;
+        check!(
+            contains(bar_rect, title_bounds)
+                && measured(&title, "ink")?[3] - measured(&title, "ink")?[1] > line_height * 2.2,
+            "{kind} wraps long RTL title within the bar"
+        );
+        for id in [LEADING_BUTTON, ACTION, DISABLED] {
+            let control = bounds(tab, id).await?;
+            check!(
+                contains(bar_rect, control) && control[2] >= 48. && control[3] >= 48.,
+                "{id} retains a visible 48dp target"
+            );
+        }
+        compact.push(json!({"kind":kind,"title":title}));
+    }
+    compact_choice(tab, "kind", "search").await?;
+    let center_control = bounds(tab, "app-bar-demo-center-title").await?;
+    let clip = bounds(tab, SCROLL).await?;
+    if !contains(clip, center_control) {
+        wheel(
+            tab,
+            center_control[1] + center_control[3] / 2. - clip[1] - clip[3] / 2.,
+        )
+        .await?;
+    }
+    select(tab, "app-bar-demo-center-title", "d.center_title").await?;
+    let entry = bounds(tab, SEARCH).await?;
+    let search = title_ink(
+        env,
+        tab,
+        "app-bar-demo-search-entry-label",
+        "variants-compact-search",
+    )
+    .await?;
+    let search_bounds = measured(&search, "bounds")?;
+    let search_line = search["line_height"]
+        .as_f64()
+        .context("search line height")?;
+    check!(
+        contains(entry, search_bounds) && search_bounds[3] <= search_line * 2.5,
+        "centered Search title stays on one line in the entry"
+    );
+    let ink = measured(&search, "ink")?;
+    check!(
+        ((ink[0] + ink[2]) / 2. - (entry[0] + entry[2] / 2.)).abs() <= 4.,
+        "Search title ink is centered inside entry"
+    );
+    check!(
+        tab.errors().is_empty(),
+        "app bar title page errors: {:?}",
+        tab.errors()
+    );
+    env.write_json("browser-material-app-bar-title-variants.json", &json!({"short":short,"flexible":flexible,"compact":compact,"search":search,"search_entry":entry}))
+}

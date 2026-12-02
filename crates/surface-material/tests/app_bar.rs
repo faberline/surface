@@ -123,7 +123,7 @@ fn layout(app: &mut Runtime<Demo>, width: f32) {
     app.render(width, 600., &mut Wrapping).unwrap();
 }
 
-fn node<'a>(app: &'a Runtime<Demo>, id: &str) -> &'a Node {
+fn node<'a, A: Application>(app: &'a Runtime<A>, id: &str) -> &'a Node {
     app.dom().get(app.dom().by_id(id).unwrap()).unwrap()
 }
 
@@ -372,7 +372,7 @@ impl Application for VisibilityDemo {
             .on_press(VisibilityMessage::Press)
             .accessible_activation()
         };
-        let bar = theme.app_bar_with_visibility(
+        let bar = theme.expressive_app_bar(
             AppBarOptions {
                 id: "measured-bar",
                 title: CHINESE_TITLE,
@@ -390,6 +390,11 @@ impl Application for VisibilityDemo {
                 ],
                 search: None,
             },
+            surface_material::AppBarTitleAlignment::Center,
+        );
+        let bar = theme.app_bar_with_visibility(
+            "measured-bar",
+            bar,
             surface_material::AppBarVisibility {
                 fraction: self.visible,
                 focus_fallback: Some("fallback"),
@@ -469,4 +474,175 @@ fn visibility_tracks_measured_height_and_hidden_actions_are_inert() {
     draw_visibility(&mut rt, 240.);
     assert_eq!(geometry(&rt, "measured-bar-visibility").height, resized);
     assert!(rt.activate("visible-action").unwrap());
+}
+
+struct ExpressiveDemo {
+    kind: AppBarKind,
+    alignment: surface_material::AppBarTitleAlignment,
+    direction: LayoutDirection,
+    collapse: f32,
+    scale: f32,
+    scrolled: bool,
+    long_search: bool,
+    presses: usize,
+}
+impl Application for ExpressiveDemo {
+    type Message = Message;
+    fn text_scale(&self) -> f32 {
+        self.scale
+    }
+    fn update(&mut self, message: Message) {
+        match message {
+            Message::Change(collapse, scrolled) => {
+                self.collapse = collapse;
+                self.scrolled = scrolled;
+            }
+            Message::Search => self.presses += 1,
+            _ => {}
+        }
+    }
+    fn view(&self) -> View<Message> {
+        let theme = Theme::light();
+        let button = |id| theme.app_bar_icon_button(id, id, "×", false, Message::ActivateAction);
+        let label = if self.long_search {
+            "搜尋很長的工作區及其完整設計紀錄"
+        } else {
+            "搜尋"
+        };
+        let search = (self.kind == AppBarKind::Search).then(|| {
+            theme.app_bar_search_entry_aligned(
+                "aligned-search",
+                label,
+                self.direction,
+                self.alignment,
+                Message::Search,
+            )
+        });
+        View::new(Node::new(Role::Window, "Window").styled(Style::column())).children([theme
+            .expressive_app_bar(
+                AppBarOptions {
+                    id: "expressive",
+                    title: CHINESE_TITLE,
+                    subtitle: Some(CHINESE_SUBTITLE),
+                    kind: self.kind,
+                    direction: self.direction,
+                    collapse: self.collapse,
+                    scrolled: self.scrolled,
+                },
+                AppBarContent {
+                    leading: Some(button("expressive-back")),
+                    actions: vec![button("expressive-action")],
+                    search,
+                },
+                self.alignment,
+            )])
+    }
+}
+fn expressive(
+    kind: AppBarKind,
+    alignment: surface_material::AppBarTitleAlignment,
+    direction: LayoutDirection,
+    collapse: f32,
+) -> Runtime<ExpressiveDemo> {
+    Runtime::new(ExpressiveDemo {
+        kind,
+        alignment,
+        direction,
+        collapse,
+        scale: 2.,
+        scrolled: true,
+        long_search: false,
+        presses: 0,
+    })
+    .unwrap()
+}
+fn expressive_bounds(rt: &Runtime<ExpressiveDemo>, id: &str) -> Rect {
+    rt.computed().unwrap().nodes[rt.dom().by_id(id).unwrap().index()].bounds
+}
+#[test]
+fn expressive_multiline_alignment_and_scrolled_fill_cover_compact_rtl() {
+    use surface::{ExtendedPaintOp, PaintOp, TextAlignment};
+    use surface_material::AppBarTitleAlignment::{Center, Start};
+    for kind in [
+        AppBarKind::Small,
+        AppBarKind::CenterAligned,
+        AppBarKind::MediumFlexible,
+        AppBarKind::LargeFlexible,
+    ] {
+        for alignment in [Start, Center] {
+            for collapse in [0., 1.] {
+                let mut rt = expressive(kind, alignment, LayoutDirection::RightToLeft, collapse);
+                let paint = rt.render_extended(320., 1000., &mut Wrapping).unwrap();
+                let title = expressive_bounds(&rt, "expressive-title");
+                let subtitle = expressive_bounds(&rt, "expressive-subtitle");
+                let bar = expressive_bounds(&rt, "expressive");
+                assert!(bar.height >= 64. && title.height > 0. && subtitle.height > 0.);
+                for id in ["expressive-back", "expressive-action"] {
+                    let control = expressive_bounds(&rt, id);
+                    assert_eq!((control.width, control.height), (48., 48.));
+                    assert!(control.intersect(bar) == control);
+                }
+                let expected = if alignment == Center {
+                    TextAlignment::Center
+                } else {
+                    TextAlignment::Right
+                };
+                for id in ["expressive-title", "expressive-subtitle"] {
+                    let rect = expressive_bounds(&rt, id);
+                    assert!(paint.ops().iter().any(|op| matches!(op, ExtendedPaintOp::AlignedText(run)
+                        if run.alignment() == expected && matches!(run.run(), PaintOp::StyledText { rect: painted, .. } | PaintOp::Text { rect: painted, .. } if *painted == rect))), "{id} alignment {alignment:?}");
+                }
+                assert_eq!(
+                    node(&rt, "expressive").style().background,
+                    Theme::light().colors.surface_container
+                );
+                assert_eq!(
+                    node(&rt, "expressive").box_shadow_layers(),
+                    Theme::light().elevation(Elevation::Level0)
+                );
+                assert!(rt.dom().by_id("expressive-title").is_some());
+            }
+        }
+    }
+}
+#[test]
+fn centered_search_label_keeps_one_line_and_symmetric_icon_slots() {
+    use surface_material::AppBarTitleAlignment::Center;
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut rt = expressive(AppBarKind::Search, Center, direction, 0.);
+        rt.render_extended(320., 600., &mut Wrapping).unwrap();
+        let entry = expressive_bounds(&rt, "aligned-search");
+        let label = expressive_bounds(&rt, "aligned-search-label");
+        assert!(entry.height >= 56.);
+        assert_eq!(
+            node(&rt, "aligned-search").box_shadow_layers(),
+            Theme::light().elevation(Elevation::Level0)
+        );
+        assert!((center(entry) - center(label)).abs() <= 0.5);
+        assert!(rt.activate("aligned-search").unwrap());
+        assert_eq!(rt.app().presses, 1);
+        let label_id = rt.dom().by_id("aligned-search-label").unwrap();
+        assert!(!rt.dom().get(label_id).unwrap().is_focusable());
+        let mut long = Runtime::new(ExpressiveDemo {
+            kind: AppBarKind::Search,
+            alignment: Center,
+            direction,
+            collapse: 0.,
+            scale: 2.,
+            scrolled: true,
+            long_search: true,
+            presses: 0,
+        })
+        .unwrap();
+        long.render_extended(320., 600., &mut Wrapping).unwrap();
+        let label = expressive_bounds(&long, "aligned-search-label");
+        let node = &long.computed().unwrap().nodes
+            [long.dom().by_id("aligned-search-label").unwrap().index()];
+        assert!(label.width > node.clip.width);
+        assert!(
+            (label.height - 48.).abs() < 0.1,
+            "one measured line at 200%: {}",
+            label.height
+        );
+    }
 }

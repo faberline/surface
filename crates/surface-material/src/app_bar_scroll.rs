@@ -127,11 +127,7 @@ pub struct AppBarScrollSettle {
 
 impl AppBarScrollSettle {
     pub fn new(hidden_fraction: f32, height: f32, velocity_y: f32) -> Option<Self> {
-        if !hidden_fraction.is_finite()
-            || !(0. < hidden_fraction && hidden_fraction < 1.)
-            || !height.is_finite()
-            || height <= 0.
-        {
+        if !(0. < hidden_fraction && hidden_fraction < 1. && height.is_finite() && height > 0.) {
             return None;
         }
         let speed = -velocity_y / height;
