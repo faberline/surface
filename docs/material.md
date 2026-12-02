@@ -378,6 +378,13 @@ The Gallery's `switch-demo-show` opens a preview with all three icon
 styles, disabled examples, dark mode, RTL, and 200% text.
 [Material 3 Switch specifications](https://m3.material.io/components/switch/specs)
 
+The native headless gallery can replay a forced Canvas palette and an explicit SelectedItem pair.
+Run it with `--forced-colors field-pair` or `--forced-colors radio-selected-pair`.
+The evidence includes inactive and selected controls, disabled ink, focus, and dark right-to-left layout.
+A separate Metal fixture checks motion growth, reversal, settling, and the Reduce Motion endpoint.
+Chrome emulates touch and Forced Colors. Physical touch, native OS color delivery, and spoken output were untested.
+[Switches v0.1.113 verification](https://github.com/faberline/surface/tree/3d56f17ddb0990784f31170e851a17acce2b16d4/docs/evidence/md3/switch-v01113-local)
+
 ## Snackbar
 
 Place `Theme::snackbar` near the bottom of the app, above bottom
