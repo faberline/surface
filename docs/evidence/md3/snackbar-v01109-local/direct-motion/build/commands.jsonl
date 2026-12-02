@@ -1,0 +1,2 @@
+["cap", "cargo", "metadata", "--offline", "--format-version", "1", "--manifest-path", "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/snackbar-v01109-actual-motion-build/Cargo.toml"]
+["cap", "cargo", "build", "--offline", "--locked", "--manifest-path", "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/snackbar-v01109-actual-motion-build/Cargo.toml"]

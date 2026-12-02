@@ -1,0 +1,39 @@
+{
+  "binary_sha256": "347251424b4a8ee7ff7515e5ad7b8c494e3d91157ea8447afee94f141d3e624f",
+  "binary_sha256_after": "347251424b4a8ee7ff7515e5ad7b8c494e3d91157ea8447afee94f141d3e624f",
+  "status": 0,
+  "samples": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "owned_samples": 19,
+  "errors": [],
+  "command": [
+    "/private/tmp/cargo-target/surface-snackbar-v01109-actual/debug/surface-snackbar-motion-actual-probe",
+    "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/snackbar-v01109-actual-motion"
+  ],
+  "deadline_seconds": 120,
+  "visible_owned_windows": [],
+  "remaining_observed_processes": {},
+  "observer": "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/trace-tools/extended-fab/browser/tools/observer.py",
+  "observer_sha256": "e3ad0e83d9c4f0527707ebd084346e60cdf39e8112c797fc421d8fe98ff2a69c",
+  "cleanup_scope": "original process group only; detached survivors reported"
+}

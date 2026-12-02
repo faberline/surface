@@ -1,0 +1,9 @@
+{
+  "candidate": "17f39b12d6b29b73102cac717ac5f2a57ecd4544",
+  "tree": "304d158c184820cd3c7370affff77b6f40bd26c4",
+  "parent": "bbf44014a2b80f835b2a4f8923151fd48d097858",
+  "manifest_sha256": "7d7c7f4ce3403dedcfe0ddb96bb5468ae11f0c597728f0f02716f5ff3f4b0643",
+  "source_files": 799,
+  "material_steps": 455,
+  "version": "0.1.109"
+}

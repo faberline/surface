@@ -1,0 +1,966 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "frames": [
+    {
+      "action": [
+        679.0,
+        752.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        732.0,
+        752.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-normal-entry-0",
+      "panel": [
+        180.0,
+        752.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-normal-entry-0.png",
+      "reduced": false,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        766.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "action": [
+        679.0,
+        741.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        732.0,
+        741.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-normal-entry-60",
+      "panel": [
+        180.0,
+        741.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-normal-entry-60.png",
+      "reduced": false,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        755.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 60.0
+    },
+    {
+      "action": [
+        679.0,
+        740.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        732.0,
+        740.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-normal-rest-900",
+      "panel": [
+        180.0,
+        740.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-normal-rest-900.png",
+      "reduced": false,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        754.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 900.0
+    },
+    {
+      "action": [
+        679.0,
+        740.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        732.0,
+        740.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-normal-persistent-20000",
+      "panel": [
+        180.0,
+        740.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-normal-persistent-20000.png",
+      "reduced": false,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        754.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 20000.0
+    },
+    {
+      "action": [
+        679.0,
+        740.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": [
+        732.0,
+        740.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-normal-exit-20000",
+      "panel": [
+        180.0,
+        740.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-normal-exit-20000.png",
+      "reduced": false,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        754.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 20000.0
+    },
+    {
+      "action": [
+        679.0,
+        760.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": [
+        732.0,
+        760.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-normal-exit-20016",
+      "panel": [
+        180.0,
+        760.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-normal-exit-20016.png",
+      "reduced": false,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        774.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 20016.0
+    },
+    {
+      "action": null,
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": null,
+      "focused": "snackbar-show-undo",
+      "label": "wide-normal-closed-20620",
+      "panel": null,
+      "png": "wide-normal-closed-20620.png",
+      "reduced": false,
+      "size": [
+        960,
+        804
+      ],
+      "status": null,
+      "time_ms": 20620.0
+    },
+    {
+      "action": [
+        679.0,
+        740.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        732.0,
+        740.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-reduced-entry-0",
+      "panel": [
+        180.0,
+        740.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-reduced-entry-0.png",
+      "reduced": true,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        754.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "action": [
+        679.0,
+        740.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        732.0,
+        740.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-reduced-entry-60",
+      "panel": [
+        180.0,
+        740.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-reduced-entry-60.png",
+      "reduced": true,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        754.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 60.0
+    },
+    {
+      "action": [
+        679.0,
+        740.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        732.0,
+        740.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-reduced-rest-900",
+      "panel": [
+        180.0,
+        740.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-reduced-rest-900.png",
+      "reduced": true,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        754.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 900.0
+    },
+    {
+      "action": [
+        679.0,
+        740.0,
+        53.0,
+        48.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        732.0,
+        740.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-undo",
+      "label": "wide-reduced-persistent-20000",
+      "panel": [
+        180.0,
+        740.0,
+        600.0,
+        48.0
+      ],
+      "png": "wide-reduced-persistent-20000.png",
+      "reduced": true,
+      "size": [
+        960,
+        804
+      ],
+      "status": [
+        196.0,
+        754.0,
+        100.0,
+        20.0
+      ],
+      "time_ms": 20000.0
+    },
+    {
+      "action": null,
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": null,
+      "focused": "snackbar-show-undo",
+      "label": "wide-reduced-exit-20000",
+      "panel": null,
+      "png": "wide-reduced-exit-20000.png",
+      "reduced": true,
+      "size": [
+        960,
+        804
+      ],
+      "status": null,
+      "time_ms": 20000.0
+    },
+    {
+      "action": null,
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": null,
+      "focused": "snackbar-show-undo",
+      "label": "wide-reduced-exit-20016",
+      "panel": null,
+      "png": "wide-reduced-exit-20016.png",
+      "reduced": true,
+      "size": [
+        960,
+        804
+      ],
+      "status": null,
+      "time_ms": 20016.0
+    },
+    {
+      "action": null,
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": null,
+      "focused": "snackbar-show-undo",
+      "label": "wide-reduced-closed-20620",
+      "panel": null,
+      "png": "wide-reduced-closed-20620.png",
+      "reduced": true,
+      "size": [
+        960,
+        804
+      ],
+      "status": null,
+      "time_ms": 20620.0
+    },
+    {
+      "action": [
+        64.0,
+        658.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        16.0,
+        662.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-normal-entry-0",
+      "panel": [
+        16.0,
+        470.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-normal-entry-0.png",
+      "reduced": false,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        484.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "action": [
+        64.0,
+        647.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        16.0,
+        651.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-normal-entry-60",
+      "panel": [
+        16.0,
+        459.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-normal-entry-60.png",
+      "reduced": false,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        473.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 60.0
+    },
+    {
+      "action": [
+        64.0,
+        646.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        16.0,
+        650.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-normal-rest-900",
+      "panel": [
+        16.0,
+        458.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-normal-rest-900.png",
+      "reduced": false,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        472.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 900.0
+    },
+    {
+      "action": [
+        64.0,
+        646.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        16.0,
+        650.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-normal-persistent-20000",
+      "panel": [
+        16.0,
+        458.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-normal-persistent-20000.png",
+      "reduced": false,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        472.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 20000.0
+    },
+    {
+      "action": [
+        64.0,
+        646.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": [
+        16.0,
+        650.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-normal-exit-20000",
+      "panel": [
+        16.0,
+        458.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-normal-exit-20000.png",
+      "reduced": false,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        472.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 20000.0
+    },
+    {
+      "action": [
+        64.0,
+        717.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": [
+        16.0,
+        721.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-normal-exit-20016",
+      "panel": [
+        16.0,
+        529.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-normal-exit-20016.png",
+      "reduced": false,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        543.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 20016.0
+    },
+    {
+      "action": null,
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": null,
+      "focused": "snackbar-show-long",
+      "label": "compact-normal-closed-20620",
+      "panel": null,
+      "png": "compact-normal-closed-20620.png",
+      "reduced": false,
+      "size": [
+        320,
+        720
+      ],
+      "status": null,
+      "time_ms": 20620.0
+    },
+    {
+      "action": [
+        64.0,
+        646.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        16.0,
+        650.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-reduced-entry-0",
+      "panel": [
+        16.0,
+        458.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-reduced-entry-0.png",
+      "reduced": true,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        472.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 0.0
+    },
+    {
+      "action": [
+        64.0,
+        646.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        16.0,
+        650.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-reduced-entry-60",
+      "panel": [
+        16.0,
+        458.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-reduced-entry-60.png",
+      "reduced": true,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        472.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 60.0
+    },
+    {
+      "action": [
+        64.0,
+        646.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        16.0,
+        650.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-reduced-rest-900",
+      "panel": [
+        16.0,
+        458.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-reduced-rest-900.png",
+      "reduced": true,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        472.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 900.0
+    },
+    {
+      "action": [
+        64.0,
+        646.0,
+        222.0,
+        56.0
+      ],
+      "ax": [
+        true,
+        true,
+        true
+      ],
+      "close": [
+        16.0,
+        650.0,
+        48.0,
+        48.0
+      ],
+      "focused": "snackbar-show-long",
+      "label": "compact-reduced-persistent-20000",
+      "panel": [
+        16.0,
+        458.0,
+        288.0,
+        246.0
+      ],
+      "png": "compact-reduced-persistent-20000.png",
+      "reduced": true,
+      "size": [
+        320,
+        720
+      ],
+      "status": [
+        32.0,
+        472.0,
+        256.0,
+        160.0
+      ],
+      "time_ms": 20000.0
+    },
+    {
+      "action": null,
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": null,
+      "focused": "snackbar-show-long",
+      "label": "compact-reduced-exit-20000",
+      "panel": null,
+      "png": "compact-reduced-exit-20000.png",
+      "reduced": true,
+      "size": [
+        320,
+        720
+      ],
+      "status": null,
+      "time_ms": 20000.0
+    },
+    {
+      "action": null,
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": null,
+      "focused": "snackbar-show-long",
+      "label": "compact-reduced-exit-20016",
+      "panel": null,
+      "png": "compact-reduced-exit-20016.png",
+      "reduced": true,
+      "size": [
+        320,
+        720
+      ],
+      "status": null,
+      "time_ms": 20016.0
+    },
+    {
+      "action": null,
+      "ax": [
+        false,
+        false,
+        false
+      ],
+      "close": null,
+      "focused": "snackbar-show-long",
+      "label": "compact-reduced-closed-20620",
+      "panel": null,
+      "png": "compact-reduced-closed-20620.png",
+      "reduced": true,
+      "size": [
+        320,
+        720
+      ],
+      "status": null,
+      "time_ms": 20620.0
+    }
+  ],
+  "path": "controlled clock, direct Gallery Runtime with offscreen Metal"
+}
