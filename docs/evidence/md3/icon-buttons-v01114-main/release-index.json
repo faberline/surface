@@ -1,0 +1,114 @@
+{
+  "format": "surface-icon-buttons-compact-v1",
+  "mode": "main",
+  "packets": [
+    {
+      "original_zip_sha256": "01bb4b328c5e302bdc8e8b4a6e88f00794fa2fe68643579fc897c95c9e2dc901",
+      "phase": "main",
+      "raw_packet_sha256": "905f6f653612861ec8d8ec4fcc463eb06ac7f31b145214a9b6d78bf197360404"
+    }
+  ],
+  "pins": {
+    "base": "b7aee0bfe50ffa89c0d3f16ce2585e0c10590363",
+    "branch": "codex/icon-buttons-v01114",
+    "docs_chain": [
+      "2193b4617744661cd9275de8f2ed63198d2be9c9"
+    ],
+    "issue_reference": "Refs #17",
+    "pr": 304,
+    "repo": "faberline/surface",
+    "source_file_count": 801,
+    "source_manifest_sha256": "982c77977d084371bc9b3171189515570c68f30060f8e78504be568af432dc98",
+    "submitted_head": "2193b4617744661cd9275de8f2ed63198d2be9c9",
+    "submitted_tree": "de654b7c9409c98a344c6317627747b9240246bc",
+    "tested_head": "8d88b476173f3adede1cb455ad6ae6662ae3e062",
+    "tested_source_manifest_sha256": "958736870ec9c06fde11bda6831f65ec0f5035eba1696318f67830f96863e45d",
+    "tested_tree": "6cb47997bddd418960a1e471cdf30e51d07212af",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "raw_stage_sha256": "a13eccc7efb6343233239ea0252d9ed866398b19f3544f6e0f0c94a9d1194ac0",
+  "receipts": [
+    {
+      "artifact_sha256": "01bb4b328c5e302bdc8e8b4a6e88f00794fa2fe68643579fc897c95c9e2dc901",
+      "browser": "Chrome/158.0.8127.107",
+      "checkout": "7639ef88cc4998ad6976692380eb96d9dd93d2f3",
+      "original_packet_sha256": "905f6f653612861ec8d8ec4fcc463eb06ac7f31b145214a9b6d78bf197360404",
+      "phase": "main",
+      "readers": {
+        "verify-icon-browser.py": {
+          "adapter": {
+            "architecture": "swiftshader",
+            "isFallbackAdapter": true,
+            "vendor": "google"
+          },
+          "adapter_mode": "swiftshader",
+          "browser": "Chrome/158.0.8127.107",
+          "forced": {
+            "profiles": [
+              {
+                "art_pixels": [
+                  371,
+                  633
+                ],
+                "focus_ring_pixels": 1880,
+                "gray_pixels": 762,
+                "mode": "light",
+                "png_sha256": {
+                  "material-icon-buttons-forced-light-off.png": "8e6e93eb4b13257e6144fadf6fd73dba1d8cfdb0a10820c2b9066ea1c41fa6a4",
+                  "material-icon-buttons-forced-light-on.png": "88324a9c93dda8ea4be575cdfab976eb28a014e28bebc0a8e272ac66b64262a9"
+                }
+              },
+              {
+                "art_pixels": [
+                  371,
+                  633
+                ],
+                "focus_ring_pixels": 1880,
+                "gray_pixels": 762,
+                "mode": "dark",
+                "png_sha256": {
+                  "material-icon-buttons-forced-dark-off.png": "9a65938da292b64c19d3218344ef87842e3b19875a74b34d872d627d102c6f69",
+                  "material-icon-buttons-forced-dark-on.png": "b10421ffa0a60ed113bca359acc92e21c5f983c07ca77787e7b7cadde23d773c"
+                }
+              }
+            ]
+          },
+          "gallery_header_height_px": 44,
+          "gallery_header_template": {
+            "height_px": 44,
+            "sha256": "cfe715b3c29ea45e3ee482578f99d40685052d9297c9168a7adae31e06b9ad15",
+            "source": "pinned candidate HTML template"
+          },
+          "gallery_header_template_sha256": "cfe715b3c29ea45e3ee482578f99d40685052d9297c9168a7adae31e06b9ad15",
+          "limits": [
+            "This checks component reports and PNGs; it does not prove the full 456-step Browser run.",
+            "M464 hosted execution requires the separate exact 456-step headless observation.",
+            "Forced CSS system colors are browser emulation, not live operating-system delivery.",
+            "Browser reports do not prove physical input or spoken screen-reader output."
+          ],
+          "normal": {
+            "captures": 4,
+            "profiles": [
+              "wide-light",
+              "compact-dark-rtl-200"
+            ]
+          },
+          "source_originals_sha256": {
+            "material-icon-buttons-compact-dark-rtl-200.png": "1a861fb54ecb08e8b66a9ecae51217d31ffd6675054bace4d132f69bc05a9854",
+            "material-icon-buttons-forced-dark-off.png": "9a65938da292b64c19d3218344ef87842e3b19875a74b34d872d627d102c6f69",
+            "material-icon-buttons-forced-dark-on.png": "b10421ffa0a60ed113bca359acc92e21c5f983c07ca77787e7b7cadde23d773c",
+            "material-icon-buttons-forced-light-off.png": "8e6e93eb4b13257e6144fadf6fd73dba1d8cfdb0a10820c2b9066ea1c41fa6a4",
+            "material-icon-buttons-forced-light-on.png": "88324a9c93dda8ea4be575cdfab976eb28a014e28bebc0a8e272ac66b64262a9",
+            "material-icon-buttons-forced.json": "eeab8a01a6ed19b75d481caec29c98d0ca8e8a4a87a937d9fc453e329025518d",
+            "material-icon-buttons-pressed.png": "6fcd3b6a8742827feb492d95880fcee28172c0d14d1e6a6acdf3cc658aaee050",
+            "material-icon-buttons-selected-focus.png": "cf057d7abd5e75d5176f8439a4563b0c289cb47e9bb0bb8ba695bde42f5bd2d2",
+            "material-icon-buttons-wide-light.png": "5b81e9fd3bc54fe50e05f1a6a120e2db75f32f0399e58fadaf842c582ea6d4bb",
+            "material-icon-buttons.json": "b9c785a6c3976457ac88692fe1a43bba4cf03aab8e0ad8b0513883bc229a7fca"
+          },
+          "status": "PASS_COMPONENT_ARTIFACTS"
+        }
+      },
+      "run_id": 46864430804
+    }
+  ]
+}
