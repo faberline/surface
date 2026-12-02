@@ -187,10 +187,10 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         )
         .await?;
         resize(&tab, 320, 400).await?;
-        let anchor_before = bounds(&tab, ANCHOR).await?;
-        let opener_before = bounds(&tab, OPENER).await?;
         open(&tab).await?;
         set_query(&tab, "設計").await?;
+        let anchor_before = bounds(&tab, ANCHOR).await?;
+        let opener_before = bounds(&tab, OPENER).await?;
         tab.eval(&format!("window.__searchQualificationEditor={EDITOR}; true"))
             .await?;
         let editor_before = browser_editor(&tab).await?;
