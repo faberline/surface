@@ -1,0 +1,1961 @@
+{
+  "base": {
+    "author": {
+      "date": "2026-12-02T02:51:07Z",
+      "email": "chris.cheng.c4@gmail.com",
+      "name": "chrischeng-c4"
+    },
+    "committer": {
+      "date": "2026-12-02T02:51:07Z",
+      "email": "noreply@github.com",
+      "name": "GitHub"
+    },
+    "html_url": "https://github.com/faberline/surface/commit/f484b1d656f553addabf4b57cee2f62b04060462",
+    "message": "feat(material): complete Snackbar for Surface v0.1.109 (#299)\n\n* chore(release): prepare Snackbar v0.1.109\n\n* docs(material): qualify Snackbar with exact runtime evidence",
+    "node_id": "C_kwDOVhkn5doAKGY0ODRiMWQ2NTZmNTUzYWRkYWJmNGI1N2NlZTJmNjJiMDQwNjA0NjI",
+    "parents": [
+      {
+        "html_url": "https://github.com/faberline/surface/commit/bbf44014a2b80f835b2a4f8923151fd48d097858",
+        "sha": "bbf44014a2b80f835b2a4f8923151fd48d097858",
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/bbf44014a2b80f835b2a4f8923151fd48d097858"
+      }
+    ],
+    "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+    "tree": {
+      "sha": "a5d9643bf28726f30dd3b76fc574e9ad53d1f342",
+      "url": "https://api.github.com/repos/faberline/surface/git/trees/a5d9643bf28726f30dd3b76fc574e9ad53d1f342"
+    },
+    "url": "https://api.github.com/repos/faberline/surface/git/commits/f484b1d656f553addabf4b57cee2f62b04060462",
+    "verification": {
+      "payload": "tree a5d9643bf28726f30dd3b76fc574e9ad53d1f342\nparent bbf44014a2b80f835b2a4f8923151fd48d097858\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1796179867 +0800\ncommitter GitHub <noreply@github.com> 1796179867 +0800\n\nfeat(material): complete Snackbar for Surface v0.1.109 (#299)\n\n* chore(release): prepare Snackbar v0.1.109\n\n* docs(material): qualify Snackbar with exact runtime evidence",
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrD4ebCRC1aQ7uu5UhlAAAAYIQACpxAsl4j0azpfjW8Cqp0V6Y\nJa4C8YW+tdtUqvnn3skw1hNl929/h7+MY9C8X1NfBfQhned57V/9DrwZ+UzyVgsx\nW482g7JWcuCgMyTd2L3WLrOolHaXVLt3Ei/hZppNwyZypfN9APJPsurfAWBviemo\nOV0DsvroOUY8t1NoKdnWmPZBo3v2i3OiRdLlzB/R2mT3hWbeMCLXEaOc02S1fhtT\nW6ZwxN6A3O9EywGIkqxxR4sVM2oyG1lGXG2YFc7t1WQYRAUI3dAIaLS9rflZ5ruT\n3Q+Slb5a8kJDRGTDB+UqrVpsA+Hn1f3YE7ukBMM70Fi/n9ra7zjqiihOR6WDYLha\nJOW2P/+b9NVUavA+dt2Ue8b1rR22NrADj1tPkfmTNbXopI/ngzG97OkIBwX4ENsQ\nL1l/FcR7+AISUGeqaVJRydlfxHEahZupEMvskwsF4DfuFG2hZtmWL0Gtkq30x0+r\nUvWSOXJv8hmp8fqCnqE3Z6ytZDUTcywid5AGpHdDk5yCZmkt7WoEh9huzraEEZno\nIFfxkmELP1ct9yoM8SMM4asUlQOKs4ifrtHTXD1XWKnbpaTsAQ2Ri67v2vGxmRL0\nMPQ4gjkbLZhxufUO5jY95yV9/xoSX5N0jS0ewafKYPyYL51FHzZo8sEW2Ff1+VDh\n0aKRq6TktHRZKaeESKjq\n=ToxG\n-----END PGP SIGNATURE-----\n",
+      "verified": true,
+      "verified_at": "2026-12-02T02:51:08Z"
+    }
+  },
+  "base_registry_blob": {
+    "mode": "100644",
+    "path": "e2e/src/material.rs",
+    "sha": "157fce49a4efe98ec79f2195fcee6a30af8bd8dd",
+    "size": 35323,
+    "type": "blob",
+    "url": "https://api.github.com/repos/faberline/surface/git/blobs/157fce49a4efe98ec79f2195fcee6a30af8bd8dd"
+  },
+  "checkout": {
+    "author": {
+      "date": "2026-12-02T03:40:01Z",
+      "email": "chris.cheng.c4@gmail.com",
+      "name": "chrischeng-c4"
+    },
+    "committer": {
+      "date": "2026-12-02T03:40:01Z",
+      "email": "chris.cheng.c4@gmail.com",
+      "name": "chrischeng-c4"
+    },
+    "html_url": "https://github.com/faberline/surface/commit/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+    "message": "docs(material): qualify Side Sheets with exact runtime evidence",
+    "node_id": "C_kwDOVhkn5doAKDJlYmJjODJkZjNlZjYxMzRiYjNhNjljMzA3YmIxOWZiODdiY2U4Yjk",
+    "parents": [
+      {
+        "html_url": "https://github.com/faberline/surface/commit/6935867f090e6851cca5a169b5870a07a58a9310",
+        "sha": "6935867f090e6851cca5a169b5870a07a58a9310",
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/6935867f090e6851cca5a169b5870a07a58a9310"
+      }
+    ],
+    "sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+    "tree": {
+      "sha": "a55a00b8aecaef3526c8dff3d9006b8943be2bbc",
+      "url": "https://api.github.com/repos/faberline/surface/git/trees/a55a00b8aecaef3526c8dff3d9006b8943be2bbc"
+    },
+    "url": "https://api.github.com/repos/faberline/surface/git/commits/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+    "verification": {
+      "payload": null,
+      "reason": "unsigned",
+      "signature": null,
+      "verified": false,
+      "verified_at": null
+    }
+  },
+  "docs_chain": [
+    {
+      "commit": {
+        "author": {
+          "date": "2026-12-02T03:40:01Z",
+          "email": "chris.cheng.c4@gmail.com",
+          "name": "chrischeng-c4"
+        },
+        "committer": {
+          "date": "2026-12-02T03:40:01Z",
+          "email": "chris.cheng.c4@gmail.com",
+          "name": "chrischeng-c4"
+        },
+        "html_url": "https://github.com/faberline/surface/commit/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+        "message": "docs(material): qualify Side Sheets with exact runtime evidence",
+        "node_id": "C_kwDOVhkn5doAKDJlYmJjODJkZjNlZjYxMzRiYjNhNjljMzA3YmIxOWZiODdiY2U4Yjk",
+        "parents": [
+          {
+            "html_url": "https://github.com/faberline/surface/commit/6935867f090e6851cca5a169b5870a07a58a9310",
+            "sha": "6935867f090e6851cca5a169b5870a07a58a9310",
+            "url": "https://api.github.com/repos/faberline/surface/git/commits/6935867f090e6851cca5a169b5870a07a58a9310"
+          }
+        ],
+        "sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+        "tree": {
+          "sha": "a55a00b8aecaef3526c8dff3d9006b8943be2bbc",
+          "url": "https://api.github.com/repos/faberline/surface/git/trees/a55a00b8aecaef3526c8dff3d9006b8943be2bbc"
+        },
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+        "verification": {
+          "payload": null,
+          "reason": "unsigned",
+          "signature": null,
+          "verified": false,
+          "verified_at": null
+        }
+      },
+      "compare": {
+        "ahead_by": 1,
+        "base_commit": {
+          "author": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+            "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+            "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+            "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+            "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/chrischeng-c4",
+            "id": 210726774,
+            "login": "chrischeng-c4",
+            "node_id": "U_kgDODI9vdg",
+            "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+            "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+            "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+            "type": "User",
+            "url": "https://api.github.com/users/chrischeng-c4",
+            "user_view_type": "public"
+          },
+          "comments_url": "https://api.github.com/repos/faberline/surface/commits/6935867f090e6851cca5a169b5870a07a58a9310/comments",
+          "commit": {
+            "author": {
+              "date": "2026-12-02T02:54:34Z",
+              "email": "chris.cheng.c4@gmail.com",
+              "name": "chrischeng-c4"
+            },
+            "comment_count": 0,
+            "committer": {
+              "date": "2026-12-02T02:54:34Z",
+              "email": "chris.cheng.c4@gmail.com",
+              "name": "chrischeng-c4"
+            },
+            "message": "chore(release): prepare Side Sheets v0.1.110",
+            "tree": {
+              "sha": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+              "url": "https://api.github.com/repos/faberline/surface/git/trees/d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209"
+            },
+            "url": "https://api.github.com/repos/faberline/surface/git/commits/6935867f090e6851cca5a169b5870a07a58a9310",
+            "verification": {
+              "payload": null,
+              "reason": "unsigned",
+              "signature": null,
+              "verified": false,
+              "verified_at": null
+            }
+          },
+          "committer": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+            "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+            "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+            "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+            "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/chrischeng-c4",
+            "id": 210726774,
+            "login": "chrischeng-c4",
+            "node_id": "U_kgDODI9vdg",
+            "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+            "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+            "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+            "type": "User",
+            "url": "https://api.github.com/users/chrischeng-c4",
+            "user_view_type": "public"
+          },
+          "html_url": "https://github.com/faberline/surface/commit/6935867f090e6851cca5a169b5870a07a58a9310",
+          "node_id": "C_kwDOVhkn5doAKDY5MzU4NjdmMDkwZTY4NTFjY2E1YTE2OWI1ODcwYTA3YTU4YTkzMTA",
+          "parents": [
+            {
+              "html_url": "https://github.com/faberline/surface/commit/f484b1d656f553addabf4b57cee2f62b04060462",
+              "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+              "url": "https://api.github.com/repos/faberline/surface/commits/f484b1d656f553addabf4b57cee2f62b04060462"
+            }
+          ],
+          "sha": "6935867f090e6851cca5a169b5870a07a58a9310",
+          "url": "https://api.github.com/repos/faberline/surface/commits/6935867f090e6851cca5a169b5870a07a58a9310"
+        },
+        "behind_by": 0,
+        "commits": [
+          {
+            "author": {
+              "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+              "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+              "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+              "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+              "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+              "gravatar_id": "",
+              "html_url": "https://github.com/chrischeng-c4",
+              "id": 210726774,
+              "login": "chrischeng-c4",
+              "node_id": "U_kgDODI9vdg",
+              "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+              "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+              "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+              "site_admin": false,
+              "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+              "type": "User",
+              "url": "https://api.github.com/users/chrischeng-c4",
+              "user_view_type": "public"
+            },
+            "comments_url": "https://api.github.com/repos/faberline/surface/commits/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9/comments",
+            "commit": {
+              "author": {
+                "date": "2026-12-02T03:40:01Z",
+                "email": "chris.cheng.c4@gmail.com",
+                "name": "chrischeng-c4"
+              },
+              "comment_count": 0,
+              "committer": {
+                "date": "2026-12-02T03:40:01Z",
+                "email": "chris.cheng.c4@gmail.com",
+                "name": "chrischeng-c4"
+              },
+              "message": "docs(material): qualify Side Sheets with exact runtime evidence",
+              "tree": {
+                "sha": "a55a00b8aecaef3526c8dff3d9006b8943be2bbc",
+                "url": "https://api.github.com/repos/faberline/surface/git/trees/a55a00b8aecaef3526c8dff3d9006b8943be2bbc"
+              },
+              "url": "https://api.github.com/repos/faberline/surface/git/commits/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+              "verification": {
+                "payload": null,
+                "reason": "unsigned",
+                "signature": null,
+                "verified": false,
+                "verified_at": null
+              }
+            },
+            "committer": {
+              "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+              "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+              "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+              "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+              "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+              "gravatar_id": "",
+              "html_url": "https://github.com/chrischeng-c4",
+              "id": 210726774,
+              "login": "chrischeng-c4",
+              "node_id": "U_kgDODI9vdg",
+              "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+              "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+              "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+              "site_admin": false,
+              "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+              "type": "User",
+              "url": "https://api.github.com/users/chrischeng-c4",
+              "user_view_type": "public"
+            },
+            "html_url": "https://github.com/faberline/surface/commit/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+            "node_id": "C_kwDOVhkn5doAKDJlYmJjODJkZjNlZjYxMzRiYjNhNjljMzA3YmIxOWZiODdiY2U4Yjk",
+            "parents": [
+              {
+                "html_url": "https://github.com/faberline/surface/commit/6935867f090e6851cca5a169b5870a07a58a9310",
+                "sha": "6935867f090e6851cca5a169b5870a07a58a9310",
+                "url": "https://api.github.com/repos/faberline/surface/commits/6935867f090e6851cca5a169b5870a07a58a9310"
+              }
+            ],
+            "sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+            "url": "https://api.github.com/repos/faberline/surface/commits/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9"
+          }
+        ],
+        "diff_url": "https://github.com/faberline/surface/compare/6935867f090e6851cca5a169b5870a07a58a9310...2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9.diff",
+        "files": [
+          {
+            "additions": 6,
+            "blob_url": "https://github.com/faberline/surface/blob/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9/docs%2Fmaterial-coverage.json",
+            "changes": 12,
+            "contents_url": "https://api.github.com/repos/faberline/surface/contents/docs%2Fmaterial-coverage.json?ref=2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+            "deletions": 6,
+            "filename": "docs/material-coverage.json",
+            "patch": "@@ -166,12 +166,12 @@\n     {\n       \"id\": \"side-sheets\",\n       \"spec\": \"https://m3.material.io/components/side-sheets/overview\",\n-      \"status\": \"partial\",\n-      \"variant_review\": \"pending\",\n-      \"desktop_evidence\": \"Nine headless macOS Metal cases check paint, adaptive layout, focus, disabled controls and scrolling. The 320 dp RTL case at 200% text verifies identical PNGs from Page.screenshot, CLI and MCP. An earlier AppKit run verifies native close, focus return and page scroll. https://github.com/faberline/surface/tree/e41b71f78385cad97cb3129eb64bb2e8cb657f89/docs/evidence/md3/side-sheets-v0.1.6\",\n-      \"web_evidence\": \"Headless Chrome WebGPU M45\u2013M49 cover 24 combinations, modal accessibility and focus, keyboard and pointer input, drag cancellation, Reduce Motion and 200% Chinese text.\",\n-      \"implemented\": \"Standard overlay, standard coplanar and modal side sheets with docked or detached placement at either logical edge. Includes scoped dismissal, focus restore, optional drag and compatibility with compact layout fallback. Live VoiceOver speech, physical touch, vertical finger panning and Android predictive back remain open.\",\n-      \"unit_evidence\": \"Side sheet and runtime tests cover panel geometry, scroll, surface tokens, Escape scope, focus fallback, reduced motion and drag thresholds.\"\n+      \"status\": \"complete\",\n+      \"variant_review\": \"Reviewed standard coplanar, standard overlay, and modal side sheets with docked and detached placement at both logical edges against [Material 3 side sheets](https://m3.material.io/components/side-sheets/overview).\",\n+      \"desktop_evidence\": \"Nine headless macOS Metal cases check paint, adaptive layout, focus, disabled controls and scrolling. The 320 dp RTL case at 200% text verifies identical PNGs from Page.screenshot, CLI and MCP. An earlier AppKit run verifies native close, focus return and page scroll. https://github.com/faberline/surface/tree/e41b71f78385cad97cb3129eb64bb2e8cb657f89/docs/evidence/md3/side-sheets-v0.1.6 The exact stock Native Gallery checked four profiles: wide light coplanar End, wide light overlay Start and End, and compact dark RTL detached modal at 200% text. Six original screenshot groups match through Page.screenshot, CLI and MCP. A separate offscreen Metal replay checked 20 frames across normal and reduced motion. Physical touch and spoken VoiceOver were not tested. https://github.com/faberline/surface/tree/fadea28428d4717f9421d858c0da8ea9a126fd16/docs/evidence/md3/side-sheets-v01110-local\",\n+      \"web_evidence\": \"Headless Chrome WebGPU M45\u2013M49 cover 24 combinations, modal accessibility and focus, keyboard and pointer input, drag cancellation, Reduce Motion and 200% Chinese text. The exact candidate passed all 455 ordered WebGPU Material steps and 37,954 checks. M48 checks compact dark RTL at 200% text, trusted Chrome-emulated vertical touch in the sheet body, a fixed heading/panel/scrim, retained scroll offset on release, and offset restoration on cancellation without action or dismissal. M49 checks trusted Chrome-emulated horizontal dismissal and Reduce Motion. Physical touch was not tested. https://github.com/faberline/surface/tree/fadea28428d4717f9421d858c0da8ea9a126fd16/docs/evidence/md3/side-sheets-v01110-local\",\n+      \"implemented\": \"Standard overlay, standard coplanar and modal side sheets with docked or detached placement at either logical edge. Includes scoped dismissal, focus restore, optional drag and compatibility with compact layout fallback. Live VoiceOver speech, physical touch, vertical finger panning and Android predictive back remain open. Vertical touch movement inside the scrollable sheet body moves its content while the heading, panel and modal scrim remain fixed. A normal release keeps the new content offset; cancellation restores the offset from that contact's start. Horizontal motion toward the logical dismiss edge remains available.\",\n+      \"unit_evidence\": \"Side sheet and runtime tests cover panel geometry, scroll, surface tokens, Escape scope, focus fallback, reduced motion and drag thresholds. The exact stock workspace passed 1,781 Rust tests, including controlled vertical-touch routing and cancellation restoration. https://github.com/faberline/surface/tree/fadea28428d4717f9421d858c0da8ea9a126fd16/docs/evidence/md3/side-sheets-v01110-local\"\n     },\n     {\n       \"id\": \"app-bars\",",
+            "raw_url": "https://github.com/faberline/surface/raw/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9/docs%2Fmaterial-coverage.json",
+            "sha": "b99a86fbe662b637a4d3b50e2443d87fd62577cd",
+            "status": "modified"
+          },
+          {
+            "additions": 4,
+            "blob_url": "https://github.com/faberline/surface/blob/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9/docs%2Fmaterial.md",
+            "changes": 4,
+            "contents_url": "https://api.github.com/repos/faberline/surface/contents/docs%2Fmaterial.md?ref=2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+            "deletions": 0,
+            "filename": "docs/material.md",
+            "patch": "@@ -2365,6 +2365,10 @@ presentation. The variants follow [Material 3 side sheets](https://m3.material.i\n and the [MDC Android 1.14.0 implementation](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/SideSheet.md).\n The size, color and elevation come from the [pinned tokens](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/lib/java/com/google/android/material/sidesheet/res/values/tokens.xml).\n \n+\n+Vertical touch movement that begins in sheet content scrolls the body while the heading, panel and modal scrim stay in place. A normal release keeps the new content offset. Cancellation restores the offset from the start of that contact. Horizontal movement toward the logical dismiss edge can still close the sheet. Browser touch evidence uses Chrome emulation; physical-device touch and spoken VoiceOver were not tested.\n+\n+[Exact Side Sheets verification](https://github.com/faberline/surface/tree/fadea28428d4717f9421d858c0da8ea9a126fd16/docs/evidence/md3/side-sheets-v01110-local)\n ## Motion\n \n `surface_material::motion` holds the Material 3 motion tokens, copied from",
+            "raw_url": "https://github.com/faberline/surface/raw/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9/docs%2Fmaterial.md",
+            "sha": "d96418d75daac344f38f6f92ef4b1375c46c5317",
+            "status": "modified"
+          }
+        ],
+        "html_url": "https://github.com/faberline/surface/compare/6935867f090e6851cca5a169b5870a07a58a9310...2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+        "merge_base_commit": {
+          "author": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+            "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+            "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+            "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+            "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/chrischeng-c4",
+            "id": 210726774,
+            "login": "chrischeng-c4",
+            "node_id": "U_kgDODI9vdg",
+            "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+            "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+            "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+            "type": "User",
+            "url": "https://api.github.com/users/chrischeng-c4",
+            "user_view_type": "public"
+          },
+          "comments_url": "https://api.github.com/repos/faberline/surface/commits/6935867f090e6851cca5a169b5870a07a58a9310/comments",
+          "commit": {
+            "author": {
+              "date": "2026-12-02T02:54:34Z",
+              "email": "chris.cheng.c4@gmail.com",
+              "name": "chrischeng-c4"
+            },
+            "comment_count": 0,
+            "committer": {
+              "date": "2026-12-02T02:54:34Z",
+              "email": "chris.cheng.c4@gmail.com",
+              "name": "chrischeng-c4"
+            },
+            "message": "chore(release): prepare Side Sheets v0.1.110",
+            "tree": {
+              "sha": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+              "url": "https://api.github.com/repos/faberline/surface/git/trees/d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209"
+            },
+            "url": "https://api.github.com/repos/faberline/surface/git/commits/6935867f090e6851cca5a169b5870a07a58a9310",
+            "verification": {
+              "payload": null,
+              "reason": "unsigned",
+              "signature": null,
+              "verified": false,
+              "verified_at": null
+            }
+          },
+          "committer": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+            "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+            "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+            "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+            "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/chrischeng-c4",
+            "id": 210726774,
+            "login": "chrischeng-c4",
+            "node_id": "U_kgDODI9vdg",
+            "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+            "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+            "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+            "type": "User",
+            "url": "https://api.github.com/users/chrischeng-c4",
+            "user_view_type": "public"
+          },
+          "html_url": "https://github.com/faberline/surface/commit/6935867f090e6851cca5a169b5870a07a58a9310",
+          "node_id": "C_kwDOVhkn5doAKDY5MzU4NjdmMDkwZTY4NTFjY2E1YTE2OWI1ODcwYTA3YTU4YTkzMTA",
+          "parents": [
+            {
+              "html_url": "https://github.com/faberline/surface/commit/f484b1d656f553addabf4b57cee2f62b04060462",
+              "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+              "url": "https://api.github.com/repos/faberline/surface/commits/f484b1d656f553addabf4b57cee2f62b04060462"
+            }
+          ],
+          "sha": "6935867f090e6851cca5a169b5870a07a58a9310",
+          "url": "https://api.github.com/repos/faberline/surface/commits/6935867f090e6851cca5a169b5870a07a58a9310"
+        },
+        "patch_url": "https://github.com/faberline/surface/compare/6935867f090e6851cca5a169b5870a07a58a9310...2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9.patch",
+        "permalink_url": "https://github.com/faberline/surface/compare/faberline:6935867...faberline:2ebbc82",
+        "status": "ahead",
+        "total_commits": 1,
+        "url": "https://api.github.com/repos/faberline/surface/compare/6935867f090e6851cca5a169b5870a07a58a9310...2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9"
+      }
+    }
+  ],
+  "inventory": {
+    "total_count": 1,
+    "workflow_runs": [
+      {
+        "actor": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+          "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+          "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+          "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+          "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/chrischeng-c4",
+          "id": 210726774,
+          "login": "chrischeng-c4",
+          "node_id": "U_kgDODI9vdg",
+          "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+          "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+          "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/chrischeng-c4",
+          "user_view_type": "public"
+        },
+        "artifacts_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/artifacts",
+        "cancel_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/cancel",
+        "check_suite_id": 126580142539,
+        "check_suite_node_id": "CS_kwDOVhkn5c8AAAAdeMOxyw",
+        "check_suite_url": "https://api.github.com/repos/faberline/surface/check-suites/126580142539",
+        "conclusion": "success",
+        "created_at": "2026-12-02T03:40:07Z",
+        "display_title": "docs(material): qualify Side Sheets with exact runtime evidence",
+        "event": "push",
+        "head_branch": "codex/side-sheets-v01110",
+        "head_commit": {
+          "author": {
+            "email": "chris.cheng.c4@gmail.com",
+            "name": "chrischeng-c4"
+          },
+          "committer": {
+            "email": "chris.cheng.c4@gmail.com",
+            "name": "chrischeng-c4"
+          },
+          "id": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+          "message": "docs(material): qualify Side Sheets with exact runtime evidence",
+          "timestamp": "2026-12-02T03:40:01Z",
+          "tree_id": "a55a00b8aecaef3526c8dff3d9006b8943be2bbc"
+        },
+        "head_repository": {
+          "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+          "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+          "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+          "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+          "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+          "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+          "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+          "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+          "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+          "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+          "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+          "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+          "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+          "events_url": "https://api.github.com/repos/faberline/surface/events",
+          "fork": false,
+          "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+          "full_name": "faberline/surface",
+          "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+          "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+          "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+          "html_url": "https://github.com/faberline/surface",
+          "id": 1444489189,
+          "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+          "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+          "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+          "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+          "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+          "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+          "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+          "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+          "name": "surface",
+          "node_id": "R_kgDOVhkn5Q",
+          "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+          "owner": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+            "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+            "followers_url": "https://api.github.com/users/faberline/followers",
+            "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+            "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/faberline",
+            "id": 333294630,
+            "login": "faberline",
+            "node_id": "O_kgDOE92sJg",
+            "organizations_url": "https://api.github.com/users/faberline/orgs",
+            "received_events_url": "https://api.github.com/users/faberline/received_events",
+            "repos_url": "https://api.github.com/users/faberline/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+            "type": "Organization",
+            "url": "https://api.github.com/users/faberline",
+            "user_view_type": "public"
+          },
+          "private": false,
+          "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+          "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+          "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+          "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+          "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+          "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+          "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+          "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+          "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+          "url": "https://api.github.com/repos/faberline/surface"
+        },
+        "head_sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+        "html_url": "https://github.com/faberline/surface/actions/runs/46804246614",
+        "id": 46804246614,
+        "jobs_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/jobs",
+        "logs_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/logs",
+        "name": "Rust",
+        "node_id": "WFR_kwLOVhkn5c8AAAAK5cAgVg",
+        "path": ".github/workflows/ci.yml",
+        "previous_attempt_url": null,
+        "pull_requests": [
+          {
+            "base": {
+              "ref": "main",
+              "repo": {
+                "id": 1444489189,
+                "name": "surface",
+                "url": "https://api.github.com/repos/faberline/surface"
+              },
+              "sha": "f484b1d656f553addabf4b57cee2f62b04060462"
+            },
+            "head": {
+              "ref": "codex/side-sheets-v01110",
+              "repo": {
+                "id": 1444489189,
+                "name": "surface",
+                "url": "https://api.github.com/repos/faberline/surface"
+              },
+              "sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9"
+            },
+            "id": 5599356093,
+            "number": 300,
+            "url": "https://api.github.com/repos/faberline/surface/pulls/300"
+          }
+        ],
+        "referenced_workflows": [],
+        "repository": {
+          "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+          "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+          "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+          "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+          "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+          "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+          "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+          "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+          "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+          "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+          "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+          "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+          "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+          "events_url": "https://api.github.com/repos/faberline/surface/events",
+          "fork": false,
+          "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+          "full_name": "faberline/surface",
+          "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+          "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+          "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+          "html_url": "https://github.com/faberline/surface",
+          "id": 1444489189,
+          "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+          "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+          "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+          "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+          "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+          "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+          "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+          "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+          "name": "surface",
+          "node_id": "R_kgDOVhkn5Q",
+          "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+          "owner": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+            "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+            "followers_url": "https://api.github.com/users/faberline/followers",
+            "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+            "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/faberline",
+            "id": 333294630,
+            "login": "faberline",
+            "node_id": "O_kgDOE92sJg",
+            "organizations_url": "https://api.github.com/users/faberline/orgs",
+            "received_events_url": "https://api.github.com/users/faberline/received_events",
+            "repos_url": "https://api.github.com/users/faberline/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+            "type": "Organization",
+            "url": "https://api.github.com/users/faberline",
+            "user_view_type": "public"
+          },
+          "private": false,
+          "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+          "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+          "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+          "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+          "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+          "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+          "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+          "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+          "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+          "url": "https://api.github.com/repos/faberline/surface"
+        },
+        "rerun_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/rerun",
+        "run_attempt": 1,
+        "run_number": 884,
+        "run_started_at": "2026-12-02T03:40:07Z",
+        "status": "completed",
+        "triggering_actor": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+          "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+          "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+          "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+          "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/chrischeng-c4",
+          "id": 210726774,
+          "login": "chrischeng-c4",
+          "node_id": "U_kgDODI9vdg",
+          "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+          "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+          "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/chrischeng-c4",
+          "user_view_type": "public"
+        },
+        "updated_at": "2026-12-02T04:25:06Z",
+        "url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614",
+        "workflow_id": 405904397,
+        "workflow_url": "https://api.github.com/repos/faberline/surface/actions/workflows/405904397"
+      }
+    ]
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "check_run_url": "https://api.github.com/repos/faberline/surface/check-runs/143198135586",
+        "completed_at": "2026-12-02T03:47:43Z",
+        "conclusion": "success",
+        "created_at": "2026-12-02T03:40:08Z",
+        "head_branch": "codex/side-sheets-v01110",
+        "head_sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+        "html_url": "https://github.com/faberline/surface/actions/runs/46804246614/job/143198135586",
+        "id": 143198135586,
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "name": "build-and-behavior",
+        "node_id": "CR_kwDOVhkn5c8AAAAhV0YlIg",
+        "run_attempt": 1,
+        "run_id": 46804246614,
+        "run_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions",
+        "runner_id": 1000083647,
+        "runner_name": "GitHub Actions 1000083647",
+        "started_at": "2026-12-02T03:40:09Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completed_at": "2026-12-02T03:40:10Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-12-02T03:40:10Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:40:14Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "started_at": "2026-12-02T03:40:10Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:40:22Z",
+            "conclusion": "success",
+            "name": "Run dtolnay/rust-toolchain@1.96.1",
+            "number": 3,
+            "started_at": "2026-12-02T03:40:14Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:40:31Z",
+            "conclusion": "success",
+            "name": "Run sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev",
+            "number": 4,
+            "started_at": "2026-12-02T03:40:22Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:40:39Z",
+            "conclusion": "success",
+            "name": "Run cargo xtask provenance",
+            "number": 5,
+            "started_at": "2026-12-02T03:40:31Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:40:42Z",
+            "conclusion": "success",
+            "name": "Run cargo fmt --all --check",
+            "number": 6,
+            "started_at": "2026-12-02T03:40:39Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:42:23Z",
+            "conclusion": "success",
+            "name": "Run cargo clippy --locked --workspace --all-targets --all-features -- -D warnings",
+            "number": 7,
+            "started_at": "2026-12-02T03:40:42Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:47:04Z",
+            "conclusion": "success",
+            "name": "Run cargo test --locked --workspace --all-features",
+            "number": 8,
+            "started_at": "2026-12-02T03:42:23Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:47:37Z",
+            "conclusion": "success",
+            "name": "Run cargo check --locked --target wasm32-unknown-unknown -p surface-showcase -p surface-material-gallery --all-features --lib",
+            "number": 9,
+            "started_at": "2026-12-02T03:47:04Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:47:41Z",
+            "conclusion": "success",
+            "name": "Run cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --all-features --lib --test consumer_contract",
+            "number": 10,
+            "started_at": "2026-12-02T03:47:37Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:47:41Z",
+            "conclusion": "success",
+            "name": "Run cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --no-default-features --lib --test consumer_contract",
+            "number": 11,
+            "started_at": "2026-12-02T03:47:41Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:47:42Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 22,
+            "started_at": "2026-12-02T03:47:41Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:47:42Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 23,
+            "started_at": "2026-12-02T03:47:42Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://api.github.com/repos/faberline/surface/actions/jobs/143198135586",
+        "workflow_name": "Rust"
+      },
+      {
+        "check_run_url": "https://api.github.com/repos/faberline/surface/check-runs/143198136067",
+        "completed_at": "2026-12-02T04:25:05Z",
+        "conclusion": "success",
+        "created_at": "2026-12-02T03:40:08Z",
+        "head_branch": "codex/side-sheets-v01110",
+        "head_sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+        "html_url": "https://github.com/faberline/surface/actions/runs/46804246614/job/143198136067",
+        "id": 143198136067,
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "name": "browser-e2e",
+        "node_id": "CR_kwDOVhkn5c8AAAAhV0YnAw",
+        "run_attempt": 1,
+        "run_id": 46804246614,
+        "run_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions",
+        "runner_id": 1000083648,
+        "runner_name": "GitHub Actions 1000083648",
+        "started_at": "2026-12-02T03:40:09Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completed_at": "2026-12-02T03:40:11Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-12-02T03:40:10Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:40:15Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@v4",
+            "number": 2,
+            "started_at": "2026-12-02T03:40:11Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:40:25Z",
+            "conclusion": "success",
+            "name": "Run dtolnay/rust-toolchain@1.96.1",
+            "number": 3,
+            "started_at": "2026-12-02T03:40:15Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:40:51Z",
+            "conclusion": "success",
+            "name": "Run sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev xvfb libxkbcommon-x11-0 mesa-vulkan-drivers libvulkan1",
+            "number": 4,
+            "started_at": "2026-12-02T03:40:25Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:42:28Z",
+            "conclusion": "success",
+            "name": "Install wasm-bindgen CLI",
+            "number": 5,
+            "started_at": "2026-12-02T03:40:51Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:42:30Z",
+            "conclusion": "success",
+            "name": "Install wasm-opt",
+            "number": 6,
+            "started_at": "2026-12-02T03:42:28Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T03:42:38Z",
+            "conclusion": "success",
+            "name": "Run browser-actions/setup-chrome@v1",
+            "number": 7,
+            "started_at": "2026-12-02T03:42:30Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T04:24:58Z",
+            "conclusion": "success",
+            "name": "Run surface-e2e",
+            "number": 8,
+            "started_at": "2026-12-02T03:42:38Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T04:25:04Z",
+            "conclusion": "success",
+            "name": "Run actions/upload-artifact@v4",
+            "number": 9,
+            "started_at": "2026-12-02T04:24:58Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T04:25:04Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@v4",
+            "number": 18,
+            "started_at": "2026-12-02T04:25:04Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-02T04:25:04Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 19,
+            "started_at": "2026-12-02T04:25:04Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://api.github.com/repos/faberline/surface/actions/jobs/143198136067",
+        "workflow_name": "Rust"
+      }
+    ],
+    "total_count": 2
+  },
+  "main_ref": {
+    "node_id": "REF_kwDOVhkn5a9yZWZzL2hlYWRzL21haW4",
+    "object": {
+      "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+      "type": "commit",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/f484b1d656f553addabf4b57cee2f62b04060462"
+    },
+    "ref": "refs/heads/main",
+    "url": "https://api.github.com/repos/faberline/surface/git/refs/heads/main"
+  },
+  "pr": {
+    "_links": {
+      "comments": {
+        "href": "https://api.github.com/repos/faberline/surface/issues/300/comments"
+      },
+      "commits": {
+        "href": "https://api.github.com/repos/faberline/surface/pulls/300/commits"
+      },
+      "html": {
+        "href": "https://github.com/faberline/surface/pull/300"
+      },
+      "issue": {
+        "href": "https://api.github.com/repos/faberline/surface/issues/300"
+      },
+      "review_comment": {
+        "href": "https://api.github.com/repos/faberline/surface/pulls/comments{/number}"
+      },
+      "review_comments": {
+        "href": "https://api.github.com/repos/faberline/surface/pulls/300/comments"
+      },
+      "self": {
+        "href": "https://api.github.com/repos/faberline/surface/pulls/300"
+      },
+      "statuses": {
+        "href": "https://api.github.com/repos/faberline/surface/statuses/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9"
+      }
+    },
+    "active_lock_reason": null,
+    "additions": 787,
+    "assignee": null,
+    "assignees": [],
+    "author_association": "MEMBER",
+    "auto_merge": null,
+    "base": {
+      "label": "faberline:main",
+      "ref": "main",
+      "repo": {
+        "allow_forking": true,
+        "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+        "archived": false,
+        "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+        "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+        "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+        "clone_url": "https://github.com/faberline/surface.git",
+        "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+        "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+        "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+        "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+        "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+        "created_at": "2026-11-03T15:39:18Z",
+        "default_branch": "main",
+        "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+        "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+        "disabled": false,
+        "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+        "events_url": "https://api.github.com/repos/faberline/surface/events",
+        "fork": false,
+        "forks": 0,
+        "forks_count": 0,
+        "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+        "full_name": "faberline/surface",
+        "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+        "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+        "git_url": "git://github.com/faberline/surface.git",
+        "has_discussions": false,
+        "has_downloads": false,
+        "has_issues": true,
+        "has_pages": false,
+        "has_projects": true,
+        "has_pull_requests": true,
+        "has_wiki": false,
+        "homepage": null,
+        "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+        "html_url": "https://github.com/faberline/surface",
+        "id": 1444489189,
+        "is_template": false,
+        "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+        "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+        "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+        "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+        "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+        "language": "Rust",
+        "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+        "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+        "mirror_url": null,
+        "name": "surface",
+        "node_id": "R_kgDOVhkn5Q",
+        "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+        "open_issues": 81,
+        "open_issues_count": 81,
+        "owner": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+          "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+          "followers_url": "https://api.github.com/users/faberline/followers",
+          "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+          "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/faberline",
+          "id": 333294630,
+          "login": "faberline",
+          "node_id": "O_kgDOE92sJg",
+          "organizations_url": "https://api.github.com/users/faberline/orgs",
+          "received_events_url": "https://api.github.com/users/faberline/received_events",
+          "repos_url": "https://api.github.com/users/faberline/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+          "type": "Organization",
+          "url": "https://api.github.com/users/faberline",
+          "user_view_type": "public"
+        },
+        "private": false,
+        "pull_request_creation_policy": "all",
+        "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+        "pushed_at": "2026-12-02T03:40:05Z",
+        "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+        "size": 858669,
+        "ssh_url": "git@github.com:faberline/surface.git",
+        "stargazers_count": 0,
+        "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+        "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+        "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+        "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+        "svn_url": "https://github.com/faberline/surface",
+        "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+        "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+        "topics": [
+          "aw"
+        ],
+        "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+        "updated_at": "2026-11-12T01:04:33Z",
+        "url": "https://api.github.com/repos/faberline/surface",
+        "visibility": "public",
+        "watchers": 0,
+        "watchers_count": 0,
+        "web_commit_signoff_required": false
+      },
+      "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+      "user": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/faberline",
+        "id": 333294630,
+        "login": "faberline",
+        "node_id": "O_kgDOE92sJg",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "type": "Organization",
+        "url": "https://api.github.com/users/faberline",
+        "user_view_type": "public"
+      }
+    },
+    "body": "Refs #28\n\nComplete the Material 3 Side Sheets family for Surface v0.1.110.\n\nThe tested source is 6935867f090e6851cca5a169b5870a07a58a9310. The full 455-step WebGPU suite passed 37954 checks. Four Native profiles produced six matching Page.screenshot, CLI and MCP captures. A separate Metal replay checked 20 frames. Physical touch and spoken screen-reader output did not run.\n\n[Commands, logs, and captures](https://github.com/faberline/surface/tree/fadea28428d4717f9421d858c0da8ea9a126fd16/docs/evidence/md3/side-sheets-v01110-local)\n",
+    "changed_files": 12,
+    "closed_at": null,
+    "comments": 0,
+    "comments_url": "https://api.github.com/repos/faberline/surface/issues/300/comments",
+    "commits": 2,
+    "commits_url": "https://api.github.com/repos/faberline/surface/pulls/300/commits",
+    "created_at": "2026-12-02T03:40:08Z",
+    "deletions": 29,
+    "diff_url": "https://github.com/faberline/surface/pull/300.diff",
+    "draft": false,
+    "head": {
+      "label": "faberline:codex/side-sheets-v01110",
+      "ref": "codex/side-sheets-v01110",
+      "repo": {
+        "allow_forking": true,
+        "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+        "archived": false,
+        "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+        "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+        "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+        "clone_url": "https://github.com/faberline/surface.git",
+        "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+        "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+        "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+        "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+        "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+        "created_at": "2026-11-03T15:39:18Z",
+        "default_branch": "main",
+        "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+        "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+        "disabled": false,
+        "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+        "events_url": "https://api.github.com/repos/faberline/surface/events",
+        "fork": false,
+        "forks": 0,
+        "forks_count": 0,
+        "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+        "full_name": "faberline/surface",
+        "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+        "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+        "git_url": "git://github.com/faberline/surface.git",
+        "has_discussions": false,
+        "has_downloads": false,
+        "has_issues": true,
+        "has_pages": false,
+        "has_projects": true,
+        "has_pull_requests": true,
+        "has_wiki": false,
+        "homepage": null,
+        "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+        "html_url": "https://github.com/faberline/surface",
+        "id": 1444489189,
+        "is_template": false,
+        "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+        "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+        "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+        "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+        "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+        "language": "Rust",
+        "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+        "license": {
+          "key": "mit",
+          "name": "MIT License",
+          "node_id": "MDc6TGljZW5zZTEz",
+          "spdx_id": "MIT",
+          "url": "https://api.github.com/licenses/mit"
+        },
+        "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+        "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+        "mirror_url": null,
+        "name": "surface",
+        "node_id": "R_kgDOVhkn5Q",
+        "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+        "open_issues": 81,
+        "open_issues_count": 81,
+        "owner": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+          "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+          "followers_url": "https://api.github.com/users/faberline/followers",
+          "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+          "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/faberline",
+          "id": 333294630,
+          "login": "faberline",
+          "node_id": "O_kgDOE92sJg",
+          "organizations_url": "https://api.github.com/users/faberline/orgs",
+          "received_events_url": "https://api.github.com/users/faberline/received_events",
+          "repos_url": "https://api.github.com/users/faberline/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+          "type": "Organization",
+          "url": "https://api.github.com/users/faberline",
+          "user_view_type": "public"
+        },
+        "private": false,
+        "pull_request_creation_policy": "all",
+        "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+        "pushed_at": "2026-12-02T03:40:05Z",
+        "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+        "size": 858669,
+        "ssh_url": "git@github.com:faberline/surface.git",
+        "stargazers_count": 0,
+        "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+        "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+        "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+        "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+        "svn_url": "https://github.com/faberline/surface",
+        "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+        "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+        "topics": [
+          "aw"
+        ],
+        "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+        "updated_at": "2026-11-12T01:04:33Z",
+        "url": "https://api.github.com/repos/faberline/surface",
+        "visibility": "public",
+        "watchers": 0,
+        "watchers_count": 0,
+        "web_commit_signoff_required": false
+      },
+      "sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+      "user": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/faberline",
+        "id": 333294630,
+        "login": "faberline",
+        "node_id": "O_kgDOE92sJg",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "type": "Organization",
+        "url": "https://api.github.com/users/faberline",
+        "user_view_type": "public"
+      }
+    },
+    "html_url": "https://github.com/faberline/surface/pull/300",
+    "id": 5599356093,
+    "issue_url": "https://api.github.com/repos/faberline/surface/issues/300",
+    "labels": [],
+    "locked": false,
+    "maintainer_can_modify": false,
+    "merge_commit_sha": "d2b8f9d0c0e772c1f7c1e741e6cb3adc82e04d86",
+    "mergeable": true,
+    "mergeable_state": "clean",
+    "merged": false,
+    "merged_at": null,
+    "merged_by": null,
+    "milestone": null,
+    "node_id": "PR_kwDOVhkn5c8AAAABTb9kvQ",
+    "number": 300,
+    "patch_url": "https://github.com/faberline/surface/pull/300.patch",
+    "rebaseable": true,
+    "requested_reviewers": [],
+    "requested_teams": [],
+    "review_comment_url": "https://api.github.com/repos/faberline/surface/pulls/comments{/number}",
+    "review_comments": 0,
+    "review_comments_url": "https://api.github.com/repos/faberline/surface/pulls/300/comments",
+    "state": "open",
+    "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+    "title": "feat(material): complete Side Sheets for Surface v0.1.110",
+    "updated_at": "2026-12-02T03:40:08Z",
+    "url": "https://api.github.com/repos/faberline/surface/pulls/300",
+    "user": {
+      "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+      "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+      "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+      "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+      "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+      "gravatar_id": "",
+      "html_url": "https://github.com/chrischeng-c4",
+      "id": 210726774,
+      "login": "chrischeng-c4",
+      "node_id": "U_kgDODI9vdg",
+      "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+      "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+      "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+      "site_admin": false,
+      "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+      "type": "User",
+      "url": "https://api.github.com/users/chrischeng-c4",
+      "user_view_type": "public"
+    }
+  },
+  "predecessor_tag": {
+    "node_id": "REF_kwDOVhkn5bJyZWZzL3RhZ3MvdjAuMS4xMDk",
+    "object": {
+      "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+      "type": "commit",
+      "url": "https://api.github.com/repos/faberline/surface/git/commits/f484b1d656f553addabf4b57cee2f62b04060462"
+    },
+    "ref": "refs/tags/v0.1.109",
+    "url": "https://api.github.com/repos/faberline/surface/git/refs/tags/v0.1.109"
+  },
+  "run": {
+    "actor": {
+      "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+      "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+      "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+      "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+      "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+      "gravatar_id": "",
+      "html_url": "https://github.com/chrischeng-c4",
+      "id": 210726774,
+      "login": "chrischeng-c4",
+      "node_id": "U_kgDODI9vdg",
+      "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+      "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+      "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+      "site_admin": false,
+      "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+      "type": "User",
+      "url": "https://api.github.com/users/chrischeng-c4",
+      "user_view_type": "public"
+    },
+    "artifacts_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/artifacts",
+    "cancel_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/cancel",
+    "check_suite_id": 126580142539,
+    "check_suite_node_id": "CS_kwDOVhkn5c8AAAAdeMOxyw",
+    "check_suite_url": "https://api.github.com/repos/faberline/surface/check-suites/126580142539",
+    "conclusion": "success",
+    "created_at": "2026-12-02T03:40:07Z",
+    "display_title": "docs(material): qualify Side Sheets with exact runtime evidence",
+    "event": "push",
+    "head_branch": "codex/side-sheets-v01110",
+    "head_commit": {
+      "author": {
+        "email": "chris.cheng.c4@gmail.com",
+        "name": "chrischeng-c4"
+      },
+      "committer": {
+        "email": "chris.cheng.c4@gmail.com",
+        "name": "chrischeng-c4"
+      },
+      "id": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+      "message": "docs(material): qualify Side Sheets with exact runtime evidence",
+      "timestamp": "2026-12-02T03:40:01Z",
+      "tree_id": "a55a00b8aecaef3526c8dff3d9006b8943be2bbc"
+    },
+    "head_repository": {
+      "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+      "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+      "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+      "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+      "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+      "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+      "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+      "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+      "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+      "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+      "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+      "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+      "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+      "events_url": "https://api.github.com/repos/faberline/surface/events",
+      "fork": false,
+      "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+      "full_name": "faberline/surface",
+      "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+      "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+      "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+      "html_url": "https://github.com/faberline/surface",
+      "id": 1444489189,
+      "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+      "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+      "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+      "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+      "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+      "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+      "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+      "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+      "name": "surface",
+      "node_id": "R_kgDOVhkn5Q",
+      "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+      "owner": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/faberline",
+        "id": 333294630,
+        "login": "faberline",
+        "node_id": "O_kgDOE92sJg",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "type": "Organization",
+        "url": "https://api.github.com/users/faberline",
+        "user_view_type": "public"
+      },
+      "private": false,
+      "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+      "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+      "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+      "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+      "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+      "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+      "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+      "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+      "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+      "url": "https://api.github.com/repos/faberline/surface"
+    },
+    "head_sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+    "html_url": "https://github.com/faberline/surface/actions/runs/46804246614",
+    "id": 46804246614,
+    "jobs_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/attempts/1/jobs",
+    "logs_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/attempts/1/logs",
+    "name": "Rust",
+    "node_id": "WFR_kwLOVhkn5c8AAAAK5cAgVg",
+    "path": ".github/workflows/ci.yml",
+    "previous_attempt_url": null,
+    "pull_requests": [
+      {
+        "base": {
+          "ref": "main",
+          "repo": {
+            "id": 1444489189,
+            "name": "surface",
+            "url": "https://api.github.com/repos/faberline/surface"
+          },
+          "sha": "f484b1d656f553addabf4b57cee2f62b04060462"
+        },
+        "head": {
+          "ref": "codex/side-sheets-v01110",
+          "repo": {
+            "id": 1444489189,
+            "name": "surface",
+            "url": "https://api.github.com/repos/faberline/surface"
+          },
+          "sha": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9"
+        },
+        "id": 5599356093,
+        "number": 300,
+        "url": "https://api.github.com/repos/faberline/surface/pulls/300"
+      }
+    ],
+    "referenced_workflows": [],
+    "repository": {
+      "archive_url": "https://api.github.com/repos/faberline/surface/{archive_format}{/ref}",
+      "assignees_url": "https://api.github.com/repos/faberline/surface/assignees{/user}",
+      "blobs_url": "https://api.github.com/repos/faberline/surface/git/blobs{/sha}",
+      "branches_url": "https://api.github.com/repos/faberline/surface/branches{/branch}",
+      "collaborators_url": "https://api.github.com/repos/faberline/surface/collaborators{/collaborator}",
+      "comments_url": "https://api.github.com/repos/faberline/surface/comments{/number}",
+      "commits_url": "https://api.github.com/repos/faberline/surface/commits{/sha}",
+      "compare_url": "https://api.github.com/repos/faberline/surface/compare/{base}...{head}",
+      "contents_url": "https://api.github.com/repos/faberline/surface/contents/{+path}",
+      "contributors_url": "https://api.github.com/repos/faberline/surface/contributors",
+      "deployments_url": "https://api.github.com/repos/faberline/surface/deployments",
+      "description": "Rust MicroDOM app framework: UI = f(state), Material components, native GPU and WASM/WebGPU.",
+      "downloads_url": "https://api.github.com/repos/faberline/surface/downloads",
+      "events_url": "https://api.github.com/repos/faberline/surface/events",
+      "fork": false,
+      "forks_url": "https://api.github.com/repos/faberline/surface/forks",
+      "full_name": "faberline/surface",
+      "git_commits_url": "https://api.github.com/repos/faberline/surface/git/commits{/sha}",
+      "git_refs_url": "https://api.github.com/repos/faberline/surface/git/refs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/faberline/surface/git/tags{/sha}",
+      "hooks_url": "https://api.github.com/repos/faberline/surface/hooks",
+      "html_url": "https://github.com/faberline/surface",
+      "id": 1444489189,
+      "issue_comment_url": "https://api.github.com/repos/faberline/surface/issues/comments{/number}",
+      "issue_events_url": "https://api.github.com/repos/faberline/surface/issues/events{/number}",
+      "issues_url": "https://api.github.com/repos/faberline/surface/issues{/number}",
+      "keys_url": "https://api.github.com/repos/faberline/surface/keys{/key_id}",
+      "labels_url": "https://api.github.com/repos/faberline/surface/labels{/name}",
+      "languages_url": "https://api.github.com/repos/faberline/surface/languages",
+      "merges_url": "https://api.github.com/repos/faberline/surface/merges",
+      "milestones_url": "https://api.github.com/repos/faberline/surface/milestones{/number}",
+      "name": "surface",
+      "node_id": "R_kgDOVhkn5Q",
+      "notifications_url": "https://api.github.com/repos/faberline/surface/notifications{?since,all,participating}",
+      "owner": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/333294630?v=4",
+        "events_url": "https://api.github.com/users/faberline/events{/privacy}",
+        "followers_url": "https://api.github.com/users/faberline/followers",
+        "following_url": "https://api.github.com/users/faberline/following{/other_user}",
+        "gists_url": "https://api.github.com/users/faberline/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/faberline",
+        "id": 333294630,
+        "login": "faberline",
+        "node_id": "O_kgDOE92sJg",
+        "organizations_url": "https://api.github.com/users/faberline/orgs",
+        "received_events_url": "https://api.github.com/users/faberline/received_events",
+        "repos_url": "https://api.github.com/users/faberline/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/faberline/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/faberline/subscriptions",
+        "type": "Organization",
+        "url": "https://api.github.com/users/faberline",
+        "user_view_type": "public"
+      },
+      "private": false,
+      "pulls_url": "https://api.github.com/repos/faberline/surface/pulls{/number}",
+      "releases_url": "https://api.github.com/repos/faberline/surface/releases{/id}",
+      "stargazers_url": "https://api.github.com/repos/faberline/surface/stargazers",
+      "statuses_url": "https://api.github.com/repos/faberline/surface/statuses/{sha}",
+      "subscribers_url": "https://api.github.com/repos/faberline/surface/subscribers",
+      "subscription_url": "https://api.github.com/repos/faberline/surface/subscription",
+      "tags_url": "https://api.github.com/repos/faberline/surface/tags",
+      "teams_url": "https://api.github.com/repos/faberline/surface/teams",
+      "trees_url": "https://api.github.com/repos/faberline/surface/git/trees{/sha}",
+      "url": "https://api.github.com/repos/faberline/surface"
+    },
+    "rerun_url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614/rerun",
+    "run_attempt": 1,
+    "run_number": 884,
+    "run_started_at": "2026-12-02T03:40:07Z",
+    "status": "completed",
+    "triggering_actor": {
+      "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+      "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+      "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+      "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+      "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+      "gravatar_id": "",
+      "html_url": "https://github.com/chrischeng-c4",
+      "id": 210726774,
+      "login": "chrischeng-c4",
+      "node_id": "U_kgDODI9vdg",
+      "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+      "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+      "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+      "site_admin": false,
+      "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+      "type": "User",
+      "url": "https://api.github.com/users/chrischeng-c4",
+      "user_view_type": "public"
+    },
+    "updated_at": "2026-12-02T04:25:06Z",
+    "url": "https://api.github.com/repos/faberline/surface/actions/runs/46804246614",
+    "workflow_id": 405904397,
+    "workflow_url": "https://api.github.com/repos/faberline/surface/actions/workflows/405904397"
+  },
+  "tested": {
+    "author": {
+      "date": "2026-12-02T02:54:34Z",
+      "email": "chris.cheng.c4@gmail.com",
+      "name": "chrischeng-c4"
+    },
+    "committer": {
+      "date": "2026-12-02T02:54:34Z",
+      "email": "chris.cheng.c4@gmail.com",
+      "name": "chrischeng-c4"
+    },
+    "html_url": "https://github.com/faberline/surface/commit/6935867f090e6851cca5a169b5870a07a58a9310",
+    "message": "chore(release): prepare Side Sheets v0.1.110",
+    "node_id": "C_kwDOVhkn5doAKDY5MzU4NjdmMDkwZTY4NTFjY2E1YTE2OWI1ODcwYTA3YTU4YTkzMTA",
+    "parents": [
+      {
+        "html_url": "https://github.com/faberline/surface/commit/f484b1d656f553addabf4b57cee2f62b04060462",
+        "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/f484b1d656f553addabf4b57cee2f62b04060462"
+      }
+    ],
+    "sha": "6935867f090e6851cca5a169b5870a07a58a9310",
+    "tree": {
+      "sha": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+      "url": "https://api.github.com/repos/faberline/surface/git/trees/d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209"
+    },
+    "url": "https://api.github.com/repos/faberline/surface/git/commits/6935867f090e6851cca5a169b5870a07a58a9310",
+    "verification": {
+      "payload": null,
+      "reason": "unsigned",
+      "signature": null,
+      "verified": false,
+      "verified_at": null
+    }
+  },
+  "tested_compare": {
+    "ahead_by": 1,
+    "base_commit": {
+      "author": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+        "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+        "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+        "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/chrischeng-c4",
+        "id": 210726774,
+        "login": "chrischeng-c4",
+        "node_id": "U_kgDODI9vdg",
+        "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+        "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+        "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/chrischeng-c4",
+        "user_view_type": "public"
+      },
+      "comments_url": "https://api.github.com/repos/faberline/surface/commits/f484b1d656f553addabf4b57cee2f62b04060462/comments",
+      "commit": {
+        "author": {
+          "date": "2026-12-02T02:51:07Z",
+          "email": "chris.cheng.c4@gmail.com",
+          "name": "chrischeng-c4"
+        },
+        "comment_count": 0,
+        "committer": {
+          "date": "2026-12-02T02:51:07Z",
+          "email": "noreply@github.com",
+          "name": "GitHub"
+        },
+        "message": "feat(material): complete Snackbar for Surface v0.1.109 (#299)\n\n* chore(release): prepare Snackbar v0.1.109\n\n* docs(material): qualify Snackbar with exact runtime evidence",
+        "tree": {
+          "sha": "a5d9643bf28726f30dd3b76fc574e9ad53d1f342",
+          "url": "https://api.github.com/repos/faberline/surface/git/trees/a5d9643bf28726f30dd3b76fc574e9ad53d1f342"
+        },
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/f484b1d656f553addabf4b57cee2f62b04060462",
+        "verification": {
+          "payload": "tree a5d9643bf28726f30dd3b76fc574e9ad53d1f342\nparent bbf44014a2b80f835b2a4f8923151fd48d097858\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1796179867 +0800\ncommitter GitHub <noreply@github.com> 1796179867 +0800\n\nfeat(material): complete Snackbar for Surface v0.1.109 (#299)\n\n* chore(release): prepare Snackbar v0.1.109\n\n* docs(material): qualify Snackbar with exact runtime evidence",
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrD4ebCRC1aQ7uu5UhlAAAAYIQACpxAsl4j0azpfjW8Cqp0V6Y\nJa4C8YW+tdtUqvnn3skw1hNl929/h7+MY9C8X1NfBfQhned57V/9DrwZ+UzyVgsx\nW482g7JWcuCgMyTd2L3WLrOolHaXVLt3Ei/hZppNwyZypfN9APJPsurfAWBviemo\nOV0DsvroOUY8t1NoKdnWmPZBo3v2i3OiRdLlzB/R2mT3hWbeMCLXEaOc02S1fhtT\nW6ZwxN6A3O9EywGIkqxxR4sVM2oyG1lGXG2YFc7t1WQYRAUI3dAIaLS9rflZ5ruT\n3Q+Slb5a8kJDRGTDB+UqrVpsA+Hn1f3YE7ukBMM70Fi/n9ra7zjqiihOR6WDYLha\nJOW2P/+b9NVUavA+dt2Ue8b1rR22NrADj1tPkfmTNbXopI/ngzG97OkIBwX4ENsQ\nL1l/FcR7+AISUGeqaVJRydlfxHEahZupEMvskwsF4DfuFG2hZtmWL0Gtkq30x0+r\nUvWSOXJv8hmp8fqCnqE3Z6ytZDUTcywid5AGpHdDk5yCZmkt7WoEh9huzraEEZno\nIFfxkmELP1ct9yoM8SMM4asUlQOKs4ifrtHTXD1XWKnbpaTsAQ2Ri67v2vGxmRL0\nMPQ4gjkbLZhxufUO5jY95yV9/xoSX5N0jS0ewafKYPyYL51FHzZo8sEW2Ff1+VDh\n0aKRq6TktHRZKaeESKjq\n=ToxG\n-----END PGP SIGNATURE-----\n",
+          "verified": true,
+          "verified_at": "2026-12-02T02:51:08Z"
+        }
+      },
+      "committer": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+        "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+        "followers_url": "https://api.github.com/users/web-flow/followers",
+        "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+        "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/web-flow",
+        "id": 19864447,
+        "login": "web-flow",
+        "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+        "organizations_url": "https://api.github.com/users/web-flow/orgs",
+        "received_events_url": "https://api.github.com/users/web-flow/received_events",
+        "repos_url": "https://api.github.com/users/web-flow/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/web-flow",
+        "user_view_type": "public"
+      },
+      "html_url": "https://github.com/faberline/surface/commit/f484b1d656f553addabf4b57cee2f62b04060462",
+      "node_id": "C_kwDOVhkn5doAKGY0ODRiMWQ2NTZmNTUzYWRkYWJmNGI1N2NlZTJmNjJiMDQwNjA0NjI",
+      "parents": [
+        {
+          "html_url": "https://github.com/faberline/surface/commit/bbf44014a2b80f835b2a4f8923151fd48d097858",
+          "sha": "bbf44014a2b80f835b2a4f8923151fd48d097858",
+          "url": "https://api.github.com/repos/faberline/surface/commits/bbf44014a2b80f835b2a4f8923151fd48d097858"
+        }
+      ],
+      "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+      "url": "https://api.github.com/repos/faberline/surface/commits/f484b1d656f553addabf4b57cee2f62b04060462"
+    },
+    "behind_by": 0,
+    "commits": [
+      {
+        "author": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+          "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+          "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+          "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+          "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/chrischeng-c4",
+          "id": 210726774,
+          "login": "chrischeng-c4",
+          "node_id": "U_kgDODI9vdg",
+          "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+          "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+          "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/chrischeng-c4",
+          "user_view_type": "public"
+        },
+        "comments_url": "https://api.github.com/repos/faberline/surface/commits/6935867f090e6851cca5a169b5870a07a58a9310/comments",
+        "commit": {
+          "author": {
+            "date": "2026-12-02T02:54:34Z",
+            "email": "chris.cheng.c4@gmail.com",
+            "name": "chrischeng-c4"
+          },
+          "comment_count": 0,
+          "committer": {
+            "date": "2026-12-02T02:54:34Z",
+            "email": "chris.cheng.c4@gmail.com",
+            "name": "chrischeng-c4"
+          },
+          "message": "chore(release): prepare Side Sheets v0.1.110",
+          "tree": {
+            "sha": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+            "url": "https://api.github.com/repos/faberline/surface/git/trees/d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209"
+          },
+          "url": "https://api.github.com/repos/faberline/surface/git/commits/6935867f090e6851cca5a169b5870a07a58a9310",
+          "verification": {
+            "payload": null,
+            "reason": "unsigned",
+            "signature": null,
+            "verified": false,
+            "verified_at": null
+          }
+        },
+        "committer": {
+          "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+          "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+          "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+          "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+          "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+          "gravatar_id": "",
+          "html_url": "https://github.com/chrischeng-c4",
+          "id": 210726774,
+          "login": "chrischeng-c4",
+          "node_id": "U_kgDODI9vdg",
+          "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+          "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+          "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+          "site_admin": false,
+          "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+          "type": "User",
+          "url": "https://api.github.com/users/chrischeng-c4",
+          "user_view_type": "public"
+        },
+        "html_url": "https://github.com/faberline/surface/commit/6935867f090e6851cca5a169b5870a07a58a9310",
+        "node_id": "C_kwDOVhkn5doAKDY5MzU4NjdmMDkwZTY4NTFjY2E1YTE2OWI1ODcwYTA3YTU4YTkzMTA",
+        "parents": [
+          {
+            "html_url": "https://github.com/faberline/surface/commit/f484b1d656f553addabf4b57cee2f62b04060462",
+            "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+            "url": "https://api.github.com/repos/faberline/surface/commits/f484b1d656f553addabf4b57cee2f62b04060462"
+          }
+        ],
+        "sha": "6935867f090e6851cca5a169b5870a07a58a9310",
+        "url": "https://api.github.com/repos/faberline/surface/commits/6935867f090e6851cca5a169b5870a07a58a9310"
+      }
+    ],
+    "diff_url": "https://github.com/faberline/surface/compare/f484b1d656f553addabf4b57cee2f62b04060462...6935867f090e6851cca5a169b5870a07a58a9310.diff",
+    "files": [
+      {
+        "additions": 12,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/Cargo.lock",
+        "changes": 24,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/Cargo.lock?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 12,
+        "filename": "Cargo.lock",
+        "patch": "@@ -3952,7 +3952,7 @@ checksum = \"13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292\"\n \n [[package]]\n name = \"surface\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"serde\",\n  \"serde_json\",\n@@ -3962,7 +3962,7 @@ dependencies = [\n \n [[package]]\n name = \"surface-app\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"jet-bridge-protocol\",\n  \"serde\",\n@@ -3975,7 +3975,7 @@ dependencies = [\n \n [[package]]\n name = \"surface-devtools\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"base64 0.22.1\",\n  \"serde_json\",\n@@ -3985,15 +3985,15 @@ dependencies = [\n \n [[package]]\n name = \"surface-devtools-protocol\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"serde\",\n  \"serde_json\",\n ]\n \n [[package]]\n name = \"surface-e2e\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"anyhow\",\n  \"base64 0.22.1\",\n@@ -4006,7 +4006,7 @@ dependencies = [\n \n [[package]]\n name = \"surface-material\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"material-colors\",\n  \"surface\",\n@@ -4017,7 +4017,7 @@ dependencies = [\n \n [[package]]\n name = \"surface-material-gallery\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"console_error_panic_hook\",\n  \"serde_json\",\n@@ -4031,7 +4031,7 @@ dependencies = [\n \n [[package]]\n name = \"surface-platform\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"accesskit\",\n  \"accesskit_winit\",\n@@ -4065,7 +4065,7 @@ dependencies = [\n \n [[package]]\n name = \"surface-showcase\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"console_error_panic_hook\",\n  \"surface\",\n@@ -4077,7 +4077,7 @@ dependencies = [\n \n [[package]]\n name = \"surface-wgpu\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"bytemuck\",\n  \"glyphon 0.8.0\",\n@@ -4592,7 +4592,7 @@ checksum = \"b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20\"\n \n [[package]]\n name = \"ui-runtime\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"serde_json\",\n  \"surface\",\n@@ -5568,7 +5568,7 @@ checksum = \"e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7\"\n \n [[package]]\n name = \"xtask\"\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n dependencies = [\n  \"anyhow\",\n  \"brotli\",",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/Cargo.lock",
+        "sha": "eff951e082338938fe0b69465977ab4297b36739",
+        "status": "modified"
+      },
+      {
+        "additions": 1,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/Cargo.toml",
+        "changes": 2,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/Cargo.toml?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 1,
+        "filename": "Cargo.toml",
+        "patch": "@@ -5,7 +5,7 @@ exclude = [\"third-party/accesskit-macos\", \"third-party/accesskit-winit\", \"third-\n default-members = [\"crates/surface\", \"crates/ui-runtime\", \"crates/surface-app\", \"crates/surface-material\"]\n \n [workspace.package]\n-version = \"0.1.109\"\n+version = \"0.1.110\"\n edition = \"2021\"\n license = \"MIT\"\n authors = [\"Faberline contributors\"]",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/Cargo.toml",
+        "sha": "7e86b5d4214bda4a35290324eb092e80818152d3",
+        "status": "modified"
+      },
+      {
+        "additions": 8,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Fsrc%2Fcaptured_drag.rs",
+        "changes": 8,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/crates%2Fsurface-app%2Fsrc%2Fcaptured_drag.rs?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 0,
+        "filename": "crates/surface-app/src/captured_drag.rs",
+        "patch": "@@ -266,6 +266,14 @@ impl<M> Bindings<M> {\n         self.point.is_none() && self.axes.iter().all(Option::is_none)\n     }\n \n+    pub(crate) fn only_horizontal_session(&self, session: &HorizontalDragSession) -> bool {\n+        self.point.is_none()\n+            && self.axes[Axis::Vertical as usize].is_none()\n+            && self.axes[Axis::Horizontal as usize]\n+                .as_ref()\n+                .is_some_and(|binding| Rc::ptr_eq(&binding.session, &session.0))\n+    }\n+\n     fn get(&self, axis: Axis) -> Option<&Binding<M>> {\n         self.axes[axis as usize].as_ref()\n     }",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Fsrc%2Fcaptured_drag.rs",
+        "sha": "2ba710be42b3ff6a5c337eaca1fb8707dc282512",
+        "status": "modified"
+      },
+      {
+        "additions": 15,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Fsrc%2Fframe_input.rs",
+        "changes": 15,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/crates%2Fsurface-app%2Fsrc%2Fframe_input.rs?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 0,
+        "filename": "crates/surface-app/src/frame_input.rs",
+        "patch": "@@ -332,6 +332,13 @@ impl<A: Application> Runtime<A> {\n                 let Some(touch) = &mut self.touch else {\n                     return Ok(observed);\n                 };\n+                if touch\n+                    .scroll\n+                    .as_ref()\n+                    .is_some_and(|scroll| scroll.handoff_to_drag((x - origin.0, y - origin.1)))\n+                {\n+                    touch.scroll = None;\n+                }\n                 let deferred_editor = touch\n                     .scroll\n                     .as_ref()\n@@ -377,6 +384,14 @@ impl<A: Application> Runtime<A> {\n                 let Some(mut touch) = self.touch.take() else {\n                     return Ok(false);\n                 };\n+                let origin = touch.contact.origin;\n+                if touch\n+                    .scroll\n+                    .as_ref()\n+                    .is_some_and(|scroll| scroll.handoff_to_drag((x - origin.0, y - origin.1)))\n+                {\n+                    touch.scroll = None;\n+                }\n                 if let Some(scroll) = &mut touch.scroll {\n                     let origin = touch.contact.origin;\n                     if let Some(changed) =",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Fsrc%2Fframe_input.rs",
+        "sha": "ea56c30c8e978990166040606622299cd441880b",
+        "status": "modified"
+      },
+      {
+        "additions": 16,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Fsrc%2Flib.rs",
+        "changes": 16,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/crates%2Fsurface-app%2Fsrc%2Flib.rs?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 0,
+        "filename": "crates/surface-app/src/lib.rs",
+        "patch": "@@ -146,6 +146,7 @@ pub struct View<M> {\n     stick: bool,\n     observe_scroll_geometry: bool,\n     horizontal_touch_scroll: bool,\n+    drag_vertical_touch: Option<(HorizontalDragSession, String)>,\n     nested_touch: Option<nested_touch_route::Binding<M>>,\n     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,\n     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,\n@@ -248,6 +249,7 @@ impl<M> View<M> {\n             stick: false,\n             observe_scroll_geometry: false,\n             horizontal_touch_scroll: false,\n+            drag_vertical_touch: None,\n             nested_touch: None,\n             vertical_scroll: None,\n             horizontal_scroll: None,\n@@ -1151,6 +1153,17 @@ impl<M> View<M> {\n         self.horizontal_touch_scroll = true;\n         self\n     }\n+    /// Share a horizontal drag with one ordinary vertical scroll descendant.\n+    /// Keep the drag session and both stable IDs across rebuilds.\n+    pub fn horizontal_drag_vertical_touch(\n+        mut self,\n+        session: HorizontalDragSession,\n+        child_id: impl Into<String>,\n+    ) -> Self {\n+        self.drag_vertical_touch = Some((session, child_id.into()));\n+        self\n+    }\n+\n     /// The mouse cursor over this node. It does not change the DOM, layout\n     /// or display list. Read it with `Runtime::cursor_at`.\n     pub fn cursor(mut self, cursor: CursorStyle) -> Self {\n@@ -1556,6 +1569,7 @@ struct Binding<M> {\n     stick: bool,\n     observe_scroll_geometry: bool,\n     horizontal_touch_scroll: bool,\n+    drag_vertical_touch: Option<(HorizontalDragSession, String)>,\n     nested_touch: Option<nested_touch_route::Binding<M>>,\n     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,\n     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,\n@@ -2044,6 +2058,7 @@ impl<A: Application> Runtime<A> {\n                 || view.stick\n                 || view.observe_scroll_geometry\n                 || view.horizontal_touch_scroll\n+                || view.drag_vertical_touch.is_some()\n                 || view.nested_touch.is_some()\n                 || view.vertical_scroll.is_some()\n                 || view.horizontal_scroll.is_some()\n@@ -2133,6 +2148,7 @@ impl<A: Application> Runtime<A> {\n                     stick: view.stick,\n                     observe_scroll_geometry: view.observe_scroll_geometry,\n                     horizontal_touch_scroll: view.horizontal_touch_scroll,\n+                    drag_vertical_touch: view.drag_vertical_touch,\n                     nested_touch: view.nested_touch,\n                     vertical_scroll: view.vertical_scroll,\n                     horizontal_scroll: view.horizontal_scroll,",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Fsrc%2Flib.rs",
+        "sha": "97f7b53ebcd9a340db9b051204beb507a1d44604",
+        "status": "modified"
+      },
+      {
+        "additions": 82,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Fsrc%2Ftouch_scroll.rs",
+        "changes": 88,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/crates%2Fsurface-app%2Fsrc%2Ftouch_scroll.rs?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 6,
+        "filename": "crates/surface-app/src/touch_scroll.rs",
+        "patch": "@@ -31,6 +31,12 @@ struct EditorTarget {\n enum Owner {\n     Horizontal(Target),\n     Multiline(EditorTarget),\n+    Drag {\n+        key: String,\n+        role: Role,\n+        session: crate::HorizontalDragSession,\n+        child: String,\n+    },\n }\n \n enum Phase {\n@@ -53,16 +59,23 @@ impl TouchScroll {\n         match axis {\n             Axis::Horizontal => match &mut self.owner {\n                 Owner::Horizontal(target) => Some(target),\n-                Owner::Multiline(_) => None,\n+                Owner::Multiline(_) | Owner::Drag { .. } => None,\n             },\n             Axis::Vertical => self.vertical.as_mut(),\n         }\n     }\n \n+    pub(crate) fn handoff_to_drag(&self, delta: (f32, f32)) -> bool {\n+        matches!(self.owner, Owner::Drag { .. })\n+            && matches!(self.phase, Phase::Pending)\n+            && delta.0.abs().max(delta.1.abs()) >= SLOP\n+            && matches!(Axis::dominant(delta.0, delta.1), Some(Axis::Horizontal))\n+    }\n+\n     pub(crate) fn deferred_editor(&self) -> Option<&str> {\n         match &self.owner {\n             Owner::Multiline(editor) => Some(&editor.key),\n-            Owner::Horizontal(_) => None,\n+            Owner::Horizontal(_) | Owner::Drag { .. } => None,\n         }\n     }\n }\n@@ -75,11 +88,41 @@ impl<A: Application> Runtime<A> {\n         let hit = self.raw_hit(point.0, point.1);\n         let layout = self.computed.as_ref()?;\n         if self.horizontal_pair_at(hit, point.0, point.1).is_some()\n-            || self.drag_candidate(hit, point.0, point.1).is_some()\n             || self.outside_scope(point.0, point.1, hit)\n         {\n             return None;\n         }\n+        if let Some(owner) = self.drag_candidate(hit, point.0, point.1) {\n+            let binding = self.bindings.get(&owner)?;\n+            let (session, child_key) = binding.drag_vertical_touch.as_ref()?;\n+            if !binding.drag_bindings.only_horizontal_session(session) {\n+                return None;\n+            }\n+            let child = self.dom.by_id(child_key)?;\n+            let hit = hit.unwrap_or(child);\n+            if child == owner\n+                || !self.descendant(child, owner)\n+                || !self.descendant(hit, child)\n+                || self.vertical_wheel_target(layout, hit, point) != Some(child)\n+                || self.has_vertical_scroll_owner(child)\n+            {\n+                return None;\n+            }\n+            let vertical = self.touch_scroll_target(layout, child, point, Axis::Vertical)?;\n+            let node = self.dom.get(owner).ok()?;\n+            return Some(TouchScroll {\n+                owner: Owner::Drag {\n+                    key: self.stable(owner)?,\n+                    role: node.role(),\n+                    session: session.clone(),\n+                    child: child_key.clone(),\n+                },\n+                vertical: Some(vertical),\n+                hit: self.stable(hit),\n+                scope: self.drag_scope().map(str::to_owned),\n+                phase: Phase::Pending,\n+            });\n+        }\n         if let Some(id) = self.multiline_touch_at(layout, point) {\n             let parent = self.dom.get(id).ok()?.parent();\n             let vertical =\n@@ -218,6 +261,23 @@ impl<A: Application> Runtime<A> {\n                     .horizontal_touch_scroll\n                     .then_some(id)\n             }\n+            Owner::Drag {\n+                key,\n+                role,\n+                session,\n+                child,\n+            } => {\n+                let id = self.dom.by_id(key)?;\n+                let node = self.dom.get(id).ok()?;\n+                let binding = self.bindings.get(&id)?;\n+                let configured = binding.drag_vertical_touch.as_ref()?;\n+                (node.role() == *role\n+                    && self.in_drag_scope(id)\n+                    && configured.0 == *session\n+                    && configured.1 == *child\n+                    && binding.drag_bindings.only_horizontal_session(session))\n+                .then_some(id)\n+            }\n             Owner::Multiline(editor) => {\n                 let id = self.dom.by_id(&editor.key)?;\n                 self.multiline_scroll_position(id)?;\n@@ -246,12 +306,20 @@ impl<A: Application> Runtime<A> {\n                 .dom\n                 .by_id(key)\n                 .filter(|&hit| self.descendant(hit, owner)),\n-            None => Some(owner),\n+            None => match &scroll.owner {\n+                Owner::Drag { child, .. } => self.dom.by_id(child),\n+                _ => Some(owner),\n+            },\n         };\n         let Some(hit) = hit else {\n             return false;\n         };\n-        if !self.descendant(owner, ancestor) || self.has_vertical_scroll_owner(ancestor) {\n+        let related = if matches!(scroll.owner, Owner::Drag { .. }) {\n+            self.descendant(ancestor, owner) && ancestor != owner && self.descendant(hit, ancestor)\n+        } else {\n+            self.descendant(owner, ancestor)\n+        };\n+        if !related || self.has_vertical_scroll_owner(ancestor) {\n             return false;\n         }\n         // A rebuild can insert a new scroll owner before the old target.\n@@ -306,6 +374,14 @@ impl<A: Application> Runtime<A> {\n         scroll: &mut TouchScroll,\n         delta: (f32, f32),\n     ) -> Result<Option<bool>, AppError> {\n+        let drag = matches!(scroll.owner, Owner::Drag { .. });\n+        if drag\n+            && matches!(scroll.phase, Phase::Pending)\n+            && delta.0.abs().max(delta.1.abs()) >= SLOP\n+            && !matches!(Axis::dominant(delta.0, delta.1), Some(Axis::Horizontal))\n+        {\n+            self.cancel_drag()?;\n+        }\n         let multiline = matches!(scroll.owner, Owner::Multiline(_));\n         if !self.touch_scroll_in_scope(scroll)\n             || (matches!(scroll.phase, Phase::Panning(Axis::Vertical))\n@@ -327,7 +403,7 @@ impl<A: Application> Runtime<A> {\n                 self.clear_modal_pointer();\n                 self.cancel_press_ripple();\n                 let axis = match Axis::dominant(delta.0, delta.1) {\n-                    Some(Axis::Horizontal) if !multiline => Axis::Horizontal,\n+                    Some(Axis::Horizontal) if !multiline && !drag => Axis::Horizontal,\n                     Some(Axis::Vertical)\n                         if multiline || self.valid_vertical_touch_owner(scroll) =>\n                     {",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Fsrc%2Ftouch_scroll.rs",
+        "sha": "f1e46ad2a1317810c8e4e7a8a0951de5d2b3b070",
+        "status": "modified"
+      },
+      {
+        "additions": 202,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Ftests%2Fdrag_vertical_touch.rs",
+        "changes": 202,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/crates%2Fsurface-app%2Ftests%2Fdrag_vertical_touch.rs?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 0,
+        "filename": "crates/surface-app/tests/drag_vertical_touch.rs",
+        "patch": "@@ -0,0 +1,202 @@\n+use surface::{Length, Node, Role, Style, TextMeasurer};\n+use surface_app::{Application, Event, HorizontalDrag, HorizontalDragSession, Runtime, View};\n+\n+#[derive(Clone)]\n+enum Msg {\n+    Drag(HorizontalDrag),\n+    Tap,\n+    Replace,\n+    Relocate,\n+}\n+struct App {\n+    session: HorizontalDragSession,\n+    events: Vec<HorizontalDrag>,\n+    taps: usize,\n+    relocated: bool,\n+}\n+impl Application for App {\n+    type Message = Msg;\n+    fn update(&mut self, msg: Msg) {\n+        match msg {\n+            Msg::Drag(e) => self.events.push(e),\n+            Msg::Tap => self.taps += 1,\n+            Msg::Replace => self.session = HorizontalDragSession::new(),\n+            Msg::Relocate => self.relocated = true,\n+        }\n+    }\n+    fn view(&self) -> View<Msg> {\n+        let button = View::new(\n+            Node::new(Role::Button, \"Tap\")\n+                .id(\"button\")\n+                .styled(Style::column().height(Length::Px(300.))),\n+        )\n+        .on_press(Msg::Tap);\n+        let mut button = Some(button);\n+        let child = View::new(\n+            Node::new(Role::Group, \"\").id(\"content\").styled(\n+                Style::column()\n+                    .width(Length::Px(180.))\n+                    .height(Length::Px(100.))\n+                    .clip(true),\n+            ),\n+        )\n+        .children(if self.relocated {\n+            vec![View::new(\n+                Node::new(Role::Group, \"\").styled(Style::column().height(Length::Px(300.))),\n+            )]\n+        } else {\n+            vec![button.take().unwrap()]\n+        });\n+        View::new(\n+            Node::new(Role::Group, \"\").id(\"panel\").styled(\n+                Style::column()\n+                    .width(Length::Px(180.))\n+                    .height(Length::Px(100.)),\n+            ),\n+        )\n+        .children(if self.relocated {\n+            vec![child, button.take().unwrap()]\n+        } else {\n+            vec![child]\n+        })\n+        .horizontal_drag_vertical_touch(self.session.clone(), \"content\")\n+        .on_horizontal_drag(self.session.clone(), Msg::Drag)\n+    }\n+}\n+struct Metrics;\n+impl TextMeasurer for Metrics {\n+    fn measure(&mut self, text: &str, size: f32, _: Option<f32>) -> (f32, f32) {\n+        (text.len() as f32 * size, size)\n+    }\n+}\n+fn draw(rt: &mut Runtime<App>) {\n+    rt.render(200., 120., &mut Metrics).unwrap();\n+}\n+fn new() -> Runtime<App> {\n+    let mut rt = Runtime::new(App {\n+        session: HorizontalDragSession::new(),\n+        events: vec![],\n+        taps: 0,\n+        relocated: false,\n+    })\n+    .unwrap();\n+    draw(&mut rt);\n+    rt\n+}\n+fn touch(rt: &mut Runtime<App>, e: Event) {\n+    rt.dispatch_touch(e).unwrap();\n+}\n+fn down(rt: &mut Runtime<App>) {\n+    touch(rt, Event::PointerDown { x: 40., y: 80. });\n+}\n+fn mv(rt: &mut Runtime<App>, x: f32, y: f32) {\n+    touch(rt, Event::PointerMove { x, y });\n+}\n+fn up(rt: &mut Runtime<App>, x: f32, y: f32) {\n+    touch(rt, Event::PointerUp { x, y });\n+}\n+fn offset(rt: &Runtime<App>) -> f32 {\n+    rt.scroll_metrics(\"content\").unwrap().offset.1\n+}\n+#[test]\n+fn vertical_pan_release_and_cancel_keep_drag_and_tap_idle() {\n+    let mut rt = new();\n+    down(&mut rt);\n+    assert!(rt.has_touch_scroll_capture());\n+    mv(&mut rt, 41., 40.);\n+    draw(&mut rt);\n+    assert_eq!(offset(&rt), 40.);\n+    up(&mut rt, 41., 30.);\n+    draw(&mut rt);\n+    assert_eq!(offset(&rt), 50.);\n+    assert!(rt.app().events.is_empty());\n+    assert_eq!(rt.app().taps, 0);\n+    down(&mut rt);\n+    mv(&mut rt, 40., 20.);\n+    draw(&mut rt);\n+    assert_eq!(offset(&rt), 110.);\n+    rt.cancel_pointer().unwrap();\n+    draw(&mut rt);\n+    assert_eq!(offset(&rt), 50.);\n+    assert!(rt.app().events.is_empty());\n+}\n+#[test]\n+fn horizontal_release_and_tap_keep_existing_behavior() {\n+    let mut rt = new();\n+    down(&mut rt);\n+    up(&mut rt, 80., 81.);\n+    assert!(matches!(\n+        rt.app().events.as_slice(),\n+        [HorizontalDrag::End { delta_x: 40., .. }]\n+    ));\n+    assert_eq!(rt.app().taps, 0);\n+    draw(&mut rt);\n+    down(&mut rt);\n+    up(&mut rt, 40., 80.);\n+    assert_eq!(rt.app().taps, 1);\n+}\n+#[test]\n+fn replacement_session_stops_contact_without_stale_callback() {\n+    let mut rt = new();\n+    down(&mut rt);\n+    mv(&mut rt, 40., 40.);\n+    draw(&mut rt);\n+    rt.apply(Msg::Replace).unwrap();\n+    draw(&mut rt);\n+    up(&mut rt, 40., 20.);\n+    assert!(rt.app().events.is_empty());\n+    assert_eq!(rt.app().taps, 0);\n+}\n+#[test]\n+fn horizontal_move_keeps_drag_and_vertical_scroll_clamps() {\n+    let mut rt = new();\n+    down(&mut rt);\n+    mv(&mut rt, 80., 81.);\n+    up(&mut rt, 90., 81.);\n+    assert!(matches!(\n+        rt.app().events.as_slice(),\n+        [\n+            HorizontalDrag::Move { delta_x: 40. },\n+            HorizontalDrag::End { delta_x: 50., .. }\n+        ]\n+    ));\n+    draw(&mut rt);\n+    down(&mut rt);\n+    mv(&mut rt, 40., -1000.);\n+    draw(&mut rt);\n+    assert_eq!(offset(&rt), 200.);\n+    up(&mut rt, 40., -1000.);\n+    draw(&mut rt);\n+    assert_eq!(offset(&rt), 200.);\n+    assert_eq!(rt.app().taps, 0);\n+}\n+#[test]\n+fn tied_motion_retires_both_candidates() {\n+    let mut rt = new();\n+    down(&mut rt);\n+    mv(&mut rt, 60., 100.);\n+    up(&mut rt, 40., 80.);\n+    assert!(rt.app().events.is_empty());\n+    assert_eq!(rt.app().taps, 0);\n+    draw(&mut rt);\n+    down(&mut rt);\n+    up(&mut rt, 40., 80.);\n+    assert_eq!(rt.app().taps, 1);\n+}\n+\n+#[test]\n+fn moved_hit_does_not_keep_scrolling_previous_child() {\n+    let mut rt = new();\n+    down(&mut rt);\n+    mv(&mut rt, 40., 40.);\n+    draw(&mut rt);\n+    assert_eq!(offset(&rt), 40.);\n+    rt.apply(Msg::Relocate).unwrap();\n+    draw(&mut rt);\n+    mv(&mut rt, 40., 20.);\n+    up(&mut rt, 40., 20.);\n+    draw(&mut rt);\n+    assert_eq!(offset(&rt), 40.);\n+    assert!(rt.app().events.is_empty());\n+    assert_eq!(rt.app().taps, 0);\n+}",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-app%2Ftests%2Fdrag_vertical_touch.rs",
+        "sha": "74738370c813c47643808abdc502df98ed3f62cb",
+        "status": "added"
+      },
+      {
+        "additions": 8,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-material%2Fsrc%2Fside_sheet.rs",
+        "changes": 11,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/crates%2Fsurface-material%2Fsrc%2Fside_sheet.rs?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 3,
+        "filename": "crates/surface-material/src/side_sheet.rs",
+        "patch": "@@ -110,9 +110,14 @@ impl Theme {\n         let margin = options.margin();\n         self.side_sheet_layout(options, open, motion.reveal(), content, |panel| {\n             if open && !motion.is_settling() {\n-                panel.on_horizontal_drag_with_bounds(motion.session(), move |event, bounds| {\n-                    on_drag(event, bounds.width + margin)\n-                })\n+                panel\n+                    .horizontal_drag_vertical_touch(\n+                        motion.session(),\n+                        format!(\"{}-content\", options.id),\n+                    )\n+                    .on_horizontal_drag_with_bounds(motion.session(), move |event, bounds| {\n+                        on_drag(event, bounds.width + margin)\n+                    })\n             } else {\n                 panel\n             }",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/crates%2Fsurface-material%2Fsrc%2Fside_sheet.rs",
+        "sha": "5a2b8f4c46cec948473c55ab4fb93165d998b774",
+        "status": "modified"
+      },
+      {
+        "additions": 214,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/e2e%2Fsrc%2Fmaterial_side_sheet.rs",
+        "changes": 215,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/e2e%2Fsrc%2Fmaterial_side_sheet.rs?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 1,
+        "filename": "e2e/src/material_side_sheet.rs",
+        "patch": "@@ -644,6 +644,34 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {\n     let title_ink = wrapped_ink(tab, &image, TITLE, HEADER).await?;\n     let text_ink = wrapped_ink(tab, &image, LONG, CONTENT).await?;\n     let original_last = point(tab, LAST).await?.b[1];\n+    Image::capture(env, tab, \"compact-detached-dark-rtl-before-vertical-touch\").await?;\n+    let panel_before_touch = rect(&bounds(tab, PANEL).await?)?;\n+    let header_before_touch = rect(&bounds(tab, HEADER).await?)?;\n+    let scrim_before_touch = rect(&bounds(tab, SCRIM).await?)?;\n+    let vertical_touch = vertical_touch_axis(\n+        env,\n+        tab,\n+        panel_before_touch,\n+        header_before_touch,\n+        scrim_before_touch,\n+        original_last,\n+    )\n+    .await?;\n+    let reset_point = point(tab, CONTENT).await?;\n+    tab.mouse_move(reset_point.x, reset_point.y).await?;\n+    tab.wheel(0., -640.).await?;\n+    tab.wait_for(&format!(\n+        \"Math.abs(window.gallery.control_bounds({})[1] - {}) < 1\",\n+        js(LAST),\n+        original_last\n+    ))\n+    .await?;\n+    check!(\n+        same_rect(rect(&bounds(tab, HEADER).await?)?, header_before_touch)\n+            && same_rect(rect(&bounds(tab, PANEL).await?)?, panel_before_touch)\n+            && same_rect(rect(&bounds(tab, SCRIM).await?)?, scrim_before_touch),\n+        \"wheel reset restores only content to its original offset\"\n+    );\n     tab.mouse_move(area.x, area.y).await?;\n     tab.wheel(0., 260.).await?;\n     tab.wait_for(&format!(\n@@ -689,7 +717,7 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {\n     Ok(\n         json!({\"wide\":wide,\"narrow\":narrow,\"title_ink\":title_ink,\"text_ink\":text_ink,\n         \"last_before_wheel\":original_last,\"last_after_wheel\":scrolled_last,\"last_after_focus\":last,\n-        \"header\":header,\"restored_standard_focus\":ACTION}),\n+        \"header\":header,\"vertical_touch\":vertical_touch,\"restored_standard_focus\":ACTION}),\n     )\n }\n \n@@ -795,6 +823,191 @@ impl Pointer {\n     }\n }\n \n+async fn vertical_touch_axis(\n+    env: &Env,\n+    tab: &Tab,\n+    panel_before: [f64; 4],\n+    header_before: [f64; 4],\n+    scrim_before: [f64; 4],\n+    initial_last_y: f64,\n+) -> Result<Value> {\n+    tab.cdp(\n+        \"Emulation.setTouchEmulationEnabled\",\n+        json!({\"enabled\":true,\"maxTouchPoints\":1}),\n+    )\n+    .await?;\n+    tab.eval(\n+        \"(() => {\n+            window.sheetEvents = [];\n+            if (window.sheetListening) return;\n+            window.sheetListening = true;\n+            for (const kind of ['pointerdown','pointermove','pointerup','pointercancel']) {\n+                document.addEventListener(kind, e => {\n+                    if (e.target?.id === 'surface') {\n+                        window.sheetEvents.push({kind,device:e.pointerType,trusted:e.isTrusted});\n+                    }\n+                }, {capture:true,passive:true});\n+            }\n+        })()\",\n+    )\n+    .await?;\n+\n+    let before = sheet(tab).await?;\n+    let action_start = bounds(tab, ACTION).await?;\n+    let origin = (action_start.x, action_start.y);\n+    let start_last = initial_last_y;\n+    let [content_x, content_y, content_width, content_height] = rect(&bounds(tab, CONTENT).await?)?;\n+    let x = action_start.b[0] + action_start.b[2] / 2.;\n+    let y = action_start.b[1] + action_start.b[3] / 2.;\n+    check!(\n+        x >= content_x\n+            && x < content_x + content_width\n+            && y >= content_y\n+            && y < content_y + content_height,\n+        \"touch starts on the visible action inside the content clip\"\n+    );\n+    Pointer::Touch.phase(tab, \"Start\", origin).await?;\n+    Pointer::Touch\n+        .phase(tab, \"Move\", (origin.0 + 1., origin.1 - 40.))\n+        .await?;\n+    tab.wait_for(&format!(\n+        \"window.gallery.control_bounds({})[1] < {}\",\n+        js(LAST),\n+        start_last - 16.\n+    ))\n+    .await?;\n+    let last_during = point(tab, LAST).await?.b[1];\n+    let during = sheet(tab).await?;\n+    check!(\n+        during[\"open\"] == true\n+            && during[\"dragging\"] == false\n+            && during[\"dismissals\"] == before[\"dismissals\"],\n+        \"dominant vertical motion keeps the modal sheet open\"\n+    );\n+    check_eq!(\n+        during[\"main_actions\"],\n+        before[\"main_actions\"],\n+        \"scroll does not activate the main action\"\n+    );\n+    check_eq!(\n+        during[\"panel_actions\"],\n+        before[\"panel_actions\"],\n+        \"scroll over a button does not activate it\"\n+    );\n+    check!(\n+        same_rect(rect(&bounds(tab, PANEL).await?)?, panel_before)\n+            && same_rect(rect(&bounds(tab, HEADER).await?)?, header_before)\n+            && same_rect(rect(&bounds(tab, SCRIM).await?)?, scrim_before),\n+        \"vertical movement leaves panel, fixed header and scrim in place\"\n+    );\n+    Image::capture(env, tab, \"compact-detached-dark-rtl-vertical-touch-move\").await?;\n+    Pointer::Touch\n+        .phase(tab, \"End\", (origin.0 + 1., origin.1 - 40.))\n+        .await?;\n+    endpoint(tab, true).await?;\n+    let after_release_y = point(tab, LAST).await?.b[1];\n+    let after_release = sheet(tab).await?;\n+    check!(\n+        after_release_y < start_last - 16.,\n+        \"normal touch release retains the vertical scroll offset\"\n+    );\n+    for field in [\"main_actions\", \"panel_actions\", \"dismissals\"] {\n+        check_eq!(\n+            after_release[field],\n+            before[field],\n+            format!(\"normal vertical touch preserves {field}\")\n+        );\n+    }\n+    check!(\n+        same_rect(rect(&bounds(tab, PANEL).await?)?, panel_before)\n+            && same_rect(rect(&bounds(tab, HEADER).await?)?, header_before)\n+            && same_rect(rect(&bounds(tab, SCRIM).await?)?, scrim_before),\n+        \"release leaves panel, header and scrim fixed\"\n+    );\n+    Image::capture(env, tab, \"compact-detached-dark-rtl-vertical-touch-release\").await?;\n+\n+    let cancel_origin = point(tab, CONTENT).await?;\n+    let cancel_start_y = point(tab, LAST).await?.b[1];\n+    Pointer::Touch\n+        .phase(tab, \"Start\", (cancel_origin.x, cancel_origin.y))\n+        .await?;\n+    Pointer::Touch\n+        .phase(tab, \"Move\", (cancel_origin.x + 1., cancel_origin.y - 32.))\n+        .await?;\n+    tab.wait_for(&format!(\n+        \"window.gallery.control_bounds({})[1] < {}\",\n+        js(LAST),\n+        cancel_start_y - 8.\n+    ))\n+    .await?;\n+    let cancel_preview_y = point(tab, LAST).await?.b[1];\n+    Pointer::Touch\n+        .phase(tab, \"Cancel\", (cancel_origin.x + 1., cancel_origin.y - 32.))\n+        .await?;\n+    tab.wait_for(&format!(\n+        \"Math.abs(window.gallery.control_bounds({})[1] - {}) < 1\",\n+        js(LAST),\n+        cancel_start_y\n+    ))\n+    .await?;\n+    endpoint(tab, true).await?;\n+    let after_cancel = sheet(tab).await?;\n+    let cancel_restored_y = point(tab, LAST).await?.b[1];\n+    for field in [\"main_actions\", \"panel_actions\", \"dismissals\"] {\n+        check_eq!(\n+            after_cancel[field],\n+            after_release[field],\n+            format!(\"touch cancellation preserves {field}\")\n+        );\n+    }\n+    check!(\n+        same_rect(rect(&bounds(tab, PANEL).await?)?, panel_before)\n+            && same_rect(rect(&bounds(tab, HEADER).await?)?, header_before)\n+            && same_rect(rect(&bounds(tab, SCRIM).await?)?, scrim_before),\n+        \"cancellation leaves panel, header and scrim fixed\"\n+    );\n+    Image::capture(env, tab, \"compact-detached-dark-rtl-vertical-touch-cancel\").await?;\n+\n+    let events = tab.eval(\"window.sheetEvents\").await?;\n+    let observed = events.as_array().context(\"vertical touch pointer events\")?;\n+    for kind in [\"pointerdown\", \"pointermove\", \"pointerup\", \"pointercancel\"] {\n+        check!(\n+            observed.iter().any(|event| event[\"kind\"] == kind\n+                && event[\"device\"] == \"touch\"\n+                && event[\"trusted\"] == true),\n+            \"CDP delivered a trusted touch {kind}\"\n+        );\n+    }\n+    tab.cdp(\n+        \"Emulation.setTouchEmulationEnabled\",\n+        json!({\"enabled\":false}),\n+    )\n+    .await?;\n+    Ok(json!({\n+        \"pointer_origin\": origin,\n+        \"start_last_y\": start_last,\n+        \"last_during_y\": last_during,\n+        \"last_after_release_y\": after_release_y,\n+        \"cancel_start_y\": cancel_start_y,\n+        \"cancel_preview_y\": cancel_preview_y,\n+        \"cancel_restored_y\": cancel_restored_y,\n+        \"panel\": panel_before,\n+        \"header\": header_before,\n+        \"scrim\": scrim_before,\n+        \"before\": before,\n+        \"during\": during,\n+        \"after_release\": after_release,\n+        \"after_cancel\": after_cancel,\n+        \"captures\": [\n+            \"material-side-sheet-compact-detached-dark-rtl-before-vertical-touch.png\",\n+            \"material-side-sheet-compact-detached-dark-rtl-vertical-touch-move.png\",\n+            \"material-side-sheet-compact-detached-dark-rtl-vertical-touch-release.png\",\n+            \"material-side-sheet-compact-detached-dark-rtl-vertical-touch-cancel.png\"\n+        ],\n+        \"trusted_pointer_events\": events\n+    }))\n+}\n+\n async fn swipe(env: &Env, tab: &Tab, pointer: Pointer, rtl: bool) -> Result<Value> {\n     if pointer == Pointer::Touch {\n         tab.cdp(",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/e2e%2Fsrc%2Fmaterial_side_sheet.rs",
+        "sha": "1df460d810d1de9be12569b608e926bca7a4c9e7",
+        "status": "modified"
+      },
+      {
+        "additions": 219,
+        "blob_url": "https://github.com/faberline/surface/blob/6935867f090e6851cca5a169b5870a07a58a9310/examples%2Fmaterial-gallery%2Ftests%2Fside_sheet_touch_probe.rs",
+        "changes": 219,
+        "contents_url": "https://api.github.com/repos/faberline/surface/contents/examples%2Fmaterial-gallery%2Ftests%2Fside_sheet_touch_probe.rs?ref=6935867f090e6851cca5a169b5870a07a58a9310",
+        "deletions": 0,
+        "filename": "examples/material-gallery/tests/side_sheet_touch_probe.rs",
+        "patch": "@@ -0,0 +1,219 @@\n+//! Runtime-level diagnostic for vertical touch scrolling in a detached modal\n+//! Side Sheet. This uses the exact Gallery application and Surface Runtime.\n+//! It does not exercise Metal presentation or the platform touch router.\n+\n+use surface::{Rect, Role};\n+use surface_app::{Event, Runtime};\n+use surface_material_gallery::Gallery;\n+use surface_wgpu::TextSystem;\n+\n+const WIDTH: f32 = 320.0;\n+const HEIGHT: f32 = 580.0;\n+const PANEL: &str = \"sheet-demo-panel\";\n+const HEADER: &str = \"sheet-demo-panel-header\";\n+const CONTENT: &str = \"sheet-demo-panel-content\";\n+const LONG: &str = \"sheet-demo-long\";\n+const LAST: &str = \"sheet-demo-last\";\n+const MAIN_STATUS: &str = \"sheet-demo-main-status\";\n+\n+fn frame(runtime: &mut Runtime<Gallery>, fonts: &mut TextSystem) {\n+    runtime\n+        .render(WIDTH, HEIGHT, fonts)\n+        .expect(\"Gallery frame renders\");\n+}\n+\n+fn activate(runtime: &mut Runtime<Gallery>, fonts: &mut TextSystem, id: &str) {\n+    assert!(\n+        runtime.activate(id).expect(\"Gallery control activates\"),\n+        \"{id} changed\"\n+    );\n+    frame(runtime, fonts);\n+}\n+\n+fn bounds(runtime: &Runtime<Gallery>, id: &str) -> Rect {\n+    let node = runtime\n+        .dom()\n+        .by_id(id)\n+        .unwrap_or_else(|| panic!(\"missing node {id}\"));\n+    runtime.computed().expect(\"layout exists\").nodes[node.index()].bounds\n+}\n+\n+fn main_status(runtime: &Runtime<Gallery>) -> String {\n+    let id = runtime\n+        .dom()\n+        .by_id(MAIN_STATUS)\n+        .expect(\"main status exists\");\n+    runtime\n+        .dom()\n+        .get(id)\n+        .expect(\"main status node\")\n+        .text_value()\n+        .unwrap()\n+        .to_owned()\n+}\n+\n+fn touch(runtime: &mut Runtime<Gallery>, event: Event) {\n+    runtime\n+        .dispatch_touch(event)\n+        .expect(\"Runtime accepts touch event\");\n+}\n+\n+#[test]\n+fn vertical_touch_scroll_inside_detached_modal_does_not_dismiss_or_activate() {\n+    let mut runtime = Runtime::new(Gallery::default()).expect(\"Gallery Runtime starts\");\n+    let mut fonts = TextSystem::default();\n+    runtime\n+        .set_viewport(WIDTH, HEIGHT)\n+        .expect(\"viewport is accepted\");\n+    frame(&mut runtime, &mut fonts);\n+    activate(&mut runtime, &mut fonts, \"section-2\");\n+    activate(&mut runtime, &mut fonts, \"side-sheet-demo-show\");\n+    activate(&mut runtime, &mut fonts, \"theme\");\n+    activate(&mut runtime, &mut fonts, \"sheet-demo-rtl\");\n+    activate(&mut runtime, &mut fonts, \"sheet-demo-scale\");\n+    activate(&mut runtime, &mut fonts, \"sheet-demo-modal\");\n+    activate(&mut runtime, &mut fonts, \"sheet-demo-detached\");\n+    activate(&mut runtime, &mut fonts, \"sheet-demo-open\");\n+\n+    let panel_id = runtime.dom().by_id(PANEL).expect(\"open Side Sheet panel\");\n+    let panel_node = runtime.dom().get(panel_id).expect(\"panel node\");\n+    assert_eq!(panel_node.role(), Role::Dialog);\n+    assert_eq!(panel_node.name(), \"\u5de5\u4f5c\u5340\u8a73\u7d30\u8cc7\u6599\");\n+    let header_before = bounds(&runtime, HEADER);\n+    let content_before = bounds(&runtime, CONTENT);\n+    let text_before = bounds(&runtime, LONG);\n+    let last_before = bounds(&runtime, LAST);\n+    let metrics_before = runtime\n+        .scroll_metrics(CONTENT)\n+        .expect(\"Side Sheet content has scroll metrics\");\n+    assert!(\n+        metrics_before.content.1 > metrics_before.viewport.1,\n+        \"200% content must overflow its clipped viewport\"\n+    );\n+    assert!(\n+        last_before.y + last_before.height > content_before.y + content_before.height,\n+        \"the final action starts below the content viewport\"\n+    );\n+\n+    let action_status_before = main_status(&runtime);\n+    let origin = (\n+        text_before.x + text_before.width / 2.0,\n+        text_before.y + text_before.height / 2.0,\n+    );\n+    touch(\n+        &mut runtime,\n+        Event::PointerDown {\n+            x: origin.0,\n+            y: origin.1,\n+        },\n+    );\n+    let candidate = runtime.has_touch_scroll_capture();\n+    touch(\n+        &mut runtime,\n+        Event::PointerMove {\n+            x: origin.0 + 1.0,\n+            y: origin.1 - 96.0,\n+        },\n+    );\n+    frame(&mut runtime, &mut fonts);\n+    let moved = runtime\n+        .scroll_metrics(CONTENT)\n+        .expect(\"content scroll metrics remain\");\n+    assert!(moved.offset.1 > metrics_before.offset.1,\n+            \"vertical touch offset {:?} did not exceed {:?}; started at {:?}; scroll capture: {candidate}\",\n+            moved.offset, metrics_before.offset, origin);\n+    assert_eq!(\n+        bounds(&runtime, HEADER),\n+        header_before,\n+        \"header remains fixed\"\n+    );\n+    assert!(\n+        runtime.dom().by_id(PANEL).is_some(),\n+        \"horizontal dismiss recognizer did not close the sheet\"\n+    );\n+    assert_eq!(\n+        runtime.focused(),\n+        Some(\"sheet-demo-panel-close\"),\n+        \"touch scrolling does not move modal focus\"\n+    );\n+    assert_eq!(\n+        main_status(&runtime),\n+        action_status_before,\n+        \"the main action did not run while scrolling the panel\"\n+    );\n+    touch(\n+        &mut runtime,\n+        Event::PointerUp {\n+            x: origin.0 + 1.0,\n+            y: origin.1 - 96.0,\n+        },\n+    );\n+    frame(&mut runtime, &mut fonts);\n+    let released = runtime\n+        .scroll_metrics(CONTENT)\n+        .expect(\"content scroll metrics remain\");\n+    assert!(\n+        released.offset.1 > metrics_before.offset.1,\n+        \"normal touch release keeps the scroll position\"\n+    );\n+    assert!(\n+        runtime.dom().by_id(PANEL).is_some(),\n+        \"release leaves the sheet open\"\n+    );\n+    assert_eq!(\n+        bounds(&runtime, HEADER),\n+        header_before,\n+        \"header stays fixed after release\"\n+    );\n+\n+    let cancel_origin = (\n+        text_before.x + text_before.width / 2.0,\n+        text_before.y + text_before.height / 2.0,\n+    );\n+    let before_cancel = runtime.scroll_metrics(CONTENT).unwrap().offset.1;\n+    touch(\n+        &mut runtime,\n+        Event::PointerDown {\n+            x: cancel_origin.0,\n+            y: cancel_origin.1,\n+        },\n+    );\n+    touch(\n+        &mut runtime,\n+        Event::PointerMove {\n+            x: cancel_origin.0,\n+            y: cancel_origin.1 - 48.0,\n+        },\n+    );\n+    frame(&mut runtime, &mut fonts);\n+    assert!(\n+        runtime.scroll_metrics(CONTENT).unwrap().offset.1 > before_cancel,\n+        \"second vertical touch changes the preview before cancellation\"\n+    );\n+    assert!(\n+        runtime\n+            .cancel_touch_scroll_capture()\n+            .expect(\"touch capture cancels\"),\n+        \"active touch scroll reports cancellation\"\n+    );\n+    frame(&mut runtime, &mut fonts);\n+    assert_eq!(\n+        runtime.scroll_metrics(CONTENT).unwrap().offset.1,\n+        before_cancel,\n+        \"cancel restores this contact's starting scroll position\"\n+    );\n+    assert!(\n+        runtime.dom().by_id(PANEL).is_some(),\n+        \"cancel leaves the sheet open\"\n+    );\n+    assert_eq!(\n+        bounds(&runtime, HEADER),\n+        header_before,\n+        \"header remains fixed after cancellation\"\n+    );\n+    assert_eq!(\n+        main_status(&runtime),\n+        action_status_before,\n+        \"cancellation did not activate the main action\"\n+    );\n+}",
+        "raw_url": "https://github.com/faberline/surface/raw/6935867f090e6851cca5a169b5870a07a58a9310/examples%2Fmaterial-gallery%2Ftests%2Fside_sheet_touch_probe.rs",
+        "sha": "05dcaea20a9d9212a9e351b3a1f6ef35c5126b32",
+        "status": "added"
+      }
+    ],
+    "html_url": "https://github.com/faberline/surface/compare/f484b1d656f553addabf4b57cee2f62b04060462...6935867f090e6851cca5a169b5870a07a58a9310",
+    "merge_base_commit": {
+      "author": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/210726774?v=4",
+        "events_url": "https://api.github.com/users/chrischeng-c4/events{/privacy}",
+        "followers_url": "https://api.github.com/users/chrischeng-c4/followers",
+        "following_url": "https://api.github.com/users/chrischeng-c4/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chrischeng-c4/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/chrischeng-c4",
+        "id": 210726774,
+        "login": "chrischeng-c4",
+        "node_id": "U_kgDODI9vdg",
+        "organizations_url": "https://api.github.com/users/chrischeng-c4/orgs",
+        "received_events_url": "https://api.github.com/users/chrischeng-c4/received_events",
+        "repos_url": "https://api.github.com/users/chrischeng-c4/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/chrischeng-c4/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chrischeng-c4/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/chrischeng-c4",
+        "user_view_type": "public"
+      },
+      "comments_url": "https://api.github.com/repos/faberline/surface/commits/f484b1d656f553addabf4b57cee2f62b04060462/comments",
+      "commit": {
+        "author": {
+          "date": "2026-12-02T02:51:07Z",
+          "email": "chris.cheng.c4@gmail.com",
+          "name": "chrischeng-c4"
+        },
+        "comment_count": 0,
+        "committer": {
+          "date": "2026-12-02T02:51:07Z",
+          "email": "noreply@github.com",
+          "name": "GitHub"
+        },
+        "message": "feat(material): complete Snackbar for Surface v0.1.109 (#299)\n\n* chore(release): prepare Snackbar v0.1.109\n\n* docs(material): qualify Snackbar with exact runtime evidence",
+        "tree": {
+          "sha": "a5d9643bf28726f30dd3b76fc574e9ad53d1f342",
+          "url": "https://api.github.com/repos/faberline/surface/git/trees/a5d9643bf28726f30dd3b76fc574e9ad53d1f342"
+        },
+        "url": "https://api.github.com/repos/faberline/surface/git/commits/f484b1d656f553addabf4b57cee2f62b04060462",
+        "verification": {
+          "payload": "tree a5d9643bf28726f30dd3b76fc574e9ad53d1f342\nparent bbf44014a2b80f835b2a4f8923151fd48d097858\nauthor chrischeng-c4 <chris.cheng.c4@gmail.com> 1796179867 +0800\ncommitter GitHub <noreply@github.com> 1796179867 +0800\n\nfeat(material): complete Snackbar for Surface v0.1.109 (#299)\n\n* chore(release): prepare Snackbar v0.1.109\n\n* docs(material): qualify Snackbar with exact runtime evidence",
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrD4ebCRC1aQ7uu5UhlAAAAYIQACpxAsl4j0azpfjW8Cqp0V6Y\nJa4C8YW+tdtUqvnn3skw1hNl929/h7+MY9C8X1NfBfQhned57V/9DrwZ+UzyVgsx\nW482g7JWcuCgMyTd2L3WLrOolHaXVLt3Ei/hZppNwyZypfN9APJPsurfAWBviemo\nOV0DsvroOUY8t1NoKdnWmPZBo3v2i3OiRdLlzB/R2mT3hWbeMCLXEaOc02S1fhtT\nW6ZwxN6A3O9EywGIkqxxR4sVM2oyG1lGXG2YFc7t1WQYRAUI3dAIaLS9rflZ5ruT\n3Q+Slb5a8kJDRGTDB+UqrVpsA+Hn1f3YE7ukBMM70Fi/n9ra7zjqiihOR6WDYLha\nJOW2P/+b9NVUavA+dt2Ue8b1rR22NrADj1tPkfmTNbXopI/ngzG97OkIBwX4ENsQ\nL1l/FcR7+AISUGeqaVJRydlfxHEahZupEMvskwsF4DfuFG2hZtmWL0Gtkq30x0+r\nUvWSOXJv8hmp8fqCnqE3Z6ytZDUTcywid5AGpHdDk5yCZmkt7WoEh9huzraEEZno\nIFfxkmELP1ct9yoM8SMM4asUlQOKs4ifrtHTXD1XWKnbpaTsAQ2Ri67v2vGxmRL0\nMPQ4gjkbLZhxufUO5jY95yV9/xoSX5N0jS0ewafKYPyYL51FHzZo8sEW2Ff1+VDh\n0aKRq6TktHRZKaeESKjq\n=ToxG\n-----END PGP SIGNATURE-----\n",
+          "verified": true,
+          "verified_at": "2026-12-02T02:51:08Z"
+        }
+      },
+      "committer": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+        "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+        "followers_url": "https://api.github.com/users/web-flow/followers",
+        "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+        "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/web-flow",
+        "id": 19864447,
+        "login": "web-flow",
+        "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+        "organizations_url": "https://api.github.com/users/web-flow/orgs",
+        "received_events_url": "https://api.github.com/users/web-flow/received_events",
+        "repos_url": "https://api.github.com/users/web-flow/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/web-flow",
+        "user_view_type": "public"
+      },
+      "html_url": "https://github.com/faberline/surface/commit/f484b1d656f553addabf4b57cee2f62b04060462",
+      "node_id": "C_kwDOVhkn5doAKGY0ODRiMWQ2NTZmNTUzYWRkYWJmNGI1N2NlZTJmNjJiMDQwNjA0NjI",
+      "parents": [
+        {
+          "html_url": "https://github.com/faberline/surface/commit/bbf44014a2b80f835b2a4f8923151fd48d097858",
+          "sha": "bbf44014a2b80f835b2a4f8923151fd48d097858",
+          "url": "https://api.github.com/repos/faberline/surface/commits/bbf44014a2b80f835b2a4f8923151fd48d097858"
+        }
+      ],
+      "sha": "f484b1d656f553addabf4b57cee2f62b04060462",
+      "url": "https://api.github.com/repos/faberline/surface/commits/f484b1d656f553addabf4b57cee2f62b04060462"
+    },
+    "patch_url": "https://github.com/faberline/surface/compare/f484b1d656f553addabf4b57cee2f62b04060462...6935867f090e6851cca5a169b5870a07a58a9310.patch",
+    "permalink_url": "https://github.com/faberline/surface/compare/faberline:f484b1d...faberline:6935867",
+    "status": "ahead",
+    "total_commits": 1,
+    "url": "https://api.github.com/repos/faberline/surface/compare/f484b1d656f553addabf4b57cee2f62b04060462...6935867f090e6851cca5a169b5870a07a58a9310"
+  }
+}

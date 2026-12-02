@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "files": {
+    "browser-material-side-sheet.json": "c357418b4d5ec0c9932ad5f15926c0919cc69e2b536a7323595615a0f03499e3",
+    "material-side-sheet-compact-detached-dark-rtl-before-vertical-touch.png": "94b9e1acebe3f945aec85d04baf787da52f55fa602235deb8563cc0bd601b66f",
+    "material-side-sheet-compact-detached-dark-rtl-vertical-touch-move.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45",
+    "material-side-sheet-compact-detached-dark-rtl-vertical-touch-release.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45",
+    "material-side-sheet-compact-detached-dark-rtl-vertical-touch-cancel.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45"
+  },
+  "header_changed_pixels": [
+    0,
+    0,
+    0
+  ],
+  "content_changed_pixels": [
+    114314,
+    114314,
+    114314
+  ],
+  "cancel_vs_release_changed_pixels": 0,
+  "evidence": "Saved pixels and recorded Chrome-emulated touch, not physical touch."
+}

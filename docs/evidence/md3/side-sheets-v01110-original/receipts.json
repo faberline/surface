@@ -1,0 +1,89 @@
+{
+  "status": "PASS",
+  "mode": "candidate",
+  "pins": {
+    "base": "f484b1d656f553addabf4b57cee2f62b04060462",
+    "branch": "codex/side-sheets-v01110",
+    "docs_chain": [
+      "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9"
+    ],
+    "issue_reference": "Refs #28",
+    "pr": 300,
+    "repo": "faberline/surface",
+    "source_file_count": 801,
+    "source_manifest_sha256": "1f6c0babf0f2ba3f7c173337cadfbfe40129c16223a60b4b8cb1a4b0dc4e6a18",
+    "submitted_head": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+    "submitted_tree": "a55a00b8aecaef3526c8dff3d9006b8943be2bbc",
+    "tested_head": "6935867f090e6851cca5a169b5870a07a58a9310",
+    "tested_source_manifest_sha256": "18b96a8a3b4f1f7bb7f47ca82132c5ab5a8e1cec1b9e3479bec4729fcd985164",
+    "tested_tree": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "candidate_manifest_sha256": null,
+  "receipts": [
+    {
+      "phase": "push",
+      "run_id": 46804246614,
+      "checkout": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+      "artifact_sha256": "26b284c83662874cfcac31776fe1dd17c03f8e3b12fa037f45ae9219d6fdabb6",
+      "original_packet_sha256": "cbf377f79a7d7616cad3b6f033238e50494d6aa44167e565d48ebf38f014caae",
+      "browser": "Chrome/158.0.8127.107",
+      "readers": {
+        "verify-touch-browser.py": {
+          "status": "PASS",
+          "files": {
+            "browser-material-side-sheet.json": "c357418b4d5ec0c9932ad5f15926c0919cc69e2b536a7323595615a0f03499e3",
+            "material-side-sheet-compact-detached-dark-rtl-before-vertical-touch.png": "94b9e1acebe3f945aec85d04baf787da52f55fa602235deb8563cc0bd601b66f",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-move.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-release.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-cancel.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45"
+          },
+          "header_changed_pixels": [
+            0,
+            0,
+            0
+          ],
+          "content_changed_pixels": [
+            114314,
+            114314,
+            114314
+          ],
+          "cancel_vs_release_changed_pixels": 0,
+          "evidence": "Saved pixels and recorded Chrome-emulated touch, not physical touch."
+        }
+      }
+    },
+    {
+      "phase": "pull_request",
+      "run_id": 46804257453,
+      "checkout": "d2b8f9d0c0e772c1f7c1e741e6cb3adc82e04d86",
+      "artifact_sha256": "db2ce44a7619ba08722bd76d38899150eb25752bdfd1bb46653312c95bd38b1d",
+      "original_packet_sha256": "344964bd874a0c27e2f7d8b6a476b1dc573ea526bfd18e79bfaddc698c6a2b5c",
+      "browser": "Chrome/158.0.8127.107",
+      "readers": {
+        "verify-touch-browser.py": {
+          "status": "PASS",
+          "files": {
+            "browser-material-side-sheet.json": "c357418b4d5ec0c9932ad5f15926c0919cc69e2b536a7323595615a0f03499e3",
+            "material-side-sheet-compact-detached-dark-rtl-before-vertical-touch.png": "94b9e1acebe3f945aec85d04baf787da52f55fa602235deb8563cc0bd601b66f",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-move.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-release.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-cancel.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45"
+          },
+          "header_changed_pixels": [
+            0,
+            0,
+            0
+          ],
+          "content_changed_pixels": [
+            114314,
+            114314,
+            114314
+          ],
+          "cancel_vs_release_changed_pixels": 0,
+          "evidence": "Saved pixels and recorded Chrome-emulated touch, not physical touch."
+        }
+      }
+    }
+  ]
+}
