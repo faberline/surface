@@ -432,7 +432,9 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         );
 
         set_query(&tab, "設計").await?;
-        until(&tab, "s.search_overlay.result_ids.length === 3").await?;
+        until(&tab, "s.search_overlay.result_ids.length === 4").await?;
+        tab.press("ArrowDown").await?;
+        until(&tab, &format!("s.focused === {}", js(DESIGN))).await?;
         trusted_tap(&tab, ARCHIVE).await?;
         check_eq!(
             state(&tab).await?["search_overlay"]["open"],
