@@ -527,9 +527,10 @@ async fn compact(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
         "s.range_slider_demo.samples[0].values[1] === 75 && s.range_slider_demo.samples[0].requests[1] === 2",
     )
     .await?;
+    let values = &state(&tab).await?["range_slider_demo"]["samples"][0]["values"];
     check_eq!(
-        state(&tab).await?["range_slider_demo"]["samples"][0]["values"],
-        json!([25, 75]),
+        [values[0].as_f64(), values[1].as_f64()],
+        [Some(25.), Some(75.)],
         "peer value remains independent when the upper keyboard action reverses"
     );
     focused(&tab, RANGE_UPPER).await?;
