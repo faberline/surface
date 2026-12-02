@@ -2,7 +2,7 @@ use surface::{
     Align, Color, Corners, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style,
     TextMeasurer,
 };
-use surface_app::{CursorStyle, SystemColorPair, View};
+use surface_app::{CursorStyle, DisplayContrast, SystemColorPair, View};
 
 use crate::{IconButtonKind, Theme, VectorIcon};
 
@@ -78,7 +78,35 @@ impl Theme {
         icon: MaterialIcon<'_>,
         message: M,
     ) -> Option<View<M>> {
-        self.build_icon_button(options, IconButtonArtwork::Glyph(icon), message)
+        self.build_icon_button(options, IconButtonArtwork::Glyph(icon), None, message)
+    }
+
+    /// Build a standalone icon button using resolved host forced colors.
+    /// Missing disabled ink keeps the existing alpha-based fallback. Normal
+    /// and increased contrast use the supplied theme without alteration.
+    pub fn icon_button_with_options_and_display_contrast<M>(
+        &self,
+        options: IconButtonOptions<'_>,
+        icon: MaterialIcon<'_>,
+        contrast: DisplayContrast,
+        message: M,
+    ) -> Option<View<M>> {
+        match contrast {
+            DisplayContrast::Forced(colors) => {
+                let theme = Theme::from_forced_colors(
+                    (colors.canvas.background, colors.canvas.foreground),
+                    (colors.button.background, colors.button.foreground),
+                    self.is_dark,
+                );
+                theme.build_icon_button(
+                    options,
+                    IconButtonArtwork::Glyph(icon),
+                    colors.disabled_text,
+                    message,
+                )
+            }
+            _ => self.icon_button_with_options(options, icon, message),
+        }
     }
 
     /// A 48 dp trailing action. The field paints the separate passive glyph.
@@ -106,6 +134,7 @@ impl Theme {
                 ink: field_icon_ink,
                 pair,
             },
+            None,
             message,
         )
     }
@@ -114,6 +143,7 @@ impl Theme {
         &self,
         options: IconButtonOptions<'_>,
         artwork: IconButtonArtwork<'_>,
+        disabled_text: Option<Color>,
         message: M,
     ) -> Option<View<M>> {
         if options.id.trim().is_empty() || options.name.trim().is_empty() {
@@ -141,7 +171,15 @@ impl Theme {
         let height = tokens.height;
         let target_width = width.max(MIN_TARGET);
         let target_height = height.max(MIN_TARGET);
-        let palette = Palette::resolve(self, options.kind, checked, options.disabled);
+        let mut palette = Palette::resolve(self, options.kind, checked, options.disabled);
+        if options.disabled {
+            if let Some(ink) = disabled_text {
+                palette.icon = ink;
+                if palette.outline.is_some() {
+                    palette.outline = Some(ink);
+                }
+            }
+        }
         let radius = if (options.shape == IconButtonShape::Round) != (checked == Some(true)) {
             width.min(height) / 2.
         } else {
@@ -515,5 +553,220 @@ mod tests {
                 assert_eq!(rt.app().requests, 2);
             }
         }
+    }
+    #[derive(Clone)]
+    struct ContrastModel {
+        contrast: DisplayContrast,
+        kind: IconButtonKind,
+        disabled: bool,
+        checked: bool,
+        requests: usize,
+        off: VectorIcon,
+        on: VectorIcon,
+    }
+    impl Application for ContrastModel {
+        type Message = ();
+        fn update(&mut self, (): ()) {
+            self.requests += 1;
+            self.checked = !self.checked;
+        }
+        fn view(&self) -> View<()> {
+            Theme::light()
+                .icon_button_with_options_and_display_contrast(
+                    IconButtonOptions {
+                        id: "forced",
+                        name: "Star",
+                        description: None,
+                        kind: self.kind,
+                        size: IconButtonSize::Small,
+                        width: IconButtonWidth::Default,
+                        shape: IconButtonShape::Round,
+                        disabled: self.disabled,
+                    },
+                    MaterialIcon::Toggle {
+                        checked: self.checked,
+                        off: &self.off,
+                        on: &self.on,
+                    },
+                    self.contrast,
+                    (),
+                )
+                .unwrap()
+        }
+    }
+    fn model(
+        contrast: DisplayContrast,
+        kind: IconButtonKind,
+        disabled: bool,
+        checked: bool,
+    ) -> ContrastModel {
+        ContrastModel {
+            contrast,
+            kind,
+            disabled,
+            checked,
+            requests: 0,
+            off: VectorIcon::new([[0., 0.], [24., 12.], [0., 24.]]).unwrap(),
+            on: VectorIcon::new([[0., 0.], [24., 0.], [12., 24.]]).unwrap(),
+        }
+    }
+    fn system(gray: Option<Color>) -> DisplayContrast {
+        let canvas = SystemColorPair {
+            background: Color::rgb(1, 2, 3),
+            foreground: Color::rgb(234, 235, 236),
+        };
+        let button = SystemColorPair {
+            background: Color::rgb(40, 50, 60),
+            foreground: Color::rgb(190, 180, 170),
+        };
+        let mut colors = surface_app::SystemContrastColors::new(canvas, button, canvas)
+            .with_selected_item(SystemColorPair {
+                background: Color::rgb(200, 10, 10),
+                foreground: Color::rgb(10, 200, 10),
+            });
+        if let Some(ink) = gray {
+            colors = colors.with_disabled_text(ink);
+        }
+        DisplayContrast::Forced(colors)
+    }
+    fn face_style(rt: &Runtime<ContrastModel>) -> &Style {
+        rt.dom()
+            .get(rt.dom().by_id("forced-face").unwrap())
+            .unwrap()
+            .style()
+    }
+    fn paths(list: &surface::ExtendedDisplayList) -> Vec<&surface::PathFill> {
+        list.ops()
+            .iter()
+            .filter_map(|op| match op {
+                surface::ExtendedPaintOp::FillPath(path) => Some(path),
+                _ => None,
+            })
+            .collect()
+    }
+    #[test]
+    fn forced_icon_colors_roles_and_disabled_fallback_use_actual_display_list() {
+        let gray = Color::rgb(55, 175, 88);
+        for kind in [
+            IconButtonKind::Standard,
+            IconButtonKind::Filled,
+            IconButtonKind::Tonal,
+            IconButtonKind::Outlined,
+        ] {
+            for checked in [false, true] {
+                for disabled in [false, true] {
+                    for contrast in [
+                        DisplayContrast::Normal,
+                        DisplayContrast::Increased,
+                        system(None),
+                        system(Some(gray)),
+                    ] {
+                        let mut rt =
+                            Runtime::new(model(contrast, kind, disabled, checked)).unwrap();
+                        let frame = rt.render_extended(160., 100., &mut Metrics).unwrap();
+                        let forced = matches!(contrast, DisplayContrast::Forced(_));
+                        let theme = if forced {
+                            Theme::from_forced_colors(
+                                (Color::rgb(1, 2, 3), Color::rgb(234, 235, 236)),
+                                (Color::rgb(40, 50, 60), Color::rgb(190, 180, 170)),
+                                false,
+                            )
+                        } else {
+                            Theme::light()
+                        };
+                        let expected = Palette::resolve(&theme, kind, Some(checked), disabled);
+                        let override_ink = if disabled && contrast == system(Some(gray)) {
+                            Some(gray)
+                        } else {
+                            None
+                        };
+                        let icon_ink = override_ink.unwrap_or(expected.icon);
+                        let outline = if override_ink.is_some() {
+                            expected.outline.map(|_| gray)
+                        } else {
+                            expected.outline
+                        };
+                        assert_eq!(face_style(&rt).background, expected.fill);
+                        assert_eq!(
+                            face_style(&rt).border_color,
+                            outline.unwrap_or(Color::TRANSPARENT)
+                        );
+                        assert_eq!(paths(&frame).len(), 1);
+                        assert_eq!(paths(&frame)[0].color(), icon_ink);
+                        if forced && !disabled {
+                            let canvas_bg = Color::rgb(1, 2, 3);
+                            let canvas_ink = Color::rgb(234, 235, 236);
+                            let button_bg = Color::rgb(40, 50, 60);
+                            let button_ink = Color::rgb(190, 180, 170);
+                            let pair = match (kind, checked) {
+                                (IconButtonKind::Filled, false) => (canvas_bg, canvas_ink),
+                                (IconButtonKind::Filled, true)
+                                | (IconButtonKind::Tonal, true)
+                                | (IconButtonKind::Outlined, true) => (canvas_ink, canvas_bg),
+                                (IconButtonKind::Tonal, false) => (button_bg, button_ink),
+                                (IconButtonKind::Standard, _)
+                                | (IconButtonKind::Outlined, false) => {
+                                    (Color::TRANSPARENT, canvas_ink)
+                                }
+                            };
+                            assert_eq!(
+                                (face_style(&rt).background, paths(&frame)[0].color()),
+                                pair
+                            );
+                            if kind == IconButtonKind::Outlined && !checked {
+                                assert_eq!(face_style(&rt).border_color, canvas_ink);
+                            }
+                        }
+                        let id = rt.dom().by_id("forced").unwrap();
+                        let ax = rt.accessibility_frame().unwrap();
+                        assert_eq!(ax.node(id).unwrap().node.is_checked(), Some(checked));
+                        assert_eq!(ax.activation_target(id).is_some(), !disabled);
+                        assert_eq!(ax.accepts_focus(id), !disabled);
+                    }
+                }
+            }
+        }
+    }
+    #[test]
+    fn forced_toggle_keeps_focus_shape_art_and_one_controlled_action() {
+        let canvas_ink = Color::rgb(234, 235, 236);
+        let mut rt =
+            Runtime::new(model(system(None), IconButtonKind::Filled, false, false)).unwrap();
+        rt.render_extended(160., 100., &mut Metrics).unwrap();
+        assert!(rt.dispatch(Event::FocusNext { reverse: false }).unwrap());
+        let before = rt.render_extended(160., 100., &mut Metrics).unwrap();
+        let id = rt.dom().by_id("forced-face").unwrap();
+        let radius_before = rt.dom().get(id).unwrap().style().corners.unwrap();
+        let old = paths(&before)[0].points().to_vec();
+        let focus =
+            rt.computed().unwrap().nodes[rt.dom().by_id("forced-focus").unwrap().index()].bounds;
+        assert!(before.ops().iter().any(|op| matches!(op, surface::ExtendedPaintOp::Legacy(surface::PaintOp::Stroke { rect,color,width,.. }) if *rect==focus && *color==canvas_ink && *width==3.)));
+        assert!(rt.dispatch(Event::Activate).unwrap());
+        let after = rt.render_extended(160., 100., &mut Metrics).unwrap();
+        assert_eq!(rt.app().requests, 1);
+        assert_eq!(rt.focused(), Some("forced"));
+        assert_ne!(old, paths(&after)[0].points());
+        let radius_after = rt
+            .dom()
+            .get(rt.dom().by_id("forced-face").unwrap())
+            .unwrap()
+            .style()
+            .corners
+            .unwrap();
+        assert_ne!(radius_before, radius_after);
+        let mut disabled = Runtime::new(model(
+            system(Some(Color::rgb(55, 175, 88))),
+            IconButtonKind::Outlined,
+            true,
+            false,
+        ))
+        .unwrap();
+        disabled.render_extended(160., 100., &mut Metrics).unwrap();
+        assert!(disabled.activate("forced").is_err());
+        disabled
+            .dispatch(Event::FocusNext { reverse: false })
+            .unwrap();
+        assert_ne!(disabled.focused(), Some("forced"));
+        assert_eq!(disabled.app().requests, 0);
     }
 }

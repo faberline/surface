@@ -1287,6 +1287,10 @@ stable ID as the description when it adds useful information.
 [Material 3 Icon buttons](https://m3.material.io/components/icon-buttons/specs) ·
 [WAI Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 
+Pass the current host preference to `icon_button_with_options_and_display_contrast` when a standalone button follows system colors. It uses Canvas and CanvasText, the Button color pair, and GrayText when available. The fallback disabled icon uses the authored opacity. The caller supplies the theme for ordinary and increased contrast.
+Native testing injects the palette. Chrome supplies Forced Colors through browser emulation. The recorded accessibility checks cover roles, names and activation.
+[Icon Buttons v0.1.114 verification](https://github.com/faberline/surface/tree/283f7e5bd8ff21a2b05549fae557cc13762f1e51/docs/evidence/md3/icon-buttons-v01114-local)
+
 ## Expressive icon floating action buttons
 
 For increased contrast, pass a high-contrast `Theme` from the caller. To
