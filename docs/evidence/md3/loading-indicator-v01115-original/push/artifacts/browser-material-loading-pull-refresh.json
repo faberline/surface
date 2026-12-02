@@ -1,0 +1,77 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "profile": "wide-light",
+  "handle": [
+    12.0,
+    204.0,
+    936.0,
+    72.0
+  ],
+  "below": {
+    "name": "下拉進度",
+    "value": {
+      "type": "number",
+      "value": 0.5
+    },
+    "node_id": "46"
+  },
+  "threshold": {
+    "name": "下拉進度",
+    "value": {
+      "type": "number",
+      "value": 1
+    },
+    "node_id": "202"
+  },
+  "busy": {
+    "name": "重新整理中",
+    "value": null,
+    "node_id": "279"
+  },
+  "keyboard_busy": {
+    "name": "重新整理中",
+    "value": null,
+    "node_id": "433"
+  },
+  "requests_after_touch": 1,
+  "requests_final": 2,
+  "focus_restored_to": "loading-pull-refresh-show",
+  "events": [
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "pointerType": "touch"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "pointerType": "touch"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "pointerType": "touch"
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "pointerType": "touch"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "pointerType": "touch"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "pointerType": "touch"
+    }
+  ],
+  "errors": [],
+  "limits": [
+    "CDP touch is emulated, not physical input",
+    "dedicated handle only; general touch scroll handoff was not tested",
+    "live screen-reader speech was not tested"
+  ]
+}

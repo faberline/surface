@@ -1,0 +1,130 @@
+{
+  "candidate_archive_sha256": null,
+  "mode": "candidate",
+  "original_archive_sha256": "3710e446d649fbac9545b2bb52227cb26cc54f7b05fc96250d1f10e83b7793de",
+  "pins": {
+    "base": "7639ef88cc4998ad6976692380eb96d9dd93d2f3",
+    "branch": "codex/loading-indicator-v01115",
+    "docs_chain": [
+      "f591461bdbd31ff1a860376322126bfe7715f2d5"
+    ],
+    "issue_reference": "Refs #22",
+    "pr": 305,
+    "repo": "faberline/surface",
+    "source_file_count": 803,
+    "source_manifest_sha256": "5889d066ebf29288c666eed9f910e0f71c1d94144171c8eb994a18071248576f",
+    "submitted_head": "f591461bdbd31ff1a860376322126bfe7715f2d5",
+    "submitted_tree": "8f2883aa1f26009556847e7f8d88373d07c7c806",
+    "tested_head": "5f2a5643fa7b713f29db06b1a45b0737c38e6038",
+    "tested_source_manifest_sha256": "b6b3d077e3be0905423bbd5797c8f060df07abd74332765a7b2b4cc71a8b4243",
+    "tested_tree": "6f4eeea7d2f61b487192a12c2a124d17a839041d",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "runs": [
+    {
+      "artifact_id": 15602500779,
+      "artifact_sha256": "91e39092e6c0c99104e15a1709bee3d9c1c818eae21b272f89c9f5a2d0d6a30d",
+      "attempt": 1,
+      "browser_suites": {
+        "bridge-native": [
+          23,
+          92
+        ],
+        "bridge-native-compact": [
+          24,
+          93
+        ],
+        "bridge-web": [
+          24,
+          94
+        ],
+        "devtools-headless": [
+          3,
+          76
+        ],
+        "devtools-native": [
+          17,
+          192
+        ],
+        "ime": [
+          20,
+          77
+        ],
+        "material": [
+          458,
+          38486
+        ],
+        "smoke": [
+          19,
+          34
+        ]
+      },
+      "checkout": "f591461bdbd31ff1a860376322126bfe7715f2d5",
+      "chrome": "Chrome/158.0.8127.107",
+      "original_browser_log_sha256": "aa44467040539959e3ab7993f2e15e2f4810528a57836841ef8e8674e2b4b42d",
+      "original_build_log_sha256": "c8dfb630fbc0118ab5a1a6bca96774d1de797eb543bc3a2e7f6eb449c3d2354b",
+      "original_packet_sha256": "ed7447e3eb08554707c7671d5a12e2c937dafa6b8562c2329f4d60eaa26f00df",
+      "phase": "push",
+      "run_id": 46872450761,
+      "run_url": "https://github.com/faberline/surface/actions/runs/46872450761/attempts/1",
+      "rust_passed": 1758,
+      "source_manifest_sha256": "5889d066ebf29288c666eed9f910e0f71c1d94144171c8eb994a18071248576f",
+      "tree": "8f2883aa1f26009556847e7f8d88373d07c7c806",
+      "whole_browser_checks": 39144,
+      "workflow": ".github/workflows/ci.yml"
+    },
+    {
+      "artifact_id": 15602360074,
+      "artifact_sha256": "c9f8f68ade0baa03a31bf0c6b2f8d7030f81fb2dbdb56bb09783830451ecefa6",
+      "attempt": 1,
+      "browser_suites": {
+        "bridge-native": [
+          23,
+          92
+        ],
+        "bridge-native-compact": [
+          24,
+          93
+        ],
+        "bridge-web": [
+          24,
+          94
+        ],
+        "devtools-headless": [
+          3,
+          76
+        ],
+        "devtools-native": [
+          17,
+          192
+        ],
+        "ime": [
+          20,
+          77
+        ],
+        "material": [
+          458,
+          38486
+        ],
+        "smoke": [
+          19,
+          34
+        ]
+      },
+      "checkout": "5771e0c92077f71e8f94e3163ebc169c2eea5afe",
+      "chrome": "Chrome/158.0.8127.107",
+      "original_browser_log_sha256": "9d2a517c34237171f7ea67a7971dc2af56c89bc7e5cdbd28f3503cdb8267aa08",
+      "original_build_log_sha256": "6eb64267caa47805c0886c7224f0f0337c70c26e65c306e5747a0ad2a491053a",
+      "original_packet_sha256": "094cdbcbb77c0dfefe34c68f3cbf42c446e749ea371415e6a823cde0998a767a",
+      "phase": "pull_request",
+      "run_id": 46872465523,
+      "run_url": "https://github.com/faberline/surface/actions/runs/46872465523/attempts/1",
+      "rust_passed": 1758,
+      "source_manifest_sha256": "5889d066ebf29288c666eed9f910e0f71c1d94144171c8eb994a18071248576f",
+      "tree": "8f2883aa1f26009556847e7f8d88373d07c7c806",
+      "whole_browser_checks": 39144,
+      "workflow": ".github/workflows/ci.yml"
+    }
+  ],
+  "status": "PASS"
+}

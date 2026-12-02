@@ -1,0 +1,618 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "profile": "wide-light",
+  "states": [
+    {
+      "percent": 10,
+      "capture": "material-loading-determinate-10.png",
+      "variants": [
+        {
+          "id": "loading-determinate-default",
+          "name": "主題預設 · 無容器",
+          "value": 0.10000000149011612,
+          "bounds": [
+            54.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            59.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            101,
+            85,
+            143
+          ],
+          "top": [
+            253,
+            247,
+            255
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 1052,
+            "ink_box": [
+              5,
+              6,
+              42,
+              42
+            ]
+          },
+          "ax_node": "47",
+          "proxy": {
+            "label": "主題預設 · 無容器",
+            "now": "0.10000000149011612",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        },
+        {
+          "id": "loading-determinate-default-custom",
+          "name": "自訂色 · 無容器",
+          "value": 0.10000000149011612,
+          "bounds": [
+            194.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            199.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            0,
+            104,
+            116
+          ],
+          "top": [
+            253,
+            247,
+            255
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 1052,
+            "ink_box": [
+              5,
+              6,
+              42,
+              42
+            ]
+          },
+          "ax_node": "53",
+          "proxy": {
+            "label": "自訂色 · 無容器",
+            "now": "0.10000000149011612",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        },
+        {
+          "id": "loading-determinate-contained",
+          "name": "主題預設 · 含容器",
+          "value": 0.10000000149011612,
+          "bounds": [
+            334.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            339.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            32,
+            16,
+            71
+          ],
+          "top": [
+            233,
+            221,
+            255
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 1052,
+            "ink_box": [
+              5,
+              6,
+              42,
+              42
+            ]
+          },
+          "ax_node": "59",
+          "proxy": {
+            "label": "主題預設 · 含容器",
+            "now": "0.10000000149011612",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        },
+        {
+          "id": "loading-determinate-contained-custom",
+          "name": "自訂色 · 含容器",
+          "value": 0.10000000149011612,
+          "bounds": [
+            474.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            479.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            232,
+            255,
+            248
+          ],
+          "top": [
+            0,
+            77,
+            64
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 1052,
+            "ink_box": [
+              5,
+              6,
+              42,
+              42
+            ]
+          },
+          "ax_node": "65",
+          "proxy": {
+            "label": "自訂色 · 含容器",
+            "now": "0.10000000149011612",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        }
+      ]
+    },
+    {
+      "percent": 50,
+      "capture": "material-loading-determinate-50.png",
+      "variants": [
+        {
+          "id": "loading-determinate-default",
+          "name": "主題預設 · 無容器",
+          "value": 0.5,
+          "bounds": [
+            54.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            59.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            101,
+            85,
+            143
+          ],
+          "top": [
+            253,
+            247,
+            255
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 961,
+            "ink_box": [
+              5,
+              6,
+              42,
+              41
+            ]
+          },
+          "ax_node": "102",
+          "proxy": {
+            "label": "主題預設 · 無容器",
+            "now": "0.5",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        },
+        {
+          "id": "loading-determinate-default-custom",
+          "name": "自訂色 · 無容器",
+          "value": 0.5,
+          "bounds": [
+            194.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            199.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            0,
+            104,
+            116
+          ],
+          "top": [
+            253,
+            247,
+            255
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 961,
+            "ink_box": [
+              5,
+              6,
+              42,
+              41
+            ]
+          },
+          "ax_node": "108",
+          "proxy": {
+            "label": "自訂色 · 無容器",
+            "now": "0.5",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        },
+        {
+          "id": "loading-determinate-contained",
+          "name": "主題預設 · 含容器",
+          "value": 0.5,
+          "bounds": [
+            334.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            339.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            32,
+            16,
+            71
+          ],
+          "top": [
+            233,
+            221,
+            255
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 961,
+            "ink_box": [
+              5,
+              6,
+              42,
+              41
+            ]
+          },
+          "ax_node": "114",
+          "proxy": {
+            "label": "主題預設 · 含容器",
+            "now": "0.5",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        },
+        {
+          "id": "loading-determinate-contained-custom",
+          "name": "自訂色 · 含容器",
+          "value": 0.5,
+          "bounds": [
+            474.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            479.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            232,
+            255,
+            248
+          ],
+          "top": [
+            0,
+            77,
+            64
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 961,
+            "ink_box": [
+              5,
+              6,
+              42,
+              41
+            ]
+          },
+          "ax_node": "120",
+          "proxy": {
+            "label": "自訂色 · 含容器",
+            "now": "0.5",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        }
+      ]
+    },
+    {
+      "percent": 90,
+      "capture": "material-loading-determinate-90.png",
+      "variants": [
+        {
+          "id": "loading-determinate-default",
+          "name": "主題預設 · 無容器",
+          "value": 0.8999999761581421,
+          "bounds": [
+            54.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            59.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            101,
+            85,
+            143
+          ],
+          "top": [
+            253,
+            247,
+            255
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 872,
+            "ink_box": [
+              5,
+              6,
+              42,
+              41
+            ]
+          },
+          "ax_node": "155",
+          "proxy": {
+            "label": "主題預設 · 無容器",
+            "now": "0.8999999761581421",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        },
+        {
+          "id": "loading-determinate-default-custom",
+          "name": "自訂色 · 無容器",
+          "value": 0.8999999761581421,
+          "bounds": [
+            194.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            199.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            0,
+            104,
+            116
+          ],
+          "top": [
+            253,
+            247,
+            255
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 872,
+            "ink_box": [
+              5,
+              6,
+              42,
+              41
+            ]
+          },
+          "ax_node": "161",
+          "proxy": {
+            "label": "自訂色 · 無容器",
+            "now": "0.8999999761581421",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        },
+        {
+          "id": "loading-determinate-contained",
+          "name": "主題預設 · 含容器",
+          "value": 0.8999999761581421,
+          "bounds": [
+            334.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            339.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            32,
+            16,
+            71
+          ],
+          "top": [
+            233,
+            221,
+            255
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 872,
+            "ink_box": [
+              5,
+              6,
+              42,
+              41
+            ]
+          },
+          "ax_node": "167",
+          "proxy": {
+            "label": "主題預設 · 含容器",
+            "now": "0.8999999761581421",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        },
+        {
+          "id": "loading-determinate-contained-custom",
+          "name": "自訂色 · 含容器",
+          "value": 0.8999999761581421,
+          "bounds": [
+            474.0,
+            214.0,
+            48.0,
+            48.0
+          ],
+          "active": [
+            479.0,
+            219.0,
+            38.0,
+            38.0
+          ],
+          "ink": [
+            232,
+            255,
+            248
+          ],
+          "top": [
+            0,
+            77,
+            64
+          ],
+          "corner": [
+            253,
+            247,
+            255
+          ],
+          "mask": {
+            "coverage": 872,
+            "ink_box": [
+              5,
+              6,
+              42,
+              41
+            ]
+          },
+          "ax_node": "173",
+          "proxy": {
+            "label": "自訂色 · 含容器",
+            "now": "0.8999999761581421",
+            "min": "0",
+            "max": "1",
+            "tab": -1
+          }
+        }
+      ]
+    }
+  ],
+  "focus_restored_to": "loading-determinate-show",
+  "errors": [],
+  "limits": [
+    "headless browser keyboard, not physical input or spoken accessibility",
+    "no assertion of AX numeric identity across progress updates"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "artifact_id": 15602360074,
+  "artifact_sha256": "c9f8f68ade0baa03a31bf0c6b2f8d7030f81fb2dbdb56bb09783830451ecefa6",
+  "attempt": 1,
+  "browser_suites": {
+    "bridge-native": [
+      23,
+      92
+    ],
+    "bridge-native-compact": [
+      24,
+      93
+    ],
+    "bridge-web": [
+      24,
+      94
+    ],
+    "devtools-headless": [
+      3,
+      76
+    ],
+    "devtools-native": [
+      17,
+      192
+    ],
+    "ime": [
+      20,
+      77
+    ],
+    "material": [
+      458,
+      38486
+    ],
+    "smoke": [
+      19,
+      34
+    ]
+  },
+  "checkout": "5771e0c92077f71e8f94e3163ebc169c2eea5afe",
+  "chrome": "Chrome/158.0.8127.107",
+  "original_browser_log_sha256": "9d2a517c34237171f7ea67a7971dc2af56c89bc7e5cdbd28f3503cdb8267aa08",
+  "original_build_log_sha256": "6eb64267caa47805c0886c7224f0f0337c70c26e65c306e5747a0ad2a491053a",
+  "original_packet_sha256": "094cdbcbb77c0dfefe34c68f3cbf42c446e749ea371415e6a823cde0998a767a",
+  "phase": "pull_request",
+  "run_id": 46872465523,
+  "run_url": "https://github.com/faberline/surface/actions/runs/46872465523/attempts/1",
+  "rust_passed": 1758,
+  "source_manifest_sha256": "5889d066ebf29288c666eed9f910e0f71c1d94144171c8eb994a18071248576f",
+  "tree": "8f2883aa1f26009556847e7f8d88373d07c7c806",
+  "whole_browser_checks": 39144,
+  "workflow": ".github/workflows/ci.yml"
+}
