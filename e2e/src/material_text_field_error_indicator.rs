@@ -78,6 +78,11 @@ async fn open(tab: &Tab, url: &str, show: &str, name: &str) -> Result<()> {
     resize(tab, VIEWPORT_HOME.0, VIEWPORT_HOME.1).await?;
     reduced_motion(tab, true).await?;
     until(tab, &format!("s.section === 0 && !s.{name}.visible")).await?;
+    if tab.eval(&format!("{} === null", projected(show))).await? == json!(true) {
+        tab.mouse_move(450., 500.).await?;
+        tab.wheel(0., 1600.).await?;
+        tab.settle().await?;
+    }
     activate(tab, show).await?;
     resize(tab, 960, 820).await?;
     Ok(())
@@ -165,14 +170,14 @@ async fn indicator(tab: &Tab, env: &Env, field: &str, screenshot: &str, ink: Rgb
 
 async fn described_error(tab: &Tab, message: &str) -> Result<Value> {
     let described = tab
-        .eval(&format!(
-            r#"(() => {{
+        .eval(
+            r#"(() => {
                 const field = document.getElementById('surface-text-input');
-                const ids = field?.getAttribute('aria-describedby')?.trim().split(/\\s+/) ?? [];
-                return {{invalid:field?.getAttribute('aria-invalid'), names:ids.map(id =>
-                    document.getElementById(id)?.textContent)}};
-            }})()"#
-        ))
+                const ids = field?.getAttribute('aria-describedby')?.trim().split(/\s+/) ?? [];
+                return {invalid:field?.getAttribute('aria-invalid'), names:ids.map(id =>
+                    document.getElementById(id)?.textContent)};
+            })()"#,
+        )
         .await?;
     check_eq!(
         described["invalid"],
