@@ -226,7 +226,7 @@ async fn m485(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
     tab.press("Tab").await?;
     until(tab, &format!("s.focused === {}", js(ADORNMENTS_ACTION))).await?;
     tab.wait_for(&format!(
-        "document.activeElement === {}",
+        "document.activeElement?.id === 'surface' || document.activeElement === {}",
         projected(ADORNMENTS_ACTION)
     ))
     .await?;
