@@ -27,6 +27,7 @@ mod list_media_demo;
 mod list_reorder_demo;
 mod lists_demo;
 mod loading_indicator_demo;
+mod loading_pull_refresh_demo;
 mod menu_demo;
 mod modal_wide_navigation_rail_demo;
 mod multiline_text_field_demo;
@@ -95,6 +96,7 @@ use list_media_demo::{ListMediaDemo, ListMediaEvent};
 use list_reorder_demo::{ListReorderDemo, ListReorderEvent};
 use lists_demo::{ListsDemo, ListsEvent};
 use loading_indicator_demo::{LoadingDemo, LoadingEvent};
+use loading_pull_refresh_demo::{PullRefreshDemo, PullRefreshEvent};
 use menu_demo::{MenuDemo, MenuDemoEvent};
 use modal_wide_navigation_rail_demo::{ModalWideRailDemo, ModalWideRailEvent};
 use multiline_text_field_demo::{MultilineTextFieldDemo, MultilineTextFieldDemoEvent};
@@ -191,6 +193,7 @@ pub struct Gallery {
     drawer_demo: DrawerDemo,
     progress_demo: ProgressDemo,
     loading_demo: LoadingDemo,
+    pull_refresh_demo: PullRefreshDemo,
     side_sheet_demo: SideSheetDemo,
     bottom_sheet_demo: BottomSheetDemo,
     button_group_demo: ButtonGroupDemo,
@@ -280,6 +283,7 @@ impl Default for Gallery {
             drawer_demo: DrawerDemo::default(),
             progress_demo: ProgressDemo::default(),
             loading_demo: LoadingDemo::default(),
+            pull_refresh_demo: PullRefreshDemo::default(),
             side_sheet_demo: SideSheetDemo::default(),
             bottom_sheet_demo: BottomSheetDemo::default(),
             button_group_demo: ButtonGroupDemo::default(),
@@ -382,6 +386,7 @@ pub enum Message {
     DrawerDemo(DrawerDemoEvent),
     Progress(ProgressEvent),
     Loading(LoadingEvent),
+    PullRefresh(PullRefreshEvent),
     SideSheet(SideSheetEvent),
     BottomSheet(BottomSheetEvent),
     ButtonGroup(ButtonGroupEvent),
@@ -479,6 +484,9 @@ impl Application for Gallery {
         }
         if self.progress_demo.visible() {
             return self.progress_demo.text_scale();
+        }
+        if self.pull_refresh_demo.visible() {
+            return self.pull_refresh_demo.text_scale();
         }
         if self.loading_demo.visible() {
             return self.loading_demo.text_scale();
@@ -911,6 +919,7 @@ impl Application for Gallery {
         let drawer = self.drawer_demo.frame(&frame);
         let progress = self.progress_demo.frame(&frame);
         let loading = self.loading_demo.frame(&frame);
+        let pull_refresh = self.pull_refresh_demo.frame(&frame);
         let side_sheet = self.side_sheet_demo.frame(&frame);
         let bottom_sheet = self.bottom_sheet_demo.frame(&frame);
         let carousel = self.carousel_demo.frame(&frame);
@@ -936,6 +945,7 @@ impl Application for Gallery {
                 || drawer.rebuild
                 || progress.rebuild
                 || loading.rebuild
+                || pull_refresh.rebuild
                 || side_sheet.rebuild
                 || bottom_sheet.rebuild
                 || carousel.rebuild
@@ -961,6 +971,7 @@ impl Application for Gallery {
                 || drawer.request_next
                 || progress.request_next
                 || loading.request_next
+                || pull_refresh.request_next
                 || side_sheet.request_next
                 || bottom_sheet.request_next
                 || carousel.request_next
@@ -996,6 +1007,7 @@ impl Application for Gallery {
                     self.progress_demo.leave();
                 }
                 if i != loading_indicator_demo::SECTION {
+                    self.pull_refresh_demo.leave();
                     self.loading_demo.leave();
                 }
                 if i != side_sheet_demo::SECTION {
@@ -1185,6 +1197,7 @@ impl Application for Gallery {
             Message::DrawerDemo(event) => self.drawer_demo.update(event),
             Message::Progress(event) => self.progress_demo.update(event),
             Message::Loading(event) => self.loading_demo.update(event),
+            Message::PullRefresh(event) => self.pull_refresh_demo.update(event),
             Message::SideSheet(event) => self.side_sheet_demo.update(event),
             Message::BottomSheet(event) => self.bottom_sheet_demo.update(event),
             Message::ButtonGroup(event) => self.button_group_demo.update(event),
@@ -1330,6 +1343,9 @@ impl Application for Gallery {
         }
         if self.progress_demo.visible() {
             return self.progress_demo.view(&t, self.dark);
+        }
+        if self.pull_refresh_demo.visible() {
+            return self.pull_refresh_demo.view(&t, self.dark);
         }
         if self.loading_demo.visible() {
             return self.loading_demo.view(&t, self.dark);
@@ -1995,6 +2011,8 @@ impl Application for Gallery {
                 );
                 children.push(self.wide_rail_demo.card(&t, self.rail_large_text));
                 children.push(self.modal_wide_rail_demo.card(&t, self.rail_large_text));
+                children.push(LoadingDemo::determinate_button(&t));
+                children.push(PullRefreshDemo::show_button(&t));
             }
             2 => {
                 children.push(t.card(

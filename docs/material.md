@@ -634,25 +634,73 @@ and the [pinned wavy implementation](https://android.googlesource.com/platform/f
 
 ## Expressive loading indicator
 
-Retain one `LoadingIndicatorMotion` while an operation is in progress.
-In `Application::animation_frame`, call `motion.advance(&frame, active)`.
-Return its `AnimationUpdate`, or combine it with the other updates.
-Mount an indicator while the operation is active.
+Use `Theme::loading_indicator_with_progress` when the task has a known
+fraction from 0 to 1. It draws a determinate contour and exposes that value
+as a progress range. The caller’s value sets the pose.
+
+```rust
+theme.loading_indicator_with_progress(
+    LoadingIndicatorOptions {
+        id: "load-results",
+        name: "Loading results",
+        kind: LoadingKind::Contained,
+        size: 48.,
+    },
+    progress,
+)
+```
+
+Use `Theme::loading_indicator_with_progress_and_colors` when the app needs
+explicit colors. `LoadingIndicatorColors::indicator` sets the active shape
+color. `container` sets the circle color for `LoadingKind::Contained`.
+Leave either field as `None` to keep that theme color. The same optional
+color overrides are available on the indeterminate motion builder.
+
+```rust
+theme.loading_indicator_with_progress_and_colors(
+    LoadingIndicatorOptions {
+        id: "load-results",
+        name: "Loading results",
+        kind: LoadingKind::Contained,
+        size: 48.,
+    },
+    progress,
+    LoadingIndicatorColors {
+        indicator: Some(Color::rgb(0, 59, 54)),
+        container: Some(Color::rgb(184, 241, 227)),
+    },
+)
+```
+
+When the app uses `Theme::from_forced_colors`, the default active shape uses
+the supplied Canvas foreground. Contained uses the Button background for its
+circle and Button foreground for its active shape. An explicit `Some(color)`
+is an authored override. Use a color that is readable against
+the app’s background.
+
+For an unknown amount of work, retain one `LoadingIndicatorMotion` while
+the operation runs. In `Application::animation_frame`, call
+`motion.advance(&frame, active)`. Return its `AnimationUpdate`, or combine
+it with the other updates. Mount the indicator while the operation is active.
 
 ```rust
 theme.loading_indicator_with_motion(
-    LoadingIndicatorOptions { id: "load-results", name: "Loading results",
-        kind: LoadingKind::Contained, size: 48. },
+    LoadingIndicatorOptions {
+        id: "load-results",
+        name: "Loading results",
+        kind: LoadingKind::Contained,
+        size: 48.,
+    },
     &motion,
 )
 ```
 
-Use a stable ID and a localized name for the task. Each variant exposes one
-read-only progress indicator without a numeric value or a Tab stop.
-Default paints the active shape in Primary. Contained uses a
-Primary Container circle with an On Primary Container shape. The default
-square is 48 dp with a 38 dp active box. Sizes from 24 to 240 dp keep
-that ratio. The legacy `Theme::loading_indicator` accepts a manual phase.
+Use a stable ID and a localized name for the task. The indeterminate
+indicator has no numeric value or Tab stop. Default paints the active shape
+in Primary. Contained uses a Primary Container circle with an On Primary
+Container shape. The default square is 48 dp with a 38 dp active box. Sizes
+from 24 to 240 dp keep that ratio. The older `Theme::loading_indicator`
+builder remains available when the app supplies a manual phase.
 
 The seven shapes follow the pinned AndroidX sequence. A spring moves
 between shapes every 650 ms. A separate spin turns once in 4,666 ms.
@@ -661,12 +709,23 @@ rotation stays continuous. Each animation frame updates the paint and
 keeps the same accessibility node. With Reduce Motion or without a
 clock, the indicator shows its first pose and stops requesting frames.
 
-In Material Gallery, choose 動作, then 載入指示器. Start or stop the task.
-Switch size, theme, direction, and text scale. The headless native
-Gallery captures its stationary pose.
+In Material Gallery, select 動作, then 載入指示器. Choose 24 dp, 48 dp, or
+240 dp. Set 深色, 右起, or 大字. Use 開始, 停止, and 重設 to control the
+indeterminate sample. The next two entries are 可量測載入 and 下拉更新.
+The determinate page offers 10%, 50%, and 90% progress choices. Its four
+color samples appear in this order: 主題預設 · 無容器, 自訂色 · 無容器,
+主題預設 · 含容器, 自訂色 · 含容器.
+
+The 下拉更新 page has a dedicated 下拉區域 handle above its scrolling list.
+The handle is 72 dp high. A downward pull of 64 dp starts refresh when the
+list is at the top. Keyboard users can activate 重新整理, then 完成.
+Starting moves focus to 完成. Completing the refresh returns focus to
+重新整理.
 
 [Material 3 loading indicator specs](https://m3.material.io/components/loading-indicator/specs) ·
 [Pinned AndroidX motion and shapes](https://android.googlesource.com/platform/frameworks/support/+/428942a35fedec39ca7253a473a2ec3be06f614c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/LoadingIndicator.kt#380) ·
+[Pinned AndroidX determinate Loading API](https://android.googlesource.com/platform/frameworks/support/+/428942a35fedec39ca7253a473a2ec3be06f614c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/LoadingIndicator.kt#100) ·
+[Android Developers pull-to-refresh pattern](https://developer.android.com/develop/ui/compose/components/pull-to-refresh) ·
 [Headless native Gallery](devtools-protocol.md#headless-native-gallery)
 
 ## Date picker

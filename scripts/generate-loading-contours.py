@@ -210,7 +210,7 @@ def download_inputs(workdir):
     return official, compiler
 
 
-def prepare_harness(material, indicator):
+def prepare_harness(material, indicator, determinate=False):
     aliases = {
         "SoftBurst": "softBurst",
         "Cookie9Sided": "cookie9",
@@ -220,6 +220,34 @@ def prepare_harness(material, indicator):
         "Cookie4Sided": "cookie4",
         "Oval": "oval",
     }
+    if determinate:
+        sequence = re.search(r"val DeterminateIndicatorPolygons\s*=\s*listOf\((.*?)\n\s*\)", indicator, re.S)
+        if not sequence or not re.search(r"MaterialShapes\.Circle\.transformed\(Matrix\(\)\.apply\s*\{\s*rotateZ\(360f\s*/\s*20\)\s*\}\)", sequence[1]) or not re.search(r"MaterialShapes\.SoftBurst", sequence[1]):
+            raise ValueError("Unexpected determinate shape sequence or Circle rotation")
+        if not re.search(r"val Circle\s+get\(\)\s*=\s*_circle\s*\?:\s*circle\(\)\.normalized\(\)", material):
+            raise ValueError("Unexpected Circle normalization")
+        if not re.search(r"val SoftBurst\s+get\(\)\s*=\s*_softBurst\s*\?:\s*softBurst\(\)\.normalized\(\)", material):
+            raise ValueError("Unexpected SoftBurst normalization")
+        methods = []
+        for pattern in (r"        internal fun circle\(numVertices: Int = 10\): RoundedPolygon \{.*?\n        \}",
+                        r"        internal fun softBurst\(\): RoundedPolygon \{.*?\n        \}"):
+            method = re.search(pattern, material, re.S)
+            if not method:
+                raise ValueError("Missing pinned shape factory")
+            methods.append(dedent(method[0]).replace("internal fun", "private fun", 1))
+        helpers = re.search(r"        private data class PointNRound\(.*?(?=\n    \}\n\})", material, re.S)[0]
+        # Compose normalizes each shape again when creating Morph after the Circle transform.
+        palette = "circle().normalized().transformed(Matrix().apply { rotateZ(360f / 20) }).normalized(), softBurst().normalized().normalized()"
+        main = HARNESS_MAIN.replace("/*PALETTE*/", palette).replace("for (index in palette.indices)", "for (index in 0 until palette.size - 1)")
+        main = main.replace('    fun Cubic.serialize()', '''    var referenceScale = 1f
+    for (shape in palette) {
+        val b = shape.calculateBounds()
+        val m = shape.calculateMaxBounds()
+        referenceScale = minOf(referenceScale, maxOf((b[2]-b[0])/(m[2]-m[0]), (b[3]-b[1])/(m[3]-m[1])))
+    }
+    check(kotlin.math.abs(referenceScale - 1f) < 0.000001f) { "AndroidX scale differs: $referenceScale" }
+    fun Cubic.serialize()''')
+        return ["Circle", "SoftBurst"], "\n\n".join([HARNESS_PREFIX, *methods, dedent(helpers), main])
     palette = re.search(
         r"val IndeterminateIndicatorPolygons\s*=\s*listOf\((.*?)\n\s*\)", indicator, re.S,
     )
@@ -244,11 +272,11 @@ def prepare_harness(material, indicator):
                                HARNESS_MAIN.replace("/*PALETTE*/", factory_order)])
 
 
-def run_morph(workdir):
+def run_morph(workdir, determinate=False):
     official, compiler = download_inputs(workdir)
     names, harness = prepare_harness(
         (official / "MaterialShapes.kt").read_text(),
-        (official / "LoadingIndicator.kt").read_text(),
+        (official / "LoadingIndicator.kt").read_text(), determinate,
     )
     harness_file = workdir / "Harness.kt"
     harness_file.write_text(harness)
@@ -396,9 +424,11 @@ def validate_samples(pairs):
     return radius
 
 
-def generate(names, curves, output):
+def generate(names, curves, output, determinate=False):
     samples = [[point for a, b in group for point in flatten(a, b)] for group in curves]
-    scale = SAFE_RADIUS / max(envelope_radius(pair) for pair in samples)
+    # The pinned AndroidX calculateScaleFactor for the determinate default
+    # Circle/SoftBurst palette is 1.0, as checked by the JVM harness above.
+    scale = 1.0 if determinate else SAFE_RADIUS / max(envelope_radius(pair) for pair in samples)
 
     def quantize(point):
         return tuple(round((value - .5) * scale * UNITS) for value in point)
@@ -411,7 +441,7 @@ def generate(names, curves, output):
         "// SPDX-License-Identifier: Apache-2.0",
         "// See third-party/androidx-loading-contours/README.md for the source pins.",
         "",
-        "pub(super) const PAIRS: [&[[i16; 4]]; 7] = [",
+        f"pub(super) const PAIRS: [&[[i16; 4]]; {len(points)}] = [",
     ]
     for index, pair in enumerate(points):
         lines.extend([f"    // {names[index]} to {names[(index + 1) % len(names)]}.", "    &["])
@@ -438,10 +468,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workdir", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--determinate", action="store_true", help="generate the noncyclic determinate Circle to SoftBurst pair")
     args = parser.parse_args()
     args.workdir.mkdir(parents=True, exist_ok=True)
-    names, shapes = run_morph(args.workdir.resolve())
-    print(json.dumps(generate(names, shapes, args.output), indent=2))
+    names, shapes = run_morph(args.workdir.resolve(), args.determinate)
+    print(json.dumps(generate(names, shapes, args.output, args.determinate), indent=2))
 
 
 if __name__ == "__main__":
