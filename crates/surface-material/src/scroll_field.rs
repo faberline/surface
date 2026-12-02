@@ -913,6 +913,28 @@ fn value_style(row_distance: f64, neighbor: Color, center: Color) -> (TextStyle,
     (role, ink)
 }
 
+fn scroll_icon() -> VectorIcon {
+    VectorIcon::from_contours([
+        [
+            [7., 8.],
+            [12., 3.],
+            [17., 8.],
+            [15.5, 9.5],
+            [12., 6.],
+            [8.5, 9.5],
+        ],
+        [
+            [7., 16.],
+            [8.5, 14.5],
+            [12., 18.],
+            [15.5, 14.5],
+            [17., 16.],
+            [12., 21.],
+        ],
+    ])
+    .expect("valid scroll mode icon")
+}
+
 #[cfg(test)]
 mod wheel_style_tests {
     use super::*;
@@ -951,26 +973,4 @@ mod wheel_style_tests {
         assert!(before.weight > middle.weight && middle.weight > after.weight);
         assert!(before_ink.0 < middle_ink.0 && middle_ink.0 < after_ink.0);
     }
-}
-
-fn scroll_icon() -> VectorIcon {
-    VectorIcon::from_contours([
-        [
-            [7., 8.],
-            [12., 3.],
-            [17., 8.],
-            [15.5, 9.5],
-            [12., 6.],
-            [8.5, 9.5],
-        ],
-        [
-            [7., 16.],
-            [8.5, 14.5],
-            [12., 18.],
-            [15.5, 14.5],
-            [17., 16.],
-            [12., 21.],
-        ],
-    ])
-    .expect("valid scroll mode icon")
 }
