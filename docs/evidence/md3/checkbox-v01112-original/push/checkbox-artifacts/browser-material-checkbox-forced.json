@@ -1,0 +1,916 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "forced_colors": {
+    "normal": {
+      "mode": "normal",
+      "geometry": {
+        "row": [
+          24.0,
+          190.0,
+          464.0,
+          50.0
+        ],
+        "art": [
+          40.0,
+          206.0,
+          18.0,
+          18.0
+        ],
+        "mark": [
+          40.0,
+          206.0,
+          18.0,
+          18.0
+        ],
+        "layer": [
+          29.0,
+          195.0,
+          40.0,
+          40.0
+        ],
+        "ring": [
+          24.0,
+          190.0,
+          50.0,
+          50.0
+        ],
+        "label": [
+          82.0,
+          203.0,
+          406.0,
+          24.0
+        ]
+      },
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        800.0
+      ],
+      "fill": [
+        101,
+        85,
+        143
+      ],
+      "fill_pixels": 1114,
+      "capture": "material-checkbox-contrast-normal.png"
+    },
+    "forced": {
+      "preference": {
+        "mode": "forced",
+        "system_colors": {
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "disabled_text": [
+            96,
+            0,
+            0,
+            255
+          ],
+          "field": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "selected_item": {
+            "background": [
+              25,
+              103,
+              210,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "theme": {
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "focus": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "is_dark": false,
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_tonal": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_lowest": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "tonal": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "css_witness": {
+        "scheme": "light dark",
+        "pairs": {
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "canvas": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "button": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "highlight": {
+            "background": "rgba(5, 0, 73, 0.8)",
+            "foreground": "rgb(255, 255, 255)"
+          }
+        },
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "selected_item": {
+          "background": [
+            25,
+            103,
+            210,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(25, 103, 210)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "disabled_text": {
+          "css": "rgb(96, 0, 0)",
+          "rgba": [
+            96,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "nodes": [
+        {
+          "nodeId": "38",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "同步全部",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "同步全部"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "同步全部"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "mixed"
+              }
+            }
+          ],
+          "parentId": "37",
+          "childIds": [],
+          "backendDOMNodeId": 38
+        },
+        {
+          "nodeId": "39",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "筆記",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "筆記"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "筆記"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "true"
+              }
+            }
+          ],
+          "parentId": "37",
+          "childIds": [],
+          "backendDOMNodeId": 39
+        },
+        {
+          "nodeId": "40",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "附件",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "附件"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "附件"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "false"
+              }
+            }
+          ],
+          "parentId": "37",
+          "childIds": [],
+          "backendDOMNodeId": 40
+        },
+        {
+          "nodeId": "41",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "已鎖定的專案",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "已鎖定的專案"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "已鎖定的專案"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "properties": [
+            {
+              "name": "disabled",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "mixed"
+              }
+            }
+          ],
+          "parentId": "37",
+          "childIds": [],
+          "backendDOMNodeId": 41
+        },
+        {
+          "nodeId": "8",
+          "ignored": false,
+          "role": {
+            "type": "role",
+            "value": "checkbox"
+          },
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 14
+          },
+          "name": {
+            "type": "computedString",
+            "value": "允許在行動網路上同步大型附件",
+            "sources": [
+              {
+                "type": "relatedElement",
+                "attribute": "aria-labelledby"
+              },
+              {
+                "type": "attribute",
+                "value": {
+                  "type": "computedString",
+                  "value": "允許在行動網路上同步大型附件"
+                },
+                "attribute": "aria-label",
+                "attributeValue": {
+                  "type": "string",
+                  "value": "允許在行動網路上同步大型附件"
+                }
+              },
+              {
+                "type": "contents",
+                "superseded": true
+              },
+              {
+                "type": "attribute",
+                "attribute": "title",
+                "superseded": true
+              }
+            ]
+          },
+          "description": {
+            "type": "computedString",
+            "value": "請勾選後再繼續。"
+          },
+          "properties": [
+            {
+              "name": "invalid",
+              "value": {
+                "type": "token",
+                "value": "true"
+              }
+            },
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "checked",
+              "value": {
+                "type": "tristate",
+                "value": "false"
+              }
+            },
+            {
+              "name": "describedby",
+              "value": {
+                "type": "idrefList",
+                "value": "surface-accessibility-text-49",
+                "relatedNodes": [
+                  {
+                    "backendDOMNodeId": 9,
+                    "idref": "surface-accessibility-text-49"
+                  }
+                ]
+              }
+            }
+          ],
+          "parentId": "36",
+          "childIds": [],
+          "backendDOMNodeId": 8
+        }
+      ],
+      "geometry": {
+        "checked": {
+          "row": [
+            24.0,
+            190.0,
+            464.0,
+            50.0
+          ],
+          "art": [
+            40.0,
+            206.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            40.0,
+            206.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            29.0,
+            195.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            24.0,
+            190.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            82.0,
+            203.0,
+            406.0,
+            24.0
+          ]
+        },
+        "mixed": {
+          "row": [
+            24.0,
+            136.0,
+            464.0,
+            50.0
+          ],
+          "art": [
+            40.0,
+            152.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            40.0,
+            152.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            29.0,
+            141.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            24.0,
+            136.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            82.0,
+            149.0,
+            406.0,
+            24.0
+          ]
+        },
+        "disabled": {
+          "row": [
+            24.0,
+            298.0,
+            464.0,
+            50.0
+          ],
+          "art": [
+            40.0,
+            314.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            40.0,
+            314.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            29.0,
+            303.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            24.0,
+            298.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            82.0,
+            311.0,
+            406.0,
+            24.0
+          ]
+        },
+        "error": {
+          "row": [
+            24.0,
+            356.0,
+            464.0,
+            50.0
+          ],
+          "art": [
+            40.0,
+            372.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            40.0,
+            372.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            29.0,
+            361.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            24.0,
+            356.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            82.0,
+            369.0,
+            406.0,
+            24.0
+          ]
+        },
+        "unchecked": {
+          "row": [
+            24.0,
+            244.0,
+            464.0,
+            50.0
+          ],
+          "art": [
+            40.0,
+            260.0,
+            18.0,
+            18.0
+          ],
+          "mark": [
+            40.0,
+            260.0,
+            18.0,
+            18.0
+          ],
+          "layer": [
+            29.0,
+            249.0,
+            40.0,
+            40.0
+          ],
+          "ring": [
+            24.0,
+            244.0,
+            50.0,
+            50.0
+          ],
+          "label": [
+            82.0,
+            257.0,
+            406.0,
+            24.0
+          ]
+        }
+      },
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        800.0
+      ],
+      "marks": [
+        {
+          "id": "checkbox-demo-notes",
+          "face_pixels": 1114,
+          "mark_pixels": 102
+        },
+        {
+          "id": "checkbox-demo-all",
+          "face_pixels": 1176,
+          "mark_pixels": 92
+        }
+      ],
+      "paint": {
+        "selected_background": [
+          25,
+          103,
+          210
+        ],
+        "selected_foreground": [
+          255,
+          255,
+          255
+        ],
+        "disabled_label_pixels": 1188,
+        "disabled_outline": [
+          96,
+          0,
+          0
+        ],
+        "focus_ring": [
+          0,
+          0,
+          0
+        ],
+        "error_outline": [
+          0,
+          0,
+          0
+        ],
+        "unchecked_outline": [
+          0,
+          0,
+          0
+        ]
+      },
+      "error_description": {
+        "dom": {
+          "invalid": "true",
+          "reference": "surface-accessibility-text-49",
+          "text": "請勾選後再繼續。"
+        },
+        "chrome_invalid": true,
+        "chrome_description": "請勾選後再繼續。"
+      },
+      "capture": "material-checkbox-forced.png"
+    },
+    "restored_mode": "normal"
+  },
+  "errors": [],
+  "passed": true
+}

@@ -1,0 +1,339 @@
+{
+  "status": "PASS",
+  "mode": "candidate",
+  "pins": {
+    "base": "41d0836ab314ab1a945f0c83e301a46e27e83f5f",
+    "branch": "codex/checkbox-v01112",
+    "docs_chain": [
+      "290a54afa286cb958c2a7abab75dea2a12e3a13a"
+    ],
+    "issue_reference": "Refs #33",
+    "pr": 302,
+    "repo": "faberline/surface",
+    "source_file_count": 801,
+    "source_manifest_sha256": "d162dddcff340850be486dce881a9e28243b82c0b94affa0c9a30e31711a0a40",
+    "submitted_head": "290a54afa286cb958c2a7abab75dea2a12e3a13a",
+    "submitted_tree": "7dfefcc37e420196a75bcfadaa481cf204bcf42b",
+    "tested_head": "c43fa92e6cd37e133f279405bfa1d4f3688ddcb6",
+    "tested_source_manifest_sha256": "3fd18963d2b17ea185e9e2d1a73618af2a421ae78a0c47d87a7a8abb55c639bf",
+    "tested_tree": "8a9e03d9927b221a5f0c51d61020298bad152d9a",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "candidate_manifest_sha256": null,
+  "receipts": [
+    {
+      "phase": "push",
+      "run_id": 46826972660,
+      "checkout": "290a54afa286cb958c2a7abab75dea2a12e3a13a",
+      "artifact_sha256": "9f0f2d0b134eddc93421cf8188e2d4a13cc1b385ad3726e0a4ead6f1c7f3b38f",
+      "original_packet_sha256": "7de761111df6d1bd9c3a8fccf659e52b8c1fced5fa1a27631ad33b333efb351b",
+      "browser": "Chrome/158.0.8127.107",
+      "readers": {
+        "verify-checkbox-browser.py": {
+          "status": "PASS",
+          "adapter_mode": "swiftshader",
+          "adapter": {
+            "isFallbackAdapter": true,
+            "vendor": "google",
+            "architecture": "swiftshader"
+          },
+          "steps": [
+            "M278",
+            "M279",
+            "M280",
+            "M281",
+            "M394",
+            "M395",
+            "M396"
+          ],
+          "input_sha256": {
+            "browser-material-checkbox.json": "b73f82a31e7dcf2a96a900761d7b62732298ade4fb97e18e59753e9ba13a4aef",
+            "browser-material-checkbox-forced.json": "eef3b75f655411c063f65c46c98792c2f54372aedc2276775deb250843a9af35",
+            "browser-material-checkbox-error-variants.json": "067af06b484cf8e29840648913189f748a2ad76ff92ac40efacc8a313829671e",
+            "material-checkbox-wide-focused.png": "4405b2bd8298b640819b876bcba64dad5732dcadb7f15d5ebb85acb116b46f36",
+            "material-checkbox-wide-held.png": "22f0d216dafe743aba33503698e7d5a4f86cabd7b8ae97513431f399ec297776",
+            "material-checkbox-compact-invalid.png": "601dd35062b55a485c58764c6bac26dcab0f3320fb7c449ace46977a3ef51a3a",
+            "material-checkbox-compact-resolved.png": "28dc0cd702d4a2fe3aef9380f3292081c38a425defd6b73ab3d3e7c8014deabe",
+            "material-checkbox-contrast-normal.png": "416e244194e83f89bea953d5debe6249c50f9e4e6811694ebb40615bdfb422f3",
+            "material-checkbox-forced.png": "fa3df9653899e2be43cffefa0218e01801a8e6a62b8f4ea42e677c35f99d2402",
+            "material-checkbox-errors-wide-light.png": "38af618698dd3a00e216e13f9956cd214b18856d220bfe5efc7dfbe26bfe78b9",
+            "material-checkbox-errors-compact-dark-rtl-200.png": "daef8d53cecaf576bfd0eb364782d6b585e8c70fe0a4d3504ac9ff75372068b2"
+          },
+          "decoded_error_pixels": {
+            "wide-light/checkbox-error-unchecked": {
+              "image_dimensions": [
+                1920,
+                1688
+              ],
+              "rect_pixels": [
+                80,
+                504,
+                36,
+                36
+              ],
+              "rgb": [
+                186,
+                26,
+                26
+              ],
+              "pixels": 479
+            },
+            "wide-light/checkbox-error-checked": {
+              "image_dimensions": [
+                1920,
+                1688
+              ],
+              "rect_pixels": [
+                80,
+                676,
+                36,
+                36
+              ],
+              "rgb": [
+                186,
+                26,
+                26
+              ],
+              "pixels": 1114
+            },
+            "wide-light/checkbox-error-mixed": {
+              "image_dimensions": [
+                1920,
+                1688
+              ],
+              "rect_pixels": [
+                80,
+                848,
+                36,
+                36
+              ],
+              "rgb": [
+                186,
+                26,
+                26
+              ],
+              "pixels": 1176
+            },
+            "compact-dark-rtl-200/checkbox-error-unchecked": {
+              "image_dimensions": [
+                640,
+                2008
+              ],
+              "rect_pixels": [
+                524,
+                696,
+                36,
+                36
+              ],
+              "rgb": [
+                255,
+                180,
+                171
+              ],
+              "pixels": 479
+            },
+            "compact-dark-rtl-200/checkbox-error-checked": {
+              "image_dimensions": [
+                640,
+                2008
+              ],
+              "rect_pixels": [
+                524,
+                908,
+                36,
+                36
+              ],
+              "rgb": [
+                255,
+                180,
+                171
+              ],
+              "pixels": 1114
+            },
+            "compact-dark-rtl-200/checkbox-error-mixed": {
+              "image_dimensions": [
+                640,
+                2008
+              ],
+              "rect_pixels": [
+                524,
+                1120,
+                36,
+                36
+              ],
+              "rgb": [
+                255,
+                180,
+                171
+              ],
+              "pixels": 1176
+            }
+          },
+          "limits": [
+            "Offline reader of recorded reports and originals; input provenance requires a separate seal.",
+            "CDP emulated touch is not physical touch.",
+            "Mode restoration is recorded, not a pixel comparison of a restored screenshot.",
+            "Live screen-reader speech is not established."
+          ]
+        }
+      }
+    },
+    {
+      "phase": "pull_request",
+      "run_id": 46826983489,
+      "checkout": "f53d6839c61cc70e549a10fd2682661a7c6f7d8a",
+      "artifact_sha256": "596ed7d58eda86466a25e942023f38c033ae73cca5184f69cd3d8d992a125f61",
+      "original_packet_sha256": "3ab35f14f5b3e3304b812b2c117e7936bebba8e0c09886a9b558e540b445c822",
+      "browser": "Chrome/158.0.8127.107",
+      "readers": {
+        "verify-checkbox-browser.py": {
+          "status": "PASS",
+          "adapter_mode": "swiftshader",
+          "adapter": {
+            "isFallbackAdapter": true,
+            "vendor": "google",
+            "architecture": "swiftshader"
+          },
+          "steps": [
+            "M278",
+            "M279",
+            "M280",
+            "M281",
+            "M394",
+            "M395",
+            "M396"
+          ],
+          "input_sha256": {
+            "browser-material-checkbox.json": "b73f82a31e7dcf2a96a900761d7b62732298ade4fb97e18e59753e9ba13a4aef",
+            "browser-material-checkbox-forced.json": "eef3b75f655411c063f65c46c98792c2f54372aedc2276775deb250843a9af35",
+            "browser-material-checkbox-error-variants.json": "067af06b484cf8e29840648913189f748a2ad76ff92ac40efacc8a313829671e",
+            "material-checkbox-wide-focused.png": "4405b2bd8298b640819b876bcba64dad5732dcadb7f15d5ebb85acb116b46f36",
+            "material-checkbox-wide-held.png": "22f0d216dafe743aba33503698e7d5a4f86cabd7b8ae97513431f399ec297776",
+            "material-checkbox-compact-invalid.png": "601dd35062b55a485c58764c6bac26dcab0f3320fb7c449ace46977a3ef51a3a",
+            "material-checkbox-compact-resolved.png": "28dc0cd702d4a2fe3aef9380f3292081c38a425defd6b73ab3d3e7c8014deabe",
+            "material-checkbox-contrast-normal.png": "416e244194e83f89bea953d5debe6249c50f9e4e6811694ebb40615bdfb422f3",
+            "material-checkbox-forced.png": "fa3df9653899e2be43cffefa0218e01801a8e6a62b8f4ea42e677c35f99d2402",
+            "material-checkbox-errors-wide-light.png": "38af618698dd3a00e216e13f9956cd214b18856d220bfe5efc7dfbe26bfe78b9",
+            "material-checkbox-errors-compact-dark-rtl-200.png": "daef8d53cecaf576bfd0eb364782d6b585e8c70fe0a4d3504ac9ff75372068b2"
+          },
+          "decoded_error_pixels": {
+            "wide-light/checkbox-error-unchecked": {
+              "image_dimensions": [
+                1920,
+                1688
+              ],
+              "rect_pixels": [
+                80,
+                504,
+                36,
+                36
+              ],
+              "rgb": [
+                186,
+                26,
+                26
+              ],
+              "pixels": 479
+            },
+            "wide-light/checkbox-error-checked": {
+              "image_dimensions": [
+                1920,
+                1688
+              ],
+              "rect_pixels": [
+                80,
+                676,
+                36,
+                36
+              ],
+              "rgb": [
+                186,
+                26,
+                26
+              ],
+              "pixels": 1114
+            },
+            "wide-light/checkbox-error-mixed": {
+              "image_dimensions": [
+                1920,
+                1688
+              ],
+              "rect_pixels": [
+                80,
+                848,
+                36,
+                36
+              ],
+              "rgb": [
+                186,
+                26,
+                26
+              ],
+              "pixels": 1176
+            },
+            "compact-dark-rtl-200/checkbox-error-unchecked": {
+              "image_dimensions": [
+                640,
+                2008
+              ],
+              "rect_pixels": [
+                524,
+                696,
+                36,
+                36
+              ],
+              "rgb": [
+                255,
+                180,
+                171
+              ],
+              "pixels": 479
+            },
+            "compact-dark-rtl-200/checkbox-error-checked": {
+              "image_dimensions": [
+                640,
+                2008
+              ],
+              "rect_pixels": [
+                524,
+                908,
+                36,
+                36
+              ],
+              "rgb": [
+                255,
+                180,
+                171
+              ],
+              "pixels": 1114
+            },
+            "compact-dark-rtl-200/checkbox-error-mixed": {
+              "image_dimensions": [
+                640,
+                2008
+              ],
+              "rect_pixels": [
+                524,
+                1120,
+                36,
+                36
+              ],
+              "rgb": [
+                255,
+                180,
+                171
+              ],
+              "pixels": 1176
+            }
+          },
+          "limits": [
+            "Offline reader of recorded reports and originals; input provenance requires a separate seal.",
+            "CDP emulated touch is not physical touch.",
+            "Mode restoration is recorded, not a pixel comparison of a restored screenshot.",
+            "Live screen-reader speech is not established."
+          ]
+        }
+      }
+    }
+  ]
+}
