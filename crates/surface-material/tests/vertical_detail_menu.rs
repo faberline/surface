@@ -148,6 +148,10 @@ fn detail_and_divider_are_passive_and_keyboard_skips_separator() {
     );
     assert_eq!(node(&rt, "second-separator").role(), Role::Separator);
     assert!(!node(&rt, "second-separator").is_focusable());
+    let separator = rt.dom().by_id("second-separator").unwrap();
+    let frame = rt.accessibility_frame().unwrap();
+    assert!(frame.node(separator).is_some());
+    assert!(!frame.accepts_focus(separator));
     assert_eq!(rt.focused(), Some("enabled"));
     rt.dispatch(Event::Edit {
         key: EditKey::Down,

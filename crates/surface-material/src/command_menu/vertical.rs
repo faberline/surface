@@ -956,7 +956,6 @@ impl Theme {
                         }),
                     )),
             )
-            .without_interaction(None)
         });
         View::new(owner).children(
             divider
