@@ -1,0 +1,2206 @@
+{
+  "status": "PASS",
+  "pins": {
+    "commit": "f85687dd4c135b323a12af4d36e2ea84c63f72e1",
+    "tree": "f605ee07d1807e421a19a32281a1dff0f96e05cd",
+    "parent": "1a63eaf0bf8ae1c6200522f400fc5711f0b69e64",
+    "source_manifest_sha256": "7cad89a766368ae3eba76175f651dd4de4f7d63c947d8fdd4d92941e9a177185",
+    "source_files": 801,
+    "gallery_sha256": "cda23c2806306f5f70089262a8d3457eb0f6a15ecaba6f6bed12f1f5471263a2",
+    "cli_sha256": "100356862f725bd49fb0790bb0863fc4356a5ba0b39bf76c7b1325107c249c4b"
+  },
+  "profiles": [
+    {
+      "profile": "wide-light-field-pair",
+      "viewport": [
+        960,
+        804
+      ],
+      "requested_compact_theme_rtl_200": false,
+      "injected_palette": "Gallery --forced-colors field-pair",
+      "semantics": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": {
+          "radio-demo-daily": {
+            "role": "Radio",
+            "name": "每天",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 168.0,
+              "width": 544.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-locked": {
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 220.0,
+              "width": 544.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-weekly": {
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 272.0,
+              "width": 544.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-monthly": {
+            "role": "Radio",
+            "name": "每月",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 324.0,
+              "width": 544.0,
+              "height": 48.0
+            }
+          }
+        }
+      },
+      "focus_tab_trace": [
+        "radio-demo-theme",
+        "radio-demo-rtl",
+        "radio-demo-large-text",
+        "radio-demo-layout",
+        "radio-demo-weekly"
+      ],
+      "focus": "radio-demo-weekly",
+      "paint": {
+        "variant": "field-pair",
+        "selected": {
+          "ring_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ring_border": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "dot_background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "ring_fill_pixels": {
+            "kind": "fill",
+            "bounds": {
+              "x": 38.0,
+              "y": 286.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "region_pixels": 68,
+            "matching_pixels": 0,
+            "sample_points": [],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  226,
+                  224,
+                  228,
+                  255
+                ],
+                "pixels": 68
+              }
+            ]
+          },
+          "ring_stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 38.0,
+              "y": 286.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "region_pixels": 100,
+            "matching_pixels": 44,
+            "sample_points": [
+              [
+                44,
+                287
+              ],
+              [
+                45,
+                287
+              ],
+              [
+                46,
+                287
+              ],
+              [
+                49,
+                287
+              ],
+              [
+                50,
+                287
+              ],
+              [
+                51,
+                287
+              ],
+              [
+                42,
+                288
+              ],
+              [
+                43,
+                288
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  28,
+                  23,
+                  38,
+                  255
+                ],
+                "pixels": 44
+              },
+              {
+                "rgba": [
+                  87,
+                  82,
+                  94,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  40,
+                  35,
+                  49,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  30,
+                  25,
+                  40,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  54,
+                  49,
+                  63,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  29,
+                  24,
+                  39,
+                  255
+                ],
+                "pixels": 8
+              }
+            ]
+          },
+          "dot_center_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "dot_center_bounds": {
+            "x": 43.0,
+            "y": 291.0,
+            "width": 10.0,
+            "height": 10.0
+          },
+          "expected_background_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_dot_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "dot_center_matches": true,
+          "ring_background_matches": true
+        },
+        "disabled": {
+          "ring_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ring_border": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "label_rgba": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "ring_stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 38.0,
+              "y": 234.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              119,
+              56,
+              71,
+              255
+            ],
+            "region_pixels": 100,
+            "matching_pixels": 44,
+            "sample_points": [
+              [
+                44,
+                235
+              ],
+              [
+                45,
+                235
+              ],
+              [
+                46,
+                235
+              ],
+              [
+                49,
+                235
+              ],
+              [
+                50,
+                235
+              ],
+              [
+                51,
+                235
+              ],
+              [
+                42,
+                236
+              ],
+              [
+                43,
+                236
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  119,
+                  56,
+                  71,
+                  255
+                ],
+                "pixels": 44
+              },
+              {
+                "rgba": [
+                  157,
+                  113,
+                  124,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  127,
+                  68,
+                  82,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  120,
+                  58,
+                  73,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  136,
+                  81,
+                  94,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  120,
+                  57,
+                  72,
+                  255
+                ],
+                "pixels": 8
+              }
+            ]
+          }
+        },
+        "focus": {
+          "bounds": {
+            "x": 33.0,
+            "y": 281.0,
+            "width": 30.0,
+            "height": 30.0
+          },
+          "border_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "border_width": 3.0,
+          "stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 33.0,
+              "y": 281.0,
+              "width": 30.0,
+              "height": 30.0
+            },
+            "expected_rgba": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "region_pixels": 148,
+            "matching_pixels": 148,
+            "sample_points": [
+              [
+                43,
+                282
+              ],
+              [
+                44,
+                282
+              ],
+              [
+                45,
+                282
+              ],
+              [
+                46,
+                282
+              ],
+              [
+                47,
+                282
+              ],
+              [
+                48,
+                282
+              ],
+              [
+                49,
+                282
+              ],
+              [
+                50,
+                282
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  28,
+                  23,
+                  38,
+                  255
+                ],
+                "pixels": 148
+              }
+            ]
+          }
+        }
+      },
+      "raw_frame": "raw-frame-before-assertions.json",
+      "raw_diagnostics": "raw-paint-diagnostics-before-assertions.json",
+      "capture": {
+        "name": "wide-weekly-focused.png",
+        "sha256": "408ea7ab1ec49ee66f0376c8c7fb55087d7fa52d621c032bd3f2e89487d1b3f5",
+        "format": "png",
+        "width": 960,
+        "height": 804,
+        "scale": 1.0,
+        "transport_pngs": {
+          "Page.screenshot": {
+            "name": "wide-weekly-focused-page.png",
+            "sha256": "408ea7ab1ec49ee66f0376c8c7fb55087d7fa52d621c032bd3f2e89487d1b3f5"
+          },
+          "CLI": {
+            "name": "wide-weekly-focused.png",
+            "sha256": "408ea7ab1ec49ee66f0376c8c7fb55087d7fa52d621c032bd3f2e89487d1b3f5"
+          },
+          "MCP": {
+            "name": "wide-weekly-focused-mcp.png",
+            "sha256": "408ea7ab1ec49ee66f0376c8c7fb55087d7fa52d621c032bd3f2e89487d1b3f5"
+          }
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200-field-pair",
+      "viewport": [
+        320,
+        640
+      ],
+      "requested_compact_theme_rtl_200": true,
+      "injected_palette": "Gallery --forced-colors field-pair",
+      "semantics": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": {
+          "radio-demo-daily": {
+            "role": "Radio",
+            "name": "每天",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 288.0,
+              "width": 272.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-locked": {
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 340.0,
+              "width": 272.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-weekly": {
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 392.0,
+              "width": 272.0,
+              "height": 144.0
+            }
+          },
+          "radio-demo-monthly": {
+            "role": "Radio",
+            "name": "每月",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 540.0,
+              "width": 272.0,
+              "height": 48.0
+            }
+          }
+        }
+      },
+      "focus_tab_trace": [
+        "radio-demo-layout",
+        "radio-demo-weekly"
+      ],
+      "focus": "radio-demo-weekly",
+      "paint": {
+        "variant": "field-pair",
+        "selected": {
+          "ring_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ring_border": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "dot_background": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "ring_fill_pixels": {
+            "kind": "fill",
+            "bounds": {
+              "x": 262.0,
+              "y": 454.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "region_pixels": 68,
+            "matching_pixels": 0,
+            "sample_points": [],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  226,
+                  224,
+                  228,
+                  255
+                ],
+                "pixels": 68
+              }
+            ]
+          },
+          "ring_stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 262.0,
+              "y": 454.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "region_pixels": 100,
+            "matching_pixels": 44,
+            "sample_points": [
+              [
+                268,
+                455
+              ],
+              [
+                269,
+                455
+              ],
+              [
+                270,
+                455
+              ],
+              [
+                273,
+                455
+              ],
+              [
+                274,
+                455
+              ],
+              [
+                275,
+                455
+              ],
+              [
+                266,
+                456
+              ],
+              [
+                267,
+                456
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  28,
+                  23,
+                  38,
+                  255
+                ],
+                "pixels": 44
+              },
+              {
+                "rgba": [
+                  87,
+                  82,
+                  94,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  40,
+                  35,
+                  49,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  30,
+                  25,
+                  40,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  54,
+                  49,
+                  63,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  29,
+                  24,
+                  39,
+                  255
+                ],
+                "pixels": 8
+              }
+            ]
+          },
+          "dot_center_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "dot_center_bounds": {
+            "x": 267.0,
+            "y": 459.0,
+            "width": 10.0,
+            "height": 10.0
+          },
+          "expected_background_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "expected_dot_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "dot_center_matches": true,
+          "ring_background_matches": true
+        },
+        "disabled": {
+          "ring_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ring_border": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "label_rgba": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "ring_stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 262.0,
+              "y": 354.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              119,
+              56,
+              71,
+              255
+            ],
+            "region_pixels": 100,
+            "matching_pixels": 44,
+            "sample_points": [
+              [
+                268,
+                355
+              ],
+              [
+                269,
+                355
+              ],
+              [
+                270,
+                355
+              ],
+              [
+                273,
+                355
+              ],
+              [
+                274,
+                355
+              ],
+              [
+                275,
+                355
+              ],
+              [
+                266,
+                356
+              ],
+              [
+                267,
+                356
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  119,
+                  56,
+                  71,
+                  255
+                ],
+                "pixels": 44
+              },
+              {
+                "rgba": [
+                  157,
+                  113,
+                  124,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  127,
+                  68,
+                  82,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  120,
+                  58,
+                  73,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  136,
+                  81,
+                  94,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  120,
+                  57,
+                  72,
+                  255
+                ],
+                "pixels": 8
+              }
+            ]
+          }
+        },
+        "focus": {
+          "bounds": {
+            "x": 257.0,
+            "y": 449.0,
+            "width": 30.0,
+            "height": 30.0
+          },
+          "border_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "border_width": 3.0,
+          "stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 257.0,
+              "y": 449.0,
+              "width": 30.0,
+              "height": 30.0
+            },
+            "expected_rgba": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "region_pixels": 148,
+            "matching_pixels": 148,
+            "sample_points": [
+              [
+                267,
+                450
+              ],
+              [
+                268,
+                450
+              ],
+              [
+                269,
+                450
+              ],
+              [
+                270,
+                450
+              ],
+              [
+                271,
+                450
+              ],
+              [
+                272,
+                450
+              ],
+              [
+                273,
+                450
+              ],
+              [
+                274,
+                450
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  28,
+                  23,
+                  38,
+                  255
+                ],
+                "pixels": 148
+              }
+            ]
+          }
+        }
+      },
+      "raw_frame": "raw-frame-before-assertions.json",
+      "raw_diagnostics": "raw-paint-diagnostics-before-assertions.json",
+      "capture": {
+        "name": "compact-dark-rtl-200-weekly-focused.png",
+        "sha256": "288be81c4e0d35eb76e9a123ed5c7335ce940a252b8eab571b51349623287c4f",
+        "format": "png",
+        "width": 320,
+        "height": 640,
+        "scale": 1.0,
+        "transport_pngs": {
+          "Page.screenshot": {
+            "name": "compact-dark-rtl-200-weekly-focused-page.png",
+            "sha256": "288be81c4e0d35eb76e9a123ed5c7335ce940a252b8eab571b51349623287c4f"
+          },
+          "CLI": {
+            "name": "compact-dark-rtl-200-weekly-focused.png",
+            "sha256": "288be81c4e0d35eb76e9a123ed5c7335ce940a252b8eab571b51349623287c4f"
+          },
+          "MCP": {
+            "name": "compact-dark-rtl-200-weekly-focused-mcp.png",
+            "sha256": "288be81c4e0d35eb76e9a123ed5c7335ce940a252b8eab571b51349623287c4f"
+          }
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "wide-light-radio-selected-pair",
+      "viewport": [
+        960,
+        804
+      ],
+      "requested_compact_theme_rtl_200": false,
+      "injected_palette": "Gallery --forced-colors radio-selected-pair",
+      "semantics": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": {
+          "radio-demo-daily": {
+            "role": "Radio",
+            "name": "每天",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 168.0,
+              "width": 544.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-locked": {
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 220.0,
+              "width": 544.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-weekly": {
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 272.0,
+              "width": 544.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-monthly": {
+            "role": "Radio",
+            "name": "每月",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 324.0,
+              "width": 544.0,
+              "height": 48.0
+            }
+          }
+        }
+      },
+      "focus_tab_trace": [
+        "radio-demo-theme",
+        "radio-demo-rtl",
+        "radio-demo-large-text",
+        "radio-demo-layout",
+        "radio-demo-weekly"
+      ],
+      "focus": "radio-demo-weekly",
+      "paint": {
+        "variant": "radio-selected-pair",
+        "selected": {
+          "ring_background": [
+            106,
+            50,
+            142,
+            255
+          ],
+          "ring_border": [
+            106,
+            50,
+            142,
+            255
+          ],
+          "dot_background": [
+            255,
+            250,
+            255,
+            255
+          ],
+          "ring_fill_pixels": {
+            "kind": "fill",
+            "bounds": {
+              "x": 38.0,
+              "y": 286.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              106,
+              50,
+              142,
+              255
+            ],
+            "region_pixels": 68,
+            "matching_pixels": 68,
+            "sample_points": [
+              [
+                45,
+                289
+              ],
+              [
+                46,
+                289
+              ],
+              [
+                47,
+                289
+              ],
+              [
+                48,
+                289
+              ],
+              [
+                49,
+                289
+              ],
+              [
+                50,
+                289
+              ],
+              [
+                43,
+                290
+              ],
+              [
+                44,
+                290
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  106,
+                  50,
+                  142,
+                  255
+                ],
+                "pixels": 68
+              }
+            ]
+          },
+          "ring_stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 38.0,
+              "y": 286.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              106,
+              50,
+              142,
+              255
+            ],
+            "region_pixels": 100,
+            "matching_pixels": 76,
+            "sample_points": [
+              [
+                47,
+                286
+              ],
+              [
+                48,
+                286
+              ],
+              [
+                44,
+                287
+              ],
+              [
+                45,
+                287
+              ],
+              [
+                46,
+                287
+              ],
+              [
+                47,
+                287
+              ],
+              [
+                48,
+                287
+              ],
+              [
+                49,
+                287
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  106,
+                  50,
+                  142,
+                  255
+                ],
+                "pixels": 76
+              },
+              {
+                "rgba": [
+                  117,
+                  65,
+                  149,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  106,
+                  51,
+                  142,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  108,
+                  53,
+                  143,
+                  255
+                ],
+                "pixels": 8
+              }
+            ]
+          },
+          "dot_center_rgba": [
+            255,
+            250,
+            255,
+            255
+          ],
+          "dot_center_bounds": {
+            "x": 43.0,
+            "y": 291.0,
+            "width": 10.0,
+            "height": 10.0
+          },
+          "expected_background_rgba": [
+            106,
+            50,
+            142,
+            255
+          ],
+          "expected_dot_rgba": [
+            255,
+            250,
+            255,
+            255
+          ],
+          "dot_center_matches": true,
+          "ring_background_matches": true
+        },
+        "disabled": {
+          "ring_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ring_border": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "label_rgba": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "ring_stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 38.0,
+              "y": 234.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              119,
+              56,
+              71,
+              255
+            ],
+            "region_pixels": 100,
+            "matching_pixels": 44,
+            "sample_points": [
+              [
+                44,
+                235
+              ],
+              [
+                45,
+                235
+              ],
+              [
+                46,
+                235
+              ],
+              [
+                49,
+                235
+              ],
+              [
+                50,
+                235
+              ],
+              [
+                51,
+                235
+              ],
+              [
+                42,
+                236
+              ],
+              [
+                43,
+                236
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  119,
+                  56,
+                  71,
+                  255
+                ],
+                "pixels": 44
+              },
+              {
+                "rgba": [
+                  157,
+                  113,
+                  124,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  127,
+                  68,
+                  82,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  120,
+                  58,
+                  73,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  136,
+                  81,
+                  94,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  120,
+                  57,
+                  72,
+                  255
+                ],
+                "pixels": 8
+              }
+            ]
+          }
+        },
+        "focus": {
+          "bounds": {
+            "x": 33.0,
+            "y": 281.0,
+            "width": 30.0,
+            "height": 30.0
+          },
+          "border_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "border_width": 3.0,
+          "stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 33.0,
+              "y": 281.0,
+              "width": 30.0,
+              "height": 30.0
+            },
+            "expected_rgba": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "region_pixels": 148,
+            "matching_pixels": 148,
+            "sample_points": [
+              [
+                43,
+                282
+              ],
+              [
+                44,
+                282
+              ],
+              [
+                45,
+                282
+              ],
+              [
+                46,
+                282
+              ],
+              [
+                47,
+                282
+              ],
+              [
+                48,
+                282
+              ],
+              [
+                49,
+                282
+              ],
+              [
+                50,
+                282
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  28,
+                  23,
+                  38,
+                  255
+                ],
+                "pixels": 148
+              }
+            ]
+          }
+        }
+      },
+      "raw_frame": "raw-frame-before-assertions.json",
+      "raw_diagnostics": "raw-paint-diagnostics-before-assertions.json",
+      "capture": {
+        "name": "wide-weekly-focused.png",
+        "sha256": "eae7e7d7e43f025e855c68eefbc5cae699182a0004a387bd38cf86bfd2e4f522",
+        "format": "png",
+        "width": 960,
+        "height": 804,
+        "scale": 1.0,
+        "transport_pngs": {
+          "Page.screenshot": {
+            "name": "wide-weekly-focused-page.png",
+            "sha256": "eae7e7d7e43f025e855c68eefbc5cae699182a0004a387bd38cf86bfd2e4f522"
+          },
+          "CLI": {
+            "name": "wide-weekly-focused.png",
+            "sha256": "eae7e7d7e43f025e855c68eefbc5cae699182a0004a387bd38cf86bfd2e4f522"
+          },
+          "MCP": {
+            "name": "wide-weekly-focused-mcp.png",
+            "sha256": "eae7e7d7e43f025e855c68eefbc5cae699182a0004a387bd38cf86bfd2e4f522"
+          }
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200-radio-selected-pair",
+      "viewport": [
+        320,
+        640
+      ],
+      "requested_compact_theme_rtl_200": true,
+      "injected_palette": "Gallery --forced-colors radio-selected-pair",
+      "semantics": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": {
+          "radio-demo-daily": {
+            "role": "Radio",
+            "name": "每天",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 288.0,
+              "width": 272.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-locked": {
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 340.0,
+              "width": 272.0,
+              "height": 48.0
+            }
+          },
+          "radio-demo-weekly": {
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 392.0,
+              "width": 272.0,
+              "height": 144.0
+            }
+          },
+          "radio-demo-monthly": {
+            "role": "Radio",
+            "name": "每月",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 540.0,
+              "width": 272.0,
+              "height": 48.0
+            }
+          }
+        }
+      },
+      "focus_tab_trace": [
+        "radio-demo-layout",
+        "radio-demo-weekly"
+      ],
+      "focus": "radio-demo-weekly",
+      "paint": {
+        "variant": "radio-selected-pair",
+        "selected": {
+          "ring_background": [
+            106,
+            50,
+            142,
+            255
+          ],
+          "ring_border": [
+            106,
+            50,
+            142,
+            255
+          ],
+          "dot_background": [
+            255,
+            250,
+            255,
+            255
+          ],
+          "ring_fill_pixels": {
+            "kind": "fill",
+            "bounds": {
+              "x": 262.0,
+              "y": 454.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              106,
+              50,
+              142,
+              255
+            ],
+            "region_pixels": 68,
+            "matching_pixels": 68,
+            "sample_points": [
+              [
+                269,
+                457
+              ],
+              [
+                270,
+                457
+              ],
+              [
+                271,
+                457
+              ],
+              [
+                272,
+                457
+              ],
+              [
+                273,
+                457
+              ],
+              [
+                274,
+                457
+              ],
+              [
+                267,
+                458
+              ],
+              [
+                268,
+                458
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  106,
+                  50,
+                  142,
+                  255
+                ],
+                "pixels": 68
+              }
+            ]
+          },
+          "ring_stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 262.0,
+              "y": 454.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              106,
+              50,
+              142,
+              255
+            ],
+            "region_pixels": 100,
+            "matching_pixels": 76,
+            "sample_points": [
+              [
+                271,
+                454
+              ],
+              [
+                272,
+                454
+              ],
+              [
+                268,
+                455
+              ],
+              [
+                269,
+                455
+              ],
+              [
+                270,
+                455
+              ],
+              [
+                271,
+                455
+              ],
+              [
+                272,
+                455
+              ],
+              [
+                273,
+                455
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  106,
+                  50,
+                  142,
+                  255
+                ],
+                "pixels": 76
+              },
+              {
+                "rgba": [
+                  117,
+                  65,
+                  149,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  106,
+                  51,
+                  142,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  108,
+                  53,
+                  143,
+                  255
+                ],
+                "pixels": 8
+              }
+            ]
+          },
+          "dot_center_rgba": [
+            255,
+            250,
+            255,
+            255
+          ],
+          "dot_center_bounds": {
+            "x": 267.0,
+            "y": 459.0,
+            "width": 10.0,
+            "height": 10.0
+          },
+          "expected_background_rgba": [
+            106,
+            50,
+            142,
+            255
+          ],
+          "expected_dot_rgba": [
+            255,
+            250,
+            255,
+            255
+          ],
+          "dot_center_matches": true,
+          "ring_background_matches": true
+        },
+        "disabled": {
+          "ring_background": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "ring_border": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "label_rgba": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "ring_stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 262.0,
+              "y": 354.0,
+              "width": 20.0,
+              "height": 20.0
+            },
+            "expected_rgba": [
+              119,
+              56,
+              71,
+              255
+            ],
+            "region_pixels": 100,
+            "matching_pixels": 44,
+            "sample_points": [
+              [
+                268,
+                355
+              ],
+              [
+                269,
+                355
+              ],
+              [
+                270,
+                355
+              ],
+              [
+                273,
+                355
+              ],
+              [
+                274,
+                355
+              ],
+              [
+                275,
+                355
+              ],
+              [
+                266,
+                356
+              ],
+              [
+                267,
+                356
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  119,
+                  56,
+                  71,
+                  255
+                ],
+                "pixels": 44
+              },
+              {
+                "rgba": [
+                  157,
+                  113,
+                  124,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  127,
+                  68,
+                  82,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  120,
+                  58,
+                  73,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  136,
+                  81,
+                  94,
+                  255
+                ],
+                "pixels": 8
+              },
+              {
+                "rgba": [
+                  120,
+                  57,
+                  72,
+                  255
+                ],
+                "pixels": 8
+              }
+            ]
+          }
+        },
+        "focus": {
+          "bounds": {
+            "x": 257.0,
+            "y": 449.0,
+            "width": 30.0,
+            "height": 30.0
+          },
+          "border_rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "border_width": 3.0,
+          "stroke_pixels": {
+            "kind": "stroke",
+            "bounds": {
+              "x": 257.0,
+              "y": 449.0,
+              "width": 30.0,
+              "height": 30.0
+            },
+            "expected_rgba": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "region_pixels": 148,
+            "matching_pixels": 148,
+            "sample_points": [
+              [
+                267,
+                450
+              ],
+              [
+                268,
+                450
+              ],
+              [
+                269,
+                450
+              ],
+              [
+                270,
+                450
+              ],
+              [
+                271,
+                450
+              ],
+              [
+                272,
+                450
+              ],
+              [
+                273,
+                450
+              ],
+              [
+                274,
+                450
+              ]
+            ],
+            "dominant_rgba": [
+              {
+                "rgba": [
+                  28,
+                  23,
+                  38,
+                  255
+                ],
+                "pixels": 148
+              }
+            ]
+          }
+        }
+      },
+      "raw_frame": "raw-frame-before-assertions.json",
+      "raw_diagnostics": "raw-paint-diagnostics-before-assertions.json",
+      "capture": {
+        "name": "compact-dark-rtl-200-weekly-focused.png",
+        "sha256": "1c38ebbcb04cf54f28af3c8d1ec229c638f43c996f6056c7cf26d6c3294a34ad",
+        "format": "png",
+        "width": 320,
+        "height": 640,
+        "scale": 1.0,
+        "transport_pngs": {
+          "Page.screenshot": {
+            "name": "compact-dark-rtl-200-weekly-focused-page.png",
+            "sha256": "1c38ebbcb04cf54f28af3c8d1ec229c638f43c996f6056c7cf26d6c3294a34ad"
+          },
+          "CLI": {
+            "name": "compact-dark-rtl-200-weekly-focused.png",
+            "sha256": "1c38ebbcb04cf54f28af3c8d1ec229c638f43c996f6056c7cf26d6c3294a34ad"
+          },
+          "MCP": {
+            "name": "compact-dark-rtl-200-weekly-focused-mcp.png",
+            "sha256": "1c38ebbcb04cf54f28af3c8d1ec229c638f43c996f6056c7cf26d6c3294a34ad"
+          }
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    }
+  ],
+  "palette": {
+    "canvas": {
+      "background": [
+        248,
+        247,
+        250,
+        255
+      ],
+      "foreground": [
+        28,
+        23,
+        38,
+        255
+      ]
+    },
+    "button": {
+      "background": [
+        92,
+        35,
+        45,
+        255
+      ],
+      "foreground": [
+        255,
+        232,
+        216,
+        255
+      ]
+    },
+    "selected_item": {
+      "background": [
+        63,
+        24,
+        97,
+        255
+      ],
+      "foreground": [
+        237,
+        239,
+        254,
+        255
+      ]
+    },
+    "disabled_text": [
+      119,
+      56,
+      71,
+      255
+    ],
+    "field": {
+      "background": [
+        19,
+        45,
+        47,
+        255
+      ],
+      "foreground": [
+        249,
+        220,
+        126,
+        255
+      ]
+    },
+    "radio_selected_item": {
+      "background": [
+        106,
+        50,
+        142,
+        255
+      ],
+      "foreground": [
+        255,
+        250,
+        255,
+        255
+      ]
+    }
+  },
+  "scope": "Native headless rendering of an explicitly injected synthetic Forced Colors palette.",
+  "limits": [
+    "This does not prove that an operating system supplies the palette or sends setting changes.",
+    "This does not prove spoken screen-reader output or physical pointer input.",
+    "Browser M391 Forced Colors evidence is separate and remains the Web host proof.",
+    "Bind this replay to a separate exact stock build receipt before qualification.",
+    "The field-pair variant intentionally omits SelectedItem and checks the Canvas foreground fallback.",
+    "The radio-selected-pair variant adds SelectedItem RGB(106,50,142)/RGB(255,250,255)."
+  ]
+}

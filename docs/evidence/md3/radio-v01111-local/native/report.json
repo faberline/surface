@@ -1,0 +1,974 @@
+{
+  "pins": {
+    "commit": "f85687dd4c135b323a12af4d36e2ea84c63f72e1",
+    "tree": "f605ee07d1807e421a19a32281a1dff0f96e05cd",
+    "parent": "1a63eaf0bf8ae1c6200522f400fc5711f0b69e64",
+    "source_manifest_sha256": "7cad89a766368ae3eba76175f651dd4de4f7d63c947d8fdd4d92941e9a177185",
+    "source_files": 801,
+    "gallery_sha256": "cda23c2806306f5f70089262a8d3457eb0f6a15ecaba6f6bed12f1f5471263a2",
+    "cli_sha256": "100356862f725bd49fb0790bb0863fc4356a5ba0b39bf76c7b1325107c249c4b"
+  },
+  "cases": [
+    {
+      "profile": "wide-light-ltr",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "layout": "vertical",
+      "selected": "radio-demo-weekly",
+      "group_initial": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": [
+          {
+            "id": "radio-demo-daily",
+            "role": "Radio",
+            "name": "每天",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 168.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 180.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-locked",
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 220.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 232.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-weekly",
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 272.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 284.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-monthly",
+            "role": "Radio",
+            "name": "每月",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 324.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 336.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          }
+        ]
+      },
+      "group_monthly": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": [
+          {
+            "id": "radio-demo-daily",
+            "role": "Radio",
+            "name": "每天",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 168.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 180.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-locked",
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 220.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 232.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-weekly",
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 272.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 284.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-monthly",
+            "role": "Radio",
+            "name": "每月",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 324.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 336.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          }
+        ]
+      },
+      "group_daily": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": [
+          {
+            "id": "radio-demo-daily",
+            "role": "Radio",
+            "name": "每天",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 168.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 180.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-locked",
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 220.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 232.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-weekly",
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 272.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 284.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-monthly",
+            "role": "Radio",
+            "name": "每月",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 324.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 336.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          }
+        ]
+      },
+      "group_after_disabled_skip": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": [
+          {
+            "id": "radio-demo-daily",
+            "role": "Radio",
+            "name": "每天",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 168.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 180.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-locked",
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 220.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 232.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-weekly",
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 272.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 284.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-monthly",
+            "role": "Radio",
+            "name": "每月",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 324.0,
+              "width": 544.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 336.0,
+              "width": 488.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          }
+        ]
+      },
+      "group_horizontal": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": [
+          {
+            "id": "radio-demo-daily",
+            "role": "Radio",
+            "name": "每天",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 168.0,
+              "width": 89.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 180.0,
+              "width": 33.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-locked",
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 117.0,
+              "y": 168.0,
+              "width": 122.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 173.0,
+              "y": 180.0,
+              "width": 66.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-weekly",
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 243.0,
+              "y": 168.0,
+              "width": 320.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 299.0,
+              "y": 180.0,
+              "width": 264.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "radio-demo-monthly",
+            "role": "Radio",
+            "name": "每月",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 220.0,
+              "width": 89.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 80.0,
+              "y": 232.0,
+              "width": 33.0,
+              "height": 24.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 560.0,
+              "height": 660.0
+            }
+          }
+        ]
+      },
+      "tab_trace_to_checked": [
+        "radio-demo-theme",
+        "radio-demo-rtl",
+        "radio-demo-large-text",
+        "radio-demo-layout",
+        "radio-demo-weekly"
+      ],
+      "focus_after_shift_tab": "radio-demo-daily",
+      "captures": {
+        "selected_focused": {
+          "screenshot": {
+            "name": "wide-selected-focused.png",
+            "sha256": "5fde84047f97c4916d2d255bdef34545b1cdb75b89b20496d5202a75732b1d15",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "wide-selected-focused-page.png",
+                "sha256": "5fde84047f97c4916d2d255bdef34545b1cdb75b89b20496d5202a75732b1d15"
+              },
+              "CLI": {
+                "name": "wide-selected-focused.png",
+                "sha256": "5fde84047f97c4916d2d255bdef34545b1cdb75b89b20496d5202a75732b1d15"
+              },
+              "MCP": {
+                "name": "wide-selected-focused-mcp.png",
+                "sha256": "5fde84047f97c4916d2d255bdef34545b1cdb75b89b20496d5202a75732b1d15"
+              }
+            }
+          },
+          "frame": "wide-selected-focused.json",
+          "focus": "radio-demo-weekly"
+        },
+        "monthly": {
+          "screenshot": {
+            "name": "wide-monthly-selected.png",
+            "sha256": "cc0ff0e142957b81fab487c189471178e2b7d8ff50392e3cd9e1a15bd639dbb0",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "wide-monthly-selected-page.png",
+                "sha256": "cc0ff0e142957b81fab487c189471178e2b7d8ff50392e3cd9e1a15bd639dbb0"
+              },
+              "CLI": {
+                "name": "wide-monthly-selected.png",
+                "sha256": "cc0ff0e142957b81fab487c189471178e2b7d8ff50392e3cd9e1a15bd639dbb0"
+              },
+              "MCP": {
+                "name": "wide-monthly-selected-mcp.png",
+                "sha256": "cc0ff0e142957b81fab487c189471178e2b7d8ff50392e3cd9e1a15bd639dbb0"
+              }
+            }
+          },
+          "frame": "wide-monthly-selected.json",
+          "focus": "radio-demo-monthly"
+        },
+        "daily": {
+          "screenshot": {
+            "name": "wide-daily-selected.png",
+            "sha256": "d6d43531d5ff56bab743ed9664b3d2e998932f73c019cc0baad2e1f930637510",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "wide-daily-selected-page.png",
+                "sha256": "d6d43531d5ff56bab743ed9664b3d2e998932f73c019cc0baad2e1f930637510"
+              },
+              "CLI": {
+                "name": "wide-daily-selected.png",
+                "sha256": "d6d43531d5ff56bab743ed9664b3d2e998932f73c019cc0baad2e1f930637510"
+              },
+              "MCP": {
+                "name": "wide-daily-selected-mcp.png",
+                "sha256": "d6d43531d5ff56bab743ed9664b3d2e998932f73c019cc0baad2e1f930637510"
+              }
+            }
+          },
+          "frame": "wide-daily-selected.json",
+          "focus": "radio-demo-daily"
+        },
+        "horizontal": {
+          "screenshot": {
+            "name": "wide-horizontal.png",
+            "sha256": "0712a4069088f260f929ebae3b5c8c04373ebba09800763e889390923d4175d4",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "wide-horizontal-page.png",
+                "sha256": "0712a4069088f260f929ebae3b5c8c04373ebba09800763e889390923d4175d4"
+              },
+              "CLI": {
+                "name": "wide-horizontal.png",
+                "sha256": "0712a4069088f260f929ebae3b5c8c04373ebba09800763e889390923d4175d4"
+              },
+              "MCP": {
+                "name": "wide-horizontal-mcp.png",
+                "sha256": "0712a4069088f260f929ebae3b5c8c04373ebba09800763e889390923d4175d4"
+              }
+            }
+          },
+          "frame": "wide-horizontal.json",
+          "focus": "radio-demo-layout"
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "viewport": [
+        320,
+        640
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "layout": "vertical",
+      "group": {
+        "id": "radio-demo-frequency",
+        "role": "RadioGroup",
+        "name": "通知頻率",
+        "options": [
+          {
+            "id": "radio-demo-daily",
+            "role": "Radio",
+            "name": "每天",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 288.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 288.0,
+              "width": 216.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 400.0
+            }
+          },
+          {
+            "id": "radio-demo-locked",
+            "role": "Radio",
+            "name": "即時通知",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 340.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 340.0,
+              "width": 216.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 400.0
+            }
+          },
+          {
+            "id": "radio-demo-weekly",
+            "role": "Radio",
+            "name": "每週一通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 392.0,
+              "width": 272.0,
+              "height": 144.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 392.0,
+              "width": 216.0,
+              "height": 144.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 400.0
+            }
+          },
+          {
+            "id": "radio-demo-monthly",
+            "role": "Radio",
+            "name": "每月",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 540.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 540.0,
+              "width": 216.0,
+              "height": 48.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 400.0
+            }
+          }
+        ]
+      },
+      "selected_focus_trace": [
+        "radio-demo-layout",
+        "radio-demo-weekly"
+      ],
+      "arrow_focus": "radio-demo-weekly",
+      "captures": {
+        "selected_long_label": {
+          "screenshot": {
+            "name": "compact-selected-long-label.png",
+            "sha256": "5a52a09c767d877c43112d99527d9c3aed22ea135a1c711d8135695189034b10",
+            "format": "png",
+            "width": 320,
+            "height": 640,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "compact-selected-long-label-page.png",
+                "sha256": "5a52a09c767d877c43112d99527d9c3aed22ea135a1c711d8135695189034b10"
+              },
+              "CLI": {
+                "name": "compact-selected-long-label.png",
+                "sha256": "5a52a09c767d877c43112d99527d9c3aed22ea135a1c711d8135695189034b10"
+              },
+              "MCP": {
+                "name": "compact-selected-long-label-mcp.png",
+                "sha256": "5a52a09c767d877c43112d99527d9c3aed22ea135a1c711d8135695189034b10"
+              }
+            }
+          },
+          "frame": "compact-selected-long-label.json",
+          "focus": "radio-demo-weekly"
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    }
+  ],
+  "limits": [
+    "headless Native input and saved DOM do not prove physical touch or spoken screen-reader output",
+    "the report checks Native semantic DOM, not the browser accessibility tree",
+    "the headless protocol covers LTR arrow navigation; it does not independently verify RTL arrow mapping",
+    "no pointer press evidence is claimed",
+    "the horizontal capture uses the wide viewport",
+    "source and executable digests must also be bound to a separate stock build receipt"
+  ]
+}

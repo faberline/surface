@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "steps": [
+    "M282",
+    "M283",
+    "M284",
+    "M285",
+    "M391"
+  ],
+  "radio_report_sha256": "486a6f1ab596f18872c22e61ae75178686370d4eef8c293dbd410df052f5dd9f",
+  "forced_report_sha256": "05bf67de25671028f50ba001bdb067a3a72a81caac7a479b631a7ce2ade11c2c",
+  "screenshots": [
+    {
+      "name": "material-radio-contrast-forced.png",
+      "sha256": "cdcc8bc2310cee008826c75cbde7d6ae1d33eb903f2dadff06175829652325a8",
+      "dimensions": [
+        1920,
+        1688
+      ],
+      "point": [
+        96,
+        784
+      ],
+      "rgb": [
+        59,
+        59,
+        59
+      ]
+    },
+    {
+      "name": "material-radio-contrast-normal.png",
+      "sha256": "05e133f1cfe4b48424c32c1c001b462c0822bf562b34379c738a8f3c44b3e856",
+      "dimensions": [
+        1920,
+        1688
+      ],
+      "point": [
+        96,
+        680
+      ],
+      "rgb": [
+        101,
+        85,
+        143
+      ]
+    },
+    {
+      "name": "material-radio-compact-dark-rtl-200.png",
+      "sha256": "88e3e08eeeb6ea54a423c9656dc269819f5c1e57a7fabaddfd214aeacce7cee6",
+      "dimensions": [
+        640,
+        1368
+      ],
+      "point": [
+        544,
+        1016
+      ],
+      "rgb": [
+        207,
+        189,
+        254
+      ]
+    }
+  ],
+  "limits": [
+    "Report values and browser accessibility nodes are saved runner observations, not independently replayed input.",
+    "Touch is emulated; OS contrast, physical input and spoken accessibility are not proven.",
+    "Pixel checks cover selected dots at fixed verified screenshot coordinates."
+  ]
+}

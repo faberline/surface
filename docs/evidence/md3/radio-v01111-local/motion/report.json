@@ -1,0 +1,310 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "backend": "Metal",
+  "limits": [
+    "offscreen Metal proves renderer output, not stock host transport",
+    "Browser M284 already covers emulated pointer press paint and touch cancellation",
+    "this fixture covers keyboard selection and selected-dot motion only"
+  ],
+  "normal_frames": [
+    {
+      "checked": {
+        "radio-demo-monthly": false,
+        "radio-demo-weekly": true
+      },
+      "dot_bounds": {
+        "radio-demo-monthly": [
+          48.0,
+          348.0,
+          0.0,
+          0.0
+        ],
+        "radio-demo-weekly": [
+          43.0,
+          291.0,
+          10.0,
+          10.0
+        ]
+      },
+      "dot_center_rgba": {
+        "radio-demo-monthly": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "radio-demo-weekly": [
+          101,
+          85,
+          143,
+          255
+        ]
+      },
+      "focus": "radio-demo-weekly",
+      "focus_ring_bounds": [
+        33.0,
+        281.0,
+        30.0,
+        30.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "label": "normal-before",
+      "png": "normal-before.png",
+      "png_dimensions": [
+        960,
+        804
+      ],
+      "time_ms": 0.0,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "checked": {
+        "radio-demo-monthly": true,
+        "radio-demo-weekly": false
+      },
+      "dot_bounds": {
+        "radio-demo-monthly": [
+          48.0,
+          348.0,
+          0.0,
+          0.0
+        ],
+        "radio-demo-weekly": [
+          43.0,
+          291.0,
+          10.0,
+          10.0
+        ]
+      },
+      "dot_center_rgba": {
+        "radio-demo-monthly": [
+          238,
+          230,
+          244,
+          255
+        ],
+        "radio-demo-weekly": [
+          101,
+          85,
+          143,
+          255
+        ]
+      },
+      "focus": "radio-demo-monthly",
+      "focus_ring_bounds": [
+        33.0,
+        333.0,
+        30.0,
+        30.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "label": "normal-start",
+      "png": "normal-start.png",
+      "png_dimensions": [
+        960,
+        804
+      ],
+      "time_ms": 16.0,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "checked": {
+        "radio-demo-monthly": true,
+        "radio-demo-weekly": false
+      },
+      "dot_bounds": {
+        "radio-demo-monthly": [
+          45.15016555786133,
+          345.1501770019531,
+          5.6996684074401855,
+          5.6996684074401855
+        ],
+        "radio-demo-weekly": [
+          45.84983444213867,
+          293.8498229980469,
+          4.300331115722656,
+          4.300331115722656
+        ]
+      },
+      "dot_center_rgba": {
+        "radio-demo-monthly": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "radio-demo-weekly": [
+          101,
+          85,
+          143,
+          255
+        ]
+      },
+      "focus": "radio-demo-monthly",
+      "focus_ring_bounds": [
+        33.0,
+        333.0,
+        30.0,
+        30.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "label": "normal-middle",
+      "png": "normal-middle.png",
+      "png_dimensions": [
+        960,
+        804
+      ],
+      "time_ms": 64.0,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "checked": {
+        "radio-demo-monthly": true,
+        "radio-demo-weekly": false
+      },
+      "dot_bounds": {
+        "radio-demo-monthly": [
+          43.0,
+          343.0,
+          10.0,
+          10.0
+        ],
+        "radio-demo-weekly": [
+          48.0,
+          296.0,
+          0.0,
+          0.0
+        ]
+      },
+      "dot_center_rgba": {
+        "radio-demo-monthly": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "radio-demo-weekly": [
+          253,
+          247,
+          255,
+          255
+        ]
+      },
+      "focus": "radio-demo-monthly",
+      "focus_ring_bounds": [
+        33.0,
+        333.0,
+        30.0,
+        30.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "label": "normal-end",
+      "png": "normal-end.png",
+      "png_dimensions": [
+        960,
+        804
+      ],
+      "time_ms": 1000.0,
+      "viewport": [
+        960,
+        804
+      ]
+    }
+  ],
+  "reduced_frames": [
+    {
+      "checked": {
+        "radio-demo-monthly": true,
+        "radio-demo-weekly": false
+      },
+      "dot_bounds": {
+        "radio-demo-monthly": [
+          43.0,
+          343.0,
+          10.0,
+          10.0
+        ],
+        "radio-demo-weekly": [
+          48.0,
+          296.0,
+          0.0,
+          0.0
+        ]
+      },
+      "dot_center_rgba": {
+        "radio-demo-monthly": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "radio-demo-weekly": [
+          253,
+          247,
+          255,
+          255
+        ]
+      },
+      "focus": "radio-demo-monthly",
+      "focus_ring_bounds": [
+        33.0,
+        333.0,
+        30.0,
+        30.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "label": "reduced-immediate",
+      "png": "reduced-immediate.png",
+      "png_dimensions": [
+        960,
+        804
+      ],
+      "time_ms": 16.0,
+      "viewport": [
+        960,
+        804
+      ]
+    }
+  ],
+  "route": {
+    "arrow_target": "radio-demo-monthly",
+    "group": "radio-demo-frequency",
+    "initial_selection": "radio-demo-weekly",
+    "show": "radio-demo-show"
+  },
+  "scope": "pinned Gallery Runtime rendered through offscreen Metal"
+}

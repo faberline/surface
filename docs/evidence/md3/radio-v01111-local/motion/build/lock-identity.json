@@ -1,0 +1,10 @@
+{
+  "seed": 585,
+  "retained_exact": 334,
+  "only_new_fixture": [
+    "surface-radio-motion-actual-probe",
+    "0.1.0",
+    null,
+    null
+  ]
+}

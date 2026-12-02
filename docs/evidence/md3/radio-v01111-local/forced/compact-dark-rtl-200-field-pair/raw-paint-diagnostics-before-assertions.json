@@ -1,0 +1,389 @@
+{
+  "variant": "field-pair",
+  "selected": {
+    "ring_background": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ring_border": [
+      28,
+      23,
+      38,
+      255
+    ],
+    "dot_background": [
+      28,
+      23,
+      38,
+      255
+    ],
+    "ring_fill_pixels": {
+      "kind": "fill",
+      "bounds": {
+        "x": 262.0,
+        "y": 454.0,
+        "width": 20.0,
+        "height": 20.0
+      },
+      "expected_rgba": [
+        28,
+        23,
+        38,
+        255
+      ],
+      "region_pixels": 68,
+      "matching_pixels": 0,
+      "sample_points": [],
+      "dominant_rgba": [
+        {
+          "rgba": [
+            226,
+            224,
+            228,
+            255
+          ],
+          "pixels": 68
+        }
+      ]
+    },
+    "ring_stroke_pixels": {
+      "kind": "stroke",
+      "bounds": {
+        "x": 262.0,
+        "y": 454.0,
+        "width": 20.0,
+        "height": 20.0
+      },
+      "expected_rgba": [
+        28,
+        23,
+        38,
+        255
+      ],
+      "region_pixels": 100,
+      "matching_pixels": 44,
+      "sample_points": [
+        [
+          268,
+          455
+        ],
+        [
+          269,
+          455
+        ],
+        [
+          270,
+          455
+        ],
+        [
+          273,
+          455
+        ],
+        [
+          274,
+          455
+        ],
+        [
+          275,
+          455
+        ],
+        [
+          266,
+          456
+        ],
+        [
+          267,
+          456
+        ]
+      ],
+      "dominant_rgba": [
+        {
+          "rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "pixels": 44
+        },
+        {
+          "rgba": [
+            87,
+            82,
+            94,
+            255
+          ],
+          "pixels": 8
+        },
+        {
+          "rgba": [
+            40,
+            35,
+            49,
+            255
+          ],
+          "pixels": 8
+        },
+        {
+          "rgba": [
+            30,
+            25,
+            40,
+            255
+          ],
+          "pixels": 8
+        },
+        {
+          "rgba": [
+            54,
+            49,
+            63,
+            255
+          ],
+          "pixels": 8
+        },
+        {
+          "rgba": [
+            29,
+            24,
+            39,
+            255
+          ],
+          "pixels": 8
+        }
+      ]
+    },
+    "dot_center_rgba": [
+      28,
+      23,
+      38,
+      255
+    ],
+    "dot_center_bounds": {
+      "x": 267.0,
+      "y": 459.0,
+      "width": 10.0,
+      "height": 10.0
+    },
+    "expected_background_rgba": [
+      28,
+      23,
+      38,
+      255
+    ],
+    "expected_dot_rgba": [
+      28,
+      23,
+      38,
+      255
+    ],
+    "dot_center_matches": true,
+    "ring_background_matches": true
+  },
+  "disabled": {
+    "ring_background": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "ring_border": [
+      119,
+      56,
+      71,
+      255
+    ],
+    "label_rgba": [
+      119,
+      56,
+      71,
+      255
+    ],
+    "ring_stroke_pixels": {
+      "kind": "stroke",
+      "bounds": {
+        "x": 262.0,
+        "y": 354.0,
+        "width": 20.0,
+        "height": 20.0
+      },
+      "expected_rgba": [
+        119,
+        56,
+        71,
+        255
+      ],
+      "region_pixels": 100,
+      "matching_pixels": 44,
+      "sample_points": [
+        [
+          268,
+          355
+        ],
+        [
+          269,
+          355
+        ],
+        [
+          270,
+          355
+        ],
+        [
+          273,
+          355
+        ],
+        [
+          274,
+          355
+        ],
+        [
+          275,
+          355
+        ],
+        [
+          266,
+          356
+        ],
+        [
+          267,
+          356
+        ]
+      ],
+      "dominant_rgba": [
+        {
+          "rgba": [
+            119,
+            56,
+            71,
+            255
+          ],
+          "pixels": 44
+        },
+        {
+          "rgba": [
+            157,
+            113,
+            124,
+            255
+          ],
+          "pixels": 8
+        },
+        {
+          "rgba": [
+            127,
+            68,
+            82,
+            255
+          ],
+          "pixels": 8
+        },
+        {
+          "rgba": [
+            120,
+            58,
+            73,
+            255
+          ],
+          "pixels": 8
+        },
+        {
+          "rgba": [
+            136,
+            81,
+            94,
+            255
+          ],
+          "pixels": 8
+        },
+        {
+          "rgba": [
+            120,
+            57,
+            72,
+            255
+          ],
+          "pixels": 8
+        }
+      ]
+    }
+  },
+  "focus": {
+    "bounds": {
+      "x": 257.0,
+      "y": 449.0,
+      "width": 30.0,
+      "height": 30.0
+    },
+    "border_rgba": [
+      28,
+      23,
+      38,
+      255
+    ],
+    "border_width": 3.0,
+    "stroke_pixels": {
+      "kind": "stroke",
+      "bounds": {
+        "x": 257.0,
+        "y": 449.0,
+        "width": 30.0,
+        "height": 30.0
+      },
+      "expected_rgba": [
+        28,
+        23,
+        38,
+        255
+      ],
+      "region_pixels": 148,
+      "matching_pixels": 148,
+      "sample_points": [
+        [
+          267,
+          450
+        ],
+        [
+          268,
+          450
+        ],
+        [
+          269,
+          450
+        ],
+        [
+          270,
+          450
+        ],
+        [
+          271,
+          450
+        ],
+        [
+          272,
+          450
+        ],
+        [
+          273,
+          450
+        ],
+        [
+          274,
+          450
+        ]
+      ],
+      "dominant_rgba": [
+        {
+          "rgba": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "pixels": 148
+        }
+      ]
+    }
+  }
+}

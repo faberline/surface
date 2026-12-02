@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "candidate": "f85687dd4c135b323a12af4d36e2ea84c63f72e1",
+  "tree": "f605ee07d1807e421a19a32281a1dff0f96e05cd",
+  "parent": "1a63eaf0bf8ae1c6200522f400fc5711f0b69e64",
+  "manifest_sha256": "7cad89a766368ae3eba76175f651dd4de4f7d63c947d8fdd4d92941e9a177185",
+  "motion_fixture_sha256": "9de9d8646b88a029de3d58747b1a9d22e8ddeaf916c9f4278d00adf8e8d472ba",
+  "motion_binary_sha256": "adc5ad3bf5aef1d2ced0f2cb850fdc8724d49dbe7bb4588b866283e402c6b688",
+  "motion_binary": "/private/tmp/cargo-target/surface-radio-v01111-actual/debug/surface-radio-motion-actual-probe"
+}

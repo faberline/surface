@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "scope": "radio-button",
+  "source": {
+    "commit": "f85687dd4c135b323a12af4d36e2ea84c63f72e1",
+    "tree": "f605ee07d1807e421a19a32281a1dff0f96e05cd",
+    "parent": "1a63eaf0bf8ae1c6200522f400fc5711f0b69e64",
+    "manifest_sha256": "7cad89a766368ae3eba76175f651dd4de4f7d63c947d8fdd4d92941e9a177185",
+    "files": 801
+  },
+  "material_steps": 455,
+  "browser_checks": 37954,
+  "native_screenshot_sets": 5,
+  "forced_screenshot_sets": 4,
+  "motion_frames": 5,
+  "gpu": {
+    "executed_passed": 21,
+    "adapters": [
+      "GPU Badge fade evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Basic motion evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Full-screen FAB evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU opacity evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU rounded scope evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU text alignment evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU transformed-group evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }"
+    ],
+    "window_samples": 185
+  },
+  "private_design": "saved before coding",
+  "limits": [
+    "Browser touch is emulated.",
+    "Native forced colors use injected palettes, not OS notifications.",
+    "Physical touch and spoken accessibility were not established."
+  ]
+}
