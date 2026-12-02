@@ -331,13 +331,19 @@ impl Theme {
             .foreground(ink)
             .state_layer(ink);
         if let Some(colors) = forced {
-            target = target.focus_color(colors.canvas.foreground);
+            target = target
+                .focus_color(Color::TRANSPARENT)
+                .measured_group(DialogFocusLayout);
             style = style
                 .background(colors.button.background)
                 .border(2., colors.button.foreground);
         }
+        let mut button = View::new(target.styled(style));
+        if let Some(colors) = forced {
+            button = button.children([dialog_focus_outline(colors.canvas.foreground)]);
+        }
         [
-            View::new(target.styled(style))
+            button
                 .on_press(action)
                 .accessible_activation()
                 .protect_composition_on_press()
@@ -364,6 +370,10 @@ struct ActionLayout {
 }
 
 impl MeasuredGroupLayout for ActionLayout {
+    fn places_measured_groups(&self) -> bool {
+        true
+    }
+
     fn measure(
         &self,
         children: &[&Node],
@@ -462,4 +472,39 @@ fn forced_colors(contrast: DisplayContrast) -> Option<SystemContrastColors> {
         DisplayContrast::Forced(colors) => Some(colors),
         _ => None,
     }
+}
+
+/// Places a passive focus outline outside a measured dialog action.
+#[derive(Debug)]
+pub(crate) struct DialogFocusLayout;
+
+impl MeasuredGroupLayout for DialogFocusLayout {
+    fn measure(
+        &self,
+        _: &[&Node],
+        available_width: Option<f32>,
+        _: &mut dyn TextMeasurer,
+    ) -> (f32, f32) {
+        (available_width.unwrap_or(TOUCH_TARGET), TOUCH_TARGET)
+    }
+
+    fn place(
+        &self,
+        _: &[&Node],
+        (width, height): (f32, f32),
+        _: &mut dyn TextMeasurer,
+    ) -> Vec<Rect> {
+        vec![Rect::new(-4., -4., width + 8., height + 8.)]
+    }
+}
+
+pub(crate) fn dialog_focus_outline<M>(color: Color) -> View<M> {
+    View::new(
+        Node::new(Role::Group, "")
+            .styled(Style::column().corners(shape::FULL))
+            .focus_outline_from_parent()
+            .focus_color(color)
+            .focus_outline_width(2.),
+    )
+    .without_interaction(None)
 }

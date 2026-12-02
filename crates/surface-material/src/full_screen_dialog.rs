@@ -11,6 +11,7 @@ use surface::{
 use surface_app::{DisplayContrast, ModalDismissal, SystemContrastColors, View};
 
 use crate::{
+    basic_dialog::{dialog_focus_outline, DialogFocusLayout},
     date_picker::{button, disabled_ink, Glyph},
     shape::{self, LayoutDirection},
     typography, Theme,
@@ -381,12 +382,18 @@ fn header_button<M>(
     let mut target = Node::new(Role::Button, name).id(id);
     let mut style = Style::row().corners(shape::FULL).state_layer(ink);
     if let Some(colors) = forced {
-        target = target.focus_color(colors.canvas.foreground);
+        target = target
+            .focus_color(Color::TRANSPARENT)
+            .measured_group(DialogFocusLayout);
         style = style
             .background(colors.button.background)
             .border(2., colors.button.foreground);
     }
-    button(target.styled(style), message)
+    let mut control = button(target.styled(style), message);
+    if let Some(colors) = forced {
+        control = control.children([dialog_focus_outline(colors.canvas.foreground)]);
+    }
+    control
         .suppress_repeated_activation()
         .protect_composition_on_press()
 }
@@ -434,6 +441,10 @@ impl HeaderLayout {
 }
 
 impl MeasuredGroupLayout for HeaderLayout {
+    fn places_measured_groups(&self) -> bool {
+        true
+    }
+
     fn measure(
         &self,
         children: &[&Node],
