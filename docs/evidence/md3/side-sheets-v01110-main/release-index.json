@@ -1,0 +1,64 @@
+{
+  "format": "surface-side-sheets-compact-v1",
+  "mode": "main",
+  "packets": [
+    {
+      "original_zip_sha256": "b2d5adc2897aea46a5215c5898934b67a86000e230e1cd24fa45b4f15f61e9ac",
+      "phase": "main",
+      "raw_packet_sha256": "7682941dd32eb2323c8dbe85c073a48a64aec1785bdaf254a32950e98ea30fe7"
+    }
+  ],
+  "pins": {
+    "base": "f484b1d656f553addabf4b57cee2f62b04060462",
+    "branch": "codex/side-sheets-v01110",
+    "docs_chain": [
+      "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9"
+    ],
+    "issue_reference": "Refs #28",
+    "pr": 300,
+    "repo": "faberline/surface",
+    "source_file_count": 801,
+    "source_manifest_sha256": "1f6c0babf0f2ba3f7c173337cadfbfe40129c16223a60b4b8cb1a4b0dc4e6a18",
+    "submitted_head": "2ebbc82df3ef6134bb3a69c307bb19fb87bce8b9",
+    "submitted_tree": "a55a00b8aecaef3526c8dff3d9006b8943be2bbc",
+    "tested_head": "6935867f090e6851cca5a169b5870a07a58a9310",
+    "tested_source_manifest_sha256": "18b96a8a3b4f1f7bb7f47ca82132c5ab5a8e1cec1b9e3479bec4729fcd985164",
+    "tested_tree": "d2ea65a6c1e3d280d0f6e2a9cf8a3edb7d3ad209",
+    "workflow": ".github/workflows/ci.yml"
+  },
+  "raw_stage_sha256": "641b3485c79c95b898eefe26c92d2cedae6174a9226af318d42b97bf4b49dcf5",
+  "receipts": [
+    {
+      "artifact_sha256": "b2d5adc2897aea46a5215c5898934b67a86000e230e1cd24fa45b4f15f61e9ac",
+      "browser": "Chrome/158.0.8127.107",
+      "checkout": "1a63eaf0bf8ae1c6200522f400fc5711f0b69e64",
+      "original_packet_sha256": "7682941dd32eb2323c8dbe85c073a48a64aec1785bdaf254a32950e98ea30fe7",
+      "phase": "main",
+      "readers": {
+        "verify-touch-browser.py": {
+          "cancel_vs_release_changed_pixels": 0,
+          "content_changed_pixels": [
+            114314,
+            114314,
+            114314
+          ],
+          "evidence": "Saved pixels and recorded Chrome-emulated touch, not physical touch.",
+          "files": {
+            "browser-material-side-sheet.json": "c357418b4d5ec0c9932ad5f15926c0919cc69e2b536a7323595615a0f03499e3",
+            "material-side-sheet-compact-detached-dark-rtl-before-vertical-touch.png": "94b9e1acebe3f945aec85d04baf787da52f55fa602235deb8563cc0bd601b66f",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-cancel.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-move.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-release.png": "910b54d6aff9161ec33e53a0bb0b39792604d609a6e74ff7fc7f8e84a733ca45"
+          },
+          "header_changed_pixels": [
+            0,
+            0,
+            0
+          ],
+          "status": "PASS"
+        }
+      },
+      "run_id": 46810097214
+    }
+  ]
+}
