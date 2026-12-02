@@ -81,8 +81,13 @@ async fn forced_palette(tab: &Tab, scheme: &str) -> Result<(Value, Value)> {
     let appearance = contrast(tab, "forced").await?;
     let css = palette_with_disabled(tab, &appearance).await?;
     let media = tab
-        .eval_json(&format!(
-            "JSON.stringify({{forced:matchMedia('(forced-colors: active)').matches,more:matchMedia('(prefers-contrast: more)').matches,light:matchMedia('(prefers-color-scheme: light)').matches,dark:matchMedia('(prefers-color-scheme: dark)').matches}})"
+        .eval_json(concat!(
+            "JSON.stringify({",
+            "forced:matchMedia('(forced-colors: active)').matches,",
+            "more:matchMedia('(prefers-contrast: more)').matches,",
+            "light:matchMedia('(prefers-color-scheme: light)').matches,",
+            "dark:matchMedia('(prefers-color-scheme: dark)').matches",
+            "})",
         ))
         .await?;
     check_eq!(media["forced"], true, "Chrome emulates forced colors");
@@ -172,7 +177,7 @@ async fn wide_light(env: &Env, tab: &Tab) -> Result<Value> {
     if current["dialog_demo"]["rtl"].as_bool() != Some(false) {
         activate(tab, "dialog-demo-rtl").await?;
     }
-    if current["dialog_demo"]["text_scale"].as_u64() != Some(1) {
+    if current["dialog_demo"]["text_scale"].as_f64() != Some(1.) {
         activate(tab, "dialog-demo-large-text").await?;
     }
     until(
@@ -201,6 +206,7 @@ async fn wide_light(env: &Env, tab: &Tab) -> Result<Value> {
 
     open(tab, ALERT, "alert").await?;
     ready(tab, "d.opacity.alert === 1").await?;
+    focus_projected(tab, "dialog-demo-alert-confirm").await?;
     let alert_ax = ax_tree(tab).await?;
     ax(&alert_ax, "alertdialog", "連線中斷")?;
     let alert = assert_basic_paint(
@@ -227,6 +233,7 @@ async fn wide_light(env: &Env, tab: &Tab) -> Result<Value> {
     ready(tab, "d.presentation === 'basic'").await?;
     editor_focus(tab).await?;
     ax(&ax_tree(tab).await?, "dialog", "編輯行程")?;
+    focus_projected(tab, "dialog-demo-edit-confirm").await?;
     let editor = assert_basic_paint(
         env,
         tab,
@@ -539,21 +546,6 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         );
         report["webgpu_adapter"] = adapter;
         report["wide_light"] = wide_light(env, &tab).await?;
-        for (id, expected) in [("dialog-demo-theme", false), ("dialog-demo-rtl", false)] {
-            let state = state(&tab).await?;
-            let current = if id.ends_with("theme") {
-                state["dark"].as_bool().unwrap_or(false)
-            } else {
-                state["dialog_demo"]["rtl"].as_bool().unwrap_or(false)
-            };
-            if current != expected {
-                activate(&tab, id).await?;
-            }
-        }
-        let state_now = state(&tab).await?;
-        if state_now["dialog_demo"]["text_scale"].as_u64() != Some(1) {
-            activate(&tab, "dialog-demo-large-text").await?;
-        }
         report["compact_dark"] = compact_dark(env, &tab).await?;
         check!(
             tab.errors().is_empty(),
