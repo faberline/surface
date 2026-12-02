@@ -3,7 +3,9 @@
 use anyhow::{Context, Result};
 use serde_json::{json, Value};
 
-use super::material_time_input::{activate, ax, ax_property, ax_tree, bounds, projected, resize};
+use super::material_time_input::{
+    activate, ax, ax_property, ax_tree, bounds, focused, projected, resize,
+};
 use super::material_web_contrast::{contrast, media, media_scheme, palette_with_disabled};
 use super::material_web_contrast_png::{CanvasPng, Rect, Rgb};
 use super::{point, state, until};
@@ -14,6 +16,7 @@ use crate::{check, check_eq, Env};
 const SHOW: &str = "search-overlay-demo-show";
 const SECTION: &str = "section-1";
 const OPENER: &str = "search-overlay-demo-opener";
+const OPENER_LABEL: &str = "search-overlay-demo-opener-label";
 const ANCHOR: &str = "search-overlay-demo-anchor";
 const DIALOG: &str = "search-overlay-demo-dialog";
 const BAR: &str = "search-overlay-demo-bar";
@@ -24,6 +27,7 @@ const CLEAR: &str = "search-overlay-demo-clear";
 const STATUS: &str = "search-overlay-demo-status";
 const DESIGN: &str = "search-doc-design";
 const ARCHIVE: &str = "search-doc-archive";
+const REVIEW: &str = "search-doc-review";
 const ARCHIVE_HEADLINE: &str = "search-doc-archive-headline";
 const ARCHIVE_SUPPORTING: &str = "search-doc-archive-supporting";
 const EDITOR: &str = "document.getElementById('surface-text-input')";
@@ -39,6 +43,46 @@ fn rgb(value: &Value, label: &str) -> Result<Rgb> {
     let [red, green, blue, alpha] = rgba(value, label)?;
     check_eq!(alpha, 255, "{label} is opaque");
     Ok([red, green, blue])
+}
+
+fn blend(under: Rgb, over: Rgb, alpha: u8) -> Rgb {
+    std::array::from_fn(|index| {
+        ((u16::from(under[index]) * u16::from(255 - alpha)
+            + u16::from(over[index]) * u16::from(alpha)
+            + 127)
+            / 255) as u8
+    })
+}
+
+fn color_distance(left: Rgb, right: Rgb) -> u16 {
+    left.into_iter()
+        .zip(right)
+        .map(|(left, right)| u16::from(left.abs_diff(right)))
+        .sum()
+}
+
+async fn interaction(tab: &Tab) -> Result<Value> {
+    tab.eval("JSON.parse(window.gallery.export_dom()).interaction")
+        .await
+}
+
+async fn wait_ms(tab: &Tab, ms: u16) -> Result<()> {
+    tab.eval(&format!(
+        "new Promise(resolve => setTimeout(resolve, {ms}))"
+    ))
+    .await?;
+    tab.settle().await
+}
+
+async fn tab_focus(tab: &Tab, id: &str) -> Result<()> {
+    for _ in 0..32 {
+        tab.press("Tab").await?;
+        if interaction(tab).await?["focused"] == id {
+            focused(tab, id).await?;
+            return Ok(());
+        }
+    }
+    anyhow::bail!("Tab did not reach Search opener {id}")
 }
 
 async fn node(tab: &Tab, id: &str) -> Result<Value> {
@@ -68,16 +112,6 @@ async fn route(tab: &Tab, url: &str) -> Result<()> {
     activate(tab, SHOW).await?;
     tab.wait_for(&format!("{} !== null", projected(OPENER)))
         .await
-}
-
-async fn open(tab: &Tab) -> Result<()> {
-    activate(tab, OPENER).await?;
-    until(
-        tab,
-        "s.search_overlay.open && s.search_overlay.motion.progress === 1 && !s.search_overlay.motion.moving",
-    )
-    .await?;
-    edit_focus(tab).await
 }
 
 async fn set_query(tab: &Tab, query: &str) -> Result<()> {
@@ -129,11 +163,20 @@ async fn trusted_tap(tab: &Tab, id: &str, results: Rect) -> Result<()> {
     tab.settle().await
 }
 
-async fn trusted_scroll(tab: &Tab, results: Rect) -> Result<()> {
+async fn trusted_scroll(tab: &Tab, results: Rect, start: Rect) -> Result<()> {
     let view = tab.canvas_box().await?;
-    let x = view[0] + results[0] + results[2] / 2.;
-    let start_y = view[1] + results[1] + results[3] * 0.78;
-    let end_y = (view[1] + results[1] + 18.).max(start_y - 112.);
+    let x = view[0] + start[0] + start[2] / 2.;
+    let start_y = view[1] + start[1] + start[3] / 2.;
+    let results_top = view[1] + results[1];
+    let results_bottom = results_top + results[3];
+    check!(
+        x >= view[0] + results[0]
+            && x <= view[0] + results[0] + results[2]
+            && start_y > results_top
+            && start_y < results_bottom,
+        "touch drag begins at the visible result center: {start:?} in {results:?}"
+    );
+    let end_y = (results_top + 12.).max(start_y - 112.);
     check!(
         start_y - end_y > 20.,
         "the touch drag fits inside the results viewport"
@@ -178,6 +221,152 @@ async fn search_status(tab: &Tab, expected: &str, expect_announcement: bool) -> 
     Ok(status)
 }
 
+async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Result<Value> {
+    let icon_id = format!("{OPENER}-icon");
+    let opener = bounds(tab, OPENER).await?;
+    let icon = bounds(tab, &icon_id).await?;
+    let label = bounds(tab, OPENER_LABEL).await?;
+    let anchor = bounds(tab, ANCHOR).await?;
+    check_eq!(
+        opener[3],
+        56.,
+        "collapsed Search opener keeps its 56 dp hit height"
+    );
+    check_eq!(anchor[3], 56., "Search anchor keeps its 56 dp height");
+    check!(
+        (icon[2] - 24.).abs() <= 0.25 && (icon[3] - 24.).abs() <= 0.25,
+        "the stable Search vector is 24 dp: {icon:?}"
+    );
+    if rtl {
+        check!(
+            (opener[0] + opener[2] - icon[0] - icon[2] - 16.).abs() <= 0.75
+                && label[0] + label[2] <= icon[0],
+            "the Search icon sits at the RTL logical start before the label"
+        );
+    } else {
+        check!(
+            (icon[0] - opener[0] - 16.).abs() <= 0.75 && icon[0] + icon[2] <= label[0],
+            "the Search icon sits at the LTR logical start before the label"
+        );
+    }
+    let opener_node = node(tab, OPENER).await?;
+    let icon_ink = rgb(
+        &opener_node["style"]["state_layer"],
+        "Search opener state-layer ink",
+    )?;
+    check_eq!(
+        opener_node["state_layer_alphas"],
+        json!([20, 26, 26]),
+        "Search opener uses the specified hover, focus, and press layer alphas"
+    );
+    let rest = CanvasPng::capture(env, tab, &format!("search-opener-{profile}-rest")).await?;
+    let icon_pixels = rest.count_color(icon, icon_ink)?;
+    check!(
+        icon_pixels > 0,
+        "the Search vector paints its semantic ink: {icon_pixels} pixels"
+    );
+    let background = rgb(
+        &opener_node["style"]["background"],
+        "Search opener background",
+    )?;
+    let state_layer = rgb(
+        &opener_node["style"]["state_layer"],
+        "Search opener state layer",
+    )?;
+    let layer_sample = [opener[0] + opener[2] * 0.5, opener[1] + 8.];
+    let normal_pixel = rest.sample(layer_sample[0], layer_sample[1])?;
+
+    let canvas = tab.canvas_box().await?;
+    let center = point(tab, OPENER).await?;
+    tab.mouse_move(center.x, center.y).await?;
+    wait_ms(tab, 180).await?;
+    let hover = CanvasPng::capture(env, tab, &format!("search-opener-{profile}-hover")).await?;
+    let hovered = interaction(tab).await?;
+    check_eq!(
+        hovered["hovered"],
+        OPENER,
+        "real pointer input hovers the whole Search opener"
+    );
+    let hover_pixel = hover.sample(layer_sample[0], layer_sample[1])?;
+    let expected_hover = blend(background, state_layer, 20);
+    check!(
+        color_distance(hover_pixel, expected_hover) <= 5,
+        "hover paints the 8 percent state layer: got {hover_pixel:?}, expected {expected_hover:?}"
+    );
+
+    tab.mouse_move(canvas[0] + 2., canvas[1] + 2.).await?;
+    tab.wait_for(&format!(
+        "JSON.parse(window.gallery.export_dom()).interaction.hovered !== {}",
+        js(OPENER)
+    ))
+    .await?;
+    tab_focus(tab, OPENER).await?;
+    wait_ms(tab, 180).await?;
+    let focused_png =
+        CanvasPng::capture(env, tab, &format!("search-opener-{profile}-focus")).await?;
+    let focus_state = interaction(tab).await?;
+    check_eq!(
+        focus_state["focused"],
+        OPENER,
+        "Tab moves keyboard focus to Search opener"
+    );
+    let focus_pixel = focused_png.sample(layer_sample[0], layer_sample[1])?;
+    let expected_focus = blend(background, state_layer, 26);
+    check!(
+        color_distance(focus_pixel, expected_focus) <= 5,
+        "keyboard focus paints the 10 percent state layer: got {focus_pixel:?}, expected {expected_focus:?}"
+    );
+    let focus_edge = focused_png.sample(opener[0] + opener[2] * 0.5, opener[1] - 2.)?;
+    let normal_edge = rest.sample(opener[0] + opener[2] * 0.5, opener[1] - 2.)?;
+    check!(
+        focus_edge != normal_edge,
+        "the keyboard-focused opener paints its visible exterior outline"
+    );
+
+    let press_at = [opener[0] + opener[2] * 0.5, opener[1] + opener[3] * 0.5];
+    tab.mouse_move(canvas[0] + press_at[0], canvas[1] + press_at[1])
+        .await?;
+    tab.mouse_down().await?;
+    tab.wait_for(&format!(
+        "JSON.parse(window.gallery.export_dom()).interaction.pressed === {}",
+        js(OPENER)
+    ))
+    .await?;
+    wait_ms(tab, 140).await?;
+    let held = CanvasPng::capture(env, tab, &format!("search-opener-{profile}-held")).await?;
+    let held_state = interaction(tab).await?;
+    check_eq!(
+        held_state["pressed"],
+        OPENER,
+        "one real mouse contact holds the opener"
+    );
+    let held_pixel = held.sample(press_at[0], press_at[1])?;
+    let hover_center = hover.sample(press_at[0], press_at[1])?;
+    check!(
+        held_pixel != hover_center,
+        "the held press ripple changes actual opener pixels"
+    );
+    tab.mouse_up().await?;
+    until(
+        tab,
+        "s.search_overlay.open && s.search_overlay.motion.progress === 1 && !s.search_overlay.motion.moving",
+    )
+    .await?;
+    edit_focus(tab).await?;
+
+    Ok(json!({
+        "profile":profile,"rtl":rtl,"opener":opener,"anchor":anchor,"icon":icon,"label":label,
+        "semantic_icon_ink":icon_ink,"icon_ink_pixels":icon_pixels,"background":background,
+        "state_layer":state_layer,"state_layer_alphas":opener_node["state_layer_alphas"],
+        "rest_pixel":normal_pixel,"layer_sample":layer_sample,
+        "hover":{"pixel":hover_pixel,"expected":expected_hover},
+        "keyboard_focus":{"pixel":focus_pixel,"expected":expected_focus,"outline_pixel":focus_edge},
+        "held_press":{"point":press_at,"pixel":held_pixel,"hover_reference":hover_center},
+        "captures":{"rest":rest.dimensions(),"hover":hover.dimensions(),
+            "focus":focused_png.dimensions(),"held":held.dimensions()}
+    }))
+}
+
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 844, 2.).await?;
     step(
@@ -186,8 +375,20 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     );
 
     let run: Result<Value> = async {
-        media(&tab, false, false).await?;
+        media_scheme(&tab, false, false, Some("light")).await?;
         route(&tab, url).await?;
+        until(
+            &tab,
+            "!s.dark && !s.search_overlay.rtl && s.search_overlay.text_scale === 1",
+        )
+        .await?;
+        let opener_wide = opener_profile(env, &tab, "wide-light", false).await?;
+        tab.press("Escape").await?;
+        until(
+            &tab,
+            "!s.search_overlay.open && s.search_overlay.motion.progress === 0 && !s.search_overlay.motion.moving",
+        )
+        .await?;
         for setting in ["theme", "rtl", "large-text"] {
             activate(&tab, &format!("search-overlay-demo-{setting}")).await?;
         }
@@ -197,7 +398,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         )
         .await?;
         resize(&tab, 320, 400).await?;
-        open(&tab).await?;
+        let opener_compact = opener_profile(env, &tab, "compact-dark-rtl-200", true).await?;
         set_query(&tab, "設計").await?;
         let anchor_before = bounds(&tab, ANCHOR).await?;
         let opener_before = bounds(&tab, OPENER).await?;
@@ -423,6 +624,18 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let status_recent = search_status(&tab, "近期文件，共 12 筆", true).await?;
         let scroll_before = bounds(&tab, DESIGN).await?;
         let results_rect = bounds(&tab, RESULTS).await?;
+        let disabled_drag_start = bounds(&tab, ARCHIVE).await?;
+        check!(
+            disabled_drag_start[0] + disabled_drag_start[2] * 0.5
+                > results_rect[0]
+            && disabled_drag_start[0] + disabled_drag_start[2] * 0.5
+                < results_rect[0] + results_rect[2]
+            && disabled_drag_start[1] + disabled_drag_start[3] * 0.5
+                > results_rect[1]
+            && disabled_drag_start[1] + disabled_drag_start[3] * 0.5
+                < results_rect[1] + results_rect[3],
+            "the disabled result center is visible inside the results viewport"
+        );
         let bar_before_scroll = bounds(&tab, BAR).await?;
         let back_before_scroll = bounds(&tab, BACK).await?;
         tab.eval(
@@ -441,7 +654,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         )
         .await?;
         media_touch(&tab, true).await?;
-        trusted_scroll(&tab, results_rect).await?;
+        trusted_scroll(&tab, results_rect, disabled_drag_start).await?;
         let scroll_held = bounds(&tab, DESIGN).await?;
         check!(
             scroll_held[1] < scroll_before[1] - 20.,
@@ -450,14 +663,19 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         dispatch_touch(&tab, "touchCancel", None).await?;
         tab.settle().await?;
         check_eq!(bounds(&tab, DESIGN).await?, scroll_before, "touch cancellation restores the result offset");
-        trusted_scroll(&tab, results_rect).await?;
+        tab.press("ArrowDown").await?;
+        until(&tab, &format!("s.focused === {}", js(DESIGN))).await?;
+        tab.press("ArrowDown").await?;
+        until(&tab, &format!("s.focused === {}", js(REVIEW))).await?;
+        let review_drag_start = bounds(&tab, REVIEW).await?;
+        trusted_scroll(&tab, results_rect, review_drag_start).await?;
         let scroll_released_at = bounds(&tab, DESIGN).await?;
         dispatch_touch(&tab, "touchEnd", None).await?;
         tab.settle().await?;
         let scroll_after = bounds(&tab, DESIGN).await?;
         check!(
             scroll_after[1] < scroll_before[1] - 20. && scroll_after == scroll_released_at,
-            "touch release preserves the new result offset: {scroll_after:?}"
+            "touch release preserves the enabled Review result drag: {scroll_after:?}"
         );
         check_eq!(bounds(&tab, BAR).await?, bar_before_scroll, "the search bar stays pinned");
         check_eq!(bounds(&tab, BACK).await?, back_before_scroll, "the back control stays pinned");
@@ -512,15 +730,16 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         check!(
             contacts_log.iter().all(|event| event["trusted"] == true)
                 && contact_count("pointerdown") == 4
-                && contact_count("pointermove") >= 2
+                && contact_count("pointermove") >= 4
                 && contact_count("pointercancel") == 1
                 && contact_count("pointerup") == 3,
-            "two drags and two taps each deliver trusted touch pointer events: {contacts}"
+            "disabled and enabled row drags and two taps deliver trusted touch events: {contacts}"
         );
 
         let report = json!({
             "step":"M472",
             "profile":{"width_dp":320,"height_dp":400,"scheme":"dark","direction":"rtl","text_scale":2},
+            "collapsed_opener":{"wide_light":opener_wide,"compact_dark_rtl_200":opener_compact},
             "query":"設計",
             "role_source":{"field":field_source,"gray_text":"GrayText","button":"ButtonFace/ButtonText","panel":"Canvas/CanvasText"},
             "browser_palette":css,
@@ -537,6 +756,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
                 "results":results_before},
             "touch":{"design_before_scroll":scroll_before,"design_while_held":scroll_held,
                 "design_after_scroll":scroll_after,"cancellation_restores_scroll":true,"bar_pinned":true,
+                "disabled_drag_start":disabled_drag_start,"review_drag_start":review_drag_start,
                 "contacts":contacts,"disabled_result_rejected":true,"design_selected":true},
             "captures":{"normal_before":normal.dimensions(),"forced":forced.dimensions(),"normal_restored":restored.dimensions()}
         });

@@ -773,11 +773,15 @@ mod tests {
                 let opener = bounds(&runtime, OPENER);
                 assert_eq!(opener.height, 56.);
                 assert_eq!(anchor.intersect(opener), opener);
+                let icon = bounds(&runtime, "search-overlay-demo-opener-icon");
                 let label = bounds(&runtime, "search-overlay-demo-opener-label");
+                assert_eq!((icon.width, icon.height), (24., 24.));
                 if compact {
-                    assert_eq!(opener.x + opener.width - label.x - label.width, 16.);
+                    assert_eq!(opener.x + opener.width - icon.x - icon.width, 16.);
+                    assert_eq!(icon.x - label.x - label.width, 8.);
                 } else {
-                    assert_eq!(label.x - opener.x, 16.);
+                    assert_eq!(icon.x - opener.x, 16.);
+                    assert_eq!(label.x - icon.x - icon.width, 8.);
                 }
                 runtime.activate(OPENER).unwrap();
                 render(&mut runtime, width, height);
