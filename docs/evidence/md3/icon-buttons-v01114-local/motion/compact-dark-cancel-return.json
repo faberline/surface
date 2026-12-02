@@ -1,0 +1,27 @@
+{
+  "callback_count": 0,
+  "checked": false,
+  "face_bounds": [
+    28.0,
+    28.0,
+    40.0,
+    40.0
+  ],
+  "face_radius": 18.35381507873535,
+  "focus": "motion-icon-button",
+  "focus_bounds": [
+    23.0,
+    23.0,
+    50.0,
+    50.0
+  ],
+  "focus_radius": 23.35381507873535,
+  "phase": "cancel-return",
+  "png": "compact-dark-cancel-return.png",
+  "profile": "compact-dark",
+  "time_ms": 110.0,
+  "viewport": [
+    320,
+    640
+  ]
+}

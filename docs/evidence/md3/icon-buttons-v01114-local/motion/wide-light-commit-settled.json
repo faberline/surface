@@ -1,0 +1,27 @@
+{
+  "callback_count": 1,
+  "checked": true,
+  "face_bounds": [
+    28.0,
+    28.0,
+    40.0,
+    40.0
+  ],
+  "face_radius": 12.0,
+  "focus": "motion-icon-button",
+  "focus_bounds": [
+    23.0,
+    23.0,
+    50.0,
+    50.0
+  ],
+  "focus_radius": 17.0,
+  "phase": "commit-settled",
+  "png": "wide-light-commit-settled.png",
+  "profile": "wide-light",
+  "time_ms": 2100.0,
+  "viewport": [
+    960,
+    804
+  ]
+}

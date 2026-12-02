@@ -1,0 +1,27 @@
+{
+  "callback_count": 0,
+  "checked": false,
+  "face_bounds": [
+    28.0,
+    28.0,
+    40.0,
+    40.0
+  ],
+  "face_radius": 15.887521743774414,
+  "focus": "motion-icon-button",
+  "focus_bounds": [
+    23.0,
+    23.0,
+    50.0,
+    50.0
+  ],
+  "focus_radius": 20.887521743774414,
+  "phase": "cancel-momentum",
+  "png": "wide-light-cancel-momentum.png",
+  "profile": "wide-light",
+  "time_ms": 50.0,
+  "viewport": [
+    960,
+    804
+  ]
+}

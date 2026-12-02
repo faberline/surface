@@ -1,0 +1,27 @@
+{
+  "callback_count": 1,
+  "checked": true,
+  "face_bounds": [
+    28.0,
+    28.0,
+    40.0,
+    40.0
+  ],
+  "face_radius": 20.0,
+  "focus": "motion-icon-button",
+  "focus_bounds": [
+    23.0,
+    23.0,
+    50.0,
+    50.0
+  ],
+  "focus_radius": 25.0,
+  "phase": "commit-start",
+  "png": "compact-dark-commit-start.png",
+  "profile": "compact-dark",
+  "time_ms": 1100.0,
+  "viewport": [
+    320,
+    640
+  ]
+}

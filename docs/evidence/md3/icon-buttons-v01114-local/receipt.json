@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "scope": "icon-buttons",
+  "source": {
+    "commit": "8d88b476173f3adede1cb455ad6ae6662ae3e062",
+    "tree": "6cb47997bddd418960a1e471cdf30e51d07212af",
+    "parent": "b7aee0bfe50ffa89c0d3f16ce2585e0c10590363",
+    "manifest_sha256": "958736870ec9c06fde11bda6831f65ec0f5035eba1696318f67830f96863e45d",
+    "files": 801
+  },
+  "material_steps": 456,
+  "browser_checks": 38266,
+  "native_screenshot_sets": 8,
+  "forced_screenshot_sets": 8,
+  "motion_frames": 22,
+  "gpu": {
+    "executed_passed": 21,
+    "adapters": [
+      "GPU Badge fade evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Basic motion evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Full-screen FAB evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU opacity evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU rounded scope evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU text alignment evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU transformed-group evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }"
+    ],
+    "window_samples": 6
+  },
+  "rust_passed": 1784,
+  "commands": [
+    "cap sh scripts/check.sh",
+    "stock Native, Web and E2E build with locked dependencies",
+    "complete Material Browser sequence",
+    "direct offscreen Metal fixture",
+    "sh scripts/check-gpu.sh"
+  ],
+  "limits": [
+    "Native palette and Runtime input are injected. Chrome input and forced colors are emulated.",
+    "No physical touch, live screen-reader speech, or live OS palette delivery is established."
+  ]
+}
