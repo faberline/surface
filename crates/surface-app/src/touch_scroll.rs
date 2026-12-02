@@ -184,11 +184,35 @@ impl<A: Application> Runtime<A> {
                 phase: Phase::Pending,
             });
         }
-        let hit = hit?;
-        let owner = self.vertical_wheel_target(layout, hit, point)?;
+        // A focusable modal may cover a disabled row or blank viewport.
+        // Start at the topmost scoped layout node, but do not pass through
+        // an unrelated interactive sibling.
+        let painted = layout.paint_order.iter().rev().copied().find(|&id| {
+            let geometry = &layout.nodes[id.index()];
+            self.in_scope(id)
+                && geometry.bounds.contains(point.0, point.1)
+                && geometry.clip.contains(point.0, point.1)
+        });
+        let scroll_hit = match (hit, painted) {
+            (Some(interactive), Some(painted)) if self.descendant(painted, interactive) => painted,
+            (Some(interactive), Some(painted)) if self.descendant(interactive, painted) => {
+                interactive
+            }
+            (Some(_), Some(_)) => return None,
+            (Some(interactive), None) => interactive,
+            (None, Some(painted)) => painted,
+            (None, None) => return None,
+        };
+        if self
+            .drag_candidate(Some(scroll_hit), point.0, point.1)
+            .is_some()
+        {
+            return None;
+        }
+        let owner = self.vertical_wheel_target(layout, scroll_hit, point)?;
         if self.has_vertical_scroll_owner(owner)
             || !self.bindings.get(&owner)?.vertical_touch_scroll
-            || std::iter::successors(Some(hit), |id| self.dom.get(*id).ok()?.parent())
+            || std::iter::successors(Some(scroll_hit), |id| self.dom.get(*id).ok()?.parent())
                 .take_while(|id| *id != owner)
                 .any(|id| {
                     self.dom
@@ -202,9 +226,9 @@ impl<A: Application> Runtime<A> {
         Some(TouchScroll {
             owner: Owner::Vertical(vertical),
             vertical: None,
-            hit: std::iter::successors(Some(hit), |id| self.dom.get(*id).ok()?.parent())
-                .take_while(|id| *id != owner)
-                .find_map(|id| self.stable(id))
+            hit: hit
+                .filter(|&id| self.descendant(id, owner))
+                .and_then(|id| self.stable(id))
                 .or_else(|| self.stable(owner)),
             scope: self.drag_scope().map(str::to_owned),
             phase: Phase::Pending,
@@ -283,6 +307,16 @@ impl<A: Application> Runtime<A> {
         Some(id)
     }
 
+    fn has_horizontal_touch_overflow(&self, id: NodeId) -> bool {
+        self.bindings
+            .get(&id)
+            .is_some_and(|b| b.horizontal_touch_scroll)
+            && self
+                .stable(id)
+                .and_then(|key| self.scroll_metrics(&key))
+                .is_some_and(|metrics| metrics.content.0 > metrics.viewport.0)
+    }
+
     fn touch_owner(&self, owner: &Owner) -> Option<NodeId> {
         match owner {
             Owner::Horizontal(target) => {
@@ -299,8 +333,8 @@ impl<A: Application> Runtime<A> {
                     && !self.has_vertical_scroll_owner(id)
                     && binding.drag_bindings.is_empty()
                     && binding.nested_touch.is_none()
-                    && !binding.horizontal_touch_scroll)
-                    .then_some(id)
+                    && !self.has_horizontal_touch_overflow(id))
+                .then_some(id)
             }
             Owner::Drag {
                 key,
@@ -347,7 +381,7 @@ impl<A: Application> Runtime<A> {
                             && self.bindings.get(&id).is_some_and(|binding| {
                                 binding.drag_bindings.is_empty()
                                     && binding.nested_touch.is_none()
-                                    && !binding.horizontal_touch_scroll
+                                    && !self.has_horizontal_touch_overflow(id)
                             })
                             && self.dom.get(id).is_ok_and(|node| {
                                 !node.is_disabled()
