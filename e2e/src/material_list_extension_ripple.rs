@@ -76,32 +76,44 @@ async fn pressed(tab: &Tab, id: Option<&str>) -> Result<()> {
 // Pointer focus lives in the Surface runtime. Enter the roving group with
 // real keyboard input before checking Chrome's projected focus and AX tree.
 async fn keyboard_focus(tab: &Tab, fixture: &str, target: &str) -> Result<Value> {
-    match fixture {
+    let key = match fixture {
         "list-actions" => {
             focus_projected(tab, "list-actions-demo-before").await?;
             tab.press("Tab").await?;
+            "ArrowRight"
         }
         "list-expand" => {
-            focus_projected(tab, "list-expand-demo-before").await?;
-            tab.press("Tab").await?;
+            let start = if target == "list-expand-header" {
+                "list-expand-before"
+            } else {
+                "list-expand-header"
+            };
+            focus_projected(tab, start).await?;
+            "ArrowDown"
         }
-        "list-reorder" => focus_projected(tab, "list-reorder-a").await?,
+        "list-reorder" => {
+            focus_projected(tab, "list-reorder-a").await?;
+            "ArrowDown"
+        }
         _ => anyhow::bail!("unknown list fixture {fixture}"),
-    }
+    };
     tab.settle().await?;
+    let mut visited = Vec::new();
     for _ in 0..16 {
-        if state(tab).await?["focused"] == target {
+        let focus = state(tab).await?["focused"].clone();
+        if focus == target {
             break;
         }
-        tab.press(if fixture == "list-expand" {
-            "ArrowDown"
-        } else {
-            "ArrowRight"
-        })
-        .await?;
+        if visited.contains(&focus) {
+            anyhow::bail!("{fixture} did not reach {target} using {key}: {visited:?}");
+        }
+        visited.push(focus);
+        tab.press(key).await?;
         tab.settle().await?;
     }
-    focused(tab, target).await?;
+    focused(tab, target)
+        .await
+        .with_context(|| format!("{fixture} keyboard path to {target}: {visited:?}"))?;
     let name = tab
         .eval(&format!(
             "{}?.getAttribute('aria-label')",
