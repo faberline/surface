@@ -299,7 +299,10 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
     let save_before = bounds(tab, "dialog-demo-edit-action").await?;
     let notice_before = bounds(tab, "dialog-demo-edit-notice").await?;
     check!(
-        close_before[2] >= 48. && save_before[2] >= 48.,
+        close_before[2] >= 48.
+            && close_before[3] >= 48.
+            && save_before[2] >= 48.
+            && save_before[3] >= 48.,
         "Close and Save retain complete targets"
     );
     let image = screenshot(
@@ -375,6 +378,7 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
         save_focus_pixels > 10,
         "focused Save paints an exterior CanvasText ring"
     );
+    tab.press("Tab").await?;
     editor_focus(tab).await?;
 
     let pointer = point(tab, "dialog-demo-edit-body").await?;
