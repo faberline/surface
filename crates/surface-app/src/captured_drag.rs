@@ -266,6 +266,14 @@ impl<M> Bindings<M> {
         self.point.is_none() && self.axes.iter().all(Option::is_none)
     }
 
+    pub(crate) fn only_horizontal_session(&self, session: &HorizontalDragSession) -> bool {
+        self.point.is_none()
+            && self.axes[Axis::Vertical as usize].is_none()
+            && self.axes[Axis::Horizontal as usize]
+                .as_ref()
+                .is_some_and(|binding| Rc::ptr_eq(&binding.session, &session.0))
+    }
+
     fn get(&self, axis: Axis) -> Option<&Binding<M>> {
         self.axes[axis as usize].as_ref()
     }

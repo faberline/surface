@@ -644,6 +644,34 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     let title_ink = wrapped_ink(tab, &image, TITLE, HEADER).await?;
     let text_ink = wrapped_ink(tab, &image, LONG, CONTENT).await?;
     let original_last = point(tab, LAST).await?.b[1];
+    Image::capture(env, tab, "compact-detached-dark-rtl-before-vertical-touch").await?;
+    let panel_before_touch = rect(&bounds(tab, PANEL).await?)?;
+    let header_before_touch = rect(&bounds(tab, HEADER).await?)?;
+    let scrim_before_touch = rect(&bounds(tab, SCRIM).await?)?;
+    let vertical_touch = vertical_touch_axis(
+        env,
+        tab,
+        panel_before_touch,
+        header_before_touch,
+        scrim_before_touch,
+        original_last,
+    )
+    .await?;
+    let reset_point = point(tab, CONTENT).await?;
+    tab.mouse_move(reset_point.x, reset_point.y).await?;
+    tab.wheel(0., -640.).await?;
+    tab.wait_for(&format!(
+        "Math.abs(window.gallery.control_bounds({})[1] - {}) < 1",
+        js(LAST),
+        original_last
+    ))
+    .await?;
+    check!(
+        same_rect(rect(&bounds(tab, HEADER).await?)?, header_before_touch)
+            && same_rect(rect(&bounds(tab, PANEL).await?)?, panel_before_touch)
+            && same_rect(rect(&bounds(tab, SCRIM).await?)?, scrim_before_touch),
+        "wheel reset restores only content to its original offset"
+    );
     tab.mouse_move(area.x, area.y).await?;
     tab.wheel(0., 260.).await?;
     tab.wait_for(&format!(
@@ -689,7 +717,7 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     Ok(
         json!({"wide":wide,"narrow":narrow,"title_ink":title_ink,"text_ink":text_ink,
         "last_before_wheel":original_last,"last_after_wheel":scrolled_last,"last_after_focus":last,
-        "header":header,"restored_standard_focus":ACTION}),
+        "header":header,"vertical_touch":vertical_touch,"restored_standard_focus":ACTION}),
     )
 }
 
@@ -793,6 +821,191 @@ impl Pointer {
         }
         Ok(())
     }
+}
+
+async fn vertical_touch_axis(
+    env: &Env,
+    tab: &Tab,
+    panel_before: [f64; 4],
+    header_before: [f64; 4],
+    scrim_before: [f64; 4],
+    initial_last_y: f64,
+) -> Result<Value> {
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":true,"maxTouchPoints":1}),
+    )
+    .await?;
+    tab.eval(
+        "(() => {
+            window.sheetEvents = [];
+            if (window.sheetListening) return;
+            window.sheetListening = true;
+            for (const kind of ['pointerdown','pointermove','pointerup','pointercancel']) {
+                document.addEventListener(kind, e => {
+                    if (e.target?.id === 'surface') {
+                        window.sheetEvents.push({kind,device:e.pointerType,trusted:e.isTrusted});
+                    }
+                }, {capture:true,passive:true});
+            }
+        })()",
+    )
+    .await?;
+
+    let before = sheet(tab).await?;
+    let action_start = bounds(tab, ACTION).await?;
+    let origin = (action_start.x, action_start.y);
+    let start_last = initial_last_y;
+    let [content_x, content_y, content_width, content_height] = rect(&bounds(tab, CONTENT).await?)?;
+    let x = action_start.b[0] + action_start.b[2] / 2.;
+    let y = action_start.b[1] + action_start.b[3] / 2.;
+    check!(
+        x >= content_x
+            && x < content_x + content_width
+            && y >= content_y
+            && y < content_y + content_height,
+        "touch starts on the visible action inside the content clip"
+    );
+    Pointer::Touch.phase(tab, "Start", origin).await?;
+    Pointer::Touch
+        .phase(tab, "Move", (origin.0 + 1., origin.1 - 40.))
+        .await?;
+    tab.wait_for(&format!(
+        "window.gallery.control_bounds({})[1] < {}",
+        js(LAST),
+        start_last - 16.
+    ))
+    .await?;
+    let last_during = point(tab, LAST).await?.b[1];
+    let during = sheet(tab).await?;
+    check!(
+        during["open"] == true
+            && during["dragging"] == false
+            && during["dismissals"] == before["dismissals"],
+        "dominant vertical motion keeps the modal sheet open"
+    );
+    check_eq!(
+        during["main_actions"],
+        before["main_actions"],
+        "scroll does not activate the main action"
+    );
+    check_eq!(
+        during["panel_actions"],
+        before["panel_actions"],
+        "scroll over a button does not activate it"
+    );
+    check!(
+        same_rect(rect(&bounds(tab, PANEL).await?)?, panel_before)
+            && same_rect(rect(&bounds(tab, HEADER).await?)?, header_before)
+            && same_rect(rect(&bounds(tab, SCRIM).await?)?, scrim_before),
+        "vertical movement leaves panel, fixed header and scrim in place"
+    );
+    Image::capture(env, tab, "compact-detached-dark-rtl-vertical-touch-move").await?;
+    Pointer::Touch
+        .phase(tab, "End", (origin.0 + 1., origin.1 - 40.))
+        .await?;
+    endpoint(tab, true).await?;
+    let after_release_y = point(tab, LAST).await?.b[1];
+    let after_release = sheet(tab).await?;
+    check!(
+        after_release_y < start_last - 16.,
+        "normal touch release retains the vertical scroll offset"
+    );
+    for field in ["main_actions", "panel_actions", "dismissals"] {
+        check_eq!(
+            after_release[field],
+            before[field],
+            format!("normal vertical touch preserves {field}")
+        );
+    }
+    check!(
+        same_rect(rect(&bounds(tab, PANEL).await?)?, panel_before)
+            && same_rect(rect(&bounds(tab, HEADER).await?)?, header_before)
+            && same_rect(rect(&bounds(tab, SCRIM).await?)?, scrim_before),
+        "release leaves panel, header and scrim fixed"
+    );
+    Image::capture(env, tab, "compact-detached-dark-rtl-vertical-touch-release").await?;
+
+    let cancel_origin = point(tab, CONTENT).await?;
+    let cancel_start_y = point(tab, LAST).await?.b[1];
+    Pointer::Touch
+        .phase(tab, "Start", (cancel_origin.x, cancel_origin.y))
+        .await?;
+    Pointer::Touch
+        .phase(tab, "Move", (cancel_origin.x + 1., cancel_origin.y - 32.))
+        .await?;
+    tab.wait_for(&format!(
+        "window.gallery.control_bounds({})[1] < {}",
+        js(LAST),
+        cancel_start_y - 8.
+    ))
+    .await?;
+    let cancel_preview_y = point(tab, LAST).await?.b[1];
+    Pointer::Touch
+        .phase(tab, "Cancel", (cancel_origin.x + 1., cancel_origin.y - 32.))
+        .await?;
+    tab.wait_for(&format!(
+        "Math.abs(window.gallery.control_bounds({})[1] - {}) < 1",
+        js(LAST),
+        cancel_start_y
+    ))
+    .await?;
+    endpoint(tab, true).await?;
+    let after_cancel = sheet(tab).await?;
+    let cancel_restored_y = point(tab, LAST).await?.b[1];
+    for field in ["main_actions", "panel_actions", "dismissals"] {
+        check_eq!(
+            after_cancel[field],
+            after_release[field],
+            format!("touch cancellation preserves {field}")
+        );
+    }
+    check!(
+        same_rect(rect(&bounds(tab, PANEL).await?)?, panel_before)
+            && same_rect(rect(&bounds(tab, HEADER).await?)?, header_before)
+            && same_rect(rect(&bounds(tab, SCRIM).await?)?, scrim_before),
+        "cancellation leaves panel, header and scrim fixed"
+    );
+    Image::capture(env, tab, "compact-detached-dark-rtl-vertical-touch-cancel").await?;
+
+    let events = tab.eval("window.sheetEvents").await?;
+    let observed = events.as_array().context("vertical touch pointer events")?;
+    for kind in ["pointerdown", "pointermove", "pointerup", "pointercancel"] {
+        check!(
+            observed.iter().any(|event| event["kind"] == kind
+                && event["device"] == "touch"
+                && event["trusted"] == true),
+            "CDP delivered a trusted touch {kind}"
+        );
+    }
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":false}),
+    )
+    .await?;
+    Ok(json!({
+        "pointer_origin": origin,
+        "start_last_y": start_last,
+        "last_during_y": last_during,
+        "last_after_release_y": after_release_y,
+        "cancel_start_y": cancel_start_y,
+        "cancel_preview_y": cancel_preview_y,
+        "cancel_restored_y": cancel_restored_y,
+        "panel": panel_before,
+        "header": header_before,
+        "scrim": scrim_before,
+        "before": before,
+        "during": during,
+        "after_release": after_release,
+        "after_cancel": after_cancel,
+        "captures": [
+            "material-side-sheet-compact-detached-dark-rtl-before-vertical-touch.png",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-move.png",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-release.png",
+            "material-side-sheet-compact-detached-dark-rtl-vertical-touch-cancel.png"
+        ],
+        "trusted_pointer_events": events
+    }))
 }
 
 async fn swipe(env: &Env, tab: &Tab, pointer: Pointer, rtl: bool) -> Result<Value> {

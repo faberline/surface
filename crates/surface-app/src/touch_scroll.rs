@@ -31,6 +31,12 @@ struct EditorTarget {
 enum Owner {
     Horizontal(Target),
     Multiline(EditorTarget),
+    Drag {
+        key: String,
+        role: Role,
+        session: crate::HorizontalDragSession,
+        child: String,
+    },
 }
 
 enum Phase {
@@ -53,16 +59,23 @@ impl TouchScroll {
         match axis {
             Axis::Horizontal => match &mut self.owner {
                 Owner::Horizontal(target) => Some(target),
-                Owner::Multiline(_) => None,
+                Owner::Multiline(_) | Owner::Drag { .. } => None,
             },
             Axis::Vertical => self.vertical.as_mut(),
         }
     }
 
+    pub(crate) fn handoff_to_drag(&self, delta: (f32, f32)) -> bool {
+        matches!(self.owner, Owner::Drag { .. })
+            && matches!(self.phase, Phase::Pending)
+            && delta.0.abs().max(delta.1.abs()) >= SLOP
+            && matches!(Axis::dominant(delta.0, delta.1), Some(Axis::Horizontal))
+    }
+
     pub(crate) fn deferred_editor(&self) -> Option<&str> {
         match &self.owner {
             Owner::Multiline(editor) => Some(&editor.key),
-            Owner::Horizontal(_) => None,
+            Owner::Horizontal(_) | Owner::Drag { .. } => None,
         }
     }
 }
@@ -75,10 +88,40 @@ impl<A: Application> Runtime<A> {
         let hit = self.raw_hit(point.0, point.1);
         let layout = self.computed.as_ref()?;
         if self.horizontal_pair_at(hit, point.0, point.1).is_some()
-            || self.drag_candidate(hit, point.0, point.1).is_some()
             || self.outside_scope(point.0, point.1, hit)
         {
             return None;
+        }
+        if let Some(owner) = self.drag_candidate(hit, point.0, point.1) {
+            let binding = self.bindings.get(&owner)?;
+            let (session, child_key) = binding.drag_vertical_touch.as_ref()?;
+            if !binding.drag_bindings.only_horizontal_session(session) {
+                return None;
+            }
+            let child = self.dom.by_id(child_key)?;
+            let hit = hit.unwrap_or(child);
+            if child == owner
+                || !self.descendant(child, owner)
+                || !self.descendant(hit, child)
+                || self.vertical_wheel_target(layout, hit, point) != Some(child)
+                || self.has_vertical_scroll_owner(child)
+            {
+                return None;
+            }
+            let vertical = self.touch_scroll_target(layout, child, point, Axis::Vertical)?;
+            let node = self.dom.get(owner).ok()?;
+            return Some(TouchScroll {
+                owner: Owner::Drag {
+                    key: self.stable(owner)?,
+                    role: node.role(),
+                    session: session.clone(),
+                    child: child_key.clone(),
+                },
+                vertical: Some(vertical),
+                hit: self.stable(hit),
+                scope: self.drag_scope().map(str::to_owned),
+                phase: Phase::Pending,
+            });
         }
         if let Some(id) = self.multiline_touch_at(layout, point) {
             let parent = self.dom.get(id).ok()?.parent();
@@ -218,6 +261,23 @@ impl<A: Application> Runtime<A> {
                     .horizontal_touch_scroll
                     .then_some(id)
             }
+            Owner::Drag {
+                key,
+                role,
+                session,
+                child,
+            } => {
+                let id = self.dom.by_id(key)?;
+                let node = self.dom.get(id).ok()?;
+                let binding = self.bindings.get(&id)?;
+                let configured = binding.drag_vertical_touch.as_ref()?;
+                (node.role() == *role
+                    && self.in_drag_scope(id)
+                    && configured.0 == *session
+                    && configured.1 == *child
+                    && binding.drag_bindings.only_horizontal_session(session))
+                .then_some(id)
+            }
             Owner::Multiline(editor) => {
                 let id = self.dom.by_id(&editor.key)?;
                 self.multiline_scroll_position(id)?;
@@ -246,12 +306,20 @@ impl<A: Application> Runtime<A> {
                 .dom
                 .by_id(key)
                 .filter(|&hit| self.descendant(hit, owner)),
-            None => Some(owner),
+            None => match &scroll.owner {
+                Owner::Drag { child, .. } => self.dom.by_id(child),
+                _ => Some(owner),
+            },
         };
         let Some(hit) = hit else {
             return false;
         };
-        if !self.descendant(owner, ancestor) || self.has_vertical_scroll_owner(ancestor) {
+        let related = if matches!(scroll.owner, Owner::Drag { .. }) {
+            self.descendant(ancestor, owner) && ancestor != owner && self.descendant(hit, ancestor)
+        } else {
+            self.descendant(owner, ancestor)
+        };
+        if !related || self.has_vertical_scroll_owner(ancestor) {
             return false;
         }
         // A rebuild can insert a new scroll owner before the old target.
@@ -306,6 +374,14 @@ impl<A: Application> Runtime<A> {
         scroll: &mut TouchScroll,
         delta: (f32, f32),
     ) -> Result<Option<bool>, AppError> {
+        let drag = matches!(scroll.owner, Owner::Drag { .. });
+        if drag
+            && matches!(scroll.phase, Phase::Pending)
+            && delta.0.abs().max(delta.1.abs()) >= SLOP
+            && !matches!(Axis::dominant(delta.0, delta.1), Some(Axis::Horizontal))
+        {
+            self.cancel_drag()?;
+        }
         let multiline = matches!(scroll.owner, Owner::Multiline(_));
         if !self.touch_scroll_in_scope(scroll)
             || (matches!(scroll.phase, Phase::Panning(Axis::Vertical))
@@ -327,7 +403,7 @@ impl<A: Application> Runtime<A> {
                 self.clear_modal_pointer();
                 self.cancel_press_ripple();
                 let axis = match Axis::dominant(delta.0, delta.1) {
-                    Some(Axis::Horizontal) if !multiline => Axis::Horizontal,
+                    Some(Axis::Horizontal) if !multiline && !drag => Axis::Horizontal,
                     Some(Axis::Vertical)
                         if multiline || self.valid_vertical_touch_owner(scroll) =>
                     {

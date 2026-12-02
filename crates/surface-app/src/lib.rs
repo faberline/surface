@@ -146,6 +146,7 @@ pub struct View<M> {
     stick: bool,
     observe_scroll_geometry: bool,
     horizontal_touch_scroll: bool,
+    drag_vertical_touch: Option<(HorizontalDragSession, String)>,
     nested_touch: Option<nested_touch_route::Binding<M>>,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
@@ -248,6 +249,7 @@ impl<M> View<M> {
             stick: false,
             observe_scroll_geometry: false,
             horizontal_touch_scroll: false,
+            drag_vertical_touch: None,
             nested_touch: None,
             vertical_scroll: None,
             horizontal_scroll: None,
@@ -1151,6 +1153,17 @@ impl<M> View<M> {
         self.horizontal_touch_scroll = true;
         self
     }
+    /// Share a horizontal drag with one ordinary vertical scroll descendant.
+    /// Keep the drag session and both stable IDs across rebuilds.
+    pub fn horizontal_drag_vertical_touch(
+        mut self,
+        session: HorizontalDragSession,
+        child_id: impl Into<String>,
+    ) -> Self {
+        self.drag_vertical_touch = Some((session, child_id.into()));
+        self
+    }
+
     /// The mouse cursor over this node. It does not change the DOM, layout
     /// or display list. Read it with `Runtime::cursor_at`.
     pub fn cursor(mut self, cursor: CursorStyle) -> Self {
@@ -1556,6 +1569,7 @@ struct Binding<M> {
     stick: bool,
     observe_scroll_geometry: bool,
     horizontal_touch_scroll: bool,
+    drag_vertical_touch: Option<(HorizontalDragSession, String)>,
     nested_touch: Option<nested_touch_route::Binding<M>>,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
@@ -2044,6 +2058,7 @@ impl<A: Application> Runtime<A> {
                 || view.stick
                 || view.observe_scroll_geometry
                 || view.horizontal_touch_scroll
+                || view.drag_vertical_touch.is_some()
                 || view.nested_touch.is_some()
                 || view.vertical_scroll.is_some()
                 || view.horizontal_scroll.is_some()
@@ -2133,6 +2148,7 @@ impl<A: Application> Runtime<A> {
                     stick: view.stick,
                     observe_scroll_geometry: view.observe_scroll_geometry,
                     horizontal_touch_scroll: view.horizontal_touch_scroll,
+                    drag_vertical_touch: view.drag_vertical_touch,
                     nested_touch: view.nested_touch,
                     vertical_scroll: view.vertical_scroll,
                     horizontal_scroll: view.horizontal_scroll,
