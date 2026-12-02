@@ -26,8 +26,9 @@ mod material_card;
 mod material_carousel;
 #[path = "material_checkbox.rs"]
 mod material_checkbox;
-#[path = "material_chips.rs"]
+#[path = "material_chip_reorder.rs"]
 mod material_chip_reorder;
+#[path = "material_chips.rs"]
 mod material_chips;
 #[path = "material_choice_menu.rs"]
 mod material_choice_menu;

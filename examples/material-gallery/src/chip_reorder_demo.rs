@@ -279,7 +279,7 @@ impl ChipReorderDemo {
             .checked_sub(1)
             .and_then(|index| order.get(index).copied());
         let later = (index + 1 < order.len()).then(|| order.get(index + 2).copied());
-        let control = |id, label, target, before, enabled| {
+        let control = |id, label, target, before, enabled: bool| {
             let person = person.unwrap_or(0);
             let message = event(ChipReorderDemoEvent::Move {
                 revision: self.revision,
