@@ -2367,6 +2367,18 @@ adaptive editor examples. Open the separate **全螢幕轉場** scene
 to test the measured launcher. The same examples run in the
 [headless native Gallery](devtools-protocol.md#headless-native-gallery).
 
+Pass the host's `DisplayContrast` value to
+`Theme::basic_dialog_with_display_contrast` or
+`Theme::full_screen_dialog_with_display_contrast` when a dialog should use
+host system colors. Use the corresponding motion-and-display-contrast
+builder for a fading panel or a FAB transition.
+
+In Forced Colors, the panel and its text use the Canvas pair. The actions
+use the Button pair. A separate CanvasText focus outline leaves a gap
+between focus and the action edge. Full-screen Close and Save stay in the
+measured header. The caller supplies the body and applies the resolved
+Field pair to its inputs when the host provides that pair.
+
 ## Bottom sheets
 
 Use `Theme::bottom_sheet_layout` to anchor supplementary content to the
