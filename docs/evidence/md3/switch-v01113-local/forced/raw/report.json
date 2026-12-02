@@ -1,0 +1,3727 @@
+{
+  "status": "PASS",
+  "pins": {
+    "commit": "9200f0b79baec43ec9bfc9b581bd2325cd3832ac",
+    "tree": "19752d994640492ce57d5c2a158bc20d41c2ee34",
+    "parent": "d02cf91d0faafaf73d95542dd29b604b37ff1b7f",
+    "source_manifest_sha256": "3f203e32ee493b7c7a4a022e61605a84ff244b08ef9cab5a0743f4c0cbd5ce26",
+    "source_files": 801,
+    "gallery_sha256": "70e4d922a972bfa33fc18fe6aa6f3a0f325604c018381a1f7e327e0ed6aded1b",
+    "cli_sha256": "37d94cbf89bdfcef9fa52a949dd5e2605f42c686fc3608a8637883440e017930"
+  },
+  "profiles": [
+    {
+      "profile": "wide-light-field-pair",
+      "viewport": [
+        960,
+        804
+      ],
+      "injected_palette": "field-pair",
+      "compact_rtl_200": false,
+      "captures": {
+        "initial": {
+          "screenshot": {
+            "name": "initial.png",
+            "sha256": "1a8fbcd458a984c6782eccc5f05cd5ab2152ee4359376d9df8def04e9efc9159",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "initial-page.png",
+                "sha256": "1a8fbcd458a984c6782eccc5f05cd5ab2152ee4359376d9df8def04e9efc9159"
+              },
+              "CLI": {
+                "name": "initial.png",
+                "sha256": "1a8fbcd458a984c6782eccc5f05cd5ab2152ee4359376d9df8def04e9efc9159"
+              },
+              "MCP": {
+                "name": "initial-mcp.png",
+                "sha256": "1a8fbcd458a984c6782eccc5f05cd5ab2152ee4359376d9df8def04e9efc9159"
+              }
+            }
+          },
+          "frame": "initial-frame.json",
+          "paint": "initial-paint.json",
+          "focus": "switch-demo-plain",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 431.0,
+                "y": 144.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 152.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 148.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 139.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 38,
+              "focus_pixels": 668,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-selected-icon": {
+              "checked": true,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 431.0,
+                "y": 200.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 204.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 204.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 195.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 44,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-both-icons": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 431.0,
+                "y": 256.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 260.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 260.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 251.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 286,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 431.0,
+                "y": 312.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 316.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 316.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 307.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 94,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 431.0,
+                "y": 368.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 372.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 372.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 363.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 101,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        },
+        "selected_icon_off": {
+          "screenshot": {
+            "name": "selected-icon-off.png",
+            "sha256": "cf7b58cf64b6017783d39dbe079c3f0a463bf2f8fd14c6039a7fca3b1c325b71",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "selected-icon-off-page.png",
+                "sha256": "cf7b58cf64b6017783d39dbe079c3f0a463bf2f8fd14c6039a7fca3b1c325b71"
+              },
+              "CLI": {
+                "name": "selected-icon-off.png",
+                "sha256": "cf7b58cf64b6017783d39dbe079c3f0a463bf2f8fd14c6039a7fca3b1c325b71"
+              },
+              "MCP": {
+                "name": "selected-icon-off-mcp.png",
+                "sha256": "cf7b58cf64b6017783d39dbe079c3f0a463bf2f8fd14c6039a7fca3b1c325b71"
+              }
+            }
+          },
+          "frame": "selected-icon-off-frame.json",
+          "paint": "selected-icon-off-paint.json",
+          "focus": "switch-demo-selected-icon",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 431.0,
+                "y": 144.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 152.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 148.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 139.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 38,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-selected-icon": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 431.0,
+                "y": 200.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 208.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 204.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 195.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 44,
+              "focus_pixels": 668,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-both-icons": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 431.0,
+                "y": 256.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 260.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 260.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 251.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 286,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 431.0,
+                "y": 312.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 316.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 316.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 307.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 94,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 431.0,
+                "y": 368.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 372.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 372.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 363.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 101,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        },
+        "both_icons_on": {
+          "screenshot": {
+            "name": "both-icons-on.png",
+            "sha256": "221baa743dde8b7dc302f0a6df7f26d02fbc83a029f5057e0f62b184dac8b3d8",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "both-icons-on-page.png",
+                "sha256": "221baa743dde8b7dc302f0a6df7f26d02fbc83a029f5057e0f62b184dac8b3d8"
+              },
+              "CLI": {
+                "name": "both-icons-on.png",
+                "sha256": "221baa743dde8b7dc302f0a6df7f26d02fbc83a029f5057e0f62b184dac8b3d8"
+              },
+              "MCP": {
+                "name": "both-icons-on-mcp.png",
+                "sha256": "221baa743dde8b7dc302f0a6df7f26d02fbc83a029f5057e0f62b184dac8b3d8"
+              }
+            }
+          },
+          "frame": "both-icons-on-frame.json",
+          "paint": "both-icons-on-paint.json",
+          "focus": "switch-demo-both-icons",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 431.0,
+                "y": 144.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 152.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 148.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 139.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 38,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-selected-icon": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 431.0,
+                "y": 200.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 208.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 204.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 195.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 44,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-both-icons": {
+              "checked": true,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 431.0,
+                "y": 256.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 260.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 260.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 251.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 286,
+              "focus_pixels": 844,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 431.0,
+                "y": 312.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 316.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 316.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 307.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 94,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 431.0,
+                "y": 368.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 372.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 372.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 363.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 101,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        }
+      },
+      "focus_trace": [
+        "switch-demo-theme",
+        "switch-demo-rtl",
+        "switch-demo-large-text",
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons"
+      ],
+      "disabled_tab_trace": [
+        "switch-demo-back",
+        "switch-demo-theme",
+        "switch-demo-rtl",
+        "switch-demo-large-text",
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons",
+        "switch-demo-back"
+      ],
+      "disabled_activation": "rejected",
+      "focus_after_back": "switch-demo-show",
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": [],
+      "process_exited": true
+    },
+    {
+      "profile": "compact-dark-rtl-200-field-pair",
+      "viewport": [
+        320,
+        960
+      ],
+      "injected_palette": "field-pair",
+      "compact_rtl_200": true,
+      "captures": {
+        "initial": {
+          "screenshot": {
+            "name": "initial.png",
+            "sha256": "1fb68a45afd758f12f16c070dd092512986ca5a6a9c3758b37e9685638f9d935",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "initial-page.png",
+                "sha256": "1fb68a45afd758f12f16c070dd092512986ca5a6a9c3758b37e9685638f9d935"
+              },
+              "CLI": {
+                "name": "initial.png",
+                "sha256": "1fb68a45afd758f12f16c070dd092512986ca5a6a9c3758b37e9685638f9d935"
+              },
+              "MCP": {
+                "name": "initial-mcp.png",
+                "sha256": "1fb68a45afd758f12f16c070dd092512986ca5a6a9c3758b37e9685638f9d935"
+              }
+            }
+          },
+          "frame": "initial-frame.json",
+          "paint": "initial-paint.json",
+          "focus": "switch-demo-plain",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 29.0,
+                "y": 240.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 248.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 232.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 235.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 386,
+              "focus_pixels": 668,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-selected-icon": {
+              "checked": true,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 29.0,
+                "y": 296.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 300.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 288.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 291.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 427,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-both-icons": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 29.0,
+                "y": 400.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 404.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 344.0,
+                "width": 198.0,
+                "height": 144.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 395.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 2688,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 29.0,
+                "y": 504.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 508.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 496.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 499.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 781,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 29.0,
+                "y": 560.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 564.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 552.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 555.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 834,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        },
+        "selected_icon_off": {
+          "screenshot": {
+            "name": "selected-icon-off.png",
+            "sha256": "08cbb4e28a0b7bb0bf09f270c96028d1c61df9a57ae211109970781ba715daed",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "selected-icon-off-page.png",
+                "sha256": "08cbb4e28a0b7bb0bf09f270c96028d1c61df9a57ae211109970781ba715daed"
+              },
+              "CLI": {
+                "name": "selected-icon-off.png",
+                "sha256": "08cbb4e28a0b7bb0bf09f270c96028d1c61df9a57ae211109970781ba715daed"
+              },
+              "MCP": {
+                "name": "selected-icon-off-mcp.png",
+                "sha256": "08cbb4e28a0b7bb0bf09f270c96028d1c61df9a57ae211109970781ba715daed"
+              }
+            }
+          },
+          "frame": "selected-icon-off-frame.json",
+          "paint": "selected-icon-off-paint.json",
+          "focus": "switch-demo-selected-icon",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 29.0,
+                "y": 240.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 248.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 232.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 235.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 386,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-selected-icon": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 29.0,
+                "y": 296.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 304.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 288.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 291.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 427,
+              "focus_pixels": 668,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-both-icons": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 29.0,
+                "y": 400.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 404.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 344.0,
+                "width": 198.0,
+                "height": 144.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 395.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 2688,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 29.0,
+                "y": 504.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 508.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 496.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 499.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 781,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 29.0,
+                "y": 560.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 564.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 552.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 555.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 834,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        },
+        "both_icons_on": {
+          "screenshot": {
+            "name": "both-icons-on.png",
+            "sha256": "4034838ae3756affb28c3570aef1e51ba2d2cdc608544a9d5ca4f8edbd31bc9d",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "both-icons-on-page.png",
+                "sha256": "4034838ae3756affb28c3570aef1e51ba2d2cdc608544a9d5ca4f8edbd31bc9d"
+              },
+              "CLI": {
+                "name": "both-icons-on.png",
+                "sha256": "4034838ae3756affb28c3570aef1e51ba2d2cdc608544a9d5ca4f8edbd31bc9d"
+              },
+              "MCP": {
+                "name": "both-icons-on-mcp.png",
+                "sha256": "4034838ae3756affb28c3570aef1e51ba2d2cdc608544a9d5ca4f8edbd31bc9d"
+              }
+            }
+          },
+          "frame": "both-icons-on-frame.json",
+          "paint": "both-icons-on-paint.json",
+          "focus": "switch-demo-both-icons",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 29.0,
+                "y": 240.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 248.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 232.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 235.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 386,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-selected-icon": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 29.0,
+                "y": 296.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 304.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 288.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 291.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 427,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-both-icons": {
+              "checked": true,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 29.0,
+                "y": 400.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 404.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 344.0,
+                "width": 198.0,
+                "height": 144.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 395.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 2688,
+              "focus_pixels": 844,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 29.0,
+                "y": 504.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 508.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 496.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 499.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 781,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 29.0,
+                "y": 560.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 564.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 552.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 555.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 354,
+              "icon_pixels": 28,
+              "label_pixels": 834,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        }
+      },
+      "focus_trace": [
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons"
+      ],
+      "disabled_tab_trace": [
+        "switch-demo-back",
+        "switch-demo-theme",
+        "switch-demo-rtl",
+        "switch-demo-large-text",
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons",
+        "switch-demo-back"
+      ],
+      "disabled_activation": "rejected",
+      "focus_after_back": "switch-demo-show",
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": [],
+      "process_exited": true
+    },
+    {
+      "profile": "wide-light-radio-selected-pair",
+      "viewport": [
+        960,
+        804
+      ],
+      "injected_palette": "radio-selected-pair",
+      "compact_rtl_200": false,
+      "captures": {
+        "initial": {
+          "screenshot": {
+            "name": "initial.png",
+            "sha256": "3910bb0d5a143ad5d0a64fb5ba0da15b3243e8733f4ba66b21b9e6b2e4d19e0d",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "initial-page.png",
+                "sha256": "3910bb0d5a143ad5d0a64fb5ba0da15b3243e8733f4ba66b21b9e6b2e4d19e0d"
+              },
+              "CLI": {
+                "name": "initial.png",
+                "sha256": "3910bb0d5a143ad5d0a64fb5ba0da15b3243e8733f4ba66b21b9e6b2e4d19e0d"
+              },
+              "MCP": {
+                "name": "initial-mcp.png",
+                "sha256": "3910bb0d5a143ad5d0a64fb5ba0da15b3243e8733f4ba66b21b9e6b2e4d19e0d"
+              }
+            }
+          },
+          "frame": "initial-frame.json",
+          "paint": "initial-paint.json",
+          "focus": "switch-demo-plain",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 431.0,
+                "y": 144.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 152.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 148.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 139.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 38,
+              "focus_pixels": 668,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-selected-icon": {
+              "checked": true,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 431.0,
+                "y": 200.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 204.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 204.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 195.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 44,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-both-icons": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 431.0,
+                "y": 256.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 260.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 260.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 251.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 286,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 431.0,
+                "y": 312.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 316.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 316.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 307.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 94,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 431.0,
+                "y": 368.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 372.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 372.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 363.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 101,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        },
+        "selected_icon_off": {
+          "screenshot": {
+            "name": "selected-icon-off.png",
+            "sha256": "c3cd5e471c6d071e36c5d4093923bb8d41bd19ef2a0f3051058889338c599211",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "selected-icon-off-page.png",
+                "sha256": "c3cd5e471c6d071e36c5d4093923bb8d41bd19ef2a0f3051058889338c599211"
+              },
+              "CLI": {
+                "name": "selected-icon-off.png",
+                "sha256": "c3cd5e471c6d071e36c5d4093923bb8d41bd19ef2a0f3051058889338c599211"
+              },
+              "MCP": {
+                "name": "selected-icon-off-mcp.png",
+                "sha256": "c3cd5e471c6d071e36c5d4093923bb8d41bd19ef2a0f3051058889338c599211"
+              }
+            }
+          },
+          "frame": "selected-icon-off-frame.json",
+          "paint": "selected-icon-off-paint.json",
+          "focus": "switch-demo-selected-icon",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 431.0,
+                "y": 144.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 152.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 148.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 139.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 38,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-selected-icon": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 431.0,
+                "y": 200.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 208.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 204.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 195.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 44,
+              "focus_pixels": 668,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-both-icons": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 431.0,
+                "y": 256.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 260.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 260.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 251.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 286,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 431.0,
+                "y": 312.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 316.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 316.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 307.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 94,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 431.0,
+                "y": 368.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 372.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 372.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 363.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 101,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        },
+        "both_icons_on": {
+          "screenshot": {
+            "name": "both-icons-on.png",
+            "sha256": "4a949d53f16b1ebc6705b4da627af551197301e57dc46bf69ce3b08c2b3db855",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "both-icons-on-page.png",
+                "sha256": "4a949d53f16b1ebc6705b4da627af551197301e57dc46bf69ce3b08c2b3db855"
+              },
+              "CLI": {
+                "name": "both-icons-on.png",
+                "sha256": "4a949d53f16b1ebc6705b4da627af551197301e57dc46bf69ce3b08c2b3db855"
+              },
+              "MCP": {
+                "name": "both-icons-on-mcp.png",
+                "sha256": "4a949d53f16b1ebc6705b4da627af551197301e57dc46bf69ce3b08c2b3db855"
+              }
+            }
+          },
+          "frame": "both-icons-on-frame.json",
+          "paint": "both-icons-on-paint.json",
+          "focus": "switch-demo-both-icons",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 431.0,
+                "y": 144.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 152.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 148.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 139.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 38,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-selected-icon": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 431.0,
+                "y": 200.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 439.0,
+                "y": 208.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 204.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 195.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 44,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-both-icons": {
+              "checked": true,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 431.0,
+                "y": 256.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 260.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 260.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 251.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 286,
+              "focus_pixels": 344,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 431.0,
+                "y": 312.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 435.0,
+                "y": 316.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 316.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 307.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 94,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 431.0,
+                "y": 368.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 455.0,
+                "y": 372.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 24.0,
+                "y": 372.0,
+                "width": 390.0,
+                "height": 24.0
+              },
+              "focus_ring": {
+                "x": 426.0,
+                "y": 363.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 101,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        }
+      },
+      "focus_trace": [
+        "switch-demo-theme",
+        "switch-demo-rtl",
+        "switch-demo-large-text",
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons"
+      ],
+      "disabled_tab_trace": [
+        "switch-demo-back",
+        "switch-demo-theme",
+        "switch-demo-rtl",
+        "switch-demo-large-text",
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons",
+        "switch-demo-back"
+      ],
+      "disabled_activation": "rejected",
+      "focus_after_back": "switch-demo-show",
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": [],
+      "process_exited": true
+    },
+    {
+      "profile": "compact-dark-rtl-200-radio-selected-pair",
+      "viewport": [
+        320,
+        960
+      ],
+      "injected_palette": "radio-selected-pair",
+      "compact_rtl_200": true,
+      "captures": {
+        "initial": {
+          "screenshot": {
+            "name": "initial.png",
+            "sha256": "7f40d4e89ac2ffa10773b4ac531213082e1df63f10d2bf2da0b4be87e85d7df6",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "initial-page.png",
+                "sha256": "7f40d4e89ac2ffa10773b4ac531213082e1df63f10d2bf2da0b4be87e85d7df6"
+              },
+              "CLI": {
+                "name": "initial.png",
+                "sha256": "7f40d4e89ac2ffa10773b4ac531213082e1df63f10d2bf2da0b4be87e85d7df6"
+              },
+              "MCP": {
+                "name": "initial-mcp.png",
+                "sha256": "7f40d4e89ac2ffa10773b4ac531213082e1df63f10d2bf2da0b4be87e85d7df6"
+              }
+            }
+          },
+          "frame": "initial-frame.json",
+          "paint": "initial-paint.json",
+          "focus": "switch-demo-plain",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 29.0,
+                "y": 240.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 248.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 232.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 235.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 386,
+              "focus_pixels": 668,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-selected-icon": {
+              "checked": true,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 29.0,
+                "y": 296.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 300.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 288.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 291.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 427,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-both-icons": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 29.0,
+                "y": 400.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 404.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 344.0,
+                "width": 198.0,
+                "height": 144.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 395.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 2688,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 29.0,
+                "y": 504.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 508.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 496.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 499.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 781,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 29.0,
+                "y": 560.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 564.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 552.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 555.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 834,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        },
+        "selected_icon_off": {
+          "screenshot": {
+            "name": "selected-icon-off.png",
+            "sha256": "a4d88dc004d8efa68ebe87150368eada8eb4e4c00932f096e3faa1f2bdd7a674",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "selected-icon-off-page.png",
+                "sha256": "a4d88dc004d8efa68ebe87150368eada8eb4e4c00932f096e3faa1f2bdd7a674"
+              },
+              "CLI": {
+                "name": "selected-icon-off.png",
+                "sha256": "a4d88dc004d8efa68ebe87150368eada8eb4e4c00932f096e3faa1f2bdd7a674"
+              },
+              "MCP": {
+                "name": "selected-icon-off-mcp.png",
+                "sha256": "a4d88dc004d8efa68ebe87150368eada8eb4e4c00932f096e3faa1f2bdd7a674"
+              }
+            }
+          },
+          "frame": "selected-icon-off-frame.json",
+          "paint": "selected-icon-off-paint.json",
+          "focus": "switch-demo-selected-icon",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 29.0,
+                "y": 240.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 248.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 232.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 235.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 386,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-selected-icon": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 29.0,
+                "y": 296.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 304.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 288.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 291.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 427,
+              "focus_pixels": 668,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-both-icons": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 29.0,
+                "y": 400.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 404.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 344.0,
+                "width": 198.0,
+                "height": 144.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 395.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 2688,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 29.0,
+                "y": 504.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 508.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 496.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 499.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 781,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 29.0,
+                "y": 560.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 564.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 552.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 555.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 834,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        },
+        "both_icons_on": {
+          "screenshot": {
+            "name": "both-icons-on.png",
+            "sha256": "38e2b85946468993d3d00589571a9b0745974f859c484c38fd852bfafed7850e",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "both-icons-on-page.png",
+                "sha256": "38e2b85946468993d3d00589571a9b0745974f859c484c38fd852bfafed7850e"
+              },
+              "CLI": {
+                "name": "both-icons-on.png",
+                "sha256": "38e2b85946468993d3d00589571a9b0745974f859c484c38fd852bfafed7850e"
+              },
+              "MCP": {
+                "name": "both-icons-on-mcp.png",
+                "sha256": "38e2b85946468993d3d00589571a9b0745974f859c484c38fd852bfafed7850e"
+              }
+            }
+          },
+          "frame": "both-icons-on-frame.json",
+          "paint": "both-icons-on-paint.json",
+          "focus": "switch-demo-both-icons",
+          "samples": {
+            "switch-demo-plain": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "通知",
+              "track": {
+                "x": 29.0,
+                "y": 240.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 248.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 232.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 235.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 386,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-selected-icon": {
+              "checked": false,
+              "disabled": false,
+              "role": "Switch",
+              "name": "相機",
+              "track": {
+                "x": 29.0,
+                "y": 296.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 57.0,
+                "y": 304.0,
+                "width": 16.0,
+                "height": 16.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 288.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 291.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                28,
+                23,
+                38,
+                255
+              ],
+              "handle_pixels": 172,
+              "icon_pixels": null,
+              "label_pixels": 427,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-both-icons": {
+              "checked": true,
+              "disabled": false,
+              "role": "Switch",
+              "name": "行動網路同步",
+              "track": {
+                "x": 29.0,
+                "y": 400.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 404.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 344.0,
+                "width": 198.0,
+                "height": 144.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 395.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 2688,
+              "focus_pixels": 344,
+              "focus_top_rgba": [
+                28,
+                23,
+                38,
+                255
+              ]
+            },
+            "switch-demo-disabled-off": {
+              "checked": false,
+              "disabled": true,
+              "role": "Switch",
+              "name": "位置存取",
+              "track": {
+                "x": 29.0,
+                "y": 504.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 53.0,
+                "y": 508.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 496.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 499.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                248,
+                247,
+                250,
+                255
+              ],
+              "handle_expected": [
+                119,
+                56,
+                71,
+                255
+              ],
+              "handle_pixels": 366,
+              "icon_pixels": 16,
+              "label_pixels": 781,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            },
+            "switch-demo-disabled-on": {
+              "checked": true,
+              "disabled": true,
+              "role": "Switch",
+              "name": "自動備份",
+              "track": {
+                "x": 29.0,
+                "y": 560.0,
+                "width": 52.0,
+                "height": 32.0
+              },
+              "handle": {
+                "x": 33.0,
+                "y": 564.0,
+                "width": 24.0,
+                "height": 24.0
+              },
+              "label": {
+                "x": 98.0,
+                "y": 552.0,
+                "width": 198.0,
+                "height": 48.0
+              },
+              "focus_ring": {
+                "x": 24.0,
+                "y": 555.0,
+                "width": 62.0,
+                "height": 42.0
+              },
+              "track_rgba": [
+                106,
+                50,
+                142,
+                255
+              ],
+              "handle_expected": [
+                255,
+                250,
+                255,
+                255
+              ],
+              "handle_pixels": 348,
+              "icon_pixels": 28,
+              "label_pixels": 834,
+              "focus_pixels": null,
+              "focus_top_rgba": null
+            }
+          }
+        }
+      },
+      "focus_trace": [
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons"
+      ],
+      "disabled_tab_trace": [
+        "switch-demo-back",
+        "switch-demo-theme",
+        "switch-demo-rtl",
+        "switch-demo-large-text",
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons",
+        "switch-demo-back"
+      ],
+      "disabled_activation": "rejected",
+      "focus_after_back": "switch-demo-show",
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": [],
+      "process_exited": true
+    }
+  ],
+  "limits": [
+    "Injected palettes do not prove OS high-contrast delivery or spoken accessibility.",
+    "Headless activation is not physical input; disabled callback counts are not independently exposed by Native DOM.",
+    "Compact profile is 320 by 960 to fit all five controls; 320 by 640 is not established.",
+    "A separate exact stock build receipt must bind the binaries to source."
+  ]
+}

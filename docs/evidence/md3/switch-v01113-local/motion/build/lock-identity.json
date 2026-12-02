@@ -1,0 +1,10 @@
+{
+  "seed": 585,
+  "retained_exact": 190,
+  "only_new_fixture": [
+    "surface-switch-motion-v01113-probe",
+    "0.1.0",
+    null,
+    null
+  ]
+}

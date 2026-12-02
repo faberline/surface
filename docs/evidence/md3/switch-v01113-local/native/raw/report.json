@@ -1,0 +1,1472 @@
+{
+  "pins": {
+    "commit": "9200f0b79baec43ec9bfc9b581bd2325cd3832ac",
+    "tree": "19752d994640492ce57d5c2a158bc20d41c2ee34",
+    "parent": "d02cf91d0faafaf73d95542dd29b604b37ff1b7f",
+    "source_manifest_sha256": "3f203e32ee493b7c7a4a022e61605a84ff244b08ef9cab5a0743f4c0cbd5ce26",
+    "source_files": 801,
+    "gallery_sha256": "70e4d922a972bfa33fc18fe6aa6f3a0f325604c018381a1f7e327e0ed6aded1b",
+    "cli_sha256": "37d94cbf89bdfcef9fa52a949dd5e2605f42c686fc3608a8637883440e017930"
+  },
+  "cases": [
+    {
+      "profile": "wide-light-ltr",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "initial": {
+        "id": "switch-demo-scroll",
+        "role": "Group",
+        "name": "裝置設定",
+        "switches": [
+          {
+            "id": "switch-demo-plain",
+            "role": "Switch",
+            "name": "通知",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 136.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 148.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": null,
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-selected-icon",
+            "role": "Switch",
+            "name": "相機",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 192.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 204.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 459.0,
+              "y": 208.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-both-icons",
+            "role": "Switch",
+            "name": "行動網路同步",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 248.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 260.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 439.0,
+              "y": 264.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-off",
+            "role": "Switch",
+            "name": "位置存取",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 304.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 316.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 439.0,
+              "y": 320.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-on",
+            "role": "Switch",
+            "name": "自動備份",
+            "checked": true,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 360.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 372.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 459.0,
+              "y": 376.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          }
+        ]
+      },
+      "after_keyboard_activation": {
+        "id": "switch-demo-scroll",
+        "role": "Group",
+        "name": "裝置設定",
+        "switches": [
+          {
+            "id": "switch-demo-plain",
+            "role": "Switch",
+            "name": "通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 136.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 148.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": null,
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-selected-icon",
+            "role": "Switch",
+            "name": "相機",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 192.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 204.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 459.0,
+              "y": 208.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-both-icons",
+            "role": "Switch",
+            "name": "行動網路同步",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 248.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 260.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 439.0,
+              "y": 264.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-off",
+            "role": "Switch",
+            "name": "位置存取",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 304.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 316.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 439.0,
+              "y": 320.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-on",
+            "role": "Switch",
+            "name": "自動備份",
+            "checked": true,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 360.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 372.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 459.0,
+              "y": 376.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          }
+        ]
+      },
+      "restored": {
+        "id": "switch-demo-scroll",
+        "role": "Group",
+        "name": "裝置設定",
+        "switches": [
+          {
+            "id": "switch-demo-plain",
+            "role": "Switch",
+            "name": "通知",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 136.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 148.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": null,
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-selected-icon",
+            "role": "Switch",
+            "name": "相機",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 192.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 204.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 459.0,
+              "y": 208.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-both-icons",
+            "role": "Switch",
+            "name": "行動網路同步",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 248.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 260.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 439.0,
+              "y": 264.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-off",
+            "role": "Switch",
+            "name": "位置存取",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 304.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 316.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 439.0,
+              "y": 320.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-on",
+            "role": "Switch",
+            "name": "自動備份",
+            "checked": true,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 360.0,
+              "width": 464.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 24.0,
+              "y": 372.0,
+              "width": 390.0,
+              "height": 24.0
+            },
+            "icon_bounds": {
+              "x": 459.0,
+              "y": 376.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 128.0,
+              "width": 480.0,
+              "height": 660.0
+            }
+          }
+        ]
+      },
+      "focus_trace": [
+        "switch-demo-theme",
+        "switch-demo-rtl",
+        "switch-demo-large-text",
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons"
+      ],
+      "disabled_focus_trace": [
+        "switch-demo-back",
+        "switch-demo-theme",
+        "switch-demo-rtl",
+        "switch-demo-large-text",
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons",
+        "switch-demo-back"
+      ],
+      "compact_rtl_geometry": null,
+      "compact_group": null,
+      "captures": {
+        "initial_focused": {
+          "screenshot": {
+            "name": "wide-light-ltr-initial-focused.png",
+            "sha256": "37061c1739fc67a9f955a35d2eeb2986fd8c4c16a14ce60620dfdddbb1379e18",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "wide-light-ltr-initial-focused-page.png",
+                "sha256": "37061c1739fc67a9f955a35d2eeb2986fd8c4c16a14ce60620dfdddbb1379e18"
+              },
+              "CLI": {
+                "name": "wide-light-ltr-initial-focused.png",
+                "sha256": "37061c1739fc67a9f955a35d2eeb2986fd8c4c16a14ce60620dfdddbb1379e18"
+              },
+              "MCP": {
+                "name": "wide-light-ltr-initial-focused-mcp.png",
+                "sha256": "37061c1739fc67a9f955a35d2eeb2986fd8c4c16a14ce60620dfdddbb1379e18"
+              }
+            }
+          },
+          "frame": "wide-light-ltr-initial-focused.json",
+          "focus": "switch-demo-plain"
+        },
+        "plain_checked": {
+          "screenshot": {
+            "name": "wide-light-ltr-plain-checked.png",
+            "sha256": "b42eca25ad380fba85f65f910bffe57e3a847caf4b2e50db8dfc8f56ace1287c",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "wide-light-ltr-plain-checked-page.png",
+                "sha256": "b42eca25ad380fba85f65f910bffe57e3a847caf4b2e50db8dfc8f56ace1287c"
+              },
+              "CLI": {
+                "name": "wide-light-ltr-plain-checked.png",
+                "sha256": "b42eca25ad380fba85f65f910bffe57e3a847caf4b2e50db8dfc8f56ace1287c"
+              },
+              "MCP": {
+                "name": "wide-light-ltr-plain-checked-mcp.png",
+                "sha256": "b42eca25ad380fba85f65f910bffe57e3a847caf4b2e50db8dfc8f56ace1287c"
+              }
+            }
+          },
+          "frame": "wide-light-ltr-plain-checked.json",
+          "focus": "switch-demo-plain"
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "initial": {
+        "id": "switch-demo-scroll",
+        "role": "Group",
+        "name": "裝置設定",
+        "switches": [
+          {
+            "id": "switch-demo-plain",
+            "role": "Switch",
+            "name": "通知",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 232.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 232.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": null,
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-selected-icon",
+            "role": "Switch",
+            "name": "相機",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 288.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 288.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 37.0,
+              "y": 304.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-both-icons",
+            "role": "Switch",
+            "name": "行動網路同步",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 344.0,
+              "width": 272.0,
+              "height": 144.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 344.0,
+              "width": 198.0,
+              "height": 144.0
+            },
+            "icon_bounds": {
+              "x": 57.0,
+              "y": 408.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-off",
+            "role": "Switch",
+            "name": "位置存取",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 496.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 496.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 57.0,
+              "y": 512.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-on",
+            "role": "Switch",
+            "name": "自動備份",
+            "checked": true,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 552.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 552.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 37.0,
+              "y": 568.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          }
+        ]
+      },
+      "after_keyboard_activation": {
+        "id": "switch-demo-scroll",
+        "role": "Group",
+        "name": "裝置設定",
+        "switches": [
+          {
+            "id": "switch-demo-plain",
+            "role": "Switch",
+            "name": "通知",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 232.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 232.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": null,
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-selected-icon",
+            "role": "Switch",
+            "name": "相機",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 288.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 288.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 37.0,
+              "y": 304.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-both-icons",
+            "role": "Switch",
+            "name": "行動網路同步",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 344.0,
+              "width": 272.0,
+              "height": 144.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 344.0,
+              "width": 198.0,
+              "height": 144.0
+            },
+            "icon_bounds": {
+              "x": 57.0,
+              "y": 408.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-off",
+            "role": "Switch",
+            "name": "位置存取",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 496.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 496.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 57.0,
+              "y": 512.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-on",
+            "role": "Switch",
+            "name": "自動備份",
+            "checked": true,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 552.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 552.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 37.0,
+              "y": 568.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          }
+        ]
+      },
+      "restored": {
+        "id": "switch-demo-scroll",
+        "role": "Group",
+        "name": "裝置設定",
+        "switches": [
+          {
+            "id": "switch-demo-plain",
+            "role": "Switch",
+            "name": "通知",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 232.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 232.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": null,
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-selected-icon",
+            "role": "Switch",
+            "name": "相機",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 288.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 288.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 37.0,
+              "y": 304.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-both-icons",
+            "role": "Switch",
+            "name": "行動網路同步",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 344.0,
+              "width": 272.0,
+              "height": 144.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 344.0,
+              "width": 198.0,
+              "height": 144.0
+            },
+            "icon_bounds": {
+              "x": 57.0,
+              "y": 408.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-off",
+            "role": "Switch",
+            "name": "位置存取",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 496.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 496.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 57.0,
+              "y": 512.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-on",
+            "role": "Switch",
+            "name": "自動備份",
+            "checked": true,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 552.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 552.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 37.0,
+              "y": 568.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          }
+        ]
+      },
+      "focus_trace": [
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons"
+      ],
+      "disabled_focus_trace": [
+        "switch-demo-back",
+        "switch-demo-theme",
+        "switch-demo-rtl",
+        "switch-demo-large-text",
+        "switch-demo-plain",
+        "switch-demo-selected-icon",
+        "switch-demo-both-icons",
+        "switch-demo-back"
+      ],
+      "compact_rtl_geometry": {
+        "track": {
+          "x": 29.0,
+          "y": 400.0,
+          "width": 52.0,
+          "height": 32.0
+        },
+        "handle": {
+          "x": 33.0,
+          "y": 404.0,
+          "width": 24.0,
+          "height": 24.0
+        },
+        "handle_center_from_track_left": 16.0,
+        "label": {
+          "x": 98.0,
+          "y": 344.0,
+          "width": 198.0,
+          "height": 144.0
+        }
+      },
+      "compact_group": {
+        "id": "switch-demo-scroll",
+        "role": "Group",
+        "name": "裝置設定",
+        "switches": [
+          {
+            "id": "switch-demo-plain",
+            "role": "Switch",
+            "name": "通知",
+            "checked": false,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 232.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 232.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": null,
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-selected-icon",
+            "role": "Switch",
+            "name": "相機",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 288.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 288.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 37.0,
+              "y": 304.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-both-icons",
+            "role": "Switch",
+            "name": "行動網路同步",
+            "checked": true,
+            "disabled": false,
+            "bounds": {
+              "x": 24.0,
+              "y": 344.0,
+              "width": 272.0,
+              "height": 144.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 344.0,
+              "width": 198.0,
+              "height": 144.0
+            },
+            "icon_bounds": {
+              "x": 37.0,
+              "y": 408.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-off",
+            "role": "Switch",
+            "name": "位置存取",
+            "checked": false,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 496.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 496.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 57.0,
+              "y": 512.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          },
+          {
+            "id": "switch-demo-disabled-on",
+            "role": "Switch",
+            "name": "自動備份",
+            "checked": true,
+            "disabled": true,
+            "bounds": {
+              "x": 24.0,
+              "y": 552.0,
+              "width": 272.0,
+              "height": 48.0
+            },
+            "label_bounds": {
+              "x": 98.0,
+              "y": 552.0,
+              "width": 198.0,
+              "height": 48.0
+            },
+            "icon_bounds": {
+              "x": 37.0,
+              "y": 568.0,
+              "width": 16.0,
+              "height": 16.0
+            },
+            "clip": {
+              "x": 16.0,
+              "y": 224.0,
+              "width": 288.0,
+              "height": 720.0
+            }
+          }
+        ]
+      },
+      "captures": {
+        "initial_focused": {
+          "screenshot": {
+            "name": "compact-dark-rtl-200-initial-focused.png",
+            "sha256": "c41b304821f68dc2da0045385054de379f7a26eab956ad477ed9accd0d25398e",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "compact-dark-rtl-200-initial-focused-page.png",
+                "sha256": "c41b304821f68dc2da0045385054de379f7a26eab956ad477ed9accd0d25398e"
+              },
+              "CLI": {
+                "name": "compact-dark-rtl-200-initial-focused.png",
+                "sha256": "c41b304821f68dc2da0045385054de379f7a26eab956ad477ed9accd0d25398e"
+              },
+              "MCP": {
+                "name": "compact-dark-rtl-200-initial-focused-mcp.png",
+                "sha256": "c41b304821f68dc2da0045385054de379f7a26eab956ad477ed9accd0d25398e"
+              }
+            }
+          },
+          "frame": "compact-dark-rtl-200-initial-focused.json",
+          "focus": "switch-demo-plain"
+        },
+        "plain_checked": {
+          "screenshot": {
+            "name": "compact-dark-rtl-200-plain-checked.png",
+            "sha256": "f30ffbad87d9a292df1b24a66f3b2411e326f9434cbe73fc1adeb87a7391676b",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "compact-dark-rtl-200-plain-checked-page.png",
+                "sha256": "f30ffbad87d9a292df1b24a66f3b2411e326f9434cbe73fc1adeb87a7391676b"
+              },
+              "CLI": {
+                "name": "compact-dark-rtl-200-plain-checked.png",
+                "sha256": "f30ffbad87d9a292df1b24a66f3b2411e326f9434cbe73fc1adeb87a7391676b"
+              },
+              "MCP": {
+                "name": "compact-dark-rtl-200-plain-checked-mcp.png",
+                "sha256": "f30ffbad87d9a292df1b24a66f3b2411e326f9434cbe73fc1adeb87a7391676b"
+              }
+            }
+          },
+          "frame": "compact-dark-rtl-200-plain-checked.json",
+          "focus": "switch-demo-plain"
+        },
+        "compact_long_label_checked": {
+          "screenshot": {
+            "name": "compact-dark-rtl-200-compact-checked.png",
+            "sha256": "2d5f0bfc999442eec9a49f81d9317c2d41de58c2b83fbc5bba420fa4c9483dc2",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "compact-dark-rtl-200-compact-checked-page.png",
+                "sha256": "2d5f0bfc999442eec9a49f81d9317c2d41de58c2b83fbc5bba420fa4c9483dc2"
+              },
+              "CLI": {
+                "name": "compact-dark-rtl-200-compact-checked.png",
+                "sha256": "2d5f0bfc999442eec9a49f81d9317c2d41de58c2b83fbc5bba420fa4c9483dc2"
+              },
+              "MCP": {
+                "name": "compact-dark-rtl-200-compact-checked-mcp.png",
+                "sha256": "2d5f0bfc999442eec9a49f81d9317c2d41de58c2b83fbc5bba420fa4c9483dc2"
+              }
+            }
+          },
+          "frame": "compact-dark-rtl-200-compact-checked.json",
+          "focus": "switch-demo-both-icons"
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    }
+  ],
+  "limits": [
+    "headless Native input and saved DOM do not prove physical touch or spoken screen-reader output",
+    "the helper checks Native semantic DOM and keyboard input, not the browser accessibility tree",
+    "drag-release behavior is not exercised by this keyboard and activation protocol",
+    "forced-colors behavior needs its separate Browser evidence",
+    "source and executable digests also need a separate stock build receipt"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "binary_sha256": "24b7ee62d90cba2c1ffe96255b3c407f1ac0d586f050fba0ca2167aa668be82f",
+  "binary_sha256_after": "24b7ee62d90cba2c1ffe96255b3c407f1ac0d586f050fba0ca2167aa668be82f",
+  "status": 0,
+  "samples": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "owned_samples": 11,
+  "errors": [],
+  "command": [
+    "/private/tmp/cargo-target/surface-switch-v01113-actual/debug/surface-switch-motion-v01113-probe",
+    "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/switch-v01113-motion-01"
+  ],
+  "deadline_seconds": 120,
+  "visible_owned_windows": [],
+  "remaining_observed_processes": {},
+  "observer": "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/trace-tools/extended-fab/browser/tools/observer.py",
+  "observer_sha256": "e3ad0e83d9c4f0527707ebd084346e60cdf39e8112c797fc421d8fe98ff2a69c",
+  "cleanup_scope": "original process group only; detached survivors reported"
+}

@@ -1,0 +1,242 @@
+{
+  "switch-demo-plain": {
+    "checked": false,
+    "disabled": false,
+    "role": "Switch",
+    "name": "通知",
+    "track": {
+      "x": 431.0,
+      "y": 144.0,
+      "width": 52.0,
+      "height": 32.0
+    },
+    "handle": {
+      "x": 439.0,
+      "y": 152.0,
+      "width": 16.0,
+      "height": 16.0
+    },
+    "label": {
+      "x": 24.0,
+      "y": 148.0,
+      "width": 390.0,
+      "height": 24.0
+    },
+    "focus_ring": {
+      "x": 426.0,
+      "y": 139.0,
+      "width": 62.0,
+      "height": 42.0
+    },
+    "track_rgba": [
+      248,
+      247,
+      250,
+      255
+    ],
+    "handle_expected": [
+      28,
+      23,
+      38,
+      255
+    ],
+    "handle_pixels": 172,
+    "icon_pixels": null,
+    "label_pixels": 38,
+    "focus_pixels": null,
+    "focus_top_rgba": null
+  },
+  "switch-demo-selected-icon": {
+    "checked": false,
+    "disabled": false,
+    "role": "Switch",
+    "name": "相機",
+    "track": {
+      "x": 431.0,
+      "y": 200.0,
+      "width": 52.0,
+      "height": 32.0
+    },
+    "handle": {
+      "x": 439.0,
+      "y": 208.0,
+      "width": 16.0,
+      "height": 16.0
+    },
+    "label": {
+      "x": 24.0,
+      "y": 204.0,
+      "width": 390.0,
+      "height": 24.0
+    },
+    "focus_ring": {
+      "x": 426.0,
+      "y": 195.0,
+      "width": 62.0,
+      "height": 42.0
+    },
+    "track_rgba": [
+      248,
+      247,
+      250,
+      255
+    ],
+    "handle_expected": [
+      28,
+      23,
+      38,
+      255
+    ],
+    "handle_pixels": 172,
+    "icon_pixels": null,
+    "label_pixels": 44,
+    "focus_pixels": 668,
+    "focus_top_rgba": [
+      28,
+      23,
+      38,
+      255
+    ]
+  },
+  "switch-demo-both-icons": {
+    "checked": false,
+    "disabled": false,
+    "role": "Switch",
+    "name": "行動網路同步",
+    "track": {
+      "x": 431.0,
+      "y": 256.0,
+      "width": 52.0,
+      "height": 32.0
+    },
+    "handle": {
+      "x": 435.0,
+      "y": 260.0,
+      "width": 24.0,
+      "height": 24.0
+    },
+    "label": {
+      "x": 24.0,
+      "y": 260.0,
+      "width": 390.0,
+      "height": 24.0
+    },
+    "focus_ring": {
+      "x": 426.0,
+      "y": 251.0,
+      "width": 62.0,
+      "height": 42.0
+    },
+    "track_rgba": [
+      248,
+      247,
+      250,
+      255
+    ],
+    "handle_expected": [
+      28,
+      23,
+      38,
+      255
+    ],
+    "handle_pixels": 366,
+    "icon_pixels": 16,
+    "label_pixels": 286,
+    "focus_pixels": null,
+    "focus_top_rgba": null
+  },
+  "switch-demo-disabled-off": {
+    "checked": false,
+    "disabled": true,
+    "role": "Switch",
+    "name": "位置存取",
+    "track": {
+      "x": 431.0,
+      "y": 312.0,
+      "width": 52.0,
+      "height": 32.0
+    },
+    "handle": {
+      "x": 435.0,
+      "y": 316.0,
+      "width": 24.0,
+      "height": 24.0
+    },
+    "label": {
+      "x": 24.0,
+      "y": 316.0,
+      "width": 390.0,
+      "height": 24.0
+    },
+    "focus_ring": {
+      "x": 426.0,
+      "y": 307.0,
+      "width": 62.0,
+      "height": 42.0
+    },
+    "track_rgba": [
+      248,
+      247,
+      250,
+      255
+    ],
+    "handle_expected": [
+      119,
+      56,
+      71,
+      255
+    ],
+    "handle_pixels": 366,
+    "icon_pixels": 16,
+    "label_pixels": 94,
+    "focus_pixels": null,
+    "focus_top_rgba": null
+  },
+  "switch-demo-disabled-on": {
+    "checked": true,
+    "disabled": true,
+    "role": "Switch",
+    "name": "自動備份",
+    "track": {
+      "x": 431.0,
+      "y": 368.0,
+      "width": 52.0,
+      "height": 32.0
+    },
+    "handle": {
+      "x": 455.0,
+      "y": 372.0,
+      "width": 24.0,
+      "height": 24.0
+    },
+    "label": {
+      "x": 24.0,
+      "y": 372.0,
+      "width": 390.0,
+      "height": 24.0
+    },
+    "focus_ring": {
+      "x": 426.0,
+      "y": 363.0,
+      "width": 62.0,
+      "height": 42.0
+    },
+    "track_rgba": [
+      106,
+      50,
+      142,
+      255
+    ],
+    "handle_expected": [
+      255,
+      250,
+      255,
+      255
+    ],
+    "handle_pixels": 348,
+    "icon_pixels": 28,
+    "label_pixels": 101,
+    "focus_pixels": null,
+    "focus_top_rgba": null
+  }
+}

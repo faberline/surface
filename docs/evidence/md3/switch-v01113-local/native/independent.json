@@ -1,0 +1,126 @@
+{
+  "receipt": {
+    "files": 23,
+    "sha256sums_sha256": "75260bced54e50b41dfb4b7eddcd18a27035aafd614750f69297a41b140e3dbe",
+    "report_sha256": "0eec93ca98aa112db647191b7c148c5e97bce1a4662a6e737ebab5af7042d35c"
+  },
+  "source": {
+    "commit": "9200f0b79baec43ec9bfc9b581bd2325cd3832ac",
+    "tree": "19752d994640492ce57d5c2a158bc20d41c2ee34",
+    "parent": "d02cf91d0faafaf73d95542dd29b604b37ff1b7f",
+    "source_manifest_sha256": "3f203e32ee493b7c7a4a022e61605a84ff244b08ef9cab5a0743f4c0cbd5ce26",
+    "source_files": 801
+  },
+  "gallery": {
+    "sha256": "70e4d922a972bfa33fc18fe6aa6f3a0f325604c018381a1f7e327e0ed6aded1b"
+  },
+  "cli": {
+    "sha256": "37d94cbf89bdfcef9fa52a949dd5e2605f42c686fc3608a8637883440e017930"
+  },
+  "profile_count": 2,
+  "original_png_sets": 5,
+  "profiles": [
+    {
+      "profile": "wide-light-ltr",
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 79,
+      "captures": {
+        "initial_focused": {
+          "png": "wide-light-ltr-initial-focused.png",
+          "sha256": "37061c1739fc67a9f955a35d2eeb2986fd8c4c16a14ce60620dfdddbb1379e18",
+          "transports": {
+            "original": "37061c1739fc67a9f955a35d2eeb2986fd8c4c16a14ce60620dfdddbb1379e18",
+            "CLI": "37061c1739fc67a9f955a35d2eeb2986fd8c4c16a14ce60620dfdddbb1379e18",
+            "MCP": "37061c1739fc67a9f955a35d2eeb2986fd8c4c16a14ce60620dfdddbb1379e18",
+            "Page.screenshot": "37061c1739fc67a9f955a35d2eeb2986fd8c4c16a14ce60620dfdddbb1379e18"
+          },
+          "size": [
+            960,
+            804
+          ]
+        },
+        "plain_checked": {
+          "png": "wide-light-ltr-plain-checked.png",
+          "sha256": "b42eca25ad380fba85f65f910bffe57e3a847caf4b2e50db8dfc8f56ace1287c",
+          "transports": {
+            "original": "b42eca25ad380fba85f65f910bffe57e3a847caf4b2e50db8dfc8f56ace1287c",
+            "CLI": "b42eca25ad380fba85f65f910bffe57e3a847caf4b2e50db8dfc8f56ace1287c",
+            "MCP": "b42eca25ad380fba85f65f910bffe57e3a847caf4b2e50db8dfc8f56ace1287c",
+            "Page.screenshot": "b42eca25ad380fba85f65f910bffe57e3a847caf4b2e50db8dfc8f56ace1287c"
+          },
+          "size": [
+            960,
+            804
+          ]
+        }
+      },
+      "plain_keyboard_states": [
+        false,
+        true,
+        false
+      ],
+      "disabled_tab_ids_excluded": true
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "viewport": [
+        320,
+        960
+      ],
+      "window_samples": 56,
+      "captures": {
+        "initial_focused": {
+          "png": "compact-dark-rtl-200-initial-focused.png",
+          "sha256": "c41b304821f68dc2da0045385054de379f7a26eab956ad477ed9accd0d25398e",
+          "transports": {
+            "original": "c41b304821f68dc2da0045385054de379f7a26eab956ad477ed9accd0d25398e",
+            "CLI": "c41b304821f68dc2da0045385054de379f7a26eab956ad477ed9accd0d25398e",
+            "MCP": "c41b304821f68dc2da0045385054de379f7a26eab956ad477ed9accd0d25398e",
+            "Page.screenshot": "c41b304821f68dc2da0045385054de379f7a26eab956ad477ed9accd0d25398e"
+          },
+          "size": [
+            320,
+            960
+          ]
+        },
+        "plain_checked": {
+          "png": "compact-dark-rtl-200-plain-checked.png",
+          "sha256": "f30ffbad87d9a292df1b24a66f3b2411e326f9434cbe73fc1adeb87a7391676b",
+          "transports": {
+            "original": "f30ffbad87d9a292df1b24a66f3b2411e326f9434cbe73fc1adeb87a7391676b",
+            "CLI": "f30ffbad87d9a292df1b24a66f3b2411e326f9434cbe73fc1adeb87a7391676b",
+            "MCP": "f30ffbad87d9a292df1b24a66f3b2411e326f9434cbe73fc1adeb87a7391676b",
+            "Page.screenshot": "f30ffbad87d9a292df1b24a66f3b2411e326f9434cbe73fc1adeb87a7391676b"
+          },
+          "size": [
+            320,
+            960
+          ]
+        },
+        "compact_long_label_checked": {
+          "png": "compact-dark-rtl-200-compact-checked.png",
+          "sha256": "2d5f0bfc999442eec9a49f81d9317c2d41de58c2b83fbc5bba420fa4c9483dc2",
+          "transports": {
+            "original": "2d5f0bfc999442eec9a49f81d9317c2d41de58c2b83fbc5bba420fa4c9483dc2",
+            "CLI": "2d5f0bfc999442eec9a49f81d9317c2d41de58c2b83fbc5bba420fa4c9483dc2",
+            "MCP": "2d5f0bfc999442eec9a49f81d9317c2d41de58c2b83fbc5bba420fa4c9483dc2",
+            "Page.screenshot": "2d5f0bfc999442eec9a49f81d9317c2d41de58c2b83fbc5bba420fa4c9483dc2"
+          },
+          "size": [
+            320,
+            960
+          ]
+        }
+      },
+      "plain_keyboard_states": [
+        false,
+        true,
+        false
+      ],
+      "disabled_tab_ids_excluded": true
+    }
+  ]
+}

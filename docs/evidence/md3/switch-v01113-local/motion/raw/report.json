@@ -1,0 +1,647 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "backend": "Metal",
+  "frames": [
+    {
+      "callbacks": [],
+      "checked": false,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        874.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "handle_bounds": [
+        887.0,
+        40.0,
+        16.0,
+        16.0
+      ],
+      "handle_center_rgba": [
+        122,
+        117,
+        127,
+        255
+      ],
+      "label": "before",
+      "png": "wide-light-before.png",
+      "profile": "wide-light",
+      "time_ms": 0.0,
+      "track_bounds": [
+        879.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "callbacks": [
+        true
+      ],
+      "checked": true,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        874.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "handle_bounds": [
+        887.0,
+        40.0,
+        16.0,
+        16.0
+      ],
+      "handle_center_rgba": [
+        122,
+        117,
+        127,
+        255
+      ],
+      "label": "start",
+      "png": "wide-light-start.png",
+      "profile": "wide-light",
+      "time_ms": 10.0,
+      "track_bounds": [
+        879.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "callbacks": [
+        true
+      ],
+      "checked": true,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        874.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "handle_bounds": [
+        893.0,
+        38.0,
+        20.0,
+        20.0
+      ],
+      "handle_center_rgba": [
+        170,
+        162,
+        182,
+        255
+      ],
+      "label": "middle",
+      "png": "wide-light-middle.png",
+      "profile": "wide-light",
+      "time_ms": 45.0,
+      "track_bounds": [
+        879.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "callbacks": [
+        true,
+        false
+      ],
+      "checked": false,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        874.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "handle_bounds": [
+        893.0,
+        38.0,
+        20.0,
+        20.0
+      ],
+      "handle_center_rgba": [
+        170,
+        162,
+        182,
+        255
+      ],
+      "label": "reverse",
+      "png": "wide-light-reverse.png",
+      "profile": "wide-light",
+      "time_ms": 45.0,
+      "track_bounds": [
+        879.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "callbacks": [
+        true,
+        false
+      ],
+      "checked": false,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        874.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "handle_bounds": [
+        887.0,
+        40.0,
+        16.0,
+        16.0
+      ],
+      "handle_center_rgba": [
+        73,
+        69,
+        78,
+        255
+      ],
+      "label": "reverse-settled",
+      "png": "wide-light-reverse-settled.png",
+      "profile": "wide-light",
+      "time_ms": 600.0,
+      "track_bounds": [
+        879.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "callbacks": [
+        true,
+        false,
+        true
+      ],
+      "checked": true,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        874.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "handle_bounds": [
+        903.0,
+        36.0,
+        24.0,
+        24.0
+      ],
+      "handle_center_rgba": [
+        233,
+        221,
+        255,
+        255
+      ],
+      "label": "settled",
+      "png": "wide-light-settled.png",
+      "profile": "wide-light",
+      "time_ms": 1600.0,
+      "track_bounds": [
+        879.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "callbacks": [
+        true
+      ],
+      "checked": true,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        874.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        98,
+        91,
+        113,
+        255
+      ],
+      "handle_bounds": [
+        903.0,
+        36.0,
+        24.0,
+        24.0
+      ],
+      "handle_center_rgba": [
+        233,
+        221,
+        255,
+        255
+      ],
+      "label": "reduced-immediate",
+      "png": "wide-light-reduced-immediate.png",
+      "profile": "wide-light",
+      "time_ms": 10.0,
+      "track_bounds": [
+        879.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "callbacks": [],
+      "checked": false,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        234.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        203,
+        194,
+        219,
+        255
+      ],
+      "handle_bounds": [
+        247.0,
+        40.0,
+        16.0,
+        16.0
+      ],
+      "handle_center_rgba": [
+        148,
+        143,
+        153,
+        255
+      ],
+      "label": "before",
+      "png": "compact-dark-before.png",
+      "profile": "compact-dark",
+      "time_ms": 0.0,
+      "track_bounds": [
+        239.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        320,
+        640
+      ]
+    },
+    {
+      "callbacks": [
+        true
+      ],
+      "checked": true,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        234.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        203,
+        194,
+        219,
+        255
+      ],
+      "handle_bounds": [
+        247.0,
+        40.0,
+        16.0,
+        16.0
+      ],
+      "handle_center_rgba": [
+        148,
+        143,
+        153,
+        255
+      ],
+      "label": "start",
+      "png": "compact-dark-start.png",
+      "profile": "compact-dark",
+      "time_ms": 10.0,
+      "track_bounds": [
+        239.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        320,
+        640
+      ]
+    },
+    {
+      "callbacks": [
+        true
+      ],
+      "checked": true,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        234.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        203,
+        194,
+        219,
+        255
+      ],
+      "handle_bounds": [
+        253.0,
+        38.0,
+        20.0,
+        20.0
+      ],
+      "handle_center_rgba": [
+        117,
+        108,
+        137,
+        255
+      ],
+      "label": "middle",
+      "png": "compact-dark-middle.png",
+      "profile": "compact-dark",
+      "time_ms": 45.0,
+      "track_bounds": [
+        239.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        320,
+        640
+      ]
+    },
+    {
+      "callbacks": [
+        true,
+        false
+      ],
+      "checked": false,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        234.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        203,
+        194,
+        219,
+        255
+      ],
+      "handle_bounds": [
+        253.0,
+        38.0,
+        20.0,
+        20.0
+      ],
+      "handle_center_rgba": [
+        117,
+        108,
+        137,
+        255
+      ],
+      "label": "reverse",
+      "png": "compact-dark-reverse.png",
+      "profile": "compact-dark",
+      "time_ms": 45.0,
+      "track_bounds": [
+        239.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        320,
+        640
+      ]
+    },
+    {
+      "callbacks": [
+        true,
+        false
+      ],
+      "checked": false,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        234.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        203,
+        194,
+        219,
+        255
+      ],
+      "handle_bounds": [
+        247.0,
+        40.0,
+        16.0,
+        16.0
+      ],
+      "handle_center_rgba": [
+        202,
+        196,
+        207,
+        255
+      ],
+      "label": "reverse-settled",
+      "png": "compact-dark-reverse-settled.png",
+      "profile": "compact-dark",
+      "time_ms": 600.0,
+      "track_bounds": [
+        239.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        320,
+        640
+      ]
+    },
+    {
+      "callbacks": [
+        true,
+        false,
+        true
+      ],
+      "checked": true,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        234.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        203,
+        194,
+        219,
+        255
+      ],
+      "handle_bounds": [
+        263.0,
+        36.0,
+        24.0,
+        24.0
+      ],
+      "handle_center_rgba": [
+        77,
+        61,
+        117,
+        255
+      ],
+      "label": "settled",
+      "png": "compact-dark-settled.png",
+      "profile": "compact-dark",
+      "time_ms": 1600.0,
+      "track_bounds": [
+        239.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        320,
+        640
+      ]
+    },
+    {
+      "callbacks": [
+        true
+      ],
+      "checked": true,
+      "focus": "motion-switch",
+      "focus_ring_bounds": [
+        234.0,
+        27.0,
+        62.0,
+        42.0
+      ],
+      "focus_ring_top_rgba": [
+        203,
+        194,
+        219,
+        255
+      ],
+      "handle_bounds": [
+        263.0,
+        36.0,
+        24.0,
+        24.0
+      ],
+      "handle_center_rgba": [
+        77,
+        61,
+        117,
+        255
+      ],
+      "label": "reduced-immediate",
+      "png": "compact-dark-reduced-immediate.png",
+      "profile": "compact-dark",
+      "time_ms": 10.0,
+      "track_bounds": [
+        239.0,
+        32.0,
+        52.0,
+        32.0
+      ],
+      "viewport": [
+        320,
+        640
+      ]
+    }
+  ],
+  "limits": [
+    "separate build provenance must bind fixture and source",
+    "no physical input or spoken accessibility",
+    "offscreen capture does not prove stock host transport"
+  ],
+  "scope": "controlled public Switch API app with offscreen Metal; not stock Gallery host",
+  "source_required": "9200f0b79baec43ec9bfc9b581bd2325cd3832ac"
+}

@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "adapter": {
+    "isFallbackAdapter": false,
+    "vendor": "apple",
+    "architecture": "metal-3"
+  },
+  "adapter_mode": "metal",
+  "steps": [
+    "M274",
+    "M275",
+    "M276",
+    "M277",
+    "M397",
+    "M398"
+  ],
+  "source_originals_sha256": {
+    "browser-material-switch.json": "89df732b894d2c87519176b22d7201869474a90bbbc331c743e16e7f0807010f",
+    "browser-material-switch-forced.json": "c050c6da9a3c0b17d19575b6913e54f32bad5622fdb230bd474544b63c1286a0",
+    "browser-material-switch-thumb-drag.json": "dc73dd4ea4ac3e476d8a350fd15106ef6e8efde0311de17320479becbcf1116c",
+    "material-switch-wide-settled.png": "fab4f606cc500c82d0f1fb84bfe4b1b0ff43ac8a1bfe4bacb0f27c90ab74c480",
+    "material-switch-hovered.png": "f0b798a013b45dce1301af700bd49acdc8e9f8619eafea59adbd32151a91be9d",
+    "material-switch-held.png": "e5729bdd37bbb4e269cfaec2d5513f4d7d7c1989b8fd0d3d9c22375d1509e205",
+    "material-switch-compact-dark-rtl-200.png": "e8f157350deab8ee6066334dfef69dcdc7fca8951147561236734141be47c092",
+    "material-switch-contrast-normal.png": "fab4f606cc500c82d0f1fb84bfe4b1b0ff43ac8a1bfe4bacb0f27c90ab74c480",
+    "material-switch-forced.png": "0a6d6e6471c2aa6c8a3e265fc2d24c620dcb76c4f0cb4de561ca36e852ef0ca2",
+    "material-switch-contrast-restored.png": "0741ed33f93ba9d5c810ba4a55e41e5f7efecb4ad792882a0310379bb143b84c",
+    "material-switch-thumb-drag-compact-dark-rtl-200.png": "c04c99c7d7ecfba0dd76b1506938b46ca02d7e6d988c5704574c9cb0bdc45fc4"
+  },
+  "forced_pixels": {
+    "switch-demo-plain": {
+      "track_point": [
+        473.0,
+        160.0
+      ],
+      "track_rgb": [
+        0,
+        0,
+        0
+      ],
+      "handle_pixels": 732
+    },
+    "switch-demo-selected-icon": {
+      "track_point": [
+        441.0,
+        216.0
+      ],
+      "track_rgb": [
+        153,
+        200,
+        255
+      ],
+      "handle_pixels": 1520
+    },
+    "switch-demo-both-icons": {
+      "track_point": [
+        473.0,
+        272.0
+      ],
+      "track_rgb": [
+        0,
+        0,
+        0
+      ],
+      "handle_pixels": 1632
+    },
+    "switch-demo-disabled-off": {
+      "track_point": [
+        473.0,
+        328.0
+      ],
+      "track_rgb": [
+        0,
+        0,
+        0
+      ],
+      "handle_pixels": 1632
+    },
+    "switch-demo-disabled-on": {
+      "track_point": [
+        441.0,
+        384.0
+      ],
+      "track_rgb": [
+        153,
+        200,
+        255
+      ],
+      "handle_pixels": 1520
+    }
+  },
+  "restored_track_rgb": [
+    101,
+    85,
+    143
+  ],
+  "limits": [
+    "Offline recorded evidence; provenance requires a separate source/runner seal.",
+    "Browser touch is CDP emulation, not physical touch.",
+    "These browser cases use no-preference motion; Reduce Motion is not established by these reports.",
+    "No live screen-reader speech or system-level color delivery is established."
+  ]
+}
