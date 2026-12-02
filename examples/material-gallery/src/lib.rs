@@ -1439,7 +1439,7 @@ impl Application for Gallery {
             return self.search_overlay_demo.view(&t, self.dark);
         }
         if self.dialog_demo.visible() {
-            return self.dialog_demo.view(&t, self.dark);
+            return self.dialog_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.menu_demo.visible() {
             return self.menu_demo.view(&t, self.dark, self.display_contrast);

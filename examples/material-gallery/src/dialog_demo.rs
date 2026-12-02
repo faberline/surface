@@ -1,5 +1,7 @@
 use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, CursorStyle, ModalDismissal, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, ModalDismissal, View,
+};
 use surface_material::{
     adaptive::WindowWidthSizeClass, full_screen_dialog_layout, shape, shape::LayoutDirection,
     typography, BasicDialogContent, BasicDialogMotion, BasicDialogOptions, ButtonKind, ChoiceState,
@@ -426,7 +428,12 @@ impl DialogDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use DialogDemoEvent::*;
         let toggle = |id, label, selected, event| {
             theme
@@ -511,24 +518,24 @@ impl DialogDemo {
                 saved,
             ]
         };
-        page.extend(self.basic(theme, matches!(self.active, Some(Active::Basic))));
-        page.extend(self.alert(theme, matches!(self.active, Some(Active::Alert))));
+        page.extend(self.basic(theme, matches!(self.active, Some(Active::Basic)), contrast));
+        page.extend(self.alert(theme, matches!(self.active, Some(Active::Alert)), contrast));
         let mut ask_discard = false;
         if let Some(Active::Edit {
             draft,
             ask_discard: ask,
         }) = &self.active
         {
-            page.extend(self.editor(theme, draft, true));
+            page.extend(self.editor(theme, draft, true, contrast));
             ask_discard = *ask;
         } else if let Some(draft) = &self.retiring_editor {
-            page.extend(self.editor(theme, draft, false));
+            page.extend(self.editor(theme, draft, false, contrast));
         }
-        page.extend(self.confirmation(theme, ask_discard));
+        page.extend(self.confirmation(theme, ask_discard, contrast));
         theme.page(page)
     }
 
-    fn basic(&self, theme: &Theme, open: bool) -> Option<View<Message>> {
+    fn basic(&self, theme: &Theme, open: bool, contrast: DisplayContrast) -> Option<View<Message>> {
         use DialogDemoEvent::CloseBasic;
         if !self.basic_motion.should_mount(open) {
             return None;
@@ -566,7 +573,7 @@ impl DialogDemo {
         })
         .into_iter()
         .collect();
-        theme.basic_dialog_with_motion(
+        theme.basic_dialog_with_motion_and_display_contrast(
             options,
             BasicDialogContent {
                 extra,
@@ -576,17 +583,18 @@ impl DialogDemo {
             },
             open,
             &self.basic_motion,
+            contrast,
         )
     }
 
-    fn alert(&self, theme: &Theme, open: bool) -> Option<View<Message>> {
+    fn alert(&self, theme: &Theme, open: bool, contrast: DisplayContrast) -> Option<View<Message>> {
         use DialogDemoEvent::Acknowledge;
         let mut options = self.basic_options(ALERT, "連線中斷");
         options.alert = true;
         options.dismissal = ModalDismissal::ActionOnly;
         options.supporting = Some("目前無法同步行程。請確認網路連線後再試。");
         options.restore_focus_to = Some(ALERT_OPEN);
-        theme.basic_dialog_with_motion(
+        theme.basic_dialog_with_motion_and_display_contrast(
             options,
             BasicDialogContent {
                 extra: Vec::new(),
@@ -596,30 +604,42 @@ impl DialogDemo {
             },
             open,
             &self.alert_motion,
+            contrast,
         )
     }
 
-    fn editor(&self, theme: &Theme, value: &str, open: bool) -> Option<View<Message>> {
+    fn editor(
+        &self,
+        theme: &Theme,
+        value: &str,
+        open: bool,
+        contrast: DisplayContrast,
+    ) -> Option<View<Message>> {
         use DialogDemoEvent::{Input, RequestClose, Save};
-        let editor = View::new(
-            Node::new(Role::TextInput, "行程名稱")
-                .id(EDITOR)
-                .text(value)
-                .styled(
-                    Style::column()
-                        .width(Length::Percent(1.))
-                        .height(Length::Px(if self.large_text { 72. } else { 56. }))
-                        .padding(8.)
-                        .corners(shape::EXTRA_SMALL)
-                        .background(theme.colors.surface_container_highest)
-                        .foreground(theme.colors.on_surface)
-                        .with_text_style(typography::BODY_LARGE),
-                ),
-        )
-        .on_input(|value| Message::DialogDemo(Input(value)))
-        .cursor(CursorStyle::Text)
-        .center_single_line_text()
-        .accessibility_scroll_into_view();
+        let mut field_style = Style::column()
+            .width(Length::Percent(1.))
+            .height(Length::Px(if self.large_text { 72. } else { 56. }))
+            .padding(8.)
+            .corners(shape::EXTRA_SMALL)
+            .background(theme.colors.surface_container_highest)
+            .foreground(theme.colors.on_surface)
+            .with_text_style(typography::BODY_LARGE);
+        let mut input = Node::new(Role::TextInput, "行程名稱")
+            .id(EDITOR)
+            .text(value);
+        if let DisplayContrast::Forced(colors) = contrast {
+            let field = colors.field.unwrap_or(colors.canvas);
+            field_style = field_style
+                .background(field.background)
+                .foreground(field.foreground)
+                .border(1., colors.canvas.foreground);
+            input = input.focus_color(colors.canvas.foreground);
+        }
+        let editor = View::new(input.styled(field_style))
+            .on_input(|value| Message::DialogDemo(Input(value)))
+            .cursor(CursorStyle::Text)
+            .center_single_line_text()
+            .accessibility_scroll_into_view();
         let editor = if self.rtl {
             editor.right_align_single_line_text()
         } else {
@@ -674,7 +694,7 @@ impl DialogDemo {
                     fill: theme.colors.primary_container,
                     ..anchor
                 });
-                return theme.full_screen_dialog_with_motion(
+                return theme.full_screen_dialog_with_motion_and_display_contrast(
                     self.full_options(),
                     body,
                     Message::DialogDemo(RequestClose),
@@ -684,13 +704,15 @@ impl DialogDemo {
                         anchor,
                         motion: &self.full_motion,
                     },
+                    contrast,
                 );
             }
-            return theme.full_screen_dialog(
+            return theme.full_screen_dialog_with_display_contrast(
                 self.full_options(),
                 body,
                 Message::DialogDemo(RequestClose),
                 Message::DialogDemo(Save),
+                contrast,
             );
         }
         if !open {
@@ -700,7 +722,7 @@ impl DialogDemo {
         options.dismissal = ModalDismissal::Escape;
         options.initial_focus = Some(EDITOR);
         options.restore_focus_to = Some(self.editor_opener());
-        theme.basic_dialog(
+        theme.basic_dialog_with_display_contrast(
             options,
             BasicDialogContent {
                 extra: vec![body],
@@ -708,17 +730,23 @@ impl DialogDemo {
                 cancel: Some(("關閉", Message::DialogDemo(RequestClose))),
                 on_dismiss: Message::DialogDemo(RequestClose),
             },
+            contrast,
         )
     }
 
-    fn confirmation(&self, theme: &Theme, open: bool) -> Option<View<Message>> {
+    fn confirmation(
+        &self,
+        theme: &Theme,
+        open: bool,
+        contrast: DisplayContrast,
+    ) -> Option<View<Message>> {
         use DialogDemoEvent::{Discard, KeepEditing};
         let mut options = self.basic_options(DISCARD, "捨棄變更？");
         options.supporting = Some("未儲存的行程變更會遺失。");
         options.dismissal = ModalDismissal::Escape;
         options.initial_focus = Some("dialog-demo-discard-cancel");
         options.restore_focus_to = Some(EDITOR);
-        theme.basic_dialog_with_motion(
+        theme.basic_dialog_with_motion_and_display_contrast(
             options,
             BasicDialogContent {
                 extra: Vec::new(),
@@ -728,6 +756,7 @@ impl DialogDemo {
             },
             open,
             &self.discard_motion,
+            contrast,
         )
     }
 
@@ -792,7 +821,9 @@ mod tests {
     use super::*;
     use crate::Gallery;
     use surface::{ExtendedDisplayList, ExtendedPaintOp, TextMeasurer};
-    use surface_app::{Event, ImeEvent, Key, KeyPress, Modifiers, Runtime};
+    use surface_app::{
+        Event, ImeEvent, Key, KeyPress, Modifiers, Runtime, SystemColorPair, SystemContrastColors,
+    };
 
     struct Fonts;
 
@@ -840,6 +871,39 @@ mod tests {
             runtime.accessibility_frame().unwrap().modal_root(),
             runtime.dom().by_id(id)
         );
+    }
+
+    #[test]
+    fn forced_editor_uses_the_field_pair_and_keeps_a_canvas_edge() {
+        let viewport = (320., 820.);
+        let mut runtime = route(viewport, true);
+        runtime.activate(EDIT_OPEN).unwrap();
+        let canvas = SystemColorPair {
+            background: Color::rgb(12, 24, 36),
+            foreground: Color::rgb(240, 232, 224),
+        };
+        let field = SystemColorPair {
+            background: Color::rgb(48, 12, 24),
+            foreground: Color::rgb(248, 222, 190),
+        };
+        let system = SystemContrastColors::new(canvas, canvas, canvas);
+        for colors in [system.with_field(field), system] {
+            runtime
+                .set_display_contrast(DisplayContrast::Forced(colors))
+                .unwrap();
+            draw(&mut runtime, viewport);
+            active_panel(&runtime, EDIT);
+            let editor = runtime
+                .dom()
+                .get(runtime.dom().by_id(EDITOR).unwrap())
+                .unwrap();
+            let style = editor.style();
+            let expected = colors.field.unwrap_or(canvas);
+            assert_eq!(style.background, expected.background);
+            assert_eq!(style.foreground, expected.foreground);
+            assert_eq!(style.border_color, canvas.foreground);
+            assert_eq!(style.border_width, 1.);
+        }
     }
 
     fn click(runtime: &mut Runtime<Gallery>, x: f32, y: f32) {

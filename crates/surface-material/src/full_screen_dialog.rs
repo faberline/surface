@@ -8,7 +8,7 @@ use surface::{
     Align, Color, Insets, Length, MeasuredGroupLayout, Node, PaintTransform, Rect, Role, Style,
     TextAlignment, TextMeasurer,
 };
-use surface_app::{ModalDismissal, View};
+use surface_app::{DisplayContrast, ModalDismissal, SystemContrastColors, View};
 
 use crate::{
     date_picker::{button, disabled_ink, Glyph},
@@ -106,8 +106,27 @@ impl Theme {
         on_close: M,
         on_action: M,
     ) -> Option<View<M>> {
-        self.full_screen_dialog_panel(options, body, on_close.clone(), on_action)
+        self.full_screen_dialog_panel(options, body, on_close.clone(), on_action, None)
             .map(|panel| panel.modal_overlay(on_close))
+    }
+
+    /// Build a full-screen dialog using the host display contrast colors.
+    pub fn full_screen_dialog_with_display_contrast<M: Clone + 'static>(
+        &self,
+        options: FullScreenDialogOptions<'_>,
+        body: View<M>,
+        on_close: M,
+        on_action: M,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.full_screen_dialog_panel(
+            options,
+            body,
+            on_close.clone(),
+            on_action,
+            forced_colors(contrast),
+        )
+        .map(|panel| panel.modal_overlay(on_close))
     }
 
     /// Build a dialog whose rounded container expands from a measured FAB.
@@ -122,10 +141,33 @@ impl Theme {
         on_action: M,
         transition: FullScreenDialogTransition<'_>,
     ) -> Option<View<M>> {
+        self.full_screen_dialog_with_motion_and_display_contrast(
+            options,
+            body,
+            on_close,
+            on_action,
+            transition,
+            DisplayContrast::Normal,
+        )
+    }
+
+    /// Build a moving full-screen dialog using the host display contrast colors.
+    pub fn full_screen_dialog_with_motion_and_display_contrast<M: Clone + 'static>(
+        &self,
+        options: FullScreenDialogOptions<'_>,
+        body: View<M>,
+        on_close: M,
+        on_action: M,
+        transition: FullScreenDialogTransition<'_>,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        let forced = forced_colors(contrast);
         let viewport = options.viewport;
         let Some(anchor) = transition.anchor.filter(|anchor| anchor.fits(viewport)) else {
             return if transition.open {
-                self.full_screen_dialog(options, body, on_close, on_action)
+                self.full_screen_dialog_with_display_contrast(
+                    options, body, on_close, on_action, contrast,
+                )
             } else {
                 None
             };
@@ -135,7 +177,7 @@ impl Theme {
         }
         let pose = transition.motion.pose_painter(anchor, viewport);
         let panel = self
-            .full_screen_dialog_panel(options, body, on_close.clone(), on_action)?
+            .full_screen_dialog_panel(options, body, on_close.clone(), on_action, forced)?
             .paint_modal_panel_transform(move || {
                 let pose = pose()?;
                 Some(PaintTransform {
@@ -166,7 +208,7 @@ impl Theme {
         Some(layer.paint_fill_contour(transition.motion.shell_painter(
             anchor,
             viewport,
-            self.colors.surface,
+            forced.map_or(self.colors.surface, |c| c.canvas.background),
         )))
     }
 
@@ -176,6 +218,7 @@ impl Theme {
         body: View<M>,
         on_close: M,
         on_action: M,
+        forced: Option<SystemContrastColors>,
     ) -> Option<View<M>> {
         let layout = full_screen_dialog_layout(options)?;
         let bounds = layout.bounds;
@@ -206,18 +249,18 @@ impl Theme {
                 ..Insets::default()
             })
             .align(Align::Center)
-            .background(self.colors.surface)
+            .background(forced.map_or(self.colors.surface, |c| c.canvas.background))
             .clip(true);
         let mut panel = View::new(
             Node::new(Role::Dialog, options.title)
                 .id(options.id)
                 .dialog_labelled_by_heading(id("title"))
                 .tab_index(-1)
-                .focus_color(Color::TRANSPARENT)
+                .focus_color(forced.map_or(Color::TRANSPARENT, |c| c.canvas.foreground))
                 .styled(surface),
         )
         .children([
-            self.full_screen_dialog_header(options, rail_width, on_close, on_action),
+            self.full_screen_dialog_header(options, rail_width, on_close, on_action, forced),
             body,
         ]);
         if let Some(target) = options.initial_focus {
@@ -239,18 +282,28 @@ impl Theme {
         width: f32,
         on_close: M,
         on_action: M,
+        forced: Option<SystemContrastColors>,
     ) -> View<M> {
         let id = |suffix| format!("{}-{suffix}", options.id);
-        let on_surface = self.colors.on_surface;
-        let primary = self.colors.primary;
-        let close = header_button(id("close"), options.close_label, on_surface, Some(on_close));
+        let on_surface = forced.map_or(self.colors.on_surface, |c| c.canvas.foreground);
+        let primary = forced.map_or(self.colors.primary, |c| c.button.foreground);
+        let close = header_button(
+            id("close"),
+            options.close_label,
+            forced.map_or(on_surface, |c| c.button.foreground),
+            Some(on_close),
+            forced,
+        );
         let icon = View::new(
             Node::new(Role::Group, "")
                 .id(id("close-icon"))
                 .fill_contour(
                     Glyph::Close
                         .vector()
-                        .contour_dp(CLOSE_ICON, on_surface)
+                        .contour_dp(
+                            CLOSE_ICON,
+                            forced.map_or(on_surface, |c| c.button.foreground),
+                        )
                         .expect("the standard close icon has valid geometry"),
                 ),
         )
@@ -276,6 +329,7 @@ impl Theme {
             options.action_label,
             primary,
             (!options.action_disabled).then_some(on_action),
+            forced,
         );
         let caption = View::new(
             Node::new(Role::Text, "")
@@ -286,7 +340,13 @@ impl Theme {
                         .clip(true)
                         .with_text_style(typography::LABEL_LARGE)
                         .foreground(if options.action_disabled {
-                            disabled_ink(self)
+                            forced.map_or_else(
+                                || disabled_ink(self),
+                                |colors| {
+                                    let Color(red, green, blue, _) = colors.button.foreground;
+                                    colors.disabled_text.unwrap_or(Color(red, green, blue, 97))
+                                },
+                            )
                         } else {
                             primary
                         }),
@@ -299,7 +359,7 @@ impl Theme {
                 .styled(
                     Style::column()
                         .width(Length::Px(width))
-                        .background(self.colors.surface),
+                        .background(forced.map_or(self.colors.surface, |c| c.canvas.background)),
                 )
                 .measured_group(HeaderLayout {
                     width,
@@ -311,15 +371,24 @@ impl Theme {
     }
 }
 
-fn header_button<M>(id: String, name: &str, ink: Color, message: Option<M>) -> View<M> {
-    button(
-        Node::new(Role::Button, name)
-            .id(id)
-            .styled(Style::row().corners(shape::FULL).state_layer(ink)),
-        message,
-    )
-    .suppress_repeated_activation()
-    .protect_composition_on_press()
+fn header_button<M>(
+    id: String,
+    name: &str,
+    ink: Color,
+    message: Option<M>,
+    forced: Option<SystemContrastColors>,
+) -> View<M> {
+    let mut target = Node::new(Role::Button, name).id(id);
+    let mut style = Style::row().corners(shape::FULL).state_layer(ink);
+    if let Some(colors) = forced {
+        target = target.focus_color(colors.canvas.foreground);
+        style = style
+            .background(colors.button.background)
+            .border(2., colors.button.foreground);
+    }
+    button(target.styled(style), message)
+        .suppress_repeated_activation()
+        .protect_composition_on_press()
 }
 
 #[derive(Debug)]
@@ -432,4 +501,11 @@ fn text_height(node: &Node, width: f32, fonts: &mut dyn TextMeasurer) -> f32 {
         .measure_text(node.text_value().unwrap_or_default(), &style, Some(width))
         .1
         .min(2. * style.line_height_px())
+}
+
+fn forced_colors(contrast: DisplayContrast) -> Option<SystemContrastColors> {
+    match contrast {
+        DisplayContrast::Forced(colors) => Some(colors),
+        _ => None,
+    }
 }
