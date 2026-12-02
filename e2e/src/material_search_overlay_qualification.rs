@@ -397,8 +397,11 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             "s.dark && s.search_overlay.rtl && s.search_overlay.text_scale === 2",
         )
         .await?;
-        resize(&tab, 320, 400).await?;
+        // Keep the closed 200% page tall enough for its stacked settings and
+        // Search bar. The open modal then has to reflow to the short viewport.
+        resize(&tab, 320, 820).await?;
         let opener_compact = opener_profile(env, &tab, "compact-dark-rtl-200", true).await?;
+        resize(&tab, 320, 400).await?;
         set_query(&tab, "設計").await?;
         let anchor_before = bounds(&tab, ANCHOR).await?;
         let opener_before = bounds(&tab, OPENER).await?;
