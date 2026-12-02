@@ -1,20 +1,27 @@
 //! Baseline Material 3 menu for commands launched by a button.
 
+mod motion;
 mod submenu;
 mod vertical;
 
 use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style, TextAlignment};
-use surface_app::{AnimationFrame, AnimationUpdate, CursorStyle, Roving, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, Roving, SystemContrastColors,
+    View,
+};
 
 use crate::{
     menu_layout::{place_menu, MenuAnchor, MIN_ITEM_HEIGHT},
     shape::{self, LayoutDirection},
     typography, Elevation, Theme, VectorIcon,
 };
+pub use motion::MenuPopupMotion;
 pub use submenu::{CommandMenuRow, CommandMenuSubmenu, CommandMenuWithSubmenusOptions};
 pub use vertical::{
     VerticalChoiceMenuAppearance, VerticalChoiceMenuGroup, VerticalCommandMenuGroup,
-    VerticalMenuPalette, VerticalMenuSelection,
+    VerticalDetailMenuAppearance, VerticalMenuDetailGroup, VerticalMenuDetailItem,
+    VerticalMenuGroupBoundary, VerticalMenuPalette, VerticalMenuSelection, VerticalMenuSubmenu,
+    VerticalMenuSubmenusOptions, VerticalMenuTrailing,
 };
 
 const OUTER_PADDING: f32 = 8.;
@@ -122,6 +129,31 @@ impl Theme {
     where
         M: 'a,
     {
+        self.command_menu_with_display_contrast(
+            options,
+            DisplayContrast::Normal,
+            trigger,
+            entries,
+            on_dismiss,
+            measurement,
+        )
+    }
+
+    /// Build a Baseline menu using host system colors when forced colors are active.
+    /// The caller supplies a trigger styled for the same display contrast.
+    pub fn command_menu_with_display_contrast<'a, M>(
+        &self,
+        options: CommandMenuOptions<'_>,
+        contrast: DisplayContrast,
+        trigger: View<M>,
+        entries: impl IntoIterator<Item = CommandMenuEntry<'a, M>>,
+        on_dismiss: M,
+        measurement: &CommandMenuMeasurement,
+    ) -> View<M>
+    where
+        M: 'a,
+    {
+        let forced = forced_colors(contrast);
         let scope = command_menu_scope(options.id);
         let Some(anchor) = measurement.anchor.filter(|_| options.open) else {
             return scope.children([trigger.menu_expanded(false)]);
@@ -141,8 +173,8 @@ impl Theme {
         };
         let rows = entries
             .into_iter()
-            .map(|entry| self.flat_command_menu_row(entry, options.direction));
-        let menu = self.command_menu_panel(&options, rows, layout.bounds);
+            .map(|entry| self.flat_command_menu_row(entry, options.direction, forced));
+        let menu = self.command_menu_panel(&options, rows, layout.bounds, forced);
         scope
             .children([trigger.menu_expanded(true), menu])
             .modal_overlay_descendants(on_dismiss)
@@ -156,6 +188,7 @@ impl Theme {
         options: &CommandMenuOptions<'_>,
         rows: impl IntoIterator<Item = View<M>>,
         bounds: Rect,
+        forced: Option<SystemContrastColors>,
     ) -> View<M> {
         let contents = View::new(
             Node::new(Role::Group, "")
@@ -167,7 +200,7 @@ impl Theme {
                 .chain(rows)
                 .chain(std::iter::once(spacer(OUTER_PADDING))),
         );
-        let style = Style::column()
+        let mut style = Style::column()
             .width(Length::Px(bounds.width))
             .height(Length::Px(bounds.height))
             .fixed(Insets {
@@ -176,8 +209,11 @@ impl Theme {
                 ..Insets::default()
             })
             .clip(true)
-            .background(self.colors.surface_container)
+            .background(forced.map_or(self.colors.surface_container, |c| c.canvas.background))
             .corners(shape::EXTRA_SMALL);
+        if let Some(c) = forced {
+            style = style.border(2., c.canvas.foreground);
+        }
         View::new(
             Node::new(Role::Menu, options.label)
                 .id(options.id)
@@ -193,10 +229,11 @@ impl Theme {
         &self,
         entry: CommandMenuEntry<'_, M>,
         direction: LayoutDirection,
+        forced: Option<SystemContrastColors>,
     ) -> View<M> {
         match entry {
-            CommandMenuEntry::Item(item) => self.command_menu_item(item, direction),
-            CommandMenuEntry::Separator { id } => self.command_menu_separator(id),
+            CommandMenuEntry::Item(item) => self.command_menu_item(item, direction, forced),
+            CommandMenuEntry::Separator { id } => self.command_menu_separator(id, forced),
         }
     }
 
@@ -204,8 +241,9 @@ impl Theme {
         &self,
         item: CommandMenuItem<'_, M>,
         direction: LayoutDirection,
+        forced: Option<SystemContrastColors>,
     ) -> View<M> {
-        let row = self.command_menu_item_view(&item, direction, None);
+        let row = self.command_menu_item_view(&item, direction, None, forced);
         bind_command_item(row, item.disabled, item.on_press)
     }
 
@@ -214,25 +252,32 @@ impl Theme {
         item: &CommandMenuItem<'_, M>,
         direction: LayoutDirection,
         submenu_expanded: Option<bool>,
+        forced: Option<SystemContrastColors>,
     ) -> View<M> {
-        let label_ink = self.colors.on_surface;
+        let label_ink = forced.map_or(self.colors.on_surface, |c| c.canvas.foreground);
         let (label_ink, icon_ink) = if item.disabled {
             let Color(r, g, b, _) = label_ink;
-            (Color(r, g, b, 97), Color(r, g, b, 97))
+            let ink = forced
+                .and_then(|c| c.disabled_text)
+                .unwrap_or(Color(r, g, b, 97));
+            (ink, ink)
         } else {
-            (label_ink, self.colors.on_surface_variant)
+            (
+                label_ink,
+                forced.map_or(self.colors.on_surface_variant, |c| c.canvas.foreground),
+            )
         };
         let mut style = Style::row()
             .width(Length::Percent(1.))
             .padding(ITEM_SPACE)
             .gap(ITEM_SPACE)
             .align(Align::Center)
-            .state_layer(self.colors.on_surface);
+            .state_layer(forced.map_or(self.colors.on_surface, |c| c.canvas.foreground));
         style.min_height = MIN_ITEM_HEIGHT;
         let control = Node::new(Role::MenuItem, item.label)
             .id(item.id)
             .disabled(item.disabled)
-            .focus_color(self.colors.secondary)
+            .focus_color(forced.map_or(self.colors.secondary, |c| c.canvas.foreground))
             .styled(style);
         let control = if let Some(expanded) = submenu_expanded {
             control.submenu_expanded(expanded)
@@ -273,12 +318,14 @@ impl Theme {
             .accessibility_scroll_into_view()
     }
 
-    fn command_menu_separator<M>(&self, id: &str) -> View<M> {
+    fn command_menu_separator<M>(&self, id: &str, forced: Option<SystemContrastColors>) -> View<M> {
         let line = View::new(
             Node::new(Role::Separator, "").id(id).styled(
                 Style::column()
                     .height(Length::Px(SEPARATOR_HEIGHT))
-                    .background(self.colors.outline_variant),
+                    .background(
+                        forced.map_or(self.colors.outline_variant, |c| c.canvas.foreground),
+                    ),
             ),
         );
         View::new(
@@ -289,6 +336,14 @@ impl Theme {
             ),
         )
         .children([line])
+    }
+}
+
+fn forced_colors(contrast: DisplayContrast) -> Option<SystemContrastColors> {
+    if let DisplayContrast::Forced(colors) = contrast {
+        Some(colors)
+    } else {
+        None
     }
 }
 

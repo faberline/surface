@@ -1,11 +1,12 @@
 mod choices;
+mod expressive;
 
 use surface::{Align, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChoiceState, CommandMenuEntry, CommandMenuItem,
     CommandMenuMeasurement, CommandMenuOptions, CommandMenuRow, CommandMenuSubmenu,
-    CommandMenuWithSubmenusOptions, Theme, VerticalCommandMenuGroup,
+    CommandMenuWithSubmenusOptions, MenuPopupMotion, Theme, VerticalCommandMenuGroup,
 };
 
 use crate::{
@@ -20,6 +21,7 @@ const SHOW: &str = "menu-demo-show";
 const SHOW_VERTICAL: &str = "menu-demo-vertical-show";
 const SHOW_CHOICES: &str = "menu-demo-choice-show";
 const SHOW_SUBMENUS: &str = "menu-demo-submenus-show";
+const SHOW_EXPRESSIVE: &str = "menu-demo-expressive-show";
 const BACK: &str = "menu-demo-back";
 const OPENER: &str = "menu-demo-opener";
 const MENU: &str = "menu-demo-panel";
@@ -34,6 +36,7 @@ pub enum MenuDemoEvent {
     ShowVertical,
     ShowChoices,
     ShowSubmenus,
+    ShowExpressive,
     Back,
     ToggleDirection,
     ToggleLargeText,
@@ -57,6 +60,7 @@ enum MenuPreview {
     Vertical,
     Choices,
     Submenus,
+    Expressive,
 }
 
 #[derive(Default)]
@@ -64,6 +68,8 @@ pub(crate) struct MenuDemo {
     measurement: CommandMenuMeasurement,
     submenu_measurement: CommandMenuMeasurement,
     active_submenu: Option<&'static str>,
+    popup_motion: MenuPopupMotion,
+    submenu_motion: MenuPopupMotion,
     preview: MenuPreview,
     choices: MenuChoices,
     open: bool,
@@ -88,6 +94,8 @@ impl MenuDemo {
         self.measurement = CommandMenuMeasurement::default();
         self.submenu_measurement = CommandMenuMeasurement::default();
         self.active_submenu = None;
+        self.popup_motion = MenuPopupMotion::default();
+        self.submenu_motion = MenuPopupMotion::default();
     }
 
     pub(crate) fn text_scale(&self) -> f32 {
@@ -105,13 +113,19 @@ impl MenuDemo {
             ShowVertical => self.show(MenuPreview::Vertical),
             ShowChoices => self.show(MenuPreview::Choices),
             ShowSubmenus => self.show(MenuPreview::Submenus),
+            ShowExpressive => self.show(MenuPreview::Expressive),
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
             ToggleBottomAnchor => self.bottom_anchor = !self.bottom_anchor,
             ToggleGroups => self.grouped = !self.grouped,
             ToggleVibrant => self.vibrant = !self.vibrant,
-            ToggleOpen => self.open = !self.open,
+            ToggleOpen => {
+                self.open = !self.open;
+                if !self.open && self.preview == MenuPreview::Expressive {
+                    self.active_submenu = None;
+                }
+            }
             Dismiss => {
                 self.open = false;
                 self.active_submenu = None;
@@ -125,6 +139,9 @@ impl MenuDemo {
             ChangeChoice(choice) => {
                 if self.choices.change(choice) {
                     self.open = false;
+                    if self.preview == MenuPreview::Expressive {
+                        self.active_submenu = None;
+                    }
                 }
             }
             OpenList => self.outside_actions += 1,
@@ -138,6 +155,8 @@ impl MenuDemo {
         self.open = false;
         self.active_submenu = None;
         self.submenu_measurement = CommandMenuMeasurement::default();
+        self.popup_motion = MenuPopupMotion::default();
+        self.submenu_motion = MenuPopupMotion::default();
         self.preview = preview;
     }
 
@@ -146,7 +165,10 @@ impl MenuDemo {
             return AnimationUpdate::default();
         }
         let mut update = self.measurement.advance(MENU, OPENER, frame);
-        if self.preview == MenuPreview::Submenus {
+        if matches!(
+            self.preview,
+            MenuPreview::Submenus | MenuPreview::Expressive
+        ) {
             let submenu = self
                 .submenu_measurement
                 .advance(SUBMENU, SUBMENU_ROW, frame);
@@ -156,6 +178,21 @@ impl MenuDemo {
         if self.open && frame.layout.is_some() && self.measurement.anchor().is_none() {
             self.open = false;
             update.rebuild = true;
+        }
+        if self.preview == MenuPreview::Expressive {
+            if self.active_submenu.is_some()
+                && frame.layout.is_some()
+                && self.submenu_measurement.anchor().is_none()
+            {
+                self.active_submenu = None;
+                update.rebuild = true;
+            }
+            let parent = self.popup_motion.advance(frame, self.open);
+            let child = self
+                .submenu_motion
+                .advance(frame, self.open && self.active_submenu.is_some());
+            update.rebuild |= parent.rebuild || child.rebuild;
+            update.request_next |= parent.request_next || child.request_next;
         }
         update
     }
@@ -207,6 +244,19 @@ impl MenuDemo {
                 ButtonKind::Outlined,
                 false,
                 Message::MenuDemo(MenuDemoEvent::ShowSubmenus),
+            )
+            .restore_focus_on_removal(BACK)
+            .accessible_activation()
+    }
+
+    pub(crate) fn show_expressive_button(theme: &Theme) -> View<Message> {
+        theme
+            .button_with(
+                SHOW_EXPRESSIVE,
+                "Expressive 選單",
+                ButtonKind::Outlined,
+                false,
+                Message::MenuDemo(MenuDemoEvent::ShowExpressive),
             )
             .restore_focus_on_removal(BACK)
             .accessible_activation()
@@ -286,7 +336,9 @@ impl MenuDemo {
             restore_focus_to: Some(OPENER),
         };
         let appearance = choices::appearance(self.vibrant, contrast);
-        let menu = if self.preview == MenuPreview::Submenus {
+        let menu = if self.preview == MenuPreview::Expressive {
+            self.expressive_menu(theme, options, contrast, trigger)
+        } else if self.preview == MenuPreview::Submenus {
             let child_entries = vec![
                 CommandMenuEntry::Item(item("menu-demo-export-pdf", "匯出 PDF", None, None, false)),
                 CommandMenuEntry::Item(item(
@@ -297,11 +349,12 @@ impl MenuDemo {
                     true,
                 )),
             ];
-            theme.command_menu_with_submenus(
+            theme.command_menu_with_submenus_and_display_contrast(
                 CommandMenuWithSubmenusOptions {
                     menu: options,
                     active_submenu: self.active_submenu,
                 },
+                contrast,
                 trigger,
                 [CommandMenuRow::Submenu(CommandMenuSubmenu {
                     id: SUBMENU_ROW,
@@ -367,8 +420,9 @@ impl MenuDemo {
                         .chain([details])
                         .map(CommandMenuEntry::Item),
                 );
-            theme.command_menu(
+            theme.command_menu_with_display_contrast(
                 options,
+                contrast,
                 trigger,
                 entries,
                 Message::MenuDemo(Dismiss),
@@ -395,6 +449,7 @@ impl MenuDemo {
                     MenuPreview::Vertical => SHOW_VERTICAL,
                     MenuPreview::Choices => SHOW_CHOICES,
                     MenuPreview::Submenus => SHOW_SUBMENUS,
+                    MenuPreview::Expressive => SHOW_EXPRESSIVE,
                     _ => SHOW,
                 })
                 .accessible_activation(),
@@ -423,15 +478,25 @@ impl MenuDemo {
                 ToggleBottomAnchor,
             ),
         ];
-        if self.preview == MenuPreview::Vertical {
+        if matches!(
+            self.preview,
+            MenuPreview::Vertical | MenuPreview::Expressive
+        ) {
             toggles.push(toggle(
                 "menu-demo-groups",
-                "多區塊",
+                if self.preview == MenuPreview::Expressive {
+                    "群組間距"
+                } else {
+                    "多區塊"
+                },
                 self.grouped,
                 ToggleGroups,
             ));
         }
-        if matches!(self.preview, MenuPreview::Vertical | MenuPreview::Choices) {
+        if matches!(
+            self.preview,
+            MenuPreview::Vertical | MenuPreview::Choices | MenuPreview::Expressive
+        ) {
             toggles.push(toggle(
                 "menu-demo-vibrant",
                 "鮮明",
@@ -446,6 +511,7 @@ impl MenuDemo {
                     MenuPreview::Vertical => "直向分組選單",
                     MenuPreview::Choices => "選取清單選項",
                     MenuPreview::Submenus => "匯出子選單",
+                    MenuPreview::Expressive => "Expressive 選單",
                     _ => "命令選單",
                 },
             ),
@@ -519,9 +585,12 @@ impl MenuDemo {
             "last": self.last,
             "commands_executed": self.commands_executed,
             "outside_actions": self.outside_actions,
-            "choice": (self.preview == MenuPreview::Choices)
+            "choice": matches!(self.preview, MenuPreview::Choices | MenuPreview::Expressive)
                 .then(|| self.choices.inspect(theme, choices::appearance(self.vibrant, contrast))),
             "submenus": self.preview == MenuPreview::Submenus,
+            "expressive": self.preview == MenuPreview::Expressive,
+            "menu_progress": self.popup_motion.progress(),
+            "submenu_progress": self.submenu_motion.progress(),
             "active_submenu": self.active_submenu,
             "submenu_exported": self.last == Some("匯出 PDF"),
             "baseline_surface": theme.colors.surface_container,

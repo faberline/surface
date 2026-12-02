@@ -1,9 +1,11 @@
 use surface::{Color, Length, Node, Role, Style};
-use surface_app::{CursorStyle, EditKey, FocusNavigation, View};
+use surface_app::{
+    CursorStyle, DisplayContrast, EditKey, FocusNavigation, SystemContrastColors, View,
+};
 
 use super::{
-    command_menu_scope, desired_height, entry_height, entry_id, CommandMenuEntry, CommandMenuItem,
-    CommandMenuMeasurement, CommandMenuOptions, ICON_SIZE,
+    command_menu_scope, desired_height, entry_height, entry_id, forced_colors, CommandMenuEntry,
+    CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, ICON_SIZE,
 };
 use crate::{
     menu_layout::{place_menu, place_submenu, MIN_ITEM_HEIGHT},
@@ -63,6 +65,28 @@ impl Theme {
         on_dismiss: M,
         measurement: &CommandMenuMeasurement,
     ) -> View<M> {
+        self.command_menu_with_submenus_and_display_contrast(
+            options,
+            DisplayContrast::Normal,
+            trigger,
+            rows,
+            on_dismiss,
+            measurement,
+        )
+    }
+
+    /// Build a Baseline menu and child with host forced colors.
+    /// The caller supplies a trigger styled for the same display contrast.
+    pub fn command_menu_with_submenus_and_display_contrast<'a, M: Clone + 'static>(
+        &self,
+        options: CommandMenuWithSubmenusOptions<'_>,
+        contrast: DisplayContrast,
+        trigger: View<M>,
+        rows: impl IntoIterator<Item = CommandMenuRow<'a, M>>,
+        on_dismiss: M,
+        measurement: &CommandMenuMeasurement,
+    ) -> View<M> {
+        let forced = forced_colors(contrast);
         let menu = options.menu;
         let scope = command_menu_scope(menu.id);
         let Some(anchor) = measurement.anchor().filter(|_| menu.open) else {
@@ -91,11 +115,11 @@ impl Theme {
         for row in rows {
             match row {
                 CommandMenuRow::Entry(entry) => {
-                    panel_rows.push(self.flat_command_menu_row(entry, menu.direction));
+                    panel_rows.push(self.flat_command_menu_row(entry, menu.direction, forced));
                 }
                 CommandMenuRow::Submenu(submenu) => {
                     let open = on_escape.is_none() && options.active_submenu == Some(submenu.id);
-                    let (row, child) = self.submenu_row(submenu, menu.direction, open);
+                    let (row, child) = self.submenu_row(submenu, menu.direction, open, forced);
                     panel_rows.push(row);
                     if let Some(child) = child {
                         panel_rows.push(child.panel);
@@ -104,7 +128,7 @@ impl Theme {
                 }
             }
         }
-        let panel = self.command_menu_panel(&menu, panel_rows, layout.bounds);
+        let panel = self.command_menu_panel(&menu, panel_rows, layout.bounds, forced);
         let scope = scope
             .children([trigger.menu_expanded(true), panel])
             .modal_overlay_descendants(on_dismiss)
@@ -123,6 +147,7 @@ impl Theme {
         submenu: CommandMenuSubmenu<'_, M>,
         direction: LayoutDirection,
         open: bool,
+        forced: Option<SystemContrastColors>,
     ) -> (View<M>, Option<OpenSubmenu<M>>) {
         let height = desired_height(
             submenu.entries.iter().map(entry_height),
@@ -142,7 +167,12 @@ impl Theme {
             disabled: available.is_none(),
             on_press: submenu.on_open,
         };
-        let row = self.command_menu_item_view(&item, direction, Some(open && available.is_some()));
+        let row = self.command_menu_item_view(
+            &item,
+            direction,
+            Some(open && available.is_some()),
+            forced,
+        );
         let Some((first, bounds)) = available else {
             return (row.focus_disabled_menu_item(), None);
         };
@@ -175,7 +205,7 @@ impl Theme {
             };
             let rows = submenu.entries.into_iter().map(|entry| {
                 let is_item = entry_id(&entry).is_some();
-                let row = self.flat_command_menu_row(entry, direction);
+                let row = self.flat_command_menu_row(entry, direction, forced);
                 if is_item {
                     let return_to = submenu.id.to_owned();
                     let close = submenu.on_close.clone();
@@ -189,7 +219,7 @@ impl Theme {
                     row
                 }
             });
-            let panel = self.command_menu_panel(&options, rows, bounds);
+            let panel = self.command_menu_panel(&options, rows, bounds, forced);
             OpenSubmenu {
                 panel: panel.restore_focus_in_subtree_on_removal(submenu.id),
                 on_close: submenu.on_close,

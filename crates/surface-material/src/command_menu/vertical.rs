@@ -8,14 +8,19 @@ use surface::{
     Align, Color, ComputedDom, Corners, Insets, Length, MicroDom, Node, Rect, Role, Style,
     TextAlignment,
 };
-use surface_app::{Roving, SystemColorPair, View};
+use surface_app::{
+    CursorStyle, DisplayContrast, EditKey, FocusNavigation, Roving, SystemColorPair,
+    SystemContrastColors, View,
+};
 
 use super::{
     bind_command_item, content_id, icon_view, CommandMenuItem, CommandMenuMeasurement,
-    CommandMenuOptions,
+    CommandMenuOptions, MenuPopupMotion,
 };
 use crate::{
-    menu_layout::{place_menu, MenuAnchor, MenuLayout, MIN_ITEM_HEIGHT},
+    menu_layout::{
+        place_menu, place_submenu, MenuAnchor, MenuLayout, MenuPlacement, MIN_ITEM_HEIGHT,
+    },
     shape::{self, LayoutDirection},
     typography, Elevation, Theme, VectorIcon,
 };
@@ -75,16 +80,112 @@ pub struct VerticalChoiceMenuGroup<'a, M> {
     pub items: Vec<CommandMenuItem<'a, M>>,
 }
 
+/// The boundary between consecutive groups in a detailed menu.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum VerticalMenuGroupBoundary {
+    /// Separate groups with a 2 dp gap when space permits.
+    #[default]
+    Gap,
+    /// Use a passive semantic separator on a continuous surface.
+    Divider,
+}
+
+/// Appearance and group boundaries for a detailed menu.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct VerticalDetailMenuAppearance {
+    pub choice: VerticalChoiceMenuAppearance,
+    pub contrast: DisplayContrast,
+    pub boundary: VerticalMenuGroupBoundary,
+}
+
+/// A command or choice with passive supporting text.
+pub struct VerticalMenuDetailItem<'a, M> {
+    pub item: CommandMenuItem<'a, M>,
+    pub description: Option<&'a str>,
+    pub trailing: Option<VerticalMenuTrailing<'a>>,
+}
+
+/// Passive content beside the label. It never adds a second action.
+#[derive(Clone, Copy, Debug)]
+pub enum VerticalMenuTrailing<'a> {
+    Label(&'a str),
+    Badge {
+        accessible_name: &'a str,
+        label: Option<&'a str>,
+    },
+}
+
+/// An optionally named group of detailed commands or caller-owned choices.
+pub struct VerticalMenuDetailGroup<'a, M> {
+    pub id: &'a str,
+    pub label: Option<&'a str>,
+    pub mode: VerticalMenuSelection<'a>,
+    pub items: Vec<VerticalMenuDetailItem<'a, M>>,
+}
+
+impl<'a, M> From<CommandMenuItem<'a, M>> for VerticalMenuDetailItem<'a, M> {
+    fn from(item: CommandMenuItem<'a, M>) -> Self {
+        Self {
+            item,
+            description: None,
+            trailing: None,
+        }
+    }
+}
+
+/// A first-level child menu attached to a command row with the same ID.
+pub struct VerticalMenuSubmenu<'a, M> {
+    pub id: &'a str,
+    pub panel_id: &'a str,
+    pub label: &'a str,
+    pub preferred_width: f32,
+    pub groups: Vec<VerticalMenuDetailGroup<'a, M>>,
+    pub measurement: &'a CommandMenuMeasurement,
+    /// Optional retained paint for this child. Advance it with this row's open state.
+    pub motion: Option<&'a MenuPopupMotion>,
+    pub on_open: M,
+    pub on_close: M,
+}
+
+/// Controlled state for a detailed menu with first-level children.
+pub struct VerticalMenuSubmenusOptions<'a, M> {
+    pub menu: CommandMenuOptions<'a>,
+    pub appearance: VerticalDetailMenuAppearance,
+    pub active_submenu: Option<&'a str>,
+    pub submenus: Vec<VerticalMenuSubmenu<'a, M>>,
+    /// Optional retained paint for the parent. Advance it with `menu.open`.
+    pub motion: Option<&'a MenuPopupMotion>,
+}
+
+enum MenuItem<'a, M> {
+    Detail(VerticalMenuDetailItem<'a, M>),
+    Rendered { id: &'a str, view: Box<View<M>> },
+}
+impl<'a, M> From<VerticalMenuDetailItem<'a, M>> for MenuItem<'a, M> {
+    fn from(item: VerticalMenuDetailItem<'a, M>) -> Self {
+        Self::Detail(item)
+    }
+}
+impl<M> MenuItem<'_, M> {
+    fn id(&self) -> &str {
+        match self {
+            Self::Detail(detail) => detail.item.id,
+            Self::Rendered { id, .. } => id,
+        }
+    }
+}
+
 struct MenuGroup<'a, M> {
     id: &'a str,
     label: Option<&'a str>,
     mode: VerticalMenuSelection<'a>,
-    items: Vec<CommandMenuItem<'a, M>>,
+    items: Vec<MenuItem<'a, M>>,
 }
 
 #[derive(Clone, Copy)]
 enum RowMode {
     Command,
+    Submenu(bool),
     Radio(bool),
     Checkbox(bool),
 }
@@ -141,6 +242,14 @@ struct MenuColors {
     thumb: Color,
     selected: (Color, Color),
     disabled_selected: Option<(Color, Color)>,
+    forced: Option<SystemContrastColors>,
+}
+
+#[derive(Clone, Copy)]
+struct MenuPresentation {
+    colors: MenuColors,
+    detail: bool,
+    boundary: VerticalMenuGroupBoundary,
 }
 
 #[derive(Clone, Copy)]
@@ -169,13 +278,21 @@ impl Theme {
     ) -> View<M> {
         self.vertical_menu(
             options,
-            self.vertical_menu_colors(palette),
+            MenuPresentation {
+                colors: self.vertical_menu_colors(palette),
+                detail: false,
+                boundary: VerticalMenuGroupBoundary::Gap,
+            },
             trigger,
             groups.into_iter().map(|group| MenuGroup {
                 id: group.id,
                 label: group.label,
                 mode: VerticalMenuSelection::Commands,
-                items: group.items,
+                items: group
+                    .items
+                    .into_iter()
+                    .map(|item| MenuItem::Detail(item.into()))
+                    .collect(),
             }),
             on_dismiss,
             measurement,
@@ -233,28 +350,341 @@ impl Theme {
         }
         self.vertical_menu(
             options,
-            colors,
+            MenuPresentation {
+                colors,
+                detail: false,
+                boundary: VerticalMenuGroupBoundary::Gap,
+            },
             trigger,
             groups.into_iter().map(|group| MenuGroup {
                 id: group.id,
                 label: Some(group.label),
                 mode: group.mode,
-                items: group.items,
+                items: group
+                    .items
+                    .into_iter()
+                    .map(|item| MenuItem::Detail(item.into()))
+                    .collect(),
             }),
             on_dismiss,
             measurement,
         )
     }
 
+    /// Build a vertical menu with supporting text and passive trailing content.
+    /// The caller owns choice state and decides when actions close the menu.
+    /// The caller also supplies a trigger styled for the same display contrast.
+    /// Forced colors use the Button pair for rows and the selected-item pair,
+    /// or Highlight when selected-item colors are unavailable. The focus
+    /// outline is separate from selection paint.
+    pub fn vertical_detail_menu<'a, M: 'a>(
+        &self,
+        options: CommandMenuOptions<'_>,
+        appearance: VerticalDetailMenuAppearance,
+        trigger: View<M>,
+        groups: impl IntoIterator<Item = VerticalMenuDetailGroup<'a, M>>,
+        on_dismiss: M,
+        measurement: &CommandMenuMeasurement,
+    ) -> View<M> {
+        let colors = self.vertical_detail_colors(appearance);
+        self.vertical_menu(
+            options,
+            MenuPresentation {
+                colors,
+                detail: true,
+                boundary: appearance.boundary,
+            },
+            trigger,
+            groups.into_iter().map(|group| MenuGroup {
+                id: group.id,
+                label: group.label,
+                mode: group.mode,
+                items: group.items.into_iter().map(Into::into).collect(),
+            }),
+            on_dismiss,
+            measurement,
+        )
+    }
+
+    /// Build an Expressive menu with one controlled child menu at a time.
+    /// Measure each child with its panel ID and the matching parent row ID.
+    pub fn vertical_detail_menu_with_submenus<'a, M: Clone + 'static>(
+        &self,
+        options: VerticalMenuSubmenusOptions<'a, M>,
+        trigger: View<M>,
+        groups: impl IntoIterator<Item = VerticalMenuDetailGroup<'a, M>>,
+        on_dismiss: M,
+        measurement: &CommandMenuMeasurement,
+    ) -> View<M> {
+        let VerticalMenuSubmenusOptions {
+            menu,
+            appearance,
+            active_submenu,
+            mut submenus,
+            motion,
+        } = options;
+        let scope = super::command_menu_scope(menu.id);
+        let mounted = motion.map_or(menu.open, |track| track.should_mount(menu.open));
+        let Some(anchor) = measurement.anchor().filter(|_| mounted) else {
+            return scope.children([trigger.menu_expanded(false)]);
+        };
+        let groups: Vec<_> = groups
+            .into_iter()
+            .filter(|g| !g.items.is_empty())
+            .take(4)
+            .collect();
+        if !(1..=3).contains(&groups.len()) {
+            return scope.children([trigger.menu_expanded(false)]);
+        }
+        let colors = self.vertical_detail_colors(appearance);
+        let minimum = detail_minimum(&groups, appearance.boundary);
+        let Some(mut parent_placement) = placement(
+            anchor,
+            &menu,
+            minimum,
+            groups.len(),
+            measurement.vertical,
+            appearance.boundary == VerticalMenuGroupBoundary::Gap,
+        ) else {
+            return scope.children([trigger.menu_expanded(false)]);
+        };
+        if appearance.boundary == VerticalMenuGroupBoundary::Divider {
+            parent_placement.separated = false;
+        }
+        let first = groups[0].items[0].item.id.to_owned();
+        let mut child_panel = None;
+        let mut escape = None;
+        let mut rendered_groups = Vec::new();
+        for group in groups {
+            let count = group.items.len();
+            let mut items = Vec::new();
+            for (position, mut detail) in group.items.into_iter().enumerate() {
+                let id = detail.item.id;
+                let Some(index) = submenus.iter().position(|sub| {
+                    sub.id == id && matches!(group.mode, VerticalMenuSelection::Commands)
+                }) else {
+                    items.push(MenuItem::Detail(detail));
+                    continue;
+                };
+                let submenu = submenus.remove(index);
+                let valid_groups: Vec<_> = submenu
+                    .groups
+                    .into_iter()
+                    .filter(|g| !g.items.is_empty())
+                    .take(4)
+                    .collect();
+                let target = valid_groups
+                    .first()
+                    .and_then(|g| g.items.first())
+                    .map(|item| item.item.id);
+                let gap_height = if appearance.boundary == VerticalMenuGroupBoundary::Gap {
+                    GROUP_GAP * valid_groups.len().saturating_sub(1) as f32
+                } else {
+                    0.
+                };
+                let height = submenu
+                    .measurement
+                    .content_height()
+                    .unwrap_or(0.)
+                    .max(detail_minimum(&valid_groups, appearance.boundary) + gap_height);
+                let placement = submenu.measurement.anchor().and_then(|anchor| {
+                    if !(1..=3).contains(&valid_groups.len()) {
+                        return None;
+                    }
+                    place_submenu(anchor, (submenu.preferred_width, height), menu.direction)
+                        .map(|bounds| (anchor, bounds))
+                });
+                let available = target.zip(placement).filter(|_| !detail.item.disabled);
+                let open = menu.open
+                    && active_submenu == Some(id)
+                    && available.is_some()
+                    && child_panel.is_none();
+                let departing = active_submenu.is_none()
+                    && child_panel.is_none()
+                    && submenu
+                        .motion
+                        .is_some_and(|track| track.should_mount(false));
+                detail.item.disabled |= available.is_none();
+                detail.item.on_press = submenu.on_open.clone();
+                let mut row = self.vertical_menu_item(
+                    detail,
+                    RowMode::Submenu(open),
+                    position,
+                    count,
+                    menu.direction,
+                    colors,
+                );
+                if let Some((target, (child_anchor, bounds))) = available {
+                    let (open_key, close_key) = match menu.direction {
+                        LayoutDirection::LeftToRight => (EditKey::Right, EditKey::Left),
+                        LayoutDirection::RightToLeft => (EditKey::Left, EditKey::Right),
+                    };
+                    let focus_target = target.to_owned();
+                    let message = submenu.on_open.clone();
+                    row = row
+                        .on_press_then_focus(submenu.on_open, focus_target.clone())
+                        .accessible_activation()
+                        .suppress_repeated_activation()
+                        .cursor(CursorStyle::Pointer)
+                        .on_focus_navigation(move |key| {
+                            (key == open_key).then(|| FocusNavigation {
+                                target: focus_target.clone(),
+                                message: message.clone(),
+                            })
+                        });
+                    if open || departing {
+                        let child_options = CommandMenuOptions {
+                            id: submenu.panel_id,
+                            label: submenu.label,
+                            trigger_id: id,
+                            open: true,
+                            direction: menu.direction,
+                            preferred_width: submenu.preferred_width,
+                            restore_focus_to: None,
+                        };
+                        let mut child_groups = Vec::new();
+                        for child_group in valid_groups {
+                            let count = child_group.items.len();
+                            let mut child_items = Vec::new();
+                            for (position, detail) in child_group.items.into_iter().enumerate() {
+                                let child_id = detail.item.id;
+                                let mode = child_group.mode.row(child_id);
+                                let close = submenu.on_close.clone();
+                                let return_to = id.to_owned();
+                                let view = self
+                                    .vertical_menu_item(
+                                        detail,
+                                        mode,
+                                        position,
+                                        count,
+                                        menu.direction,
+                                        colors,
+                                    )
+                                    .on_focus_navigation(move |key| {
+                                        (key == close_key).then(|| FocusNavigation {
+                                            target: return_to.clone(),
+                                            message: close.clone(),
+                                        })
+                                    });
+                                child_items.push(MenuItem::Rendered {
+                                    id: child_id,
+                                    view: Box::new(view),
+                                });
+                            }
+                            child_groups.push(MenuGroup {
+                                id: child_group.id,
+                                label: child_group.label,
+                                mode: child_group.mode,
+                                items: child_items,
+                            });
+                        }
+                        let child_placement = VerticalPlacement {
+                            menu: MenuLayout {
+                                bounds,
+                                placement: MenuPlacement::Trailing,
+                            },
+                            separated: false,
+                            thumb: submenu.measurement.vertical.and_then(|geometry| {
+                                scroll_thumb(bounds, height, geometry.offset_y, menu.direction)
+                            }),
+                        };
+                        let panel = self
+                            .vertical_menu_panel(
+                                &child_options,
+                                child_placement,
+                                child_groups,
+                                colors,
+                                appearance.boundary,
+                                true,
+                            )
+                            .restore_focus_in_subtree_on_removal(id);
+                        let panel = if let Some(track) = submenu.motion {
+                            panel.paint_subtree_transform(track.painter(
+                                bounds,
+                                child_anchor.trigger,
+                                child_anchor.viewport,
+                            ))
+                        } else {
+                            panel
+                        };
+                        child_panel = Some(if open {
+                            panel
+                        } else {
+                            panel.retiring_modal_overlay()
+                        });
+                        if open {
+                            escape = Some(submenu.on_close);
+                        }
+                    }
+                }
+                items.push(MenuItem::Rendered {
+                    id,
+                    view: Box::new(row),
+                });
+            }
+            rendered_groups.push(MenuGroup {
+                id: group.id,
+                label: group.label,
+                mode: group.mode,
+                items,
+            });
+        }
+        let panel = self.vertical_menu_panel(
+            &menu,
+            parent_placement,
+            rendered_groups,
+            colors,
+            appearance.boundary,
+            true,
+        );
+        let panel = if let Some(track) = motion {
+            panel.paint_subtree_transform(track.painter(
+                parent_placement.menu.bounds,
+                anchor.trigger,
+                anchor.viewport,
+            ))
+        } else {
+            panel
+        };
+        let panel = if menu.open {
+            panel
+        } else {
+            panel.retiring_modal_overlay()
+        };
+        let scope = scope.children(
+            std::iter::once(trigger.menu_expanded(menu.open))
+                .chain(std::iter::once(panel))
+                .chain(child_panel),
+        );
+        if !menu.open {
+            return scope;
+        }
+        let scope = scope
+            .modal_overlay_descendants(on_dismiss)
+            .modal_initial_focus(first)
+            .modal_focus_fallback(menu.restore_focus_to.unwrap_or(menu.trigger_id))
+            .dismiss_modal_on_tab();
+        if let Some(close) = escape {
+            scope.modal_escape_with(close)
+        } else {
+            scope
+        }
+    }
+
     fn vertical_menu<'a, M: 'a>(
         &self,
         options: CommandMenuOptions<'_>,
-        colors: MenuColors,
+        presentation: MenuPresentation,
         trigger: View<M>,
         groups: impl IntoIterator<Item = MenuGroup<'a, M>>,
         on_dismiss: M,
         measurement: &CommandMenuMeasurement,
     ) -> View<M> {
+        let MenuPresentation {
+            colors,
+            detail: allow_unnamed_choices,
+            boundary,
+        } = presentation;
         let scope = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{}-scope", options.id))
@@ -269,10 +699,11 @@ impl Theme {
             .take(4)
             .collect();
         if !(1..=3).contains(&groups.len())
-            || groups.iter().any(|group| {
-                !matches!(group.mode, VerticalMenuSelection::Commands)
-                    && group_label(group.label).is_none()
-            })
+            || (!allow_unnamed_choices
+                && groups.iter().any(|group| {
+                    !matches!(group.mode, VerticalMenuSelection::Commands)
+                        && group_label(group.label).is_none()
+                }))
         {
             return scope.children([trigger.menu_expanded(false)]);
         }
@@ -283,24 +714,61 @@ impl Theme {
                     + group.items.len() as f32 * MIN_ITEM_HEIGHT
                     + group_label(group.label).map_or(0., |_| HEADER_MIN)
             })
-            .sum();
-        let Some(placement) = placement(
+            .sum::<f32>()
+            + if boundary == VerticalMenuGroupBoundary::Divider {
+                groups.len().saturating_sub(1) as f32
+            } else {
+                0.
+            };
+        let Some(mut placement) = placement(
             anchor,
             &options,
             minimum,
             groups.len(),
             measurement.vertical,
+            allow_unnamed_choices && boundary == VerticalMenuGroupBoundary::Gap,
         ) else {
             return scope.children([trigger.menu_expanded(false)]);
         };
-        let first = groups[0].items[0].id;
-        let panel = self.vertical_menu_panel(&options, placement, groups, colors);
+        if boundary == VerticalMenuGroupBoundary::Divider {
+            placement.separated = false;
+        }
+        let first = groups[0].items[0].id().to_owned();
+        let panel = self.vertical_menu_panel(
+            &options,
+            placement,
+            groups,
+            colors,
+            boundary,
+            allow_unnamed_choices,
+        );
         scope
             .children([trigger.menu_expanded(true), panel])
             .modal_overlay_descendants(on_dismiss)
             .modal_initial_focus(first)
             .modal_focus_fallback(options.restore_focus_to.unwrap_or(options.trigger_id))
             .dismiss_modal_on_tab()
+    }
+
+    fn vertical_detail_colors(&self, appearance: VerticalDetailMenuAppearance) -> MenuColors {
+        if let DisplayContrast::Forced(system) = appearance.contrast {
+            let selected = system.selected_item.unwrap_or(system.highlight);
+            return MenuColors {
+                surface: system.canvas.background,
+                label: system.button.foreground,
+                icon: system.button.foreground,
+                layer: system.button.foreground,
+                thumb: system.canvas.foreground,
+                selected: (selected.background, selected.foreground),
+                disabled_selected: None,
+                forced: Some(system),
+            };
+        }
+        let mut colors = self.vertical_menu_colors(appearance.choice.palette);
+        if let Some(pair) = appearance.choice.selected_item {
+            colors.selected = (pair.background, pair.foreground);
+        }
+        colors
     }
 
     fn vertical_menu_colors(&self, palette: VerticalMenuPalette) -> MenuColors {
@@ -315,6 +783,7 @@ impl Theme {
                     self.colors.tertiary_container,
                     self.colors.on_tertiary_container,
                 ),
+                forced: None,
                 disabled_selected: Some((
                     disabled_color(self.colors.tertiary_container),
                     disabled_color(self.colors.on_tertiary_container),
@@ -330,6 +799,7 @@ impl Theme {
                 // The Vibrant tokens give disabled ink opacity but no
                 // distinct disabled selected surface or ink role.
                 disabled_selected: None,
+                forced: None,
             },
         }
     }
@@ -340,9 +810,17 @@ impl Theme {
         placement: VerticalPlacement,
         groups: Vec<MenuGroup<'_, M>>,
         colors: MenuColors,
+        boundary: VerticalMenuGroupBoundary,
+        explicit_boundaries: bool,
     ) -> View<M> {
         let count = groups.len();
-        let gap = if placement.separated { GROUP_GAP } else { 0. };
+        let gap = if placement.separated
+            || (explicit_boundaries && boundary == VerticalMenuGroupBoundary::Gap)
+        {
+            GROUP_GAP
+        } else {
+            0.
+        };
         let content = View::new(
             Node::new(Role::Group, "")
                 .id(content_id(options.id))
@@ -351,11 +829,11 @@ impl Theme {
         .children(groups.into_iter().enumerate().map(|(index, group)| {
             self.vertical_menu_group(
                 group,
-                index,
-                count,
+                (index, count),
                 placement.separated,
                 options.direction,
                 colors,
+                boundary,
             )
         }));
         let scroller = View::new(
@@ -382,6 +860,9 @@ impl Theme {
             });
         if !placement.separated {
             style = style.background(colors.surface).corners(shape::LARGE);
+            if let Some(system) = colors.forced {
+                style = style.border(2., system.canvas.foreground);
+            }
         }
         let mut panel = Node::new(Role::Menu, options.label)
             .id(options.id)
@@ -416,18 +897,22 @@ impl Theme {
     fn vertical_menu_group<M>(
         &self,
         group: MenuGroup<'_, M>,
-        index: usize,
-        count: usize,
+        position: (usize, usize),
         separated: bool,
         direction: LayoutDirection,
         colors: MenuColors,
+        boundary: VerticalMenuGroupBoundary,
     ) -> View<M> {
+        let (index, count) = position;
         let label = group_label(group.label);
         let mut style = Style::column().padding(GROUP_PADDING);
         if separated {
             style = style
                 .background(colors.surface)
                 .corners(position_corners(index, count, 16., 8.));
+            if let Some(system) = colors.forced {
+                style = style.border(2., system.canvas.foreground);
+            }
         }
         let mut owner = Node::new(Role::Group, label.unwrap_or_default())
             .id(group.id)
@@ -452,25 +937,57 @@ impl Theme {
         });
         let length = group.items.len();
         let mode = group.mode;
-        View::new(owner).children(heading.into_iter().chain(
-            group.items.into_iter().enumerate().map(|(position, item)| {
-                let row = mode.row(item.id);
-                self.vertical_menu_item(item, row, position, length, direction, colors)
-            }),
-        ))
+        let divider = (index > 0 && boundary == VerticalMenuGroupBoundary::Divider).then(|| {
+            View::new(
+                Node::new(Role::Separator, "")
+                    .id(format!("{}-separator", group.id))
+                    .styled(Style::column().height(Length::Px(1.)).background(
+                        colors.forced.map_or(self.colors.outline_variant, |system| {
+                            system.canvas.foreground
+                        }),
+                    )),
+            )
+            .without_interaction(None)
+        });
+        View::new(owner).children(
+            divider
+                .into_iter()
+                .chain(heading)
+                .chain(
+                    group
+                        .items
+                        .into_iter()
+                        .enumerate()
+                        .map(|(position, item)| match item {
+                            MenuItem::Detail(item) => {
+                                let row = mode.row(item.item.id);
+                                self.vertical_menu_item(
+                                    item, row, position, length, direction, colors,
+                                )
+                            }
+                            MenuItem::Rendered { view, .. } => *view,
+                        }),
+                ),
+        )
     }
 
     fn vertical_menu_item<M>(
         &self,
-        item: CommandMenuItem<'_, M>,
+        detail: VerticalMenuDetailItem<'_, M>,
         mode: RowMode,
         position: usize,
         count: usize,
         direction: LayoutDirection,
         colors: MenuColors,
     ) -> View<M> {
-        let checkable = !matches!(mode, RowMode::Command);
+        let VerticalMenuDetailItem {
+            item,
+            description,
+            trailing: detail_trailing,
+        } = detail;
+        let checkable = matches!(mode, RowMode::Radio(_) | RowMode::Checkbox(_));
         let checked = matches!(mode, RowMode::Radio(true) | RowMode::Checkbox(true));
+        let active = matches!(mode, RowMode::Submenu(true));
         let corners = if checked {
             shape::MEDIUM
         } else if count == 1 {
@@ -478,7 +995,7 @@ impl Theme {
         } else {
             position_corners(position, count, 12., 4.)
         };
-        let selected_colors = if checked && !item.disabled {
+        let selected_colors = if (checked || active) && !item.disabled {
             Some(colors.selected)
         } else if checked {
             colors.disabled_selected
@@ -488,7 +1005,10 @@ impl Theme {
         let (label_ink, icon_ink) = if let Some((_, ink)) = selected_colors {
             (ink, ink)
         } else if item.disabled {
-            let ink = disabled_color(colors.label);
+            let ink = colors
+                .forced
+                .and_then(|system| system.disabled_text)
+                .unwrap_or_else(|| disabled_color(colors.label));
             (ink, ink)
         } else {
             (colors.label, colors.icon)
@@ -522,9 +1042,12 @@ impl Theme {
             item.leading_icon
                 .map(|icon| icon_view(leading_id(), &icon, icon_ink, ICON_SIZE))
         };
-        let trailing = item
-            .trailing_icon
-            .map(|icon| icon_view(format!("{}-trailing", item.id), &icon, icon_ink, ICON_SIZE));
+        let trailing = if matches!(mode, RowMode::Submenu(_)) {
+            Some(super::submenu::chevron(item.id, direction, icon_ink))
+        } else {
+            item.trailing_icon
+                .map(|icon| icon_view(format!("{}-trailing", item.id), &icon, icon_ink, ICON_SIZE))
+        };
         let mut row = Node::new(Role::Group, "").styled(
             Style::row()
                 .width(Length::Px(0.))
@@ -535,7 +1058,56 @@ impl Theme {
         if direction == LayoutDirection::RightToLeft {
             row = row.reverse_row();
         }
-        let interior = View::new(row).children(leading.into_iter().chain([text]).chain(trailing));
+        let has_description = description.is_some();
+        let description = description.map(|description| {
+            View::new(
+                Node::new(Role::Text, "")
+                    .id(format!("{}-description", item.id))
+                    .text(description)
+                    .text_alignment(text_alignment(direction))
+                    .styled(
+                        Style::column()
+                            .with_text_style(typography::BODY_MEDIUM)
+                            .foreground(icon_ink),
+                    ),
+            )
+            .without_interaction(None)
+        });
+        let text = if let Some(description) = description {
+            View::new(Node::new(Role::Group, "").styled(Style::column().grow(1.)))
+                .children([text, description])
+        } else {
+            text
+        };
+        let detail_trailing = detail_trailing.map(|content| match content {
+            VerticalMenuTrailing::Label(label) => View::new(
+                Node::new(Role::Text, "")
+                    .id(format!("{}-trailing-label", item.id))
+                    .text(label)
+                    .text_alignment(text_alignment(direction))
+                    .styled(
+                        Style::column()
+                            .with_text_style(typography::LABEL_LARGE)
+                            .foreground(icon_ink),
+                    ),
+            )
+            .without_interaction(None),
+            VerticalMenuTrailing::Badge {
+                accessible_name,
+                label,
+            } => self.badge(
+                &format!("{}-trailing-badge", item.id),
+                accessible_name,
+                label,
+            ),
+        });
+        let interior = View::new(row).children(
+            leading
+                .into_iter()
+                .chain([text])
+                .chain(detail_trailing)
+                .chain(trailing),
+        );
         let mut face = Style::row()
             .align(Align::Center)
             .padding(FACE_PADDING)
@@ -551,6 +1123,10 @@ impl Theme {
         };
         if let Some((surface, ink)) = selected_colors {
             face = face.background(surface).state_layer(ink);
+        } else if let Some(system) = colors.forced {
+            face = face
+                .background(system.button.background)
+                .state_layer(system.button.foreground);
         }
         let mut face = Node::new(Role::Group, "")
             .id(format!("{}-face", item.id))
@@ -566,11 +1142,21 @@ impl Theme {
         let node = Node::new(Role::MenuItem, item.label)
             .id(item.id)
             .disabled(item.disabled)
-            .focus_color(self.colors.secondary)
+            .focus_color(
+                colors
+                    .forced
+                    .map_or(self.colors.secondary, |system| system.canvas.foreground),
+            )
             .focus_outline_width(3.)
             .styled(owner);
+        let node = if has_description {
+            node.described_by_text(format!("{}-description", item.id))
+        } else {
+            node
+        };
         let node = match mode {
             RowMode::Command => node,
+            RowMode::Submenu(open) => node.submenu_expanded(open),
             RowMode::Radio(checked) => node.menu_radio_checked(checked),
             RowMode::Checkbox(checked) => node.checked(checked),
         };
@@ -583,6 +1169,24 @@ impl Theme {
             bind_command_item(view, item.disabled, item.on_press)
         }
     }
+}
+
+fn detail_minimum<M>(
+    groups: &[VerticalMenuDetailGroup<'_, M>],
+    boundary: VerticalMenuGroupBoundary,
+) -> f32 {
+    groups
+        .iter()
+        .map(|group| {
+            2. * GROUP_PADDING
+                + group.items.len() as f32 * MIN_ITEM_HEIGHT
+                + group_label(group.label).map_or(0., |_| HEADER_MIN)
+        })
+        .sum::<f32>()
+        + match boundary {
+            VerticalMenuGroupBoundary::Divider => groups.len().saturating_sub(1) as f32,
+            VerticalMenuGroupBoundary::Gap => 0.,
+        }
 }
 
 fn disabled_color(Color(r, g, b, _): Color) -> Color {
@@ -641,6 +1245,7 @@ fn placement(
     minimum: f32,
     count: usize,
     geometry: Option<VerticalMenuGeometry>,
+    force_gaps: bool,
 ) -> Option<VerticalPlacement> {
     let plan = |height| place_menu(anchor, (options.preferred_width, height), options.direction);
     let minimum_layout = plan(minimum)?;
@@ -650,10 +1255,11 @@ fn placement(
     let continuous = geometry.map_or(minimum, |geometry| {
         geometry.height_without_gaps.max(minimum)
     });
+    let gap_height = GROUP_GAP * count.saturating_sub(1) as f32;
     // Keep the viewport clipped until Runtime clears an old scroll offset.
     // The separated layout can then let the group shadows escape the viewport.
     if geometry.is_some_and(|geometry| geometry.offset_y == 0.) && count > 1 {
-        let gapped = continuous + GROUP_GAP * (count - 1) as f32;
+        let gapped = continuous + gap_height;
         if let Some(menu) = plan(gapped).filter(|layout| layout.bounds.height >= gapped) {
             return Some(VerticalPlacement {
                 menu,
@@ -662,11 +1268,12 @@ fn placement(
             });
         }
     }
-    let menu = plan(continuous)?;
+    let content_height = continuous + if force_gaps { gap_height } else { 0. };
+    let menu = plan(content_height)?;
     let thumb = geometry.and_then(|geometry| {
         scroll_thumb(
             menu.bounds,
-            continuous,
+            content_height,
             geometry.offset_y,
             options.direction,
         )

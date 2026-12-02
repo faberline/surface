@@ -127,8 +127,11 @@ pub use chip_reorder::{
 };
 pub use command_menu::{
     CommandMenuEntry, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions, CommandMenuRow,
-    CommandMenuSubmenu, CommandMenuWithSubmenusOptions, VerticalChoiceMenuAppearance,
-    VerticalChoiceMenuGroup, VerticalCommandMenuGroup, VerticalMenuPalette, VerticalMenuSelection,
+    CommandMenuSubmenu, CommandMenuWithSubmenusOptions, MenuPopupMotion,
+    VerticalChoiceMenuAppearance, VerticalChoiceMenuGroup, VerticalCommandMenuGroup,
+    VerticalDetailMenuAppearance, VerticalMenuDetailGroup, VerticalMenuDetailItem,
+    VerticalMenuGroupBoundary, VerticalMenuPalette, VerticalMenuSelection, VerticalMenuSubmenu,
+    VerticalMenuSubmenusOptions, VerticalMenuTrailing,
 };
 pub use components::{
     BadgedNavigationBarItem, ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind,
