@@ -1,0 +1,21 @@
+{
+  "original_seal": null,
+  "runs": [
+    {
+      "artifact": 15617191427,
+      "phase": "push",
+      "public_seal": "dc527f4c0d2f8cfc6040448fb2a9ee3fafddd0e9e00b7e5293180bf53fb4c0c4",
+      "run": 46896994691,
+      "url": "https://github.com/faberline/surface/actions/runs/46896994691/attempts/1"
+    },
+    {
+      "artifact": 15617957254,
+      "phase": "pull_request",
+      "public_seal": "5724c0bdd197c942072bd1cb2899b6226d9d36660a9d910a22201decdc9d9ce0",
+      "run": 46897070083,
+      "url": "https://github.com/faberline/surface/actions/runs/46897070083/attempts/1"
+    }
+  ],
+  "submission": "1e76a61305cadd464c2062a3b90a7df394868e1a",
+  "submission_tree": "f069ecb20be532ab470834c0b4cd37b6b186dfe6"
+}
