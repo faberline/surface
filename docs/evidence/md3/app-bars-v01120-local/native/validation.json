@@ -1,0 +1,52 @@
+{
+  "limits": [
+    "Surface DevTools has no wheel or pointer input, so App Bar hidden and scroll states are not tested here.",
+    "Separate trusted Chrome and Runtime wheel tests are required for wheel-driven hiding and scrolling.",
+    "Search query text is set through Action.fill; this is not physical keyboard text input.",
+    "Logical DevTools keyboard actions do not prove physical keyboard or screen-reader behavior.",
+    "Matching Page.screenshot, CLI and MCP PNGs prove transport byte identity for these captured states.",
+    "The window guard observes the Gallery process and does not prove every descendant exited."
+  ],
+  "profiles": [
+    {
+      "controls": {
+        "app-bar-demo-center": true,
+        "app-bar-demo-search": true,
+        "app-bar-demo-small": true,
+        "large_text": false,
+        "rtl": false,
+        "theme": "light"
+      },
+      "escape_focus": "app-bar-demo-search-entry",
+      "name": "wide-light",
+      "query": "設計",
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 175
+    },
+    {
+      "controls": {
+        "app-bar-demo-center-title": true,
+        "app-bar-demo-large": true,
+        "app-bar-demo-long-title": true,
+        "app-bar-demo-rtl": true,
+        "app-bar-demo-scale": true,
+        "app-bar-demo-search": true,
+        "theme": true
+      },
+      "escape_focus": "app-bar-demo-search-entry",
+      "name": "compact-dark-rtl-200",
+      "query": "設計",
+      "viewport": [
+        320,
+        820
+      ],
+      "window_samples": 101
+    }
+  ],
+  "screenshot_triples": 10,
+  "source": "11eef713f3ad733efb167ce84ac5f7f0f2c12964",
+  "status": "PASS_NATIVE_SUBSET_MEASURED"
+}

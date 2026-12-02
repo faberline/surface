@@ -1,0 +1,15 @@
+{
+  "backend": "Metal",
+  "executed_passed": 21,
+  "group_passed": [
+    19,
+    2
+  ],
+  "limits": [
+    "ignored and filtered tests are not counted as executed passes",
+    "the integration log must identify a Metal adapter; the lib group is recorded independently"
+  ],
+  "source": "11eef713f3ad733efb167ce84ac5f7f0f2c12964",
+  "status": "PASS",
+  "window_samples": 14
+}
