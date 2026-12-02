@@ -580,12 +580,14 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
                 FieldCopy::Numeric { .. } => self.wheel.format_value(value),
                 FieldCopy::Choice(copy) => copy.qualified(copy.state.get(value as usize)?),
             };
-            let (suffix, role, ink) = match relative {
-                0 => ("center", CENTER, colors.on_surface),
-                1 => ("above", NEIGHBOR, colors.outline),
-                -1 => ("below", NEIGHBOR, colors.outline),
-                _ => ("", NEIGHBOR, colors.outline),
+            let suffix = match relative {
+                0 => "center",
+                1 => "above",
+                -1 => "below",
+                _ => "",
             };
+            let row_distance = offset - index as f64;
+            let (role, ink) = value_style(row_distance, colors.outline, colors.on_surface);
             let ink = if self.options.disabled {
                 alpha(ink, 97)
             } else {
@@ -599,10 +601,7 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
             } else {
                 node.id(self.id(suffix))
             };
-            Some((
-                ((offset - index as f64) * f64::from(layout.row_height)) as f32,
-                node,
-            ))
+            Some(((row_distance * f64::from(layout.row_height)) as f32, node))
         });
         let (centers, labels): (Vec<_>, Vec<_>) = positions.unzip();
         let paint = View::new(
@@ -892,6 +891,66 @@ fn shared_surface_edge(style: Style, surrounding: Color, outline: Color) -> Styl
 
 fn alpha(Color(r, g, b, _): Color, opacity: u8) -> Color {
     Color(r, g, b, opacity)
+}
+
+fn value_style(row_distance: f64, neighbor: Color, center: Color) -> (TextStyle, Color) {
+    let proximity = (1. - row_distance.abs().min(1.)) as f32;
+    let emphasis = proximity * proximity * (3. - 2. * proximity);
+    let mix = |from: f32, to: f32| from + (to - from) * emphasis;
+    let channel = |from: u8, to: u8| mix(f32::from(from), f32::from(to)).round() as u8;
+    let role = TextStyle {
+        font_size: mix(NEIGHBOR.font_size, CENTER.font_size),
+        line_height: Some(mix(NEIGHBOR.line_height_px(), CENTER.line_height_px())),
+        weight: mix(f32::from(NEIGHBOR.weight), f32::from(CENTER.weight)).round() as u16,
+        ..NEIGHBOR
+    };
+    let ink = Color(
+        channel(neighbor.0, center.0),
+        channel(neighbor.1, center.1),
+        channel(neighbor.2, center.2),
+        channel(neighbor.3, center.3),
+    );
+    (role, ink)
+}
+
+#[cfg(test)]
+mod wheel_style_tests {
+    use super::*;
+
+    #[test]
+    fn scroll_field_wheel_style_preserves_the_material_endpoints() {
+        let neighbor = Color(120, 110, 130, 180);
+        let center = Color(30, 27, 33, 240);
+        assert_eq!(value_style(0., neighbor, center), (CENTER, center));
+        for distance in [-2., -1., 1., 2.] {
+            assert_eq!(
+                value_style(distance, neighbor, center),
+                (NEIGHBOR, neighbor)
+            );
+        }
+    }
+
+    #[test]
+    fn scroll_field_wheel_style_crosses_half_a_row_without_jumping() {
+        let neighbor = Color(120, 110, 130, 180);
+        let center = Color(30, 27, 33, 240);
+        let (middle, middle_ink) = value_style(0.5, neighbor, center);
+        assert_eq!(
+            value_style(-0.5, neighbor, center),
+            (middle.clone(), middle_ink)
+        );
+        assert_eq!(
+            (middle.font_size, middle.line_height, middle.weight),
+            (51., Some(58.), 450)
+        );
+        assert_eq!(middle_ink, Color(75, 69, 82, 210));
+        let (before, before_ink) = value_style(0.49, neighbor, center);
+        let (after, after_ink) = value_style(0.51, neighbor, center);
+        assert!(before.font_size > middle.font_size && middle.font_size > after.font_size);
+        assert!(before.font_size - after.font_size < 0.4);
+        assert!(before.weight > middle.weight && middle.weight > after.weight);
+        assert!(before_ink.0 < middle_ink.0 && middle_ink.0 < after_ink.0);
+    }
 }
 
 fn scroll_icon() -> VectorIcon {
