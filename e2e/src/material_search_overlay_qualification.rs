@@ -666,10 +666,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         dispatch_touch(&tab, "touchCancel", None).await?;
         tab.settle().await?;
         check_eq!(bounds(&tab, DESIGN).await?, scroll_before, "touch cancellation restores the result offset");
-        tab.press("ArrowDown").await?;
-        until(&tab, &format!("s.focused === {}", js(DESIGN))).await?;
-        tab.press("ArrowDown").await?;
-        until(&tab, &format!("s.focused === {}", js(REVIEW))).await?;
+        edit_focus(&tab).await?;
         let review_drag_start = bounds(&tab, REVIEW).await?;
         trusted_scroll(&tab, results_rect, review_drag_start).await?;
         let scroll_released_at = bounds(&tab, DESIGN).await?;
