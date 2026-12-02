@@ -786,6 +786,7 @@ mod tests {
                 super::material_menus_expressive::STEPS.as_slice(),
                 super::material_menus_system_colors::STEPS.as_slice(),
                 super::material_search_overlay_qualification::STEPS.as_slice(),
+                ["M473", "M474", "M475"].as_slice(),
             ]
             .concat()
         ));
