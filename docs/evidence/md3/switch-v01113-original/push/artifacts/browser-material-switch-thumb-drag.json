@@ -1,0 +1,1721 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "steps": [
+    "M398"
+  ],
+  "ltr": {
+    "initial": [
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "same_side": [
+      454.0,
+      160.0
+    ],
+    "vertical_motion": "unchanged",
+    "preview": [
+      461.0,
+      160.0
+    ],
+    "preview_nodes": [
+      {
+        "nodeId": "66",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "通知",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "通知"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "通知"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "false"
+            }
+          }
+        ],
+        "parentId": "65",
+        "childIds": [
+          "67"
+        ],
+        "backendDOMNodeId": 66
+      },
+      {
+        "nodeId": "69",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "相機",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "相機"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "相機"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "true"
+            }
+          }
+        ],
+        "parentId": "65",
+        "childIds": [
+          "70"
+        ],
+        "backendDOMNodeId": 69
+      },
+      {
+        "nodeId": "72",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "行動網路同步",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "行動網路同步"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "行動網路同步"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "false"
+            }
+          }
+        ],
+        "parentId": "65",
+        "childIds": [
+          "73"
+        ],
+        "backendDOMNodeId": 72
+      },
+      {
+        "nodeId": "75",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "位置存取",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "位置存取"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "位置存取"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "disabled",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "false"
+            }
+          }
+        ],
+        "parentId": "65",
+        "childIds": [],
+        "backendDOMNodeId": 75
+      },
+      {
+        "nodeId": "76",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "自動備份",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "自動備份"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "自動備份"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "disabled",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "true"
+            }
+          }
+        ],
+        "parentId": "65",
+        "childIds": [],
+        "backendDOMNodeId": 76
+      }
+    ],
+    "committed": [
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "changes": 1,
+    "same_on_side": "unchanged",
+    "touch_cancel_preview": [
+      451.0,
+      160.0
+    ],
+    "touch_cancel_return": {
+      "row": [
+        24.0,
+        136.0,
+        464.0,
+        48.0
+      ],
+      "track": [
+        431.0,
+        144.0,
+        52.0,
+        32.0
+      ],
+      "handle": [
+        455.0,
+        148.0,
+        24.0,
+        24.0
+      ],
+      "layer": [
+        447.0,
+        140.0,
+        40.0,
+        40.0
+      ],
+      "label": [
+        24.0,
+        148.0,
+        390.0,
+        24.0
+      ],
+      "icon": null
+    },
+    "touch_preview": [
+      451.0,
+      160.0
+    ],
+    "touch_committed": [
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    "changes_after_touch": 2,
+    "disabled": "unchanged",
+    "mouse_trace": [
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 2,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 2,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointercancel",
+        "id": 2,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 3,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 3,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 3,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      }
+    ],
+    "touch_trace": [
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 2,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 2,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointercancel",
+        "id": 2,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 3,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 3,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 3,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      }
+    ],
+    "states": {
+      "mouse": {
+        "changes": 1,
+        "checked": [
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "drag_cancellations": 0,
+        "drag_preview_centers": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "drag_updates": 5,
+        "palette": {
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "outline": [
+            122,
+            117,
+            127,
+            255
+          ],
+          "primary": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "secondary": [
+            98,
+            91,
+            113,
+            255
+          ],
+          "surface": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "surface_container_highest": [
+            230,
+            224,
+            233,
+            255
+          ]
+        },
+        "rtl": false,
+        "text_scale": 1.0,
+        "visible": true
+      },
+      "touch": {
+        "changes": 2,
+        "checked": [
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        "drag_cancellations": 1,
+        "drag_preview_centers": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "drag_updates": 11,
+        "palette": {
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "outline": [
+            122,
+            117,
+            127,
+            255
+          ],
+          "primary": [
+            101,
+            85,
+            143,
+            255
+          ],
+          "secondary": [
+            98,
+            91,
+            113,
+            255
+          ],
+          "surface": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "surface_container_highest": [
+            230,
+            224,
+            233,
+            255
+          ]
+        },
+        "rtl": false,
+        "text_scale": 1.0,
+        "visible": true
+      }
+    },
+    "geometries": {
+      "ltr_off": {
+        "row": [
+          24.0,
+          136.0,
+          464.0,
+          48.0
+        ],
+        "track": [
+          431.0,
+          144.0,
+          52.0,
+          32.0
+        ],
+        "handle": [
+          439.0,
+          152.0,
+          16.0,
+          16.0
+        ],
+        "layer": [
+          427.0,
+          140.0,
+          40.0,
+          40.0
+        ],
+        "label": [
+          24.0,
+          148.0,
+          390.0,
+          24.0
+        ],
+        "icon": null
+      },
+      "ltr_on": {
+        "row": [
+          24.0,
+          136.0,
+          464.0,
+          48.0
+        ],
+        "track": [
+          431.0,
+          144.0,
+          52.0,
+          32.0
+        ],
+        "handle": [
+          455.0,
+          148.0,
+          24.0,
+          24.0
+        ],
+        "layer": [
+          447.0,
+          140.0,
+          40.0,
+          40.0
+        ],
+        "label": [
+          24.0,
+          148.0,
+          390.0,
+          24.0
+        ],
+        "icon": null
+      },
+      "touch_off": {
+        "row": [
+          24.0,
+          136.0,
+          464.0,
+          48.0
+        ],
+        "track": [
+          431.0,
+          144.0,
+          52.0,
+          32.0
+        ],
+        "handle": [
+          439.0,
+          152.0,
+          16.0,
+          16.0
+        ],
+        "layer": [
+          427.0,
+          140.0,
+          40.0,
+          40.0
+        ],
+        "label": [
+          24.0,
+          148.0,
+          390.0,
+          24.0
+        ],
+        "icon": null
+      }
+    },
+    "disabled_geometry": {
+      "row": [
+        24.0,
+        360.0,
+        464.0,
+        48.0
+      ],
+      "track": [
+        431.0,
+        368.0,
+        52.0,
+        32.0
+      ],
+      "handle": [
+        455.0,
+        372.0,
+        24.0,
+        24.0
+      ],
+      "layer": [
+        447.0,
+        364.0,
+        40.0,
+        40.0
+      ],
+      "label": [
+        24.0,
+        372.0,
+        390.0,
+        24.0
+      ],
+      "icon": [
+        459.0,
+        376.0,
+        16.0,
+        16.0
+      ]
+    },
+    "disabled_midpoint": 457.0
+  },
+  "rtl": {
+    "viewport": [
+      320,
+      640
+    ],
+    "canvas": [
+      0.0,
+      44.0,
+      320.0,
+      640.0
+    ],
+    "dark": true,
+    "text_scale": 2,
+    "before": {
+      "row": [
+        24.0,
+        344.0,
+        272.0,
+        144.0
+      ],
+      "track": [
+        29.0,
+        400.0,
+        52.0,
+        32.0
+      ],
+      "handle": [
+        53.0,
+        404.0,
+        24.0,
+        24.0
+      ],
+      "layer": [
+        45.0,
+        396.0,
+        40.0,
+        40.0
+      ],
+      "label": [
+        98.0,
+        344.0,
+        198.0,
+        144.0
+      ],
+      "icon": [
+        57.0,
+        408.0,
+        16.0,
+        16.0
+      ]
+    },
+    "preview": [
+      52.0,
+      416.0
+    ],
+    "preview_nodes": [
+      {
+        "nodeId": "1168",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "通知",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "通知"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "通知"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "false"
+            }
+          }
+        ],
+        "parentId": "1167",
+        "childIds": [
+          "1169"
+        ],
+        "backendDOMNodeId": 1168
+      },
+      {
+        "nodeId": "1171",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "相機",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "相機"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "相機"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "true"
+            }
+          }
+        ],
+        "parentId": "1167",
+        "childIds": [
+          "1172"
+        ],
+        "backendDOMNodeId": 1171
+      },
+      {
+        "nodeId": "1174",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "行動網路同步",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "行動網路同步"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "行動網路同步"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "false"
+            }
+          }
+        ],
+        "parentId": "1167",
+        "childIds": [
+          "1175"
+        ],
+        "backendDOMNodeId": 1174
+      },
+      {
+        "nodeId": "1177",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "位置存取",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "位置存取"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "位置存取"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "disabled",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "false"
+            }
+          }
+        ],
+        "parentId": "1167",
+        "childIds": [],
+        "backendDOMNodeId": 1177
+      },
+      {
+        "nodeId": "1178",
+        "ignored": false,
+        "role": {
+          "type": "role",
+          "value": "switch"
+        },
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 163
+        },
+        "name": {
+          "type": "computedString",
+          "value": "自動備份",
+          "sources": [
+            {
+              "type": "relatedElement",
+              "attribute": "aria-labelledby"
+            },
+            {
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "自動備份"
+              },
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "自動備份"
+              }
+            },
+            {
+              "type": "contents",
+              "superseded": true
+            },
+            {
+              "type": "attribute",
+              "attribute": "title",
+              "superseded": true
+            }
+          ]
+        },
+        "properties": [
+          {
+            "name": "disabled",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          {
+            "name": "checked",
+            "value": {
+              "type": "tristate",
+              "value": "true"
+            }
+          }
+        ],
+        "parentId": "1167",
+        "childIds": [],
+        "backendDOMNodeId": 1178
+      }
+    ],
+    "committed": [
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "changes": 3,
+    "selected": {
+      "row": [
+        24.0,
+        344.0,
+        272.0,
+        144.0
+      ],
+      "track": [
+        29.0,
+        400.0,
+        52.0,
+        32.0
+      ],
+      "handle": [
+        33.0,
+        404.0,
+        24.0,
+        24.0
+      ],
+      "layer": [
+        25.0,
+        396.0,
+        40.0,
+        40.0
+      ],
+      "label": [
+        98.0,
+        344.0,
+        198.0,
+        144.0
+      ],
+      "icon": [
+        37.0,
+        408.0,
+        16.0,
+        16.0
+      ]
+    },
+    "focus": "switch-demo-both-icons",
+    "active_element": "surface",
+    "readable_label_pixels": 18037,
+    "capture": "material-switch-thumb-drag-compact-dark-rtl-200.png",
+    "touch_trace": [
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 2,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 2,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointercancel",
+        "id": 2,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 3,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 3,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 3,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 1,
+        "device": "mouse",
+        "trusted": true,
+        "buttons": 0
+      },
+      {
+        "kind": "pointerdown",
+        "id": 4,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointermove",
+        "id": 4,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 1
+      },
+      {
+        "kind": "pointerup",
+        "id": 4,
+        "device": "touch",
+        "trusted": true,
+        "buttons": 0
+      }
+    ],
+    "state": {
+      "changes": 3,
+      "checked": [
+        false,
+        true,
+        true,
+        false,
+        true
+      ],
+      "drag_cancellations": 1,
+      "drag_preview_centers": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "drag_updates": 12,
+      "palette": {
+        "on_primary": [
+          54,
+          39,
+          93,
+          255
+        ],
+        "outline": [
+          148,
+          143,
+          153,
+          255
+        ],
+        "primary": [
+          207,
+          189,
+          254,
+          255
+        ],
+        "secondary": [
+          203,
+          194,
+          219,
+          255
+        ],
+        "surface": [
+          20,
+          18,
+          24,
+          255
+        ],
+        "surface_container_highest": [
+          54,
+          52,
+          58,
+          255
+        ]
+      },
+      "rtl": true,
+      "text_scale": 2.0,
+      "visible": true
+    }
+  },
+  "errors": []
+}

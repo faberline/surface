@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "adapter": {
+    "isFallbackAdapter": true,
+    "vendor": "google",
+    "architecture": "swiftshader"
+  },
+  "adapter_mode": "swiftshader",
+  "steps": [
+    "M274",
+    "M275",
+    "M276",
+    "M277",
+    "M397",
+    "M398"
+  ],
+  "source_originals_sha256": {
+    "browser-material-switch.json": "92fa0f1b0370e3cc6cadcf6e98e93b48339c664f97fbf1a20b767a3c7cd5462a",
+    "browser-material-switch-forced.json": "0ae7ed8479b34e12ce1f7ad76061f0286b0ca550de448c7ee4a60cfdbc8a0793",
+    "browser-material-switch-thumb-drag.json": "f435f7ab09fc6720d9f90c88e271cea42bab8dfabe384ea40d98c479370cda01",
+    "material-switch-wide-settled.png": "6ba4c74d60e8ffc97c620225da040e3c939b644607babe9a2b855bad48711a33",
+    "material-switch-hovered.png": "113f7e833430bdac201f258b1d51569f6c2a16e680f621e2ad76b355a17cc69c",
+    "material-switch-held.png": "f8e3b7131e41eebe0b1b72fb9f014b73777a199a8a1bc33d94c07d6576304676",
+    "material-switch-compact-dark-rtl-200.png": "925e9ed620d9ac1e3dfc1b8d62e923796d0fbd3aca9477319f41dc334757051d",
+    "material-switch-contrast-normal.png": "6ba4c74d60e8ffc97c620225da040e3c939b644607babe9a2b855bad48711a33",
+    "material-switch-forced.png": "888958c19b42ca9c658fc6b0a543233b576680273133c979eb0fabe705617ba9",
+    "material-switch-contrast-restored.png": "0783596f584bc3828349ed977020c3185dc51e5e6df1b112a5b98dd77f9d9b3f",
+    "material-switch-thumb-drag-compact-dark-rtl-200.png": "9f16b253d9cbefe27ceca08fb40904df2c1e0a1b46bc7938cc547865d4554ebf"
+  },
+  "forced_pixels": {
+    "switch-demo-plain": {
+      "track_point": [
+        473.0,
+        160.0
+      ],
+      "track_rgb": [
+        255,
+        255,
+        255
+      ],
+      "handle_pixels": 732
+    },
+    "switch-demo-selected-icon": {
+      "track_point": [
+        441.0,
+        216.0
+      ],
+      "track_rgb": [
+        25,
+        103,
+        210
+      ],
+      "handle_pixels": 1523
+    },
+    "switch-demo-both-icons": {
+      "track_point": [
+        473.0,
+        272.0
+      ],
+      "track_rgb": [
+        255,
+        255,
+        255
+      ],
+      "handle_pixels": 1631
+    },
+    "switch-demo-disabled-off": {
+      "track_point": [
+        473.0,
+        328.0
+      ],
+      "track_rgb": [
+        255,
+        255,
+        255
+      ],
+      "handle_pixels": 1631
+    },
+    "switch-demo-disabled-on": {
+      "track_point": [
+        441.0,
+        384.0
+      ],
+      "track_rgb": [
+        25,
+        103,
+        210
+      ],
+      "handle_pixels": 1523
+    }
+  },
+  "restored_track_rgb": [
+    101,
+    85,
+    143
+  ],
+  "limits": [
+    "Offline recorded evidence; provenance requires a separate source/runner seal.",
+    "Browser touch is CDP emulation, not physical touch.",
+    "These browser cases use no-preference motion; Reduce Motion is not established by these reports.",
+    "No live screen-reader speech or system-level color delivery is established."
+  ]
+}
