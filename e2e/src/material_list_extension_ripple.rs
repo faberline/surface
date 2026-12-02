@@ -5,7 +5,9 @@ use serde_json::{json, Value};
 
 use super::{
     material_list_corners::{distance, freeze, pixel, reduced_motion, tick},
-    material_time_input::{activate, bounds, focused, resize, Raster},
+    material_time_input::{
+        activate, ax_property, ax_tree, bounds, focus_projected, focused, projected, resize, Raster,
+    },
     state, until,
 };
 use crate::browser::{js, Chrome, Tab};
@@ -69,6 +71,82 @@ async fn pressed(tab: &Tab, id: Option<&str>) -> Result<()> {
     ))
     .await?;
     tab.settle().await
+}
+
+// Pointer focus lives in the Surface runtime. Enter the roving group with
+// real keyboard input before checking Chrome's projected focus and AX tree.
+async fn keyboard_focus(tab: &Tab, fixture: &str, target: &str) -> Result<Value> {
+    match fixture {
+        "list-actions" => {
+            focus_projected(tab, "list-actions-demo-before").await?;
+            tab.press("Tab").await?;
+        }
+        "list-expand" => {
+            focus_projected(tab, "list-expand-demo-before").await?;
+            tab.press("Tab").await?;
+        }
+        "list-reorder" => focus_projected(tab, "list-reorder-a").await?,
+        _ => anyhow::bail!("unknown list fixture {fixture}"),
+    }
+    tab.settle().await?;
+    for _ in 0..16 {
+        if state(tab).await?["focused"] == target {
+            break;
+        }
+        tab.press(if fixture == "list-expand" {
+            "ArrowDown"
+        } else {
+            "ArrowRight"
+        })
+        .await?;
+        tab.settle().await?;
+    }
+    focused(tab, target).await?;
+    let name = tab
+        .eval(&format!(
+            "{}?.getAttribute('aria-label')",
+            projected(target)
+        ))
+        .await?;
+    let name = name.as_str().context("focused button accessible name")?;
+    let document = tab.cdp("DOM.getDocument", json!({})).await?;
+    let selector = format!("#surface-accessibility [data-surface-id=\"{target}\"]");
+    let found = tab
+        .cdp(
+            "DOM.querySelector",
+            json!({"nodeId":document["root"]["nodeId"],"selector":selector}),
+        )
+        .await?;
+    let described = tab
+        .cdp("DOM.describeNode", json!({"nodeId":found["nodeId"]}))
+        .await?;
+    let backend = &described["node"]["backendNodeId"];
+    check!(
+        backend.is_number(),
+        "focused projected button has a browser identity"
+    );
+    let tree = ax_tree(tab).await?;
+    let button = tree
+        .iter()
+        .find(|n| {
+            n["backendDOMNodeId"] == *backend
+                && n["role"]["value"] == "button"
+                && n["name"]["value"] == name
+                && n["ignored"] == false
+        })
+        .context("Chrome AX node for the exact projected button")?;
+    check_eq!(
+        ax_property(button, "focused"),
+        Some(&json!(true)),
+        "Chrome AX reports the keyboard-focused button"
+    );
+    Ok(
+        json!({"runtime":target,"dom_active":target,"ax_role":"button","ax_name":name,"ax_focused":true}),
+    )
+}
+
+async fn pointer_focus(tab: &Tab, id: &str) -> Result<()> {
+    until(tab, &format!("s.focused === {}", js(id))).await
 }
 
 /// Capture one live held wave. The first held frame is the hover/focus baseline.
@@ -159,6 +237,7 @@ async fn action_profile(
 ) -> Result<Value> {
     let tab = chrome.page(960, 2044, 2.).await?;
     open(&tab, url, "list-actions").await?;
+    let keyboard_before = keyboard_focus(&tab, "list-actions", id).await?;
     let canceled = held(env, &tab, id, &format!("{tag}-cancel")).await?;
     let canceled_pixels = cancel(env, &tab, "list_actions", "activations", &canceled, tag).await?;
     let accepted = held(env, &tab, id, &format!("{tag}-accepted")).await?;
@@ -171,7 +250,8 @@ async fn action_profile(
         ),
     )
     .await?;
-    focused(&tab, id).await?;
+    pointer_focus(&tab, id).await?;
+    let keyboard_after = keyboard_focus(&tab, "list-actions", id).await?;
     let events = trace(&tab).await?;
     check!(
         events.as_array().is_some_and(|events| events
@@ -182,7 +262,7 @@ async fn action_profile(
         "{id} used trusted mouse input"
     );
     Ok(
-        json!({"canceled":canceled,"canceled_pixels":canceled_pixels,"accepted":accepted,"focus":state(&tab).await?["focused"],"state":state(&tab).await?["list_actions"],"trace":events}),
+        json!({"canceled":canceled,"canceled_pixels":canceled_pixels,"accepted":accepted,"keyboard_before":keyboard_before,"keyboard_after":keyboard_after,"focus":state(&tab).await?["focused"],"state":state(&tab).await?["list_actions"],"trace":events}),
     )
 }
 
@@ -217,6 +297,7 @@ async fn disabled(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
 async fn expansion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
     let tab = chrome.page(960, 2044, 2.).await?;
     open(&tab, url, "list-expand").await?;
+    let header_keyboard = keyboard_focus(&tab, "list-expand", "list-expand-header").await?;
     let header = held(env, &tab, "list-expand-header", "header").await?;
     tab.mouse_up().await?;
     until(
@@ -225,6 +306,7 @@ async fn expansion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
     )
     .await?;
     tick(&tab, 1000).await?;
+    let child_keyboard = keyboard_focus(&tab, "list-expand", "list-expand-child-a").await?;
     let child = held(env, &tab, "list-expand-child-a", "child").await?;
     let canceled_pixels = cancel(env, &tab, "list_expand", "activations", &child, "child").await?;
     let child_accepted = held(env, &tab, "list-expand-child-a", "child-accepted").await?;
@@ -234,15 +316,17 @@ async fn expansion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
         "s.list_expand.activations === 1 && s.list_expand.last === 'list-expand-child-a'",
     )
     .await?;
-    focused(&tab, "list-expand-child-a").await?;
+    pointer_focus(&tab, "list-expand-child-a").await?;
+    let child_keyboard_after = keyboard_focus(&tab, "list-expand", "list-expand-child-a").await?;
     Ok(
-        json!({"header":header,"child_cancel":child,"child_canceled_pixels":canceled_pixels,"child":child_accepted,"focus":state(&tab).await?["focused"],"state":state(&tab).await?["list_expand"],"trace":trace(&tab).await?}),
+        json!({"header":header,"header_keyboard":header_keyboard,"child_keyboard":child_keyboard,"child_keyboard_after":child_keyboard_after,"child_cancel":child,"child_canceled_pixels":canceled_pixels,"child":child_accepted,"focus":state(&tab).await?["focused"],"state":state(&tab).await?["list_expand"],"trace":trace(&tab).await?}),
     )
 }
 
 async fn reorder(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
     let tab = chrome.page(960, 2044, 2.).await?;
     open(&tab, url, "list-reorder").await?;
+    let keyboard_before = keyboard_focus(&tab, "list-reorder", "list-reorder-a-down").await?;
     let movement = held(env, &tab, "list-reorder-a-down", "move").await?;
     tab.mouse_up().await?;
     until(
@@ -250,7 +334,8 @@ async fn reorder(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
         "s.list_reorder.moves === 1 && s.list_reorder.activations === 0",
     )
     .await?;
-    focused(&tab, "list-reorder-a-down").await?;
+    pointer_focus(&tab, "list-reorder-a-down").await?;
+    let keyboard_after = keyboard_focus(&tab, "list-reorder", "list-reorder-a-down").await?;
     let first = state(&tab).await?["list_reorder"].clone();
     open(&tab, url, "list-reorder").await?;
     let grip = bounds(&tab, "list-reorder-b-grip").await?;
@@ -290,7 +375,7 @@ async fn reorder(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
         "grip drag uses trusted mouse input"
     );
     Ok(
-        json!({"move":movement,"move_state":first,"grip":{"bounds":grip,"from":from,"to":to,"probe":probe,"rest_pixel":sample(&rest,probe)?,"held_pixel":sample(&before,probe)?,"state":state(&tab).await?["list_reorder"],"trace":events}}),
+        json!({"move":movement,"keyboard_before":keyboard_before,"keyboard_after":keyboard_after,"move_state":first,"grip":{"bounds":grip,"from":from,"to":to,"probe":probe,"rest_pixel":sample(&rest,probe)?,"held_pixel":sample(&before,probe)?,"state":state(&tab).await?["list_reorder"],"trace":events}}),
     )
 }
 
@@ -298,6 +383,7 @@ async fn reduced(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
     let tab = chrome.page(960, 2044, 2.).await?;
     open(&tab, url, "list-actions").await?;
     let id = "list-action-a";
+    let keyboard_before = keyboard_focus(&tab, "list-actions", id).await?;
     let rect = bounds(&tab, id).await?;
     let near = [rect[0] + 12., rect[1] + 10.];
     let far = [rect[0] + rect[2] - 12., rect[1] + 10.];
@@ -333,9 +419,10 @@ async fn reduced(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
         "s.list_actions.activations === 1 && s.list_actions.last === 'list-action-a'",
     )
     .await?;
-    focused(&tab, id).await?;
+    pointer_focus(&tab, id).await?;
+    let keyboard_after = keyboard_focus(&tab, "list-actions", id).await?;
     Ok(
-        json!({"id":id,"bounds":rect,"near":near,"far":far,"partial":before,"static":static_pixels,"focus":state(&tab).await?["focused"],"state":state(&tab).await?["list_actions"],"trace":trace(&tab).await?}),
+        json!({"keyboard_before":keyboard_before,"keyboard_after":keyboard_after,"id":id,"bounds":rect,"near":near,"far":far,"partial":before,"static":static_pixels,"focus":state(&tab).await?["focused"],"state":state(&tab).await?["list_actions"],"trace":trace(&tab).await?}),
     )
 }
 
