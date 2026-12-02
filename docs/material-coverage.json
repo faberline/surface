@@ -56,12 +56,12 @@
     {
       "id": "icon-buttons",
       "spec": "https://m3.material.io/components/icon-buttons/overview",
-      "status": "partial",
-      "implemented": "Standalone vector commands and controlled toggles in Standard, Filled, Tonal, and Outlined styles. Five sizes and three widths, round and square shapes, fixed artwork, disabled state, independent hit and focus bounds, clipped ripple and Expressive pressed corner motion. The legacy glyph builder stays available. System contrast and live screen-reader speech remain open.",
-      "variant_review": "pending",
-      "desktop_evidence": "Two native headless Metal replays match wide light, dark 320 dp RTL at 200% text, and compact tooltip PNGs through Page.screenshot, CLI, and MCP. The native replay verifies Space and Enter, disabled rejection, focus return, and separation from the popup.",
-      "web_evidence": "Headless Chrome WebGPU M294–M297 checks button roles and pressed state, keyboard repeat, actual shape and focus paint, pointer slack, cancellation, Reduce Motion, and the compact tooltip description and placement.",
-      "unit_evidence": "Material tests cover all fifteen footprints, light and dark command/toggle colors, disabled input, repeat suppression, accessible activation, face-only ripple, pressed focus geometry, an exact spring sample, cancellation and Reduce Motion."
+      "status": "complete",
+      "implemented": "Standard, Filled, Tonal and Outlined commands and toggles use vector icons, independent targets, one accessible action name and a checked value for toggles. Standalone buttons can opt into host Canvas and Button colors and use GrayText for disabled ink. A pressed shape and clipped ripple stay within the face, and the exterior focus ring follows the same corner motion.",
+      "variant_review": "Reviewed the [Material 3 Icon buttons specification](https://m3.material.io/components/icon-buttons/specs) and [Google Compose guide](https://developer.android.com/develop/ui/compose/components/icon-button). The family covers commands and controlled toggles, four styles, five sizes, three widths, round and square shapes, and the optional Expressive corner motion.",
+      "desktop_evidence": "Wide light and compact dark right-to-left at 200% text check normal and injected Forced Colors. Page.screenshot, CLI and MCP match for 16 original PNG sets. The 22 separate Metal frames check press, cancelled reversal, one toggle commit, focus paint and Reduce Motion. https://github.com/faberline/surface/tree/283f7e5bd8ff21a2b05549fae557cc13762f1e51/docs/evidence/md3/icon-buttons-v01114-local",
+      "web_evidence": "Headless Chrome WebGPU M294–M297 and M464 checked real canvas colors and geometry, keyboard and pointer input, disabled rejection, named AX states, and focus. All 456 Material steps passed 38,266 checks. Chrome supplies emulated Forced Colors. https://github.com/faberline/surface/tree/283f7e5bd8ff21a2b05549fae557cc13762f1e51/docs/evidence/md3/icon-buttons-v01114-local",
+      "unit_evidence": "The exact workspace passed 1,784 Rust tests. The stock Metal suite passed 21 cases. The vector and palette tests cover all fifteen footprints and the supplied disabled ink. https://github.com/faberline/surface/tree/283f7e5bd8ff21a2b05549fae557cc13762f1e51/docs/evidence/md3/icon-buttons-v01114-local"
     },
     {
       "id": "segmented-buttons",
