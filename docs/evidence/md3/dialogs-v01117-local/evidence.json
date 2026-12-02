@@ -1,0 +1,23 @@
+{
+  "browser_log_sha256": "b25685daf9721a45e65fed34c1ab7ef1b4d3fa9e608f0896bf9036cd947d3a62",
+  "browser_window_samples": 2219,
+  "limits": [
+    "Native forced colors use injected palettes. Chrome forced colors are emulated.",
+    "Accessibility structure and focus were measured. Spoken output and physical device input were not measured."
+  ],
+  "material_browser_checks": 39041,
+  "material_browser_steps": 461,
+  "native_screenshot_sets": 7,
+  "native_window_samples": 358,
+  "parent": "2ccd95426e0474935145374a039feb8fd0f71337",
+  "raw_receipt_seals": {
+    "gpu": "17c2d0b8274ed4ba5fba6a33dd26f5c89b0d0d4c1eb121fb6ec91602f268fd71",
+    "native": "dffbc264a421987b26751ffb805e1fc496213f32006cac3ef992a94cac7f5502"
+  },
+  "source": "91124ab65b12c9f19747be369ce8d8db1c6f9a30",
+  "source_manifest_sha256": "b07e5052fb8278a6b22fb5ffe74f80c391d7c1345c4beb6cf0852f02ab6f888b",
+  "status": "PASS",
+  "stock_metal_tests": 21,
+  "tree": "a0950d6e0f3ef59b547c3b7e6a934b43ab1c3608",
+  "workspace_rust_tests": 1801
+}

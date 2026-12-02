@@ -1,0 +1,78 @@
+{
+  "compact_dark_profile": {
+    "rtl": true,
+    "text_scale": 2
+  },
+  "limits": [
+    "Chrome CDP media settings do not prove operating-system palette delivery.",
+    "The adapter API reports nonfallback status but does not expose the Metal backend directly.",
+    "AX names do not prove spoken screen-reader output or physical-device input."
+  ],
+  "m469_pngs": {
+    "material-dialog-contrast-compact-dark-rtl-200-close-focus.png": {
+      "height": 888,
+      "sha256": "1fe7b0a3603cd380275c1cc2c28af4a425ad6f8d568086a167dcfd26a0e5af8a",
+      "size_bytes": 51243,
+      "width": 640
+    },
+    "material-dialog-contrast-compact-dark-rtl-200-discard-scrolled.png": {
+      "height": 888,
+      "sha256": "cf6419a24572addca8bd95b215132c4dbfc6606eb2cb5c8213b3f1ccd743d7bf",
+      "size_bytes": 64813,
+      "width": 640
+    },
+    "material-dialog-contrast-compact-dark-rtl-200-discard.png": {
+      "height": 888,
+      "sha256": "89c9d133bd920db405432bb89a3a0063922d76798b8c8ba6b2a143c3f7083319",
+      "size_bytes": 68249,
+      "width": 640
+    },
+    "material-dialog-contrast-compact-dark-rtl-200-edit-scrolled.png": {
+      "height": 888,
+      "sha256": "e870eca59575598622896eb3af3f38962e99eb6b4295ddbc667d3d1094a7b3e4",
+      "size_bytes": 50780,
+      "width": 640
+    },
+    "material-dialog-contrast-compact-dark-rtl-200-edit.png": {
+      "height": 888,
+      "sha256": "266fc39cc7b3cfbf07892a76f97d33bc75202b70d866106281231e829290d1b5",
+      "size_bytes": 47798,
+      "width": 640
+    },
+    "material-dialog-contrast-compact-dark-rtl-200-save-focus.png": {
+      "height": 888,
+      "sha256": "9dc8f813dccd34f307821d46c748388f0e4e38b87531b1575e79895be410f68c",
+      "size_bytes": 51266,
+      "width": 640
+    },
+    "material-dialog-contrast-wide-light-alert.png": {
+      "height": 1528,
+      "sha256": "116ce4560c5e910ce76c3d0782dc76020ffda3c03e27ab6455d151fbe9797aa9",
+      "size_bytes": 87928,
+      "width": 1920
+    },
+    "material-dialog-contrast-wide-light-basic.png": {
+      "height": 1528,
+      "sha256": "f452fdf1fc0b18d487b86e16292907c15e1f30a4ed89ad032fca4a4c7d313f2f",
+      "size_bytes": 148468,
+      "width": 1920
+    },
+    "material-dialog-contrast-wide-light-edit.png": {
+      "height": 1528,
+      "sha256": "88c2b0c3126749c2e9834a53cf4d1d3dffb1338dd98954fcd7404592da01236e",
+      "size_bytes": 99448,
+      "width": 1920
+    }
+  },
+  "report_sha256": "48d098fbc21fa7e6cd51da97de22646d531b4e704925db8d586cf263ae71911c",
+  "status": "PASS",
+  "webgpu_adapter": {
+    "available": true,
+    "isFallbackAdapter": false
+  },
+  "wide_light_profiles": [
+    "basic",
+    "basic_editor",
+    "alert"
+  ]
+}
