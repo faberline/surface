@@ -967,8 +967,8 @@ async fn compact_reduced_motion(env: &Env, chrome: &Chrome, url: &str) -> Result
     let hidden_offset = body_offset(tab).await?;
     super::material_list_corners::tick(tab, 300).await?;
     check_eq!(
-        toolbar(tab).await?["slide_progress"],
-        json!(0),
+        toolbar(tab).await?["slide_progress"].as_f64(),
+        Some(0.),
         "Reduce Motion snaps the active toolbar transition to hidden"
     );
     touch(tab, "touchEnd", None).await?;
