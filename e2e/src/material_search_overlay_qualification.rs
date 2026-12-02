@@ -222,6 +222,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         );
         let status_before = search_status(&tab, "找到 4 筆文件", true).await?;
 
+        let normal_theme_before = contrast(&tab, "normal").await?;
         let normal = CanvasPng::capture(env, &tab, "search-qualification-m472-normal-before").await?;
         let normal_samples = json!({
             "panel_edge":normal.sample(dialog_before[0]+0.5, dialog_before[1]+dialog_before[3]*0.5)?,
@@ -383,7 +384,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let normal_theme = contrast(&tab, "normal").await?;
         check_eq!(
             normal_theme["theme"],
-            forced_theme["theme"],
+            normal_theme_before["theme"],
             "leaving forced colors restores the original dark theme"
         );
         edit_focus(&tab).await?;
