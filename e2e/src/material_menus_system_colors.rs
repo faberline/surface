@@ -1,16 +1,16 @@
 //! M471 compact expressive menu paint and keyboard behavior in forced colors.
 
 use anyhow::{Context, Result};
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 use super::material_time_input::{
-    Raster, activate, ax, ax_property, ax_tree, bounds, contains, focused, projected, resize,
+    activate, ax, ax_property, ax_tree, bounds, contains, focused, projected, resize, Raster,
 };
 use super::material_web_contrast::{contrast, media_scheme, palette_with_disabled};
 use super::{state, until};
 use crate::browser::{Chrome, Tab};
 use crate::check::step;
-use crate::{Env, check, check_eq};
+use crate::{check, check_eq, Env};
 
 const SHOW: &str = "menu-demo-expressive-show";
 const OPEN: &str = "menu-demo-opener";
@@ -333,14 +333,25 @@ async fn journey(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let child_screenshot = "material-menu-system-colors-child-shortcut.png";
     let child_image = capture(env, tab, child_screenshot).await?;
     let button_text = rgba(&css["pairs"]["button"]["foreground"], "ButtonText")?;
+    let button_face = rgba(&css["pairs"]["button"]["background"], "ButtonFace")?;
+    let color_distance = |pixel: &[u8]| {
+        pixel
+            .iter()
+            .zip(button_text)
+            .map(|(actual, expected)| actual.abs_diff(expected))
+            .max()
+            .unwrap_or_default()
+    };
+    let antialias_tolerance = f64::from(color_distance(&button_face[..3])) * 0.6;
     let [x, y, w, h] = pdf_shortcut;
     let ink_left = child_image.colors([x, y, w / 2., h])?;
     let ink_right = child_image.colors([x + w / 2., y, w / 2., h])?;
     check!(
         [&ink_left, &ink_right].into_iter().all(|ink| ink
-            .get(&button_text[..3])
-            .copied()
-            .unwrap_or(0)
+            .iter()
+            .filter(|(pixel, _)| f64::from(color_distance(pixel)) <= antialias_tolerance)
+            .map(|(_, count)| count)
+            .sum::<usize>()
             >= 6),
         "both halves of the full shortcut have visible ButtonText ink in the real Canvas"
     );
