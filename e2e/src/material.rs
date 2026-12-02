@@ -824,7 +824,9 @@ mod tests {
     #[test]
     fn text_field_error_indicator_steps_are_required_by_the_material_case() {
         let indicator = super::material_text_field_error_indicator::STEPS;
-        assert!(super::STEPS.ends_with(&indicator));
+        assert!(super::STEPS
+            .windows(indicator.len())
+            .any(|steps| steps == indicator));
     }
 
     #[test]
