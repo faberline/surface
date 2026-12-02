@@ -455,7 +455,7 @@ fn search_input<M: Clone + 'static>(
                 .foreground(ink),
         );
     let input = if let Some(c) = forced {
-        input.focus_color(c.canvas.foreground)
+        input.focus_color(c.field.unwrap_or(c.canvas).foreground)
     } else {
         input
     };
@@ -584,7 +584,7 @@ fn search_button<M>(
         return View::new(
             Node::new(Role::Button, label)
                 .id(id)
-                .focus_color(c.canvas.foreground)
+                .focus_color(c.field.unwrap_or(c.canvas).foreground)
                 .styled(
                     Style::row()
                         .width(Length::Px(48.))

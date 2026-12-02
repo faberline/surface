@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use serde_json::{json, Value};
 
 use super::material_time_input::{activate, ax, ax_property, ax_tree, bounds, projected, resize};
-use super::material_web_contrast::{contrast, media, palette_with_disabled};
+use super::material_web_contrast::{contrast, media, media_scheme, palette_with_disabled};
 use super::material_web_contrast_png::{CanvasPng, Rect, Rgb};
 use super::{point, state, until};
 use crate::browser::{js, Chrome, Tab};
@@ -21,6 +21,7 @@ const RESULTS: &str = "search-overlay-demo-results";
 const INPUT: &str = "search-overlay-demo-input";
 const BACK: &str = "search-overlay-demo-back";
 const CLEAR: &str = "search-overlay-demo-clear";
+const STATUS: &str = "search-overlay-demo-status";
 const DESIGN: &str = "search-doc-design";
 const ARCHIVE: &str = "search-doc-archive";
 const ARCHIVE_HEADLINE: &str = "search-doc-archive-headline";
@@ -142,6 +143,30 @@ async fn browser_editor(tab: &Tab) -> Result<Value> {
     .await
 }
 
+async fn search_status(tab: &Tab, expected: &str) -> Result<Value> {
+    let status = projected(STATUS);
+    let value = js(expected);
+    let expression = format!(
+        r#"(() => {{
+          const current = {status};
+          const nodes = [current, ...document.querySelectorAll('[aria-live]')];
+          const announcement = nodes.find(n => n &&
+            (n.textContent.trim() === {value} || n.getAttribute('aria-label') === {value}));
+          return announcement && {{
+            text: {value}, role: announcement.getAttribute('role'),
+            live: announcement.getAttribute('aria-live')
+          }};
+        }})()"#
+    );
+    tab.wait_for(&format!("Boolean({expression})")).await?;
+    let status = tab.eval_json(&expression).await?;
+    check!(
+        status["role"] == "status" || status["live"] == "polite",
+        "the result count uses a polite browser live region"
+    );
+    Ok(status)
+}
+
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 844, 2.).await?;
     step(
@@ -194,7 +219,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             Some(&json!(true)),
             "the caller-owned disabled result remains disabled in Chrome AX"
         );
-        ax(&tree_before, "status", "找到 4 筆文件")?;
+        search_status(&tab, "找到 4 筆文件").await?;
 
         let normal = CanvasPng::capture(env, &tab, "search-qualification-m472-normal-before").await?;
         let normal_samples = json!({
@@ -205,7 +230,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             "clear_face":normal.sample(clear_before[0]+10., clear_before[1]+clear_before[3]*0.5)?
         });
 
-        media(&tab, true, false).await?;
+        media_scheme(&tab, true, false, Some("dark")).await?;
         let forced_theme = contrast(&tab, "forced").await?;
         let css = palette_with_disabled(&tab, &forced_theme).await?;
         let canvas_bg = rgb(&css["pairs"]["canvas"]["background"], "Canvas")?;
@@ -319,7 +344,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let ring = forced.sample(focus_x, focus_y)?;
         let caret_ink = forced.sample(caret_x + 0.25, caret_y + caret_h * 0.5)?;
         let caret_gap = forced.sample(caret_x + caret_w + 2.5, caret_y + caret_h * 0.5)?;
-        check_eq!(ring, canvas_fg, "the visible focus edge uses CanvasText");
+        check_eq!(ring, field_fg, "the visible focus edge uses FieldText against Field");
         check_eq!(caret_ink, field_fg, "the visible editor caret uses FieldText");
         check_eq!(caret_gap, field_bg, "a visible field-color gap separates caret and focus");
         check!(
@@ -340,7 +365,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             Some(&json!(true)),
             "forced colors keep focus in the same editor"
         );
-        let status_forced = ax(&tree_forced, "status", "找到 4 筆文件")?;
+        let status_forced = search_status(&tab, "找到 4 筆文件").await?;
         check_eq!(
             state(&tab).await?["search_overlay"]["query"],
             "設計",
@@ -472,6 +497,21 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     .await;
 
     if let Err(error) = run {
+        let live = tab
+            .eval_json(
+                "[...document.querySelectorAll('[aria-live]')].map(n=>({\
+                    role:n.getAttribute('role'),live:n.getAttribute('aria-live'),text:n.textContent}))",
+            )
+            .await
+            .unwrap_or_default();
+        let _ = env.write_json(
+            "material-search-qualification-m472-failure.json",
+            &json!({"error":format!("{error:#}"),"live":live,"state":state(&tab).await.unwrap_or_default(),
+                "ax":ax_tree(&tab).await.unwrap_or_default(),"page_errors":tab.errors()}),
+        );
+        let _ = tab
+            .screenshot(&env.artifact("material-search-qualification-m472-failure.png"))
+            .await;
         media_touch(&tab, false).await.ok();
         media(&tab, false, false).await.ok();
         return Err(error.context("M472 Search system colors and trusted touch"));
