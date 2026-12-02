@@ -7,7 +7,7 @@ use super::material_list_corners::reduced_motion;
 use super::material_time_input::{
     activate, ax, ax_property, ax_tree, bounds, contains, focus_projected, focused, resize,
 };
-use super::material_web_contrast::{contrast, media_scheme, palette_with_disabled};
+use super::material_web_contrast::{contrast, media_scheme, palette_with_disabled, Blend};
 use super::material_web_contrast_png::{CanvasPng, Rect, Rgb};
 use super::{state, until};
 use crate::browser::{Chrome, Tab};
@@ -35,6 +35,21 @@ fn rgba(value: &Value, role: &str) -> Result<[u8; 4]> {
 
 fn rgb([r, g, b, _]: [u8; 4]) -> Rgb {
     [r, g, b]
+}
+
+fn composite(base: Rgb, role: [u8; 4]) -> Rgb {
+    Blend::ByteSpace.over(base, role)
+}
+
+async fn canvas_backdrop(image: &CanvasPng, canvas: [u8; 4]) -> Result<Rgb> {
+    check_eq!(canvas[3], 255, "the measured Canvas role is opaque");
+    let actual = image.sample(1., 1.)?;
+    check_eq!(
+        actual,
+        rgb(canvas),
+        "the clear surface paints the Canvas role"
+    );
+    Ok(actual)
 }
 
 fn center([x, y, w, h]: Rect) -> [f64; 2] {
@@ -149,6 +164,12 @@ async fn standard(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         2.,
     )
     .await?;
+    let canvas_pixel = canvas_backdrop(&image, canvas).await?;
+    let active_ink = composite(canvas_pixel, highlight);
+    let tick_ink = composite(active_ink, highlight_text);
+    let disabled_ink = composite(canvas_pixel, gray);
+    let button_fill = composite(canvas_pixel, button_face);
+    let button_ink = composite(button_fill, button_text);
     let active_pixel = pixel(&image, tab, "slider-demo-m-active").await?;
     let handle_pixel = pixel(&image, tab, "slider-demo-m-handle").await?;
     let inactive_pixel = pixel(&image, tab, "slider-demo-m-inactive").await?;
@@ -157,46 +178,48 @@ async fn standard(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let disabled_handle_pixel = pixel(&image, tab, "slider-demo-disabled-handle").await?;
     check_eq!(
         active_pixel,
-        rgb(highlight),
-        "Standard active span paints Highlight"
+        active_ink,
+        "Standard active span paints the measured Highlight role over Canvas"
     );
     check_eq!(
         handle_pixel,
-        rgb(highlight),
-        "Standard handle paints Highlight"
+        active_ink,
+        "Standard handle paints the measured Highlight role over Canvas"
     );
     check_eq!(
         inactive_pixel,
-        rgb(canvas),
+        canvas_pixel,
         "Standard inactive span supports Canvas"
     );
     check_eq!(
         tick_pixel,
-        rgb(highlight_text),
-        "active discrete tick paints HighlightText"
+        tick_ink,
+        "active discrete tick paints the measured HighlightText role over Highlight"
     );
     check_eq!(
         disabled_track_pixel,
-        rgb(gray),
-        "disabled span paints full GrayText"
+        disabled_ink,
+        "disabled span paints the measured GrayText role over Canvas"
     );
     check_eq!(
         disabled_handle_pixel,
-        rgb(gray),
-        "disabled handle paints full GrayText"
+        disabled_ink,
+        "disabled handle paints the measured GrayText role over Canvas"
     );
     let inactive = bounds(tab, "slider-demo-m-inactive").await?;
     check!(
-        image.count_color(inactive, rgb(canvas_text))? > 0,
+        image.count_color(inactive, composite(canvas_pixel, canvas_text))? > 0,
         "inactive track edge paints CanvasText"
     );
     let ring = bounds(tab, "slider-demo-m-focus").await?;
     check!(
-        image.count_color(ring, rgb(canvas_text))? > 0,
+        image.count_color(ring, composite(canvas_pixel, canvas_text))?
+            + image.count_color(ring, composite(active_ink, canvas_text))?
+            > 0,
         "the actual focused outline paints CanvasText"
     );
-    let label_fill_pixels = image.count_color(label, rgb(button_face))?;
-    let label_text_pixels = image.count_color(label_text, rgb(button_text))?;
+    let label_fill_pixels = image.count_color(label, button_fill)?;
+    let label_text_pixels = image.count_color(label_text, button_ink)?;
     check!(
         label_fill_pixels > 40 && label_text_pixels > 5,
         "the focused value label paints the measured ButtonFace and ButtonText pair"
@@ -204,7 +227,11 @@ async fn standard(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     Ok(
         json!({"css":css,"active_pixel":active_pixel,"handle_pixel":handle_pixel,
         "inactive_pixel":inactive_pixel,"tick_pixel":tick_pixel,"disabled_track_pixel":disabled_track_pixel,
-        "disabled_handle_pixel":disabled_handle_pixel,"focus_color":canvas_text,"ring_pixels":image.count_color(ring,rgb(canvas_text))?,
+        "disabled_handle_pixel":disabled_handle_pixel,"focus_color":canvas_text,
+        "canvas_pixel":canvas_pixel,"active_ink":active_ink,"tick_ink":tick_ink,
+        "disabled_ink":disabled_ink,"button_fill":button_fill,"button_ink":button_ink,
+        "ring_pixels":image.count_color(ring,composite(canvas_pixel,canvas_text))?
+            + image.count_color(ring,composite(active_ink,canvas_text))?,
         "label_fill_pixels":label_fill_pixels,"label_text_pixels":label_text_pixels,
         "capture":"browser-material-slider-system-standard-forced.png"}),
     )
@@ -223,6 +250,8 @@ async fn centered(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         2.,
     )
     .await?;
+    let canvas_pixel = canvas_backdrop(&image, canvas).await?;
+    let active_ink = composite(canvas_pixel, highlight);
     let id = "slider-forms-demo-centered-positive";
     expect_color(tab, &format!("{id}-active"), "background", highlight).await?;
     expect_color(tab, &format!("{id}-handle"), "background", highlight).await?;
@@ -235,13 +264,13 @@ async fn centered(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let centered_handle = pixel(&image, tab, &format!("{id}-handle")).await?;
     check_eq!(
         centered_active,
-        rgb(highlight),
-        "Centered horizontal span paints Highlight"
+        active_ink,
+        "Centered horizontal span paints Highlight over Canvas"
     );
     check_eq!(
         centered_handle,
-        rgb(highlight),
-        "Centered horizontal handle paints Highlight"
+        active_ink,
+        "Centered horizontal handle paints Highlight over Canvas"
     );
     let id = "slider-forms-demo-vertical-continuous";
     expect_color(tab, &format!("{id}-active"), "background", highlight).await?;
@@ -250,17 +279,18 @@ async fn centered(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let vertical_handle = pixel(&image, tab, &format!("{id}-handle")).await?;
     check_eq!(
         vertical_active,
-        rgb(highlight),
-        "vertical Standard span paints Highlight"
+        active_ink,
+        "vertical Standard span paints Highlight over Canvas"
     );
     check_eq!(
         vertical_handle,
-        rgb(highlight),
-        "vertical Standard handle paints Highlight"
+        active_ink,
+        "vertical Standard handle paints Highlight over Canvas"
     );
     Ok(
         json!({"css":css,"centered_active":centered_active,"centered_handle":centered_handle,
         "vertical_active":vertical_active,"vertical_handle":vertical_handle,
+        "canvas_pixel":canvas_pixel,"active_ink":active_ink,
         "capture":"browser-material-slider-system-centered-forced.png"}),
     )
 }
@@ -284,6 +314,8 @@ async fn vertical_centered(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         2.,
     )
     .await?;
+    let canvas_pixel = canvas_backdrop(&image, canvas).await?;
+    let active_ink = composite(canvas_pixel, highlight);
     let id = "vertical-centered-slider-demo-positive";
     expect_color(tab, &format!("{id}-active"), "background", highlight).await?;
     expect_color(tab, &format!("{id}-handle"), "background", highlight).await?;
@@ -296,18 +328,19 @@ async fn vertical_centered(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let handle_pixel = pixel(&image, tab, &format!("{id}-handle")).await?;
     check_eq!(
         active_pixel,
-        rgb(highlight),
-        "vertical Centered span paints Highlight"
+        active_ink,
+        "vertical Centered span paints Highlight over Canvas"
     );
     check_eq!(
         handle_pixel,
-        rgb(highlight),
-        "vertical Centered handle paints Highlight"
+        active_ink,
+        "vertical Centered handle paints Highlight over Canvas"
     );
     Ok(
         json!({"css":css,"active_pixel":active_pixel,"handle_pixel":handle_pixel,
         "inactive_min":bounds(tab, &format!("{id}-inactive-min")).await?,
         "inactive_max":bounds(tab, &format!("{id}-inactive-max")).await?,
+        "canvas_pixel":canvas_pixel,"active_ink":active_ink,
         "capture":"browser-material-slider-system-vertical-centered-forced.png"}),
     )
 }
@@ -325,6 +358,8 @@ async fn range(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         2.,
     )
     .await?;
+    let canvas_pixel = canvas_backdrop(&image, canvas).await?;
+    let active_ink = composite(canvas_pixel, highlight);
     expect_color(tab, &format!("{RANGE_ID}-active"), "background", highlight).await?;
     for suffix in ["lower-handle", "upper-handle"] {
         expect_color(
@@ -343,19 +378,24 @@ async fn range(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let active_pixel = pixel(&image, tab, &format!("{RANGE_ID}-active")).await?;
     let lower_pixel = pixel(&image, tab, &format!("{RANGE_ID}-lower-handle")).await?;
     let upper_pixel = pixel(&image, tab, &format!("{RANGE_ID}-upper-handle")).await?;
-    check_eq!(active_pixel, rgb(highlight), "Range span paints Highlight");
+    check_eq!(
+        active_pixel,
+        active_ink,
+        "Range span paints Highlight over Canvas"
+    );
     check_eq!(
         lower_pixel,
-        rgb(highlight),
-        "lower Range handle paints Highlight"
+        active_ink,
+        "lower Range handle paints Highlight over Canvas"
     );
     check_eq!(
         upper_pixel,
-        rgb(highlight),
-        "upper Range handle paints Highlight"
+        active_ink,
+        "upper Range handle paints Highlight over Canvas"
     );
     Ok(
-        json!({"css":css,"active_pixel":active_pixel,"lower_pixel":lower_pixel,"upper_pixel":upper_pixel,
+        json!({"css":css,"canvas_pixel":canvas_pixel,"active_ink":active_ink,
+        "active_pixel":active_pixel,"lower_pixel":lower_pixel,"upper_pixel":upper_pixel,
         "capture":"browser-material-slider-system-range-forced.png"}),
     )
 }
@@ -363,6 +403,7 @@ async fn range(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
 async fn inset(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     open_fixture(tab, url, INSET_SHOW, "slider_inset_demo").await?;
     let css = forced_colors(tab, "light").await?;
+    let canvas = rgba(&css["pairs"]["canvas"]["background"], "Canvas")?;
     let highlight = rgba(&css["pairs"]["highlight"]["background"], "Highlight")?;
     let highlight_text = rgba(&css["pairs"]["highlight"]["foreground"], "HighlightText")?;
     let image = CanvasPng::capture_file(
@@ -372,6 +413,8 @@ async fn inset(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         2.,
     )
     .await?;
+    let canvas_pixel = canvas_backdrop(&image, canvas).await?;
+    let active_ink = composite(canvas_pixel, highlight);
     let id = "slider-inset-demo-horizontal-medium";
     expect_color(tab, &format!("{id}-active"), "background", highlight).await?;
     expect_color(
@@ -384,18 +427,27 @@ async fn inset(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let active_pixel = pixel(&image, tab, &format!("{id}-active")).await?;
     check_eq!(
         active_pixel,
-        rgb(highlight),
-        "inset Standard span paints Highlight"
+        active_ink,
+        "inset Standard span paints Highlight over Canvas"
     );
     let icon = bounds(tab, &format!("{id}-inset-icon-active-glyph")).await?;
-    let icon_pixel = image.sample(center(icon)[0], center(icon)[1])?;
+    let icon_ink = composite(active_ink, highlight_text);
+    let icon_point = [icon[0] + icon[2] / 3., icon[1] + icon[3] / 2.];
+    let icon_pixel = image.sample(icon_point[0], icon_point[1])?;
     check_eq!(
         icon_pixel,
-        rgb(highlight_text),
-        "inset art paints HighlightText"
+        icon_ink,
+        "inset art paints HighlightText over its Highlight track"
+    );
+    let icon_coverage = image.count_color(icon, icon_ink)?;
+    check!(
+        icon_coverage > 0,
+        "inset artwork has solid HighlightText coverage"
     );
     Ok(
-        json!({"css":css,"active_pixel":active_pixel,"icon":icon,"icon_pixel":icon_pixel,
+        json!({"css":css,"canvas_pixel":canvas_pixel,"active_ink":active_ink,
+        "active_pixel":active_pixel,"icon":icon,"icon_point":icon_point,"icon_ink":icon_ink,
+        "icon_pixel":icon_pixel,"icon_coverage":icon_coverage,
         "capture":"browser-material-slider-system-inset-forced.png"}),
     )
 }

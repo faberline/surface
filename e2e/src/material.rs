@@ -366,7 +366,6 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_range_slider::run(env, chrome, &url).await?;
     material_vertical_centered_slider::run(env, chrome, &url).await?;
     material_slider_inset::run(env, chrome, &url).await?;
-    material_slider_system_colors::run(env, chrome, &url).await?;
     material_buttons::run(env, chrome, &url).await?;
     material_segmented::run(env, chrome, &url).await?;
     material_outlined_text_field::run(env, chrome, &url).await?;
@@ -443,6 +442,7 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_list_system_colors::run(env, chrome, &url).await?;
     material_list_extension_ripple::run(env, chrome, &url).await?;
     material_toolbar::run_touch_motion(env, chrome, &url).await?;
+    material_slider_system_colors::run(env, chrome, &url).await?;
     Ok(())
 }
 
