@@ -475,6 +475,31 @@ impl AppBarDemo {
             };
         }
         let back = if self.rtl { "→" } else { "←" };
+        let compact_centered_search = self.kind == AppBarKind::Search
+            && self.width < 560.
+            && self.title_alignment() == AppBarTitleAlignment::Center;
+        let mut actions = vec![icon(
+            "app-bar-demo-action",
+            "重新整理",
+            "↻",
+            false,
+            AppBarEvent::Action,
+        )];
+        if !compact_centered_search {
+            actions.push(icon(
+                "app-bar-demo-disabled",
+                "尚未開放",
+                "…",
+                true,
+                AppBarEvent::Action,
+            ));
+        }
+        let search_label = "搜尋工作區";
+        let visible_search_label = if compact_centered_search {
+            "搜尋"
+        } else {
+            search_label
+        };
         AppBarContent {
             leading: Some(icon(
                 "app-bar-demo-leading",
@@ -483,27 +508,13 @@ impl AppBarDemo {
                 false,
                 AppBarEvent::Leading,
             )),
-            actions: vec![
-                icon(
-                    "app-bar-demo-action",
-                    "重新整理",
-                    "↻",
-                    false,
-                    AppBarEvent::Action,
-                ),
-                icon(
-                    "app-bar-demo-disabled",
-                    "尚未開放",
-                    "…",
-                    true,
-                    AppBarEvent::Action,
-                ),
-            ],
+            actions,
             search: (self.kind == AppBarKind::Search).then(|| {
                 theme
                     .app_bar_search_entry_aligned(
                         ENTRY,
-                        "搜尋工作區",
+                        search_label,
+                        visible_search_label,
                         self.direction(),
                         self.title_alignment(),
                         app(AppBarEvent::OpenSearch),

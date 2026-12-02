@@ -396,17 +396,18 @@ impl Theme {
     }
 
     /// Build a single-line Search entry with logical-start or centered text.
-    /// The accessible name remains the full label when narrow paint is clipped.
+    /// Supply a localized short visible label and the full accessible name.
     /// The passive text node uses the stable `{id}-label` ID.
     pub fn app_bar_search_entry_aligned<M>(
         &self,
         id: &str,
         label: &str,
+        visible_label: &str,
         direction: LayoutDirection,
         alignment: AppBarTitleAlignment,
         on_press: M,
     ) -> View<M> {
-        let line = label.lines().next().unwrap_or("");
+        let line = visible_label.lines().next().unwrap_or("");
         let text = View::new(
             Node::new(Role::Text, "")
                 .id(format!("{id}-label"))

@@ -202,6 +202,7 @@ impl Theme {
                 .styled(
                     Style::column()
                         .width(Length::Px(0.))
+                        .height(Length::Px(48.))
                         .grow(1.)
                         .with_text_style(typography::BODY_LARGE)
                         .foreground(self.colors.on_surface),
@@ -311,9 +312,10 @@ mod tests {
             layout: None,
         };
         let viewport = Rect::new(0., 0., 320., 600.);
-        let anchor = Some(Rect::new(0., 0., 320., 64.));
+        let measured = Rect::new(0., 0., 320., 64.);
+        let anchor = Some(measured);
         let mut motion = AppBarSearchMotion::new(false);
-        assert_eq!(motion.container_bounds(anchor, viewport), anchor.unwrap());
+        assert_eq!(motion.container_bounds(anchor, viewport), measured);
         motion.advance(&frame(Some(0.), false), true, anchor, viewport);
         assert!(
             motion

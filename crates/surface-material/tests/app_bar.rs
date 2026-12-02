@@ -504,7 +504,7 @@ impl Application for ExpressiveDemo {
     fn view(&self) -> View<Message> {
         let theme = Theme::light();
         let button = |id| theme.app_bar_icon_button(id, id, "×", false, Message::ActivateAction);
-        let label = if self.long_search {
+        let visible_label = if self.long_search {
             "搜尋很長的工作區及其完整設計紀錄"
         } else {
             "搜尋"
@@ -512,7 +512,8 @@ impl Application for ExpressiveDemo {
         let search = (self.kind == AppBarKind::Search).then(|| {
             theme.app_bar_search_entry_aligned(
                 "aligned-search",
-                label,
+                "搜尋工作區",
+                visible_label,
                 self.direction,
                 self.alignment,
                 Message::Search,
@@ -614,6 +615,18 @@ fn centered_search_label_keeps_one_line_and_symmetric_icon_slots() {
         let entry = expressive_bounds(&rt, "aligned-search");
         let label = expressive_bounds(&rt, "aligned-search-label");
         assert!(entry.height >= 56.);
+        assert_eq!(node(&rt, "aligned-search").name(), "搜尋工作區");
+        assert_eq!(node(&rt, "aligned-search-label").text_value(), Some("搜尋"));
+        let search_id = rt.dom().by_id("aligned-search").unwrap();
+        let ax = rt.accessibility_frame().unwrap();
+        assert_eq!(ax.node(search_id).unwrap().node.name(), "搜尋工作區");
+        assert!(ax.activation_target(search_id).is_some());
+        let clip = rt.computed().unwrap().nodes
+            [rt.dom().by_id("aligned-search-label").unwrap().index()]
+        .clip;
+        assert_eq!(label.intersect(clip), label);
+        assert_eq!(expressive_bounds(&rt, "expressive-back").width, 48.);
+        assert_eq!(expressive_bounds(&rt, "expressive-action").width, 48.);
         assert_eq!(
             node(&rt, "aligned-search").box_shadow_layers(),
             Theme::light().elevation(Elevation::Level0)
@@ -644,5 +657,32 @@ fn centered_search_label_keeps_one_line_and_symmetric_icon_slots() {
             "one measured line at 200%: {}",
             label.height
         );
+    }
+}
+
+#[test]
+fn start_search_label_follows_logical_direction_and_keeps_full_accessible_name() {
+    use surface_material::AppBarTitleAlignment::Start;
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut rt = expressive(AppBarKind::Search, Start, direction, 0.);
+        rt.render_extended(320., 600., &mut Wrapping).unwrap();
+        let label = expressive_bounds(&rt, "aligned-search-label");
+        let node =
+            &rt.computed().unwrap().nodes[rt.dom().by_id("aligned-search-label").unwrap().index()];
+        assert_eq!(label.intersect(node.clip), label);
+        assert_eq!(
+            rt.accessibility_frame()
+                .unwrap()
+                .node(rt.dom().by_id("aligned-search").unwrap())
+                .unwrap()
+                .node
+                .name(),
+            "搜尋工作區"
+        );
+        if direction == LayoutDirection::LeftToRight {
+            assert!((label.x - node.clip.x).abs() <= 0.5);
+        } else {
+            assert!((label.x + label.width - node.clip.x - node.clip.width).abs() <= 0.5);
+        }
     }
 }

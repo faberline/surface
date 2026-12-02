@@ -569,6 +569,11 @@ async fn search_motion(env: &Env, tab: &Tab) -> Result<Value> {
     })()"#).await?;
     tab.settle().await?;
     open_search(tab).await?;
+    let editor = bounds(tab, SEARCH_INPUT).await?;
+    check!(
+        editor[2] > 0. && editor[3] >= 48.,
+        "empty Search editor has a usable 48dp height: {editor:?}"
+    );
     let start = bounds(tab, SEARCH_VIEW).await?;
     check_eq!(start, anchor, "entry starts at the measured app bar");
     Image::capture(env, tab, "search-motion-start").await?;
@@ -1033,6 +1038,8 @@ async fn title_variants(env: &Env, tab: &Tab) -> Result<()> {
     }
     select(tab, "app-bar-demo-scale", "d.text_scale === 2").await?;
     select(tab, "app-bar-demo-rtl", "d.rtl").await?;
+    click(tab, "theme").await?;
+    until(tab, "s.dark").await?;
     resize(tab, 320, 580).await?;
     compact_choice(tab, "kind", "medium").await?;
     let long_control = bounds(tab, "app-bar-demo-long-title").await?;
@@ -1078,6 +1085,48 @@ async fn title_variants(env: &Env, tab: &Tab) -> Result<()> {
     }
     select(tab, "app-bar-demo-center-title", "d.center_title").await?;
     let entry = bounds(tab, SEARCH).await?;
+    let bar_rect = bounds(tab, BAR).await?;
+    for id in [LEADING_BUTTON, ACTION] {
+        let control = bounds(tab, id).await?;
+        check!(
+            contains(bar_rect, control) && control[2] >= 48. && control[3] >= 48.,
+            "{id} retains its 48dp Search bar target"
+        );
+    }
+    let export = dom(tab).await?;
+    check!(
+        find_node(&export, DISABLED).is_err(),
+        "compact centered Search omits the disabled sample action"
+    );
+    let trigger = find_node(&export, SEARCH)?;
+    let label = find_node(&export, "app-bar-demo-search-entry-label")?;
+    check_eq!(
+        trigger["name"],
+        json!("搜尋工作區"),
+        "Search retains its full accessible name"
+    );
+    check_eq!(
+        label["text"],
+        json!("搜尋"),
+        "compact Search displays its short label"
+    );
+    let nodes = export["dom"]["nodes"].as_array().context("DOM nodes")?;
+    let index = nodes
+        .iter()
+        .position(|n| n["stable_id"] == "app-bar-demo-search-entry-label")
+        .context("Search label index")?;
+    let layout = &export["layout"]["nodes"][index];
+    let clip = &layout["clip"];
+    let clip_rect = ["x", "y", "width", "height"].map(|key| clip[key].as_f64().unwrap_or(f64::NAN));
+    let tree = tab.cdp("Accessibility.getFullAXTree", json!({})).await?;
+    check!(
+        tree["nodes"].as_array().is_some_and(|nodes| nodes
+            .iter()
+            .any(|node| node["ignored"] == false
+                && node["role"]["value"] == "button"
+                && node["name"]["value"] == "搜尋工作區")),
+        "Chrome accessibility tree exposes the full Search button name"
+    );
     let search = title_ink(
         env,
         tab,
@@ -1090,10 +1139,37 @@ async fn title_variants(env: &Env, tab: &Tab) -> Result<()> {
         .as_f64()
         .context("search line height")?;
     check!(
-        contains(entry, search_bounds) && search_bounds[3] <= search_line * 2.5,
+        contains(entry, search_bounds)
+            && contains(clip_rect, search_bounds)
+            && search_bounds[3] <= search_line * 2.5,
         "centered Search title stays on one line in the entry"
     );
     let ink = measured(&search, "ink")?;
+    let midpoint = search_bounds[0] + search_bounds[2] / 2.;
+    let image = Image::capture(env, tab, "variants-compact-search-full-ink").await?;
+    let foreground = rgb(&label["style"]["foreground"])?;
+    let left = image.ink_bounds(
+        [
+            search_bounds[0],
+            search_bounds[1],
+            midpoint - search_bounds[0],
+            search_bounds[3],
+        ],
+        foreground,
+    )?;
+    let right = image.ink_bounds(
+        [
+            midpoint,
+            search_bounds[1],
+            search_bounds[0] + search_bounds[2] - midpoint,
+            search_bounds[3],
+        ],
+        foreground,
+    )?;
+    check!(
+        left.1 < right.0,
+        "both short-label characters paint visible ink"
+    );
     check!(
         ((ink[0] + ink[2]) / 2. - (entry[0] + entry[2] / 2.)).abs() <= 4.,
         "Search title ink is centered inside entry"
@@ -1103,5 +1179,5 @@ async fn title_variants(env: &Env, tab: &Tab) -> Result<()> {
         "app bar title page errors: {:?}",
         tab.errors()
     );
-    env.write_json("browser-material-app-bar-title-variants.json", &json!({"short":short,"flexible":flexible,"compact":compact,"search":search,"search_entry":entry}))
+    env.write_json("browser-material-app-bar-title-variants.json", &json!({"short":short,"flexible":flexible,"compact":compact,"search":search,"search_entry":entry,"search_clip":clip_rect,"search_accessible_name":"搜尋工作區","search_ink_halves":[left,right],"dark":true}))
 }
