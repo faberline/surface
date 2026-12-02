@@ -53,6 +53,7 @@ struct Form {
     multiline: Option<MultilineTextFieldSize>,
     field_contrast: Option<DisplayContrast>,
     trailing_disabled: bool,
+    error_indicator: bool,
     builds: Cell<usize>,
 }
 
@@ -75,6 +76,7 @@ impl Default for Form {
             multiline: None,
             field_contrast: None,
             trailing_disabled: false,
+            error_indicator: false,
             builds: Cell::new(0),
         }
     }
@@ -159,46 +161,72 @@ impl Application for Form {
                     over_limit_error: COUNT_ERROR,
                     describe: &|count, max| format!("已輸入{count}個字元，上限{max}個。"),
                 });
-            match (self.field_contrast, self.multiline, counter) {
-                (Some(contrast), Some(size), counter) => theme.text_fields_for(contrast).multiline(
-                    appearance,
-                    options,
-                    size,
-                    adornments,
-                    counter,
-                    Message::Edit,
-                ),
-                (Some(contrast), None, counter) => theme.text_fields_for(contrast).single_line(
-                    appearance,
-                    options,
-                    adornments,
-                    counter,
-                    Message::Edit,
-                    on_submit,
-                ),
-                (None, Some(size), counter) => theme.multiline_text_field(
-                    appearance,
-                    options,
-                    size,
-                    adornments,
-                    counter,
-                    Message::Edit,
-                ),
-                (None, None, Some(counter)) => theme.text_field_with_counter(
-                    appearance,
-                    options,
-                    adornments,
-                    counter,
-                    Message::Edit,
-                    on_submit,
-                ),
-                (None, None, None) => theme.text_field_with_adornments(
-                    appearance,
-                    options,
-                    adornments,
-                    Message::Edit,
-                    on_submit,
-                ),
+            if self.error_indicator {
+                let builder = theme
+                    .text_fields_for(self.field_contrast.unwrap_or(DisplayContrast::Normal))
+                    .with_error_indicator("錯誤");
+                match self.multiline {
+                    Some(size) => builder.multiline(
+                        appearance,
+                        options,
+                        size,
+                        adornments,
+                        counter,
+                        Message::Edit,
+                    ),
+                    None => builder.single_line(
+                        appearance,
+                        options,
+                        adornments,
+                        counter,
+                        Message::Edit,
+                        on_submit,
+                    ),
+                }
+            } else {
+                match (self.field_contrast, self.multiline, counter) {
+                    (Some(contrast), Some(size), counter) => {
+                        theme.text_fields_for(contrast).multiline(
+                            appearance,
+                            options,
+                            size,
+                            adornments,
+                            counter,
+                            Message::Edit,
+                        )
+                    }
+                    (Some(contrast), None, counter) => theme.text_fields_for(contrast).single_line(
+                        appearance,
+                        options,
+                        adornments,
+                        counter,
+                        Message::Edit,
+                        on_submit,
+                    ),
+                    (None, Some(size), counter) => theme.multiline_text_field(
+                        appearance,
+                        options,
+                        size,
+                        adornments,
+                        counter,
+                        Message::Edit,
+                    ),
+                    (None, None, Some(counter)) => theme.text_field_with_counter(
+                        appearance,
+                        options,
+                        adornments,
+                        counter,
+                        Message::Edit,
+                        on_submit,
+                    ),
+                    (None, None, None) => theme.text_field_with_adornments(
+                        appearance,
+                        options,
+                        adornments,
+                        Message::Edit,
+                        on_submit,
+                    ),
+                }
             }
         } else {
             theme.outlined_text_field_with_submit(options, Message::Edit, on_submit)
@@ -213,6 +241,185 @@ impl Application for Form {
 
 fn render(runtime: &mut Runtime<Form>, width: f32, text: &mut TextSystem) -> ExtendedDisplayList {
     runtime.render_extended(width, 440., text).unwrap()
+}
+
+#[test]
+fn opt_in_error_indicator_preserves_action_semantics_and_moves_when_narrow() {
+    let mut fonts = TextSystem::default();
+    for appearance in [TextFieldAppearance::Outlined, TextFieldAppearance::Filled] {
+        for rtl in [false, true] {
+            let mut runtime = Runtime::new(Form {
+                adorned: Some(appearance),
+                error_indicator: true,
+                invalid: true,
+                rtl,
+                ..Form::default()
+            })
+            .unwrap();
+            runtime.set_reduced_motion(true);
+            let paint = render(&mut runtime, 420., &mut fonts);
+            let icon_id = runtime.dom().by_id("project-name-error-indicator").unwrap();
+            let icon = bounds(&runtime, "project-name-error-indicator");
+            let action = bounds(&runtime, "project-name-trailing-action");
+            let body = bounds(&runtime, BODY);
+            let support = bounds(&runtime, HELP);
+            assert_eq!((icon.width, icon.height), (24., 24.));
+            assert!(icon.y < support.y && action.width >= 48. && action.height >= 48.);
+            assert!(icon.x + icon.width <= body.x || body.x + body.width <= icon.x);
+            assert!(icon.x + icon.width <= action.x || action.x + action.width <= icon.x);
+            let source = runtime.accessibility_frame().unwrap();
+            let semantic = source.node(icon_id).unwrap().node;
+            assert_eq!(semantic.role(), Role::Text);
+            assert_eq!(semantic.name(), "錯誤");
+            assert!(paint
+                .ops()
+                .iter()
+                .any(|op| matches!(op, ExtendedPaintOp::FillPath(path)
+            if path.color() == Theme::light().colors.error && path.rect() == Rect::new(icon.x + 2., icon.y + 2., 20., 20.))));
+            tab(&mut runtime);
+            render(&mut runtime, 420., &mut fonts);
+            assert_eq!(runtime.focused(), Some(ID));
+            tab(&mut runtime);
+            render(&mut runtime, 420., &mut fonts);
+            assert_eq!(runtime.focused(), Some("project-name-trailing-action"));
+            render(&mut runtime, 136., &mut fonts);
+            let icon = bounds(&runtime, "project-name-error-indicator");
+            let support = bounds(&runtime, HELP);
+            let action = bounds(&runtime, "project-name-trailing-action");
+            assert_eq!(icon.y, support.y);
+            assert!(icon.x + icon.width <= support.x || support.x + support.width <= icon.x);
+            assert!(action.width >= 48. && action.height >= 48.);
+        }
+    }
+}
+
+#[test]
+fn error_indicator_obeys_opt_in_disabled_counter_and_equal_system_colors() {
+    let mut fonts = TextSystem::default();
+    for appearance in [TextFieldAppearance::Outlined, TextFieldAppearance::Filled] {
+        for (indicator, invalid, disabled, value, limit, expected) in [
+            (false, true, false, "", None, false),
+            (true, false, false, "", None, false),
+            (true, true, true, "", None, false),
+            (true, true, false, "", None, true),
+            (true, false, false, "abcd", Some(3), true),
+        ] {
+            let mut runtime = Runtime::new(Form {
+                adorned: Some(appearance),
+                error_indicator: indicator,
+                invalid,
+                editability: if disabled {
+                    TextFieldEditability::Disabled
+                } else {
+                    TextFieldEditability::Editable
+                },
+                value: value.into(),
+                character_limit: limit,
+                ..Form::default()
+            })
+            .unwrap();
+            render(&mut runtime, 420., &mut fonts);
+            assert_eq!(
+                runtime
+                    .dom()
+                    .by_id("project-name-error-indicator")
+                    .is_some(),
+                expected
+            );
+        }
+        let mut runtime = Runtime::new(Form {
+            adorned: Some(appearance),
+            error_indicator: true,
+            invalid: true,
+            field_contrast: Some(field_palette(Some(CANVAS_PAIR))),
+            ..Form::default()
+        })
+        .unwrap();
+        let paint = render(&mut runtime, 420., &mut fonts);
+        let icon = bounds(&runtime, "project-name-error-indicator");
+        let node = runtime
+            .dom()
+            .get(runtime.dom().by_id("project-name-error-indicator").unwrap())
+            .unwrap();
+        assert_eq!(node.style().background, CANVAS_PAIR.background);
+        assert_eq!(node.style().foreground, CANVAS_PAIR.foreground);
+        assert!(paint
+            .ops()
+            .iter()
+            .any(|op| matches!(op, ExtendedPaintOp::FillPath(path)
+            if path.color() == CANVAS_PAIR.foreground && path.rect() == Rect::new(icon.x + 2., icon.y + 2., 20., 20.))));
+    }
+}
+
+#[test]
+fn error_indicator_changes_keep_the_editor_and_action_focus() {
+    let mut fonts = TextSystem::default();
+    let mut runtime = Runtime::new(Form {
+        adorned: Some(TextFieldAppearance::Filled),
+        error_indicator: true,
+        value: "draft".into(),
+        ..Form::default()
+    })
+    .unwrap();
+    render(&mut runtime, 420., &mut fonts);
+    tab(&mut runtime);
+    render(&mut runtime, 420., &mut fonts);
+    assert_eq!(runtime.focused(), Some(ID));
+    runtime.apply(Message::SetInvalid(true)).unwrap();
+    render(&mut runtime, 420., &mut fonts);
+    assert_eq!(runtime.focused(), Some(ID));
+    assert_eq!(runtime.app().value, "draft");
+    assert!(runtime
+        .dom()
+        .by_id("project-name-error-indicator")
+        .is_some());
+    tab(&mut runtime);
+    render(&mut runtime, 420., &mut fonts);
+    assert_eq!(runtime.focused(), Some("project-name-trailing-action"));
+    runtime.apply(Message::SetInvalid(false)).unwrap();
+    render(&mut runtime, 420., &mut fonts);
+    assert_eq!(runtime.focused(), Some("project-name-trailing-action"));
+    assert_eq!(runtime.app().value, "draft");
+    assert!(runtime
+        .dom()
+        .by_id("project-name-error-indicator")
+        .is_none());
+}
+
+#[test]
+fn error_indicator_compact_dark_rtl_keeps_multiline_editor_and_action() {
+    let mut fonts = TextSystem::default();
+    for appearance in [TextFieldAppearance::Outlined, TextFieldAppearance::Filled] {
+        let mut runtime = Runtime::new(Form {
+            adorned: Some(appearance),
+            error_indicator: true,
+            invalid: true,
+            dark: true,
+            rtl: true,
+            scale: 2.,
+            value: "草稿".into(),
+            multiline: Some(MultilineTextFieldSize::FixedRows(
+                NonZeroU16::new(2).unwrap(),
+            )),
+            ..Form::default()
+        })
+        .unwrap();
+        render(&mut runtime, 320., &mut fonts);
+        let icon = bounds(&runtime, "project-name-error-indicator");
+        let action = bounds(&runtime, "project-name-trailing-action");
+        let body = bounds(&runtime, BODY);
+        assert!(icon.x >= 0. && icon.x + icon.width <= 320.);
+        assert!(action.width >= 48. && action.height >= 48.);
+        assert!(
+            icon.x + icon.width <= body.x
+                || body.x + body.width <= icon.x
+                || icon.y >= body.y + body.height
+        );
+        tab(&mut runtime);
+        render(&mut runtime, 320., &mut fonts);
+        assert_eq!(runtime.focused(), Some(ID));
+        assert_eq!(runtime.app().value, "草稿");
+    }
 }
 
 fn bounds(runtime: &Runtime<Form>, id: &str) -> Rect {
