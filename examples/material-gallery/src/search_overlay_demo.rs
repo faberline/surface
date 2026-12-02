@@ -1,9 +1,9 @@
 use surface::{Align, Length, Node, Rect, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FocusNavigation, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FocusNavigation, View};
 use surface_material::{
-    shape::{self, LayoutDirection},
-    ButtonKind, ChoiceState, ListItem, ListLines, ListMode, ListOptions, ListStyle,
-    SearchOverlayContent, SearchOverlayMotion, SearchOverlayOptions, SearchStyle, Theme,
+    shape::LayoutDirection, ButtonKind, ChoiceState, ListItem, ListLines, ListMode, ListOptions,
+    ListStyle, SearchOpenerOptions, SearchOverlayContent, SearchOverlayMotion,
+    SearchOverlayOptions, SearchStyle, Theme,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -250,45 +250,21 @@ impl SearchOverlayDemo {
         }
     }
 
-    fn opener(&self, theme: &Theme) -> View<Message> {
+    fn opener(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let width = (self.viewport.width - 56.).clamp(1., 620.);
-        let allocation = Rect::new(0., 0., width, 56.);
-        let bounds = self
-            .style
-            .resting_bar_bounds(allocation)
-            .unwrap_or(allocation);
-        let shape = if self.style == SearchStyle::Contained {
-            shape::FULL
-        } else {
-            shape::LARGE
-        };
-        let label = if self.query.is_empty() {
-            "搜尋文件"
-        } else {
-            &self.query
-        };
-        let opener = Node::new(Role::Button, "搜尋文件").id(OPENER).styled(
-            Style::row()
-                .width(Length::Px(bounds.width))
-                .height(Length::Px(bounds.height))
-                .corners(shape)
-                .align(Align::Center)
-                .justify(Align::Start)
-                .padding(16.)
-                .clip(true)
-                .background(theme.colors.surface_container_high),
+        let opener = theme.search_overlay_opener(
+            SearchOpenerOptions {
+                id: OPENER,
+                label: "搜尋文件",
+                query: &self.query,
+                allocation_width: width,
+                style: self.style,
+                direction: self.direction(),
+                expanded: self.open,
+            },
+            Message::SearchOverlay(SearchOverlayDemoEvent::Open),
+            contrast,
         );
-        let opener = if self.rtl {
-            opener.reverse_row()
-        } else {
-            opener
-        };
-        let opener = View::new(opener)
-            .children([theme.text("search-overlay-demo-opener-label", label)])
-            .on_press(Message::SearchOverlay(SearchOverlayDemoEvent::Open))
-            .disclosure_expanded(self.open)
-            .suppress_repeated_activation()
-            .accessible_activation();
         View::new(
             Node::new(Role::Group, "").id(ANCHOR).styled(
                 Style::column()
@@ -300,7 +276,12 @@ impl SearchOverlayDemo {
         .children([opener])
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use SearchOverlayDemoEvent::*;
         let toggle = |id, label, selected, event| {
             theme
@@ -351,7 +332,7 @@ impl SearchOverlayDemo {
         let mut page = vec![
             theme.heading("search-overlay-demo-title", "搜尋工作區"),
             profile,
-            self.opener(theme),
+            self.opener(theme, contrast),
         ];
         if let Some(entry) = selected {
             page.push(theme.text(
@@ -359,7 +340,7 @@ impl SearchOverlayDemo {
                 format!("已開啟 {}", entry.title),
             ));
         }
-        if let Some(overlay) = self.overlay(theme) {
+        if let Some(overlay) = self.overlay(theme, contrast) {
             page.push(overlay);
         }
         theme.page(page)
@@ -394,7 +375,7 @@ impl SearchOverlayDemo {
         }
     }
 
-    fn overlay(&self, theme: &Theme) -> Option<View<Message>> {
+    fn overlay(&self, theme: &Theme, contrast: DisplayContrast) -> Option<View<Message>> {
         if !self.open && self.motion.progress() == 0. {
             return None;
         }
@@ -411,7 +392,7 @@ impl SearchOverlayDemo {
             View::new(Node::new(Role::Group, "").styled(Style::column().padding(16.)))
                 .children([theme.text("search-overlay-demo-empty", "找不到相符文件")])
         } else {
-            theme.list(
+            theme.list_with_display_contrast(
                 ListOptions {
                     id: "search-overlay-demo-documents",
                     name: "文件",
@@ -434,10 +415,11 @@ impl SearchOverlayDemo {
                     disabled: entry.disabled,
                     on_activate: Some(Message::SearchOverlay(Select(entry.id))),
                 }),
+                contrast,
             )
         };
 
-        theme.search_overlay_with_motion(
+        theme.search_overlay_with_motion_and_display_contrast(
             self.overlay_options(Some(&status)),
             SearchOverlayContent {
                 results,
@@ -453,6 +435,7 @@ impl SearchOverlayDemo {
             },
             |query| Message::SearchOverlay(Query(query)),
             &self.motion,
+            contrast,
         )
     }
 
@@ -731,6 +714,42 @@ mod tests {
     }
 
     #[test]
+    fn search_results_paint_host_gray_text_and_keep_the_archived_result_disabled() {
+        let (width, height) = (320., 600.);
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        runtime.set_reduced_motion(true);
+        route(&mut runtime, width, height);
+        let canvas = SystemColorPair {
+            background: Color::rgb(232, 241, 232),
+            foreground: Color::rgb(12, 38, 24),
+        };
+        let button = SystemColorPair {
+            background: Color::rgb(42, 28, 57),
+            foreground: Color::rgb(244, 228, 210),
+        };
+        let gray_text = Color::rgb(104, 44, 65);
+        runtime
+            .set_display_contrast(DisplayContrast::Forced(
+                SystemContrastColors::new(canvas, button, canvas).with_disabled_text(gray_text),
+            ))
+            .unwrap();
+        runtime.activate(OPENER).unwrap();
+        render(&mut runtime, width, height);
+        for (id, expected) in [
+            ("search-doc-design-headline", canvas.foreground),
+            ("search-doc-archive-headline", gray_text),
+            ("search-doc-archive-supporting", gray_text),
+        ] {
+            let node = runtime.dom().get(runtime.dom().by_id(id).unwrap()).unwrap();
+            assert_eq!(node.style().foreground, expected);
+        }
+        let _ = runtime.activate("search-doc-archive");
+        assert_eq!(runtime.app().search_overlay_demo.selected, None);
+        assert!(runtime.app().search_overlay_demo.open);
+        assert_eq!(runtime.focused(), Some(INPUT));
+    }
+
+    #[test]
     fn gallery_route_has_all_style_layout_combinations() {
         for compact in [false, true] {
             let (width, height) = if compact { (320., 400.) } else { (960., 800.) };
@@ -754,11 +773,15 @@ mod tests {
                 let opener = bounds(&runtime, OPENER);
                 assert_eq!(opener.height, 56.);
                 assert_eq!(anchor.intersect(opener), opener);
+                let icon = bounds(&runtime, "search-overlay-demo-opener-icon");
                 let label = bounds(&runtime, "search-overlay-demo-opener-label");
+                assert_eq!((icon.width, icon.height), (24., 24.));
                 if compact {
-                    assert_eq!(opener.x + opener.width - label.x - label.width, 16.);
+                    assert_eq!(opener.x + opener.width - icon.x - icon.width, 16.);
+                    assert_eq!(icon.x - label.x - label.width, 8.);
                 } else {
-                    assert_eq!(label.x - opener.x, 16.);
+                    assert_eq!(icon.x - opener.x, 16.);
+                    assert_eq!(label.x - icon.x - icon.width, 8.);
                 }
                 runtime.activate(OPENER).unwrap();
                 render(&mut runtime, width, height);

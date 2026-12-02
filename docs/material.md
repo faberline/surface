@@ -2144,6 +2144,23 @@ live editor. Closing immediately returns focus to the opener. The
 remaining shell paints while the motion settles. Reduce Motion, a
 missing clock and an unfit anchor use the settled view.
 
+Use `Theme::search_overlay_opener` to build the collapsed bar. Give
+`SearchOpenerOptions` the same style, direction, query, and allocation
+width you use for the overlay. Put the opener in that allocation and
+pass its measured rectangle as the overlay anchor. The opener displays
+the query and sends the open action. The overlay owns the editor.
+The magnifier sits at the logical start. The bar shows a hover layer,
+focus outline, and a ripple while a pointer is held.
+
+`Theme::search_overlay_with_display_contrast` and
+`Theme::search_overlay_with_motion_and_display_contrast` render the
+overlay using resolved host colors. Pass the same contrast setting to
+the opener. In Forced Colors, the field uses Field and FieldText when
+available. The panel uses Canvas and CanvasText. The actions use the
+Button pair. The Gallery uses supplied GrayText for disabled results.
+The results scroll independently when you drag by touch or use a wheel.
+The search field and controls stay fixed.
+
 In Material Gallery, choose 動作, then 搜尋浮層. Try both styles, dark
 colors, RTL, 200% text and the Chinese document list. At 599 and 600 dp,
 try a selection and type while the layout changes.

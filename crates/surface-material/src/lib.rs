@@ -227,7 +227,7 @@ pub use scroll_field_state::{
 };
 pub use search_layout::SearchStyle;
 pub use search_motion::{SearchOverlayMotion, SearchOverlayMotionTarget};
-pub use search_overlay::{SearchOverlayContent, SearchOverlayOptions};
+pub use search_overlay::{SearchOpenerOptions, SearchOverlayContent, SearchOverlayOptions};
 pub use side_sheet::{
     SideSheetContent, SideSheetEdge, SideSheetMotion, SideSheetOptions, SideSheetPresentation,
     SideSheetStyle,

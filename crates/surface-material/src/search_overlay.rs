@@ -1,9 +1,13 @@
 //! Controlled Material Search overlay. The caller owns the query and results.
 
 use surface::{Align, Color, Corners, Insets, Length, Node, Rect, Role, Style, TextScaling};
-use surface_app::{CursorStyle, FocusNavigation, Key, TextAction, View};
+use surface_app::{
+    CursorStyle, DisplayContrast, FocusNavigation, Key, SystemContrastColors, TextAction, View,
+};
 
 use crate::{
+    app_bar::search_icon,
+    motion::STATE_CHANGE,
     search_layout::{plan_search_layout, SearchLayout, SearchPresentation, SearchStyle},
     search_motion::{SearchOverlayMotion, SearchOverlayMotionTarget},
     shape::{self, LayoutDirection},
@@ -15,6 +19,20 @@ const CONTROL_GAP: f32 = 4.;
 const EDITOR_TEXT_INSET: f32 = 4.;
 const MIN_EDITOR_WIDTH: f32 = 24.;
 const MIN_MOTION_BAR_WIDTH: f32 = MIN_EDITOR_WIDTH + 2. * (TOUCH_TARGET + CONTROL_GAP) + 8.;
+
+/// Properties of the collapsed [Theme::search_overlay_opener].
+#[derive(Clone, Copy, Debug)]
+pub struct SearchOpenerOptions<'a> {
+    pub id: &'a str,
+    /// Accessible name and visible hint when the query is empty.
+    pub label: &'a str,
+    pub query: &'a str,
+    /// Width of the resting allocation before the style applies its margins.
+    pub allocation_width: f32,
+    pub style: SearchStyle,
+    pub direction: LayoutDirection,
+    pub expanded: bool,
+}
 
 /// Accessible labels, state and geometry for [Theme::search_overlay].
 #[derive(Clone, Copy, Debug)]
@@ -100,6 +118,120 @@ pub struct SearchOverlayContent<M> {
 }
 
 impl Theme {
+    /// Build the collapsed Search bar that opens a caller-controlled overlay.
+    /// Reserve its full allocation and pass that same rectangle as the
+    /// overlay anchor. This trigger displays the query and does not edit it.
+    pub fn search_overlay_opener<M>(
+        &self,
+        options: SearchOpenerOptions<'_>,
+        on_open: M,
+        contrast: DisplayContrast,
+    ) -> View<M> {
+        const HEIGHT: f32 = 56.;
+        const ICON_SIDE: f32 = 24.;
+        const FOCUS_OUTSET: f32 = 4.;
+        let width = if options.allocation_width.is_finite() {
+            options.allocation_width.max(1.)
+        } else {
+            1.
+        };
+        let allocation = Rect::new(0., 0., width, HEIGHT);
+        let bounds = options
+            .style
+            .resting_bar_bounds(allocation)
+            .unwrap_or(allocation);
+        let (corners, focus_corners) = match options.style {
+            SearchStyle::Contained => (shape::FULL, shape::FULL),
+            SearchStyle::Divided => (shape::LARGE, Corners::all(16. + FOCUS_OUTSET)),
+        };
+        let normal_ink = self.colors.on_surface_variant;
+        let system = forced_colors(contrast).map(|colors| colors.button);
+        let fill = system.map_or(self.colors.surface_container_high, |pair| pair.background);
+        let icon_ink = system.map_or(normal_ink, |pair| pair.foreground);
+        let focus_ink = system.map_or(self.colors.secondary, |pair| pair.foreground);
+        let shown_text = if options.query.is_empty() {
+            options.label
+        } else {
+            options.query
+        };
+        let label_ink = if options.query.is_empty() || system.is_some() {
+            icon_ink
+        } else {
+            self.colors.on_surface
+        };
+        let mut style = Style::row()
+            .width(Length::Px(bounds.width))
+            .height(Length::Px(HEIGHT))
+            .corners(corners)
+            .align(Align::Center)
+            .justify(Align::Start)
+            .padding(16.)
+            .gap(8.)
+            .background(fill)
+            .state_layer(icon_ink)
+            .transition(STATE_CHANGE);
+        if system.is_some() {
+            style = style.border(2., icon_ink);
+        }
+        let mut opener = Node::new(Role::Button, options.label)
+            .id(options.id)
+            .styled(style)
+            .focus_color(Color::TRANSPARENT)
+            .state_layer_alphas(20, 26, 26)
+            .press_ripple(None);
+        if options.direction == LayoutDirection::RightToLeft {
+            opener = opener.reverse_row();
+        }
+        let icon = View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-icon", options.id))
+                .styled(
+                    Style::row()
+                        .width(Length::Px(ICON_SIDE))
+                        .height(Length::Px(ICON_SIDE)),
+                )
+                .fill_contour(
+                    search_icon()
+                        .contour_dp(ICON_SIDE, icon_ink)
+                        .expect("valid Search icon"),
+                ),
+        );
+        let label = View::new(
+            Node::new(Role::Text, "")
+                .id(format!("{}-label", options.id))
+                .text(shown_text)
+                .shrink_to_fit_width()
+                .styled(
+                    Style::default()
+                        .with_text_style(typography::BODY_LARGE)
+                        .foreground(label_ink),
+                ),
+        );
+        let focus_bounds = Rect::new(
+            -FOCUS_OUTSET,
+            -FOCUS_OUTSET,
+            bounds.width + 2. * FOCUS_OUTSET,
+            HEIGHT + 2. * FOCUS_OUTSET,
+        );
+        let focus = View::new(
+            Node::new(Role::Group, "")
+                .styled(
+                    placed(Style::column(), focus_bounds, Rect::default()).corners(focus_corners),
+                )
+                .focus_outline_from_parent()
+                .focus_color(focus_ink)
+                .focus_outline_width(3.),
+        )
+        .without_interaction(None);
+        View::new(opener)
+            .children([icon, label, focus])
+            .on_press(on_open)
+            .disclosure_expanded(options.expanded)
+            .suppress_repeated_activation()
+            .accessible_activation()
+            .cursor(CursorStyle::Pointer)
+    }
+
     /// Render the controlled open Search overlay as a sibling of page content.
     ///
     /// Docked and Full-screen share `{id}-dialog`, `{id}-input`, and
@@ -116,10 +248,34 @@ impl Theme {
         content: SearchOverlayContent<M>,
         on_query: impl Fn(String) -> M + 'static,
     ) -> Option<View<M>> {
+        self.search_overlay_with_display_contrast(
+            options,
+            content,
+            on_query,
+            DisplayContrast::Normal,
+        )
+    }
+
+    /// Build Search using resolved host system colors when forced colors are active.
+    /// Caller-owned results and the resting trigger retain their own appearance.
+    pub fn search_overlay_with_display_contrast<M: Clone + 'static>(
+        &self,
+        options: SearchOverlayOptions<'_>,
+        content: SearchOverlayContent<M>,
+        on_query: impl Fn(String) -> M + 'static,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
         if !options.open {
             return None;
         }
-        Some(self.search_overlay_at(options, content, on_query, options.layout()?, 1.))
+        Some(self.search_overlay_at(
+            options,
+            content,
+            on_query,
+            options.layout()?,
+            1.,
+            forced_colors(contrast),
+        ))
     }
 
     /// Build Search at the current frame of a retained motion. Advance motion
@@ -133,17 +289,36 @@ impl Theme {
         on_query: impl Fn(String) -> M + 'static,
         motion: &SearchOverlayMotion,
     ) -> Option<View<M>> {
+        self.search_overlay_with_motion_and_display_contrast(
+            options,
+            content,
+            on_query,
+            motion,
+            DisplayContrast::Normal,
+        )
+    }
+
+    /// Build retained Search motion using resolved host system colors.
+    pub fn search_overlay_with_motion_and_display_contrast<M: Clone + 'static>(
+        &self,
+        options: SearchOverlayOptions<'_>,
+        content: SearchOverlayContent<M>,
+        on_query: impl Fn(String) -> M + 'static,
+        motion: &SearchOverlayMotion,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        let forced = forced_colors(contrast);
         let target = options.motion_target();
         let destination = target.destination?;
         let progress = motion.progress();
         let Some(rest) = target.resting_bar else {
-            return self.search_overlay(options, content, on_query);
+            return self.search_overlay_with_display_contrast(options, content, on_query, contrast);
         };
         let layout = destination.interpolate_from(rest, progress);
         if options.open {
-            Some(self.search_overlay_at(options, content, on_query, layout, progress))
+            Some(self.search_overlay_at(options, content, on_query, layout, progress, forced))
         } else {
-            (progress > 0.).then(|| self.closing_search(options, layout, progress))
+            (progress > 0.).then(|| self.closing_search(options, layout, progress, forced))
         }
     }
 
@@ -154,6 +329,7 @@ impl Theme {
         on_query: impl Fn(String) -> M + 'static,
         layout: SearchLayout,
         progress: f32,
+        forced: Option<SystemContrastColors>,
     ) -> View<M> {
         let SearchOverlayContent {
             results,
@@ -168,7 +344,7 @@ impl Theme {
             .id(id("dialog"))
             .tab_index(-1)
             .focus_color(Color::TRANSPARENT)
-            .styled(panel_style(self, layout, options.style, progress));
+            .styled(panel_style(self, layout, options.style, progress, forced));
 
         let results_live = progress == 1. || layout.results_viewport.height >= TOUCH_TARGET;
         let first_result = first_result.filter(|_| results_live);
@@ -176,7 +352,7 @@ impl Theme {
         let input = search_input(
             self,
             options,
-            layout,
+            (layout, forced),
             &input_id,
             on_query,
             on_submit,
@@ -185,7 +361,7 @@ impl Theme {
         let bar = search_bar(
             self,
             options,
-            layout,
+            (layout, forced),
             input,
             &input_id,
             on_clear,
@@ -195,8 +371,9 @@ impl Theme {
         if let Some(divider) = layout.divider {
             children.push(View::new(
                 Node::new(Role::Separator, "").id(id("divider")).styled(
-                    placed(Style::column(), divider, layout.bounds)
-                        .background(self.colors.outline_variant),
+                    placed(Style::column(), divider, layout.bounds).background(
+                        forced.map_or(self.colors.outline_variant, |c| c.canvas.foreground),
+                    ),
                 ),
             ));
         }
@@ -214,7 +391,8 @@ impl Theme {
                 ),
         )
         .children([results.restore_focus_in_subtree_on_removal(&input_id)])
-        .accessibility_scroll_pages();
+        .accessibility_scroll_pages()
+        .vertical_touch_scroll();
         let results_view = if results_live {
             results_view
         } else {
@@ -224,7 +402,7 @@ impl Theme {
             View::new(
                 Node::new(Role::Group, "")
                     .id(id("results-surface"))
-                    .styled(results_style(self, layout, options.style)),
+                    .styled(results_style(self, layout, options.style, forced)),
             )
             .children([results_view]),
         );
@@ -258,29 +436,31 @@ impl Theme {
         options: SearchOverlayOptions<'_>,
         layout: SearchLayout,
         progress: f32,
+        forced: Option<SystemContrastColors>,
     ) -> View<M> {
         let id = |suffix| format!("{}-closing-{suffix}", options.id);
-        let bar = bar_style(self, layout, options.style);
+        let bar = bar_style(self, layout, options.style, forced);
         let mut children = vec![View::new(
             Node::new(Role::Group, "").id(id("bar")).styled(bar),
         )];
         if let Some(divider) = layout.divider {
             children.push(View::new(
                 Node::new(Role::Group, "").id(id("divider")).styled(
-                    placed(Style::column(), divider, layout.bounds)
-                        .background(self.colors.outline_variant),
+                    placed(Style::column(), divider, layout.bounds).background(
+                        forced.map_or(self.colors.outline_variant, |c| c.canvas.foreground),
+                    ),
                 ),
             ));
         }
         children.push(View::new(
             Node::new(Role::Group, "")
                 .id(id("results-surface"))
-                .styled(results_style(self, layout, options.style)),
+                .styled(results_style(self, layout, options.style, forced)),
         ));
         let panel = View::new(
             Node::new(Role::Group, "")
                 .id(id("shell"))
-                .styled(panel_style(self, layout, options.style, progress)),
+                .styled(panel_style(self, layout, options.style, progress, forced)),
         )
         .children(children);
         View::new(backdrop(self, id("layer"), layout.presentation, progress))
@@ -299,14 +479,25 @@ fn backdrop(theme: &Theme, id: String, presentation: SearchPresentation, progres
     Node::new(Role::Group, "").id(id).styled(style)
 }
 
-fn panel_style(theme: &Theme, layout: SearchLayout, style: SearchStyle, progress: f32) -> Style {
+fn panel_style(
+    theme: &Theme,
+    layout: SearchLayout,
+    style: SearchStyle,
+    progress: f32,
+    forced: Option<SystemContrastColors>,
+) -> Style {
     let docked = layout.presentation == SearchPresentation::Docked;
     let color = match (docked, style) {
         (true, SearchStyle::Divided) => theme.colors.surface_container_high,
         (true, SearchStyle::Contained) => Color::TRANSPARENT,
         (false, _) => theme.colors.surface_container_low,
     };
-    let panel = placed(Style::column(), layout.bounds, Rect::default()).background(color);
+    let mut panel = placed(Style::column(), layout.bounds, Rect::default()).background(color);
+    if let Some(c) = forced.filter(|_| !(docked && style == SearchStyle::Contained)) {
+        panel = panel
+            .background(c.canvas.background)
+            .border(2., c.canvas.foreground);
+    }
     if docked && style == SearchStyle::Divided {
         panel.corners(shape::EXTRA_LARGE)
     } else if !docked && progress < 1. {
@@ -316,19 +507,48 @@ fn panel_style(theme: &Theme, layout: SearchLayout, style: SearchStyle, progress
     }
 }
 
-fn results_style(theme: &Theme, layout: SearchLayout, style: SearchStyle) -> Style {
+fn results_style(
+    theme: &Theme,
+    layout: SearchLayout,
+    style: SearchStyle,
+    forced: Option<SystemContrastColors>,
+) -> Style {
     let results = placed(Style::column(), layout.results_surface, layout.bounds);
-    if layout.presentation == SearchPresentation::Docked && style == SearchStyle::Contained {
+    let results =
+        if layout.presentation == SearchPresentation::Docked && style == SearchStyle::Contained {
+            results
+                .background(theme.colors.surface_container_high)
+                .corners(shape::SMALL)
+        } else {
+            results
+        };
+    if let Some(c) = forced {
         results
-            .background(theme.colors.surface_container_high)
-            .corners(shape::SMALL)
+            .background(c.canvas.background)
+            .border(2., c.canvas.foreground)
     } else {
         results
     }
 }
 
-fn bar_style(theme: &Theme, layout: SearchLayout, style: SearchStyle) -> Style {
+fn bar_style(
+    theme: &Theme,
+    layout: SearchLayout,
+    style: SearchStyle,
+    forced: Option<SystemContrastColors>,
+) -> Style {
     let bar = placed(Style::column(), layout.bar, layout.bounds);
+    if let Some(c) = forced {
+        let field = c.field.unwrap_or(c.canvas);
+        return bar
+            .background(field.background)
+            .border(2., field.foreground)
+            .corners(if style == SearchStyle::Contained {
+                shape::FULL
+            } else {
+                shape::EXTRA_SMALL
+            });
+    }
     if style == SearchStyle::Contained {
         bar.background(theme.colors.surface_container_high)
             .corners(shape::FULL)
@@ -340,44 +560,57 @@ fn bar_style(theme: &Theme, layout: SearchLayout, style: SearchStyle) -> Style {
 fn search_input<M: Clone + 'static>(
     theme: &Theme,
     options: SearchOverlayOptions<'_>,
-    layout: SearchLayout,
+    presentation: (SearchLayout, Option<SystemContrastColors>),
     input_id: &str,
     on_query: impl Fn(String) -> M + 'static,
     on_submit: M,
     first_result: Option<FocusNavigation<M>>,
 ) -> View<M> {
-    let input = View::new(
-        Node::new(Role::TextInput, options.input_label)
-            .id(input_id)
-            .text(options.query)
-            .styled(
-                Style::column()
-                    .width(Length::Px(0.))
-                    .height(Length::Px(TOUCH_TARGET.min(layout.controls.height)))
-                    .grow(1.)
-                    .corners(match options.style {
-                        SearchStyle::Contained => shape::FULL,
-                        SearchStyle::Divided => shape::EXTRA_SMALL,
-                    })
-                    .with_text_style(typography::BODY_LARGE)
-                    .foreground(theme.colors.on_surface),
-            ),
-    )
-    .on_input(on_query)
-    .center_single_line_text()
-    .inset_single_line_text_horizontally(EDITOR_TEXT_INSET)
-    .on_key(move |press| {
-        (!press.repeat && press.text_action() == Some(TextAction::Submit))
-            .then(|| on_submit.clone())
-    })
-    .cursor(CursorStyle::Text);
+    let (layout, forced) = presentation;
+    let ink = forced.map_or(theme.colors.on_surface, |c| {
+        c.field.unwrap_or(c.canvas).foreground
+    });
+    let input = Node::new(Role::TextInput, options.input_label)
+        .id(input_id)
+        .text(options.query)
+        .styled(
+            Style::column()
+                .width(Length::Px(0.))
+                .height(Length::Px(TOUCH_TARGET.min(layout.controls.height)))
+                .grow(1.)
+                .corners(match options.style {
+                    SearchStyle::Contained => shape::FULL,
+                    SearchStyle::Divided => shape::EXTRA_SMALL,
+                })
+                .with_text_style(typography::BODY_LARGE)
+                .foreground(ink),
+        );
+    let input = if let Some(c) = forced {
+        input.focus_color(c.field.unwrap_or(c.canvas).foreground)
+    } else {
+        input
+    };
+    let input = View::new(input)
+        .on_input(on_query)
+        .center_single_line_text()
+        .inset_single_line_text_horizontally(EDITOR_TEXT_INSET)
+        .on_key(move |press| {
+            (!press.repeat && press.text_action() == Some(TextAction::Submit))
+                .then(|| on_submit.clone())
+        })
+        .cursor(CursorStyle::Text);
     let input = if options.direction == LayoutDirection::RightToLeft {
         input.right_align_single_line_text()
     } else {
         input
     };
     let input = if let Some(hint) = options.placeholder {
-        input.text_input_placeholder(hint, theme.colors.on_surface_variant)
+        input.text_input_placeholder(
+            hint,
+            forced.map_or(theme.colors.on_surface_variant, |c| {
+                c.field.unwrap_or(c.canvas).foreground
+            }),
+        )
     } else {
         input
     };
@@ -393,12 +626,13 @@ fn search_input<M: Clone + 'static>(
 fn search_bar<M>(
     theme: &Theme,
     options: SearchOverlayOptions<'_>,
-    layout: SearchLayout,
+    presentation: (SearchLayout, Option<SystemContrastColors>),
     input: View<M>,
     input_id: &str,
     on_clear: M,
     on_close: M,
 ) -> View<M> {
+    let (layout, forced) = presentation;
     let rtl = options.direction == LayoutDirection::RightToLeft;
     let id = |suffix| format!("{}-{suffix}", options.id);
     let mut controls = Vec::new();
@@ -410,6 +644,7 @@ fn search_bar<M>(
             options.back_label,
             if rtl { "→" } else { "←" },
             on_close,
+            forced,
         ));
     }
     controls.push(input);
@@ -418,8 +653,15 @@ fn search_bar<M>(
         && room_for_buttons >= 2. * (TOUCH_TARGET + CONTROL_GAP)
     {
         controls.push(
-            search_button(theme, &id("clear"), options.clear_label, "×", on_clear)
-                .restore_focus_on_removal(input_id),
+            search_button(
+                theme,
+                &id("clear"),
+                options.clear_label,
+                "×",
+                on_clear,
+                forced,
+            )
+            .restore_focus_on_removal(input_id),
         );
     }
     let controls_style = placed(
@@ -433,12 +675,63 @@ fn search_bar<M>(
     } else {
         controls_node
     };
-    let bar = bar_style(theme, layout, options.style);
+    let bar = bar_style(theme, layout, options.style, forced);
     View::new(Node::new(Role::Group, "").id(id("bar")).styled(bar))
         .children([View::new(controls_node).children(controls)])
 }
 
-fn search_button<M>(theme: &Theme, id: &str, label: &str, icon: &str, message: M) -> View<M> {
+fn search_button<M>(
+    theme: &Theme,
+    id: &str,
+    label: &str,
+    icon: &str,
+    message: M,
+    forced: Option<SystemContrastColors>,
+) -> View<M> {
+    if let Some(c) = forced {
+        let face = View::new(
+            Node::new(Role::Group, "").styled(
+                Style::row()
+                    .width(Length::Px(40.))
+                    .height(Length::Px(40.))
+                    .align(Align::Center)
+                    .justify(Align::Center)
+                    .corners(shape::FULL)
+                    .background(c.button.background)
+                    .border(2., c.button.foreground)
+                    .state_layer(c.button.foreground),
+            ),
+        )
+        .children([View::new(
+            Node::new(Role::Text, icon)
+                .text(icon)
+                .text_scaling(TextScaling::Fixed)
+                .styled(
+                    Style::default()
+                        .font_size(24.)
+                        .foreground(c.button.foreground),
+                ),
+        )]);
+        return View::new(
+            Node::new(Role::Button, label)
+                .id(id)
+                .focus_color(c.field.unwrap_or(c.canvas).foreground)
+                .styled(
+                    Style::row()
+                        .width(Length::Px(48.))
+                        .height(Length::Px(48.))
+                        .align(Align::Center)
+                        .justify(Align::Center)
+                        .corners(shape::FULL),
+                ),
+        )
+        .children([face])
+        .on_press(message)
+        .cursor(CursorStyle::Pointer)
+        .accessible_activation()
+        .suppress_repeated_activation()
+        .protect_composition_on_press();
+    }
     theme
         .icon_button_with_text_scaling(
             id,
@@ -463,4 +756,322 @@ fn placed(style: Style, rect: Rect, parent: Rect) -> Style {
             top: Length::Px(rect.y - parent.y),
             ..Insets::default()
         })
+}
+
+fn forced_colors(contrast: DisplayContrast) -> Option<SystemContrastColors> {
+    if let DisplayContrast::Forced(colors) = contrast {
+        Some(colors)
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use surface::{PaintOp, TextMeasurer};
+    use surface_app::{Application, Event, Runtime, SystemColorPair};
+
+    #[derive(Clone)]
+    enum Message {
+        Open,
+        Close,
+        Other,
+    }
+    struct Demo {
+        open: bool,
+        forced: bool,
+        motion: bool,
+        field: bool,
+        width: f32,
+    }
+    impl Application for Demo {
+        type Message = Message;
+        fn update(&mut self, msg: Message) {
+            match msg {
+                Message::Open => self.open = true,
+                Message::Close => self.open = false,
+                Message::Other => {}
+            }
+        }
+        fn viewport_changed(&mut self, width: f32, _: f32) -> bool {
+            self.width = width;
+            true
+        }
+        fn view(&self) -> View<Message> {
+            let theme = Theme::light();
+            let options = SearchOverlayOptions {
+                id: "search",
+                open: self.open,
+                title: "Search",
+                input_label: "Query",
+                placeholder: Some("Hint"),
+                results_label: "Results",
+                back_label: "Back",
+                clear_label: "Clear",
+                query: "query",
+                style: SearchStyle::Contained,
+                direction: LayoutDirection::RightToLeft,
+                viewport: Rect::new(0., 0., self.width, 720.),
+                anchor: Some(Rect::new(20., 20., 260., 56.)),
+                preferred_docked_height: Some(300.),
+                restore_focus_to: None,
+                results_status: None,
+            };
+            let content = SearchOverlayContent {
+                results: View::new(
+                    Node::new(Role::Text, "Result")
+                        .id("caller-result")
+                        .text("Result")
+                        .styled(Style::column().foreground(Color::rgb(111, 112, 113))),
+                ),
+                first_result: None,
+                on_submit: Message::Other,
+                on_clear: Message::Other,
+                on_close: Message::Close,
+            };
+            let contrast = if self.forced {
+                DisplayContrast::Forced(palette(self.field))
+            } else {
+                DisplayContrast::Normal
+            };
+            let overlay = if self.motion {
+                theme.search_overlay_with_motion_and_display_contrast(
+                    options,
+                    content,
+                    |_| Message::Other,
+                    &SearchOverlayMotion::new(true),
+                    contrast,
+                )
+            } else {
+                theme.search_overlay_with_display_contrast(
+                    options,
+                    content,
+                    |_| Message::Other,
+                    contrast,
+                )
+            };
+            View::new(Node::new(Role::Window, "Window").styled(Style::column())).children(
+                std::iter::once(theme.button("trigger", "Open", Message::Open)).chain(overlay),
+            )
+        }
+    }
+    struct Metrics;
+    impl TextMeasurer for Metrics {
+        fn measure(&mut self, text: &str, size: f32, _: Option<f32>) -> (f32, f32) {
+            (text.chars().count() as f32 * size * 0.55, size * 1.2)
+        }
+    }
+    fn palette(field: bool) -> SystemContrastColors {
+        let pair = |n| SystemColorPair {
+            background: Color::rgb(n, 0, 0),
+            foreground: Color::rgb(0, n, 0),
+        };
+        let c = SystemContrastColors::new(pair(20), pair(40), pair(60))
+            .with_disabled_text(Color::rgb(0, 0, 80));
+        if field {
+            c.with_field(pair(100))
+        } else {
+            c
+        }
+    }
+    fn render(rt: &mut Runtime<Demo>, width: f32) {
+        rt.render(width, 720., &mut Metrics).unwrap();
+    }
+    fn node<'a>(rt: &'a Runtime<Demo>, id: &str) -> &'a Node {
+        rt.dom().get(rt.dom().by_id(id).unwrap()).unwrap()
+    }
+    fn bounds(rt: &Runtime<Demo>, id: &str) -> Rect {
+        rt.computed().unwrap().nodes[rt.dom().by_id(id).unwrap().index()].bounds
+    }
+
+    #[test]
+    fn forced_system_pairs_cover_bar_panel_buttons_and_keep_caller_content() {
+        for (width, motion, has_field) in [(320., false, true), (960., true, false)] {
+            let c = palette(has_field);
+            let mut rt = Runtime::new(Demo {
+                open: false,
+                forced: true,
+                motion,
+                field: has_field,
+                width,
+            })
+            .unwrap();
+            render(&mut rt, width);
+            assert!(rt.activate("trigger").unwrap());
+            render(&mut rt, width);
+            let field = c.field.unwrap_or(c.canvas);
+            assert_eq!(
+                node(&rt, "search-dialog").style().background,
+                c.canvas.background
+            );
+            assert_eq!(
+                node(&rt, "search-dialog").style().border_color,
+                c.canvas.foreground
+            );
+            assert_eq!(
+                node(&rt, "search-results-surface").style().background,
+                c.canvas.background
+            );
+            assert_eq!(node(&rt, "search-bar").style().background, field.background);
+            assert_eq!(
+                node(&rt, "search-bar").style().border_color,
+                field.foreground
+            );
+            assert_eq!(
+                node(&rt, "search-input").style().foreground,
+                field.foreground
+            );
+            for id in ["search-back", "search-clear"] {
+                let button = rt.dom().by_id(id).unwrap();
+                let face = rt.dom().children(button).next().unwrap();
+                let face_node = rt.dom().get(face).unwrap();
+                assert_eq!(face_node.style().background, c.button.background);
+                assert_eq!(face_node.style().border_color, c.button.foreground);
+                let icon = rt.dom().children(face).next().unwrap();
+                assert_eq!(
+                    rt.dom().get(icon).unwrap().style().foreground,
+                    c.button.foreground
+                );
+            }
+            assert_eq!(
+                node(&rt, "caller-result").style().foreground,
+                Color::rgb(111, 112, 113)
+            );
+            assert_eq!(rt.focused(), Some("search-input"));
+            rt.dispatch(Event::Cancel).unwrap();
+            assert!(!rt.app().open);
+            assert_eq!(rt.focused(), Some("trigger"));
+        }
+    }
+    #[test]
+    fn forced_colors_keep_geometry_and_normal_palette() {
+        for width in [320., 960.] {
+            let mut normal = Runtime::new(Demo {
+                open: true,
+                forced: false,
+                motion: false,
+                field: true,
+                width,
+            })
+            .unwrap();
+            let mut forced = Runtime::new(Demo {
+                open: true,
+                forced: true,
+                motion: false,
+                field: true,
+                width,
+            })
+            .unwrap();
+            render(&mut normal, width);
+            render(&mut forced, width);
+            for id in [
+                "search-dialog",
+                "search-bar",
+                "search-input",
+                "search-back",
+                "search-clear",
+                "search-results",
+            ] {
+                assert_eq!(bounds(&normal, id), bounds(&forced, id), "{id}");
+            }
+            assert_eq!(
+                node(&normal, "search-bar").style().background,
+                Theme::light().colors.surface_container_high
+            );
+            let paint = forced.render(width, 720., &mut Metrics).unwrap();
+            assert!(paint.ops.iter().any(|op| matches!(op, PaintOp::Stroke { color, .. } | PaintOp::ShapeStroke { color, .. } if *color == palette(true).canvas.foreground)));
+        }
+    }
+    struct TouchDemo {
+        open: bool,
+        picks: usize,
+    }
+    impl Application for TouchDemo {
+        type Message = Message;
+        fn update(&mut self, message: Message) {
+            match message {
+                Message::Open => self.open = true,
+                Message::Close => self.open = false,
+                Message::Other => self.picks += 1,
+            }
+        }
+        fn view(&self) -> View<Message> {
+            let theme = Theme::light();
+            let rows = View::new(Node::new(Role::Group, "").styled(Style::column())).children(
+                (0..12).map(|i| {
+                    View::new(
+                        Node::new(Role::Button, "Result")
+                            .id(format!("result-{i}"))
+                            .styled(Style::column().height(Length::Px(48.))),
+                    )
+                    .on_press(Message::Other)
+                    .accessible_activation()
+                }),
+            );
+            let options = SearchOverlayOptions {
+                id: "touch-search",
+                open: self.open,
+                title: "Search",
+                input_label: "Query",
+                placeholder: None,
+                results_label: "Results",
+                back_label: "Back",
+                clear_label: "Clear",
+                query: "",
+                style: SearchStyle::Contained,
+                direction: LayoutDirection::LeftToRight,
+                viewport: Rect::new(0., 0., 320., 400.),
+                anchor: None,
+                preferred_docked_height: None,
+                restore_focus_to: None,
+                results_status: Some("12 results"),
+            };
+            let content = SearchOverlayContent {
+                results: rows,
+                first_result: None,
+                on_submit: Message::Other,
+                on_clear: Message::Other,
+                on_close: Message::Close,
+            };
+            let overlay = theme.search_overlay(options, content, |_| Message::Other);
+            View::new(Node::new(Role::Window, "Window").styled(Style::column())).children(
+                std::iter::once(theme.button("touch-trigger", "Open", Message::Open))
+                    .chain(overlay),
+            )
+        }
+    }
+    #[test]
+    fn search_results_touch_drag_scrolls_without_activating_and_keeps_editor_pinned() {
+        let mut rt = Runtime::new(TouchDemo {
+            open: false,
+            picks: 0,
+        })
+        .unwrap();
+        rt.render(320., 400., &mut Metrics).unwrap();
+        assert!(rt.activate("touch-trigger").unwrap());
+        rt.render(320., 400., &mut Metrics).unwrap();
+        let before =
+            rt.computed().unwrap().nodes[rt.dom().by_id("result-1").unwrap().index()].bounds;
+        let bar = rt.computed().unwrap().nodes[rt.dom().by_id("touch-search-bar").unwrap().index()]
+            .bounds;
+        let (x, y) = (before.x + 40., before.y + 25.);
+        rt.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        assert!(rt.has_touch_scroll_capture());
+        rt.dispatch_touch(Event::PointerMove { x, y: y - 32. })
+            .unwrap();
+        rt.dispatch_touch(Event::PointerUp { x, y: y - 32. })
+            .unwrap();
+        rt.render(320., 400., &mut Metrics).unwrap();
+        let after =
+            rt.computed().unwrap().nodes[rt.dom().by_id("result-1").unwrap().index()].bounds;
+        assert_eq!(after.y, before.y - 32.);
+        assert_eq!(
+            rt.computed().unwrap().nodes[rt.dom().by_id("touch-search-bar").unwrap().index()]
+                .bounds,
+            bar
+        );
+        assert_eq!(rt.focused(), Some("touch-search-input"));
+        assert_eq!(rt.app().picks, 0);
+    }
 }

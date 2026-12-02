@@ -369,7 +369,7 @@ fn interpolate_font(mut style: TextStyle, target: TextStyle, progress: f32) -> T
     style
 }
 
-fn search_icon() -> &'static VectorIcon {
+pub(crate) fn search_icon() -> &'static VectorIcon {
     static ICON: std::sync::OnceLock<VectorIcon> = std::sync::OnceLock::new();
     ICON.get_or_init(|| {
         let outer = [

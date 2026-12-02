@@ -564,3 +564,267 @@ fn existing_explicit_drags_and_nonoverflowing_or_unopted_views_keep_the_old_rout
         assert_eq!(runtime.app().activations, 1);
     }
 }
+
+#[derive(Clone)]
+enum VerticalMessage {
+    Pick,
+    RemoveOptIn,
+    AddCustom,
+}
+struct VerticalApp {
+    opted: bool,
+    custom: bool,
+    picks: usize,
+}
+impl Application for VerticalApp {
+    type Message = VerticalMessage;
+    fn update(&mut self, message: VerticalMessage) {
+        match message {
+            VerticalMessage::Pick => self.picks += 1,
+            VerticalMessage::RemoveOptIn => self.opted = false,
+            VerticalMessage::AddCustom => self.custom = true,
+        }
+    }
+    fn view(&self) -> View<VerticalMessage> {
+        let rows = View::new(Node::new(Role::Group, "").styled(Style::column())).children(
+            (0..8).map(|index| {
+                View::new(
+                    Node::new(Role::Button, "Result")
+                        .id(format!("v-row-{index}"))
+                        .styled(
+                            Style::column()
+                                .width(Length::Px(200.))
+                                .height(Length::Px(48.)),
+                        ),
+                )
+                .children([View::new(Node::new(Role::Text, "").text("Result"))])
+                .on_press(VerticalMessage::Pick)
+                .accessible_activation()
+            }),
+        );
+        let mut viewport = View::new(
+            Node::new(Role::Group, "Results").id("v-results").styled(
+                Style::column()
+                    .width(Length::Px(200.))
+                    .height(Length::Px(120.))
+                    .clip(true),
+            ),
+        )
+        .children([rows])
+        .accessibility_scroll_pages();
+        if self.opted {
+            viewport = viewport.vertical_touch_scroll();
+        }
+        if self.custom {
+            viewport = viewport.on_vertical_scroll(|scroll| {
+                Some(VerticalScrollResponse {
+                    consumed: scroll.delta,
+                    message: VerticalMessage::Pick,
+                })
+            });
+        }
+        View::new(Node::new(Role::Window, "Window").styled(Style::column().padding(10.)))
+            .children([viewport])
+    }
+}
+fn draw_vertical(runtime: &mut Runtime<VerticalApp>) {
+    runtime.render(320., 300., &mut Metrics).unwrap();
+}
+fn vertical_point(runtime: &Runtime<VerticalApp>) -> (f32, f32) {
+    let id = runtime.dom().by_id("v-row-1").unwrap();
+    let rect = runtime.computed().unwrap().nodes[id.index()].bounds;
+    (rect.x + 80., rect.y + 30.)
+}
+fn vdown<A: Application>(runtime: &mut Runtime<A>, x: f32, y: f32) {
+    runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+}
+fn vmove<A: Application>(runtime: &mut Runtime<A>, x: f32, y: f32) {
+    runtime.dispatch_touch(Event::PointerMove { x, y }).unwrap();
+}
+fn vup<A: Application>(runtime: &mut Runtime<A>, x: f32, y: f32) {
+    runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+}
+#[test]
+fn standalone_vertical_touch_pans_cancels_and_preserves_taps() {
+    let mut rt = Runtime::new(VerticalApp {
+        opted: true,
+        custom: false,
+        picks: 0,
+    })
+    .unwrap();
+    draw_vertical(&mut rt);
+    let (x, y) = vertical_point(&rt);
+    vdown(&mut rt, x, y);
+    assert!(rt.has_touch_scroll_capture());
+    vup(&mut rt, x, y);
+    assert_eq!(rt.app().picks, 1);
+    draw_vertical(&mut rt);
+    vdown(&mut rt, x, y);
+    vmove(&mut rt, x, y - 36.);
+    draw_vertical(&mut rt);
+    assert_eq!(rt.scroll_metrics("v-results").unwrap().offset.1, 36.);
+    assert_eq!(rt.app().picks, 1);
+    assert!(rt.cancel_touch_scroll_capture().unwrap());
+    draw_vertical(&mut rt);
+    assert_eq!(rt.scroll_metrics("v-results").unwrap().offset.1, 0.);
+    vdown(&mut rt, x, y);
+    vmove(&mut rt, x, y - 30.);
+    vup(&mut rt, x, y - 30.);
+    draw_vertical(&mut rt);
+    assert_eq!(rt.scroll_metrics("v-results").unwrap().offset.1, 30.);
+    assert_eq!(rt.app().picks, 1);
+}
+#[test]
+fn standalone_vertical_requires_opt_in_and_retires_on_owner_change() {
+    for custom in [false, true] {
+        let mut rt = Runtime::new(VerticalApp {
+            opted: custom,
+            custom,
+            picks: 0,
+        })
+        .unwrap();
+        draw_vertical(&mut rt);
+        let (x, y) = vertical_point(&rt);
+        vdown(&mut rt, x, y);
+        assert!(!rt.has_touch_scroll_capture());
+        vmove(&mut rt, x, y - 30.);
+        vup(&mut rt, x, y - 30.);
+        draw_vertical(&mut rt);
+        assert_eq!(rt.scroll_metrics("v-results").unwrap().offset.1, 0.);
+    }
+    for message in [VerticalMessage::RemoveOptIn, VerticalMessage::AddCustom] {
+        let mut rt = Runtime::new(VerticalApp {
+            opted: true,
+            custom: false,
+            picks: 0,
+        })
+        .unwrap();
+        draw_vertical(&mut rt);
+        let (x, y) = vertical_point(&rt);
+        vdown(&mut rt, x, y);
+        assert!(rt.has_touch_scroll_capture());
+        rt.apply(message).unwrap();
+        assert!(!rt.has_touch_scroll_capture());
+        vup(&mut rt, x, y);
+        assert_eq!(rt.app().picks, 0);
+    }
+}
+
+struct PassiveVerticalApp {
+    dual: bool,
+    covering_sibling: bool,
+    picks: usize,
+}
+
+impl Application for PassiveVerticalApp {
+    type Message = VerticalMessage;
+
+    fn update(&mut self, message: VerticalMessage) {
+        if let VerticalMessage::Pick = message {
+            self.picks += 1;
+        }
+    }
+
+    fn view(&self) -> View<VerticalMessage> {
+        let disabled = View::new(
+            Node::new(Role::Button, "Disabled")
+                .id("passive-disabled")
+                .disabled(!self.covering_sibling)
+                .styled(Style::column().height(Length::Px(48.))),
+        )
+        .on_press(VerticalMessage::Pick);
+        let blank = View::new(
+            Node::new(Role::Group, "")
+                .id("passive-blank")
+                .styled(Style::column().height(Length::Px(48.))),
+        );
+        let filler =
+            View::new(Node::new(Role::Group, "").styled(Style::column().height(Length::Px(200.))));
+        let mut viewport = View::new(
+            Node::new(Role::Group, "Results")
+                .id("passive-results")
+                .styled(
+                    Style::column()
+                        .width(Length::Px(200.))
+                        .height(Length::Px(120.))
+                        .clip(true),
+                ),
+        )
+        .children([disabled, blank, filler])
+        .vertical_touch_scroll();
+        if self.dual {
+            viewport = viewport.horizontal_touch_scroll();
+        }
+        let cover = self.covering_sibling.then(|| {
+            View::new(
+                Node::new(Role::Group, "Cover").id("passive-cover").styled(
+                    Style::column()
+                        .width(Length::Px(200.))
+                        .height(Length::Px(120.))
+                        .absolute(surface::Insets::all(0.)),
+                ),
+            )
+        });
+        View::new(Node::new(Role::Window, "Window")).children([View::new(
+            Node::new(Role::Dialog, "Modal")
+                .id("passive-modal")
+                .tab_index(-1)
+                .styled(
+                    Style::column()
+                        .width(Length::Px(200.))
+                        .height(Length::Px(120.)),
+                ),
+        )
+        .children(std::iter::once(viewport).chain(cover))
+        .modal(VerticalMessage::Pick)])
+    }
+}
+
+#[test]
+fn standalone_vertical_scrolls_from_disabled_and_blank_modal_content() {
+    for dual in [false, true] {
+        for y in [24., 72.] {
+            let mut rt = Runtime::new(PassiveVerticalApp {
+                dual,
+                covering_sibling: false,
+                picks: 0,
+            })
+            .unwrap();
+            rt.render(320., 300., &mut Metrics).unwrap();
+            vdown(&mut rt, 80., y);
+            assert!(rt.has_touch_scroll_capture(), "dual={dual}, y={y}");
+            vmove(&mut rt, 80., y - 20.);
+            vup(&mut rt, 80., y - 20.);
+            rt.render(320., 300., &mut Metrics).unwrap();
+            assert_eq!(rt.scroll_metrics("passive-results").unwrap().offset.1, 20.);
+            assert_eq!(rt.app().picks, 0);
+        }
+        let mut rt = Runtime::new(PassiveVerticalApp {
+            dual,
+            covering_sibling: false,
+            picks: 0,
+        })
+        .unwrap();
+        rt.render(320., 300., &mut Metrics).unwrap();
+        vdown(&mut rt, 80., 24.);
+        vup(&mut rt, 80., 24.);
+        assert_eq!(rt.app().picks, 0, "disabled tap must not activate");
+    }
+}
+
+#[test]
+fn standalone_vertical_does_not_scroll_through_a_painted_sibling() {
+    let mut rt = Runtime::new(PassiveVerticalApp {
+        dual: false,
+        covering_sibling: true,
+        picks: 0,
+    })
+    .unwrap();
+    rt.render(320., 300., &mut Metrics).unwrap();
+    vdown(&mut rt, 80., 24.);
+    assert!(!rt.has_touch_scroll_capture());
+    vmove(&mut rt, 80., 4.);
+    vup(&mut rt, 80., 4.);
+    rt.render(320., 300., &mut Metrics).unwrap();
+    assert_eq!(rt.scroll_metrics("passive-results").unwrap().offset.1, 0.);
+}

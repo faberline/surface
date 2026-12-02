@@ -296,11 +296,12 @@
     {
       "id": "search",
       "spec": "https://m3.material.io/components/search/overview",
-      "status": "partial",
-      "variant_review": "pending",
-      "desktop_evidence": "Headless macOS Metal verifies both palettes, narrow RTL at 200% text, independent focus and caret ink, focus restore and fixed-clock opening and closing. Page.screenshot, CLI and MCP agree. https://github.com/faberline/surface/tree/8500ce31b12126e0268b3da1552f1e857f90435d/docs/evidence/md3/search-adaptive/preflight",
-      "web_evidence": "Headless Chrome WebGPU preflight verifies both styles and presentations, real 599 to 600 dp reflow with live browser editor state, trusted keyboard and pointer paths, projected accessibility, and resolved forced colors. https://github.com/faberline/surface/tree/8500ce31b12126e0268b3da1552f1e857f90435d/docs/evidence/md3/search-adaptive/preflight",
-      "implemented": "Inline search bar and controlled expanded Search. Contained and Divided styles support adaptive Docked and Full-screen layouts, an accessible localized hint and results status, stable result actions, and retained motion with a Reduce Motion endpoint. Physical input methods, spoken screen-reader output and full variant audit remain open."
+      "status": "complete",
+      "variant_review": "Reviewed the Google specifications for Contained and Divided Search in Docked and Full-screen layouts. The collapsed bar has a leading icon and normal, hover, focus, and pressed states. The app supplies its results and actions. https://m3.material.io/components/search/specs",
+      "desktop_evidence": "The exact headless Gallery produced seven matching Page.screenshot, CLI, and MCP PNG sets. The 960 dp light run uses separate host color pairs. The 320 dp dark RTL run at 200% text checks scroll, focus return, and visible control ink. Both show a leading magnifier and an exterior focus outline. Offscreen Metal passed 21 tests. https://github.com/faberline/surface/tree/451333ed90d7d0fa3ac91bfc6aa3b85c61760397/docs/evidence/md3/search-v01119-local",
+      "web_evidence": "Headless Chrome hardware WebGPU passed 464 Material cases and 39,564 checks. M248–M255 check both layouts and styles, motion, focus, the 599–600 dp breakpoint, and editor state. M472 measures the press wave, host system color ink, and search status. A trusted touch drag scrolls from a disabled row and cancels without moving focus or selecting a result. https://github.com/faberline/surface/tree/451333ed90d7d0fa3ac91bfc6aa3b85c61760397/docs/evidence/md3/search-v01119-local",
+      "implemented": "The collapsed Search bar opens a caller-controlled overlay with stable input and result IDs. The overlay retains the editor across layouts and returns focus on close. Its results scroll by touch or wheel below fixed controls. Host colors resolve Canvas, Field, Button, and disabled text roles. Reduce Motion settles the overlay directly.",
+      "unit_evidence": "The workspace passed 1,820 Rust tests. Focused tests cover opt-in touch scrolling, its cancellation, disabled and passive result origins, and geometry through layout and state changes. https://github.com/faberline/surface/tree/451333ed90d7d0fa3ac91bfc6aa3b85c61760397/docs/evidence/md3/search-v01119-local"
     },
     {
       "id": "sliders",
