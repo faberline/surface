@@ -935,7 +935,6 @@ async fn compact_reduced_motion(env: &Env, chrome: &Chrome, url: &str) -> Result
     if toolbar(tab).await?["keep_visible"] == true {
         select(tab, KEEP_VISIBLE, "!d.keep_visible").await?;
     }
-    reveal_body_control(tab, BODY_ACTION).await?;
     wheel(tab, -900.).await?;
     ready(
         tab,
@@ -949,7 +948,7 @@ async fn compact_reduced_motion(env: &Env, chrome: &Chrome, url: &str) -> Result
         "RTL maps the end toolbar to the physical left edge in the compact viewport"
     );
     targets(tab, bar, true).await?;
-    focus(tab, BODY_ACTION).await?;
+    focus(tab, "toolbar-demo-back").await?;
     let start_offset = body_offset(tab).await?;
     let scroll = point(tab, SCROLL).await?;
     let start = (
