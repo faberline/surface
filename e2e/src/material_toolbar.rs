@@ -791,7 +791,7 @@ async fn touch_motion(env: &Env, tab: &Tab) -> Result<Value> {
     let initial = toolbar(tab).await?;
     let initial_bar = bounds(tab, BAR).await?;
     let initial_offset = body_offset(tab).await?;
-    crate::material_list_corners::freeze(tab).await?;
+    super::material_list_corners::freeze(tab).await?;
     touch(tab, "touchStart", Some(start)).await?;
     touch(tab, "touchMove", Some((start.0, start.1 - 39.))).await?;
     until(tab, "s.toolbar.touch_active && s.toolbar.scrolled_offset === 39 && s.toolbar.visibility === 'expanded'").await?;
@@ -811,7 +811,7 @@ async fn touch_motion(env: &Env, tab: &Tab) -> Result<Value> {
         "s.toolbar.touch_active && s.toolbar.scrolled_offset === 72",
     )
     .await?;
-    crate::material_list_corners::tick(tab, 100).await?;
+    super::material_list_corners::tick(tab, 100).await?;
     let midway = toolbar(tab).await?;
     let progress = midway["slide_progress"]
         .as_f64()
@@ -846,7 +846,7 @@ async fn touch_motion(env: &Env, tab: &Tab) -> Result<Value> {
     );
     touch(tab, "touchMove", Some((start.0, start.1 - 39.))).await?;
     until(tab, "s.toolbar.touch_active && s.toolbar.scrolled_offset === 39 && s.toolbar.visibility === 'expanded'").await?;
-    crate::material_list_corners::tick(tab, 32).await?;
+    super::material_list_corners::tick(tab, 32).await?;
     let reversed = toolbar(tab).await?;
     check!(
         reversed["slide_progress"]
@@ -881,9 +881,9 @@ async fn touch_motion(env: &Env, tab: &Tab) -> Result<Value> {
     touch(tab, "touchStart", Some(start)).await?;
     touch(tab, "touchMove", Some((start.0, start.1 - 72.))).await?;
     until(tab, "s.toolbar.touch_active && s.toolbar.scrolled_offset === 72 && s.toolbar.visibility === 'hidden'").await?;
-    crate::material_list_corners::tick(tab, 300).await?;
+    super::material_list_corners::tick(tab, 300).await?;
     touch(tab, "touchEnd", None).await?;
-    crate::material_list_corners::tick(tab, 500).await?;
+    super::material_list_corners::tick(tab, 500).await?;
     until(
         tab,
         "!s.toolbar.touch_active && s.toolbar.slide_progress === 0",
@@ -949,13 +949,13 @@ async fn compact_reduced_motion(env: &Env, tab: &Tab) -> Result<Value> {
     let before_actions = toolbar(tab).await?["actions"].clone();
     motion_trace(tab).await?;
     touch_mode(tab, true).await?;
-    crate::material_list_corners::reduced_motion(tab, true).await?;
-    crate::material_list_corners::freeze(tab).await?;
+    super::material_list_corners::reduced_motion(tab, true).await?;
+    super::material_list_corners::freeze(tab).await?;
     touch(tab, "touchStart", Some(start)).await?;
     touch(tab, "touchMove", Some((start.0, start.1 - 64.))).await?;
     until(tab, "s.toolbar.touch_active && s.toolbar.visibility === 'hidden' && s.toolbar.slide_progress === 0").await?;
     let hidden_offset = body_offset(tab).await?;
-    crate::material_list_corners::tick(tab, 300).await?;
+    super::material_list_corners::tick(tab, 300).await?;
     check_eq!(
         toolbar(tab).await?["slide_progress"],
         json!(0),
@@ -995,7 +995,7 @@ async fn compact_reduced_motion(env: &Env, tab: &Tab) -> Result<Value> {
     );
     let clip = bounds(tab, "toolbar-demo-bar-visibility").await?;
     let screenshot = Image::capture(env, tab, "compact-rtl-reduced-hidden").await?;
-    crate::material_list_corners::reduced_motion(tab, false).await?;
+    super::material_list_corners::reduced_motion(tab, false).await?;
     touch_mode(tab, false).await?;
     Ok(
         json!({"viewport":[320,580],"workspace":workspace,"bar_before":bar,
@@ -1040,7 +1040,7 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
     focus(&tab, FAB).await?;
     touch_mode(&tab, true).await?;
     motion_trace(&tab).await?;
-    crate::material_list_corners::freeze(&tab).await?;
+    super::material_list_corners::freeze(&tab).await?;
     let body = point(&tab, SCROLL).await?;
     let start = (
         body.canvas[0] + body.b[0] + body.b[2] / 2.,
@@ -1053,7 +1053,7 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
         "s.toolbar.touch_active && s.toolbar.visibility === 'collapsed'",
     )
     .await?;
-    crate::material_list_corners::tick(&tab, 90).await?;
+    super::material_list_corners::tick(&tab, 90).await?;
     let held = toolbar(&tab).await?;
     let progress = held["expansion_progress"]
         .as_f64()
@@ -1088,7 +1088,7 @@ async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
         "the paired FAB stays at its full measured size during collapse"
     );
     touch(&tab, "touchEnd", None).await?;
-    crate::material_list_corners::tick(&tab, 500).await?;
+    super::material_list_corners::tick(&tab, 500).await?;
     until(
         &tab,
         "!s.toolbar.touch_active && s.toolbar.expansion_progress === 0",
