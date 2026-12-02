@@ -55,11 +55,15 @@ async fn editor_focus(tab: &Tab) -> Result<()> {
     tab.settle().await
 }
 
-async fn fill(tab: &Tab, value: &str) -> Result<()> {
+async fn fill(tab: &Tab, value: &str, saves: u64) -> Result<()> {
     editor_focus(tab).await?;
     tab.shortcut("a").await?;
     tab.insert_text(value).await?;
-    ready(tab, &format!("d.draft === {} && d.saves === 0", js(value))).await
+    ready(
+        tab,
+        &format!("d.draft === {} && d.saves === {saves}", js(value)),
+    )
+    .await
 }
 
 async fn screenshot(env: &Env, tab: &Tab, name: &str) -> Result<Raster> {
@@ -415,7 +419,7 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     let _ = scrolled;
 
-    fill(tab, CHANGED).await?;
+    fill(tab, CHANGED, 0).await?;
     tab.press("Escape").await?;
     ready(
         tab,
@@ -424,7 +428,12 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     focused(tab, "dialog-demo-discard-cancel").await?;
     let discard_ax = ax_tree(tab).await?;
-    ax(&discard_ax, "dialog", "捨棄變更？")?;
+    let discard_dialog = ax(&discard_ax, "dialog", "捨棄變更？")?;
+    check_eq!(
+        discard_dialog["description"]["value"],
+        "未儲存的行程變更會遺失。",
+        "Chrome AX retains the complete warning before scrolling"
+    );
     ax(&discard_ax, "button", "繼續編輯")?;
     ax(&discard_ax, "button", "捨棄變更")?;
     check!(
@@ -458,6 +467,56 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
         "nested dialog paints its system boundary"
     );
 
+    let supporting = "dialog-demo-discard-supporting";
+    let body = bounds(tab, "dialog-demo-discard-body").await?;
+    let support_before = bounds(tab, supporting).await?;
+    let pointer = point(tab, "dialog-demo-discard-body").await?;
+    tab.mouse_move(pointer.x, pointer.y).await?;
+    tab.wheel(0., 220.).await?;
+    tab.wait_for(&format!(
+        "window.gallery.control_bounds({})[1] < {}",
+        js(supporting),
+        support_before[1] - 8.
+    ))
+    .await?;
+    let support_after = bounds(tab, supporting).await?;
+    let second_top = (support_after[1] + support_after[3] / 2.).max(body[1]);
+    let second_bottom = (support_after[1] + support_after[3]).min(body[1] + body[3]);
+    check!(
+        second_bottom > second_top,
+        "the last warning line reaches the scroll viewport"
+    );
+    let warning = screenshot(
+        env,
+        tab,
+        "material-dialog-contrast-compact-dark-rtl-200-discard-scrolled.png",
+    )
+    .await?;
+    let warning_pixels = warning
+        .colors([
+            support_after[0],
+            second_top,
+            support_after[2],
+            second_bottom - second_top,
+        ])?
+        .get(&canvas_text)
+        .copied()
+        .unwrap_or(0);
+    check!(
+        warning_pixels > 100,
+        "the scrolled warning paints readable last-line CanvasText"
+    );
+    check_eq!(
+        bounds(tab, "dialog-demo-discard-cancel").await?,
+        cancel,
+        "Keep stays pinned"
+    );
+    check_eq!(
+        bounds(tab, "dialog-demo-discard-confirm").await?,
+        confirm,
+        "Discard stays pinned"
+    );
+
     tab.press("Enter").await?;
     ready(
         tab,
@@ -476,7 +535,7 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
     ready(tab, "d.open === 'edit' && d.saves === 0").await?;
     editor_focus(tab).await?;
 
-    fill(tab, CHANGED).await?;
+    fill(tab, CHANGED, 0).await?;
     focus_projected(tab, "dialog-demo-edit-action").await?;
     tab.press("Enter").await?;
     ready(
@@ -486,7 +545,7 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     focused(tab, "dialog-demo-edit-open").await?;
     open(tab, EDIT, "edit").await?;
-    fill(tab, DISCARDED).await?;
+    fill(tab, DISCARDED, 1).await?;
     tab.press("Escape").await?;
     ready(tab, "d.open === 'discard' && d.draft === '待捨棄'").await?;
     focused(tab, "dialog-demo-discard-cancel").await?;
@@ -522,7 +581,9 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
         "close_focus_canvas_text_pixels":close_focus_pixels,
         "save_focus_canvas_text_pixels":save_focus_pixels,
         "notice_before":notice_before, "notice_after":notice_after,
-        "discard":{"panel":discard_panel,"continue":cancel,"discard":confirm,"ax_names":["繼續編輯","捨棄變更"],"escape_keep_focus_return":EDITOR},
+        "discard":{"panel":discard_panel,"continue":cancel,"discard":confirm,"ax_names":["繼續編輯","捨棄變更"],
+                   "warning_ax":discard_dialog["description"]["value"],"warning_last_line_pixels":warning_pixels,
+                   "escape_keep_focus_return":EDITOR},
         "save_count":before_restore["dialog_demo"]["saves"],
         "discard_count":before_restore["dialog_demo"]["discards"],
         "close_focus_return":"dialog-demo-edit-open",
