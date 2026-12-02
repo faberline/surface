@@ -261,7 +261,8 @@ impl Theme {
                 ),
         )
         .children([results.restore_focus_in_subtree_on_removal(&input_id)])
-        .accessibility_scroll_pages();
+        .accessibility_scroll_pages()
+        .vertical_touch_scroll();
         let results_view = if results_live {
             results_view
         } else {
@@ -851,5 +852,96 @@ mod tests {
             let paint = forced.render(width, 720., &mut Metrics).unwrap();
             assert!(paint.ops.iter().any(|op| matches!(op, PaintOp::Stroke { color, .. } | PaintOp::ShapeStroke { color, .. } if *color == palette(true).canvas.foreground)));
         }
+    }
+    struct TouchDemo {
+        open: bool,
+        picks: usize,
+    }
+    impl Application for TouchDemo {
+        type Message = Message;
+        fn update(&mut self, message: Message) {
+            match message {
+                Message::Open => self.open = true,
+                Message::Close => self.open = false,
+                Message::Other => self.picks += 1,
+            }
+        }
+        fn view(&self) -> View<Message> {
+            let theme = Theme::light();
+            let rows = View::new(Node::new(Role::Group, "").styled(Style::column())).children(
+                (0..12).map(|i| {
+                    View::new(
+                        Node::new(Role::Button, "Result")
+                            .id(format!("result-{i}"))
+                            .styled(Style::column().height(Length::Px(48.))),
+                    )
+                    .on_press(Message::Other)
+                    .accessible_activation()
+                }),
+            );
+            let options = SearchOverlayOptions {
+                id: "touch-search",
+                open: self.open,
+                title: "Search",
+                input_label: "Query",
+                placeholder: None,
+                results_label: "Results",
+                back_label: "Back",
+                clear_label: "Clear",
+                query: "",
+                style: SearchStyle::Contained,
+                direction: LayoutDirection::LeftToRight,
+                viewport: Rect::new(0., 0., 320., 400.),
+                anchor: None,
+                preferred_docked_height: None,
+                restore_focus_to: None,
+                results_status: Some("12 results"),
+            };
+            let content = SearchOverlayContent {
+                results: rows,
+                first_result: None,
+                on_submit: Message::Other,
+                on_clear: Message::Other,
+                on_close: Message::Close,
+            };
+            let overlay = theme.search_overlay(options, content, |_| Message::Other);
+            View::new(Node::new(Role::Window, "Window").styled(Style::column())).children(
+                std::iter::once(theme.button("touch-trigger", "Open", Message::Open))
+                    .chain(overlay),
+            )
+        }
+    }
+    #[test]
+    fn search_results_touch_drag_scrolls_without_activating_and_keeps_editor_pinned() {
+        let mut rt = Runtime::new(TouchDemo {
+            open: false,
+            picks: 0,
+        })
+        .unwrap();
+        rt.render(320., 400., &mut Metrics).unwrap();
+        assert!(rt.activate("touch-trigger").unwrap());
+        rt.render(320., 400., &mut Metrics).unwrap();
+        let before =
+            rt.computed().unwrap().nodes[rt.dom().by_id("result-1").unwrap().index()].bounds;
+        let bar = rt.computed().unwrap().nodes[rt.dom().by_id("touch-search-bar").unwrap().index()]
+            .bounds;
+        let (x, y) = (before.x + 40., before.y + 25.);
+        rt.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        assert!(rt.has_touch_scroll_capture());
+        rt.dispatch_touch(Event::PointerMove { x, y: y - 32. })
+            .unwrap();
+        rt.dispatch_touch(Event::PointerUp { x, y: y - 32. })
+            .unwrap();
+        rt.render(320., 400., &mut Metrics).unwrap();
+        let after =
+            rt.computed().unwrap().nodes[rt.dom().by_id("result-1").unwrap().index()].bounds;
+        assert_eq!(after.y, before.y - 32.);
+        assert_eq!(
+            rt.computed().unwrap().nodes[rt.dom().by_id("touch-search-bar").unwrap().index()]
+                .bounds,
+            bar
+        );
+        assert_eq!(rt.focused(), Some("touch-search-input"));
+        assert_eq!(rt.app().picks, 0);
     }
 }

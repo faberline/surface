@@ -30,6 +30,7 @@ struct EditorTarget {
 
 enum Owner {
     Horizontal(Target),
+    Vertical(Target),
     Multiline(EditorTarget),
     Drag {
         key: String,
@@ -59,9 +60,12 @@ impl TouchScroll {
         match axis {
             Axis::Horizontal => match &mut self.owner {
                 Owner::Horizontal(target) => Some(target),
-                Owner::Multiline(_) | Owner::Drag { .. } => None,
+                Owner::Vertical(_) | Owner::Multiline(_) | Owner::Drag { .. } => None,
             },
-            Axis::Vertical => self.vertical.as_mut(),
+            Axis::Vertical => match &mut self.owner {
+                Owner::Vertical(target) => Some(target),
+                _ => self.vertical.as_mut(),
+            },
         }
     }
 
@@ -75,7 +79,7 @@ impl TouchScroll {
     pub(crate) fn deferred_editor(&self) -> Option<&str> {
         match &self.owner {
             Owner::Multiline(editor) => Some(&editor.key),
-            Owner::Horizontal(_) | Owner::Drag { .. } => None,
+            Owner::Horizontal(_) | Owner::Vertical(_) | Owner::Drag { .. } => None,
         }
     }
 }
@@ -153,7 +157,14 @@ impl<A: Application> Runtime<A> {
                 self.touch_scroll_target(layout, id, point, Axis::Horizontal)?,
             ))
         };
-        let (owner, horizontal) = if let Some(hit) = hit {
+        if hit.is_some_and(|id| {
+            self.dom
+                .get(id)
+                .is_ok_and(|node| matches!(node.role(), Role::TextInput | Role::Slider))
+        }) {
+            return None;
+        }
+        let horizontal = if let Some(hit) = hit {
             self.scroll_ancestors_at(layout, hit, point)
                 .find_map(horizontal)
         } else {
@@ -163,18 +174,38 @@ impl<A: Application> Runtime<A> {
                 .rev()
                 .copied()
                 .find_map(horizontal)
-        }?;
-        if hit.is_some_and(|id| {
-            self.dom
-                .get(id)
-                .is_ok_and(|node| matches!(node.role(), Role::TextInput | Role::Slider))
-        }) {
+        };
+        if let Some((owner, horizontal)) = horizontal {
+            return Some(TouchScroll {
+                owner: Owner::Horizontal(horizontal),
+                vertical: self.vertical_touch_target(layout, hit.unwrap_or(owner), owner, point),
+                hit: hit.and_then(|id| self.stable(id)),
+                scope: self.drag_scope().map(str::to_owned),
+                phase: Phase::Pending,
+            });
+        }
+        let hit = hit?;
+        let owner = self.vertical_wheel_target(layout, hit, point)?;
+        if self.has_vertical_scroll_owner(owner)
+            || !self.bindings.get(&owner)?.vertical_touch_scroll
+            || std::iter::successors(Some(hit), |id| self.dom.get(*id).ok()?.parent())
+                .take_while(|id| *id != owner)
+                .any(|id| {
+                    self.dom
+                        .get(id)
+                        .is_ok_and(|node| matches!(node.role(), Role::TextInput | Role::Slider))
+                })
+        {
             return None;
         }
+        let vertical = self.touch_scroll_target(layout, owner, point, Axis::Vertical)?;
         Some(TouchScroll {
-            owner: Owner::Horizontal(horizontal),
-            vertical: self.vertical_touch_target(layout, hit.unwrap_or(owner), owner, point),
-            hit: hit.and_then(|id| self.stable(id)),
+            owner: Owner::Vertical(vertical),
+            vertical: None,
+            hit: std::iter::successors(Some(hit), |id| self.dom.get(*id).ok()?.parent())
+                .take_while(|id| *id != owner)
+                .find_map(|id| self.stable(id))
+                .or_else(|| self.stable(owner)),
             scope: self.drag_scope().map(str::to_owned),
             phase: Phase::Pending,
         })
@@ -261,6 +292,16 @@ impl<A: Application> Runtime<A> {
                     .horizontal_touch_scroll
                     .then_some(id)
             }
+            Owner::Vertical(target) => {
+                let id = self.current_touch_scroll_owner(target)?;
+                let binding = self.bindings.get(&id)?;
+                (binding.vertical_touch_scroll
+                    && !self.has_vertical_scroll_owner(id)
+                    && binding.drag_bindings.is_empty()
+                    && binding.nested_touch.is_none()
+                    && !binding.horizontal_touch_scroll)
+                    .then_some(id)
+            }
             Owner::Drag {
                 key,
                 role,
@@ -291,6 +332,29 @@ impl<A: Application> Runtime<A> {
     }
 
     fn valid_vertical_touch_owner(&self, scroll: &TouchScroll) -> bool {
+        if let Owner::Vertical(_) = &scroll.owner {
+            let Some(owner) = self.touch_owner(&scroll.owner) else {
+                return false;
+            };
+            let Some(hit) = scroll.hit.as_ref().and_then(|key| self.dom.by_id(key)) else {
+                return false;
+            };
+            return self.descendant(hit, owner)
+                && std::iter::successors(Some(hit), |id| self.dom.get(*id).ok()?.parent())
+                    .take_while(|id| *id != owner)
+                    .all(|id| {
+                        !self.has_vertical_scroll_owner(id)
+                            && self.bindings.get(&id).is_some_and(|binding| {
+                                binding.drag_bindings.is_empty()
+                                    && binding.nested_touch.is_none()
+                                    && !binding.horizontal_touch_scroll
+                            })
+                            && self.dom.get(id).is_ok_and(|node| {
+                                !node.is_disabled()
+                                    && !matches!(node.role(), Role::TextInput | Role::Slider)
+                            })
+                    });
+        }
         let Some(ancestor) = scroll
             .vertical
             .as_ref()
@@ -333,7 +397,11 @@ impl<A: Application> Runtime<A> {
             .touch
             .as_ref()
             .and_then(|touch| touch.scroll.as_ref())
-            .is_some_and(|scroll| !self.touch_scroll_in_scope(scroll))
+            .is_some_and(|scroll| {
+                !self.touch_scroll_in_scope(scroll)
+                    || (matches!(scroll.owner, Owner::Vertical(_))
+                        && !self.valid_vertical_touch_owner(scroll))
+            })
         {
             self.cancel_pointer()?;
         }
@@ -403,7 +471,9 @@ impl<A: Application> Runtime<A> {
                 self.clear_modal_pointer();
                 self.cancel_press_ripple();
                 let axis = match Axis::dominant(delta.0, delta.1) {
-                    Some(Axis::Horizontal) if !multiline && !drag => Axis::Horizontal,
+                    Some(Axis::Horizontal) if matches!(scroll.owner, Owner::Horizontal(_)) => {
+                        Axis::Horizontal
+                    }
                     Some(Axis::Vertical)
                         if multiline || self.valid_vertical_touch_owner(scroll) =>
                     {

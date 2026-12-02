@@ -564,3 +564,148 @@ fn existing_explicit_drags_and_nonoverflowing_or_unopted_views_keep_the_old_rout
         assert_eq!(runtime.app().activations, 1);
     }
 }
+
+#[derive(Clone)]
+enum VerticalMessage {
+    Pick,
+    RemoveOptIn,
+    AddCustom,
+}
+struct VerticalApp {
+    opted: bool,
+    custom: bool,
+    picks: usize,
+}
+impl Application for VerticalApp {
+    type Message = VerticalMessage;
+    fn update(&mut self, message: VerticalMessage) {
+        match message {
+            VerticalMessage::Pick => self.picks += 1,
+            VerticalMessage::RemoveOptIn => self.opted = false,
+            VerticalMessage::AddCustom => self.custom = true,
+        }
+    }
+    fn view(&self) -> View<VerticalMessage> {
+        let rows = View::new(Node::new(Role::Group, "").styled(Style::column())).children(
+            (0..8).map(|index| {
+                View::new(
+                    Node::new(Role::Button, "Result")
+                        .id(format!("v-row-{index}"))
+                        .styled(
+                            Style::column()
+                                .width(Length::Px(200.))
+                                .height(Length::Px(48.)),
+                        ),
+                )
+                .children([View::new(Node::new(Role::Text, "").text("Result"))])
+                .on_press(VerticalMessage::Pick)
+                .accessible_activation()
+            }),
+        );
+        let mut viewport = View::new(
+            Node::new(Role::Group, "Results").id("v-results").styled(
+                Style::column()
+                    .width(Length::Px(200.))
+                    .height(Length::Px(120.))
+                    .clip(true),
+            ),
+        )
+        .children([rows])
+        .accessibility_scroll_pages();
+        if self.opted {
+            viewport = viewport.vertical_touch_scroll();
+        }
+        if self.custom {
+            viewport = viewport.on_vertical_scroll(|scroll| {
+                Some(VerticalScrollResponse {
+                    consumed: scroll.delta,
+                    message: VerticalMessage::Pick,
+                })
+            });
+        }
+        View::new(Node::new(Role::Window, "Window").styled(Style::column().padding(10.)))
+            .children([viewport])
+    }
+}
+fn draw_vertical(runtime: &mut Runtime<VerticalApp>) {
+    runtime.render(320., 300., &mut Metrics).unwrap();
+}
+fn vertical_point(runtime: &Runtime<VerticalApp>) -> (f32, f32) {
+    let id = runtime.dom().by_id("v-row-1").unwrap();
+    let rect = runtime.computed().unwrap().nodes[id.index()].bounds;
+    (rect.x + 80., rect.y + 30.)
+}
+fn vdown(runtime: &mut Runtime<VerticalApp>, x: f32, y: f32) {
+    runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+}
+fn vmove(runtime: &mut Runtime<VerticalApp>, x: f32, y: f32) {
+    runtime.dispatch_touch(Event::PointerMove { x, y }).unwrap();
+}
+fn vup(runtime: &mut Runtime<VerticalApp>, x: f32, y: f32) {
+    runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+}
+#[test]
+fn standalone_vertical_touch_pans_cancels_and_preserves_taps() {
+    let mut rt = Runtime::new(VerticalApp {
+        opted: true,
+        custom: false,
+        picks: 0,
+    })
+    .unwrap();
+    draw_vertical(&mut rt);
+    let (x, y) = vertical_point(&rt);
+    vdown(&mut rt, x, y);
+    assert!(rt.has_touch_scroll_capture());
+    vup(&mut rt, x, y);
+    assert_eq!(rt.app().picks, 1);
+    draw_vertical(&mut rt);
+    vdown(&mut rt, x, y);
+    vmove(&mut rt, x, y - 36.);
+    draw_vertical(&mut rt);
+    assert_eq!(rt.scroll_metrics("v-results").unwrap().offset.1, 36.);
+    assert_eq!(rt.app().picks, 1);
+    assert!(rt.cancel_touch_scroll_capture().unwrap());
+    draw_vertical(&mut rt);
+    assert_eq!(rt.scroll_metrics("v-results").unwrap().offset.1, 0.);
+    vdown(&mut rt, x, y);
+    vmove(&mut rt, x, y - 30.);
+    vup(&mut rt, x, y - 30.);
+    draw_vertical(&mut rt);
+    assert_eq!(rt.scroll_metrics("v-results").unwrap().offset.1, 30.);
+    assert_eq!(rt.app().picks, 1);
+}
+#[test]
+fn standalone_vertical_requires_opt_in_and_retires_on_owner_change() {
+    for custom in [false, true] {
+        let mut rt = Runtime::new(VerticalApp {
+            opted: custom,
+            custom,
+            picks: 0,
+        })
+        .unwrap();
+        draw_vertical(&mut rt);
+        let (x, y) = vertical_point(&rt);
+        vdown(&mut rt, x, y);
+        assert!(!rt.has_touch_scroll_capture());
+        vmove(&mut rt, x, y - 30.);
+        vup(&mut rt, x, y - 30.);
+        draw_vertical(&mut rt);
+        assert_eq!(rt.scroll_metrics("v-results").unwrap().offset.1, 0.);
+    }
+    for message in [VerticalMessage::RemoveOptIn, VerticalMessage::AddCustom] {
+        let mut rt = Runtime::new(VerticalApp {
+            opted: true,
+            custom: false,
+            picks: 0,
+        })
+        .unwrap();
+        draw_vertical(&mut rt);
+        let (x, y) = vertical_point(&rt);
+        vdown(&mut rt, x, y);
+        assert!(rt.has_touch_scroll_capture());
+        rt.apply(message).unwrap();
+        assert!(!rt.has_touch_scroll_capture());
+        vup(&mut rt, x, y);
+        assert_eq!(rt.app().picks, 0);
+    }
+}
