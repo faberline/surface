@@ -1,0 +1,39 @@
+{
+  "anchor": [
+    0.0,
+    0.0,
+    960.0,
+    64.0
+  ],
+  "start": [
+    0.0,
+    0.0,
+    960.0,
+    64.0
+  ],
+  "entering": [
+    0.0,
+    0.0,
+    960.0,
+    437.0
+  ],
+  "full": [
+    0.0,
+    0.0,
+    960.0,
+    760.0
+  ],
+  "exit": [
+    0.0,
+    0.0,
+    960.0,
+    387.0
+  ],
+  "query": "設計",
+  "covered_pixel_samples": 24,
+  "adapter": {
+    "isFallbackAdapter": true,
+    "vendor": "google",
+    "architecture": "swiftshader"
+  }
+}

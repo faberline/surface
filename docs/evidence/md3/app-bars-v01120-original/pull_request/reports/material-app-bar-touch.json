@@ -1,0 +1,359 @@
+{
+  "profile": {
+    "viewport": [
+      960,
+      760
+    ],
+    "height": 64.0,
+    "cancel_preview": {
+      "actions": 0,
+      "behavior": "enter-always",
+      "body_offset": 0.0,
+      "center_title": false,
+      "collapse": 0.35000038146972656,
+      "contextual": false,
+      "full_bar_height": 64.0,
+      "hide_on_scroll": true,
+      "kind": "small",
+      "long_title": false,
+      "query": "",
+      "rtl": false,
+      "scrolled": true,
+      "scrolled_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "search_open": false,
+      "search_progress": 0.0,
+      "search_selections": 0,
+      "selected": null,
+      "subtitle": false,
+      "surface": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "text_scale": 1.0,
+      "visible_fraction": 0.6499996185302734
+    },
+    "after_cancel": {
+      "actions": 0,
+      "behavior": "enter-always",
+      "body_offset": 0.0,
+      "center_title": false,
+      "collapse": 0.0,
+      "contextual": false,
+      "full_bar_height": 64.0,
+      "hide_on_scroll": true,
+      "kind": "small",
+      "long_title": false,
+      "query": "",
+      "rtl": false,
+      "scrolled": false,
+      "scrolled_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "search_open": false,
+      "search_progress": 0.0,
+      "search_selections": 0,
+      "selected": null,
+      "subtitle": false,
+      "surface": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "text_scale": 1.0,
+      "visible_fraction": 1.0
+    },
+    "half": {
+      "actions": 0,
+      "behavior": "enter-always",
+      "body_offset": 0.0,
+      "center_title": false,
+      "collapse": 0.5,
+      "contextual": false,
+      "full_bar_height": 64.0,
+      "hide_on_scroll": true,
+      "kind": "small",
+      "long_title": false,
+      "query": "",
+      "rtl": false,
+      "scrolled": true,
+      "scrolled_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "search_open": false,
+      "search_progress": 0.0,
+      "search_selections": 0,
+      "selected": null,
+      "subtitle": false,
+      "surface": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "text_scale": 1.0,
+      "visible_fraction": 0.5
+    },
+    "hidden": {
+      "actions": 0,
+      "behavior": "enter-always",
+      "body_offset": 65.0,
+      "center_title": false,
+      "collapse": 1.0,
+      "contextual": false,
+      "full_bar_height": 64.0,
+      "hide_on_scroll": true,
+      "kind": "small",
+      "long_title": false,
+      "query": "",
+      "rtl": false,
+      "scrolled": true,
+      "scrolled_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "search_open": false,
+      "search_progress": 0.0,
+      "search_selections": 0,
+      "selected": null,
+      "subtitle": false,
+      "surface": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "text_scale": 1.0,
+      "visible_fraction": 0.0
+    },
+    "reversed": {
+      "actions": 0,
+      "behavior": "enter-always",
+      "body_offset": 65.0,
+      "center_title": false,
+      "collapse": 0.6875,
+      "contextual": false,
+      "full_bar_height": 64.0,
+      "hide_on_scroll": true,
+      "kind": "small",
+      "long_title": false,
+      "query": "",
+      "rtl": false,
+      "scrolled": true,
+      "scrolled_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "search_open": false,
+      "search_progress": 0.0,
+      "search_selections": 0,
+      "selected": null,
+      "subtitle": false,
+      "surface": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "text_scale": 1.0,
+      "visible_fraction": 0.3125
+    },
+    "settled": {
+      "actions": 0,
+      "behavior": "enter-always",
+      "body_offset": 65.0,
+      "center_title": false,
+      "collapse": 1.0,
+      "contextual": false,
+      "full_bar_height": 64.0,
+      "hide_on_scroll": true,
+      "kind": "small",
+      "long_title": false,
+      "query": "",
+      "rtl": false,
+      "scrolled": true,
+      "scrolled_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "search_open": false,
+      "search_progress": 0.0,
+      "search_selections": 0,
+      "selected": null,
+      "subtitle": false,
+      "surface": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "text_scale": 1.0,
+      "visible_fraction": 0.0
+    },
+    "pinned_before": {
+      "actions": 0,
+      "behavior": "pinned",
+      "body_offset": 65.0,
+      "center_title": false,
+      "collapse": 0.0,
+      "contextual": false,
+      "full_bar_height": 64.0,
+      "hide_on_scroll": false,
+      "kind": "small",
+      "long_title": false,
+      "query": "",
+      "rtl": true,
+      "scrolled": true,
+      "scrolled_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "search_open": false,
+      "search_progress": 0.0,
+      "search_selections": 0,
+      "selected": null,
+      "subtitle": false,
+      "surface": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "text_scale": 1.0,
+      "visible_fraction": 1.0
+    },
+    "pinned_after": {
+      "actions": 0,
+      "behavior": "pinned",
+      "body_offset": 125.0,
+      "center_title": false,
+      "collapse": 0.0,
+      "contextual": false,
+      "full_bar_height": 64.0,
+      "hide_on_scroll": false,
+      "kind": "small",
+      "long_title": false,
+      "query": "",
+      "rtl": true,
+      "scrolled": true,
+      "scrolled_surface": [
+        242,
+        236,
+        244,
+        255
+      ],
+      "search_open": false,
+      "search_progress": 0.0,
+      "search_selections": 0,
+      "selected": null,
+      "subtitle": false,
+      "surface": [
+        253,
+        247,
+        255,
+        255
+      ],
+      "text_scale": 1.0,
+      "visible_fraction": 1.0
+    },
+    "trusted_events": [
+      {
+        "kind": "pointerdown",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointercancel",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointerdown",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointerup",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "mouse",
+        "trusted": true
+      },
+      {
+        "kind": "pointerdown",
+        "device": "mouse",
+        "trusted": true
+      },
+      {
+        "kind": "pointerup",
+        "device": "mouse",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "mouse",
+        "trusted": true
+      },
+      {
+        "kind": "pointerdown",
+        "device": "mouse",
+        "trusted": true
+      },
+      {
+        "kind": "pointerup",
+        "device": "mouse",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "mouse",
+        "trusted": true
+      }
+    ]
+  },
+  "errors": []
+}
