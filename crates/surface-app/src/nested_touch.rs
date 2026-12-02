@@ -123,6 +123,10 @@ impl NestedTouchMotion {
         }
     }
 
+    pub(crate) fn scroll_max(&self) -> f32 {
+        self.scroll_max
+    }
+
     /// Update a contact. The release may be the first movement over the slop.
     pub fn update(
         &mut self,

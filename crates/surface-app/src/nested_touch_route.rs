@@ -2,7 +2,7 @@
 
 use crate::{
     AppError, Application, NestedTouchBounds, NestedTouchMotion, NestedTouchOrder,
-    NestedTouchResult, Runtime,
+    NestedTouchResult, Runtime, VerticalScroll,
 };
 use std::rc::Rc;
 use surface::{NodeId, Role};
@@ -50,12 +50,14 @@ pub enum NestedSheetEvent {
     Cancel,
 }
 
+type Update<M> = dyn Fn(NestedSheetEvent, Option<VerticalScroll>, Option<&str>) -> M;
+
 pub(crate) struct Binding<M> {
     pub(crate) session: NestedTouchSession,
     pub(crate) child: String,
     pub(crate) bounds: NestedSheetBounds,
     pub(crate) order: NestedTouchOrder,
-    pub(crate) update: Rc<dyn Fn(NestedSheetEvent) -> M>,
+    pub(crate) update: Rc<Update<M>>,
 }
 
 pub(crate) struct Route {
@@ -384,9 +386,16 @@ impl<A: Application> Runtime<A> {
             self.clear_modal_pointer();
             return Ok((
                 true,
-                route.claimed.then(|| update(NestedSheetEvent::Cancel)),
+                route
+                    .claimed
+                    .then(|| update(NestedSheetEvent::Cancel, None, self.focused())),
             ));
         }
+        let scroll = VerticalScroll {
+            delta: position.scroll - style.scroll_y,
+            offset: style.scroll_y,
+            max_offset: route.motion.scroll_max(),
+        };
         let x = style.scroll_x;
         self.save_scroll_offsets(child, (x, position.scroll))?;
         route.presented = position.scroll;
@@ -396,7 +405,7 @@ impl<A: Application> Runtime<A> {
         self.cancel_press_ripple();
         self.computed = None;
         self.ime_area = None;
-        Ok((true, Some(update(event))))
+        Ok((true, Some(update(event, Some(scroll), self.focused()))))
     }
 
     pub(crate) fn cancel_nested_route(
@@ -439,7 +448,7 @@ impl<A: Application> Runtime<A> {
                 self.ime_area = None;
             }
         }
-        Ok(Some(update(NestedSheetEvent::Cancel)))
+        Ok(Some(update(NestedSheetEvent::Cancel, None, self.focused())))
     }
 }
 

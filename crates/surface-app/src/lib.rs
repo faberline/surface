@@ -1147,12 +1147,34 @@ impl<M> View<M> {
     /// Share touch with an explicit movement order. `SheetFirst` permits the
     /// declared child to retain a wheel handler; touch never calls that handler.
     pub fn on_nested_vertical_touch_with_order(
-        mut self,
+        self,
         session: NestedTouchSession,
         child_id: impl Into<String>,
         bounds: NestedSheetBounds,
         order: NestedTouchOrder,
         update: impl Fn(NestedSheetEvent) -> M + 'static,
+    ) -> Self {
+        self.on_nested_vertical_touch_with_scroll(
+            session,
+            child_id,
+            bounds,
+            order,
+            move |event, _, _| update(event),
+        )
+    }
+
+    /// Share touch and report actual movement in the child scroll region.
+    ///
+    /// On preview or release, the callback receives the previous offset,
+    /// the applied delta and the current limit. A canceled contact receives
+    /// no scroll sample. The last argument is the focused stable ID, if any.
+    pub fn on_nested_vertical_touch_with_scroll(
+        mut self,
+        session: NestedTouchSession,
+        child_id: impl Into<String>,
+        bounds: NestedSheetBounds,
+        order: NestedTouchOrder,
+        update: impl Fn(NestedSheetEvent, Option<VerticalScroll>, Option<&str>) -> M + 'static,
     ) -> Self {
         self.nested_touch = Some(nested_touch_route::Binding {
             session,
