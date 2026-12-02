@@ -269,7 +269,7 @@ fn opt_in_error_indicator_preserves_action_semantics_and_moves_when_narrow() {
             assert!(icon.x + icon.width <= action.x || action.x + action.width <= icon.x);
             let source = runtime.accessibility_frame().unwrap();
             let semantic = source.node(icon_id).unwrap().node;
-            assert_eq!(semantic.role(), Role::Text);
+            assert_eq!(semantic.role(), Role::Group);
             assert_eq!(semantic.name(), "錯誤");
             assert!(paint
                 .ops()

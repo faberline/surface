@@ -751,7 +751,7 @@ impl<'a> TextFieldTheme<'a> {
             let backing = canvas.map_or(Color::TRANSPARENT, |pair| pair.background);
             let contour = error_indicator_icon()?.contour_dp(ICON_SIZE, ink)?;
             slots.push(View::new(
-                Node::new(Role::Text, name)
+                Node::new(Role::Group, name)
                     .id(format!("{id}-error-indicator"))
                     .styled(Style::default().foreground(ink).background(backing))
                     .fill_contour(contour),
