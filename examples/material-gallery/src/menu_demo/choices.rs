@@ -8,14 +8,14 @@ use surface_material::{
 use super::MenuDemoEvent;
 use crate::Message;
 
-const RECENT: &str = "menu-demo-choice-recent";
-const NAME: &str = "menu-demo-choice-name";
+pub(super) const RECENT: &str = "menu-demo-choice-recent";
+pub(super) const NAME: &str = "menu-demo-choice-name";
 const OWNER: &str = "menu-demo-choice-owner";
 const COMFORTABLE: &str = "menu-demo-choice-comfortable";
 const COMPACT: &str = "menu-demo-choice-compact";
 const KIND: &str = "menu-demo-choice-kind";
-const SIZE: &str = "menu-demo-choice-size";
-const LOCKED: &str = "menu-demo-choice-locked";
+pub(super) const SIZE: &str = "menu-demo-choice-size";
+pub(super) const LOCKED: &str = "menu-demo-choice-locked";
 
 pub(super) fn appearance(vibrant: bool, contrast: DisplayContrast) -> VerticalChoiceMenuAppearance {
     let palette = if vibrant {
@@ -87,7 +87,7 @@ impl MenuChoices {
         }
     }
 
-    fn sort(&self) -> &'static str {
+    pub(super) fn sort(&self) -> &'static str {
         if self.sort_by_name {
             NAME
         } else {
@@ -103,7 +103,7 @@ impl MenuChoices {
         }
     }
 
-    fn checked(&self) -> impl Iterator<Item = &'static str> {
+    pub(super) fn checked(&self) -> impl Iterator<Item = &'static str> {
         [
             (KIND, self.show_kind),
             (SIZE, self.show_size),

@@ -2,7 +2,8 @@
 use crate::{
     controls::{changed_slider_value, descendant},
     focus_scroll::can_reveal,
-    AppError, Application, Binding, Event, KeyPress, Runtime, ScrollMetrics, TextOptions,
+    AppError, Application, Binding, Event, FocusNavigation, KeyPress, Runtime, ScrollMetrics,
+    TextOptions,
 };
 use std::{
     cell::{OnceCell, RefCell},
@@ -1201,14 +1202,24 @@ impl<A: Application> Runtime<A> {
         if let Some(outcome) = self.activation_blocked(target)? {
             return Ok(outcome);
         }
-        let Some((stable_id, message)) = self.accessibility_frame().and_then(|frame| {
-            let (node, message) = if target.web_clipped_tab {
-                frame.web_clipped_press_binding(target.id)?
-            } else {
-                frame.press_binding(target.id)?
-            };
-            Some((node.node.stable_id()?.to_owned(), message.clone()))
-        }) else {
+        let Some((stable_id, message, focus_target)) =
+            self.accessibility_frame().and_then(|frame| {
+                let (node, message) = if target.web_clipped_tab {
+                    frame.web_clipped_press_binding(target.id)?
+                } else {
+                    frame.press_binding(target.id)?
+                };
+                let focus_target = self
+                    .bindings
+                    .get(&target.id)
+                    .and_then(|binding| binding.focus_after_activation.clone());
+                Some((
+                    node.node.stable_id()?.to_owned(),
+                    message.clone(),
+                    focus_target,
+                ))
+            })
+        else {
             return Ok(Outcome::Rejected);
         };
         // A message's Clone implementation can enqueue updates or request
@@ -1219,7 +1230,11 @@ impl<A: Application> Runtime<A> {
         #[cfg(feature = "devtools")]
         self.trace_source(&stable_id, crate::trace::Handler::Press);
         self.focused = Some(stable_id);
-        self.message(Some(message))?;
+        if let Some(target) = focus_target {
+            self.apply_focus_navigation(FocusNavigation { target, message })?;
+        } else {
+            self.message(Some(message))?;
+        }
         Ok(Outcome::Activated)
     }
 
