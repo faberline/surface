@@ -341,14 +341,14 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let caret = tab.eval_f64s(&format!(
             "(() => {{const c={EDITOR}.getBoundingClientRect(),s=document.querySelector('canvas').getBoundingClientRect();return [c.x-s.x,c.y-s.y,c.width,c.height]}})()"
         )).await?;
-        let [caret_x, caret_y, caret_w, caret_h]: [f64; 4] = caret
+        let [caret_x, caret_y, _, caret_h]: [f64; 4] = caret
             .try_into()
             .map_err(|values| anyhow::anyhow!("expected native editor caret bounds: {values:?}"))?;
         let focus_x = input_x + input_w - 0.75;
         let focus_y = input_y + input_h * 0.5;
         let ring = forced.sample(focus_x, focus_y)?;
         let caret_ink = forced.sample(caret_x + 0.25, caret_y + caret_h * 0.5)?;
-        let caret_gap = forced.sample(caret_x + caret_w + 2.5, caret_y + caret_h * 0.5)?;
+        let caret_gap = forced.sample((caret_x + focus_x) * 0.5, caret_y + caret_h * 0.5)?;
         check_eq!(ring, field_fg, "the visible focus edge uses FieldText against Field");
         check_eq!(caret_ink, field_fg, "the visible editor caret uses FieldText");
         check_eq!(caret_gap, field_bg, "a visible field-color gap separates caret and focus");
@@ -484,7 +484,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             "forced_paint":{"panel_edge":panel_edge,"panel_inside":panel_inside,"field":field_pixel,
                 "field_text_pixels":field_ink,"back":back_paint,"clear":clear_paint,
                 "gray_headline_pixels":headline_gray,"gray_supporting_pixels":support_gray,
-                "focus":{"ring":ring,"caret":caret_ink,"gap":caret_gap}},
+                "focus":{"ring":ring,"caret":caret_ink,"gap":caret_gap,"separation_dp":(focus_x-caret_x).abs()}},
             "normal_before":normal_samples,"normal_restored":normal_restored_samples,
             "modal":{"before":modal_before,"forced":modal_forced,"status":status_forced,
                 "editor_before":editor_ax_before,"editor_forced":editor_forced,"disabled":disabled_before},
