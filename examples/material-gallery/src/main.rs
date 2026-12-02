@@ -53,8 +53,12 @@ fn headless_options(arguments: &[String]) -> Result<HeadlessOptions, Box<dyn std
                 let contrast = match args.next().map(String::as_str) {
                     Some("light") => preview_contrast(false),
                     Some("dark") => preview_contrast(true),
-                    Some("field-pair") => field_pair_preview(),
-                    _ => return Err("--forced-colors expects light, dark, or field-pair".into()),
+                    Some("field-pair") => surface_app::DisplayContrast::Forced(field_pair_colors()),
+                    Some("radio-selected-pair") => radio_selected_pair_preview(),
+                    _ => return Err(
+                        "--forced-colors expects light, dark, field-pair, or radio-selected-pair"
+                            .into(),
+                    ),
                 };
                 options.contrast = Some(contrast);
             }
@@ -98,22 +102,56 @@ fn preview_contrast(dark: bool) -> surface_app::DisplayContrast {
 }
 
 #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
-fn field_pair_preview() -> surface_app::DisplayContrast {
+fn field_pair_colors() -> surface_app::SystemContrastColors {
     use surface::Color;
-    use surface_app::{DisplayContrast, SystemColorPair, SystemContrastColors};
+    use surface_app::{SystemColorPair, SystemContrastColors};
 
     // Synthetic palette for identifying each pair in a headless screenshot.
     let pair = |[br, bg, bb]: [u8; 3], [fr, fg, fb]: [u8; 3]| SystemColorPair {
         background: Color::rgb(br, bg, bb),
         foreground: Color::rgb(fr, fg, fb),
     };
-    DisplayContrast::Forced(
-        SystemContrastColors::new(
-            pair([248, 247, 250], [28, 23, 38]),
-            pair([92, 35, 45], [255, 232, 216]),
-            pair([63, 24, 97], [237, 239, 254]),
-        )
-        .with_disabled_text(Color::rgb(119, 56, 71))
-        .with_field(pair([19, 45, 47], [249, 220, 126])),
+    SystemContrastColors::new(
+        pair([248, 247, 250], [28, 23, 38]),
+        pair([92, 35, 45], [255, 232, 216]),
+        pair([63, 24, 97], [237, 239, 254]),
     )
+    .with_disabled_text(Color::rgb(119, 56, 71))
+    .with_field(pair([19, 45, 47], [249, 220, 126]))
+}
+
+#[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+fn radio_selected_pair_preview() -> surface_app::DisplayContrast {
+    use surface::Color;
+    use surface_app::{DisplayContrast, SystemColorPair};
+
+    DisplayContrast::Forced(field_pair_colors().with_selected_item(SystemColorPair {
+        background: Color::rgb(106, 50, 142),
+        foreground: Color::rgb(255, 250, 255),
+    }))
+}
+
+#[cfg(all(test, feature = "devtools", not(target_arch = "wasm32")))]
+mod tests {
+    use super::headless_options;
+    use surface::Color;
+    use surface_app::{DisplayContrast, SystemColorPair};
+
+    #[test]
+    fn radio_preview_adds_only_the_selected_item_pair() {
+        let colors = |name: &str| {
+            let args = ["--headless", "--forced-colors", name].map(String::from);
+            match headless_options(&args).unwrap().contrast {
+                Some(DisplayContrast::Forced(colors)) => colors,
+                _ => panic!("expected the forced palette"),
+            }
+        };
+        let baseline = colors("field-pair");
+        assert_eq!(baseline.selected_item, None);
+        let expected = baseline.with_selected_item(SystemColorPair {
+            background: Color::rgb(106, 50, 142),
+            foreground: Color::rgb(255, 250, 255),
+        });
+        assert_eq!(colors("radio-selected-pair"), expected);
+    }
 }

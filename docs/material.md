@@ -307,6 +307,15 @@ Open `radio-demo-show` in the Gallery. Use the clear command to check
 entry in each direction when no option is selected.
 [Material 3 Radio button specification](https://m3.material.io/components/radio-button/specs)
 
+The native headless gallery can inject Forced Colors. Use
+`--forced-colors field-pair` for Canvas fallback or
+`--forced-colors radio-selected-pair` for a supplied SelectedItem pair.
+The capture shows checked and disabled ink, focus, and the compact
+dark RTL layout at 200% text. The motion capture checks the spring
+and Reduce Motion. Browser M282–M285 and M391 check keyboard, pointer,
+focus, accessibility, adaptive layout, and the browser's palette.
+[Radio Buttons v0.1.111 verification](https://github.com/faberline/surface/tree/2dac5367e7c363f6bfda463dfa0b1278d5c68db4/docs/evidence/md3/radio-v01111-local)
+
 ## Switch
 
 Use `switch_with_options(options, &motion, on_change)` for a Material 3
