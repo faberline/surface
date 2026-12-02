@@ -8,7 +8,7 @@ use super::material_time_input::{
     resize,
 };
 use super::{state, until};
-use crate::browser::{Chrome, Tab};
+use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
 use crate::{check, check_eq, Env};
 
@@ -52,6 +52,15 @@ async fn open_child(tab: &Tab) -> Result<()> {
     )
     .await?;
     focused(tab, PDF).await
+}
+
+async fn pointer_focus(tab: &Tab, id: &str) -> Result<()> {
+    until(tab, &format!("s.focused === {}", js(id))).await?;
+    let item = projected(id);
+    tab.wait_for(&format!(
+        "document.activeElement === document.querySelector('canvas') || document.activeElement === {item}"
+    ))
+    .await
 }
 
 async fn freeze_clock(tab: &Tab) -> Result<()> {
@@ -305,6 +314,19 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     let child_closing_motion =
         capture_motion(tab, env, "wide-child-closing", "submenu_progress", false).await?;
+    focused(tab, SUBMENU_ROW).await?;
+    tab.wait_for(&format!("{} === null", projected(PDF)))
+        .await?;
+    let closing_progress = motion(tab).await?["submenu_progress"].clone();
+    open_child(tab).await?;
+    check_eq!(
+        motion(tab).await?["submenu_progress"],
+        closing_progress,
+        "reopening the child reverses from the visible pose at the same animation time"
+    );
+    advance_progress(tab, "submenu_progress", 1.0).await?;
+    tab.press("Escape").await?;
+    until(tab, "s.menu_demo.active_submenu === null").await?;
     advance_progress(tab, "submenu_progress", 0.0).await?;
     focused(tab, SUBMENU_ROW).await?;
     let returned = ax_tree(tab).await?;
@@ -335,7 +357,7 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
         "s.menu_demo.open && s.menu_demo.active_submenu === 'menu-demo-export'",
     )
     .await?;
-    focused(tab, PDF).await?;
+    pointer_focus(tab, PDF).await?;
     advance_progress(tab, "submenu_progress", 1.0).await?;
     let count = state(tab).await?["menu_demo"]["commands_executed"]
         .as_u64()
@@ -351,7 +373,7 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
         ),
     )
     .await?;
-    focused(tab, OPENER).await?;
+    pointer_focus(tab, OPENER).await?;
     check_eq!(
         state(tab).await?["menu_demo"]["commands_executed"],
         json!(count + 1),
@@ -359,7 +381,7 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
     );
     advance_progress(tab, "submenu_progress", 0.0).await?;
     advance_progress(tab, "menu_progress", 0.0).await?;
-    focused(tab, OPENER).await?;
+    pointer_focus(tab, OPENER).await?;
 
     open(tab).await?;
     advance_progress(tab, "menu_progress", 1.0).await?;
@@ -383,6 +405,28 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     advance_progress(tab, "submenu_progress", 0.0).await?;
     advance_progress(tab, "menu_progress", 0.0).await?;
+    pointer_focus(tab, OPENER).await?;
+
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}),
+    )
+    .await?;
+    tab.wait_for("matchMedia('(prefers-reduced-motion: reduce)').matches")
+        .await?;
+    open(tab).await?;
+    until(tab, "s.menu_demo.menu_progress === 1").await?;
+    open_child(tab).await?;
+    until(tab, "s.menu_demo.submenu_progress === 1").await?;
+    tab.press("Escape").await?;
+    until(
+        tab,
+        "s.menu_demo.active_submenu === null && s.menu_demo.submenu_progress === 0",
+    )
+    .await?;
+    focused(tab, SUBMENU_ROW).await?;
+    tab.press("Escape").await?;
+    until(tab, "!s.menu_demo.open && s.menu_demo.menu_progress === 0").await?;
     focused(tab, OPENER).await?;
 
     let report = json!({
@@ -395,6 +439,8 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
         "opening_motion": opening_motion,
         "menu_opening_motion": menu_opening_motion,
         "child_closing_motion": child_closing_motion,
+        "child_reverses_from_intermediate_pose": true,
+        "reduced_motion_settles": true,
         "menu_closing_motion": menu_closing_motion,
         "screenshots": ["material-menu-expressive-wide-open.png"],
         "disabled_keyboard_action": false,
