@@ -2195,6 +2195,26 @@ can close the view and restore focus to the trigger. A contextual app bar
 uses the Small layout with a selection title and actions supplied by the
 application.
 
+Use `Theme::expressive_app_bar` with the same options and content for
+current Material styles. Choose `AppBarTitleAlignment` for the title.
+The Small bar can show a subtitle. Centered Search entries can show a
+short visible label while keeping the full accessible name.
+
+For a regular bar that hides, retain `AppBarVisibilityMeasurement` and
+call its `advance` method from the frame callback. Wrap the bar with
+`Theme::app_bar_with_visibility`. Pass the measured visible fraction
+and a stable focus fallback. The Gallery hides its Small or CenterAligned
+bar first, then moves the content with the remaining touch distance.
+A canceled touch restores the preceding positions. A released touch
+settles with the motion spring and the measured release velocity.
+Reduce Motion uses the settled endpoint.
+
+Keep one `AppBarSearchMotion` while the Search View is open or leaving.
+Advance it from the frame callback and pass it to the moving Search
+View along with the last measured entry bounds. Keep input and result
+IDs stable. Opening focuses the editor. Closing restores the opener
+while the exit paint finishes.
+
 For a vector action with a badge, build a named 48 dp icon button with
 `Theme::icon_button_with_options`, then wrap it in
 `Theme::badged_anchor`. Pass the app bar's layout direction and 12 dp top
