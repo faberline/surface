@@ -1,0 +1,165 @@
+{
+  "before": {
+    "dragging": false,
+    "edits": 1,
+    "fields": {
+      "cc": [
+        "chip-reorder-tan"
+      ],
+      "to": [
+        "chip-reorder-chen",
+        "chip-reorder-mei",
+        "chip-reorder-lin"
+      ]
+    },
+    "moves": 0,
+    "removals": 0,
+    "rtl": false,
+    "selected": "chip-reorder-chen",
+    "text_scale": 1.0,
+    "visible": true
+  },
+  "same": {
+    "dragging": false,
+    "edits": 1,
+    "fields": {
+      "cc": [
+        "chip-reorder-tan"
+      ],
+      "to": [
+        "chip-reorder-mei",
+        "chip-reorder-lin",
+        "chip-reorder-chen"
+      ]
+    },
+    "moves": 1,
+    "removals": 0,
+    "rtl": false,
+    "selected": "chip-reorder-chen",
+    "text_scale": 1.0,
+    "visible": true
+  },
+  "cross": {
+    "dragging": false,
+    "edits": 1,
+    "fields": {
+      "cc": [
+        "chip-reorder-chen",
+        "chip-reorder-tan"
+      ],
+      "to": [
+        "chip-reorder-mei",
+        "chip-reorder-lin"
+      ]
+    },
+    "moves": 2,
+    "removals": 0,
+    "rtl": false,
+    "selected": "chip-reorder-chen",
+    "text_scale": 1.0,
+    "visible": true
+  },
+  "canceled": {
+    "dragging": false,
+    "edits": 1,
+    "fields": {
+      "cc": [
+        "chip-reorder-chen",
+        "chip-reorder-tan"
+      ],
+      "to": [
+        "chip-reorder-mei",
+        "chip-reorder-lin"
+      ]
+    },
+    "moves": 2,
+    "removals": 0,
+    "rtl": false,
+    "selected": "chip-reorder-chen",
+    "text_scale": 1.0,
+    "visible": true
+  },
+  "invalid": {
+    "dragging": false,
+    "edits": 1,
+    "fields": {
+      "cc": [
+        "chip-reorder-chen",
+        "chip-reorder-tan"
+      ],
+      "to": [
+        "chip-reorder-mei",
+        "chip-reorder-lin"
+      ]
+    },
+    "moves": 2,
+    "removals": 0,
+    "rtl": false,
+    "selected": "chip-reorder-chen",
+    "text_scale": 1.0,
+    "visible": true
+  },
+  "compact": {
+    "dragging": false,
+    "edits": 1,
+    "fields": {
+      "cc": [
+        "chip-reorder-tan"
+      ],
+      "to": [
+        "chip-reorder-mei",
+        "chip-reorder-lin",
+        "chip-reorder-chen"
+      ]
+    },
+    "moves": 3,
+    "removals": 0,
+    "rtl": true,
+    "selected": "chip-reorder-chen",
+    "text_scale": 2.0,
+    "visible": true
+  },
+  "touch_cancel": {
+    "dragging": false,
+    "edits": 1,
+    "fields": {
+      "cc": [
+        "chip-reorder-tan"
+      ],
+      "to": [
+        "chip-reorder-mei",
+        "chip-reorder-lin",
+        "chip-reorder-chen"
+      ]
+    },
+    "moves": 3,
+    "removals": 0,
+    "rtl": true,
+    "selected": "chip-reorder-chen",
+    "text_scale": 2.0,
+    "visible": true
+  },
+  "touch_move": {
+    "dragging": false,
+    "edits": 1,
+    "fields": {
+      "cc": [
+        "chip-reorder-tan"
+      ],
+      "to": [
+        "chip-reorder-chen",
+        "chip-reorder-mei",
+        "chip-reorder-lin"
+      ]
+    },
+    "moves": 4,
+    "removals": 0,
+    "rtl": true,
+    "selected": "chip-reorder-chen",
+    "text_scale": 2.0,
+    "visible": true
+  },
+  "limits": [
+    "emulated touch, not physical input or spoken accessibility"
+  ]
+}
