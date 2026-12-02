@@ -6,6 +6,8 @@ use surface_app::{
 };
 
 use crate::{
+    app_bar::search_icon,
+    motion::STATE_CHANGE,
     search_layout::{plan_search_layout, SearchLayout, SearchPresentation, SearchStyle},
     search_motion::{SearchOverlayMotion, SearchOverlayMotionTarget},
     shape::{self, LayoutDirection},
@@ -17,6 +19,20 @@ const CONTROL_GAP: f32 = 4.;
 const EDITOR_TEXT_INSET: f32 = 4.;
 const MIN_EDITOR_WIDTH: f32 = 24.;
 const MIN_MOTION_BAR_WIDTH: f32 = MIN_EDITOR_WIDTH + 2. * (TOUCH_TARGET + CONTROL_GAP) + 8.;
+
+/// Properties of the collapsed [Theme::search_overlay_opener].
+#[derive(Clone, Copy, Debug)]
+pub struct SearchOpenerOptions<'a> {
+    pub id: &'a str,
+    /// Accessible name and visible hint when the query is empty.
+    pub label: &'a str,
+    pub query: &'a str,
+    /// Width of the resting allocation before the style applies its margins.
+    pub allocation_width: f32,
+    pub style: SearchStyle,
+    pub direction: LayoutDirection,
+    pub expanded: bool,
+}
 
 /// Accessible labels, state and geometry for [Theme::search_overlay].
 #[derive(Clone, Copy, Debug)]
@@ -102,6 +118,120 @@ pub struct SearchOverlayContent<M> {
 }
 
 impl Theme {
+    /// Build the collapsed Search bar that opens a caller-controlled overlay.
+    /// Reserve its full allocation and pass that same rectangle as the
+    /// overlay anchor. This trigger displays the query and does not edit it.
+    pub fn search_overlay_opener<M>(
+        &self,
+        options: SearchOpenerOptions<'_>,
+        on_open: M,
+        contrast: DisplayContrast,
+    ) -> View<M> {
+        const HEIGHT: f32 = 56.;
+        const ICON_SIDE: f32 = 24.;
+        const FOCUS_OUTSET: f32 = 4.;
+        let width = if options.allocation_width.is_finite() {
+            options.allocation_width.max(1.)
+        } else {
+            1.
+        };
+        let allocation = Rect::new(0., 0., width, HEIGHT);
+        let bounds = options
+            .style
+            .resting_bar_bounds(allocation)
+            .unwrap_or(allocation);
+        let (corners, focus_corners) = match options.style {
+            SearchStyle::Contained => (shape::FULL, shape::FULL),
+            SearchStyle::Divided => (shape::LARGE, Corners::all(16. + FOCUS_OUTSET)),
+        };
+        let normal_ink = self.colors.on_surface_variant;
+        let system = forced_colors(contrast).map(|colors| colors.button);
+        let fill = system.map_or(self.colors.surface_container_high, |pair| pair.background);
+        let icon_ink = system.map_or(normal_ink, |pair| pair.foreground);
+        let focus_ink = system.map_or(self.colors.secondary, |pair| pair.foreground);
+        let shown_text = if options.query.is_empty() {
+            options.label
+        } else {
+            options.query
+        };
+        let label_ink = if options.query.is_empty() || system.is_some() {
+            icon_ink
+        } else {
+            self.colors.on_surface
+        };
+        let mut style = Style::row()
+            .width(Length::Px(bounds.width))
+            .height(Length::Px(HEIGHT))
+            .corners(corners)
+            .align(Align::Center)
+            .justify(Align::Start)
+            .padding(16.)
+            .gap(8.)
+            .background(fill)
+            .state_layer(icon_ink)
+            .transition(STATE_CHANGE);
+        if system.is_some() {
+            style = style.border(2., icon_ink);
+        }
+        let mut opener = Node::new(Role::Button, options.label)
+            .id(options.id)
+            .styled(style)
+            .focus_color(Color::TRANSPARENT)
+            .state_layer_alphas(20, 26, 26)
+            .press_ripple(None);
+        if options.direction == LayoutDirection::RightToLeft {
+            opener = opener.reverse_row();
+        }
+        let icon = View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-icon", options.id))
+                .styled(
+                    Style::row()
+                        .width(Length::Px(ICON_SIDE))
+                        .height(Length::Px(ICON_SIDE)),
+                )
+                .fill_contour(
+                    search_icon()
+                        .contour_dp(ICON_SIDE, icon_ink)
+                        .expect("valid Search icon"),
+                ),
+        );
+        let label = View::new(
+            Node::new(Role::Text, "")
+                .id(format!("{}-label", options.id))
+                .text(shown_text)
+                .shrink_to_fit_width()
+                .styled(
+                    Style::default()
+                        .with_text_style(typography::BODY_LARGE)
+                        .foreground(label_ink),
+                ),
+        );
+        let focus_bounds = Rect::new(
+            -FOCUS_OUTSET,
+            -FOCUS_OUTSET,
+            bounds.width + 2. * FOCUS_OUTSET,
+            HEIGHT + 2. * FOCUS_OUTSET,
+        );
+        let focus = View::new(
+            Node::new(Role::Group, "")
+                .styled(
+                    placed(Style::column(), focus_bounds, Rect::default()).corners(focus_corners),
+                )
+                .focus_outline_from_parent()
+                .focus_color(focus_ink)
+                .focus_outline_width(3.),
+        )
+        .without_interaction(None);
+        View::new(opener)
+            .children([icon, label, focus])
+            .on_press(on_open)
+            .disclosure_expanded(options.expanded)
+            .suppress_repeated_activation()
+            .accessible_activation()
+            .cursor(CursorStyle::Pointer)
+    }
+
     /// Render the controlled open Search overlay as a sibling of page content.
     ///
     /// Docked and Full-screen share `{id}-dialog`, `{id}-input`, and

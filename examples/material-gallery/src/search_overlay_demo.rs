@@ -1,9 +1,9 @@
 use surface::{Align, Length, Node, Rect, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FocusNavigation, View};
 use surface_material::{
-    shape::{self, LayoutDirection},
-    ButtonKind, ChoiceState, ListItem, ListLines, ListMode, ListOptions, ListStyle,
-    SearchOverlayContent, SearchOverlayMotion, SearchOverlayOptions, SearchStyle, Theme,
+    shape::LayoutDirection, ButtonKind, ChoiceState, ListItem, ListLines, ListMode, ListOptions,
+    ListStyle, SearchOpenerOptions, SearchOverlayContent, SearchOverlayMotion,
+    SearchOverlayOptions, SearchStyle, Theme,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -250,45 +250,21 @@ impl SearchOverlayDemo {
         }
     }
 
-    fn opener(&self, theme: &Theme) -> View<Message> {
+    fn opener(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let width = (self.viewport.width - 56.).clamp(1., 620.);
-        let allocation = Rect::new(0., 0., width, 56.);
-        let bounds = self
-            .style
-            .resting_bar_bounds(allocation)
-            .unwrap_or(allocation);
-        let shape = if self.style == SearchStyle::Contained {
-            shape::FULL
-        } else {
-            shape::LARGE
-        };
-        let label = if self.query.is_empty() {
-            "搜尋文件"
-        } else {
-            &self.query
-        };
-        let opener = Node::new(Role::Button, "搜尋文件").id(OPENER).styled(
-            Style::row()
-                .width(Length::Px(bounds.width))
-                .height(Length::Px(bounds.height))
-                .corners(shape)
-                .align(Align::Center)
-                .justify(Align::Start)
-                .padding(16.)
-                .clip(true)
-                .background(theme.colors.surface_container_high),
+        let opener = theme.search_overlay_opener(
+            SearchOpenerOptions {
+                id: OPENER,
+                label: "搜尋文件",
+                query: &self.query,
+                allocation_width: width,
+                style: self.style,
+                direction: self.direction(),
+                expanded: self.open,
+            },
+            Message::SearchOverlay(SearchOverlayDemoEvent::Open),
+            contrast,
         );
-        let opener = if self.rtl {
-            opener.reverse_row()
-        } else {
-            opener
-        };
-        let opener = View::new(opener)
-            .children([theme.text("search-overlay-demo-opener-label", label)])
-            .on_press(Message::SearchOverlay(SearchOverlayDemoEvent::Open))
-            .disclosure_expanded(self.open)
-            .suppress_repeated_activation()
-            .accessible_activation();
         View::new(
             Node::new(Role::Group, "").id(ANCHOR).styled(
                 Style::column()
@@ -356,7 +332,7 @@ impl SearchOverlayDemo {
         let mut page = vec![
             theme.heading("search-overlay-demo-title", "搜尋工作區"),
             profile,
-            self.opener(theme),
+            self.opener(theme, contrast),
         ];
         if let Some(entry) = selected {
             page.push(theme.text(
