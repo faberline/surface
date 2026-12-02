@@ -212,6 +212,20 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     ax(&compact_ax, "button", "小陳")?;
     ax(&compact_ax, "button", "移除小陳")?;
     env.write_json("material-chip-reorder-compact-ax.json", &json!(compact_ax))?;
+
+    resize(&tab, 320, 440).await?;
+    focus_projected(&tab, "chip-reorder-move-field").await?;
+    tab.press("Tab").await?;
+    focused(&tab, CHEN).await?;
+    check!(
+        contains([0., 0., 320., 440.], bounds(&tab, CHEN).await?),
+        "short 320 dp RTL viewport scrolls the focused chip into view"
+    );
+    resize(&tab, 320, 800).await?;
+    let canvas = tab.canvas_box().await?;
+    tab.mouse_move(canvas[0] + 4., canvas[1] + 8.).await?;
+    tab.wheel(0., -900.).await?;
+    tab.settle().await?;
     activate(&tab, BACK).await?;
     until(&tab, "!s.chip_demo.reorder.visible").await?;
     focused(&tab, SHOW).await?;

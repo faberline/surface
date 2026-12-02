@@ -441,6 +441,7 @@ impl ChipReorderDemo {
             .padding(4.)
             .clip(true);
         scroll_style.max_width = Length::Px(728.);
+        scroll_style.min_height = 160.;
         let scroll = View::new(
             Node::new(Role::Group, "輸入標籤欄位")
                 .id("chip-reorder-scroll")
@@ -464,6 +465,7 @@ impl ChipReorderDemo {
                 .id("chip-reorder-page")
                 .styled(style),
         )
+        .accessibility_scroll_pages()
         .children([
             theme.heading("chip-reorder-title", "輸入標籤排序"),
             controls,
@@ -575,5 +577,33 @@ mod tests {
         let remove_bounds = bounds(&runtime, &remove);
         assert!(remove_bounds.width >= 48. && remove_bounds.height >= 48.);
         assert_eq!(moved.intersect(remove_bounds).width, 0.);
+    }
+
+    #[test]
+    fn short_reorder_viewport_can_scroll_to_chips_at_double_text_size() {
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        runtime
+            .apply(Message::ChipDemo(ChipDemoEvent::Show))
+            .unwrap();
+        runtime.apply(event(ChipReorderDemoEvent::Show)).unwrap();
+        runtime
+            .apply(event(ChipReorderDemoEvent::Direction))
+            .unwrap();
+        runtime.apply(event(ChipReorderDemoEvent::Large)).unwrap();
+        runtime.render(320., 440., &mut Fonts).unwrap();
+        assert!(bounds(&runtime, "chip-reorder-scroll").height >= 160.);
+        for _ in 0..24 {
+            if runtime.focused() == Some(PEOPLE[0]) {
+                break;
+            }
+            runtime
+                .dispatch(Event::FocusNext { reverse: false })
+                .unwrap();
+            runtime.render(320., 440., &mut Fonts).unwrap();
+        }
+        assert_eq!(runtime.focused(), Some(PEOPLE[0]));
+        let item =
+            &runtime.computed().unwrap().nodes[runtime.dom().by_id(PEOPLE[0]).unwrap().index()];
+        assert_eq!(item.bounds.intersect(item.clip), item.bounds);
     }
 }
