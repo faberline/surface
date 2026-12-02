@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Rect, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FocusNavigation, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FocusNavigation, View};
 use surface_material::{
     shape::{self, LayoutDirection},
     ButtonKind, ChoiceState, ListItem, ListLines, ListMode, ListOptions, ListStyle,
@@ -300,7 +300,12 @@ impl SearchOverlayDemo {
         .children([opener])
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use SearchOverlayDemoEvent::*;
         let toggle = |id, label, selected, event| {
             theme
@@ -359,7 +364,7 @@ impl SearchOverlayDemo {
                 format!("已開啟 {}", entry.title),
             ));
         }
-        if let Some(overlay) = self.overlay(theme) {
+        if let Some(overlay) = self.overlay(theme, contrast) {
             page.push(overlay);
         }
         theme.page(page)
@@ -394,7 +399,7 @@ impl SearchOverlayDemo {
         }
     }
 
-    fn overlay(&self, theme: &Theme) -> Option<View<Message>> {
+    fn overlay(&self, theme: &Theme, contrast: DisplayContrast) -> Option<View<Message>> {
         if !self.open && self.motion.progress() == 0. {
             return None;
         }
@@ -411,7 +416,7 @@ impl SearchOverlayDemo {
             View::new(Node::new(Role::Group, "").styled(Style::column().padding(16.)))
                 .children([theme.text("search-overlay-demo-empty", "找不到相符文件")])
         } else {
-            theme.list(
+            theme.list_with_display_contrast(
                 ListOptions {
                     id: "search-overlay-demo-documents",
                     name: "文件",
@@ -434,10 +439,11 @@ impl SearchOverlayDemo {
                     disabled: entry.disabled,
                     on_activate: Some(Message::SearchOverlay(Select(entry.id))),
                 }),
+                contrast,
             )
         };
 
-        theme.search_overlay_with_motion(
+        theme.search_overlay_with_motion_and_display_contrast(
             self.overlay_options(Some(&status)),
             SearchOverlayContent {
                 results,
@@ -453,6 +459,7 @@ impl SearchOverlayDemo {
             },
             |query| Message::SearchOverlay(Query(query)),
             &self.motion,
+            contrast,
         )
     }
 
@@ -727,6 +734,42 @@ mod tests {
         frame(&mut runtime, 320., 400., 1032.);
         assert_eq!(runtime.app().search_overlay_demo.motion.progress(), 1.);
         assert!(!runtime.app().search_overlay_demo.motion.is_animating());
+        assert_eq!(runtime.focused(), Some(INPUT));
+    }
+
+    #[test]
+    fn search_results_paint_host_gray_text_and_keep_the_archived_result_disabled() {
+        let (width, height) = (320., 600.);
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        runtime.set_reduced_motion(true);
+        route(&mut runtime, width, height);
+        let canvas = SystemColorPair {
+            background: Color::rgb(232, 241, 232),
+            foreground: Color::rgb(12, 38, 24),
+        };
+        let button = SystemColorPair {
+            background: Color::rgb(42, 28, 57),
+            foreground: Color::rgb(244, 228, 210),
+        };
+        let gray_text = Color::rgb(104, 44, 65);
+        runtime
+            .set_display_contrast(DisplayContrast::Forced(
+                SystemContrastColors::new(canvas, button, canvas).with_disabled_text(gray_text),
+            ))
+            .unwrap();
+        runtime.activate(OPENER).unwrap();
+        render(&mut runtime, width, height);
+        for (id, expected) in [
+            ("search-doc-design-headline", canvas.foreground),
+            ("search-doc-archive-headline", gray_text),
+            ("search-doc-archive-supporting", gray_text),
+        ] {
+            let node = runtime.dom().get(runtime.dom().by_id(id).unwrap()).unwrap();
+            assert_eq!(node.style().foreground, expected);
+        }
+        let _ = runtime.activate("search-doc-archive");
+        assert_eq!(runtime.app().search_overlay_demo.selected, None);
+        assert!(runtime.app().search_overlay_demo.open);
         assert_eq!(runtime.focused(), Some(INPUT));
     }
 

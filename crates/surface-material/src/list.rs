@@ -13,7 +13,7 @@ pub use reorder::{
 };
 
 use surface::{Align, Color, Corners, FillContour, Length, Node, Role, Style};
-use surface_app::{Roving, View};
+use surface_app::{DisplayContrast, Roving, View};
 
 use crate::{
     date_picker::{button, disabled_ink, text},
@@ -155,6 +155,23 @@ struct ListPresentation<'a> {
     style: ListStyle,
     direction: LayoutDirection,
     interaction: ListInteraction<'a>,
+    disabled_foreground: Option<Color>,
+}
+
+impl<'a> ListPresentation<'a> {
+    fn regular(options: &ListOptions<'a>, disabled_foreground: Option<Color>) -> Self {
+        let interaction = match options.mode {
+            ListMode::Passive => ListInteraction::Passive,
+            ListMode::Action => ListInteraction::Action,
+            ListMode::SingleSelect { selected_id } => ListInteraction::SingleSelect(selected_id),
+        };
+        Self {
+            style: options.style,
+            direction: options.direction,
+            interaction,
+            disabled_foreground,
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -181,6 +198,27 @@ impl Theme {
         self.list_with_dividers(options, items, |_| None)
     }
 
+    /// Build a list whose disabled rows use the host GrayText color when supplied.
+    /// Use the theme for the same display contrast for the other list colors.
+    pub fn list_with_display_contrast<'a, M>(
+        &self,
+        options: ListOptions<'a>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
+        contrast: DisplayContrast,
+    ) -> View<M> {
+        let disabled_foreground = match contrast {
+            DisplayContrast::Forced(colors) => colors.disabled_text,
+            _ => None,
+        };
+        self.list_with(
+            options.id,
+            options.name,
+            ListPresentation::regular(&options, disabled_foreground),
+            items,
+            |_| None,
+        )
+    }
+
     /// Build one list with optional decorative dividers between its rows.
     /// Return a stable divider ID and layout for each row that needs a
     /// divider below it. The final row has no divider. Dividers follow the
@@ -191,19 +229,10 @@ impl Theme {
         items: impl IntoIterator<Item = ListItem<'a, M>>,
         divider_after: impl FnMut(&str) -> Option<(&'a str, DividerKind)>,
     ) -> View<M> {
-        let interaction = match options.mode {
-            ListMode::Passive => ListInteraction::Passive,
-            ListMode::Action => ListInteraction::Action,
-            ListMode::SingleSelect { selected_id } => ListInteraction::SingleSelect(selected_id),
-        };
         self.list_with(
             options.id,
             options.name,
-            ListPresentation {
-                style: options.style,
-                direction: options.direction,
-                interaction,
-            },
+            ListPresentation::regular(&options, None),
             items,
             divider_after,
         )
@@ -228,6 +257,7 @@ impl Theme {
                 style: options.style,
                 direction: options.direction,
                 interaction: ListInteraction::MultiSelect(options.is_selected),
+                disabled_foreground: None,
             },
             items,
             |_| None,
@@ -330,7 +360,9 @@ impl Theme {
         let selected = selection == Some(true);
         let baseline = options.style == ListStyle::Baseline;
         let ink = if disabled {
-            disabled_ink(self)
+            options
+                .disabled_foreground
+                .unwrap_or_else(|| disabled_ink(self))
         } else if selected {
             self.colors.on_secondary_container
         } else {

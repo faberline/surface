@@ -114,6 +114,7 @@ impl Theme {
             style: options.style,
             direction: options.direction,
             interaction,
+            disabled_foreground: None,
         };
         let items: Vec<_> = items.into_iter().collect();
         let end = items.len().saturating_sub(1);
