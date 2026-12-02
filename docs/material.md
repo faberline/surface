@@ -390,6 +390,13 @@ optional focus target on any view kept for exit paint. Remove that view when
 track. The Gallery slides the message from and toward the lower edge and
 settles immediately with Reduce Motion.
 
+In the Gallery, Escape closes the current message and restores focus. Use
+the Snackbar action to apply its change. Close and Escape dismiss the message
+without applying the action. The Gallery retains its feedback after the
+message expires or closes.
+
+[Exact Snackbar verification](https://github.com/faberline/surface/tree/f2b06a90d7c9c5c812c4d1e1b4edac993f03dcad/docs/evidence/md3/snackbar-v01109-local)
+
 ## Badges
 
 `Theme::badge` makes a standalone badge. The dot is 6 dp. A label uses
