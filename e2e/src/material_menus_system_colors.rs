@@ -155,14 +155,14 @@ fn projected_alpha(
 async fn command_state_layer(env: &Env, tab: &Tab, css: &Value) -> Result<Value> {
     let base = rgba(&css["pairs"]["button"]["background"], "ButtonFace")?;
     let ink = rgba(&css["pairs"]["button"]["foreground"], "ButtonText")?;
-    let state = state(tab).await?;
+    let before = state(tab).await?;
     check_eq!(
-        state["menu_demo"]["commands_executed"],
+        before["menu_demo"]["commands_executed"],
         json!(0),
         "the enabled inbox command has not run before paint measurement"
     );
     check_eq!(
-        state["focused"],
+        before["focused"],
         json!("menu-demo-choice-name"),
         "pointer paint is independent of keyboard focus"
     );
@@ -214,7 +214,8 @@ async fn command_state_layer(env: &Env, tab: &Tab, css: &Value) -> Result<Value>
     check!(
         press_alpha
             .into_iter()
-            .any(|press| hover_alpha.into_iter().any(|hover| press > hover + 0.02)),
+            .zip(hover_alpha)
+            .any(|(press, hover)| press > hover + 0.02),
         "the pressed pixel moves farther toward ButtonText than the hovered pixel"
     );
     let after = state(tab).await?;
