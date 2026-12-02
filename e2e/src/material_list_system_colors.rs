@@ -39,9 +39,10 @@ fn distance(actual: Rgb, expected: Rgb) -> u16 {
 }
 
 async fn open(tab: &Tab, url: &str, fixture: &str) -> Result<()> {
+    tab.viewport(960, 2044).await?;
     tab.goto(url).await?;
     crate::smoke::ready(tab, "gallery").await?;
-    resize(tab, 960, 1600).await?;
+    resize(tab, 960, 2000).await?;
     activate(tab, "section-2").await?;
     until(tab, "s.section === 2").await?;
     activate(tab, fixture).await?;
