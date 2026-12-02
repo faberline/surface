@@ -1,0 +1,2970 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "dpr": 2,
+  "viewport": [
+    960,
+    820
+  ],
+  "primary": {
+    "canceled": {
+      "id": "list-action-a",
+      "bounds": [
+        12.0,
+        164.0,
+        818.0,
+        56.0
+      ],
+      "near": [
+        24.0,
+        174.0
+      ],
+      "far": [
+        818.0,
+        174.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          239,
+          233,
+          241
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          230,
+          225,
+          232
+        ],
+        [
+          230,
+          225,
+          232
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "canceled_pixels": {
+      "immediate": [
+        [
+          230,
+          225,
+          232
+        ],
+        [
+          230,
+          225,
+          232
+        ]
+      ],
+      "later": [
+        [
+          230,
+          225,
+          232
+        ],
+        [
+          230,
+          225,
+          232
+        ]
+      ],
+      "count": 0
+    },
+    "accepted": {
+      "id": "list-action-a",
+      "bounds": [
+        12.0,
+        164.0,
+        818.0,
+        56.0
+      ],
+      "near": [
+        24.0,
+        174.0
+      ],
+      "far": [
+        818.0,
+        174.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          239,
+          233,
+          241
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          230,
+          225,
+          232
+        ],
+        [
+          230,
+          225,
+          232
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "keyboard_before": {
+      "runtime": "list-action-a",
+      "dom_active": "list-action-a",
+      "ax_role": "button",
+      "ax_name": "山",
+      "ax_focused": true
+    },
+    "keyboard_after": {
+      "runtime": "list-action-a",
+      "dom_active": "list-action-a",
+      "ax_role": "button",
+      "ax_name": "山",
+      "ax_focused": true
+    },
+    "focus": "list-action-a",
+    "state": {
+      "actions": [
+        {
+          "bounds": [
+            12.0,
+            164.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a",
+          "label": "山"
+        },
+        {
+          "bounds": [
+            832.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": true,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-pin",
+          "label": "固定山"
+        },
+        {
+          "bounds": [
+            884.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-more",
+          "label": "更多山的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            222.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b",
+          "label": "海"
+        },
+        {
+          "bounds": [
+            832.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-b-pin",
+          "label": "固定海"
+        },
+        {
+          "bounds": [
+            884.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b-more",
+          "label": "更多海的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            280.0,
+            766.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c",
+          "label": "長文字會在窄畫面自動換行"
+        },
+        {
+          "bounds": [
+            780.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-pin",
+          "label": "固定步道"
+        },
+        {
+          "bounds": [
+            832.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-archive",
+          "label": "封存步道"
+        },
+        {
+          "bounds": [
+            884.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-more",
+          "label": "更多步道的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            370.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-d",
+          "label": "步道"
+        },
+        {
+          "bounds": [
+            12.0,
+            428.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-e",
+          "label": "島"
+        },
+        {
+          "bounds": [
+            12.0,
+            486.0,
+            870.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f",
+          "label": "森林"
+        },
+        {
+          "bounds": [
+            884.0,
+            486.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f-more",
+          "label": "更多森林的選項"
+        }
+      ],
+      "activations": 1,
+      "available_width": 936.0,
+      "colors": {
+        "on_secondary_container": [
+          30,
+          25,
+          43,
+          255
+        ],
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_surface_variant": [
+          73,
+          69,
+          78,
+          255
+        ],
+        "primary": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "secondary": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "secondary_container": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          242,
+          236,
+          244,
+          255
+        ]
+      },
+      "last": "list-action-a",
+      "rtl": false,
+      "text_scale": 1.0,
+      "variant": "segmented",
+      "visible": true
+    },
+    "trace": [
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 218
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 218
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 2,
+        "y": 46
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 2,
+        "y": 46
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 218
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 218
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 218
+      }
+    ]
+  },
+  "pin": {
+    "canceled": {
+      "id": "list-action-a-pin",
+      "bounds": [
+        832.0,
+        164.0,
+        48.0,
+        56.0
+      ],
+      "near": [
+        844.0,
+        174.0
+      ],
+      "far": [
+        868.0,
+        174.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          243,
+          237,
+          248
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          238,
+          230,
+          244
+        ],
+        [
+          238,
+          230,
+          244
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "canceled_pixels": {
+      "immediate": [
+        [
+          238,
+          230,
+          244
+        ],
+        [
+          238,
+          230,
+          244
+        ]
+      ],
+      "later": [
+        [
+          238,
+          230,
+          244
+        ],
+        [
+          238,
+          230,
+          244
+        ]
+      ],
+      "count": 0
+    },
+    "accepted": {
+      "id": "list-action-a-pin",
+      "bounds": [
+        832.0,
+        164.0,
+        48.0,
+        56.0
+      ],
+      "near": [
+        844.0,
+        174.0
+      ],
+      "far": [
+        868.0,
+        174.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          243,
+          237,
+          248
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          238,
+          230,
+          244
+        ],
+        [
+          238,
+          230,
+          244
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "keyboard_before": {
+      "runtime": "list-action-a-pin",
+      "dom_active": "list-action-a-pin",
+      "ax_role": "button",
+      "ax_name": "固定山",
+      "ax_focused": true
+    },
+    "keyboard_after": {
+      "runtime": "list-action-a-pin",
+      "dom_active": "list-action-a-pin",
+      "ax_role": "button",
+      "ax_name": "固定山",
+      "ax_focused": true
+    },
+    "focus": "list-action-a-pin",
+    "state": {
+      "actions": [
+        {
+          "bounds": [
+            12.0,
+            164.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a",
+          "label": "山"
+        },
+        {
+          "bounds": [
+            832.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-pin",
+          "label": "固定山"
+        },
+        {
+          "bounds": [
+            884.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-more",
+          "label": "更多山的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            222.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b",
+          "label": "海"
+        },
+        {
+          "bounds": [
+            832.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-b-pin",
+          "label": "固定海"
+        },
+        {
+          "bounds": [
+            884.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b-more",
+          "label": "更多海的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            280.0,
+            766.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c",
+          "label": "長文字會在窄畫面自動換行"
+        },
+        {
+          "bounds": [
+            780.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-pin",
+          "label": "固定步道"
+        },
+        {
+          "bounds": [
+            832.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-archive",
+          "label": "封存步道"
+        },
+        {
+          "bounds": [
+            884.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-more",
+          "label": "更多步道的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            370.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-d",
+          "label": "步道"
+        },
+        {
+          "bounds": [
+            12.0,
+            428.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-e",
+          "label": "島"
+        },
+        {
+          "bounds": [
+            12.0,
+            486.0,
+            870.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f",
+          "label": "森林"
+        },
+        {
+          "bounds": [
+            884.0,
+            486.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f-more",
+          "label": "更多森林的選項"
+        }
+      ],
+      "activations": 1,
+      "available_width": 936.0,
+      "colors": {
+        "on_secondary_container": [
+          30,
+          25,
+          43,
+          255
+        ],
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_surface_variant": [
+          73,
+          69,
+          78,
+          255
+        ],
+        "primary": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "secondary": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "secondary_container": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          242,
+          236,
+          244,
+          255
+        ]
+      },
+      "last": "list-action-a-pin",
+      "rtl": false,
+      "text_scale": 1.0,
+      "variant": "segmented",
+      "visible": true
+    },
+    "trace": [
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 844,
+        "y": 218
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 844,
+        "y": 218
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 2,
+        "y": 46
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 2,
+        "y": 46
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 844,
+        "y": 218
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 844,
+        "y": 218
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 844,
+        "y": 218
+      }
+    ]
+  },
+  "more": {
+    "canceled": {
+      "id": "list-action-a-more",
+      "bounds": [
+        884.0,
+        164.0,
+        48.0,
+        56.0
+      ],
+      "near": [
+        896.0,
+        174.0
+      ],
+      "far": [
+        920.0,
+        174.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          242,
+          236,
+          244
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          235,
+          229,
+          237
+        ],
+        [
+          235,
+          229,
+          237
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "canceled_pixels": {
+      "immediate": [
+        [
+          235,
+          229,
+          237
+        ],
+        [
+          235,
+          229,
+          237
+        ]
+      ],
+      "later": [
+        [
+          235,
+          229,
+          237
+        ],
+        [
+          235,
+          229,
+          237
+        ]
+      ],
+      "count": 0
+    },
+    "accepted": {
+      "id": "list-action-a-more",
+      "bounds": [
+        884.0,
+        164.0,
+        48.0,
+        56.0
+      ],
+      "near": [
+        896.0,
+        174.0
+      ],
+      "far": [
+        920.0,
+        174.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          242,
+          236,
+          244
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          235,
+          229,
+          237
+        ],
+        [
+          235,
+          229,
+          237
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "keyboard_before": {
+      "runtime": "list-action-a-more",
+      "dom_active": "list-action-a-more",
+      "ax_role": "button",
+      "ax_name": "更多山的選項",
+      "ax_focused": true
+    },
+    "keyboard_after": {
+      "runtime": "list-action-a-more",
+      "dom_active": "list-action-a-more",
+      "ax_role": "button",
+      "ax_name": "更多山的選項",
+      "ax_focused": true
+    },
+    "focus": "list-action-a-more",
+    "state": {
+      "actions": [
+        {
+          "bounds": [
+            12.0,
+            164.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a",
+          "label": "山"
+        },
+        {
+          "bounds": [
+            832.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": true,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-pin",
+          "label": "固定山"
+        },
+        {
+          "bounds": [
+            884.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-more",
+          "label": "更多山的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            222.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b",
+          "label": "海"
+        },
+        {
+          "bounds": [
+            832.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-b-pin",
+          "label": "固定海"
+        },
+        {
+          "bounds": [
+            884.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b-more",
+          "label": "更多海的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            280.0,
+            766.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c",
+          "label": "長文字會在窄畫面自動換行"
+        },
+        {
+          "bounds": [
+            780.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-pin",
+          "label": "固定步道"
+        },
+        {
+          "bounds": [
+            832.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-archive",
+          "label": "封存步道"
+        },
+        {
+          "bounds": [
+            884.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-more",
+          "label": "更多步道的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            370.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-d",
+          "label": "步道"
+        },
+        {
+          "bounds": [
+            12.0,
+            428.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-e",
+          "label": "島"
+        },
+        {
+          "bounds": [
+            12.0,
+            486.0,
+            870.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f",
+          "label": "森林"
+        },
+        {
+          "bounds": [
+            884.0,
+            486.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f-more",
+          "label": "更多森林的選項"
+        }
+      ],
+      "activations": 1,
+      "available_width": 936.0,
+      "colors": {
+        "on_secondary_container": [
+          30,
+          25,
+          43,
+          255
+        ],
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_surface_variant": [
+          73,
+          69,
+          78,
+          255
+        ],
+        "primary": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "secondary": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "secondary_container": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          242,
+          236,
+          244,
+          255
+        ]
+      },
+      "last": "list-action-a-more",
+      "rtl": false,
+      "text_scale": 1.0,
+      "variant": "segmented",
+      "visible": true
+    },
+    "trace": [
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 896,
+        "y": 218
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 896,
+        "y": 218
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 2,
+        "y": 46
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 2,
+        "y": 46
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 896,
+        "y": 218
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 896,
+        "y": 218
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 896,
+        "y": 218
+      }
+    ]
+  },
+  "disabled": {
+    "id": "list-action-b-more",
+    "point": [
+      908.0,
+      232.0
+    ],
+    "before": [
+      253,
+      247,
+      255
+    ],
+    "held": [
+      253,
+      247,
+      255
+    ],
+    "state": {
+      "actions": [
+        {
+          "bounds": [
+            12.0,
+            164.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a",
+          "label": "山"
+        },
+        {
+          "bounds": [
+            832.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": true,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-pin",
+          "label": "固定山"
+        },
+        {
+          "bounds": [
+            884.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-more",
+          "label": "更多山的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            222.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b",
+          "label": "海"
+        },
+        {
+          "bounds": [
+            832.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-b-pin",
+          "label": "固定海"
+        },
+        {
+          "bounds": [
+            884.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b-more",
+          "label": "更多海的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            280.0,
+            766.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c",
+          "label": "長文字會在窄畫面自動換行"
+        },
+        {
+          "bounds": [
+            780.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-pin",
+          "label": "固定步道"
+        },
+        {
+          "bounds": [
+            832.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-archive",
+          "label": "封存步道"
+        },
+        {
+          "bounds": [
+            884.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-more",
+          "label": "更多步道的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            370.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-d",
+          "label": "步道"
+        },
+        {
+          "bounds": [
+            12.0,
+            428.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-e",
+          "label": "島"
+        },
+        {
+          "bounds": [
+            12.0,
+            486.0,
+            870.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f",
+          "label": "森林"
+        },
+        {
+          "bounds": [
+            884.0,
+            486.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f-more",
+          "label": "更多森林的選項"
+        }
+      ],
+      "activations": 0,
+      "available_width": 936.0,
+      "colors": {
+        "on_secondary_container": [
+          30,
+          25,
+          43,
+          255
+        ],
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_surface_variant": [
+          73,
+          69,
+          78,
+          255
+        ],
+        "primary": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "secondary": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "secondary_container": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          242,
+          236,
+          244,
+          255
+        ]
+      },
+      "last": null,
+      "rtl": false,
+      "text_scale": 1.0,
+      "variant": "segmented",
+      "visible": true
+    },
+    "trace": [
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 908,
+        "y": 276
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 908,
+        "y": 276
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 908,
+        "y": 276
+      }
+    ]
+  },
+  "expansion": {
+    "header": {
+      "id": "list-expand-header",
+      "bounds": [
+        12.0,
+        178.0,
+        936.0,
+        72.0
+      ],
+      "near": [
+        24.0,
+        188.0
+      ],
+      "far": [
+        936.0,
+        188.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          239,
+          233,
+          241
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          230,
+          225,
+          232
+        ],
+        [
+          230,
+          225,
+          232
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "header_keyboard": {
+      "runtime": "list-expand-header",
+      "dom_active": "list-expand-header",
+      "ax_role": "button",
+      "ax_name": "旅行行程",
+      "ax_focused": true
+    },
+    "child_keyboard": {
+      "runtime": "list-expand-child-a",
+      "dom_active": "list-expand-child-a",
+      "ax_role": "button",
+      "ax_name": "步道地圖與無障礙路線",
+      "ax_focused": true
+    },
+    "child_keyboard_after": {
+      "runtime": "list-expand-child-a",
+      "dom_active": "list-expand-child-a",
+      "ax_role": "button",
+      "ax_name": "步道地圖與無障礙路線",
+      "ax_focused": true
+    },
+    "child_cancel": {
+      "id": "list-expand-child-a",
+      "bounds": [
+        12.0,
+        252.0,
+        936.0,
+        56.0
+      ],
+      "near": [
+        24.0,
+        262.0
+      ],
+      "far": [
+        936.0,
+        262.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          239,
+          233,
+          241
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          230,
+          225,
+          232
+        ],
+        [
+          230,
+          225,
+          232
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "child_canceled_pixels": {
+      "immediate": [
+        [
+          230,
+          225,
+          232
+        ],
+        [
+          230,
+          225,
+          232
+        ]
+      ],
+      "later": [
+        [
+          230,
+          225,
+          232
+        ],
+        [
+          230,
+          225,
+          232
+        ]
+      ],
+      "count": 0
+    },
+    "child": {
+      "id": "list-expand-child-a",
+      "bounds": [
+        12.0,
+        252.0,
+        936.0,
+        56.0
+      ],
+      "near": [
+        24.0,
+        262.0
+      ],
+      "far": [
+        936.0,
+        262.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          239,
+          233,
+          241
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          230,
+          225,
+          232
+        ],
+        [
+          230,
+          225,
+          232
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "focus": "list-expand-child-a",
+    "state": {
+      "activations": 1,
+      "colors": {
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "outline_variant": [
+          202,
+          196,
+          207,
+          255
+        ],
+        "secondary": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          242,
+          236,
+          244,
+          255
+        ]
+      },
+      "expanded": true,
+      "last": "list-expand-child-a",
+      "rtl": false,
+      "text_scale": 1.0,
+      "toggles": 1,
+      "variant": "segmented",
+      "visible": true
+    },
+    "trace": [
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 232
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 232
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 232
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 306
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 306
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 2,
+        "y": 46
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 2,
+        "y": 46
+      },
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 306
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 306
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 306
+      }
+    ]
+  },
+  "reorder": {
+    "move": {
+      "id": "list-reorder-a-down",
+      "bounds": [
+        832.0,
+        148.0,
+        48.0,
+        56.0
+      ],
+      "near": [
+        844.0,
+        158.0
+      ],
+      "far": [
+        868.0,
+        158.0
+      ],
+      "first": [
+        [
+          253,
+          247,
+          255
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "early": [
+        [
+          242,
+          236,
+          244
+        ],
+        [
+          253,
+          247,
+          255
+        ]
+      ],
+      "full": [
+        [
+          235,
+          229,
+          237
+        ],
+        [
+          235,
+          229,
+          237
+        ]
+      ],
+      "times_ms": [
+        0,
+        46,
+        225
+      ]
+    },
+    "keyboard_before": {
+      "runtime": "list-reorder-a-down",
+      "dom_active": "list-reorder-a-down",
+      "ax_role": "button",
+      "ax_name": "下移筆記",
+      "ax_focused": true
+    },
+    "keyboard_after": {
+      "runtime": "list-reorder-a-down",
+      "dom_active": "list-reorder-a-down",
+      "ax_role": "button",
+      "ax_name": "下移筆記",
+      "ax_focused": true
+    },
+    "move_state": {
+      "activations": 0,
+      "colors": {
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_surface_variant": [
+          73,
+          69,
+          78,
+          255
+        ],
+        "on_tertiary_container": [
+          49,
+          16,
+          29,
+          255
+        ],
+        "secondary": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "shadow": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          242,
+          236,
+          244,
+          255
+        ],
+        "surface_container_low": [
+          248,
+          242,
+          250,
+          255
+        ],
+        "tertiary_container": [
+          255,
+          217,
+          227,
+          255
+        ]
+      },
+      "external_changes": 0,
+      "last_activation": null,
+      "last_move": {
+        "before": "list-reorder-c",
+        "item": "list-reorder-a"
+      },
+      "moves": 1,
+      "order": [
+        "list-reorder-b",
+        "list-reorder-a",
+        "list-reorder-c",
+        "list-reorder-d",
+        "list-reorder-e",
+        "list-reorder-f",
+        "list-reorder-g",
+        "list-reorder-h",
+        "list-reorder-i",
+        "list-reorder-fixed",
+        "list-reorder-j",
+        "list-reorder-k"
+      ],
+      "revision": 1,
+      "rtl": false,
+      "scroll_y": 0.0,
+      "text_scale": 1.0,
+      "variant": "segmented",
+      "visible": true
+    },
+    "grip": {
+      "bounds": [
+        884.0,
+        206.0,
+        48.0,
+        72.0
+      ],
+      "from": [
+        908.0,
+        242.0
+      ],
+      "to": [
+        908.0,
+        327.0
+      ],
+      "probe": [
+        893.0,
+        215.0
+      ],
+      "rest_pixel": [
+        253,
+        247,
+        255
+      ],
+      "held_pixel": [
+        253,
+        247,
+        255
+      ],
+      "state": {
+        "activations": 0,
+        "colors": {
+          "on_surface": [
+            29,
+            27,
+            32,
+            255
+          ],
+          "on_surface_variant": [
+            73,
+            69,
+            78,
+            255
+          ],
+          "on_tertiary_container": [
+            49,
+            16,
+            29,
+            255
+          ],
+          "secondary": [
+            98,
+            91,
+            113,
+            255
+          ],
+          "shadow": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            253,
+            247,
+            255,
+            255
+          ],
+          "surface_container": [
+            242,
+            236,
+            244,
+            255
+          ],
+          "surface_container_low": [
+            248,
+            242,
+            250,
+            255
+          ],
+          "tertiary_container": [
+            255,
+            217,
+            227,
+            255
+          ]
+        },
+        "external_changes": 0,
+        "last_activation": null,
+        "last_move": {
+          "before": "list-reorder-d",
+          "item": "list-reorder-b"
+        },
+        "moves": 1,
+        "order": [
+          "list-reorder-a",
+          "list-reorder-c",
+          "list-reorder-b",
+          "list-reorder-d",
+          "list-reorder-e",
+          "list-reorder-f",
+          "list-reorder-g",
+          "list-reorder-h",
+          "list-reorder-i",
+          "list-reorder-fixed",
+          "list-reorder-j",
+          "list-reorder-k"
+        ],
+        "revision": 1,
+        "rtl": false,
+        "scroll_y": 0.0,
+        "text_scale": 1.0,
+        "variant": "segmented",
+        "visible": true
+      },
+      "trace": [
+        {
+          "kind": "pointermove",
+          "trusted": true,
+          "device": "mouse",
+          "x": 908,
+          "y": 286
+        },
+        {
+          "kind": "pointerdown",
+          "trusted": true,
+          "device": "mouse",
+          "x": 908,
+          "y": 286
+        },
+        {
+          "kind": "pointermove",
+          "trusted": true,
+          "device": "mouse",
+          "x": 908,
+          "y": 371
+        },
+        {
+          "kind": "pointerup",
+          "trusted": true,
+          "device": "mouse",
+          "x": 908,
+          "y": 371
+        }
+      ]
+    }
+  },
+  "reduced": {
+    "keyboard_before": {
+      "runtime": "list-action-a",
+      "dom_active": "list-action-a",
+      "ax_role": "button",
+      "ax_name": "山",
+      "ax_focused": true
+    },
+    "keyboard_after": {
+      "runtime": "list-action-a",
+      "dom_active": "list-action-a",
+      "ax_role": "button",
+      "ax_name": "山",
+      "ax_focused": true
+    },
+    "id": "list-action-a",
+    "bounds": [
+      12.0,
+      164.0,
+      818.0,
+      56.0
+    ],
+    "near": [
+      24.0,
+      174.0
+    ],
+    "far": [
+      818.0,
+      174.0
+    ],
+    "partial": [
+      [
+        239,
+        233,
+        241
+      ],
+      [
+        253,
+        247,
+        255
+      ]
+    ],
+    "static": [
+      [
+        230,
+        225,
+        232
+      ],
+      [
+        230,
+        225,
+        232
+      ]
+    ],
+    "focus": "list-action-a",
+    "state": {
+      "actions": [
+        {
+          "bounds": [
+            12.0,
+            164.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a",
+          "label": "山"
+        },
+        {
+          "bounds": [
+            832.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": true,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-pin",
+          "label": "固定山"
+        },
+        {
+          "bounds": [
+            884.0,
+            164.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-a-more",
+          "label": "更多山的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            222.0,
+            818.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b",
+          "label": "海"
+        },
+        {
+          "bounds": [
+            832.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-b-pin",
+          "label": "固定海"
+        },
+        {
+          "bounds": [
+            884.0,
+            222.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": true,
+          "id": "list-action-b-more",
+          "label": "更多海的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            280.0,
+            766.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c",
+          "label": "長文字會在窄畫面自動換行"
+        },
+        {
+          "bounds": [
+            780.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": false,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-pin",
+          "label": "固定步道"
+        },
+        {
+          "bounds": [
+            832.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-archive",
+          "label": "封存步道"
+        },
+        {
+          "bounds": [
+            884.0,
+            280.0,
+            48.0,
+            88.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-c-more",
+          "label": "更多步道的選項"
+        },
+        {
+          "bounds": [
+            12.0,
+            370.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-d",
+          "label": "步道"
+        },
+        {
+          "bounds": [
+            12.0,
+            428.0,
+            936.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-e",
+          "label": "島"
+        },
+        {
+          "bounds": [
+            12.0,
+            486.0,
+            870.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f",
+          "label": "森林"
+        },
+        {
+          "bounds": [
+            884.0,
+            486.0,
+            48.0,
+            56.0
+          ],
+          "checked": null,
+          "clip": [
+            12.0,
+            164.0,
+            936.0,
+            320.0
+          ],
+          "disabled": false,
+          "id": "list-action-f-more",
+          "label": "更多森林的選項"
+        }
+      ],
+      "activations": 1,
+      "available_width": 936.0,
+      "colors": {
+        "on_secondary_container": [
+          30,
+          25,
+          43,
+          255
+        ],
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_surface_variant": [
+          73,
+          69,
+          78,
+          255
+        ],
+        "primary": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "secondary": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "secondary_container": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          242,
+          236,
+          244,
+          255
+        ]
+      },
+      "last": "list-action-a",
+      "rtl": false,
+      "text_scale": 1.0,
+      "variant": "segmented",
+      "visible": true
+    },
+    "trace": [
+      {
+        "kind": "pointermove",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 218
+      },
+      {
+        "kind": "pointerdown",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 218
+      },
+      {
+        "kind": "pointerup",
+        "trusted": true,
+        "device": "mouse",
+        "x": 24,
+        "y": 218
+      }
+    ]
+  }
+}

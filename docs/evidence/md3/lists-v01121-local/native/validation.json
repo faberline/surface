@@ -1,0 +1,36 @@
+{
+  "limits": [
+    "A native run is required before this script can provide measured acceptance evidence.",
+    "Injected field-pair and dark palettes are synthetic; they do not prove live operating-system colors.",
+    "Logical DevTools keys do not prove physical keyboard input or screen-reader speech.",
+    "Surface DevTools has no wheel or pointer input; those paths remain untested here.",
+    "Page, CLI and MCP PNG equality proves byte identity for each captured private screenshot.",
+    "The window guard observes the Gallery process and does not prove every descendant exited."
+  ],
+  "profiles": [
+    {
+      "name": "wide-light-field-pair",
+      "triples": 5,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 355
+    },
+    {
+      "name": "compact-dark-rtl-200",
+      "triples": 3,
+      "viewport": [
+        320,
+        900
+      ],
+      "window_samples": 137
+    }
+  ],
+  "system_palettes": "Injected field-pair and dark test fixtures",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}

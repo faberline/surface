@@ -1,0 +1,14 @@
+{
+  "browser_checks": 40529,
+  "browser_steps": 469,
+  "commit": "7d07983a1b630be790c24a3b44c507e11f9f7416",
+  "metal_passed": 21,
+  "native_triples": 8,
+  "parent": "a4f5000cecb8743762f1ba09454b97c4cb4e05cb",
+  "rust_ignored": 24,
+  "rust_passed": 1835,
+  "source_files": 820,
+  "source_manifest_sha256": "a1cce5531bb1d3580497b46d8d76ca01458907cf5bd01c7be2784f48d2f1aa3f",
+  "status": "PASS",
+  "tree": "4b067d1db087595c318695c24524098624505692"
+}

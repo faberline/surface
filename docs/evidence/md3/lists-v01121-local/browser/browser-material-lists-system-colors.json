@@ -1,0 +1,824 @@
+{
+  "step": "M476",
+  "modes": [
+    {
+      "mode": "passive",
+      "variant": "baseline",
+      "css": {
+        "scheme": "light dark",
+        "pairs": {
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "canvas": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "button": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "highlight": {
+            "background": "rgba(5, 0, 73, 0.8)",
+            "foreground": "rgb(255, 255, 255)"
+          }
+        },
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "selected_item": {
+          "background": [
+            179,
+            215,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(179, 215, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "disabled_text": {
+          "css": "rgb(96, 0, 0)",
+          "rgba": [
+            96,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "row": [
+        12.0,
+        316.0,
+        936.0,
+        72.0
+      ],
+      "paint": {
+        "point": [
+          685.92,
+          359.2
+        ],
+        "actual": [
+          255,
+          255,
+          255
+        ],
+        "byte_space": [
+          255,
+          255,
+          255
+        ],
+        "linear_light": [
+          255,
+          255,
+          255
+        ]
+      },
+      "foreground_pixels": 183,
+      "disabled_paint": {
+        "point": [
+          685.92,
+          293.6
+        ],
+        "actual": [
+          255,
+          255,
+          255
+        ],
+        "byte_space": [
+          255,
+          255,
+          255
+        ],
+        "linear_light": [
+          255,
+          255,
+          255
+        ]
+      },
+      "disabled_ink_pixels": 204,
+      "dimensions": [
+        1920,
+        1640
+      ]
+    },
+    {
+      "mode": "action",
+      "variant": "standard",
+      "css": {
+        "scheme": "light dark",
+        "pairs": {
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "canvas": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "button": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "highlight": {
+            "background": "rgba(5, 0, 73, 0.8)",
+            "foreground": "rgb(255, 255, 255)"
+          }
+        },
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "selected_item": {
+          "background": [
+            179,
+            215,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(179, 215, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "disabled_text": {
+          "css": "rgb(96, 0, 0)",
+          "rgba": [
+            96,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "row": [
+        12.0,
+        316.0,
+        936.0,
+        72.0
+      ],
+      "paint": {
+        "point": [
+          685.92,
+          359.2
+        ],
+        "actual": [
+          255,
+          255,
+          255
+        ],
+        "byte_space": [
+          255,
+          255,
+          255
+        ],
+        "linear_light": [
+          255,
+          255,
+          255
+        ]
+      },
+      "foreground_pixels": 183,
+      "disabled_paint": {
+        "point": [
+          685.92,
+          293.6
+        ],
+        "actual": [
+          255,
+          255,
+          255
+        ],
+        "byte_space": [
+          255,
+          255,
+          255
+        ],
+        "linear_light": [
+          255,
+          255,
+          255
+        ]
+      },
+      "disabled_ink_pixels": 204,
+      "dimensions": [
+        1920,
+        1640
+      ]
+    },
+    {
+      "mode": "select",
+      "variant": "segmented",
+      "css": {
+        "scheme": "light dark",
+        "pairs": {
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "canvas": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "button": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "highlight": {
+            "background": "rgba(5, 0, 73, 0.8)",
+            "foreground": "rgb(255, 255, 255)"
+          }
+        },
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "selected_item": {
+          "background": [
+            179,
+            215,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(179, 215, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "disabled_text": {
+          "css": "rgb(96, 0, 0)",
+          "rgba": [
+            96,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "row": [
+        12.0,
+        320.0,
+        936.0,
+        72.0
+      ],
+      "paint": {
+        "point": [
+          685.92,
+          363.2
+        ],
+        "actual": [
+          55,
+          51,
+          109
+        ],
+        "byte_space": [
+          55,
+          51,
+          109
+        ],
+        "linear_light": [
+          124,
+          124,
+          138
+        ]
+      },
+      "foreground_pixels": 183,
+      "disabled_paint": {
+        "point": [
+          685.92,
+          295.6
+        ],
+        "actual": [
+          255,
+          255,
+          255
+        ],
+        "byte_space": [
+          255,
+          255,
+          255
+        ],
+        "linear_light": [
+          255,
+          255,
+          255
+        ]
+      },
+      "disabled_ink_pixels": 204,
+      "dimensions": [
+        1920,
+        1640
+      ]
+    },
+    {
+      "mode": "multi",
+      "variant": "segmented",
+      "css": {
+        "scheme": "light dark",
+        "pairs": {
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "canvas": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "button": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "highlight": {
+            "background": "rgba(5, 0, 73, 0.8)",
+            "foreground": "rgb(255, 255, 255)"
+          }
+        },
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "selected_item": {
+          "background": [
+            179,
+            215,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(179, 215, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "disabled_text": {
+          "css": "rgb(96, 0, 0)",
+          "rgba": [
+            96,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "row": [
+        12.0,
+        320.0,
+        936.0,
+        72.0
+      ],
+      "paint": {
+        "point": [
+          685.92,
+          363.2
+        ],
+        "actual": [
+          55,
+          51,
+          109
+        ],
+        "byte_space": [
+          55,
+          51,
+          109
+        ],
+        "linear_light": [
+          124,
+          124,
+          138
+        ]
+      },
+      "foreground_pixels": 183,
+      "disabled_paint": {
+        "point": [
+          685.92,
+          295.6
+        ],
+        "actual": [
+          255,
+          255,
+          255
+        ],
+        "byte_space": [
+          255,
+          255,
+          255
+        ],
+        "linear_light": [
+          255,
+          255,
+          255
+        ]
+      },
+      "disabled_ink_pixels": 204,
+      "dimensions": [
+        1920,
+        1640
+      ]
+    }
+  ],
+  "compact": {
+    "row": [
+      12.0,
+      472.0,
+      296.0,
+      228.0
+    ],
+    "title": [
+      60.0,
+      514.0,
+      200.0,
+      96.0
+    ],
+    "focus": "lists-d",
+    "headline_pixels": 12006,
+    "dimensions": [
+      640,
+      1800
+    ],
+    "system_colors": {
+      "scheme": "light dark",
+      "pairs": {
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            26,
+            235,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "canvas": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "button": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "highlight": {
+          "background": "rgba(26, 235, 255, 0.8)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "field": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(153, 200, 255)",
+        "foreground": "rgb(59, 59, 59)"
+      },
+      "disabled_text": {
+        "css": "rgb(63, 242, 63)",
+        "rgba": [
+          63,
+          242,
+          63,
+          255
+        ]
+      }
+    }
+  },
+  "media": {
+    "raster_point": [
+      85.0,
+      298.0
+    ],
+    "raster_pixel": [
+      45,
+      80,
+      108
+    ],
+    "paint": {
+      "point": [
+        685.92,
+        306.8
+      ],
+      "actual": [
+        255,
+        255,
+        255
+      ],
+      "byte_space": [
+        255,
+        255,
+        255
+      ],
+      "linear_light": [
+        255,
+        255,
+        255
+      ]
+    },
+    "headline_pixels": 1025,
+    "dimensions": [
+      1920,
+      1640
+    ]
+  }
+}
