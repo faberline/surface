@@ -113,8 +113,16 @@ async fn dispatch_touch(tab: &Tab, kind: &str, position: Option<(f64, f64)>) -> 
     Ok(())
 }
 
-async fn trusted_tap(tab: &Tab, id: &str) -> Result<()> {
+async fn trusted_tap(tab: &Tab, id: &str, results: Rect) -> Result<()> {
     let target = point(tab, id).await?;
+    check!(
+        (target.canvas[0] + results[0]..target.canvas[0] + results[0] + results[2])
+            .contains(&target.x)
+            && (target.canvas[1] + results[1]..target.canvas[1] + results[1] + results[3])
+                .contains(&target.y),
+        "touch target {id} is visible inside the results viewport: {:?}",
+        target.b
+    );
     dispatch_touch(tab, "touchStart", Some((target.x, target.y))).await?;
     tab.settle().await?;
     dispatch_touch(tab, "touchEnd", None).await?;
@@ -126,13 +134,15 @@ async fn trusted_scroll(tab: &Tab, results: Rect) -> Result<()> {
     let x = view[0] + results[0] + results[2] / 2.;
     let start_y = view[1] + results[1] + results[3] * 0.78;
     let end_y = (view[1] + results[1] + 18.).max(start_y - 112.);
+    check!(
+        start_y - end_y > 20.,
+        "the touch drag fits inside the results viewport"
+    );
     dispatch_touch(tab, "touchStart", Some((x, start_y))).await?;
     tab.settle().await?;
-    dispatch_touch(tab, "touchMove", Some((x, start_y - 52.))).await?;
+    dispatch_touch(tab, "touchMove", Some((x, (start_y + end_y) * 0.5))).await?;
     tab.settle().await?;
     dispatch_touch(tab, "touchMove", Some((x, end_y))).await?;
-    tab.settle().await?;
-    dispatch_touch(tab, "touchEnd", None).await?;
     tab.settle().await
 }
 
@@ -413,17 +423,45 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let status_recent = search_status(&tab, "近期文件，共 12 筆", true).await?;
         let scroll_before = bounds(&tab, DESIGN).await?;
         let results_rect = bounds(&tab, RESULTS).await?;
+        let bar_before_scroll = bounds(&tab, BAR).await?;
+        let back_before_scroll = bounds(&tab, BACK).await?;
         tab.eval(
-            "(() => { window.__searchQualificationContacts=[]; const c=document.querySelector('canvas'); for (const kind of ['pointerdown','pointerup','pointercancel']) c.addEventListener(kind,e=>{ if(e.pointerType==='touch') window.__searchQualificationContacts.push({kind,type:e.pointerType,trusted:e.isTrusted}); },{capture:true,passive:true}); return true; })()",
+            "(() => {
+                window.__searchQualificationContacts=[];
+                const canvas = document.querySelector('canvas');
+                for (const kind of ['pointerdown','pointermove','pointerup','pointercancel']) {
+                    canvas.addEventListener(kind, event => {
+                        if (event.pointerType === 'touch') window.__searchQualificationContacts.push({
+                            kind, trusted: event.isTrusted, x: event.clientX, y: event.clientY
+                        });
+                    }, {capture:true, passive:true});
+                }
+                return true;
+            })()",
         )
         .await?;
         media_touch(&tab, true).await?;
         trusted_scroll(&tab, results_rect).await?;
+        let scroll_held = bounds(&tab, DESIGN).await?;
+        check!(
+            scroll_held[1] < scroll_before[1] - 20.,
+            "trusted touch scroll moves the caller's results: {scroll_before:?} -> {scroll_held:?}"
+        );
+        dispatch_touch(&tab, "touchCancel", None).await?;
+        tab.settle().await?;
+        check_eq!(bounds(&tab, DESIGN).await?, scroll_before, "touch cancellation restores the result offset");
+        trusted_scroll(&tab, results_rect).await?;
+        let scroll_released_at = bounds(&tab, DESIGN).await?;
+        dispatch_touch(&tab, "touchEnd", None).await?;
+        tab.settle().await?;
         let scroll_after = bounds(&tab, DESIGN).await?;
         check!(
-            scroll_after[1] < scroll_before[1] - 20.,
-            "trusted touch scroll moves the caller's results: {scroll_before:?} -> {scroll_after:?}"
+            scroll_after[1] < scroll_before[1] - 20. && scroll_after == scroll_released_at,
+            "touch release preserves the new result offset: {scroll_after:?}"
         );
+        check_eq!(bounds(&tab, BAR).await?, bar_before_scroll, "the search bar stays pinned");
+        check_eq!(bounds(&tab, BACK).await?, back_before_scroll, "the back control stays pinned");
+        edit_focus(&tab).await?;
         check_eq!(
             state(&tab).await?["search_overlay"]["open"],
             true,
@@ -439,7 +477,8 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         until(&tab, "s.search_overlay.result_ids.length === 4").await?;
         tab.press("ArrowDown").await?;
         until(&tab, &format!("s.focused === {}", js(DESIGN))).await?;
-        trusted_tap(&tab, ARCHIVE).await?;
+        let tap_viewport = bounds(&tab, RESULTS).await?;
+        trusted_tap(&tab, ARCHIVE, tap_viewport).await?;
         check_eq!(
             state(&tab).await?["search_overlay"]["open"],
             true,
@@ -455,7 +494,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             "設計",
             "disabled touch preserves the query"
         );
-        trusted_tap(&tab, DESIGN).await?;
+        trusted_tap(&tab, DESIGN, tap_viewport).await?;
         until(
             &tab,
             "!s.search_overlay.open && s.search_overlay.selected === 'search-doc-design'",
@@ -468,15 +507,15 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         );
         media_touch(&tab, false).await?;
         let contacts = tab.eval("window.__searchQualificationContacts").await?;
-        let touch_contacts = contacts
-            .as_array()
-            .context("trusted touch event log")?
-            .iter()
-            .filter(|event| event["type"] == "touch")
-            .collect::<Vec<_>>();
+        let contacts_log = contacts.as_array().context("trusted touch event log")?;
+        let contact_count = |kind: &str| contacts_log.iter().filter(|event| event["kind"] == kind).count();
         check!(
-            !touch_contacts.is_empty() && touch_contacts.iter().all(|event| event["trusted"] == true),
-            "scroll and result taps deliver trusted touch pointer events: {contacts}"
+            contacts_log.iter().all(|event| event["trusted"] == true)
+                && contact_count("pointerdown") == 4
+                && contact_count("pointermove") >= 2
+                && contact_count("pointercancel") == 1
+                && contact_count("pointerup") == 3,
+            "two drags and two taps each deliver trusted touch pointer events: {contacts}"
         );
 
         let report = json!({
@@ -496,7 +535,8 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             "geometry":{"anchor":anchor_before,"opener":opener_before,"dialog":dialog_before,
                 "bar":bar_before,"input":input_before,"back":back_before,"clear":clear_before,
                 "results":results_before},
-            "touch":{"design_before_scroll":scroll_before,"design_after_scroll":scroll_after,
+            "touch":{"design_before_scroll":scroll_before,"design_while_held":scroll_held,
+                "design_after_scroll":scroll_after,"cancellation_restores_scroll":true,"bar_pinned":true,
                 "contacts":contacts,"disabled_result_rejected":true,"design_selected":true},
             "captures":{"normal_before":normal.dimensions(),"forced":forced.dimensions(),"normal_restored":restored.dimensions()}
         });
@@ -519,6 +559,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let _ = env.write_json(
             "material-search-qualification-m472-failure.json",
             &json!({"error":format!("{error:#}"),"live":live,"state":state(&tab).await.unwrap_or_default(),
+                "contacts":tab.eval("window.__searchQualificationContacts").await.unwrap_or_default(),
                 "ax":ax_tree(&tab).await.unwrap_or_default(),"page_errors":tab.errors()}),
         );
         let _ = tab
