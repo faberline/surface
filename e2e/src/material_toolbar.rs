@@ -1,4 +1,4 @@
-//! Material toolbars through Chrome WebGPU and trusted keyboard, pointer and wheel input.
+//! Material toolbars through Chrome WebGPU and trusted keyboard, pointer, wheel and touch input.
 
 use super::{click, point, state, until};
 use crate::browser::{js, Chrome, Tab};
@@ -716,7 +716,408 @@ async fn compact_pair(env: &Env, tab: &Tab) -> Result<Value> {
     Ok(json!({"bar":bar,"fab":fab,"layout":layout,"body_viewport":body}))
 }
 
-async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+async fn touch(tab: &Tab, phase: &str, point: Option<(f64, f64)>) -> Result<()> {
+    let touches = point
+        .map(|(x, y)| json!([{"id":1,"x":x,"y":y}]))
+        .unwrap_or_else(|| json!([]));
+    tab.cdp(
+        "Input.dispatchTouchEvent",
+        json!({"type":phase,"touchPoints":touches}),
+    )
+    .await?;
+    Ok(())
+}
+
+async fn touch_mode(tab: &Tab, enabled: bool) -> Result<()> {
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":enabled,"maxTouchPoints":1}),
+    )
+    .await?;
+    Ok(())
+}
+
+async fn motion_trace(tab: &Tab) -> Result<()> {
+    tab.eval(
+        r#"(() => {
+        window.toolbarTouchTrace = [];
+        for (const kind of ['pointerdown','pointermove','pointerup','pointercancel']) {
+            document.addEventListener(kind, e => {
+                if (e.target?.id === 'surface') window.toolbarTouchTrace.push({
+                    kind, device:e.pointerType, trusted:e.isTrusted
+                });
+            }, {capture:true,passive:true});
+        }
+    })()"#,
+    )
+    .await?;
+    Ok(())
+}
+
+async fn body_offset(tab: &Tab) -> Result<f64> {
+    find_node(&dom(tab).await?, SCROLL)?["style"]["scroll_y"]
+        .as_f64()
+        .context("exported DOM body scroll offset")
+}
+
+async fn touch_motion(env: &Env, tab: &Tab) -> Result<Value> {
+    step(
+        "M478",
+        "trusted body touch crosses the hide threshold, clips the live bar, and restores on cancel",
+    );
+    resize(tab, 960, 760).await?;
+    choice(tab, "kind", "horizontal").await?;
+    choice(tab, "edge", "bottom").await?;
+    choice(tab, "behavior", "hide-on-scroll").await?;
+    if toolbar(tab).await?["keep_visible"] == true {
+        select(tab, KEEP_VISIBLE, "!d.keep_visible").await?;
+    }
+    wheel(tab, -900.).await?;
+    ready(
+        tab,
+        "d.visibility === 'expanded' && d.scrolled_offset === 0",
+    )
+    .await?;
+    focus(tab, BODY_ACTION).await?;
+    motion_trace(tab).await?;
+    touch_mode(tab, true).await?;
+
+    let scroll = point(tab, SCROLL).await?;
+    let clip = scroll.b;
+    let start = (
+        scroll.canvas[0] + clip[0] + clip[2] / 2.,
+        scroll.canvas[1] + clip[1] + clip[3] * 0.72,
+    );
+    let initial = toolbar(tab).await?;
+    let initial_bar = bounds(tab, BAR).await?;
+    let initial_offset = body_offset(tab).await?;
+    crate::material_list_corners::freeze(tab).await?;
+    touch(tab, "touchStart", Some(start)).await?;
+    touch(tab, "touchMove", Some((start.0, start.1 - 39.))).await?;
+    until(tab, "s.toolbar.touch_active && s.toolbar.scrolled_offset === 39 && s.toolbar.visibility === 'expanded'").await?;
+    check!(
+        near(body_offset(tab).await?, initial_offset + 39.),
+        "39 dp trusted touch scroll stays below the 40 dp hide threshold"
+    );
+    touch(tab, "touchMove", Some((start.0, start.1 - 41.))).await?;
+    until(tab, "s.toolbar.touch_active && s.toolbar.scrolled_offset === 41 && s.toolbar.visibility === 'hidden'").await?;
+    check!(
+        near(body_offset(tab).await?, initial_offset + 41.),
+        "the DOM body records the same 41 dp touch movement"
+    );
+    touch(tab, "touchMove", Some((start.0, start.1 - 72.))).await?;
+    until(
+        tab,
+        "s.toolbar.touch_active && s.toolbar.scrolled_offset === 72",
+    )
+    .await?;
+    crate::material_list_corners::tick(tab, 100).await?;
+    let midway = toolbar(tab).await?;
+    let progress = midway["slide_progress"]
+        .as_f64()
+        .context("toolbar slide progress")?;
+    check!(
+        progress > 0.1 && progress < 0.9,
+        "the frozen clock holds an in-flight toolbar clip at progress {progress}"
+    );
+    let clip_bounds = bounds(tab, "toolbar-demo-bar-visibility").await?;
+    let partial_image = Image::capture(env, tab, "touch-motion-partial").await?;
+    let partial_pixel = partial_image.pixel(
+        initial_bar[0] + initial_bar[2] / 2.,
+        initial_bar[1] + initial_bar[3] - 2.,
+    )?;
+    let bar_color = color(&initial["container"])?;
+    check!(
+        !similar(partial_pixel, bar_color),
+        "the partial visibility wrapper clips the WebGPU toolbar pixel"
+    );
+    let actions = toolbar(tab).await?["actions"].clone();
+    let core = bounds(tab, CORE).await?;
+    let canvas = tab.canvas_box().await?;
+    tab.click(
+        canvas[0] + core[0] + core[2] / 2.,
+        canvas[1] + core[1] + core[3] / 2.,
+    )
+    .await?;
+    check_eq!(
+        toolbar(tab).await?["actions"],
+        actions,
+        "a clipped toolbar action cannot activate during motion"
+    );
+    touch(tab, "touchMove", Some((start.0, start.1 - 39.))).await?;
+    until(tab, "s.toolbar.touch_active && s.toolbar.scrolled_offset === 39 && s.toolbar.visibility === 'expanded'").await?;
+    crate::material_list_corners::tick(tab, 32).await?;
+    let reversed = toolbar(tab).await?;
+    check!(
+        reversed["slide_progress"]
+            .as_f64()
+            .context("reversed slide progress")?
+            > progress,
+        "reversing the active touch restores the toolbar before release"
+    );
+    touch(tab, "touchCancel", None).await?;
+    until(
+        tab,
+        "!s.toolbar.touch_active && s.toolbar.visibility === 'expanded' && s.toolbar.scrolled_offset === 0",
+    )
+    .await?;
+    check!(
+        near(body_offset(tab).await?, initial_offset),
+        "touch cancellation restores the prior body offset"
+    );
+    bounds(tab, BAR).await?;
+    let cancel_trace = tab.eval("window.toolbarTouchTrace").await?;
+    let events = cancel_trace.as_array().context("toolbar touch trace")?;
+    for kind in ["pointerdown", "pointermove", "pointercancel"] {
+        check!(
+            events.iter().any(|event| {
+                event["kind"] == kind && event["device"] == "touch" && event["trusted"] == true
+            }),
+            "Chrome delivered trusted touch {kind}"
+        );
+    }
+
+    // Complete a separate touch after cancellation and check stable absence.
+    touch(tab, "touchStart", Some(start)).await?;
+    touch(tab, "touchMove", Some((start.0, start.1 - 72.))).await?;
+    until(tab, "s.toolbar.touch_active && s.toolbar.scrolled_offset === 72 && s.toolbar.visibility === 'hidden'").await?;
+    crate::material_list_corners::tick(tab, 300).await?;
+    touch(tab, "touchEnd", None).await?;
+    crate::material_list_corners::tick(tab, 500).await?;
+    until(
+        tab,
+        "!s.toolbar.touch_active && s.toolbar.slide_progress === 0",
+    )
+    .await?;
+    tab.settle().await?;
+    absent(tab, BAR).await?;
+    absent(tab, FAB).await?;
+    let trace = tab.eval("window.toolbarTouchTrace").await?;
+    touch_mode(tab, false).await?;
+    Ok(
+        json!({"start":start,"initial_bar":initial_bar,"clip":clip_bounds,
+        "progress":progress,"partial_pixel":partial_pixel,"bar_color":bar_color,
+        "cancel_body_offset":body_offset(tab).await?,"trusted_trace":trace}),
+    )
+}
+
+async fn compact_reduced_motion(env: &Env, tab: &Tab) -> Result<Value> {
+    step(
+        "M479",
+        "compact dark RTL toolbar snaps to hidden and keeps clipped actions inert",
+    );
+    choice(tab, "kind", "vertical").await?;
+    choice(tab, "edge", "end").await?;
+    if toolbar(tab).await?["rtl"] != true {
+        select(tab, "toolbar-demo-rtl", "d.rtl").await?;
+    }
+    select(tab, "toolbar-demo-scale", "d.text_scale === 2").await?;
+    if toolbar(tab).await?["palette"] != "vibrant" {
+        choice(tab, "palette", "vibrant").await?;
+    }
+    if state(tab).await?["dark"] != true {
+        click(tab, "theme").await?;
+        until(tab, "s.dark").await?;
+    }
+    resize(tab, 320, 580).await?;
+    choice(tab, "behavior", "hide-on-scroll").await?;
+    if toolbar(tab).await?["keep_visible"] == true {
+        select(tab, KEEP_VISIBLE, "!d.keep_visible").await?;
+    }
+    reveal_body_control(tab, BODY_ACTION).await?;
+    wheel(tab, -900.).await?;
+    ready(
+        tab,
+        "d.visibility === 'expanded' && d.scrolled_offset === 0",
+    )
+    .await?;
+    let workspace = bounds(tab, WORKSPACE).await?;
+    let bar = surface_bounds(tab, "vertical").await?;
+    check!(
+        near(bar[0], workspace[0] + 16.),
+        "RTL maps the end toolbar to the physical left edge in the compact viewport"
+    );
+    targets(tab, bar, true).await?;
+    focus(tab, BODY_ACTION).await?;
+    let start_offset = body_offset(tab).await?;
+    let scroll = point(tab, SCROLL).await?;
+    let start = (
+        scroll.canvas[0] + scroll.b[0] + scroll.b[2] / 2.,
+        scroll.canvas[1] + scroll.b[1] + scroll.b[3] * 0.72,
+    );
+    let core = bounds(tab, CORE).await?;
+    let before_actions = toolbar(tab).await?["actions"].clone();
+    motion_trace(tab).await?;
+    touch_mode(tab, true).await?;
+    crate::material_list_corners::reduced_motion(tab, true).await?;
+    crate::material_list_corners::freeze(tab).await?;
+    touch(tab, "touchStart", Some(start)).await?;
+    touch(tab, "touchMove", Some((start.0, start.1 - 64.))).await?;
+    until(tab, "s.toolbar.touch_active && s.toolbar.visibility === 'hidden' && s.toolbar.slide_progress === 0").await?;
+    let hidden_offset = body_offset(tab).await?;
+    crate::material_list_corners::tick(tab, 300).await?;
+    check_eq!(
+        toolbar(tab).await?["slide_progress"],
+        json!(0),
+        "Reduce Motion snaps the active toolbar transition to hidden"
+    );
+    let [cx, cy, cw, ch] = core;
+    tab.click(
+        scroll.canvas[0] + cx + cw / 2.,
+        scroll.canvas[1] + cy + ch / 2.,
+    )
+    .await?;
+    check_eq!(
+        toolbar(tab).await?["actions"],
+        before_actions,
+        "a fully clipped RTL action cannot activate"
+    );
+    touch(tab, "touchEnd", None).await?;
+    until(
+        tab,
+        "!s.toolbar.touch_active && s.toolbar.slide_progress === 0",
+    )
+    .await?;
+    absent(tab, BAR).await?;
+    absent(tab, FAB).await?;
+    check!(
+        near(hidden_offset, start_offset + 64.),
+        "compact browser DOM and inspector report the same 64 dp body scroll"
+    );
+    check!(
+        near(
+            toolbar(tab).await?["scrolled_offset"]
+                .as_f64()
+                .context("inspector body scroll")?,
+            hidden_offset
+        ),
+        "the Gallery inspector agrees with the exported DOM scroll offset"
+    );
+    let clip = bounds(tab, "toolbar-demo-bar-visibility").await?;
+    let screenshot = Image::capture(env, tab, "compact-rtl-reduced-hidden").await?;
+    crate::material_list_corners::reduced_motion(tab, false).await?;
+    touch_mode(tab, false).await?;
+    Ok(
+        json!({"viewport":[320,580],"workspace":workspace,"bar_before":bar,
+        "core_before":core,"hidden_offset":hidden_offset,"clip":clip,
+        "hidden_pixel_probe":screenshot.pixel(core[0]+core[2]/2.,core[1]+core[3]/2.)?}),
+    )
+}
+
+async fn collapse_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
+    step(
+        "M480",
+        "touch scroll visibly collapses actions while the paired FAB stays focused and live",
+    );
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    crate::smoke::ready(&tab, "gallery").await?;
+    resize(&tab, 960, 760).await?;
+    click(&tab, "section-1").await?;
+    until(&tab, "s.section === 1").await?;
+    click(&tab, "toolbar-demo-show").await?;
+    choice(&tab, "kind", "horizontal").await?;
+    choice(&tab, "edge", "bottom").await?;
+    choice(&tab, "behavior", "collapse-on-scroll").await?;
+    select(&tab, "toolbar-demo-fab", "d.fab").await?;
+    if toolbar(&tab).await?["keep_visible"] == true {
+        select(&tab, KEEP_VISIBLE, "!d.keep_visible").await?;
+    }
+    ready(
+        &tab,
+        "d.visibility === 'expanded' && d.scrolled_offset === 0",
+    )
+    .await?;
+    let expanded = bounds(&tab, BAR).await?;
+    let expanded_clip = bounds(&tab, "toolbar-demo-bar-visibility").await?;
+    let fab = bounds(&tab, FAB).await?;
+    let fab_point = point(&tab, FAB).await?;
+    let full_image = Image::capture(env, &tab, "touch-collapse-full").await?;
+    let full_pixel = full_image.pixel(
+        expanded[0] + expanded[2] - 2.,
+        expanded[1] + expanded[3] / 2.,
+    )?;
+    focus(&tab, FAB).await?;
+    touch_mode(&tab, true).await?;
+    motion_trace(&tab).await?;
+    crate::material_list_corners::freeze(&tab).await?;
+    let body = point(&tab, SCROLL).await?;
+    let start = (
+        body.canvas[0] + body.b[0] + body.b[2] / 2.,
+        body.canvas[1] + body.b[1] + body.b[3] * 0.72,
+    );
+    touch(&tab, "touchStart", Some(start)).await?;
+    touch(&tab, "touchMove", Some((start.0, start.1 - 80.))).await?;
+    until(
+        &tab,
+        "s.toolbar.touch_active && s.toolbar.visibility === 'collapsed'",
+    )
+    .await?;
+    crate::material_list_corners::tick(&tab, 90).await?;
+    let held = toolbar(&tab).await?;
+    let progress = held["expansion_progress"]
+        .as_f64()
+        .context("toolbar expansion progress")?;
+    check!(
+        progress > 0.1 && progress < 0.9,
+        "the collapsed toolbar holds a live intermediate expansion value {progress}"
+    );
+    let partial = bounds(&tab, "toolbar-demo-bar-visibility").await?;
+    check!(
+        !same_rect(expanded_clip, partial),
+        "the browser reports a changed toolbar visibility clip during collapse"
+    );
+    let partial_image = Image::capture(env, &tab, "touch-collapse-partial").await?;
+    let partial_pixel = partial_image.pixel(
+        expanded[0] + expanded[2] - 2.,
+        expanded[1] + expanded[3] / 2.,
+    )?;
+    check!(
+        !similar(full_pixel, partial_pixel),
+        "WebGPU pixels show the live collapse clip"
+    );
+    focused(&tab, FAB).await?;
+    let before_action = toolbar(&tab).await?["actions"]
+        .as_u64()
+        .context("action count")?;
+    tab.press("Enter").await?;
+    ready(&tab, &format!("d.actions === {}", before_action + 1)).await?;
+    focused(&tab, FAB).await?;
+    check!(
+        same_rect(bounds(&tab, FAB).await?, fab),
+        "the paired FAB stays at its full measured size during collapse"
+    );
+    touch(&tab, "touchEnd", None).await?;
+    crate::material_list_corners::tick(&tab, 500).await?;
+    until(
+        &tab,
+        "!s.toolbar.touch_active && s.toolbar.expansion_progress === 0",
+    )
+    .await?;
+    let collapsed = bounds(&tab, BAR).await?;
+    check!(
+        contains(collapsed, bounds(&tab, CORE).await?)
+            && contains(collapsed, bounds(&tab, DISABLED).await?),
+        "the collapsed endpoint retains the core and disabled action"
+    );
+    for id in [LEAD, EXTRA, OVERFLOW] {
+        absent(&tab, id).await?;
+    }
+    check!(
+        same_rect(bounds(&tab, FAB).await?, fab),
+        "the paired FAB keeps its measured size at the collapsed endpoint"
+    );
+    let trace = tab.eval("window.toolbarTouchTrace").await?;
+    touch_mode(&tab, false).await?;
+    Ok(
+        json!({"expanded":expanded,"expanded_clip":expanded_clip,"partial_clip":partial,"collapsed":collapsed,
+        "fab":fab,"fab_point":[fab_point.x,fab_point.y],"progress":progress,
+        "full_pixel":full_pixel,"partial_pixel":partial_pixel,"focus_after_action":FAB,
+        "trusted_trace":trace}),
+    )
+}
+
+async fn journey(env: &Env, chrome: &Chrome, tab: &Tab, url: &str) -> Result<()> {
     crate::smoke::ready(tab, "gallery").await?;
     resize(tab, 960, 760).await?;
     click(tab, "section-1").await?;
@@ -728,6 +1129,9 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
     let visibility = visibility(env, tab).await?;
     let compact = compact(env, tab).await?;
     let compact_pair = compact_pair(env, tab).await?;
+    let touch_motion = touch_motion(env, tab).await?;
+    let reduced_motion = compact_reduced_motion(env, tab).await?;
+    let collapse_motion = collapse_motion(env, chrome, url).await?;
     let errors = tab.errors();
     check!(errors.is_empty(), "toolbar page errors: {errors:?}");
     env.write_json(
@@ -735,6 +1139,8 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
         &json!({
             "browser":chrome.version,"variants":variants,"navigation":navigation,
             "paired":paired,"visibility":visibility,"compact":compact,"compact_pair":compact_pair,
+            "touch_motion":touch_motion,"reduced_motion":reduced_motion,
+            "collapse_motion":collapse_motion,
             "errors":errors
         }),
     )
@@ -743,7 +1149,7 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 804, 2.).await?;
     tab.goto(url).await?;
-    let result = journey(env, chrome, &tab).await;
+    let result = journey(env, chrome, &tab, url).await;
     if let Err(error) = &result {
         let dump = json!({"error":format!("{error:#}"),"state":state(&tab).await.ok(),
             "dom":dom(&tab).await.ok(),"active":tab.eval("document.activeElement?.outerHTML").await.ok(),

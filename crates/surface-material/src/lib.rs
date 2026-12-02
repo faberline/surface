@@ -83,6 +83,7 @@ mod time_scroll;
 mod time_scroll_state;
 mod tokens;
 mod toolbar;
+mod toolbar_motion;
 mod toolbar_scroll;
 mod tooltip;
 mod tooltip_motion;
@@ -288,6 +289,7 @@ pub use toolbar::{
     ToolbarButtonOptions, ToolbarContent, ToolbarKind, ToolbarOptions, ToolbarPalette,
     ToolbarVisibility,
 };
+pub use toolbar_motion::{ToolbarSlideEdge, ToolbarVisibilityMeasurement, ToolbarVisibilityMotion};
 pub use toolbar_scroll::{ToolbarScroll, ToolbarScrollBehavior};
 pub use tooltip::{place_tooltip, TooltipKind, TooltipOptions, TooltipPlacement, TooltipSide};
 pub use tooltip_motion::TooltipMotion;

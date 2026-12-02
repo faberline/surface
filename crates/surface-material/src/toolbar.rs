@@ -1,6 +1,6 @@
 //! Material 3 docked and floating toolbars for page actions.
 
-use surface::{Align, Color, Length, Node, Role, Style, TextScaling};
+use surface::{Align, Color, Insets, Length, Node, Role, Style, TextScaling};
 use surface_app::{CursorStyle, Roving, View};
 
 use crate::{motion::STATE_CHANGE, shape, shape::LayoutDirection, Elevation, Theme};
@@ -141,6 +141,188 @@ impl Theme {
             .restore_focus_in_subtree_on_removal(options.restore_focus_to)
     }
 
+    // Keep the FAB in its original subtree while the action surface clips away.
+    pub(crate) fn toolbar_with_animated_fab<M>(
+        &self,
+        options: ToolbarOptions<'_>,
+        content: ToolbarContent<M>,
+        expansion: f32,
+        size: Option<(f32, f32)>,
+    ) -> View<M> {
+        let ToolbarContent {
+            leading,
+            core,
+            trailing,
+            fab,
+        } = content;
+        let vertical = options.kind == ToolbarKind::FloatingVertical;
+        let outer = toolbar_axis(vertical)
+            .align(Align::Center)
+            .gap(FAB_GAP * expansion);
+        let mut outer = if vertical {
+            outer
+        } else {
+            let mut s = outer;
+            s.max_width = Length::Percent(1.);
+            s
+        };
+        if options.kind == ToolbarKind::Docked {
+            outer = outer.width(Length::Percent(1.));
+        }
+        let layout = View::new(toolbar_direction(
+            Node::new(Role::Group, "")
+                .id(format!("{}-layout", options.id))
+                .styled(outer),
+            options.direction,
+        ));
+        let items = leading.into_iter().chain(core).chain(trailing).collect();
+        let surface = self.toolbar_surface(options, items);
+        let surface = if expansion == 1. {
+            surface
+        } else {
+            let mut clip = toolbar_axis(vertical).clip(true);
+            let mut inner = toolbar_axis(vertical);
+            if let Some((width, height)) = size {
+                if vertical {
+                    clip.width = Length::Px(width);
+                    clip.height = Length::Px(height * expansion);
+                } else {
+                    clip.width = Length::Px(width * expansion);
+                    clip.height = Length::Px(height);
+                }
+                inner = inner.width(Length::Px(width)).absolute(Insets {
+                    left: Length::Px(
+                        if !vertical && options.direction == LayoutDirection::LeftToRight {
+                            -width * (1. - expansion)
+                        } else {
+                            0.
+                        },
+                    ),
+                    top: Length::Px(if vertical {
+                        -height * (1. - expansion)
+                    } else {
+                        0.
+                    }),
+                    ..Insets::default()
+                });
+            } else if expansion == 0. {
+                clip.height = Length::Px(0.);
+            }
+            View::new(Node::new(Role::Group, "").styled(clip))
+                .children([View::new(Node::new(Role::Group, "").styled(inner)).children([surface])])
+        };
+        let surface = if options.visibility == ToolbarVisibility::Collapsed || expansion < 1. {
+            surface.without_interaction(Some(options.restore_focus_to))
+        } else {
+            surface
+        };
+        let surface = (expansion > 0. || options.visibility == ToolbarVisibility::Expanded)
+            .then_some(surface);
+        layout
+            .children(surface.into_iter().chain(fab))
+            .restore_focus_in_subtree_on_removal(options.restore_focus_to)
+    }
+
+    pub(crate) fn toolbar_with_animated_items<M>(
+        &self,
+        options: ToolbarOptions<'_>,
+        content: ToolbarContent<M>,
+        expansion: f32,
+        sizes: &[Vec<(f32, f32)>; 2],
+    ) -> View<M> {
+        let ToolbarContent {
+            leading,
+            core,
+            trailing,
+            ..
+        } = content;
+        let vertical = options.kind == ToolbarKind::FloatingVertical;
+        let mut outer = toolbar_axis(vertical).align(Align::Center);
+        if !vertical {
+            outer.max_width = Length::Percent(1.);
+        }
+        let layout = View::new(toolbar_direction(
+            Node::new(Role::Group, "")
+                .id(format!("{}-layout", options.id))
+                .styled(outer),
+            options.direction,
+        ));
+        let mut items = Vec::new();
+        let mut core = Some(core);
+        for (group, views) in [leading, trailing].into_iter().enumerate() {
+            let label = if group == 0 { "leading" } else { "trailing" };
+            if group == 1 {
+                let mut core_style = toolbar_axis(vertical).align(Align::Center).gap(ACTION_GAP);
+                if !vertical {
+                    core_style.wrap = true;
+                    core_style.max_width = Length::Percent(1.);
+                }
+                items.push(
+                    View::new(toolbar_direction(
+                        Node::new(Role::Group, "").styled(core_style),
+                        options.direction,
+                    ))
+                    .children(core.take().unwrap_or_default()),
+                );
+            }
+            for (index, item) in views.into_iter().enumerate() {
+                if expansion == 0. && options.visibility == ToolbarVisibility::Collapsed {
+                    continue;
+                }
+                let id = format!("{}-motion-{label}-{index}", options.id);
+                let size = sizes[group]
+                    .get(index)
+                    .copied()
+                    .filter(|(w, h)| *w > 0. && *h > 0.);
+                let mut clip = toolbar_axis(vertical).clip(expansion < 1.);
+                let mut inner = toolbar_axis(vertical);
+                if expansion < 1. {
+                    if let Some((width, height)) = size {
+                        if vertical {
+                            clip.width = Length::Px(width);
+                            clip.height = Length::Px(height * expansion);
+                        } else {
+                            clip.width = Length::Px(width * expansion);
+                            clip.height = Length::Px(height);
+                        }
+                        inner = inner.width(Length::Px(width)).absolute(Insets {
+                            left: Length::Px(
+                                if !vertical && options.direction == LayoutDirection::LeftToRight {
+                                    -width * (1. - expansion)
+                                } else {
+                                    0.
+                                },
+                            ),
+                            top: Length::Px(if vertical {
+                                -height * (1. - expansion)
+                            } else {
+                                0.
+                            }),
+                            ..Insets::default()
+                        });
+                    } else if expansion == 0. {
+                        clip.height = Length::Px(0.);
+                    }
+                }
+                let item =
+                    View::new(Node::new(Role::Group, "").styled(clip))
+                        .children([View::new(Node::new(Role::Group, "").id(id).styled(inner))
+                            .children([item])]);
+                items.push(
+                    if options.visibility == ToolbarVisibility::Collapsed || expansion < 1. {
+                        item.without_interaction(Some(options.restore_focus_to))
+                    } else {
+                        item
+                    },
+                );
+            }
+        }
+        let surface = self.toolbar_surface_with_gap(options, items, ACTION_GAP * expansion);
+        layout
+            .children([surface])
+            .restore_focus_in_subtree_on_removal(options.restore_focus_to)
+    }
+
     /// Create a toolbar action with a 48 dp hit target and the matching
     /// Material colors for a plain, toggled or disabled control.
     pub fn toolbar_button<M>(&self, options: ToolbarButtonOptions<'_>, on_press: M) -> View<M> {
@@ -208,6 +390,15 @@ impl Theme {
     }
 
     fn toolbar_surface<M>(&self, options: ToolbarOptions<'_>, items: Vec<View<M>>) -> View<M> {
+        self.toolbar_surface_with_gap(options, items, ACTION_GAP)
+    }
+
+    fn toolbar_surface_with_gap<M>(
+        &self,
+        options: ToolbarOptions<'_>,
+        items: Vec<View<M>>,
+        gap: f32,
+    ) -> View<M> {
         let vertical = options.kind == ToolbarKind::FloatingVertical;
         let background = toolbar_colors(self, options.palette, false).0;
         let base = toolbar_axis(vertical)
@@ -235,10 +426,7 @@ impl Theme {
             };
             (docked, vec![edge(), content, edge()], Elevation::Level0)
         } else {
-            let mut floating = base
-                .padding(FLOATING_PADDING)
-                .gap(ACTION_GAP)
-                .corners(shape::FULL);
+            let mut floating = base.padding(FLOATING_PADDING).gap(gap).corners(shape::FULL);
             if vertical {
                 floating.min_width = CONTAINER_SIZE;
             } else {
