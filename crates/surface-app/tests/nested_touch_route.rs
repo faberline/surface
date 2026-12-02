@@ -1,8 +1,8 @@
 use std::{cell::Cell, rc::Rc};
 use surface::{Length, Node, Role, Style, TextMeasurer};
 use surface_app::{
-    Application, Event, NestedSheetBounds, NestedSheetEvent, NestedTouchSession, Runtime,
-    ScrollTarget, VerticalDragSession, View,
+    Application, Event, NestedSheetBounds, NestedSheetEvent, NestedTouchOrder, NestedTouchSession,
+    Runtime, ScrollTarget, VerticalDragSession, VerticalScrollResponse, View,
 };
 
 #[derive(Default)]
@@ -20,6 +20,8 @@ struct App {
     drag_session: VerticalDragSession,
     expand_viewport: bool,
     modal: bool,
+    order: NestedTouchOrder,
+    child_custom: Rc<Cell<bool>>,
 }
 
 impl Application for App {
@@ -88,6 +90,16 @@ impl Application for App {
         } else {
             child
         };
+        let child = if self.child_custom.get() {
+            child.on_vertical_scroll(|scroll| {
+                Some(VerticalScrollResponse {
+                    consumed: scroll.delta,
+                    message: NestedSheetEvent::Cancel,
+                })
+            })
+        } else {
+            child
+        };
         let duplicate = self
             .invalid
             .get()
@@ -108,7 +120,7 @@ impl Application for App {
         );
         let node = if self.modal { node.tab_index(-1) } else { node };
         let sheet = View::new(node)
-            .on_nested_vertical_touch(
+            .on_nested_vertical_touch_with_order(
                 self.session.clone(),
                 "scroll",
                 NestedSheetBounds {
@@ -116,6 +128,7 @@ impl Application for App {
                     min: 0.,
                     max: 100.,
                 },
+                self.order,
                 |event| event,
             )
             .children(std::iter::once(child).chain(duplicate));
@@ -469,5 +482,94 @@ fn focusable_modal_sheet_routes_blank_content_touch() {
     assert!(matches!(
         runtime.app().events.last(),
         Some(NestedSheetEvent::End { position: 100., .. })
+    ));
+}
+
+#[test]
+fn sheet_first_with_wheel_hook_reveals_on_reversal_and_cancels_both() {
+    let app = App {
+        order: NestedTouchOrder::SheetFirst,
+        ..App::default()
+    };
+    app.child_custom.set(true);
+    let mut runtime = Runtime::new(app).unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 10.);
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Preview { position: 100., .. })
+    ));
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 30. });
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 10.);
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Preview { position: 90., .. })
+    ));
+    assert!(!runtime
+        .app()
+        .events
+        .iter()
+        .any(|event| matches!(event, NestedSheetEvent::Cancel)));
+    assert!(runtime.cancel_touch_scroll_capture().unwrap());
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 0.);
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Cancel)
+    ));
+}
+
+#[test]
+fn sheet_first_retires_when_declared_wheel_owner_changes() {
+    let app = App {
+        order: NestedTouchOrder::SheetFirst,
+        ..App::default()
+    };
+    let custom = app.child_custom.clone();
+    let mut runtime = Runtime::new(app).unwrap();
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    render(&mut runtime);
+    custom.set(true);
+    runtime
+        .apply(NestedSheetEvent::Preview {
+            position: 50.,
+            velocity_y: 0.,
+        })
+        .unwrap();
+    assert!(!runtime.has_touch_scroll_capture());
+    let count = runtime.app().events.len();
+    touch(&mut runtime, Event::PointerUp { x: 20., y: 20. });
+    assert_eq!(runtime.app().events.len(), count);
+}
+
+#[test]
+fn sheet_first_resize_clamp_reverses_immediately_and_releases() {
+    let mut runtime = Runtime::new(App {
+        order: NestedTouchOrder::SheetFirst,
+        expand_viewport: true,
+        ..App::default()
+    })
+    .unwrap();
+    runtime.render(100., 300., &mut Metrics).unwrap();
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 80. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 20. });
+    runtime.render(100., 300., &mut Metrics).unwrap();
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 0.);
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 30. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::Preview { position: 90., .. })
+    ));
+    runtime.render(100., 300., &mut Metrics).unwrap();
+    touch(&mut runtime, Event::PointerUp { x: 20., y: 30. });
+    assert!(matches!(
+        runtime.app().events.last(),
+        Some(NestedSheetEvent::End { position: 90., .. })
     ));
 }

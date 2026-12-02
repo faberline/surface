@@ -91,9 +91,16 @@ pub mod typography;
 mod vector_icon;
 mod wide_navigation_rail;
 pub use adaptive_navigation_scaffold::AdaptiveNavigationScaffoldOptions;
-pub use app_bar::{AppBarContent, AppBarKind, AppBarOptions};
-pub use app_bar_scroll::{AppBarScroll, AppBarScrollBehavior, AppBarScrollUpdate};
-pub use app_bar_search::{AppBarSearchContent, AppBarSearchOptions};
+pub use app_bar::{
+    AppBarContent, AppBarKind, AppBarOptions, AppBarTitleAlignment, AppBarVisibility,
+    AppBarVisibilityMeasurement,
+};
+pub use app_bar_scroll::{
+    AppBarScroll, AppBarScrollBehavior, AppBarScrollSettle, AppBarScrollUpdate,
+};
+pub use app_bar_search::{
+    AppBarSearchContent, AppBarSearchMotion, AppBarSearchOptions, AppBarSearchTransition,
+};
 pub use badge::{BadgeBoundary, BadgeContent, BadgedAnchorOptions};
 pub use badge_motion::BadgeMotion;
 pub use baseline_segmented_button::{

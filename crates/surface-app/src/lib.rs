@@ -62,7 +62,7 @@ pub use gesture_input::{GesturePhase, MagnifyInput, ScrollInput};
 pub use keys::{Key, KeyPress, Modifiers, Shortcut, TextAction};
 pub use motion::{SpatialMotion, ToggleMotion, ToggleSpring};
 pub use nested_touch::{
-    NestedTouchBounds, NestedTouchMotion, NestedTouchPosition, NestedTouchResult,
+    NestedTouchBounds, NestedTouchMotion, NestedTouchOrder, NestedTouchPosition, NestedTouchResult,
 };
 pub use nested_touch_route::{NestedSheetBounds, NestedSheetEvent, NestedTouchSession};
 #[cfg(feature = "devtools")]
@@ -1129,16 +1129,36 @@ impl<M> View<M> {
     /// A replacement session or a new contact receives no old cancellation.
     /// Application updates are not rolled back when a rebuild fails.
     pub fn on_nested_vertical_touch(
+        self,
+        session: NestedTouchSession,
+        child_id: impl Into<String>,
+        bounds: NestedSheetBounds,
+        update: impl Fn(NestedSheetEvent) -> M + 'static,
+    ) -> Self {
+        self.on_nested_vertical_touch_with_order(
+            session,
+            child_id,
+            bounds,
+            NestedTouchOrder::default(),
+            update,
+        )
+    }
+
+    /// Share touch with an explicit movement order. `SheetFirst` permits the
+    /// declared child to retain a wheel handler; touch never calls that handler.
+    pub fn on_nested_vertical_touch_with_order(
         mut self,
         session: NestedTouchSession,
         child_id: impl Into<String>,
         bounds: NestedSheetBounds,
+        order: NestedTouchOrder,
         update: impl Fn(NestedSheetEvent) -> M + 'static,
     ) -> Self {
         self.nested_touch = Some(nested_touch_route::Binding {
             session,
             child: child_id.into(),
             bounds,
+            order,
             update: Rc::new(update),
         });
         self

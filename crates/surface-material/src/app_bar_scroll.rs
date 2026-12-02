@@ -1,4 +1,6 @@
-use surface_app::{VerticalScroll, VerticalScrollResponse};
+use surface_app::{ToggleMotion, ToggleSpring, VerticalScroll, VerticalScrollResponse};
+
+const FLING_SPEED: f32 = 500.;
 
 /// How a top app bar responds to vertical content scrolling.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -113,10 +115,77 @@ impl AppBarScroll {
     }
 }
 
+/// Settles a partly hidden app bar after a touch release.
+///
+/// The caller still owns the scroll offset and can drop this track when a
+/// new scroll gesture takes control. Positive vertical velocity points down.
+pub struct AppBarScrollSettle {
+    motion: ToggleMotion,
+    hidden: bool,
+    release: Option<(f32, f32)>,
+}
+
+impl AppBarScrollSettle {
+    pub fn new(hidden_fraction: f32, height: f32, velocity_y: f32) -> Option<Self> {
+        if !(0. < hidden_fraction && hidden_fraction < 1. && height.is_finite() && height > 0.) {
+            return None;
+        }
+        let speed = -velocity_y / height;
+        let speed = if speed.is_finite() { speed } else { 0. };
+        let hidden = if velocity_y.is_finite() && velocity_y.abs() > FLING_SPEED {
+            velocity_y < 0.
+        } else {
+            hidden_fraction >= 0.5
+        };
+        Some(Self {
+            motion: ToggleMotion::new(hidden),
+            hidden,
+            release: Some((hidden_fraction, speed)),
+        })
+    }
+
+    /// Return the hidden fraction and whether a later frame is needed.
+    /// Reduced Motion and a missing clock go directly to the endpoint.
+    pub fn advance(&mut self, now_ms: Option<f64>, reduced_motion: bool) -> (f32, bool) {
+        let spring = ToggleSpring::StandardFastSpatial;
+        if let (Some((fraction, speed)), Some(now)) = (
+            self.release.take(),
+            now_ms.filter(|time| time.is_finite() && !reduced_motion),
+        ) {
+            self.motion = ToggleMotion::start_from(self.hidden, fraction, speed, now, spring);
+        }
+        self.motion
+            .sample(self.hidden, now_ms, reduced_motion, spring)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use AppBarScrollBehavior::{EnterAlways, ExitUntilCollapsed, Pinned};
+
+    #[test]
+    fn release_velocity_selects_an_endpoint_and_reduced_motion_snaps() {
+        let mut upward = AppBarScrollSettle::new(0.2, 64., -640.).unwrap();
+        let (first, moving) = upward.advance(Some(100.), false);
+        assert!(moving);
+        assert!((first - 0.2).abs() < 0.0001);
+        let (middle, moving) = upward.advance(Some(130.), false);
+        assert!(moving && middle > first && middle < 1.);
+        assert_eq!(upward.advance(Some(1000.), false), (1., false));
+
+        let mut steady = AppBarScrollSettle::new(0.6, 64., 0.).unwrap();
+        let mut fling = AppBarScrollSettle::new(0.6, 64., -640.).unwrap();
+        steady.advance(Some(100.), false);
+        fling.advance(Some(100.), false);
+        assert!(fling.advance(Some(110.), false).0 > steady.advance(Some(110.), false).0);
+
+        let mut downward = AppBarScrollSettle::new(0.8, 64., 800.).unwrap();
+        assert_eq!(downward.advance(Some(100.), true), (0., false));
+        let mut nearest = AppBarScrollSettle::new(0.6, 64., 0.).unwrap();
+        assert_eq!(nearest.advance(None, false), (1., false));
+        assert!(AppBarScrollSettle::new(1., 64., -900.).is_none());
+    }
 
     fn scroll(
         bar: AppBarScroll,

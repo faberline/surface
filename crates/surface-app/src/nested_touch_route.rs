@@ -1,7 +1,8 @@
 //! Types for an opt-in nested vertical touch route.
 
 use crate::{
-    AppError, Application, NestedTouchBounds, NestedTouchMotion, NestedTouchResult, Runtime,
+    AppError, Application, NestedTouchBounds, NestedTouchMotion, NestedTouchOrder,
+    NestedTouchResult, Runtime,
 };
 use std::rc::Rc;
 use surface::{NodeId, Role};
@@ -53,6 +54,7 @@ pub(crate) struct Binding<M> {
     pub(crate) session: NestedTouchSession,
     pub(crate) child: String,
     pub(crate) bounds: NestedSheetBounds,
+    pub(crate) order: NestedTouchOrder,
     pub(crate) update: Rc<dyn Fn(NestedSheetEvent) -> M>,
 }
 
@@ -64,6 +66,8 @@ pub(crate) struct Route {
     hit: String,
     scope: Option<String>,
     session: NestedTouchSession,
+    order: NestedTouchOrder,
+    child_custom: bool,
     initial: f32,
     presented: f32,
     motion: NestedTouchMotion,
@@ -166,13 +170,14 @@ impl<A: Application> Runtime<A> {
                     || !self.descendant(child, id)
                     || child == id
                     || !self.scroll_region_at(layout, child, point)
-                    || self.has_vertical_scroll_owner(child)
+                    || (binding.order != NestedTouchOrder::SheetFirst
+                        && self.has_vertical_scroll_owner(child))
                 {
                     return None;
                 }
                 let metrics = self.scroll_metrics(&binding.child)?;
                 let initial = child_node.style().scroll_y;
-                let motion = NestedTouchMotion::new(
+                let motion = NestedTouchMotion::new_with_order(
                     NestedTouchBounds {
                         scroll: initial,
                         scroll_max: (metrics.content.1 - metrics.viewport.1).max(0.),
@@ -181,6 +186,7 @@ impl<A: Application> Runtime<A> {
                         sheet_max: binding.bounds.max,
                     },
                     self.input_time_ms(),
+                    binding.order,
                 )?;
                 let route = Route {
                     owner: node.stable_id()?.to_owned(),
@@ -190,6 +196,8 @@ impl<A: Application> Runtime<A> {
                     hit: hit_key,
                     scope: self.drag_scope().map(str::to_owned),
                     session: binding.session.clone(),
+                    order: binding.order,
+                    child_custom: self.has_vertical_scroll_owner(child),
                     initial,
                     presented: initial,
                     motion,
@@ -220,10 +228,14 @@ impl<A: Application> Runtime<A> {
             || self.drag_scope() != route.scope.as_deref()
             || binding.child != route.child
             || binding.session != route.session
+            || binding.order != route.order
+            || (route.order == NestedTouchOrder::SheetFirst
+                && self.has_vertical_scroll_owner(child) != route.child_custom)
             || !self.descendant(hit, child)
             || !self.descendant(child, owner)
             || child == owner
-            || self.has_vertical_scroll_owner(child)
+            || (binding.order != NestedTouchOrder::SheetFirst
+                && self.has_vertical_scroll_owner(child))
         {
             return None;
         }
@@ -330,6 +342,13 @@ impl<A: Application> Runtime<A> {
             self.clear_modal_pointer();
             return Ok((true, None));
         }
+        if route.order == NestedTouchOrder::SheetFirst {
+            if let Some(metrics) = self.scroll_metrics(&route.child) {
+                route
+                    .motion
+                    .set_scroll_max((metrics.content.1 - metrics.viewport.1).max(0.));
+            }
+        }
         let result = route
             .motion
             .update(delta.0, delta.1, self.input_time_ms(), release);
@@ -400,7 +419,10 @@ impl<A: Application> Runtime<A> {
         else {
             return Ok(None);
         };
-        if binding.session != route.session || binding.child != route.child {
+        if binding.session != route.session
+            || binding.child != route.child
+            || binding.order != route.order
+        {
             return Ok(None);
         }
         let update = binding.update.clone();

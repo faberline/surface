@@ -554,6 +554,93 @@ async fn search(env: &Env, tab: &Tab) -> Result<Value> {
     Ok(json!({"entry":entry,"query":query,"after_selection":bar(tab).await?}))
 }
 
+async fn search_motion(env: &Env, tab: &Tab) -> Result<Value> {
+    step(
+        "M473",
+        "app bar Search moves between measured bounds and preserves input and focus",
+    );
+    choice(tab, "kind", "search").await?;
+    let anchor = bounds(tab, BAR).await?;
+    tab.eval(r#"(() => {
+        const origin = performance.now();
+        window.__appBarTime = 0;
+        Object.defineProperty(performance, "now", {configurable:true, value:()=>origin + window.__appBarTime});
+        return true;
+    })()"#).await?;
+    tab.settle().await?;
+    open_search(tab).await?;
+    let editor = bounds(tab, SEARCH_INPUT).await?;
+    check!(
+        editor[2] > 0. && editor[3] >= 48.,
+        "empty Search editor has a usable 48dp height: {editor:?}"
+    );
+    let start = bounds(tab, SEARCH_VIEW).await?;
+    check_eq!(start, anchor, "entry starts at the measured app bar");
+    Image::capture(env, tab, "search-motion-start").await?;
+    tab.eval("window.__appBarTime = 64").await?;
+    ready(tab, "d.search_progress > 0 && d.search_progress < 1").await?;
+    let entering = bounds(tab, SEARCH_VIEW).await?;
+    tab.insert_text("設計").await?;
+    ready(tab, "d.query === '設計'").await?;
+    let entering_image = Image::capture(env, tab, "search-motion-entering").await?;
+    tab.eval("window.__appBarTime = 1000").await?;
+    ready(tab, "d.search_progress === 1").await?;
+    let full = bounds(tab, SEARCH_VIEW).await?;
+    let canvas = tab.canvas_box().await?;
+    check_eq!(
+        full,
+        [0., 0., canvas[2], canvas[3]],
+        "Search reaches the full viewport"
+    );
+    check!(
+        entering[3] > start[3] && entering[3] < full[3],
+        "entry has a strict intermediate height: {start:?} {entering:?} {full:?}"
+    );
+    check!(
+        find_node(&dom(tab).await?, SEARCH_RESULT).is_ok(),
+        "typed query retains its matching result"
+    );
+    let full_image = Image::capture(env, tab, "search-motion-full").await?;
+    let mut covered_samples = 0;
+    for row in ((entering[1] + entering[3]).ceil() as usize + 8..full[3] as usize - 8).step_by(12) {
+        let column = full[2] * 0.75;
+        let row = row as f64;
+        if !similar(
+            entering_image.pixel(column, row)?,
+            full_image.pixel(column, row)?,
+        ) {
+            covered_samples += 1;
+        }
+    }
+    check!(
+        covered_samples > 0,
+        "the full Search View paints over content that the moving panel leaves visible"
+    );
+    tab.press("Escape").await?;
+    ready(tab, "!d.search_open").await?;
+    focused(tab, SEARCH).await?;
+    tab.eval("window.__appBarTime = 1064").await?;
+    ready(tab, "d.search_progress > 0 && d.search_progress < 1").await?;
+    let exit = bounds(tab, SEARCH_VIEW).await?;
+    check!(
+        exit[3] > start[3] && exit[3] < full[3],
+        "exit has a strict intermediate height: {exit:?}"
+    );
+    check_eq!(
+        tab.eval(&format!("{} === null", projected(SEARCH_VIEW)))
+            .await?,
+        true,
+        "exit has no live dialog in accessibility tree"
+    );
+    Image::capture(env, tab, "search-motion-exit").await?;
+    tab.eval("window.__appBarTime = 2000").await?;
+    ready(tab, "d.search_progress === 0").await?;
+    tab.eval("delete performance.now").await?;
+    Ok(
+        json!({"anchor":anchor,"start":start,"entering":entering,"full":full,"exit":exit,"query":"設計","covered_pixel_samples":covered_samples}),
+    )
+}
+
 async fn compact_choice(tab: &Tab, property: &str, option: &str) -> Result<()> {
     let id = format!("app-bar-demo-{option}");
     let control = bounds(tab, &id).await?;
@@ -639,12 +726,21 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
         contains(bounds(tab, BAR).await?, bounds(tab, SEARCH).await?),
         "scaled search entry fits"
     );
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion","value":"reduce"}]}),
+    )
+    .await?;
+    tab.wait_for("matchMedia('(prefers-reduced-motion: reduce)').matches")
+        .await?;
     open_search(tab).await?;
+    ready(tab, "d.search_progress === 1").await?;
     let view = bounds(tab, SEARCH_VIEW).await?;
     let canvas = tab.canvas_box().await?;
-    check!(
-        contains([0., 0., canvas[2], canvas[3]], view),
-        "scaled search modal fits the viewport"
+    check_eq!(
+        view,
+        [0., 0., canvas[2], canvas[3]],
+        "Reduce Motion reaches the exact full viewport in RTL at 200%"
     );
     for id in [SEARCH_INPUT, SEARCH_CLOSE, SEARCH_RESULT] {
         check!(
@@ -656,7 +752,13 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     tab.press("Escape").await?;
     ready(tab, "!d.search_open").await?;
     focused(tab, SEARCH).await?;
-    Ok(json!({"variants":layouts,"search_view":view}))
+    ready(tab, "d.search_progress === 0").await?;
+    tab.cdp(
+        "Emulation.setEmulatedMedia",
+        json!({"features":[{"name":"prefers-reduced-motion","value":"no-preference"}]}),
+    )
+    .await?;
+    Ok(json!({"variants":layouts,"search_view":view,"reduced_motion_endpoints":true}))
 }
 
 async fn contextual(env: &Env, tab: &Tab) -> Result<Value> {
@@ -743,4 +845,339 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             .await;
     }
     result
+}
+
+/// Independent Search motion case. Its step is registered at the end of the material suite.
+pub(super) async fn run_search_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    let result = async {
+        crate::smoke::ready(&tab, "gallery").await?;
+        resize(&tab, 960, 760).await?;
+        click(&tab, "section-1").await?;
+        until(&tab, "s.section === 1").await?;
+        click(&tab, "app-bar-demo-show").await?;
+        let mut motion = search_motion(env, &tab).await?;
+        let adapter = tab.eval("(async()=>{const a=await navigator.gpu?.requestAdapter(); if(!a)return null; const {isFallbackAdapter,vendor,architecture}=a.info; return {isFallbackAdapter,vendor,architecture};})()").await?;
+        check!(adapter["isFallbackAdapter"].is_boolean(), "Chrome reports the WebGPU adapter");
+        motion["adapter"] = adapter;
+        check!(
+            tab.errors().is_empty(),
+            "search motion page errors: {:?}",
+            tab.errors()
+        );
+        env.write_json("browser-material-app-bar-search-motion.json", &motion)
+    }
+    .await;
+    if let Err(error) = &result {
+        let dump = json!({"error":format!("{error:#}"),"state":state(&tab).await.ok(),
+            "dom":dom(&tab).await.ok(),"active":tab.eval("document.activeElement?.outerHTML").await.ok(),
+            "errors":tab.errors()});
+        let _ = env.write_json("material-app-bar-search-motion-failure.json", &dump);
+        let _ = tab
+            .screenshot(&env.artifact("material-app-bar-search-motion-failure.png"))
+            .await;
+    }
+    result
+}
+
+/// Verify the title variants on a fresh Gallery page.
+pub(super) async fn run_title_variants(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    let tab = chrome.page(960, 804, 2.).await?;
+    tab.goto(url).await?;
+    let result = title_variants(env, &tab).await;
+    if let Err(error) = &result {
+        let dump = json!({"error":format!("{error:#}"),"state":state(&tab).await.ok(),
+            "dom":dom(&tab).await.ok(),"errors":tab.errors()});
+        let _ = env.write_json("material-app-bar-title-variants-failure.json", &dump);
+        let _ = tab
+            .screenshot(&env.artifact("material-app-bar-title-variants-failure.png"))
+            .await;
+    }
+    result
+}
+
+async fn title_ink(env: &Env, tab: &Tab, id: &str, label: &str) -> Result<Value> {
+    let rect = bounds(tab, id).await?;
+    let export = dom(tab).await?;
+    let node = find_node(&export, id)?;
+    let foreground = rgb(&node["style"]["foreground"])?;
+    let line_height = node["style"]["line_height"]
+        .as_f64()
+        .context("text line height")?;
+    let image = Image::capture(env, tab, label).await?;
+    check!(image.scale >= 1.9, "title evidence uses a 2x screenshot");
+    let [x, y, w, h] = rect;
+    let mut edges = [
+        f64::INFINITY,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::NEG_INFINITY,
+    ];
+    // Test each physical pixel rather than only one point per logical pixel.
+    for px in (x * image.scale).ceil() as usize..((x + w) * image.scale).floor() as usize {
+        for py in (y * image.scale).ceil() as usize..((y + h) * image.scale).floor() as usize {
+            let (x, y) = (px as f64 / image.scale, py as f64 / image.scale);
+            if similar(image.pixel(x, y)?, foreground) {
+                edges[0] = edges[0].min(x);
+                edges[1] = edges[1].min(y);
+                edges[2] = edges[2].max(x);
+                edges[3] = edges[3].max(y);
+            }
+        }
+    }
+    check!(
+        edges.iter().all(|v| v.is_finite()),
+        "{id} has visible foreground ink"
+    );
+    Ok(json!({"bounds":rect,"ink":edges,"line_height":line_height}))
+}
+
+fn measured(value: &Value, key: &str) -> Result<Rect> {
+    serde_json::from_value(value[key].clone()).with_context(|| format!("{key} rectangle"))
+}
+
+async fn title_variants(env: &Env, tab: &Tab) -> Result<()> {
+    step(
+        "M475",
+        "app bar title variants render aligned text without cast shadows",
+    );
+    crate::smoke::ready(tab, "gallery").await?;
+    resize(tab, 960, 760).await?;
+    click(tab, "section-1").await?;
+    until(tab, "s.section === 1").await?;
+    click(tab, "app-bar-demo-show").await?;
+    select(tab, "app-bar-demo-subtitle", "d.subtitle").await?;
+    let mut short = Vec::new();
+    for kind in ["small", "center"] {
+        choice(tab, "kind", kind).await?;
+        ready(tab, "d.subtitle && !d.scrolled").await?;
+        let bar_rect = bounds(tab, BAR).await?;
+        let title = bounds(tab, TITLE).await?;
+        let subtitle = bounds(tab, SUBTITLE).await?;
+        check!(
+            contains(bar_rect, title) && contains(bar_rect, subtitle) && disjoint(title, subtitle),
+            "{kind} fits title and subtitle on separate lines"
+        );
+        let mut tones = Vec::new();
+        for scrolled in [false, true] {
+            if scrolled {
+                wheel(tab, 80.).await?;
+                ready(tab, "d.scrolled").await?;
+            }
+            let pixel = surface(
+                env,
+                tab,
+                &format!("variants-{kind}-{scrolled}"),
+                if scrolled {
+                    "scrolled_surface"
+                } else {
+                    "surface"
+                },
+            )
+            .await?;
+            let export = dom(tab).await?;
+            let shadows = &find_node(&export, BAR)?["box_shadows"];
+            check!(
+                shadows.as_array().is_none_or(Vec::is_empty),
+                "{kind} scrolled={scrolled} has no cast shadow: {shadows}"
+            );
+            tones.push(pixel);
+        }
+        check!(
+            !similar(tones[0], tones[1]),
+            "{kind} paints distinct normal and scrolled fills"
+        );
+        wheel(tab, -900.).await?;
+        ready(tab, "!d.scrolled").await?;
+        short.push(json!({"kind":kind,"title":title,"subtitle":subtitle,"fills":tones}));
+    }
+    let mut flexible = Vec::new();
+    for kind in ["medium", "large"] {
+        choice(tab, "kind", kind).await?;
+        ready(tab, "d.subtitle && !d.center_title").await?;
+        let mut alignments = Vec::new();
+        for centered in [false, true] {
+            if centered {
+                select(tab, "app-bar-demo-center-title", "d.center_title").await?;
+            }
+            let bar_rect = bounds(tab, BAR).await?;
+            let title = title_ink(
+                env,
+                tab,
+                TITLE,
+                &format!("variants-{kind}-{centered}-title"),
+            )
+            .await?;
+            let subtitle = title_ink(
+                env,
+                tab,
+                SUBTITLE,
+                &format!("variants-{kind}-{centered}-subtitle"),
+            )
+            .await?;
+            for item in [&title, &subtitle] {
+                let ink = measured(item, "ink")?;
+                let ink_center = (ink[0] + ink[2]) / 2.;
+                if centered {
+                    check!(
+                        (ink_center - (bar_rect[0] + bar_rect[2] / 2.)).abs() <= 4.,
+                        "{kind} centered ink aligns to the bar: {ink:?}"
+                    );
+                } else {
+                    check!(
+                        ink_center < bar_rect[0] + bar_rect[2] * 0.4,
+                        "{kind} start ink stays near leading edge: {ink:?}"
+                    );
+                }
+            }
+            alignments.push(json!({"centered":centered,"title":title,"subtitle":subtitle}));
+        }
+        select(tab, "app-bar-demo-center-title", "!d.center_title").await?;
+        flexible.push(json!({"kind":kind,"alignments":alignments}));
+    }
+    select(tab, "app-bar-demo-scale", "d.text_scale === 2").await?;
+    select(tab, "app-bar-demo-rtl", "d.rtl").await?;
+    click(tab, "theme").await?;
+    until(tab, "s.dark").await?;
+    resize(tab, 320, 580).await?;
+    compact_choice(tab, "kind", "medium").await?;
+    let long_control = bounds(tab, "app-bar-demo-long-title").await?;
+    let clip = bounds(tab, SCROLL).await?;
+    if !contains(clip, long_control) {
+        wheel(
+            tab,
+            long_control[1] + long_control[3] / 2. - clip[1] - clip[3] / 2.,
+        )
+        .await?;
+    }
+    select(tab, "app-bar-demo-long-title", "d.long_title").await?;
+    let mut compact = Vec::new();
+    for kind in ["medium", "large"] {
+        compact_choice(tab, "kind", kind).await?;
+        let bar_rect = bounds(tab, BAR).await?;
+        let title = title_ink(env, tab, TITLE, &format!("variants-compact-{kind}")).await?;
+        let title_bounds = measured(&title, "bounds")?;
+        let line_height = title["line_height"].as_f64().context("line height")?;
+        check!(
+            contains(bar_rect, title_bounds)
+                && measured(&title, "ink")?[3] - measured(&title, "ink")?[1] > line_height * 2.2,
+            "{kind} wraps long RTL title within the bar"
+        );
+        for id in [LEADING_BUTTON, ACTION, DISABLED] {
+            let control = bounds(tab, id).await?;
+            check!(
+                contains(bar_rect, control) && control[2] >= 48. && control[3] >= 48.,
+                "{id} retains a visible 48dp target"
+            );
+        }
+        compact.push(json!({"kind":kind,"title":title}));
+    }
+    compact_choice(tab, "kind", "search").await?;
+    let center_control = bounds(tab, "app-bar-demo-center-title").await?;
+    let clip = bounds(tab, SCROLL).await?;
+    if !contains(clip, center_control) {
+        wheel(
+            tab,
+            center_control[1] + center_control[3] / 2. - clip[1] - clip[3] / 2.,
+        )
+        .await?;
+    }
+    select(tab, "app-bar-demo-center-title", "d.center_title").await?;
+    let entry = bounds(tab, SEARCH).await?;
+    let bar_rect = bounds(tab, BAR).await?;
+    for id in [LEADING_BUTTON, ACTION] {
+        let control = bounds(tab, id).await?;
+        check!(
+            contains(bar_rect, control) && control[2] >= 48. && control[3] >= 48.,
+            "{id} retains its 48dp Search bar target"
+        );
+    }
+    let export = dom(tab).await?;
+    check!(
+        find_node(&export, DISABLED).is_err(),
+        "compact centered Search omits the disabled sample action"
+    );
+    let trigger = find_node(&export, SEARCH)?;
+    let label = find_node(&export, "app-bar-demo-search-entry-label")?;
+    check_eq!(
+        trigger["name"],
+        json!("搜尋工作區"),
+        "Search retains its full accessible name"
+    );
+    check_eq!(
+        label["text"],
+        json!("搜尋"),
+        "compact Search displays its short label"
+    );
+    let nodes = export["dom"]["nodes"].as_array().context("DOM nodes")?;
+    let index = nodes
+        .iter()
+        .position(|n| n["stable_id"] == "app-bar-demo-search-entry-label")
+        .context("Search label index")?;
+    let layout = &export["layout"]["nodes"][index];
+    let clip = &layout["clip"];
+    let clip_rect = ["x", "y", "width", "height"].map(|key| clip[key].as_f64().unwrap_or(f64::NAN));
+    let tree = tab.cdp("Accessibility.getFullAXTree", json!({})).await?;
+    check!(
+        tree["nodes"].as_array().is_some_and(|nodes| nodes
+            .iter()
+            .any(|node| node["ignored"] == false
+                && node["role"]["value"] == "button"
+                && node["name"]["value"] == "搜尋工作區")),
+        "Chrome accessibility tree exposes the full Search button name"
+    );
+    let search = title_ink(
+        env,
+        tab,
+        "app-bar-demo-search-entry-label",
+        "variants-compact-search",
+    )
+    .await?;
+    let search_bounds = measured(&search, "bounds")?;
+    let search_line = search["line_height"]
+        .as_f64()
+        .context("search line height")?;
+    check!(
+        contains(entry, search_bounds)
+            && contains(clip_rect, search_bounds)
+            && search_bounds[3] <= search_line * 2.5,
+        "centered Search title stays on one line in the entry"
+    );
+    let ink = measured(&search, "ink")?;
+    let midpoint = search_bounds[0] + search_bounds[2] / 2.;
+    let image = Image::capture(env, tab, "variants-compact-search-full-ink").await?;
+    let foreground = rgb(&label["style"]["foreground"])?;
+    let left = image.ink_bounds(
+        [
+            search_bounds[0],
+            search_bounds[1],
+            midpoint - search_bounds[0],
+            search_bounds[3],
+        ],
+        foreground,
+    )?;
+    let right = image.ink_bounds(
+        [
+            midpoint,
+            search_bounds[1],
+            search_bounds[0] + search_bounds[2] - midpoint,
+            search_bounds[3],
+        ],
+        foreground,
+    )?;
+    check!(
+        left.1 < right.0,
+        "both short-label characters paint visible ink"
+    );
+    check!(
+        ((ink[0] + ink[2]) / 2. - (entry[0] + entry[2] / 2.)).abs() <= 4.,
+        "Search title ink is centered inside entry"
+    );
+    check!(
+        tab.errors().is_empty(),
+        "app bar title page errors: {:?}",
+        tab.errors()
+    );
+    env.write_json("browser-material-app-bar-title-variants.json", &json!({"short":short,"flexible":flexible,"compact":compact,"search":search,"search_entry":entry,"search_clip":clip_rect,"search_accessible_name":"搜尋工作區","search_ink_halves":[left,right],"dark":true}))
 }
