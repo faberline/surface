@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "source": {
+    "candidate": "7f136de0b296795a927aa1bcd915814a3f7f3425",
+    "tree": "e7b1fc91c0e2da30215131299ac2243f20c706a3",
+    "parent": "cc03c1c9a64b1448a1f72bf7327e63c6e1d05ab9",
+    "manifest_sha256": "ef2cb051cc8bbde21b3dbf0d38e8d2fa2ea36ae9f4c91375fcd88d0de76f5bde",
+    "source_files": 799,
+    "material_steps": 455,
+    "version": "0.1.108"
+  },
+  "rust_suites": 220,
+  "browser": {
+    "steps": 455,
+    "checks": 37888,
+    "persistence_reader": "PASS"
+  },
+  "native_profiles": [
+    "compact-dark-rtl-200",
+    "wide-light"
+  ],
+  "native_transport_parity": true,
+  "direct_motion_frames": 32,
+  "direct_motion_reader": "PASS",
+  "gpu": {
+    "executed_passed": 21,
+    "adapters": [
+      "GPU Badge fade evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Basic motion evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU Full-screen FAB evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU opacity evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU rounded scope evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU text alignment evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+      "GPU transformed-group evidence: AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }"
+    ],
+    "window_samples": 200
+  },
+  "limits": [
+    "physical touch and spoken screen-reader output did not run",
+    "headless and saved-file readers do not replace user-device validation"
+  ]
+}

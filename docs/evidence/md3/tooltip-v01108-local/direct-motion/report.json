@@ -1,0 +1,658 @@
+{
+  "adapter": "AdapterInfo { name: \"Apple M1 Max\", vendor: 0, device: 0, device_type: IntegratedGpu, driver: \"\", driver_info: \"\", backend: Metal }",
+  "frames": [
+    {
+      "action_ax": true,
+      "clock_ms": 0.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-normal-entry-0",
+      "owner_ax": true,
+      "png": "wide-normal-entry-0.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 50.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-normal-entry-50",
+      "owner_ax": true,
+      "png": "wide-normal-entry-50.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-normal-settled-1000",
+      "owner_ax": true,
+      "png": "wide-normal-settled-1000.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": false,
+      "clock_ms": 1000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-normal-exit-1000",
+      "owner_ax": true,
+      "png": "wide-normal-exit-1000.png",
+      "popup_ax": false,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": false,
+      "clock_ms": 1050.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-normal-exit-1050",
+      "owner_ax": true,
+      "png": "wide-normal-exit-1050.png",
+      "popup_ax": false,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1050.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-normal-reverse-1050",
+      "owner_ax": true,
+      "png": "wide-normal-reverse-1050.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1100.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-normal-reverse-1100",
+      "owner_ax": true,
+      "png": "wide-normal-reverse-1100.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 2000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-normal-restored-2000",
+      "owner_ax": true,
+      "png": "wide-normal-restored-2000.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 0.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-reduced-entry-0",
+      "owner_ax": true,
+      "png": "wide-reduced-entry-0.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 50.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-reduced-entry-50",
+      "owner_ax": true,
+      "png": "wide-reduced-entry-50.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-reduced-settled-1000",
+      "owner_ax": true,
+      "png": "wide-reduced-settled-1000.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": false,
+      "clock_ms": 1000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-reduced-exit-1000",
+      "owner_ax": true,
+      "png": "wide-reduced-exit-1000.png",
+      "popup_ax": false,
+      "popup_bounds": null,
+      "popup_dom": false,
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": false,
+      "clock_ms": 1050.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-reduced-exit-1050",
+      "owner_ax": true,
+      "png": "wide-reduced-exit-1050.png",
+      "popup_ax": false,
+      "popup_bounds": null,
+      "popup_dom": false,
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1050.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-reduced-reverse-1050",
+      "owner_ax": true,
+      "png": "wide-reduced-reverse-1050.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1100.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-reduced-reverse-1100",
+      "owner_ax": true,
+      "png": "wide-reduced-reverse-1100.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 2000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "wide-reduced-restored-2000",
+      "owner_ax": true,
+      "png": "wide-reduced-restored-2000.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        366.0,
+        616.0,
+        316.0,
+        128.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        960,
+        804
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 0.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-normal-entry-0",
+      "owner_ax": true,
+      "png": "compact-normal-entry-0.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 50.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-normal-entry-50",
+      "owner_ax": true,
+      "png": "compact-normal-entry-50.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-normal-settled-1000",
+      "owner_ax": true,
+      "png": "compact-normal-settled-1000.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": false,
+      "clock_ms": 1000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-normal-exit-1000",
+      "owner_ax": true,
+      "png": "compact-normal-exit-1000.png",
+      "popup_ax": false,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": false,
+      "clock_ms": 1050.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-normal-exit-1050",
+      "owner_ax": true,
+      "png": "compact-normal-exit-1050.png",
+      "popup_ax": false,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1050.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-normal-reverse-1050",
+      "owner_ax": true,
+      "png": "compact-normal-reverse-1050.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1100.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-normal-reverse-1100",
+      "owner_ax": true,
+      "png": "compact-normal-reverse-1100.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 2000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-normal-restored-2000",
+      "owner_ax": true,
+      "png": "compact-normal-restored-2000.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": false,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 0.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-reduced-entry-0",
+      "owner_ax": true,
+      "png": "compact-reduced-entry-0.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 50.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-reduced-entry-50",
+      "owner_ax": true,
+      "png": "compact-reduced-entry-50.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-reduced-settled-1000",
+      "owner_ax": true,
+      "png": "compact-reduced-settled-1000.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": false,
+      "clock_ms": 1000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-reduced-exit-1000",
+      "owner_ax": true,
+      "png": "compact-reduced-exit-1000.png",
+      "popup_ax": false,
+      "popup_bounds": null,
+      "popup_dom": false,
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": false,
+      "clock_ms": 1050.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-reduced-exit-1050",
+      "owner_ax": true,
+      "png": "compact-reduced-exit-1050.png",
+      "popup_ax": false,
+      "popup_bounds": null,
+      "popup_dom": false,
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1050.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-reduced-reverse-1050",
+      "owner_ax": true,
+      "png": "compact-reduced-reverse-1050.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 1100.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-reduced-reverse-1100",
+      "owner_ax": true,
+      "png": "compact-reduced-reverse-1100.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        960
+      ]
+    },
+    {
+      "action_ax": true,
+      "clock_ms": 2000.0,
+      "focus": "tooltip-demo-rich",
+      "label": "compact-reduced-restored-2000",
+      "owner_ax": true,
+      "png": "compact-reduced-restored-2000.png",
+      "popup_ax": true,
+      "popup_bounds": [
+        0.0,
+        692.0,
+        320.0,
+        208.0
+      ],
+      "popup_dom": true,
+      "reduced_motion": true,
+      "viewport": [
+        320,
+        960
+      ]
+    }
+  ],
+  "scope": "direct Gallery Runtime, not stock transport"
+}

@@ -1,0 +1,42 @@
+{
+  "binary_sha256": "061ef165cf37e43526715bd03bff85d74f157be8a80f5368206e706b2520cd6f",
+  "binary_sha256_after": "061ef165cf37e43526715bd03bff85d74f157be8a80f5368206e706b2520cd6f",
+  "status": 0,
+  "samples": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "owned_samples": 22,
+  "errors": [],
+  "command": [
+    "/private/tmp/cargo-target/surface-tooltip-v01108-actual/debug/surface-tooltip-motion-actual-probe",
+    "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/tooltip-v01108-actual-motion"
+  ],
+  "deadline_seconds": 120,
+  "visible_owned_windows": [],
+  "remaining_observed_processes": {},
+  "observer": "/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/trace-tools/extended-fab/browser/tools/observer.py",
+  "observer_sha256": "e3ad0e83d9c4f0527707ebd084346e60cdf39e8112c797fc421d8fe98ff2a69c",
+  "cleanup_scope": "original process group only; detached survivors reported"
+}

@@ -1,0 +1,141 @@
+   Compiling syn v3.0.9
+   Compiling bitflags v2.13.2
+   Compiling core-foundation-sys v0.8.7
+   Compiling log v0.4.35
+   Compiling core-foundation v0.9.4
+   Compiling smallvec v1.16.4
+   Compiling core-graphics-types v0.1.3
+   Compiling syn v2.0.119
+   Compiling thiserror-impl v2.0.21
+   Compiling foreign-types-macros v0.2.4
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror v2.0.21
+   Compiling bytemuck v1.25.2
+   Compiling foreign-types v0.5.0
+   Compiling strum_macros v0.26.4
+   Compiling font-types v0.7.3
+   Compiling parking_lot_core v0.9.12
+   Compiling read-fonts v0.22.7
+   Compiling strum v0.26.3
+   Compiling naga v24.0.0
+   Compiling skrifa v0.22.3
+   Compiling metal v0.31.0
+   Compiling parking_lot v0.12.5
+   Compiling num-traits v0.2.19
+   Compiling wgpu-types v24.0.0
+   Compiling profiling v1.0.18
+   Compiling either v1.19.0
+   Compiling rustybuzz v0.14.1
+   Compiling wgpu-hal v24.0.4
+   Compiling rayon v1.12.0
+   Compiling fontdb v0.16.2
+   Compiling swash v0.1.19
+   Compiling objc2-core-foundation v0.3.2
+   Compiling serde_derive v1.0.229
+   Compiling objc2-foundation v0.2.2
+   Compiling serde v1.0.229
+   Compiling euclid v0.22.14
+   Compiling wgpu-core v24.0.5
+   Compiling zerocopy v0.8.63
+   Compiling etagere v0.2.15
+   Compiling objc2-foundation v0.3.2
+   Compiling wgpu v24.0.5
+   Compiling objc2-app-kit v0.2.2
+   Compiling surface v0.1.108 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/crates/surface)
+   Compiling cosmic-text v0.12.1
+   Compiling tracing-core v0.1.36
+   Compiling tracing v0.1.44
+   Compiling glyphon v0.8.0
+   Compiling objc2-quartz-core v0.3.2
+   Compiling cosmic-text v0.12.1 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/third-party/cosmic-text)
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/third-party/cosmic-text/src/attrs.rs:92:22
+   |
+92 |     pub fn as_family(&self) -> Family {
+   |                      ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                      |
+   |                      the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+92 |     pub fn as_family(&self) -> Family<'_> {
+   |                                      ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/third-party/cosmic-text/src/attrs.rs:291:21
+    |
+291 |     pub fn as_attrs(&self) -> Attrs {
+    |                     ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+291 |     pub fn as_attrs(&self) -> Attrs<'_> {
+    |                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/third-party/cosmic-text/src/attrs.rs:324:21
+    |
+324 |     pub fn defaults(&self) -> Attrs {
+    |                     ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+324 |     pub fn defaults(&self) -> Attrs<'_> {
+    |                                    ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/third-party/cosmic-text/src/attrs.rs:351:21
+    |
+351 |     pub fn get_span(&self, index: usize) -> Attrs {
+    |                     ^^^^^                   ^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+351 |     pub fn get_span(&self, index: usize) -> Attrs<'_> {
+    |                                                  ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/third-party/cosmic-text/src/buffer.rs:825:24
+    |
+825 |     pub fn layout_runs(&self) -> LayoutRunIter {
+    |                        ^^^^^     ^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+825 |     pub fn layout_runs(&self) -> LayoutRunIter<'_> {
+    |                                               ++++
+
+warning: `cosmic-text` (lib) generated 5 warnings (run `cargo fix --lib -p cosmic-text` to apply 5 suggestions)
+   Compiling objc2-core-graphics v0.3.2
+   Compiling core-graphics v0.23.2
+   Compiling winit v0.30.13
+   Compiling ahash v0.8.12
+   Compiling objc2-app-kit v0.3.2
+   Compiling glyphon v0.8.0 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/third-party/glyphon)
+   Compiling accesskit_macos v0.27.2 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/third-party/accesskit-macos)
+   Compiling surface-app v0.1.108 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/crates/surface-app)
+   Compiling accesskit_winit v0.34.2 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/third-party/accesskit-winit)
+   Compiling surface-wgpu v0.1.108 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/crates/surface-wgpu)
+   Compiling arboard v3.7.0
+   Compiling material-colors v0.4.2
+   Compiling surface-platform v0.1.108 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/crates/surface-platform)
+   Compiling surface-material v0.1.108 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/crates/surface-material)
+   Compiling surface-material-gallery v0.1.108 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/tooltip-v01108-actual/examples/material-gallery)
+   Compiling surface-tooltip-motion-actual-probe v0.1.0 (/Users/chrischeng/faberlines/.aw-workers/codex/surface-md3-resume/receipts/tooltip-v01108-actual-motion-build)
+    Finished `dev` profile [unoptimized] target(s) in 36.56s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

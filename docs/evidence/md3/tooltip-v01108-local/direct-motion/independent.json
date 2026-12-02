@@ -1,0 +1,296 @@
+{
+  "status": "PASS",
+  "pixel_probes": {
+    "wide-normal-": {
+      "entry-0_to_entry-50": {
+        "changed_pixels": 36398,
+        "rgb_distance": 1695302,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "entry-50_to_settled-1000": {
+        "changed_pixels": 36892,
+        "rgb_distance": 1356526,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "entry-0_to_settled-1000": {
+        "changed_pixels": 36960,
+        "rgb_distance": 2158810,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "exit-1000_to_exit-1050": {
+        "changed_pixels": 36646,
+        "rgb_distance": 1850431,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "exit-1050_to_reverse-1050": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "reverse-1050_to_reverse-1100": {
+        "changed_pixels": 36846,
+        "rgb_distance": 1389618,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      }
+    },
+    "wide-reduced-": {
+      "entry-0_to_entry-50": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "entry-50_to_settled-1000": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "entry-0_to_settled-1000": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "exit-1000_to_exit-1050": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "exit-1050_to_reverse-1050": {
+        "changed_pixels": 36960,
+        "rgb_distance": 2158810,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      },
+      "reverse-1050_to_reverse-1100": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          370,
+          620,
+          678,
+          740
+        ]
+      }
+    },
+    "compact-normal-": {
+      "entry-0_to_entry-50": {
+        "changed_pixels": 58173,
+        "rgb_distance": 4503389,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "entry-50_to_settled-1000": {
+        "changed_pixels": 62327,
+        "rgb_distance": 4690457,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "entry-0_to_settled-1000": {
+        "changed_pixels": 62400,
+        "rgb_distance": 6327422,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "exit-1000_to_exit-1050": {
+        "changed_pixels": 62400,
+        "rgb_distance": 5688128,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "exit-1050_to_reverse-1050": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "reverse-1050_to_reverse-1100": {
+        "changed_pixels": 59915,
+        "rgb_distance": 3988989,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      }
+    },
+    "compact-reduced-": {
+      "entry-0_to_entry-50": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "entry-50_to_settled-1000": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "entry-0_to_settled-1000": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "exit-1000_to_exit-1050": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "exit-1050_to_reverse-1050": {
+        "changed_pixels": 62400,
+        "rgb_distance": 6327422,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      },
+      "reverse-1050_to_reverse-1100": {
+        "changed_pixels": 0,
+        "rgb_distance": 0,
+        "box": [
+          4,
+          696,
+          316,
+          896
+        ]
+      }
+    }
+  },
+  "original_png_sha256": {
+    "wide-normal-entry-0.png": "da99f56220d28170cec3ecb8ae7104278b2f48a35190da5617ef4222c00a4062",
+    "wide-normal-entry-50.png": "a97a2d69a5176524894c9c0d42582088c56449f831e1cabbc74c8a467046389e",
+    "wide-normal-settled-1000.png": "d240aa900c204dc31d3ffe216867048781ce2b9de50d9c155e9f24bd99e57f82",
+    "wide-normal-exit-1000.png": "d240aa900c204dc31d3ffe216867048781ce2b9de50d9c155e9f24bd99e57f82",
+    "wide-normal-exit-1050.png": "a3b0ea8b6d6d64037f4643379a6d538f55addf4dca91fb5e9e44c306fc61af01",
+    "wide-normal-reverse-1050.png": "a3b0ea8b6d6d64037f4643379a6d538f55addf4dca91fb5e9e44c306fc61af01",
+    "wide-normal-reverse-1100.png": "22a998bb3d3cec390f47bfade2226c515ad3018160315c6d798d5165af1d2e6c",
+    "wide-normal-restored-2000.png": "d240aa900c204dc31d3ffe216867048781ce2b9de50d9c155e9f24bd99e57f82",
+    "wide-reduced-entry-0.png": "d240aa900c204dc31d3ffe216867048781ce2b9de50d9c155e9f24bd99e57f82",
+    "wide-reduced-entry-50.png": "d240aa900c204dc31d3ffe216867048781ce2b9de50d9c155e9f24bd99e57f82",
+    "wide-reduced-settled-1000.png": "d240aa900c204dc31d3ffe216867048781ce2b9de50d9c155e9f24bd99e57f82",
+    "wide-reduced-exit-1000.png": "da99f56220d28170cec3ecb8ae7104278b2f48a35190da5617ef4222c00a4062",
+    "wide-reduced-exit-1050.png": "da99f56220d28170cec3ecb8ae7104278b2f48a35190da5617ef4222c00a4062",
+    "wide-reduced-reverse-1050.png": "d240aa900c204dc31d3ffe216867048781ce2b9de50d9c155e9f24bd99e57f82",
+    "wide-reduced-reverse-1100.png": "d240aa900c204dc31d3ffe216867048781ce2b9de50d9c155e9f24bd99e57f82",
+    "wide-reduced-restored-2000.png": "d240aa900c204dc31d3ffe216867048781ce2b9de50d9c155e9f24bd99e57f82",
+    "compact-normal-entry-0.png": "7eb98a73f3feb44f55ec3683272a47d5ff55437cf81d48e71f145003ed468e53",
+    "compact-normal-entry-50.png": "6220883cc0c715a13f4c3bf0d4b48d53107e2418d89d7c3f44c10d82c10d2245",
+    "compact-normal-settled-1000.png": "7c23f5dfddc0d22fe9220ea4da6c8f10d4b5e3f03de36dc58edb988c59e3a33d",
+    "compact-normal-exit-1000.png": "7c23f5dfddc0d22fe9220ea4da6c8f10d4b5e3f03de36dc58edb988c59e3a33d",
+    "compact-normal-exit-1050.png": "8b998694aaff35bcb97e9ed35d2ddc12031c10053da1c34cd49582d6547c34ae",
+    "compact-normal-reverse-1050.png": "8b998694aaff35bcb97e9ed35d2ddc12031c10053da1c34cd49582d6547c34ae",
+    "compact-normal-reverse-1100.png": "55999d506f90cacaf6c52897a2fb864fc3a8d63f0684809323ef821be10f2d13",
+    "compact-normal-restored-2000.png": "7c23f5dfddc0d22fe9220ea4da6c8f10d4b5e3f03de36dc58edb988c59e3a33d",
+    "compact-reduced-entry-0.png": "7c23f5dfddc0d22fe9220ea4da6c8f10d4b5e3f03de36dc58edb988c59e3a33d",
+    "compact-reduced-entry-50.png": "7c23f5dfddc0d22fe9220ea4da6c8f10d4b5e3f03de36dc58edb988c59e3a33d",
+    "compact-reduced-settled-1000.png": "7c23f5dfddc0d22fe9220ea4da6c8f10d4b5e3f03de36dc58edb988c59e3a33d",
+    "compact-reduced-exit-1000.png": "7eb98a73f3feb44f55ec3683272a47d5ff55437cf81d48e71f145003ed468e53",
+    "compact-reduced-exit-1050.png": "7eb98a73f3feb44f55ec3683272a47d5ff55437cf81d48e71f145003ed468e53",
+    "compact-reduced-reverse-1050.png": "7c23f5dfddc0d22fe9220ea4da6c8f10d4b5e3f03de36dc58edb988c59e3a33d",
+    "compact-reduced-reverse-1100.png": "7c23f5dfddc0d22fe9220ea4da6c8f10d4b5e3f03de36dc58edb988c59e3a33d",
+    "compact-reduced-restored-2000.png": "7c23f5dfddc0d22fe9220ea4da6c8f10d4b5e3f03de36dc58edb988c59e3a33d"
+  },
+  "guard_samples": 23,
+  "recorded_not_independently_proven": [
+    "keyboard focus and accessibility projection",
+    "clock and source identity"
+  ],
+  "limits": [
+    "no stock host transport, physical touch, pointer, or spoken screen-reader proof",
+    "pixel differences do not establish a precise easing curve"
+  ]
+}

@@ -1,0 +1,751 @@
+{
+  "pins": {
+    "commit": "7f136de0b296795a927aa1bcd915814a3f7f3425",
+    "tree": "e7b1fc91c0e2da30215131299ac2243f20c706a3",
+    "parent": "cc03c1c9a64b1448a1f72bf7327e63c6e1d05ab9",
+    "source_manifest_sha256": "ef2cb051cc8bbde21b3dbf0d38e8d2fa2ea36ae9f4c91375fcd88d0de76f5bde",
+    "source_files": 799,
+    "gallery_sha256": "60232ab0b492aa39762a4a46bf8aee7eb27eedacfcf52b3fc87e10bb5588ae42",
+    "cli_sha256": "1ce468be3393f452ce84c5fdc405d5efb8c29341baa8285a89197834efc631b8"
+  },
+  "cases": [
+    {
+      "profile": "wide-light",
+      "viewport": [
+        960,
+        804
+      ],
+      "dark": false,
+      "rtl": false,
+      "text_scale": 1,
+      "plain": {
+        "id": 46,
+        "name": "複製目前所選的文字。",
+        "role": "Tooltip",
+        "bounds": {
+          "x": 366.0,
+          "y": 720.0,
+          "width": 140.0,
+          "height": 24.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "plain_owner": {
+        "id": 40,
+        "name": "複製",
+        "role": "Button",
+        "bounds": {
+          "x": 396.0,
+          "y": 748.0,
+          "width": 80.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "rich": {
+        "id": 46,
+        "name": "分享設定",
+        "role": "Dialog",
+        "bounds": {
+          "x": 366.0,
+          "y": 616.0,
+          "width": 316.0,
+          "height": 128.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 960.0,
+          "height": 804.0
+        }
+      },
+      "rich_action": {
+        "id": 56,
+        "name": "查看選項",
+        "role": "Button",
+        "bounds": {
+          "x": 382.0,
+          "y": 688.0,
+          "width": 81.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 366.0,
+          "y": 616.0,
+          "width": 316.0,
+          "height": 128.0
+        }
+      },
+      "tab_paths": {
+        "plain": [
+          "tooltip-demo-plain"
+        ],
+        "rich": [
+          "tooltip-demo-rich"
+        ],
+        "body": [
+          "tooltip-demo-action",
+          "tooltip-demo-back",
+          "theme",
+          "tooltip-demo-rtl",
+          "tooltip-demo-scale",
+          "tooltip-demo-top",
+          "tooltip-demo-bottom",
+          "tooltip-demo-start",
+          "tooltip-demo-center",
+          "tooltip-demo-end",
+          "tooltip-demo-caret",
+          "tooltip-demo-body-action"
+        ],
+        "action": [
+          "tooltip-demo-persistent",
+          "tooltip-demo-plain",
+          "tooltip-demo-rich",
+          "tooltip-demo-action"
+        ],
+        "action_again": [
+          "tooltip-demo-action"
+        ]
+      },
+      "status_before": "複製 0 次，選項 0 次，查看 0 次",
+      "status_after_body": "複製 0 次，選項 0 次，查看 1 次",
+      "status_after_action": "複製 0 次，選項 1 次，查看 1 次",
+      "captures": {
+        "plain": {
+          "shot": {
+            "name": "plain.png",
+            "sha256": "fbf208ea695426362cf81d834924e6af76f6c2d246dc812450b3110fdcf74c7b",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "plain-page.png",
+                "sha256": "fbf208ea695426362cf81d834924e6af76f6c2d246dc812450b3110fdcf74c7b"
+              },
+              "CLI": {
+                "name": "plain.png",
+                "sha256": "fbf208ea695426362cf81d834924e6af76f6c2d246dc812450b3110fdcf74c7b"
+              },
+              "MCP": {
+                "name": "plain-mcp.png",
+                "sha256": "fbf208ea695426362cf81d834924e6af76f6c2d246dc812450b3110fdcf74c7b"
+              }
+            }
+          },
+          "frame": "plain.json",
+          "focused": "tooltip-demo-plain"
+        },
+        "rich": {
+          "shot": {
+            "name": "persistent-rich.png",
+            "sha256": "18e1fbfcb0d1da952930222e393b86d4aa2e5382adf891b10884a2a923975ac5",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "persistent-rich-page.png",
+                "sha256": "18e1fbfcb0d1da952930222e393b86d4aa2e5382adf891b10884a2a923975ac5"
+              },
+              "CLI": {
+                "name": "persistent-rich.png",
+                "sha256": "18e1fbfcb0d1da952930222e393b86d4aa2e5382adf891b10884a2a923975ac5"
+              },
+              "MCP": {
+                "name": "persistent-rich-mcp.png",
+                "sha256": "18e1fbfcb0d1da952930222e393b86d4aa2e5382adf891b10884a2a923975ac5"
+              }
+            }
+          },
+          "frame": "persistent-rich.json",
+          "focused": "tooltip-demo-rich"
+        },
+        "focus_outside": {
+          "shot": {
+            "name": "focus-outside.png",
+            "sha256": "904c0739e8bd9953369dbce88b23bd0327f819d2cec0c32e4970fff4face870f",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "focus-outside-page.png",
+                "sha256": "904c0739e8bd9953369dbce88b23bd0327f819d2cec0c32e4970fff4face870f"
+              },
+              "CLI": {
+                "name": "focus-outside.png",
+                "sha256": "904c0739e8bd9953369dbce88b23bd0327f819d2cec0c32e4970fff4face870f"
+              },
+              "MCP": {
+                "name": "focus-outside-mcp.png",
+                "sha256": "904c0739e8bd9953369dbce88b23bd0327f819d2cec0c32e4970fff4face870f"
+              }
+            }
+          },
+          "frame": "focus-outside.json",
+          "focused": "tooltip-demo-body-action"
+        },
+        "escape": {
+          "shot": {
+            "name": "escape-dismissed.png",
+            "sha256": "af9e8e819684ef36d58be63e094d42432ab3b66b3a7810224caa38db1ba0d9d2",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "escape-dismissed-page.png",
+                "sha256": "af9e8e819684ef36d58be63e094d42432ab3b66b3a7810224caa38db1ba0d9d2"
+              },
+              "CLI": {
+                "name": "escape-dismissed.png",
+                "sha256": "af9e8e819684ef36d58be63e094d42432ab3b66b3a7810224caa38db1ba0d9d2"
+              },
+              "MCP": {
+                "name": "escape-dismissed-mcp.png",
+                "sha256": "af9e8e819684ef36d58be63e094d42432ab3b66b3a7810224caa38db1ba0d9d2"
+              }
+            }
+          },
+          "frame": "escape-dismissed.json",
+          "focused": "tooltip-demo-rich"
+        },
+        "action": {
+          "shot": {
+            "name": "action-dismissed.png",
+            "sha256": "a89770c3cbbdbe2f2b6925b4cb79c0b125a7447b8f9fbc72fe9158f5baf56bcd",
+            "format": "png",
+            "width": 960,
+            "height": 804,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "action-dismissed-page.png",
+                "sha256": "a89770c3cbbdbe2f2b6925b4cb79c0b125a7447b8f9fbc72fe9158f5baf56bcd"
+              },
+              "CLI": {
+                "name": "action-dismissed.png",
+                "sha256": "a89770c3cbbdbe2f2b6925b4cb79c0b125a7447b8f9fbc72fe9158f5baf56bcd"
+              },
+              "MCP": {
+                "name": "action-dismissed-mcp.png",
+                "sha256": "a89770c3cbbdbe2f2b6925b4cb79c0b125a7447b8f9fbc72fe9158f5baf56bcd"
+              }
+            }
+          },
+          "frame": "action-dismissed.json",
+          "focused": "tooltip-demo-rich"
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "viewport": [
+        320,
+        960
+      ],
+      "dark": true,
+      "rtl": true,
+      "text_scale": 2,
+      "plain": {
+        "id": 46,
+        "name": "複製目前所選的文字。",
+        "role": "Tooltip",
+        "bounds": {
+          "x": 105.0,
+          "y": 828.0,
+          "width": 200.0,
+          "height": 72.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 320.0,
+          "height": 960.0
+        }
+      },
+      "plain_owner": {
+        "id": 40,
+        "name": "複製",
+        "role": "Button",
+        "bounds": {
+          "x": 164.0,
+          "y": 904.0,
+          "width": 81.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 320.0,
+          "height": 960.0
+        }
+      },
+      "rich": {
+        "id": 46,
+        "name": "分享設定",
+        "role": "Dialog",
+        "bounds": {
+          "x": 0.0,
+          "y": 692.0,
+          "width": 320.0,
+          "height": 208.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 320.0,
+          "height": 960.0
+        }
+      },
+      "rich_action": {
+        "id": 56,
+        "name": "查看選項",
+        "role": "Button",
+        "bounds": {
+          "x": 167.0,
+          "y": 844.0,
+          "width": 137.0,
+          "height": 48.0
+        },
+        "clip": {
+          "x": 0.0,
+          "y": 692.0,
+          "width": 320.0,
+          "height": 208.0
+        }
+      },
+      "tab_paths": {
+        "plain": [
+          "tooltip-demo-plain"
+        ],
+        "rich": [
+          "tooltip-demo-rich"
+        ],
+        "body": [
+          "tooltip-demo-action",
+          "tooltip-demo-back",
+          "theme",
+          "tooltip-demo-rtl",
+          "tooltip-demo-scale",
+          "tooltip-demo-top",
+          "tooltip-demo-bottom",
+          "tooltip-demo-start",
+          "tooltip-demo-center",
+          "tooltip-demo-end",
+          "tooltip-demo-caret",
+          "tooltip-demo-body-action"
+        ],
+        "action": [
+          "tooltip-demo-persistent",
+          "tooltip-demo-plain",
+          "tooltip-demo-rich",
+          "tooltip-demo-action"
+        ],
+        "action_again": [
+          "tooltip-demo-action"
+        ]
+      },
+      "status_before": "複製 0 次，選項 0 次，查看 0 次",
+      "status_after_body": "複製 0 次，選項 0 次，查看 1 次",
+      "status_after_action": "複製 0 次，選項 1 次，查看 1 次",
+      "captures": {
+        "plain": {
+          "shot": {
+            "name": "plain.png",
+            "sha256": "51a05ea3aacbcc09c2b1dd00325af5a2b89077c269fd64e0045584aba76c7c18",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "plain-page.png",
+                "sha256": "51a05ea3aacbcc09c2b1dd00325af5a2b89077c269fd64e0045584aba76c7c18"
+              },
+              "CLI": {
+                "name": "plain.png",
+                "sha256": "51a05ea3aacbcc09c2b1dd00325af5a2b89077c269fd64e0045584aba76c7c18"
+              },
+              "MCP": {
+                "name": "plain-mcp.png",
+                "sha256": "51a05ea3aacbcc09c2b1dd00325af5a2b89077c269fd64e0045584aba76c7c18"
+              }
+            }
+          },
+          "frame": "plain.json",
+          "focused": "tooltip-demo-plain"
+        },
+        "rich": {
+          "shot": {
+            "name": "persistent-rich.png",
+            "sha256": "9a17984be7899b5c26b0b892ac23704b10a073acdd034065f5b0f516df9a64bb",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "persistent-rich-page.png",
+                "sha256": "9a17984be7899b5c26b0b892ac23704b10a073acdd034065f5b0f516df9a64bb"
+              },
+              "CLI": {
+                "name": "persistent-rich.png",
+                "sha256": "9a17984be7899b5c26b0b892ac23704b10a073acdd034065f5b0f516df9a64bb"
+              },
+              "MCP": {
+                "name": "persistent-rich-mcp.png",
+                "sha256": "9a17984be7899b5c26b0b892ac23704b10a073acdd034065f5b0f516df9a64bb"
+              }
+            }
+          },
+          "frame": "persistent-rich.json",
+          "focused": "tooltip-demo-rich"
+        },
+        "focus_outside": {
+          "shot": {
+            "name": "focus-outside.png",
+            "sha256": "e29f23b6878f7078c9bcee7b242505cdb61a78f2c5d1b2abac1c2c310567ae49",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "focus-outside-page.png",
+                "sha256": "e29f23b6878f7078c9bcee7b242505cdb61a78f2c5d1b2abac1c2c310567ae49"
+              },
+              "CLI": {
+                "name": "focus-outside.png",
+                "sha256": "e29f23b6878f7078c9bcee7b242505cdb61a78f2c5d1b2abac1c2c310567ae49"
+              },
+              "MCP": {
+                "name": "focus-outside-mcp.png",
+                "sha256": "e29f23b6878f7078c9bcee7b242505cdb61a78f2c5d1b2abac1c2c310567ae49"
+              }
+            }
+          },
+          "frame": "focus-outside.json",
+          "focused": "tooltip-demo-body-action"
+        },
+        "escape": {
+          "shot": {
+            "name": "escape-dismissed.png",
+            "sha256": "634cdeba2dd61966448539a7570e24a5d72542548acab517500b6e5aa9e78015",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "escape-dismissed-page.png",
+                "sha256": "634cdeba2dd61966448539a7570e24a5d72542548acab517500b6e5aa9e78015"
+              },
+              "CLI": {
+                "name": "escape-dismissed.png",
+                "sha256": "634cdeba2dd61966448539a7570e24a5d72542548acab517500b6e5aa9e78015"
+              },
+              "MCP": {
+                "name": "escape-dismissed-mcp.png",
+                "sha256": "634cdeba2dd61966448539a7570e24a5d72542548acab517500b6e5aa9e78015"
+              }
+            }
+          },
+          "frame": "escape-dismissed.json",
+          "focused": "tooltip-demo-rich"
+        },
+        "action": {
+          "shot": {
+            "name": "action-dismissed.png",
+            "sha256": "40e44aec87e8938b0a9ab29b09594d19f5bb45cc633cd7baa5115e731f05e508",
+            "format": "png",
+            "width": 320,
+            "height": 960,
+            "scale": 1.0,
+            "transport_pngs": {
+              "Page.screenshot": {
+                "name": "action-dismissed-page.png",
+                "sha256": "40e44aec87e8938b0a9ab29b09594d19f5bb45cc633cd7baa5115e731f05e508"
+              },
+              "CLI": {
+                "name": "action-dismissed.png",
+                "sha256": "40e44aec87e8938b0a9ab29b09594d19f5bb45cc633cd7baa5115e731f05e508"
+              },
+              "MCP": {
+                "name": "action-dismissed-mcp.png",
+                "sha256": "40e44aec87e8938b0a9ab29b09594d19f5bb45cc633cd7baa5115e731f05e508"
+              }
+            }
+          },
+          "frame": "action-dismissed.json",
+          "focused": "tooltip-demo-rich"
+        }
+      },
+      "process_exited": true,
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "window_errors": []
+    }
+  ],
+  "limits": [
+    "stock headless Gallery requests Reduce Motion; timing needs separate direct Metal",
+    "saved DOM and keyboard input do not prove physical touch or spoken screen-reader output",
+    "outside pointer input is not exercised by this protocol path",
+    "caret and viewport flip are not asserted",
+    "source and binary digests require a separate build receipt"
+  ]
+}
