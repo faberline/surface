@@ -36,12 +36,12 @@
     {
       "id": "fab-menu",
       "spec": "https://m3.material.io/components/fab-menu/overview",
-      "status": "partial",
-      "implemented": "A stable FAB trigger with native floating pills and a Web anchored menu. Three palettes, three trigger sizes, keyboard and outside dismissal, focus restoration, clipped scrolling, responsive RTL and reduced motion. System high contrast, physical touch and live screen-reader speech remain open.",
-      "variant_review": "pending",
-      "desktop_evidence": "Native headless Metal checks 36 size, palette, theme and count profiles, fixed placement, focus, and 320 dp dark RTL at 200% Chinese text. Two replays reproduced ten PNGs across Page.screenshot, CLI and MCP with zero visible windows. https://github.com/faberline/surface/tree/2a72a95dcc0eb8f36bdd736e6815f9c37372dc1d/docs/evidence/md3/fab-menu-v0.1.17",
-      "web_evidence": "Chrome WebGPU M106–M111 verifies the anchored and floating forms, focus and outside input, fully painted wrapped text and focus rings, ordered entry and exit, reversal and reduced motion. https://github.com/faberline/surface/tree/2a72a95dcc0eb8f36bdd736e6815f9c37372dc1d/docs/evidence/md3/fab-menu-v0.1.17",
-      "unit_evidence": "Material tests cover token geometry and color, two through six actions, the Web keyboard opener and focus fallback, compact scrolling, and motion reversal."
+      "status": "complete",
+      "implemented": "A stable FAB trigger with native floating pills and a Web anchored menu. Three palettes, three trigger sizes, keyboard and outside dismissal, focus restoration, clipped scrolling, responsive RTL and reduced motion. Host system contrast colors support both presentations. Physical touch and live screen-reader speech remain unverified.",
+      "variant_review": "Both anchored and floating presentations support host system contrast colors, localized labels, focus and disabled actions.",
+      "desktop_evidence": "Native headless Metal checks 36 size, palette, theme and count profiles, fixed placement, focus, and 320 dp dark RTL at 200% Chinese text. Two replays reproduced ten PNGs across Page.screenshot, CLI and MCP with zero visible windows. https://github.com/faberline/surface/tree/2a72a95dcc0eb8f36bdd736e6815f9c37372dc1d/docs/evidence/md3/fab-menu-v0.1.17 The exact candidate passed 4 native screenshot triples and 21 offscreen Metal tests. https://github.com/faberline/surface/tree/2f6d08672ed541a1970dd14f26090e685f04b26a/docs/evidence/md3/fab-menu-v01128-local",
+      "web_evidence": "Chrome WebGPU M106–M111 verifies the anchored and floating forms, focus and outside input, fully painted wrapped text and focus rings, ordered entry and exit, reversal and reduced motion. https://github.com/faberline/surface/tree/2a72a95dcc0eb8f36bdd736e6815f9c37372dc1d/docs/evidence/md3/fab-menu-v0.1.17 The exact Apple WebGPU suite passed 487 cases and 42,315 checks. M494–M495 cover system colors in both presentations. https://github.com/faberline/surface/tree/2f6d08672ed541a1970dd14f26090e685f04b26a/docs/evidence/md3/fab-menu-v01128-local",
+      "unit_evidence": "Material tests cover token geometry and color, two through six actions, the Web keyboard opener and focus fallback, compact scrolling, and motion reversal. The exact candidate passed 1,872 Rust tests. https://github.com/faberline/surface/tree/2f6d08672ed541a1970dd14f26090e685f04b26a/docs/evidence/md3/fab-menu-v01128-local"
     },
     {
       "id": "floating-action-button",
