@@ -1,0 +1,652 @@
+{
+  "forced_colors": {
+    "compact": {
+      "forced_face_pixels": [
+        15484,
+        10960,
+        12465
+      ],
+      "geometry": [
+        [
+          237.0,
+          152.0,
+          67.0,
+          80.0
+        ],
+        [
+          180.0,
+          152.0,
+          55.0,
+          80.0
+        ],
+        [
+          73.0,
+          152.0,
+          48.0,
+          80.0
+        ],
+        [
+          16.0,
+          152.0,
+          55.0,
+          80.0
+        ]
+      ],
+      "palette": {
+        "disabled_text": {
+          "css": "rgb(63, 242, 63)",
+          "rgba": [
+            63,
+            242,
+            63,
+            255
+          ]
+        },
+        "field": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "pairs": {
+          "button": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "canvas": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              26,
+              235,
+              255,
+              204
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "button": {
+            "background": "rgb(0, 0, 0)",
+            "foreground": "rgb(255, 255, 255)"
+          },
+          "canvas": {
+            "background": "rgb(0, 0, 0)",
+            "foreground": "rgb(255, 255, 255)"
+          },
+          "highlight": {
+            "background": "rgba(26, 235, 255, 0.8)",
+            "foreground": "rgb(0, 0, 0)"
+          }
+        },
+        "scheme": "light dark",
+        "selected_item": {
+          "background": [
+            153,
+            200,
+            255,
+            255
+          ],
+          "foreground": [
+            59,
+            59,
+            59,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(153, 200, 255)",
+          "foreground": "rgb(59, 59, 59)"
+        }
+      },
+      "selected_after": [
+        3
+      ],
+      "selected_before": [
+        1
+      ],
+      "selected_for_restore": [
+        3
+      ]
+    },
+    "overflow": {
+      "activation_after": 1,
+      "activation_before": 0,
+      "menu": [
+        64.0,
+        220.0,
+        240.0,
+        208.0
+      ],
+      "menu_pixel": [
+        255,
+        255,
+        255
+      ],
+      "palette": {
+        "disabled_text": {
+          "css": "rgb(96, 0, 0)",
+          "rgba": [
+            96,
+            0,
+            0,
+            255
+          ]
+        },
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "pairs": {
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "button": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "canvas": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "highlight": {
+            "background": "rgba(5, 0, 73, 0.8)",
+            "foreground": "rgb(255, 255, 255)"
+          }
+        },
+        "scheme": "light dark",
+        "selected_item": {
+          "background": [
+            179,
+            215,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(179, 215, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "trigger": [
+        168.0,
+        80.0,
+        136.0,
+        136.0
+      ]
+    },
+    "wide": {
+      "canvas_pixel": [
+        255,
+        255,
+        255
+      ],
+      "palette": {
+        "disabled_text": {
+          "css": "rgb(96, 0, 0)",
+          "rgba": [
+            96,
+            0,
+            0,
+            255
+          ]
+        },
+        "field": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "field_raw": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "pairs": {
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "raw": {
+          "button": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "canvas": {
+            "background": "rgb(255, 255, 255)",
+            "foreground": "rgb(0, 0, 0)"
+          },
+          "highlight": {
+            "background": "rgba(5, 0, 73, 0.8)",
+            "foreground": "rgb(255, 255, 255)"
+          }
+        },
+        "scheme": "light dark",
+        "selected_item": {
+          "background": [
+            179,
+            215,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "selected_item_raw": {
+          "background": "rgb(179, 215, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "selected_pixel": [
+        55,
+        51,
+        109
+      ],
+      "target": [
+        16.0,
+        80.0,
+        89.0,
+        48.0
+      ],
+      "unselected_pixel": [
+        255,
+        255,
+        255
+      ]
+    }
+  },
+  "overflow_command": {
+    "export_count_after": 1,
+    "export_count_before": 0,
+    "focused_inline_command": [
+      976.0,
+      88.0,
+      256.0,
+      136.0
+    ],
+    "trigger": [
+      168.0,
+      164.0,
+      136.0,
+      136.0
+    ]
+  },
+  "release_cancel": [
+    [
+      "pointerdown",
+      "mouse",
+      true
+    ],
+    [
+      "pointerup",
+      "mouse",
+      true
+    ],
+    [
+      "pointerdown",
+      "touch",
+      true
+    ],
+    [
+      "pointercancel",
+      "touch",
+      true
+    ]
+  ],
+  "standard_and_connected": {
+    "connected_states": {
+      "held": [
+        [
+          16.0,
+          84.0,
+          273.0,
+          40.0
+        ],
+        [
+          291.0,
+          84.0,
+          245.0,
+          40.0
+        ],
+        [
+          538.0,
+          84.0,
+          245.0,
+          40.0
+        ],
+        [
+          785.0,
+          84.0,
+          52.0,
+          40.0
+        ],
+        [
+          839.0,
+          84.0,
+          245.0,
+          40.0
+        ]
+      ],
+      "held_fill": [
+        117,
+        111,
+        130
+      ],
+      "rest": [
+        [
+          16.0,
+          84.0,
+          273.0,
+          40.0
+        ],
+        [
+          291.0,
+          84.0,
+          245.0,
+          40.0
+        ],
+        [
+          538.0,
+          84.0,
+          245.0,
+          40.0
+        ],
+        [
+          785.0,
+          84.0,
+          52.0,
+          40.0
+        ],
+        [
+          839.0,
+          84.0,
+          245.0,
+          40.0
+        ]
+      ],
+      "rtl": [
+        [
+          811.0,
+          84.0,
+          273.0,
+          40.0
+        ],
+        [
+          564.0,
+          84.0,
+          245.0,
+          40.0
+        ],
+        [
+          317.0,
+          84.0,
+          245.0,
+          40.0
+        ],
+        [
+          263.0,
+          84.0,
+          52.0,
+          40.0
+        ],
+        [
+          16.0,
+          84.0,
+          245.0,
+          40.0
+        ]
+      ]
+    },
+    "selection": {
+      "activations": [
+        1,
+        0,
+        0,
+        2,
+        0
+      ],
+      "appearance": "tonal",
+      "kind": "connected",
+      "open": true,
+      "overflow_open": false,
+      "pressed": null,
+      "reduced_motion": false,
+      "required": true,
+      "rtl": false,
+      "selected": [
+        0
+      ],
+      "selection": "multi",
+      "shape": "round",
+      "size": "s",
+      "text_scale": 1.0
+    },
+    "standard_sizes": [
+      {
+        "first_face": [
+          16.0,
+          88.0,
+          81.0,
+          32.0
+        ],
+        "size": "xs",
+        "track": [
+          16.0,
+          80.0,
+          342.0,
+          48.0
+        ]
+      },
+      {
+        "first_face": [
+          16.0,
+          84.0,
+          89.0,
+          40.0
+        ],
+        "size": "s",
+        "track": [
+          16.0,
+          80.0,
+          356.0,
+          48.0
+        ]
+      },
+      {
+        "first_face": [
+          16.0,
+          80.0,
+          113.0,
+          56.0
+        ],
+        "size": "m",
+        "track": [
+          16.0,
+          80.0,
+          436.0,
+          56.0
+        ]
+      },
+      {
+        "first_face": [
+          16.0,
+          80.0,
+          188.0,
+          96.0
+        ],
+        "size": "l",
+        "track": [
+          16.0,
+          80.0,
+          716.0,
+          96.0
+        ]
+      },
+      {
+        "first_face": [
+          16.0,
+          80.0,
+          248.0,
+          136.0
+        ],
+        "size": "xl",
+        "track": [
+          16.0,
+          80.0,
+          960.0,
+          136.0
+        ]
+      }
+    ]
+  }
+}
