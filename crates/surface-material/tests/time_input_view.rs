@@ -1,7 +1,8 @@
-use surface::{Length, Node, Rect, Role, Style, TextMeasurer, TextScaling};
+use surface::{Color, Length, Node, Rect, Role, Style, TextMeasurer, TextScaling};
 use surface_app::{
     AnimationFrame, AnimationUpdate, Application, EditKey, Event, FrameInput, ImeEvent,
-    InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, View,
+    InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, SystemColorPair, SystemContrastColors,
+    View,
 };
 use surface_material::{
     shape::LayoutDirection, ClockFormat, Theme, TimeField, TimeInputEffect, TimeInputError,
@@ -45,6 +46,8 @@ struct Demo {
     viewport: Rect,
     scale: f32,
     disabled: bool,
+    forced: bool,
+    baseline: bool,
     saved: Option<TimeOfDay>,
     commits: usize,
 }
@@ -118,27 +121,64 @@ impl Application for Demo {
             } else {
                 Theme::light()
             };
-            theme.time_input(
-                TimeInputOptions {
-                    id: "time",
-                    title: "輸入時間",
-                    labels: &LABELS,
-                    locale: locale(),
-                    direction: self.direction,
-                    presentation: self.presentation,
-                    viewport: self.viewport,
-                    disabled: self.disabled,
-                    restore_focus_to: Some("open"),
-                },
-                session,
-                Message::Time,
-            )
+            let options = TimeInputOptions {
+                id: "time",
+                title: "輸入時間",
+                labels: &LABELS,
+                locale: locale(),
+                direction: self.direction,
+                presentation: self.presentation,
+                viewport: self.viewport,
+                disabled: self.disabled,
+                restore_focus_to: Some("open"),
+            };
+            match (self.baseline, self.forced) {
+                (false, false) => theme.time_input(options, session, Message::Time),
+                (false, true) => theme.time_input_with_system_colors(
+                    options,
+                    session,
+                    Message::Time,
+                    system_colors(),
+                ),
+                (true, false) => {
+                    theme.time_input_baseline(options, self.scale, session, Message::Time)
+                }
+                (true, true) => theme.time_input_baseline_with_system_colors(
+                    options,
+                    self.scale,
+                    session,
+                    Message::Time,
+                    system_colors(),
+                ),
+            }
         });
         View::new(
             Node::new(Role::Window, "Time test").styled(Style::column().width(Length::Percent(1.))),
         )
         .children(std::iter::once(opener).chain(picker))
     }
+}
+
+fn system_colors() -> SystemContrastColors {
+    SystemContrastColors::new(
+        SystemColorPair {
+            background: Color(1, 2, 3, 255),
+            foreground: Color(240, 241, 242, 255),
+        },
+        SystemColorPair {
+            background: Color(10, 11, 12, 255),
+            foreground: Color(220, 221, 222, 255),
+        },
+        SystemColorPair {
+            background: Color(40, 41, 42, 255),
+            foreground: Color(250, 251, 252, 255),
+        },
+    )
+    .with_disabled_text(Color(70, 71, 72, 255))
+    .with_field(SystemColorPair {
+        background: Color(80, 81, 82, 255),
+        foreground: Color(200, 201, 202, 255),
+    })
 }
 
 struct TestMetrics;
@@ -165,6 +205,8 @@ fn demo(presentation: TimeInputPresentation, clock: ClockFormat, width: f32, hei
         viewport: Rect::new(0., 0., width, height),
         scale: 1.,
         disabled: false,
+        forced: false,
+        baseline: false,
         saved: None,
         commits: 0,
     }
@@ -486,4 +528,49 @@ fn disabled_modal_gives_focus_to_cancel_and_has_no_writable_field() {
     render(&mut runtime);
     assert_eq!(runtime.focused(), Some("open"));
     assert_eq!(runtime.app().commits, 0);
+}
+
+#[test]
+fn system_input_keeps_field_period_error_and_focus() {
+    for baseline in [false, true] {
+        let mut example = demo(
+            TimeInputPresentation::Modal,
+            ClockFormat::TwelveHour,
+            960.,
+            720.,
+        );
+        example.forced = true;
+        example.baseline = baseline;
+        example.saved = TimeOfDay::new(9, 7);
+        let mut runtime = open(example);
+        let c = system_colors();
+        assert_eq!(
+            node(&runtime, "time").style().background,
+            c.canvas.background
+        );
+        assert_eq!(
+            node(&runtime, HOUR).style().background,
+            c.field.unwrap().background
+        );
+        assert_eq!(
+            node(&runtime, HOUR).style().foreground,
+            c.field.unwrap().foreground
+        );
+        assert_eq!(runtime.focused(), Some(HOUR));
+        let selected = if baseline { "time-am-paint" } else { "time-am" };
+        assert_eq!(
+            node(&runtime, selected).style().background,
+            c.highlight.background
+        );
+        replace(&mut runtime, "99");
+        assert!(enter(&mut runtime));
+        assert_eq!(description(&runtime, HOUR), Some("time-hour-error".into()));
+        assert!(!node(&runtime, "time-hour-error-indicator").is_focusable());
+        assert_eq!(
+            node(&runtime, "time-hour-error-indicator")
+                .style()
+                .border_color,
+            c.canvas.foreground
+        );
+    }
 }

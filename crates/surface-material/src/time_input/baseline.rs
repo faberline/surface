@@ -3,14 +3,14 @@
 use std::rc::Rc;
 
 use surface::{Align, Color, Corners, Insets, Length, Node, Role, Style, TextScaling};
-use surface_app::{Roving, View};
+use surface_app::{Roving, SystemContrastColors, View};
 
 use super::{
     bounded_caption, TimeInput, TimeInputOptions, TimeInputPresentation, TimePickerStyle,
     PANEL_MARGIN,
 };
 use crate::{
-    date_picker::{button, disabled_ink, TARGET},
+    date_picker::{button, TARGET},
     shape, typography, Theme, TimeField, TimeInputEvent, TimeInputLocale, TimeInputSession,
     TimePeriod,
 };
@@ -100,14 +100,39 @@ impl Theme {
     /// editor focus using [TimeInputSession::observe_baseline_input_focus].
     pub fn time_input_baseline<M: Clone + 'static>(
         &self,
-        mut options: TimeInputOptions<'_>,
+        options: TimeInputOptions<'_>,
         text_scale: f32,
         session: &TimeInputSession,
         on_event: impl Fn(TimeInputEvent) -> M + 'static,
     ) -> View<M> {
+        self.time_input_baseline_inner(options, text_scale, session, on_event, None)
+    }
+
+    /// Render Baseline input using host system contrast colors.
+    pub fn time_input_baseline_with_system_colors<M: Clone + 'static>(
+        &self,
+        options: TimeInputOptions<'_>,
+        text_scale: f32,
+        session: &TimeInputSession,
+        on_event: impl Fn(TimeInputEvent) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let theme = super::time_system_theme(self, colors);
+        theme.time_input_baseline_inner(options, text_scale, session, on_event, Some(colors))
+    }
+
+    fn time_input_baseline_inner<M: Clone + 'static>(
+        &self,
+        mut options: TimeInputOptions<'_>,
+        text_scale: f32,
+        session: &TimeInputSession,
+        on_event: impl Fn(TimeInputEvent) -> M + 'static,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         options.presentation = TimeInputPresentation::Modal;
         let input = TimeInput {
             theme: self,
+            colors,
             options,
             session,
             emit: Rc::new(on_event),
@@ -305,8 +330,12 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         let top = (period.height - period.paint_height) / 2.;
         let colors = self.theme.colors;
         let outline_ink = if self.options.disabled {
-            let Color(r, g, b, _) = colors.on_surface;
-            Color(r, g, b, 31)
+            if self.colors.is_some() {
+                self.disabled_ink()
+            } else {
+                let Color(r, g, b, _) = colors.on_surface;
+                Color(r, g, b, 31)
+            }
         } else {
             colors.outline
         };
@@ -392,31 +421,54 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
             (false, false) => shape::end(radius, self.options.direction),
         };
         let ink = if disabled {
-            disabled_ink(self.theme)
+            self.disabled_ink()
         } else if active {
             colors.on_tertiary_container
         } else {
             colors.on_surface_variant
         };
-        let background = if active && !disabled {
+        let ink = if let Some(c) = self.colors {
+            if disabled {
+                self.disabled_ink()
+            } else if active {
+                c.highlight.foreground
+            } else {
+                c.button.foreground
+            }
+        } else {
+            ink
+        };
+        let background = if let Some(c) = self.colors {
+            if disabled {
+                c.canvas.background
+            } else if active {
+                c.highlight.background
+            } else {
+                c.button.background
+            }
+        } else if active && !disabled {
             colors.tertiary_container
         } else {
             Color::TRANSPARENT
         };
+        let mut paint_style = Style::column()
+            .width(Length::Px(paint_width))
+            .height(Length::Px(paint_height))
+            .align(Align::Center)
+            .justify(Align::Center)
+            .corners(corners)
+            .state_layer(ink)
+            .background(background);
+        if let Some(c) = self.colors {
+            if active && !disabled {
+                paint_style = paint_style.border(3., c.canvas.foreground);
+            }
+        }
         let paint = View::new(
             Node::new(Role::Group, "")
                 .id(self.id(&format!("{id}-paint")))
                 .state_layer_alphas(20, 26, 26)
-                .styled(
-                    Style::column()
-                        .width(Length::Px(paint_width))
-                        .height(Length::Px(paint_height))
-                        .align(Align::Center)
-                        .justify(Align::Center)
-                        .corners(corners)
-                        .state_layer(ink)
-                        .background(background),
-                ),
+                .styled(paint_style),
         )
         .children([bounded_caption(
             label,

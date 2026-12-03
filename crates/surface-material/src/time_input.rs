@@ -6,10 +6,10 @@ pub(crate) use baseline::{BaselinePeriodLayout, BASELINE_PANEL_PADDING};
 use std::rc::Rc;
 
 use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style, TextScaling, TextStyle};
-use surface_app::{CursorStyle, Key, Roving, View};
+use surface_app::{CursorStyle, Key, Roving, SystemColorPair, SystemContrastColors, View};
 
 use crate::{
-    date_picker::{button, disabled_ink, text, TARGET},
+    date_picker::{button, date_error_text, date_system_theme, disabled_ink, text, TARGET},
     shape::{self, LayoutDirection},
     typography, ClockFormat, Elevation, Theme, TimeField, TimeInputError, TimeInputEvent,
     TimeInputLocale, TimeInputSession, TimePeriod, VectorIcon,
@@ -72,8 +72,31 @@ impl Theme {
         session: &TimeInputSession,
         on_event: impl Fn(TimeInputEvent) -> M + 'static,
     ) -> View<M> {
+        self.time_input_inner(options, session, on_event, None)
+    }
+
+    /// Render the input using host system contrast colors.
+    pub fn time_input_with_system_colors<M: Clone + 'static>(
+        &self,
+        options: TimeInputOptions<'_>,
+        session: &TimeInputSession,
+        on_event: impl Fn(TimeInputEvent) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let theme = time_system_theme(self, colors);
+        theme.time_input_inner(options, session, on_event, Some(colors))
+    }
+
+    fn time_input_inner<M: Clone + 'static>(
+        &self,
+        options: TimeInputOptions<'_>,
+        session: &TimeInputSession,
+        on_event: impl Fn(TimeInputEvent) -> M + 'static,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         TimeInput {
             theme: self,
+            colors,
             options,
             session,
             emit: Rc::new(on_event),
@@ -81,6 +104,25 @@ impl Theme {
             style: TimePickerStyle::Expressive,
         }
         .view()
+    }
+}
+
+pub(crate) fn time_system_theme(base: &Theme, c: SystemContrastColors) -> Theme {
+    let mut theme = date_system_theme(base, c);
+    theme.colors.primary_container = c.highlight.background;
+    theme.colors.on_primary_container = c.highlight.foreground;
+    theme.colors.tertiary_container = c.highlight.background;
+    theme.colors.on_tertiary_container = c.highlight.foreground;
+    theme
+}
+
+pub(crate) fn time_focus_ink(mut colors: SystemContrastColors, face: SystemColorPair) -> Color {
+    colors.canvas.background = face.background;
+    colors.button.background = colors.canvas.foreground;
+    if crate::fab::needs_edge(colors) {
+        face.foreground
+    } else {
+        colors.canvas.foreground
     }
 }
 
@@ -92,6 +134,7 @@ pub(crate) enum TimePickerStyle {
 
 pub(crate) struct TimeInput<'a, 'b, M> {
     pub(crate) theme: &'a Theme,
+    pub(crate) colors: Option<SystemContrastColors>,
     pub(crate) options: TimeInputOptions<'b>,
     pub(crate) session: &'a TimeInputSession,
     pub(crate) emit: Rc<dyn Fn(TimeInputEvent) -> M>,
@@ -100,6 +143,13 @@ pub(crate) struct TimeInput<'a, 'b, M> {
 }
 
 impl<M: Clone + 'static> TimeInput<'_, '_, M> {
+    pub(crate) fn disabled_ink(&self) -> Color {
+        self.colors.map_or_else(
+            || disabled_ink(self.theme),
+            |c| c.disabled_text.unwrap_or(c.canvas.foreground),
+        )
+    }
+
     pub(crate) fn id(&self, part: &str) -> String {
         format!("{}-{part}", self.options.id)
     }
@@ -207,13 +257,16 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
             .clip(true);
         // Let the actual wrapped action row keep its measured height. A
         // scrollable Input body can give up the remaining column space.
+        if let Some(c) = self.colors {
+            panel_style = panel_style.border(1., c.canvas.foreground);
+        }
         panel_style.max_height =
             Length::Px((self.options.viewport.height - PANEL_MARGIN * 2.).max(0.));
         let panel = Node::new(Role::Dialog, self.options.title)
             .id(self.options.id)
             .tab_index(-1)
             .styled(panel_style);
-        let panel = if self.style == TimePickerStyle::Baseline {
+        let panel = if self.style == TimePickerStyle::Baseline && self.colors.is_none() {
             panel.box_shadows(self.theme.elevation(Elevation::Level3))
         } else {
             panel
@@ -227,12 +280,17 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         } else {
             panel
         };
-        let Color(r, g, b, _) = self.theme.colors.scrim;
+        let Color(r, g, b, a) = self.theme.colors.scrim;
+        let opacity = if self.colors.is_some() {
+            ((u16::from(a) * 82 + 127) / 255) as u8
+        } else {
+            82
+        };
         let mut layer = Style::column()
             .fixed(Insets::all(0.))
             .align(Align::Center)
             .justify(Align::Center)
-            .background(Color(r, g, b, 82));
+            .background(Color(r, g, b, opacity));
         layer.z_index = 1000;
         panel.modal_with_backdrop(
             Node::new(Role::Group, "")
@@ -416,7 +474,7 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
             .corners(corners)
             .background(background)
             .foreground(if self.options.disabled {
-                disabled_ink(self.theme)
+                self.disabled_ink()
             } else {
                 text_ink
             })
@@ -434,12 +492,38 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         } else if error.is_some() {
             style = style.border(1., colors.error);
         }
+        if let Some(c) = self.colors {
+            let pair = c.field.unwrap_or(c.canvas);
+            style = style
+                .background(if self.options.disabled {
+                    c.canvas.background
+                } else {
+                    pair.background
+                })
+                .foreground(if self.options.disabled {
+                    self.disabled_ink()
+                } else {
+                    pair.foreground
+                })
+                .border(
+                    if focused {
+                        3.
+                    } else if error.is_some() {
+                        2.
+                    } else {
+                        1.
+                    },
+                    c.canvas.foreground,
+                );
+        }
         let mut input = View::new(
             Node::new(Role::TextInput, label)
                 .id(self.id(&format!("{part}-input")))
                 .text(self.session.raw(field))
                 .described_by_text(&help_id)
-                .focus_color(if baseline {
+                .focus_color(if let Some(c) = self.colors {
+                    time_focus_ink(c, c.field.unwrap_or(c.canvas))
+                } else if baseline {
                     Color::TRANSPARENT
                 } else if error.is_some() {
                     colors.error
@@ -468,7 +552,12 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
             };
             input = input.restore_focus_on_removal(self.id(target));
         }
-        (input, text(help_id, &help, typography::BODY_SMALL, ink))
+        let helper = if error.is_some() && self.colors.is_some() {
+            date_error_text(&help_id, &help, ink, self.options.direction)
+        } else {
+            text(help_id, &help, typography::BODY_SMALL, ink)
+        };
+        (input, helper)
     }
 
     fn period(&self, selected: TimePeriod, column: bool, width: f32, modal: bool) -> View<M> {
@@ -497,11 +586,22 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
             let disabled = self.options.disabled;
             let colors = self.theme.colors;
             let ink = if disabled {
-                disabled_ink(self.theme)
+                self.disabled_ink()
             } else if active {
                 colors.on_primary_container
             } else {
                 colors.on_surface_variant
+            };
+            let ink = if let Some(c) = self.colors {
+                if disabled {
+                    self.disabled_ink()
+                } else if active {
+                    c.highlight.foreground
+                } else {
+                    c.button.foreground
+                }
+            } else {
+                ink
             };
             let corners = match (active, modal) {
                 (true, true) => shape::LARGE,
@@ -523,6 +623,24 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                 } else {
                     colors.on_surface
                 });
+            if let Some(c) = self.colors {
+                style = style
+                    .background(if disabled {
+                        c.canvas.background
+                    } else if active {
+                        c.highlight.background
+                    } else {
+                        c.button.background
+                    })
+                    .border(
+                        if active && !disabled { 3. } else { 1. },
+                        if disabled {
+                            self.disabled_ink()
+                        } else {
+                            c.canvas.foreground
+                        },
+                    );
+            }
             style.min_height = TARGET;
             style.min_width = TARGET;
             if column {
@@ -535,7 +653,9 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                 Node::new(Role::Radio, label)
                     .id(self.id(id))
                     .checked(active)
-                    .focus_color(colors.secondary)
+                    .focus_color(self.colors.map_or(colors.secondary, |c| {
+                        time_focus_ink(c, if active { c.highlight } else { c.button })
+                    }))
                     .state_layer_alphas(20, 26, 26)
                     .styled(style),
                 (!disabled).then(|| (self.emit)(TimeInputEvent::SelectPeriod(period))),
@@ -582,9 +702,10 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
     fn action_row(&self, leading: Option<View<M>>, height: Option<f32>) -> View<M> {
         let make_action = |id, label, event, enabled| {
             let ink = if enabled {
-                self.theme.colors.primary
+                self.colors
+                    .map_or(self.theme.colors.primary, |c| c.button.foreground)
             } else {
-                disabled_ink(self.theme)
+                self.disabled_ink()
             };
             let mut style = Style::row()
                 .width(Length::Px(0.))
@@ -596,6 +717,22 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                 .state_layer(ink);
             style.min_height = TARGET;
             style.min_width = TARGET;
+            if let Some(c) = self.colors {
+                style = style
+                    .background(if enabled {
+                        c.button.background
+                    } else {
+                        c.canvas.background
+                    })
+                    .border(
+                        1.,
+                        if enabled {
+                            c.canvas.foreground
+                        } else {
+                            self.disabled_ink()
+                        },
+                    );
+            }
             let caption = match height {
                 Some(height) => {
                     style.height = Length::Px(height);

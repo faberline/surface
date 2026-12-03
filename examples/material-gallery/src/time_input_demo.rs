@@ -1,5 +1,5 @@
 use surface::Rect;
-use surface_app::View;
+use surface_app::{SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ClockFormat, PeriodPosition, Theme, TimeField,
     TimeInputEffect, TimeInputError, TimeInputEvent, TimeInputLabels, TimeInputLocale,
@@ -193,7 +193,11 @@ impl TimeInputDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let action = |id, label, event| theme.button(id, label, Message::TimeInput(event));
         let controls = theme.row([
             action("time-input-demo-back", "返回", TimeInputDemoEvent::Back),
@@ -266,10 +270,21 @@ impl TimeInputDemo {
                 Some(OPEN),
             );
             let emit = |event| Message::TimeInput(TimeInputDemoEvent::Modal(event));
-            if self.baseline {
-                theme.time_input_baseline(options, self.text_scale(), session, emit)
-            } else {
-                theme.time_input(options, session, emit)
+            match (self.baseline, system_colors) {
+                (true, Some(colors)) => theme.time_input_baseline_with_system_colors(
+                    options,
+                    self.text_scale(),
+                    session,
+                    emit,
+                    colors,
+                ),
+                (true, None) => {
+                    theme.time_input_baseline(options, self.text_scale(), session, emit)
+                }
+                (false, Some(colors)) => {
+                    theme.time_input_with_system_colors(options, session, emit, colors)
+                }
+                (false, None) => theme.time_input(options, session, emit),
             }
         });
         let modal_saved = theme.text(
@@ -280,16 +295,19 @@ impl TimeInputDemo {
             return theme.page([controls, actions, modal_saved].into_iter().chain(modal));
         }
         let inline_width = (self.viewport.width - 56.).max(0.);
-        let inline = theme.time_input(
-            options(
-                INLINE,
-                TimeInputPresentation::Inline,
-                Rect::new(0., 0., inline_width, self.viewport.height),
-                None,
-            ),
-            &self.inline,
-            |event| Message::TimeInput(TimeInputDemoEvent::Inline(event)),
+        let inline_options = options(
+            INLINE,
+            TimeInputPresentation::Inline,
+            Rect::new(0., 0., inline_width, self.viewport.height),
+            None,
         );
+        let emit = |event| Message::TimeInput(TimeInputDemoEvent::Inline(event));
+        let inline = match system_colors {
+            Some(colors) => {
+                theme.time_input_with_system_colors(inline_options, &self.inline, emit, colors)
+            }
+            None => theme.time_input(inline_options, &self.inline, emit),
+        };
         let submit = theme
             .button_with(
                 "time-input-demo-inline-submit",

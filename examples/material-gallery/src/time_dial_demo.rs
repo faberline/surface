@@ -1,5 +1,5 @@
 use surface::Rect;
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, time_dial_baseline_layout, time_dial_layout, ButtonKind, ClockFormat,
     DialEvent, DialHandMotion, DialMode, DialState, Theme, TimeDialLabels, TimeDialOptions,
@@ -212,7 +212,11 @@ impl TimeDialDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let action = |id, label, event| theme.button(id, label, Message::TimeDial(event));
         let controls = theme.row([
             action("time-dial-demo-back", "返回", TimeDialDemoEvent::Back),
@@ -296,10 +300,21 @@ impl TimeDialDemo {
                 text_scale: self.text_scale(),
             };
             let emit = |event| Message::TimeDial(TimeDialDemoEvent::Dial(event));
-            if self.baseline {
-                theme.time_dial_baseline(options, &draft.state, emit)
-            } else {
-                theme.time_dial_with_motion(options, &draft.state, &draft.hand, emit)
+            match (self.baseline, system_colors) {
+                (true, Some(colors)) => {
+                    theme.time_dial_baseline_with_system_colors(options, &draft.state, emit, colors)
+                }
+                (true, None) => theme.time_dial_baseline(options, &draft.state, emit),
+                (false, Some(colors)) => theme.time_dial_with_motion_and_system_colors(
+                    options,
+                    &draft.state,
+                    &draft.hand,
+                    emit,
+                    colors,
+                ),
+                (false, None) => {
+                    theme.time_dial_with_motion(options, &draft.state, &draft.hand, emit)
+                }
             }
         });
         let saved = theme.text("time-dial-demo-saved", format!("已儲存 {}", self.saved));

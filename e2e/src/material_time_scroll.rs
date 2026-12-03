@@ -97,7 +97,7 @@ async fn capture(env: &Env, tab: &Tab, name: &str) -> Result<()> {
         .await
 }
 
-async fn freeze(tab: &Tab) -> Result<()> {
+pub(super) async fn freeze(tab: &Tab) -> Result<()> {
     tab.eval(
         "(() => {
             const start = performance.now();
@@ -111,7 +111,7 @@ async fn freeze(tab: &Tab) -> Result<()> {
     Ok(())
 }
 
-async fn advance(tab: &Tab, ms: u32) -> Result<()> {
+pub(super) async fn advance(tab: &Tab, ms: u32) -> Result<()> {
     tab.eval(&format!("window.timeScrollClock = {ms}")).await?;
     tab.settle().await
 }
@@ -159,6 +159,11 @@ async fn wheel(tab: &Tab, at: Position, deltas: &[f64]) -> Result<()> {
         tab.wheel(0., delta * scale).await?;
     }
     tab.settle().await
+}
+
+pub(super) async fn wheel_by_rows(tab: &Tab, id: &str, rows: f64) -> Result<()> {
+    let wheel_target = rotor(tab, id).await?;
+    wheel(tab, wheel_target.center, &[rows * wheel_target.row]).await
 }
 
 async fn page_offset(tab: &Tab) -> Result<f64> {

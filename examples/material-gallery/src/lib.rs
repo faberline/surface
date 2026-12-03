@@ -1393,13 +1393,13 @@ impl Application for Gallery {
             return self.date_range_picker_demo.view(&t, system_colors);
         }
         if self.time_input_demo.visible() {
-            return self.time_input_demo.view(&t);
+            return self.time_input_demo.view(&t, system_colors);
         }
         if self.time_dial_demo.visible() {
-            return self.time_dial_demo.view(&t);
+            return self.time_dial_demo.view(&t, system_colors);
         }
         if self.time_scroll_demo.visible() {
-            return self.time_scroll_demo.view(&t);
+            return self.time_scroll_demo.view(&t, system_colors);
         }
         if self.scroll_field_demo.visible() {
             return self.scroll_field_demo.view(&t, self.dark);
