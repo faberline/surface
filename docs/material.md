@@ -1767,6 +1767,10 @@ The extra-small resting inner corner follows the 8 dp value from the
 published token export. The guideline text lists 4 dp. In Material
 Gallery, choose 動作, then 按鈕群組.
 
+When the host supplies a forced-color palette, pass its `SystemContrastColors` value to `Theme::button_group_with_system_colors`. Enabled unselected items use ButtonFace and ButtonText. Selected items use Highlight and HighlightText. Disabled items use Canvas with GrayText, or CanvasText when GrayText is absent. The focus mark uses CanvasText. The overflow menu uses Canvas and CanvasText. Selection stays app owned. The 48 dp targets, keyboard focus and overflow command stay available. Chrome emulates Forced Colors in this evidence; it does not prove live colors from every operating system.
+
+M488–M490 browser captures: [wide forced colors](https://github.com/faberline/surface/tree/3005b77a3eb812d3ec9f36e8b059c19aa0419ab1/docs/evidence/md3/button-groups-v01126-local/screenshots/button-group-system-wide-forced.png) · [overflow menu](https://github.com/faberline/surface/tree/3005b77a3eb812d3ec9f36e8b059c19aa0419ab1/docs/evidence/md3/button-groups-v01126-local/screenshots/button-group-system-overflow-menu-forced.png) · [compact RTL](https://github.com/faberline/surface/tree/3005b77a3eb812d3ec9f36e8b059c19aa0419ab1/docs/evidence/md3/button-groups-v01126-local/screenshots/button-group-system-compact-dark-rtl-forced.png) · [normal restore](https://github.com/faberline/surface/tree/3005b77a3eb812d3ec9f36e8b059c19aa0419ab1/docs/evidence/md3/button-groups-v01126-local/screenshots/button-group-system-compact-dark-rtl-normal.png). [Full Button Groups evidence](https://github.com/faberline/surface/tree/3005b77a3eb812d3ec9f36e8b059c19aa0419ab1/docs/evidence/md3/button-groups-v01126-local).
+
 [Material 3 button group specs](https://m3.material.io/components/button-groups/specs) ·
 [Published tokens](https://m3.material.io/_dsm/data/dsdb-m3/2026-11-19_06-20-01/TOKEN_TABLE.082d7fd6e058b011.json) ·
 [Accessibility](https://m3.material.io/components/button-groups/accessibility)
