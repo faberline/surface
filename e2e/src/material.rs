@@ -24,6 +24,8 @@ mod material_button_group;
 mod material_button_group_system_colors;
 #[path = "material_buttons.rs"]
 mod material_buttons;
+#[path = "material_buttons_qualification.rs"]
+mod material_buttons_qualification;
 #[path = "material_card.rs"]
 mod material_card;
 #[path = "material_carousel.rs"]
@@ -240,7 +242,7 @@ pub const STEPS: &[&str] = &[
     "M437", "M438", "M433", "M434", "M454", "M455", "M447", "M448", "M456", "M457", "M462", "M463",
     "M460", "M461", "M464", "M465", "M466", "M467", "M468", "M469", "M470", "M471", "M472", "M473",
     "M474", "M475", "M476", "M477", "M478", "M479", "M480", "M481", "M482", "M483", "M484", "M485",
-    "M486", "M487", "M488", "M489", "M490",
+    "M486", "M487", "M488", "M489", "M490", "M491", "M492", "M493",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -452,6 +454,7 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_scroll_loop_fields::run_selection_motion(env, chrome, &url).await?;
     material_text_field_error_indicator::run(env, chrome, &url).await?;
     material_button_group_system_colors::run(env, chrome, &url).await?;
+    material_buttons_qualification::run(env, chrome, &url).await?;
     Ok(())
 }
 
@@ -812,6 +815,7 @@ mod tests {
                 super::material_slider_system_colors::STEPS.as_slice(),
                 ["M483", "M484", "M485", "M486", "M487"].as_slice(),
                 super::material_button_group_system_colors::STEPS.as_slice(),
+                super::material_buttons_qualification::STEPS.as_slice(),
             ]
             .concat()
         ));
@@ -860,6 +864,14 @@ mod tests {
     #[test]
     fn common_button_steps_are_required_by_the_material_case() {
         let buttons = super::material_buttons::STEPS;
+        assert!(super::STEPS
+            .windows(buttons.len())
+            .any(|steps| steps == buttons));
+    }
+
+    #[test]
+    fn button_qualification_steps_are_required_by_the_material_case() {
+        let buttons = super::material_buttons_qualification::STEPS;
         assert!(super::STEPS
             .windows(buttons.len())
             .any(|steps| steps == buttons));

@@ -1,22 +1,24 @@
 use std::{collections::BTreeMap, sync::OnceLock};
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{DisplayContrast, View};
 use surface_material::{
-    shape::LayoutDirection, typography, ButtonAppearance, ButtonIcon, ButtonKind, ButtonOptions,
-    ButtonShape, ButtonSize, ChoiceState, Theme, VectorIcon,
+    shape::LayoutDirection, typography, BaselineButtonOptions, ButtonAppearance, ButtonIcon,
+    ButtonKind, ButtonOptions, ButtonShape, ButtonSize, ChoiceState, Theme, VectorIcon,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
 
 pub(crate) const SECTION: usize = 0;
 const SHOW: &str = "button-demo-show";
+const BASELINE_SHOW: &str = "button-baseline-demo-show";
 const BACK: &str = "button-demo-back";
 const THEME: &str = "button-demo-theme";
 const RTL: &str = "button-demo-rtl";
 const LARGE_TEXT: &str = "button-demo-large-text";
 const SCROLL: &str = "button-demo-scroll";
 const TITLE: &str = "按鈕範例";
+const BASELINE_TITLE: &str = "基準按鈕範例";
 const OUTER_PADDING: f32 = 16.;
 const SCROLL_PADDING: f32 = 6.;
 const MAX_SCROLL_WIDTH: f32 = 856.;
@@ -173,13 +175,92 @@ const GROUPS: [(&str, &str, &[Sample]); 4] = [
     ("button-demo-details", "圖示與長標籤", &DETAILS),
 ];
 
+const BASELINE_COMMANDS: [Sample; 5] = [
+    Sample::command(
+        "button-baseline-command-elevated",
+        "建立",
+        ButtonAppearance::Elevated,
+    ),
+    Sample::command(
+        "button-baseline-command-filled",
+        "儲存",
+        ButtonAppearance::Filled,
+    ),
+    Sample::command(
+        "button-baseline-command-tonal",
+        "分享",
+        ButtonAppearance::Tonal,
+    ),
+    Sample::command(
+        "button-baseline-command-outlined",
+        "詳細資料",
+        ButtonAppearance::Outlined,
+    ),
+    Sample::command(
+        "button-baseline-command-text",
+        "略過",
+        ButtonAppearance::Text,
+    ),
+];
+const BASELINE_DETAILS: [Sample; 5] = [
+    Sample {
+        icon: Some(Art::Leading),
+        ..Sample::command(
+            "button-baseline-leading",
+            "新增相片",
+            ButtonAppearance::Elevated,
+        )
+    },
+    Sample {
+        icon: Some(Art::Trailing),
+        ..Sample::command(
+            "button-baseline-wrapped",
+            "將播放清單設為可離線收聽",
+            ButtonAppearance::Tonal,
+        )
+    },
+    Sample {
+        disabled: true,
+        ..Sample::command(
+            "button-baseline-disabled-filled",
+            "無法儲存",
+            ButtonAppearance::Filled,
+        )
+    },
+    Sample {
+        disabled: true,
+        ..Sample::command(
+            "button-baseline-disabled-outlined",
+            "無法顯示詳細資料",
+            ButtonAppearance::Outlined,
+        )
+    },
+    Sample {
+        disabled: true,
+        ..Sample::command(
+            "button-baseline-disabled-text",
+            "無法略過",
+            ButtonAppearance::Text,
+        )
+    },
+];
+const BASELINE_GROUPS: [(&str, &str, &[Sample]); 2] = [
+    ("button-baseline-commands", "操作", &BASELINE_COMMANDS),
+    ("button-baseline-details", "圖示與長標籤", &BASELINE_DETAILS),
+];
+
 fn samples() -> impl Iterator<Item = &'static Sample> {
     GROUPS.iter().flat_map(|(_, _, row)| row.iter())
+}
+
+fn all_samples() -> impl Iterator<Item = &'static Sample> {
+    samples().chain(BASELINE_GROUPS.iter().flat_map(|(_, _, row)| row.iter()))
 }
 
 #[derive(Clone)]
 pub enum ButtonDemoEvent {
     Show,
+    ShowBaseline,
     Back,
     ToggleDirection,
     ToggleLargeText,
@@ -188,6 +269,7 @@ pub enum ButtonDemoEvent {
 
 pub(crate) struct ButtonDemo {
     visible: bool,
+    baseline: bool,
     rtl: bool,
     large_text: bool,
     viewport: (f32, f32),
@@ -200,10 +282,11 @@ impl Default for ButtonDemo {
     fn default() -> Self {
         Self {
             visible: false,
+            baseline: false,
             rtl: false,
             large_text: false,
             viewport: (960., 1160.),
-            counts: samples().map(|sample| (sample.id, 0)).collect(),
+            counts: all_samples().map(|sample| (sample.id, 0)).collect(),
             checked: samples()
                 .filter_map(|sample| Some((sample.id, sample.checked?)))
                 .collect(),
@@ -241,12 +324,16 @@ impl ButtonDemo {
     pub(crate) fn update(&mut self, event: ButtonDemoEvent) {
         use ButtonDemoEvent::*;
         match event {
-            Show => self.visible = true,
+            Show | ShowBaseline => {
+                self.visible = true;
+                self.baseline = matches!(event, ShowBaseline);
+            }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
             Activate(id)
-                if self.visible && samples().any(|sample| sample.id == id && !sample.disabled) =>
+                if self.visible
+                    && all_samples().any(|sample| sample.id == id && !sample.disabled) =>
             {
                 if let Some(count) = self.counts.get_mut(id) {
                     *count += 1;
@@ -261,20 +348,40 @@ impl ButtonDemo {
     }
 
     pub(crate) fn show_button(theme: &Theme) -> View<Message> {
+        Self::launcher(theme, SHOW, TITLE, ButtonDemoEvent::Show)
+    }
+
+    pub(crate) fn show_baseline_button(theme: &Theme) -> View<Message> {
+        Self::launcher(
+            theme,
+            BASELINE_SHOW,
+            BASELINE_TITLE,
+            ButtonDemoEvent::ShowBaseline,
+        )
+    }
+
+    fn launcher(theme: &Theme, id: &str, title: &str, event: ButtonDemoEvent) -> View<Message> {
         theme
             .button_with(
-                SHOW,
-                TITLE,
+                id,
+                title,
                 ButtonKind::Outlined,
                 false,
-                Message::ButtonDemo(ButtonDemoEvent::Show),
+                Message::ButtonDemo(event),
             )
             .restore_focus_on_removal(BACK)
             .accessible_activation()
             .suppress_repeated_activation()
     }
 
-    fn group(&self, theme: &Theme, id: &str, label: &str, row: &[Sample]) -> View<Message> {
+    fn group(
+        &self,
+        theme: &Theme,
+        id: &str,
+        label: &str,
+        row: &[Sample],
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         let style = Style::row()
             .width(Length::Percent(1.))
             .wrap(true)
@@ -286,8 +393,14 @@ impl ButtonDemo {
         } else {
             actions
         };
-        let available =
-            (self.viewport.0 - 2. * OUTER_PADDING).min(MAX_SCROLL_WIDTH) - 2. * SCROLL_PADDING;
+        let available = ((self.viewport.0 - 2. * OUTER_PADDING).min(MAX_SCROLL_WIDTH)
+            - 2. * SCROLL_PADDING)
+            .max(48.);
+        let direction = if self.rtl {
+            LayoutDirection::RightToLeft
+        } else {
+            LayoutDirection::LeftToRight
+        };
         View::new(
             Node::new(Role::Group, "")
                 .id(id)
@@ -296,34 +409,50 @@ impl ButtonDemo {
         .children([
             theme.heading(&format!("{id}-title"), label),
             View::new(actions).children(row.iter().map(|sample| {
-                let mut options = ButtonOptions::new(sample.id, sample.name, available.max(48.));
-                options.appearance = sample.appearance;
-                options.size = sample.size;
-                options.shape = sample.shape;
-                options.direction = if self.rtl {
-                    LayoutDirection::RightToLeft
-                } else {
-                    LayoutDirection::LeftToRight
-                };
-                options.disabled = sample.disabled;
-                options.checked = self.checked.get(sample.id).copied();
-                options.icon = sample.icon.map(|side| match side {
+                let message = Message::ButtonDemo(ButtonDemoEvent::Activate(sample.id));
+                let icon = sample.icon.map(|side| match side {
                     Art::Leading => ButtonIcon::Leading(artwork()),
                     Art::Trailing => ButtonIcon::Trailing(artwork()),
                 });
+                if self.baseline {
+                    let mut options = BaselineButtonOptions::new(sample.id, sample.name, available);
+                    options.appearance = sample.appearance;
+                    options.direction = direction;
+                    options.disabled = sample.disabled;
+                    options.icon = icon;
+                    options.text_scale = self.text_scale();
+                    return theme
+                        .baseline_button_with_display_contrast(options, message, contrast)
+                        .expect("valid Gallery Baseline button");
+                }
+                let mut options = ButtonOptions::new(sample.id, sample.name, available);
+                options.appearance = sample.appearance;
+                options.size = sample.size;
+                options.shape = sample.shape;
+                options.direction = direction;
+                options.disabled = sample.disabled;
+                options.checked = self.checked.get(sample.id).copied();
+                options.icon = icon;
                 options.text_scale = self.text_scale();
                 theme
-                    .button_with_options(
-                        options,
-                        Message::ButtonDemo(ButtonDemoEvent::Activate(sample.id)),
-                    )
+                    .button_with_display_contrast(options, message, contrast)
                     .expect("valid Gallery common button")
             })),
         ])
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use ButtonDemoEvent::*;
+        let (title, launcher, groups) = if self.baseline {
+            (BASELINE_TITLE, BASELINE_SHOW, BASELINE_GROUPS.as_slice())
+        } else {
+            (TITLE, SHOW, GROUPS.as_slice())
+        };
         let toggle = |id, label, selected, message| {
             theme
                 .segmented_button(
@@ -341,7 +470,7 @@ impl ButtonDemo {
         let controls = control_row(vec![
             theme
                 .tonal_button(BACK, "返回", Message::ButtonDemo(Back))
-                .restore_focus_on_removal(SHOW)
+                .restore_focus_on_removal(launcher)
                 .accessible_activation()
                 .suppress_repeated_activation(),
             toggle(THEME, "深色", dark, Message::Theme),
@@ -355,7 +484,7 @@ impl ButtonDemo {
         ]);
         let status = self
             .last
-            .and_then(|id| samples().find(|sample| sample.id == id))
+            .and_then(|id| all_samples().find(|sample| sample.id == id))
             .map_or_else(
                 || "尚未操作".to_owned(),
                 |sample| format!("最近操作：{}", sample.name),
@@ -386,12 +515,12 @@ impl ButtonDemo {
         )
         .accessibility_scroll_pages()
         .children(
-            GROUPS
-                .into_iter()
-                .map(|(id, label, row)| self.group(theme, id, label, row)),
+            groups
+                .iter()
+                .map(|(id, label, row)| self.group(theme, id, label, row, contrast)),
         );
         View::new(
-            Node::new(Role::Window, TITLE)
+            Node::new(Role::Window, title)
                 .id("button-demo-route")
                 .styled(
                     Style::column()
@@ -406,7 +535,7 @@ impl ButtonDemo {
                 ),
         )
         .children([
-            theme.heading("button-demo-title", TITLE),
+            theme.heading("button-demo-title", title),
             controls,
             status,
             scroll,
@@ -417,9 +546,10 @@ impl ButtonDemo {
     pub(crate) fn inspect(&self, theme: &Theme, dark: bool) -> serde_json::Value {
         let color = |surface::Color(r, g, b, a)| [r, g, b, a];
         let colors = theme.colors;
-        let names: BTreeMap<_, _> = samples().map(|s| (s.id, s.name)).collect();
+        let names: BTreeMap<_, _> = all_samples().map(|s| (s.id, s.name)).collect();
         serde_json::json!({
-            "visible": self.visible, "rtl": self.rtl, "dark": dark, "text_scale": self.text_scale(),
+            "visible": self.visible, "baseline": self.baseline, "rtl": self.rtl, "dark": dark,
+            "text_scale": self.text_scale(),
             "width": self.viewport.0, "height": self.viewport.1, "names": names,
             "counts": self.counts, "last": self.last, "checked": self.checked,
             "palette": {
@@ -429,6 +559,7 @@ impl ButtonDemo {
                 "on_secondary": color(colors.on_secondary), "surface_container": color(colors.surface_container),
                 "surface_container_low": color(colors.surface_container_low), "on_surface": color(colors.on_surface),
                 "on_surface_variant": color(colors.on_surface_variant), "outline_variant": color(colors.outline_variant),
+                "outline": color(colors.outline),
                 "inverse_surface": color(colors.inverse_surface), "inverse_on_surface": color(colors.inverse_on_surface),
                 "shadow": color(colors.shadow),
             },
