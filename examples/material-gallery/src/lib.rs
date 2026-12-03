@@ -1410,7 +1410,7 @@ impl Application for Gallery {
             return self.scroll_modal_demo.view(&t, self.dark);
         }
         if self.lists_demo.visible() {
-            return self.lists_demo.view(&t);
+            return self.lists_demo.view(&t, self.display_contrast);
         }
         if self.list_actions_demo.visible() {
             return self.list_actions_demo.view(&t);
@@ -1422,7 +1422,7 @@ impl Application for Gallery {
             return self.list_reorder_demo.view(&t);
         }
         if self.list_media_demo.visible() {
-            return self.list_media_demo.view(&t);
+            return self.list_media_demo.view(&t, self.display_contrast);
         }
         if self.card_demo.visible() {
             return self.card_demo.view(&t, self.dark);

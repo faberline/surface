@@ -1,5 +1,5 @@
 use surface::{Align, Color, Length, Node, RasterImage, Role, Style};
-use surface_app::View;
+use surface_app::{SystemContrastColors, View};
 
 use super::{
     action_item, list_icon, list_icon_size, logical_row, row_alignment, row_copy, row_trailing,
@@ -101,6 +101,25 @@ impl Theme {
         options: MediaListOptions<'_>,
         items: impl IntoIterator<Item = MediaListItem<'a, M>>,
     ) -> Option<View<M>> {
+        self.media_list_with_optional_system_colors(options, items, None)
+    }
+
+    /// Build a media list using the host's resolved system color pairs.
+    pub fn media_list_with_system_colors<'a, M>(
+        &self,
+        options: MediaListOptions<'_>,
+        items: impl IntoIterator<Item = MediaListItem<'a, M>>,
+        colors: SystemContrastColors,
+    ) -> Option<View<M>> {
+        self.media_list_with_optional_system_colors(options, items, Some(colors))
+    }
+
+    fn media_list_with_optional_system_colors<'a, M>(
+        &self,
+        options: MediaListOptions<'_>,
+        items: impl IntoIterator<Item = MediaListItem<'a, M>>,
+        colors: Option<SystemContrastColors>,
+    ) -> Option<View<M>> {
         let width = options.available_width;
         if !width.is_finite() || width < MIN_TARGET {
             return None;
@@ -127,12 +146,13 @@ impl Theme {
                 image: item.media,
                 width,
             });
-            let row = self.list_row_control_with_media(
+            let row = self.list_row_control_system(
                 presentation,
                 item.row,
                 RowPlacement::Regular { first, last },
                 None,
                 layout,
+                colors,
             );
             if interaction.row_role() == Role::Button {
                 action_item(id, row)

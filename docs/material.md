@@ -1871,6 +1871,19 @@ the image and below its text and focus outline. A cancelled contact clears
 the ripple. Reduce Motion and hosts without a frame clock use the static
 pressed state. Custom hosts use `Runtime::render_extended` for the ripple.
 
+### System colors and reorder controls
+
+Use `Theme::list_with_system_colors` when the host supplies resolved color
+pairs. Use `Theme::multi_select_list_with_system_colors` for multi-select.
+Selected rows use the Highlight pair. Action rows use the Button pair.
+Other rows use the Canvas pair. Disabled rows use GrayText when supplied.
+The Gallery supplies fixed field colors for the forced-color examples.
+
+Reorder rows keep the drag grip separate from the named Move up and Move down
+buttons. The buttons are 48 dp targets. A fixed row stays in place as a barrier.
+The Gallery also checks independent press waves for row actions, pins, More,
+expansion and reorder controls. It checks reduced motion and cancellation.
+
 ### Multiple selection
 
 Use `Theme::multi_select_list` with `MultiSelectListOptions` and the same

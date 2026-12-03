@@ -82,12 +82,16 @@ mod material_list_actions;
 mod material_list_corners;
 #[path = "material_list_expansion.rs"]
 mod material_list_expansion;
+#[path = "material_list_extension_ripple.rs"]
+mod material_list_extension_ripple;
 #[path = "material_list_media.rs"]
 mod material_list_media;
 #[path = "material_list_reorder.rs"]
 mod material_list_reorder;
 #[path = "material_list_ripple.rs"]
 mod material_list_ripple;
+#[path = "material_list_system_colors.rs"]
+mod material_list_system_colors;
 #[path = "material_lists.rs"]
 mod material_lists;
 #[path = "material_lists_multi.rs"]
@@ -229,7 +233,7 @@ pub const STEPS: &[&str] = &[
     "M458", "M459", "M425", "M426", "M427", "M428", "M429", "M430", "M431", "M432", "M435", "M436",
     "M437", "M438", "M433", "M434", "M454", "M455", "M447", "M448", "M456", "M457", "M462", "M463",
     "M460", "M461", "M464", "M465", "M466", "M467", "M468", "M469", "M470", "M471", "M472", "M473",
-    "M474", "M475",
+    "M474", "M475", "M476", "M477",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -433,6 +437,8 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_app_bar::run_search_motion(env, chrome, &url).await?;
     material_app_bar_touch::run(env, chrome, &url).await?;
     material_app_bar::run_title_variants(env, chrome, &url).await?;
+    material_list_system_colors::run(env, chrome, &url).await?;
+    material_list_extension_ripple::run(env, chrome, &url).await?;
     Ok(())
 }
 
@@ -787,6 +793,7 @@ mod tests {
                 super::material_menus_system_colors::STEPS.as_slice(),
                 super::material_search_overlay_qualification::STEPS.as_slice(),
                 ["M473", "M474", "M475"].as_slice(),
+                ["M476", "M477"].as_slice(),
             ]
             .concat()
         ));

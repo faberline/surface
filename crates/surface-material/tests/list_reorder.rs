@@ -473,3 +473,51 @@ fn compact_rtl_large_text_keeps_all_three_targets_separate_and_visible() {
         assert!(!node(&runtime, "b-grip").is_focusable());
     }
 }
+
+#[test]
+fn reorder_actions_have_independent_waves_but_grips_and_barriers_do_not() {
+    use surface::ExtendedPaintOp;
+    for name in ["a", "a-down", "b-up"] {
+        let mut r = runtime(Fixture::new(&SHORT_ORDER, 600., 700.));
+        let rect = bounds(&r, name);
+        let (x, y) = center(rect);
+        r.dispatch(Event::PointerDown { x, y }).unwrap();
+        r.render_extended(600., 700., &mut Metrics).unwrap();
+        r.set_time(75.);
+        let frame = r.render_extended(600., 700., &mut Metrics).unwrap();
+        let waves: Vec<_> = frame
+            .ops()
+            .iter()
+            .filter_map(|op| match op {
+                ExtendedPaintOp::FillPath(path) if path.color().3 == 26 => Some(path),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(waves.len(), 1, "{name} owns one wave");
+        assert!(waves[0].rect().contains(x, y));
+        r.dispatch(Event::PointerUp { x: 599., y: 699. }).unwrap();
+        let after = r.render_extended(600., 700., &mut Metrics).unwrap();
+        assert!(!after
+            .ops()
+            .iter()
+            .any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 == 26)));
+        assert!(r.app().opened.is_empty() && r.app().requests.is_empty());
+    }
+    for name in ["a-up", "fixed", "fixed-up", "fixed-grip", "a-grip"] {
+        let mut r = runtime(Fixture::new(&SHORT_ORDER, 600., 700.));
+        let (x, y) = center(bounds(&r, name));
+        r.dispatch(Event::PointerDown { x, y }).unwrap();
+        r.render_extended(600., 700., &mut Metrics).unwrap();
+        r.set_time(75.);
+        let frame = r.render_extended(600., 700., &mut Metrics).unwrap();
+        assert!(
+            !frame
+                .ops()
+                .iter()
+                .any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 == 26)),
+            "{name} must not show an action wave"
+        );
+        r.dispatch(Event::PointerUp { x: 599., y: 699. }).unwrap();
+        assert!(r.app().opened.is_empty() && r.app().requests.is_empty());
+    }
+}

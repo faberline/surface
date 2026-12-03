@@ -581,3 +581,52 @@ fn disabled_closed_header_remains_visible_and_is_skipped() {
     assert!(runtime.activate(HEADER).is_err());
     assert!(!runtime.app().expanded);
 }
+
+#[test]
+fn expanded_header_and_child_paint_independent_cancelable_waves() {
+    use surface::ExtendedPaintOp;
+    for name in [HEADER, FIRST] {
+        let mut r = Runtime::new(Fixture::new(ListStyle::Segmented, true)).unwrap();
+        render(&mut r, 760.);
+        let rect = bounds(&r, name);
+        r.set_time(0.);
+        let (x, y) = (rect.x + rect.width / 2., rect.y + rect.height / 2.);
+        r.dispatch(Event::PointerDown { x, y }).unwrap();
+        r.render_extended(760., 720., &mut Metrics).unwrap();
+        r.set_time(75.);
+        let frame = r.render_extended(760., 720., &mut Metrics).unwrap();
+        let waves: Vec<_> = frame
+            .ops()
+            .iter()
+            .filter_map(|op| match op {
+                ExtendedPaintOp::FillPath(path) if path.color().3 == 26 => Some(path),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(waves.len(), 1, "{name} owns one wave");
+        assert!(waves[0].rect().contains(x, y));
+        r.dispatch(Event::PointerUp { x: 759., y: 719. }).unwrap();
+        let frame = r.render_extended(760., 720., &mut Metrics).unwrap();
+        assert!(!frame
+            .ops()
+            .iter()
+            .any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 == 26)));
+        assert!(r.app().expanded && r.app().presses.is_empty());
+    }
+    let mut r = Runtime::new(Fixture::new(ListStyle::Segmented, true)).unwrap();
+    render(&mut r, 760.);
+    let rect = bounds(&r, DISABLED);
+    r.dispatch(Event::PointerDown {
+        x: rect.x + rect.width / 2.,
+        y: rect.y + rect.height / 2.,
+    })
+    .unwrap();
+    r.render_extended(760., 720., &mut Metrics).unwrap();
+    r.set_time(75.);
+    let frame = r.render_extended(760., 720., &mut Metrics).unwrap();
+    assert!(!frame
+        .ops()
+        .iter()
+        .any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 == 26)));
+    assert!(r.app().presses.is_empty());
+}
