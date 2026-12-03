@@ -1,0 +1,3672 @@
+{
+  "error_indicator": {
+    "compact": {
+      "action": [
+        24.0,
+        844.0,
+        48.0,
+        48.0
+      ],
+      "capture": "material-text-field-error-indicator-compact-rtl-200.png",
+      "dark": true,
+      "editor": [
+        24.0,
+        436.0,
+        112.0,
+        80.0
+      ],
+      "face": [
+        24.0,
+        436.0,
+        112.0,
+        80.0
+      ],
+      "indicator": [
+        96.0,
+        520.0,
+        24.0,
+        24.0
+      ],
+      "pigment_pixels": 1104,
+      "rtl": true,
+      "text_scale": 2.0
+    },
+    "filled": {
+      "bounds": [
+        452.0,
+        152.0,
+        24.0,
+        24.0
+      ],
+      "capture": "material-text-field-error-indicator-filled.png",
+      "focusable": null,
+      "id": "text-field-adornments-demo-editable-error-indicator",
+      "name": "錯誤",
+      "pigment_pixels": 1104,
+      "role": "group"
+    },
+    "outlined": {
+      "bounds": [
+        452.0,
+        160.0,
+        24.0,
+        24.0
+      ],
+      "capture": "material-text-field-error-indicator-outlined.png",
+      "focusable": null,
+      "id": "text-field-adornments-demo-editable-error-indicator",
+      "name": "錯誤",
+      "pigment_pixels": 1104,
+      "role": "group"
+    }
+  },
+  "outline_filled": {
+    "filled": {
+      "capture": "material-text-field-adornments-filled-focused.png",
+      "fill": {
+        "point": [
+          30.5,
+          146.5
+        ],
+        "rgb": [
+          230,
+          224,
+          233
+        ]
+      },
+      "indicator": {
+        "samples": [
+          {
+            "point": [
+              30.5,
+              191.5
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              30.5,
+              190.5
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              30.5,
+              189.5
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              30.5,
+              188.5
+            ],
+            "rgb": [
+              230,
+              224,
+              233
+            ]
+          },
+          {
+            "point": [
+              521.5,
+              191.5
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              521.5,
+              190.5
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              521.5,
+              189.5
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              521.5,
+              188.5
+            ],
+            "rgb": [
+              230,
+              224,
+              233
+            ]
+          }
+        ],
+        "width_dp": 3
+      },
+      "prefix_ink": 54,
+      "slots": {
+        "action": [
+          480.0,
+          140.0,
+          48.0,
+          48.0
+        ],
+        "editor": [
+          24.0,
+          136.0,
+          456.0,
+          56.0
+        ],
+        "face": [
+          24.0,
+          136.0,
+          504.0,
+          56.0
+        ],
+        "floating": [
+          76.0,
+          144.0,
+          50.0,
+          16.0
+        ],
+        "leading": [
+          36.0,
+          152.0,
+          24.0,
+          24.0
+        ],
+        "prefix": [
+          76.0,
+          160.0,
+          9.0,
+          24.0
+        ],
+        "suffix": [
+          453.0,
+          160.0,
+          23.0,
+          24.0
+        ],
+        "trailing": [
+          492.0,
+          152.0,
+          24.0,
+          24.0
+        ],
+        "value": [
+          87.0,
+          160.0,
+          364.0,
+          24.0
+        ]
+      },
+      "suffix_ink": 193
+    },
+    "outlined": {
+      "capture": "material-text-field-adornments-outlined-focused.png",
+      "description": {
+        "action_name": "套用建議金額",
+        "action_role": "button",
+        "ax_description": "歐元 每月 請輸入不含單位的金額。",
+        "dom": {
+          "invalid": null,
+          "names": [
+            "歐元",
+            "每月",
+            "請輸入不含單位的金額。"
+          ],
+          "unique": true
+        }
+      },
+      "outline": {
+        "samples": [
+          {
+            "point": [
+              527.5,
+              172.0
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              526.5,
+              172.0
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              525.5,
+              172.0
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              524.5,
+              172.0
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          },
+          {
+            "point": [
+              34.0,
+              144.5
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          },
+          {
+            "point": [
+              38.0,
+              144.5
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          },
+          {
+            "point": [
+              92.0,
+              144.5
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          },
+          {
+            "point": [
+              96.0,
+              144.5
+            ],
+            "rgb": [
+              101,
+              85,
+              143
+            ]
+          }
+        ],
+        "width_dp": 3.0
+      },
+      "prefix_ink": 54,
+      "slots": {
+        "action": [
+          480.0,
+          148.0,
+          48.0,
+          48.0
+        ],
+        "editor": [
+          24.0,
+          144.0,
+          456.0,
+          56.0
+        ],
+        "face": [
+          24.0,
+          144.0,
+          504.0,
+          56.0
+        ],
+        "floating": [
+          40.0,
+          136.0,
+          50.0,
+          16.0
+        ],
+        "leading": [
+          36.0,
+          160.0,
+          24.0,
+          24.0
+        ],
+        "prefix": [
+          76.0,
+          160.0,
+          9.0,
+          24.0
+        ],
+        "suffix": [
+          453.0,
+          160.0,
+          23.0,
+          24.0
+        ],
+        "trailing": [
+          492.0,
+          160.0,
+          24.0,
+          24.0
+        ],
+        "value": [
+          87.0,
+          160.0,
+          364.0,
+          24.0
+        ]
+      },
+      "suffix_ink": 193
+    }
+  },
+  "pointer_action": {
+    "held": {
+      "actions": 2,
+      "appearance": "filled",
+      "dark": false,
+      "disabled_action_requests": 0,
+      "edits": 1,
+      "error_indicator": false,
+      "fixture_width": null,
+      "last_submit": "中文42",
+      "locked_edit_requests": 0,
+      "narrow": false,
+      "palette": {
+        "background": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "error": [
+          186,
+          26,
+          26,
+          255
+        ],
+        "on_error_container": [
+          65,
+          0,
+          2,
+          255
+        ],
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_surface_alpha_38": [
+          29,
+          27,
+          32,
+          97
+        ],
+        "on_surface_alpha_4": [
+          29,
+          27,
+          32,
+          10
+        ],
+        "on_surface_alpha_8": [
+          29,
+          27,
+          32,
+          20
+        ],
+        "on_surface_variant": [
+          73,
+          69,
+          78,
+          255
+        ],
+        "outline": [
+          122,
+          117,
+          127,
+          255
+        ],
+        "primary": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "secondary": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container_highest": [
+          230,
+          224,
+          233,
+          255
+        ]
+      },
+      "read_only_actions": 0,
+      "rtl": false,
+      "show_error": false,
+      "submits": 1,
+      "text_scale": 1.0,
+      "value": "24",
+      "visible": true,
+      "width": 960.0
+    },
+    "released": {
+      "actions": 3,
+      "appearance": "filled",
+      "dark": false,
+      "disabled_action_requests": 0,
+      "edits": 1,
+      "error_indicator": false,
+      "fixture_width": null,
+      "last_submit": "中文42",
+      "locked_edit_requests": 0,
+      "narrow": false,
+      "palette": {
+        "background": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "error": [
+          186,
+          26,
+          26,
+          255
+        ],
+        "on_error_container": [
+          65,
+          0,
+          2,
+          255
+        ],
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_surface_alpha_38": [
+          29,
+          27,
+          32,
+          97
+        ],
+        "on_surface_alpha_4": [
+          29,
+          27,
+          32,
+          10
+        ],
+        "on_surface_alpha_8": [
+          29,
+          27,
+          32,
+          20
+        ],
+        "on_surface_variant": [
+          73,
+          69,
+          78,
+          255
+        ],
+        "outline": [
+          122,
+          117,
+          127,
+          255
+        ],
+        "primary": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "secondary": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container_highest": [
+          230,
+          224,
+          233,
+          255
+        ]
+      },
+      "read_only_actions": 0,
+      "rtl": false,
+      "show_error": false,
+      "submits": 1,
+      "text_scale": 1.0,
+      "value": "24",
+      "visible": true,
+      "width": 960.0
+    },
+    "trusted_events": {
+      "keys": [
+        [
+          "Enter",
+          true
+        ],
+        [
+          "Enter",
+          true
+        ],
+        [
+          " ",
+          true
+        ]
+      ],
+      "pointer": [
+        [
+          "pointerdown",
+          true
+        ],
+        [
+          "pointerup",
+          true
+        ]
+      ]
+    }
+  },
+  "pointer_hover": {
+    "filled": {
+      "base": [
+        214,
+        209,
+        217
+      ],
+      "bottom": [
+        {
+          "edge_dp": 192.0,
+          "ink_starts_at_dp": 0.0,
+          "inward": -1.0,
+          "normal_axis": 1,
+          "samples": [
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.75,
+              "point": [
+                150.0,
+                192.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.25,
+              "point": [
+                150.0,
+                192.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.25,
+              "point": [
+                150.0,
+                191.75
+              ],
+              "rgb": [
+                39,
+                37,
+                43
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.75,
+              "point": [
+                150.0,
+                191.25
+              ],
+              "rgb": [
+                39,
+                37,
+                43
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.25,
+              "point": [
+                150.0,
+                190.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.75,
+              "point": [
+                150.0,
+                190.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.25,
+              "point": [
+                150.0,
+                189.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.75,
+              "point": [
+                150.0,
+                189.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.25,
+              "point": [
+                150.0,
+                188.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.75,
+              "point": [
+                150.0,
+                188.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.25,
+              "point": [
+                150.0,
+                187.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.75,
+              "point": [
+                150.0,
+                187.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.25,
+              "point": [
+                150.0,
+                186.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.75,
+              "point": [
+                150.0,
+                186.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 6.25,
+              "point": [
+                150.0,
+                185.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            }
+          ]
+        },
+        {
+          "edge_dp": 192.0,
+          "ink_starts_at_dp": 0.0,
+          "inward": -1.0,
+          "normal_axis": 1,
+          "samples": [
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.75,
+              "point": [
+                276.0,
+                192.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.25,
+              "point": [
+                276.0,
+                192.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.25,
+              "point": [
+                276.0,
+                191.75
+              ],
+              "rgb": [
+                39,
+                37,
+                43
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.75,
+              "point": [
+                276.0,
+                191.25
+              ],
+              "rgb": [
+                39,
+                37,
+                43
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.25,
+              "point": [
+                276.0,
+                190.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.75,
+              "point": [
+                276.0,
+                190.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.25,
+              "point": [
+                276.0,
+                189.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.75,
+              "point": [
+                276.0,
+                189.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.25,
+              "point": [
+                276.0,
+                188.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.75,
+              "point": [
+                276.0,
+                188.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.25,
+              "point": [
+                276.0,
+                187.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.75,
+              "point": [
+                276.0,
+                187.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.25,
+              "point": [
+                276.0,
+                186.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.75,
+              "point": [
+                276.0,
+                186.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 6.25,
+              "point": [
+                276.0,
+                185.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            }
+          ]
+        },
+        {
+          "edge_dp": 192.0,
+          "ink_starts_at_dp": 0.0,
+          "inward": -1.0,
+          "normal_axis": 1,
+          "samples": [
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.75,
+              "point": [
+                402.0,
+                192.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.25,
+              "point": [
+                402.0,
+                192.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.25,
+              "point": [
+                402.0,
+                191.75
+              ],
+              "rgb": [
+                39,
+                37,
+                43
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.75,
+              "point": [
+                402.0,
+                191.25
+              ],
+              "rgb": [
+                39,
+                37,
+                43
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.25,
+              "point": [
+                402.0,
+                190.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.75,
+              "point": [
+                402.0,
+                190.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.25,
+              "point": [
+                402.0,
+                189.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.75,
+              "point": [
+                402.0,
+                189.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.25,
+              "point": [
+                402.0,
+                188.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.75,
+              "point": [
+                402.0,
+                188.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.25,
+              "point": [
+                402.0,
+                187.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.75,
+              "point": [
+                402.0,
+                187.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.25,
+              "point": [
+                402.0,
+                186.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.75,
+              "point": [
+                402.0,
+                186.25
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 6.25,
+              "point": [
+                402.0,
+                185.75
+              ],
+              "rgb": [
+                214,
+                209,
+                217
+              ]
+            }
+          ]
+        }
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        820.0
+      ],
+      "clip": [
+        16.0,
+        128.0,
+        520.0,
+        676.0
+      ],
+      "clock_ms": 44,
+      "face": [
+        24.0,
+        136.0,
+        504.0,
+        56.0
+      ],
+      "ink": [
+        39,
+        37,
+        43
+      ],
+      "ink_alpha": 255,
+      "layer_alpha": 20,
+      "other": [
+        {
+          "point": [
+            28.0,
+            164.0
+          ],
+          "rgb": [
+            214,
+            209,
+            217
+          ]
+        },
+        {
+          "point": [
+            524.0,
+            164.0
+          ],
+          "rgb": [
+            214,
+            209,
+            217
+          ]
+        },
+        {
+          "point": [
+            402.0,
+            136.25
+          ],
+          "rgb": [
+            214,
+            209,
+            217
+          ]
+        }
+      ],
+      "paper": [
+        253,
+        247,
+        255
+      ],
+      "png": "material-text-field-boundary-motion-filled-hover-44.png",
+      "width_dp": 1.0
+    },
+    "outlined": {
+      "base": [
+        253,
+        247,
+        255
+      ],
+      "bottom": [
+        {
+          "edge_dp": 200.0,
+          "ink_starts_at_dp": 0.0,
+          "inward": -1.0,
+          "normal_axis": 1,
+          "samples": [
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.75,
+              "point": [
+                150.0,
+                200.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.25,
+              "point": [
+                150.0,
+                200.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.25,
+              "point": [
+                150.0,
+                199.75
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.75,
+              "point": [
+                150.0,
+                199.25
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.25,
+              "point": [
+                150.0,
+                198.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.75,
+              "point": [
+                150.0,
+                198.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.25,
+              "point": [
+                150.0,
+                197.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.75,
+              "point": [
+                150.0,
+                197.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.25,
+              "point": [
+                150.0,
+                196.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.75,
+              "point": [
+                150.0,
+                196.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.25,
+              "point": [
+                150.0,
+                195.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.75,
+              "point": [
+                150.0,
+                195.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.25,
+              "point": [
+                150.0,
+                194.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.75,
+              "point": [
+                150.0,
+                194.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 6.25,
+              "point": [
+                150.0,
+                193.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        },
+        {
+          "edge_dp": 200.0,
+          "ink_starts_at_dp": 0.0,
+          "inward": -1.0,
+          "normal_axis": 1,
+          "samples": [
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.75,
+              "point": [
+                276.0,
+                200.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.25,
+              "point": [
+                276.0,
+                200.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.25,
+              "point": [
+                276.0,
+                199.75
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.75,
+              "point": [
+                276.0,
+                199.25
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.25,
+              "point": [
+                276.0,
+                198.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.75,
+              "point": [
+                276.0,
+                198.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.25,
+              "point": [
+                276.0,
+                197.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.75,
+              "point": [
+                276.0,
+                197.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.25,
+              "point": [
+                276.0,
+                196.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.75,
+              "point": [
+                276.0,
+                196.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.25,
+              "point": [
+                276.0,
+                195.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.75,
+              "point": [
+                276.0,
+                195.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.25,
+              "point": [
+                276.0,
+                194.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.75,
+              "point": [
+                276.0,
+                194.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 6.25,
+              "point": [
+                276.0,
+                193.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        },
+        {
+          "edge_dp": 200.0,
+          "ink_starts_at_dp": 0.0,
+          "inward": -1.0,
+          "normal_axis": 1,
+          "samples": [
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.75,
+              "point": [
+                402.0,
+                200.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.25,
+              "point": [
+                402.0,
+                200.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.25,
+              "point": [
+                402.0,
+                199.75
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.75,
+              "point": [
+                402.0,
+                199.25
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.25,
+              "point": [
+                402.0,
+                198.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.75,
+              "point": [
+                402.0,
+                198.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.25,
+              "point": [
+                402.0,
+                197.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.75,
+              "point": [
+                402.0,
+                197.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.25,
+              "point": [
+                402.0,
+                196.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.75,
+              "point": [
+                402.0,
+                196.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.25,
+              "point": [
+                402.0,
+                195.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.75,
+              "point": [
+                402.0,
+                195.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.25,
+              "point": [
+                402.0,
+                194.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.75,
+              "point": [
+                402.0,
+                194.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 6.25,
+              "point": [
+                402.0,
+                193.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        }
+      ],
+      "canvas": [
+        0.0,
+        44.0,
+        960.0,
+        820.0
+      ],
+      "clip": [
+        16.0,
+        128.0,
+        520.0,
+        676.0
+      ],
+      "clock_ms": 44,
+      "face": [
+        24.0,
+        144.0,
+        504.0,
+        56.0
+      ],
+      "ink": [
+        50,
+        47,
+        53
+      ],
+      "ink_alpha": 255,
+      "layer_alpha": 0,
+      "other": [
+        {
+          "edge_dp": 24.0,
+          "ink_starts_at_dp": 0.0,
+          "inward": 1.0,
+          "normal_axis": 0,
+          "samples": [
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.75,
+              "point": [
+                23.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.25,
+              "point": [
+                23.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.25,
+              "point": [
+                24.25,
+                172.0
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.75,
+              "point": [
+                24.75,
+                172.0
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.25,
+              "point": [
+                25.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.75,
+              "point": [
+                25.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.25,
+              "point": [
+                26.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.75,
+              "point": [
+                26.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.25,
+              "point": [
+                27.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.75,
+              "point": [
+                27.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.25,
+              "point": [
+                28.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.75,
+              "point": [
+                28.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.25,
+              "point": [
+                29.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.75,
+              "point": [
+                29.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 6.25,
+              "point": [
+                30.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        },
+        {
+          "edge_dp": 528.0,
+          "ink_starts_at_dp": 0.0,
+          "inward": -1.0,
+          "normal_axis": 0,
+          "samples": [
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.75,
+              "point": [
+                528.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.25,
+              "point": [
+                528.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.25,
+              "point": [
+                527.75,
+                172.0
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.75,
+              "point": [
+                527.25,
+                172.0
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.25,
+              "point": [
+                526.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.75,
+              "point": [
+                526.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.25,
+              "point": [
+                525.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.75,
+              "point": [
+                525.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.25,
+              "point": [
+                524.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.75,
+              "point": [
+                524.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.25,
+              "point": [
+                523.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.75,
+              "point": [
+                523.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.25,
+              "point": [
+                522.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.75,
+              "point": [
+                522.25,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 6.25,
+              "point": [
+                521.75,
+                172.0
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        },
+        {
+          "edge_dp": 144.0,
+          "ink_starts_at_dp": 0.0,
+          "inward": 1.0,
+          "normal_axis": 1,
+          "samples": [
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.75,
+              "point": [
+                402.0,
+                143.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": -0.25,
+              "point": [
+                402.0,
+                143.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.25,
+              "point": [
+                402.0,
+                144.25
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 4,
+              "depth_dp": 0.75,
+              "point": [
+                402.0,
+                144.75
+              ],
+              "rgb": [
+                50,
+                47,
+                53
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.25,
+              "point": [
+                402.0,
+                145.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 1.75,
+              "point": [
+                402.0,
+                145.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.25,
+              "point": [
+                402.0,
+                146.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 2.75,
+              "point": [
+                402.0,
+                146.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.25,
+              "point": [
+                402.0,
+                147.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 3.75,
+              "point": [
+                402.0,
+                147.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.25,
+              "point": [
+                402.0,
+                148.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 4.75,
+              "point": [
+                402.0,
+                148.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.25,
+              "point": [
+                402.0,
+                149.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 5.75,
+              "point": [
+                402.0,
+                149.75
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            },
+            {
+              "coverage_quarters": 0,
+              "depth_dp": 6.25,
+              "point": [
+                402.0,
+                150.25
+              ],
+              "rgb": [
+                253,
+                247,
+                255
+              ]
+            }
+          ]
+        }
+      ],
+      "paper": [
+        253,
+        247,
+        255
+      ],
+      "png": "material-text-field-boundary-motion-outlined-hover-44.png",
+      "width_dp": 1.0
+    }
+  },
+  "read_only_forced_contrast": {
+    "filled": {
+      "forced": {
+        "ax": {
+          "actions": null,
+          "disabled": {
+            "name": "停用名稱",
+            "state": "disabled",
+            "value": "已封存專案"
+          },
+          "multiline": false,
+          "read_only": {
+            "name": "唯讀名稱",
+            "state": "read-only",
+            "value": "既有專案"
+          }
+        },
+        "css": {
+          "disabled_text": {
+            "css": "rgb(63, 242, 63)",
+            "rgba": [
+              63,
+              242,
+              63,
+              255
+            ]
+          },
+          "field": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "field_raw": {
+            "background": "rgb(0, 0, 0)",
+            "foreground": "rgb(255, 255, 255)"
+          },
+          "pairs": {
+            "button": {
+              "background": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "foreground": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            "canvas": {
+              "background": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "foreground": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            "highlight": {
+              "background": [
+                26,
+                235,
+                255,
+                204
+              ],
+              "foreground": [
+                0,
+                0,
+                0,
+                255
+              ]
+            }
+          },
+          "raw": {
+            "button": {
+              "background": "rgb(0, 0, 0)",
+              "foreground": "rgb(255, 255, 255)"
+            },
+            "canvas": {
+              "background": "rgb(0, 0, 0)",
+              "foreground": "rgb(255, 255, 255)"
+            },
+            "highlight": {
+              "background": "rgba(26, 235, 255, 0.8)",
+              "foreground": "rgb(0, 0, 0)"
+            }
+          },
+          "scheme": "light dark",
+          "selected_item": {
+            "background": [
+              153,
+              200,
+              255,
+              255
+            ],
+            "foreground": [
+              59,
+              59,
+              59,
+              255
+            ]
+          },
+          "selected_item_raw": {
+            "background": "rgb(153, 200, 255)",
+            "foreground": "rgb(59, 59, 59)"
+          }
+        },
+        "focused_draft": {
+          "active": true,
+          "caller": "Surface draft",
+          "composing": false,
+          "dom": "Surface draft",
+          "owner": "filled-text-field-demo-editable",
+          "runtime_selection": [
+            13,
+            11
+          ],
+          "value": "Surface draft",
+          "web_selection": [
+            11,
+            13,
+            "backward"
+          ]
+        },
+        "paint": {
+          "boundary": {
+            "on_surface_alpha": 97,
+            "point": [
+              376.79999999999995,
+              363.75
+            ],
+            "rgb": [
+              103,
+              103,
+              103
+            ]
+          },
+          "face": {
+            "on_surface_alpha": 10,
+            "point": [
+              376.79999999999995,
+              358.0
+            ],
+            "rgb": [
+              10,
+              10,
+              10
+            ]
+          },
+          "glyphs": [
+            {
+              "bounds": [
+                40.0,
+                316.0,
+                50.0,
+                16.0
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  63,
+                  242,
+                  63
+                ],
+                [
+                  63,
+                  242,
+                  63
+                ]
+              ],
+              "matching_pixels": 342,
+              "minimum": 6,
+              "part": "disabled-floating-label"
+            },
+            {
+              "bounds": [
+                40.0,
+                332.0,
+                472.0,
+                24.0
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  63,
+                  242,
+                  63
+                ],
+                [
+                  63,
+                  242,
+                  63
+                ]
+              ],
+              "matching_pixels": 1013,
+              "minimum": 6,
+              "part": "disabled-disabled-value"
+            },
+            {
+              "bounds": [
+                40.0,
+                240.0,
+                50.0,
+                16.0
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  255,
+                  255,
+                  255
+                ],
+                [
+                  255,
+                  255,
+                  255
+                ]
+              ],
+              "matching_pixels": 364,
+              "minimum": 6,
+              "part": "read-only-floating-label"
+            },
+            {
+              "bounds": [
+                36.0,
+                256.08,
+                480.0,
+                26.919999999999998
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  255,
+                  255,
+                  255
+                ],
+                [
+                  255,
+                  255,
+                  255
+                ]
+              ],
+              "matching_pixels": 868,
+              "minimum": 3,
+              "part": "read-only-value"
+            }
+          ],
+          "gray": [
+            63,
+            242,
+            63
+          ],
+          "ordinary": [
+            255,
+            255,
+            255
+          ],
+          "paper": [
+            0,
+            0,
+            0
+          ]
+        },
+        "phase": "forced",
+        "png": "material-text-field-disabled-contrast-filled-forced.png",
+        "restored_crops": [],
+        "size": [
+          1920,
+          1640
+        ],
+        "system_colors": {
+          "button": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "canvas": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "disabled_text": [
+            63,
+            242,
+            63,
+            255
+          ],
+          "field": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              26,
+              235,
+              255,
+              204
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "selected_item": {
+            "background": [
+              153,
+              200,
+              255,
+              255
+            ],
+            "foreground": [
+              59,
+              59,
+              59,
+              255
+            ]
+          }
+        }
+      },
+      "restored": {
+        "ax": {
+          "actions": null,
+          "disabled": {
+            "name": "停用名稱",
+            "state": "disabled",
+            "value": "已封存專案"
+          },
+          "multiline": false,
+          "read_only": {
+            "name": "唯讀名稱",
+            "state": "read-only",
+            "value": "既有專案"
+          }
+        },
+        "css": null,
+        "focused_draft": {
+          "active": true,
+          "caller": "Surface draft",
+          "composing": false,
+          "dom": "Surface draft",
+          "owner": "filled-text-field-demo-editable",
+          "runtime_selection": [
+            13,
+            11
+          ],
+          "value": "Surface draft",
+          "web_selection": [
+            11,
+            13,
+            "backward"
+          ]
+        },
+        "paint": {
+          "boundary": {
+            "on_surface_alpha": 97,
+            "point": [
+              376.79999999999995,
+              363.75
+            ],
+            "rgb": [
+              162,
+              158,
+              165
+            ]
+          },
+          "face": {
+            "on_surface_alpha": 10,
+            "point": [
+              376.79999999999995,
+              358.0
+            ],
+            "rgb": [
+              244,
+              238,
+              246
+            ]
+          },
+          "glyphs": [
+            {
+              "bounds": [
+                40.0,
+                316.0,
+                50.0,
+                16.0
+              ],
+              "exact_opaque": false,
+              "expected_rgb": [
+                [
+                  162,
+                  158,
+                  165
+                ],
+                [
+                  198,
+                  193,
+                  200
+                ]
+              ],
+              "matching_pixels": 422,
+              "minimum": 6,
+              "part": "disabled-floating-label"
+            },
+            {
+              "bounds": [
+                40.0,
+                332.0,
+                472.0,
+                24.0
+              ],
+              "exact_opaque": false,
+              "expected_rgb": [
+                [
+                  162,
+                  158,
+                  165
+                ],
+                [
+                  198,
+                  193,
+                  200
+                ]
+              ],
+              "matching_pixels": 1126,
+              "minimum": 6,
+              "part": "disabled-disabled-value"
+            },
+            {
+              "bounds": [
+                40.0,
+                240.0,
+                50.0,
+                16.0
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  73,
+                  69,
+                  78
+                ],
+                [
+                  73,
+                  69,
+                  78
+                ]
+              ],
+              "matching_pixels": 364,
+              "minimum": 6,
+              "part": "read-only-floating-label"
+            },
+            {
+              "bounds": [
+                36.0,
+                256.08,
+                480.0,
+                26.919999999999998
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  29,
+                  27,
+                  32
+                ],
+                [
+                  29,
+                  27,
+                  32
+                ]
+              ],
+              "matching_pixels": 868,
+              "minimum": 3,
+              "part": "read-only-value"
+            }
+          ],
+          "gray": null,
+          "ordinary": [
+            29,
+            27,
+            32
+          ],
+          "paper": [
+            253,
+            247,
+            255
+          ]
+        },
+        "phase": "restored",
+        "png": "material-text-field-disabled-contrast-filled-restored.png",
+        "restored_crops": [
+          {
+            "changed": 0,
+            "part": "disabled-floating-label",
+            "pixels": 3200
+          },
+          {
+            "changed": 0,
+            "part": "disabled-disabled-value",
+            "pixels": 45312
+          },
+          {
+            "changed": 0,
+            "part": "read-only-floating-label",
+            "pixels": 3200
+          },
+          {
+            "changed": 0,
+            "part": "read-only-value",
+            "pixels": 51840
+          }
+        ],
+        "size": [
+          1920,
+          1640
+        ],
+        "system_colors": null
+      }
+    },
+    "outlined": {
+      "forced": {
+        "ax": {
+          "actions": null,
+          "disabled": {
+            "name": "停用名稱",
+            "state": "disabled",
+            "value": "已封存專案"
+          },
+          "multiline": false,
+          "read_only": {
+            "name": "唯讀名稱",
+            "state": "read-only",
+            "value": "既有專案"
+          }
+        },
+        "css": {
+          "disabled_text": {
+            "css": "rgb(63, 242, 63)",
+            "rgba": [
+              63,
+              242,
+              63,
+              255
+            ]
+          },
+          "field": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "field_raw": {
+            "background": "rgb(0, 0, 0)",
+            "foreground": "rgb(255, 255, 255)"
+          },
+          "pairs": {
+            "button": {
+              "background": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "foreground": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            "canvas": {
+              "background": [
+                0,
+                0,
+                0,
+                255
+              ],
+              "foreground": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            "highlight": {
+              "background": [
+                26,
+                235,
+                255,
+                204
+              ],
+              "foreground": [
+                0,
+                0,
+                0,
+                255
+              ]
+            }
+          },
+          "raw": {
+            "button": {
+              "background": "rgb(0, 0, 0)",
+              "foreground": "rgb(255, 255, 255)"
+            },
+            "canvas": {
+              "background": "rgb(0, 0, 0)",
+              "foreground": "rgb(255, 255, 255)"
+            },
+            "highlight": {
+              "background": "rgba(26, 235, 255, 0.8)",
+              "foreground": "rgb(0, 0, 0)"
+            }
+          },
+          "scheme": "light dark",
+          "selected_item": {
+            "background": [
+              153,
+              200,
+              255,
+              255
+            ],
+            "foreground": [
+              59,
+              59,
+              59,
+              255
+            ]
+          },
+          "selected_item_raw": {
+            "background": "rgb(153, 200, 255)",
+            "foreground": "rgb(59, 59, 59)"
+          }
+        },
+        "focused_draft": null,
+        "paint": {
+          "boundary": {
+            "on_surface_alpha": 31,
+            "point": [
+              376.79999999999995,
+              387.75
+            ],
+            "rgb": [
+              31,
+              31,
+              31
+            ]
+          },
+          "face": {
+            "on_surface_alpha": 0,
+            "point": [
+              376.79999999999995,
+              382.0
+            ],
+            "rgb": [
+              0,
+              0,
+              0
+            ]
+          },
+          "glyphs": [
+            {
+              "bounds": [
+                40.0,
+                324.0,
+                50.0,
+                16.0
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  63,
+                  242,
+                  63
+                ],
+                [
+                  63,
+                  242,
+                  63
+                ]
+              ],
+              "matching_pixels": 342,
+              "minimum": 6,
+              "part": "disabled-floating-label"
+            },
+            {
+              "bounds": [
+                40.0,
+                348.0,
+                472.0,
+                24.0
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  63,
+                  242,
+                  63
+                ],
+                [
+                  63,
+                  242,
+                  63
+                ]
+              ],
+              "matching_pixels": 1013,
+              "minimum": 6,
+              "part": "disabled-disabled-value"
+            },
+            {
+              "bounds": [
+                40.0,
+                240.0,
+                50.0,
+                16.0
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  255,
+                  255,
+                  255
+                ],
+                [
+                  255,
+                  255,
+                  255
+                ]
+              ],
+              "matching_pixels": 364,
+              "minimum": 6,
+              "part": "read-only-floating-label"
+            },
+            {
+              "bounds": [
+                36.0,
+                272.08,
+                480.0,
+                26.919999999999998
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  255,
+                  255,
+                  255
+                ],
+                [
+                  255,
+                  255,
+                  255
+                ]
+              ],
+              "matching_pixels": 695,
+              "minimum": 3,
+              "part": "read-only-value"
+            }
+          ],
+          "gray": [
+            63,
+            242,
+            63
+          ],
+          "ordinary": [
+            255,
+            255,
+            255
+          ],
+          "paper": [
+            0,
+            0,
+            0
+          ]
+        },
+        "phase": "forced",
+        "png": "material-text-field-disabled-contrast-outlined-forced.png",
+        "restored_crops": [],
+        "size": [
+          1920,
+          1640
+        ],
+        "system_colors": {
+          "button": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "canvas": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "disabled_text": [
+            63,
+            242,
+            63,
+            255
+          ],
+          "field": {
+            "background": [
+              0,
+              0,
+              0,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              26,
+              235,
+              255,
+              204
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "selected_item": {
+            "background": [
+              153,
+              200,
+              255,
+              255
+            ],
+            "foreground": [
+              59,
+              59,
+              59,
+              255
+            ]
+          }
+        }
+      },
+      "restored": {
+        "ax": {
+          "actions": null,
+          "disabled": {
+            "name": "停用名稱",
+            "state": "disabled",
+            "value": "已封存專案"
+          },
+          "multiline": false,
+          "read_only": {
+            "name": "唯讀名稱",
+            "state": "read-only",
+            "value": "既有專案"
+          }
+        },
+        "css": null,
+        "focused_draft": null,
+        "paint": {
+          "boundary": {
+            "on_surface_alpha": 31,
+            "point": [
+              376.79999999999995,
+              387.75
+            ],
+            "rgb": [
+              226,
+              220,
+              228
+            ]
+          },
+          "face": {
+            "on_surface_alpha": 0,
+            "point": [
+              376.79999999999995,
+              382.0
+            ],
+            "rgb": [
+              253,
+              247,
+              255
+            ]
+          },
+          "glyphs": [
+            {
+              "bounds": [
+                40.0,
+                324.0,
+                50.0,
+                16.0
+              ],
+              "exact_opaque": false,
+              "expected_rgb": [
+                [
+                  168,
+                  163,
+                  170
+                ],
+                [
+                  205,
+                  200,
+                  207
+                ]
+              ],
+              "matching_pixels": 420,
+              "minimum": 6,
+              "part": "disabled-floating-label"
+            },
+            {
+              "bounds": [
+                40.0,
+                348.0,
+                472.0,
+                24.0
+              ],
+              "exact_opaque": false,
+              "expected_rgb": [
+                [
+                  168,
+                  163,
+                  170
+                ],
+                [
+                  205,
+                  200,
+                  207
+                ]
+              ],
+              "matching_pixels": 1120,
+              "minimum": 6,
+              "part": "disabled-disabled-value"
+            },
+            {
+              "bounds": [
+                40.0,
+                240.0,
+                50.0,
+                16.0
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  73,
+                  69,
+                  78
+                ],
+                [
+                  73,
+                  69,
+                  78
+                ]
+              ],
+              "matching_pixels": 364,
+              "minimum": 6,
+              "part": "read-only-floating-label"
+            },
+            {
+              "bounds": [
+                36.0,
+                272.08,
+                480.0,
+                26.919999999999998
+              ],
+              "exact_opaque": true,
+              "expected_rgb": [
+                [
+                  29,
+                  27,
+                  32
+                ],
+                [
+                  29,
+                  27,
+                  32
+                ]
+              ],
+              "matching_pixels": 695,
+              "minimum": 3,
+              "part": "read-only-value"
+            }
+          ],
+          "gray": null,
+          "ordinary": [
+            29,
+            27,
+            32
+          ],
+          "paper": [
+            253,
+            247,
+            255
+          ]
+        },
+        "phase": "restored",
+        "png": "material-text-field-disabled-contrast-outlined-restored.png",
+        "restored_crops": [
+          {
+            "changed": 0,
+            "part": "disabled-floating-label",
+            "pixels": 3200
+          },
+          {
+            "changed": 0,
+            "part": "disabled-disabled-value",
+            "pixels": 45312
+          },
+          {
+            "changed": 0,
+            "part": "read-only-floating-label",
+            "pixels": 3200
+          },
+          {
+            "changed": 0,
+            "part": "read-only-value",
+            "pixels": 51840
+          }
+        ],
+        "size": [
+          1920,
+          1640
+        ],
+        "system_colors": null
+      }
+    }
+  }
+}
