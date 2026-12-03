@@ -1,0 +1,10 @@
+{
+  "base": "c6908c6a28eeec201aa3f44e7e942beeb9fa0803",
+  "mode": "local",
+  "release_tag": "v0.1.122",
+  "repository": "faberline/surface",
+  "source": "83fd9aca4e599724b4b55c990409d70afdc0e16f",
+  "source_manifest_sha256": "922de4e1f3d61adc5ac4ee971ab1269a96dca2f5ea221ecdfd636b6936d86bac",
+  "source_tree": "ff000f9f0cde189a0e85e3c4ba288a25868db9db",
+  "stage_sha256": "dcec48f6a699ab0ef77034138ed448a21faf87d0eafaf207c9180b1db49ea59e"
+}
