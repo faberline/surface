@@ -1,9 +1,13 @@
 use surface::{Align, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, NestedSheetBounds, NestedSheetEvent, NestedTouchOrder,
+    NestedTouchSession, VerticalScroll, View,
+};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChoiceState, FabColor, FabSize, Theme,
     ToolbarButtonOptions, ToolbarContent, ToolbarKind, ToolbarOptions, ToolbarPalette,
-    ToolbarScroll, ToolbarScrollBehavior, ToolbarVisibility,
+    ToolbarScroll, ToolbarScrollBehavior, ToolbarSlideEdge, ToolbarVisibility,
+    ToolbarVisibilityMeasurement, ToolbarVisibilityMotion,
 };
 
 use crate::Message;
@@ -41,6 +45,7 @@ pub enum ToolbarEvent {
     KeepVisible,
     Preview,
     Scroll(ToolbarScroll),
+    Touch(NestedSheetEvent, Option<VerticalScroll>, bool),
     Toggle,
     Action,
     Body,
@@ -55,6 +60,10 @@ pub(crate) struct ToolbarDemo {
     edge: ToolbarEdge,
     behavior: ToolbarScrollBehavior,
     scroll: ToolbarScroll,
+    slide: ToolbarVisibilityMotion,
+    measurement: ToolbarVisibilityMeasurement,
+    touch_session: NestedTouchSession,
+    touch_origin: Option<ToolbarScroll>,
     offset: f32,
     viewport: [f32; 2],
     rtl: bool,
@@ -77,6 +86,10 @@ impl Default for ToolbarDemo {
             edge: ToolbarEdge::Bottom,
             behavior: ToolbarScrollBehavior::Pinned,
             scroll: ToolbarScroll::default(),
+            slide: ToolbarVisibilityMotion::new(ToolbarVisibility::Expanded),
+            measurement: ToolbarVisibilityMeasurement::default(),
+            touch_session: NestedTouchSession::new(),
+            touch_origin: None,
             offset: 0.,
             viewport: [960., 800.],
             rtl: false,
@@ -101,7 +114,10 @@ impl ToolbarDemo {
         self.visible = false;
         self.overflow_open = false;
         self.scroll = ToolbarScroll::default();
+        self.slide = ToolbarVisibilityMotion::new(ToolbarVisibility::Expanded);
+        self.measurement = ToolbarVisibilityMeasurement::default();
         self.offset = 0.;
+        self.reset_touch();
     }
 
     pub(crate) fn text_scale(&self) -> f32 {
@@ -141,13 +157,28 @@ impl ToolbarDemo {
             let changed = self.overflow_bounds.replace(bounds) != Some(bounds);
             changed && self.overflow_open
         });
+        let slide = self.slide.advance(frame, self.scroll.visibility());
+        let measure = self.measurement.advance(BAR, frame);
         AnimationUpdate {
-            rebuild,
-            request_next: false,
+            rebuild: rebuild || slide.rebuild || measure.rebuild,
+            request_next: slide.request_next || measure.request_next,
         }
     }
 
     pub(crate) fn update(&mut self, event: ToolbarEvent) {
+        if matches!(
+            event,
+            ToolbarEvent::Kind(_)
+                | ToolbarEvent::Behavior(_)
+                | ToolbarEvent::Edge(_)
+                | ToolbarEvent::Direction
+                | ToolbarEvent::TextScale
+                | ToolbarEvent::PairFab
+                | ToolbarEvent::KeepVisible
+                | ToolbarEvent::Preview
+        ) {
+            self.reset_touch();
+        }
         match event {
             ToolbarEvent::Show => self.visible = true,
             ToolbarEvent::Back => self.leave(),
@@ -185,6 +216,9 @@ impl ToolbarDemo {
                 self.scroll = self.scroll.with_visibility(self.next_visibility());
             }
             ToolbarEvent::Scroll(scroll) => self.scroll = scroll,
+            ToolbarEvent::Touch(event, scroll, toolbar_has_focus) => {
+                self.update_touch(event, scroll, toolbar_has_focus);
+            }
             ToolbarEvent::Toggle => {
                 self.selected = !self.selected;
                 self.actions += 1;
@@ -196,6 +230,39 @@ impl ToolbarDemo {
                 self.actions += 1;
                 self.overflow_open = false;
             }
+        }
+    }
+
+    fn reset_touch(&mut self) {
+        self.touch_session = NestedTouchSession::new();
+        self.touch_origin = None;
+    }
+
+    fn update_touch(
+        &mut self,
+        event: NestedSheetEvent,
+        movement: Option<VerticalScroll>,
+        toolbar_has_focus: bool,
+    ) {
+        if matches!(event, NestedSheetEvent::Cancel) {
+            if let Some(origin) = self.touch_origin.take() {
+                self.scroll = origin;
+            }
+            return;
+        }
+        if let Some(movement) = movement {
+            self.touch_origin.get_or_insert(self.scroll);
+            if let Some(response) = self.scroll.apply(
+                movement,
+                self.behavior,
+                self.keep_visible || toolbar_has_focus,
+                |state| state,
+            ) {
+                self.scroll = response.message;
+            }
+        }
+        if matches!(event, NestedSheetEvent::End { .. }) {
+            self.touch_origin = None;
         }
     }
 
@@ -263,6 +330,24 @@ impl ToolbarDemo {
                 ),
         )
         .children(children)
+        .on_nested_vertical_touch_with_scroll(
+            self.touch_session.clone(),
+            SCROLL,
+            NestedSheetBounds {
+                position: 0.,
+                min: 0.,
+                max: 0.,
+            },
+            // The toolbar follows the content. It does not take any drag distance.
+            NestedTouchOrder::SheetFirst,
+            |event, scroll, focus| {
+                app(ToolbarEvent::Touch(
+                    event,
+                    scroll,
+                    focus.is_some_and(toolbar_focus),
+                ))
+            },
+        )
     }
 
     fn floating(&self, bar: View<Message>) -> View<Message> {
@@ -285,33 +370,41 @@ impl ToolbarDemo {
                 .styled(style),
         )
         .children([bar])
+        .pass_nested_touch_through_layout()
     }
 
     fn floating_on_left(&self) -> bool {
         (self.edge == ToolbarEdge::Start) != self.rtl
     }
 
+    fn slide_edge(&self) -> ToolbarSlideEdge {
+        match self.edge {
+            ToolbarEdge::Top => ToolbarSlideEdge::Top,
+            ToolbarEdge::Bottom => ToolbarSlideEdge::Bottom,
+            ToolbarEdge::Start | ToolbarEdge::End if self.floating_on_left() => {
+                ToolbarSlideEdge::Left
+            }
+            ToolbarEdge::Start | ToolbarEdge::End => ToolbarSlideEdge::Right,
+        }
+    }
+
     fn body_style(&self) -> Style {
         let style = Style::column().clip(true);
         if self.viewport[0] >= 560.
             || self.kind == ToolbarKind::Docked
-            || self.scroll.visibility() == ToolbarVisibility::Hidden
+            || self.slide.progress() == 0.
         {
             return style.height(Length::Px(0.)).grow(1.);
         }
         let mut insets = Insets::all(0.);
-        // Leave room for the 64 dp bar, the outer margin and the scroll
-        // content gap. An adjacent FAB can wrap below the compact row.
-        let gap = Length::Px(
-            if self.kind == ToolbarKind::FloatingHorizontal
-                && self.has_fab()
-                && self.scroll.visibility() == ToolbarVisibility::Expanded
-            {
-                152.
-            } else {
-                88.
-            },
-        );
+        // Reserve the margin and bar height. The floating pair can wrap,
+        // so leave space for a second row while its actions are visible.
+        let wrap = if self.kind == ToolbarKind::FloatingHorizontal && self.has_fab() {
+            64. * self.slide.expansion()
+        } else {
+            0.
+        };
+        let gap = Length::Px((88. + wrap) * self.slide.progress());
         match self.edge {
             ToolbarEdge::Top => insets.top = gap,
             ToolbarEdge::Bottom => insets.bottom = gap,
@@ -389,7 +482,7 @@ impl ToolbarDemo {
                 )
                 .accessible_activation()
         });
-        theme.toolbar(
+        theme.toolbar_with_visibility_motion(
             ToolbarOptions {
                 id: BAR,
                 name: "編輯工具列",
@@ -409,6 +502,9 @@ impl ToolbarDemo {
                 trailing: vec![extra, menu],
                 fab,
             },
+            self.slide_edge(),
+            &self.slide,
+            &self.measurement,
         )
     }
 
@@ -647,6 +743,9 @@ impl ToolbarDemo {
             },
             "rtl": self.rtl, "fab": self.has_fab(), "selected": self.selected,
             "scrolled_offset": self.offset, "keep_visible": self.keep_visible,
+            "touch_active": self.touch_origin.is_some(),
+            "slide_progress": self.slide.progress(),
+            "expansion_progress": self.slide.expansion(),
             "overflow_open": self.overflow_open, "actions": self.actions, "body_actions": self.body_actions,
             "text_scale": self.text_scale(),
         })

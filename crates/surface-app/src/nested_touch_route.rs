@@ -2,7 +2,7 @@
 
 use crate::{
     AppError, Application, NestedTouchBounds, NestedTouchMotion, NestedTouchOrder,
-    NestedTouchResult, Runtime,
+    NestedTouchResult, Runtime, VerticalScroll,
 };
 use std::rc::Rc;
 use surface::{NodeId, Role};
@@ -50,12 +50,14 @@ pub enum NestedSheetEvent {
     Cancel,
 }
 
+type Update<M> = dyn Fn(NestedSheetEvent, Option<VerticalScroll>, Option<&str>) -> M;
+
 pub(crate) struct Binding<M> {
     pub(crate) session: NestedTouchSession,
     pub(crate) child: String,
     pub(crate) bounds: NestedSheetBounds,
     pub(crate) order: NestedTouchOrder,
-    pub(crate) update: Rc<dyn Fn(NestedSheetEvent) -> M>,
+    pub(crate) update: Rc<Update<M>>,
 }
 
 pub(crate) struct Route {
@@ -94,30 +96,13 @@ impl<A: Application> Runtime<A> {
         {
             return None;
         }
-        // A modal sheet can itself be focusable with tab_index(-1). Its
-        // blank content then hits the sheet before the non-focusable child.
-        // Refine only this owner's declared content, and respect the topmost
-        // painted node so an unrelated overlay cannot be crossed.
-        let refined = raw_hit.and_then(|owner| {
-            let child = self
-                .dom
-                .by_id(&self.bindings.get(&owner)?.nested_touch.as_ref()?.child)?;
-            let top = layout.paint_order.iter().rev().copied().find(|id| {
-                self.in_scope(*id)
-                    && self.dom.get(*id).is_ok_and(|node| !node.is_disabled())
-                    && layout.nodes.get(id.index()).is_some_and(|geometry| {
-                        geometry
-                            .bounds
-                            .intersect(geometry.clip)
-                            .intersect(layout.viewport)
-                            .contains(point.0, point.1)
-                    })
-            })?;
-            (self.descendant(top, child) && self.descendant(child, owner)).then_some(top)
-        });
-        let hit = refined.or(raw_hit).or_else(|| {
+        let top_at_point = || {
             layout.paint_order.iter().rev().copied().find(|id| {
                 self.in_scope(*id)
+                    && !self
+                        .bindings
+                        .get(id)
+                        .is_some_and(|bindings| bindings.nested_touch_layout_passthrough)
                     && self.dom.get(*id).is_ok_and(|node| !node.is_disabled())
                     && layout.nodes.get(id.index()).is_some_and(|geometry| {
                         geometry
@@ -127,7 +112,19 @@ impl<A: Application> Runtime<A> {
                             .contains(point.0, point.1)
                     })
             })
-        })?;
+        };
+        // A modal sheet can itself be focusable with tab_index(-1). Its
+        // blank content then hits the sheet before the non-focusable child.
+        // Refine only this owner's declared content, and respect the topmost
+        // painted node so an unrelated overlay cannot be crossed.
+        let refined = raw_hit.and_then(|owner| {
+            let child = self
+                .dom
+                .by_id(&self.bindings.get(&owner)?.nested_touch.as_ref()?.child)?;
+            let top = top_at_point()?;
+            (self.descendant(top, child) && self.descendant(child, owner)).then_some(top)
+        });
+        let hit = refined.or(raw_hit).or_else(top_at_point)?;
         let hit = if raw_hit.is_none() || refined.is_some() {
             std::iter::successors(Some(hit), |id| self.dom.get(*id).ok()?.parent()).find(|id| {
                 self.dom
@@ -384,9 +381,16 @@ impl<A: Application> Runtime<A> {
             self.clear_modal_pointer();
             return Ok((
                 true,
-                route.claimed.then(|| update(NestedSheetEvent::Cancel)),
+                route
+                    .claimed
+                    .then(|| update(NestedSheetEvent::Cancel, None, self.focused())),
             ));
         }
+        let scroll = VerticalScroll {
+            delta: position.scroll - style.scroll_y,
+            offset: style.scroll_y,
+            max_offset: route.motion.scroll_max(),
+        };
         let x = style.scroll_x;
         self.save_scroll_offsets(child, (x, position.scroll))?;
         route.presented = position.scroll;
@@ -396,7 +400,7 @@ impl<A: Application> Runtime<A> {
         self.cancel_press_ripple();
         self.computed = None;
         self.ime_area = None;
-        Ok((true, Some(update(event))))
+        Ok((true, Some(update(event, Some(scroll), self.focused()))))
     }
 
     pub(crate) fn cancel_nested_route(
@@ -439,7 +443,7 @@ impl<A: Application> Runtime<A> {
                 self.ime_area = None;
             }
         }
-        Ok(Some(update(NestedSheetEvent::Cancel)))
+        Ok(Some(update(NestedSheetEvent::Cancel, None, self.focused())))
     }
 }
 

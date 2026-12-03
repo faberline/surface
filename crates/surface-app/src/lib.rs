@@ -149,6 +149,7 @@ pub struct View<M> {
     vertical_touch_scroll: bool,
     drag_vertical_touch: Option<(HorizontalDragSession, String)>,
     nested_touch: Option<nested_touch_route::Binding<M>>,
+    nested_touch_layout_passthrough: bool,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
     gestures: gesture_input::Bindings<M>,
@@ -253,6 +254,7 @@ impl<M> View<M> {
             vertical_touch_scroll: false,
             drag_vertical_touch: None,
             nested_touch: None,
+            nested_touch_layout_passthrough: false,
             vertical_scroll: None,
             horizontal_scroll: None,
             gestures: gesture_input::Bindings::default(),
@@ -1147,12 +1149,34 @@ impl<M> View<M> {
     /// Share touch with an explicit movement order. `SheetFirst` permits the
     /// declared child to retain a wheel handler; touch never calls that handler.
     pub fn on_nested_vertical_touch_with_order(
-        mut self,
+        self,
         session: NestedTouchSession,
         child_id: impl Into<String>,
         bounds: NestedSheetBounds,
         order: NestedTouchOrder,
         update: impl Fn(NestedSheetEvent) -> M + 'static,
+    ) -> Self {
+        self.on_nested_vertical_touch_with_scroll(
+            session,
+            child_id,
+            bounds,
+            order,
+            move |event, _, _| update(event),
+        )
+    }
+
+    /// Share touch and report actual movement in the child scroll region.
+    ///
+    /// On preview or release, the callback receives the previous offset,
+    /// the applied delta and the current limit. A canceled contact receives
+    /// no scroll sample. The last argument is the focused stable ID, if any.
+    pub fn on_nested_vertical_touch_with_scroll(
+        mut self,
+        session: NestedTouchSession,
+        child_id: impl Into<String>,
+        bounds: NestedSheetBounds,
+        order: NestedTouchOrder,
+        update: impl Fn(NestedSheetEvent, Option<VerticalScroll>, Option<&str>) -> M + 'static,
     ) -> Self {
         self.nested_touch = Some(nested_touch_route::Binding {
             session,
@@ -1161,6 +1185,14 @@ impl<M> View<M> {
             order,
             update: Rc::new(update),
         });
+        self
+    }
+
+    /// Let nested vertical touch hit testing cross the blank area in this
+    /// layout wrapper. Interactive descendants still keep their own hit
+    /// targets. Use this on an unpainted, noninteractive overlay wrapper.
+    pub fn pass_nested_touch_through_layout(mut self) -> Self {
+        self.nested_touch_layout_passthrough = true;
         self
     }
 
@@ -1603,6 +1635,7 @@ struct Binding<M> {
     vertical_touch_scroll: bool,
     drag_vertical_touch: Option<(HorizontalDragSession, String)>,
     nested_touch: Option<nested_touch_route::Binding<M>>,
+    nested_touch_layout_passthrough: bool,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
     gestures: gesture_input::Bindings<M>,
@@ -2184,6 +2217,7 @@ impl<A: Application> Runtime<A> {
                     vertical_touch_scroll: view.vertical_touch_scroll,
                     drag_vertical_touch: view.drag_vertical_touch,
                     nested_touch: view.nested_touch,
+                    nested_touch_layout_passthrough: view.nested_touch_layout_passthrough,
                     vertical_scroll: view.vertical_scroll,
                     horizontal_scroll: view.horizontal_scroll,
                     gestures: view.gestures,

@@ -1,9 +1,15 @@
-use std::{cell::Cell, rc::Rc};
-use surface::{Length, Node, Role, Style, TextMeasurer};
-use surface_app::{
-    Application, Event, NestedSheetBounds, NestedSheetEvent, NestedTouchOrder, NestedTouchSession,
-    Runtime, ScrollTarget, VerticalDragSession, VerticalScrollResponse, View,
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
 };
+use surface::{Insets, Length, Node, Role, Style, TextMeasurer};
+use surface_app::{
+    AccessibilityFocusResult, Application, Event, NestedSheetBounds, NestedSheetEvent,
+    NestedTouchOrder, NestedTouchSession, Runtime, ScrollTarget, VerticalDragSession,
+    VerticalScroll, VerticalScrollResponse, View,
+};
+
+type ObservedScroll = (NestedSheetEvent, Option<VerticalScroll>, Option<String>);
 
 #[derive(Default)]
 struct App {
@@ -22,6 +28,8 @@ struct App {
     modal: bool,
     order: NestedTouchOrder,
     child_custom: Rc<Cell<bool>>,
+    observed: Option<Rc<RefCell<Vec<ObservedScroll>>>>,
+    overlay_passthrough: Option<bool>,
 }
 
 impl Application for App {
@@ -119,19 +127,67 @@ impl Application for App {
                 .height(Length::Px(if self.expand_viewport { 300. } else { 100. })),
         );
         let node = if self.modal { node.tab_index(-1) } else { node };
-        let sheet = View::new(node)
-            .on_nested_vertical_touch_with_order(
+        let bounds = NestedSheetBounds {
+            position: 50.,
+            min: 0.,
+            max: 100.,
+        };
+        let focus_probe = self.observed.is_some().then(|| {
+            View::new(
+                Node::new(Role::Button, "focus probe")
+                    .id("focus-probe")
+                    .styled(
+                        Style::column()
+                            .absolute(Insets::all(0.))
+                            .width(Length::Px(12.))
+                            .height(Length::Px(12.)),
+                    ),
+            )
+            .on_press(NestedSheetEvent::Cancel)
+        });
+        let overlay = self.overlay_passthrough.map(|passthrough| {
+            let mut style = Style::column().absolute(Insets::all(0.));
+            style.z_index = 10;
+            let overlay = View::new(Node::new(Role::Group, "").id("overlay").styled(style))
+                .children([View::new(
+                    Node::new(Role::Button, "overlay action")
+                        .id("overlay-action")
+                        .styled(Style::row().width(Length::Px(24.)).height(Length::Px(24.))),
+                )
+                .on_press(NestedSheetEvent::Cancel)]);
+            if passthrough {
+                overlay.pass_nested_touch_through_layout()
+            } else {
+                overlay
+            }
+        });
+        let sheet = match self.observed.clone() {
+            Some(observed) => View::new(node).on_nested_vertical_touch_with_scroll(
                 self.session.clone(),
                 "scroll",
-                NestedSheetBounds {
-                    position: 50.,
-                    min: 0.,
-                    max: 100.,
+                bounds,
+                self.order,
+                move |event, scroll, focus| {
+                    observed
+                        .borrow_mut()
+                        .push((event, scroll, focus.map(str::to_owned)));
+                    event
                 },
+            ),
+            None => View::new(node).on_nested_vertical_touch_with_order(
+                self.session.clone(),
+                "scroll",
+                bounds,
                 self.order,
                 |event| event,
-            )
-            .children(std::iter::once(child).chain(duplicate));
+            ),
+        }
+        .children(
+            std::iter::once(child)
+                .chain(duplicate)
+                .chain(focus_probe)
+                .chain(overlay),
+        );
         let sheet = if self.competitor.get() == 2 {
             sheet.on_vertical_drag(self.drag_session.clone(), |_| NestedSheetEvent::Cancel)
         } else {
@@ -521,6 +577,101 @@ fn sheet_first_with_wheel_hook_reveals_on_reversal_and_cancels_both() {
         runtime.app().events.last(),
         Some(NestedSheetEvent::Cancel)
     ));
+}
+
+#[test]
+fn route_observes_applied_child_scroll_before_release_or_cancel() {
+    let observed = Rc::new(RefCell::new(Vec::new()));
+    let mut runtime = Runtime::new(App {
+        observed: Some(observed.clone()),
+        order: NestedTouchOrder::SheetFirst,
+        ..App::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    let content = runtime.dom().by_id("focus-probe").unwrap();
+    let focus = runtime
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(content)
+        .unwrap();
+    assert_eq!(
+        runtime.accessibility_focus(&focus).unwrap(),
+        AccessibilityFocusResult::Moved
+    );
+    render(&mut runtime);
+
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 90. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 15. });
+    render(&mut runtime);
+    touch(&mut runtime, Event::PointerUp { x: 20., y: 10. });
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 30.);
+    {
+        let records = observed.borrow();
+        let [(preview, Some(movement), pointer_focus), (end, Some(release), _)] =
+            records.as_slice()
+        else {
+            panic!("expected one preview and one end: {records:?}");
+        };
+        assert!(matches!(preview, NestedSheetEvent::Preview { .. }));
+        assert!(matches!(end, NestedSheetEvent::End { .. }));
+        assert_eq!(
+            *movement,
+            VerticalScroll {
+                delta: 25.,
+                offset: 0.,
+                max_offset: 200.
+            }
+        );
+        assert_eq!(
+            *release,
+            VerticalScroll {
+                delta: 5.,
+                offset: 25.,
+                max_offset: 200.
+            }
+        );
+        assert_eq!(pointer_focus.as_deref(), Some("focus-probe"));
+    }
+
+    touch(&mut runtime, Event::PointerDown { x: 20., y: 90. });
+    touch(&mut runtime, Event::PointerMove { x: 20., y: 15. });
+    assert!(runtime.cancel_touch_scroll_capture().unwrap());
+    render(&mut runtime);
+    assert_eq!(runtime.scroll_metrics("scroll").unwrap().offset.1, 30.);
+    assert!(matches!(
+        observed.borrow().last(),
+        Some((NestedSheetEvent::Cancel, None, _))
+    ));
+}
+
+#[test]
+fn opt_in_overlay_passes_blank_touch_without_stealing_its_action() {
+    for passthrough in [false, true] {
+        let mut runtime = Runtime::new(App {
+            overlay_passthrough: Some(passthrough),
+            order: NestedTouchOrder::SheetFirst,
+            ..App::default()
+        })
+        .unwrap();
+        render(&mut runtime);
+        touch(&mut runtime, Event::PointerDown { x: 20., y: 90. });
+        touch(&mut runtime, Event::PointerMove { x: 20., y: 25. });
+        render(&mut runtime);
+        assert_eq!(
+            runtime.scroll_metrics("scroll").unwrap().offset.1,
+            if passthrough { 15. } else { 0. }
+        );
+        touch(&mut runtime, Event::PointerUp { x: 20., y: 25. });
+        render(&mut runtime);
+        let count = runtime.app().events.len();
+        touch(&mut runtime, Event::PointerDown { x: 12., y: 12. });
+        touch(&mut runtime, Event::PointerUp { x: 12., y: 12. });
+        assert_eq!(runtime.app().events.len(), count + 1);
+        assert_eq!(runtime.app().events.last(), Some(&NestedSheetEvent::Cancel));
+        assert_eq!(runtime.focused(), Some("overlay-action"));
+    }
 }
 
 #[test]
