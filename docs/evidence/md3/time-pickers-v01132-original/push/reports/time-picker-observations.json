@@ -1,0 +1,37 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "dial": {
+    "clock_formats": [
+      "TwelveHour",
+      "TwentyFourHour"
+    ],
+    "draft_candidate": "09:07",
+    "palette_scheme": "light dark",
+    "selected_period": "Am"
+  },
+  "input": {
+    "baseline_format": "TwelveHour",
+    "draft_commits_before_accept": 0,
+    "expressive_format": "TwelveHour",
+    "measured_canvas_rgb": [
+      255,
+      255,
+      255
+    ],
+    "measured_field_rgb": [
+      255,
+      255,
+      255
+    ],
+    "palette_scheme": "light dark"
+  },
+  "scroll": {
+    "accepted_candidate": "10:07",
+    "commits": 1,
+    "committed_value": "10:07",
+    "direction": "RTL",
+    "preview_candidate": "09:07",
+    "text_scale": 2.0,
+    "wheel_events_trusted": true
+  }
+}
