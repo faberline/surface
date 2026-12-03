@@ -1011,6 +1011,14 @@ Call `state.advance(frame.now_ms, frame.reduced_motion)` from
 Expressive Fast Spatial spring settles. Reduce Motion snaps to the
 accepted value.
 
+Numeric and text-choice wheels blend the selected size and ink as a
+row moves toward the center. The wheel keeps the same row targets
+and committed value during a held drag. Reversing the drag also
+reverses the emphasis. A looping field keeps the same blend across
+the seam between its last and first rows. Reduce Motion snaps the
+selected style with the wheel. [Screenshots and reproduction
+steps](https://github.com/faberline/surface/tree/24cc26c57ca8c1f27dc41b777a073dac0c479dfe/docs/evidence/md3/scroll-fields-v01124-local).
+
 In Material Gallery, choose 選取, then 捲動欄位. 四位數 shows the editor
 fallback in a narrow window with 大字 enabled.
 
