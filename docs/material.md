@@ -1221,6 +1221,13 @@ The retained state measures the original anchor. Floating items enter
 nearest to the close button first. Reduce Motion uses the settled
 geometry. Use `fab_menu_edge_margin` for the 16 or 24 dp placement margin.
 
+Use `Theme::fab_menu_with_system_colors` with the same options, content
+and motion state to apply the host system contrast colors. It supports
+both `WebAnchored` and `NativeFloating`. Give every action a localized
+label. Disabled actions remain unavailable. Focus follows the same
+rules for the selected presentation.
+[Screenshots and reproduction steps](https://github.com/faberline/surface/tree/2f6d08672ed541a1970dd14f26090e685f04b26a/docs/evidence/md3/fab-menu-v01128-local).
+
 In Material Gallery, choose 動作, then 浮動動作選單. The scene selects the
 presentation for the platform. It also lets you switch presentations
 and place the Web anchor near the top or bottom.

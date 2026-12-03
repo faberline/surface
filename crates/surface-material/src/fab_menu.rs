@@ -1,10 +1,10 @@
 //! Material 3 floating and anchored FAB menus.
 
 use surface::{Align, Color, Corners, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{CursorStyle, Key, View};
+use surface_app::{CursorStyle, DisplayContrast, Key, SystemContrastColors, View};
 
 use crate::{
-    fab::{fab_action, fab_colors, fab_face, FabPose},
+    fab::{edge_ink, fab_action, fab_colors, fab_face, needs_edge, FabPose},
     fab_menu_layout::{
         fab_menu_edge_margin, place_fab_menu_floating, place_fab_menu_trigger, place_fab_menu_web,
         FAB_MENU_LIST_INSET,
@@ -115,9 +115,31 @@ impl Theme {
         content: FabMenuContent<'_, M>,
         motion: &FabMenuMotion,
     ) -> View<M> {
+        self.fab_menu_inner(options, content, motion, None)
+    }
+
+    /// Build a FAB menu with the host system contrast colors.
+    pub fn fab_menu_with_system_colors<M: Clone + 'static>(
+        &self,
+        options: FabMenuOptions<'_>,
+        content: FabMenuContent<'_, M>,
+        motion: &FabMenuMotion,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.fab_menu_inner(options, content, motion, Some(colors))
+    }
+
+    fn fab_menu_inner<M: Clone + 'static>(
+        &self,
+        options: FabMenuOptions<'_>,
+        content: FabMenuContent<'_, M>,
+        motion: &FabMenuMotion,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         let geometry = FabPose::from(options.size);
         let context = MenuContext {
             theme: self,
+            colors,
             options,
             motion,
             anchor: motion
@@ -140,6 +162,7 @@ impl Theme {
 
 struct MenuContext<'a> {
     theme: &'a Theme,
+    colors: Option<SystemContrastColors>,
     options: FabMenuOptions<'a>,
     motion: &'a FabMenuMotion,
     anchor: Option<Rect>,
@@ -192,15 +215,32 @@ impl MenuContext<'_> {
         let id = format!("{}-trigger", options.id);
         let open = fit.is_some();
         let key = content.on_toggle.clone();
+        let mut web_colors = self.colors;
+        if let Some(c) = &mut web_colors {
+            c.button = if options.disabled {
+                surface_app::SystemColorPair {
+                    background: c.canvas.background,
+                    foreground: c.disabled_text.unwrap_or(c.canvas.foreground),
+                }
+            } else if open {
+                c.highlight
+            } else {
+                c.button
+            };
+            if options.disabled {
+                c.disabled_text = Some(c.button.foreground);
+            }
+        }
         let mut trigger = self
             .theme
-            .expressive_fab(
+            .expressive_fab_with_display_contrast(
                 self.trigger_options(&id, options.open_label),
                 crate::ExpressiveFabContent {
                     icon: content.icon,
                     on_press: content.on_toggle,
                 },
                 self.motion.trigger_motion(),
+                web_colors.map_or(DisplayContrast::Normal, DisplayContrast::Forced),
             )
             .menu_expanded(open);
         if !open && !options.disabled && !content.items.is_empty() {
@@ -226,6 +266,7 @@ impl MenuContext<'_> {
                 disabled: item.disabled,
                 on_press: item.on_press,
             }),
+            self.colors,
         );
         // The menu comes first in authored order so scope entry selects its
         // first enabled item. The trigger stays a sibling of the menu.
@@ -318,7 +359,21 @@ impl MenuContext<'_> {
             content.icon
         };
         let motion = self.motion.trigger_motion();
-        let face = fab_face(self.theme, fab, geometry, &icon, motion, Some(colors));
+        let face = if let Some(system) = self.colors {
+            let pair = if options.disabled {
+                (
+                    system.canvas.background,
+                    system.disabled_text.unwrap_or(system.canvas.foreground),
+                )
+            } else if open {
+                (system.highlight.background, system.highlight.foreground)
+            } else {
+                (system.button.background, system.button.foreground)
+            };
+            system_face(fab, geometry, &icon, motion, system, pair)
+        } else {
+            fab_face(self.theme, fab, geometry, &icon, motion, Some(colors))
+        };
         let trigger =
             fab_action(fab, geometry.side, face, content.on_toggle, true).disclosure_expanded(open);
         let probes = measure_labels(&content.items, &rows);
@@ -409,13 +464,22 @@ impl MenuContext<'_> {
         let radius = width.min(height) / 2.;
         let in_scope = open && opacity > 0. && width >= MIN_TARGET.min(layout.width);
         let active = in_scope && !item.disabled;
-        let (fill, ink) = if item.disabled {
+        let (fill, ink) = if let Some(c) = self.colors {
+            if item.disabled {
+                (
+                    c.canvas.background,
+                    c.disabled_text.unwrap_or(c.canvas.foreground),
+                )
+            } else {
+                (c.button.background, c.button.foreground)
+            }
+        } else if item.disabled {
             let on_surface = self.theme.colors.on_surface;
             (tint(on_surface, 0.12), tint(on_surface, 0.38))
         } else {
             colors
         };
-        let tint_layer = if !active {
+        let tint_layer = if self.colors.is_some() || !active {
             0.
         } else if input.pressed || input.focused {
             0.10
@@ -435,24 +499,37 @@ impl MenuContext<'_> {
         } else {
             Elevation::Level0
         };
-        let shadows = self.theme.elevation(level).map(|mut layer| {
-            layer.color = tint(layer.color, opacity);
-            layer
-        });
+        let shadows = self
+            .theme
+            .elevation(if self.colors.is_some() {
+                Elevation::Level0
+            } else {
+                level
+            })
+            .map(|mut layer| {
+                layer.color = tint(layer.color, opacity);
+                layer
+            });
         let corners = Corners::all(radius);
         let fill = if tint_layer > 0. {
             blend(fill, ink, tint_layer)
         } else {
             fill
         };
+        let mut face_style = sized(width, height)
+            .corners(corners)
+            .background(tint(fill, opacity));
+        if let Some(mut c) = self.colors {
+            c.button.background = fill;
+            c.button.foreground = ink;
+            if needs_edge(c) {
+                face_style = face_style.border(2., tint(edge_ink(c), opacity));
+            }
+        }
         let paint = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{}-face", item.id))
-                .styled(
-                    sized(width, height)
-                        .corners(corners)
-                        .background(tint(fill, opacity)),
-                )
+                .styled(face_style)
                 .box_shadows(shadows),
         )
         .children(pill_paint(
@@ -476,7 +553,11 @@ impl MenuContext<'_> {
                             height + 2. * inset,
                         ))
                         .corners(Corners::all(radius + inset))
-                        .border(FOCUS_WIDTH, self.theme.colors.secondary),
+                        .border(
+                            FOCUS_WIDTH,
+                            self.colors
+                                .map_or(self.theme.colors.secondary, |c| c.canvas.foreground),
+                        ),
                     ),
             )
             .without_interaction(None)
@@ -511,6 +592,94 @@ impl MenuContext<'_> {
             scope
         }
     }
+}
+
+fn system_face<M>(
+    options: ExpressiveFabOptions<'_>,
+    pose: FabPose,
+    icon: &VectorIcon,
+    motion: &crate::ExpressiveFabMotion,
+    colors: SystemContrastColors,
+    pair: (Color, Color),
+) -> View<M> {
+    let opacity = motion.visibility_opacity();
+    let scale = motion.visibility_scale();
+    let side = (pose.side * scale).round();
+    let radius = pose.radius * scale;
+    let icon_size = pose.icon * scale;
+    let active = options.visible && !options.disabled;
+    let input = motion.interaction();
+    let corners = Corners::all(radius);
+    let mut edge_colors = colors;
+    edge_colors.button.background = pair.0;
+    edge_colors.button.foreground = pair.1;
+    let mut face_style = sized(side, side)
+        .corners(corners)
+        .background(tint(pair.0, opacity));
+    if needs_edge(edge_colors) {
+        face_style = face_style.border(2., tint(edge_ink(edge_colors), opacity));
+    }
+    let background = Node::new(Role::Group, "")
+        .id(format!("{}-face", options.id))
+        .styled(face_style);
+    let ripple = motion.ripple().filter(|_| active).and_then(|wave| {
+        let contour = wave.contour(side, radius, tint(pair.1, 0.10 * wave.opacity * opacity))?;
+        Some(View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-ripple", options.id))
+                .styled(placed(Rect::new(0., 0., side, side)))
+                .fill_contour(contour),
+        ))
+    });
+    let layer_opacity = if !active || ripple.is_some() {
+        0.
+    } else if input.pressed || input.focused {
+        0.10
+    } else if input.hovered {
+        0.08
+    } else {
+        0.
+    };
+    let layer = (layer_opacity > 0.).then(|| {
+        View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-state-layer", options.id))
+                .styled(
+                    placed(Rect::new(0., 0., side, side))
+                        .corners(corners)
+                        .background(tint(pair.1, layer_opacity * opacity)),
+                ),
+        )
+    });
+    let icon = icon
+        .contour_dp(icon_size, tint(pair.1, opacity))
+        .map(|contour| {
+            let origin = (side - icon_size) / 2.;
+            View::new(
+                Node::new(Role::Group, "")
+                    .id(format!("{}-icon", options.id))
+                    .styled(placed(Rect::new(origin, origin, icon_size, icon_size)))
+                    .fill_contour(contour),
+            )
+        });
+    let focus = (active && input.focused && opacity > 0.).then(|| {
+        let outset = 5.;
+        View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-focus-ring", options.id))
+                .styled(
+                    placed(Rect::new(
+                        -outset,
+                        -outset,
+                        side + 2. * outset,
+                        side + 2. * outset,
+                    ))
+                    .corners(Corners::all(radius + outset))
+                    .border(FOCUS_WIDTH, tint(colors.canvas.foreground, opacity)),
+                ),
+        )
+    });
+    View::new(background).children(layer.into_iter().chain(ripple).chain(icon).chain(focus))
 }
 
 #[derive(Clone, Copy)]

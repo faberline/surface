@@ -1,7 +1,7 @@
-use surface::{Corners, Insets, Length, Node, Rect, Role, Style, TextMeasurer};
+use surface::{Color, Corners, Insets, Length, Node, Rect, Role, Style, TextMeasurer};
 use surface_app::{
     AnimationFrame, Application, EditKey, Event, FrameInput, FramePress, InputAnimationUpdate, Key,
-    KeyPress, Modifiers, Runtime, View,
+    KeyPress, Modifiers, Runtime, SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     fab_menu_edge_margin, shape::LayoutDirection, Elevation, ExpressiveFabSize, FabMenuAppearance,
@@ -26,6 +26,7 @@ enum Message {
 
 struct Demo {
     open: bool,
+    forced: bool,
     disabled: bool,
     dark: bool,
     direction: LayoutDirection,
@@ -45,6 +46,7 @@ impl Default for Demo {
     fn default() -> Self {
         Self {
             open: false,
+            forced: false,
             disabled: false,
             dark: false,
             direction: LayoutDirection::LeftToRight,
@@ -128,43 +130,45 @@ impl Application for Demo {
             self.viewport.height - edge - side
         };
         let glyph = VectorIcon::new([[2., 3.], [21., 3.], [12., 22.]]).unwrap();
-        let fab = theme.fab_menu(
-            FabMenuOptions {
-                id: "fab-menu",
-                open_label: OPEN_LABEL,
-                close_label: CLOSE_LABEL,
-                menu_label: "建立項目",
-                presentation: self.presentation,
-                appearance: self.appearance,
-                size: self.size,
-                direction: self.direction,
-                viewport: self.viewport,
-                open: self.open,
-                disabled: self.disabled,
-                restore_focus_to: Some("before"),
-            },
-            FabMenuContent {
-                icon: glyph.clone(),
-                items: ITEM_IDS[..self.item_count]
-                    .iter()
-                    .enumerate()
-                    .map(|(index, id)| FabMenuItem {
-                        id,
-                        label: if self.long {
-                            LONG
-                        } else {
-                            ["文字", "相片", "完整報表", "掃描", "便條", "檔案"][index]
-                        },
-                        icon: (index != 4).then(|| glyph.clone()),
-                        disabled: index == 1,
-                        on_press: Message::Item(index),
-                    })
-                    .collect(),
-                on_toggle: Message::Toggle,
-                on_dismiss: Message::Dismiss,
-            },
-            &self.motion,
-        );
+        let options = FabMenuOptions {
+            id: "fab-menu",
+            open_label: OPEN_LABEL,
+            close_label: CLOSE_LABEL,
+            menu_label: "建立項目",
+            presentation: self.presentation,
+            appearance: self.appearance,
+            size: self.size,
+            direction: self.direction,
+            viewport: self.viewport,
+            open: self.open,
+            disabled: self.disabled,
+            restore_focus_to: Some("before"),
+        };
+        let content = FabMenuContent {
+            icon: glyph.clone(),
+            items: ITEM_IDS[..self.item_count]
+                .iter()
+                .enumerate()
+                .map(|(index, id)| FabMenuItem {
+                    id,
+                    label: if self.long {
+                        LONG
+                    } else {
+                        ["文字", "相片", "完整報表", "掃描", "便條", "檔案"][index]
+                    },
+                    icon: (index != 4).then(|| glyph.clone()),
+                    disabled: index == 1,
+                    on_press: Message::Item(index),
+                })
+                .collect(),
+            on_toggle: Message::Toggle,
+            on_dismiss: Message::Dismiss,
+        };
+        let fab = if self.forced {
+            theme.fab_menu_with_system_colors(options, content, &self.motion, system_colors())
+        } else {
+            theme.fab_menu(options, content, &self.motion)
+        };
         let positioned = View::new(
             Node::new(Role::Group, "").styled(
                 Style::column()
@@ -194,6 +198,24 @@ impl Demo {
             Theme::light()
         }
     }
+}
+
+fn system_colors() -> SystemContrastColors {
+    SystemContrastColors::new(
+        SystemColorPair {
+            background: Color(1, 2, 3, 255),
+            foreground: Color(4, 5, 6, 255),
+        },
+        SystemColorPair {
+            background: Color(10, 11, 12, 255),
+            foreground: Color(13, 14, 15, 255),
+        },
+        SystemColorPair {
+            background: Color(20, 21, 22, 255),
+            foreground: Color(23, 24, 25, 255),
+        },
+    )
+    .with_disabled_text(Color(30, 31, 32, 255))
 }
 
 struct Metrics;
@@ -518,4 +540,82 @@ fn native_exit_paints_existing_pills_with_no_stale_item_actions() {
     settle(&mut a, 3000.);
     settle(&mut a, 4000.);
     assert!(a.dom().by_id("fab-menu-list").is_none());
+}
+
+#[test]
+fn system_colors_cover_floating_and_web_keyboard_focus_and_disabled() {
+    let c = system_colors();
+    for presentation in [
+        FabMenuPresentation::NativeFloating,
+        FabMenuPresentation::WebAnchored,
+    ] {
+        let mut a = fixture(Demo {
+            forced: true,
+            presentation,
+            ..Demo::default()
+        });
+        assert_eq!(
+            node(&a, "fab-menu-trigger-face").style().background,
+            c.button.background
+        );
+        a.activate(TRIGGER).unwrap();
+        settle(&mut a, 64.);
+        assert_eq!(
+            node(&a, "fab-menu-trigger-face").style().background,
+            c.highlight.background
+        );
+        match presentation {
+            FabMenuPresentation::NativeFloating => {
+                assert_eq!(
+                    node(&a, "item-0-face").style().background,
+                    c.button.background
+                );
+                assert_eq!(
+                    node(&a, "item-0-label").style().foreground,
+                    c.button.foreground
+                );
+                assert_eq!(
+                    node(&a, "item-1-face").style().background,
+                    c.canvas.background
+                );
+                assert_eq!(
+                    node(&a, "item-1-label").style().foreground,
+                    c.disabled_text.unwrap()
+                );
+                tab(&mut a, false);
+                settle(&mut a, 128.);
+                assert_eq!(a.focused(), Some("item-0"));
+                assert_eq!(
+                    node(&a, "item-0-focus-ring").style().border_color,
+                    c.canvas.foreground
+                );
+            }
+            FabMenuPresentation::WebAnchored => {
+                assert_eq!(
+                    node(&a, "fab-menu-menu").style().background,
+                    c.canvas.background
+                );
+                assert_eq!(
+                    node(&a, "fab-menu-menu").style().border_color,
+                    c.canvas.foreground
+                );
+                assert_eq!(a.focused(), Some("item-0"));
+                assert!(node(&a, "item-1").is_disabled());
+            }
+        }
+        activate(&mut a);
+        settle(&mut a, 192.);
+        assert_eq!(a.app().activated, Some(0));
+        assert_eq!(a.focused(), Some(TRIGGER));
+    }
+    let a = fixture(Demo {
+        forced: true,
+        disabled: true,
+        ..Demo::default()
+    });
+    assert_eq!(
+        node(&a, "fab-menu-trigger-face").style().background,
+        c.canvas.background
+    );
+    assert!(node(&a, TRIGGER).is_disabled());
 }

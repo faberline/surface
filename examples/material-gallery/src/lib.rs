@@ -1379,7 +1379,9 @@ impl Application for Gallery {
             return self.fab_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.fab_menu_demo.in_scene() {
-            return self.fab_menu_demo.view(&t, self.dark);
+            return self
+                .fab_menu_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.date_picker_demo.visible() {
             return self.date_picker_demo.view(&t);
