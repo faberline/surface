@@ -2114,12 +2114,21 @@ keep the toolbar visible. The policy waits for 40 dp of actual downward
 movement. Upward movement reveals it. The content receives the full
 wheel delta.
 
+Use `Theme::toolbar_with_visibility_motion` to move and clip the
+toolbar along its chosen edge. The app supplies the visibility target
+and the latest animation clock. Reduce Motion settles immediately.
+Direct vertical touch follows actual content travel. Cancel restores
+the content position and toolbar state. Pass the host touch exploration
+flag so the controls stay expanded while the user explores them.
+
 In Material Gallery, choose 動作, then 工具列 to try both palettes,
 keyboard focus, overflow, a paired FAB and automatic visibility.
 
 [Material 3 Toolbars](https://m3.material.io/components/toolbars/overview) ·
 [MDC 1.14.0 Toolbar guide](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/DockedFloatingToolbars.md) ·
 [Pinned Compose Toolbar layout](https://android.googlesource.com/platform/frameworks/support/+/ffbddbd1295b99a57b395a5dcfb86af31f451492/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/FloatingToolbar.kt)
+
+[Toolbars v0.1.122 verification](https://github.com/faberline/surface/tree/983974f611db24b73481f044c0b521603d13d96e/docs/evidence/md3/toolbars-v01122-local)
 
 ## Search
 
