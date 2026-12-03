@@ -1,0 +1,43 @@
+{
+  "limits": [
+    "Forced-color palettes are synthetic host fixtures, not live OS settings.",
+    "Native logical-key focus does not establish spoken screen-reader output.",
+    "The headless window guard does not prove every descendant process exited."
+  ],
+  "profiles": [
+    {
+      "profile": "wide-light-field-pair",
+      "triples": 2,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 143
+    },
+    {
+      "profile": "wide-expressive-field-pair",
+      "triples": 2,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 238
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "triples": 2,
+      "viewport": [
+        320,
+        900
+      ],
+      "window_samples": 142
+    }
+  ],
+  "screenshot_triples": 6,
+  "status": "PASS_NATIVE_SUBSET_MEASURED",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}
