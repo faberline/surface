@@ -1,0 +1,830 @@
+{
+  "frames": [
+    {
+      "phase": 7.460000079611073,
+      "samples": [
+        {
+          "id": "scroll-field-demo-value-center",
+          "text": "14",
+          "t": 0.5598718813476549,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              70,
+              67,
+              74,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 51.71846,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "font_weight": 456,
+            "line_height": 58.71846
+          },
+          "bounds": [
+            63.5,
+            298.9607849121094,
+            59.0,
+            58.71846008300781
+          ],
+          "pixels": 2167
+        },
+        {
+          "id": "scroll-field-demo-value-above",
+          "text": "16",
+          "t": 0.44012811865234513,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              81,
+              77,
+              85,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 50.281536,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "font_weight": 444,
+            "line_height": 57.281536
+          },
+          "bounds": [
+            64.5,
+            207.67922973632812,
+            57.0,
+            57.28153610229492
+          ],
+          "pixels": 2134
+        },
+        {
+          "id": "scroll-field-demo-value-below",
+          "text": "12",
+          "t": 0.0,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              122,
+              117,
+              127,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 45.0,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "line_height": 52.0
+          },
+          "bounds": [
+            67.5,
+            394.3200073242187,
+            51.0,
+            52.0
+          ],
+          "pixels": 0
+        }
+      ],
+      "png": "selection-before"
+    },
+    {
+      "phase": 7.539999920388927,
+      "samples": [
+        {
+          "id": "scroll-field-demo-value-center",
+          "text": "16",
+          "t": 0.5598718813476549,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              70,
+              67,
+              74,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 51.71846,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "font_weight": 456,
+            "line_height": 58.71846
+          },
+          "bounds": [
+            63.5,
+            214.32077026367188,
+            59.0,
+            58.71846008300781
+          ],
+          "pixels": 2223
+        },
+        {
+          "id": "scroll-field-demo-value-above",
+          "text": "18",
+          "t": 0.0,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              122,
+              117,
+              127,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 45.0,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "line_height": 52.0
+          },
+          "bounds": [
+            67.5,
+            125.67999267578124,
+            51.0,
+            52.0
+          ],
+          "pixels": 0
+        },
+        {
+          "id": "scroll-field-demo-value-below",
+          "text": "14",
+          "t": 0.44012811865234513,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              81,
+              77,
+              85,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 50.281536,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "font_weight": 444,
+            "line_height": 57.281536
+          },
+          "bounds": [
+            64.5,
+            307.0392150878906,
+            57.0,
+            57.28153610229492
+          ],
+          "pixels": 2089
+        }
+      ],
+      "png": "selection-after"
+    },
+    {
+      "phase": 7.460000079611073,
+      "samples": [
+        {
+          "id": "scroll-field-demo-value-center",
+          "text": "14",
+          "t": 0.5598718813476549,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              70,
+              67,
+              74,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 51.71846,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "font_weight": 456,
+            "line_height": 58.71846
+          },
+          "bounds": [
+            63.5,
+            298.9607849121094,
+            59.0,
+            58.71846008300781
+          ],
+          "pixels": 2167
+        },
+        {
+          "id": "scroll-field-demo-value-above",
+          "text": "16",
+          "t": 0.44012811865234513,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              81,
+              77,
+              85,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 50.281536,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "font_weight": 444,
+            "line_height": 57.281536
+          },
+          "bounds": [
+            64.5,
+            207.67922973632812,
+            57.0,
+            57.28153610229492
+          ],
+          "pixels": 2134
+        },
+        {
+          "id": "scroll-field-demo-value-below",
+          "text": "12",
+          "t": 0.0,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              122,
+              117,
+              127,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 45.0,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "line_height": 52.0
+          },
+          "bounds": [
+            67.5,
+            394.3200073242187,
+            51.0,
+            52.0
+          ],
+          "pixels": 0
+        }
+      ],
+      "png": "selection-reverse"
+    },
+    {
+      "phase": 7.539999920388927,
+      "samples": [
+        {
+          "id": "scroll-field-demo-value-center",
+          "text": "16",
+          "t": 0.5598718813476549,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              70,
+              67,
+              74,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 51.71846,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "font_weight": 456,
+            "line_height": 58.71846
+          },
+          "bounds": [
+            63.5,
+            214.32077026367188,
+            59.0,
+            58.71846008300781
+          ],
+          "pixels": 2223
+        },
+        {
+          "id": "scroll-field-demo-value-above",
+          "text": "18",
+          "t": 0.0,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              122,
+              117,
+              127,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 45.0,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "line_height": 52.0
+          },
+          "bounds": [
+            67.5,
+            125.67999267578124,
+            51.0,
+            52.0
+          ],
+          "pixels": 0
+        },
+        {
+          "id": "scroll-field-demo-value-below",
+          "text": "14",
+          "t": 0.44012811865234513,
+          "style": {
+            "width": "Auto",
+            "height": "Auto",
+            "min_width": 0.0,
+            "min_height": 0.0,
+            "max_width": "Auto",
+            "max_height": "Auto",
+            "direction": "Column",
+            "align": "Stretch",
+            "justify": "Start",
+            "position": "Flow",
+            "inset": {
+              "left": "Auto",
+              "top": "Auto",
+              "right": "Auto",
+              "bottom": "Auto"
+            },
+            "gap": 0.0,
+            "padding": 0.0,
+            "grow": 0.0,
+            "wrap": false,
+            "clip": false,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "z_index": 0,
+            "background": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "foreground": [
+              81,
+              77,
+              85,
+              255
+            ],
+            "radius": 0.0,
+            "font_size": 50.281536,
+            "border_width": 0.0,
+            "border_color": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "font_weight": 444,
+            "line_height": 57.281536
+          },
+          "bounds": [
+            64.5,
+            307.0392150878906,
+            57.0,
+            57.28153610229492
+          ],
+          "pixels": 2089
+        }
+      ],
+      "png": "selection-reduced-held"
+    }
+  ],
+  "reduced_commit": 16,
+  "errors": []
+}
