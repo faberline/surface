@@ -1368,7 +1368,7 @@ impl Application for Gallery {
             return self.button_group_demo.view(&t, self.dark, system_colors);
         }
         if self.split_demo.visible() {
-            return self.split_demo.view(&t, self.dark);
+            return self.split_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.extended_fab_demo.is_open() {
             return self

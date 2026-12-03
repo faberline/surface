@@ -152,6 +152,8 @@ mod material_slider_system_colors;
 mod material_snackbar;
 #[path = "material_split_button.rs"]
 mod material_split_button;
+#[path = "material_split_button_qualification.rs"]
+mod material_split_button_qualification;
 #[path = "material_standard_slider.rs"]
 mod material_standard_slider;
 #[path = "material_switch.rs"]
@@ -247,6 +249,7 @@ pub const STEPS: &[&str] = &[
     "M460", "M461", "M464", "M465", "M466", "M467", "M468", "M469", "M470", "M471", "M472", "M473",
     "M474", "M475", "M476", "M477", "M478", "M479", "M480", "M481", "M482", "M483", "M484", "M485",
     "M486", "M487", "M488", "M489", "M490", "M491", "M492", "M493", "M494", "M495", "M496", "M497",
+    "M498", "M499",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -461,6 +464,7 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_buttons_qualification::run(env, chrome, &url).await?;
     material_fab_menu_system_colors::run(env, chrome, &url).await?;
     material_segmented_system_colors::run(env, chrome, &url).await?;
+    material_split_button_qualification::run(env, chrome, &url).await?;
     Ok(())
 }
 
@@ -756,77 +760,82 @@ mod tests {
         let choice_menu = super::material_choice_menu::STEPS;
         let submenu_menu = super::material_command_menu_submenus::STEPS;
         let forced_choice_menu = super::material_choice_menu_forced::STEPS;
-        assert!(super::STEPS.ends_with(
-            &[
-                placeholder.as_slice(),
-                boundary.as_slice(),
-                disabled_contrast.as_slice(),
-                system_field_pair.as_slice(),
-                horizontal_bar.as_slice(),
-                adaptive_navigation.as_slice(),
-                vertical_menu.as_slice(),
-                choice_menu.as_slice(),
-                submenu_menu.as_slice(),
-                forced_choice_menu.as_slice(),
-                super::material_divider_composition::STEPS.as_slice(),
-                super::material_typography::STEPS.as_slice(),
-                super::material_flexible_navigation_badges::STEPS.as_slice(),
-                super::material_wide_navigation_badges::STEPS.as_slice(),
-                super::material_adaptive_navigation_badges::STEPS.as_slice(),
-                super::material_radio::CONTRAST_STEPS.as_slice(),
-                super::material_snackbar::MOTION_STEPS.as_slice(),
-                super::material_checkbox::CONTRAST_STEPS.as_slice(),
-                super::material_checkbox::ERROR_VARIANT_STEPS.as_slice(),
-                super::material_switch::CONTRAST_STEPS.as_slice(),
-                super::material_switch::DRAG_STEPS.as_slice(),
-                super::material_tooltip::MOTION_STEPS.as_slice(),
-                super::material_tabs::BADGE_STEPS.as_slice(),
-                super::material_badge_motion::STEPS.as_slice(),
-                super::material_tabs::SWIPE_STEPS.as_slice(),
-                super::material_badge::SHORT_LABEL_STEPS.as_slice(),
-                super::material_tabs::SYSTEM_COLOR_STEPS.as_slice(),
-                super::material_carousel::HERO_CONTROL_STEPS.as_slice(),
-                super::material_tabs::ICON_ONLY_STEPS.as_slice(),
-                super::material_badge::APP_BAR_BADGE_STEPS.as_slice(),
-                super::material_tabs::LABEL_FITTING_STEPS.as_slice(),
-                super::material_snackbar::KEYBOARD_STEPS.as_slice(),
-                super::material_tabs::DIVIDER_STEPS.as_slice(),
-                super::material_tabs::INCREASED_CONTRAST_STEPS.as_slice(),
-                super::material_typography_spacing::STEPS.as_slice(),
-                ["M423", "M439", "M440", "M453"].as_slice(),
-                super::material_extended_fab::RIPPLE_STEPS.as_slice(),
-                super::material_extended_fab::MOTION_STEPS.as_slice(),
-                super::material_extended_fab::FORCED_STEPS.as_slice(),
-                super::material_progress::CUSTOM_COLOR_STEPS.as_slice(),
-                super::material_progress::CIRCULAR_COLOR_STEPS.as_slice(),
-                super::material_progress::THICKNESS_STEPS.as_slice(),
-                super::material_carousel::EMPHASIZED_STEPS.as_slice(),
-                super::material_carousel::PAGINATION_STEPS.as_slice(),
-                super::material_carousel::ARTWORK_STEPS.as_slice(),
-                super::material_baseline_fab::STEPS.as_slice(),
-                super::material_fab_contrast::STEPS.as_slice(),
-                super::material_bottom_sheet::EMPHASIZED_STEPS.as_slice(),
-                super::material_bottom_sheet::NESTED_STEPS.as_slice(),
-                super::material_bottom_sheet::DESKTOP_STEPS.as_slice(),
-                super::material_tooltip::PERSISTENCE_STEPS.as_slice(),
-                super::material_icon_buttons::FORCED_STEPS.as_slice(),
-                ["M465", "M466", "M467", "M468", "M469"].as_slice(),
-                super::material_menus_expressive::STEPS.as_slice(),
-                super::material_menus_system_colors::STEPS.as_slice(),
-                super::material_search_overlay_qualification::STEPS.as_slice(),
-                ["M473", "M474", "M475"].as_slice(),
-                ["M476", "M477"].as_slice(),
-                ["M478", "M479"].as_slice(),
-                ["M480"].as_slice(),
-                super::material_slider_system_colors::STEPS.as_slice(),
-                ["M483", "M484", "M485", "M486", "M487"].as_slice(),
-                super::material_button_group_system_colors::STEPS.as_slice(),
-                super::material_buttons_qualification::STEPS.as_slice(),
-                super::material_fab_menu_system_colors::STEPS.as_slice(),
-                super::material_segmented_system_colors::STEPS.as_slice(),
-            ]
-            .concat()
-        ));
+        let required = [
+            placeholder.as_slice(),
+            boundary.as_slice(),
+            disabled_contrast.as_slice(),
+            system_field_pair.as_slice(),
+            horizontal_bar.as_slice(),
+            adaptive_navigation.as_slice(),
+            vertical_menu.as_slice(),
+            choice_menu.as_slice(),
+            submenu_menu.as_slice(),
+            forced_choice_menu.as_slice(),
+            super::material_divider_composition::STEPS.as_slice(),
+            super::material_typography::STEPS.as_slice(),
+            super::material_flexible_navigation_badges::STEPS.as_slice(),
+            super::material_wide_navigation_badges::STEPS.as_slice(),
+            super::material_adaptive_navigation_badges::STEPS.as_slice(),
+            super::material_radio::CONTRAST_STEPS.as_slice(),
+            super::material_snackbar::MOTION_STEPS.as_slice(),
+            super::material_checkbox::CONTRAST_STEPS.as_slice(),
+            super::material_checkbox::ERROR_VARIANT_STEPS.as_slice(),
+            super::material_switch::CONTRAST_STEPS.as_slice(),
+            super::material_switch::DRAG_STEPS.as_slice(),
+            super::material_tooltip::MOTION_STEPS.as_slice(),
+            super::material_tabs::BADGE_STEPS.as_slice(),
+            super::material_badge_motion::STEPS.as_slice(),
+            super::material_tabs::SWIPE_STEPS.as_slice(),
+            super::material_badge::SHORT_LABEL_STEPS.as_slice(),
+            super::material_tabs::SYSTEM_COLOR_STEPS.as_slice(),
+            super::material_carousel::HERO_CONTROL_STEPS.as_slice(),
+            super::material_tabs::ICON_ONLY_STEPS.as_slice(),
+            super::material_badge::APP_BAR_BADGE_STEPS.as_slice(),
+            super::material_tabs::LABEL_FITTING_STEPS.as_slice(),
+            super::material_snackbar::KEYBOARD_STEPS.as_slice(),
+            super::material_tabs::DIVIDER_STEPS.as_slice(),
+            super::material_tabs::INCREASED_CONTRAST_STEPS.as_slice(),
+            super::material_typography_spacing::STEPS.as_slice(),
+            ["M423", "M439", "M440", "M453"].as_slice(),
+            super::material_extended_fab::RIPPLE_STEPS.as_slice(),
+            super::material_extended_fab::MOTION_STEPS.as_slice(),
+            super::material_extended_fab::FORCED_STEPS.as_slice(),
+            super::material_progress::CUSTOM_COLOR_STEPS.as_slice(),
+            super::material_progress::CIRCULAR_COLOR_STEPS.as_slice(),
+            super::material_progress::THICKNESS_STEPS.as_slice(),
+            super::material_carousel::EMPHASIZED_STEPS.as_slice(),
+            super::material_carousel::PAGINATION_STEPS.as_slice(),
+            super::material_carousel::ARTWORK_STEPS.as_slice(),
+            super::material_baseline_fab::STEPS.as_slice(),
+            super::material_fab_contrast::STEPS.as_slice(),
+            super::material_bottom_sheet::EMPHASIZED_STEPS.as_slice(),
+            super::material_bottom_sheet::NESTED_STEPS.as_slice(),
+            super::material_bottom_sheet::DESKTOP_STEPS.as_slice(),
+            super::material_tooltip::PERSISTENCE_STEPS.as_slice(),
+            super::material_icon_buttons::FORCED_STEPS.as_slice(),
+            ["M465", "M466", "M467", "M468", "M469"].as_slice(),
+            super::material_menus_expressive::STEPS.as_slice(),
+            super::material_menus_system_colors::STEPS.as_slice(),
+            super::material_search_overlay_qualification::STEPS.as_slice(),
+            ["M473", "M474", "M475"].as_slice(),
+            ["M476", "M477"].as_slice(),
+            ["M478", "M479"].as_slice(),
+            ["M480"].as_slice(),
+            super::material_slider_system_colors::STEPS.as_slice(),
+            ["M483", "M484", "M485", "M486", "M487"].as_slice(),
+            super::material_button_group_system_colors::STEPS.as_slice(),
+            super::material_buttons_qualification::STEPS.as_slice(),
+            super::material_fab_menu_system_colors::STEPS.as_slice(),
+            super::material_segmented_system_colors::STEPS.as_slice(),
+        ]
+        .concat();
+        assert_eq!(
+            super::STEPS
+                .windows(required.len())
+                .filter(|steps| *steps == required)
+                .count(),
+            1,
+        );
     }
 
     #[test]

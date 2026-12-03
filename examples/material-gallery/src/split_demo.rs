@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, ChipKind, ChoiceState, SplitButtonAppearance,
     SplitButtonContent, SplitButtonLeading, SplitButtonMenu, SplitButtonMenuItem,
@@ -191,7 +191,7 @@ impl SplitDemo {
             .accessible_activation()
     }
 
-    fn split(&self, theme: &Theme) -> View<Message> {
+    fn split(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let leading = match self.leading {
             Leading::Text => SplitButtonLeading::Text(LABEL),
             Leading::Icon => SplitButtonLeading::Icon {
@@ -214,38 +214,46 @@ impl SplitDemo {
                 on_press: app(SplitEvent::Command(index)),
             })
             .collect();
-        theme.split_button(
-            SplitButtonOptions {
-                id: TRACK,
-                size: self.size,
-                appearance: self.appearance,
-                direction: if self.rtl {
-                    LayoutDirection::RightToLeft
-                } else {
-                    LayoutDirection::LeftToRight
-                },
-                available_width: (self.width - 32.).max(1.),
-                open: self.menu_open,
-                leading_disabled: self.leading_disabled,
-                trailing_disabled: self.trailing_disabled,
-                restore_focus_to: Some("split-disable-options"),
+        let options = SplitButtonOptions {
+            id: TRACK,
+            size: self.size,
+            appearance: self.appearance,
+            direction: if self.rtl {
+                LayoutDirection::RightToLeft
+            } else {
+                LayoutDirection::LeftToRight
             },
-            SplitButtonContent {
-                leading,
-                trailing_label: "匯出選項",
-                on_primary: app(SplitEvent::Primary),
-                on_toggle: app(SplitEvent::Toggle),
-                menu: Some(SplitButtonMenu {
-                    label: "匯出格式",
-                    on_dismiss: app(SplitEvent::Dismiss),
-                    items,
-                }),
-            },
-            &self.motion,
-        )
+            available_width: (self.width - 32.).max(1.),
+            open: self.menu_open,
+            leading_disabled: self.leading_disabled,
+            trailing_disabled: self.trailing_disabled,
+            restore_focus_to: Some("split-disable-options"),
+        };
+        let content = SplitButtonContent {
+            leading,
+            trailing_label: "匯出選項",
+            on_primary: app(SplitEvent::Primary),
+            on_toggle: app(SplitEvent::Toggle),
+            menu: Some(SplitButtonMenu {
+                label: "匯出格式",
+                on_dismiss: app(SplitEvent::Dismiss),
+                items,
+            }),
+        };
+        match contrast {
+            DisplayContrast::Forced(colors) => {
+                theme.split_button_with_system_colors(options, content, &self.motion, colors)
+            }
+            _ => theme.split_button(options, content, &self.motion),
+        }
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         let header = self.row("顯示設定").children([
             theme
                 .tonal_button(BACK, "返回", app(SplitEvent::Back))
@@ -267,7 +275,7 @@ impl SplitDemo {
                 app(SplitEvent::TextScale),
             ),
         ]);
-        let mut elements = vec![self.split(theme)];
+        let mut elements = vec![self.split(theme, contrast)];
         if let Some(action) = self.last_action {
             let status = format!("已執行 {action}");
             elements.push(View::new(
