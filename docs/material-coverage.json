@@ -76,12 +76,12 @@
     {
       "id": "split-button",
       "spec": "https://m3.material.io/components/split-button",
-      "status": "partial",
-      "variant_review": "pending",
-      "desktop_evidence": "Native headless Metal covers 40 size, appearance and theme settings, 320 dp dark RTL at 200%, keyboard command selection and focus return, disabled actions, and above or below menu placement. Two replays produce 12 identical PNGs across Page.screenshot, CLI and MCP. https://github.com/faberline/surface/tree/6882d78cdd6a59f2b7ed684eeb7617f81a7a3daa/docs/evidence/md3/split-button-v0.1.14",
-      "web_evidence": "Chrome WebGPU M89–M93 covers actual paint, independent pointer and keyboard actions, popup accessibility, forward and reverse Tab, rotating contours, Reduce Motion and compact XL in dark RTL at 200%. https://github.com/faberline/surface/tree/6882d78cdd6a59f2b7ed684eeb7617f81a7a3daa/docs/evidence/md3/split-button-v0.1.14",
-      "implemented": "Five sizes, four appearances, three leading content forms, independent actions and an optional anchored command menu. Large text can wrap with matched face heights. RTL mirrors the layout and chevron turn. System high contrast, touch ripple, physical touch and live screen-reader speech remain open.",
-      "unit_evidence": "Material tests cover layout and paint, chevron motion, popup placement, keyboard focus and disabled actions. Runtime and platform tests cover Tab dismissal, the menu wire fields and AccessKit popup semantics."
+      "status": "complete",
+      "variant_review": "Five sizes, four appearances, independent actions, optional menu and host system contrast colors.",
+      "desktop_evidence": "Native headless Metal covers 40 size, appearance and theme settings, 320 dp dark RTL at 200%, keyboard command selection and focus return, disabled actions, and above or below menu placement. Two replays produce 12 identical PNGs across Page.screenshot, CLI and MCP. https://github.com/faberline/surface/tree/6882d78cdd6a59f2b7ed684eeb7617f81a7a3daa/docs/evidence/md3/split-button-v0.1.14 The exact candidate passed 18 native screenshot triples and 21 offscreen Metal tests. https://github.com/faberline/surface/tree/d8397eb9a13390b4c0cc15c2d9f9224857e4314a/docs/evidence/md3/split-button-v01130-local",
+      "web_evidence": "Chrome WebGPU M89–M93 covers actual paint, independent pointer and keyboard actions, popup accessibility, forward and reverse Tab, rotating contours, Reduce Motion and compact XL in dark RTL at 200%. https://github.com/faberline/surface/tree/6882d78cdd6a59f2b7ed684eeb7617f81a7a3daa/docs/evidence/md3/split-button-v0.1.14 The exact Apple WebGPU suite passed 491 cases and 42,735 checks. M498–M499 cover system colors and interaction. https://github.com/faberline/surface/tree/d8397eb9a13390b4c0cc15c2d9f9224857e4314a/docs/evidence/md3/split-button-v01130-local",
+      "implemented": "Five sizes, four appearances, three leading content forms, independent actions and an optional anchored command menu. Large text can wrap with matched face heights. RTL mirrors the layout and chevron turn. Host system contrast colors are available. Physical touch and live screen-reader speech remain unverified.",
+      "unit_evidence": "Material tests cover layout and paint, chevron motion, popup placement, keyboard focus and disabled actions. Runtime and platform tests cover Tab dismissal, the menu wire fields and AccessKit popup semantics. The exact candidate passed 1,876 Rust tests. https://github.com/faberline/surface/tree/d8397eb9a13390b4c0cc15c2d9f9224857e4314a/docs/evidence/md3/split-button-v01130-local"
     },
     {
       "id": "date-pickers",

@@ -1503,6 +1503,13 @@ and pass the frame, pointer input, accepted press and open state to
 `advance`. The trailing chevron turns toward the split as it opens.
 Reduce Motion selects the endpoint immediately.
 
+Use `Theme::split_button_with_system_colors` with the same options,
+content and motion state to apply host system contrast colors. The
+leading action and trailing toggle keep separate names and actions.
+The built-in menu moves focus and returns it on dismissal. Disabled
+actions stay unavailable.
+[Screenshots and reproduction steps](https://github.com/faberline/surface/tree/d8397eb9a13390b4c0cc15c2d9f9224857e4314a/docs/evidence/md3/split-button-v01130-local).
+
 In Material Gallery, choose 動作, then 分割按鈕. The example can place
 the control near the bottom to show how its menu flips. Run the scene
 in headless mode to replay it and capture PNGs without opening a window.
