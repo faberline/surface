@@ -1,0 +1,4813 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "clearable": {
+    "before_normal": {
+      "adaptive_navigation": {
+        "accessible_names": [
+          "首頁",
+          "探索路線",
+          "收藏",
+          "最新消息",
+          "設定"
+        ],
+        "activations": 0,
+        "badge_contents": [
+          "hidden",
+          "hidden",
+          "hidden",
+          "hidden",
+          "hidden"
+        ],
+        "badge_palette": {
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_error": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "badges_enabled": false,
+        "draft": "",
+        "palette": {
+          "bar": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "rail": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "selected": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "selected": "adaptive-navigation-demo-home",
+        "text_scale": 1.0,
+        "unread_count": 0,
+        "viewport": [
+          960.0,
+          880.0
+        ],
+        "visible": false
+      },
+      "app_bar": {
+        "actions": 0,
+        "behavior": "pinned",
+        "body_offset": 0.0,
+        "center_title": false,
+        "collapse": 0.0,
+        "contextual": false,
+        "full_bar_height": null,
+        "hide_on_scroll": false,
+        "kind": "small",
+        "long_title": false,
+        "query": "",
+        "rtl": false,
+        "scrolled": false,
+        "scrolled_surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "search_open": false,
+        "search_progress": 0.0,
+        "search_selections": 0,
+        "selected": null,
+        "subtitle": false,
+        "surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "text_scale": 1.0,
+        "visible_fraction": 1.0
+      },
+      "app_bar_badges": {
+        "activity_acks": 0,
+        "activity_name": "最新活動，有新的通知",
+        "activity_pending": true,
+        "button_ids": [
+          "app-bar-badge-demo-inbox",
+          "app-bar-badge-demo-activity"
+        ],
+        "count_clearance_dp": 48.0,
+        "count_input": 1234,
+        "count_label": "999+",
+        "error": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "icon_ids": [
+          "app-bar-badge-demo-inbox-icon",
+          "app-bar-badge-demo-activity-icon"
+        ],
+        "inbox_acks": 0,
+        "inbox_name": "收件匣，1,234 封未讀訊息",
+        "inbox_pending": true,
+        "large_text": false,
+        "on_error": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_surface_variant": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "rtl": false,
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "badge_motion": {
+        "acknowledged": false,
+        "badge": "badge-motion-face",
+        "name": "收件匣，7 則未讀",
+        "opacity": 1.0,
+        "owner": "badge-motion-owner",
+        "visible": false
+      },
+      "badges": {
+        "count": 999,
+        "error": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "kind": "dot",
+        "nav": 0,
+        "on_error": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "presses": 0,
+        "rtl": false,
+        "scroll_presses": 0,
+        "selected": false,
+        "text_scale": 1.0
+      },
+      "baseline_time_colors": null,
+      "bottom_sheet": {
+        "desktop_detached": false,
+        "dismissals": 0,
+        "dragging": false,
+        "edge_inset": 0.0,
+        "expanded_height": 624.0,
+        "main_actions": 0,
+        "panel_actions": 0,
+        "peek_height": 206.0,
+        "presentation": "standard",
+        "reduced_motion": true,
+        "settling": false,
+        "skip_peek": false,
+        "state": "closed",
+        "text_scale": 1.0,
+        "visible_height": 0.0
+      },
+      "button_demo": {
+        "baseline": false,
+        "checked": {
+          "button-demo-disabled-toggle": true,
+          "button-demo-toggle-elevated": false,
+          "button-demo-toggle-filled": false,
+          "button-demo-toggle-outlined": false,
+          "button-demo-toggle-tonal": false
+        },
+        "counts": {
+          "button-baseline-command-elevated": 0,
+          "button-baseline-command-filled": 0,
+          "button-baseline-command-outlined": 0,
+          "button-baseline-command-text": 0,
+          "button-baseline-command-tonal": 0,
+          "button-baseline-disabled-filled": 0,
+          "button-baseline-disabled-outlined": 0,
+          "button-baseline-disabled-text": 0,
+          "button-baseline-leading": 0,
+          "button-baseline-wrapped": 0,
+          "button-demo-command-elevated": 0,
+          "button-demo-command-filled": 0,
+          "button-demo-command-outlined": 0,
+          "button-demo-command-text": 0,
+          "button-demo-command-tonal": 0,
+          "button-demo-disabled": 0,
+          "button-demo-disabled-toggle": 0,
+          "button-demo-leading": 0,
+          "button-demo-size-l": 0,
+          "button-demo-size-m": 0,
+          "button-demo-size-s": 0,
+          "button-demo-size-xl": 0,
+          "button-demo-size-xs": 0,
+          "button-demo-toggle-elevated": 0,
+          "button-demo-toggle-filled": 0,
+          "button-demo-toggle-outlined": 0,
+          "button-demo-toggle-tonal": 0,
+          "button-demo-trailing": 0,
+          "button-demo-wrapped": 0
+        },
+        "dark": false,
+        "height": 880.0,
+        "last": null,
+        "names": {
+          "button-baseline-command-elevated": "建立",
+          "button-baseline-command-filled": "儲存",
+          "button-baseline-command-outlined": "詳細資料",
+          "button-baseline-command-text": "略過",
+          "button-baseline-command-tonal": "分享",
+          "button-baseline-disabled-filled": "無法儲存",
+          "button-baseline-disabled-outlined": "無法顯示詳細資料",
+          "button-baseline-disabled-text": "無法略過",
+          "button-baseline-leading": "新增相片",
+          "button-baseline-wrapped": "將播放清單設為可離線收聽",
+          "button-demo-command-elevated": "建立",
+          "button-demo-command-filled": "儲存",
+          "button-demo-command-outlined": "詳細資料",
+          "button-demo-command-text": "略過",
+          "button-demo-command-tonal": "分享",
+          "button-demo-disabled": "停用操作",
+          "button-demo-disabled-toggle": "停用切換",
+          "button-demo-leading": "新增相片",
+          "button-demo-size-l": "大型",
+          "button-demo-size-m": "中型",
+          "button-demo-size-s": "小型",
+          "button-demo-size-xl": "特大",
+          "button-demo-size-xs": "極小",
+          "button-demo-toggle-elevated": "提醒",
+          "button-demo-toggle-filled": "收藏",
+          "button-demo-toggle-outlined": "固定",
+          "button-demo-toggle-tonal": "追蹤",
+          "button-demo-trailing": "加入清單",
+          "button-demo-wrapped": "下載播放清單以便離線收聽"
+        },
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_on_surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "shadow": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_low": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "text_scale": 1.0,
+        "visible": false,
+        "width": 960.0
+      },
+      "button_group": {
+        "activations": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "appearance": "tonal",
+        "kind": "standard",
+        "open": false,
+        "overflow_open": false,
+        "pressed": null,
+        "reduced_motion": false,
+        "required": false,
+        "rtl": false,
+        "selected": [
+          1
+        ],
+        "selection": "single",
+        "shape": "round",
+        "size": "s",
+        "text_scale": 1.0
+      },
+      "cards": {
+        "activations": 0,
+        "artwork_fixture": {
+          "cards": [
+            {
+              "action_id": "card-artwork-filled-independent-action",
+              "asset": "probe",
+              "id": "card-artwork-filled",
+              "media_id": "card-artwork-filled-media"
+            },
+            {
+              "action_id": "card-artwork-elevated",
+              "asset": "ISS042-E-170757",
+              "id": "card-artwork-elevated",
+              "media_id": "card-artwork-elevated-media"
+            },
+            {
+              "action_id": "card-artwork-outlined",
+              "asset": "AS17-148-22727",
+              "id": "card-artwork-outlined",
+              "media_id": "card-artwork-outlined-media"
+            }
+          ],
+          "elevated_actions": 0,
+          "filled_actions": 0,
+          "outlined_selected": false,
+          "rtl": false,
+          "sample_regions": {
+            "central_artwork": "media bounds center",
+            "outside_card": "card right + 4dp at media top + 1dp",
+            "rounded_corner": "card top-right interior at (x + width - 1dp, y + 1dp)",
+            "unclipped_probe": "opaque yellow source region at the media center"
+          },
+          "scroll_id": "card-artwork-demo-scroll",
+          "text_scale": 1.0,
+          "toggle_id": "card-artwork-fixture-toggle"
+        },
+        "artwork_open": false,
+        "disabled": false,
+        "drag_offset": 0.0,
+        "dragging": false,
+        "moves": 0,
+        "nested_activations": 0,
+        "open": false,
+        "position": 0,
+        "rtl": false,
+        "selected": false,
+        "text_scale": 1.0,
+        "toggle_mode": false,
+        "variant": "elevated"
+      },
+      "carousel": {
+        "activations": 0,
+        "active": 0,
+        "artwork": false,
+        "dragging": false,
+        "items": [
+          {
+            "aspect_ratio": 0.5625,
+            "bounds": null,
+            "id": "carousel-card-0",
+            "label": "山野",
+            "visible": false
+          },
+          {
+            "aspect_ratio": 1.7777777910232544,
+            "bounds": null,
+            "id": "carousel-card-1",
+            "label": "海灣",
+            "visible": false
+          },
+          {
+            "aspect_ratio": 1.0,
+            "bounds": null,
+            "id": "carousel-card-2",
+            "label": "森林",
+            "visible": false
+          },
+          {
+            "aspect_ratio": 1.3333333730697632,
+            "bounds": null,
+            "id": "carousel-card-3",
+            "label": "沙丘",
+            "visible": false
+          },
+          {
+            "aspect_ratio": 0.6666666865348816,
+            "bounds": null,
+            "id": "carousel-card-4",
+            "label": "湖畔",
+            "visible": false
+          },
+          {
+            "aspect_ratio": 1.5,
+            "bounds": null,
+            "id": "carousel-card-5",
+            "label": "夜空",
+            "visible": false
+          }
+        ],
+        "last_activated": null,
+        "offset": 0.0,
+        "open": false,
+        "pagination": false,
+        "reduced_motion": false,
+        "rtl": false,
+        "settling": false,
+        "show_all": false,
+        "text_scale": 1.0,
+        "variant": "multi-browse"
+      },
+      "check": "Mixed",
+      "checkbox_demo": {
+        "error_values": [
+          "unchecked",
+          "checked",
+          "mixed"
+        ],
+        "errors_visible": false,
+        "palette": {
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_error": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "requests": 0,
+        "rtl": false,
+        "text_scale": 1.0,
+        "values": [
+          "mixed",
+          "checked",
+          "unchecked",
+          "mixed",
+          "unchecked"
+        ],
+        "visible": false
+      },
+      "chip_demo": {
+        "actions": 0,
+        "compact": false,
+        "edits": 0,
+        "last": null,
+        "menu_open": false,
+        "multi": true,
+        "palette": {
+          "outline_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_low": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "removals": 0,
+        "removed": [
+          false,
+          false,
+          false
+        ],
+        "reorder": {
+          "dragging": false,
+          "edits": 0,
+          "fields": {
+            "cc": [
+              "chip-reorder-tan"
+            ],
+            "to": [
+              "chip-reorder-chen",
+              "chip-reorder-mei",
+              "chip-reorder-lin"
+            ]
+          },
+          "moves": 0,
+          "removals": 0,
+          "rtl": false,
+          "selected": "chip-reorder-chen",
+          "text_scale": 1.0,
+          "visible": false
+        },
+        "rtl": false,
+        "selected": [
+          true,
+          false,
+          false
+        ],
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "clicks": 0,
+      "dark": false,
+      "date_picker": {
+        "commits": 0,
+        "committed": "2024-02-28",
+        "english": false,
+        "rtl": false,
+        "session": null,
+        "swipe": {
+          "offset": null
+        },
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "date_range_picker": {
+        "commits": 0,
+        "committed": [
+          "2024-02-24",
+          "2024-03-05"
+        ],
+        "outside_actions": 0,
+        "rtl": false,
+        "session": null,
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "dialog": false,
+      "dialog_demo": {
+        "alerts": 0,
+        "discards": 0,
+        "draft": "週末行程",
+        "opacity": {
+          "alert": 0.0,
+          "basic": 0.0,
+          "discard": 0.0
+        },
+        "open": null,
+        "presentation": null,
+        "rtl": false,
+        "saved": "週末行程",
+        "saves": 0,
+        "text_scale": 1.0,
+        "transform": {
+          "anchor": null,
+          "container": {
+            "height": 880.0,
+            "width": 960.0,
+            "x": 0.0,
+            "y": 0.0
+          },
+          "preview": false,
+          "progress": 0.0,
+          "retiring": false
+        },
+        "visible": false
+      },
+      "display_contrast": {
+        "mode": "forced",
+        "system_colors": {
+          "button": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "canvas": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "disabled_text": [
+            96,
+            0,
+            0,
+            255
+          ],
+          "field": {
+            "background": [
+              255,
+              255,
+              255,
+              255
+            ],
+            "foreground": [
+              0,
+              0,
+              0,
+              255
+            ]
+          },
+          "highlight": {
+            "background": [
+              5,
+              0,
+              73,
+              204
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          },
+          "selected_item": {
+            "background": [
+              25,
+              103,
+              210,
+              255
+            ],
+            "foreground": [
+              255,
+              255,
+              255,
+              255
+            ]
+          }
+        },
+        "theme": {
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "focus": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "is_dark": false,
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_tonal": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_lowest": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "tonal": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "divider_demo": {
+        "outline_variant": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "related_activations": 0,
+        "sheet_activations": 0,
+        "sheet_open": false
+      },
+      "docked_date_picker": {
+        "active": "2024-02-28",
+        "anchor": null,
+        "bottom": false,
+        "commits": 0,
+        "committed": "2024-02-28",
+        "error": null,
+        "mode": null,
+        "month": [
+          2024,
+          2
+        ],
+        "outside_actions": 0,
+        "raw": "2024/02/28",
+        "rtl": false,
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "draft": "",
+      "enabled": false,
+      "expressive_fab": {
+        "actions": 0,
+        "baseline": false,
+        "baseline_actions": 0,
+        "disabled": false,
+        "hide_on_press": false,
+        "lowered": false,
+        "open": false,
+        "palette": "tonal-primary",
+        "reduced_motion": false,
+        "ripple": null,
+        "rtl": false,
+        "scroll_y": 0.0,
+        "size": "regular",
+        "text_scale": 1.0,
+        "tooltip_shown": false,
+        "visibility_opacity": 1.0,
+        "visibility_scale": 1.0,
+        "visible": true
+      },
+      "extended_fab": {
+        "actions": 0,
+        "auto_scroll": true,
+        "center": false,
+        "disabled": false,
+        "expanded": true,
+        "expansion": 1.0,
+        "hide_on_press": false,
+        "label_opacity": 1.0,
+        "lowered": false,
+        "open": false,
+        "palette": "tonal-primary",
+        "reduced_motion": false,
+        "requested_expanded": true,
+        "rtl": false,
+        "scroll_y": 0.0,
+        "size": "small",
+        "text_only": false,
+        "text_scale": 1.0,
+        "visibility_opacity": 1.0,
+        "visibility_scale": 1.0,
+        "visible": true
+      },
+      "fab_menu": {
+        "actions": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "all_disabled": false,
+        "anchor": null,
+        "count": 2,
+        "disabled": false,
+        "dismissals": 0,
+        "is_open": false,
+        "item_motion": [
+          {
+            "opacity": 0.0,
+            "width": 0.0
+          },
+          {
+            "opacity": 0.0,
+            "width": 0.0
+          }
+        ],
+        "items_present": false,
+        "open": false,
+        "outside_actions": 0,
+        "palette": "primary",
+        "presentation": "web",
+        "progress": 0.0,
+        "reduced_motion": false,
+        "rtl": false,
+        "size": "regular",
+        "text_scale": 1.0,
+        "toggles": 0,
+        "top": false,
+        "visible_items": 0.0
+      },
+      "filled_text_field_demo": {
+        "dark": false,
+        "edits": 0,
+        "locked_edit_requests": 0,
+        "long_edits": 0,
+        "long_value": "共用名稱",
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_error_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_alpha_38": [
+            0,
+            0,
+            0,
+            97
+          ],
+          "on_surface_alpha_4": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "on_surface_alpha_8": [
+            0,
+            0,
+            0,
+            20
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_highest": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "show_error": false,
+        "submits": 0,
+        "text_scale": 1.0,
+        "value": "",
+        "visible": false,
+        "width": 960.0
+      },
+      "filter": false,
+      "focused": "segment-clear-mine",
+      "icon_button_demo": {
+        "checked": false,
+        "height": 880.0,
+        "last": null,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_on_surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "reduced_motion": false,
+        "requests": 0,
+        "rtl": false,
+        "text_scale": 1.0,
+        "tooltip_shown": false,
+        "visible": false,
+        "width": 960.0
+      },
+      "input_chip": true,
+      "list_actions": {
+        "actions": [
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-a",
+            "label": "山"
+          },
+          {
+            "bounds": null,
+            "checked": true,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-a-pin",
+            "label": "固定山"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-a-more",
+            "label": "更多山的選項"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": true,
+            "id": "list-action-b",
+            "label": "海"
+          },
+          {
+            "bounds": null,
+            "checked": false,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-b-pin",
+            "label": "固定海"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": true,
+            "id": "list-action-b-more",
+            "label": "更多海的選項"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-c",
+            "label": "長文字會在窄畫面自動換行"
+          },
+          {
+            "bounds": null,
+            "checked": false,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-c-pin",
+            "label": "固定步道"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-c-archive",
+            "label": "封存步道"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-c-more",
+            "label": "更多步道的選項"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-d",
+            "label": "步道"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-e",
+            "label": "島"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-f",
+            "label": "森林"
+          },
+          {
+            "bounds": null,
+            "checked": null,
+            "clip": null,
+            "disabled": false,
+            "id": "list-action-f-more",
+            "label": "更多森林的選項"
+          }
+        ],
+        "activations": 0,
+        "available_width": 936.0,
+        "colors": {
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "last": null,
+        "rtl": false,
+        "text_scale": 1.0,
+        "variant": "segmented",
+        "visible": false
+      },
+      "list_expand": {
+        "activations": 0,
+        "colors": {
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "expanded": false,
+        "last": null,
+        "rtl": false,
+        "text_scale": 1.0,
+        "toggles": 0,
+        "variant": "segmented",
+        "visible": false
+      },
+      "list_media": {
+        "activations": 0,
+        "colors": {
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "details": null,
+        "mode": "passive",
+        "rtl": false,
+        "scroll_y": null,
+        "selected": [],
+        "selection_changes": 0,
+        "text_scale": 1.0,
+        "variant": "segmented",
+        "visible": false,
+        "wide": true
+      },
+      "list_reorder": {
+        "activations": 0,
+        "colors": {
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_tertiary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "shadow": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_low": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "tertiary_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "external_changes": 0,
+        "last_activation": null,
+        "last_move": null,
+        "moves": 0,
+        "order": [
+          "list-reorder-a",
+          "list-reorder-b",
+          "list-reorder-c",
+          "list-reorder-d",
+          "list-reorder-e",
+          "list-reorder-f",
+          "list-reorder-g",
+          "list-reorder-h",
+          "list-reorder-i",
+          "list-reorder-fixed",
+          "list-reorder-j",
+          "list-reorder-k"
+        ],
+        "revision": 0,
+        "rtl": false,
+        "scroll_y": null,
+        "text_scale": 1.0,
+        "variant": "segmented",
+        "visible": false
+      },
+      "lists": {
+        "activations": 0,
+        "colors": {
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "items": [
+          {
+            "bounds": null,
+            "clip": null,
+            "id": "lists-a",
+            "label": "山"
+          },
+          {
+            "bounds": null,
+            "clip": null,
+            "id": "lists-b",
+            "label": "海"
+          },
+          {
+            "bounds": null,
+            "clip": null,
+            "id": "lists-c",
+            "label": "河"
+          },
+          {
+            "bounds": null,
+            "clip": null,
+            "id": "lists-d",
+            "label": "長文字會在窄畫面自動換行"
+          },
+          {
+            "bounds": null,
+            "clip": null,
+            "id": "lists-e",
+            "label": "島"
+          },
+          {
+            "bounds": null,
+            "clip": null,
+            "id": "lists-f",
+            "label": "森林"
+          }
+        ],
+        "last": null,
+        "mode": "select",
+        "rtl": false,
+        "selected": "lists-c",
+        "selected_ids": [],
+        "text_scale": 1.0,
+        "variant": "segmented",
+        "visible": false
+      },
+      "loading": {
+        "active_size": 38.0,
+        "elapsed_ms": 0.0,
+        "morph": 0.0,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_primary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "reduced_motion": true,
+        "requested_size": 48.0,
+        "requests_frame": false,
+        "rotation_degrees": 90.0,
+        "rtl": false,
+        "running": false,
+        "shape_index": 0,
+        "size": 48.0,
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "menu": false,
+      "menu_demo": {
+        "active_submenu": null,
+        "baseline_surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "bottom_anchor": false,
+        "choice": null,
+        "commands_executed": 0,
+        "expressive": false,
+        "grouped": false,
+        "last": null,
+        "menu_progress": 0.0,
+        "open": false,
+        "outside_actions": 0,
+        "palette": [
+          [
+            255,
+            255,
+            255,
+            255
+          ],
+          [
+            0,
+            0,
+            0,
+            255
+          ]
+        ],
+        "rtl": false,
+        "submenu_exported": false,
+        "submenu_progress": 0.0,
+        "submenus": false,
+        "text_scale": 1.0,
+        "vertical": false,
+        "vibrant": false,
+        "visible": false
+      },
+      "modal_wide_navigation_rail": {
+        "actions": 0,
+        "dismissals": 0,
+        "open": false,
+        "rail": 0.0,
+        "retain_inline": false,
+        "rtl": false,
+        "scrim": 0.0,
+        "scroll": null,
+        "selected": "home",
+        "settling": false,
+        "slide": 0.0,
+        "swipe": null,
+        "swipe_settling": false,
+        "text_scale": 1.0
+      },
+      "multiline_text_field_demo": {
+        "appearance": "outlined",
+        "dark": false,
+        "fixed": {
+          "edits": 0,
+          "rows": 3,
+          "value": "第一行😀\n第二行 á\n第三行 ABC 中文文字\n第四行\n第五行\n第六行\n第七行\n第八行\n"
+        },
+        "grow": {
+          "actions": 0,
+          "edits": 0,
+          "limit": 12,
+          "value": "第一行"
+        },
+        "last_submit": null,
+        "locked_edit_requests": 0,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_error_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_alpha_38": [
+            0,
+            0,
+            0,
+            97
+          ],
+          "on_surface_alpha_4": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "on_surface_alpha_8": [
+            0,
+            0,
+            0,
+            20
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_highest": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "submits": 0,
+        "text_scale": 1.0,
+        "visible": false,
+        "width": 960.0
+      },
+      "name": "Surface",
+      "nav": 0,
+      "navigation_badges": {
+        "accessible_names": [
+          "首頁",
+          "收件匣，1200 則未讀",
+          "最新消息，有新內容",
+          "探索路線，有新內容",
+          "設定"
+        ],
+        "activations": 0,
+        "badges": [
+          "hidden",
+          "999+",
+          "dot",
+          "新",
+          "hidden"
+        ],
+        "count": 5,
+        "dark": false,
+        "destinations": [
+          "navigation-badges-demo-home",
+          "navigation-badges-demo-inbox",
+          "navigation-badges-demo-updates",
+          "navigation-badges-demo-explore",
+          "navigation-badges-demo-settings"
+        ],
+        "disabled": "navigation-badges-demo-settings",
+        "error_color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "horizontal": true,
+        "on_error_color": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "page": "收件匣",
+        "preview_width": 839.0,
+        "rtl": false,
+        "selected": "navigation-badges-demo-inbox",
+        "text_scale": 1.0,
+        "unread_count": 1200,
+        "visible": false
+      },
+      "navigation_bar": {
+        "activations": 0,
+        "count": 5,
+        "destinations": [
+          "navigation-bar-demo-home",
+          "navigation-bar-demo-explore",
+          "navigation-bar-demo-saved",
+          "navigation-bar-demo-updates",
+          "navigation-bar-demo-settings"
+        ],
+        "disabled": "navigation-bar-demo-explore",
+        "horizontal": false,
+        "page": "首頁",
+        "palette": {
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "preview_width": 480.0,
+        "rtl": false,
+        "selected": "navigation-bar-demo-home",
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "navigation_drawer": {
+        "actions": 0,
+        "background_actions": 0,
+        "dismissals": 0,
+        "open": false,
+        "progress": 0.0,
+        "rtl": false,
+        "scroll": null,
+        "selected": "home",
+        "settling": false,
+        "shared_clicks": 0,
+        "standard_actions": 0,
+        "standard_mode": "permanent",
+        "standard_open": true,
+        "standard_selected": "home",
+        "text_scale": 1.0
+      },
+      "outlined_text_field_demo": {
+        "dark": false,
+        "edits": 0,
+        "locked_edit_requests": 0,
+        "long_edits": 0,
+        "long_value": "共用名稱",
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_error_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "show_error": false,
+        "submits": 0,
+        "text_scale": 1.0,
+        "value": "",
+        "visible": false,
+        "width": 960.0
+      },
+      "progress": {
+        "active_color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "elapsed_ms": 0.0,
+        "known": true,
+        "linear_width": 240.0,
+        "reduced_motion": true,
+        "rtl": false,
+        "running": false,
+        "text_scale": 1.0,
+        "track_color": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "value": 0.25
+      },
+      "radio": 0,
+      "radio_demo": {
+        "horizontal": false,
+        "palette": {
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "requests": 0,
+        "rtl": false,
+        "selected": "radio-demo-weekly",
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "range_slider_demo": {
+        "collapses": 0,
+        "dark": false,
+        "height": 880.0,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_on_surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "samples": [
+          {
+            "disabled": false,
+            "engaged": null,
+            "id": "range-slider-demo-continuous",
+            "intervals": null,
+            "labels": [
+              "25％",
+              "75％"
+            ],
+            "max": 100.0,
+            "min": 0.0,
+            "requests": [
+              0,
+              0
+            ],
+            "values": [
+              25.0,
+              75.0
+            ]
+          },
+          {
+            "disabled": false,
+            "engaged": null,
+            "id": "range-slider-demo-discrete",
+            "intervals": 8,
+            "labels": [
+              "+15％",
+              "+65％"
+            ],
+            "max": 90.0,
+            "min": -10.0,
+            "requests": [
+              0,
+              0
+            ],
+            "values": [
+              15.0,
+              65.0
+            ]
+          },
+          {
+            "disabled": false,
+            "engaged": null,
+            "id": "range-slider-demo-equal",
+            "intervals": null,
+            "labels": [
+              "50％",
+              "50％"
+            ],
+            "max": 100.0,
+            "min": 0.0,
+            "requests": [
+              0,
+              0
+            ],
+            "values": [
+              50.0,
+              50.0
+            ]
+          },
+          {
+            "disabled": true,
+            "engaged": null,
+            "id": "range-slider-demo-disabled",
+            "intervals": null,
+            "labels": [
+              "25％",
+              "75％"
+            ],
+            "max": 100.0,
+            "min": 0.0,
+            "requests": [
+              0,
+              0
+            ],
+            "values": [
+              25.0,
+              75.0
+            ]
+          }
+        ],
+        "text_scale": 1.0,
+        "visible": false,
+        "width": 960.0
+      },
+      "scroll_choice": {
+        "commits": 0,
+        "committed": "banqiao",
+        "disabled": false,
+        "dragging": false,
+        "error": null,
+        "face_height": 200.0,
+        "fits": true,
+        "height": 200.0,
+        "labels": [
+          "板橋",
+          "台北 北門",
+          "台北 車站",
+          "桃園",
+          "新竹"
+        ],
+        "looping": false,
+        "mode": "scroll",
+        "offset": 0.0,
+        "order": [
+          "banqiao",
+          "taipei-north",
+          "taipei-station",
+          "taoyuan",
+          "hsinchu"
+        ],
+        "ordinal": 1,
+        "palette": {
+          "center": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "editing": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "face": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "focus": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "neighbor": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "preview": "banqiao",
+        "raw": "板橋",
+        "reduced_motion": false,
+        "requests_frame": false,
+        "row_height": 92.0,
+        "rtl": false,
+        "scroll_top": null,
+        "settling": false,
+        "suggestion": null,
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "scroll_field": {
+        "commits": 0,
+        "committed": 14,
+        "disabled": false,
+        "dragging": false,
+        "error": null,
+        "face_height": 200.0,
+        "fits": true,
+        "height": 200.0,
+        "looping": false,
+        "mode": "scroll",
+        "offset": 7.0,
+        "palette": {
+          "center": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "editing": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "face": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "focus": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "neighbor": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "preview": 14,
+        "raw": "14",
+        "reduced_motion": false,
+        "requests_frame": false,
+        "row_height": 92.0,
+        "rtl": false,
+        "scroll_top": null,
+        "settling": false,
+        "size": "medium",
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "scroll_modal": {
+        "accepted": {
+          "quantity": 1200,
+          "unit_id": "ml"
+        },
+        "body_scroll_top": null,
+        "open": false,
+        "outside_presses": 0,
+        "rtl": false,
+        "saves": 0,
+        "text_scale": 1.0,
+        "visible": false,
+        "working": null
+      },
+      "scroll_pair": {
+        "quantity": {
+          "commits": 0,
+          "disabled": false,
+          "error": null,
+          "mode": "scroll",
+          "raw": "1200",
+          "value": 1200
+        },
+        "quantity_fits": true,
+        "rtl": false,
+        "scroll_top": null,
+        "stacked": false,
+        "text_scale": 1.0,
+        "unit": {
+          "commits": 0,
+          "disabled": false,
+          "error": null,
+          "id": "ml",
+          "mode": "scroll",
+          "ordinal": 1,
+          "raw": "毫升",
+          "suggestion": null
+        },
+        "unit_fits": true,
+        "visible": false
+      },
+      "scroll_popup": {
+        "above": null,
+        "anchor": null,
+        "body_scroll_top": null,
+        "bounds": null,
+        "hide_opener": false,
+        "near_bottom": false,
+        "open": false,
+        "outside_presses": 0,
+        "quantity": {
+          "commits": 0,
+          "error": null,
+          "mode": "scroll",
+          "raw": "1200",
+          "value": 1200
+        },
+        "rtl": false,
+        "text_scale": 1.0,
+        "unit": {
+          "commits": 0,
+          "error": null,
+          "id": "ml",
+          "mode": "scroll",
+          "ordinal": 1,
+          "raw": "毫升"
+        },
+        "visible": false
+      },
+      "search_overlay": {
+        "motion": {
+          "moving": false,
+          "progress": 0.0
+        },
+        "open": false,
+        "query": "",
+        "result_ids": [
+          "search-doc-design",
+          "search-doc-archive",
+          "search-doc-review",
+          "search-doc-tests",
+          "search-doc-accessibility",
+          "search-doc-release",
+          "search-doc-palette",
+          "search-doc-localization",
+          "search-doc-gesture",
+          "search-doc-guide",
+          "search-doc-notes",
+          "search-doc-handoff"
+        ],
+        "rtl": false,
+        "selected": null,
+        "style": "Contained",
+        "submissions": 0,
+        "text_scale": 1.0
+      },
+      "section": 0,
+      "segment": 0,
+      "segmented_demo": {
+        "activations": 3,
+        "after": 0,
+        "clearable": "segment-clear-mine",
+        "clearable_route": true,
+        "comparison": "segment-right-pane",
+        "dark": false,
+        "filters": [],
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "focus": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "ink": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "selection": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "selection_ink": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "rtl": false,
+        "text_scale": 1.0,
+        "view": "segment-grid-view",
+        "visible": true,
+        "width": 960.0
+      },
+      "side_sheet": {
+        "active_surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "dismissals": 0,
+        "dragging": false,
+        "edge": "end",
+        "effective_presentation": "coplanar",
+        "main_actions": 0,
+        "open": false,
+        "panel_actions": 0,
+        "presentation": "coplanar",
+        "reduced_motion": true,
+        "reveal": 0.0,
+        "rtl": false,
+        "scrim_color": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "settling": false,
+        "standard_surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "style": "docked",
+        "text_scale": 1.0
+      },
+      "slider_demo": {
+        "engaged": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "height": 880.0,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_on_surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "requests": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rtl": false,
+        "text_scale": 1.0,
+        "values": [
+          25.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "visible": false,
+        "width": 960.0
+      },
+      "slider_forms_demo": {
+        "centered": {
+          "engaged": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "max": 100.0,
+          "min": -100.0,
+          "neutral": 0.0,
+          "requests": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "values": [
+            -50.0,
+            0.0,
+            50.0,
+            -25.0
+          ]
+        },
+        "dark": false,
+        "height": 880.0,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_on_surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "text_scale": 1.0,
+        "vertical": {
+          "engaged": [
+            false,
+            false,
+            false
+          ],
+          "max": 100.0,
+          "min": 0.0,
+          "requests": [
+            0,
+            0,
+            0
+          ],
+          "values": [
+            25.0,
+            50.0,
+            50.0
+          ]
+        },
+        "visible": false,
+        "width": 960.0
+      },
+      "slider_inset_demo": {
+        "dark": false,
+        "height": 880.0,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_on_surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "samples": [
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "slider-inset-demo-horizontal-medium",
+            "label": "65％",
+            "minimum_glyph": false,
+            "requests": 0,
+            "size": "medium",
+            "value": 65.0,
+            "vertical": false
+          },
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "slider-inset-demo-horizontal-large",
+            "label": "0％",
+            "minimum_glyph": true,
+            "requests": 0,
+            "size": "large",
+            "value": 0.0,
+            "vertical": false
+          },
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "slider-inset-demo-horizontal-xl",
+            "label": "65％",
+            "minimum_glyph": false,
+            "requests": 0,
+            "size": "extra_large",
+            "value": 65.0,
+            "vertical": false
+          },
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "slider-inset-demo-short",
+            "label": "50％",
+            "minimum_glyph": false,
+            "requests": 0,
+            "size": "medium",
+            "value": 50.0,
+            "vertical": false
+          },
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "slider-inset-demo-vertical-medium",
+            "label": "65％",
+            "minimum_glyph": false,
+            "requests": 0,
+            "size": "medium",
+            "value": 65.0,
+            "vertical": true
+          },
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "slider-inset-demo-vertical-large",
+            "label": "0％",
+            "minimum_glyph": true,
+            "requests": 0,
+            "size": "large",
+            "value": 0.0,
+            "vertical": true
+          },
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "slider-inset-demo-vertical-xl",
+            "label": "65％",
+            "minimum_glyph": false,
+            "requests": 0,
+            "size": "extra_large",
+            "value": 65.0,
+            "vertical": true
+          },
+          {
+            "disabled": true,
+            "engaged": false,
+            "id": "slider-inset-demo-disabled",
+            "label": "65％",
+            "minimum_glyph": false,
+            "requests": 0,
+            "size": "large",
+            "value": 65.0,
+            "vertical": true
+          }
+        ],
+        "text_scale": 1.0,
+        "visible": false,
+        "width": 960.0
+      },
+      "snackbar": {
+        "acted": 0,
+        "dismissed": 0,
+        "expired": 0,
+        "id": null,
+        "motion_progress": 0.0,
+        "pending": 0,
+        "presented_id": null,
+        "rtl": false,
+        "text_scale": 1.0,
+        "view_id": null,
+        "visible": null
+      },
+      "split_button": {
+        "angle": 0.0,
+        "appearance": "filled",
+        "bottom": false,
+        "command_counts": [
+          0,
+          0,
+          0
+        ],
+        "leading": "both",
+        "leading_disabled": false,
+        "menu_open": false,
+        "open": false,
+        "physical_angle": 0.0,
+        "primary_count": 0,
+        "reduced_motion": false,
+        "rtl": false,
+        "size": "m",
+        "text_scale": 1.0,
+        "trailing_disabled": false
+      },
+      "switch_demo": {
+        "changes": 0,
+        "checked": [
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        "drag_cancellations": 0,
+        "drag_preview_centers": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "drag_updates": 0,
+        "palette": {
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_highest": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "tabs_demo": {
+        "automatic": false,
+        "badge_pending": [
+          false,
+          false
+        ],
+        "badged": false,
+        "fitting": null,
+        "indicators": [
+          null,
+          null
+        ],
+        "opened": 0,
+        "palette": {
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary_container": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_variant": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "tertiary_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "panels": [
+          "tabs-demo-overview-panel",
+          "tabs-demo-unread-panel"
+        ],
+        "requests": [
+          0,
+          0
+        ],
+        "rtl": false,
+        "scrollable": false,
+        "selected": [
+          "tabs-demo-overview",
+          "tabs-demo-unread"
+        ],
+        "swipe_offsets": [
+          0.0,
+          0.0
+        ],
+        "swipe_previews": [
+          null,
+          null
+        ],
+        "swipeable": false,
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "text_field_adornments_demo": {
+        "actions": 0,
+        "appearance": "outlined",
+        "dark": false,
+        "disabled_action_requests": 0,
+        "edits": 0,
+        "error_indicator": false,
+        "fixture_width": null,
+        "last_submit": null,
+        "locked_edit_requests": 0,
+        "narrow": false,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_error_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_alpha_38": [
+            0,
+            0,
+            0,
+            97
+          ],
+          "on_surface_alpha_4": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "on_surface_alpha_8": [
+            0,
+            0,
+            0,
+            20
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_highest": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "read_only_actions": 0,
+        "rtl": false,
+        "show_error": false,
+        "submits": 0,
+        "text_scale": 1.0,
+        "value": "",
+        "visible": false,
+        "width": 960.0
+      },
+      "text_field_counter_demo": {
+        "actions": 0,
+        "appearance": "outlined",
+        "dark": false,
+        "edits": 0,
+        "error_indicator": false,
+        "fixture_width": null,
+        "last_submit": null,
+        "limit": 5,
+        "locked_edit_requests": 0,
+        "narrow": false,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "error": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_error_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface_alpha_38": [
+            0,
+            0,
+            0,
+            97
+          ],
+          "on_surface_alpha_4": [
+            0,
+            0,
+            0,
+            10
+          ],
+          "on_surface_alpha_8": [
+            0,
+            0,
+            0,
+            20
+          ],
+          "on_surface_variant": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "outline": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "surface_container_highest": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "show_error": false,
+        "submits": 0,
+        "text_scale": 1.0,
+        "value": "中á👍🏽",
+        "visible": false,
+        "width": 960.0
+      },
+      "text_field_placeholder_demo": {
+        "above": false,
+        "authored_writes": 0,
+        "dark": false,
+        "edits": 0,
+        "filled": false,
+        "palette": {
+          "hint": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "paper": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "text": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "rtl": false,
+        "text_scale": 1.0,
+        "value": "",
+        "visible": false,
+        "without_hint": false
+      },
+      "time_dial": {
+        "clock": "TwelveHour",
+        "commits": 0,
+        "draft": null,
+        "locale": "zh-Hant",
+        "orientation": "Horizontal",
+        "outside_actions": 0,
+        "rtl": false,
+        "saved": "09:07",
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "time_input": {
+        "format": "TwelveHour",
+        "inline": {
+          "candidate": "00:05",
+          "hour_error": null,
+          "minute_error": null,
+          "period": "Am",
+          "raw_hour": "12",
+          "raw_minute": "05"
+        },
+        "inline_commits": 0,
+        "inline_committed": "00:05",
+        "locale": "zh-Hant",
+        "modal": null,
+        "modal_commits": 0,
+        "modal_committed": "09:07",
+        "outside_actions": 0,
+        "rtl": false,
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "time_scroll": {
+        "clock": "TwelveHour",
+        "commits": 0,
+        "disabled": false,
+        "inline": null,
+        "inline_commits": 0,
+        "inline_saved": "09:07",
+        "locale": "zh-Hant",
+        "modal": null,
+        "outside_actions": 0,
+        "rtl": false,
+        "saved": "09:07",
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "toolbar": {
+        "actions": 0,
+        "behavior": "pinned",
+        "body_actions": 0,
+        "container": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "edge": "bottom",
+        "expansion_progress": 1.0,
+        "fab": false,
+        "keep_visible": false,
+        "kind": "docked",
+        "overflow_open": false,
+        "palette": "standard",
+        "rtl": false,
+        "scrolled_offset": 0.0,
+        "selected": false,
+        "selected_container": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "slide_progress": 1.0,
+        "text_scale": 1.0,
+        "touch_active": false,
+        "visibility": "expanded"
+      },
+      "tooltip": {
+        "actions": 0,
+        "active": null,
+        "body_actions": 0,
+        "caret": true,
+        "copies": 0,
+        "exiting": false,
+        "motion_opacity": 0.0,
+        "motion_owner": null,
+        "motion_scale": 0.800000011920929,
+        "motion_target_open": false,
+        "persistent": false,
+        "persistent_mode": false,
+        "plain_surface": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "retiring_owner": null,
+        "rich_surface": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "rtl": false,
+        "shown": false,
+        "side": null,
+        "text_scale": 1.0,
+        "top": false
+      },
+      "typography_letter_spacing": {
+        "body_sample": "Office café 繁體中文閱讀排版",
+        "compact": false,
+        "display_sample": "Optical spacing",
+        "editor": "Office café 繁體中文",
+        "text_scale": 1.0,
+        "visible": false,
+        "wrap_sample": "Spacing sets lines"
+      },
+      "vertical_centered_slider_demo": {
+        "dark": false,
+        "height": 880.0,
+        "max": 100.0,
+        "min": -100.0,
+        "neutral": 0.0,
+        "palette": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_on_surface": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "inverse_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_primary": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "on_secondary_container": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "on_surface": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "primary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "secondary_container": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "rtl": false,
+        "samples": [
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "vertical-centered-slider-demo-negative",
+            "intervals": null,
+            "label": "−50％",
+            "requests": 0,
+            "value": -50.0
+          },
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "vertical-centered-slider-demo-neutral",
+            "intervals": null,
+            "label": "0％",
+            "requests": 0,
+            "value": 0.0
+          },
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "vertical-centered-slider-demo-positive",
+            "intervals": null,
+            "label": "+50％",
+            "requests": 0,
+            "value": 50.0
+          },
+          {
+            "disabled": false,
+            "engaged": false,
+            "id": "vertical-centered-slider-demo-discrete",
+            "intervals": 8,
+            "label": "−25％",
+            "requests": 0,
+            "value": -25.0
+          },
+          {
+            "disabled": true,
+            "engaged": false,
+            "id": "vertical-centered-slider-demo-disabled",
+            "intervals": 8,
+            "label": "+50％",
+            "requests": 0,
+            "value": 50.0
+          }
+        ],
+        "text_scale": 1.0,
+        "visible": false,
+        "width": 960.0
+      },
+      "volume": 40.0,
+      "wide_navigation_badges": {
+        "accessible_names": [
+          "首頁",
+          "收件匣，1,234 則未讀",
+          "最新消息，有新內容",
+          "探索路線，有新內容",
+          "設定，無法使用"
+        ],
+        "activations": 0,
+        "badges": [
+          "hidden",
+          "999+",
+          "dot",
+          "新",
+          "hidden"
+        ],
+        "dark": false,
+        "destinations": [
+          "wide-navigation-badges-demo-home",
+          "wide-navigation-badges-demo-inbox",
+          "wide-navigation-badges-demo-updates",
+          "wide-navigation-badges-demo-explore",
+          "wide-navigation-badges-demo-settings"
+        ],
+        "error_color": [
+          186,
+          26,
+          26,
+          255
+        ],
+        "expanded": false,
+        "inbox_acknowledged": false,
+        "on_error_color": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "page": "首頁",
+        "preview_width": 960.0,
+        "rtl": false,
+        "selected": "wide-navigation-badges-demo-home",
+        "text_scale": 1.0,
+        "visible": false
+      },
+      "wide_navigation_rail": {
+        "actions": 0,
+        "compact": false,
+        "expanded": false,
+        "mode": "collapsed",
+        "rail": 0.0,
+        "rtl": false,
+        "selected": "wide-rail-home",
+        "settling": false,
+        "text_scale": 1.0
+      }
+    },
+    "cleared": {
+      "activations": 2,
+      "after": 0,
+      "clearable": null,
+      "clearable_route": true,
+      "comparison": "segment-right-pane",
+      "dark": false,
+      "filters": [],
+      "palette": {
+        "background": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "focus": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "ink": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "outline": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "selection": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "selection_ink": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "rtl": false,
+      "text_scale": 1.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 960.0
+    },
+    "cleared_ax": [
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-all",
+        "name": "全部"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-mine",
+        "name": "我的"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-archived",
+        "name": "封存"
+      }
+    ],
+    "css": {
+      "disabled_text": {
+        "css": "rgb(96, 0, 0)",
+        "rgba": [
+          96,
+          0,
+          0,
+          255
+        ]
+      },
+      "field": {
+        "background": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "foreground": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(255, 255, 255)",
+        "foreground": "rgb(0, 0, 0)"
+      },
+      "pairs": {
+        "button": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "canvas": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            5,
+            0,
+            73,
+            204
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "button": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "canvas": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "highlight": {
+          "background": "rgba(5, 0, 73, 0.8)",
+          "foreground": "rgb(255, 255, 255)"
+        }
+      },
+      "scheme": "light dark",
+      "selected_item": {
+        "background": [
+          25,
+          103,
+          210,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(25, 103, 210)",
+        "foreground": "rgb(255, 255, 255)"
+      }
+    },
+    "focus_pixels": 4156,
+    "geometry": [
+      [
+        16.0,
+        286.0,
+        600.0,
+        50.0
+      ],
+      [
+        100.0,
+        291.0,
+        79.0,
+        40.0
+      ],
+      [
+        95.0,
+        286.0,
+        89.0,
+        50.0
+      ]
+    ],
+    "initial": {
+      "activations": 0,
+      "after": 0,
+      "clearable": null,
+      "clearable_route": true,
+      "comparison": "segment-right-pane",
+      "dark": false,
+      "filters": [],
+      "palette": {
+        "background": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "focus": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "ink": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "outline": [
+          122,
+          117,
+          127,
+          255
+        ],
+        "selection": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "selection_ink": [
+          30,
+          25,
+          43,
+          255
+        ]
+      },
+      "rtl": false,
+      "text_scale": 1.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 960.0
+    },
+    "mine_pixel": [
+      75,
+      72,
+      124
+    ],
+    "normal": {
+      "mode": "normal",
+      "system_colors": null,
+      "theme": {
+        "error": [
+          186,
+          26,
+          26,
+          255
+        ],
+        "focus": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "is_dark": false,
+        "on_primary": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "on_surface": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "on_tonal": [
+          30,
+          25,
+          43,
+          255
+        ],
+        "outline": [
+          122,
+          117,
+          127,
+          255
+        ],
+        "primary": [
+          101,
+          85,
+          143,
+          255
+        ],
+        "surface": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "surface_container": [
+          242,
+          236,
+          244,
+          255
+        ],
+        "surface_container_lowest": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "tonal": [
+          232,
+          222,
+          248,
+          255
+        ]
+      }
+    },
+    "normal_pixel": [
+      211,
+      202,
+      227
+    ],
+    "restored": {
+      "activations": 3,
+      "after": 0,
+      "clearable": "segment-clear-mine",
+      "clearable_route": true,
+      "comparison": "segment-right-pane",
+      "dark": false,
+      "filters": [],
+      "palette": {
+        "background": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "focus": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "ink": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "outline": [
+          122,
+          117,
+          127,
+          255
+        ],
+        "selection": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "selection_ink": [
+          30,
+          25,
+          43,
+          255
+        ]
+      },
+      "rtl": false,
+      "text_scale": 1.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 960.0
+    },
+    "seams": [
+      {
+        "pixel": [
+          0,
+          0,
+          0
+        ],
+        "rect": [
+          99.5,
+          292.0,
+          1.0,
+          38.0
+        ]
+      },
+      {
+        "pixel": [
+          0,
+          0,
+          0
+        ],
+        "rect": [
+          178.5,
+          292.0,
+          1.0,
+          38.0
+        ]
+      }
+    ],
+    "selected": {
+      "activations": 3,
+      "after": 0,
+      "clearable": "segment-clear-mine",
+      "clearable_route": true,
+      "comparison": "segment-right-pane",
+      "dark": false,
+      "filters": [],
+      "palette": {
+        "background": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "focus": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "ink": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "outline": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "selection": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "selection_ink": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "rtl": false,
+      "text_scale": 1.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 960.0
+    },
+    "selected_all": {
+      "activations": 1,
+      "after": 0,
+      "clearable": "segment-clear-all",
+      "clearable_route": true,
+      "comparison": "segment-right-pane",
+      "dark": false,
+      "filters": [],
+      "palette": {
+        "background": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "focus": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "ink": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "outline": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "selection": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "selection_ink": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "rtl": false,
+      "text_scale": 1.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 960.0
+    },
+    "selected_all_ax": [
+      {
+        "checked": true,
+        "disabled": false,
+        "id": "segment-clear-all",
+        "name": "全部"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-mine",
+        "name": "我的"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-archived",
+        "name": "封存"
+      }
+    ],
+    "selected_mine_ax": [
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-all",
+        "name": "全部"
+      },
+      {
+        "checked": true,
+        "disabled": false,
+        "id": "segment-clear-mine",
+        "name": "我的"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-archived",
+        "name": "封存"
+      }
+    ],
+    "selected_pixel": [
+      75,
+      72,
+      124
+    ],
+    "unselected_ax": [
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-all",
+        "name": "全部"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-mine",
+        "name": "我的"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-clear-archived",
+        "name": "封存"
+      }
+    ],
+    "unselected_pixel": [
+      255,
+      255,
+      255
+    ]
+  },
+  "filters": {
+    "ax": [
+      {
+        "checked": true,
+        "disabled": false,
+        "id": "segment-new",
+        "name": "最新"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-saved",
+        "name": "已儲存"
+      },
+      {
+        "checked": false,
+        "disabled": true,
+        "id": "segment-local",
+        "name": "離線"
+      },
+      {
+        "checked": true,
+        "disabled": false,
+        "id": "segment-shared",
+        "name": "已分享"
+      },
+      {
+        "checked": false,
+        "disabled": false,
+        "id": "segment-archived",
+        "name": "封存"
+      }
+    ],
+    "css": {
+      "disabled_text": {
+        "css": "rgb(63, 242, 63)",
+        "rgba": [
+          63,
+          242,
+          63,
+          255
+        ]
+      },
+      "field": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "pairs": {
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            0,
+            230,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "button": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "canvas": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "highlight": {
+          "background": "rgba(0, 230, 255, 0.8)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "scheme": "light dark",
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(153, 200, 255)",
+        "foreground": "rgb(59, 59, 59)"
+      }
+    },
+    "faces": {
+      "archived": [
+        21.0,
+        694.0,
+        55.599998474121094,
+        166.0
+      ],
+      "local": [
+        132.1999969482422,
+        694.0,
+        55.599998474121094,
+        166.0
+      ],
+      "new": [
+        243.3999938964844,
+        694.0,
+        55.599998474121094,
+        166.0
+      ],
+      "saved": [
+        187.79998779296875,
+        694.0,
+        55.599998474121094,
+        166.0
+      ],
+      "shared": [
+        76.5999984741211,
+        694.0,
+        55.599998474121094,
+        166.0
+      ]
+    },
+    "geometry": [
+      [
+        16.0,
+        689.0,
+        288.0,
+        176.0
+      ],
+      [
+        243.3999938964844,
+        694.0,
+        55.599998474121094,
+        166.0
+      ],
+      [
+        71.5999984741211,
+        689.0,
+        65.5999984741211,
+        176.0
+      ]
+    ],
+    "initial": {
+      "activations": 0,
+      "after": 0,
+      "clearable": null,
+      "clearable_route": false,
+      "comparison": "segment-right-pane",
+      "dark": false,
+      "filters": [],
+      "palette": {
+        "background": [
+          253,
+          247,
+          255,
+          255
+        ],
+        "focus": [
+          98,
+          91,
+          113,
+          255
+        ],
+        "ink": [
+          29,
+          27,
+          32,
+          255
+        ],
+        "outline": [
+          122,
+          117,
+          127,
+          255
+        ],
+        "selection": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "selection_ink": [
+          30,
+          25,
+          43,
+          255
+        ]
+      },
+      "rtl": false,
+      "text_scale": 1.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 960.0
+    },
+    "normal": {
+      "mode": "normal",
+      "system_colors": null,
+      "theme": {
+        "error": [
+          255,
+          180,
+          171,
+          255
+        ],
+        "focus": [
+          203,
+          194,
+          219,
+          255
+        ],
+        "is_dark": true,
+        "on_primary": [
+          54,
+          39,
+          93,
+          255
+        ],
+        "on_surface": [
+          230,
+          224,
+          233,
+          255
+        ],
+        "on_tonal": [
+          232,
+          222,
+          248,
+          255
+        ],
+        "outline": [
+          148,
+          143,
+          153,
+          255
+        ],
+        "primary": [
+          207,
+          189,
+          254,
+          255
+        ],
+        "surface": [
+          20,
+          18,
+          24,
+          255
+        ],
+        "surface_container": [
+          33,
+          31,
+          36,
+          255
+        ],
+        "surface_container_lowest": [
+          15,
+          13,
+          19,
+          255
+        ],
+        "tonal": [
+          74,
+          68,
+          88,
+          255
+        ]
+      }
+    },
+    "normal_before": {
+      "activations": 2,
+      "after": 0,
+      "clearable": null,
+      "clearable_route": false,
+      "comparison": "segment-right-pane",
+      "dark": true,
+      "filters": [
+        "segment-new",
+        "segment-shared"
+      ],
+      "palette": {
+        "background": [
+          20,
+          18,
+          24,
+          255
+        ],
+        "focus": [
+          203,
+          194,
+          219,
+          255
+        ],
+        "ink": [
+          230,
+          224,
+          233,
+          255
+        ],
+        "outline": [
+          148,
+          143,
+          153,
+          255
+        ],
+        "selection": [
+          74,
+          68,
+          88,
+          255
+        ],
+        "selection_ink": [
+          232,
+          222,
+          248,
+          255
+        ]
+      },
+      "rtl": true,
+      "text_scale": 2.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 320.0
+    },
+    "pixels": {
+      "local": [
+        0,
+        0,
+        0
+      ],
+      "new": [
+        0,
+        184,
+        204
+      ],
+      "saved": [
+        0,
+        0,
+        0
+      ]
+    },
+    "restored": {
+      "activations": 2,
+      "after": 0,
+      "clearable": null,
+      "clearable_route": false,
+      "comparison": "segment-right-pane",
+      "dark": true,
+      "filters": [
+        "segment-new",
+        "segment-shared"
+      ],
+      "palette": {
+        "background": [
+          20,
+          18,
+          24,
+          255
+        ],
+        "focus": [
+          203,
+          194,
+          219,
+          255
+        ],
+        "ink": [
+          230,
+          224,
+          233,
+          255
+        ],
+        "outline": [
+          148,
+          143,
+          153,
+          255
+        ],
+        "selection": [
+          74,
+          68,
+          88,
+          255
+        ],
+        "selection_ink": [
+          232,
+          222,
+          248,
+          255
+        ]
+      },
+      "rtl": true,
+      "text_scale": 2.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 320.0
+    },
+    "seams": [
+      {
+        "pixel": [
+          255,
+          255,
+          255
+        ],
+        "rect": [
+          242.8999938964844,
+          695.0,
+          1.0,
+          164.0
+        ],
+        "visible": true
+      },
+      {
+        "pixel": [
+          255,
+          255,
+          255
+        ],
+        "rect": [
+          187.29998779296875,
+          695.0,
+          1.0,
+          164.0
+        ],
+        "visible": true
+      },
+      {
+        "pixel": [
+          255,
+          255,
+          255
+        ],
+        "rect": [
+          131.6999969482422,
+          695.0,
+          1.0,
+          164.0
+        ],
+        "visible": true
+      },
+      {
+        "pixel": [
+          255,
+          255,
+          255
+        ],
+        "rect": [
+          76.0999984741211,
+          695.0,
+          1.0,
+          164.0
+        ],
+        "visible": true
+      }
+    ],
+    "selected": {
+      "activations": 2,
+      "after": 0,
+      "clearable": null,
+      "clearable_route": false,
+      "comparison": "segment-right-pane",
+      "dark": true,
+      "filters": [
+        "segment-new",
+        "segment-shared"
+      ],
+      "palette": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "focus": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "ink": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "outline": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "selection": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "selection_ink": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "rtl": true,
+      "text_scale": 2.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 320.0
+    },
+    "selected_new": {
+      "activations": 1,
+      "after": 0,
+      "clearable": null,
+      "clearable_route": false,
+      "comparison": "segment-right-pane",
+      "dark": true,
+      "filters": [
+        "segment-new"
+      ],
+      "palette": {
+        "background": [
+          20,
+          18,
+          24,
+          255
+        ],
+        "focus": [
+          203,
+          194,
+          219,
+          255
+        ],
+        "ink": [
+          230,
+          224,
+          233,
+          255
+        ],
+        "outline": [
+          148,
+          143,
+          153,
+          255
+        ],
+        "selection": [
+          74,
+          68,
+          88,
+          255
+        ],
+        "selection_ink": [
+          232,
+          222,
+          248,
+          255
+        ]
+      },
+      "rtl": true,
+      "text_scale": 2.0,
+      "view": "segment-grid-view",
+      "visible": true,
+      "width": 320.0
+    },
+    "touch": {
+      "canceled": [
+        -46.0,
+        1115.0,
+        270.0,
+        176.0
+      ],
+      "moved": [
+        -16.0,
+        1115.0,
+        270.0,
+        176.0
+      ],
+      "port": [
+        16.0,
+        1115.0,
+        208.0,
+        176.0
+      ],
+      "start": [
+        -46.0,
+        1115.0,
+        270.0,
+        176.0
+      ]
+    }
+  }
+}
