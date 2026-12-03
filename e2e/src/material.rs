@@ -70,6 +70,8 @@ mod material_fab;
 mod material_fab_contrast;
 #[path = "material_fab_menu.rs"]
 mod material_fab_menu;
+#[path = "material_fab_menu_system_colors.rs"]
+mod material_fab_menu_system_colors;
 #[path = "material_filled_text_field.rs"]
 mod material_filled_text_field;
 #[path = "material_flexible_navigation_badges.rs"]
@@ -242,7 +244,7 @@ pub const STEPS: &[&str] = &[
     "M437", "M438", "M433", "M434", "M454", "M455", "M447", "M448", "M456", "M457", "M462", "M463",
     "M460", "M461", "M464", "M465", "M466", "M467", "M468", "M469", "M470", "M471", "M472", "M473",
     "M474", "M475", "M476", "M477", "M478", "M479", "M480", "M481", "M482", "M483", "M484", "M485",
-    "M486", "M487", "M488", "M489", "M490", "M491", "M492", "M493",
+    "M486", "M487", "M488", "M489", "M490", "M491", "M492", "M493", "M494", "M495",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -455,6 +457,7 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_text_field_error_indicator::run(env, chrome, &url).await?;
     material_button_group_system_colors::run(env, chrome, &url).await?;
     material_buttons_qualification::run(env, chrome, &url).await?;
+    material_fab_menu_system_colors::run(env, chrome, &url).await?;
     Ok(())
 }
 
@@ -816,6 +819,7 @@ mod tests {
                 ["M483", "M484", "M485", "M486", "M487"].as_slice(),
                 super::material_button_group_system_colors::STEPS.as_slice(),
                 super::material_buttons_qualification::STEPS.as_slice(),
+                super::material_fab_menu_system_colors::STEPS.as_slice(),
             ]
             .concat()
         ));

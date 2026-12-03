@@ -1,7 +1,7 @@
 //! The Material 3 Expressive split button and its optional command menu.
 
 use surface::{Align, Color, Corners, Insets, Length, Node, Rect, Role, Style, TextStyle};
-use surface_app::{CursorStyle, Key, Roving, View};
+use surface_app::{CursorStyle, Key, Roving, SystemContrastColors, View};
 
 use crate::{
     motion::STATE_CHANGE,
@@ -713,6 +713,7 @@ fn render_menu<M: Clone + 'static>(
         position,
         options.direction,
         menu.items,
+        None,
     )
     .modal_overlay(menu.on_dismiss)
     .dismiss_modal_on_tab()
@@ -731,6 +732,7 @@ pub(super) fn anchored_menu<'a, M>(
     position: Rect,
     direction: LayoutDirection,
     items: impl IntoIterator<Item = SplitButtonMenuItem<'a, M>>,
+    colors: Option<SystemContrastColors>,
 ) -> View<M> {
     let content = View::new(
         Node::new(Role::Group, "")
@@ -744,14 +746,24 @@ pub(super) fn anchored_menu<'a, M>(
     .children(
         items
             .into_iter()
-            .map(|item| menu_item(theme, direction, item)),
+            .map(|item| menu_item(theme, direction, item, colors)),
     );
     View::new(
         Node::new(Role::Menu, label)
             .id(format!("{id}-menu"))
             .tab_index(-1)
-            .styled(menu_style(theme, position))
-            .box_shadows(theme.elevation(Elevation::Level2)),
+            .styled(if let Some(c) = colors {
+                menu_style(theme, position)
+                    .background(c.canvas.background)
+                    .border(1., c.canvas.foreground)
+            } else {
+                menu_style(theme, position)
+            })
+            .box_shadows(theme.elevation(if colors.is_some() {
+                Elevation::Level0
+            } else {
+                Elevation::Level2
+            })),
     )
     .children([content])
     .roving(Roving::vertical(false))
@@ -778,8 +790,15 @@ fn menu_item<M>(
     theme: &Theme,
     direction: LayoutDirection,
     item: SplitButtonMenuItem<'_, M>,
+    colors: Option<SystemContrastColors>,
 ) -> View<M> {
-    let ink = if item.disabled {
+    let ink = if let Some(c) = colors {
+        if item.disabled {
+            c.disabled_text.unwrap_or(c.canvas.foreground)
+        } else {
+            c.canvas.foreground
+        }
+    } else if item.disabled {
         alpha(theme.colors.on_surface, 97)
     } else {
         theme.colors.on_surface
@@ -802,19 +821,22 @@ fn menu_item<M>(
             )
             .shrink_to_fit_width(),
     );
-    let control = View::new(directed(
-        Node::new(Role::MenuItem, item.label)
-            .id(item.id)
-            .disabled(item.disabled)
-            .styled(style),
-        direction,
-    ))
-    .children(
-        icon.into_iter()
-            .chain([label])
-            .map(|view| view.without_interaction(None)),
-    )
-    .accessibility_scroll_into_view();
+    let node = Node::new(Role::MenuItem, item.label)
+        .id(item.id)
+        .disabled(item.disabled)
+        .styled(style);
+    let node = if let Some(c) = colors {
+        node.focus_color(c.canvas.foreground)
+    } else {
+        node
+    };
+    let control = View::new(directed(node, direction))
+        .children(
+            icon.into_iter()
+                .chain([label])
+                .map(|view| view.without_interaction(None)),
+        )
+        .accessibility_scroll_into_view();
     if item.disabled {
         control
     } else {

@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
 use surface::{Align, Corners, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, FramePress, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, View};
 use surface_material::{
     fab_menu_edge_margin, shape::LayoutDirection, ButtonKind, ChipKind, ChoiceState,
     ExpressiveFabSize, FabMenuAppearance, FabMenuContent, FabMenuItem, FabMenuMotion,
@@ -225,7 +225,12 @@ impl FabMenuDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         let header = self.row("顯示設定").children([
             theme
                 .tonal_button(BACK, "返回", app(FabMenuEvent::Back))
@@ -269,7 +274,7 @@ impl FabMenuDemo {
             header,
             settings,
             self.body(theme),
-            self.menu_anchor(theme),
+            self.menu_anchor(theme, contrast),
             self.outside(theme),
         ])
     }
@@ -433,7 +438,7 @@ impl FabMenuDemo {
         style
     }
 
-    fn menu_anchor(&self, theme: &Theme) -> View<Message> {
+    fn menu_anchor(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let items = ITEMS[..self.count]
             .iter()
             .enumerate()
@@ -446,29 +451,32 @@ impl FabMenuDemo {
             })
             .collect();
         let top = self.top && self.presentation == FabMenuPresentation::WebAnchored;
-        let trigger = theme.fab_menu(
-            FabMenuOptions {
-                id: ID,
-                open_label: "新增項目",
-                close_label: "關閉動作選單",
-                menu_label: "動作選單",
-                presentation: self.presentation,
-                appearance: self.palette,
-                size: self.size,
-                direction: self.direction(),
-                viewport: self.viewport,
-                open: self.open,
-                disabled: self.disabled,
-                restore_focus_to: Some(OUTSIDE),
-            },
-            FabMenuContent {
-                icon: add_icon(),
-                items,
-                on_toggle: app(FabMenuEvent::Toggle),
-                on_dismiss: app(FabMenuEvent::Dismiss),
-            },
-            &self.motion,
-        );
+        let options = FabMenuOptions {
+            id: ID,
+            open_label: "新增項目",
+            close_label: "關閉動作選單",
+            menu_label: "動作選單",
+            presentation: self.presentation,
+            appearance: self.palette,
+            size: self.size,
+            direction: self.direction(),
+            viewport: self.viewport,
+            open: self.open,
+            disabled: self.disabled,
+            restore_focus_to: Some(OUTSIDE),
+        };
+        let content = FabMenuContent {
+            icon: add_icon(),
+            items,
+            on_toggle: app(FabMenuEvent::Toggle),
+            on_dismiss: app(FabMenuEvent::Dismiss),
+        };
+        let trigger = match contrast {
+            DisplayContrast::Forced(colors) => {
+                theme.fab_menu_with_system_colors(options, content, &self.motion, colors)
+            }
+            _ => theme.fab_menu(options, content, &self.motion),
+        };
         View::new(
             Node::new(Role::Group, "")
                 .id("fab-menu-demo-dock")
