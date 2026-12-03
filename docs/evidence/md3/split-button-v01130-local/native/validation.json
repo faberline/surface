@@ -1,0 +1,44 @@
+{
+  "limits": [
+    "Forced-color palettes are synthetic fixtures, not live operating-system settings.",
+    "Native logical focus does not prove spoken screen-reader output.",
+    "Logical keys do not prove physical pointer or touch behavior.",
+    "Headless capture does not prove browser rendering or GPU behavior."
+  ],
+  "profiles": [
+    {
+      "profile": "wide-light-normal",
+      "triples": 6,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 352
+    },
+    {
+      "profile": "wide-light-field-pair",
+      "triples": 6,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 354
+    },
+    {
+      "profile": "compact-dark-rtl-200-forced",
+      "triples": 6,
+      "viewport": [
+        320,
+        620
+      ],
+      "window_samples": 231
+    }
+  ],
+  "screenshot_triples": 18,
+  "status": "PASS_NATIVE_SUBSET_MEASURED",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}

@@ -1,0 +1,1071 @@
+{
+  "compact": {
+    "label": [
+      158.0,
+      406.0,
+      128.0,
+      160.0
+    ],
+    "label_ink_per_glyph": [
+      [
+        1375,
+        1013
+      ],
+      [
+        1340,
+        1040
+      ]
+    ],
+    "main": [
+      154.0,
+      312.0,
+      150.0,
+      292.0
+    ],
+    "min_label_ink_clearance": 7.5,
+    "popup": [
+      16.0,
+      100.0,
+      240.0,
+      208.0
+    ],
+    "track": [
+      16.0,
+      312.0,
+      288.0,
+      292.0
+    ],
+    "trailing": [
+      16.0,
+      312.0,
+      136.0,
+      292.0
+    ]
+  },
+  "group_menu_retrofit": {
+    "activations": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "shift_tab": "button-group-large-text",
+    "tab": "button-group-standard",
+    "trigger_ax": {
+      "backendDOMNodeId": 4271,
+      "childIds": [],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 137
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "更多工具"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "更多工具"
+            }
+          },
+          {
+            "superseded": true,
+            "type": "contents"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "更多工具"
+      },
+      "nodeId": "4271",
+      "parentId": "4269",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "hasPopup",
+          "value": {
+            "type": "token",
+            "value": "menu"
+          }
+        },
+        {
+          "name": "expanded",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": false
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "button"
+      }
+    }
+  },
+  "keyboard": {
+    "counts": [
+      0,
+      0,
+      1
+    ],
+    "escape": "split-track-trailing",
+    "shift_tab": "split-track-leading",
+    "tab": "split-disable-main"
+  },
+  "motion": {
+    "closed": {
+      "angle": 0.0,
+      "appearance": "filled",
+      "bottom": false,
+      "command_counts": [
+        0,
+        0,
+        0
+      ],
+      "leading": "both",
+      "leading_disabled": false,
+      "menu_open": false,
+      "open": true,
+      "physical_angle": 0.0,
+      "primary_count": 1,
+      "reduced_motion": false,
+      "rtl": false,
+      "size": "m",
+      "text_scale": 1.0,
+      "trailing_disabled": false
+    },
+    "initial": {
+      "angle": 0.0,
+      "appearance": "filled",
+      "bottom": false,
+      "command_counts": [
+        0,
+        0,
+        0
+      ],
+      "leading": "both",
+      "leading_disabled": false,
+      "menu_open": false,
+      "open": true,
+      "physical_angle": 0.0,
+      "primary_count": 0,
+      "reduced_motion": false,
+      "rtl": false,
+      "size": "m",
+      "text_scale": 1.0,
+      "trailing_disabled": false
+    },
+    "open": {
+      "angle": 0.0,
+      "appearance": "filled",
+      "bottom": false,
+      "command_counts": [
+        0,
+        0,
+        0
+      ],
+      "leading": "both",
+      "leading_disabled": false,
+      "menu_open": true,
+      "open": true,
+      "physical_angle": 0.0,
+      "primary_count": 1,
+      "reduced_motion": false,
+      "rtl": false,
+      "size": "m",
+      "text_scale": 1.0,
+      "trailing_disabled": false
+    },
+    "reduce_motion": {
+      "closed": {
+        "angle": 0.0,
+        "appearance": "filled",
+        "bottom": false,
+        "command_counts": [
+          0,
+          0,
+          0
+        ],
+        "leading": "both",
+        "leading_disabled": false,
+        "menu_open": false,
+        "open": true,
+        "physical_angle": 0.0,
+        "primary_count": 1,
+        "reduced_motion": true,
+        "rtl": false,
+        "size": "m",
+        "text_scale": 1.0,
+        "trailing_disabled": false
+      },
+      "open": {
+        "angle": 180.0,
+        "appearance": "filled",
+        "bottom": false,
+        "command_counts": [
+          0,
+          0,
+          0
+        ],
+        "leading": "both",
+        "leading_disabled": false,
+        "menu_open": true,
+        "open": true,
+        "physical_angle": 180.0,
+        "primary_count": 1,
+        "reduced_motion": true,
+        "rtl": false,
+        "size": "m",
+        "text_scale": 1.0,
+        "trailing_disabled": false
+      }
+    }
+  },
+  "rotation": {
+    "closed_ink": 35,
+    "open_ink": 27,
+    "physical_intermediate_angle": -100.36688995361328,
+    "reduced_motion_endpoints": [
+      -180,
+      0
+    ],
+    "rotated_overlap": 21,
+    "unrotated_overlap": 7
+  },
+  "sizes": {
+    "combined": [
+      16.0,
+      80.0,
+      145.0,
+      56.0
+    ],
+    "icon_only": [
+      16.0,
+      80.0,
+      72.0,
+      56.0
+    ],
+    "palettes": [
+      {
+        "appearance": "elevated",
+        "below": [
+          175,
+          171,
+          177
+        ],
+        "dark": false,
+        "halves": [
+          {
+            "fill": [
+              248,
+              242,
+              250
+            ],
+            "stroke": null
+          },
+          {
+            "fill": [
+              248,
+              242,
+              250
+            ],
+            "stroke": null
+          }
+        ]
+      },
+      {
+        "appearance": "filled",
+        "below": [
+          253,
+          247,
+          255
+        ],
+        "dark": false,
+        "halves": [
+          {
+            "fill": [
+              101,
+              85,
+              143
+            ],
+            "stroke": null
+          },
+          {
+            "fill": [
+              101,
+              85,
+              143
+            ],
+            "stroke": null
+          }
+        ]
+      },
+      {
+        "appearance": "tonal",
+        "below": [
+          253,
+          247,
+          255
+        ],
+        "dark": false,
+        "halves": [
+          {
+            "fill": [
+              232,
+              222,
+              248
+            ],
+            "stroke": null
+          },
+          {
+            "fill": [
+              232,
+              222,
+              248
+            ],
+            "stroke": null
+          }
+        ]
+      },
+      {
+        "appearance": "outlined",
+        "below": [
+          253,
+          247,
+          255
+        ],
+        "dark": false,
+        "halves": [
+          {
+            "fill": [
+              253,
+              247,
+              255
+            ],
+            "stroke": [
+              202,
+              196,
+              207
+            ]
+          },
+          {
+            "fill": [
+              253,
+              247,
+              255
+            ],
+            "stroke": [
+              202,
+              196,
+              207
+            ]
+          }
+        ]
+      },
+      {
+        "appearance": "elevated",
+        "below": [
+          13,
+          13,
+          17
+        ],
+        "dark": true,
+        "halves": [
+          {
+            "fill": [
+              29,
+              27,
+              32
+            ],
+            "stroke": null
+          },
+          {
+            "fill": [
+              29,
+              27,
+              32
+            ],
+            "stroke": null
+          }
+        ]
+      },
+      {
+        "appearance": "filled",
+        "below": [
+          20,
+          18,
+          24
+        ],
+        "dark": true,
+        "halves": [
+          {
+            "fill": [
+              207,
+              189,
+              254
+            ],
+            "stroke": null
+          },
+          {
+            "fill": [
+              207,
+              189,
+              254
+            ],
+            "stroke": null
+          }
+        ]
+      },
+      {
+        "appearance": "tonal",
+        "below": [
+          20,
+          18,
+          24
+        ],
+        "dark": true,
+        "halves": [
+          {
+            "fill": [
+              74,
+              68,
+              88
+            ],
+            "stroke": null
+          },
+          {
+            "fill": [
+              74,
+              68,
+              88
+            ],
+            "stroke": null
+          }
+        ]
+      },
+      {
+        "appearance": "outlined",
+        "below": [
+          20,
+          18,
+          24
+        ],
+        "dark": true,
+        "halves": [
+          {
+            "fill": [
+              20,
+              18,
+              24
+            ],
+            "stroke": [
+              73,
+              69,
+              78
+            ]
+          },
+          {
+            "fill": [
+              20,
+              18,
+              24
+            ],
+            "stroke": [
+              73,
+              69,
+              78
+            ]
+          }
+        ]
+      }
+    ],
+    "sizes": [
+      {
+        "main": [
+          16.0,
+          80.0,
+          107.0,
+          48.0
+        ],
+        "main_face": [
+          16.0,
+          88.0,
+          107.0,
+          32.0
+        ],
+        "options": [
+          125.0,
+          80.0,
+          48.0,
+          48.0
+        ],
+        "options_face": [
+          125.0,
+          88.0,
+          48.0,
+          32.0
+        ],
+        "size": "xs"
+      },
+      {
+        "main": [
+          16.0,
+          80.0,
+          113.0,
+          48.0
+        ],
+        "main_face": [
+          16.0,
+          84.0,
+          113.0,
+          40.0
+        ],
+        "options": [
+          131.0,
+          80.0,
+          48.0,
+          48.0
+        ],
+        "options_face": [
+          131.0,
+          84.0,
+          48.0,
+          40.0
+        ],
+        "size": "s"
+      },
+      {
+        "main": [
+          16.0,
+          80.0,
+          145.0,
+          56.0
+        ],
+        "main_face": [
+          16.0,
+          80.0,
+          145.0,
+          56.0
+        ],
+        "options": [
+          163.0,
+          80.0,
+          56.0,
+          56.0
+        ],
+        "options_face": [
+          163.0,
+          80.0,
+          56.0,
+          56.0
+        ],
+        "size": "m"
+      },
+      {
+        "main": [
+          16.0,
+          80.0,
+          236.0,
+          96.0
+        ],
+        "main_face": [
+          16.0,
+          80.0,
+          236.0,
+          96.0
+        ],
+        "options": [
+          254.0,
+          80.0,
+          96.0,
+          96.0
+        ],
+        "options_face": [
+          254.0,
+          80.0,
+          96.0,
+          96.0
+        ],
+        "size": "l"
+      },
+      {
+        "main": [
+          16.0,
+          80.0,
+          312.0,
+          136.0
+        ],
+        "main_face": [
+          16.0,
+          80.0,
+          312.0,
+          136.0
+        ],
+        "options": [
+          330.0,
+          80.0,
+          136.0,
+          136.0
+        ],
+        "options_face": [
+          330.0,
+          80.0,
+          136.0,
+          136.0
+        ],
+        "size": "xl"
+      }
+    ],
+    "text_only_label": [
+      43.0,
+      96.0,
+      65.0,
+      24.0
+    ]
+  },
+  "system_colors": {
+    "button_layer": [
+      255,
+      255,
+      255,
+      26
+    ],
+    "collapsed_ax": {
+      "backendDOMNodeId": 200,
+      "childIds": [],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 137
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "匯出選項"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "匯出選項"
+            }
+          },
+          {
+            "superseded": true,
+            "type": "contents"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "匯出選項"
+      },
+      "nodeId": "200",
+      "parentId": "198",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "focused",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "hasPopup",
+          "value": {
+            "type": "token",
+            "value": "menu"
+          }
+        },
+        {
+          "name": "expanded",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": false
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "button"
+      }
+    },
+    "css": {
+      "disabled_text": {
+        "css": "rgb(63, 242, 63)",
+        "rgba": [
+          63,
+          242,
+          63,
+          255
+        ]
+      },
+      "field": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "pairs": {
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            26,
+            235,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "button": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "canvas": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "highlight": {
+          "background": "rgba(26, 235, 255, 0.8)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "scheme": "light dark",
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(153, 200, 255)",
+        "foreground": "rgb(59, 59, 59)"
+      }
+    },
+    "disabled_trailing_pixel": [
+      0,
+      0,
+      0
+    ],
+    "faces": [
+      [
+        94.0,
+        152.0,
+        210.0,
+        56.0
+      ],
+      [
+        36.0,
+        152.0,
+        56.0,
+        56.0
+      ]
+    ],
+    "focus_gap": -5.0,
+    "item_ax": {
+      "backendDOMNodeId": 107,
+      "childIds": [],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 124
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "PDF"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "PDF"
+            }
+          },
+          {
+            "superseded": true,
+            "type": "contents"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "PDF"
+      },
+      "nodeId": "107",
+      "parentId": "106",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "focused",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "menuitem"
+      }
+    },
+    "menu_ax": {
+      "backendDOMNodeId": 105,
+      "childIds": [
+        "106",
+        "92",
+        "93"
+      ],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 122
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "匯出格式"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "匯出格式"
+            }
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "匯出格式"
+      },
+      "nodeId": "105",
+      "parentId": "12",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "orientation",
+          "value": {
+            "type": "token",
+            "value": "vertical"
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "menu"
+      }
+    },
+    "menu_pixel": [
+      0,
+      0,
+      0
+    ],
+    "normal_pixel": [
+      207,
+      189,
+      254
+    ],
+    "open_face_sample": [
+      26,
+      26,
+      26
+    ],
+    "trigger_ax": {
+      "backendDOMNodeId": 40,
+      "childIds": [],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 137
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "匯出選項"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "匯出選項"
+            }
+          },
+          {
+            "superseded": true,
+            "type": "contents"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "匯出選項"
+      },
+      "nodeId": "40",
+      "parentId": "38",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "focused",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "hasPopup",
+          "value": {
+            "type": "token",
+            "value": "menu"
+          }
+        },
+        {
+          "name": "expanded",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": false
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "button"
+      }
+    }
+  }
+}
