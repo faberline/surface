@@ -1,6 +1,7 @@
-use surface::{Corners, Node, Rect, Role, Style, TextMeasurer};
+use surface::{Color, Corners, Node, PaintOp, Rect, Role, Style, TextMeasurer};
 use surface_app::{
-    AnimationFrame, Application, EditKey, Event, FrameInput, InputAnimationUpdate, Runtime, View,
+    AnimationFrame, Application, EditKey, Event, FrameInput, InputAnimationUpdate, Runtime,
+    SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     shape::LayoutDirection, ButtonGroupAppearance, ButtonGroupItem, ButtonGroupKind,
@@ -13,6 +14,7 @@ enum Message {
     Press(usize),
     Menu(bool),
     Resize(f32),
+    SetSystem(Option<SystemContrastColors>),
 }
 
 const IDS: [&str; 4] = ["first", "second", "third", "fourth"];
@@ -33,6 +35,7 @@ struct Demo {
     icons: bool,
     mixed_icon: bool,
     dark: bool,
+    system: Option<SystemContrastColors>,
     hits: Vec<usize>,
     motion: ButtonGroupMotion,
 }
@@ -55,6 +58,7 @@ impl Default for Demo {
             icons: false,
             mixed_icon: false,
             dark: false,
+            system: None,
             hits: Vec::new(),
             motion: ButtonGroupMotion::default(),
         }
@@ -84,6 +88,7 @@ impl Application for Demo {
             }
             Message::Menu(open) => self.menu = open,
             Message::Resize(width) => self.width = width,
+            Message::SetSystem(colors) => self.system = colors,
         }
     }
 
@@ -160,8 +165,13 @@ impl Application for Demo {
             on_toggle: Message::Menu(!self.menu),
             on_dismiss: Message::Menu(false),
         });
+        let group = if let Some(colors) = self.system {
+            theme.button_group_with_system_colors(options, items, &self.motion, overflow, colors)
+        } else {
+            theme.button_group(options, items, &self.motion, overflow)
+        };
         View::new(Node::new(Role::Window, "Demo").styled(Style::column().padding(16.)))
-            .children([theme.button_group(options, items, &self.motion, overflow)])
+            .children([group])
     }
 }
 
@@ -206,6 +216,234 @@ fn key(app: &mut Runtime<Demo>, key: EditKey) {
 
 fn center(rect: Rect) -> (f32, f32) {
     (rect.x + rect.width / 2., rect.y + rect.height / 2.)
+}
+
+const CANVAS: SystemColorPair = SystemColorPair {
+    background: Color(18, 19, 20, 221),
+    foreground: Color(230, 231, 232, 222),
+};
+const BUTTON: SystemColorPair = SystemColorPair {
+    background: Color(31, 32, 33, 223),
+    foreground: Color(241, 242, 243, 224),
+};
+const HIGHLIGHT: SystemColorPair = SystemColorPair {
+    background: CANVAS.foreground,
+    foreground: Color(40, 41, 42, 225),
+};
+const GRAY: Color = Color(99, 111, 122, 226);
+
+fn system_palette() -> SystemContrastColors {
+    SystemContrastColors::new(CANVAS, BUTTON, HIGHLIGHT).with_disabled_text(GRAY)
+}
+
+#[test]
+fn system_colors_preserve_layout_roles_and_focus_when_selected_face_matches_canvas_text() {
+    for kind in [ButtonGroupKind::Standard, ButtonGroupKind::Connected] {
+        for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+            let setup = || Demo {
+                kind,
+                direction,
+                disable_third: true,
+                ..Demo::default()
+            };
+            let mut old = Runtime::new(setup()).unwrap();
+            let mut themed = Runtime::new(Demo {
+                system: Some(system_palette()),
+                ..setup()
+            })
+            .unwrap();
+            paint(&mut old, 0.);
+            paint(&mut themed, 0.);
+            for id in ["first", "second", "third", "fourth", "group-row"] {
+                assert_eq!(geometry(&old, id), geometry(&themed, id));
+            }
+            assert_eq!(
+                node(&themed, "first-face").style().background,
+                BUTTON.background
+            );
+            assert_eq!(
+                node(&themed, "first-label").style().foreground,
+                BUTTON.foreground
+            );
+            assert_eq!(
+                node(&themed, "second-face").style().background,
+                HIGHLIGHT.background
+            );
+            assert_eq!(
+                node(&themed, "second-label").style().foreground,
+                HIGHLIGHT.foreground
+            );
+            assert_eq!(
+                node(&themed, "third-face").style().background,
+                CANVAS.background
+            );
+            assert_eq!(node(&themed, "third-label").style().foreground, GRAY);
+            assert_eq!(node(&themed, "second").is_checked(), Some(true));
+            assert!(node(&themed, "third").is_disabled());
+            assert_eq!(
+                geometry(&themed, "second-face"),
+                geometry(&themed, "second-system-focus")
+            );
+            themed
+                .dispatch(Event::FocusNext { reverse: false })
+                .unwrap();
+            key(
+                &mut themed,
+                if direction == LayoutDirection::RightToLeft {
+                    EditKey::Left
+                } else {
+                    EditKey::Right
+                },
+            );
+            assert_eq!(themed.focused(), Some("second"));
+            let frame = themed.render(900., 600., &mut TextMetrics).unwrap();
+            let rect = geometry(&themed, "second-face");
+            let stroke = |color, width| {
+                frame.ops.iter().any(|op| {
+                    matches!(op,
+                        PaintOp::ShapeStroke { rect: r, color: c, width: w, .. }
+                        | PaintOp::Stroke { rect: r, color: c, width: w, .. }
+                        if *r == rect && *c == color && *w == width)
+                })
+            };
+            assert!(stroke(CANVAS.background, 5.));
+            assert!(stroke(CANVAS.foreground, 2.));
+        }
+    }
+}
+
+#[test]
+fn system_colors_cover_overflow_trigger_and_menu_without_changing_actions() {
+    let mut original = Runtime::new(Demo {
+        use_menu: true,
+        width: 260.,
+        scale: 2.,
+        ..Demo::default()
+    })
+    .unwrap();
+    paint(&mut original, 0.);
+    paint(&mut original, 16.);
+    original
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    key(&mut original, EditKey::End);
+    original.dispatch(Event::Activate).unwrap();
+    paint(&mut original, 32.);
+    let mut app = Runtime::new(Demo {
+        use_menu: true,
+        width: 260.,
+        scale: 2.,
+        system: Some(system_palette()),
+        ..Demo::default()
+    })
+    .unwrap();
+    paint(&mut app, 0.);
+    paint(&mut app, 16.);
+    assert_eq!(
+        node(&app, "group-overflow-face").style().background,
+        BUTTON.background
+    );
+    app.dispatch(Event::FocusNext { reverse: false }).unwrap();
+    key(&mut app, EditKey::End);
+    assert_eq!(app.focused(), Some("group-overflow"));
+    app.dispatch(Event::Activate).unwrap();
+    paint(&mut app, 32.);
+    assert_eq!(
+        node(&app, "group-menu").style().background,
+        CANVAS.background
+    );
+    assert_eq!(
+        node(&app, "fourth-label").style().foreground,
+        CANVAS.foreground
+    );
+    assert_eq!(node(&app, "fourth").role(), Role::MenuItem);
+    assert_eq!(
+        geometry(&app, "group-menu"),
+        geometry(&original, "group-menu")
+    );
+    assert_eq!(geometry(&app, "fourth"), geometry(&original, "fourth"));
+    assert_eq!(app.focused(), Some("fourth"));
+    app.dispatch(Event::Activate).unwrap();
+    assert_eq!(app.app().hits, [3]);
+    assert_eq!(app.focused(), Some("group-overflow"));
+}
+
+#[test]
+fn system_disabled_without_gray_uses_the_complete_canvas_text_color() {
+    let palette = SystemContrastColors::new(CANVAS, BUTTON, HIGHLIGHT);
+    let mut app = Runtime::new(Demo {
+        disable_third: true,
+        system: Some(palette),
+        ..Demo::default()
+    })
+    .unwrap();
+    paint(&mut app, 0.);
+    assert_eq!(
+        node(&app, "third-label").style().foreground,
+        CANVAS.foreground
+    );
+    assert_eq!(
+        node(&app, "third-face").style().background,
+        CANVAS.background
+    );
+}
+
+#[test]
+fn changing_system_palette_keeps_focus_selection_and_geometry() {
+    let mut app = Runtime::new(Demo {
+        kind: ButtonGroupKind::Connected,
+        ..Demo::default()
+    })
+    .unwrap();
+    paint(&mut app, 0.);
+    let old = IDS.map(|id| geometry(&app, id));
+    let normal = node(&app, "second-face").style().background;
+    app.dispatch(Event::FocusNext { reverse: false }).unwrap();
+    key(&mut app, EditKey::Right);
+    assert_eq!(app.focused(), Some("second"));
+    app.apply(Message::SetSystem(Some(system_palette())))
+        .unwrap();
+    paint(&mut app, 16.);
+    assert_eq!(app.focused(), Some("second"));
+    assert_eq!(node(&app, "second").is_checked(), Some(true));
+    assert_eq!(
+        node(&app, "second-face").style().background,
+        HIGHLIGHT.background
+    );
+    assert_eq!(old, IDS.map(|id| geometry(&app, id)));
+    app.apply(Message::SetSystem(None)).unwrap();
+    paint(&mut app, 32.);
+    assert_eq!(app.focused(), Some("second"));
+    assert_eq!(node(&app, "second").is_checked(), Some(true));
+    assert_eq!(node(&app, "second-face").style().background, normal);
+    assert_eq!(old, IDS.map(|id| geometry(&app, id)));
+}
+
+#[test]
+fn system_colors_keep_pointer_press_and_cancel_behavior() {
+    let mut app = Runtime::new(Demo {
+        system: Some(system_palette()),
+        ..Demo::default()
+    })
+    .unwrap();
+    paint(&mut app, 0.);
+    paint(&mut app, 16.);
+    let first = geometry(&app, "first");
+    let second = geometry(&app, "second");
+    let (x, y) = center(second);
+    app.dispatch(Event::PointerDown { x, y }).unwrap();
+    paint(&mut app, 32.);
+    paint(&mut app, 132.);
+    assert!(geometry(&app, "second").width > second.width);
+    assert!(geometry(&app, "first").width < first.width);
+    app.dispatch(Event::PointerUp { x, y }).unwrap();
+    assert_eq!(app.app().hits, [1]);
+    paint(&mut app, 800.);
+    let (x, y) = center(geometry(&app, "first"));
+    app.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+    app.cancel_pointer().unwrap();
+    paint(&mut app, 900.);
+    assert_eq!(app.app().hits, [1]);
 }
 
 #[test]

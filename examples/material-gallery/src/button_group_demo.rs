@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, ButtonGroupAppearance, ButtonGroupItem, ButtonGroupKind,
     ButtonGroupMotion, ButtonGroupOptions, ButtonGroupOverflow, ButtonGroupSelection,
@@ -260,7 +260,7 @@ impl ButtonGroupDemo {
             .accessible_activation()
     }
 
-    fn group(&self, theme: &Theme) -> View<Message> {
+    fn group(&self, theme: &Theme, system_colors: Option<SystemContrastColors>) -> View<Message> {
         let selected: Vec<_> = self
             .selected_indices()
             .map(|index| ITEMS[index].0)
@@ -308,25 +308,35 @@ impl ButtonGroupDemo {
             on_toggle: app(ButtonGroupEvent::ToggleOverflow),
             on_dismiss: app(ButtonGroupEvent::DismissOverflow),
         });
-        theme.button_group(
-            ButtonGroupOptions {
-                id: TRACK,
-                name: "圖片工具",
-                kind: self.kind,
-                size: self.size,
-                shape: self.shape,
-                direction,
-                selection,
-                available_width: (self.width - 32.).max(1.),
-                appearance: self.appearance,
-            },
-            items,
-            &self.motion,
-            overflow,
-        )
+        let options = ButtonGroupOptions {
+            id: TRACK,
+            name: "圖片工具",
+            kind: self.kind,
+            size: self.size,
+            shape: self.shape,
+            direction,
+            selection,
+            available_width: (self.width - 32.).max(1.),
+            appearance: self.appearance,
+        };
+        match system_colors {
+            Some(colors) => theme.button_group_with_system_colors(
+                options,
+                items,
+                &self.motion,
+                overflow,
+                colors,
+            ),
+            None => theme.button_group(options, items, &self.motion, overflow),
+        }
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let header = self.row("顯示設定").children([
             theme
                 .tonal_button(BACK, "返回", app(ButtonGroupEvent::Back))
@@ -359,7 +369,7 @@ impl ButtonGroupDemo {
                 .id("button-group-demo-scene")
                 .styled(scene),
         )
-        .children([self.group(theme), self.status(theme)]);
+        .children([self.group(theme, system_colors), self.status(theme)]);
         let scroll = View::new(
             Node::new(Role::Group, "")
                 .id("button-group-demo-scroll")

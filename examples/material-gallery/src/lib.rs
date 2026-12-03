@@ -1360,8 +1360,12 @@ impl Application for Gallery {
         if self.bottom_sheet_demo.visible() {
             return self.bottom_sheet_demo.view(&t, self.dark);
         }
+        let system_colors = match self.display_contrast {
+            DisplayContrast::Forced(colors) => Some(colors),
+            _ => None,
+        };
         if self.button_group_demo.visible() {
-            return self.button_group_demo.view(&t, self.dark);
+            return self.button_group_demo.view(&t, self.dark, system_colors);
         }
         if self.split_demo.visible() {
             return self.split_demo.view(&t, self.dark);
@@ -1539,26 +1543,22 @@ impl Application for Gallery {
         if self.segmented_demo.visible() {
             return self.segmented_demo.view(&t, self.dark);
         }
-        let slider_colors = match self.display_contrast {
-            DisplayContrast::Forced(colors) => Some(colors),
-            _ => None,
-        };
         if self.slider_demo.visible() {
-            return self.slider_demo.view(&t, self.dark, slider_colors);
+            return self.slider_demo.view(&t, self.dark, system_colors);
         }
         if self.slider_forms_demo.visible() {
-            return self.slider_forms_demo.view(&t, self.dark, slider_colors);
+            return self.slider_forms_demo.view(&t, self.dark, system_colors);
         }
         if self.range_slider_demo.visible() {
-            return self.range_slider_demo.view(&t, self.dark, slider_colors);
+            return self.range_slider_demo.view(&t, self.dark, system_colors);
         }
         if self.vertical_centered_slider_demo.visible() {
             return self
                 .vertical_centered_slider_demo
-                .view(&t, self.dark, slider_colors);
+                .view(&t, self.dark, system_colors);
         }
         if self.slider_inset_demo.visible() {
-            return self.slider_inset_demo.view(&t, self.dark, slider_colors);
+            return self.slider_inset_demo.view(&t, self.dark, system_colors);
         }
         let mut children = vec![
             t.heading("gallery-title", "Material gallery"),
