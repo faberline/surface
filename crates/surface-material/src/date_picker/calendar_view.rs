@@ -1,9 +1,10 @@
 use std::rc::Rc;
 
 use surface::{Align, Color, GridRole, Insets, Length, Node, Role, Style};
-use surface_app::{EditKey, FocusNavigation, Roving, View};
+use surface_app::{EditKey, FocusNavigation, Roving, SystemContrastColors, View};
 
 use crate::{
+    fab::needs_edge,
     shape::{self, LayoutDirection},
     typography,
     vector_icon::VectorIconSize,
@@ -42,6 +43,7 @@ impl<M: Clone + 'static> Picker<'_, '_, M> {
     fn grid(&self) -> CalendarGrid<'_, '_, M> {
         CalendarGrid {
             theme: self.theme,
+            colors: self.colors,
             id: self.options.id,
             today: self.options.today,
             constraints: self.options.constraints,
@@ -68,6 +70,7 @@ impl<M: Clone + 'static> Picker<'_, '_, M> {
 
 pub(crate) struct CalendarGrid<'a, 'b, M> {
     pub(crate) theme: &'a Theme,
+    pub(crate) colors: Option<SystemContrastColors>,
     pub(crate) id: &'a str,
     pub(crate) today: CivilDate,
     pub(crate) constraints: DatePickerConstraints<'b>,
@@ -106,7 +109,9 @@ impl<M: Clone + 'static> CalendarGrid<'_, '_, M> {
             viewport
         } else {
             // Give vertical wheel input to the picker's body.
-            viewport.on_horizontal_scroll(|_, _| None)
+            viewport
+                .on_horizontal_scroll(|_, _| None)
+                .horizontal_touch_scroll()
         }
     }
 
@@ -115,6 +120,7 @@ impl<M: Clone + 'static> CalendarGrid<'_, '_, M> {
         let active = self.active_day();
         let grid = MonthGrid {
             theme: self.theme,
+            colors: self.colors,
             id: self.id,
             locale: self.locale,
             month,
@@ -217,6 +223,7 @@ impl<M: Clone + 'static> CalendarGrid<'_, '_, M> {
         let id = self.id("swipe-neighbor");
         let grid = MonthGrid {
             theme: self.theme,
+            colors: self.colors,
             id: &id,
             locale: self.locale,
             month,
@@ -228,6 +235,7 @@ impl<M: Clone + 'static> CalendarGrid<'_, '_, M> {
                 selected: enabled && self.session.draft() == Some(date),
                 interior: false,
                 today: self.today == date,
+                colors: self.colors,
             };
             let key = format!("{id}-{date}");
             View::new(Node::new(Role::Group, "").styled(centered(TARGET, TARGET)))
@@ -248,6 +256,7 @@ impl<M: Clone + 'static> CalendarGrid<'_, '_, M> {
                 selected: enabled && self.session.draft() == Some(date),
                 interior: false,
                 today: self.today == date,
+                colors: self.colors,
             },
             enabled.then(|| (self.emit)(DatePickerEvent::Select(date))),
         );
@@ -279,6 +288,7 @@ impl<M: Clone + 'static> CalendarGrid<'_, '_, M> {
 
 pub(crate) struct RangeMonth<'a, 'b> {
     pub(crate) theme: &'a Theme,
+    pub(crate) colors: Option<SystemContrastColors>,
     pub(crate) id: &'a str,
     pub(crate) today: CivilDate,
     pub(crate) constraints: DateRangeConstraints<'b>,
@@ -299,6 +309,7 @@ pub(crate) fn range_month<M: 'static>(
 ) -> View<M> {
     let RangeMonth {
         theme,
+        colors,
         id,
         today,
         constraints,
@@ -313,6 +324,7 @@ pub(crate) fn range_month<M: 'static>(
     let month_id = format!("{id}-month-{:04}-{:02}", month.year(), month.month());
     let grid = MonthGrid {
         theme,
+        colors,
         id: &month_id,
         locale,
         month,
@@ -340,6 +352,7 @@ pub(crate) fn range_month<M: 'static>(
                     ),
                 interior: position == DateRangePosition::Interior,
                 today: today == date,
+                colors,
             },
             enabled.then(|| emit(DateRangeEvent::SelectDay(date))),
         );
@@ -362,6 +375,7 @@ pub(crate) fn range_month<M: 'static>(
 
 struct MonthGrid<'a, 'b> {
     theme: &'a Theme,
+    colors: Option<SystemContrastColors>,
     id: &'a str,
     locale: &'a DatePickerLocale<'b>,
     month: YearMonth,
@@ -417,6 +431,10 @@ impl MonthGrid<'_, '_> {
                                 .styled(
                                     centered(band.width, band.height)
                                         .background(self.theme.colors.secondary_container)
+                                        .border(
+                                            if self.colors.is_some() { 1. } else { 0. },
+                                            self.colors.map_or(Color::TRANSPARENT, range_edge),
+                                        )
                                         .absolute(Insets {
                                             top: Length::Px(band.y),
                                             left: Length::Px(band.x),
@@ -424,6 +442,22 @@ impl MonthGrid<'_, '_> {
                                         }),
                                 ),
                         )
+                        .children(self.colors.map(|c| {
+                            View::new(
+                                Node::new(Role::Group, "").styled(
+                                    Style::column()
+                                        .width(Length::Percent(1.))
+                                        .height(Length::Px(2.))
+                                        .background(range_edge(c))
+                                        .absolute(Insets {
+                                            bottom: Length::Px(3.),
+                                            left: Length::Px(0.),
+                                            ..Insets::default()
+                                        }),
+                                ),
+                            )
+                            .without_interaction(None)
+                        }))
                         .without_interaction(None)
                     });
                 View::new(
@@ -457,7 +491,10 @@ impl MonthGrid<'_, '_> {
                     "",
                     &date.day().to_string(),
                     typography::BODY_LARGE,
-                    disabled_ink(self.theme),
+                    self.colors.map_or_else(
+                        || disabled_ink(self.theme),
+                        |c| c.disabled_text.unwrap_or(c.canvas.foreground),
+                    ),
                 );
                 return View::new(cell(id, name).disabled(true))
                     .children([caption.without_interaction(None)]);
@@ -550,6 +587,16 @@ struct DateFaceState {
     selected: bool,
     interior: bool,
     today: bool,
+    colors: Option<SystemContrastColors>,
+}
+
+fn range_edge(mut colors: SystemContrastColors) -> Color {
+    colors.button = colors.highlight;
+    if needs_edge(colors) {
+        colors.canvas.foreground
+    } else {
+        colors.highlight.background
+    }
 }
 
 fn day_cell<M>(
@@ -568,6 +615,7 @@ fn day_cell<M>(
         .grid_role(GridRole::GridCell)
         .current_date(state.today)
         .focus_color(theme.colors.secondary)
+        .press_ripple_to(format!("{id}-face"))
         .styled(centered(TARGET, TARGET).corners(shape::FULL));
     if enabled {
         node = node.selected(state.selected);
@@ -585,7 +633,16 @@ fn day_paint<M>(
 ) -> View<M> {
     let mut style = centered(DAY_DIAMETER, DAY_DIAMETER);
     if state.today && !state.selected {
-        style = style.border(1., theme.colors.primary);
+        style = style.border(
+            1.,
+            state.colors.map_or(theme.colors.primary, |c| {
+                if enabled {
+                    c.canvas.foreground
+                } else {
+                    c.disabled_text.unwrap_or(c.canvas.foreground)
+                }
+            }),
+        );
     }
     let label = date.day().to_string();
     date_face(theme, id, &label, style, enabled, state)
@@ -601,13 +658,16 @@ fn date_face<M>(
 ) -> View<M> {
     let colors = theme.colors;
     let ink = if !enabled {
-        disabled_ink(theme)
+        state.colors.map_or_else(
+            || disabled_ink(theme),
+            |c| c.disabled_text.unwrap_or(c.canvas.foreground),
+        )
     } else if state.selected {
         colors.on_primary
     } else if state.interior {
         colors.on_secondary_container
     } else if state.today {
-        colors.primary
+        state.colors.map_or(colors.primary, |c| c.canvas.foreground)
     } else {
         colors.on_surface
     };
@@ -623,18 +683,60 @@ fn date_face<M>(
     } else {
         ink
     };
+    let mut style = style
+        .corners(shape::FULL)
+        .background(fill)
+        .state_layer(layer);
+    if state.selected {
+        if let Some(c) = state.colors {
+            if range_edge(c) == c.canvas.foreground {
+                style = style.border(1., c.canvas.foreground);
+            }
+        }
+    }
+    let disabled_cue = state.colors.filter(|_| !enabled).map(|c| {
+        let ink = c.disabled_text.unwrap_or(c.canvas.foreground);
+        let segments = [
+            (12., 1., 16., 2.),
+            (12., 37., 16., 2.),
+            (1., 12., 2., 16.),
+            (37., 12., 2., 16.),
+        ]
+        .map(|(x, y, width, height)| {
+            View::new(
+                Node::new(Role::Group, "").styled(
+                    Style::column()
+                        .width(Length::Px(width))
+                        .height(Length::Px(height))
+                        .background(ink)
+                        .absolute(Insets {
+                            left: Length::Px(x),
+                            top: Length::Px(y),
+                            ..Insets::default()
+                        }),
+                ),
+            )
+            .without_interaction(None)
+        });
+        View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{id}-disabled-cue"))
+                .styled(centered(DAY_DIAMETER, DAY_DIAMETER).absolute(Insets {
+                    left: Length::Px(0.),
+                    top: Length::Px(0.),
+                    ..Insets::default()
+                })),
+        )
+        .children(segments)
+        .without_interaction(None)
+    });
     View::new(
         Node::new(Role::Group, "")
             .id(format!("{id}-face"))
             .state_layer_alphas(20, 26, 26)
-            .styled(
-                style
-                    .corners(shape::FULL)
-                    .background(fill)
-                    .state_layer(layer),
-            ),
+            .styled(style),
     )
-    .children([text("", label, typography::BODY_LARGE, ink)])
+    .children(std::iter::once(text("", label, typography::BODY_LARGE, ink)).chain(disabled_cue))
     .without_interaction(None)
 }
 
@@ -839,7 +941,11 @@ impl<M: Clone + 'static> Picker<'_, '_, M> {
         visual.min_width = YEAR_PILL_WIDTH.min(width);
         visual.max_width = Length::Px(width);
         if today && !selected {
-            visual = visual.border(1., self.theme.colors.primary);
+            visual = visual.border(
+                1.,
+                self.colors
+                    .map_or(self.theme.colors.primary, |c| c.canvas.foreground),
+            );
         }
         let face = date_face(
             self.theme,
@@ -851,11 +957,13 @@ impl<M: Clone + 'static> Picker<'_, '_, M> {
                 selected,
                 interior: false,
                 today,
+                colors: self.colors,
             },
         );
         button(
             Node::new(Role::Button, &label)
-                .id(id)
+                .id(&id)
+                .press_ripple_to(format!("{id}-face"))
                 .selected(selected)
                 .focus_color(self.theme.colors.secondary)
                 .styled(target),

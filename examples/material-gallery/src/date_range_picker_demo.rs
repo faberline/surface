@@ -1,5 +1,5 @@
 use surface::Rect;
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, Queue, View};
+use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, Queue, SystemContrastColors, View};
 use surface_material::{
     ButtonKind, CivilDate, CivilDateRange, DateRangeConstraints, DateRangeEffect, DateRangeMode,
     DateRangePairError, DateRangePickerInput, DateRangePickerLabels, DateRangePickerOptions,
@@ -148,7 +148,11 @@ impl DateRangeDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let action = |id, text, event| theme.button(id, text, Message::DateRange(event));
         let controls = theme.row([
             action(
@@ -201,19 +205,23 @@ impl DateRangeDemo {
             format!("已儲存 {start} 至 {end}"),
         );
         let picker = self.session.as_ref().map(|session| {
-            theme.date_range_picker(
-                DateRangePickerOptions {
-                    id: PICKER,
-                    today: today(),
-                    constraints: range_constraints(),
-                    locale: &locale,
-                    labels: &labels(),
-                    viewport: self.viewport,
-                    restore_focus_to: Some(OPEN),
-                },
-                session,
-                |input| Message::DateRange(DateRangeDemoEvent::Picker(input)),
-            )
+            let labels = labels();
+            let options = DateRangePickerOptions {
+                id: PICKER,
+                today: today(),
+                constraints: range_constraints(),
+                locale: &locale,
+                labels: &labels,
+                viewport: self.viewport,
+                restore_focus_to: Some(OPEN),
+            };
+            let on_input = |input| Message::DateRange(DateRangeDemoEvent::Picker(input));
+            match system_colors {
+                Some(colors) => {
+                    theme.date_range_picker_with_system_colors(options, session, on_input, colors)
+                }
+                None => theme.date_range_picker(options, session, on_input),
+            }
         });
         theme.page([controls, choices, status].into_iter().chain(picker))
     }

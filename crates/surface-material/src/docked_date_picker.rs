@@ -3,13 +3,14 @@
 use std::rc::Rc;
 
 use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{Key, Modifiers, Roving, View};
+use surface_app::{Key, Modifiers, Roving, SystemContrastColors, View};
 
 use crate::{
     date_picker::{
         button,
         calendar_view::{CalendarGrid, YEAR_PAGE},
-        date_editor, date_icon_button, disabled_ink, text, DateEditorOptions, Glyph, TARGET,
+        date_editor, date_icon_button, date_system_theme, disabled_ink, text, DateEditorOptions,
+        Glyph, TARGET,
     },
     docked_date_picker_state::DOCKED_HEADER_HEIGHT,
     place_docked_date_picker,
@@ -65,8 +66,31 @@ impl Theme {
         state: &DockedDatePickerState,
         on_event: impl Fn(DockedDatePickerEvent) -> M + 'static,
     ) -> View<M> {
+        self.docked_date_picker_inner(options, state, on_event, None)
+    }
+
+    /// Build the docked picker with host system contrast colors.
+    pub fn docked_date_picker_with_system_colors<M: Clone + 'static>(
+        &self,
+        options: DockedDatePickerOptions<'_>,
+        state: &DockedDatePickerState,
+        on_event: impl Fn(DockedDatePickerEvent) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let theme = date_system_theme(self, colors);
+        theme.docked_date_picker_inner(options, state, on_event, Some(colors))
+    }
+
+    fn docked_date_picker_inner<M: Clone + 'static>(
+        &self,
+        options: DockedDatePickerOptions<'_>,
+        state: &DockedDatePickerState,
+        on_event: impl Fn(DockedDatePickerEvent) -> M + 'static,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         Docked {
             theme: self,
+            colors,
             options,
             state,
             emit: Rc::new(on_event),
@@ -77,6 +101,7 @@ impl Theme {
 
 struct Docked<'a, 'b, M> {
     theme: &'a Theme,
+    colors: Option<SystemContrastColors>,
     options: DockedDatePickerOptions<'b>,
     state: &'a DockedDatePickerState,
     emit: Rc<dyn Fn(DockedDatePickerEvent) -> M>,
@@ -138,6 +163,7 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
                 locale: self.options.locale,
                 raw: self.state.raw_input(),
                 error: self.state.error().map(self.options.locale.error_text),
+                colors: self.colors,
                 style: Style::column().width(Length::Px(0.)).grow(1.),
             },
             move |value| edit(DockedDatePickerEvent::Edit(value)),
@@ -181,6 +207,7 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
                 let emit = self.emit.clone();
                 let grid = CalendarGrid {
                     theme: self.theme,
+                    colors: self.colors,
                     id: self.options.id,
                     today: self.options.today,
                     constraints: self.options.constraints,
@@ -222,6 +249,11 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
             .width(Length::Px(bounds.width))
             .height(Length::Px(bounds.height))
             .background(self.theme.colors.surface_container_high)
+            .border(
+                if self.colors.is_some() { 1. } else { 0. },
+                self.colors
+                    .map_or(Color::TRANSPARENT, |c| c.canvas.foreground),
+            )
             .corners(shape::LARGE)
             .clip(true)
             .fixed(Insets {
@@ -270,6 +302,7 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
             label,
             icon,
             event.map(|event| (self.emit)(event)),
+            self.colors,
         )
     }
 
@@ -404,7 +437,10 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
         button(
             Node::new(Role::Button, name)
                 .id(self.id(suffix))
-                .focus_color(self.theme.colors.primary)
+                .focus_color(
+                    self.colors
+                        .map_or(self.theme.colors.primary, |c| c.canvas.foreground),
+                )
                 .styled(target),
             Some((self.emit)(DockedDatePickerEvent::SetMode(mode))),
         )
@@ -541,7 +577,10 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
         return_to: &str,
     ) -> View<M> {
         let color = if target.is_none() {
-            disabled_ink(self.theme)
+            self.colors.map_or_else(
+                || disabled_ink(self.theme),
+                |c| c.disabled_text.unwrap_or(c.canvas.foreground),
+            )
         } else {
             self.theme.colors.on_surface
         };
@@ -563,13 +602,22 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
                 [2., 14.],
             ])
             .expect("date picker check icon");
-            self.glyph(check, 24., self.theme.colors.primary)
+            self.glyph(
+                check,
+                24.,
+                self.colors
+                    .map_or(self.theme.colors.primary, |c| c.canvas.foreground),
+            )
         } else {
             View::new(Node::new(Role::Group, "").styled(Style::row().width(Length::Px(24.))))
         };
         let mut node = Node::new(Role::Button, label)
             .id(id)
-            .focus_color(self.theme.colors.primary)
+            .focus_color(
+                self.colors
+                    .map_or(self.theme.colors.primary, |c| c.canvas.foreground),
+            )
+            .press_ripple(None)
             .styled(style);
         if target.is_some() {
             node = node.selected(selected);

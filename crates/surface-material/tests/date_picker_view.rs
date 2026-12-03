@@ -1,5 +1,9 @@
-use surface::{GridRole, Length, Node, Rect, Role, Style, TextMeasurer};
-use surface_app::{Application, EditKey, Event, Runtime, View};
+use surface::{
+    Color, ExtendedPaintOp, GridRole, Length, Node, PaintOp, Rect, Role, Style, TextMeasurer,
+};
+use surface_app::{
+    Application, EditKey, Event, Runtime, SystemColorPair, SystemContrastColors, View,
+};
 use surface_material::{
     shape::LayoutDirection, CivilDate, DateBounds, DateInputFormat, DateInputOrder,
     DateInputSeparator, DatePickerConstraints, DatePickerEffect, DatePickerEvent, DatePickerLabels,
@@ -77,6 +81,8 @@ enum Message {
 #[derive(Default)]
 struct Demo {
     session: Option<DatePickerSession>,
+    forced: bool,
+    no_gray: bool,
 }
 
 impl Application for Demo {
@@ -115,23 +121,55 @@ impl Application for Demo {
         )
         .on_press(Message::Open);
         let picker = self.session.as_ref().map(|session| {
-            Theme::dark().date_picker(
-                DatePickerOptions {
-                    id: PICKER,
-                    today: date(2024, 2, 29),
-                    constraints: constraints(),
-                    locale: &locale(),
-                    labels: &LABELS,
-                    layout: DatePickerLayout::Adaptive,
-                    viewport: VIEWPORT,
-                    restore_focus_to: Some("open"),
-                },
-                session,
-                Message::Picker,
-            )
+            let options = DatePickerOptions {
+                id: PICKER,
+                today: date(2024, 2, 29),
+                constraints: constraints(),
+                locale: &locale(),
+                labels: &LABELS,
+                layout: DatePickerLayout::Adaptive,
+                viewport: VIEWPORT,
+                restore_focus_to: Some("open"),
+            };
+            if self.forced {
+                let mut colors = system_colors();
+                if self.no_gray {
+                    colors.disabled_text = None;
+                }
+                Theme::dark().date_picker_with_system_colors(
+                    options,
+                    session,
+                    Message::Picker,
+                    colors,
+                )
+            } else {
+                Theme::dark().date_picker(options, session, Message::Picker)
+            }
         });
         View::new(Node::new(Role::Window, "Test")).children(std::iter::once(opener).chain(picker))
     }
+}
+
+fn system_colors() -> SystemContrastColors {
+    SystemContrastColors::new(
+        SystemColorPair {
+            background: Color(1, 2, 3, 255),
+            foreground: Color(240, 241, 242, 255),
+        },
+        SystemColorPair {
+            background: Color(10, 11, 12, 255),
+            foreground: Color(220, 221, 222, 255),
+        },
+        SystemColorPair {
+            background: Color(40, 41, 42, 255),
+            foreground: Color(250, 251, 252, 255),
+        },
+    )
+    .with_disabled_text(Color(70, 71, 72, 255))
+    .with_field(SystemColorPair {
+        background: Color(80, 81, 82, 255),
+        foreground: Color(200, 201, 202, 255),
+    })
 }
 
 struct Metrics;
@@ -306,4 +344,289 @@ fn compact_rtl_keeps_grid_geometry_focus_and_draft_independent() {
     runtime.activate("picker-cancel").unwrap();
     assert!(runtime.app().session.is_none());
     assert_eq!(runtime.focused(), Some("open"));
+}
+
+#[test]
+fn forced_calendar_preserves_dates_focus_and_accepted_ripple() {
+    let mut runtime = Runtime::new(Demo {
+        forced: true,
+        ..Demo::default()
+    })
+    .unwrap();
+    runtime.set_time(0.);
+    render(&mut runtime);
+    runtime.activate("open").unwrap();
+    render(&mut runtime);
+    let c = system_colors();
+    assert_eq!(
+        node(&runtime, PICKER).style().background,
+        c.canvas.background
+    );
+    assert_eq!(
+        node(&runtime, "picker-day-2024-02-28-face")
+            .style()
+            .background,
+        c.highlight.background
+    );
+    assert_eq!(
+        node(&runtime, "picker-day-2024-02-29-face")
+            .style()
+            .border_color,
+        c.canvas.foreground
+    );
+    assert!(node(&runtime, "picker-day-2024-02-27").is_disabled());
+    assert_eq!(runtime.focused(), Some(SELECTED));
+    let hit = rect(&runtime, TODAY);
+    let (x, y) = (hit.x + 24., hit.y + 24.);
+    runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+    runtime
+        .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
+        .unwrap();
+    runtime.set_time(100.);
+    let frame = runtime
+        .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
+        .unwrap();
+    assert!(frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255)));
+    assert!(runtime.cancel_pointer().unwrap());
+    runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+    assert_eq!(
+        runtime.app().session.as_ref().unwrap().draft(),
+        Some(date(2024, 2, 28))
+    );
+    runtime.set_reduced_motion(true);
+    runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+    let frame = runtime
+        .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
+        .unwrap();
+    assert!(!frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255)));
+    assert!(frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::Quad { color, .. } | PaintOp::Shape { color, .. }) if *color == Color(240,241,242,26))));
+    runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+    assert_eq!(
+        runtime.app().session.as_ref().unwrap().draft(),
+        Some(date(2024, 2, 29))
+    );
+    render(&mut runtime);
+    runtime.activate("picker-month").unwrap();
+    render(&mut runtime);
+    assert!(node(&runtime, "picker-year-2024").has_press_ripple());
+    for _ in 0..12 {
+        if runtime.focused() == Some("picker-year-2024") {
+            break;
+        }
+        runtime
+            .dispatch(Event::FocusNext { reverse: false })
+            .unwrap();
+        render(&mut runtime);
+    }
+    assert_eq!(runtime.focused(), Some("picker-year-2024"));
+    runtime.set_reduced_motion(false);
+    let year = rect(&runtime, "picker-year-2024");
+    let (x, y) = (year.x + year.width / 2., year.y + year.height / 2.);
+    runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+    runtime.set_time(200.);
+    runtime
+        .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
+        .unwrap();
+    runtime.set_time(300.);
+    let wave = runtime
+        .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
+        .unwrap();
+    assert!(wave.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255)));
+    assert!(runtime.cancel_pointer().unwrap());
+    runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+    assert_eq!(
+        runtime.app().session.as_ref().unwrap().mode(),
+        DatePickerMode::Year
+    );
+}
+
+#[test]
+fn forced_range_has_distinct_endpoints_and_outlined_band() {
+    use surface_material::{
+        CivilDateRange, DateRangeConstraints, DateRangeMode, DateRangePickerInput,
+        DateRangePickerLabels, DateRangePickerOptions, DateRangePickerSession,
+    };
+    struct RangeDemo(DateRangePickerSession);
+    impl Application for RangeDemo {
+        type Message = DateRangePickerInput;
+        fn update(&mut self, input: Self::Message) {
+            self.0.apply(
+                input,
+                DateRangeConstraints {
+                    dates: constraints(),
+                    allowed_span: None,
+                },
+                &locale(),
+            );
+        }
+        fn view(&self) -> View<Self::Message> {
+            let loc = locale();
+            let labels = DateRangePickerLabels {
+                title: "範圍",
+                start: "開始",
+                end: "結束",
+                edit_mode: "輸入",
+                calendar_mode: "日曆",
+                save: "儲存",
+                close: "關閉",
+                previous_month: "上個月",
+                next_month: "下個月",
+                calendar: "日曆",
+                summary: &|start, end| format!("{start:?} – {end:?}"),
+                day_name: &|date, _| date.to_string(),
+                pair_error: &|error| format!("{error:?}"),
+            };
+            Theme::dark().date_range_picker_with_system_colors(
+                DateRangePickerOptions {
+                    id: "range",
+                    today: date(2024, 2, 29),
+                    constraints: DateRangeConstraints {
+                        dates: constraints(),
+                        allowed_span: None,
+                    },
+                    locale: &loc,
+                    labels: &labels,
+                    viewport: VIEWPORT,
+                    restore_focus_to: None,
+                },
+                &self.0,
+                |input| input,
+                system_colors(),
+            )
+        }
+    }
+    let policy = DateRangeConstraints {
+        dates: constraints(),
+        allowed_span: None,
+    };
+    let range = CivilDateRange::new(date(2024, 2, 25), date(2024, 2, 29)).unwrap();
+    let session = DateRangePickerSession::new(
+        Some(range),
+        date(2024, 2, 29),
+        policy,
+        &locale(),
+        DateRangeMode::Calendar,
+    );
+    let mut runtime = Runtime::new(RangeDemo(session)).unwrap();
+    runtime
+        .render(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
+        .unwrap();
+    let dom = runtime.dom();
+    let get = |id| dom.get(dom.by_id(id).unwrap()).unwrap();
+    assert_eq!(
+        get("range").style().background,
+        system_colors().canvas.background
+    );
+    assert_eq!(
+        get("range-day-2024-02-25-face").style().background,
+        system_colors().highlight.background
+    );
+    assert_eq!(
+        get("range-day-2024-02-29-face").style().background,
+        system_colors().highlight.background
+    );
+    let band = dom
+        .iter()
+        .find(|(_, node)| node.stable_id().is_some_and(|id| id.ends_with("-band")))
+        .unwrap()
+        .1;
+    assert_eq!(band.style().background, system_colors().canvas.background);
+    assert_eq!(band.style().border_color, system_colors().canvas.foreground);
+    let session = DateRangePickerSession::new(
+        Some(range),
+        date(2024, 2, 29),
+        policy,
+        &locale(),
+        DateRangeMode::Input,
+    );
+    let mut input = Runtime::new(RangeDemo(session)).unwrap();
+    input
+        .render(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
+        .unwrap();
+    for id in ["range-start-input", "range-end-input"] {
+        let node = input.dom().get(input.dom().by_id(id).unwrap()).unwrap();
+        assert_eq!(
+            node.style().background,
+            system_colors().field.unwrap().background
+        );
+        assert_eq!(
+            node.style().foreground,
+            system_colors().field.unwrap().foreground
+        );
+    }
+    input
+        .apply(DateRangePickerInput::Date(
+            surface_material::DateRangeEvent::Edit(
+                surface_material::DateRangeEndpoint::End,
+                "2024/02/24".into(),
+            ),
+        ))
+        .unwrap();
+    input
+        .apply(DateRangePickerInput::Date(
+            surface_material::DateRangeEvent::SetMode(DateRangeMode::Calendar),
+        ))
+        .unwrap();
+    input
+        .render(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
+        .unwrap();
+    let marker = input.dom().by_id("range-range-error-indicator").unwrap();
+    assert!(!input.dom().get(marker).unwrap().is_focusable());
+    assert!(input
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(marker)
+        .is_none());
+}
+
+#[test]
+fn forced_fallback_paints_disabled_dashes_and_passive_error_mark() {
+    let mut normal = Runtime::new(Demo::default()).unwrap();
+    render(&mut normal);
+    normal.activate("open").unwrap();
+    render(&mut normal);
+    assert!(normal
+        .dom()
+        .by_id("picker-day-2024-02-27-disabled-cue")
+        .is_none());
+    let mut runtime = Runtime::new(Demo {
+        forced: true,
+        no_gray: true,
+        ..Demo::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    runtime.activate("open").unwrap();
+    let frame = runtime
+        .render_extended(VIEWPORT.width, VIEWPORT.height, &mut Metrics)
+        .unwrap();
+    let disabled = "picker-day-2024-02-27";
+    assert!(node(&runtime, disabled).is_disabled());
+    assert!(!node(&runtime, "picker-day-2024-02-27-disabled-cue").is_focusable());
+    let face = rect(&runtime, "picker-day-2024-02-27-face");
+    let expected = system_colors().canvas.foreground;
+    assert!(frame.ops().iter().any(|op| matches!(op,
+        ExtendedPaintOp::Legacy(PaintOp::Quad { rect, color, .. })
+        if *color == expected && rect.width == 16. && rect.height == 2. && rect.x >= face.x && rect.x + rect.width <= face.x + face.width
+    )));
+    runtime.activate("picker-mode").unwrap();
+    runtime
+        .apply(Message::Picker(DatePickerEvent::Edit("2024/02/30".into())))
+        .unwrap();
+    runtime
+        .apply(Message::Picker(DatePickerEvent::FinishEditing))
+        .unwrap();
+    render(&mut runtime);
+    assert!(runtime.app().session.as_ref().unwrap().error().is_some());
+    assert!(!node(&runtime, "picker-error-indicator").is_focusable());
+    assert_eq!(
+        node(&runtime, "picker-input").description_text_target(),
+        Some("picker-error")
+    );
+    let indicator = runtime.dom().by_id("picker-error-indicator").unwrap();
+    assert!(runtime
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(indicator)
+        .is_none());
 }
