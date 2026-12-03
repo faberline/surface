@@ -1,0 +1,1725 @@
+{
+  "limits": [
+    "Forced color values are synthetic host fixtures, not live operating system colors.",
+    "Native keyboard focus does not prove spoken screen reader output.",
+    "The native witness uses logical keyboard input. It does not prove physical touch input."
+  ],
+  "profiles": [
+    {
+      "bar": {
+        "height": 64.0,
+        "width": 839.0,
+        "x": 61.0,
+        "y": 740.0
+      },
+      "captures": [
+        {
+          "image": {
+            "format": "png",
+            "height": 804,
+            "name": "medium-home-selected.png",
+            "scale": 1.0,
+            "sha256": "f3999dccb7812f01a262b1390a9dfdb1fbbbf22b4ef4b6599974ef1d636265de",
+            "transport_pngs": {
+              "CLI": {
+                "name": "medium-home-selected.png",
+                "sha256": "f3999dccb7812f01a262b1390a9dfdb1fbbbf22b4ef4b6599974ef1d636265de"
+              },
+              "MCP": {
+                "name": "medium-home-selected-mcp.png",
+                "sha256": "f3999dccb7812f01a262b1390a9dfdb1fbbbf22b4ef4b6599974ef1d636265de"
+              },
+              "Page.screenshot": {
+                "name": "medium-home-selected-page.png",
+                "sha256": "f3999dccb7812f01a262b1390a9dfdb1fbbbf22b4ef4b6599974ef1d636265de"
+              }
+            },
+            "width": 960
+          },
+          "targets": {
+            "navigation-bar-demo-bar": {
+              "height": 64.0,
+              "width": 839.0,
+              "x": 61.0,
+              "y": 740.0
+            },
+            "navigation-bar-demo-explore": {
+              "height": 64.0,
+              "width": 112.0,
+              "x": 313.0,
+              "y": 740.0
+            },
+            "navigation-bar-demo-home": {
+              "height": 64.0,
+              "width": 112.0,
+              "x": 201.0,
+              "y": 740.0
+            },
+            "navigation-bar-demo-saved": {
+              "height": 64.0,
+              "width": 112.0,
+              "x": 425.0,
+              "y": 740.0
+            },
+            "navigation-bar-demo-settings": {
+              "height": 64.0,
+              "width": 112.0,
+              "x": 649.0,
+              "y": 740.0
+            },
+            "navigation-bar-demo-updates": {
+              "height": 64.0,
+              "width": 112.0,
+              "x": 537.0,
+              "y": 740.0
+            }
+          }
+        },
+        {
+          "image": {
+            "format": "png",
+            "height": 804,
+            "name": "medium-saved-keyboard-selected.png",
+            "scale": 1.0,
+            "sha256": "d3845f7b6e1aae1c14682694beb584f380b3ec1621b01555ea41073f571028e8",
+            "transport_pngs": {
+              "CLI": {
+                "name": "medium-saved-keyboard-selected.png",
+                "sha256": "d3845f7b6e1aae1c14682694beb584f380b3ec1621b01555ea41073f571028e8"
+              },
+              "MCP": {
+                "name": "medium-saved-keyboard-selected-mcp.png",
+                "sha256": "d3845f7b6e1aae1c14682694beb584f380b3ec1621b01555ea41073f571028e8"
+              },
+              "Page.screenshot": {
+                "name": "medium-saved-keyboard-selected-page.png",
+                "sha256": "d3845f7b6e1aae1c14682694beb584f380b3ec1621b01555ea41073f571028e8"
+              }
+            },
+            "width": 960
+          },
+          "targets": {
+            "navigation-bar-demo-bar": {
+              "height": 64.0,
+              "width": 839.0,
+              "x": 61.0,
+              "y": 740.0
+            },
+            "navigation-bar-demo-explore": {
+              "height": 64.0,
+              "width": 112.0,
+              "x": 313.0,
+              "y": 740.0
+            },
+            "navigation-bar-demo-home": {
+              "height": 64.0,
+              "width": 112.0,
+              "x": 201.0,
+              "y": 740.0
+            },
+            "navigation-bar-demo-saved": {
+              "height": 64.0,
+              "width": 112.0,
+              "x": 425.0,
+              "y": 740.0
+            }
+          }
+        }
+      ],
+      "initial_destinations": [
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 201.0,
+            "y": 740.0
+          },
+          "current_page": true,
+          "disabled": false,
+          "id": "navigation-bar-demo-home",
+          "name": "首頁",
+          "role": "Button",
+          "selected": true
+        },
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 313.0,
+            "y": 740.0
+          },
+          "current_page": false,
+          "disabled": true,
+          "id": "navigation-bar-demo-explore",
+          "name": "探索路線",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 425.0,
+            "y": 740.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-saved",
+          "name": "收藏的地點",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 537.0,
+            "y": 740.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-updates",
+          "name": "最新消息",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 649.0,
+            "y": 740.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-settings",
+          "name": "設定",
+          "role": "Button",
+          "selected": false
+        }
+      ],
+      "keyboard_selected": "navigation-bar-demo-saved",
+      "landmark": {
+        "name": "主要導覽",
+        "role": "Navigation"
+      },
+      "normal_label_font_size": 12.0,
+      "palette": {
+        "button": [
+          92,
+          35,
+          45,
+          255
+        ],
+        "button_text": [
+          255,
+          232,
+          216,
+          255
+        ],
+        "canvas": [
+          248,
+          247,
+          250,
+          255
+        ],
+        "canvas_text": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "gray_text": [
+          119,
+          56,
+          71,
+          255
+        ],
+        "highlight": [
+          63,
+          24,
+          97,
+          255
+        ],
+        "highlight_text": [
+          237,
+          239,
+          254,
+          255
+        ]
+      },
+      "profile": "wide-medium-field-pair",
+      "role_pixels": {
+        "canvas": 48778,
+        "disabled_cue": 24,
+        "gray_text": 212,
+        "highlight": 2511,
+        "selected_label": 105
+      },
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "bar": {
+        "height": 80.0,
+        "width": 480.0,
+        "x": 240.0,
+        "y": 724.0
+      },
+      "captures": [
+        {
+          "image": {
+            "format": "png",
+            "height": 804,
+            "name": "baseline-home-selected.png",
+            "scale": 1.0,
+            "sha256": "13c11da7072190be20904cd65503cb6fc21f19f110534afa778e408a636990ff",
+            "transport_pngs": {
+              "CLI": {
+                "name": "baseline-home-selected.png",
+                "sha256": "13c11da7072190be20904cd65503cb6fc21f19f110534afa778e408a636990ff"
+              },
+              "MCP": {
+                "name": "baseline-home-selected-mcp.png",
+                "sha256": "13c11da7072190be20904cd65503cb6fc21f19f110534afa778e408a636990ff"
+              },
+              "Page.screenshot": {
+                "name": "baseline-home-selected-page.png",
+                "sha256": "13c11da7072190be20904cd65503cb6fc21f19f110534afa778e408a636990ff"
+              }
+            },
+            "width": 960
+          },
+          "targets": {
+            "navigation-bar-demo-bar": {
+              "height": 80.0,
+              "width": 480.0,
+              "x": 240.0,
+              "y": 724.0
+            },
+            "navigation-bar-demo-explore": {
+              "height": 80.0,
+              "width": 96.0,
+              "x": 336.0,
+              "y": 724.0
+            },
+            "navigation-bar-demo-home": {
+              "height": 80.0,
+              "width": 96.0,
+              "x": 240.0,
+              "y": 724.0
+            },
+            "navigation-bar-demo-saved": {
+              "height": 80.0,
+              "width": 96.0,
+              "x": 432.0,
+              "y": 724.0
+            },
+            "navigation-bar-demo-settings": {
+              "height": 80.0,
+              "width": 96.0,
+              "x": 624.0,
+              "y": 724.0
+            },
+            "navigation-bar-demo-updates": {
+              "height": 80.0,
+              "width": 96.0,
+              "x": 528.0,
+              "y": 724.0
+            }
+          }
+        },
+        {
+          "image": {
+            "format": "png",
+            "height": 804,
+            "name": "baseline-saved-keyboard-selected.png",
+            "scale": 1.0,
+            "sha256": "f21b14f866a3c0d1fbe0031f777ab0577c1a332114fc3ae91126a3e3337b1439",
+            "transport_pngs": {
+              "CLI": {
+                "name": "baseline-saved-keyboard-selected.png",
+                "sha256": "f21b14f866a3c0d1fbe0031f777ab0577c1a332114fc3ae91126a3e3337b1439"
+              },
+              "MCP": {
+                "name": "baseline-saved-keyboard-selected-mcp.png",
+                "sha256": "f21b14f866a3c0d1fbe0031f777ab0577c1a332114fc3ae91126a3e3337b1439"
+              },
+              "Page.screenshot": {
+                "name": "baseline-saved-keyboard-selected-page.png",
+                "sha256": "f21b14f866a3c0d1fbe0031f777ab0577c1a332114fc3ae91126a3e3337b1439"
+              }
+            },
+            "width": 960
+          },
+          "targets": {
+            "navigation-bar-demo-bar": {
+              "height": 80.0,
+              "width": 480.0,
+              "x": 240.0,
+              "y": 724.0
+            },
+            "navigation-bar-demo-explore": {
+              "height": 80.0,
+              "width": 96.0,
+              "x": 336.0,
+              "y": 724.0
+            },
+            "navigation-bar-demo-home": {
+              "height": 80.0,
+              "width": 96.0,
+              "x": 240.0,
+              "y": 724.0
+            },
+            "navigation-bar-demo-saved": {
+              "height": 80.0,
+              "width": 96.0,
+              "x": 432.0,
+              "y": 724.0
+            }
+          }
+        }
+      ],
+      "destinations": [
+        {
+          "bounds": {
+            "height": 80.0,
+            "width": 96.0,
+            "x": 240.0,
+            "y": 724.0
+          },
+          "current_page": true,
+          "disabled": false,
+          "id": "navigation-bar-demo-home",
+          "name": "首頁",
+          "role": "Button",
+          "selected": true
+        },
+        {
+          "bounds": {
+            "height": 80.0,
+            "width": 96.0,
+            "x": 336.0,
+            "y": 724.0
+          },
+          "current_page": false,
+          "disabled": true,
+          "id": "navigation-bar-demo-explore",
+          "name": "探索路線",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 80.0,
+            "width": 96.0,
+            "x": 432.0,
+            "y": 724.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-saved",
+          "name": "收藏的地點",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 80.0,
+            "width": 96.0,
+            "x": 528.0,
+            "y": 724.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-updates",
+          "name": "最新消息",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 80.0,
+            "width": 96.0,
+            "x": 624.0,
+            "y": 724.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-settings",
+          "name": "設定",
+          "role": "Button",
+          "selected": false
+        }
+      ],
+      "keyboard_selected": "navigation-bar-demo-saved",
+      "palette": {
+        "button": [
+          92,
+          35,
+          45,
+          255
+        ],
+        "button_text": [
+          255,
+          232,
+          216,
+          255
+        ],
+        "canvas": [
+          248,
+          247,
+          250,
+          255
+        ],
+        "canvas_text": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "gray_text": [
+          119,
+          56,
+          71,
+          255
+        ],
+        "highlight": [
+          63,
+          24,
+          97,
+          255
+        ],
+        "highlight_text": [
+          237,
+          239,
+          254,
+          255
+        ]
+      },
+      "profile": "wide-baseline-field-pair",
+      "role_pixels": {
+        "canvas": 34527,
+        "disabled_cue": 24,
+        "gray_text": 212,
+        "highlight": 1516,
+        "selected_label": 94
+      },
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "bar": {
+        "height": 64.0,
+        "width": 839.0,
+        "x": 61.0,
+        "y": 740.0
+      },
+      "capture": {
+        "image": {
+          "format": "png",
+          "height": 804,
+          "name": "badged-medium-inbox-selected.png",
+          "scale": 1.0,
+          "sha256": "349430173c50958593c366e0e5c7af6efd9c99fbda0d2c43a1bc6b672122befe",
+          "transport_pngs": {
+            "CLI": {
+              "name": "badged-medium-inbox-selected.png",
+              "sha256": "349430173c50958593c366e0e5c7af6efd9c99fbda0d2c43a1bc6b672122befe"
+            },
+            "MCP": {
+              "name": "badged-medium-inbox-selected-mcp.png",
+              "sha256": "349430173c50958593c366e0e5c7af6efd9c99fbda0d2c43a1bc6b672122befe"
+            },
+            "Page.screenshot": {
+              "name": "badged-medium-inbox-selected-page.png",
+              "sha256": "349430173c50958593c366e0e5c7af6efd9c99fbda0d2c43a1bc6b672122befe"
+            }
+          },
+          "width": 960
+        },
+        "targets": {
+          "navigation-badges-demo-bar": {
+            "height": 64.0,
+            "width": 839.0,
+            "x": 61.0,
+            "y": 740.0
+          },
+          "navigation-badges-demo-explore": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 537.0,
+            "y": 740.0
+          },
+          "navigation-badges-demo-home": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 201.0,
+            "y": 740.0
+          },
+          "navigation-badges-demo-inbox": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 313.0,
+            "y": 740.0
+          },
+          "navigation-badges-demo-settings": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 649.0,
+            "y": 740.0
+          },
+          "navigation-badges-demo-updates": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 425.0,
+            "y": 740.0
+          }
+        }
+      },
+      "destinations": [
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 201.0,
+            "y": 740.0
+          },
+          "disabled": false,
+          "id": "navigation-badges-demo-home",
+          "name": "首頁",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 313.0,
+            "y": 740.0
+          },
+          "disabled": false,
+          "id": "navigation-badges-demo-inbox",
+          "name": "收件匣，1200 則未讀",
+          "selected": true
+        },
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 425.0,
+            "y": 740.0
+          },
+          "disabled": false,
+          "id": "navigation-badges-demo-updates",
+          "name": "最新消息，有新內容",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 537.0,
+            "y": 740.0
+          },
+          "disabled": false,
+          "id": "navigation-badges-demo-explore",
+          "name": "探索路線，有新內容",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 64.0,
+            "width": 112.0,
+            "x": 649.0,
+            "y": 740.0
+          },
+          "disabled": true,
+          "id": "navigation-badges-demo-settings",
+          "name": "設定",
+          "selected": false
+        }
+      ],
+      "palette": {
+        "button": [
+          92,
+          35,
+          45,
+          255
+        ],
+        "button_text": [
+          255,
+          232,
+          216,
+          255
+        ],
+        "canvas": [
+          248,
+          247,
+          250,
+          255
+        ],
+        "canvas_text": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "gray_text": [
+          119,
+          56,
+          71,
+          255
+        ],
+        "highlight": [
+          63,
+          24,
+          97,
+          255
+        ],
+        "highlight_text": [
+          237,
+          239,
+          254,
+          255
+        ]
+      },
+      "profile": "wide-badged-medium-field-pair",
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "bar": {
+        "height": 112.0,
+        "width": 320.0,
+        "x": 0.0,
+        "y": 788.0
+      },
+      "captures": [
+        {
+          "image": {
+            "format": "png",
+            "height": 900,
+            "name": "compact-forced-external-focus.png",
+            "scale": 1.0,
+            "sha256": "c5b3c1a1ffac57894cc38b356e9083373b12ca4d628214ce16b680f9a73d8e39",
+            "transport_pngs": {
+              "CLI": {
+                "name": "compact-forced-external-focus.png",
+                "sha256": "c5b3c1a1ffac57894cc38b356e9083373b12ca4d628214ce16b680f9a73d8e39"
+              },
+              "MCP": {
+                "name": "compact-forced-external-focus-mcp.png",
+                "sha256": "c5b3c1a1ffac57894cc38b356e9083373b12ca4d628214ce16b680f9a73d8e39"
+              },
+              "Page.screenshot": {
+                "name": "compact-forced-external-focus-page.png",
+                "sha256": "c5b3c1a1ffac57894cc38b356e9083373b12ca4d628214ce16b680f9a73d8e39"
+              }
+            },
+            "width": 320
+          },
+          "targets": {
+            "navigation-bar-demo-back": {
+              "height": 48.0,
+              "width": 81.0,
+              "x": 223.0,
+              "y": 16.0
+            },
+            "navigation-bar-demo-bar": {
+              "height": 112.0,
+              "width": 320.0,
+              "x": 0.0,
+              "y": 788.0
+            },
+            "navigation-bar-demo-explore": {
+              "height": 112.0,
+              "width": 64.0,
+              "x": 192.0,
+              "y": 788.0
+            },
+            "navigation-bar-demo-explore-disabled-cue": {
+              "height": 2.0,
+              "width": 16.0,
+              "x": 204.0,
+              "y": 822.0
+            },
+            "navigation-bar-demo-explore-label": {
+              "height": 64.0,
+              "width": 56.0,
+              "x": 196.0,
+              "y": 830.0
+            },
+            "navigation-bar-demo-home": {
+              "height": 112.0,
+              "width": 64.0,
+              "x": 256.0,
+              "y": 788.0
+            },
+            "navigation-bar-demo-home-indicator-fill": {
+              "height": 32.0,
+              "width": 56.0,
+              "x": 260.0,
+              "y": 794.0
+            },
+            "navigation-bar-demo-home-label": {
+              "height": 32.0,
+              "width": 56.0,
+              "x": 260.0,
+              "y": 830.0
+            },
+            "navigation-bar-demo-saved": {
+              "height": 112.0,
+              "width": 64.0,
+              "x": 128.0,
+              "y": 788.0
+            },
+            "navigation-bar-demo-settings": {
+              "height": 112.0,
+              "width": 64.0,
+              "x": 0.0,
+              "y": 788.0
+            },
+            "navigation-bar-demo-updates": {
+              "height": 112.0,
+              "width": 64.0,
+              "x": 64.0,
+              "y": 788.0
+            }
+          }
+        },
+        {
+          "image": {
+            "format": "png",
+            "height": 900,
+            "name": "compact-saved-keyboard-selected.png",
+            "scale": 1.0,
+            "sha256": "a3de04cc23a679840cdec775b1cf11b1e24b62d3d46760a22f525558c273da44",
+            "transport_pngs": {
+              "CLI": {
+                "name": "compact-saved-keyboard-selected.png",
+                "sha256": "a3de04cc23a679840cdec775b1cf11b1e24b62d3d46760a22f525558c273da44"
+              },
+              "MCP": {
+                "name": "compact-saved-keyboard-selected-mcp.png",
+                "sha256": "a3de04cc23a679840cdec775b1cf11b1e24b62d3d46760a22f525558c273da44"
+              },
+              "Page.screenshot": {
+                "name": "compact-saved-keyboard-selected-page.png",
+                "sha256": "a3de04cc23a679840cdec775b1cf11b1e24b62d3d46760a22f525558c273da44"
+              }
+            },
+            "width": 320
+          },
+          "targets": {
+            "navigation-bar-demo-bar": {
+              "height": 112.0,
+              "width": 320.0,
+              "x": 0.0,
+              "y": 788.0
+            },
+            "navigation-bar-demo-explore": {
+              "height": 112.0,
+              "width": 64.0,
+              "x": 192.0,
+              "y": 788.0
+            },
+            "navigation-bar-demo-home": {
+              "height": 112.0,
+              "width": 64.0,
+              "x": 256.0,
+              "y": 788.0
+            },
+            "navigation-bar-demo-saved": {
+              "height": 112.0,
+              "width": 64.0,
+              "x": 128.0,
+              "y": 788.0
+            }
+          }
+        }
+      ],
+      "control_states": {
+        "dark": true,
+        "rtl": true,
+        "text_scale": 2.0
+      },
+      "destinations_after_keyboard": [
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 256.0,
+            "y": 788.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-home",
+          "name": "首頁",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 192.0,
+            "y": 788.0
+          },
+          "current_page": false,
+          "disabled": true,
+          "id": "navigation-bar-demo-explore",
+          "name": "探索路線",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 128.0,
+            "y": 788.0
+          },
+          "current_page": true,
+          "disabled": false,
+          "id": "navigation-bar-demo-saved",
+          "name": "收藏的地點",
+          "role": "Button",
+          "selected": true
+        },
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 64.0,
+            "y": 788.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-updates",
+          "name": "最新消息",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 0.0,
+            "y": 788.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-settings",
+          "name": "設定",
+          "role": "Button",
+          "selected": false
+        }
+      ],
+      "destinations_before": [
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 256.0,
+            "y": 788.0
+          },
+          "current_page": true,
+          "disabled": false,
+          "id": "navigation-bar-demo-home",
+          "name": "首頁",
+          "role": "Button",
+          "selected": true
+        },
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 192.0,
+            "y": 788.0
+          },
+          "current_page": false,
+          "disabled": true,
+          "id": "navigation-bar-demo-explore",
+          "name": "探索路線",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 128.0,
+            "y": 788.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-saved",
+          "name": "收藏的地點",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 64.0,
+            "y": 788.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-updates",
+          "name": "最新消息",
+          "role": "Button",
+          "selected": false
+        },
+        {
+          "bounds": {
+            "height": 112.0,
+            "width": 64.0,
+            "x": 0.0,
+            "y": 788.0
+          },
+          "current_page": false,
+          "disabled": false,
+          "id": "navigation-bar-demo-settings",
+          "name": "設定",
+          "role": "Button",
+          "selected": false
+        }
+      ],
+      "large_label_height": 32.0,
+      "normal_label_height": 16.0,
+      "palette": {
+        "button": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "button_text": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "canvas": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "canvas_text": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "gray_text": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "highlight": [
+          26,
+          235,
+          255,
+          255
+        ],
+        "highlight_text": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "pixel_checks": {
+        "canvas": 29232,
+        "disabled_cue": 24,
+        "external_focus": 236,
+        "gray_text": 781,
+        "highlight": 1260
+      },
+      "profile": "compact-dark-rtl-200-forced",
+      "roles": {
+        "Canvas": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "CanvasText": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "GrayText": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "Highlight": [
+          26,
+          235,
+          255,
+          255
+        ],
+        "HighlightText": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "viewport": [
+        320,
+        900
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "screenshot_triples": 7,
+  "status": "PASS_NATIVE_SUBSET_MEASURED",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}

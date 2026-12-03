@@ -1,0 +1,20 @@
+{
+  "base": "1e0eccde057602deeb79170d6bef710f0824d1cc",
+  "bins": {
+    "surface-devtools": "01393e07e6ab08cb8d4dfb42124928acf33124bcec25fca8754802079ed99012",
+    "surface-e2e": "93d64f6d586f15fbf34b2134975da65b3a6da7f85bf869f95c1663efce979e94",
+    "surface-material-gallery": "8ab0e13629e21b0b842d21864dc67f84ad6fb6727dc4837830bcb281bd819397"
+  },
+  "commit": "1969d3f42e40ad30dbd9ccb0f6ac35743d78bb55",
+  "ignored": 24,
+  "manifest_sha256": "65bac463b6ff153bf6a977cd4628efd570a1b4eaf4e5571813ec74867bffceea",
+  "material_steps": 500,
+  "parent": "1e0eccde057602deeb79170d6bef710f0824d1cc",
+  "preview": false,
+  "rust": 1891,
+  "source_files": 834,
+  "status": "PASS",
+  "stock_manifest_sha256": "a4a43ecc17e6a70d328de08c2c23bc30d355fb00e2029693a5704c1304976166",
+  "tree": "548662e2ff377d8b3d53023fd3d4e66ccd153bd2",
+  "version": "0.1.133"
+}
