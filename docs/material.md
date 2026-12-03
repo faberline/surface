@@ -1341,6 +1341,18 @@ without moving through the spring.
 [Material 3 buttons](https://m3.material.io/components/buttons/specs) ·
 [WAI button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 
+For a Baseline command, create `BaselineButtonOptions::new` and call
+`Theme::baseline_button_with_display_contrast`. Choose Elevated, Filled,
+Tonal, Outlined, or Text. Pass `DisplayContrast` when the button should
+use host system colors. Text uses Canvas and CanvasText. Other enabled
+appearances use ButtonFace and ButtonText. Disabled buttons use Canvas
+with GrayText when the host supplies it. The existing Expressive
+builders and controlled toggle API remain available.
+In Material Gallery, open Buttons, then choose 基準按鈕範例 to inspect
+the Baseline commands. The existing 按鈕範例 route shows Expressive
+commands and toggles.
+[Screenshots and reproduction steps](https://github.com/faberline/surface/tree/a954845fdd41cdc284e4b3ed1b07dcc1f233ebc0/docs/evidence/md3/buttons-v01127-local).
+
 ## Icon buttons
 
 Use `Theme::icon_button_with_options` for a standalone vector button.
