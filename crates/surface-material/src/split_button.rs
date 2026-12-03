@@ -90,6 +90,27 @@ impl Theme {
         content: SplitButtonContent<'_, M>,
         motion: &SplitButtonMotion,
     ) -> View<M> {
+        self.split_button_inner(options, content, motion, None)
+    }
+
+    /// Build a split button using the host system contrast colors.
+    pub fn split_button_with_system_colors<M: Clone + 'static>(
+        &self,
+        options: SplitButtonOptions<'_>,
+        content: SplitButtonContent<'_, M>,
+        motion: &SplitButtonMotion,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.split_button_inner(options, content, motion, Some(colors))
+    }
+
+    fn split_button_inner<M: Clone + 'static>(
+        &self,
+        options: SplitButtonOptions<'_>,
+        content: SplitButtonContent<'_, M>,
+        motion: &SplitButtonMotion,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         let SplitButtonContent {
             leading,
             trailing_label,
@@ -130,9 +151,10 @@ impl Theme {
             open,
             motion.interaction(true),
         );
-        let leading_palette = FacePalette::new(self, options.appearance, options.leading_disabled);
+        let leading_palette =
+            FacePalette::new(self, options.appearance, options.leading_disabled, colors);
         let trailing_palette =
-            FacePalette::new(self, options.appearance, options.trailing_disabled);
+            FacePalette::new(self, options.appearance, options.trailing_disabled, colors);
         let leading_content = leading_content(
             options.id,
             options.direction,
@@ -166,6 +188,7 @@ impl Theme {
                 outline: tokens.outline,
                 direction: options.direction,
                 open: false,
+                forced: colors.is_some(),
             },
             leading_content,
         );
@@ -181,6 +204,7 @@ impl Theme {
                 outline: tokens.outline,
                 direction: options.direction,
                 open,
+                forced: colors.is_some(),
             },
             chevron,
         );
@@ -193,6 +217,13 @@ impl Theme {
             leading_face,
             on_primary,
             options.restore_focus_to,
+            &format!("{primary_id}-face"),
+            colors.map(|c| FocusGeometry {
+                id: &primary_id,
+                height,
+                corners: leading_shape,
+                ink: c.canvas.foreground,
+            }),
         )
         .restore_focus_on_removal(&trailer_id);
         let leading = if let Some(fallback) = options.restore_focus_to {
@@ -215,6 +246,13 @@ impl Theme {
             trailing_face,
             on_toggle,
             options.restore_focus_to,
+            &format!("{trailer_id}-face"),
+            colors.map(|c| FocusGeometry {
+                id: &trailer_id,
+                height,
+                corners: trailing_shape,
+                ink: c.canvas.foreground,
+            }),
         )
         .restore_focus_on_removal(&primary_id);
         let trailing = if let Some(fallback) = options.restore_focus_to {
@@ -249,9 +287,17 @@ impl Theme {
         } else {
             &primary_id
         };
-        let popup = menu
-            .filter(|_| open)
-            .and_then(|menu| render_menu(self, options, menu, motion, fallback, motion.anchor()?));
+        let popup = menu.filter(|_| open).and_then(|menu| {
+            render_menu(
+                self,
+                options,
+                menu,
+                motion,
+                fallback,
+                motion.anchor()?,
+                colors,
+            )
+        });
         View::new(
             Node::new(Role::Group, "")
                 .id(options.id)
@@ -261,12 +307,21 @@ impl Theme {
     }
 }
 
+struct FocusGeometry<'a> {
+    id: &'a str,
+    height: f32,
+    corners: Corners,
+    ink: Color,
+}
+
 fn button<M>(
     node: Node,
     width: f32,
     face: View<M>,
     message: M,
     restore_focus_to: Option<&str>,
+    face_id: &str,
+    focus: Option<FocusGeometry<'_>>,
 ) -> View<M> {
     let disabled = node.is_disabled();
     let mut style = Style::row()
@@ -274,8 +329,40 @@ fn button<M>(
         .align(Align::Center)
         .justify(Align::Center);
     style.min_height = TOUCH;
-    let button = View::new(node.styled(style).focus_color(Color::TRANSPARENT))
-        .children([face.without_interaction(restore_focus_to)]);
+    let ring = focus.map(|f| {
+        let gap = 5.;
+        let corners = f.corners.resolve(width, f.height);
+        let mut ring_style = Style::column()
+            .width(Length::Px(width + 2. * gap))
+            .height(Length::Px(f.height + 2. * gap))
+            .absolute(Insets {
+                left: Length::Px(-gap),
+                top: Length::Px((TOUCH.max(f.height) - f.height) / 2. - gap),
+                ..Insets::default()
+            })
+            .corners(Corners::new(
+                corners.top_left + gap,
+                corners.top_right + gap,
+                corners.bottom_right + gap,
+                corners.bottom_left + gap,
+            ));
+        ring_style.min_width = 0.;
+        View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-focus-ring", f.id))
+                .styled(ring_style)
+                .focus_color(f.ink)
+                .focus_outline_width(3.)
+                .focus_outline_from_parent(),
+        )
+        .visual_overlay()
+    });
+    let button = View::new(
+        node.styled(style)
+            .focus_color(Color::TRANSPARENT)
+            .press_ripple_to(face_id),
+    )
+    .children(std::iter::once(face.without_interaction(restore_focus_to)).chain(ring));
     if disabled {
         button
     } else {
@@ -475,7 +562,32 @@ struct FacePalette {
 }
 
 impl FacePalette {
-    fn new(theme: &Theme, style: SplitButtonAppearance, disabled: bool) -> Self {
+    fn new(
+        theme: &Theme,
+        style: SplitButtonAppearance,
+        disabled: bool,
+        forced: Option<SystemContrastColors>,
+    ) -> Self {
+        if let Some(c) = forced {
+            let (fill, ink) = if disabled {
+                (
+                    c.canvas.background,
+                    c.disabled_text.unwrap_or(c.canvas.foreground),
+                )
+            } else {
+                (c.button.background, c.button.foreground)
+            };
+            return Self {
+                fill,
+                ink,
+                border: Some(if disabled {
+                    c.disabled_text.unwrap_or(c.canvas.foreground)
+                } else {
+                    c.canvas.foreground
+                }),
+                elevation: Elevation::Level0,
+            };
+        }
         let c = theme.colors;
         use ButtonGroupAppearance::*;
         let (fill, ink, border, elevation) = match style {
@@ -525,6 +637,7 @@ struct FaceOptions<'a> {
     outline: f32,
     direction: LayoutDirection,
     open: bool,
+    forced: bool,
 }
 
 fn render_face<M>(theme: &Theme, options: FaceOptions<'_>, content: View<M>) -> View<M> {
@@ -538,6 +651,7 @@ fn render_face<M>(theme: &Theme, options: FaceOptions<'_>, content: View<M>) -> 
         outline,
         direction,
         open,
+        forced,
     } = options;
     let resolved = corners.resolve(width, height);
     let (left, right) = match direction {
@@ -564,7 +678,12 @@ fn render_face<M>(theme: &Theme, options: FaceOptions<'_>, content: View<M>) -> 
                 .styled(
                     Style::column()
                         .absolute(Insets::all(0.))
-                        .background(alpha(palette.ink, 26))
+                        .background(if forced {
+                            let Color(r, g, b, a) = palette.ink;
+                            Color(r, g, b, ((u16::from(a) * 26 + 127) / 255) as u8)
+                        } else {
+                            alpha(palette.ink, 26)
+                        })
                         .corners(corners)
                         .transition(STATE_CHANGE),
                 ),
@@ -575,7 +694,11 @@ fn render_face<M>(theme: &Theme, options: FaceOptions<'_>, content: View<M>) -> 
             .id(id)
             .styled(style)
             .box_shadows(theme.elevation(palette.elevation))
-            .focus_color(theme.colors.secondary)
+            .focus_color(if forced {
+                Color::TRANSPARENT
+            } else {
+                theme.colors.secondary
+            })
             .focus_outline_from_parent(),
     )
     .children(state_layer.into_iter().chain([
@@ -701,6 +824,7 @@ fn render_menu<M: Clone + 'static>(
     motion: &SplitButtonMotion,
     fallback: &str,
     anchor: crate::SplitButtonAnchor,
+    colors: Option<SystemContrastColors>,
 ) -> Option<View<M>> {
     let desired_height =
         (menu.items.len() as f32 * TOUCH + 2. * MENU_PADDING).max(motion.desired_menu_height());
@@ -713,7 +837,7 @@ fn render_menu<M: Clone + 'static>(
         position,
         options.direction,
         menu.items,
-        None,
+        colors,
     )
     .modal_overlay(menu.on_dismiss)
     .dismiss_modal_on_tab()

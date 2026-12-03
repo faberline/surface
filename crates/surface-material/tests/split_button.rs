@@ -3,7 +3,8 @@ use surface::{
     TextMeasurer,
 };
 use surface_app::{
-    AnimationFrame, Application, EditKey, Event, FrameInput, InputAnimationUpdate, Runtime, View,
+    AnimationFrame, Application, EditKey, Event, FrameInput, InputAnimationUpdate, Runtime,
+    SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     place_split_button_popup, shape::LayoutDirection, SplitButtonAnchor, SplitButtonAppearance,
@@ -38,6 +39,7 @@ struct Example {
     scale: f32,
     dark: bool,
     built_in: bool,
+    forced: bool,
     open: bool,
     leading_disabled: bool,
     trailing_disabled: bool,
@@ -58,6 +60,7 @@ impl Default for Example {
             scale: 1.,
             dark: false,
             built_in: true,
+            forced: false,
             open: false,
             leading_disabled: false,
             trailing_disabled: false,
@@ -134,41 +137,43 @@ impl Application for Example {
                 icon: icon(),
             },
         };
-        let buttons = theme.split_button(
-            SplitButtonOptions {
-                id: "split",
-                size: self.size,
-                appearance: self.appearance,
-                direction: self.direction,
-                available_width: self.width,
-                open: self.open,
-                leading_disabled: self.leading_disabled,
-                trailing_disabled: self.trailing_disabled,
-                restore_focus_to: Some("before"),
-            },
-            SplitButtonContent {
-                leading,
-                trailing_label: "匯出選項",
-                on_primary: Message::Primary,
-                on_toggle: Message::Toggle,
-                menu: self.built_in.then(|| SplitButtonMenu {
-                    label: "報告格式",
-                    on_dismiss: Message::Dismiss,
-                    items: ["pdf", "csv", "png"]
-                        .into_iter()
-                        .enumerate()
-                        .map(|(index, id)| SplitButtonMenuItem {
-                            id,
-                            label: id,
-                            icon: None,
-                            disabled: index == 1,
-                            on_press: Message::Choice(index),
-                        })
-                        .collect(),
-                }),
-            },
-            &self.motion,
-        );
+        let options = SplitButtonOptions {
+            id: "split",
+            size: self.size,
+            appearance: self.appearance,
+            direction: self.direction,
+            available_width: self.width,
+            open: self.open,
+            leading_disabled: self.leading_disabled,
+            trailing_disabled: self.trailing_disabled,
+            restore_focus_to: Some("before"),
+        };
+        let content = SplitButtonContent {
+            leading,
+            trailing_label: "匯出選項",
+            on_primary: Message::Primary,
+            on_toggle: Message::Toggle,
+            menu: self.built_in.then(|| SplitButtonMenu {
+                label: "報告格式",
+                on_dismiss: Message::Dismiss,
+                items: ["pdf", "csv", "png"]
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, id)| SplitButtonMenuItem {
+                        id,
+                        label: id,
+                        icon: None,
+                        disabled: index == 1,
+                        on_press: Message::Choice(index),
+                    })
+                    .collect(),
+            }),
+        };
+        let buttons = if self.forced {
+            theme.split_button_with_system_colors(options, content, &self.motion, system_colors())
+        } else {
+            theme.split_button(options, content, &self.motion)
+        };
         View::new(Node::new(Role::Window, "Demo").styled(Style::column().padding(16.).gap(8.)))
             .children([
                 theme.button("before", "Before", Message::Outside),
@@ -176,6 +181,24 @@ impl Application for Example {
                 theme.button("after", "After", Message::Outside),
             ])
     }
+}
+
+fn system_colors() -> SystemContrastColors {
+    SystemContrastColors::new(
+        SystemColorPair {
+            background: Color(1, 2, 3, 255),
+            foreground: Color(4, 5, 6, 255),
+        },
+        SystemColorPair {
+            background: Color(20, 21, 22, 255),
+            foreground: Color(23, 24, 25, 255),
+        },
+        SystemColorPair {
+            background: Color(30, 31, 32, 255),
+            foreground: Color(33, 34, 35, 255),
+        },
+    )
+    .with_disabled_text(Color(50, 51, 52, 255))
 }
 
 struct Metrics;
@@ -583,4 +606,141 @@ fn popup_alignment_flips_and_preserves_room_in_a_short_viewport() {
     let ltr = place_split_button_popup(a, (160., 400.), LayoutDirection::LeftToRight).unwrap();
     assert_eq!(ltr, Rect::new(112., 0., 160., 246.));
     assert!(place_split_button_popup(a, (f32::NAN, 160.), LayoutDirection::LeftToRight).is_none());
+}
+
+#[test]
+fn system_colors_cover_faces_focus_disabled_and_popup() {
+    let c = system_colors();
+    for appearance in [
+        SplitButtonAppearance::Elevated,
+        SplitButtonAppearance::Filled,
+        SplitButtonAppearance::Tonal,
+        SplitButtonAppearance::Outlined,
+    ] {
+        let mut app = Runtime::new(Example {
+            forced: true,
+            appearance,
+            ..Example::default()
+        })
+        .unwrap();
+        paint(&mut app, 0.);
+        for side in ["leading", "trailing"] {
+            let face = format!("split-{side}-face");
+            assert_eq!(node(&app, &face).style().background, c.button.background);
+            assert_eq!(
+                node(&app, &face).box_shadow_layers(),
+                Theme::light().elevation(surface_material::Elevation::Level0)
+            );
+        }
+        tab(&mut app, false);
+        tab(&mut app, false);
+        assert_eq!(app.focused(), Some("split-leading"));
+        let list = paint(&mut app, 32.);
+        let ring = rect(&app, "split-leading-focus-ring");
+        let face = rect(&app, "split-leading-face");
+        assert!(ring.x < face.x && ring.y < face.y);
+        assert!(list.ops().iter().any(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::ShapeStroke { rect, color, width, .. }) if *rect == ring && *color == c.canvas.foreground && *width == 3.)));
+        app.activate("split-trailing").unwrap();
+        paint(&mut app, 64.);
+        paint(&mut app, 80.);
+        assert_eq!(
+            node(&app, "split-trailing-face").style().background,
+            c.button.background
+        );
+        assert_eq!(
+            node(&app, "split-trailing-face-open-layer")
+                .style()
+                .background,
+            Color(23, 24, 25, 26)
+        );
+        assert_eq!(
+            node(&app, "split-menu").style().background,
+            c.canvas.background
+        );
+        assert_eq!(
+            node(&app, "split-menu").style().border_color,
+            c.canvas.foreground
+        );
+        assert_eq!(app.focused(), Some("pdf"));
+    }
+    for leading in [false, true] {
+        let mut app = Runtime::new(Example {
+            forced: true,
+            leading_disabled: leading,
+            trailing_disabled: !leading,
+            ..Example::default()
+        })
+        .unwrap();
+        paint(&mut app, 0.);
+        let name = if leading {
+            "split-leading-face"
+        } else {
+            "split-trailing-face"
+        };
+        assert_eq!(node(&app, name).style().background, c.canvas.background);
+    }
+}
+
+#[test]
+fn each_half_has_real_accepted_ripple_cancel_and_reduced_motion() {
+    for forced in [false, true] {
+        for (side, touch) in [
+            ("leading", false),
+            ("trailing", false),
+            ("leading", true),
+            ("trailing", true),
+        ] {
+            let mut app = Runtime::new(Example {
+                forced,
+                built_in: false,
+                ..Example::default()
+            })
+            .unwrap();
+            paint(&mut app, 0.);
+            let hit = rect(&app, &format!("split-{side}"));
+            let (x, y) = center(hit);
+            if touch {
+                app.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+            } else {
+                app.dispatch(Event::PointerDown { x, y }).unwrap();
+            }
+            paint(&mut app, 1.);
+            let wave = paint(&mut app, 101.);
+            let face = rect(&app, &format!("split-{side}-face"));
+            assert!(wave.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))));
+            assert!(app.cancel_pointer().unwrap());
+            if touch {
+                app.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+            } else {
+                app.dispatch(Event::PointerUp { x, y }).unwrap();
+            }
+            assert_eq!(app.app().primary_hits, 0);
+            assert!(!app.app().open);
+            app.set_reduced_motion(true);
+            if touch {
+                app.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+            } else {
+                app.dispatch(Event::PointerDown { x, y }).unwrap();
+            }
+            let frame = paint(&mut app, 200.);
+            assert!(!frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255)));
+            let Color(r, g, b, _) = if forced {
+                system_colors().button.foreground
+            } else {
+                Theme::light().colors.on_primary
+            };
+            let ink = Color(r, g, b, 31);
+            assert!(frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::Shape { rect, color, .. }) if *rect == face && *color == ink)));
+            if touch {
+                app.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+            } else {
+                app.dispatch(Event::PointerUp { x, y }).unwrap();
+            }
+            if side == "leading" {
+                assert_eq!(app.app().primary_hits, 1);
+            } else {
+                assert!(app.app().open);
+            }
+        }
+    }
 }
