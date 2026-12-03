@@ -1,5 +1,8 @@
 use surface::{Color, ExtendedPaintOp, Length, Node, PaintOp, Rect, Role, Style, TextMeasurer};
-use surface_app::{AnimationFrame, AnimationUpdate, Application, EditKey, Event, Runtime, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, Application, EditKey, Event, Runtime, SystemColorPair,
+    SystemContrastColors, View,
+};
 use surface_material::{
     shape::LayoutDirection, time_dial_layout, ClockFormat, DialEvent, DialHandMotion, DialMode,
     DialPoint, DialPreview, DialState, Theme, TimeDialLabels, TimeDialLayout, TimeDialOptions,
@@ -51,6 +54,8 @@ enum Message {
 struct App {
     state: Option<DialState>,
     animate_hand: bool,
+    forced: bool,
+    baseline: bool,
     hand: Option<DialHandMotion>,
     viewport: Rect,
     direction: LayoutDirection,
@@ -67,6 +72,8 @@ impl App {
         Self {
             state: None,
             animate_hand: false,
+            forced: false,
+            baseline: false,
             hand: None,
             viewport: Rect::new(0., 0., width, height),
             direction,
@@ -170,14 +177,57 @@ impl Application for App {
                 labels: &DIAL_LABELS,
                 text_scale: self.scale,
             };
-            match &self.hand {
-                Some(hand) => theme.time_dial_with_motion(options, state, hand, Message::Dial),
-                None => theme.time_dial(options, state, Message::Dial),
+            match (&self.hand, self.forced, self.baseline) {
+                (_, true, true) => theme.time_dial_baseline_with_system_colors(
+                    options,
+                    state,
+                    Message::Dial,
+                    system_colors(),
+                ),
+                (Some(hand), true, false) => theme.time_dial_with_motion_and_system_colors(
+                    options,
+                    state,
+                    hand,
+                    Message::Dial,
+                    system_colors(),
+                ),
+                (None, true, false) => theme.time_dial_with_system_colors(
+                    options,
+                    state,
+                    Message::Dial,
+                    system_colors(),
+                ),
+                (Some(hand), false, _) => {
+                    theme.time_dial_with_motion(options, state, hand, Message::Dial)
+                }
+                (None, false, _) => theme.time_dial(options, state, Message::Dial),
             }
         });
         View::new(Node::new(Role::Window, "").styled(Style::column().width(Length::Percent(1.))))
             .children(std::iter::once(opener).chain(picker))
     }
+}
+
+fn system_colors() -> SystemContrastColors {
+    SystemContrastColors::new(
+        SystemColorPair {
+            background: Color(1, 2, 3, 255),
+            foreground: Color(240, 241, 242, 255),
+        },
+        SystemColorPair {
+            background: Color(10, 11, 12, 255),
+            foreground: Color(220, 221, 222, 255),
+        },
+        SystemColorPair {
+            background: Color(40, 41, 42, 255),
+            foreground: Color(250, 251, 252, 255),
+        },
+    )
+    .with_disabled_text(Color(70, 71, 72, 255))
+    .with_field(SystemColorPair {
+        background: Color(80, 81, 82, 255),
+        foreground: Color(200, 201, 202, 255),
+    })
 }
 
 struct Metrics;
@@ -854,4 +904,44 @@ fn reduced_motion_and_unfit_layout_retire_an_active_hand_track() {
     runtime.activate("time-use-dial").unwrap();
     assert_eq!(sample(&mut runtime, 22.), start);
     assert!(!runtime.needs_frame());
+}
+
+#[test]
+fn system_dial_preserves_selection_handle_and_checked_roles() {
+    for baseline in [false, true] {
+        for clock in [ClockFormat::TwelveHour, ClockFormat::TwentyFourHour] {
+            let mut example = App::new(960., 800., clock, LayoutDirection::LeftToRight);
+            example.forced = true;
+            example.baseline = baseline;
+            example.animate_hand = !baseline;
+            let mut runtime = open(example);
+            let c = system_colors();
+            assert_eq!(
+                node(&runtime, "time").style().background,
+                c.canvas.background
+            );
+            assert_eq!(node(&runtime, FACE).style().background, c.canvas.background);
+            assert_eq!(
+                node(&runtime, HANDLE).style().background,
+                c.highlight.background
+            );
+            assert_eq!(
+                node(&runtime, HOUR).style().background,
+                c.highlight.background
+            );
+            assert_eq!(node(&runtime, HOUR).is_checked(), Some(true));
+            if clock == ClockFormat::TwelveHour {
+                assert_eq!(node(&runtime, "time-am").is_checked(), Some(true));
+            } else {
+                assert!(runtime.dom().by_id("time-am").is_none());
+            }
+            runtime.activate(MINUTE).unwrap();
+            render(&mut runtime);
+            assert_eq!(node(&runtime, MINUTE).is_checked(), Some(true));
+            assert_eq!(
+                node(&runtime, MINUTE).style().background,
+                c.highlight.background
+            );
+        }
+    }
 }

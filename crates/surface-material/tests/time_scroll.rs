@@ -1,8 +1,8 @@
-use surface::{Node, Rect, TextMeasurer};
+use surface::{Color, ExtendedPaintOp, Node, PaintOp, Rect, TextMeasurer};
 use surface_app::{
     AccessibilityAdjustment, AccessibilityAdjustmentResult, AccessibilityFocusResult,
     AnimationFrame, Application, EditKey, Event, FrameInput, InputAnimationUpdate, Key, KeyPress,
-    Modifiers, Runtime, View,
+    Modifiers, Runtime, SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     shape::LayoutDirection, time_scroll_layout, ClockFormat, Theme, TimeField, TimeInputEffect,
@@ -53,6 +53,8 @@ struct App {
     clock: ClockFormat,
     presentation: TimeInputPresentation,
     disabled: bool,
+    forced: bool,
+    coincident: bool,
     saved: TimeOfDay,
     commits: usize,
 }
@@ -66,6 +68,8 @@ impl App {
             clock,
             presentation,
             disabled: false,
+            forced: false,
+            coincident: false,
             saved: time(9, 7),
             commits: 0,
         };
@@ -165,28 +169,51 @@ impl Application for App {
     fn view(&self) -> View<Message> {
         let theme = Theme::dark();
         let picker = self.state.as_ref().map(|state| {
-            theme.time_scroll(
-                TimeScrollOptions {
-                    input: TimeInputOptions {
-                        id: PICKER,
-                        title: "選擇時間",
-                        labels: &INPUT_LABELS,
-                        locale: locale(),
-                        direction: LayoutDirection::RightToLeft,
-                        presentation: self.presentation,
-                        viewport: self.viewport,
-                        disabled: self.disabled,
-                        restore_focus_to: Some(OPEN),
-                    },
-                    labels: &SCROLL_LABELS,
-                    text_scale: self.scale,
+            let options = TimeScrollOptions {
+                input: TimeInputOptions {
+                    id: PICKER,
+                    title: "選擇時間",
+                    labels: &INPUT_LABELS,
+                    locale: locale(),
+                    direction: LayoutDirection::RightToLeft,
+                    presentation: self.presentation,
+                    viewport: self.viewport,
+                    disabled: self.disabled,
+                    restore_focus_to: Some(OPEN),
                 },
-                state,
-                Message::Picker,
-            )
+                labels: &SCROLL_LABELS,
+                text_scale: self.scale,
+            };
+            if self.forced {
+                let mut colors = system_colors();
+                if self.coincident {
+                    colors.highlight = colors.canvas;
+                }
+                theme.time_scroll_with_system_colors(options, state, Message::Picker, colors)
+            } else {
+                theme.time_scroll(options, state, Message::Picker)
+            }
         });
         theme.page(std::iter::once(theme.button(OPEN, "開啟", Message::Open)).chain(picker))
     }
+}
+
+fn system_colors() -> SystemContrastColors {
+    SystemContrastColors::new(
+        SystemColorPair {
+            background: Color(1, 2, 3, 255),
+            foreground: Color(240, 241, 242, 255),
+        },
+        SystemColorPair {
+            background: Color(10, 11, 12, 255),
+            foreground: Color(220, 221, 222, 255),
+        },
+        SystemColorPair {
+            background: Color(40, 41, 42, 255),
+            foreground: Color(250, 251, 252, 255),
+        },
+    )
+    .with_disabled_text(Color(70, 71, 72, 255))
 }
 
 struct Metrics;
@@ -486,4 +513,80 @@ fn roomy_two_hundred_percent_layout_keeps_whole_wheels_and_actions_visible() {
             assert!(action.height >= 48. && action.width >= 48.);
         }
     }
+}
+
+#[test]
+fn system_scroll_keeps_lane_and_adjustable_selection() {
+    for clock in [ClockFormat::TwelveHour, ClockFormat::TwentyFourHour] {
+        let mut example = App::new(TimeInputPresentation::Inline, clock, 1.);
+        example.forced = true;
+        let runtime = start(example);
+        let dom = runtime.dom();
+        let get = |id| dom.get(dom.by_id(id).unwrap()).unwrap();
+        let c = system_colors();
+        assert_eq!(get(HOUR).style().background, c.canvas.background);
+        assert_eq!(
+            get("picker-hour-wheel-lane").style().background,
+            c.highlight.background
+        );
+        assert_eq!(
+            get("picker-minute-wheel-lane").style().background,
+            c.highlight.background
+        );
+        assert_eq!(get(HOUR).style().border_color, c.canvas.foreground);
+        if clock == ClockFormat::TwentyFourHour {
+            assert!(dom.by_id("picker-am").is_none());
+        } else {
+            assert_eq!(get("picker-am").is_checked(), Some(true));
+        }
+    }
+    let mut example = App::new(
+        TimeInputPresentation::Inline,
+        ClockFormat::TwentyFourHour,
+        1.,
+    );
+    example.forced = true;
+    example.coincident = true;
+    let mut runtime = start(example);
+    let lane = runtime
+        .dom()
+        .get(runtime.dom().by_id("picker-hour-wheel-lane").unwrap())
+        .unwrap();
+    assert_eq!(lane.style().border_width, 3.);
+    assert_eq!(lane.style().border_color, system_colors().canvas.foreground);
+    let id = runtime.dom().by_id("picker-hour-wheel-lane").unwrap();
+    let bounds = runtime.computed().unwrap().nodes[id.index()].bounds;
+    let frame = runtime.render_extended(840., 720., &mut Metrics).unwrap();
+    assert!(frame.ops().iter().any(|op| matches!(op,
+        ExtendedPaintOp::Legacy(PaintOp::Stroke { rect, width, color, .. })
+        if *rect == bounds && *width == 3. && *color == system_colors().canvas.foreground)));
+    let wheel = visible_rect(&runtime, MINUTE);
+    let x = wheel.x + wheel.width / 2.;
+    let middle = wheel.y + wheel.height / 2.;
+    runtime
+        .dispatch(Event::PointerDown { x, y: middle })
+        .unwrap();
+    runtime
+        .dispatch(Event::PointerMove {
+            x,
+            y: middle - wheel.height / 3.,
+        })
+        .unwrap();
+    draw(&mut runtime);
+    assert_eq!(
+        state(&runtime).input().validation().candidate(),
+        Some(time(9, 7))
+    );
+    assert!(runtime.dom().by_id("picker-minute-wheel-lane").is_some());
+    runtime
+        .dispatch(Event::PointerUp {
+            x,
+            y: middle - wheel.height / 3.,
+        })
+        .unwrap();
+    draw(&mut runtime);
+    assert_eq!(
+        state(&runtime).input().validation().candidate(),
+        Some(time(9, 8))
+    );
 }

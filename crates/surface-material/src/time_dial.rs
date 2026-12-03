@@ -12,10 +12,12 @@ use std::rc::Rc;
 use surface::{
     Align, Color, FillContour, Insets, Length, Node, Rect, Role, Style, TextScaling, TextStyle,
 };
-use surface_app::{EditKey, FocusNavigation, Key, KeyPress, PointDrag, Roving, View};
+use surface_app::{
+    EditKey, FocusNavigation, Key, KeyPress, PointDrag, Roving, SystemContrastColors, View,
+};
 
 use crate::{
-    date_picker::{button, disabled_ink, text, TARGET},
+    date_picker::{button, date_error_text, text, TARGET},
     shape,
     time_input::{
         keyboard_icon, TimeInput, TimePickerStyle, BASELINE_PANEL_PADDING, PANEL_MARGIN,
@@ -152,7 +154,14 @@ impl Theme {
         state: &DialState,
         on_event: impl Fn(DialEvent) -> M + 'static,
     ) -> View<M> {
-        self.build_time_dial(options, state, None, TimePickerStyle::Expressive, on_event)
+        self.build_time_dial(
+            options,
+            state,
+            None,
+            TimePickerStyle::Expressive,
+            on_event,
+            None,
+        )
     }
 
     /// Render the dial with a retained selector animation. Pass dial events
@@ -170,6 +179,7 @@ impl Theme {
             Some(motion),
             TimePickerStyle::Expressive,
             on_event,
+            None,
         )
     }
 
@@ -183,7 +193,72 @@ impl Theme {
         state: &DialState,
         on_event: impl Fn(DialEvent) -> M + 'static,
     ) -> View<M> {
-        self.build_time_dial(options, state, None, TimePickerStyle::Baseline, on_event)
+        self.build_time_dial(
+            options,
+            state,
+            None,
+            TimePickerStyle::Baseline,
+            on_event,
+            None,
+        )
+    }
+
+    /// Render Expressive dial with system contrast colors.
+    pub fn time_dial_with_system_colors<M: Clone + 'static>(
+        &self,
+        options: TimeDialOptions<'_>,
+        state: &DialState,
+        on_event: impl Fn(DialEvent) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let theme = crate::time_input::time_system_theme(self, colors);
+        theme.build_time_dial(
+            options,
+            state,
+            None,
+            TimePickerStyle::Expressive,
+            on_event,
+            Some(colors),
+        )
+    }
+
+    /// Render the retained-motion dial with system contrast colors.
+    pub fn time_dial_with_motion_and_system_colors<M: Clone + 'static>(
+        &self,
+        options: TimeDialOptions<'_>,
+        state: &DialState,
+        motion: &DialHandMotion,
+        on_event: impl Fn(DialEvent) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let theme = crate::time_input::time_system_theme(self, colors);
+        theme.build_time_dial(
+            options,
+            state,
+            Some(motion),
+            TimePickerStyle::Expressive,
+            on_event,
+            Some(colors),
+        )
+    }
+
+    /// Render Baseline dial with system contrast colors.
+    pub fn time_dial_baseline_with_system_colors<M: Clone + 'static>(
+        &self,
+        options: TimeDialOptions<'_>,
+        state: &DialState,
+        on_event: impl Fn(DialEvent) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let theme = crate::time_input::time_system_theme(self, colors);
+        theme.build_time_dial(
+            options,
+            state,
+            None,
+            TimePickerStyle::Baseline,
+            on_event,
+            Some(colors),
+        )
     }
 
     fn build_time_dial<M: Clone + 'static>(
@@ -193,6 +268,7 @@ impl Theme {
         motion: Option<&DialHandMotion>,
         style: TimePickerStyle,
         on_event: impl Fn(DialEvent) -> M + 'static,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
         options.input.presentation = TimeInputPresentation::Modal;
         let emit: Rc<dyn Fn(DialEvent) -> M> = Rc::new(on_event);
@@ -200,6 +276,7 @@ impl Theme {
         Dial {
             input: TimeInput {
                 theme: self,
+                colors,
                 options: options.input,
                 session: state.input(),
                 emit: Rc::new(move |event| emit_input(DialEvent::Input(event))),
@@ -350,7 +427,7 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         let ink = if enabled {
             colors.on_surface_variant
         } else {
-            disabled_ink(self.input.theme)
+            self.input.disabled_ink()
         };
         button(
             Node::new(Role::Button, name)
@@ -554,11 +631,22 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         let colors = self.input.theme.colors;
         let disabled = self.input.options.disabled;
         let ink = if disabled {
-            disabled_ink(self.input.theme)
+            self.input.disabled_ink()
         } else if selected {
             colors.on_primary_container
         } else {
             colors.on_surface
+        };
+        let ink = if let Some(c) = self.input.colors {
+            if disabled {
+                self.input.disabled_ink()
+            } else if selected {
+                c.highlight.foreground
+            } else {
+                c.field.unwrap_or(c.canvas).foreground
+            }
+        } else {
+            ink
         };
         let label = match validation {
             Ok(value) => format!(
@@ -590,6 +678,24 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
                 surface
             })
             .state_layer(ink);
+        if let Some(c) = self.input.colors {
+            style = style
+                .background(if disabled {
+                    c.canvas.background
+                } else if selected {
+                    c.highlight.background
+                } else {
+                    c.field.unwrap_or(c.canvas).background
+                })
+                .border(
+                    if selected && !disabled { 3. } else { 1. },
+                    if disabled {
+                        self.input.disabled_ink()
+                    } else {
+                        c.canvas.foreground
+                    },
+                );
+        }
         if let Some(metrics) = baseline {
             style.height = Length::Px(metrics.field_height);
         } else {
@@ -598,7 +704,16 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         let mut node = Node::new(Role::Radio, label)
             .id(self.selector_id(field))
             .checked(selected)
-            .focus_color(colors.secondary)
+            .focus_color(self.input.colors.map_or(colors.secondary, |c| {
+                crate::time_input::time_focus_ink(
+                    c,
+                    if selected {
+                        c.highlight
+                    } else {
+                        c.field.unwrap_or(c.canvas)
+                    },
+                )
+            }))
             .state_layer_alphas(20, 26, 26)
             .styled(style);
         if session.displayed_error(field).is_some() {
@@ -672,12 +787,22 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         let error = self.state.input().displayed_error(field)?;
         let message =
             (self.input.options.labels.error_text)(field, error, self.state.input().clock());
-        Some(text(
-            self.input.id(&format!("{}-error", field_part(field))),
-            &message,
-            typography::BODY_SMALL,
-            self.input.theme.colors.error,
-        ))
+        let id = self.input.id(&format!("{}-error", field_part(field)));
+        Some(if let Some(c) = self.input.colors {
+            date_error_text(
+                &id,
+                &message,
+                c.canvas.foreground,
+                self.input.options.direction,
+            )
+        } else {
+            text(
+                id,
+                &message,
+                typography::BODY_SMALL,
+                self.input.theme.colors.error,
+            )
+        })
     }
 
     fn selector_id(&self, field: TimeField) -> String {
@@ -728,7 +853,14 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         let face = View::new(
             Node::new(Role::RadioGroup, self.caption(field))
                 .id(self.input.id("dial-face"))
-                .styled(square(FACE).corners(shape::FULL).background(background)),
+                .styled(if let Some(c) = self.input.colors {
+                    square(FACE)
+                        .corners(shape::FULL)
+                        .background(c.canvas.background)
+                        .border(1., c.canvas.foreground)
+                } else {
+                    square(FACE).corners(shape::FULL).background(background)
+                }),
         )
         .children(visual.chain(values.into_iter().map(|value| {
             // Preview at a non-label minute has paint, but it is not a choice
@@ -754,10 +886,17 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         let mid = FACE / 2.;
         let length = (x - mid).hypot(y - mid);
         let normal = [(y - mid) / length, (mid - x) / length];
+        let selected = self.input.theme.colors.primary;
+        let low_contrast = self.input.colors.is_some_and(|mut c| {
+            c.button = c.highlight;
+            crate::fab::needs_edge(c)
+        });
         let color = if self.input.options.disabled {
-            disabled_ink(self.input.theme)
+            self.input.disabled_ink()
+        } else if low_contrast {
+            self.input.colors.unwrap().canvas.foreground
         } else {
-            self.input.theme.colors.primary
+            selected
         };
         let path = FillContour::new(
             [
@@ -777,12 +916,18 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         )
         .without_interaction(None);
         let dot = |name, x, y, size| {
+            let mut style = absolute(x - size / 2., y - size / 2., size)
+                .corners(shape::FULL)
+                .background(color);
+            if name == "dial-handle" && low_contrast && !self.input.options.disabled {
+                style = style
+                    .background(selected)
+                    .border(2., self.input.colors.unwrap().canvas.foreground);
+            }
             View::new(
-                Node::new(Role::Group, "").id(self.input.id(name)).styled(
-                    absolute(x - size / 2., y - size / 2., size)
-                        .corners(shape::FULL)
-                        .background(color),
-                ),
+                Node::new(Role::Group, "")
+                    .id(self.input.id(name))
+                    .styled(style),
             )
             .without_interaction(None)
         };
@@ -820,7 +965,7 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         let ink = if lit && !disabled {
             colors.on_primary
         } else if disabled {
-            colors.on_surface_variant
+            self.input.disabled_ink()
         } else {
             colors.on_surface
         };
@@ -831,7 +976,9 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         let node = Node::new(Role::Radio, name)
             .id(value_id(base, field, value))
             .checked(chosen)
-            .focus_color(colors.secondary)
+            .focus_color(self.input.colors.map_or(colors.secondary, |c| {
+                crate::time_input::time_focus_ink(c, if chosen { c.highlight } else { c.canvas })
+            }))
             .state_layer_alphas(20, 26, 26)
             .styled(
                 absolute(x - TARGET / 2., y - TARGET / 2., TARGET)

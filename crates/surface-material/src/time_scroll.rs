@@ -3,10 +3,12 @@
 use std::rc::Rc;
 
 use surface::{AdjustableValue, Align, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{EditKey, FocusNavigation, PointDrag, VerticalScrollResponse, View};
+use surface_app::{
+    EditKey, FocusNavigation, PointDrag, SystemContrastColors, VerticalScrollResponse, View,
+};
 
 use crate::{
-    date_picker::{button, disabled_ink, text, TARGET},
+    date_picker::{button, text, TARGET},
     shape::{self, LayoutDirection},
     time_input::{keyboard_icon, TimeInput, PANEL_MARGIN, PANEL_PADDING},
     typography,
@@ -152,11 +154,34 @@ impl Theme {
         state: &TimeScrollState,
         on_event: impl Fn(TimeScrollEvent) -> M + 'static,
     ) -> View<M> {
+        self.time_scroll_inner(options, state, on_event, None)
+    }
+
+    /// Render Scroll and its input alternative with host system colors.
+    pub fn time_scroll_with_system_colors<M: Clone + 'static>(
+        &self,
+        options: TimeScrollOptions<'_>,
+        state: &TimeScrollState,
+        on_event: impl Fn(TimeScrollEvent) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let theme = crate::time_input::time_system_theme(self, colors);
+        theme.time_scroll_inner(options, state, on_event, Some(colors))
+    }
+
+    fn time_scroll_inner<M: Clone + 'static>(
+        &self,
+        options: TimeScrollOptions<'_>,
+        state: &TimeScrollState,
+        on_event: impl Fn(TimeScrollEvent) -> M + 'static,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         let emit: Rc<dyn Fn(TimeScrollEvent) -> M> = Rc::new(on_event);
         let input_emit = emit.clone();
         ScrollPicker {
             input: TimeInput {
                 theme: self,
+                colors,
                 options: options.input,
                 session: state.input(),
                 emit: Rc::new(move |event| input_emit(TimeScrollEvent::Input(event))),
@@ -293,7 +318,7 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
         let ink = if enabled {
             colors.on_surface_variant
         } else {
-            disabled_ink(self.input.theme)
+            self.input.disabled_ink()
         };
         button(
             Node::new(Role::Button, label)
@@ -428,6 +453,20 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
                     .background(colors.surface_container_lowest)
                     .state_layer(colors.on_surface),
             );
+        let node = if let Some(c) = self.input.colors {
+            node.styled(
+                Style::column()
+                    .width(Length::Px(layout.field_width))
+                    .height(Length::Px(layout.row_height * 3.))
+                    .clip(true)
+                    .corners(shape::LARGE)
+                    .background(c.canvas.background)
+                    .border(1., c.canvas.foreground)
+                    .state_layer(c.canvas.foreground),
+            )
+        } else {
+            node
+        };
         let wheel = View::new(node)
             .children([self.wheel_paint(field, column, layout)])
             .restore_focus_on_removal(self.input.id(input_part(field)));
@@ -506,7 +545,7 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
     ) -> View<M> {
         let colors = self.input.theme.colors;
         let ink = if self.input.options.disabled {
-            disabled_ink(self.input.theme)
+            self.input.disabled_ink()
         } else {
             colors.on_surface
         };
@@ -515,30 +554,33 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
         let active = column.preview.or(column.selected);
         let center = column.offset.round() as i16;
         let digits = number_type(self.scale);
-        let rows = (-2..=2).filter_map(|relative| {
-            let index = center + relative;
-            let value = u8::try_from(i16::from(column.minimum) + index).ok()?;
-            if !(column.minimum..=column.maximum).contains(&value) {
-                return None;
-            }
-            let top = (1. + f32::from(index) - column.offset) * h;
-            if top + h <= 0. || top >= 3. * h {
-                return None;
-            }
-            let label = if active.is_none() && relative == 0 {
-                "–".to_owned()
-            } else {
-                self.input.session.digit_text(field, value)
-            };
-            let size = if active == Some(value) {
-                digits.clone()
-            } else {
-                typography::TITLE_LARGE
-            };
-            Some(
-                View::new(Node::new(Role::Group, "").styled(at(centered(w, h), 0., top)))
-                    .children([text("", &label, size, ink)]),
-            )
+        let rows: Vec<_> = (-2..=2)
+            .filter_map(|relative| {
+                let index = center + relative;
+                let value = u8::try_from(i16::from(column.minimum) + index).ok()?;
+                if !(column.minimum..=column.maximum).contains(&value) {
+                    return None;
+                }
+                let top = (1. + f32::from(index) - column.offset) * h;
+                if top + h <= 0. || top >= 3. * h {
+                    return None;
+                }
+                let label = if active.is_none() && relative == 0 {
+                    "–".to_owned()
+                } else {
+                    self.input.session.digit_text(field, value)
+                };
+                let size = if active == Some(value) {
+                    digits.clone()
+                } else {
+                    typography::TITLE_LARGE
+                };
+                Some((label, size, top))
+            })
+            .collect();
+        let normal_rows = rows.iter().map(|(label, size, top)| {
+            View::new(Node::new(Role::Group, "").styled(at(centered(w, h), 0., *top)))
+                .children([text("", label, size.clone(), ink)])
         });
         let separator_ink = if self.input.session.displayed_error(field).is_some() {
             colors.error
@@ -557,8 +599,43 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
                 )),
             )
         });
+        let lane = self
+            .input
+            .colors
+            .filter(|_| !self.input.options.disabled && active.is_some())
+            .map(|c| {
+                let mut palette = c;
+                palette.button = c.highlight;
+                let edge = if crate::fab::needs_edge(palette) {
+                    c.canvas.foreground
+                } else {
+                    c.highlight.background
+                };
+                View::new(
+                    Node::new(Role::Group, "")
+                        .id(self.input.id(&format!("{}-lane", wheel_part(field))))
+                        .styled(
+                            at(centered(w - 16., h), 8., h)
+                                .clip(true)
+                                .background(c.highlight.background)
+                                .border(
+                                    if crate::fab::needs_edge(palette) {
+                                        3.
+                                    } else {
+                                        1.
+                                    },
+                                    edge,
+                                ),
+                        ),
+                )
+                .children(rows.iter().map(|(label, size, top)| {
+                    View::new(Node::new(Role::Group, "").styled(at(centered(w, h), -8., *top - h)))
+                        .children([text("", label, size.clone(), c.highlight.foreground)])
+                }))
+                .without_interaction(None)
+            });
         View::new(Node::new(Role::Group, "").styled(centered(w, h * 3.)))
-            .children(rows.chain(rules))
+            .children(normal_rows.chain(lane).chain(rules))
             .without_interaction(None)
     }
 }

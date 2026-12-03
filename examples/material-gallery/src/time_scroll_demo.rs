@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Rect, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, time_scroll_layout, ButtonKind, ClockFormat, Theme, TimeField,
     TimeInputEffect, TimeInputEvent, TimeInputOptions, TimeInputPresentation, TimeInputSession,
@@ -271,6 +271,7 @@ impl TimeScrollDemo {
         theme: &Theme,
         presentation: TimeInputPresentation,
         state: &TimeScrollState,
+        system_colors: Option<SystemContrastColors>,
     ) -> View<Message> {
         let modal = presentation == TimeInputPresentation::Modal;
         let labels = labels(self.japanese, state.input().clock());
@@ -295,38 +296,43 @@ impl TimeScrollDemo {
                 },
             )
         };
-        theme.time_scroll(
-            TimeScrollOptions {
-                input: TimeInputOptions {
-                    id: if modal { MODAL } else { INLINE },
-                    title,
-                    labels: &labels,
-                    locale: locale(self.japanese),
-                    direction: if self.rtl {
-                        LayoutDirection::RightToLeft
-                    } else {
-                        LayoutDirection::LeftToRight
-                    },
-                    presentation,
-                    viewport: self.viewport_for(presentation),
-                    disabled: self.disabled,
-                    restore_focus_to: modal.then_some(OPEN),
-                },
-                labels: &scroll_labels,
-                text_scale: self.text_scale(),
-            },
-            state,
-            move |event| {
-                Message::TimeScroll(if modal {
-                    TimeScrollDemoEvent::Modal(event)
+        let options = TimeScrollOptions {
+            input: TimeInputOptions {
+                id: if modal { MODAL } else { INLINE },
+                title,
+                labels: &labels,
+                locale: locale(self.japanese),
+                direction: if self.rtl {
+                    LayoutDirection::RightToLeft
                 } else {
-                    TimeScrollDemoEvent::Inline(event)
-                })
+                    LayoutDirection::LeftToRight
+                },
+                presentation,
+                viewport: self.viewport_for(presentation),
+                disabled: self.disabled,
+                restore_focus_to: modal.then_some(OPEN),
             },
-        )
+            labels: &scroll_labels,
+            text_scale: self.text_scale(),
+        };
+        let emit = move |event| {
+            Message::TimeScroll(if modal {
+                TimeScrollDemoEvent::Modal(event)
+            } else {
+                TimeScrollDemoEvent::Inline(event)
+            })
+        };
+        match system_colors {
+            Some(colors) => theme.time_scroll_with_system_colors(options, state, emit, colors),
+            None => theme.time_scroll(options, state, emit),
+        }
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let action = |id, label, event| theme.button(id, label, Message::TimeScroll(event));
         let controls = View::new(
             Node::new(Role::Group, "").styled(Style::row().wrap(true).gap(8.)),
@@ -372,7 +378,7 @@ impl TimeScrollDemo {
         let inline = self
             .inline
             .as_ref()
-            .map(|state| self.picker(theme, TimeInputPresentation::Inline, state));
+            .map(|state| self.picker(theme, TimeInputPresentation::Inline, state, system_colors));
         let save = theme.button_with(
             "time-scroll-demo-confirm-inline",
             "儲存",
@@ -422,7 +428,7 @@ impl TimeScrollDemo {
         let modal = self
             .modal
             .as_ref()
-            .map(|state| self.picker(theme, TimeInputPresentation::Modal, state));
+            .map(|state| self.picker(theme, TimeInputPresentation::Modal, state, system_colors));
         View::new(
             Node::new(Role::Window, "捲動選時")
                 .id("time-scroll-demo")
