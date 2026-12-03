@@ -1,0 +1,16 @@
+{
+  "base": "9436779853433dc671c24bf0a2d530e11b79d87f",
+  "browser_checks": 40690,
+  "browser_steps": 472,
+  "commit": "c24979d2489e13a3dab8268490453b02302821ad",
+  "metal_passed": 21,
+  "native_triples": 9,
+  "rust_ignored": 24,
+  "rust_passed": 1845,
+  "source_files": 822,
+  "source_manifest_sha256": "f1b797fecb30f336b9a1fca9817e1ec6e581c8fb247ed985db00c7882c19adf4",
+  "status": "PASS",
+  "stock_manifest_sha256": "8c6079cdf4f3e4368f4f5910e70a6a5089068d6c5a0052bb020ad935e733d76a",
+  "tree": "a581783cdc9d2a8811d4576775f88c1b2a1fab10",
+  "version": "0.1.122"
+}
