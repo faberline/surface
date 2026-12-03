@@ -1,0 +1,72 @@
+{
+  "limits": [
+    "Forced-color palettes are synthetic, not live operating-system settings.",
+    "Native values and roles do not prove screen-reader speech.",
+    "This witness does not claim browser, GPU, pointer, or touch behavior.",
+    "Error and disabled cue colors are reported only where native export exposes them."
+  ],
+  "profiles": [
+    {
+      "profile": "wide-light-forced-modal",
+      "triples": 2,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 116
+    },
+    {
+      "profile": "wide-light-forced-docked",
+      "triples": 3,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 126
+    },
+    {
+      "profile": "compact-dark-rtl-200-forced-range",
+      "triples": 3,
+      "viewport": [
+        320,
+        720
+      ],
+      "window_samples": 98
+    },
+    {
+      "edge": {
+        "height": 48.0,
+        "width": 48.0,
+        "x": 0.0,
+        "y": 480.0
+      },
+      "edge_clip": {
+        "height": 260.0,
+        "width": 320.0,
+        "x": 0.0,
+        "y": 460.0
+      },
+      "keyboard_path": [
+        "docked-date-picker-demo-picker-day-2024-02-28",
+        "docked-date-picker-demo-picker-day-2024-02-29",
+        "docked-date-picker-demo-picker-day-2024-03-02",
+        "docked-date-picker-demo-picker-day-2024-02-29",
+        "docked-date-picker-demo-picker-calendar-trigger"
+      ],
+      "profile": "compact-dark-rtl-docked",
+      "triples": 2,
+      "viewport": [
+        320,
+        720
+      ],
+      "window_samples": 73
+    }
+  ],
+  "screenshot_triples": 10,
+  "status": "PASS_NATIVE_SUBSET_MEASURED",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}
