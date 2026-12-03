@@ -1,0 +1,34 @@
+{
+  "limits": [
+    "DOM records accessibility source semantics, not the OS accessibility tree or spoken VoiceOver.",
+    "Logical keys do not prove physical touch or real IME input.",
+    "The window guard does not prove every descendant process exited."
+  ],
+  "profiles": [
+    {
+      "profile": "wide-light",
+      "triples": 4,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 193
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "triples": 3,
+      "viewport": [
+        320,
+        900
+      ],
+      "window_samples": 116
+    }
+  ],
+  "screenshot_triples": 7,
+  "status": "PASS_NATIVE_SUBSET_MEASURED",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}
