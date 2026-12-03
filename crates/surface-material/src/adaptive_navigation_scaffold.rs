@@ -1,11 +1,12 @@
 //! A shared page and persistent navigation for width-based Material layouts.
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{SystemContrastColors, View};
 
 use crate::{
     adaptive::WindowWidthSizeClass, shape::LayoutDirection, BadgedFlexibleNavigationBarItem,
-    FlexibleNavigationBarOptions, NavigationRailItem, Theme, WideNavigationRailMode,
+    FlexibleNavigationBarOptions, NavigationBarDestination, NavigationRailItem, Theme,
+    WideNavigationRailMode,
 };
 
 /// Stable identities and exact logical size of an adaptive navigation scaffold.
@@ -23,6 +24,109 @@ pub struct AdaptiveNavigationScaffoldOptions<'a> {
 }
 
 impl Theme {
+    /// Use the optional bar colors and selected artwork below the Rail breakpoint.
+    /// At wider sizes the existing Rail continues to own its normal rendering.
+    pub fn adaptive_navigation_scaffold_with_bar_contrast<'a, M: 'a>(
+        &self,
+        options: AdaptiveNavigationScaffoldOptions<'_>,
+        page: View<M>,
+        items: impl IntoIterator<Item = NavigationBarDestination<'a, M>>,
+        colors: Option<SystemContrastColors>,
+    ) -> Option<View<M>> {
+        self.adaptive_navigation_scaffold_bar_impl(options, page, items, colors, None)
+    }
+
+    /// Use retained indicator expansion in the compact and medium bar paths.
+    pub fn adaptive_navigation_scaffold_with_bar_motion<'a, M: 'a>(
+        &self,
+        options: AdaptiveNavigationScaffoldOptions<'_>,
+        page: View<M>,
+        items: impl IntoIterator<Item = NavigationBarDestination<'a, M>>,
+        colors: Option<SystemContrastColors>,
+        motion: &crate::NavigationBarMotion,
+    ) -> Option<View<M>> {
+        self.adaptive_navigation_scaffold_bar_impl(options, page, items, colors, Some(motion))
+    }
+
+    fn adaptive_navigation_scaffold_bar_impl<'a, M: 'a>(
+        &self,
+        options: AdaptiveNavigationScaffoldOptions<'_>,
+        page: View<M>,
+        items: impl IntoIterator<Item = NavigationBarDestination<'a, M>>,
+        colors: Option<SystemContrastColors>,
+        motion: Option<&crate::NavigationBarMotion>,
+    ) -> Option<View<M>> {
+        let width_class = WindowWidthSizeClass::from_dp(options.available_width)?;
+        if !options.available_height.is_finite() || options.available_height < 64. {
+            return None;
+        }
+        let items: Vec<_> = items.into_iter().take(6).collect();
+        if !(3..=5).contains(&items.len()) {
+            return None;
+        }
+        let rail = width_class >= WindowWidthSizeClass::Expanded;
+        let bar_options = FlexibleNavigationBarOptions {
+            id: options.navigation_id,
+            name: options.name,
+            available_width: options.available_width,
+            direction: options.direction,
+        };
+        let navigation = match width_class {
+            WindowWidthSizeClass::Compact => {
+                if let Some(motion) = motion {
+                    self.flexible_navigation_bar_with_motion(bar_options, items, colors, motion)?
+                } else {
+                    self.flexible_navigation_bar_with_contrast(bar_options, items, colors)?
+                }
+            }
+            WindowWidthSizeClass::Medium => {
+                if let Some(motion) = motion {
+                    self.horizontal_flexible_navigation_bar_with_motion(
+                        bar_options,
+                        items,
+                        colors,
+                        motion,
+                    )?
+                } else {
+                    self.horizontal_flexible_navigation_bar_with_contrast(
+                        bar_options,
+                        items,
+                        colors,
+                    )?
+                }
+            }
+            _ => self.scaffold_wide_navigation_rail(
+                options.navigation_id,
+                options.name,
+                items.into_iter().map(|entry| {
+                    let mut item = entry.item;
+                    if item.state.selected {
+                        if let Some(icon) = entry.selected_icon {
+                            item.icon = icon;
+                        }
+                    }
+                    if let Some(badge) = entry.badge {
+                        self.wide_navigation_rail_item_with_badge(
+                            WideNavigationRailMode::Collapsed,
+                            options.direction,
+                            item,
+                            badge,
+                        )
+                    } else {
+                        self.wide_navigation_rail_item_with_icon(
+                            WideNavigationRailMode::Collapsed,
+                            options.direction,
+                            item,
+                        )
+                    }
+                    .suppress_repeated_activation()
+                    .accessibility_scroll_into_view()
+                }),
+            ),
+        };
+        Some(adaptive_scaffold_shell(options, page, navigation, rail))
+    }
+
     /// Place one caller-owned page beside a leading rail or above a bottom bar.
     ///
     /// This width-only policy uses the vertical bar below 600 dp, the horizontal

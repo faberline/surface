@@ -1,9 +1,9 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, typography, AdaptiveNavigationScaffoldOptions, BadgeContent,
-    BadgedFlexibleNavigationBarItem, ButtonKind, ChoiceState, NavigationRailItem, TextFieldOptions,
-    Theme,
+    ButtonKind, ChoiceState, NavigationBarDestination, NavigationBarMotion, NavigationRailItem,
+    TextFieldOptions, Theme,
 };
 
 use crate::{flexible_navigation_bar_demo::icon, scroll_field_demo::control_row, Message};
@@ -56,6 +56,7 @@ pub(crate) struct AdaptiveNavigationDemo {
     draft: String,
     badge_mode: bool,
     updates_acknowledged: bool,
+    motion: NavigationBarMotion,
 }
 
 impl Default for AdaptiveNavigationDemo {
@@ -70,6 +71,7 @@ impl Default for AdaptiveNavigationDemo {
             draft: String::new(),
             badge_mode: false,
             updates_acknowledged: false,
+            motion: NavigationBarMotion::new(Some(IDS[0])),
         }
     }
 }
@@ -96,17 +98,26 @@ impl AdaptiveNavigationDemo {
         }
     }
 
+    pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
+        if !self.visible {
+            return AnimationUpdate::default();
+        }
+        self.motion.advance(frame, Some(IDS[self.selected]))
+    }
+
     pub(crate) fn update(&mut self, event: AdaptiveNavigationDemoEvent) {
         use AdaptiveNavigationDemoEvent::*;
         match event {
             Show => {
                 self.visible = true;
                 self.badge_mode = false;
+                self.motion = NavigationBarMotion::new(Some(IDS[self.selected]));
             }
             ShowBadges => {
                 self.visible = true;
                 self.badge_mode = true;
                 self.updates_acknowledged = false;
+                self.motion = NavigationBarMotion::new(Some(IDS[self.selected]));
             }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
@@ -173,7 +184,12 @@ impl AdaptiveNavigationDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         use AdaptiveNavigationDemoEvent::*;
         let event = Message::AdaptiveNavigationDemo;
         let direction = if self.rtl {
@@ -264,32 +280,28 @@ impl AdaptiveNavigationDemo {
         let items = IDS
             .into_iter()
             .enumerate()
-            .map(|(index, id)| NavigationRailItem {
-                id,
-                label: LABELS[index],
-                accessible_name: self.accessible_name(index),
-                icon: icon(index, self.selected == index),
-                state: ChoiceState {
-                    selected: self.selected == index,
-                    disabled: index == DISABLED,
+            .map(|(index, id)| NavigationBarDestination {
+                item: NavigationRailItem {
+                    id,
+                    label: LABELS[index],
+                    accessible_name: self.accessible_name(index),
+                    icon: icon(index, false),
+                    state: ChoiceState {
+                        selected: self.selected == index,
+                        disabled: index == DISABLED,
+                    },
+                    message: event(Choose(index)),
                 },
-                message: event(Choose(index)),
-            })
-            .collect::<Vec<_>>();
-        let scaffold = if self.badge_mode {
-            theme.adaptive_navigation_scaffold_with_badges(
-                options,
-                page,
-                items.into_iter().enumerate().map(|(index, item)| {
-                    BadgedFlexibleNavigationBarItem {
-                        item,
-                        badge: self.badge(index),
-                    }
-                }),
-            )
-        } else {
-            theme.adaptive_navigation_scaffold(options, page, items)
-        };
+                selected_icon: Some(icon(index, true)),
+                badge: self.badge_mode.then(|| self.badge(index)),
+            });
+        let scaffold = theme.adaptive_navigation_scaffold_with_bar_motion(
+            options,
+            page,
+            items,
+            colors,
+            &self.motion,
+        );
         View::new(
             Node::new(Role::Window, "自適應導覽")
                 .id("adaptive-navigation-demo")

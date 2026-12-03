@@ -445,11 +445,15 @@ impl FocusPaint {
 struct FeedbackPaint {
     owner: NodeId,
     wave: Option<PathFill>,
+    state: Option<PaintOp>,
     focus: Option<FocusPaint>,
 }
 
 impl FeedbackPaint {
     fn push<Op: CompileOp>(self, ops: &mut Ops<'_, Op>) {
+        if let Some(state) = self.state {
+            ops.push(self.owner, state);
+        }
         if let Some(wave) = self.wave {
             ops.push_fill(self.owner, wave);
         }
@@ -464,13 +468,15 @@ fn raster_checkpoint(
     owner: NodeId,
     name: &str,
     remaining_paint_order: &[NodeId],
+    passive_group: bool,
 ) -> Option<NodeId> {
     let id = dom.by_id(name)?;
     let node = dom.get(id).ok()?;
     if node.role() != Role::Group
         || node.is_focusable()
         || node.text_value().is_some()
-        || node.raster.is_none()
+        || (!passive_group && node.raster.is_none())
+        || (passive_group && node.raster.is_some())
         || dom.children(id).next().is_some()
         || !remaining_paint_order.contains(&id)
     {
@@ -908,9 +914,29 @@ fn compile_into<Op: CompileOp>(
                 (dom.press_ripple_paint_target(parent) == Some(*id)).then_some(ripple)
             });
         let active_wave = ripple.and_then(|ripple| {
-            (Op::PRESS_RIPPLE && !n.is_disabled())
-                .then_some((ripple.presented?, ripple.after.as_deref()))
+            (Op::PRESS_RIPPLE && !n.is_disabled()).then_some((
+                ripple.presented?,
+                ripple.after.as_deref(),
+                ripple.after_group,
+            ))
         });
+        // Opt-in Group checkpoints also place static hover, focus and reduced-motion
+        // feedback above the moving fill. Raster checkpoint behavior is unchanged.
+        let group_checkpoint = ripple
+            .filter(|r| r.after_group && deferred.is_none())
+            .and_then(|r| {
+                let limit = pending
+                    .peek()
+                    .map_or(computed.paint_order.len(), |boundary| boundary.index);
+                raster_checkpoint(
+                    dom,
+                    *id,
+                    r.after.as_deref()?,
+                    &computed.paint_order[index + 1..limit],
+                    true,
+                )
+            });
+        let mut deferred_state = None;
         let [hover_alpha, focus_alpha, press_alpha] = n.resolved_state_layer_alphas();
         let press_ink = n.resolved_press_state_layer_ink();
         if (s.state_layer.3 > 0 || press_ink.3 > 0) && !n.is_disabled() {
@@ -938,7 +964,12 @@ fn compile_into<Op: CompileOp>(
                 target = dom.get(ancestor).ok().and_then(|n| n.parent());
             }
             if opacity > 0 && ink.3 > 0 {
-                ops.push(*id, outline.fill(g.bounds, g.clip, state_ink(ink, opacity)));
+                let state = outline.fill(g.bounds, g.clip, state_ink(ink, opacity));
+                if group_checkpoint.is_some() {
+                    deferred_state = Some(state);
+                } else {
+                    ops.push(*id, state);
+                }
             }
         }
         let focus_color = n
@@ -954,7 +985,7 @@ fn compile_into<Op: CompileOp>(
                     .then_some((outline, width.unwrap_or(2.))),
             }
         });
-        if let Some((wave, after)) = active_wave {
+        if let Some((wave, after, after_group)) = active_wave {
             let mut ink = state_ink(press_ink, press_alpha);
             ink.3 = (f32::from(ink.3) * wave.opacity).round() as u8;
             let wave = press_ripple::contour(
@@ -967,6 +998,7 @@ fn compile_into<Op: CompileOp>(
             let feedback = FeedbackPaint {
                 owner: *id,
                 wave,
+                state: deferred_state,
                 focus,
             };
             let checkpoint = after.filter(|_| deferred.is_none()).and_then(|name| {
@@ -975,13 +1007,29 @@ fn compile_into<Op: CompileOp>(
                 let limit = pending
                     .peek()
                     .map_or(computed.paint_order.len(), |boundary| boundary.index);
-                raster_checkpoint(dom, *id, name, &computed.paint_order[index + 1..limit])
+                raster_checkpoint(
+                    dom,
+                    *id,
+                    name,
+                    &computed.paint_order[index + 1..limit],
+                    after_group,
+                )
             });
             if let Some(checkpoint) = checkpoint {
                 deferred = Some((checkpoint, feedback));
             } else {
                 feedback.push(&mut ops);
             }
+        } else if let (Some(checkpoint), Some(state)) = (group_checkpoint, deferred_state) {
+            deferred = Some((
+                checkpoint,
+                FeedbackPaint {
+                    owner: *id,
+                    wave: None,
+                    state: Some(state),
+                    focus,
+                },
+            ));
         } else if let Some(focus) = focus {
             focus.push(*id, &mut ops);
         }

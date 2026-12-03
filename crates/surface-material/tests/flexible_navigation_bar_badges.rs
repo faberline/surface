@@ -1,4 +1,4 @@
-use surface::{Node, PaintOp, Rect, Role, TextMeasurer};
+use surface::{ExtendedPaintOp, Node, PaintOp, Rect, Role, TextMeasurer};
 use surface_app::{Application, Event, Runtime, View};
 use surface_material::{
     shape::LayoutDirection, BadgeContent, BadgedFlexibleNavigationBarItem, ChoiceState,
@@ -7,6 +7,7 @@ use surface_material::{
 
 struct Page {
     width: f32,
+    hits: Vec<usize>,
     direction: LayoutDirection,
     badge: BadgeContent<'static>,
     scale: f32,
@@ -22,7 +23,7 @@ impl Application for Page {
     fn update(&mut self, message: Message) {
         match message {
             Message::Change(badge) => self.badge = badge,
-            Message::Press(_index) => {}
+            Message::Press(index) => self.hits.push(index),
         }
     }
     fn text_scale(&self) -> f32 {
@@ -83,6 +84,7 @@ fn rect(app: &Runtime<Page>, id: &str) -> Rect {
 fn page(width: f32, direction: LayoutDirection, scale: f32) -> Runtime<Page> {
     Runtime::new(Page {
         width,
+        hits: Vec::new(),
         direction,
         badge: BadgeContent::Hidden,
         scale,
@@ -147,5 +149,42 @@ fn badge_updates_preserve_destination_focus_and_stable_geometry() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn badged_medium_wave_is_bounded_and_canceled_press_does_not_dispatch() {
+    for touch in [false, true] {
+        let mut app = page(700., LayoutDirection::RightToLeft, 1.);
+        app.set_time(0.);
+        app.render_extended(700., 500., &mut Fonts).unwrap();
+        let hit = rect(&app, "inbox");
+        let (x, y) = (hit.x + hit.width / 2., hit.y + hit.height / 2.);
+        if touch {
+            app.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        } else {
+            app.dispatch(Event::PointerDown { x, y }).unwrap();
+        }
+        app.set_time(1.);
+        app.render_extended(700., 500., &mut Fonts).unwrap();
+        app.set_time(101.);
+        let wave = app.render_extended(700., 500., &mut Fonts).unwrap();
+        let face = rect(&app, "inbox-indicator");
+        assert!(wave.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))));
+        assert!(app.cancel_pointer().unwrap());
+        if touch {
+            app.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+        } else {
+            app.dispatch(Event::PointerUp { x, y }).unwrap();
+        }
+        assert!(app.app().hits.is_empty());
+        if touch {
+            app.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+            app.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+        } else {
+            app.dispatch(Event::PointerDown { x, y }).unwrap();
+            app.dispatch(Event::PointerUp { x, y }).unwrap();
+        }
+        assert_eq!(app.app().hits, [1]);
     }
 }

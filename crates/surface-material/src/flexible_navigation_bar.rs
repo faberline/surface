@@ -4,7 +4,10 @@ use surface::{
     Align, Color, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
     TextMeasurer, TextStyle,
 };
-use surface_app::{CursorStyle, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, CursorStyle, SystemContrastColors, ToggleMotion, ToggleSpring,
+    View,
+};
 
 use crate::{
     adaptive::WindowWidthSizeClass,
@@ -15,7 +18,7 @@ use crate::{
     typography,
     vector_icon::VectorIconSize,
     BadgeBoundary, BadgeContent, BadgedAnchorOptions, ChoiceState, Elevation, NavigationRailItem,
-    Theme,
+    Theme, VectorIcon,
 };
 
 const MIN_HEIGHT: f32 = 64.;
@@ -47,7 +50,235 @@ pub struct BadgedFlexibleNavigationBarItem<'a, M> {
     pub badge: BadgeContent<'a>,
 }
 
+/// A destination with optional selected artwork and a decorative badge.
+pub struct NavigationBarDestination<'a, M> {
+    pub item: NavigationRailItem<'a, M>,
+    pub selected_icon: Option<&'a VectorIcon>,
+    pub badge: Option<BadgeContent<'a>>,
+}
+
+/// Retained selection indicator expansion.
+pub struct NavigationBarMotion {
+    selected: Option<String>,
+    spring: ToggleMotion,
+    progress: f32,
+}
+impl NavigationBarMotion {
+    pub fn new(selected: Option<&str>) -> Self {
+        Self {
+            selected: selected.map(str::to_owned),
+            spring: ToggleMotion::new(true),
+            progress: 1.,
+        }
+    }
+    pub fn advance(
+        &mut self,
+        frame: &AnimationFrame<'_>,
+        selected: Option<&str>,
+    ) -> AnimationUpdate {
+        let changed = self.selected.as_deref() != selected;
+        if changed {
+            self.selected = selected.map(str::to_owned);
+            self.spring = ToggleMotion::new(false);
+            self.progress = 0.;
+        }
+        let old = self.progress;
+        let (progress, moving) = self.spring.sample(
+            true,
+            frame.now_ms,
+            frame.reduced_motion,
+            ToggleSpring::StandardDefaultSpatial,
+        );
+        self.progress = progress;
+        AnimationUpdate {
+            rebuild: changed || old != progress,
+            request_next: moving,
+        }
+    }
+    pub fn progress_for(&self, id: &str, selected: bool) -> f32 {
+        if !selected {
+            0.
+        } else if self.selected.as_deref() == Some(id) {
+            self.progress
+        } else {
+            1.
+        }
+    }
+}
+pub(crate) fn indicator_lane<M>(id: &str, fill: Color, progress: f32) -> View<M> {
+    let p = progress.clamp(0., 1.);
+    View::new(
+        Node::new(Role::Group, "")
+            .id(format!("{id}-indicator-fill"))
+            .styled(
+                Style::default()
+                    .width(Length::Percent(p))
+                    .height(Length::Percent(1.))
+                    .absolute(Insets {
+                        left: Length::Percent((1. - p) / 2.),
+                        top: Length::Px(0.),
+                        ..Insets::default()
+                    })
+                    .corners(shape::FULL)
+                    .background(fill),
+            ),
+    )
+    .without_interaction(None)
+}
+fn horizontal_indicator_lane<M>(
+    id: &str,
+    fill: Color,
+    progress: f32,
+    direction: LayoutDirection,
+) -> View<M> {
+    let p = progress.clamp(0., 1.);
+    let offset = Length::Px((HORIZONTAL_PILL_INSET + HORIZONTAL_ICON_SIZE / 2.) * (1. - p));
+    let inset = match direction {
+        LayoutDirection::LeftToRight => Insets {
+            left: offset,
+            top: Length::Px(0.),
+            ..Insets::default()
+        },
+        LayoutDirection::RightToLeft => Insets {
+            right: offset,
+            top: Length::Px(0.),
+            ..Insets::default()
+        },
+    };
+    View::new(
+        Node::new(Role::Group, "")
+            .id(format!("{id}-indicator-fill"))
+            .styled(
+                Style::default()
+                    .width(Length::Percent(p))
+                    .height(Length::Percent(1.))
+                    .absolute(inset)
+                    .corners(shape::FULL)
+                    .background(fill),
+            ),
+    )
+    .without_interaction(None)
+}
+pub(crate) fn disabled_cue<M>(id: &str, ink: Color) -> View<M> {
+    let dash = || {
+        View::new(
+            Node::new(Role::Group, "").styled(
+                Style::default()
+                    .width(Length::Px(4.))
+                    .height(Length::Px(2.))
+                    .background(ink),
+            ),
+        )
+        .without_interaction(None)
+    };
+    View::new(
+        Node::new(Role::Group, "")
+            .id(format!("{id}-disabled-cue"))
+            .styled(Style::row().gap(2.).absolute(Insets {
+                left: Length::Px(8.),
+                bottom: Length::Px(2.),
+                ..Insets::default()
+            })),
+    )
+    .children([dash(), dash(), dash()])
+    .without_interaction(None)
+}
 impl Theme {
+    /// Build a compact bar with optional host colors and selected artwork.
+    pub fn flexible_navigation_bar_with_contrast<'a, M: 'a>(
+        &self,
+        options: FlexibleNavigationBarOptions<'_>,
+        items: impl IntoIterator<Item = NavigationBarDestination<'a, M>>,
+        colors: Option<SystemContrastColors>,
+    ) -> Option<View<M>> {
+        self.compact_flexible_bar(
+            options,
+            items,
+            |entry| {
+                let mut item = entry.item;
+                if item.state.selected {
+                    if let Some(icon) = entry.selected_icon {
+                        item.icon = icon;
+                    }
+                }
+                (item, entry.badge)
+            },
+            colors,
+            None,
+        )
+    }
+
+    /// Build a medium bar with optional host colors and selected artwork.
+    pub fn horizontal_flexible_navigation_bar_with_contrast<'a, M: 'a>(
+        &self,
+        options: FlexibleNavigationBarOptions<'_>,
+        items: impl IntoIterator<Item = NavigationBarDestination<'a, M>>,
+        colors: Option<SystemContrastColors>,
+    ) -> Option<View<M>> {
+        self.horizontal_flexible_bar(
+            options,
+            items,
+            |entry| {
+                let mut item = entry.item;
+                if item.state.selected {
+                    if let Some(icon) = entry.selected_icon {
+                        item.icon = icon;
+                    }
+                }
+                (item, entry.badge)
+            },
+            colors,
+            None,
+        )
+    }
+
+    pub fn flexible_navigation_bar_with_motion<'a, M: 'a>(
+        &self,
+        options: FlexibleNavigationBarOptions<'_>,
+        items: impl IntoIterator<Item = NavigationBarDestination<'a, M>>,
+        colors: Option<SystemContrastColors>,
+        motion: &NavigationBarMotion,
+    ) -> Option<View<M>> {
+        self.compact_flexible_bar(
+            options,
+            items,
+            |entry| {
+                let mut item = entry.item;
+                if item.state.selected {
+                    if let Some(icon) = entry.selected_icon {
+                        item.icon = icon;
+                    }
+                }
+                (item, entry.badge)
+            },
+            colors,
+            Some(motion),
+        )
+    }
+    pub fn horizontal_flexible_navigation_bar_with_motion<'a, M: 'a>(
+        &self,
+        options: FlexibleNavigationBarOptions<'_>,
+        items: impl IntoIterator<Item = NavigationBarDestination<'a, M>>,
+        colors: Option<SystemContrastColors>,
+        motion: &NavigationBarMotion,
+    ) -> Option<View<M>> {
+        self.horizontal_flexible_bar(
+            options,
+            items,
+            |entry| {
+                let mut item = entry.item;
+                if item.state.selected {
+                    if let Some(icon) = entry.selected_icon {
+                        item.icon = icon;
+                    }
+                }
+                (item, entry.badge)
+            },
+            colors,
+            Some(motion),
+        )
+    }
+
     /// Build a compact Expressive bar with vertical icon and label stacks.
     ///
     /// Supply three to five destinations in reading order and update the
@@ -64,7 +295,7 @@ impl Theme {
         options: FlexibleNavigationBarOptions<'_>,
         items: impl IntoIterator<Item = NavigationRailItem<'a, M>>,
     ) -> Option<View<M>> {
-        self.compact_flexible_bar(options, items, |item| (item, None))
+        self.compact_flexible_bar(options, items, |item| (item, None), None, None)
     }
 
     fn compact_flexible_bar<'a, M: 'a, Item>(
@@ -72,6 +303,8 @@ impl Theme {
         options: FlexibleNavigationBarOptions<'_>,
         items: impl IntoIterator<Item = Item>,
         split: impl FnMut(Item) -> (NavigationRailItem<'a, M>, Option<BadgeContent<'a>>),
+        colors: Option<SystemContrastColors>,
+        motion: Option<&NavigationBarMotion>,
     ) -> Option<View<M>> {
         let width = options.available_width;
         if WindowWidthSizeClass::from_dp(width) != Some(WindowWidthSizeClass::Compact) {
@@ -82,17 +315,18 @@ impl Theme {
             return None;
         }
 
-        let bar = self.flexible_bar_node(&options, Align::Start);
+        let bar = self.flexible_bar_node(&options, Align::Start, colors);
         let fraction = 1. / items.len() as f32;
         let label_width = width * fraction - 2. * LABEL_INSET;
         Some(
             View::new(bar).children(items.into_iter().map(|(item, badge)| {
                 self.flexible_navigation_destination(
                     item,
-                    fraction,
-                    label_width,
+                    (fraction, label_width),
                     badge,
                     options.direction,
+                    colors,
+                    motion,
                 )
             })),
         )
@@ -110,7 +344,7 @@ impl Theme {
         options: FlexibleNavigationBarOptions<'_>,
         items: impl IntoIterator<Item = NavigationRailItem<'a, M>>,
     ) -> Option<View<M>> {
-        self.horizontal_flexible_bar(options, items, |item| (item, None))
+        self.horizontal_flexible_bar(options, items, |item| (item, None), None, None)
     }
 
     fn horizontal_flexible_bar<'a, M: 'a, Item>(
@@ -118,6 +352,8 @@ impl Theme {
         options: FlexibleNavigationBarOptions<'_>,
         items: impl IntoIterator<Item = Item>,
         split: impl FnMut(Item) -> (NavigationRailItem<'a, M>, Option<BadgeContent<'a>>),
+        colors: Option<SystemContrastColors>,
+        motion: Option<&NavigationBarMotion>,
     ) -> Option<View<M>> {
         if WindowWidthSizeClass::from_dp(options.available_width)
             != Some(WindowWidthSizeClass::Medium)
@@ -128,10 +364,10 @@ impl Theme {
         if !(3..=5).contains(&items.len()) {
             return None;
         }
-        let bar = self.flexible_bar_node(&options, Align::Center);
+        let bar = self.flexible_bar_node(&options, Align::Center, colors);
         Some(
             View::new(bar).children(items.into_iter().map(|(item, badge)| {
-                self.horizontal_flexible_destination(item, options.direction, badge)
+                self.horizontal_flexible_destination(item, options.direction, badge, colors, motion)
             })),
         )
     }
@@ -143,7 +379,13 @@ impl Theme {
         options: FlexibleNavigationBarOptions<'_>,
         items: impl IntoIterator<Item = BadgedFlexibleNavigationBarItem<'a, M>>,
     ) -> Option<View<M>> {
-        self.compact_flexible_bar(options, items, |entry| (entry.item, Some(entry.badge)))
+        self.compact_flexible_bar(
+            options,
+            items,
+            |entry| (entry.item, Some(entry.badge)),
+            None,
+            None,
+        )
     }
 
     /// Medium flexible bar with application-owned decorative badge states.
@@ -153,39 +395,57 @@ impl Theme {
         options: FlexibleNavigationBarOptions<'_>,
         items: impl IntoIterator<Item = BadgedFlexibleNavigationBarItem<'a, M>>,
     ) -> Option<View<M>> {
-        self.horizontal_flexible_bar(options, items, |entry| (entry.item, Some(entry.badge)))
+        self.horizontal_flexible_bar(
+            options,
+            items,
+            |entry| (entry.item, Some(entry.badge)),
+            None,
+            None,
+        )
     }
 
     fn flexible_bar_node(
         &self,
         options: &FlexibleNavigationBarOptions<'_>,
         justify: Align,
+        colors: Option<SystemContrastColors>,
     ) -> Node {
         let mut style = Style::row()
             .width(Length::Px(options.available_width))
             .align(Align::Stretch)
             .justify(justify)
-            .background(self.colors.surface_container);
+            .background(colors.map_or(self.colors.surface_container, |c| c.canvas.background));
         style.min_height = MIN_HEIGHT;
-        physical_row(
-            Node::new(Role::Navigation, options.name)
-                .id(options.id)
-                .styled(style)
-                .box_shadows(self.elevation(Elevation::Level2)),
-            options.direction,
-        )
+        let node = Node::new(Role::Navigation, options.name)
+            .id(options.id)
+            .styled(style);
+        let node = if colors.is_some() {
+            node
+        } else {
+            node.box_shadows(self.elevation(Elevation::Level2))
+        };
+        physical_row(node, options.direction)
     }
 
     fn flexible_navigation_destination<M>(
         &self,
         item: NavigationRailItem<'_, M>,
-        width_fraction: f32,
-        label_width: f32,
+        widths: (f32, f32),
         badge: Option<BadgeContent<'_>>,
         direction: LayoutDirection,
+        colors: Option<SystemContrastColors>,
+        motion: Option<&NavigationBarMotion>,
     ) -> View<M> {
+        let (width_fraction, label_width) = widths;
         let (icon_ink, label_ink, caption) =
-            self.flexible_destination_ink(item.state, self.colors.secondary);
+            self.flexible_destination_ink(item.state, self.colors.secondary, colors);
+        let label_ink = colors.map_or(label_ink, |c| {
+            if item.state.disabled {
+                c.disabled_text.unwrap_or(c.canvas.foreground)
+            } else {
+                c.canvas.foreground
+            }
+        });
         let art = item.icon.view(VectorIconSize::Dp24, icon_ink);
         let art = if let Some(content) = badge {
             self.navigation_badged_anchor(
@@ -200,17 +460,38 @@ impl Theme {
         } else {
             art
         };
-        let indicator = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-indicator", item.id))
-                .styled(
-                    navigation_indicator(self, INDICATOR_WIDTH, item.state.selected)
-                        .state_layer(self.colors.on_secondary_container),
-                )
-                .state_layer_alphas(20, 26, 26),
-        )
-        .children([art])
-        .without_interaction(None);
+        let fill = if item.state.selected {
+            colors.map_or(self.colors.secondary_container, |c| c.highlight.background)
+        } else {
+            Color::TRANSPARENT
+        };
+        let lane = motion
+            .map(|m| indicator_lane(item.id, fill, m.progress_for(item.id, item.state.selected)));
+        let indicator =
+            View::new(
+                Node::new(Role::Group, "")
+                    .id(format!("{}-indicator", item.id))
+                    .styled(
+                        navigation_indicator(self, INDICATOR_WIDTH, item.state.selected)
+                            .background(if motion.is_some() {
+                                Color::TRANSPARENT
+                            } else {
+                                fill
+                            })
+                            .state_layer(colors.map_or(self.colors.on_secondary_container, |c| {
+                                c.canvas.foreground
+                            })),
+                    )
+                    .state_layer_alphas(20, 26, 26),
+            )
+            .children(
+                lane.into_iter().chain([art]).chain(
+                    colors
+                        .filter(|_| item.state.disabled)
+                        .map(|c| disabled_cue(item.id, c.canvas.foreground)),
+                ),
+            )
+            .without_interaction(None);
         let label = View::new(
             Node::new(Role::Text, "")
                 .id(format!("{}-label", item.id))
@@ -226,6 +507,8 @@ impl Theme {
         .without_interaction(None);
         self.flexible_destination_button(
             item,
+            colors,
+            motion.is_some(),
             Style::column()
                 .align(Align::Center)
                 .width(Length::Percent(width_fraction)),
@@ -248,11 +531,13 @@ impl Theme {
         item: NavigationRailItem<'_, M>,
         direction: LayoutDirection,
         badge: Option<BadgeContent<'_>>,
+        colors: Option<SystemContrastColors>,
+        motion: Option<&NavigationBarMotion>,
     ) -> View<M> {
         let (icon_ink, label_ink, caption) =
-            self.flexible_destination_ink(item.state, self.colors.on_secondary_container);
+            self.flexible_destination_ink(item.state, self.colors.on_secondary_container, colors);
         let fill = if item.state.selected {
-            self.colors.secondary_container
+            colors.map_or(self.colors.secondary_container, |c| c.highlight.background)
         } else {
             Color::TRANSPARENT
         };
@@ -284,29 +569,38 @@ impl Theme {
                         .foreground(label_ink),
                 ),
         );
-        let indicator = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-indicator", item.id))
-                .styled(
-                    Style::row()
-                        .corners(shape::FULL)
-                        .background(fill)
-                        .state_layer(self.colors.on_secondary_container)
-                        .transition(STATE_CHANGE),
-                )
-                .state_layer_alphas(20, 26, 26)
-                .measured_group(HorizontalPill {
-                    direction,
-                    badged: badge.is_some(),
-                }),
-        )
-        .children([icon, label])
-        .without_interaction(None);
-        // The measured pill must keep leaf children. Position a separate,
-        // non-painting badge anchor over its icon in a normal flow wrapper.
-        // The wrapper remains present for Hidden so badge updates do not
-        // change the destination's geometry.
-        let indicator = if let Some(content) = badge {
+        let wrapped =
+            badge.is_some() || motion.is_some() || (colors.is_some() && item.state.disabled);
+        let indicator =
+            View::new(
+                Node::new(Role::Group, "")
+                    .id(format!(
+                        "{}-{}",
+                        item.id,
+                        if wrapped {
+                            "indicator-content"
+                        } else {
+                            "indicator"
+                        }
+                    ))
+                    .styled(
+                        Style::row()
+                            .corners(shape::FULL)
+                            .background(if wrapped { Color::TRANSPARENT } else { fill })
+                            .state_layer(colors.map_or(self.colors.on_secondary_container, |c| {
+                                c.canvas.foreground
+                            }))
+                            .transition(STATE_CHANGE),
+                    )
+                    .state_layer_alphas(20, 26, 26)
+                    .measured_group(HorizontalPill {
+                        direction,
+                        badged: badge.is_some(),
+                    }),
+            )
+            .children([icon, label])
+            .without_interaction(None);
+        let indicator = if wrapped {
             let inset = match direction {
                 LayoutDirection::LeftToRight => Insets {
                     left: Length::Px(HORIZONTAL_PILL_INSET),
@@ -319,43 +613,76 @@ impl Theme {
                     ..Insets::default()
                 },
             };
-            let anchor = View::new(
-                Node::new(Role::Group, "").styled(
-                    Style::default()
-                        .width(Length::Px(HORIZONTAL_ICON_SIZE))
-                        .height(Length::Px(HORIZONTAL_ICON_SIZE)),
-                ),
-            );
-            let overlay = View::new(
-                Node::new(Role::Group, "").styled(
-                    Style::default()
-                        .width(Length::Px(HORIZONTAL_ICON_SIZE))
-                        .height(Length::Px(HORIZONTAL_ICON_SIZE))
-                        .absolute(inset),
-                ),
-            )
-            .children([self.navigation_badged_anchor(
-                anchor,
-                content,
-                BadgedAnchorOptions {
+            let overlay = badge.map(|content| {
+                let anchor = View::new(
+                    Node::new(Role::Group, "").styled(
+                        Style::default()
+                            .width(Length::Px(HORIZONTAL_ICON_SIZE))
+                            .height(Length::Px(HORIZONTAL_ICON_SIZE)),
+                    ),
+                );
+                View::new(
+                    Node::new(Role::Group, "").styled(
+                        Style::default()
+                            .width(Length::Px(HORIZONTAL_ICON_SIZE))
+                            .height(Length::Px(HORIZONTAL_ICON_SIZE))
+                            .absolute(inset),
+                    ),
+                )
+                .children([self.navigation_badged_anchor(
+                    anchor,
+                    content,
+                    BadgedAnchorOptions {
+                        direction,
+                        ..Default::default()
+                    },
+                    Some((item.id, BadgeBoundary::Owner)),
+                )])
+                .without_interaction(None)
+            });
+            let lane = motion.map(|m| {
+                horizontal_indicator_lane(
+                    item.id,
+                    fill,
+                    m.progress_for(item.id, item.state.selected),
                     direction,
-                    ..Default::default()
-                },
-                Some((item.id, BadgeBoundary::Owner)),
-            )])
-            .without_interaction(None);
+                )
+            });
             View::new(
                 Node::new(Role::Group, "")
+                    .id(format!("{}-indicator", item.id))
                     .shrink_to_fit_width()
-                    .styled(Style::column().align(Align::Start)),
+                    .styled(
+                        Style::column()
+                            .align(Align::Start)
+                            .corners(shape::FULL)
+                            .background(if motion.is_some() {
+                                Color::TRANSPARENT
+                            } else {
+                                fill
+                            })
+                            .state_layer(colors.map_or(self.colors.on_secondary_container, |c| {
+                                c.canvas.foreground
+                            }))
+                            .transition(STATE_CHANGE),
+                    )
+                    .state_layer_alphas(20, 26, 26),
             )
-            .children([indicator, overlay])
+            .children(
+                lane.into_iter().chain([indicator]).chain(overlay).chain(
+                    colors
+                        .filter(|_| item.state.disabled)
+                        .map(|c| disabled_cue(item.id, c.canvas.foreground)),
+                ),
+            )
             .without_interaction(None)
         } else {
             indicator
         };
         self.flexible_destination_button(
             item,
+            colors,
+            motion.is_some(),
             Style::column()
                 .align(Align::Center)
                 .justify(Align::Center)
@@ -376,6 +703,7 @@ impl Theme {
         &self,
         state: ChoiceState,
         active_label: Color,
+        colors: Option<SystemContrastColors>,
     ) -> (Color, Color, TextStyle) {
         let inactive = self.colors.on_surface_variant;
         let (icon, label) = if state.disabled {
@@ -386,6 +714,18 @@ impl Theme {
             (self.colors.on_secondary_container, active_label)
         } else {
             (inactive, inactive)
+        };
+        let (icon, label) = if let Some(c) = colors {
+            if state.disabled {
+                let ink = c.disabled_text.unwrap_or(c.canvas.foreground);
+                (ink, ink)
+            } else if state.selected {
+                (c.highlight.foreground, c.highlight.foreground)
+            } else {
+                (c.canvas.foreground, c.canvas.foreground)
+            }
+        } else {
+            (icon, label)
         };
         let caption = if state.selected {
             typography::LABEL_MEDIUM_EMPHASIZED
@@ -398,21 +738,31 @@ impl Theme {
     fn flexible_destination_button<M>(
         &self,
         item: NavigationRailItem<'_, M>,
+        colors: Option<SystemContrastColors>,
+        moving_indicator: bool,
         style: Style,
         children: impl IntoIterator<Item = View<M>>,
     ) -> View<M> {
         let state = item.state;
-        let destination = View::new(
-            Node::new(Role::Button, item.name())
-                .id(item.id)
-                .selected(state.selected)
-                .current_page(state.selected)
-                .disabled(state.disabled)
-                .focus_color(self.colors.secondary)
-                .focus_outline_width(3.)
-                .styled(style),
-        )
-        .children(children);
+        let mut node = Node::new(Role::Button, item.name())
+            .id(item.id)
+            .selected(state.selected)
+            .current_page(state.selected)
+            .disabled(state.disabled)
+            .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
+            .focus_outline_width(3.)
+            .styled(style);
+        {
+            node = if moving_indicator {
+                node.press_ripple_to_after(
+                    format!("{}-indicator", item.id),
+                    format!("{}-indicator-fill", item.id),
+                )
+            } else {
+                node.press_ripple_to(format!("{}-indicator", item.id))
+            };
+        }
+        let destination = View::new(node).children(children);
         if state.disabled {
             destination
         } else {

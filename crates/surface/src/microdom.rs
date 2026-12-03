@@ -112,6 +112,7 @@ pub(crate) struct AbsoluteOverlayFit {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct PressRipple {
     pub(crate) after: Option<String>,
+    pub(crate) after_group: bool,
     pub(crate) target: Option<String>,
     pub(crate) presented: Option<PresentedPressRipple>,
     requires_activation: bool,
@@ -485,6 +486,7 @@ impl Node {
     pub fn press_ripple(mut self, after: Option<String>) -> Self {
         self.press_ripple = Some(Arc::new(PressRipple {
             after,
+            after_group: false,
             target: None,
             presented: None,
             requires_activation: true,
@@ -498,6 +500,7 @@ impl Node {
     pub fn press_ripple_on_focusable(mut self) -> Self {
         self.press_ripple = Some(Arc::new(PressRipple {
             after: None,
+            after_group: false,
             target: None,
             presented: None,
             requires_activation: false,
@@ -511,6 +514,25 @@ impl Node {
     pub fn press_ripple_to(mut self, target: impl Into<String>) -> Self {
         self.press_ripple = Some(Arc::new(PressRipple {
             after: None,
+            after_group: false,
+            target: Some(target.into()),
+            presented: None,
+            requires_activation: true,
+        }));
+        self
+    }
+
+    /// Paint a target's accepted ripple after a named passive leaf Group.
+    /// The checkpoint must descend from the target and precede later content.
+    /// Invalid checkpoints use the regular target paint order.
+    pub fn press_ripple_to_after(
+        mut self,
+        target: impl Into<String>,
+        after: impl Into<String>,
+    ) -> Self {
+        self.press_ripple = Some(Arc::new(PressRipple {
+            after: Some(after.into()),
+            after_group: true,
             target: Some(target.into()),
             presented: None,
             requires_activation: true,

@@ -315,3 +315,277 @@ fn compact_vector_destinations_follow_physical_arrows_in_rtl() {
         assert_eq!(runtime.focused(), Some(id));
     }
 }
+
+#[test]
+fn contrast_destination_keeps_semantics_and_targets_its_indicator() {
+    use surface_app::{SystemColorPair, SystemContrastColors};
+    use surface_material::NavigationBarDestination;
+    let canvas = SystemColorPair {
+        background: Color(1, 2, 3, 255),
+        foreground: Color(240, 241, 242, 255),
+    };
+    let highlight = SystemColorPair {
+        background: Color(10, 40, 90, 255),
+        foreground: Color(255, 255, 255, 255),
+    };
+    let colors = SystemContrastColors::new(canvas, canvas, highlight);
+    let build: Build = Box::new(move |theme| {
+        let icon = VectorIcon::new([[2., 2.], [22., 2.], [22., 22.], [2., 22.]]).unwrap();
+        let item = NavigationRailItem {
+            id: "contrast-item",
+            label: "Home",
+            accessible_name: "Home",
+            icon: &icon,
+            state: ChoiceState {
+                selected: true,
+                disabled: false,
+            },
+            message: (),
+        };
+        let destination = theme.navigation_bar_destination_with_contrast(
+            NavigationBarDestination {
+                item,
+                selected_icon: None,
+                badge: None,
+            },
+            LayoutDirection::LeftToRight,
+            Some(colors),
+        );
+        theme.navigation_bar_with_contrast(
+            "contrast-bar",
+            "Navigation",
+            LayoutDirection::LeftToRight,
+            [destination],
+            Some(colors),
+        )
+    });
+    let mut runtime = Runtime::new(App(false, build)).unwrap();
+    runtime.render(320., 160., &mut Metrics).unwrap();
+    let node = runtime
+        .dom()
+        .get(runtime.dom().by_id("contrast-item").unwrap())
+        .unwrap();
+    assert_eq!(
+        node.press_ripple_target_name(),
+        Some("contrast-item-indicator")
+    );
+    let bar = runtime
+        .dom()
+        .get(runtime.dom().by_id("contrast-bar").unwrap())
+        .unwrap();
+    assert_eq!(bar.style().background, canvas.background);
+    let indicator = runtime
+        .dom()
+        .get(runtime.dom().by_id("contrast-item-indicator").unwrap())
+        .unwrap();
+    assert_eq!(indicator.style().background, highlight.background);
+    assert!(bounds(&runtime, "contrast-item").width >= 48.);
+}
+
+#[test]
+fn retained_indicator_lane_expands_without_moving_baseline_hit_area() {
+    use surface::{MicroDom, Node};
+    use surface_app::AnimationFrame;
+    use surface_material::{NavigationBarDestination, NavigationBarMotion};
+    let dom = MicroDom::new(Node::new(Role::Window, "test"));
+    for (time, reduced, expect_full) in [(Some(40.), false, false), (Some(40.), true, true)] {
+        let mut motion = NavigationBarMotion::new(Some("old"));
+        let frame = |now_ms, reduced_motion| AnimationFrame {
+            now_ms,
+            reduced_motion,
+            dom: &dom,
+            layout: None,
+        };
+        assert!(motion.advance(&frame(Some(0.), false), Some("new")).rebuild);
+        motion.advance(&frame(time, reduced), Some("new"));
+        let progress = motion.progress_for("new", true);
+        if expect_full {
+            assert_eq!(progress, 1.);
+        } else {
+            assert!(progress > 0. && progress < 1.);
+        }
+        let build: Build = Box::new(move |theme| {
+            let icon = VectorIcon::new([[2., 2.], [22., 2.], [22., 22.], [2., 22.]]).unwrap();
+            let item = NavigationRailItem {
+                id: "new",
+                label: "New",
+                accessible_name: "New",
+                icon: &icon,
+                state: ChoiceState {
+                    selected: true,
+                    disabled: false,
+                },
+                message: (),
+            };
+            theme.navigation_bar_with_contrast(
+                "bar",
+                "Navigation",
+                LayoutDirection::LeftToRight,
+                [theme.navigation_bar_destination_with_motion(
+                    NavigationBarDestination {
+                        item,
+                        selected_icon: None,
+                        badge: None,
+                    },
+                    LayoutDirection::LeftToRight,
+                    None,
+                    &motion,
+                )],
+                None,
+            )
+        });
+        let mut runtime = Runtime::new(App(false, build)).unwrap();
+        runtime.render(320., 160., &mut Metrics).unwrap();
+        let face = bounds(&runtime, "new-indicator");
+        let lane = bounds(&runtime, "new-indicator-fill");
+        assert!(
+            (lane.width - face.width * progress).abs() < 1.1,
+            "lane {lane:?}, face {face:?}, progress {progress}"
+        );
+        assert!((lane.x + lane.width / 2. - face.x - face.width / 2.).abs() < 1.1);
+        assert!(bounds(&runtime, "new").width >= 48.);
+    }
+}
+
+#[test]
+fn baseline_runtime_wave_cancel_and_reduced_motion() {
+    use surface::{ExtendedPaintOp, Node};
+    use surface_material::NavigationBarDestination;
+    struct Baseline {
+        hits: usize,
+        icon: VectorIcon,
+    }
+    impl Application for Baseline {
+        type Message = ();
+        fn update(&mut self, _: ()) {
+            self.hits += 1;
+        }
+        fn view(&self) -> View<()> {
+            let theme = Theme::light();
+            let item = NavigationRailItem {
+                id: "item",
+                label: "Home",
+                accessible_name: "Home",
+                icon: &self.icon,
+                state: ChoiceState::default(),
+                message: (),
+            };
+            let child = theme.navigation_bar_destination_with_contrast(
+                NavigationBarDestination {
+                    item,
+                    selected_icon: None,
+                    badge: None,
+                },
+                LayoutDirection::LeftToRight,
+                None,
+            );
+            View::new(Node::new(Role::Window, "test")).children([theme
+                .navigation_bar_with_contrast(
+                    "bar",
+                    "Navigation",
+                    LayoutDirection::LeftToRight,
+                    [child],
+                    None,
+                )])
+        }
+    }
+    let make = || {
+        Runtime::new(Baseline {
+            hits: 0,
+            icon: VectorIcon::new([[2., 2.], [22., 2.], [22., 22.], [2., 22.]]).unwrap(),
+        })
+        .unwrap()
+    };
+    for touch in [false, true] {
+        let mut r = make();
+        r.set_time(0.);
+        r.render_extended(320., 160., &mut Metrics).unwrap();
+        let hit = bounds(&r, "item");
+        let (x, y) = (hit.x + hit.width / 2., hit.y + hit.height / 2.);
+        if touch {
+            r.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        } else {
+            r.dispatch(Event::PointerDown { x, y }).unwrap();
+        }
+        r.set_time(1.);
+        r.render_extended(320., 160., &mut Metrics).unwrap();
+        r.set_time(101.);
+        let frame = r.render_extended(320., 160., &mut Metrics).unwrap();
+        let face = bounds(&r, "item-indicator");
+        assert!(frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))));
+        assert!(r.cancel_pointer().unwrap());
+        if touch {
+            r.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+        } else {
+            r.dispatch(Event::PointerUp { x, y }).unwrap();
+        }
+        assert_eq!(r.app().hits, 0);
+        let mut r = make();
+        r.set_reduced_motion(true);
+        r.set_time(199.);
+        r.render_extended(320., 160., &mut Metrics).unwrap();
+        if touch {
+            r.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        } else {
+            r.dispatch(Event::PointerDown { x, y }).unwrap();
+        }
+        r.set_time(200.);
+        let frame = r.render_extended(320., 160., &mut Metrics).unwrap();
+        assert!(!frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))));
+        if touch {
+            r.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+        } else {
+            r.dispatch(Event::PointerUp { x, y }).unwrap();
+        }
+        assert_eq!(r.app().hits, 1);
+    }
+}
+
+#[test]
+fn forced_disabled_destination_has_a_non_color_cue() {
+    use surface_app::{SystemColorPair, SystemContrastColors};
+    use surface_material::NavigationBarDestination;
+    let canvas = SystemColorPair {
+        background: Color(0, 0, 0, 255),
+        foreground: Color(255, 255, 255, 255),
+    };
+    let colors = SystemContrastColors::new(canvas, canvas, canvas);
+    let build: Build = Box::new(move |theme| {
+        let icon = VectorIcon::new([[2., 2.], [22., 2.], [22., 22.], [2., 22.]]).unwrap();
+        let item = NavigationRailItem {
+            id: "disabled",
+            label: "Unavailable",
+            accessible_name: "Unavailable",
+            icon: &icon,
+            state: ChoiceState {
+                selected: false,
+                disabled: true,
+            },
+            message: (),
+        };
+        theme.navigation_bar_with_contrast(
+            "bar",
+            "Navigation",
+            LayoutDirection::LeftToRight,
+            [theme.navigation_bar_destination_with_contrast(
+                NavigationBarDestination {
+                    item,
+                    selected_icon: None,
+                    badge: None,
+                },
+                LayoutDirection::LeftToRight,
+                Some(colors),
+            )],
+            Some(colors),
+        )
+    });
+    let mut runtime = Runtime::new(App(false, build)).unwrap();
+    runtime.render(320., 160., &mut Metrics).unwrap();
+    let cue = bounds(&runtime, "disabled-disabled-cue");
+    assert!(cue.width > 0. && cue.height > 0.);
+    assert!(runtime
+        .dom()
+        .get(runtime.dom().by_id("disabled").unwrap())
+        .unwrap()
+        .is_disabled());
+}
