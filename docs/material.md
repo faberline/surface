@@ -979,6 +979,18 @@ action row when larger text needs more space.
 In Material Gallery, choose 浮層, then Baseline 時間輸入 or Baseline 錶盤.
 [Baseline time picker specification](https://m3.material.io/components/time-pickers/specs)
 
+Use `Theme::time_input`, `Theme::time_dial` and `Theme::time_scroll`
+for the Expressive variants. Use `time_input_baseline` and
+`time_dial_baseline` for the Baseline modal variants. Each variant
+keeps its draft until the app accepts a commit. The Baseline Input and
+Dial, and the Expressive Input, Dial and Scroll, have opt-in
+`*_with_system_colors` builders. Supply colors from the host when the
+app follows its display contrast setting. The headless Gallery uses a
+synthetic palette for repeatable checks.
+In Material Gallery, choose 浮層, then 時間輸入, 時間錶盤 or 捲動選時.
+The Baseline examples are Baseline 時間輸入 and Baseline 錶盤.
+[Screenshots and reproduction steps](https://github.com/faberline/surface/tree/b1c972e9b0f08c6d2791514d3c637271536fec3b/docs/evidence/md3/time-pickers-v01132-local).
+
 ## Scroll fields
 
 Use `Theme::scroll_field` for a finite sequence of numeric values. Create
