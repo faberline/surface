@@ -63,6 +63,7 @@ pub(super) struct AffixText {
 pub(super) struct FieldAdornments {
     pub leading: bool,
     pub trailing: bool,
+    pub error_indicator: bool,
     pub prefix: Option<AffixText>,
     pub suffix: Option<AffixText>,
 }
@@ -75,11 +76,16 @@ pub(super) struct Slots {
     pub prefix_width: f32,
     pub suffix_width: f32,
     pub affixes_inline: bool,
+    pub error_inline: bool,
 }
 
 impl FieldAdornments {
     pub(super) fn has_slots(&self) -> bool {
-        self.leading || self.trailing || self.prefix.is_some() || self.suffix.is_some()
+        self.leading
+            || self.trailing
+            || self.error_indicator
+            || self.prefix.is_some()
+            || self.suffix.is_some()
     }
 
     pub(super) fn measure(
@@ -105,7 +111,7 @@ impl FieldAdornments {
         let mut trailing_inline = self.trailing;
         let mut body_start = if leading { ICON_INSET } else { SIDE };
         let mut body_end = width - if trailing_inline { ICON_INSET } else { SIDE };
-        let affixes_inline = prefix.zip(suffix).is_some_and(|(prefix, suffix)| {
+        let mut affixes_inline = prefix.zip(suffix).is_some_and(|(prefix, suffix)| {
             let gaps =
                 if prefix > 0. { AFFIX_GAP } else { 0. } + if suffix > 0. { AFFIX_GAP } else { 0. };
             body_end - body_start - prefix - suffix - gaps >= MIN_VALUE_WIDTH
@@ -118,6 +124,17 @@ impl FieldAdornments {
             trailing_inline = false;
             body_end = width - SIDE;
         }
+        let error_inline = self.error_indicator
+            && (!self.trailing || trailing_inline)
+            && body_end - body_start >= MIN_VALUE_WIDTH + ICON_SIZE + 8.;
+        if error_inline {
+            body_end -= ICON_SIZE + 8.;
+            affixes_inline = prefix.zip(suffix).is_some_and(|(prefix, suffix)| {
+                let gaps = if prefix > 0. { AFFIX_GAP } else { 0. }
+                    + if suffix > 0. { AFFIX_GAP } else { 0. };
+                body_end - body_start - prefix - suffix - gaps >= MIN_VALUE_WIDTH
+            });
+        }
         Slots {
             leading,
             trailing_inline,
@@ -126,6 +143,7 @@ impl FieldAdornments {
             prefix_width: prefix.unwrap_or(0.),
             suffix_width: suffix.unwrap_or(0.),
             affixes_inline,
+            error_inline,
         }
     }
 }

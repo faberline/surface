@@ -13,6 +13,7 @@ use crate::{scroll_field_demo::control_row, Message};
 pub(crate) const SECTION: usize = 0;
 const TITLE: &str = "文字欄位字數";
 const SHOW: &str = "text-field-counter-demo-show";
+const SHOW_INDICATOR: &str = "text-field-counter-indicator-demo-show";
 const BACK: &str = "text-field-counter-demo-back";
 const APPEARANCE: &str = "text-field-counter-demo-appearance";
 const THEME: &str = "text-field-counter-demo-theme";
@@ -29,6 +30,7 @@ const LIMIT: usize = 5;
 #[derive(Clone)]
 pub enum TextFieldCounterDemoEvent {
     Show,
+    ShowIndicator,
     Back,
     ToggleAppearance,
     ToggleDirection,
@@ -69,6 +71,7 @@ pub(crate) struct TextFieldCounterDemo {
     large_text: bool,
     narrow: bool,
     show_error: bool,
+    show_error_indicator: bool,
     width: f32,
     appearance: TextFieldAppearance,
     value: String,
@@ -88,6 +91,7 @@ impl Default for TextFieldCounterDemo {
             large_text: false,
             narrow: false,
             show_error: false,
+            show_error_indicator: false,
             width: 960.,
             appearance: TextFieldAppearance::Outlined,
             value: "中a\u{301}👍🏽".to_owned(),
@@ -128,11 +132,14 @@ impl TextFieldCounterDemo {
 
     pub(crate) fn update(&mut self, event: TextFieldCounterDemoEvent) {
         use TextFieldCounterDemoEvent::*;
-        if !self.visible && !matches!(event, Show) {
+        if !self.visible && !matches!(event, Show | ShowIndicator) {
             return;
         }
         match event {
-            Show => self.visible = true,
+            Show | ShowIndicator => {
+                self.visible = true;
+                self.show_error_indicator = matches!(event, ShowIndicator);
+            }
             Back => self.leave(),
             ToggleAppearance => {
                 self.appearance = match self.appearance {
@@ -170,6 +177,20 @@ impl TextFieldCounterDemo {
                 ButtonKind::Outlined,
                 false,
                 Message::TextFieldCounterDemo(TextFieldCounterDemoEvent::Show),
+            )
+            .restore_focus_on_removal(BACK)
+            .accessible_activation()
+            .suppress_repeated_activation()
+    }
+
+    pub(crate) fn show_indicator_button(theme: &Theme) -> View<Message> {
+        theme
+            .button_with(
+                SHOW_INDICATOR,
+                "計數錯誤圖示",
+                ButtonKind::Outlined,
+                false,
+                Message::TextFieldCounterDemo(TextFieldCounterDemoEvent::ShowIndicator),
             )
             .restore_focus_on_removal(BACK)
             .accessible_activation()
@@ -264,6 +285,16 @@ impl TextFieldCounterDemo {
         fields: TextFieldTheme<'_>,
         dark: bool,
     ) -> View<Message> {
+        let fields = if self.show_error_indicator {
+            fields.with_error_indicator("錯誤")
+        } else {
+            fields
+        };
+        let opener = if self.show_error_indicator {
+            SHOW_INDICATOR
+        } else {
+            SHOW
+        };
         use TextFieldCounterDemoEvent::*;
         let demo = Message::TextFieldCounterDemo;
         let toggle = |id, label, selected, message| {
@@ -283,7 +314,7 @@ impl TextFieldCounterDemo {
         let controls = control_row(vec![
             theme
                 .tonal_button(BACK, "返回", demo(Back))
-                .restore_focus_on_removal(SHOW)
+                .restore_focus_on_removal(opener)
                 .accessible_activation()
                 .suppress_repeated_activation(),
             toggle(
@@ -364,6 +395,7 @@ impl TextFieldCounterDemo {
         };
         serde_json::json!({
             "visible": self.visible,
+            "error_indicator": self.show_error_indicator,
             "width": self.width,
             "dark": dark,
             "rtl": self.rtl,

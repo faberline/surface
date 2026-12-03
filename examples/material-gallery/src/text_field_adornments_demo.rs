@@ -13,6 +13,7 @@ use crate::{scroll_field_demo::control_row, Message};
 pub(crate) const SECTION: usize = 0;
 const TITLE: &str = "文字欄位配件";
 const SHOW: &str = "text-field-adornments-demo-show";
+const SHOW_INDICATOR: &str = "text-field-error-indicator-demo-show";
 const BACK: &str = "text-field-adornments-demo-back";
 const APPEARANCE: &str = "text-field-adornments-demo-appearance";
 const THEME: &str = "text-field-adornments-demo-theme";
@@ -29,6 +30,7 @@ const SUGGESTED_VALUE: &str = "24";
 #[derive(Clone)]
 pub enum TextFieldAdornmentsDemoEvent {
     Show,
+    ShowIndicator,
     Back,
     ToggleAppearance,
     ToggleDirection,
@@ -73,6 +75,7 @@ pub(crate) struct TextFieldAdornmentsDemo {
     large_text: bool,
     narrow: bool,
     show_error: bool,
+    show_error_indicator: bool,
     width: f32,
     appearance: TextFieldAppearance,
     value: String,
@@ -94,6 +97,7 @@ impl Default for TextFieldAdornmentsDemo {
             large_text: false,
             narrow: false,
             show_error: false,
+            show_error_indicator: false,
             width: 960.,
             appearance: TextFieldAppearance::Outlined,
             value: String::new(),
@@ -136,11 +140,14 @@ impl TextFieldAdornmentsDemo {
 
     pub(crate) fn update(&mut self, event: TextFieldAdornmentsDemoEvent) {
         use TextFieldAdornmentsDemoEvent::*;
-        if !self.visible && !matches!(event, Show) {
+        if !self.visible && !matches!(event, Show | ShowIndicator) {
             return;
         }
         match event {
-            Show => self.visible = true,
+            Show | ShowIndicator => {
+                self.visible = true;
+                self.show_error_indicator = matches!(event, ShowIndicator);
+            }
             Back => self.leave(),
             ToggleAppearance => {
                 self.appearance = match self.appearance {
@@ -183,6 +190,20 @@ impl TextFieldAdornmentsDemo {
                 ButtonKind::Outlined,
                 false,
                 Message::TextFieldAdornmentsDemo(TextFieldAdornmentsDemoEvent::Show),
+            )
+            .restore_focus_on_removal(BACK)
+            .accessible_activation()
+            .suppress_repeated_activation()
+    }
+
+    pub(crate) fn show_indicator_button(theme: &Theme) -> View<Message> {
+        theme
+            .button_with(
+                SHOW_INDICATOR,
+                "文字欄位錯誤圖示",
+                ButtonKind::Outlined,
+                false,
+                Message::TextFieldAdornmentsDemo(TextFieldAdornmentsDemoEvent::ShowIndicator),
             )
             .restore_focus_on_removal(BACK)
             .accessible_activation()
@@ -280,6 +301,16 @@ impl TextFieldAdornmentsDemo {
         fields: TextFieldTheme<'_>,
         dark: bool,
     ) -> View<Message> {
+        let fields = if self.show_error_indicator {
+            fields.with_error_indicator("錯誤")
+        } else {
+            fields
+        };
+        let opener = if self.show_error_indicator {
+            SHOW_INDICATOR
+        } else {
+            SHOW
+        };
         use TextFieldAdornmentsDemoEvent::*;
         let demo = Message::TextFieldAdornmentsDemo;
         let toggle = |id, label, selected, message| {
@@ -299,7 +330,7 @@ impl TextFieldAdornmentsDemo {
         let controls = control_row(vec![
             theme
                 .tonal_button(BACK, "返回", demo(Back))
-                .restore_focus_on_removal(SHOW)
+                .restore_focus_on_removal(opener)
                 .accessible_activation()
                 .suppress_repeated_activation(),
             toggle(
@@ -378,6 +409,7 @@ impl TextFieldAdornmentsDemo {
         };
         serde_json::json!({
             "visible": self.visible,
+            "error_indicator": self.show_error_indicator,
             "width": self.width,
             "dark": dark,
             "rtl": self.rtl,

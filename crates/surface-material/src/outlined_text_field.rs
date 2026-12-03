@@ -85,6 +85,8 @@ pub struct TextFieldTheme<'a> {
     theme: &'a Theme,
     disabled_ink: Option<Color>,
     system: Option<FieldSystemColors>,
+    error_canvas: Option<SystemColorPair>,
+    error_indicator_name: Option<&'a str>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -118,6 +120,11 @@ impl Theme {
             theme: self,
             system,
             disabled_ink,
+            error_canvas: match contrast {
+                DisplayContrast::Forced(colors) => Some(colors.canvas),
+                _ => None,
+            },
+            error_indicator_name: None,
         }
     }
 
@@ -236,7 +243,14 @@ impl Theme {
     }
 }
 
-impl TextFieldTheme<'_> {
+impl<'a> TextFieldTheme<'a> {
+    /// Show a passive, localized error indicator when an enabled field is invalid.
+    /// A blank name leaves the indicator disabled.
+    pub fn with_error_indicator(mut self, localized_name: &'a str) -> Self {
+        self.error_indicator_name = visible_text(Some(localized_name));
+        self
+    }
+
     /// Build either single-line appearance with optional adornments and a counter.
     ///
     /// A plain Enter can submit after any active IME composition ends.
@@ -334,6 +348,9 @@ impl TextFieldTheme<'_> {
             None => (None, None),
         };
         let error = visible_text(options.error).or(limit_error);
+        let indicator_name = self
+            .error_indicator_name
+            .filter(|_| !disabled && error.is_some());
         let description = error.or_else(|| visible_text(options.supporting_text));
         let rgba = self.theme.colors;
         let filled = appearance == TextFieldAppearance::Filled;
@@ -385,6 +402,7 @@ impl TextFieldTheme<'_> {
         let field_adornments = FieldAdornments {
             leading: adornments.leading_icon.is_some(),
             trailing: adornments.trailing_action.is_some(),
+            error_indicator: indicator_name.is_some(),
             prefix: adornments.prefix.and_then(affix_text),
             suffix: adornments.suffix.and_then(affix_text),
         };
@@ -727,6 +745,18 @@ impl TextFieldTheme<'_> {
                 }),
             );
         }
+        if let Some(name) = indicator_name {
+            let canvas = self.error_canvas;
+            let ink = canvas.map_or(rgba.error, |pair| pair.foreground);
+            let backing = canvas.map_or(Color::TRANSPARENT, |pair| pair.background);
+            let contour = error_indicator_icon()?.contour_dp(ICON_SIZE, ink)?;
+            slots.push(View::new(
+                Node::new(Role::Group, name)
+                    .id(format!("{id}-error-indicator"))
+                    .styled(Style::default().foreground(ink).background(backing))
+                    .fill_contour(contour),
+            ));
+        }
         let affix_ink = if disabled {
             tokens.disabled_text
         } else {
@@ -842,6 +872,31 @@ impl TextFieldTheme<'_> {
 
 fn visible_text(text: Option<&str>) -> Option<&str> {
     text.filter(|value| !value.trim().is_empty())
+}
+
+fn error_indicator_icon() -> Option<crate::VectorIcon> {
+    crate::VectorIcon::from_contours([
+        vec![
+            [12., 2.],
+            [15.83, 2.76],
+            [19.07, 4.93],
+            [21.24, 8.17],
+            [22., 12.],
+            [21.24, 15.83],
+            [19.07, 19.07],
+            [15.83, 21.24],
+            [12., 22.],
+            [8.17, 21.24],
+            [4.93, 19.07],
+            [2.76, 15.83],
+            [2., 12.],
+            [2.76, 8.17],
+            [4.93, 4.93],
+            [8.17, 2.76],
+        ],
+        vec![[11., 6.], [13., 6.], [13., 14.], [11., 14.]],
+        vec![[11., 16.], [13., 16.], [13., 18.], [11., 18.]],
+    ])
 }
 
 fn floats(state: TextInputPaintState) -> bool {
@@ -1064,18 +1119,30 @@ impl FieldLayout {
                 DisabledText::Hint => empty,
             });
         }
-        let (description, count) = supporting_row(
+        let error_below = self.adornments.error_indicator && !slots.error_inline;
+        let support_inset = if error_below { ICON_SIZE + 8. } else { 0. };
+        let support_width = (content_width - support_inset).max(1.);
+        let support_local = physical(Rect::new(SIDE + support_inset, 0., support_width, 0.));
+        let support_y = top + face_height + DESCRIPTION_GAP;
+        let (description, mut count) = supporting_row(
             fonts,
             &self.caption,
             (self.description.as_deref(), self.counter.as_deref()),
             Rect::new(
-                SIDE,
-                top + face_height + DESCRIPTION_GAP,
-                content_width,
+                support_local.x,
+                support_y,
+                support_width,
                 self.caption_height,
             ),
             self.rtl,
         );
+        if error_below {
+            if let Some(rect) = count.as_mut() {
+                if rect.y > support_y {
+                    rect.y = rect.y.max(support_y + ICON_SIZE + DESCRIPTION_GAP);
+                }
+            }
+        }
         rects.extend(description);
         if let Some(count) = count {
             rects.extend([count, count]);
@@ -1116,6 +1183,20 @@ impl FieldLayout {
                 ICON_SIZE,
                 ICON_SIZE,
             )));
+        }
+        if self.adornments.error_indicator {
+            let indicator = if slots.error_inline {
+                Rect::new(
+                    slots.body_end + 8.,
+                    top + (first_face_height - ICON_SIZE) / 2.,
+                    ICON_SIZE,
+                    ICON_SIZE,
+                )
+            } else {
+                Rect::new(SIDE, support_y, ICON_SIZE, ICON_SIZE)
+            };
+            rects.push(physical(indicator));
+            below = below.max(support_y + ICON_SIZE + DESCRIPTION_GAP);
         }
         for (affix, left, width) in [
             (
