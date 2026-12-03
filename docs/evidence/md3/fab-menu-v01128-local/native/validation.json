@@ -1,0 +1,35 @@
+{
+  "limits": [
+    "Forced-color values are synthetic fixtures, not an operating-system setting.",
+    "DOM semantics do not prove spoken VoiceOver output.",
+    "Logical keys do not prove physical touch input.",
+    "Native capture does not cover browser rendering or GPU behavior."
+  ],
+  "profiles": [
+    {
+      "profile": "wide-light",
+      "triples": 2,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": 150
+    },
+    {
+      "profile": "compact-dark-rtl-200",
+      "triples": 2,
+      "viewport": [
+        320,
+        900
+      ],
+      "window_samples": 113
+    }
+  ],
+  "screenshot_triples": 4,
+  "status": "PASS_NATIVE_SUBSET_MEASURED",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}
