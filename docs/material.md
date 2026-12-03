@@ -764,6 +764,15 @@ the clipped columns first. Start a new swipe from that edge to change
 months. A short or canceled swipe restores the current month. Reduce
 Motion removes the preview and applies a completed swipe immediately.
 
+Use `Theme::date_picker_with_system_colors` to apply host system
+contrast colors to the modal picker. The swipeable, docked and range
+pickers also have `with_system_colors` methods. They keep the same
+session and commit rules. In the docked picker, Escape closes the
+month or year list and returns focus to its control. At a narrow
+width, pan horizontally to reach both edges of the calendar. Arrow
+keys skip unavailable dates across the adjacent month boundary.
+[Screenshots and reproduction steps](https://github.com/faberline/surface/tree/d8c5b1ce3a983b00bd03dc30d8c3988767b3145e/docs/evidence/md3/date-pickers-v01131-local).
+
 In Material Gallery, choose 浮層, then 日期選擇器. The example can open
 either mode and switch locale, text scale, theme, and direction.
 
