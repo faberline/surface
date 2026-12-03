@@ -1,0 +1,16 @@
+{
+  "adapter": {
+    "architecture": "metal-3",
+    "isFallbackAdapter": false,
+    "vendor": "apple"
+  },
+  "cases": 489,
+  "checks": 42580,
+  "source_manifest_sha256": "25fbc7c17fafcd0db6cb6a60046dc4fab396ee38f019f9dff4813df68728870c",
+  "status": "PASS",
+  "steps_tail": [
+    "M496",
+    "M497"
+  ],
+  "window_samples": 2441
+}

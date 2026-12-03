@@ -1,0 +1,26 @@
+{
+  "base": "e3452ec4bfb5a5175e3668d4ea2769529bb43ea6",
+  "browser_cases": 489,
+  "browser_checks": 42580,
+  "browser_window_samples": 2441,
+  "commit": "7fab087e8305ce7cc18dc7c637320c7e6ebc596e",
+  "material_cases": 489,
+  "material_ids_tail": [
+    "M496",
+    "M497"
+  ],
+  "metal_passed": 21,
+  "metal_window_samples": 405,
+  "native_triples": 12,
+  "native_window_samples": 701,
+  "parent": "e3452ec4bfb5a5175e3668d4ea2769529bb43ea6",
+  "preview": false,
+  "rust_ignored": 24,
+  "rust_passed": 1874,
+  "source_files": 830,
+  "source_manifest_sha256": "25fbc7c17fafcd0db6cb6a60046dc4fab396ee38f019f9dff4813df68728870c",
+  "status": "PASS",
+  "stock_manifest_sha256": "5e4d1302aed5e3b6d655045faee48a1d0e3b3f177ea9193f68062b133bcbd1f1",
+  "tree": "1edd6fd64129c7fc48e9c2233479e7033c7b232f",
+  "version": "0.1.129"
+}
