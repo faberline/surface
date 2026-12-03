@@ -14,7 +14,7 @@ use super::{
 };
 use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
-use crate::{check, check_eq, Env};
+use crate::{check, check_eq, ime::find_node, Env};
 
 const OPEN: &str = "scroll-field-demo-show";
 const ADJUSTABLE: &str = "scroll-field-demo-value-adjustable";
@@ -620,6 +620,189 @@ fn painted_glyph_y(image: &Raster, face: Rect, ink: Rgb) -> Result<f64> {
     Ok(y + rows / f64::from(samples))
 }
 
+pub(super) async fn node_ink(tab: &Tab, id: &str) -> Result<Rgb> {
+    let export = tab.eval_json("window.gallery.export_dom()").await?;
+    let node = find_node(&export, id)?;
+    let [r, g, b, a]: [u8; 4] = serde_json::from_value(node["style"]["foreground"].clone())?;
+    check_eq!(a, 255, "painted text foreground is opaque");
+    Ok([r, g, b])
+}
+
+// Check the actual exported text style and pixels, using the measured wheel
+// phase rather than assuming a pointer event landed at the requested fraction.
+pub(super) async fn motion_paint(
+    env: &Env,
+    tab: &Tab,
+    base: &str,
+    phase: f64,
+    palette: &Value,
+    name: &str,
+) -> Result<Value> {
+    let export = tab.eval_json("window.gallery.export_dom()").await?;
+    let neighbor: [u8; 4] = serde_json::from_value(palette["neighbor"].clone())?;
+    let center: [u8; 4] = serde_json::from_value(palette["center"].clone())?;
+    let image = capture(env, tab, name).await?;
+    let face = bounds(tab, &format!("{base}-face")).await?;
+    let mut samples = Vec::new();
+    for (suffix, relative) in [("center", 0.), ("above", 1.), ("below", -1.)] {
+        let id = format!("{base}-{suffix}");
+        let node = find_node(&export, &id)?;
+        let emphasis = (1. - (phase - (phase.round() + relative)).abs()).clamp(0., 1.);
+        let t = emphasis * emphasis * (3. - 2. * emphasis);
+        let style = &node["style"];
+        let size = style["font_size"].as_f64().context("text size")?;
+        let line = style["line_height"].as_f64().context("text line height")?;
+        let weight = style["font_weight"].as_u64().unwrap_or(400) as f64;
+        let ink: [u8; 4] = serde_json::from_value(style["foreground"].clone())?;
+        check!(
+            (size - (45. + 12. * t)).abs() < 0.12
+                && (line - (52. + 12. * t)).abs() < 0.12
+                && (weight - (400. + 100. * t)).abs() <= 1.1,
+            "{id} has the actual interpolated type at phase {phase}: {style}"
+        );
+        for i in 0..3 {
+            let expected = f64::from(neighbor[i])
+                + f64::from(i16::from(center[i]) - i16::from(neighbor[i])) * t;
+            check!((f64::from(ink[i]) - expected).abs() <= 1.1,
+                "{id} channel {i} interpolates actual ink at phase {phase}: {ink:?} expected {expected}");
+        }
+        let rect = bounds(tab, &id).await?;
+        let left = rect[0].max(face[0]);
+        let top = rect[1].max(face[1]);
+        let right = (rect[0] + rect[2]).min(face[0] + face[2]);
+        let bottom = (rect[1] + rect[3]).min(face[1] + face[3]);
+        let pixels = if right > left && bottom > top {
+            image
+                .colors([left, top, right - left, bottom - top])?
+                .get(&[ink[0], ink[1], ink[2]])
+                .copied()
+                .unwrap_or(0)
+        } else {
+            0
+        };
+        samples.push(
+            json!({"id":id,"text":node["text"],"t":t,"style":style,"bounds":rect,"pixels":pixels}),
+        );
+    }
+    check!(
+        samples[0]["pixels"].as_u64().unwrap_or(0) > 8,
+        "current interpolated center ink is visible in the actual PNG: {samples:?}"
+    );
+    Ok(json!({"phase":phase,"samples":samples,"png":name}))
+}
+
+pub(super) async fn run_selection_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        "M483",
+        "numeric selection typography and ink remain continuous through reversal and cancel",
+    );
+    let tab = chrome.page(960, 2044, 2.).await?;
+    reload(&tab, url).await?;
+    reduced_motion(&tab, false).await?;
+    focus_projected(&tab, ADJUSTABLE).await?;
+    freeze(&tab).await?;
+    let owner = point(&tab, ADJUSTABLE).await?;
+    let pitch = read(&tab).await?["row_height"]
+        .as_f64()
+        .context("row height")?;
+    let origin = [owner.x, owner.y];
+    tab.mouse_move(origin[0], origin[1]).await?;
+    mouse(&tab, "mousePressed", origin, true).await?;
+    let mut frames = Vec::new();
+    for (name, fraction) in [
+        ("selection-before", 0.46),
+        ("selection-after", 0.54),
+        ("selection-reverse", 0.46),
+    ] {
+        mouse(
+            &tab,
+            "mouseMoved",
+            [origin[0], origin[1] + pitch * fraction],
+            true,
+        )
+        .await?;
+        ready(&tab, "d.dragging && d.committed === 14 && d.commits === 0").await?;
+        let data = read(&tab).await?;
+        let phase = data["offset"].as_f64().context("held phase")?;
+        check!(
+            (phase - (7. + fraction)).abs() < 0.03,
+            "real pointer phase {phase} near {fraction}"
+        );
+        spin(&tab, 14, 0, 30).await?;
+        until(&tab, &format!("s.focused === {}", js(ADJUSTABLE))).await?;
+        tab.wait_for(&format!("document.activeElement === document.getElementById('surface') || document.activeElement === {}", projected(ADJUSTABLE))).await?;
+        frames.push(
+            motion_paint(
+                env,
+                &tab,
+                "scroll-field-demo-value",
+                phase,
+                &data["palette"],
+                name,
+            )
+            .await?,
+        );
+    }
+    mouse(
+        &tab,
+        "mouseReleased",
+        [origin[0], origin[1] + pitch * 0.46],
+        false,
+    )
+    .await?;
+    tick(&tab, 700).await?;
+    settled(&tab, 14, 0).await?;
+    reduced_motion(&tab, true).await?;
+    ready(&tab, "d.reduced_motion").await?;
+    touch(&tab, "touchStart", Some(origin)).await?;
+    touch(
+        &tab,
+        "touchMove",
+        Some([origin[0], origin[1] + pitch * 0.54]),
+    )
+    .await?;
+    ready(&tab, "d.dragging && d.committed === 14 && d.commits === 0").await?;
+    let held = read(&tab).await?;
+    let phase = held["offset"].as_f64().context("reduced held phase")?;
+    frames.push(
+        motion_paint(
+            env,
+            &tab,
+            "scroll-field-demo-value",
+            phase,
+            &held["palette"],
+            "selection-reduced-held",
+        )
+        .await?,
+    );
+    touch(&tab, "touchCancel", None).await?;
+    settled(&tab, 14, 0).await?;
+    touch(&tab, "touchStart", Some(origin)).await?;
+    touch(
+        &tab,
+        "touchMove",
+        Some([origin[0], origin[1] + pitch * 0.54]),
+    )
+    .await?;
+    touch(&tab, "touchEnd", None).await?;
+    settled(&tab, 16, 1).await?;
+    check!(
+        (motion_offset(&tab).await? - 8.).abs() < 0.001,
+        "reduced motion snaps on release"
+    );
+    spin(&tab, 16, 0, 30).await?;
+    env.write_json(
+        "browser-material-scroll-selection-motion.json",
+        &json!({"frames":frames,"reduced_commit":16,"errors":tab.errors()}),
+    )?;
+    check!(
+        tab.errors().is_empty(),
+        "selection motion page errors: {:?}",
+        tab.errors()
+    );
+    Ok(())
+}
+
 async fn gestures(env: &Env, tab: &Tab) -> Result<Value> {
     step(
         "M209",
@@ -649,7 +832,7 @@ async fn gestures(env: &Env, tab: &Tab) -> Result<Value> {
     let held = motion_offset(tab).await?;
     spin(tab, 14, 0, 30).await?;
     let held_frame = capture(env, tab, "gesture-held").await?;
-    let held_glyph = painted_glyph_y(&held_frame, face, center_ink)?;
+    let held_glyph = painted_glyph_y(&held_frame, face, node_ink(tab, CENTER).await?)?;
     tab.wait_for(
         "window.scrollFieldContacts.some(e=>e.kind==='gotpointercapture' && e.device==='mouse')",
     )
@@ -716,7 +899,7 @@ async fn gestures(env: &Env, tab: &Tab) -> Result<Value> {
         "the real next frame approaches the accepted index from the held position"
     );
     let spring_frame = capture(env, tab, "gesture-spring").await?;
-    let spring_glyph = painted_glyph_y(&spring_frame, face, center_ink)?;
+    let spring_glyph = painted_glyph_y(&spring_frame, face, node_ink(tab, CENTER).await?)?;
     tick(tab, 2100).await?;
     settled(tab, 16, 1).await?;
     check!(

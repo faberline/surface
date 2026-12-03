@@ -372,7 +372,7 @@ async fn numeric_drag(env: &Env, tab: &Tab) -> Result<Value> {
     let aria_held = NUMBER.spin(tab, 10, "10 件").await?;
     let held_image = capture(env, tab, "numeric-multi-lap").await?;
     let face = bounds(tab, &NUMBER.part("face")).await?;
-    let ink = rgb(&NUMBER.read(tab).await?, "center")?;
+    let ink = super::material_scroll_fields::node_ink(tab, &NUMBER.part("center")).await?;
     let held_ink = held_image.colors(face)?.get(&ink).copied().unwrap_or(0);
     check!(
         held_ink > 8,
@@ -833,6 +833,105 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "preedit_survived_resize":true,"raw":"台北車站","first_enter_commits":0,"id":"taipei-station","commits":1,
         "restored_editor_focus":true,"ax":choice}}),
     )
+}
+
+pub(super) async fn run_selection_motion(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
+    step(
+        "M484",
+        "looping numeric and choice selection ink stays smooth at the seam",
+    );
+    let tab = chrome.page(960, 2044, 2.).await?;
+    let mut cases = Vec::new();
+    for fixture in [NUMBER, CHOICE] {
+        fixture.reload(&tab, url).await?;
+        reduced_motion(&tab, false).await?;
+        focus_projected(&tab, &fixture.part("adjustable")).await?;
+        freeze(&tab).await?;
+        let owner = point(&tab, &fixture.part("adjustable")).await?;
+        let data = fixture.read(&tab).await?;
+        let pitch = data["row_height"].as_f64().context("loop row pitch")?;
+        let start = fixture.phase(&tab).await?;
+        let origin = [owner.x, owner.y];
+        let direction = if fixture.inspector == CHOICE.inspector {
+            -1.
+        } else {
+            1.
+        };
+        tab.mouse_move(origin[0], origin[1]).await?;
+        mouse(&tab, "mousePressed", origin, true).await?;
+        let mut frames = Vec::new();
+        for (name, fraction) in [("before", 0.46), ("after", 0.54), ("reverse", 0.46)] {
+            mouse(
+                &tab,
+                "mouseMoved",
+                [origin[0], origin[1] + pitch * fraction * direction],
+                true,
+            )
+            .await?;
+            fixture.ready(&tab, "d.dragging && d.commits === 0").await?;
+            let held = fixture.read(&tab).await?;
+            let phase = fixture.phase(&tab).await?;
+            check!(
+                (phase - start - fraction * direction).abs() < 0.03,
+                "loop held signed phase {phase} from {start}"
+            );
+            if fixture.inspector == NUMBER.inspector {
+                check!(
+                    held["committed"] == 10,
+                    "numeric committed value stays fixed"
+                );
+                fixture.spin(&tab, 10, "10 件").await?;
+            } else {
+                check!(
+                    held["committed"] == "banqiao",
+                    "choice committed ID stays fixed"
+                );
+                fixture.spin(&tab, 1, "板橋").await?;
+            }
+            until(
+                &tab,
+                &format!("s.focused === {}", js(fixture.part("adjustable"))),
+            )
+            .await?;
+            tab.wait_for(&format!(
+                "{CANVAS_FOCUS} || document.activeElement === {}",
+                projected(&fixture.part("adjustable"))
+            ))
+            .await?;
+            let capture_name = format!("selection-{}-{name}", fixture.inspector);
+            frames.push(
+                super::material_scroll_fields::motion_paint(
+                    env,
+                    &tab,
+                    &format!("{}-value", fixture.base),
+                    phase,
+                    &held["palette"],
+                    &capture_name,
+                )
+                .await?,
+            );
+        }
+        mouse(
+            &tab,
+            "mouseReleased",
+            [origin[0], origin[1] + pitch * 0.46 * direction],
+            false,
+        )
+        .await?;
+        tick(&tab, 700).await?;
+        fixture.settled(&tab, "d.commits === 0").await?;
+        cases.push(json!({"fixture":fixture.inspector,"start":start,"frames":frames}));
+    }
+    check!(
+        tab.errors().is_empty(),
+        "loop selection page errors: {:?}",
+        tab.errors()
+    );
+    env.write_json(
+        "browser-material-scroll-loop-selection.json",
+        &json!({"cases":cases,"errors":tab.errors()}),
+    )?;
+    Ok(())
 }
 
 async fn journey(env: &Env, chrome: &Chrome, url: &str, tab: &Tab) -> Result<()> {

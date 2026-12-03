@@ -511,7 +511,7 @@ async fn gestures(env: &Env, tab: &Tab) -> Result<Value> {
     );
     let before = spin(tab, 1, &["板橋"]).await?;
     let held_image = snapshot(env, tab, "gesture-held").await?;
-    let color = color(&read(tab).await?, "center")?;
+    let color = super::material_scroll_fields::node_ink(tab, CENTER).await?;
     check!(
         held_image.colors(face)?.get(&color).copied().unwrap_or(0) > 16,
         "the held sample has real center-label ink inside the cropped face"
