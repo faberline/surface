@@ -1,0 +1,987 @@
+{
+  "baseline_badges": {
+    "badged_medium": {
+      "badge": "999+",
+      "bar": [
+        0.0,
+        696.0,
+        839.0,
+        64.0
+      ],
+      "error_pixels": 1545,
+      "fixed_width": 112,
+      "inbox": [
+        252.0,
+        696.0,
+        112.0,
+        64.0
+      ],
+      "inbox_ax": {
+        "backendDOMNodeId": 202,
+        "childIds": [],
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 9
+        },
+        "ignored": false,
+        "name": {
+          "sources": [
+            {
+              "attribute": "aria-labelledby",
+              "type": "relatedElement"
+            },
+            {
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "收件匣，1200 則未讀"
+              },
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "收件匣，1200 則未讀"
+              }
+            },
+            {
+              "superseded": true,
+              "type": "contents"
+            },
+            {
+              "attribute": "title",
+              "superseded": true,
+              "type": "attribute"
+            }
+          ],
+          "type": "computedString",
+          "value": "收件匣，1200 則未讀"
+        },
+        "nodeId": "202",
+        "parentId": "200",
+        "properties": [
+          {
+            "name": "focusable",
+            "value": {
+              "type": "booleanOrUndefined",
+              "value": true
+            }
+          }
+        ],
+        "role": {
+          "type": "role",
+          "value": "button"
+        }
+      },
+      "navigation": {
+        "backendDOMNodeId": 200,
+        "childIds": [
+          "201",
+          "202",
+          "203",
+          "204",
+          "205"
+        ],
+        "chromeRole": {
+          "type": "internalRole",
+          "value": 130
+        },
+        "ignored": false,
+        "name": {
+          "sources": [
+            {
+              "attribute": "aria-labelledby",
+              "type": "relatedElement"
+            },
+            {
+              "attribute": "aria-label",
+              "attributeValue": {
+                "type": "string",
+                "value": "導覽列徽章範例"
+              },
+              "type": "attribute",
+              "value": {
+                "type": "computedString",
+                "value": "導覽列徽章範例"
+              }
+            },
+            {
+              "attribute": "title",
+              "superseded": true,
+              "type": "attribute"
+            }
+          ],
+          "type": "computedString",
+          "value": "導覽列徽章範例"
+        },
+        "nodeId": "200",
+        "parentId": "199",
+        "properties": [],
+        "role": {
+          "type": "role",
+          "value": "navigation"
+        }
+      },
+      "on_error_pixels": 135,
+      "screenshot": "browser-material-navigation-bar-qualification-badged-medium-full-name.png",
+      "visible_name": "收件匣，1200 則未讀"
+    },
+    "baseline": {
+      "home_fill": [
+        16.0,
+        694.0,
+        64.0,
+        32.0
+      ],
+      "progress": 1.0,
+      "saved_fill": [
+        208.0,
+        694.0,
+        64.0,
+        32.0
+      ],
+      "screenshot": "browser-material-navigation-bar-qualification-baseline-reduced-motion-endpoint.png",
+      "selected": "navigation-bar-demo-saved"
+    }
+  },
+  "browser": "Chrome/158.0.8127.107",
+  "compact_forced": {
+    "aria_current": "page",
+    "back_ax": {
+      "backendDOMNodeId": 24,
+      "childIds": [
+        "25"
+      ],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 9
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "返回"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "返回"
+            }
+          },
+          {
+            "superseded": true,
+            "type": "contents",
+            "value": {
+              "type": "computedString",
+              "value": "返回"
+            }
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "返回"
+      },
+      "nodeId": "24",
+      "parentId": "23",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        },
+        {
+          "name": "focused",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "button"
+      }
+    },
+    "canvas": [
+      0,
+      0,
+      0,
+      255
+    ],
+    "canvas_text": [
+      255,
+      255,
+      255,
+      255
+    ],
+    "css": {
+      "disabled_text": {
+        "css": "rgb(63, 242, 63)",
+        "rgba": [
+          63,
+          242,
+          63,
+          255
+        ]
+      },
+      "field": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "pairs": {
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            0,
+            230,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "button": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "canvas": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "highlight": {
+          "background": "rgba(0, 230, 255, 0.8)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "scheme": "light dark",
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(153, 200, 255)",
+        "foreground": "rgb(59, 59, 59)"
+      }
+    },
+    "disabled_ax": {
+      "backendDOMNodeId": 60,
+      "childIds": [],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 9
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "探索路線"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "探索路線"
+            }
+          },
+          {
+            "superseded": true,
+            "type": "contents"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "探索路線"
+      },
+      "nodeId": "60",
+      "parentId": "58",
+      "properties": [
+        {
+          "name": "disabled",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "button"
+      }
+    },
+    "external_focus": "navigation-bar-demo-back",
+    "forced_pixels": [
+      [
+        0,
+        184,
+        204
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        255,
+        255,
+        255
+      ]
+    ],
+    "gray_text": [
+      63,
+      242,
+      63,
+      255
+    ],
+    "highlight": [
+      0,
+      230,
+      255,
+      204
+    ],
+    "highlight_text": [
+      0,
+      0,
+      0,
+      255
+    ],
+    "navigation_ax": {
+      "backendDOMNodeId": 58,
+      "childIds": [
+        "59",
+        "60",
+        "61",
+        "62",
+        "63"
+      ],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 130
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "主要導覽"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "主要導覽"
+            }
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "主要導覽"
+      },
+      "nodeId": "58",
+      "parentId": "22",
+      "properties": [],
+      "role": {
+        "type": "role",
+        "value": "navigation"
+      }
+    },
+    "normal_pixels_before": [
+      [
+        33,
+        31,
+        36
+      ],
+      [
+        74,
+        68,
+        88
+      ],
+      [
+        207,
+        189,
+        254
+      ]
+    ],
+    "normal_pixels_restored": [
+      [
+        33,
+        31,
+        36
+      ],
+      [
+        74,
+        68,
+        88
+      ],
+      [
+        207,
+        189,
+        254
+      ]
+    ],
+    "screenshot": "browser-material-navigation-bar-qualification-compact-forced.png",
+    "scroll_after": [
+      16.0,
+      304.0,
+      288.0,
+      48.0
+    ],
+    "scroll_before": [
+      16.0,
+      344.0,
+      288.0,
+      48.0
+    ],
+    "selected_ax": {
+      "backendDOMNodeId": 59,
+      "childIds": [],
+      "chromeRole": {
+        "type": "internalRole",
+        "value": 9
+      },
+      "ignored": false,
+      "name": {
+        "sources": [
+          {
+            "attribute": "aria-labelledby",
+            "type": "relatedElement"
+          },
+          {
+            "attribute": "aria-label",
+            "attributeValue": {
+              "type": "string",
+              "value": "首頁"
+            },
+            "type": "attribute",
+            "value": {
+              "type": "computedString",
+              "value": "首頁"
+            }
+          },
+          {
+            "superseded": true,
+            "type": "contents"
+          },
+          {
+            "attribute": "title",
+            "superseded": true,
+            "type": "attribute"
+          }
+        ],
+        "type": "computedString",
+        "value": "首頁"
+      },
+      "nodeId": "59",
+      "parentId": "58",
+      "properties": [
+        {
+          "name": "focusable",
+          "value": {
+            "type": "booleanOrUndefined",
+            "value": true
+          }
+        }
+      ],
+      "role": {
+        "type": "role",
+        "value": "button"
+      }
+    }
+  },
+  "errors": [],
+  "medium": {
+    "after_cancel": {
+      "bar": [
+        0.0,
+        696.0,
+        839.0,
+        64.0
+      ],
+      "cells": [
+        {
+          "fill": [
+            154.0,
+            708.0,
+            85.0,
+            40.0
+          ],
+          "hit": [
+            140.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-home",
+          "indicator": [
+            154.0,
+            708.0,
+            85.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            281.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            252.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-explore",
+          "indicator": [
+            253.0,
+            708.0,
+            110.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            406.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            364.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-saved",
+          "indicator": [
+            378.0,
+            708.0,
+            85.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            505.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            476.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-updates",
+          "indicator": [
+            477.0,
+            708.0,
+            110.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            630.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            588.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-settings",
+          "indicator": [
+            602.0,
+            708.0,
+            85.0,
+            40.0
+          ]
+        }
+      ],
+      "scroll": [
+        0.0,
+        80.0,
+        839.0,
+        616.0
+      ]
+    },
+    "before_press": [
+      193,
+      184,
+      208
+    ],
+    "expected_overlay": [
+      211,
+      202,
+      227
+    ],
+    "initial": {
+      "bar": [
+        0.0,
+        696.0,
+        839.0,
+        64.0
+      ],
+      "cells": [
+        {
+          "fill": [
+            154.0,
+            708.0,
+            85.0,
+            40.0
+          ],
+          "hit": [
+            140.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-home",
+          "indicator": [
+            154.0,
+            708.0,
+            85.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            281.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            252.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-explore",
+          "indicator": [
+            253.0,
+            708.0,
+            110.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            406.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            364.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-saved",
+          "indicator": [
+            378.0,
+            708.0,
+            85.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            505.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            476.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-updates",
+          "indicator": [
+            477.0,
+            708.0,
+            110.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            630.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            588.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-settings",
+          "indicator": [
+            602.0,
+            708.0,
+            85.0,
+            40.0
+          ]
+        }
+      ],
+      "scroll": [
+        0.0,
+        80.0,
+        839.0,
+        616.0
+      ]
+    },
+    "mid_fill": [
+      395.0,
+      708.0,
+      33.0,
+      40.0
+    ],
+    "mid_progress": 0.3826199471950531,
+    "pressed_pixel": [
+      211,
+      202,
+      227
+    ],
+    "settled": {
+      "bar": [
+        0.0,
+        696.0,
+        839.0,
+        64.0
+      ],
+      "cells": [
+        {
+          "fill": [
+            182.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            140.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-home",
+          "indicator": [
+            154.0,
+            708.0,
+            85.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            281.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            252.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-explore",
+          "indicator": [
+            253.0,
+            708.0,
+            110.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            378.0,
+            708.0,
+            85.0,
+            40.0
+          ],
+          "hit": [
+            364.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-saved",
+          "indicator": [
+            378.0,
+            708.0,
+            85.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            505.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            476.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-updates",
+          "indicator": [
+            477.0,
+            708.0,
+            110.0,
+            40.0
+          ]
+        },
+        {
+          "fill": [
+            630.0,
+            708.0,
+            0.0,
+            40.0
+          ],
+          "hit": [
+            588.0,
+            696.0,
+            112.0,
+            64.0
+          ],
+          "id": "navigation-bar-demo-settings",
+          "indicator": [
+            602.0,
+            708.0,
+            85.0,
+            40.0
+          ]
+        }
+      ],
+      "scroll": [
+        0.0,
+        80.0,
+        839.0,
+        616.0
+      ]
+    },
+    "trusted_pointer": [
+      {
+        "pointerType": "touch",
+        "trusted": true,
+        "type": "pointerdown"
+      },
+      {
+        "pointerType": "touch",
+        "trusted": true,
+        "type": "pointercancel"
+      },
+      {
+        "pointerType": "mouse",
+        "trusted": true,
+        "type": "pointerdown"
+      }
+    ]
+  },
+  "steps": [
+    "M506",
+    "M507",
+    "M508"
+  ]
+}
