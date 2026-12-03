@@ -376,6 +376,40 @@ fn navigation_skips_disabled_days_using_the_requested_week_or_month() {
         session.navigation_target(DatePickerStep::Day(StepDirection::Forward), policy, &locale),
         Some(date(2026, 3, 2))
     );
+    let start = date(2026, 3, 2);
+    let session = DatePickerSession::new(
+        Some(start),
+        start,
+        policy,
+        &locale,
+        DatePickerMode::Calendar,
+    );
+    assert_eq!(
+        session.navigation_target(
+            DatePickerStep::Day(StepDirection::Backward),
+            policy,
+            &locale
+        ),
+        Some(end)
+    );
+
+    let unavailable_last = |date| date != end;
+    let policy = DatePickerConstraints {
+        allowed_date: Some(&unavailable_last),
+        ..all_dates()
+    };
+    let before_end = date(2026, 2, 27);
+    let session = DatePickerSession::new(
+        Some(before_end),
+        before_end,
+        policy,
+        &locale,
+        DatePickerMode::Calendar,
+    );
+    assert_eq!(
+        session.navigation_target(DatePickerStep::Day(StepDirection::Forward), policy, &locale),
+        Some(date(2026, 3, 1))
+    );
 }
 
 #[test]

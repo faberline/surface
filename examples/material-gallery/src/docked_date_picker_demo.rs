@@ -1,5 +1,5 @@
 use surface::{Align, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, View};
+use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, SystemContrastColors, View};
 use surface_material::{
     place_docked_date_picker, ButtonKind, CivilDate, DatePickerEffect, DockedDatePickerEvent,
     DockedDatePickerLabels, DockedDatePickerOptions, DockedDatePickerState, Theme, YearMonth,
@@ -207,7 +207,11 @@ impl DockedDateDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let action = |id, text, event| theme.button(id, text, Message::DockedDate(event));
         let controls = theme.row([
             action(
@@ -263,20 +267,23 @@ impl DockedDateDemo {
             choose_year: "選擇年份",
             month_name: &month_label,
         };
-        let picker = theme.docked_date_picker(
-            DockedDatePickerOptions {
-                id: PICKER,
-                today: today(),
-                viewport: self.viewport,
-                anchor: self.anchor,
-                constraints: constraints(),
-                locale: &locale,
-                labels: &labels,
-                restore_focus_to: Some("docked-date-picker-demo-outside"),
-            },
-            &self.picker,
-            |event| Message::DockedDate(DockedDateDemoEvent::Picker(event)),
-        );
+        let options = DockedDatePickerOptions {
+            id: PICKER,
+            today: today(),
+            viewport: self.viewport,
+            anchor: self.anchor,
+            constraints: constraints(),
+            locale: &locale,
+            labels: &labels,
+            restore_focus_to: Some("docked-date-picker-demo-outside"),
+        };
+        let on_event = |event| Message::DockedDate(DockedDateDemoEvent::Picker(event));
+        let picker = match system_colors {
+            Some(colors) => {
+                theme.docked_date_picker_with_system_colors(options, &self.picker, on_event, colors)
+            }
+            None => theme.docked_date_picker(options, &self.picker, on_event),
+        };
         let mut position = Insets {
             left: Length::Px(20.),
             ..Insets::default()

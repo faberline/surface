@@ -817,13 +817,18 @@ pub(super) fn resolve_navigation_target(
     match step {
         DatePickerStep::Day(direction) => {
             let first = origin.checked_add_days(direction.sign())?;
-            let month = first.year_month();
+            let current_month = origin.year_month();
+            // Search the adjacent month as well so an unavailable date at the
+            // edge of the current month does not stop focus.
+            let limit = current_month
+                .step(direction.sign())
+                .unwrap_or(current_month);
             match direction {
                 StepDirection::Backward => constraints
-                    .allowed_days(month.first_day_number(), first.day_number())
+                    .allowed_days(limit.first_day_number(), first.day_number())
                     .next_back(),
                 StepDirection::Forward => constraints
-                    .allowed_days(first.day_number(), month.last_day_number())
+                    .allowed_days(first.day_number(), limit.last_day_number())
                     .next(),
             }
         }

@@ -6,7 +6,8 @@ use std::rc::Rc;
 use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style};
 use surface_app::{
     AnimationFrame, AnimationUpdate, FrameInput, HorizontalDrag, HorizontalDragSession, Queue,
-    VerticalDrag, VerticalDragSession, VerticalScroll, VerticalScrollResponse, View,
+    SystemContrastColors, VerticalDrag, VerticalDragSession, VerticalScroll,
+    VerticalScrollResponse, View,
 };
 
 use self::scroll::{month_id, CalendarScroll};
@@ -15,7 +16,8 @@ use crate::{
     date_picker::{
         button,
         calendar_view::{range_month, RangeMonth, GRID_WIDTH},
-        date_editor, date_icon_button, disabled_ink, text, DateEditorOptions, Glyph, TARGET,
+        date_editor, date_error_text, date_icon_button, date_system_theme, disabled_ink, text,
+        DateEditorOptions, Glyph, TARGET,
     },
     shape::{self, LayoutDirection},
     typography, CivilDate, CivilDateRange, DatePickerLocale, DateRangeConstraints, DateRangeEffect,
@@ -214,6 +216,28 @@ impl Theme {
         session: &DateRangePickerSession,
         on_input: impl Fn(DateRangePickerInput) -> M + 'static,
     ) -> View<M> {
+        self.date_range_picker_inner(options, session, on_input, None)
+    }
+
+    /// Build the range picker with host system contrast colors.
+    pub fn date_range_picker_with_system_colors<M: Clone + 'static>(
+        &self,
+        options: DateRangePickerOptions<'_>,
+        session: &DateRangePickerSession,
+        on_input: impl Fn(DateRangePickerInput) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let theme = date_system_theme(self, colors);
+        theme.date_range_picker_inner(options, session, on_input, Some(colors))
+    }
+
+    fn date_range_picker_inner<M: Clone + 'static>(
+        &self,
+        options: DateRangePickerOptions<'_>,
+        session: &DateRangePickerSession,
+        on_input: impl Fn(DateRangePickerInput) -> M + 'static,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         let window = (
             options.viewport.width.max(0.),
             options.viewport.height.max(0.),
@@ -228,6 +252,7 @@ impl Theme {
         };
         RangePicker {
             theme: self,
+            colors,
             options,
             session,
             emit: Rc::new(on_input),
@@ -241,6 +266,7 @@ impl Theme {
 
 struct RangePicker<'a, 'b, M> {
     theme: &'a Theme,
+    colors: Option<SystemContrastColors>,
     options: DateRangePickerOptions<'b>,
     session: &'a DateRangePickerSession,
     emit: Rc<dyn Fn(DateRangePickerInput) -> M>,
@@ -303,11 +329,16 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
                 Color::TRANSPARENT,
             )
         } else {
-            let Color(r, g, b, _) = self.theme.colors.scrim;
+            let Color(r, g, b, a) = self.theme.colors.scrim;
+            let opacity = if self.colors.is_some() {
+                ((u16::from(a) * 82 + 127) / 255) as u8
+            } else {
+                82
+            };
             (
                 shape::EXTRA_LARGE,
                 self.theme.colors.surface_container_high,
-                Color(r, g, b, 82),
+                Color(r, g, b, opacity),
             )
         };
         let panel = View::new(
@@ -320,6 +351,15 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
                         .height(Length::Px(self.height))
                         .corners(corners)
                         .background(color)
+                        .border(
+                            if self.colors.is_some() && !self.fullscreen {
+                                1.
+                            } else {
+                                0.
+                            },
+                            self.colors
+                                .map_or(Color::TRANSPARENT, |c| c.canvas.foreground),
+                        )
                         .clip(true),
                 ),
         )
@@ -356,6 +396,7 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
             labels.close,
             Glyph::Close,
             Some(self.emit(DateRangeEvent::Cancel)),
+            self.colors,
         );
         let (id, name, mode, glyph, focus) = if calendar {
             (
@@ -380,6 +421,7 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
             name,
             glyph,
             Some(self.emit(DateRangeEvent::SetMode(mode))),
+            self.colors,
         )
         .protect_composition_on_press()
         .restore_focus_on_removal(self.id(focus));
@@ -454,12 +496,23 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
             .displayed_pair_error(validation)
             .filter(|_| calendar)
             .map(|error| {
-                text(
-                    self.id("range-error"),
-                    &(labels.pair_error)(error),
-                    typography::BODY_SMALL,
-                    self.theme.colors.error,
-                )
+                let id = self.id("range-error");
+                let message = (labels.pair_error)(error);
+                if let Some(c) = self.colors {
+                    date_error_text(
+                        &id,
+                        &message,
+                        c.canvas.foreground,
+                        self.options.locale.direction,
+                    )
+                } else {
+                    text(
+                        id,
+                        &message,
+                        typography::BODY_SMALL,
+                        self.theme.colors.error,
+                    )
+                }
             });
         let mut style = Style::column().width(Length::Percent(1.));
         if self.short() && calendar {
@@ -474,7 +527,8 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
 
     fn action_button(&self, id: &str, label: &str, event: Option<DateRangeEvent>) -> View<M> {
         let ink = if event.is_some() {
-            self.theme.colors.primary
+            self.colors
+                .map_or(self.theme.colors.primary, |c| c.canvas.foreground)
         } else {
             disabled_ink(self.theme)
         };
@@ -490,7 +544,10 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
         button(
             Node::new(Role::Button, label)
                 .id(self.id(id))
-                .focus_color(self.theme.colors.primary)
+                .focus_color(
+                    self.colors
+                        .map_or(self.theme.colors.primary, |c| c.canvas.foreground),
+                )
                 .styled(style),
             event.map(|event| self.emit(event)),
         )
@@ -509,6 +566,7 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
                 name,
                 glyph,
                 event.map(|m| self.emit(DateRangeEvent::BrowseTo(m))),
+                self.colors,
             )
         };
         let current = self.action_button(
@@ -598,6 +656,7 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
             let grid = range_month(
                 RangeMonth {
                     theme: self.theme,
+                    colors: self.colors,
                     id: self.options.id,
                     today: self.options.today,
                     constraints: self.options.constraints,
@@ -682,6 +741,7 @@ impl<M: Clone + 'static> RangePicker<'_, '_, M> {
                     locale,
                     raw: self.state().raw_input(endpoint),
                     error,
+                    colors: self.colors,
                     style: Style::column().width(Length::Percent(1.)),
                 },
                 move |raw| {

@@ -1,5 +1,5 @@
 use surface::Rect;
-use surface_app::{AnimationFrame, AnimationUpdate, Queue, View};
+use surface_app::{AnimationFrame, AnimationUpdate, Queue, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, CivilDate, DateBounds, DateInputError, DateInputFormat,
     DateInputOrder, DateInputSeparator, DatePickerConstraints, DatePickerEffect, DatePickerLabels,
@@ -145,7 +145,11 @@ impl DatePickerDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let locale = locale(self.english, self.rtl);
         let actions = theme.row([
             theme.button_with(
@@ -198,21 +202,27 @@ impl DatePickerDemo {
         );
         let picker = self.session.as_ref().map(|session| {
             let labels = labels(self.english);
-            theme.swipeable_date_picker(
-                DatePickerOptions {
-                    id: ID,
-                    today: today(),
-                    constraints: constraints(),
-                    locale: &locale,
-                    labels: &labels,
-                    layout: DatePickerLayout::Adaptive,
-                    viewport: self.viewport,
-                    restore_focus_to: Some("date-picker-demo-open"),
-                },
-                session,
-                &self.swipe,
-                |event| Message::DatePicker(DatePickerDemoEvent::Picker(event)),
-            )
+            let options = DatePickerOptions {
+                id: ID,
+                today: today(),
+                constraints: constraints(),
+                locale: &locale,
+                labels: &labels,
+                layout: DatePickerLayout::Adaptive,
+                viewport: self.viewport,
+                restore_focus_to: Some("date-picker-demo-open"),
+            };
+            let on_input = |event| Message::DatePicker(DatePickerDemoEvent::Picker(event));
+            match system_colors {
+                Some(colors) => theme.swipeable_date_picker_with_system_colors(
+                    options,
+                    session,
+                    &self.swipe,
+                    on_input,
+                    colors,
+                ),
+                None => theme.swipeable_date_picker(options, session, &self.swipe, on_input),
+            }
         });
         theme.page([actions, choices, status].into_iter().chain(picker))
     }

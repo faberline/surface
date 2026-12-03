@@ -1,7 +1,7 @@
-use surface::{GridRole, Length, Node, Rect, Role, Style, TextMeasurer};
+use surface::{Color, GridRole, Length, Node, Rect, Role, Style, TextMeasurer};
 use surface_app::{
     AnimationFrame, AnimationUpdate, Application, EditKey, Event, FrameInput, InputAnimationUpdate,
-    Key, KeyPress, Modifiers, Runtime, View,
+    Key, KeyPress, Modifiers, Runtime, SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     shape::LayoutDirection, CivilDate, DateBounds, DateInputFormat, DateInputOrder,
@@ -67,6 +67,7 @@ struct Demo {
     picker: DockedDatePickerState,
     anchor: Option<Rect>,
     commits: usize,
+    forced: bool,
 }
 
 impl Demo {
@@ -86,6 +87,7 @@ impl Default for Demo {
             ),
             anchor: None,
             commits: 0,
+            forced: false,
         }
     }
 }
@@ -142,22 +144,50 @@ impl Application for Demo {
                 .styled(Style::row().height(Length::Px(48.))),
         )
         .on_press(DockedDatePickerEvent::Dismiss);
-        let docked = Theme::dark().docked_date_picker(
-            DockedDatePickerOptions {
-                id: "docked",
-                today: date(2024, 2, 29),
-                viewport: Rect::new(0., 0., WIDTH, HEIGHT),
-                anchor: self.anchor,
-                constraints: constraints(),
-                locale: &locale(),
-                labels: &LABELS,
-                restore_focus_to: Some("previous"),
-            },
-            &self.picker,
-            |event| event,
-        );
+        let options = DockedDatePickerOptions {
+            id: "docked",
+            today: date(2024, 2, 29),
+            viewport: Rect::new(0., 0., WIDTH, HEIGHT),
+            anchor: self.anchor,
+            constraints: constraints(),
+            locale: &locale(),
+            labels: &LABELS,
+            restore_focus_to: Some("previous"),
+        };
+        let docked = if self.forced {
+            Theme::dark().docked_date_picker_with_system_colors(
+                options,
+                &self.picker,
+                |event| event,
+                system_colors(),
+            )
+        } else {
+            Theme::dark().docked_date_picker(options, &self.picker, |event| event)
+        };
         View::new(Node::new(Role::Window, "Test")).children([previous, docked])
     }
+}
+
+fn system_colors() -> SystemContrastColors {
+    SystemContrastColors::new(
+        SystemColorPair {
+            background: Color(1, 2, 3, 255),
+            foreground: Color(240, 241, 242, 255),
+        },
+        SystemColorPair {
+            background: Color(10, 11, 12, 255),
+            foreground: Color(220, 221, 222, 255),
+        },
+        SystemColorPair {
+            background: Color(40, 41, 42, 255),
+            foreground: Color(250, 251, 252, 255),
+        },
+    )
+    .with_disabled_text(Color(70, 71, 72, 255))
+    .with_field(SystemColorPair {
+        background: Color(80, 81, 82, 255),
+        foreground: Color(200, 201, 202, 255),
+    })
 }
 
 struct Metrics;
@@ -331,4 +361,42 @@ fn docked_pointer_open_and_month_list_keep_the_unsubmitted_editor_live() {
     assert_eq!(runtime.app().commits, 1);
     assert_eq!(runtime.app().picker.committed(), Some(date(2024, 3, 2)));
     assert_eq!(runtime.app().picker.raw_input(), "2024/03/02");
+}
+
+#[test]
+fn forced_docked_keeps_field_popup_and_year_control() {
+    let mut runtime = Runtime::new(Demo {
+        forced: true,
+        ..Demo::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    render(&mut runtime);
+    let get = |runtime: &Runtime<Demo>, id| {
+        runtime
+            .dom()
+            .get(runtime.dom().by_id(id).unwrap())
+            .unwrap()
+            .style()
+            .clone()
+    };
+    let c = system_colors();
+    assert_eq!(get(&runtime, INPUT).background, c.field.unwrap().background);
+    assert_eq!(get(&runtime, INPUT).foreground, c.field.unwrap().foreground);
+    runtime.activate(TRIGGER).unwrap();
+    render(&mut runtime);
+    assert_eq!(get(&runtime, POPUP).background, c.canvas.background);
+    assert_eq!(get(&runtime, POPUP).border_color, c.canvas.foreground);
+    assert_eq!(
+        get(&runtime, "docked-day-2024-02-28-face").background,
+        c.highlight.background
+    );
+    runtime.activate("docked-year").unwrap();
+    render(&mut runtime);
+    let year = runtime
+        .dom()
+        .get(runtime.dom().by_id("docked-year-2024").unwrap())
+        .unwrap();
+    assert!(year.has_press_ripple());
+    assert_eq!(runtime.focused(), Some("docked-year-2024"));
 }
