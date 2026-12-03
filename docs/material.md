@@ -1287,6 +1287,18 @@ Set the engaged end from the current focus or accepted press. Each
 handle has its own hit area. Allow at least 53 dp above the handle
 for its value label and more space for large or wrapped text.
 
+Pass the current host system palette to the opt-in
+`*_with_system_colors` builders to support forced colors. The palette
+sets the active track, handle, focus outline, value label and inset
+artwork. It leaves hit geometry and value bounds intact. The Gallery
+checks the browser's measured palette and restores the same normal
+paint when forced colors end.
+
+The v0.1.123 candidate passed 474 headless Apple WebGPU Material cases.
+Six native captures match across Page.screenshot, CLI and MCP. The
+native replay supplies a synthetic host palette. All 21 offscreen
+Metal tests passed. [Screenshots and reproduction steps](https://github.com/faberline/surface/tree/008dec098eb969b96525d6077fb57f9ec5450f4f/docs/evidence/md3/sliders-v01123-local).
+
 [Material 3 sliders](https://m3.material.io/components/sliders/specs) ·
 [WAI slider pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) ·
 [WAI vertical slider example](https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-temperature/) ·
