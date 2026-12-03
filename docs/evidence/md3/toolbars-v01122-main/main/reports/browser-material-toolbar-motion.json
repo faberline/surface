@@ -1,0 +1,201 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "touch_motion": {
+    "start": [
+      480.0,
+      685.28
+    ],
+    "initial_bar": [
+      344.0,
+      680.0,
+      272.0,
+      64.0
+    ],
+    "clip": [
+      344.0,
+      719.0,
+      272.0,
+      25.0
+    ],
+    "probe": [
+      480.0,
+      688.0
+    ],
+    "progress": 0.38362225890159607,
+    "initial_pixel": [
+      242,
+      236,
+      244
+    ],
+    "partial_pixel": [
+      248,
+      242,
+      250
+    ],
+    "bar_color": [
+      242,
+      236,
+      244
+    ],
+    "cancel_body_offset": 0.0,
+    "release_body_offset": 72.0,
+    "trusted_trace": [
+      {
+        "kind": "pointerdown",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointercancel",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointerdown",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointerup",
+        "device": "touch",
+        "trusted": true
+      }
+    ]
+  },
+  "reduced_motion": {
+    "viewport": [
+      320,
+      580
+    ],
+    "workspace": [
+      0.0,
+      0.0,
+      320.0,
+      580.0
+    ],
+    "bar_before": [
+      16.0,
+      154.0,
+      64.0,
+      272.0
+    ],
+    "core_before": [
+      24.0,
+      214.0,
+      48.0,
+      48.0
+    ],
+    "hidden_offset": 64.0,
+    "clip": [
+      16.0,
+      290.0,
+      0.0,
+      0.0
+    ],
+    "hidden_pixel_probe": [
+      20,
+      18,
+      24
+    ]
+  },
+  "collapse_motion": {
+    "expanded": [
+      312.0,
+      680.0,
+      272.0,
+      64.0
+    ],
+    "expanded_clip": [
+      312.0,
+      680.0,
+      336.0,
+      64.0
+    ],
+    "partial_clip": [
+      398.0,
+      680.0,
+      164.0,
+      64.0
+    ],
+    "fab": [
+      592.0,
+      684.0,
+      56.0,
+      56.0
+    ],
+    "fab_mid": [
+      505.0,
+      684.0,
+      56.0,
+      56.0
+    ],
+    "progress": 0.38362225890159607,
+    "sample": [
+      355.0,
+      712.0
+    ],
+    "outside": [
+      300.0,
+      712.0
+    ],
+    "full_pixel": [
+      242,
+      236,
+      244
+    ],
+    "partial_pixel": [
+      248,
+      242,
+      250
+    ],
+    "outside_pixel": [
+      248,
+      242,
+      250
+    ],
+    "focus_after_action": "toolbar-demo-action-fab",
+    "trusted_trace": [
+      {
+        "kind": "pointerdown",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointermove",
+        "device": "touch",
+        "trusted": true
+      },
+      {
+        "kind": "pointerup",
+        "device": "touch",
+        "trusted": true
+      }
+    ]
+  },
+  "errors": []
+}
