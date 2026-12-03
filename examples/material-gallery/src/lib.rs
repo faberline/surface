@@ -1496,7 +1496,7 @@ impl Application for Gallery {
                 .view(&t, self.dark, self.display_contrast);
         }
         if self.button_demo.visible() {
-            return self.button_demo.view(&t, self.dark);
+            return self.button_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.filled_text_field_demo.visible() {
             return self.filled_text_field_demo.view(
@@ -1671,6 +1671,7 @@ impl Application for Gallery {
                             VerticalCenteredSliderDemo::show_button(&t),
                             SliderInsetDemo::show_button(&t),
                             ButtonDemo::show_button(&t),
+                            ButtonDemo::show_baseline_button(&t),
                             SegmentedDemo::show_button(&t),
                             OutlinedTextFieldDemo::show_button(&t),
                             FilledTextFieldDemo::show_button(&t),

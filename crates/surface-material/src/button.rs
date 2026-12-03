@@ -2,7 +2,7 @@ use surface::{
     Color, Corners, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
     TextMeasurer, TextScaling, TextStyle,
 };
-use surface_app::{CursorStyle, View};
+use surface_app::{CursorStyle, DisplayContrast, View};
 
 use crate::{shape::LayoutDirection, typography, Elevation, Theme, VectorIcon};
 
@@ -86,6 +86,36 @@ impl<'a> ButtonOptions<'a> {
     }
 }
 
+/// A Baseline Material command with an optional decorative vector icon.
+#[derive(Clone, Copy, Debug)]
+pub struct BaselineButtonOptions<'a> {
+    pub id: &'a str,
+    pub label: &'a str,
+    pub accessible_name: Option<&'a str>,
+    pub appearance: ButtonAppearance,
+    pub direction: LayoutDirection,
+    pub disabled: bool,
+    pub icon: Option<ButtonIcon<'a>>,
+    pub max_width: f32,
+    pub text_scale: f32,
+}
+
+impl<'a> BaselineButtonOptions<'a> {
+    pub fn new(id: &'a str, label: &'a str, max_width: f32) -> Self {
+        Self {
+            id,
+            label,
+            accessible_name: None,
+            appearance: ButtonAppearance::Filled,
+            direction: LayoutDirection::LeftToRight,
+            disabled: false,
+            icon: None,
+            max_width,
+            text_scale: 1.,
+        }
+    }
+}
+
 impl Theme {
     /// Build a Material 3 button with one named action and optional vector art.
     ///
@@ -98,6 +128,50 @@ impl Theme {
         options: ButtonOptions<'_>,
         message: M,
     ) -> Option<View<M>> {
+        self.build_button(options, message, DisplayContrast::Normal, false)
+    }
+
+    /// Build an Expressive button using caller-selected host contrast colors.
+    pub fn button_with_display_contrast<M>(
+        &self,
+        options: ButtonOptions<'_>,
+        message: M,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.build_button(options, message, contrast, false)
+    }
+
+    /// Build a Baseline command using caller-selected host contrast colors.
+    pub fn baseline_button_with_display_contrast<M>(
+        &self,
+        options: BaselineButtonOptions<'_>,
+        message: M,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        let options = ButtonOptions {
+            id: options.id,
+            label: options.label,
+            accessible_name: options.accessible_name,
+            appearance: options.appearance,
+            size: ButtonSize::Small,
+            shape: ButtonShape::Round,
+            direction: options.direction,
+            disabled: options.disabled,
+            checked: None,
+            icon: options.icon,
+            max_width: options.max_width,
+            text_scale: options.text_scale,
+        };
+        self.build_button(options, message, contrast, true)
+    }
+
+    fn build_button<M>(
+        &self,
+        options: ButtonOptions<'_>,
+        message: M,
+        contrast: DisplayContrast,
+        baseline: bool,
+    ) -> Option<View<M>> {
         if options.id.trim().is_empty()
             || options.label.trim().is_empty()
             || !options.max_width.is_finite()
@@ -108,7 +182,15 @@ impl Theme {
         {
             return None;
         }
-        let tokens = options.size.tokens();
+        let mut tokens = options.size.tokens();
+        if baseline {
+            tokens.icon = 18.;
+            tokens.side = if options.appearance == ButtonAppearance::Text {
+                12.
+            } else {
+                24.
+            };
+        }
         let font = tokens.font.clone().scaled(options.text_scale);
         if !font.font_size.is_finite() || !font.line_height.is_some_and(f32::is_finite) {
             return None;
@@ -121,7 +203,7 @@ impl Theme {
             direction: options.direction,
             max_width: options.max_width,
         };
-        let palette = Palette::new(self, options);
+        let palette = Palette::new(self, options, contrast, baseline);
         let name = options
             .accessible_name
             .filter(|name| !name.trim().is_empty())
@@ -131,13 +213,17 @@ impl Theme {
         action_style.min_width = MIN_TARGET;
         action_style.min_height = MIN_TARGET;
         action_style.max_width = Length::Px(options.max_width);
+        let focused_border = baseline
+            && !options.disabled
+            && options.appearance == ButtonAppearance::Outlined
+            && !matches!(contrast, DisplayContrast::Forced(_));
         let mut action = Node::new(Role::Button, name)
             .id(options.id)
             .styled(action_style)
             .focus_color(Color::TRANSPARENT)
             .disabled(options.disabled)
-            .press_ripple_to(&face_id)
-            .measured_group(ButtonLayout(layout.clone()));
+            .measured_group(ButtonLayout(layout.clone(), focused_border));
+        action = action.press_ripple_to(&face_id);
         if let Some(checked) = options.checked {
             action = action.checked(checked);
         }
@@ -169,44 +255,66 @@ impl Theme {
                 Corners::all(tokens.square + outset)
             }
         };
-        let press = |outset| (!options.disabled).then_some(Corners::all(tokens.pressed + outset));
-        let face = View::new(
-            Node::new(Role::Group, "")
-                .id(&face_id)
-                .styled(
-                    Style::column()
-                        .corners(corners(0.))
-                        .background(palette.fill)
-                        .border(
-                            palette.outline.map_or(0., |_| tokens.outline),
-                            palette.outline.unwrap_or(Color::TRANSPARENT),
-                        )
-                        .state_layer(palette.state_ink),
-                )
-                .state_layer_alphas(HOVER, ACTIVE, ACTIVE)
-                .box_shadows(self.elevation(palette.elevation))
-                .interaction_box_shadows(Some(self.elevation(palette.hover_elevation)), None, None)
-                .interaction_box_shadows_from_parent()
+        let press = |outset| {
+            (!options.disabled && !baseline).then_some(Corners::all(tokens.pressed + outset))
+        };
+        let mut face_node = Node::new(Role::Group, "")
+            .id(&face_id)
+            .styled(
+                Style::column()
+                    .corners(corners(0.))
+                    .background(palette.fill)
+                    .border(
+                        palette.outline.map_or(0., |_| tokens.outline),
+                        palette.outline.unwrap_or(Color::TRANSPARENT),
+                    )
+                    .state_layer(palette.state_ink),
+            )
+            .state_layer_alphas(
+                HOVER,
+                if baseline { 31 } else { ACTIVE },
+                if baseline { 31 } else { ACTIVE },
+            )
+            .box_shadows(self.elevation(palette.elevation))
+            .interaction_box_shadows(Some(self.elevation(palette.hover_elevation)), None, None)
+            .interaction_box_shadows_from_parent();
+        if !baseline {
+            face_node = face_node
                 .interaction_corners(None, press(0.), None)
                 .interaction_corners_from_parent()
-                .animate_interaction_corners_with_spring(800., 0.6)
-                .measured_group(layout),
-        )
-        .children(std::iter::once(label).chain(icon))
-        .without_interaction(None);
-        let focus = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-focus", options.id))
-                .styled(Style::column().corners(corners(FOCUS_OUTSET)))
-                .focus_color(self.colors.secondary)
-                .focus_outline_width(FOCUS_WIDTH)
-                .focus_outline_from_parent()
+                .animate_interaction_corners_with_spring(800., 0.6);
+        }
+        let face = View::new(face_node.measured_group(layout))
+            .children(std::iter::once(label).chain(icon))
+            .without_interaction(None);
+        let mut focus_node = Node::new(Role::Group, "")
+            .id(format!("{}-focus", options.id))
+            .styled(Style::column().corners(corners(FOCUS_OUTSET)))
+            .focus_color(match contrast {
+                DisplayContrast::Forced(colors) => colors.canvas.foreground,
+                _ => self.colors.secondary,
+            })
+            .focus_outline_width(FOCUS_WIDTH)
+            .focus_outline_from_parent();
+        if !baseline {
+            focus_node = focus_node
                 .interaction_corners(None, press(FOCUS_OUTSET), None)
                 .interaction_corners_from_parent()
-                .animate_interaction_corners_with_spring(800., 0.6),
-        )
-        .without_interaction(None);
-        let button = View::new(action).children([face, focus]);
+                .animate_interaction_corners_with_spring(800., 0.6);
+        }
+        let focus = View::new(focus_node).without_interaction(None);
+        let focused_border = focused_border.then(|| {
+            View::new(
+                Node::new(Role::Group, "")
+                    .id(format!("{}-focused-border", options.id))
+                    .styled(Style::column().corners(Corners::full()))
+                    .focus_color(self.colors.primary)
+                    .focus_outline_width(1.)
+                    .focus_outline_from_parent(),
+            )
+            .without_interaction(None)
+        });
+        let button = View::new(action).children([face, focus].into_iter().chain(focused_border));
         if options.disabled {
             return Some(button);
         }
@@ -278,9 +386,78 @@ struct Palette {
 }
 
 impl Palette {
-    fn new(theme: &Theme, options: ButtonOptions<'_>) -> Self {
+    fn new(
+        theme: &Theme,
+        options: ButtonOptions<'_>,
+        contrast: DisplayContrast,
+        baseline: bool,
+    ) -> Self {
         use ButtonAppearance::{Elevated, Filled, Outlined, Text, Tonal};
         let c = theme.colors;
+        if let DisplayContrast::Forced(colors) = contrast {
+            let (fill, ink) = if options.disabled {
+                (
+                    colors.canvas.background,
+                    colors.disabled_text.unwrap_or(colors.canvas.foreground),
+                )
+            } else if options.checked == Some(true) {
+                (colors.highlight.background, colors.highlight.foreground)
+            } else if options.appearance == Text {
+                (colors.canvas.background, colors.canvas.foreground)
+            } else {
+                (colors.button.background, colors.button.foreground)
+            };
+            return Self {
+                fill,
+                ink,
+                outline: (options.appearance != Text).then_some(ink),
+                state_ink: if options.disabled {
+                    Color::TRANSPARENT
+                } else {
+                    ink
+                },
+                elevation: Elevation::Level0,
+                hover_elevation: Elevation::Level0,
+            };
+        }
+        if baseline {
+            let transparent = Color::TRANSPARENT;
+            let alpha = |Color(r, g, b, _): Color, a| Color(r, g, b, a);
+            if options.disabled {
+                return Self {
+                    fill: if matches!(options.appearance, Outlined | Text) {
+                        transparent
+                    } else {
+                        alpha(c.on_surface, 31)
+                    },
+                    ink: alpha(c.on_surface, 97),
+                    outline: (options.appearance == Outlined).then_some(alpha(c.on_surface, 31)),
+                    state_ink: transparent,
+                    elevation: Elevation::Level0,
+                    hover_elevation: Elevation::Level0,
+                };
+            }
+            let (fill, ink, outline) = match options.appearance {
+                Elevated => (c.surface_container_low, c.primary, None),
+                Filled => (c.primary, c.on_primary, None),
+                Tonal => (c.secondary_container, c.on_secondary_container, None),
+                Outlined => (transparent, c.primary, Some(c.outline)),
+                Text => (transparent, c.primary, None),
+            };
+            let (elevation, hover_elevation) = match options.appearance {
+                Elevated => (Elevation::Level1, Elevation::Level2),
+                Filled | Tonal => (Elevation::Level0, Elevation::Level1),
+                Outlined | Text => (Elevation::Level0, Elevation::Level0),
+            };
+            return Self {
+                fill,
+                ink,
+                outline,
+                state_ink: ink,
+                elevation,
+                hover_elevation,
+            };
+        }
         let outline = (options.appearance == Outlined && options.checked != Some(true))
             .then_some(c.outline_variant);
         if options.disabled {
@@ -472,7 +649,7 @@ impl MeasuredGroupLayout for Layout {
 }
 
 #[derive(Debug)]
-struct ButtonLayout(Layout);
+struct ButtonLayout(Layout, bool);
 
 impl MeasuredGroupLayout for ButtonLayout {
     fn places_measured_groups(&self) -> bool {
@@ -504,7 +681,7 @@ impl MeasuredGroupLayout for ButtonLayout {
         let content = self.0.content(width, fonts);
         let x = (width - content.width) / 2.;
         let y = (height - content.height) / 2.;
-        vec![
+        let mut rects = vec![
             Rect::new(x, y, content.width, content.height),
             Rect::new(
                 x - FOCUS_OUTSET,
@@ -512,6 +689,10 @@ impl MeasuredGroupLayout for ButtonLayout {
                 content.width + 2. * FOCUS_OUTSET,
                 content.height + 2. * FOCUS_OUTSET,
             ),
-        ]
+        ];
+        if self.1 {
+            rects.push(Rect::new(x, y, content.width, content.height));
+        }
+        rects
     }
 }

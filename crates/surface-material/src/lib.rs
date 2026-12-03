@@ -114,7 +114,9 @@ pub use bottom_sheet::{
 };
 pub use bottom_sheet_anchors::{AnchoredBottomSheetMotion, BottomSheetAnchor, BottomSheetAnchors};
 pub use bottom_sheet_motion::BottomSheetMotion;
-pub use button::{ButtonAppearance, ButtonIcon, ButtonOptions, ButtonShape, ButtonSize};
+pub use button::{
+    BaselineButtonOptions, ButtonAppearance, ButtonIcon, ButtonOptions, ButtonShape, ButtonSize,
+};
 pub use button_group::{
     ButtonGroupAppearance, ButtonGroupItem, ButtonGroupKind, ButtonGroupOptions,
     ButtonGroupOverflow, ButtonGroupSelection, ButtonGroupShape, ButtonGroupSize, ButtonGroupWidth,
