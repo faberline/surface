@@ -37,7 +37,7 @@ impl Theme {
         placement: VerticalStandardSliderPlacement,
         handler: impl Fn(f64) -> M + 'static,
     ) -> Option<View<M>> {
-        self.vertical_slider(options, placement, None, None, handler)
+        self.vertical_slider(options, placement, None, None, None, handler)
     }
 
     /// Build a vertical Standard slider with an upright inset glyph.
@@ -50,7 +50,7 @@ impl Theme {
         icon: SliderInsetIcon<'_>,
         handler: impl Fn(f64) -> M + 'static,
     ) -> Option<View<M>> {
-        self.vertical_slider(options, placement, None, Some(icon), handler)
+        self.vertical_slider(options, placement, None, Some(icon), None, handler)
     }
 
     /// Build a vertical slider whose active span joins its value to a fixed
@@ -67,7 +67,49 @@ impl Theme {
         neutral: f64,
         handler: impl Fn(f64) -> M + 'static,
     ) -> Option<View<M>> {
-        self.vertical_slider(options, placement, Some(neutral), None, handler)
+        self.vertical_slider(options, placement, Some(neutral), None, None, handler)
+    }
+
+    /// Build a vertical Standard slider with host system colors.
+    pub fn vertical_standard_slider_with_system_colors<M>(
+        &self,
+        options: StandardSliderOptions<'_>,
+        placement: VerticalStandardSliderPlacement,
+        colors: surface_app::SystemContrastColors,
+        handler: impl Fn(f64) -> M + 'static,
+    ) -> Option<View<M>> {
+        self.vertical_slider(options, placement, None, None, Some(colors), handler)
+    }
+
+    /// Build a vertical Standard slider with an inset icon and system colors.
+    pub fn vertical_standard_slider_with_inset_icon_and_system_colors<M>(
+        &self,
+        options: StandardSliderOptions<'_>,
+        placement: VerticalStandardSliderPlacement,
+        icon: SliderInsetIcon<'_>,
+        colors: surface_app::SystemContrastColors,
+        handler: impl Fn(f64) -> M + 'static,
+    ) -> Option<View<M>> {
+        self.vertical_slider(options, placement, None, Some(icon), Some(colors), handler)
+    }
+
+    /// Build a vertical Centered slider with host system colors.
+    pub fn vertical_centered_slider_with_system_colors<M>(
+        &self,
+        options: StandardSliderOptions<'_>,
+        placement: VerticalStandardSliderPlacement,
+        neutral: f64,
+        colors: surface_app::SystemContrastColors,
+        handler: impl Fn(f64) -> M + 'static,
+    ) -> Option<View<M>> {
+        self.vertical_slider(
+            options,
+            placement,
+            Some(neutral),
+            None,
+            Some(colors),
+            handler,
+        )
     }
 
     fn vertical_slider<M>(
@@ -76,6 +118,7 @@ impl Theme {
         placement: VerticalStandardSliderPlacement,
         neutral: Option<f64>,
         inset: Option<SliderInsetIcon<'_>>,
+        system: Option<surface_app::SystemContrastColors>,
         handler: impl Fn(f64) -> M + 'static,
     ) -> Option<View<M>> {
         if options.id.trim().is_empty()
@@ -107,7 +150,7 @@ impl Theme {
             // Centered has a dedicated stop at each rail end.
             ticks.retain(|tick| tick.index != 0);
         }
-        let palette = Palette::new(self, options.disabled);
+        let palette = Palette::with_system(self, options.disabled, system);
         let inset = IconPaint::prepare(inset, options, &palette, range.value == range.min);
         let pill = |color| Style::default().background(color).corners(Corners::full());
         let track = |color, top, bottom| {
@@ -141,20 +184,20 @@ impl Theme {
         if centered {
             parts.push(passive(part(
                 "inactive-min",
-                track(palette.inactive, INNER_RADIUS, size.outer_radius),
+                palette.inactive_track(track(palette.inactive, INNER_RADIUS, size.outer_radius)),
             )));
         }
         parts.extend([
             passive(part(
                 if centered { "inactive-max" } else { "inactive" },
-                track(palette.inactive, size.outer_radius, INNER_RADIUS),
+                palette.inactive_track(track(palette.inactive, size.outer_radius, INNER_RADIUS)),
             )),
             passive(part("handle", pill(palette.active)).box_shadows(handle_shadow)),
             passive(
                 part("focus", Style::default().corners(Corners::full()))
                     .focus_outline_from_parent()
                     .focus_outline_width(FOCUS_STROKE)
-                    .focus_color(self.colors.secondary),
+                    .focus_color(palette.focus),
             ),
         ]);
         if centered {
@@ -181,7 +224,7 @@ impl Theme {
         }
         if let Some(label) = label {
             parts.extend([
-                passive(part("label", pill(self.colors.inverse_surface))),
+                passive(part("label", pill(palette.label_background))),
                 passive(
                     Node::new(Role::Text, "")
                         .id(format!("{}-label-text", options.id))
@@ -189,7 +232,7 @@ impl Theme {
                         .styled(
                             Style::default()
                                 .with_text_style(typography::LABEL_LARGE)
-                                .foreground(self.colors.inverse_on_surface),
+                                .foreground(palette.label_foreground),
                         ),
                 ),
             ]);

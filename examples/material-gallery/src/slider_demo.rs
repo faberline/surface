@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{FrameInput, View};
+use surface_app::{FrameInput, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChoiceState, StandardSliderMode,
     StandardSliderOptions, StandardSliderSize, Theme,
@@ -175,7 +175,13 @@ impl SliderDemo {
             .accessible_activation()
     }
 
-    fn sample(&self, theme: &Theme, index: usize, wide: bool) -> View<Message> {
+    fn sample(
+        &self,
+        theme: &Theme,
+        index: usize,
+        wide: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let sample = &SAMPLES[index];
         let value = self.values[index];
         let display_value = (value * 10.).round() / 10.;
@@ -185,24 +191,25 @@ impl SliderDemo {
         } else {
             LayoutDirection::LeftToRight
         };
-        let slider = theme
-            .standard_slider(
-                StandardSliderOptions {
-                    id: sample.id,
-                    name: sample.label,
-                    min: 0.,
-                    max: 100.,
-                    value,
-                    mode: sample.mode,
-                    size: sample.size,
-                    direction,
-                    disabled: sample.disabled,
-                    engaged: self.engaged[index],
-                    value_label: Some(&value_label),
-                },
-                move |value| Message::SliderDemo(SliderDemoEvent::Value(index, value)),
-            )
-            .expect("valid Gallery slider");
+        let options = StandardSliderOptions {
+            id: sample.id,
+            name: sample.label,
+            min: 0.,
+            max: 100.,
+            value,
+            mode: sample.mode,
+            size: sample.size,
+            direction,
+            disabled: sample.disabled,
+            engaged: self.engaged[index],
+            value_label: Some(&value_label),
+        };
+        let change = move |value| Message::SliderDemo(SliderDemoEvent::Value(index, value));
+        let slider = match system_colors {
+            Some(colors) => theme.standard_slider_with_system_colors(options, colors, change),
+            None => theme.standard_slider(options, change),
+        }
+        .expect("valid Gallery slider");
         let mut style = Style::column().align(if self.rtl { Align::End } else { Align::Start });
         if wide {
             style = style.width(Length::Px(0.)).grow(1.);
@@ -230,7 +237,12 @@ impl SliderDemo {
         ])
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         use SliderDemoEvent::*;
         let toggle = |id, label, selected, message| {
             theme
@@ -284,12 +296,14 @@ impl SliderDemo {
                 );
                 let row = if self.rtl { row.reverse_row() } else { row };
                 View::new(row).children([
-                    self.sample(theme, index, wide),
-                    self.sample(theme, index + 1, wide),
+                    self.sample(theme, index, wide, system_colors),
+                    self.sample(theme, index + 1, wide, system_colors),
                 ])
             }))
         } else {
-            scroller.children((0..SAMPLES.len()).map(|index| self.sample(theme, index, wide)))
+            scroller.children(
+                (0..SAMPLES.len()).map(|index| self.sample(theme, index, wide, system_colors)),
+            )
         };
 
         View::new(

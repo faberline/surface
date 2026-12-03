@@ -3,7 +3,7 @@ use std::num::NonZeroU16;
 use surface::{
     Color, Corners, Length, MeasuredGroupLayout, Node, RangeValue, Rect, Role, Style, TextMeasurer,
 };
-use surface_app::{CursorStyle, SliderInputOptions, SliderScale, View};
+use surface_app::{CursorStyle, SliderInputOptions, SliderScale, SystemContrastColors, View};
 
 use crate::{shape::LayoutDirection, typography, Elevation, Theme};
 
@@ -87,7 +87,7 @@ impl Theme {
         options: StandardSliderOptions<'_>,
         handler: impl Fn(f64) -> M + 'static,
     ) -> Option<View<M>> {
-        self.horizontal_slider(options, None, None, handler)
+        self.horizontal_slider(options, None, None, None, handler)
     }
 
     /// Build a Standard slider with an optional measured track decoration.
@@ -100,7 +100,7 @@ impl Theme {
         icon: SliderInsetIcon<'_>,
         handler: impl Fn(f64) -> M + 'static,
     ) -> Option<View<M>> {
-        self.horizontal_slider(options, None, Some(icon), handler)
+        self.horizontal_slider(options, None, Some(icon), None, handler)
     }
 
     /// Build a horizontal slider that fills between its handle and a fixed
@@ -115,7 +115,39 @@ impl Theme {
         neutral: f64,
         handler: impl Fn(f64) -> M + 'static,
     ) -> Option<View<M>> {
-        self.horizontal_slider(options, Some(neutral), None, handler)
+        self.horizontal_slider(options, Some(neutral), None, None, handler)
+    }
+
+    /// Build a Standard slider with the host's system color pairs.
+    pub fn standard_slider_with_system_colors<M>(
+        &self,
+        options: StandardSliderOptions<'_>,
+        colors: SystemContrastColors,
+        handler: impl Fn(f64) -> M + 'static,
+    ) -> Option<View<M>> {
+        self.horizontal_slider(options, None, None, Some(colors), handler)
+    }
+
+    /// Build a Standard slider with an inset icon and system colors.
+    pub fn standard_slider_with_inset_icon_and_system_colors<M>(
+        &self,
+        options: StandardSliderOptions<'_>,
+        icon: SliderInsetIcon<'_>,
+        colors: SystemContrastColors,
+        handler: impl Fn(f64) -> M + 'static,
+    ) -> Option<View<M>> {
+        self.horizontal_slider(options, None, Some(icon), Some(colors), handler)
+    }
+
+    /// Build a Centered slider with the host's system color pairs.
+    pub fn centered_slider_with_system_colors<M>(
+        &self,
+        options: StandardSliderOptions<'_>,
+        neutral: f64,
+        colors: SystemContrastColors,
+        handler: impl Fn(f64) -> M + 'static,
+    ) -> Option<View<M>> {
+        self.horizontal_slider(options, Some(neutral), None, Some(colors), handler)
     }
 
     fn horizontal_slider<M>(
@@ -123,6 +155,7 @@ impl Theme {
         options: StandardSliderOptions<'_>,
         neutral: Option<f64>,
         inset: Option<SliderInsetIcon<'_>>,
+        system: Option<SystemContrastColors>,
         handler: impl Fn(f64) -> M + 'static,
     ) -> Option<View<M>> {
         if options.id.trim().is_empty() || options.name.trim().is_empty() {
@@ -146,7 +179,7 @@ impl Theme {
             // Centered has a dedicated stop at each end of the rail.
             ticks.retain(|tick| tick.index != 0);
         }
-        let palette = Palette::new(self, options.disabled);
+        let palette = Palette::with_system(self, options.disabled, system);
         let inset = IconPaint::prepare(inset, options, &palette, range.value == range.min);
         let handle_width = if engaged { 2. } else { 4. };
         let (leading, trailing) = if reverse {
@@ -187,7 +220,7 @@ impl Theme {
                 .styled(Style::default().corners(Corners::full()))
                 .focus_outline_from_parent()
                 .focus_outline_width(FOCUS_STROKE)
-                .focus_color(self.colors.secondary),
+                .focus_color(palette.focus),
         )
         .without_interaction(None);
         let (active_left, active_right) = if centered {
@@ -205,13 +238,13 @@ impl Theme {
         if centered {
             parts.push(part(
                 "inactive-min",
-                track(palette.inactive, leading, trailing),
+                palette.inactive_track(track(palette.inactive, leading, trailing)),
             ));
         }
         parts.extend([
             part(
                 if centered { "inactive-max" } else { "inactive" },
-                track(palette.inactive, trailing, leading),
+                palette.inactive_track(track(palette.inactive, trailing, leading)),
             ),
             handle,
             focus,
@@ -243,7 +276,7 @@ impl Theme {
         }
         if let Some(label) = label {
             parts.extend([
-                part("label", pill(self.colors.inverse_surface)),
+                part("label", pill(palette.label_background)),
                 View::new(
                     Node::new(Role::Text, "")
                         .id(format!("{}-label-text", options.id))
@@ -251,7 +284,7 @@ impl Theme {
                         .styled(
                             Style::default()
                                 .with_text_style(typography::LABEL_LARGE)
-                                .foreground(self.colors.inverse_on_surface),
+                                .foreground(palette.label_foreground),
                         ),
                 )
                 .without_interaction(None),
@@ -418,11 +451,44 @@ struct Palette {
     inactive: Color,
     active_stop: Color,
     inactive_stop: Color,
+    focus: Color,
+    edge: Option<Color>,
+    label_background: Color,
+    label_foreground: Color,
 }
 
 impl Palette {
-    fn new(theme: &Theme, disabled: bool) -> Self {
+    fn with_system(theme: &Theme, disabled: bool, system: Option<SystemContrastColors>) -> Self {
         let colors = theme.colors;
+        if let Some(system) = system {
+            let disabled_ink = system.disabled_text.unwrap_or(system.canvas.foreground);
+            return Self {
+                active: if disabled {
+                    disabled_ink
+                } else {
+                    system.highlight.background
+                },
+                inactive: system.canvas.background,
+                active_stop: if disabled {
+                    system.canvas.background
+                } else {
+                    system.highlight.foreground
+                },
+                inactive_stop: if disabled {
+                    disabled_ink
+                } else {
+                    system.canvas.foreground
+                },
+                focus: system.canvas.foreground,
+                edge: Some(if disabled {
+                    disabled_ink
+                } else {
+                    system.canvas.foreground
+                }),
+                label_background: system.button.background,
+                label_foreground: system.button.foreground,
+            };
+        }
         if disabled {
             let faint = |Color(r, g, b, _), opacity| Color(r, g, b, opacity);
             Self {
@@ -430,6 +496,10 @@ impl Palette {
                 inactive: faint(colors.on_surface, 31),
                 active_stop: faint(colors.inverse_on_surface, 97),
                 inactive_stop: faint(colors.on_surface, 97),
+                focus: colors.secondary,
+                edge: None,
+                label_background: colors.inverse_surface,
+                label_foreground: colors.inverse_on_surface,
             }
         } else {
             Self {
@@ -437,7 +507,18 @@ impl Palette {
                 inactive: colors.secondary_container,
                 active_stop: colors.on_primary,
                 inactive_stop: colors.on_secondary_container,
+                focus: colors.secondary,
+                edge: None,
+                label_background: colors.inverse_surface,
+                label_foreground: colors.inverse_on_surface,
             }
+        }
+    }
+
+    fn inactive_track(&self, style: Style) -> Style {
+        match self.edge {
+            Some(color) => style.border(1., color),
+            None => style,
         }
     }
 }
@@ -686,5 +767,29 @@ impl MeasuredGroupLayout for Artwork {
             ]);
         }
         placements
+    }
+}
+
+#[cfg(test)]
+mod system_color_tests {
+    use super::*;
+    use surface_app::SystemColorPair;
+
+    #[test]
+    fn absent_gray_text_falls_back_to_canvas_foreground() {
+        let pair = |background, foreground| SystemColorPair {
+            background,
+            foreground,
+        };
+        let system = SystemContrastColors::new(
+            pair(Color(1, 2, 3, 255), Color(4, 5, 6, 255)),
+            pair(Color(7, 8, 9, 255), Color(10, 11, 12, 255)),
+            pair(Color(13, 14, 15, 255), Color(16, 17, 18, 255)),
+        );
+        let palette = Palette::with_system(&Theme::light(), true, Some(system));
+        assert_eq!(palette.active, system.canvas.foreground);
+        assert_eq!(palette.inactive_stop, system.canvas.foreground);
+        assert_eq!(palette.active_stop, system.canvas.background);
+        assert_eq!(palette.edge, Some(system.canvas.foreground));
     }
 }

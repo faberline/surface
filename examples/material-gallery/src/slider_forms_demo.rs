@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{FrameInput, View};
+use surface_app::{FrameInput, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChoiceState, StandardSliderMode,
     StandardSliderOptions, StandardSliderSize, Theme, VerticalStandardSliderPlacement,
@@ -258,29 +258,38 @@ impl SliderFormsDemo {
         )
     }
 
-    fn centered_sample(&self, theme: &Theme, index: usize, wide: bool) -> View<Message> {
+    fn centered_sample(
+        &self,
+        theme: &Theme,
+        index: usize,
+        wide: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let sample = &CENTERED_SAMPLES[index];
         let value = self.centered.values[index];
         let value_label = signed_percent(value);
-        let slider = theme
-            .centered_slider(
-                StandardSliderOptions {
-                    id: sample.id,
-                    name: sample.name,
-                    min: CENTER_RANGE.0,
-                    max: CENTER_RANGE.1,
-                    value,
-                    mode: sample.mode,
-                    size: StandardSliderSize::Small,
-                    direction: self.direction(),
-                    disabled: sample.disabled,
-                    engaged: self.centered.engaged[index],
-                    value_label: Some(&value_label),
-                },
-                NEUTRAL,
-                move |value| Message::SliderForms(SliderFormsEvent::CenteredValue(index, value)),
-            )
-            .expect("valid Centered Gallery slider");
+        let options = StandardSliderOptions {
+            id: sample.id,
+            name: sample.name,
+            min: CENTER_RANGE.0,
+            max: CENTER_RANGE.1,
+            value,
+            mode: sample.mode,
+            size: StandardSliderSize::Small,
+            direction: self.direction(),
+            disabled: sample.disabled,
+            engaged: self.centered.engaged[index],
+            value_label: Some(&value_label),
+        };
+        let change =
+            move |value| Message::SliderForms(SliderFormsEvent::CenteredValue(index, value));
+        let slider = match system_colors {
+            Some(colors) => {
+                theme.centered_slider_with_system_colors(options, NEUTRAL, colors, change)
+            }
+            None => theme.centered_slider(options, NEUTRAL, change),
+        }
+        .expect("valid Centered Gallery slider");
         // Reserve the scaled label line, its vertical padding, and the gap
         // above the focus ring. The rail does not move when the label appears.
         let reserve = typography::LABEL_LARGE.line_height_px() * self.text_scale() + 24. + 9.;
@@ -302,51 +311,66 @@ impl SliderFormsDemo {
         ])
     }
 
-    fn centered_section(&self, theme: &Theme, wide: bool) -> View<Message> {
+    fn centered_section(
+        &self,
+        theme: &Theme,
+        wide: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let mut children = vec![theme.heading("slider-forms-demo-centered-title", "置中滑桿")];
         if wide {
             children.extend((0..CENTERED_SAMPLES.len()).step_by(2).map(|index| {
                 self.row().children([
-                    self.centered_sample(theme, index, wide),
-                    self.centered_sample(theme, index + 1, wide),
+                    self.centered_sample(theme, index, wide, system_colors),
+                    self.centered_sample(theme, index + 1, wide, system_colors),
                 ])
             }));
         } else {
             children.extend(
-                (0..CENTERED_SAMPLES.len()).map(|index| self.centered_sample(theme, index, wide)),
+                (0..CENTERED_SAMPLES.len())
+                    .map(|index| self.centered_sample(theme, index, wide, system_colors)),
             );
         }
         Self::section(CENTERED).children(children)
     }
 
-    fn vertical_sample(&self, theme: &Theme, index: usize, wide: bool) -> View<Message> {
+    fn vertical_sample(
+        &self,
+        theme: &Theme,
+        index: usize,
+        wide: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let sample = &VERTICAL_SAMPLES[index];
         let display = (self.vertical.values[index] * 10.).round() / 10.;
         let value_label = format!("{display}％");
         let available = self.viewport.0 - 2. * (ROUTE_PADDING + SCROLL_PADDING);
         let label_room = (available - VERTICAL_WIDTH - LEADING_CLEARANCE).clamp(0., LABEL_ROOM);
-        let slider = theme
-            .vertical_standard_slider(
-                StandardSliderOptions {
-                    id: sample.id,
-                    name: sample.name,
-                    min: VERTICAL_RANGE.0,
-                    max: VERTICAL_RANGE.1,
-                    value: self.vertical.values[index],
-                    mode: sample.mode,
-                    size: StandardSliderSize::Small,
-                    direction: self.direction(),
-                    disabled: sample.disabled,
-                    engaged: self.vertical.engaged[index],
-                    value_label: Some(&value_label),
-                },
-                VerticalStandardSliderPlacement {
-                    height: VERTICAL_HEIGHT,
-                    label_room,
-                },
-                move |value| Message::SliderForms(SliderFormsEvent::VerticalValue(index, value)),
-            )
-            .expect("valid Vertical Gallery slider");
+        let options = StandardSliderOptions {
+            id: sample.id,
+            name: sample.name,
+            min: VERTICAL_RANGE.0,
+            max: VERTICAL_RANGE.1,
+            value: self.vertical.values[index],
+            mode: sample.mode,
+            size: StandardSliderSize::Small,
+            direction: self.direction(),
+            disabled: sample.disabled,
+            engaged: self.vertical.engaged[index],
+            value_label: Some(&value_label),
+        };
+        let placement = VerticalStandardSliderPlacement {
+            height: VERTICAL_HEIGHT,
+            label_room,
+        };
+        let change =
+            move |value| Message::SliderForms(SliderFormsEvent::VerticalValue(index, value));
+        let slider = match system_colors {
+            Some(colors) => theme
+                .vertical_standard_slider_with_system_colors(options, placement, colors, change),
+            None => theme.vertical_standard_slider(options, placement, change),
+        }
+        .expect("valid Vertical Gallery slider");
         let space = |width| {
             View::new(Node::new(Role::Group, "").styled(Style::column().width(Length::Px(width))))
         };
@@ -366,10 +390,15 @@ impl SliderFormsDemo {
         ])
     }
 
-    fn vertical_section(&self, theme: &Theme, wide: bool) -> View<Message> {
+    fn vertical_section(
+        &self,
+        theme: &Theme,
+        wide: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let mut children = vec![theme.heading("slider-forms-demo-vertical-title", "垂直滑桿")];
-        let samples =
-            (0..VERTICAL_SAMPLES.len()).map(|index| self.vertical_sample(theme, index, wide));
+        let samples = (0..VERTICAL_SAMPLES.len())
+            .map(|index| self.vertical_sample(theme, index, wide, system_colors));
         if wide {
             children.push(self.row().children(samples));
         } else {
@@ -378,7 +407,12 @@ impl SliderFormsDemo {
         Self::section(VERTICAL).children(children)
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         use SliderFormsEvent::*;
         let toggle = |id, label, selected, message| {
             theme
@@ -423,8 +457,8 @@ impl SliderFormsDemo {
         )
         .accessibility_scroll_pages()
         .children([
-            self.centered_section(theme, wide),
-            self.vertical_section(theme, wide),
+            self.centered_section(theme, wide, system_colors),
+            self.vertical_section(theme, wide, system_colors),
         ]);
 
         View::new(
