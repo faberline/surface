@@ -919,6 +919,9 @@ impl Application for Gallery {
         let modal = self.modal_wide_rail_demo.frame(&frame);
         let snackbar = self.snackbar_demo.frame(&frame);
         let drawer = self.drawer_demo.frame(&frame);
+        let navigation_bar = self.flexible_navigation_bar_demo.frame(&frame);
+        let navigation_badges = self.flexible_navigation_badge_demo.frame(&frame);
+        let adaptive_navigation = self.adaptive_navigation_demo.frame(&frame);
         let progress = self.progress_demo.frame(&frame);
         let loading = self.loading_demo.frame(&frame);
         let pull_refresh = self.pull_refresh_demo.frame(&frame);
@@ -945,6 +948,9 @@ impl Application for Gallery {
                 || modal.rebuild
                 || snackbar.rebuild
                 || drawer.rebuild
+                || navigation_bar.rebuild
+                || navigation_badges.rebuild
+                || adaptive_navigation.rebuild
                 || progress.rebuild
                 || loading.rebuild
                 || pull_refresh.rebuild
@@ -971,6 +977,9 @@ impl Application for Gallery {
                 || modal.request_next
                 || snackbar.request_next
                 || drawer.request_next
+                || navigation_bar.request_next
+                || navigation_badges.request_next
+                || adaptive_navigation.request_next
                 || progress.request_next
                 || loading.request_next
                 || pull_refresh.request_next
@@ -1458,13 +1467,19 @@ impl Application for Gallery {
             return self.wide_navigation_badge_demo.view();
         }
         if self.flexible_navigation_badge_demo.visible() {
-            return self.flexible_navigation_badge_demo.view(&t, self.dark);
+            return self
+                .flexible_navigation_badge_demo
+                .view(&t, self.dark, system_colors);
         }
         if self.flexible_navigation_bar_demo.visible() {
-            return self.flexible_navigation_bar_demo.view(&t, self.dark);
+            return self
+                .flexible_navigation_bar_demo
+                .view(&t, self.dark, system_colors);
         }
         if self.adaptive_navigation_demo.visible() {
-            return self.adaptive_navigation_demo.view(&t, self.dark);
+            return self
+                .adaptive_navigation_demo
+                .view(&t, self.dark, system_colors);
         }
         if self.toolbar_demo.visible() {
             return self.toolbar_demo.view(&t, self.dark);
@@ -2146,6 +2161,7 @@ impl Application for Gallery {
                 ]);
                 children.push(FlexibleNavigationBarDemo::show_button(&t));
                 children.push(FlexibleNavigationBarDemo::show_medium_button(&t));
+                children.push(FlexibleNavigationBarDemo::show_baseline_button(&t));
                 children.push(AdaptiveNavigationDemo::show_button(&t));
             }
         }

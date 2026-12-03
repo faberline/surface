@@ -10,7 +10,7 @@ use crate::{
     BadgeBoundary, BadgeContent, BadgedAnchorOptions, Elevation, Theme, VectorIcon,
 };
 use surface::{Align, Color, Corners, Insets, Length, Node, RangeValue, Role, Style, TextScaling};
-use surface_app::{CursorStyle, DisplayContrast, Roving, View};
+use surface_app::{CursorStyle, DisplayContrast, Roving, SystemContrastColors, View};
 
 #[derive(Clone, Copy, Debug)]
 pub enum ButtonKind {
@@ -916,6 +916,170 @@ impl Theme {
         .children(children)
         .roving(Roving::horizontal(false))
     }
+    /// Build a baseline destination with host colors and optional selected artwork.
+    pub fn navigation_bar_destination_with_contrast<M>(
+        &self,
+        destination: crate::NavigationBarDestination<'_, M>,
+        direction: LayoutDirection,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
+        self.navigation_bar_destination_impl(destination, direction, colors, None)
+    }
+
+    /// Build a baseline destination with retained indicator expansion.
+    pub fn navigation_bar_destination_with_motion<M>(
+        &self,
+        destination: crate::NavigationBarDestination<'_, M>,
+        direction: LayoutDirection,
+        colors: Option<SystemContrastColors>,
+        motion: &crate::NavigationBarMotion,
+    ) -> View<M> {
+        self.navigation_bar_destination_impl(destination, direction, colors, Some(motion))
+    }
+
+    fn navigation_bar_destination_impl<M>(
+        &self,
+        destination: crate::NavigationBarDestination<'_, M>,
+        direction: LayoutDirection,
+        colors: Option<SystemContrastColors>,
+        motion: Option<&crate::NavigationBarMotion>,
+    ) -> View<M> {
+        let item = destination.item;
+        let state = item.state;
+        let (mut icon_ink, mut label_ink) = navigation_inks(self, state);
+        if let Some(c) = colors {
+            let ink = if state.disabled {
+                c.disabled_text.unwrap_or(c.canvas.foreground)
+            } else if state.selected {
+                c.highlight.foreground
+            } else {
+                c.canvas.foreground
+            };
+            icon_ink = ink;
+            label_ink = if state.disabled {
+                ink
+            } else {
+                c.canvas.foreground
+            };
+        }
+        let icon = if state.selected {
+            destination.selected_icon.unwrap_or(item.icon)
+        } else {
+            item.icon
+        };
+        let mut art = icon.view(VectorIconSize::Dp24, icon_ink);
+        if let Some(badge) = destination.badge {
+            art = self.navigation_badged_anchor(
+                art,
+                badge,
+                BadgedAnchorOptions {
+                    direction,
+                    ..Default::default()
+                },
+                Some((item.id, BadgeBoundary::Owner)),
+            );
+        }
+        let indicator_id = format!("{}-indicator", item.id);
+        let fill = colors.map_or(
+            if state.selected {
+                self.colors.secondary_container
+            } else {
+                Color::TRANSPARENT
+            },
+            |c| {
+                if state.selected {
+                    c.highlight.background
+                } else {
+                    Color::TRANSPARENT
+                }
+            },
+        );
+        let lane = motion.map(|m| {
+            crate::flexible_navigation_bar::indicator_lane(
+                item.id,
+                fill,
+                m.progress_for(item.id, state.selected),
+            )
+        });
+        let indicator = View::new(
+            Node::new(Role::Group, "")
+                .id(&indicator_id)
+                .styled(
+                    navigation_indicator(self, 64., state.selected)
+                        .background(if motion.is_some() {
+                            Color::TRANSPARENT
+                        } else {
+                            fill
+                        })
+                        .state_layer(icon_ink),
+                )
+                .state_layer_alphas(20, 26, 26),
+        )
+        .children(lane.into_iter().chain([art]).chain(
+            colors.filter(|_| state.disabled).map(|c| {
+                crate::flexible_navigation_bar::disabled_cue(item.id, c.canvas.foreground)
+            }),
+        ))
+        .without_interaction(None);
+        let mut style = navigation_item_style(self, label_ink, 80.).grow(1.);
+        style.min_width = 48.;
+        let node = Node::new(Role::Button, item.name())
+            .id(item.id)
+            .selected(state.selected)
+            .disabled(state.disabled)
+            .current_page(state.selected)
+            .text_scaling(TextScaling::Expand)
+            .shrink_to_fit_width()
+            .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
+            .focus_outline_width(3.)
+            .styled(style);
+        let node = if motion.is_some() {
+            node.press_ripple_to_after(indicator_id, format!("{}-indicator-fill", item.id))
+        } else {
+            node.press_ripple_to(indicator_id)
+        };
+        let view = View::new(node).children([
+            indicator,
+            nav_label(item.label, label_ink).without_interaction(None),
+        ]);
+        if state.disabled {
+            view
+        } else {
+            view.on_press(item.message).accessible_activation()
+        }
+    }
+
+    /// Lay out baseline destinations with optional host Canvas colors.
+    pub fn navigation_bar_with_contrast<M>(
+        &self,
+        id: &str,
+        name: &str,
+        direction: LayoutDirection,
+        items: impl IntoIterator<Item = View<M>>,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
+        let node = Node::new(Role::Navigation, name)
+            .id(id)
+            .text_scaling(TextScaling::Expand)
+            .styled(
+                Style::row()
+                    .align(Align::Center)
+                    .width(Length::Percent(1.))
+                    .height(Length::Px(80.))
+                    .background(
+                        colors.map_or(self.colors.surface_container, |c| c.canvas.background),
+                    ),
+            );
+        let node = if direction == LayoutDirection::RightToLeft {
+            node.reverse_row()
+        } else {
+            node
+        };
+        View::new(node)
+            .children(items)
+            .roving(Roving::horizontal(false))
+    }
+
     pub fn navigation_bar_item<M>(
         &self,
         id: &str,

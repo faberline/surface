@@ -318,3 +318,82 @@ fn reduced_motion_paints_the_same_face_without_a_radial_wave() {
     runtime.dispatch(primary(25., 2., false)).unwrap();
     assert_eq!(runtime.app().taps, [BODY]);
 }
+
+#[test]
+fn group_checkpoint_defers_only_a_passive_descendant() {
+    struct Checkpoint {
+        sibling: bool,
+    }
+    impl Application for Checkpoint {
+        type Message = ();
+        fn update(&mut self, _: ()) {}
+        fn view(&self) -> View<()> {
+            let lane = || {
+                View::new(
+                    Node::new(Role::Group, "").id("lane").styled(
+                        Style::column()
+                            .width(Length::Px(30.))
+                            .height(Length::Px(30.))
+                            .background(Color::rgb(1, 2, 3)),
+                    ),
+                )
+                .without_interaction(None)
+            };
+            let face = View::new(
+                Node::new(Role::Group, "").id("face").styled(
+                    Style::column()
+                        .width(Length::Px(40.))
+                        .height(Length::Px(40.))
+                        .state_layer(BODY_INK),
+                ),
+            )
+            .children((!self.sibling).then(lane))
+            .without_interaction(None);
+            let button = View::new(
+                Node::new(Role::Button, "button")
+                    .id("button")
+                    .styled(
+                        Style::column()
+                            .width(Length::Px(48.))
+                            .height(Length::Px(48.)),
+                    )
+                    .press_ripple_to_after("face", "lane"),
+            )
+            .children([face])
+            .on_press(());
+            View::new(Node::new(Role::Window, "test").styled(Style::row()))
+                .children(std::iter::once(button).chain(self.sibling.then(lane)))
+        }
+    }
+    for sibling in [false, true] {
+        let mut runtime = Runtime::new(Checkpoint { sibling }).unwrap();
+        runtime.set_time(0.);
+        runtime.render_extended(160., 96., &mut Metrics).unwrap();
+        runtime
+            .dispatch(Event::PointerDown { x: 10., y: 10. })
+            .unwrap();
+        runtime.set_time(1.);
+        runtime.render_extended(160., 96., &mut Metrics).unwrap();
+        runtime.set_time(101.);
+        let display = runtime.render_extended(160., 96., &mut Metrics).unwrap();
+        let wave = display
+            .ops()
+            .iter()
+            .position(|op| matches!(op, ExtendedPaintOp::FillPath(_)))
+            .unwrap();
+        let lane = display.ops().iter().position(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::Quad { color, .. } | PaintOp::Shape { color, .. }) if *color == Color::rgb(1, 2, 3))).unwrap();
+        assert_eq!(wave > lane, !sibling);
+        let mut reduced = Runtime::new(Checkpoint { sibling }).unwrap();
+        reduced.set_reduced_motion(true);
+        reduced.set_time(0.);
+        reduced.render_extended(160., 96., &mut Metrics).unwrap();
+        reduced
+            .dispatch(Event::PointerDown { x: 10., y: 10. })
+            .unwrap();
+        reduced.set_time(101.);
+        let display = reduced.render_extended(160., 96., &mut Metrics).unwrap();
+        let lane = display.ops().iter().position(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::Quad { color, .. } | PaintOp::Shape { color, .. }) if *color == Color::rgb(1, 2, 3))).unwrap();
+        let state = display.ops().iter().position(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::Quad { color, .. } | PaintOp::Shape { color, .. }) if color.0 == BODY_INK.0 && color.1 == BODY_INK.1 && color.2 == BODY_INK.2 && color.3 > 0 && color.3 < 255)).unwrap();
+        assert_eq!(state > lane, !sibling);
+    }
+}

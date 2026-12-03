@@ -745,3 +745,158 @@ fn medium_reuses_trusted_focus_pointer_and_controlled_state() {
     assert_eq!(runtime.focused(), Some("alerts"));
     assert_eq!(runtime.app().selected, 0);
 }
+
+#[test]
+fn accepted_pointer_waves_stay_in_indicator_and_cancel_does_not_select() {
+    for horizontal in [false, true] {
+        for touch in [false, true] {
+            let mut runtime = Runtime::new(Page {
+                horizontal,
+                width: if horizontal { 700. } else { 320. },
+                ..Page::default()
+            })
+            .unwrap();
+            let render = |r: &mut Runtime<Page>, time| {
+                r.set_time(time);
+                r.render_extended(800., 260., &mut Fonts).unwrap()
+            };
+            render(&mut runtime, 0.);
+            let hit = rect(&runtime, "saved");
+            let (x, y) = (hit.x + hit.width / 2., hit.y + hit.height / 2.);
+            if touch {
+                runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+            } else {
+                runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+            }
+            render(&mut runtime, 1.);
+            let frame = render(&mut runtime, 101.);
+            let face = rect(&runtime, "saved-indicator");
+            assert!(frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))));
+            assert!(runtime.cancel_pointer().unwrap());
+            if touch {
+                runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+            } else {
+                runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+            }
+            assert!(runtime.app().received.is_empty());
+            let mut runtime = Runtime::new(Page {
+                horizontal,
+                width: if horizontal { 700. } else { 320. },
+                ..Page::default()
+            })
+            .unwrap();
+            runtime.set_reduced_motion(true);
+            render(&mut runtime, 199.);
+            if touch {
+                runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+            } else {
+                runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+            }
+            let frame = render(&mut runtime, 200.);
+            assert!(!frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))));
+            if touch {
+                runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+            } else {
+                runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+            }
+            assert_eq!(runtime.app().received, [2]);
+        }
+    }
+}
+
+#[test]
+fn medium_motion_lane_starts_at_the_icon_and_keeps_hit_geometry() {
+    use surface::MicroDom;
+    use surface_app::AnimationFrame;
+    use surface_material::{BadgeContent, NavigationBarDestination, NavigationBarMotion};
+    struct MotionPage {
+        motion: NavigationBarMotion,
+        icon: VectorIcon,
+        direction: LayoutDirection,
+    }
+    impl Application for MotionPage {
+        type Message = ();
+        fn update(&mut self, _: ()) {}
+        fn view(&self) -> View<()> {
+            let items = ["one", "two", "three"]
+                .into_iter()
+                .map(|id| NavigationBarDestination {
+                    item: NavigationRailItem {
+                        id,
+                        label: id,
+                        accessible_name: id,
+                        icon: &self.icon,
+                        state: ChoiceState {
+                            selected: id == "two",
+                            disabled: false,
+                        },
+                        message: (),
+                    },
+                    selected_icon: None,
+                    badge: Some(BadgeContent::Dot),
+                });
+            let options = FlexibleNavigationBarOptions {
+                id: "bar",
+                name: "Navigation",
+                available_width: 700.,
+                direction: self.direction,
+            };
+            View::new(Node::new(Role::Window, "test")).children(
+                Theme::light().horizontal_flexible_navigation_bar_with_motion(
+                    options,
+                    items,
+                    None,
+                    &self.motion,
+                ),
+            )
+        }
+    }
+    let dom = MicroDom::new(Node::new(Role::Window, "test"));
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut motion = NavigationBarMotion::new(Some("one"));
+        let frame = |now_ms| AnimationFrame {
+            now_ms: Some(now_ms),
+            reduced_motion: false,
+            dom: &dom,
+            layout: None,
+        };
+        motion.advance(&frame(0.), Some("two"));
+        motion.advance(&frame(40.), Some("two"));
+        let p = motion.progress_for("two", true);
+        let mut runtime = Runtime::new(MotionPage {
+            motion,
+            icon: VectorIcon::new([[2., 2.], [22., 2.], [22., 22.], [2., 22.]]).unwrap(),
+            direction,
+        })
+        .unwrap();
+        runtime.render(700., 200., &mut Fonts).unwrap();
+        let get = |key| {
+            runtime.computed().unwrap().nodes[runtime.dom().by_id(key).unwrap().index()].bounds
+        };
+        let hit = get("two");
+        let face = get("two-indicator");
+        let lane = get("two-indicator-fill");
+        assert_eq!(hit.width, 112.);
+        assert!(
+            (lane.width - face.width * p).abs() < 1.1,
+            "{lane:?} {face:?} {p}"
+        );
+        let expected = 28. * (1. - p);
+        let offset = if direction == LayoutDirection::LeftToRight {
+            lane.x - face.x
+        } else {
+            face.x + face.width - lane.x - lane.width
+        };
+        assert!((offset - expected).abs() < 1.1, "{lane:?} {face:?} {p}");
+        let (x, y) = (hit.x + hit.width / 2., hit.y + hit.height / 2.);
+        runtime.set_time(0.);
+        runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+        runtime.set_time(1.);
+        runtime.render_extended(700., 200., &mut Fonts).unwrap();
+        runtime.set_time(101.);
+        let paint = runtime.render_extended(700., 200., &mut Fonts).unwrap();
+        let wave = paint.ops().iter().position(|op| matches!(op, ExtendedPaintOp::FillPath(path) if path.color().3 > 0 && path.color().3 < 255 && path.points().iter().all(|p| p[0] >= face.x - 0.01 && p[0] <= face.x + face.width + 0.01 && p[1] >= face.y - 0.01 && p[1] <= face.y + face.height + 0.01))).expect("bounded ripple");
+        let fill = paint.ops().iter().position(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::Quad { rect, color, .. } | PaintOp::Shape { rect, color, .. }) if *rect == lane && *color == Theme::light().colors.secondary_container)).expect("lane fill");
+        assert!(wave > fill, "wave must paint above lane");
+    }
+}

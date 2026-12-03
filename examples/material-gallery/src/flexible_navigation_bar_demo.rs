@@ -1,10 +1,11 @@
 use std::sync::OnceLock;
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
 use surface_material::{
     adaptive::WindowWidthSizeClass, shape::LayoutDirection, typography, ButtonKind, ChoiceState,
-    FlexibleNavigationBarOptions, NavigationRailItem, Theme, VectorIcon,
+    FlexibleNavigationBarOptions, NavigationBarDestination, NavigationBarMotion,
+    NavigationRailItem, Theme, VectorIcon,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -12,6 +13,7 @@ use crate::{scroll_field_demo::control_row, Message};
 pub(crate) const SECTION: usize = 3;
 const SHOW: &str = "navigation-bar-demo-show";
 const SHOW_MEDIUM: &str = "navigation-bar-medium-demo-show";
+const SHOW_BASELINE: &str = "navigation-bar-baseline-demo-show";
 const BACK: &str = "navigation-bar-demo-back";
 const PREVIEW: &str = "navigation-bar-demo-preview";
 const SCROLL: &str = "navigation-bar-demo-scroll";
@@ -41,6 +43,7 @@ const CONTENT: [[&str; 3]; 5] = [
 pub enum FlexibleNavigationBarDemoEvent {
     Show,
     ShowMedium,
+    ShowBaseline,
     Back,
     ToggleDirection,
     ToggleLargeText,
@@ -51,12 +54,14 @@ pub enum FlexibleNavigationBarDemoEvent {
 pub(crate) struct FlexibleNavigationBarDemo {
     visible: bool,
     medium_preview: bool,
+    baseline: bool,
     viewport_width: f32,
     rtl: bool,
     large_text: bool,
     count: usize,
     selected: usize,
     activations: usize,
+    motion: NavigationBarMotion,
 }
 
 impl Default for FlexibleNavigationBarDemo {
@@ -64,12 +69,14 @@ impl Default for FlexibleNavigationBarDemo {
         Self {
             visible: false,
             medium_preview: false,
+            baseline: false,
             viewport_width: PREVIEW_WIDTH,
             rtl: false,
             large_text: false,
             count: IDS.len(),
             selected: 0,
             activations: 0,
+            motion: NavigationBarMotion::new(Some(IDS[0])),
         }
     }
 }
@@ -111,12 +118,21 @@ impl FlexibleNavigationBarDemo {
         }
     }
 
+    pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
+        if !self.visible {
+            return AnimationUpdate::default();
+        }
+        self.motion.advance(frame, Some(IDS[self.selected]))
+    }
+
     pub(crate) fn update(&mut self, event: FlexibleNavigationBarDemoEvent) {
         use FlexibleNavigationBarDemoEvent::*;
         match event {
-            Show | ShowMedium => {
+            Show | ShowMedium | ShowBaseline => {
                 self.visible = true;
                 self.medium_preview = matches!(event, ShowMedium);
+                self.baseline = matches!(event, ShowBaseline);
+                self.motion = NavigationBarMotion::new(Some(IDS[self.selected]));
             }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
@@ -153,6 +169,15 @@ impl FlexibleNavigationBarDemo {
         )
     }
 
+    pub(crate) fn show_baseline_button(theme: &Theme) -> View<Message> {
+        Self::launcher(
+            theme,
+            SHOW_BASELINE,
+            "標準導覽列",
+            FlexibleNavigationBarDemoEvent::ShowBaseline,
+        )
+    }
+
     fn launcher(
         theme: &Theme,
         id: &str,
@@ -171,12 +196,19 @@ impl FlexibleNavigationBarDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         use FlexibleNavigationBarDemoEvent::*;
         let event = Message::FlexibleNavigationBarDemo;
         let selected_label = LABELS[self.selected];
         let preview_width = self.preview_width();
-        let launcher = if self.medium_preview {
+        let launcher = if self.baseline {
+            SHOW_BASELINE
+        } else if self.medium_preview {
             SHOW_MEDIUM
         } else {
             SHOW
@@ -276,21 +308,46 @@ impl FlexibleNavigationBarDemo {
                 LayoutDirection::LeftToRight
             },
         };
-        let destinations = (0..self.count).map(|index| NavigationRailItem {
-            id: IDS[index],
-            label: LABELS[index],
-            accessible_name: NAMES[index],
-            icon: icon(index, self.selected == index),
-            state: ChoiceState {
-                selected: self.selected == index,
-                disabled: index == DISABLED,
+        let destinations = (0..self.count).map(|index| NavigationBarDestination {
+            item: NavigationRailItem {
+                id: IDS[index],
+                label: LABELS[index],
+                accessible_name: NAMES[index],
+                icon: icon(index, false),
+                state: ChoiceState {
+                    selected: self.selected == index,
+                    disabled: index == DISABLED,
+                },
+                message: event(Choose(index)),
             },
-            message: event(Choose(index)),
+            selected_icon: Some(icon(index, true)),
+            badge: None,
         });
-        let bar = if self.horizontal() {
-            theme.horizontal_flexible_navigation_bar(options, destinations)
+        let bar = if self.baseline {
+            let items = destinations.map(|item| {
+                theme.navigation_bar_destination_with_motion(
+                    item,
+                    options.direction,
+                    colors,
+                    &self.motion,
+                )
+            });
+            Some(theme.navigation_bar_with_contrast(
+                options.id,
+                options.name,
+                options.direction,
+                items,
+                colors,
+            ))
+        } else if self.horizontal() {
+            theme.horizontal_flexible_navigation_bar_with_motion(
+                options,
+                destinations,
+                colors,
+                &self.motion,
+            )
         } else {
-            theme.flexible_navigation_bar(options, destinations)
+            theme.flexible_navigation_bar_with_motion(options, destinations, colors, &self.motion)
         };
         let preview = View::new(
             Node::new(Role::Group, "").id(PREVIEW).styled(
@@ -325,10 +382,12 @@ impl FlexibleNavigationBarDemo {
             "text_scale": self.text_scale(),
             "preview_width": self.preview_width(),
             "horizontal": self.horizontal(),
+            "baseline": self.baseline,
             "count": self.count,
             "destinations": &IDS[..self.count],
             "disabled": IDS[DISABLED],
             "selected": IDS[self.selected],
+            "indicator_progress": self.motion.progress_for(IDS[self.selected], true),
             "page": LABELS[self.selected],
             "activations": self.activations,
             "palette": {

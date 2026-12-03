@@ -1,9 +1,9 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
 use surface_material::{
-    adaptive::WindowWidthSizeClass, shape::LayoutDirection, BadgeContent,
-    BadgedFlexibleNavigationBarItem, ChoiceState, FlexibleNavigationBarOptions, NavigationRailItem,
-    Theme,
+    adaptive::WindowWidthSizeClass, shape::LayoutDirection, BadgeContent, ChoiceState,
+    FlexibleNavigationBarOptions, NavigationBarDestination, NavigationBarMotion,
+    NavigationRailItem, Theme,
 };
 
 use crate::{flexible_navigation_bar_demo::icon, scroll_field_demo::control_row, Message};
@@ -48,6 +48,7 @@ pub(crate) struct FlexibleNavigationBadgeDemo {
     selected: usize,
     activations: usize,
     acknowledged: [bool; IDS.len()],
+    motion: NavigationBarMotion,
 }
 
 impl Default for FlexibleNavigationBadgeDemo {
@@ -60,6 +61,7 @@ impl Default for FlexibleNavigationBadgeDemo {
             selected: 1,
             activations: 0,
             acknowledged: [false; IDS.len()],
+            motion: NavigationBarMotion::new(Some(IDS[1])),
         }
     }
 }
@@ -95,10 +97,20 @@ impl FlexibleNavigationBadgeDemo {
         }
     }
 
+    pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
+        if !self.visible {
+            return AnimationUpdate::default();
+        }
+        self.motion.advance(frame, Some(IDS[self.selected]))
+    }
+
     pub(crate) fn update(&mut self, event: FlexibleNavigationBadgeDemoEvent) {
         use FlexibleNavigationBadgeDemoEvent::*;
         match event {
-            Show => self.visible = true,
+            Show => {
+                self.visible = true;
+                self.motion = NavigationBarMotion::new(Some(IDS[self.selected]));
+            }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
@@ -144,7 +156,12 @@ impl FlexibleNavigationBadgeDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         use FlexibleNavigationBadgeDemoEvent::*;
         let event = Message::FlexibleNavigationBadgeDemo;
         let preview_width = self.preview_width();
@@ -159,24 +176,30 @@ impl FlexibleNavigationBadgeDemo {
             available_width: preview_width,
             direction,
         };
-        let items = (0..IDS.len()).map(|index| BadgedFlexibleNavigationBarItem {
+        let items = (0..IDS.len()).map(|index| NavigationBarDestination {
             item: NavigationRailItem {
                 id: IDS[index],
                 label: LABELS[index],
                 accessible_name: self.accessible_name(index),
-                icon: icon(index, self.selected == index),
+                icon: icon(index, false),
                 state: ChoiceState {
                     selected: self.selected == index,
                     disabled: index == DISABLED,
                 },
                 message: event(Choose(index)),
             },
-            badge: self.badge(index),
+            selected_icon: Some(icon(index, true)),
+            badge: Some(self.badge(index)),
         });
         let bar = if self.horizontal() {
-            theme.horizontal_flexible_navigation_bar_with_badges(options, items)
+            theme.horizontal_flexible_navigation_bar_with_motion(
+                options,
+                items,
+                colors,
+                &self.motion,
+            )
         } else {
-            theme.flexible_navigation_bar_with_badges(options, items)
+            theme.flexible_navigation_bar_with_motion(options, items, colors, &self.motion)
         };
         let bar = bar.unwrap_or_else(|| {
             theme.text(
