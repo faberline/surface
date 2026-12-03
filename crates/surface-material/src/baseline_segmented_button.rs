@@ -4,7 +4,7 @@ use surface::{
     Align, Color, Corners, FillContour, Length, MeasuredGroupLayout, Node, Rect, Role, Style,
     TextAlignment, TextMeasurer, TextScaling, TextStyle,
 };
-use surface_app::{CursorStyle, Roving, View};
+use surface_app::{CursorStyle, DisplayContrast, Roving, SystemContrastColors, View};
 
 use crate::{shape::LayoutDirection, typography, Theme, VectorIcon};
 
@@ -49,6 +49,18 @@ pub struct BaselineSegmentedButtonOptions<'a> {
     pub selection: BaselineSegmentedSelection<'a>,
 }
 
+/// A single-select group which may have no selected item.
+#[derive(Clone, Copy, Debug)]
+pub struct BaselineClearableSegmentedButtonOptions<'a> {
+    pub id: &'a str,
+    pub name: &'a str,
+    pub available_width: f32,
+    pub direction: LayoutDirection,
+    pub text_scale: f32,
+    /// The caller's current selection, if any.
+    pub selected: Option<&'a str>,
+}
+
 /// A segment's visual content, accessibility name and activation message.
 pub struct BaselineSegmentedItem<'a, M> {
     pub id: &'a str,
@@ -81,6 +93,48 @@ impl Theme {
         options: BaselineSegmentedButtonOptions<'a>,
         items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
     ) -> Option<View<M>> {
+        self.baseline_segmented_button_inner(options, items, None, None)
+    }
+
+    /// Build the existing selection model with host system colors.
+    pub fn baseline_segmented_button_with_system_colors<'a, M>(
+        &self,
+        options: BaselineSegmentedButtonOptions<'a>,
+        items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
+        colors: SystemContrastColors,
+    ) -> Option<View<M>> {
+        self.baseline_segmented_button_inner(options, items, Some(colors), None)
+    }
+
+    /// Build a controlled single-select group that can also be cleared.
+    pub fn baseline_clearable_segmented_button<'a, M>(
+        &self,
+        options: BaselineClearableSegmentedButtonOptions<'a>,
+        items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        let base = BaselineSegmentedButtonOptions {
+            id: options.id,
+            name: options.name,
+            available_width: options.available_width,
+            direction: options.direction,
+            text_scale: options.text_scale,
+            selection: BaselineSegmentedSelection::Single(options.selected.unwrap_or("")),
+        };
+        let colors = match contrast {
+            DisplayContrast::Forced(colors) => Some(colors),
+            _ => None,
+        };
+        self.baseline_segmented_button_inner(base, items, colors, Some(options.selected))
+    }
+
+    fn baseline_segmented_button_inner<'a, M>(
+        &self,
+        options: BaselineSegmentedButtonOptions<'a>,
+        items: impl IntoIterator<Item = BaselineSegmentedItem<'a, M>>,
+        colors: Option<SystemContrastColors>,
+        clearable: Option<Option<&str>>,
+    ) -> Option<View<M>> {
         let items: Vec<_> = items.into_iter().collect();
         let font = typography::LABEL_LARGE.scaled(options.text_scale);
         if text(options.id).is_none()
@@ -91,7 +145,7 @@ impl Theme {
             || !options.text_scale.is_finite()
             || options.text_scale <= 0.
             || !font.line_height.is_some_and(f32::is_finite)
-            || !valid_ids(options, &items)
+            || !valid_ids(options, &items, clearable)
         {
             return None;
         }
@@ -128,19 +182,27 @@ impl Theme {
                 checked,
             };
             let disabled = item.disabled;
-            outlines.push(outline(self, edge, disabled));
+            outlines.push(outline(self, edge, disabled, colors));
             if index > 0 {
                 seams.push(passive(
                     Node::new(Role::Group, "")
                         .id(format!("{}-seam-{}", options.id, index - 1))
-                        .styled(
-                            Style::column()
-                                .background(outline_ink(self, previous_disabled && disabled)),
-                        ),
+                        .styled(Style::column().background(outline_ink(
+                            self,
+                            previous_disabled && disabled,
+                            colors,
+                        ))),
                 ));
             }
             previous_disabled = disabled;
-            controls.push(self.baseline_segment(item, name, layout.clone(), edge, single)?);
+            controls.push(self.baseline_segment(
+                item,
+                name,
+                layout.clone(),
+                edge,
+                (single, clearable.is_some()),
+                colors,
+            )?);
             contents.push(layout);
         }
 
@@ -215,11 +277,21 @@ impl Theme {
         name: &str,
         layout: ContentLayout,
         edge: Edge,
-        single: bool,
+        selection: (bool, bool),
+        colors: Option<SystemContrastColors>,
     ) -> Option<View<M>> {
+        let (single, clearable) = selection;
         let checked = layout.checked;
         let disabled = item.disabled;
-        let ink = if disabled {
+        let ink = if let Some(c) = colors {
+            if disabled {
+                c.disabled_text.unwrap_or(c.canvas.foreground)
+            } else if checked {
+                c.highlight.foreground
+            } else {
+                c.canvas.foreground
+            }
+        } else if disabled {
             alpha(self.colors.on_surface, 97)
         } else if checked {
             self.colors.on_secondary_container
@@ -269,7 +341,13 @@ impl Theme {
                 .styled(
                     Style::column()
                         .corners(edge.corners())
-                        .background(if checked && !disabled {
+                        .background(if let Some(c) = colors {
+                            if checked && !disabled {
+                                c.highlight.background
+                            } else {
+                                c.canvas.background
+                            }
+                        } else if checked && !disabled {
                             self.colors.secondary_container
                         } else {
                             Color::TRANSPARENT
@@ -284,7 +362,7 @@ impl Theme {
             Node::new(Role::Group, "")
                 .id(format!("{}-focus", item.id))
                 .styled(Style::column().corners(edge.corners()))
-                .focus_color(self.colors.secondary)
+                .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
                 .focus_outline_width(FOCUS_WIDTH)
                 .focus_outline_from_parent(),
         )
@@ -306,7 +384,7 @@ impl Theme {
         let action = action
             .accessibility_scroll_into_view()
             .cursor(CursorStyle::Pointer);
-        if single && checked {
+        if single && checked && !clearable {
             Some(action)
         } else {
             Some(
@@ -328,6 +406,7 @@ fn text(s: &str) -> Option<&str> {
 fn valid_ids<M>(
     options: BaselineSegmentedButtonOptions<'_>,
     items: &[BaselineSegmentedItem<'_, M>],
+    clearable: Option<Option<&str>>,
 ) -> bool {
     let mut ids = std::collections::BTreeSet::new();
     for key in [
@@ -352,6 +431,9 @@ fn valid_ids<M>(
             }
         }
     }
+    if let Some(selected) = clearable {
+        return selected.is_none_or(|id| items.iter().any(|item| item.id == id));
+    }
     let selected: &[&str] = match &options.selection {
         BaselineSegmentedSelection::Single(id) => std::slice::from_ref(id),
         BaselineSegmentedSelection::Multiple(ids) => ids,
@@ -365,8 +447,14 @@ fn alpha(Color(r, g, b, _): Color, a: u8) -> Color {
     Color(r, g, b, a)
 }
 
-fn outline_ink(theme: &Theme, disabled: bool) -> Color {
-    if disabled {
+fn outline_ink(theme: &Theme, disabled: bool, colors: Option<SystemContrastColors>) -> Color {
+    if let Some(c) = colors {
+        if disabled {
+            c.disabled_text.unwrap_or(c.canvas.foreground)
+        } else {
+            c.canvas.foreground
+        }
+    } else if disabled {
         alpha(theme.colors.on_surface, 31)
     } else {
         theme.colors.outline
@@ -393,8 +481,13 @@ impl Edge {
     }
 }
 
-fn outline<M>(theme: &Theme, edge: Edge, disabled: bool) -> View<M> {
-    let color = outline_ink(theme, disabled);
+fn outline<M>(
+    theme: &Theme,
+    edge: Edge,
+    disabled: bool,
+    colors: Option<SystemContrastColors>,
+) -> View<M> {
+    let color = outline_ink(theme, disabled, colors);
     let line = || passive(Node::new(Role::Group, "").styled(Style::column().background(color)));
     let cap = (!matches!(edge, Edge::Middle)).then(|| {
         passive(

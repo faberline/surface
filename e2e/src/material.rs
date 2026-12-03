@@ -138,6 +138,8 @@ mod material_search_overlay;
 mod material_search_overlay_qualification;
 #[path = "material_segmented.rs"]
 mod material_segmented;
+#[path = "material_segmented_system_colors.rs"]
+mod material_segmented_system_colors;
 #[path = "material_side_sheet.rs"]
 mod material_side_sheet;
 #[path = "material_slider_forms.rs"]
@@ -244,7 +246,7 @@ pub const STEPS: &[&str] = &[
     "M437", "M438", "M433", "M434", "M454", "M455", "M447", "M448", "M456", "M457", "M462", "M463",
     "M460", "M461", "M464", "M465", "M466", "M467", "M468", "M469", "M470", "M471", "M472", "M473",
     "M474", "M475", "M476", "M477", "M478", "M479", "M480", "M481", "M482", "M483", "M484", "M485",
-    "M486", "M487", "M488", "M489", "M490", "M491", "M492", "M493", "M494", "M495",
+    "M486", "M487", "M488", "M489", "M490", "M491", "M492", "M493", "M494", "M495", "M496", "M497",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -458,6 +460,7 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_button_group_system_colors::run(env, chrome, &url).await?;
     material_buttons_qualification::run(env, chrome, &url).await?;
     material_fab_menu_system_colors::run(env, chrome, &url).await?;
+    material_segmented_system_colors::run(env, chrome, &url).await?;
     Ok(())
 }
 
@@ -820,6 +823,7 @@ mod tests {
                 super::material_button_group_system_colors::STEPS.as_slice(),
                 super::material_buttons_qualification::STEPS.as_slice(),
                 super::material_fab_menu_system_colors::STEPS.as_slice(),
+                super::material_segmented_system_colors::STEPS.as_slice(),
             ]
             .concat()
         ));

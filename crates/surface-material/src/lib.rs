@@ -105,7 +105,8 @@ pub use app_bar_search::{
 pub use badge::{BadgeBoundary, BadgeContent, BadgedAnchorOptions};
 pub use badge_motion::BadgeMotion;
 pub use baseline_segmented_button::{
-    BaselineSegmentedButtonOptions, BaselineSegmentedItem, BaselineSegmentedSelection,
+    BaselineClearableSegmentedButtonOptions, BaselineSegmentedButtonOptions, BaselineSegmentedItem,
+    BaselineSegmentedSelection,
 };
 pub use basic_dialog::{BasicDialogContent, BasicDialogMotion, BasicDialogOptions};
 pub use bottom_sheet::{
