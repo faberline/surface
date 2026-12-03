@@ -3,12 +3,13 @@ use surface::{
     TextMeasurer, TextStyle,
 };
 use surface_app::{
-    AccessibilityActivationResult, AccessibilityScrollResult, Application, EditKey, Event, Key,
-    KeyPress, Modifiers, Runtime, View,
+    AccessibilityActivationResult, AccessibilityScrollResult, Application, DisplayContrast,
+    EditKey, Event, Key, KeyPress, Modifiers, Runtime, SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
-    shape::LayoutDirection, BaselineSegmentedButtonOptions, BaselineSegmentedItem,
-    BaselineSegmentedSelection, Theme, VectorIcon,
+    shape::LayoutDirection, BaselineClearableSegmentedButtonOptions,
+    BaselineSegmentedButtonOptions, BaselineSegmentedItem, BaselineSegmentedSelection, Theme,
+    VectorIcon,
 };
 
 use surface_wgpu::TextSystem;
@@ -32,6 +33,8 @@ struct Model {
     available_width: f32,
     text_scale: f32,
     multiple: bool,
+    clearable: bool,
+    forced: bool,
     accept: bool,
     modal: bool,
     requests: Vec<usize>,
@@ -48,6 +51,8 @@ impl Default for Model {
             available_width: 400.,
             text_scale: 1.,
             multiple: false,
+            clearable: false,
+            forced: false,
             accept: true,
             modal: false,
             requests: Vec::new(),
@@ -97,17 +102,42 @@ impl Model {
                 Some("城際火車"),
             ]
         };
-        self.theme().baseline_segmented_button(
-            options,
-            (0..self.count).map(|i| BaselineSegmentedItem {
+        let items: Vec<_> = (0..self.count)
+            .map(|i| BaselineSegmentedItem {
                 id: IDS[i],
                 label: labels[i],
                 name: (i == 2).then_some("騎自行車"),
                 icon: (i == 0 || i == 2).then_some(&art),
                 disabled: self.disabled[i],
                 on_activate: Message::Choose(i),
-            }),
-        )
+            })
+            .collect();
+        if self.clearable {
+            self.theme().baseline_clearable_segmented_button(
+                BaselineClearableSegmentedButtonOptions {
+                    id: options.id,
+                    name: options.name,
+                    available_width: options.available_width,
+                    direction: options.direction,
+                    text_scale: options.text_scale,
+                    selected: selected.first().copied(),
+                },
+                items,
+                if self.forced {
+                    DisplayContrast::Forced(system_colors())
+                } else {
+                    DisplayContrast::Normal
+                },
+            )
+        } else if self.forced {
+            self.theme().baseline_segmented_button_with_system_colors(
+                options,
+                items,
+                system_colors(),
+            )
+        } else {
+            self.theme().baseline_segmented_button(options, items)
+        }
     }
 }
 
@@ -122,7 +152,7 @@ impl Application for Model {
         match message {
             Message::Choose(i) => {
                 self.requests.push(i);
-                if self.accept && self.multiple {
+                if self.accept && (self.multiple || self.clearable && self.selection[i]) {
                     self.selection[i] = !self.selection[i];
                 } else if self.accept {
                     self.selection = std::array::from_fn(|selected| i == selected);
@@ -151,6 +181,24 @@ impl Application for Model {
                 .chain(modal),
             )
     }
+}
+
+fn system_colors() -> SystemContrastColors {
+    SystemContrastColors::new(
+        SystemColorPair {
+            background: Color(1, 2, 3, 255),
+            foreground: Color(4, 5, 6, 255),
+        },
+        SystemColorPair {
+            background: Color(10, 11, 12, 255),
+            foreground: Color(13, 14, 15, 255),
+        },
+        SystemColorPair {
+            background: Color(20, 21, 22, 255),
+            foreground: Color(23, 24, 25, 255),
+        },
+    )
+    .with_disabled_text(Color(30, 31, 32, 255))
 }
 
 struct Metrics;
@@ -673,4 +721,105 @@ fn icon_stacks_when_more_chinese_text_fits_on_each_line() {
     assert!(icon.y + icon.height < label.y);
     assert!(label.width >= 56.);
     assert!(label.height <= 80.);
+}
+
+#[test]
+fn clearable_radio_can_select_clear_and_keep_real_accessible_activation() {
+    let mut runtime = Runtime::new(Model {
+        clearable: true,
+        selection: [false; 5],
+        ..Model::default()
+    })
+    .unwrap();
+    draw(&mut runtime);
+    let frame = runtime.accessibility_frame().unwrap();
+    assert_eq!(
+        frame.node(id(&runtime, "travel")).unwrap().node.role(),
+        Role::RadioGroup
+    );
+    assert_eq!(
+        frame.node(id(&runtime, "walk")).unwrap().node.is_checked(),
+        Some(false)
+    );
+    tab(&mut runtime, false, "walk");
+    projected_key(&mut runtime, Key::Space, false);
+    assert!(runtime.app().selection[0]);
+    draw(&mut runtime);
+    projected_key(&mut runtime, Key::Enter, false);
+    assert_eq!(runtime.app().selection, [false; 5]);
+    assert_eq!(runtime.app().requests, [0, 0]);
+    draw(&mut runtime);
+    let target = runtime
+        .accessibility_frame()
+        .unwrap()
+        .activation_target(id(&runtime, "bike"))
+        .unwrap();
+    assert_eq!(
+        runtime.accessibility_activate(&target).unwrap(),
+        AccessibilityActivationResult::Activated
+    );
+    assert!(runtime.app().selection[2]);
+    draw(&mut runtime);
+    let target = runtime
+        .accessibility_frame()
+        .unwrap()
+        .activation_target(id(&runtime, "bike"))
+        .unwrap();
+    runtime.accessibility_activate(&target).unwrap();
+    assert_eq!(runtime.app().selection, [false; 5]);
+    draw(&mut runtime);
+    let hit = rect(&runtime, "walk");
+    let (x, y) = (hit.x + hit.width / 2., hit.y + hit.height / 2.);
+    for selected in [true, false] {
+        runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+        assert_eq!(runtime.app().selection[0], selected);
+        draw(&mut runtime);
+    }
+}
+
+#[test]
+fn system_colors_keep_selection_disabled_focus_and_cancel() {
+    for multiple in [false, true] {
+        let mut runtime = Runtime::new(Model {
+            forced: true,
+            multiple,
+            ..Model::default()
+        })
+        .unwrap();
+        draw(&mut runtime);
+        let node = |runtime: &Runtime<Model>, name| {
+            runtime
+                .dom()
+                .get(id(runtime, name))
+                .unwrap()
+                .style()
+                .clone()
+        };
+        let c = system_colors();
+        assert_eq!(node(&runtime, "walk-face").background, c.canvas.background);
+        assert_eq!(
+            node(&runtime, "bike-face").background,
+            c.highlight.background
+        );
+        assert_eq!(node(&runtime, "tram-face").background, c.canvas.background);
+        assert_eq!(
+            node(&runtime, "tram-label").foreground,
+            c.disabled_text.unwrap()
+        );
+        assert_eq!(
+            node(&runtime, "travel-seam-0").background,
+            c.canvas.foreground
+        );
+        tab(&mut runtime, false, "walk");
+        let rendered = draw(&mut runtime);
+        let focus = rect(&runtime, "walk-focus");
+        assert!(rendered.ops().iter().any(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::ShapeStroke { rect, color, width, .. }) if *rect == focus && *color == c.canvas.foreground && *width == 3.)));
+        let hit = rect(&runtime, "walk");
+        let (x, y) = (hit.x + hit.width / 2., hit.y + hit.height / 2.);
+        runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        assert!(runtime.cancel_pointer().unwrap());
+        runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+        assert!(runtime.app().requests.is_empty());
+    }
 }

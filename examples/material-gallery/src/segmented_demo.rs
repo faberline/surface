@@ -1,16 +1,18 @@
 use std::{collections::BTreeSet, sync::OnceLock};
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{DisplayContrast, View};
 use surface_material::{
-    shape::LayoutDirection, typography, BaselineSegmentedButtonOptions, BaselineSegmentedItem,
-    BaselineSegmentedSelection, ButtonKind, ChoiceState, Theme, VectorIcon,
+    shape::LayoutDirection, typography, BaselineClearableSegmentedButtonOptions,
+    BaselineSegmentedButtonOptions, BaselineSegmentedItem, BaselineSegmentedSelection, ButtonKind,
+    ChoiceState, Theme, VectorIcon,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
 
 pub(crate) const SECTION: usize = 0;
 const SHOW: &str = "segmented-demo-show";
+const SHOW_CLEARABLE: &str = "segmented-clearable-demo-show";
 const BACK: &str = "segmented-demo-back";
 const THEME: &str = "segmented-demo-theme";
 const RTL: &str = "segmented-demo-rtl";
@@ -23,6 +25,7 @@ const PADDING: f32 = 16.;
 pub enum Group {
     Comparison,
     View,
+    Clearable,
     Filters,
 }
 
@@ -66,6 +69,11 @@ const VIEWS: [Sample; 3] = [
         ..Sample::text("segment-grid-view", "格狀檢視")
     },
 ];
+const CLEARABLE: [Sample; 3] = [
+    Sample::text("segment-clear-all", "全部"),
+    Sample::text("segment-clear-mine", "我的"),
+    Sample::text("segment-clear-archived", "封存"),
+];
 const FILTERS: [Sample; 5] = [
     Sample::text("segment-new", "最新"),
     Sample::text("segment-saved", "已儲存"),
@@ -82,6 +90,7 @@ impl Group {
         match self {
             Self::Comparison => &COMPARISON,
             Self::View => &VIEWS,
+            Self::Clearable => &CLEARABLE,
             Self::Filters => &FILTERS,
         }
     }
@@ -90,6 +99,7 @@ impl Group {
         match self {
             Self::Comparison => "segments-comparison",
             Self::View => "segments-view",
+            Self::Clearable => "segments-clearable",
             Self::Filters => "segments-filters",
         }
     }
@@ -98,6 +108,7 @@ impl Group {
         match self {
             Self::Comparison => "對照位置",
             Self::View => "檢視方式",
+            Self::Clearable => "可清除的單選",
             Self::Filters => "篩選條件",
         }
     }
@@ -106,6 +117,7 @@ impl Group {
 #[derive(Clone)]
 pub enum SegmentedDemoEvent {
     Show,
+    ShowClearable,
     Back,
     ToggleDirection,
     ToggleLargeText,
@@ -115,11 +127,13 @@ pub enum SegmentedDemoEvent {
 
 pub(crate) struct SegmentedDemo {
     visible: bool,
+    clearable_route: bool,
     rtl: bool,
     large_text: bool,
     width: f32,
     comparison: &'static str,
     view: &'static str,
+    clearable: Option<&'static str>,
     filters: BTreeSet<&'static str>,
     activations: usize,
     after: usize,
@@ -129,11 +143,13 @@ impl Default for SegmentedDemo {
     fn default() -> Self {
         Self {
             visible: false,
+            clearable_route: false,
             rtl: false,
             large_text: false,
             width: 960.,
             comparison: COMPARISON[1].id,
             view: VIEWS[2].id,
+            clearable: None,
             filters: BTreeSet::new(),
             activations: 0,
             after: 0,
@@ -169,7 +185,10 @@ impl SegmentedDemo {
     pub(crate) fn update(&mut self, event: SegmentedDemoEvent) {
         use SegmentedDemoEvent::*;
         match event {
-            Show => self.visible = true,
+            Show | ShowClearable => {
+                self.visible = true;
+                self.clearable_route = matches!(event, ShowClearable);
+            }
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
@@ -179,6 +198,9 @@ impl SegmentedDemo {
                 match group {
                     Group::Comparison => self.comparison = id,
                     Group::View => self.view = id,
+                    Group::Clearable => {
+                        self.clearable = (self.clearable != Some(id)).then_some(id);
+                    }
                     Group::Filters => {
                         if !self.filters.remove(id) {
                             self.filters.insert(id);
@@ -193,50 +215,84 @@ impl SegmentedDemo {
     }
 
     pub(crate) fn show_button(theme: &Theme) -> View<Message> {
+        Self::launcher(theme, SHOW, TITLE, SegmentedDemoEvent::Show)
+    }
+
+    pub(crate) fn show_clearable_button(theme: &Theme) -> View<Message> {
+        Self::launcher(
+            theme,
+            SHOW_CLEARABLE,
+            "可清除的分段單選",
+            SegmentedDemoEvent::ShowClearable,
+        )
+    }
+
+    fn launcher(theme: &Theme, id: &str, label: &str, event: SegmentedDemoEvent) -> View<Message> {
         theme
             .button_with(
-                SHOW,
-                TITLE,
+                id,
+                label,
                 ButtonKind::Outlined,
                 false,
-                Message::SegmentedDemo(SegmentedDemoEvent::Show),
+                Message::SegmentedDemo(event),
             )
             .restore_focus_on_removal(BACK)
             .accessible_activation()
             .suppress_repeated_activation()
     }
 
-    fn row(&self, theme: &Theme, group: Group) -> View<Message> {
+    fn row(&self, theme: &Theme, group: Group, contrast: DisplayContrast) -> View<Message> {
         let selected: Vec<_> = self.filters.iter().copied().collect();
         let selection = match group {
-            Group::Comparison => BaselineSegmentedSelection::Single(self.comparison),
-            Group::View => BaselineSegmentedSelection::Single(self.view),
-            Group::Filters => BaselineSegmentedSelection::Multiple(&selected),
+            Group::Comparison => Some(BaselineSegmentedSelection::Single(self.comparison)),
+            Group::View => Some(BaselineSegmentedSelection::Single(self.view)),
+            Group::Clearable => None,
+            Group::Filters => Some(BaselineSegmentedSelection::Multiple(&selected)),
         };
-        let control = theme
-            .baseline_segmented_button(
-                BaselineSegmentedButtonOptions {
+        let available_width = (self.width - 2. * PADDING).clamp(58., 600.);
+        let direction = if self.rtl {
+            LayoutDirection::RightToLeft
+        } else {
+            LayoutDirection::LeftToRight
+        };
+        let items = group.samples().iter().map(|s| BaselineSegmentedItem {
+            id: s.id,
+            label: s.label.then_some(s.name),
+            name: Some(s.name),
+            icon: s.icon.map(SampleIcon::art),
+            disabled: s.disabled,
+            on_activate: Message::SegmentedDemo(SegmentedDemoEvent::Choose(group, s.id)),
+        });
+        let control = if let Some(selection) = selection {
+            let options = BaselineSegmentedButtonOptions {
+                id: group.id(),
+                name: group.title(),
+                available_width,
+                direction,
+                text_scale: self.text_scale(),
+                selection,
+            };
+            match contrast {
+                DisplayContrast::Forced(colors) => {
+                    theme.baseline_segmented_button_with_system_colors(options, items, colors)
+                }
+                _ => theme.baseline_segmented_button(options, items),
+            }
+        } else {
+            theme.baseline_clearable_segmented_button(
+                BaselineClearableSegmentedButtonOptions {
                     id: group.id(),
                     name: group.title(),
-                    available_width: (self.width - 2. * PADDING).clamp(58., 600.),
-                    direction: if self.rtl {
-                        LayoutDirection::RightToLeft
-                    } else {
-                        LayoutDirection::LeftToRight
-                    },
+                    available_width,
+                    direction,
                     text_scale: self.text_scale(),
-                    selection,
+                    selected: self.clearable,
                 },
-                group.samples().iter().map(|s| BaselineSegmentedItem {
-                    id: s.id,
-                    label: s.label.then_some(s.name),
-                    name: Some(s.name),
-                    icon: s.icon.map(SampleIcon::art),
-                    disabled: s.disabled,
-                    on_activate: Message::SegmentedDemo(SegmentedDemoEvent::Choose(group, s.id)),
-                }),
+                items,
+                contrast,
             )
-            .expect("valid Gallery segmented row");
+        }
+        .expect("valid Gallery segmented row");
 
         View::new(Node::new(Role::Group, "").styled(Style::column().gap(8.))).children([
             theme.heading(&format!("{}-title", group.id()), group.title()),
@@ -244,8 +300,18 @@ impl SegmentedDemo {
         ])
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         use SegmentedDemoEvent::*;
+        let (launcher, group) = if self.clearable_route {
+            (SHOW_CLEARABLE, Group::Clearable)
+        } else {
+            (SHOW, Group::View)
+        };
         let toggle = |id, label, selected, message| {
             theme
                 .segmented_button(
@@ -263,7 +329,7 @@ impl SegmentedDemo {
         let controls = control_row(vec![
             theme
                 .tonal_button(BACK, "返回", Message::SegmentedDemo(Back))
-                .restore_focus_on_removal(SHOW)
+                .restore_focus_on_removal(launcher)
                 .accessible_activation()
                 .suppress_repeated_activation(),
             toggle(THEME, "深色", dark, Message::Theme),
@@ -326,9 +392,9 @@ impl SegmentedDemo {
         .children([
             theme.heading("segmented-demo-title", TITLE),
             controls,
-            self.row(theme, Group::Comparison),
-            self.row(theme, Group::View),
-            self.row(theme, Group::Filters),
+            self.row(theme, Group::Comparison, contrast),
+            self.row(theme, group, contrast),
+            self.row(theme, Group::Filters, contrast),
             status,
             after,
         ])
@@ -341,6 +407,7 @@ impl SegmentedDemo {
         serde_json::json!({
             "visible": self.visible, "width": self.width, "rtl": self.rtl, "dark": dark,
             "text_scale": self.text_scale(), "comparison": self.comparison, "view": self.view,
+            "clearable_route": self.clearable_route, "clearable": self.clearable,
             "filters": self.filters, "activations": self.activations, "after": self.after,
             "palette": {
                 "background": color(theme.background), "ink": color(c.on_surface),

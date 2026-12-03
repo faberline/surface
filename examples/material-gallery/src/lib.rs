@@ -1543,7 +1543,9 @@ impl Application for Gallery {
             );
         }
         if self.segmented_demo.visible() {
-            return self.segmented_demo.view(&t, self.dark);
+            return self
+                .segmented_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.slider_demo.visible() {
             return self.slider_demo.view(&t, self.dark, system_colors);
@@ -1691,6 +1693,7 @@ impl Application for Gallery {
                     TextFieldAdornmentsDemo::show_indicator_button(&t),
                     TextFieldCounterDemo::show_indicator_button(&t),
                 ]));
+                children.push(t.row([SegmentedDemo::show_clearable_button(&t)]));
             }
             1 => {
                 children.push(t.row([
