@@ -1,7 +1,9 @@
 //! Standard and connected Material 3 Expressive button groups.
 
-use surface::{Align, Color, Corners, Insets, Length, Node, Rect, Role, Style, TextStyle};
-use surface_app::{CursorStyle, Roving, View};
+use surface::{
+    Align, Color, Corners, FillContour, Insets, Length, Node, Rect, Role, Style, TextStyle,
+};
+use surface_app::{CursorStyle, Roving, SystemContrastColors, View};
 
 use crate::{
     button_group_layout::{GroupLayout, Slot, TOUCH},
@@ -136,6 +138,30 @@ impl Theme {
         motion: &ButtonGroupMotion,
         overflow: Option<ButtonGroupOverflow<'_, M>>,
     ) -> View<M> {
+        self.button_group_impl(options, items, motion, overflow, None)
+    }
+
+    /// Use host-resolved system colors for the group and its overflow menu.
+    /// The caller chooses when the host is in forced-colors mode.
+    pub fn button_group_with_system_colors<'a, M: Clone>(
+        &self,
+        options: ButtonGroupOptions<'_>,
+        items: impl IntoIterator<Item = ButtonGroupItem<'a, M>>,
+        motion: &ButtonGroupMotion,
+        overflow: Option<ButtonGroupOverflow<'_, M>>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.button_group_impl(options, items, motion, overflow, Some(colors))
+    }
+
+    fn button_group_impl<'a, M: Clone>(
+        &self,
+        options: ButtonGroupOptions<'_>,
+        items: impl IntoIterator<Item = ButtonGroupItem<'a, M>>,
+        motion: &ButtonGroupMotion,
+        overflow: Option<ButtonGroupOverflow<'_, M>>,
+        system: Option<SystemContrastColors>,
+    ) -> View<M> {
         let items: Vec<_> = items.into_iter().collect();
         let id = options.id;
         let trigger_id = format!("{id}-overflow");
@@ -185,6 +211,7 @@ impl Theme {
                     corners,
                 },
                 (!item.disabled && !refuse_deselection).then(|| item.on_press.clone()),
+                system,
             );
             let button = button.restore_focus_on_removal(&trigger_id);
             let fallback = visible
@@ -229,6 +256,7 @@ impl Theme {
                     ),
                 },
                 Some(trigger.on_press.clone()),
+                system,
             );
             if let Some(first) = first_enabled {
                 button = button.restore_focus_on_removal(first);
@@ -241,11 +269,11 @@ impl Theme {
                 let panel = overflow_menu(
                     self,
                     options,
-                    &trigger_id,
                     overflow.label,
                     overflow.on_dismiss,
                     motion,
                     hidden,
+                    system,
                 );
                 menu = Some(panel.modal_focus_fallback(fallback));
             }
@@ -412,6 +440,7 @@ fn group_button<M>(
     slot: Slot,
     state: ButtonState,
     message: Option<M>,
+    system: Option<SystemContrastColors>,
 ) -> View<M> {
     let tokens = options.size.tokens();
     let size = slot.face();
@@ -420,7 +449,8 @@ fn group_button<M>(
     } else {
         item.appearance.unwrap_or(options.appearance)
     };
-    let (fill, ink, outline) = button_colors(theme, appearance, state.selected, item.disabled);
+    let (fill, ink, outline) =
+        button_colors(theme, appearance, state.selected, item.disabled, system);
     let has_icon = item.icon.is_some();
     let icon_only = has_icon && item.icon_only;
     let icon_size = if icon_only {
@@ -473,10 +503,13 @@ fn group_button<M>(
         Node::new(Role::Group, "")
             .id(format!("{}-face", item.id))
             .styled(face)
-            .focus_color(theme.colors.secondary)
+            .focus_color(system.map_or(theme.colors.secondary, |colors| colors.canvas.background))
             .focus_outline_from_parent(),
         options.direction,
     );
+    if system.is_some() {
+        face_node = face_node.focus_outline_width(5.);
+    }
     if appearance == ButtonGroupAppearance::Elevated && !item.disabled {
         face_node = face_node.box_shadows(theme.elevation(Elevation::Level1));
     }
@@ -499,8 +532,32 @@ fn group_button<M>(
     if let Some(expanded) = state.expanded {
         button = button.menu_expanded(expanded);
     }
+    // A Canvas-colored inner separation keeps the CanvasText focus stroke
+    // visible even when the selected or button face is also CanvasText.
+    let focus = system.map(|colors| {
+        let inset = Insets {
+            left: Length::Px((slot.hit - size) / 2.),
+            top: Length::Px((slot.height.max(TOUCH) - slot.height) / 2.),
+            ..Insets::default()
+        };
+        View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-system-focus", item.id))
+                .styled(
+                    Style::default()
+                        .width(Length::Px(size))
+                        .height(Length::Px(slot.height))
+                        .absolute(inset)
+                        .corners(state.corners),
+                )
+                .focus_outline_from_parent()
+                .focus_outline_width(2.)
+                .focus_color(colors.canvas.foreground),
+        )
+        .without_interaction(None)
+    });
     let button = View::new(button)
-        .children([face])
+        .children(std::iter::once(face).chain(focus))
         .accessibility_scroll_into_view()
         .protect_composition_on_press();
     if let Some(message) = message {
@@ -535,8 +592,21 @@ fn button_colors(
     appearance: ButtonGroupAppearance,
     selected: Option<bool>,
     disabled: bool,
+    system: Option<SystemContrastColors>,
 ) -> (Color, Color, Option<Color>) {
     use ButtonGroupAppearance::*;
+    if let Some(system) = system {
+        if disabled {
+            let ink = system.disabled_text.unwrap_or(system.canvas.foreground);
+            return (system.canvas.background, ink, Some(ink));
+        }
+        let pair = if selected == Some(true) {
+            system.highlight
+        } else {
+            system.button
+        };
+        return (pair.background, pair.foreground, Some(pair.foreground));
+    }
     let c = theme.colors;
     if disabled {
         let outline = (appearance == Outlined && selected != Some(true))
@@ -629,12 +699,13 @@ fn measure_labels<M>(options: ButtonGroupOptions<'_>, items: &[ButtonGroupItem<'
 fn overflow_menu<M: Clone>(
     theme: &Theme,
     options: ButtonGroupOptions<'_>,
-    trigger_id: &str,
     label: &str,
     on_dismiss: M,
     motion: &ButtonGroupMotion,
     items: &[ButtonGroupItem<'_, M>],
+    system: Option<SystemContrastColors>,
 ) -> View<M> {
+    let trigger_id = format!("{}-overflow", options.id);
     let (anchor, viewport) = motion.menu_anchor();
     let viewport = if viewport.width > 0. && viewport.height > 0. {
         viewport
@@ -664,28 +735,81 @@ fn overflow_menu<M: Clone>(
         .padding(8.)
         .corners(shape::EXTRA_SMALL)
         .clip(true)
-        .background(theme.colors.surface_container_high)
+        .background(
+            system.map_or(theme.colors.surface_container_high, |colors| {
+                colors.canvas.background
+            }),
+        )
         .fixed(Insets {
             left: Length::Px(x),
             top: Length::Px(y),
             ..Insets::default()
         });
     style.z_index = 1001;
-    View::new(
-        Node::new(Role::Menu, label)
-            .id(format!("{}-menu", options.id))
-            .styled(style)
-            .box_shadows(theme.elevation(Elevation::Level2))
-            .tab_index(-1),
-    )
-    .children(items.iter().map(|item| {
-        theme
-            .menu_item(item.id, item.label, item.disabled, item.on_press.clone())
-            .accessible_activation()
-            .restore_focus_on_removal(trigger_id)
-    }))
-    .roving(Roving::vertical(false))
-    .accessibility_scroll_pages()
-    .modal(on_dismiss)
-    .dismiss_modal_on_tab()
+    let mut menu = Node::new(Role::Menu, label)
+        .id(format!("{}-menu", options.id))
+        .styled(style)
+        .box_shadows(theme.elevation(Elevation::Level2))
+        .tab_index(-1);
+    if let Some(colors) = system.filter(|_| width > 4. && height > 4.) {
+        if let Some(border) = FillContour::new(
+            [
+                [0., 0.],
+                [width, 0.],
+                [width, height],
+                [0., height],
+                [0., 0.],
+                [2., 2.],
+                [2., height - 2.],
+                [width - 2., height - 2.],
+                [width - 2., 2.],
+                [2., 2.],
+                [0., 0.],
+            ],
+            colors.canvas.foreground,
+        ) {
+            menu = menu.fill_contour(border);
+        }
+    }
+    View::new(menu)
+        .children(items.iter().map(|item| {
+            let row = if let Some(colors) = system {
+                let ink = if item.disabled {
+                    colors.disabled_text.unwrap_or(colors.canvas.foreground)
+                } else {
+                    colors.canvas.foreground
+                };
+                let row = Node::new(Role::MenuItem, item.label)
+                    .id(item.id)
+                    .disabled(item.disabled)
+                    .focus_color(colors.canvas.foreground)
+                    .styled(
+                        Style::row()
+                            .padding(12.)
+                            .height(Length::Px(48.))
+                            .align(Align::Center)
+                            .foreground(ink)
+                            .state_layer(ink),
+                    );
+                let label = Node::new(Role::Text, "")
+                    .id(format!("{}-label", item.id))
+                    .text(item.label)
+                    .styled(
+                        Style::column()
+                            .foreground(ink)
+                            .with_text_style(TextStyle::new(14.)),
+                    );
+                View::new(row)
+                    .children([View::new(label).without_interaction(None)])
+                    .on_press(item.on_press.clone())
+            } else {
+                theme.menu_item(item.id, item.label, item.disabled, item.on_press.clone())
+            };
+            row.accessible_activation()
+                .restore_focus_on_removal(&trigger_id)
+        }))
+        .roving(Roving::vertical(false))
+        .accessibility_scroll_pages()
+        .modal(on_dismiss)
+        .dismiss_modal_on_tab()
 }
