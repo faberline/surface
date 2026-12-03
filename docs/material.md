@@ -487,6 +487,13 @@ Tab moves through enabled destinations in reading order. Enter, Space
 and pointer input send the destination's message. The application updates
 the selection and page. The chosen destination exposes the current page.
 
+Use `flexible_navigation_bar_with_contrast` or
+`horizontal_flexible_navigation_bar_with_contrast` to pass optional
+host contrast colors and selected artwork. For an animated selection,
+use the matching `with_motion` method and keep a `NavigationBarMotion`.
+The app still owns the selected page. Tab skips disabled destinations.
+[Screenshots and reproduction steps](https://github.com/faberline/surface/tree/aef9d3064e13b138265c60b07bc3ab7664e00a4f/docs/evidence/md3/navigation-bar-v01133-local).
+
 Open **彈性導覽列** in the Gallery's **色彩** tab. Try three, four and five
 destinations with large text and right-to-left layout.
 
