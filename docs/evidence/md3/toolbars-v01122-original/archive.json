@@ -1,0 +1,35 @@
+{
+  "base": "9436779853433dc671c24bf0a2d530e11b79d87f",
+  "baseline_commit": "9436779853433dc671c24bf0a2d530e11b79d87f",
+  "hosted_runs": [
+    {
+      "artifact_id": 15679351012,
+      "artifact_sha256": "45b5c273522fe01f4023a2593a019900b3579de7d17dc03db48031409a33a40c",
+      "head_sha": "52f637380e994729b871abf1f8485cef43966683",
+      "phase": "push",
+      "projection_sha256": "5ba0c6fca7d45a7d7929dbecd222c18bc3dad6b46d7c2399f1dee0a553238d94",
+      "run_attempt": 1,
+      "run_id": 47014397807
+    },
+    {
+      "artifact_id": 15677638025,
+      "artifact_sha256": "48a2e998066dec159cf8225055a7de656eb7408a2c85dd93c897de7264731dc8",
+      "head_sha": "52f637380e994729b871abf1f8485cef43966683",
+      "phase": "pull_request",
+      "projection_sha256": "c881dd291f78665956629f36a0bee451fb52ea7e951923e75881347f32e445e9",
+      "run_attempt": 1,
+      "run_id": 47014430052
+    }
+  ],
+  "local_archive_head": "983974f611db24b73481f044c0b521603d13d96e",
+  "local_archive_sha256": "e88b1ed90e1532828c2399926eb6f76813522117793a30e5daa5a143966fd111",
+  "local_archive_tree": "df0d21a344ad6713d235fe185e5f1c4cf304c304",
+  "mode": "original",
+  "pr_number": 312,
+  "product_code": "c24979d2489e13a3dab8268490453b02302821ad",
+  "product_code_tree": "a581783cdc9d2a8811d4576775f88c1b2a1fab10",
+  "repository": "faberline/surface",
+  "source": "c24979d2489e13a3dab8268490453b02302821ad",
+  "submitted_head": "52f637380e994729b871abf1f8485cef43966683",
+  "submitted_tree": "c0d334ffa9ac5e8360b5a7c70982f40116cd8d74"
+}
