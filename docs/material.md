@@ -1745,6 +1745,20 @@ Existing segmented helpers retain their behavior.
 In Material Gallery, choose 動作, then 分段按鈕. The example includes left
 and right layout directions, light and dark colors, and 200% text.
 
+Use `Theme::baseline_segmented_button` for required single choice or
+multiple selection. The application owns the selected IDs and applies
+each item message. Use `baseline_clearable_segmented_button` when a
+single choice can return to no selection. Pass `SystemContrastColors`
+to `baseline_segmented_button_with_system_colors` for the existing
+selection model. The clearable builder accepts `DisplayContrast`. In
+forced colors, selected faces use Highlight and labels use
+HighlightText. Unselected faces use Canvas and CanvasText. Disabled
+labels use GrayText when the host supplies it.
+In Material Gallery, choose 動作, then 分段按鈕. Open 可清除的單選
+to try the clearable group. Choose Connected button groups for the
+separate Expressive style.
+[Screenshots and reproduction steps](https://github.com/faberline/surface/tree/a903902737b7b411cd7e843bffe7f49d196e2fee/docs/evidence/md3/segmented-buttons-v01129-local).
+
 [Material 3 segmented buttons](https://m3.material.io/components/segmented-buttons/overview) ·
 [Material 3 button groups](https://m3.material.io/components/button-groups/overview)
 
