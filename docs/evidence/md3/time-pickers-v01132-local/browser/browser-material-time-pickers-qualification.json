@@ -1,0 +1,808 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "input": {
+    "baseline": {
+      "format": "TwelveHour",
+      "inline": null,
+      "inline_commits": 0,
+      "inline_committed": "00:05",
+      "locale": "zh-Hant",
+      "modal": null,
+      "modal_commits": 0,
+      "modal_committed": "09:07",
+      "outside_actions": 0,
+      "rtl": false,
+      "text_scale": 1.0,
+      "variant": "Baseline",
+      "visible": true
+    },
+    "expressive": {
+      "format": "TwelveHour",
+      "inline": {
+        "candidate": "00:05",
+        "hour_error": null,
+        "minute_error": null,
+        "period": "Am",
+        "raw_hour": "12",
+        "raw_minute": "05"
+      },
+      "inline_commits": 0,
+      "inline_committed": "00:05",
+      "locale": "zh-Hant",
+      "modal": null,
+      "modal_commits": 0,
+      "modal_committed": "09:07",
+      "outside_actions": 0,
+      "rtl": false,
+      "text_scale": 1.0,
+      "visible": true
+    },
+    "palette": {
+      "scheme": "light dark",
+      "pairs": {
+        "canvas": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "button": {
+          "background": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            5,
+            0,
+            73,
+            204
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "canvas": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "button": {
+          "background": "rgb(255, 255, 255)",
+          "foreground": "rgb(0, 0, 0)"
+        },
+        "highlight": {
+          "background": "rgba(5, 0, 73, 0.8)",
+          "foreground": "rgb(255, 255, 255)"
+        }
+      },
+      "field": {
+        "background": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "foreground": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(255, 255, 255)",
+        "foreground": "rgb(0, 0, 0)"
+      },
+      "selected_item": {
+        "background": [
+          179,
+          215,
+          255,
+          255
+        ],
+        "foreground": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(179, 215, 255)",
+        "foreground": "rgb(0, 0, 0)"
+      },
+      "disabled_text": {
+        "css": "rgb(96, 0, 0)",
+        "rgba": [
+          96,
+          0,
+          0,
+          255
+        ]
+      }
+    },
+    "period_name": "上午",
+    "baseline_canvas_pixel": [
+      255,
+      255,
+      255
+    ],
+    "baseline_field_pixel": [
+      255,
+      255,
+      255
+    ],
+    "error_indicator": [
+      456.0,
+      418.0,
+      18.0,
+      18.0
+    ],
+    "expressive_inline_pixel": [
+      28.0,
+      244.0,
+      416.0,
+      72.0
+    ],
+    "captures": [
+      "browser-material-time-pickers-input-baseline-forced.png",
+      "browser-material-time-pickers-input-baseline-error-forced.png",
+      "browser-material-time-pickers-input-expressive-forced.png"
+    ]
+  },
+  "dial": {
+    "initial": {
+      "clock": "TwelveHour",
+      "commits": 0,
+      "draft": null,
+      "locale": "zh-Hant",
+      "orientation": "Horizontal",
+      "outside_actions": 0,
+      "rtl": false,
+      "saved": "09:07",
+      "text_scale": 1.0,
+      "visible": true
+    },
+    "draft": {
+      "clock": "TwelveHour",
+      "commits": 0,
+      "draft": {
+        "candidate": "09:07",
+        "fits": true,
+        "hour_error": null,
+        "minute_error": null,
+        "mode": "Dial",
+        "period": "Am",
+        "preview": null,
+        "raw_hour": "9",
+        "raw_minute": "07",
+        "stage": "Hour"
+      },
+      "locale": "zh-Hant",
+      "orientation": "Horizontal",
+      "outside_actions": 0,
+      "rtl": false,
+      "saved": "09:07",
+      "text_scale": 1.0,
+      "visible": true
+    },
+    "palette": {
+      "scheme": "light dark",
+      "pairs": {
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            26,
+            235,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "canvas": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "button": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "highlight": {
+          "background": "rgba(26, 235, 255, 0.8)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "field": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(153, 200, 255)",
+        "foreground": "rgb(59, 59, 59)"
+      },
+      "disabled_text": {
+        "css": "rgb(63, 242, 63)",
+        "rgba": [
+          63,
+          242,
+          63,
+          255
+        ]
+      }
+    },
+    "am_name": "上午",
+    "canvas_pixel": [
+      0,
+      0,
+      0
+    ],
+    "hour_rect": [
+      186.0,
+      322.0,
+      132.0,
+      88.0
+    ],
+    "minute_rect": [
+      334.0,
+      322.0,
+      132.0,
+      88.0
+    ],
+    "twenty_four_hour": {
+      "clock": "TwentyFourHour",
+      "commits": 0,
+      "draft": {
+        "candidate": "09:07",
+        "fits": true,
+        "hour_error": null,
+        "minute_error": null,
+        "mode": "Dial",
+        "period": null,
+        "preview": null,
+        "raw_hour": "09",
+        "raw_minute": "07",
+        "stage": "Hour"
+      },
+      "locale": "zh-Hant",
+      "orientation": "Horizontal",
+      "outside_actions": 0,
+      "rtl": false,
+      "saved": "09:07",
+      "text_scale": 1.0,
+      "visible": true
+    },
+    "capture": "browser-material-time-pickers-dial-dark-forced.png"
+  },
+  "scroll": {
+    "initial": {
+      "clock": "TwelveHour",
+      "commits": 0,
+      "disabled": false,
+      "inline": {
+        "active": "Hour",
+        "candidate": "09:07",
+        "fits": true,
+        "hour": {
+          "accepted": 9,
+          "offset": 8.0,
+          "preview": null,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "9",
+        "raw_minute": "07"
+      },
+      "inline_commits": 0,
+      "inline_saved": "09:07",
+      "locale": "zh-Hant",
+      "modal": null,
+      "outside_actions": 0,
+      "rtl": true,
+      "saved": "09:07",
+      "text_scale": 2.0,
+      "visible": true
+    },
+    "modal": {
+      "clock": "TwelveHour",
+      "commits": 0,
+      "disabled": false,
+      "inline": {
+        "active": "Hour",
+        "candidate": "09:07",
+        "fits": true,
+        "hour": {
+          "accepted": 9,
+          "offset": 8.0,
+          "preview": null,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "9",
+        "raw_minute": "07"
+      },
+      "inline_commits": 0,
+      "inline_saved": "09:07",
+      "locale": "zh-Hant",
+      "modal": {
+        "active": "Hour",
+        "candidate": "09:07",
+        "fits": true,
+        "hour": {
+          "accepted": 9,
+          "offset": 8.0,
+          "preview": null,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "9",
+        "raw_minute": "07"
+      },
+      "outside_actions": 0,
+      "rtl": true,
+      "saved": "09:07",
+      "text_scale": 2.0,
+      "visible": true
+    },
+    "palette": {
+      "scheme": "light dark",
+      "pairs": {
+        "canvas": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "button": {
+          "background": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "foreground": [
+            255,
+            255,
+            255,
+            255
+          ]
+        },
+        "highlight": {
+          "background": [
+            26,
+            235,
+            255,
+            204
+          ],
+          "foreground": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      },
+      "raw": {
+        "canvas": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "button": {
+          "background": "rgb(0, 0, 0)",
+          "foreground": "rgb(255, 255, 255)"
+        },
+        "highlight": {
+          "background": "rgba(26, 235, 255, 0.8)",
+          "foreground": "rgb(0, 0, 0)"
+        }
+      },
+      "field": {
+        "background": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "foreground": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      "field_raw": {
+        "background": "rgb(0, 0, 0)",
+        "foreground": "rgb(255, 255, 255)"
+      },
+      "selected_item": {
+        "background": [
+          153,
+          200,
+          255,
+          255
+        ],
+        "foreground": [
+          59,
+          59,
+          59,
+          255
+        ]
+      },
+      "selected_item_raw": {
+        "background": "rgb(153, 200, 255)",
+        "foreground": "rgb(59, 59, 59)"
+      },
+      "disabled_text": {
+        "css": "rgb(63, 242, 63)",
+        "rgba": [
+          63,
+          242,
+          63,
+          255
+        ]
+      }
+    },
+    "wheel_rect": [
+      168.0,
+      212.0,
+      112.0,
+      216.0
+    ],
+    "wheel_blank_point": [
+      180.0,
+      248.0
+    ],
+    "lane_rect": [
+      176.0,
+      284.0,
+      96.0,
+      72.0
+    ],
+    "wheel_preview": {
+      "clock": "TwelveHour",
+      "commits": 0,
+      "disabled": false,
+      "inline": {
+        "active": "Hour",
+        "candidate": "09:07",
+        "fits": true,
+        "hour": {
+          "accepted": 9,
+          "offset": 8.0,
+          "preview": null,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "9",
+        "raw_minute": "07"
+      },
+      "inline_commits": 0,
+      "inline_saved": "09:07",
+      "locale": "zh-Hant",
+      "modal": {
+        "active": "Hour",
+        "candidate": "09:07",
+        "fits": true,
+        "hour": {
+          "accepted": 9,
+          "offset": 9.100000381469728,
+          "preview": 10,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "9",
+        "raw_minute": "07"
+      },
+      "outside_actions": 0,
+      "rtl": true,
+      "saved": "09:07",
+      "text_scale": 2.0,
+      "visible": true
+    },
+    "snapped": {
+      "clock": "TwelveHour",
+      "commits": 0,
+      "disabled": false,
+      "inline": {
+        "active": "Hour",
+        "candidate": "09:07",
+        "fits": true,
+        "hour": {
+          "accepted": 9,
+          "offset": 8.0,
+          "preview": null,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "9",
+        "raw_minute": "07"
+      },
+      "inline_commits": 0,
+      "inline_saved": "09:07",
+      "locale": "zh-Hant",
+      "modal": {
+        "active": "Hour",
+        "candidate": "10:07",
+        "fits": true,
+        "hour": {
+          "accepted": 10,
+          "offset": 9.0,
+          "preview": null,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "10",
+        "raw_minute": "07"
+      },
+      "outside_actions": 0,
+      "rtl": true,
+      "saved": "09:07",
+      "text_scale": 2.0,
+      "visible": true
+    },
+    "trusted_wheels": [
+      {
+        "trusted": true,
+        "x": 224,
+        "y": 364,
+        "dy": 79.19999694824219
+      }
+    ],
+    "restored": {
+      "clock": "TwelveHour",
+      "commits": 0,
+      "disabled": false,
+      "inline": {
+        "active": "Hour",
+        "candidate": "09:07",
+        "fits": true,
+        "hour": {
+          "accepted": 9,
+          "offset": 8.0,
+          "preview": null,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "9",
+        "raw_minute": "07"
+      },
+      "inline_commits": 0,
+      "inline_saved": "09:07",
+      "locale": "zh-Hant",
+      "modal": {
+        "active": "Hour",
+        "candidate": "10:07",
+        "fits": true,
+        "hour": {
+          "accepted": 10,
+          "offset": 9.0,
+          "preview": null,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "10",
+        "raw_minute": "07"
+      },
+      "outside_actions": 0,
+      "rtl": true,
+      "saved": "09:07",
+      "text_scale": 2.0,
+      "visible": true
+    },
+    "committed": {
+      "clock": "TwelveHour",
+      "commits": 1,
+      "disabled": false,
+      "inline": {
+        "active": "Hour",
+        "candidate": "09:07",
+        "fits": true,
+        "hour": {
+          "accepted": 9,
+          "offset": 8.0,
+          "preview": null,
+          "settling": false
+        },
+        "hour_error": null,
+        "minute": {
+          "accepted": 7,
+          "offset": 7.0,
+          "preview": null,
+          "settling": false
+        },
+        "minute_error": null,
+        "mode": "Scroll",
+        "period": "Am",
+        "raw_hour": "9",
+        "raw_minute": "07"
+      },
+      "inline_commits": 0,
+      "inline_saved": "09:07",
+      "locale": "zh-Hant",
+      "modal": null,
+      "outside_actions": 0,
+      "rtl": true,
+      "saved": "10:07",
+      "text_scale": 2.0,
+      "visible": true
+    },
+    "capture": "browser-material-time-pickers-scroll-compact-dark-rtl-forced.png"
+  },
+  "errors": {
+    "input": [],
+    "dial": [],
+    "scroll": []
+  }
+}

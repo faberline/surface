@@ -1,0 +1,1238 @@
+{
+  "limits": [
+    "Forced-color palettes are synthetic host fixtures, not live operating-system settings.",
+    "Native roles and logical focus do not prove spoken screen-reader output.",
+    "This witness does not claim browser, GPU, pointer, or touch behavior."
+  ],
+  "profiles": [
+    {
+      "capture": {
+        "format": "png",
+        "height": 804,
+        "name": "input-24h-invalid-pair.png",
+        "scale": 1.0,
+        "sha256": "eb4b151e0d90ac93830bbb0726502f55719c4133018e7357857d127f05907839",
+        "transport_pngs": {
+          "CLI": {
+            "name": "input-24h-invalid-pair.png",
+            "sha256": "eb4b151e0d90ac93830bbb0726502f55719c4133018e7357857d127f05907839"
+          },
+          "MCP": {
+            "name": "input-24h-invalid-pair-mcp.png",
+            "sha256": "eb4b151e0d90ac93830bbb0726502f55719c4133018e7357857d127f05907839"
+          },
+          "Page.screenshot": {
+            "name": "input-24h-invalid-pair-page.png",
+            "sha256": "eb4b151e0d90ac93830bbb0726502f55719c4133018e7357857d127f05907839"
+          }
+        },
+        "width": 960
+      },
+      "errors": {
+        "hour": {
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "id": "time-input-modal-hour-error",
+          "role": "Text",
+          "text": "小時須介於 0 與 23"
+        },
+        "minute": {
+          "foreground": [
+            28,
+            23,
+            38,
+            255
+          ],
+          "id": "time-input-modal-minute-error",
+          "role": "Text",
+          "text": "分鐘須介於 0 與 59"
+        }
+      },
+      "fields": [
+        {
+          "bounds": {
+            "height": 72.0,
+            "width": 112.0,
+            "x": 360.0,
+            "y": 352.0
+          },
+          "field_pixels": 7040,
+          "id": "time-input-modal-hour-input",
+          "name": "小時",
+          "role": "TextInput",
+          "style": {
+            "align": "Stretch",
+            "background": [
+              19,
+              45,
+              47,
+              255
+            ],
+            "border_color": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "border_width": 2.0,
+            "clip": false,
+            "corners": {
+              "bottom_left": 12.0,
+              "bottom_right": 12.0,
+              "top_left": 12.0,
+              "top_right": 12.0
+            },
+            "direction": "Column",
+            "font_size": 22.0,
+            "foreground": [
+              249,
+              220,
+              126,
+              255
+            ],
+            "gap": 0.0,
+            "grow": 0.0,
+            "height": "Auto",
+            "inset": {
+              "bottom": "Auto",
+              "left": "Auto",
+              "right": "Auto",
+              "top": "Auto"
+            },
+            "justify": "Start",
+            "line_height": 28.0,
+            "max_height": "Auto",
+            "max_width": "Auto",
+            "min_height": 72.0,
+            "min_width": 0.0,
+            "padding": 6.0,
+            "position": "Flow",
+            "radius": 0.0,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "width": {
+              "Percent": 1.0
+            },
+            "wrap": false,
+            "z_index": 0
+          },
+          "text": "24"
+        },
+        {
+          "bounds": {
+            "height": 72.0,
+            "width": 112.0,
+            "x": 488.0,
+            "y": 352.0
+          },
+          "field_pixels": 6976,
+          "id": "time-input-modal-minute-input",
+          "name": "分鐘",
+          "role": "TextInput",
+          "style": {
+            "align": "Stretch",
+            "background": [
+              19,
+              45,
+              47,
+              255
+            ],
+            "border_color": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "border_width": 2.0,
+            "clip": false,
+            "corners": {
+              "bottom_left": 12.0,
+              "bottom_right": 12.0,
+              "top_left": 12.0,
+              "top_right": 12.0
+            },
+            "direction": "Column",
+            "font_size": 22.0,
+            "foreground": [
+              249,
+              220,
+              126,
+              255
+            ],
+            "gap": 0.0,
+            "grow": 0.0,
+            "height": "Auto",
+            "inset": {
+              "bottom": "Auto",
+              "left": "Auto",
+              "right": "Auto",
+              "top": "Auto"
+            },
+            "justify": "Start",
+            "line_height": 28.0,
+            "max_height": "Auto",
+            "max_width": "Auto",
+            "min_height": 72.0,
+            "min_width": 0.0,
+            "padding": 6.0,
+            "position": "Flow",
+            "radius": 0.0,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "state_layer": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "width": {
+              "Percent": 1.0
+            },
+            "wrap": false,
+            "z_index": 0
+          },
+          "text": "60"
+        }
+      ],
+      "palette": {
+        "button": [
+          92,
+          35,
+          45,
+          255
+        ],
+        "button_text": [
+          255,
+          232,
+          216,
+          255
+        ],
+        "canvas": [
+          248,
+          247,
+          250,
+          255
+        ],
+        "canvas_text": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "field": [
+          19,
+          45,
+          47,
+          255
+        ],
+        "field_text": [
+          249,
+          220,
+          126,
+          255
+        ],
+        "gray_text": [
+          119,
+          56,
+          71,
+          255
+        ],
+        "highlight": [
+          63,
+          24,
+          97,
+          255
+        ],
+        "highlight_text": [
+          237,
+          239,
+          254,
+          255
+        ]
+      },
+      "profile": "wide-light-field-pair-input",
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "captures": {
+        "twelve_hour_am": {
+          "format": "png",
+          "height": 804,
+          "name": "dial-12h-am-selected.png",
+          "scale": 1.0,
+          "sha256": "fe2423eb020b646b353e0593c2522d63b99904477a4462aac1d474654a9f9f64",
+          "transport_pngs": {
+            "CLI": {
+              "name": "dial-12h-am-selected.png",
+              "sha256": "fe2423eb020b646b353e0593c2522d63b99904477a4462aac1d474654a9f9f64"
+            },
+            "MCP": {
+              "name": "dial-12h-am-selected-mcp.png",
+              "sha256": "fe2423eb020b646b353e0593c2522d63b99904477a4462aac1d474654a9f9f64"
+            },
+            "Page.screenshot": {
+              "name": "dial-12h-am-selected-page.png",
+              "sha256": "fe2423eb020b646b353e0593c2522d63b99904477a4462aac1d474654a9f9f64"
+            }
+          },
+          "width": 960
+        },
+        "twelve_hour_pm": {
+          "format": "png",
+          "height": 804,
+          "name": "dial-12h-pm-selected.png",
+          "scale": 1.0,
+          "sha256": "3f09e9e9ea8ff75d1e0e09960b1af47621a06dc19d42def892cd1e093b34b81d",
+          "transport_pngs": {
+            "CLI": {
+              "name": "dial-12h-pm-selected.png",
+              "sha256": "3f09e9e9ea8ff75d1e0e09960b1af47621a06dc19d42def892cd1e093b34b81d"
+            },
+            "MCP": {
+              "name": "dial-12h-pm-selected-mcp.png",
+              "sha256": "3f09e9e9ea8ff75d1e0e09960b1af47621a06dc19d42def892cd1e093b34b81d"
+            },
+            "Page.screenshot": {
+              "name": "dial-12h-pm-selected-page.png",
+              "sha256": "3f09e9e9ea8ff75d1e0e09960b1af47621a06dc19d42def892cd1e093b34b81d"
+            }
+          },
+          "width": 960
+        },
+        "twenty_four_hour": {
+          "format": "png",
+          "height": 804,
+          "name": "dial-24h-selected.png",
+          "scale": 1.0,
+          "sha256": "939feda3a8fc97ed954dca31dee868eaa6f1b3a5ef6e1c76216725bdca77315e",
+          "transport_pngs": {
+            "CLI": {
+              "name": "dial-24h-selected.png",
+              "sha256": "939feda3a8fc97ed954dca31dee868eaa6f1b3a5ef6e1c76216725bdca77315e"
+            },
+            "MCP": {
+              "name": "dial-24h-selected-mcp.png",
+              "sha256": "939feda3a8fc97ed954dca31dee868eaa6f1b3a5ef6e1c76216725bdca77315e"
+            },
+            "Page.screenshot": {
+              "name": "dial-24h-selected-page.png",
+              "sha256": "939feda3a8fc97ed954dca31dee868eaa6f1b3a5ef6e1c76216725bdca77315e"
+            }
+          },
+          "width": 960
+        }
+      },
+      "palette": {
+        "button": [
+          92,
+          35,
+          45,
+          255
+        ],
+        "button_text": [
+          255,
+          232,
+          216,
+          255
+        ],
+        "canvas": [
+          248,
+          247,
+          250,
+          255
+        ],
+        "canvas_text": [
+          28,
+          23,
+          38,
+          255
+        ],
+        "field": [
+          19,
+          45,
+          47,
+          255
+        ],
+        "field_text": [
+          249,
+          220,
+          126,
+          255
+        ],
+        "gray_text": [
+          119,
+          56,
+          71,
+          255
+        ],
+        "highlight": [
+          63,
+          24,
+          97,
+          255
+        ],
+        "highlight_text": [
+          237,
+          239,
+          254,
+          255
+        ]
+      },
+      "profile": "wide-light-field-pair-dial",
+      "stages": {
+        "am": {
+          "checked": true,
+          "id": "time-dial-am",
+          "name": "上午",
+          "role": "Radio",
+          "style": {
+            "align": "Center",
+            "background": [
+              63,
+              24,
+              97,
+              255
+            ],
+            "border_color": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "border_width": 3.0,
+            "clip": false,
+            "corners": {
+              "bottom_left": 16.0,
+              "bottom_right": 16.0,
+              "top_left": 16.0,
+              "top_right": 16.0
+            },
+            "direction": "Row",
+            "font_size": 16.0,
+            "foreground": [
+              29,
+              27,
+              32,
+              255
+            ],
+            "gap": 0.0,
+            "grow": 0.0,
+            "height": "Auto",
+            "inset": {
+              "bottom": "Auto",
+              "left": "Auto",
+              "right": "Auto",
+              "top": "Auto"
+            },
+            "justify": "Center",
+            "max_height": "Auto",
+            "max_width": "Auto",
+            "min_height": 48.0,
+            "min_width": 48.0,
+            "padding": 4.0,
+            "position": "Flow",
+            "radius": 0.0,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "state_layer": [
+              237,
+              239,
+              254,
+              255
+            ],
+            "width": {
+              "Px": 100.0
+            },
+            "wrap": false,
+            "z_index": 0
+          }
+        },
+        "am_cleared": {
+          "checked": false,
+          "id": "time-dial-am",
+          "name": "上午",
+          "role": "Radio",
+          "style": {
+            "align": "Center",
+            "background": [
+              92,
+              35,
+              45,
+              255
+            ],
+            "border_color": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "border_width": 1.0,
+            "clip": false,
+            "corners": {
+              "bottom_left": 3.4028234663852886e+38,
+              "bottom_right": 3.4028234663852886e+38,
+              "top_left": 3.4028234663852886e+38,
+              "top_right": 3.4028234663852886e+38
+            },
+            "direction": "Row",
+            "font_size": 16.0,
+            "foreground": [
+              29,
+              27,
+              32,
+              255
+            ],
+            "gap": 0.0,
+            "grow": 0.0,
+            "height": "Auto",
+            "inset": {
+              "bottom": "Auto",
+              "left": "Auto",
+              "right": "Auto",
+              "top": "Auto"
+            },
+            "justify": "Center",
+            "max_height": "Auto",
+            "max_width": "Auto",
+            "min_height": 48.0,
+            "min_width": 48.0,
+            "padding": 4.0,
+            "position": "Flow",
+            "radius": 0.0,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "state_layer": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "width": {
+              "Px": 100.0
+            },
+            "wrap": false,
+            "z_index": 0
+          }
+        },
+        "handle": {
+          "background": [
+            63,
+            24,
+            97,
+            255
+          ],
+          "bounds": {
+            "height": 48.0,
+            "width": 48.0,
+            "x": 522.0,
+            "y": 350.0
+          },
+          "focused_face_pixels": 1378,
+          "focused_face_rgba": [
+            81,
+            46,
+            113,
+            255
+          ],
+          "id": "time-dial-dial-handle"
+        },
+        "hour": {
+          "checked": true,
+          "id": "time-dial-hour-selector",
+          "name": "小時 9",
+          "role": "Radio",
+          "style": {
+            "align": "Center",
+            "background": [
+              63,
+              24,
+              97,
+              255
+            ],
+            "border_color": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "border_width": 3.0,
+            "clip": false,
+            "corners": {
+              "bottom_left": 16.0,
+              "bottom_right": 16.0,
+              "top_left": 16.0,
+              "top_right": 16.0
+            },
+            "direction": "Column",
+            "font_size": 16.0,
+            "foreground": [
+              29,
+              27,
+              32,
+              255
+            ],
+            "gap": 0.0,
+            "grow": 0.0,
+            "height": "Auto",
+            "inset": {
+              "bottom": "Auto",
+              "left": "Auto",
+              "right": "Auto",
+              "top": "Auto"
+            },
+            "justify": "Center",
+            "max_height": "Auto",
+            "max_width": "Auto",
+            "min_height": 88.0,
+            "min_width": 0.0,
+            "padding": 0.0,
+            "position": "Flow",
+            "radius": 0.0,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "state_layer": [
+              237,
+              239,
+              254,
+              255
+            ],
+            "width": {
+              "Px": 132.0
+            },
+            "wrap": false,
+            "z_index": 0
+          }
+        },
+        "pm_selected": {
+          "checked": true,
+          "id": "time-dial-pm",
+          "name": "下午",
+          "role": "Radio",
+          "style": {
+            "align": "Center",
+            "background": [
+              63,
+              24,
+              97,
+              255
+            ],
+            "border_color": [
+              28,
+              23,
+              38,
+              255
+            ],
+            "border_width": 3.0,
+            "clip": false,
+            "corners": {
+              "bottom_left": 16.0,
+              "bottom_right": 16.0,
+              "top_left": 16.0,
+              "top_right": 16.0
+            },
+            "direction": "Row",
+            "font_size": 16.0,
+            "foreground": [
+              29,
+              27,
+              32,
+              255
+            ],
+            "gap": 0.0,
+            "grow": 0.0,
+            "height": "Auto",
+            "inset": {
+              "bottom": "Auto",
+              "left": "Auto",
+              "right": "Auto",
+              "top": "Auto"
+            },
+            "justify": "Center",
+            "max_height": "Auto",
+            "max_width": "Auto",
+            "min_height": 48.0,
+            "min_width": 48.0,
+            "padding": 4.0,
+            "position": "Flow",
+            "radius": 0.0,
+            "scroll_x": 0.0,
+            "scroll_y": 0.0,
+            "state_layer": [
+              237,
+              239,
+              254,
+              255
+            ],
+            "width": {
+              "Px": 100.0
+            },
+            "wrap": false,
+            "z_index": 0
+          }
+        }
+      },
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "captures": {
+        "hour": {
+          "format": "png",
+          "height": 720,
+          "name": "scroll-compact-hour-focused.png",
+          "scale": 1.0,
+          "sha256": "3bd5f105d15b0889ee29634ec3ccc5267cc700bd8d79d0b8e19848f2f6866c2d",
+          "transport_pngs": {
+            "CLI": {
+              "name": "scroll-compact-hour-focused.png",
+              "sha256": "3bd5f105d15b0889ee29634ec3ccc5267cc700bd8d79d0b8e19848f2f6866c2d"
+            },
+            "MCP": {
+              "name": "scroll-compact-hour-focused-mcp.png",
+              "sha256": "3bd5f105d15b0889ee29634ec3ccc5267cc700bd8d79d0b8e19848f2f6866c2d"
+            },
+            "Page.screenshot": {
+              "name": "scroll-compact-hour-focused-page.png",
+              "sha256": "3bd5f105d15b0889ee29634ec3ccc5267cc700bd8d79d0b8e19848f2f6866c2d"
+            }
+          },
+          "width": 320
+        },
+        "minute": {
+          "format": "png",
+          "height": 720,
+          "name": "scroll-compact-minute-focused.png",
+          "scale": 1.0,
+          "sha256": "6f9b0aec1eab37fab32cb940e36d5dd5a7fc89a087f077e4a53e26f32be69756",
+          "transport_pngs": {
+            "CLI": {
+              "name": "scroll-compact-minute-focused.png",
+              "sha256": "6f9b0aec1eab37fab32cb940e36d5dd5a7fc89a087f077e4a53e26f32be69756"
+            },
+            "MCP": {
+              "name": "scroll-compact-minute-focused-mcp.png",
+              "sha256": "6f9b0aec1eab37fab32cb940e36d5dd5a7fc89a087f077e4a53e26f32be69756"
+            },
+            "Page.screenshot": {
+              "name": "scroll-compact-minute-focused-page.png",
+              "sha256": "6f9b0aec1eab37fab32cb940e36d5dd5a7fc89a087f077e4a53e26f32be69756"
+            }
+          },
+          "width": 320
+        }
+      },
+      "direction": "RTL",
+      "hour": {
+        "adjustable": {
+          "max": 12.0,
+          "min": 1.0,
+          "step": 1.0,
+          "value": 9.0,
+          "value_text": "9"
+        },
+        "bounds": {
+          "height": 216.0,
+          "width": 112.0,
+          "x": 196.0,
+          "y": 236.0
+        },
+        "id": "time-scroll-inline-hour-wheel",
+        "name": "小時",
+        "role": "Group"
+      },
+      "hour_after_focus_move": {
+        "adjustable": {
+          "max": 12.0,
+          "min": 1.0,
+          "step": 1.0,
+          "value": 9.0,
+          "value_text": "9"
+        },
+        "bounds": {
+          "height": 216.0,
+          "width": 112.0,
+          "x": 196.0,
+          "y": 236.0
+        },
+        "id": "time-scroll-inline-hour-wheel",
+        "name": "小時",
+        "role": "Group"
+      },
+      "logical_focus": [
+        "time-scroll-inline-hour-wheel",
+        "time-scroll-inline-minute-wheel"
+      ],
+      "minute": {
+        "adjustable": {
+          "max": 59.0,
+          "min": 0.0,
+          "step": 1.0,
+          "value": 7.0,
+          "value_text": "07"
+        },
+        "bounds": {
+          "height": 216.0,
+          "width": 112.0,
+          "x": 68.0,
+          "y": 236.0
+        },
+        "id": "time-scroll-inline-minute-wheel",
+        "name": "分鐘",
+        "role": "Group"
+      },
+      "minute_after_focus_move": {
+        "adjustable": {
+          "max": 59.0,
+          "min": 0.0,
+          "step": 1.0,
+          "value": 7.0,
+          "value_text": "07"
+        },
+        "bounds": {
+          "height": 216.0,
+          "width": 112.0,
+          "x": 68.0,
+          "y": 236.0
+        },
+        "id": "time-scroll-inline-minute-wheel",
+        "name": "分鐘",
+        "role": "Group"
+      },
+      "palette": {
+        "button": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "button_text": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "canvas": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "canvas_text": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "field": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "field_text": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "gray_text": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "highlight": [
+          26,
+          235,
+          255,
+          255
+        ],
+        "highlight_text": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "profile": "compact-dark-rtl-200-forced-scroll",
+      "selected_lane": {
+        "background": [
+          26,
+          235,
+          255,
+          255
+        ],
+        "bounds": {
+          "height": 72.0,
+          "width": 96.0,
+          "x": 204.0,
+          "y": 308.0
+        },
+        "highlight_pixels": 6387,
+        "id": "time-scroll-inline-hour-wheel-lane"
+      },
+      "surface": [
+        0,
+        0,
+        0,
+        255
+      ],
+      "text_scale_control": "一般文字",
+      "viewport": [
+        320,
+        720
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "screenshot_triples": 6,
+  "status": "PASS_NATIVE_SUBSET_MEASURED",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}
