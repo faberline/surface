@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style, TextScaling};
-use surface_app::{AnimationFrame, AnimationUpdate, HorizontalDrag, View};
+use surface_app::{AnimationFrame, AnimationUpdate, HorizontalDrag, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChoiceState, ModalNavigationDrawerOptions,
     NavigationDrawerItem, NavigationDrawerSwipe, StandardNavigationDrawerMode,
@@ -195,7 +195,12 @@ impl DrawerDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let controls = theme.row([
             theme
                 .tonal_button(
@@ -310,10 +315,10 @@ impl DrawerDemo {
                     Node::new(Role::Group, "")
                         .styled(Style::column().height(Length::Px(0.)).grow(1.).clip(true)),
                 )
-                .children([self.standard_layout(theme)]),
+                .children([self.standard_layout(theme, colors)]),
             ]
             .into_iter()
-            .chain(self.modal_layers(theme)),
+            .chain(self.modal_layers(theme, colors)),
         )
     }
 
@@ -336,7 +341,11 @@ impl DrawerDemo {
         !self.standard_dismissible || self.standard_open
     }
 
-    fn standard_layout(&self, theme: &Theme) -> View<Message> {
+    fn standard_layout(
+        &self,
+        theme: &Theme,
+        colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let direction = self.direction();
         let mode = if self.standard_dismissible {
             StandardNavigationDrawerMode::Dismissible {
@@ -370,39 +379,66 @@ impl DrawerDemo {
                             ),
                     ),
                 ]);
-        theme.standard_navigation_drawer_layout(
-            StandardNavigationDrawerOptions {
-                id: STANDARD,
-                navigation_name: "工作區",
-                headline: Some("工作區"),
-                direction,
-            },
-            mode,
-            self.destinations(
-                theme,
-                STANDARD,
-                self.standard_selected,
-                DrawerDemoEvent::StandardSelect,
+        let options = StandardNavigationDrawerOptions {
+            id: STANDARD,
+            navigation_name: "工作區",
+            headline: Some("工作區"),
+            direction,
+        };
+        let items = self.destinations(
+            theme,
+            STANDARD,
+            self.standard_selected,
+            DrawerDemoEvent::StandardSelect,
+            colors,
+        );
+        match colors {
+            Some(colors) => theme.standard_navigation_drawer_layout_with_system_colors(
+                options, mode, items, content, colors,
             ),
-            content,
-        )
+            None => theme.standard_navigation_drawer_layout(options, mode, items, content),
+        }
     }
 
-    fn modal_layers<'a>(&'a self, theme: &'a Theme) -> impl Iterator<Item = View<Message>> + 'a {
-        theme.swipeable_modal_navigation_drawer(
-            ModalNavigationDrawerOptions {
-                id: MODAL,
-                name: "導覽抽屜",
-                navigation_name: "工作區",
-                close_name: "關閉抽屜",
-                direction: self.direction(),
-            },
-            self.destinations(theme, MODAL, self.selected, DrawerDemoEvent::Select),
-            Message::DrawerDemo(DrawerDemoEvent::Dismiss),
-            &self.swipe,
-            self.open,
-            |drag| Message::DrawerDemo(DrawerDemoEvent::Swipe(drag)),
-        )
+    fn modal_layers<'a>(
+        &'a self,
+        theme: &'a Theme,
+        colors: Option<SystemContrastColors>,
+    ) -> impl Iterator<Item = View<Message>> + 'a {
+        let options = ModalNavigationDrawerOptions {
+            id: MODAL,
+            name: "導覽抽屜",
+            navigation_name: "工作區",
+            close_name: "關閉抽屜",
+            direction: self.direction(),
+        };
+        let items = self.destinations(theme, MODAL, self.selected, DrawerDemoEvent::Select, colors);
+        let dismiss = Message::DrawerDemo(DrawerDemoEvent::Dismiss);
+        let on_drag = |drag| Message::DrawerDemo(DrawerDemoEvent::Swipe(drag));
+        let layers: Vec<_> = match colors {
+            Some(colors) => theme
+                .swipeable_modal_navigation_drawer_with_system_colors(
+                    options,
+                    items,
+                    dismiss,
+                    &self.swipe,
+                    self.open,
+                    on_drag,
+                    colors,
+                )
+                .collect(),
+            None => theme
+                .swipeable_modal_navigation_drawer(
+                    options,
+                    items,
+                    dismiss,
+                    &self.swipe,
+                    self.open,
+                    on_drag,
+                )
+                .collect(),
+        };
+        layers.into_iter()
     }
 
     fn destinations<'a>(
@@ -411,15 +447,21 @@ impl DrawerDemo {
         id: &'a str,
         selected: usize,
         select: fn(usize) -> DrawerDemoEvent,
+        colors: Option<SystemContrastColors>,
     ) -> impl Iterator<Item = View<Message>> + 'a {
         PAGES.iter().enumerate().flat_map(move |(index, page)| {
             let section = (page.key == "reports").then(|| {
-                [
-                    theme.divider(&format!("{id}-reports-divider")),
-                    theme.navigation_drawer_section_heading("團隊", self.direction()),
-                ]
+                let heading = match colors {
+                    Some(colors) => theme.navigation_drawer_section_heading_with_system_colors(
+                        "團隊",
+                        self.direction(),
+                        colors,
+                    ),
+                    None => theme.navigation_drawer_section_heading("團隊", self.direction()),
+                };
+                [theme.divider(&format!("{id}-reports-divider")), heading]
             });
-            let destination = theme.navigation_drawer_item_with_icon(NavigationDrawerItem {
+            let item = NavigationDrawerItem {
                 id: &format!("{id}-{}", page.key),
                 label: page.label,
                 accessible_name: page.label,
@@ -430,7 +472,11 @@ impl DrawerDemo {
                     disabled: page.disabled,
                 },
                 message: Message::DrawerDemo(select(index)),
-            });
+            };
+            let destination = match colors {
+                Some(colors) => theme.navigation_drawer_item_with_system_colors(item, colors),
+                None => theme.navigation_drawer_item_with_icon(item),
+            };
             section.into_iter().flatten().chain([destination])
         })
     }

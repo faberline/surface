@@ -114,6 +114,8 @@ mod material_menus_system_colors;
 mod material_multiline_text_field;
 #[path = "material_navigation_bar_qualification.rs"]
 mod material_navigation_bar_qualification;
+#[path = "material_navigation_drawer_qualification.rs"]
+mod material_navigation_drawer_qualification;
 #[path = "material_outlined_text_field.rs"]
 mod material_outlined_text_field;
 #[path = "material_progress.rs"]
@@ -255,7 +257,8 @@ pub const STEPS: &[&str] = &[
     "M460", "M461", "M464", "M465", "M466", "M467", "M468", "M469", "M470", "M471", "M472", "M473",
     "M474", "M475", "M476", "M477", "M478", "M479", "M480", "M481", "M482", "M483", "M484", "M485",
     "M486", "M487", "M488", "M489", "M490", "M491", "M492", "M493", "M494", "M495", "M496", "M497",
-    "M498", "M499", "M500", "M501", "M502", "M503", "M504", "M505", "M506", "M507", "M508",
+    "M498", "M499", "M500", "M501", "M502", "M503", "M504", "M505", "M506", "M507", "M508", "M509",
+    "M510", "M511",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -474,6 +477,7 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_date_pickers_qualification::run(env, chrome, &url).await?;
     material_time_pickers_qualification::run(env, chrome, &url).await?;
     material_navigation_bar_qualification::run(env, chrome, &url).await?;
+    material_navigation_drawer_qualification::run(env, chrome, &url).await?;
     Ok(())
 }
 

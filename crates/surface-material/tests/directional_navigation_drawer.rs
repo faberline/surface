@@ -622,3 +622,86 @@ fn short_fling_closes_with_reduce_motion_and_restores_the_opener() {
     assert_eq!(runtime.app().dismissals, 0);
     assert_eq!(runtime.app().presses, 0);
 }
+
+#[test]
+fn touch_pans_the_open_list_without_selecting_or_dismissing() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        for reduced in [false, true] {
+            let mut drawer = Drawer::new(Theme::light(), direction, 1.);
+            drawer.swipe = Some(NavigationDrawerSwipe::default());
+            let mut runtime = Runtime::new(drawer).unwrap();
+            let mut fonts = TextSystem::default();
+            runtime.set_reduced_motion(reduced);
+            runtime.render(320., 220., &mut fonts).unwrap();
+            runtime.activate(OPENER).unwrap();
+            runtime.render(320., 220., &mut fonts).unwrap();
+            let nav = bounds(&runtime, NAVIGATION);
+            let (x, y) = (nav.x + nav.width / 2., nav.y + nav.height - 15.);
+            runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+            runtime
+                .dispatch_touch(Event::PointerMove { x, y: y - 75. })
+                .unwrap();
+            runtime
+                .dispatch_touch(Event::PointerUp { x, y: y - 75. })
+                .unwrap();
+            runtime.render(320., 220., &mut fonts).unwrap();
+            assert!(runtime.scroll_metrics(NAVIGATION).unwrap().offset.1 > 0.);
+            assert!(runtime.app().open);
+            assert_eq!(runtime.app().selected, 0);
+            assert_eq!(runtime.app().presses, 0);
+            assert!(runtime.app().swipe_commits.is_empty());
+            assert_eq!(
+                runtime.accessibility_frame().unwrap().modal_root(),
+                Some(node_id(&runtime, DIALOG))
+            );
+        }
+    }
+}
+
+#[test]
+fn touch_horizontal_close_and_cancel_keep_axis_ownership() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        for cancel in [false, true] {
+            let mut drawer = Drawer::new(Theme::light(), direction, 1.);
+            drawer.swipe = Some(NavigationDrawerSwipe::default());
+            let mut r = Runtime::new(drawer).unwrap();
+            let mut fonts = TextSystem::default();
+            r.set_reduced_motion(true);
+            r.render(320., 220., &mut fonts).unwrap();
+            r.activate(OPENER).unwrap();
+            r.render(320., 220., &mut fonts).unwrap();
+            let nav = bounds(&r, NAVIGATION);
+            let x = if direction == LayoutDirection::LeftToRight {
+                nav.x + 210.
+            } else {
+                nav.x + 110.
+            };
+            let y = nav.y + 30.;
+            let dx = if direction == LayoutDirection::LeftToRight {
+                -190.
+            } else {
+                190.
+            };
+            r.set_time(0.);
+            r.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+            r.set_time(200.);
+            r.dispatch_touch(Event::PointerMove { x: x + dx, y })
+                .unwrap();
+            if cancel {
+                r.cancel_pointer().unwrap();
+            } else {
+                r.dispatch_touch(Event::PointerUp { x: x + dx, y }).unwrap();
+            }
+            r.render(320., 220., &mut fonts).unwrap();
+            assert_eq!(r.app().open, cancel);
+            assert_eq!(r.app().presses, 0);
+            assert_eq!(r.app().selected, 0);
+            if cancel {
+                assert!(r.app().swipe_commits.is_empty());
+            } else {
+                assert_eq!(r.app().swipe_commits, [false]);
+                assert_eq!(r.focused(), Some(OPENER));
+            }
+        }
+    }
+}
