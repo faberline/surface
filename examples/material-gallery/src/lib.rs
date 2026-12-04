@@ -1351,8 +1351,12 @@ impl Application for Gallery {
                 ),
             ]);
         }
+        let system_colors = match self.display_contrast {
+            DisplayContrast::Forced(colors) => Some(colors),
+            _ => None,
+        };
         if self.drawer_demo.visible() {
-            return self.drawer_demo.view(&t, self.dark);
+            return self.drawer_demo.view(&t, self.dark, system_colors);
         }
         if self.progress_demo.visible() {
             return self.progress_demo.view(&t, self.dark);
@@ -1369,10 +1373,6 @@ impl Application for Gallery {
         if self.bottom_sheet_demo.visible() {
             return self.bottom_sheet_demo.view(&t, self.dark);
         }
-        let system_colors = match self.display_contrast {
-            DisplayContrast::Forced(colors) => Some(colors),
-            _ => None,
-        };
         if self.button_group_demo.visible() {
             return self.button_group_demo.view(&t, self.dark, system_colors);
         }

@@ -1,7 +1,7 @@
 //! Directional Material navigation drawer and destinations.
 
 use surface::{Align, Color, FillContour, Insets, Length, Node, Role, Style, TextScaling};
-use surface_app::{CursorStyle, HorizontalDrag, Roving, View};
+use surface_app::{CursorStyle, HorizontalDrag, Roving, SystemContrastColors, View};
 
 mod swipe;
 pub use swipe::NavigationDrawerSwipe;
@@ -69,6 +69,23 @@ impl Theme {
         &self,
         item: NavigationDrawerItem<'_, M>,
     ) -> View<M> {
+        self.drawer_item(item, None)
+    }
+
+    /// A destination using host system colors.
+    pub fn navigation_drawer_item_with_system_colors<M>(
+        &self,
+        item: NavigationDrawerItem<'_, M>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.drawer_item(item, Some(colors))
+    }
+
+    fn drawer_item<M>(
+        &self,
+        item: NavigationDrawerItem<'_, M>,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         let name = if item.accessible_name.trim().is_empty() {
             item.label
         } else {
@@ -82,8 +99,17 @@ impl Theme {
         } else {
             self.colors.on_surface_variant
         };
+        let ink = colors.map_or(ink, |c| {
+            if item.state.disabled {
+                c.disabled_text.unwrap_or(c.canvas.foreground)
+            } else if item.state.selected {
+                c.highlight.foreground
+            } else {
+                c.canvas.foreground
+            }
+        });
         let fill = if item.state.selected {
-            self.colors.secondary_container
+            colors.map_or(self.colors.secondary_container, |c| c.highlight.background)
         } else {
             Color::TRANSPARENT
         };
@@ -103,8 +129,14 @@ impl Theme {
             .current_page(item.state.selected)
             .disabled(item.state.disabled)
             .text_scaling(TextScaling::Expand)
-            .focus_color(self.colors.secondary)
-            .styled(style);
+            .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
+            .styled(style)
+            .press_ripple(None);
+        let node = if colors.is_some() {
+            node.focus_outline_width(3.)
+        } else {
+            node
+        };
         let label = Node::new(Role::Text, "")
             .text(item.label)
             .shrink_to_fit_width()
@@ -114,12 +146,20 @@ impl Theme {
                     .foreground(ink),
             );
         let view = View::new(in_direction(node, item.direction))
-            .children([
-                item.icon
-                    .view(VectorIconSize::Dp24, ink)
-                    .without_interaction(None),
-                View::new(label).without_interaction(None),
-            ])
+            .children(
+                [
+                    item.icon
+                        .view(VectorIconSize::Dp24, ink)
+                        .without_interaction(None),
+                    View::new(label).without_interaction(None),
+                ]
+                .into_iter()
+                .chain(
+                    colors
+                        .filter(|_| item.state.disabled)
+                        .map(|c| disabled_cue(item.id, c.canvas.foreground)),
+                ),
+            )
             .on_press(item.message)
             .accessible_activation()
             .accessibility_scroll_into_view();
@@ -148,8 +188,23 @@ impl Theme {
         items: impl IntoIterator<Item = View<M>>,
         dismiss: M,
     ) -> View<M> {
-        self.directional_drawer_panel(options, items, dismiss.clone(), 0.)
-            .modal_with_backdrop(self.directional_drawer_layer(options, 1.), dismiss)
+        self.directional_drawer_panel(options, items, dismiss.clone(), 0., None)
+            .modal_with_backdrop(self.directional_drawer_layer(options, 1., None), dismiss)
+    }
+
+    /// A modal drawer painted with host system colors.
+    pub fn modal_navigation_drawer_with_system_colors<M: Clone>(
+        &self,
+        options: ModalNavigationDrawerOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        dismiss: M,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.directional_drawer_panel(options, items, dismiss.clone(), 0., Some(colors))
+            .modal_with_backdrop(
+                self.directional_drawer_layer(options, 1., Some(colors)),
+                dismiss,
+            )
     }
 
     /// Mount a directional modal drawer with optional pointer and touch swipes.
@@ -174,6 +229,35 @@ impl Theme {
         open: bool,
         on_drag: impl Fn(HorizontalDrag) -> M + 'static,
     ) -> impl Iterator<Item = View<M>> {
+        self.swipeable_drawer(options, items, dismiss, swipe, open, on_drag, None)
+    }
+
+    /// Swipeable modal drawer using host system colors.
+    #[allow(clippy::too_many_arguments)]
+    pub fn swipeable_modal_navigation_drawer_with_system_colors<M: Clone>(
+        &self,
+        options: ModalNavigationDrawerOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        dismiss: M,
+        swipe: &NavigationDrawerSwipe,
+        open: bool,
+        on_drag: impl Fn(HorizontalDrag) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> impl Iterator<Item = View<M>> {
+        self.swipeable_drawer(options, items, dismiss, swipe, open, on_drag, Some(colors))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn swipeable_drawer<M: Clone>(
+        &self,
+        options: ModalNavigationDrawerOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        dismiss: M,
+        swipe: &NavigationDrawerSwipe,
+        open: bool,
+        on_drag: impl Fn(HorizontalDrag) -> M + 'static,
+        colors: Option<SystemContrastColors>,
+    ) -> impl Iterator<Item = View<M>> {
         let edge = if open || swipe.is_settling() || swipe.width() == 0. {
             None
         } else {
@@ -195,8 +279,9 @@ impl Theme {
                 items,
                 dismiss.clone(),
                 -(1. - progress) * swipe.width(),
+                colors,
             );
-            let backdrop = self.directional_drawer_layer(options, progress);
+            let backdrop = self.directional_drawer_layer(options, progress, colors);
             if open {
                 panel.modal_with_backdrop(backdrop, dismiss)
             } else {
@@ -210,7 +295,14 @@ impl Theme {
             ),
             (None, Some(layer)) if open && !swipe.is_settling() && swipe.width() > 0. => (
                 None,
-                Some(layer.on_horizontal_drag(swipe.session.clone(), on_drag)),
+                Some(
+                    layer
+                        .on_horizontal_drag(swipe.session.clone(), on_drag)
+                        .horizontal_drag_vertical_touch(
+                            swipe.session.clone(),
+                            format!("{}-navigation", options.id),
+                        ),
+                ),
             ),
             views => views,
         };
@@ -223,6 +315,7 @@ impl Theme {
         items: impl IntoIterator<Item = View<M>>,
         dismiss: M,
         offset: f32,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
         let id = options.id;
         let title = View::new(
@@ -233,10 +326,12 @@ impl Theme {
                 .styled(
                     Style::default()
                         .with_text_style(typography::TITLE_SMALL)
-                        .foreground(self.colors.on_surface_variant),
+                        .foreground(
+                            colors.map_or(self.colors.on_surface_variant, |c| c.canvas.foreground),
+                        ),
                 ),
         );
-        let close = self.drawer_close_button(options, dismiss);
+        let close = self.drawer_close_button(options, dismiss, colors);
         let header = Node::new(Role::Group, "")
             .id(format!("{id}-header"))
             .text_scaling(TextScaling::Expand)
@@ -256,32 +351,39 @@ impl Theme {
         )
         .children(items)
         .roving(Roving::vertical(false))
-        .accessibility_scroll_pages();
+        .accessibility_scroll_pages()
+        .vertical_touch_scroll();
         let mut panel_style = Style::column()
             .width(Length::Percent(1.))
             .height(Length::Percent(1.))
             .corners(shape::large_end(options.direction))
-            .background(self.colors.surface_container_low)
+            .background(colors.map_or(self.colors.surface_container_low, |c| c.canvas.background))
             .clip(true);
+        if let Some(c) = colors {
+            panel_style = panel_style.border(1., c.canvas.foreground);
+        }
         panel_style.max_width = Length::Px(MAX_WIDTH);
         if offset < 0. {
             panel_style = panel_style.absolute(start_inset(options.direction, offset, false));
         }
-        View::new(
-            Node::new(Role::Dialog, options.name)
-                .id(id)
-                .styled(panel_style)
-                .box_shadows(self.elevation(Elevation::Level1)),
-        )
-        .children([header, navigation])
+        let node = Node::new(Role::Dialog, options.name)
+            .id(id)
+            .styled(panel_style);
+        let node = if colors.is_some() {
+            node
+        } else {
+            node.box_shadows(self.elevation(Elevation::Level1))
+        };
+        View::new(node).children([header, navigation])
     }
 
     fn drawer_close_button<M>(
         &self,
         options: ModalNavigationDrawerOptions<'_>,
         dismiss: M,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
-        let ink = self.colors.on_surface_variant;
+        let ink = colors.map_or(self.colors.on_surface_variant, |c| c.canvas.foreground);
         let icon = Node::new(Role::Group, "")
             .fill_contour(FillContour::new(CLOSE_ICON, ink).expect("valid close icon contour"))
             .styled(Style::row().width(Length::Px(24.)).height(Length::Px(24.)));
@@ -291,27 +393,33 @@ impl Theme {
                 .state_layer(ink)
                 .transition(STATE_CHANGE),
         );
-        View::new(
-            Node::new(Role::Button, options.close_name)
-                .id(format!("{}-close", options.id))
-                .focus_color(self.colors.secondary)
-                .styled(centered_square(48.).corners(shape::FULL)),
-        )
-        .children([View::new(state_layer)
-            .children([View::new(icon)])
-            .without_interaction(None)])
-        .on_press(dismiss)
-        .accessible_activation()
-        .protect_composition_on_press()
-        .cursor(CursorStyle::Pointer)
+        let node = Node::new(Role::Button, options.close_name)
+            .id(format!("{}-close", options.id))
+            .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
+            .styled(centered_square(48.).corners(shape::FULL));
+        let node = if colors.is_some() {
+            node.focus_outline_width(3.)
+        } else {
+            node
+        };
+        View::new(node)
+            .children([View::new(state_layer)
+                .children([View::new(icon)])
+                .without_interaction(None)])
+            .on_press(dismiss)
+            .accessible_activation()
+            .protect_composition_on_press()
+            .cursor(CursorStyle::Pointer)
     }
 
     fn directional_drawer_layer(
         &self,
         options: ModalNavigationDrawerOptions<'_>,
         progress: f32,
+        colors: Option<SystemContrastColors>,
     ) -> Node {
-        let Color(red, green, blue, _) = self.colors.scrim;
+        let Color(red, green, blue, alpha) =
+            colors.map_or(self.colors.scrim, |c| c.canvas.foreground);
         let mut layer = Style::row()
             .fixed(Insets::all(0.))
             .justify(match options.direction {
@@ -322,7 +430,7 @@ impl Theme {
                 red,
                 green,
                 blue,
-                (f32::from(SCRIM_ALPHA) * progress).round() as u8,
+                (f32::from(SCRIM_ALPHA) * (f32::from(alpha) / 255.) * progress).round() as u8,
             ));
         layer.z_index = 1000;
         Node::new(Role::Group, "")
@@ -359,4 +467,29 @@ fn in_direction(node: Node, direction: LayoutDirection) -> Node {
         LayoutDirection::LeftToRight => node,
         LayoutDirection::RightToLeft => node.reverse_row(),
     }
+}
+
+fn disabled_cue<M>(id: &str, ink: Color) -> View<M> {
+    let dash = || {
+        View::new(
+            Node::new(Role::Group, "").styled(
+                Style::default()
+                    .width(Length::Px(4.))
+                    .height(Length::Px(2.))
+                    .background(ink),
+            ),
+        )
+        .without_interaction(None)
+    };
+    View::new(
+        Node::new(Role::Group, "")
+            .id(format!("{id}-disabled-cue"))
+            .styled(Style::row().gap(2.).absolute(Insets {
+                left: Length::Px(8.),
+                bottom: Length::Px(4.),
+                ..Insets::default()
+            })),
+    )
+    .children([dash(), dash(), dash()])
+    .without_interaction(None)
 }

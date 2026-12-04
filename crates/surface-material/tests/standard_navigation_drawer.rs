@@ -341,3 +341,32 @@ fn scrolling_and_focus_reveal_keep_the_destination_inside_the_sheet() {
         .focus_target(last)
         .is_some());
 }
+
+#[test]
+fn touch_pans_standard_sheet_without_selecting_or_scrolling_content() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        for mode in [Mode::Permanent, Mode::Dismissible] {
+            let mut app = App::new(mode, direction, false);
+            app.open = true;
+            let mut runtime = Runtime::new(app).unwrap();
+            render(&mut runtime, 400., 240.);
+            let sheet = bounds(&runtime, "drawer");
+            let (x, y) = (sheet.x + sheet.width / 2., sheet.y + sheet.height - 15.);
+            runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+            runtime
+                .dispatch_touch(Event::PointerMove { x, y: y - 80. })
+                .unwrap();
+            runtime
+                .dispatch_touch(Event::PointerUp { x, y: y - 80. })
+                .unwrap();
+            render(&mut runtime, 400., 240.);
+            assert!(runtime.scroll_metrics("drawer").unwrap().offset.1 > 0.);
+            assert_eq!(
+                runtime.scroll_metrics("drawer-content").unwrap().offset,
+                (0., 0.)
+            );
+            assert_eq!(runtime.app().selected, "home");
+            assert!(runtime.app().open);
+        }
+    }
+}

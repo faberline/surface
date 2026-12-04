@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style, TextScaling};
-use surface_app::{Roving, View};
+use surface_app::{Roving, SystemContrastColors, View};
 
 use crate::{shape, shape::LayoutDirection, typography, Theme};
 
@@ -46,7 +46,17 @@ impl Theme {
         options: StandardNavigationDrawerOptions<'_>,
         items: impl IntoIterator<Item = View<M>>,
     ) -> View<M> {
-        self.standard_drawer_sheet(options, items, Length::Percent(1.))
+        self.standard_drawer_sheet(options, items, Length::Percent(1.), None)
+    }
+
+    /// Build a standard sheet with host system colors.
+    pub fn standard_navigation_drawer_sheet_with_system_colors<M>(
+        &self,
+        options: StandardNavigationDrawerOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.standard_drawer_sheet(options, items, Length::Percent(1.), Some(colors))
     }
 
     /// Lay out a sheet at logical start and the main content in the remaining
@@ -64,6 +74,29 @@ impl Theme {
         mode: StandardNavigationDrawerMode<'_>,
         items: impl IntoIterator<Item = View<M>>,
         content: View<M>,
+    ) -> View<M> {
+        self.standard_drawer_layout(options, mode, items, content, None)
+    }
+
+    /// Lay out a standard drawer and content using host system colors.
+    pub fn standard_navigation_drawer_layout_with_system_colors<M>(
+        &self,
+        options: StandardNavigationDrawerOptions<'_>,
+        mode: StandardNavigationDrawerMode<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        content: View<M>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.standard_drawer_layout(options, mode, items, content, Some(colors))
+    }
+
+    fn standard_drawer_layout<M>(
+        &self,
+        options: StandardNavigationDrawerOptions<'_>,
+        mode: StandardNavigationDrawerMode<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        content: View<M>,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
         let content = View::new(
             Node::new(Role::Group, "")
@@ -85,7 +118,7 @@ impl Theme {
         let max_width = Length::Percent(SHARED_WIDTH_FRACTION);
         match mode {
             StandardNavigationDrawerMode::Permanent => {
-                children.push(self.standard_drawer_sheet(options, items, max_width));
+                children.push(self.standard_drawer_sheet(options, items, max_width, colors));
             }
             StandardNavigationDrawerMode::Dismissible {
                 open: true,
@@ -94,7 +127,7 @@ impl Theme {
                 let items = items
                     .into_iter()
                     .map(|item| item.restore_focus_on_removal(restore_focus_to));
-                children.push(self.standard_drawer_sheet(options, items, max_width));
+                children.push(self.standard_drawer_sheet(options, items, max_width, colors));
             }
             StandardNavigationDrawerMode::Dismissible { open: false, .. } => {}
         }
@@ -108,6 +141,25 @@ impl Theme {
         text: &str,
         direction: LayoutDirection,
     ) -> View<M> {
+        self.drawer_section_heading(text, direction, None)
+    }
+
+    /// Add a section heading using host CanvasText.
+    pub fn navigation_drawer_section_heading_with_system_colors<M>(
+        &self,
+        text: &str,
+        direction: LayoutDirection,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.drawer_section_heading(text, direction, Some(colors))
+    }
+
+    fn drawer_section_heading<M>(
+        &self,
+        text: &str,
+        direction: LayoutDirection,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         let mut heading =
             Node::new(Role::Heading, text).styled(Style::row().align(Align::Center).padding(16.));
         if direction == LayoutDirection::RightToLeft {
@@ -120,7 +172,9 @@ impl Theme {
             .styled(
                 Style::default()
                     .with_text_style(typography::TITLE_SMALL)
-                    .foreground(self.colors.on_surface_variant),
+                    .foreground(
+                        colors.map_or(self.colors.on_surface_variant, |c| c.canvas.foreground),
+                    ),
             );
         View::new(heading).children([View::new(label).without_interaction(None)])
     }
@@ -130,18 +184,22 @@ impl Theme {
         options: StandardNavigationDrawerOptions<'_>,
         items: impl IntoIterator<Item = View<M>>,
         max_width: Length,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
         let mut sheet = Style::column()
             .width(Length::Px(SHEET_WIDTH))
             .height(Length::Percent(1.))
             .padding(SHEET_PADDING)
             .corners(shape::large_end(options.direction))
-            .background(self.colors.surface)
+            .background(colors.map_or(self.colors.surface, |c| c.canvas.background))
             .clip(true);
+        if let Some(c) = colors {
+            sheet = sheet.border(1., c.canvas.foreground);
+        }
         sheet.max_width = max_width;
         let heading = options
             .headline
-            .map(|text| self.navigation_drawer_section_heading(text, options.direction));
+            .map(|text| self.drawer_section_heading(text, options.direction, colors));
         View::new(
             Node::new(Role::Navigation, options.navigation_name)
                 .id(options.id)
@@ -150,5 +208,6 @@ impl Theme {
         .children(heading.into_iter().chain(items))
         .roving(Roving::vertical(false))
         .accessibility_scroll_pages()
+        .vertical_touch_scroll()
     }
 }
