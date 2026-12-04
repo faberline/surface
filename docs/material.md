@@ -1,9 +1,9 @@
 # Material components
 
-This is a working component checkpoint. The full Material catalog remains
-the target in [the completion contract](completion-contract.md).
-[The coverage file](material-coverage.json) records the 37 published families.
-No family is marked complete by this checkpoint.
+This record marks the Material 3 catalog and its shared foundations complete.
+The [coverage file](material-coverage.json) keeps each of the 37 family
+records and its evidence. The broader completion contract also tracks
+Chinese text and IME support and the Core and Jet migration.
 
 ## Themes and state
 
@@ -13,11 +13,17 @@ cache that seed's schemes. The generator uses HCT, Material's hue, chroma
 and tone color model, through `material-colors` 0.4.2. `Theme::colors`
 exposes the generated color roles. The older fields remain available.
 
-Buttons, choices and tabs use hover and press state layers. A state layer
-paints a translucent color over the component. Rounded borders use the
-same GPU pipeline as filled shapes. Elevation and ripple tokens
-still need implementation. Motion and typography are partly done: see
-[Motion](#motion) and [Typography](#typography).
+Buttons, choices and tabs use shared runtime state layers. A state layer
+paints translucent color over the component. Shapes, elevation, motion and
+typography use shared Material foundations described below.
+
+## Shared Material foundations
+
+Use `Theme::from_seed` to generate light or dark HCT color roles. `Theme::colors` exposes the result. `surface_material::shape` provides Material 3 corner tokens. `Theme::elevation` returns the ambient and key shadow layers for Levels 0–5. `MotionScheme` provides Standard and Expressive durations, easing and springs.
+
+The runtime resolves hover, focus and press state layers and accepted pointer ripples. Keep selection and error state in the application. Disabled controls stay inert and are not the same state as invalid controls. Shared focus and adaptive witnesses check keyboard movement, opener return, viewport changes and compact scrolling. The Material ledger's complete flag covers this catalog only; the broader contract also tracks Chinese text and IME work and the Core and Jet migration.
+
+The exact candidate passed 519 browser cases, 55 native screenshot triples and 21 Metal tests. Browser color and Reduce Motion settings are emulated; native color and motion inputs are labeled test injections. These runs do not prove live OS settings, physical touch, or spoken screen-reader output. [Evidence and reproduction details](https://github.com/faberline/surface/tree/719cafc57659641706b71b4b8d63abc6fb40623e/docs/evidence/md3/material-foundations-v01136-local).
 
 ## Shape tokens
 
