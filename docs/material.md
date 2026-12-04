@@ -19,7 +19,7 @@ typography use shared Material foundations described below.
 
 ## Shared Material foundations
 
-Use `Theme::from_seed` to generate light or dark HCT color roles. `Theme::colors` exposes the result. `surface_material::shape` provides Material 3 corner tokens. `Theme::elevation` returns the ambient and key shadow layers for Levels 0–5. `MotionScheme` provides Standard and Expressive durations, easing and springs.
+Use `Theme::from_seed` to generate light or dark HCT color roles. `Theme::colors` exposes the result. `surface_material::shape` provides Material 3 corner tokens. `Theme::elevation` returns the ambient and key shadow layers for Levels 0–5. `MotionScheme` provides Standard and Expressive spring presets. Duration and easing use separate tokens.
 
 The runtime resolves hover, focus and press state layers and accepted pointer ripples. Keep selection and error state in the application. Disabled controls stay inert and are not the same state as invalid controls. Shared focus and adaptive witnesses check keyboard movement, opener return, viewport changes and compact scrolling. The Material ledger's complete flag covers this catalog only; the broader contract also tracks Chinese text and IME work and the Core and Jet migration.
 
