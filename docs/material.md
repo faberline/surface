@@ -586,6 +586,10 @@ on explicit open, close or direction changes. The swipe uses the
 24 dp logical start edge when closed. The static modal builder leaves
 that edge free for the host.
 
+Pass host contrast colors to `Theme::navigation_drawer_item_with_system_colors` and the matching standard or modal `*_with_system_colors` builder. Selected destinations use Highlight and HighlightText. Disabled destinations use GrayText, or CanvasText when GrayText is absent. Focus uses CanvasText. The modal panel uses Canvas, and its scrim uses CanvasText at 32% opacity. The application still owns selection. The drawer keeps its keyboard navigation, focus restoration and 24 dp logical swipe edge. Browser evidence uses Chrome Forced Colors emulation; it does not prove live system palette delivery.
+
+[Screenshots and reproduction steps](https://github.com/faberline/surface/tree/aa8817b9260fa0da33e317f948c8f7358d2f1e68/docs/evidence/md3/navigation-drawer-v01134-local).
+
 In Material Gallery, choose 浮層, then 導覽抽屜. The preview offers permanent,
 dismissible and modal drawers, right-to-left placement, dark mode and
 200% text. The 360 dp panel cap, 56 dp destination, 24 dp icon, logical
