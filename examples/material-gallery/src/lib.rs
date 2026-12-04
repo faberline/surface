@@ -1,4 +1,5 @@
 mod adaptive_navigation_demo;
+mod adaptive_window_classes_demo;
 mod app_bar_badge_demo;
 mod app_bar_demo;
 mod badge_demo;
@@ -10,11 +11,13 @@ mod carousel_demo;
 mod checkbox_demo;
 mod chip_demo;
 mod chip_reorder_demo;
+mod color_roles_demo;
 mod date_picker_demo;
 mod date_range_picker_demo;
 mod dialog_demo;
 mod divider_demo;
 mod docked_date_picker_demo;
+mod elevation_foundation_demo;
 mod extended_fab_demo;
 mod fab_demo;
 mod fab_menu_demo;
@@ -31,6 +34,7 @@ mod loading_indicator_demo;
 mod loading_pull_refresh_demo;
 mod menu_demo;
 mod modal_wide_navigation_rail_demo;
+mod motion_springs_demo;
 mod multiline_text_field_demo;
 mod navigation_drawer_demo;
 mod outlined_text_field_demo;
@@ -45,12 +49,14 @@ mod scroll_pair_demo;
 mod scroll_popup_demo;
 mod search_overlay_demo;
 mod segmented_demo;
+mod shape_foundation_demo;
 mod side_sheet_demo;
 mod slider_demo;
 mod slider_forms_demo;
 mod slider_inset_demo;
 mod snackbar_demo;
 mod split_demo;
+mod state_layers_demo;
 mod switch_demo;
 mod tabs_demo;
 mod text_field_adornments_demo;
@@ -61,12 +67,14 @@ mod time_input_demo;
 mod time_scroll_demo;
 mod toolbar_demo;
 mod tooltip_demo;
+mod typography_family_demo;
 mod typography_letter_spacing_demo;
 mod vertical_centered_slider_demo;
 mod wide_navigation_badge_demo;
 mod wide_navigation_rail_demo;
 
 use adaptive_navigation_demo::{AdaptiveNavigationDemo, AdaptiveNavigationDemoEvent};
+use adaptive_window_classes_demo::{AdaptiveWindowClassesDemo, AdaptiveWindowClassesEvent};
 use app_bar_badge_demo::{AppBarBadgeDemo, AppBarBadgeEvent};
 use app_bar_demo::{AppBarDemo, AppBarEvent};
 use badge_demo::{BadgeDemo, BadgeEvent};
@@ -77,11 +85,13 @@ use card_demo::{CardDemo, CardEvent};
 use carousel_demo::{CarouselDemo, CarouselEvent};
 use checkbox_demo::{CheckboxDemo, CheckboxDemoEvent};
 use chip_demo::{ChipDemo, ChipDemoEvent};
+use color_roles_demo::{ColorRolesDemo, ColorRolesEvent};
 use date_picker_demo::{DatePickerDemo, DatePickerDemoEvent};
 use date_range_picker_demo::{DateRangeDemo, DateRangeDemoEvent};
 use dialog_demo::{DialogDemo, DialogDemoEvent};
 use divider_demo::{DividerDemo, DividerDemoEvent};
 use docked_date_picker_demo::{DockedDateDemo, DockedDateDemoEvent};
+use elevation_foundation_demo::{ElevationFoundationDemo, ElevationFoundationEvent};
 use extended_fab_demo::{ExtendedFabDemo, ExtendedFabEvent};
 use fab_demo::{FabDemo, FabEvent};
 use fab_menu_demo::{FabMenuDemo, FabMenuEvent};
@@ -100,6 +110,7 @@ use loading_indicator_demo::{LoadingDemo, LoadingEvent};
 use loading_pull_refresh_demo::{PullRefreshDemo, PullRefreshEvent};
 use menu_demo::{MenuDemo, MenuDemoEvent};
 use modal_wide_navigation_rail_demo::{ModalWideRailDemo, ModalWideRailEvent};
+use motion_springs_demo::{MotionSpringsDemo, MotionSpringsDemoEvent};
 use multiline_text_field_demo::{MultilineTextFieldDemo, MultilineTextFieldDemoEvent};
 use navigation_drawer_demo::{DrawerDemo, DrawerDemoEvent};
 use outlined_text_field_demo::{OutlinedTextFieldDemo, OutlinedTextFieldDemoEvent};
@@ -113,12 +124,14 @@ use scroll_pair_demo::{ScrollPairDemo, ScrollPairDemoEvent};
 use scroll_popup_demo::{ScrollPopupDemo, ScrollPopupDemoEvent};
 use search_overlay_demo::{SearchOverlayDemo, SearchOverlayDemoEvent};
 use segmented_demo::{SegmentedDemo, SegmentedDemoEvent};
+use shape_foundation_demo::{ShapeFoundationDemo, ShapeFoundationEvent};
 use side_sheet_demo::{SideSheetDemo, SideSheetEvent};
 use slider_demo::{SliderDemo, SliderDemoEvent};
 use slider_forms_demo::{SliderFormsDemo, SliderFormsEvent};
 use slider_inset_demo::{SliderInsetDemo, SliderInsetDemoEvent};
 use snackbar_demo::{SnackbarDemo, SnackbarEvent};
 use split_demo::{SplitDemo, SplitEvent};
+use state_layers_demo::{StateLayersDemo, StateLayersEvent};
 use surface::{Color, Node, RangeValue, Role, Style};
 use surface_app::{
     AnimationFrame, AnimationUpdate, Application, DisplayContrast, FrameInput, FramePress,
@@ -138,6 +151,7 @@ use time_input_demo::{TimeInputDemo, TimeInputDemoEvent};
 use time_scroll_demo::{TimeScrollDemo, TimeScrollDemoEvent};
 use toolbar_demo::{ToolbarDemo, ToolbarEvent};
 use tooltip_demo::{TooltipDemo, TooltipEvent};
+use typography_family_demo::{TypographyFamilyDemo, TypographyFamilyEvent};
 use typography_letter_spacing_demo::{TypographyLetterSpacingDemo, TypographyLetterSpacingEvent};
 use vertical_centered_slider_demo::{VerticalCenteredSliderDemo, VerticalCenteredSliderEvent};
 use wide_navigation_badge_demo::{WideNavigationBadgeDemo, WideNavigationBadgeEvent};
@@ -170,6 +184,7 @@ pub struct Gallery {
     wide_navigation_badge_demo: WideNavigationBadgeDemo,
     modal_wide_rail_demo: ModalWideRailDemo,
     snackbar_demo: SnackbarDemo,
+    state_layers_demo: StateLayersDemo,
     badge_demo: BadgeDemo,
     divider_demo: DividerDemo,
     switch_demo: SwitchDemo,
@@ -215,6 +230,9 @@ pub struct Gallery {
     flexible_navigation_badge_demo: FlexibleNavigationBadgeDemo,
     flexible_navigation_bar_demo: FlexibleNavigationBarDemo,
     adaptive_navigation_demo: AdaptiveNavigationDemo,
+    adaptive_window_classes_demo: AdaptiveWindowClassesDemo,
+    motion_springs_demo: MotionSpringsDemo,
+    elevation_foundation_demo: ElevationFoundationDemo,
     lists_demo: ListsDemo,
     list_actions_demo: ListActionsDemo,
     list_expand_demo: ListExpandDemo,
@@ -232,6 +250,9 @@ pub struct Gallery {
     toolbar_demo: ToolbarDemo,
     tooltip_demo: TooltipDemo,
     typography_letter_spacing_demo: TypographyLetterSpacingDemo,
+    color_roles_demo: ColorRolesDemo,
+    typography_family_demo: TypographyFamilyDemo,
+    shape_foundation_demo: ShapeFoundationDemo,
 }
 impl Default for Gallery {
     fn default() -> Self {
@@ -260,6 +281,7 @@ impl Default for Gallery {
             wide_navigation_badge_demo: WideNavigationBadgeDemo::default(),
             modal_wide_rail_demo: ModalWideRailDemo::default(),
             snackbar_demo: SnackbarDemo::default(),
+            state_layers_demo: StateLayersDemo::default(),
             badge_demo: BadgeDemo::default(),
             divider_demo: DividerDemo::default(),
             switch_demo: SwitchDemo::default(),
@@ -305,6 +327,9 @@ impl Default for Gallery {
             flexible_navigation_badge_demo: FlexibleNavigationBadgeDemo::default(),
             flexible_navigation_bar_demo: FlexibleNavigationBarDemo::default(),
             adaptive_navigation_demo: AdaptiveNavigationDemo::default(),
+            adaptive_window_classes_demo: AdaptiveWindowClassesDemo::default(),
+            motion_springs_demo: MotionSpringsDemo::default(),
+            elevation_foundation_demo: ElevationFoundationDemo::default(),
             lists_demo: ListsDemo::default(),
             list_actions_demo: ListActionsDemo::default(),
             list_expand_demo: ListExpandDemo::default(),
@@ -322,6 +347,9 @@ impl Default for Gallery {
             toolbar_demo: ToolbarDemo::default(),
             tooltip_demo: TooltipDemo::default(),
             typography_letter_spacing_demo: TypographyLetterSpacingDemo::default(),
+            color_roles_demo: ColorRolesDemo::default(),
+            typography_family_demo: TypographyFamilyDemo::default(),
+            shape_foundation_demo: ShapeFoundationDemo::default(),
         }
     }
 }
@@ -381,6 +409,7 @@ pub enum Message {
     WideNavigationBadge(WideNavigationBadgeEvent),
     ModalWideRail(ModalWideRailEvent),
     Snackbar(SnackbarEvent),
+    StateLayers(StateLayersEvent),
     Badge(BadgeEvent),
     DividerDemo(DividerDemoEvent),
     Drawer(usize),
@@ -427,6 +456,9 @@ pub enum Message {
     FlexibleNavigationBadgeDemo(FlexibleNavigationBadgeDemoEvent),
     FlexibleNavigationBarDemo(FlexibleNavigationBarDemoEvent),
     AdaptiveNavigationDemo(AdaptiveNavigationDemoEvent),
+    AdaptiveWindowClasses(AdaptiveWindowClassesEvent),
+    MotionSpringsDemo(MotionSpringsDemoEvent),
+    ElevationFoundation(ElevationFoundationEvent),
     Lists(ListsEvent),
     ListActions(ListActionsEvent),
     ListExpand(ListExpandEvent),
@@ -443,6 +475,9 @@ pub enum Message {
     Toolbar(ToolbarEvent),
     Tooltip(TooltipEvent),
     TypographyLetterSpacing(TypographyLetterSpacingEvent),
+    ColorRoles(ColorRolesEvent),
+    TypographyFamily(TypographyFamilyEvent),
+    ShapeFoundation(ShapeFoundationEvent),
     Nav(usize),
     Theme,
     Radio(usize),
@@ -474,8 +509,17 @@ impl Application for Gallery {
     }
 
     fn text_scale(&self) -> f32 {
+        if self.shape_foundation_demo.visible() {
+            return self.shape_foundation_demo.text_scale();
+        }
+        if self.state_layers_demo.visible() {
+            return self.state_layers_demo.text_scale();
+        }
         if self.typography_letter_spacing_demo.visible() {
             return self.typography_letter_spacing_demo.text_scale();
+        }
+        if self.typography_family_demo.visible() {
+            return self.typography_family_demo.text_scale();
         }
         if self.wide_navigation_badge_demo.visible() {
             return self.wide_navigation_badge_demo.text_scale();
@@ -563,6 +607,15 @@ impl Application for Gallery {
         }
         if self.adaptive_navigation_demo.visible() {
             return self.adaptive_navigation_demo.text_scale();
+        }
+        if self.adaptive_window_classes_demo.visible() {
+            return self.adaptive_window_classes_demo.text_scale();
+        }
+        if self.motion_springs_demo.visible() {
+            return self.motion_springs_demo.text_scale();
+        }
+        if self.elevation_foundation_demo.visible() {
+            return self.elevation_foundation_demo.text_scale();
         }
         if self.lists_demo.visible() {
             return self.lists_demo.text_scale();
@@ -714,6 +767,9 @@ impl Application for Gallery {
         let adaptive_navigation = self
             .adaptive_navigation_demo
             .viewport_changed(width, height);
+        let adaptive_window_classes = self
+            .adaptive_window_classes_demo
+            .viewport_changed(width, height);
         let list_actions = self.list_actions_demo.viewport_changed(width);
         let list_media = self.list_media_demo.viewport_changed(width, height);
         let list_reorder = self.list_reorder_demo.viewport_changed(width);
@@ -753,6 +809,7 @@ impl Application for Gallery {
             || flexible_navigation_badges
             || flexible_navigation_bar
             || adaptive_navigation
+            || adaptive_window_classes
             || tabs
             || chips
             || icon_buttons
@@ -805,6 +862,10 @@ impl Application for Gallery {
         self.queue = Some(queue);
     }
     fn cancel_transient(&mut self) -> bool {
+        if self.state_layers_demo.visible() {
+            self.state_layers_demo.leave();
+            return true;
+        }
         (self.tooltip_demo.visible() && self.tooltip_demo.dismiss())
             || (self.fab_demo.is_open() && self.fab_demo.dismiss_tooltip())
             || (self.icon_button_demo.visible() && self.icon_button_demo.dismiss_tooltip())
@@ -1007,6 +1068,10 @@ impl Application for Gallery {
             Message::Section(i) => {
                 self.section = i;
                 self.typography_letter_spacing_demo.leave();
+                self.color_roles_demo.leave();
+                self.typography_family_demo.leave();
+                self.shape_foundation_demo.leave();
+                self.state_layers_demo.leave();
                 if i != wide_navigation_badge_demo::SECTION {
                     self.wide_navigation_badge_demo.leave();
                 }
@@ -1114,6 +1179,15 @@ impl Application for Gallery {
                 if i != adaptive_navigation_demo::SECTION {
                     self.adaptive_navigation_demo.leave();
                 }
+                if i != adaptive_window_classes_demo::SECTION {
+                    self.adaptive_window_classes_demo.leave();
+                }
+                if i != motion_springs_demo::SECTION {
+                    self.motion_springs_demo.leave();
+                }
+                if i != elevation_foundation_demo::SECTION {
+                    self.elevation_foundation_demo.leave();
+                }
                 if i != toolbar_demo::SECTION {
                     self.toolbar_demo.leave();
                 }
@@ -1179,6 +1253,7 @@ impl Application for Gallery {
             Message::WideNavigationBadge(event) => self.wide_navigation_badge_demo.update(event),
             Message::ModalWideRail(event) => self.modal_wide_rail_demo.update(event),
             Message::Snackbar(event) => self.snackbar_demo.update(event),
+            Message::StateLayers(event) => self.state_layers_demo.update(event),
             Message::Badge(event) => self.badge_demo.update(event),
             Message::DividerDemo(event) => self.divider_demo.update(event),
             Message::SwitchDemo(event) => self.switch_demo.update(event),
@@ -1255,11 +1330,19 @@ impl Application for Gallery {
                 self.flexible_navigation_bar_demo.update(event)
             }
             Message::AdaptiveNavigationDemo(event) => self.adaptive_navigation_demo.update(event),
+            Message::AdaptiveWindowClasses(event) => {
+                self.adaptive_window_classes_demo.update(event)
+            }
+            Message::MotionSpringsDemo(event) => self.motion_springs_demo.update(event),
+            Message::ElevationFoundation(event) => self.elevation_foundation_demo.update(event),
             Message::Toolbar(event) => self.toolbar_demo.update(event),
             Message::Tooltip(event) => self.tooltip_demo.update(event),
+            Message::ShapeFoundation(event) => self.shape_foundation_demo.update(event),
             Message::TypographyLetterSpacing(event) => {
                 self.typography_letter_spacing_demo.update(event)
             }
+            Message::ColorRoles(event) => self.color_roles_demo.update(event),
+            Message::TypographyFamily(event) => self.typography_family_demo.update(event),
             Message::Nav(i) => self.nav = i,
             Message::Theme => self.dark = !self.dark,
             Message::Radio(i) => self.radio = i,
@@ -1294,8 +1377,21 @@ impl Application for Gallery {
     }
     fn view(&self) -> View<Message> {
         let t = self.effective_theme();
+        if self.color_roles_demo.visible() {
+            return self
+                .color_roles_demo
+                .view(&t, self.dark, self.display_contrast);
+        }
+        if self.state_layers_demo.visible() {
+            return self
+                .state_layers_demo
+                .view(&t, self.dark, self.display_contrast);
+        }
         if self.section == badge_demo::SECTION && self.badge_demo.motion_route() {
             return self.badge_demo.motion_view(&t, self.dark);
+        }
+        if self.shape_foundation_demo.visible() {
+            return self.shape_foundation_demo.view(&t, self.dark);
         }
         if self.typography_letter_spacing_demo.visible() {
             let spacing_theme = if self.typography_letter_spacing_demo.compact() {
@@ -1480,6 +1576,20 @@ impl Application for Gallery {
             return self
                 .adaptive_navigation_demo
                 .view(&t, self.dark, system_colors);
+        }
+        if self.adaptive_window_classes_demo.visible() {
+            return self.adaptive_window_classes_demo.view(&t, self.dark);
+        }
+        if self.motion_springs_demo.visible() {
+            return self.motion_springs_demo.view(&t, self.dark);
+        }
+        if self.elevation_foundation_demo.visible() {
+            return self
+                .elevation_foundation_demo
+                .view(&t, self.dark, self.display_contrast);
+        }
+        if self.typography_family_demo.visible() {
+            return self.typography_family_demo.view(&t, self.dark);
         }
         if self.toolbar_demo.visible() {
             return self.toolbar_demo.view(&t, self.dark);
@@ -2123,6 +2233,8 @@ impl Application for Gallery {
                 children.push(MenuDemo::show_expressive_button(&t));
             }
             _ => {
+                children.push(ColorRolesDemo::show_button(&t));
+                children.push(StateLayersDemo::show_button(&t));
                 children.push(
                     t.row([
                         CardDemo::show_button(&t),
@@ -2134,6 +2246,8 @@ impl Application for Gallery {
                         .restore_focus_on_removal("font-weight-demo-back")
                         .accessible_activation(),
                         TypographyLetterSpacingDemo::show_button(&t),
+                        TypographyFamilyDemo::show_button(&t),
+                        ShapeFoundationDemo::show_button(&t),
                         FlexibleNavigationBadgeDemo::show_button(&t),
                         AdaptiveNavigationDemo::show_badges_button(&t),
                     ]),
@@ -2175,6 +2289,9 @@ impl Application for Gallery {
                 children.push(FlexibleNavigationBarDemo::show_medium_button(&t));
                 children.push(FlexibleNavigationBarDemo::show_baseline_button(&t));
                 children.push(AdaptiveNavigationDemo::show_button(&t));
+                children.push(AdaptiveWindowClassesDemo::show_button(&t));
+                children.push(MotionSpringsDemo::show_button(&t));
+                children.push(ElevationFoundationDemo::show_button(&t));
             }
         }
         children.extend(self.snackbar_demo.layer(&t));
@@ -2389,6 +2506,9 @@ mod web {
         state["badge_motion"] = s.badge_demo.inspect_motion();
         state["wide_navigation_badges"] = s.wide_navigation_badge_demo.inspect();
         state["adaptive_navigation"] = s.adaptive_navigation_demo.inspect(&theme);
+        state["adaptive_window_classes"] = s.adaptive_window_classes_demo.inspect();
+        state["motion_springs"] = s.motion_springs_demo.inspect();
+        state["elevation_foundation"] = s.elevation_foundation_demo.inspect(s.display_contrast);
         state["switch_demo"] = s.switch_demo.inspect(&theme);
         state["checkbox_demo"] = s.checkbox_demo.inspect(&theme);
         state["radio_demo"] = s.radio_demo.inspect(&theme);
@@ -2403,6 +2523,10 @@ mod web {
         state["text_field_placeholder_demo"] = s.text_field_placeholder_demo.inspect(&theme, s.dark);
         state["multiline_text_field_demo"] = s.multiline_text_field_demo.inspect(&theme, s.dark);
         state["typography_letter_spacing"] = s.typography_letter_spacing_demo.inspect();
+        state["color_roles"] = s.color_roles_demo.inspect(s.dark);
+        state["typography_family"] = s.typography_family_demo.inspect(s.dark);
+        state["shape_foundation"] = s.shape_foundation_demo.inspect(s.dark);
+        state["state_layers"] = s.state_layers_demo.inspect(s.dark);
         state["segmented_demo"] = s.segmented_demo.inspect(&theme, s.dark);
         state["slider_demo"] = s.slider_demo.inspect(&theme);
         state["slider_forms_demo"] = s.slider_forms_demo.inspect(&theme, s.dark);

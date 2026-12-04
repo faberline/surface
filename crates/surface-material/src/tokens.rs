@@ -69,6 +69,12 @@ impl ColorScheme {
         })
     }
 
+    pub(super) fn medium_contrast(seed: Color, dark: bool) -> Self {
+        Self::from_material_scheme(
+            DynamicScheme::by_variant(seed_argb(seed), &Variant::TonalSpot, dark, Some(0.5)).into(),
+        )
+    }
+
     pub(super) fn high_contrast(seed: Color, dark: bool) -> Self {
         Self::from_material_scheme(
             DynamicScheme::by_variant(seed_argb(seed), &Variant::TonalSpot, dark, Some(1.)).into(),

@@ -822,7 +822,7 @@ fn compile_into<Op: CompileOp>(
     };
     let mut deferred: Option<(NodeId, FeedbackPaint)> = None;
     let boundaries = if Op::SCOPES {
-        scopes::boundaries(dom, computed, options.paint_groups)
+        scopes::boundaries(dom, computed, options.paint_groups, focused, interaction)
     } else {
         Vec::new()
     };

@@ -1,8 +1,95 @@
 //! Material motion tokens from androidx `MotionTokens.kt` (androidx-main).
 //!
 //! Durations are in milliseconds. Easings are CSS-style cubic Beziers.
-//! Springs are not implemented.
+//! Shared spring presets are additive; existing transition tokens remain unchanged.
 use surface::Transition;
+
+/// The two Material motion schemes from the pinned AndroidX MotionScheme.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MotionScheme {
+    /// Recurring, utilitarian motion.
+    #[default]
+    Standard,
+    /// More expressive motion for prominent changes.
+    Expressive,
+}
+
+/// Relative speed within a motion scheme.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MotionSpeed {
+    Fast,
+    #[default]
+    Default,
+    Slow,
+}
+
+/// Spatial motion changes geometry; effects motion changes color or opacity.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MotionTrack {
+    Spatial,
+    Effects,
+}
+
+/// A unit-mass spring preset from the pinned AndroidX Material MotionScheme.
+///
+/// [AndroidX source](https://android.googlesource.com/platform/frameworks/support/+/c4cb9c1561c1d4315d2a5836b3ed88d1bd039514/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MotionScheme.kt)
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MotionSpring {
+    track: MotionTrack,
+    stiffness: f32,
+    damping_ratio: f32,
+}
+
+impl MotionScheme {
+    /// Return one of the six tracks for this scheme.
+    pub const fn spring(self, track: MotionTrack, speed: MotionSpeed) -> MotionSpring {
+        use MotionScheme::{Expressive, Standard};
+        use MotionSpeed::{Default, Fast, Slow};
+        use MotionTrack::{Effects, Spatial};
+        let (stiffness, damping_ratio) = match (self, track, speed) {
+            (Standard, Spatial, Fast) => (1400., 0.9),
+            (Standard, Spatial, Default) => (700., 0.9),
+            (Standard, Spatial, Slow) => (300., 0.9),
+            (Expressive, Spatial, Fast) => (800., 0.6),
+            (Expressive, Spatial, Default) => (380., 0.8),
+            (Expressive, Spatial, Slow) => (200., 0.8),
+            (_, Effects, Fast) => (3800., 1.),
+            (_, Effects, Default) => (1600., 1.),
+            (_, Effects, Slow) => (800., 1.),
+        };
+        MotionSpring {
+            track,
+            stiffness,
+            damping_ratio,
+        }
+    }
+}
+
+impl MotionSpring {
+    pub const fn track(self) -> MotionTrack {
+        self.track
+    }
+    pub const fn stiffness(self) -> f32 {
+        self.stiffness
+    }
+    pub const fn damping_ratio(self) -> f32 {
+        self.damping_ratio
+    }
+
+    /// Apply a Spatial preset to a node's interaction-corner paint.
+    ///
+    /// The node needs a stable ID and a runtime clock. Runtime Reduce Motion
+    /// snaps this paint to its endpoint. Effects presets return `None` because
+    /// they do not describe a geometry transition.
+    pub fn interaction_corners(self, node: surface::Node) -> Option<surface::Node> {
+        match self.track {
+            MotionTrack::Spatial => Some(
+                node.animate_interaction_corners_with_spring(self.stiffness, self.damping_ratio),
+            ),
+            MotionTrack::Effects => None,
+        }
+    }
+}
 
 pub mod duration {
     pub const SHORT1: f32 = 50.;
