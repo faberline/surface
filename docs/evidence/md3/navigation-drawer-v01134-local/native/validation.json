@@ -1,0 +1,737 @@
+{
+  "limits": [
+    "Forced role colors are synthetic host fixtures, not live operating system colors.",
+    "PageDown checks the native logical key route. It does not prove a platform screen reader scroll action.",
+    "This native witness does not prove physical touch or swipe input.",
+    "Native focus and exported names do not prove spoken screen reader output."
+  ],
+  "profiles": [
+    {
+      "captures": [
+        {
+          "image": {
+            "format": "png",
+            "height": 804,
+            "name": "permanent-home.png",
+            "scale": 1.0,
+            "sha256": "ff20e6797aaf1aef6fedc26e705e58a63ccd14a28d2e86e107385c465274bf6b",
+            "transport_pngs": {
+              "CLI": {
+                "name": "permanent-home.png",
+                "sha256": "ff20e6797aaf1aef6fedc26e705e58a63ccd14a28d2e86e107385c465274bf6b"
+              },
+              "MCP": {
+                "name": "permanent-home-mcp.png",
+                "sha256": "ff20e6797aaf1aef6fedc26e705e58a63ccd14a28d2e86e107385c465274bf6b"
+              },
+              "Page.screenshot": {
+                "name": "permanent-home-page.png",
+                "sha256": "ff20e6797aaf1aef6fedc26e705e58a63ccd14a28d2e86e107385c465274bf6b"
+              }
+            },
+            "width": 960
+          },
+          "targets": {
+            "drawer-standard": {
+              "height": 604.0,
+              "width": 360.0,
+              "x": 12.0,
+              "y": 188.0
+            },
+            "drawer-standard-archive": {
+              "height": 56.0,
+              "width": 336.0,
+              "x": 24.0,
+              "y": 308.0
+            },
+            "drawer-standard-content": {
+              "height": 604.0,
+              "width": 576.0,
+              "x": 372.0,
+              "y": 188.0
+            },
+            "drawer-standard-home": {
+              "height": 56.0,
+              "width": 336.0,
+              "x": 24.0,
+              "y": 252.0
+            },
+            "drawer-standard-inbox": {
+              "height": 56.0,
+              "width": 336.0,
+              "x": 24.0,
+              "y": 364.0
+            },
+            "drawer-standard-layout": {
+              "height": 604.0,
+              "width": 936.0,
+              "x": 12.0,
+              "y": 188.0
+            },
+            "drawer-standard-reports": {
+              "height": 56.0,
+              "width": 336.0,
+              "x": 24.0,
+              "y": 473.0
+            }
+          }
+        },
+        {
+          "image": {
+            "format": "png",
+            "height": 804,
+            "name": "dismissible-closed.png",
+            "scale": 1.0,
+            "sha256": "e6855ee60831301d87351918220ecf5d0559b2f1fa3e9b55b6dcae7e9ee4cadc",
+            "transport_pngs": {
+              "CLI": {
+                "name": "dismissible-closed.png",
+                "sha256": "e6855ee60831301d87351918220ecf5d0559b2f1fa3e9b55b6dcae7e9ee4cadc"
+              },
+              "MCP": {
+                "name": "dismissible-closed-mcp.png",
+                "sha256": "e6855ee60831301d87351918220ecf5d0559b2f1fa3e9b55b6dcae7e9ee4cadc"
+              },
+              "Page.screenshot": {
+                "name": "dismissible-closed-page.png",
+                "sha256": "e6855ee60831301d87351918220ecf5d0559b2f1fa3e9b55b6dcae7e9ee4cadc"
+              }
+            },
+            "width": 960
+          },
+          "targets": {
+            "drawer-demo-standard-toggle": {
+              "height": 48.0,
+              "width": 80.0,
+              "x": 156.0,
+              "y": 132.0
+            },
+            "drawer-standard-content": {
+              "height": 604.0,
+              "width": 936.0,
+              "x": 12.0,
+              "y": 188.0
+            }
+          }
+        }
+      ],
+      "dismissible_toggle": {
+        "expanded_after_close": false,
+        "focus_restored": "drawer-demo-standard-toggle"
+      },
+      "permanent_mode": true,
+      "profile": "wide-light-permanent-and-dismissible",
+      "triples": 2,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "captures": [
+        {
+          "image": {
+            "format": "png",
+            "height": 804,
+            "name": "modal-open.png",
+            "scale": 1.0,
+            "sha256": "c2893c108044045353cb2a8e6fec9e58f86f5997b9bc4f50b748a14768490e3b",
+            "transport_pngs": {
+              "CLI": {
+                "name": "modal-open.png",
+                "sha256": "c2893c108044045353cb2a8e6fec9e58f86f5997b9bc4f50b748a14768490e3b"
+              },
+              "MCP": {
+                "name": "modal-open-mcp.png",
+                "sha256": "c2893c108044045353cb2a8e6fec9e58f86f5997b9bc4f50b748a14768490e3b"
+              },
+              "Page.screenshot": {
+                "name": "modal-open-page.png",
+                "sha256": "c2893c108044045353cb2a8e6fec9e58f86f5997b9bc4f50b748a14768490e3b"
+              }
+            },
+            "width": 960
+          },
+          "targets": {
+            "drawer-demo": {
+              "height": 804.0,
+              "width": 360.0,
+              "x": 0.0,
+              "y": 0.0
+            },
+            "drawer-demo-archive": {
+              "height": 56.0,
+              "width": 336.0,
+              "x": 12.0,
+              "y": 140.0
+            },
+            "drawer-demo-close": {
+              "height": 48.0,
+              "width": 48.0,
+              "x": 12.0,
+              "y": 12.0
+            },
+            "drawer-demo-home": {
+              "height": 56.0,
+              "width": 336.0,
+              "x": 12.0,
+              "y": 84.0
+            },
+            "drawer-demo-inbox": {
+              "height": 56.0,
+              "width": 336.0,
+              "x": 12.0,
+              "y": 196.0
+            },
+            "drawer-demo-navigation": {
+              "height": 732.0,
+              "width": 360.0,
+              "x": 0.0,
+              "y": 72.0
+            },
+            "drawer-demo-open": {
+              "height": 48.0,
+              "width": 81.0,
+              "x": 375.0,
+              "y": 76.0
+            }
+          }
+        },
+        {
+          "image": {
+            "format": "png",
+            "height": 804,
+            "name": "modal-destination-selected.png",
+            "scale": 1.0,
+            "sha256": "01da28cf7353994b7cec7c78b89cb64282f09ce5a204f151bb14fca2a7414772",
+            "transport_pngs": {
+              "CLI": {
+                "name": "modal-destination-selected.png",
+                "sha256": "01da28cf7353994b7cec7c78b89cb64282f09ce5a204f151bb14fca2a7414772"
+              },
+              "MCP": {
+                "name": "modal-destination-selected-mcp.png",
+                "sha256": "01da28cf7353994b7cec7c78b89cb64282f09ce5a204f151bb14fca2a7414772"
+              },
+              "Page.screenshot": {
+                "name": "modal-destination-selected-page.png",
+                "sha256": "01da28cf7353994b7cec7c78b89cb64282f09ce5a204f151bb14fca2a7414772"
+              }
+            },
+            "width": 960
+          },
+          "targets": {
+            "drawer-demo-open": {
+              "height": 48.0,
+              "width": 81.0,
+              "x": 367.0,
+              "y": 76.0
+            },
+            "drawer-demo-page": {
+              "height": 24.0,
+              "width": 49.0,
+              "x": 545.0,
+              "y": 88.0
+            }
+          }
+        }
+      ],
+      "destination_action_focus_restored": "drawer-demo-open",
+      "escape_focus_restored": "drawer-demo-open",
+      "profile": "wide-light-modal",
+      "triples": 2,
+      "viewport": [
+        960,
+        804
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "captures": [
+        {
+          "image": {
+            "format": "png",
+            "height": 900,
+            "name": "modal-forced-close-focused.png",
+            "scale": 1.0,
+            "sha256": "c78f4243188737f4cf9689392e2931905823e017968e2698664fed363c335614",
+            "transport_pngs": {
+              "CLI": {
+                "name": "modal-forced-close-focused.png",
+                "sha256": "c78f4243188737f4cf9689392e2931905823e017968e2698664fed363c335614"
+              },
+              "MCP": {
+                "name": "modal-forced-close-focused-mcp.png",
+                "sha256": "c78f4243188737f4cf9689392e2931905823e017968e2698664fed363c335614"
+              },
+              "Page.screenshot": {
+                "name": "modal-forced-close-focused-page.png",
+                "sha256": "c78f4243188737f4cf9689392e2931905823e017968e2698664fed363c335614"
+              }
+            },
+            "width": 320
+          },
+          "targets": {
+            "drawer-demo": {
+              "height": 900.0,
+              "width": 320.0,
+              "x": 0.0,
+              "y": 0.0
+            },
+            "drawer-demo-archive": {
+              "height": 72.0,
+              "width": 296.0,
+              "x": 12.0,
+              "y": 156.0
+            },
+            "drawer-demo-archive-disabled-cue": {
+              "height": 2.0,
+              "width": 16.0,
+              "x": 20.0,
+              "y": 222.0
+            },
+            "drawer-demo-close": {
+              "height": 48.0,
+              "width": 48.0,
+              "x": 260.0,
+              "y": 12.0
+            },
+            "drawer-demo-home": {
+              "height": 72.0,
+              "width": 296.0,
+              "x": 12.0,
+              "y": 84.0
+            },
+            "drawer-demo-inbox": {
+              "height": 72.0,
+              "width": 296.0,
+              "x": 12.0,
+              "y": 228.0
+            },
+            "drawer-demo-navigation": {
+              "height": 828.0,
+              "width": 320.0,
+              "x": 0.0,
+              "y": 72.0
+            },
+            "drawer-demo-open": {
+              "height": 48.0,
+              "width": 137.0,
+              "x": 19.0,
+              "y": 152.0
+            }
+          }
+        },
+        {
+          "image": {
+            "format": "png",
+            "height": 900,
+            "name": "modal-closed-focus-restored.png",
+            "scale": 1.0,
+            "sha256": "1607180fadf5fc1198c439016871087878d103a727b72fd2fa81492e1898b333",
+            "transport_pngs": {
+              "CLI": {
+                "name": "modal-closed-focus-restored.png",
+                "sha256": "1607180fadf5fc1198c439016871087878d103a727b72fd2fa81492e1898b333"
+              },
+              "MCP": {
+                "name": "modal-closed-focus-restored-mcp.png",
+                "sha256": "1607180fadf5fc1198c439016871087878d103a727b72fd2fa81492e1898b333"
+              },
+              "Page.screenshot": {
+                "name": "modal-closed-focus-restored-page.png",
+                "sha256": "1607180fadf5fc1198c439016871087878d103a727b72fd2fa81492e1898b333"
+              }
+            },
+            "width": 320
+          },
+          "targets": {
+            "drawer-demo-back": {
+              "height": 48.0,
+              "width": 81.0,
+              "x": 12.0,
+              "y": 24.0
+            },
+            "drawer-demo-open": {
+              "height": 48.0,
+              "width": 137.0,
+              "x": 19.0,
+              "y": 152.0
+            }
+          }
+        }
+      ],
+      "control_states": {
+        "dark": true,
+        "rtl": true,
+        "text_scale": 2.0
+      },
+      "focus_restored": "drawer-demo-open",
+      "native_logical_page_down": true,
+      "palette": {
+        "button": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "button_text": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "canvas": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "canvas_text": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "gray_text": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "highlight": [
+          26,
+          235,
+          255,
+          255
+        ],
+        "highlight_text": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      "pixel_checks": {
+        "close_focus": 184,
+        "modal_canvas": 250254
+      },
+      "profile": "compact-dark-rtl-200-modal-forced",
+      "roles": {
+        "Canvas": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "CanvasText": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "GrayText": [
+          63,
+          242,
+          63,
+          255
+        ],
+        "Highlight": [
+          26,
+          235,
+          255,
+          255
+        ]
+      },
+      "triples": 2,
+      "viewport": [
+        320,
+        900
+      ],
+      "window_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "screenshot_triples": 6,
+  "status": "PASS_NATIVE_SUBSET_MEASURED",
+  "transports": [
+    "Page.screenshot",
+    "CLI",
+    "MCP"
+  ]
+}
