@@ -1,0 +1,16 @@
+{
+  "adapter": {
+    "architecture": "metal-3",
+    "isFallbackAdapter": false,
+    "vendor": "apple"
+  },
+  "cases": 506,
+  "checks": 44040,
+  "status": "PASS",
+  "steps_tail": [
+    "M512",
+    "M513",
+    "M514"
+  ],
+  "window_samples": 2501
+}
