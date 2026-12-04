@@ -1,5 +1,5 @@
 use surface::{Color, MeasuredGroupLayout, Node, Rect, Role, Style, TextMeasurer};
-use surface_app::{CursorStyle, View};
+use surface_app::{CursorStyle, SystemContrastColors, View};
 
 use super::{
     unit_fraction, ItemAppearance, LayoutDirection, NavigationRailItem, Theme, VectorIconSize,
@@ -29,6 +29,27 @@ impl Theme {
         direction: LayoutDirection,
         item: NavigationRailItem<'_, M>,
     ) -> View<M> {
+        self.animated_wide_rail_item(progress, direction, item, None)
+    }
+
+    /// Animate a wide rail destination using host system colors.
+    pub fn animated_wide_navigation_rail_item_with_system_colors<M>(
+        &self,
+        progress: f32,
+        direction: LayoutDirection,
+        item: NavigationRailItem<'_, M>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.animated_wide_rail_item(progress, direction, item, Some(colors))
+    }
+
+    fn animated_wide_rail_item<M>(
+        &self,
+        progress: f32,
+        direction: LayoutDirection,
+        item: NavigationRailItem<'_, M>,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
         let progress = unit_fraction(progress);
         if progress == 0. || progress == 1. {
             let mode = if progress == 0. {
@@ -36,7 +57,13 @@ impl Theme {
             } else {
                 WideNavigationRailMode::Expanded
             };
-            return self.wide_navigation_rail_item_with_icon(mode, direction, item);
+            return if let Some(colors) = colors {
+                self.wide_navigation_rail_item_with_system_colors(
+                    mode, direction, item, None, colors,
+                )
+            } else {
+                self.wide_navigation_rail_item_with_icon(mode, direction, item)
+            };
         }
 
         let ItemAppearance {
@@ -45,7 +72,7 @@ impl Theme {
             indicator_style,
             ink,
             compact_ink,
-        } = self.wide_rail_item_appearance(&item);
+        } = self.wide_rail_item_appearance_with_colors(&item, colors);
         let indicator = indicator
             .id(format!("{}-motion-indicator", item.id))
             .styled(indicator_style);
@@ -79,6 +106,7 @@ impl Theme {
                 )))
         };
         let owner = owner
+            .press_ripple_to(format!("{}-motion-indicator", item.id))
             .styled(Style::column().clip(true))
             .measured_group(ItemLayout {
                 progress,
@@ -90,8 +118,18 @@ impl Theme {
             text(true, typography::LABEL_MEDIUM, compact_ink),
             text(false, typography::LABEL_LARGE, ink),
         ];
+        let cue = colors.filter(|_| item.state.disabled).map(|c| {
+            Node::new(Role::Group, "")
+                .id(format!("{}-disabled-cue", item.id))
+                .styled(Style::default().background(c.canvas.foreground))
+        });
         let view = View::new(owner)
-            .children(decoration.map(|node| View::new(node).without_interaction(None)))
+            .children(
+                decoration
+                    .into_iter()
+                    .chain(cue)
+                    .map(|node| View::new(node).without_interaction(None)),
+            )
             .on_press(item.message)
             .accessible_activation();
         if item.state.disabled {
@@ -238,14 +276,19 @@ impl MeasuredGroupLayout for ItemLayout {
         } else {
             Rect::default()
         };
-        [
+        let mut result = [
             Rect::new(pill_x, pill_y, pill_w, pill_h),
             Rect::new(icon_x, icon_y, ICON, ICON),
             top_label,
             leading_label,
         ]
         .map(|rect| self.mirrored(rect, width))
-        .to_vec()
+        .to_vec();
+        if children.len() > 4 {
+            result
+                .push(self.mirrored(Rect::new(pill_x + 8., pill_y + pill_h - 4., 12., 2.), width));
+        }
+        result
     }
 }
 

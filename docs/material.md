@@ -551,6 +551,21 @@ The caller clears its badge after it handles the destination. Keep the page
 ID and the destination IDs stable during resize. Open **自適應導覽徽章** in
 the Gallery to try the same count and label in all three layouts.
 
+## Navigation rail
+
+Use the classic rail for a compact set of destinations. The wide
+rail supports collapsed and expanded layouts. The modal wide rail
+sends a dismissal message for Close, Escape or the scrim. Remove
+the modal to restore focus to its opener.
+
+Use the `with_system_colors` rail and item methods to pass host
+contrast colors. For app-owned back input, keep the swipe state
+and call `preview_back`, `cancel_back` or `commit_back` as needed.
+This API does not itself supply a platform back gesture.
+
+In Material Gallery, open 寬導覽列 or 模態寬導覽列.
+[Screenshots and reproduction steps](https://github.com/faberline/surface/tree/c55c0b3fe412bbf48efd8327a5dc06cd13294dcf/docs/evidence/md3/navigation-rail-v01135-local).
+
 ## Navigation drawers
 
 Build destinations with `Theme::navigation_drawer_item_with_icon`. Give

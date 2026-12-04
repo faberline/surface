@@ -1995,32 +1995,37 @@ impl Application for Gallery {
                     CardKind::Filled,
                     [t.text("filled-description", "Filled card")],
                 ));
-                children.push(
-                    t.card(
-                        "navigation-rail-card",
-                        [t.navigation_rail(
-                            "nav-rail",
-                            "Destinations",
-                            [
-                                ("rail-home", "Home", rail_icons::Destination::Home.icon()),
-                                ("rail-search", "Search", rail_icons::search()),
-                                ("rail-more", "More", rail_icons::more()),
-                            ]
-                            .into_iter()
-                            .enumerate()
-                            .map(|(i, (id, name, icon))| {
-                                t.navigation_rail_item_with_icon(NavigationRailItem {
-                                    id,
-                                    label: name,
-                                    accessible_name: name,
-                                    icon,
-                                    state: choice(self.rail == i),
-                                    message: Message::Rail(i),
-                                })
-                            }),
-                        )],
+                let rail_items = [
+                    ("rail-home", "Home", rail_icons::Destination::Home.icon()),
+                    ("rail-search", "Search", rail_icons::search()),
+                    ("rail-more", "More", rail_icons::more()),
+                ]
+                .into_iter()
+                .enumerate()
+                .map(|(i, (id, name, icon))| {
+                    let item = NavigationRailItem {
+                        id,
+                        label: name,
+                        accessible_name: name,
+                        icon,
+                        state: choice(self.rail == i),
+                        message: Message::Rail(i),
+                    };
+                    match system_colors {
+                        Some(colors) => t.navigation_rail_item_with_system_colors(item, colors),
+                        None => t.navigation_rail_item_with_icon(item),
+                    }
+                });
+                let rail = match system_colors {
+                    Some(colors) => t.navigation_rail_with_system_colors(
+                        "nav-rail",
+                        "Destinations",
+                        rail_items,
+                        colors,
                     ),
-                );
+                    None => t.navigation_rail("nav-rail", "Destinations", rail_items),
+                };
+                children.push(t.card("navigation-rail-card", [rail]));
                 children.push(
                     t.card(
                         "navigation-drawer-card",
@@ -2046,8 +2051,15 @@ impl Application for Gallery {
                         )],
                     ),
                 );
-                children.push(self.wide_rail_demo.card(&t, self.rail_large_text));
-                children.push(self.modal_wide_rail_demo.card(&t, self.rail_large_text));
+                children.push(
+                    self.wide_rail_demo
+                        .card(&t, self.rail_large_text, system_colors),
+                );
+                children.push(self.modal_wide_rail_demo.card(
+                    &t,
+                    self.rail_large_text,
+                    system_colors,
+                ));
                 children.push(LoadingDemo::determinate_button(&t));
                 children.push(PullRefreshDemo::show_button(&t));
             }
@@ -2223,7 +2235,7 @@ impl Application for Gallery {
             ));
         }
         if self.section == modal_wide_navigation_rail_demo::SECTION {
-            children.extend(self.modal_wide_rail_demo.layer(&t));
+            children.extend(self.modal_wide_rail_demo.layer(&t, system_colors));
         }
         let page = t.page(children);
         if let Some(target) = self.snackbar_demo.shortcut_target() {

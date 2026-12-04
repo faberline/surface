@@ -1277,6 +1277,102 @@ impl Theme {
             .roving(Roving::horizontal(false))
     }
 
+    /// Build a baseline rail destination using host system colors.
+    pub fn navigation_rail_item_with_system_colors<M>(
+        &self,
+        item: NavigationRailItem<'_, M>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        let state = item.state;
+        let ink = if state.disabled {
+            colors.disabled_text.unwrap_or(colors.canvas.foreground)
+        } else if state.selected {
+            colors.highlight.foreground
+        } else {
+            colors.canvas.foreground
+        };
+        let label_ink = if state.disabled {
+            ink
+        } else {
+            colors.canvas.foreground
+        };
+        let fill = if state.selected {
+            colors.highlight.background
+        } else {
+            Color::TRANSPARENT
+        };
+        let indicator_id = format!("{}-indicator", item.id);
+        let indicator = View::new(
+            Node::new(Role::Group, "")
+                .id(&indicator_id)
+                .styled(
+                    navigation_indicator(self, 56., state.selected)
+                        .background(fill)
+                        .state_layer(ink),
+                )
+                .state_layer_alphas(20, 26, 26),
+        )
+        .children(
+            std::iter::once(item.icon.view(VectorIconSize::Dp24, ink)).chain(state.disabled.then(
+                || {
+                    crate::wide_navigation_rail::rail_disabled_cue(
+                        item.id,
+                        colors.canvas.foreground,
+                    )
+                },
+            )),
+        )
+        .without_interaction(None);
+        let style = navigation_item_style(self, label_ink, 64.)
+            .width(Length::Percent(1.))
+            .padding(2.);
+        let node = Node::new(Role::Button, item.name())
+            .id(item.id)
+            .selected(state.selected)
+            .disabled(state.disabled)
+            .current_page(state.selected)
+            .text_scaling(TextScaling::Expand)
+            .focus_color(colors.canvas.foreground)
+            .focus_outline_width(3.)
+            .styled(style)
+            .press_ripple_to(indicator_id);
+        let view = View::new(node).children([
+            indicator,
+            nav_label(item.label, label_ink).without_interaction(None),
+        ]);
+        if state.disabled {
+            view
+        } else {
+            view.on_press(item.message).accessible_activation()
+        }
+    }
+
+    /// Build a baseline rail with host Canvas colors.
+    pub fn navigation_rail_with_system_colors<M>(
+        &self,
+        id: &str,
+        name: &str,
+        items: impl IntoIterator<Item = View<M>>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        View::new(
+            Node::new(Role::Navigation, name).id(id).styled(
+                Style::column()
+                    .align(Align::Center)
+                    .gap(12.)
+                    .padding(12.)
+                    .width(Length::Px(80.))
+                    .background(colors.canvas.background)
+                    .border(1., colors.canvas.foreground)
+                    .clip(true),
+            ),
+        )
+        .children(items)
+        .roving(Roving::vertical(false))
+        .accessibility_scroll_pages()
+        .vertical_touch_scroll()
+    }
+
     pub fn navigation_rail_item<M>(
         &self,
         id: &str,
@@ -1286,8 +1382,15 @@ impl Theme {
         message: M,
     ) -> View<M> {
         let (icon_color, label_color) = navigation_inks(self, state);
-        let indicator = box_view(navigation_indicator(self, 56., state.selected))
-            .children([label(icon, icon_color, 24.)]);
+        let indicator = View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{id}-indicator"))
+                .styled(
+                    navigation_indicator(self, 56., state.selected)
+                        .state_layer(self.colors.on_secondary_container),
+                ),
+        )
+        .children([label(icon, icon_color, 24.)]);
         View::new(
             Node::new(Role::Button, name)
                 .id(id)
@@ -1297,7 +1400,8 @@ impl Theme {
                     navigation_item_style(self, label_color, 64.)
                         .width(Length::Percent(1.))
                         .padding(4.),
-                ),
+                )
+                .press_ripple_to(format!("{id}-indicator")),
         )
         .children([indicator, nav_label(name, label_color)])
         .on_press(message)
@@ -1307,9 +1411,16 @@ impl Theme {
     /// The icon and label are visual parts of one accessible button.
     pub fn navigation_rail_item_with_icon<M>(&self, item: NavigationRailItem<'_, M>) -> View<M> {
         let (icon_color, label_color) = navigation_inks(self, item.state);
-        let indicator = box_view(navigation_indicator(self, 56., item.state.selected))
-            .children([item.icon.view(VectorIconSize::Dp24, icon_color)])
-            .without_interaction(None);
+        let indicator = View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-indicator", item.id))
+                .styled(
+                    navigation_indicator(self, 56., item.state.selected)
+                        .state_layer(self.colors.on_secondary_container),
+                ),
+        )
+        .children([item.icon.view(VectorIconSize::Dp24, icon_color)])
+        .without_interaction(None);
         let style = navigation_item_style(self, label_color, 64.)
             .width(Length::Percent(1.))
             .padding(2.);
@@ -1320,7 +1431,8 @@ impl Theme {
                 .disabled(item.state.disabled)
                 .current_page(item.state.selected)
                 .text_scaling(TextScaling::Expand)
-                .styled(style),
+                .styled(style)
+                .press_ripple_to(format!("{}-indicator", item.id)),
         )
         .children([
             indicator,

@@ -33,6 +33,9 @@ enum Message {
     Background,
     Select(usize),
     Drag(HorizontalDrag, f32),
+    BackPreview(f32),
+    BackCancel,
+    BackCommit,
 }
 
 struct Rail {
@@ -134,6 +137,15 @@ impl Application for Rail {
             }
             Message::Background => self.background_presses += 1,
             Message::Select(index) => self.selected = index,
+            Message::BackPreview(progress) => {
+                self.swipe.as_mut().unwrap().preview_back(progress);
+            }
+            Message::BackCancel => {
+                self.swipe.as_mut().unwrap().cancel_back();
+            }
+            Message::BackCommit => {
+                self.swipe.as_mut().unwrap().commit_back();
+            }
             Message::Drag(drag, width) => {
                 self.swipe
                     .as_mut()
@@ -865,4 +877,106 @@ fn swipe_cancel_and_vertical_input_keep_the_modal_open_and_scrim_taps_close_it()
     assert_eq!(runtime.focused(), Some(OPEN));
     assert_eq!(runtime.app().dismissals, 1);
     assert_eq!(runtime.app().background_presses, 0);
+}
+
+#[test]
+fn back_preview_cancel_and_commit_keep_modal_focus_until_commit() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut fonts = TextSystem::default();
+        let mut r = open_swipe_rail(direction, 320., 480., &mut fonts);
+        r.set_reduced_motion(true);
+        r.apply(Message::BackPreview(0.5)).unwrap();
+        r.render(320., 480., &mut fonts).unwrap();
+        assert!(r.app().expanded);
+        assert_eq!(r.focused(), Some(CLOSE));
+        assert_eq!(
+            r.accessibility_frame().unwrap().modal_root(),
+            r.dom().by_id(DIALOG)
+        );
+        assert_eq!(r.app().swipe.as_ref().unwrap().progress(), Some(0.5));
+        r.apply(Message::BackPreview(1.)).unwrap();
+        r.render(320., 480., &mut fonts).unwrap();
+        assert!(r.app().expanded);
+        assert_eq!(r.focused(), Some(CLOSE));
+        assert_eq!(
+            r.accessibility_frame().unwrap().modal_root(),
+            r.dom().by_id(DIALOG)
+        );
+        r.apply(Message::BackCancel).unwrap();
+        r.render(320., 480., &mut fonts).unwrap();
+        assert!(r.app().expanded);
+        assert_eq!(r.focused(), Some(CLOSE));
+        assert_eq!(r.app().dismissals, 0);
+        r.apply(Message::BackPreview(0.7)).unwrap();
+        r.render(320., 480., &mut fonts).unwrap();
+        assert!(r.app().expanded);
+        assert_eq!(r.focused(), Some(CLOSE));
+        r.apply(Message::BackCommit).unwrap();
+        r.render(320., 480., &mut fonts).unwrap();
+        assert!(!r.app().expanded);
+        assert_eq!(r.focused(), Some(OPEN));
+        assert_eq!(r.app().dismissals, 1);
+    }
+}
+
+#[test]
+fn modal_touch_pans_destinations_without_changing_selection() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut fonts = TextSystem::default();
+        let mut r = open_swipe_rail(direction, 320., 240., &mut fonts);
+        let area = bounds(&r, NAVIGATION);
+        let (x, y) = (area.x + area.width / 2., area.y + area.height - 10.);
+        r.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        r.dispatch_touch(Event::PointerMove { x, y: y - 60. })
+            .unwrap();
+        r.dispatch_touch(Event::PointerUp { x, y: y - 60. })
+            .unwrap();
+        r.render(320., 240., &mut fonts).unwrap();
+        assert!(r.scroll_metrics(NAVIGATION).unwrap().offset.1 > 0.);
+        assert!(r.app().expanded);
+        assert_eq!(r.app().selected, 0);
+        assert_eq!(r.app().dismissals, 0);
+    }
+}
+
+#[test]
+fn modal_touch_horizontal_cancel_and_dismiss_are_independent_from_pan() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        for cancel in [false, true] {
+            let mut fonts = TextSystem::default();
+            let mut r = open_swipe_rail(direction, 320., 480., &mut fonts);
+            r.set_reduced_motion(true);
+            let nav = bounds(&r, NAVIGATION);
+            let x = if direction == LayoutDirection::LeftToRight {
+                nav.x + nav.width - 35.
+            } else {
+                nav.x + 35.
+            };
+            let y = nav.y + 30.;
+            let dx = if direction == LayoutDirection::LeftToRight {
+                -180.
+            } else {
+                180.
+            };
+            r.set_time(800.);
+            r.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+            r.set_time(1000.);
+            r.dispatch_touch(Event::PointerMove { x: x + dx, y })
+                .unwrap();
+            if cancel {
+                r.cancel_pointer().unwrap();
+            } else {
+                r.dispatch_touch(Event::PointerUp { x: x + dx, y }).unwrap();
+            }
+            r.render(320., 480., &mut fonts).unwrap();
+            assert_eq!(r.app().expanded, cancel);
+            assert_eq!(r.app().selected, 0);
+            if cancel {
+                assert_eq!(r.app().dismissals, 0);
+            } else {
+                assert_eq!(r.app().dismissals, 1);
+                assert_eq!(r.focused(), Some(OPEN));
+            }
+        }
+    }
 }

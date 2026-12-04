@@ -25,6 +25,7 @@ pub struct WideNavigationRailSwipe {
     viewport: (f32, f32),
     pub(super) session: HorizontalDragSession,
     preview: Option<f32>,
+    back_preview: bool,
     settle: Option<Settle>,
 }
 
@@ -49,6 +50,7 @@ impl WideNavigationRailSwipe {
     pub fn reset(&mut self) {
         self.session = HorizontalDragSession::default();
         self.preview = None;
+        self.back_preview = false;
         self.settle = None;
     }
 
@@ -56,6 +58,44 @@ impl WideNavigationRailSwipe {
     /// The ordinary modal motion controls the frame when this returns `None`.
     pub fn progress(&self) -> Option<f32> {
         self.preview
+    }
+
+    /// Preview portable Back progress, from open (0) to dismissed (1).
+    /// The caller keeps the modal open until `advance` reports dismissal.
+    pub fn preview_back(&mut self, progress: f32) -> bool {
+        if !progress.is_finite() || self.is_settling() {
+            return false;
+        }
+        let next = 1. - progress.clamp(0., 1.);
+        let changed = !self.back_preview || self.preview != Some(next);
+        self.session = HorizontalDragSession::default();
+        self.back_preview = true;
+        self.preview = Some(next);
+        changed
+    }
+
+    /// Return a Back preview to the open endpoint.
+    pub fn cancel_back(&mut self) -> bool {
+        if !self.back_preview {
+            return false;
+        }
+        self.back_preview = false;
+        self.settle_to(self.preview.unwrap_or(1.), 1., 0.);
+        true
+    }
+
+    /// Settle a Back preview to dismissal and return it from `advance` once.
+    pub fn commit_back(&mut self) -> bool {
+        if !self.back_preview {
+            return false;
+        }
+        self.back_preview = false;
+        self.settle_to(self.preview.unwrap_or(1.), 0., 0.);
+        true
+    }
+
+    pub(super) fn is_previewing_back(&self) -> bool {
+        self.back_preview
     }
 
     /// Whether a release or cancellation is settling to an anchor.
@@ -70,7 +110,8 @@ impl WideNavigationRailSwipe {
     /// Apply physical pointer travel using the panel width captured by the
     /// view at press time. Pass the direction used to build the panel.
     pub fn apply(&mut self, drag: HorizontalDrag, panel_width: f32, direction: LayoutDirection) {
-        if self.is_settling() || !panel_width.is_finite() || panel_width <= 0. {
+        if self.is_settling() || self.back_preview || !panel_width.is_finite() || panel_width <= 0.
+        {
             return;
         }
         let sign = match direction {
@@ -168,5 +209,28 @@ fn release_anchor(position: f32, velocity: f32) -> f32 {
         0.
     } else {
         1.
+    }
+}
+
+#[cfg(test)]
+mod back_tests {
+    use super::*;
+    #[test]
+    fn back_preview_clamps_and_cancel_or_commit_resolve_once() {
+        let mut swipe = WideNavigationRailSwipe::default();
+        assert!(!swipe.preview_back(f32::NAN));
+        assert!(!swipe.cancel_back());
+        assert!(swipe.preview_back(0.4));
+        assert_eq!(swipe.progress(), Some(0.6));
+        assert!(swipe.cancel_back());
+        let (_, dismissed) = swipe.advance(None, false);
+        assert!(!dismissed);
+        assert_eq!(swipe.progress(), None);
+        assert!(swipe.preview_back(2.));
+        assert_eq!(swipe.progress(), Some(0.));
+        assert!(swipe.commit_back());
+        let (_, dismissed) = swipe.advance(Some(0.), true);
+        assert!(dismissed);
+        assert!(!swipe.advance(Some(1.), true).1);
     }
 }
