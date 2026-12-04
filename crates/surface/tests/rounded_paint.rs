@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use surface::{
-    Color, DisplayList, ExtendedDisplayList, ExtendedPaintOp, Insets, InteractionState,
+    Color, Corners, DisplayList, ExtendedDisplayList, ExtendedPaintOp, Insets, InteractionState,
     LayoutEngine, Length, MicroDom, Node, PaintGroupEffect, Role, Style, TextMeasurer,
 };
 
@@ -328,4 +328,288 @@ fn descendant_mode_composes_with_owner_clip() {
     assert_eq!(observed[&(11, 22, 33)], 1);
     assert_eq!(observed[&(44, 55, 66)], 2);
     assert_eq!(observed[&(77, 88, 99)], 1);
+}
+
+#[test]
+fn per_corner_clip_wraps_text_but_fixed_layer_bypasses_it() {
+    let mut dom = MicroDom::new(Node::new(Role::Window, ""));
+    let mask = dom
+        .append(
+            dom.root(),
+            Node::new(Role::Group, "")
+                .styled(box_style())
+                .clip_rounded_paint_corners(Corners::start(12.)),
+        )
+        .unwrap();
+    let paint = box_style().background(Color::rgb(0, 0, 0));
+    dom.append(
+        mask,
+        Node::new(Role::Text, "text")
+            .text("Artwork")
+            .styled(paint.clone()),
+    )
+    .unwrap();
+    dom.append(
+        mask,
+        Node::new(Role::Group, "fixed").styled(paint.fixed(Insets::default())),
+    )
+    .unwrap();
+    let layout = LayoutEngine::default()
+        .compute(&dom, 100., 80., &mut Fonts)
+        .unwrap();
+    let display = ExtendedDisplayList::compile_with_interaction(
+        &dom,
+        &layout,
+        None,
+        &BTreeMap::new(),
+        InteractionState::default(),
+    );
+    assert_eq!(
+        markers(display.ops()),
+        ["begin clip", "begin clip", "end clip", "end clip"]
+    );
+    let fixed = display
+        .ops()
+        .iter()
+        .rposition(|op| matches!(op, ExtendedPaintOp::Legacy(_)))
+        .unwrap();
+    let last_end = display
+        .ops()
+        .iter()
+        .rposition(|op| matches!(op, ExtendedPaintOp::EndRoundedClip))
+        .unwrap();
+    assert!(fixed > last_end);
+    let json = serde_json::to_value(dom.get(mask).unwrap()).unwrap();
+    assert!(json.get("rounded_paint_corners").is_none());
+}
+
+#[test]
+fn descendant_presented_outline_follows_focus_press_and_intermediate_without_clipping_owner_or_fixed(
+) {
+    let mut dom = MicroDom::new(Node::new(Role::Window, ""));
+    let owner = dom
+        .append(
+            dom.root(),
+            Node::new(Role::Button, "owner")
+                .styled(
+                    box_style()
+                        .corners(Corners::all(4.))
+                        .background(Color::rgb(200, 0, 0)),
+                )
+                .focus_color(Color::rgb(0, 0, 200))
+                .interaction_corners(None, Some(Corners::all(12.)), Some(Corners::all(8.)))
+                .clip_descendants_to_presented_corners(),
+        )
+        .unwrap();
+    dom.append(
+        owner,
+        Node::new(Role::Text, "child")
+            .text("Text")
+            .styled(box_style().background(Color::rgb(0, 200, 0))),
+    )
+    .unwrap();
+    dom.append(
+        owner,
+        Node::new(Role::Group, "fixed").styled(
+            box_style()
+                .background(Color::rgb(200, 200, 0))
+                .fixed(Insets::default()),
+        ),
+    )
+    .unwrap();
+    let layout = LayoutEngine::default()
+        .compute(&dom, 200., 120., &mut Fonts)
+        .unwrap();
+    let check = |dom: &MicroDom, focus, interaction, expected: f32| {
+        let display = ExtendedDisplayList::compile_with_interaction(
+            dom,
+            &layout,
+            focus,
+            &BTreeMap::new(),
+            interaction,
+        );
+        let mut depth = 0;
+        let mut observed = BTreeMap::new();
+        let mut radii = Vec::new();
+        let mut strokes = Vec::new();
+        for op in display.ops() {
+            match op {
+                ExtendedPaintOp::BeginRoundedClip { radius, .. } => {
+                    depth += 1;
+                    radii.push(*radius);
+                }
+                ExtendedPaintOp::EndRoundedClip => depth -= 1,
+                ExtendedPaintOp::Legacy(surface::PaintOp::Shape { color, corners, .. }) => {
+                    observed.insert((color.0, color.1, color.2), (depth, *corners));
+                }
+                ExtendedPaintOp::Legacy(surface::PaintOp::Quad { color, radius, .. }) => {
+                    observed.insert((color.0, color.1, color.2), (depth, Corners::all(*radius)));
+                }
+                ExtendedPaintOp::Legacy(surface::PaintOp::ShapeStroke { corners, .. }) => {
+                    strokes.push((depth, *corners))
+                }
+                ExtendedPaintOp::Legacy(surface::PaintOp::Stroke { radius, .. }) => {
+                    strokes.push((depth, Corners::all(*radius)))
+                }
+                _ => {}
+            }
+        }
+        assert_eq!(depth, 0);
+        assert_eq!(radii, vec![expected]);
+        assert_eq!(observed[&(200, 0, 0)], (0, Corners::all(expected)));
+        assert_eq!(observed[&(0, 200, 0)].0, 1);
+        assert_eq!(observed[&(200, 200, 0)].0, 0);
+        if focus == Some(owner) {
+            assert!(
+                strokes.contains(&(0, Corners::all(expected))),
+                "{strokes:?}"
+            );
+        }
+    };
+    check(&dom, None, InteractionState::default(), 4.);
+    check(&dom, Some(owner), InteractionState::default(), 8.);
+    check(
+        &dom,
+        None,
+        InteractionState {
+            pressed: Some(owner),
+            ..Default::default()
+        },
+        12.,
+    );
+    dom.set_presented_interaction_corners(owner, Corners::all(6.))
+        .unwrap();
+    check(&dom, Some(owner), InteractionState::default(), 6.);
+    assert!(serde_json::to_value(dom.get(owner).unwrap())
+        .unwrap()
+        .get("rounded_presented_descendant_paint")
+        .is_none());
+}
+
+#[test]
+fn presented_descendant_clip_is_opt_in_and_legacy_paint_unchanged() {
+    let mut dom = MicroDom::new(Node::new(Role::Window, ""));
+    let owner = dom
+        .append(
+            dom.root(),
+            Node::new(Role::Group, "owner").styled(
+                box_style()
+                    .corners(Corners::start(12.))
+                    .background(Color::rgb(10, 20, 30)),
+            ),
+        )
+        .unwrap();
+    dom.append(
+        owner,
+        Node::new(Role::Group, "child").styled(box_style().background(Color::rgb(40, 50, 60))),
+    )
+    .unwrap();
+    let layout = LayoutEngine::default()
+        .compute(&dom, 200., 120., &mut Fonts)
+        .unwrap();
+    let off = ExtendedDisplayList::compile_with_interaction(
+        &dom,
+        &layout,
+        None,
+        &BTreeMap::new(),
+        InteractionState::default(),
+    );
+    assert!(markers(off.ops()).is_empty());
+    let legacy = DisplayList::compile(&dom, &layout, None);
+    let draws: Vec<_> = off
+        .ops()
+        .iter()
+        .filter_map(|op| match op {
+            ExtendedPaintOp::Legacy(draw) => Some(draw.clone()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(legacy.ops, draws);
+    let json = serde_json::to_value(dom.get(owner).unwrap()).unwrap();
+    assert!(json.get("rounded_presented_descendant_paint").is_none());
+}
+
+#[test]
+fn presented_descendant_clip_tracks_parent_interaction_with_asymmetric_corners() {
+    let mut dom = MicroDom::new(Node::new(Role::Window, ""));
+    let action = dom
+        .append(
+            dom.root(),
+            Node::new(Role::Button, "action").styled(box_style()),
+        )
+        .unwrap();
+    let face = dom
+        .append(
+            action,
+            Node::new(Role::Group, "face")
+                .styled(
+                    box_style()
+                        .corners(Corners::start(12.))
+                        .background(Color::rgb(10, 20, 30)),
+                )
+                .interaction_corners(None, Some(Corners::end(8.)), Some(Corners::end(6.)))
+                .interaction_corners_from_parent()
+                .clip_descendants_to_presented_corners(),
+        )
+        .unwrap();
+    dom.append(
+        face,
+        Node::new(Role::Text, "child")
+            .text("Hello")
+            .styled(box_style()),
+    )
+    .unwrap();
+    let layout = LayoutEngine::default()
+        .compute(&dom, 200., 120., &mut Fonts)
+        .unwrap();
+    for (focus, interaction, expected) in [
+        (None, InteractionState::default(), Corners::start(12.)),
+        (Some(action), InteractionState::default(), Corners::end(6.)),
+        (
+            None,
+            InteractionState {
+                pressed: Some(action),
+                ..Default::default()
+            },
+            Corners::end(8.),
+        ),
+    ] {
+        let display = ExtendedDisplayList::compile_with_interaction(
+            &dom,
+            &layout,
+            focus,
+            &BTreeMap::new(),
+            interaction,
+        );
+        let scopes: Vec<_> = display
+            .ops()
+            .iter()
+            .filter_map(|op| match op {
+                ExtendedPaintOp::BeginRoundedClip { rect, radius, .. } => Some((*rect, *radius)),
+                _ => None,
+            })
+            .collect();
+        let shape = display
+            .ops()
+            .iter()
+            .find_map(|op| match op {
+                ExtendedPaintOp::Legacy(surface::PaintOp::Shape { corners, color, .. })
+                    if *color == Color::rgb(10, 20, 30) =>
+                {
+                    Some(*corners)
+                }
+                _ => None,
+            })
+            .unwrap();
+        assert_eq!(shape, expected);
+        assert_eq!(scopes.len(), 2);
+        let b = layout.nodes[face.index()].bounds;
+        let radius = expected.top_left.max(expected.top_right);
+        assert!(scopes.iter().all(|(_, r)| *r == radius));
+        if expected.top_left > 0. {
+            assert!(scopes.iter().all(|(r, _)| r.x == b.x));
+        } else {
+            assert!(scopes.iter().all(|(r, _)| r.x == b.x - radius));
+        }
+    }
 }

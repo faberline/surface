@@ -1,6 +1,8 @@
 use std::ops::Range;
 
-use crate::{shadow::has_area, ComputedDom, MicroDom, NodeId, Position, Rect};
+use crate::{
+    shadow::has_area, ComputedDom, Corners, InteractionState, MicroDom, NodeId, Position, Rect,
+};
 
 use super::PaintGroupEffect;
 
@@ -31,8 +33,10 @@ pub(super) fn boundaries(
     dom: &MicroDom,
     computed: &ComputedDom,
     groups: &[(Range<usize>, PaintGroupEffect)],
+    focused: Option<NodeId>,
+    interaction: InteractionState,
 ) -> Vec<Boundary> {
-    let mut spans = rounded_spans(dom, computed);
+    let mut spans = rounded_spans(dom, computed, focused, interaction);
     spans.extend(groups.iter().map(|(range, effect)| Span {
         owner: computed.paint_order[range.start],
         scope: Scope::Effect(*effect),
@@ -101,9 +105,17 @@ pub(super) fn boundaries(
     result
 }
 
-fn rounded_spans(dom: &MicroDom, computed: &ComputedDom) -> Vec<Span> {
+fn rounded_spans(
+    dom: &MicroDom,
+    computed: &ComputedDom,
+    focused: Option<NodeId>,
+    interaction: InteractionState,
+) -> Vec<Span> {
     if !dom.iter().any(|(_, node)| {
-        node.rounded_paint_radius().is_some() || node.rounded_descendant_paint().is_some()
+        node.rounded_paint_radius().is_some()
+            || node.rounded_paint_corners().is_some()
+            || node.rounded_descendant_paint().is_some()
+            || node.clips_descendants_to_presented_corners()
     }) {
         return Vec::new();
     }
@@ -135,6 +147,23 @@ fn rounded_spans(dom: &MicroDom, computed: &ComputedDom) -> Vec<Span> {
             if let Some(radius) = n.rounded_paint_radius() {
                 add_scope(radius);
             }
+            if child.is_some() && n.clips_descendants_to_presented_corners() {
+                let geometry = &computed.nodes[owner.index()];
+                let style = n.style();
+                let corners = n
+                    .presented_interaction_corners(owner, focused, interaction)
+                    .or(style.corners)
+                    .unwrap_or(Corners::all(style.radius));
+                for scope in corner_scopes(geometry.bounds, geometry.clip, corners) {
+                    path.push((owner, scope));
+                }
+            }
+            if let Some(corners) = n.rounded_paint_corners() {
+                let geometry = &computed.nodes[owner.index()];
+                for scope in corner_scopes(geometry.bounds, geometry.clip, corners) {
+                    path.push((owner, scope));
+                }
+            }
             child = Some(owner);
             node = if n.style().position == Position::Fixed {
                 None
@@ -146,7 +175,9 @@ fn rounded_spans(dom: &MicroDom, computed: &ComputedDom) -> Vec<Span> {
         let prefix = active
             .iter()
             .zip(&path)
-            .take_while(|(span, (owner, _))| span.owner == *owner)
+            .take_while(|(span, (owner, scope))| {
+                span.owner == *owner && same_rounded(span.scope, *scope)
+            })
             .count();
         close(&mut result, &mut active, prefix, index);
         active.extend(
@@ -170,4 +201,146 @@ fn close(result: &mut Vec<Span>, active: &mut Vec<Span>, prefix: usize, end: usi
         span.range.end = end;
         span
     }));
+}
+
+// Intersect four rounded rectangles. Each extends past the three corners it
+// must not affect. The clip keeps all scopes inside the original bounds.
+fn corner_scopes(bounds: Rect, inherited: Rect, corners: Corners) -> Vec<Scope> {
+    if !has_area(bounds) {
+        return vec![Scope::Rounded {
+            rect: Rect::new(0., 0., 1., 1.),
+            clip: Rect::default(),
+            radius: 0.,
+        }];
+    }
+    let corners = corners.resolve(bounds.width, bounds.height);
+    let clip = inherited.intersect(bounds);
+    if let Some(radius) = corners.uniform() {
+        return vec![Scope::Rounded {
+            rect: bounds,
+            clip,
+            radius,
+        }];
+    }
+    let mut scopes = Vec::new();
+    for (index, radius) in [
+        corners.top_left,
+        corners.top_right,
+        corners.bottom_right,
+        corners.bottom_left,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        if radius == 0. {
+            continue;
+        }
+        let left = matches!(index, 1 | 2);
+        let top = matches!(index, 2 | 3);
+        let rect = Rect::new(
+            bounds.x - if left { radius } else { 0. },
+            bounds.y - if top { radius } else { 0. },
+            bounds.width + radius,
+            bounds.height + radius,
+        );
+        scopes.push(Scope::Rounded { rect, clip, radius });
+    }
+    scopes
+}
+
+fn same_rounded(a: Scope, b: Scope) -> bool {
+    match (a, b) {
+        (
+            Scope::Rounded {
+                rect: a,
+                clip: b,
+                radius: c,
+            },
+            Scope::Rounded {
+                rect: x,
+                clip: y,
+                radius: z,
+            },
+        ) => a == x && b == y && c == z,
+        _ => false,
+    }
+}
+
+#[cfg(test)]
+mod corner_tests {
+    use super::*;
+
+    fn covered(scopes: &[Scope], x: f32, y: f32) -> bool {
+        scopes.iter().all(|scope| {
+            let Scope::Rounded { rect, clip, radius } = *scope else {
+                panic!("rounded scope")
+            };
+            if !clip.contains(x, y) || !rect.contains(x, y) {
+                return false;
+            }
+            let cx = x.clamp(rect.x + radius, rect.x + rect.width - radius);
+            let cy = y.clamp(rect.y + radius, rect.y + rect.height - radius);
+            (x - cx).powi(2) + (y - cy).powi(2) <= radius.powi(2)
+        })
+    }
+
+    #[test]
+    fn per_corner_intersection_matches_each_independent_corner() {
+        let bounds = Rect::new(10., 20., 80., 48.);
+        let inherited = Rect::new(0., 0., 200., 200.);
+        for corners in [
+            Corners::new(16., 0., 0., 16.),
+            Corners::new(0., 16., 16., 0.),
+            Corners::new(4., 8., 12., 16.),
+            Corners::all(16.),
+            Corners::ZERO,
+        ] {
+            let scopes = corner_scopes(bounds, inherited, corners);
+            assert_eq!(
+                scopes.len(),
+                if corners.is_uniform() {
+                    1
+                } else {
+                    [
+                        corners.top_left,
+                        corners.top_right,
+                        corners.bottom_right,
+                        corners.bottom_left,
+                    ]
+                    .iter()
+                    .filter(|r| **r > 0.)
+                    .count()
+                }
+            );
+            for yi in 0..96 {
+                for xi in 0..160 {
+                    let x = bounds.x + (xi as f32 + 0.37) / 2.;
+                    let y = bounds.y + (yi as f32 + 0.21) / 2.;
+                    let r = if x < bounds.x + 40. {
+                        if y < bounds.y + 24. {
+                            corners.top_left
+                        } else {
+                            corners.bottom_left
+                        }
+                    } else if y < bounds.y + 24. {
+                        corners.top_right
+                    } else {
+                        corners.bottom_right
+                    };
+                    let cx = if x < bounds.x + 40. {
+                        (bounds.x + r).max(x)
+                    } else {
+                        (bounds.x + bounds.width - r).min(x)
+                    };
+                    let cy = if y < bounds.y + 24. {
+                        (bounds.y + r).max(y)
+                    } else {
+                        (bounds.y + bounds.height - r).min(y)
+                    };
+                    let expected = (x - cx).powi(2) + (y - cy).powi(2) <= r * r;
+                    assert_eq!(covered(&scopes, x, y), expected, "{corners:?} at {x},{y}");
+                }
+            }
+        }
+    }
 }

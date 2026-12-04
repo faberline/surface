@@ -336,6 +336,14 @@ impl Theme {
         Self::from_color_scheme(ColorScheme::from_seed(seed, dark), dark)
     }
 
+    /// Generate a Tonal Spot theme at Material medium contrast (0.5).
+    ///
+    /// The seed's RGB channels select the palette; its alpha is ignored.
+    /// This is an explicit theme choice, independent of host contrast settings.
+    pub fn from_seed_medium_contrast(seed: Color, dark: bool) -> Self {
+        Self::from_color_scheme(ColorScheme::medium_contrast(seed, dark), dark)
+    }
+
     /// Generate a Tonal Spot theme at the highest Material contrast level.
     ///
     /// Keep the authored seed and light or dark appearance. Use a system

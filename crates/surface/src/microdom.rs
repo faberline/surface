@@ -212,6 +212,10 @@ pub struct Node {
     focus_outline_from_parent: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rounded_paint_radius: Option<f32>,
+    #[serde(skip)]
+    rounded_paint_corners: Option<Corners>,
+    #[serde(skip)]
+    rounded_presented_descendant_paint: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rounded_descendant_paint: Option<(f32, Option<String>)>,
     pub(crate) stable_id: Option<String>,
@@ -320,6 +324,8 @@ impl Node {
             press_state_layer_ink: None,
             focus_outline_from_parent: false,
             rounded_paint_radius: None,
+            rounded_paint_corners: None,
+            rounded_presented_descendant_paint: false,
             rounded_descendant_paint: None,
             role,
             name: name.into(),
@@ -662,6 +668,31 @@ impl Node {
     pub fn clip_rounded_paint(mut self, radius: f32) -> Self {
         self.rounded_paint_radius = (radius.is_finite() && radius > 0.).then_some(radius);
         self
+    }
+
+    /// Clip this node and descendant paint to per-corner rounded bounds.
+    /// Fixed layers bypass this paint-only scope. Layout, input and accessibility
+    /// bounds are unchanged. Invalid corners leave this scope disabled.
+    /// The setting is runtime-only and is not included in serialized snapshots.
+    pub fn clip_rounded_paint_corners(mut self, corners: Corners) -> Self {
+        self.rounded_paint_corners = corners.is_valid().then_some(corners);
+        self
+    }
+
+    /// Clip descendant paint to the currently presented rounded outline.
+    /// The owner and fixed layers remain outside this paint-only scope.
+    /// Layout, hit testing and accessibility bounds are unchanged.
+    pub fn clip_descendants_to_presented_corners(mut self) -> Self {
+        self.rounded_presented_descendant_paint = true;
+        self
+    }
+
+    pub(crate) fn clips_descendants_to_presented_corners(&self) -> bool {
+        self.rounded_presented_descendant_paint
+    }
+
+    pub(crate) fn rounded_paint_corners(&self) -> Option<Corners> {
+        self.rounded_paint_corners
     }
 
     pub(crate) fn rounded_paint_radius(&self) -> Option<f32> {

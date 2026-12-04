@@ -6,6 +6,8 @@
 mod material_adaptive_navigation_badges;
 #[path = "material_adaptive_navigation_scaffold.rs"]
 mod material_adaptive_navigation_scaffold;
+#[path = "material_adaptive_window_classes_qualification.rs"]
+mod material_adaptive_window_classes_qualification;
 #[path = "material_app_bar.rs"]
 mod material_app_bar;
 #[path = "material_app_bar_touch.rs"]
@@ -64,6 +66,8 @@ mod material_divider_composition;
 mod material_docked_date_picker;
 #[path = "material_drawer.rs"]
 mod material_drawer;
+#[path = "material_elevation_foundation_qualification.rs"]
+mod material_elevation_foundation_qualification;
 #[path = "material_extended_fab.rs"]
 mod material_extended_fab;
 #[path = "material_fab.rs"]
@@ -84,6 +88,8 @@ mod material_flexible_navigation_bar;
 mod material_horizontal_navigation_bar;
 #[path = "material_icon_buttons.rs"]
 mod material_icon_buttons;
+#[path = "material_interaction_foundation_qualification.rs"]
+mod material_interaction_foundation_qualification;
 #[path = "material_list_actions.rs"]
 mod material_list_actions;
 #[path = "material_list_corners.rs"]
@@ -110,6 +116,8 @@ mod material_loading;
 mod material_menus_expressive;
 #[path = "material_menus_system_colors.rs"]
 mod material_menus_system_colors;
+#[path = "material_motion_springs_qualification.rs"]
+mod material_motion_springs_qualification;
 #[path = "material_multiline_text_field.rs"]
 mod material_multiline_text_field;
 #[path = "material_navigation_bar_qualification.rs"]
@@ -148,6 +156,8 @@ mod material_search_overlay_qualification;
 mod material_segmented;
 #[path = "material_segmented_system_colors.rs"]
 mod material_segmented_system_colors;
+#[path = "material_shape_clip_qualification.rs"]
+mod material_shape_clip_qualification;
 #[path = "material_side_sheet.rs"]
 mod material_side_sheet;
 #[path = "material_slider_forms.rs"]
@@ -200,6 +210,8 @@ mod material_toolbar;
 mod material_tooltip;
 #[path = "material_typography.rs"]
 mod material_typography;
+#[path = "material_typography_family_qualification.rs"]
+mod material_typography_family_qualification;
 #[path = "material_typography_spacing.rs"]
 mod material_typography_spacing;
 #[path = "material_vertical_centered_slider.rs"]
@@ -260,7 +272,8 @@ pub const STEPS: &[&str] = &[
     "M474", "M475", "M476", "M477", "M478", "M479", "M480", "M481", "M482", "M483", "M484", "M485",
     "M486", "M487", "M488", "M489", "M490", "M491", "M492", "M493", "M494", "M495", "M496", "M497",
     "M498", "M499", "M500", "M501", "M502", "M503", "M504", "M505", "M506", "M507", "M508", "M509",
-    "M510", "M511", "M512", "M513", "M514",
+    "M510", "M511", "M512", "M513", "M514", "M515", "M516", "M517", "M518", "M519", "M520", "M521",
+    "M522", "M523", "M524", "M525", "M526", "M527",
 ];
 
 const STATE: &str = "JSON.parse(window.gallery.inspect())";
@@ -481,6 +494,12 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     material_navigation_bar_qualification::run(env, chrome, &url).await?;
     material_navigation_drawer_qualification::run(env, chrome, &url).await?;
     material_navigation_rail_qualification::run(env, chrome, &url).await?;
+    material_adaptive_window_classes_qualification::run(env, chrome, &url).await?;
+    material_motion_springs_qualification::run(env, chrome, &url).await?;
+    material_elevation_foundation_qualification::run(env, chrome, &url).await?;
+    material_typography_family_qualification::run(env, chrome, &url).await?;
+    material_shape_clip_qualification::run(env, chrome, &url).await?;
+    material_interaction_foundation_qualification::run(env, chrome, &url).await?;
     Ok(())
 }
 
@@ -843,15 +862,21 @@ mod tests {
             super::material_buttons_qualification::STEPS.as_slice(),
             super::material_fab_menu_system_colors::STEPS.as_slice(),
             super::material_segmented_system_colors::STEPS.as_slice(),
+            super::material_split_button_qualification::STEPS.as_slice(),
+            super::material_date_pickers_qualification::STEPS.as_slice(),
+            super::material_time_pickers_qualification::STEPS.as_slice(),
+            super::material_navigation_bar_qualification::STEPS.as_slice(),
+            super::material_navigation_drawer_qualification::STEPS.as_slice(),
+            super::material_navigation_rail_qualification::STEPS.as_slice(),
+            super::material_adaptive_window_classes_qualification::STEPS.as_slice(),
+            super::material_motion_springs_qualification::STEPS.as_slice(),
+            super::material_elevation_foundation_qualification::STEPS.as_slice(),
+            super::material_typography_family_qualification::STEPS.as_slice(),
+            super::material_shape_clip_qualification::STEPS.as_slice(),
+            super::material_interaction_foundation_qualification::STEPS.as_slice(),
         ]
         .concat();
-        assert_eq!(
-            super::STEPS
-                .windows(required.len())
-                .filter(|steps| *steps == required)
-                .count(),
-            1,
-        );
+        assert!(super::STEPS.ends_with(&required));
     }
 
     #[test]
