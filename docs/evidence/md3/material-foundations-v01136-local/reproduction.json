@@ -1,0 +1,45 @@
+{
+  "browser": "CARGO_BUILD_JOBS=2 cap cargo xtask web e2e material",
+  "limits": [
+    "Physical touch and spoken screen-reader output remain outside these headless checks."
+  ],
+  "local_rust_check": {
+    "cache_use": "Set CARGO_BUILD_BUILD_DIR to a fresh temporary directory inside CARGO_TARGET_DIR for each batch.",
+    "commands": [
+      "cap cargo build --locked --workspace --all-features --examples --profile test",
+      "cap cargo test --locked --workspace --all-features --lib --bins",
+      "cap cargo test --locked --workspace --all-features --test absolute_overlay_fit --test accessibility_activation --test accessibility_description --test accessibility_focus --test accessibility_scroll --test accessibility_scroll_pages --test activation_repeat --test adaptive_navigation_scaffold --test adaptive_view --test adjustable --test animation_frame --test app_bar --test badge --test badged_anchor --test baseline_segmented_button --test basic_dialog --test bottom_sheet --test bottom_sheet_anchors --test bridge --test button_baseline --test button_group --test cards --test carousel --test chip_forced_colors --test chip_reorder --test client --test close --test command_menu --test command_menu_contrast --test consumer_contract --test context_menu --test controls --test cursor --test date_picker_state --test date_picker_swipe --test date_picker_view --test date_range_picker_state --test devtools --test dialog --test dialog_semantics --test directional_navigation_drawer --test disabled_menu_focus --test display_contrast --test divider --test docked_date_picker_state --test docked_date_picker_view --test drag_vertical_touch --test editing --test editor_paint --test extended_fab",
+      "cap cargo test --locked --workspace --all-features --test extended_fab_motion --test fab --test fab_contrast --test fab_expressive --test fab_legacy_elevation --test fab_menu --test fab_menu_layout --test fab_menu_motion --test fab_motion --test features --test fill_contour --test flexible_navigation_bar --test flexible_navigation_bar_badges --test focus --test focus_color --test focus_navigation --test focus_removal --test focus_scroll --test focus_shortcuts --test frame_input --test frame_press_detail --test full_screen_dialog --test gesture_input --test glyphon_error_compat --test horizontal_drag --test horizontal_scroll --test icon_button --test interaction_corner_motion --test it --test keys --test linear_progress --test list --test list_expansion --test list_media --test list_multi_action --test list_reorder --test loading_indicator --test material_button --test material_checkbox --test material_chips --test material_divider --test material_icon_button --test material_radio --test material_switch --test md3_circular_progress --test md3_linear_progress --test measured_group --test menu_item --test menu_radio_semantics --test microdom_contract",
+      "cap cargo test --locked --workspace --all-features --test microdom_layout --test microdom_paint --test modal_focus_fallback --test modal_layers --test modal_retirement --test modal_submenu_support --test modal_tab_dismiss --test modal_wide_navigation_rail --test motion --test motion_scheme --test multiline_touch_scroll --test navigation_badge --test navigation_bar --test navigation_drawer --test navigation_drawer_system_colors --test navigation_rail --test navigation_rail_system_colors --test nested_touch_route --test nonmodal_primary_press --test opacity_group --test outlined_text_field --test paint_attribution --test paint_export --test point_drag --test press_feedback_target --test press_ripple --test pressed_frame --test protected_composition_press --test protocol --test radio --test range_slider --test raster --test rounded_paint --test roving_all_arrows --test roving_first --test roving_grid --test roving_radio_group --test roving_retained --test scroll_choice_fields --test scroll_control --test scroll_extent --test scroll_field_modal --test scroll_field_pair --test scroll_field_popup --test scroll_fields --test search --test search_overlay --test segment --test shadow --test shape",
+      "cap cargo test --locked --workspace --all-features --test shortcuts --test side_sheet --test side_sheet_touch_probe --test slider_accessibility --test slider_input --test slider_inset_icon --test slider_pair --test slider_system_colors --test snackbar --test snackbar_state --test snapshot --test split_button --test standard_navigation_drawer --test standard_slider --test tab_bar --test tab_panel_semantics --test tab_semantics --test text_alignment --test text_selection_gpu --test text_selection_paint --test theme --test time_dial --test time_dial_baseline --test time_dial_state --test time_input_baseline --test time_input_state --test time_input_view --test time_scroll --test toolbar --test toolbar_motion --test tooltip --test touch_scroll --test trace --test trace_alloc --test typography --test typography_families --test vertical_choice_menu --test vertical_command_menu --test vertical_detail_menu --test vertical_drag --test vertical_scroll --test vertical_scroll_focus --test vertical_slider_input --test vertical_standard_slider --test vertical_submenu --test wake --test web_clipped_tabs --test web_description_relations --test web_tab_projection --test wide_navigation_rail",
+      "cap cargo test --locked --workspace --all-features --doc"
+    ],
+    "environment": {
+      "CARGO_BUILD_JOBS": "2",
+      "CARGO_PROFILE_DEV_STRIP": "symbols",
+      "CARGO_PROFILE_TEST_OPT_LEVEL": "s",
+      "CARGO_PROFILE_TEST_STRIP": "symbols"
+    },
+    "integration_target_names_per_batch": 50,
+    "sha256": "941bf0e60b42fbf9a38ecab4d362ab5bec70336b2326fc6e69a430ca27b1b869",
+    "temporary_caches": true
+  },
+  "metal": "CARGO_BUILD_JOBS=2 RUST_TEST_THREADS=1 sh scripts/check-gpu.sh",
+  "native_capture": [
+    "Page.screenshot",
+    "surface-devtools page screenshot --max-side 1200 --out surface.png",
+    "surface-devtools mcp / page_screenshot"
+  ],
+  "native_gallery_guide": "docs/devtools-protocol.md#native-screenshots",
+  "native_gallery_launchers": [
+    "color-roles-demo-show",
+    "adaptive-window-classes-demo-show",
+    "motion-springs-demo-show",
+    "elevation-foundation-show",
+    "typography-family-demo-show",
+    "shape-foundation-show",
+    "state-layers-demo-show"
+  ],
+  "native_transport_suite": "CARGO_BUILD_JOBS=2 cap cargo xtask web e2e devtools-headless",
+  "rust": "CARGO_BUILD_JOBS=2 cap sh scripts/check.sh"
+}
