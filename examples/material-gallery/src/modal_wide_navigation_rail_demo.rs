@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, HorizontalDrag, View};
+use surface_app::{AnimationFrame, AnimationUpdate, HorizontalDrag, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, ChoiceState, IconButtonKind, ModalWideNavigationRailCollapse,
     ModalWideNavigationRailOptions, ModalWideNavigationRailSwipeOptions, NavigationRailItem, Theme,
@@ -76,6 +76,10 @@ pub enum ModalWideRailEvent {
     Direction,
     Select(usize),
     Swipe(HorizontalDrag, f32),
+    ToggleBackSample,
+    BackPreview,
+    BackCancel,
+    BackApply,
 }
 
 pub(crate) struct ModalWideRailDemo {
@@ -87,6 +91,7 @@ pub(crate) struct ModalWideRailDemo {
     dismissals: usize,
     motion: WideNavigationRailMotion,
     swipe: WideNavigationRailSwipe,
+    back_sample: bool,
 }
 
 impl Default for ModalWideRailDemo {
@@ -100,6 +105,7 @@ impl Default for ModalWideRailDemo {
             dismissals: 0,
             motion: WideNavigationRailMotion::new(false, WideNavigationRailMotionKind::Modal),
             swipe: WideNavigationRailSwipe::default(),
+            back_sample: false,
         }
     }
 }
@@ -135,6 +141,21 @@ impl ModalWideRailDemo {
             ModalWideRailEvent::Swipe(drag, panel_width) if self.open && !self.retain_inline => {
                 self.swipe.apply(drag, panel_width, self.direction());
             }
+            ModalWideRailEvent::ToggleBackSample if !self.open => {
+                self.back_sample = !self.back_sample;
+                if self.back_sample {
+                    self.retain_inline = false;
+                }
+            }
+            ModalWideRailEvent::BackPreview if self.open && !self.retain_inline => {
+                self.swipe.preview_back(0.65);
+            }
+            ModalWideRailEvent::BackCancel if self.open && !self.retain_inline => {
+                self.swipe.cancel_back();
+            }
+            ModalWideRailEvent::BackApply if self.open && !self.retain_inline => {
+                self.swipe.commit_back();
+            }
             _ => {}
         }
     }
@@ -164,7 +185,12 @@ impl ModalWideRailDemo {
         }
     }
 
-    pub(crate) fn card(&self, theme: &Theme, enlarged: bool) -> View<Message> {
+    pub(crate) fn card(
+        &self,
+        theme: &Theme,
+        enlarged: bool,
+        colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let controls = theme.row([
             theme
                 .icon_button(
@@ -211,7 +237,11 @@ impl ModalWideRailDemo {
             .background(theme.colors.surface_container_low);
         let mut content =
             vec![theme.text(PAGE, format!("目前頁面：{}", PAGES[self.selected].label))];
-        let mut row = Node::new(Role::Group, "").styled(Style::row().align(Align::Stretch).gap(8.));
+        let mut row_style = Style::row().align(Align::Stretch).gap(8.);
+        if self.retain_inline && colors.is_some() {
+            row_style.min_height = 320.;
+        }
+        let mut row = Node::new(Role::Group, "").styled(row_style);
         if self.rtl {
             row = row.reverse_row();
         }
@@ -232,13 +262,24 @@ impl ModalWideRailDemo {
             let header =
                 View::new(Node::new(Role::Group, "").styled(Style::row().justify(Align::Center)))
                     .children([open]);
-            Some(theme.wide_navigation_rail(
-                INLINE,
-                NAVIGATION_NAME,
-                WideNavigationRailMode::Collapsed,
-                Some(header),
-                self.items(theme, WideNavigationRailMode::Collapsed),
-            ))
+            let items = self.items(theme, WideNavigationRailMode::Collapsed, colors);
+            Some(match colors {
+                Some(colors) => theme.scrollable_wide_navigation_rail_with_system_colors(
+                    INLINE,
+                    NAVIGATION_NAME,
+                    WideNavigationRailMode::Collapsed,
+                    Some(header),
+                    items,
+                    colors,
+                ),
+                None => theme.wide_navigation_rail(
+                    INLINE,
+                    NAVIGATION_NAME,
+                    WideNavigationRailMode::Collapsed,
+                    Some(header),
+                    items,
+                ),
+            })
         } else {
             page_style = page_style.width(Length::Percent(1.)).align(if self.rtl {
                 Align::End
@@ -262,6 +303,17 @@ impl ModalWideRailDemo {
                 theme.text("modal-wide-rail-heading", "模態寬導覽列"),
                 controls,
                 preview,
+                theme
+                    .segmented_button(
+                        "modal-wide-rail-host-sample",
+                        "應用程式返回示範",
+                        ChoiceState {
+                            selected: self.back_sample,
+                            disabled: false,
+                        },
+                        Message::ModalWideRail(ModalWideRailEvent::ToggleBackSample),
+                    )
+                    .accessible_activation(),
             ],
         )
     }
@@ -278,6 +330,7 @@ impl ModalWideRailDemo {
         &'a self,
         theme: &'a Theme,
         mode: WideNavigationRailMode,
+        colors: Option<SystemContrastColors>,
     ) -> impl Iterator<Item = View<Message>> + 'a {
         PAGES.iter().enumerate().map(move |(index, page)| {
             let (prefix, label) = match mode {
@@ -297,19 +350,33 @@ impl ModalWideRailDemo {
                 message: Message::ModalWideRail(ModalWideRailEvent::Select(index)),
             };
             let direction = self.direction();
-            if self.retain_inline && mode == WideNavigationRailMode::Expanded {
-                theme.animated_wide_navigation_rail_item_with_icon(
+            let animated = self.retain_inline && mode == WideNavigationRailMode::Expanded;
+            match (animated, colors) {
+                (true, Some(colors)) => theme
+                    .animated_wide_navigation_rail_item_with_system_colors(
+                        self.motion.frame().slide,
+                        direction,
+                        item,
+                        colors,
+                    ),
+                (true, None) => theme.animated_wide_navigation_rail_item_with_icon(
                     self.motion.frame().slide,
                     direction,
                     item,
-                )
-            } else {
-                theme.wide_navigation_rail_item_with_icon(mode, direction, item)
+                ),
+                (false, Some(colors)) => theme.wide_navigation_rail_item_with_system_colors(
+                    mode, direction, item, None, colors,
+                ),
+                (false, None) => theme.wide_navigation_rail_item_with_icon(mode, direction, item),
             }
         })
     }
 
-    pub(crate) fn layer(&self, theme: &Theme) -> Option<View<Message>> {
+    pub(crate) fn layer(
+        &self,
+        theme: &Theme,
+        colors: Option<SystemContrastColors>,
+    ) -> Option<View<Message>> {
         let options = ModalWideNavigationRailOptions {
             id: DIALOG,
             name: "模態導覽列",
@@ -317,30 +384,67 @@ impl ModalWideRailDemo {
             close_name: "關閉導覽列",
             direction: self.direction(),
         };
-        let items = self.items(theme, WideNavigationRailMode::Expanded);
+        let back_sample = [
+            (
+                "modal-wide-rail-back-preview",
+                "返回預覽",
+                ModalWideRailEvent::BackPreview,
+            ),
+            (
+                "modal-wide-rail-back-cancel",
+                "取消返回",
+                ModalWideRailEvent::BackCancel,
+            ),
+            (
+                "modal-wide-rail-back-apply",
+                "完成返回",
+                ModalWideRailEvent::BackApply,
+            ),
+        ];
+        let sample_actions = (self.back_sample && !self.retain_inline)
+            .then_some(back_sample)
+            .into_iter()
+            .flatten()
+            .map(|(id, label, event)| {
+                theme
+                    .tonal_button(id, label, Message::ModalWideRail(event))
+                    .accessible_activation()
+            });
+        let items = self
+            .items(theme, WideNavigationRailMode::Expanded, colors)
+            .chain(sample_actions);
         let dismiss = Message::ModalWideRail(ModalWideRailEvent::Dismiss);
         let frame = self.motion.frame();
-        if self.retain_inline {
-            theme.animated_modal_wide_navigation_rail(
+        let state = ModalWideNavigationRailSwipeOptions {
+            open: self.open,
+            frame,
+            swipe: &self.swipe,
+        };
+        let drag = |drag, width| Message::ModalWideRail(ModalWideRailEvent::Swipe(drag, width));
+        match (self.retain_inline, colors) {
+            (true, Some(colors)) => theme.animated_modal_wide_navigation_rail_with_system_colors(
                 options,
                 items,
                 dismiss,
                 self.open,
                 ModalWideNavigationRailCollapse::Retain,
                 frame,
-            )
-        } else {
-            theme.swipeable_modal_wide_navigation_rail(
+                colors,
+            ),
+            (true, None) => theme.animated_modal_wide_navigation_rail(
                 options,
                 items,
                 dismiss,
-                ModalWideNavigationRailSwipeOptions {
-                    open: self.open,
-                    frame,
-                    swipe: &self.swipe,
-                },
-                |drag, width| Message::ModalWideRail(ModalWideRailEvent::Swipe(drag, width)),
-            )
+                self.open,
+                ModalWideNavigationRailCollapse::Retain,
+                frame,
+            ),
+            (false, Some(colors)) => theme.swipeable_modal_wide_navigation_rail_with_system_colors(
+                options, items, dismiss, state, drag, colors,
+            ),
+            (false, None) => {
+                theme.swipeable_modal_wide_navigation_rail(options, items, dismiss, state, drag)
+            }
         }
     }
 
@@ -364,6 +468,7 @@ impl ModalWideRailDemo {
             "scrim": frame.scrim,
             "swipe": self.swipe.progress(),
             "swipe_settling": self.swipe.is_settling(),
+            "back_sample": self.back_sample,
             "text_scale": text_scale,
             "scroll": runtime.scroll_metrics("modal-wide-rail-navigation").map(|metrics| metrics.offset.1),
         })

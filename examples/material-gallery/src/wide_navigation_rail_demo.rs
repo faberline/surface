@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
 use surface_material::{
     adaptive::WindowWidthSizeClass, shape::LayoutDirection, ChoiceState, IconButtonKind,
     NavigationRailItem, Theme, WideNavigationRailMotion, WideNavigationRailMotionKind,
@@ -119,7 +119,12 @@ impl WideRailDemo {
             .advance(self.expanded, now, frame.reduced_motion)
     }
 
-    pub(crate) fn card(&self, theme: &Theme, enlarged: bool) -> View<Message> {
+    pub(crate) fn card(
+        &self,
+        theme: &Theme,
+        enlarged: bool,
+        colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         let direction = if self.rtl {
             LayoutDirection::RightToLeft
         } else {
@@ -226,29 +231,52 @@ impl WideRailDemo {
                 ),
             )
             .children([toggle]);
-            let rail = theme.animated_wide_navigation_rail(
-                NAVIGATION,
-                NAME,
-                motion,
-                Some(header),
-                PAGES.iter().map(|page| {
-                    theme.animated_wide_navigation_rail_item_with_icon(
+            let items = PAGES.iter().map(|page| {
+                let item = NavigationRailItem {
+                    id: page.id,
+                    label: page.rail_label.unwrap_or(page.label),
+                    accessible_name: page.name,
+                    icon: page.destination.icon(),
+                    state: page.state(self.selected),
+                    message: Message::WideRail(WideRailEvent::Select(page.destination)),
+                };
+                match colors {
+                    Some(colors) => theme.animated_wide_navigation_rail_item_with_system_colors(
                         motion.rail,
                         direction,
-                        NavigationRailItem {
-                            id: page.id,
-                            label: page.rail_label.unwrap_or(page.label),
-                            accessible_name: page.name,
-                            icon: page.destination.icon(),
-                            state: page.state(self.selected),
-                            message: Message::WideRail(WideRailEvent::Select(page.destination)),
-                        },
-                    )
-                }),
-            );
-            let row = Node::new(Role::Group, "")
-                .id(LAYOUT)
-                .styled(Style::row().align(Align::Stretch).gap(8.));
+                        item,
+                        colors,
+                    ),
+                    None => theme.animated_wide_navigation_rail_item_with_icon(
+                        motion.rail,
+                        direction,
+                        item,
+                    ),
+                }
+            });
+            let rail = match colors {
+                Some(colors) => theme.animated_scrollable_wide_navigation_rail_with_system_colors(
+                    NAVIGATION,
+                    NAME,
+                    motion,
+                    Some(header),
+                    items,
+                    colors,
+                ),
+                None => theme.animated_wide_navigation_rail(
+                    NAVIGATION,
+                    NAME,
+                    motion,
+                    Some(header),
+                    items,
+                ),
+            };
+            let mut row_style = Style::row().align(Align::Stretch).gap(8.);
+            if colors.is_some() {
+                // The scrollable rail needs an explicit viewport inside the card.
+                row_style.min_height = 320.;
+            }
+            let row = Node::new(Role::Group, "").id(LAYOUT).styled(row_style);
             let row = if self.rtl { row.reverse_row() } else { row };
             View::new(row).children([rail, content])
         };

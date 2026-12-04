@@ -1,5 +1,5 @@
 use surface::{Align, Color, Insets, Length, Node, Role, Style, TextScaling, TextStyle};
-use surface_app::{CursorStyle, HorizontalDrag, Roving, View};
+use surface_app::{CursorStyle, HorizontalDrag, Roving, SystemContrastColors, View};
 
 mod item_motion;
 mod motion;
@@ -83,12 +83,14 @@ struct AnimatedModalRail {
     open: bool,
     collapse: ModalWideNavigationRailCollapse,
     frame: WideNavigationRailMotionFrame,
+    colors: Option<SystemContrastColors>,
 }
 
 struct ModalRailLayout {
     width_fraction: f32,
     hidden_fraction: f32,
     available_width: f32,
+    colors: Option<SystemContrastColors>,
 }
 
 impl Theme {
@@ -126,7 +128,15 @@ impl Theme {
         header: Option<View<M>>,
         items: impl IntoIterator<Item = View<M>>,
     ) -> View<M> {
-        self.inline_wide_navigation_rail(id, name, static_rail_frame(mode), header, items, true)
+        self.inline_wide_navigation_rail(
+            id,
+            name,
+            static_rail_frame(mode),
+            header,
+            items,
+            true,
+            None,
+        )
     }
 
     /// Build the inline rail at its current motion fraction. The rail's layout
@@ -142,7 +152,54 @@ impl Theme {
         header: Option<View<M>>,
         items: impl IntoIterator<Item = View<M>>,
     ) -> View<M> {
-        self.inline_wide_navigation_rail(id, name, frame, header, items, false)
+        self.inline_wide_navigation_rail(id, name, frame, header, items, false, None)
+    }
+
+    /// Build a scrollable wide rail using host system colors.
+    pub fn scrollable_wide_navigation_rail_with_system_colors<M>(
+        &self,
+        id: &str,
+        name: &str,
+        mode: WideNavigationRailMode,
+        header: Option<View<M>>,
+        items: impl IntoIterator<Item = View<M>>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.inline_wide_navigation_rail(
+            id,
+            name,
+            static_rail_frame(mode),
+            header,
+            items,
+            true,
+            Some(colors),
+        )
+    }
+
+    /// Build an animated inline rail using host system colors.
+    pub fn animated_wide_navigation_rail_with_system_colors<M>(
+        &self,
+        id: &str,
+        name: &str,
+        frame: WideNavigationRailMotionFrame,
+        header: Option<View<M>>,
+        items: impl IntoIterator<Item = View<M>>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.inline_wide_navigation_rail(id, name, frame, header, items, false, Some(colors))
+    }
+
+    /// Animate an inline system-color rail whose destination viewport can pan.
+    pub fn animated_scrollable_wide_navigation_rail_with_system_colors<M>(
+        &self,
+        id: &str,
+        name: &str,
+        frame: WideNavigationRailMotionFrame,
+        header: Option<View<M>>,
+        items: impl IntoIterator<Item = View<M>>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.inline_wide_navigation_rail(id, name, frame, header, items, true, Some(colors))
     }
 
     pub(crate) fn scaffold_wide_navigation_rail<M>(
@@ -158,9 +215,11 @@ impl Theme {
             None,
             items,
             true,
+            None,
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn inline_wide_navigation_rail<M>(
         &self,
         id: &str,
@@ -169,10 +228,16 @@ impl Theme {
         header: Option<View<M>>,
         items: impl IntoIterator<Item = View<M>>,
         scroll_destinations: bool,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
         let progress = unit_fraction(frame.rail);
         let moving = progress > 0. && progress < 1.;
-        let mut style = Style::column().background(self.colors.surface).clip(moving);
+        let mut style = Style::column()
+            .background(colors.map_or(self.colors.surface, |c| c.canvas.background))
+            .clip(moving);
+        if let Some(c) = colors {
+            style = style.border(1., c.canvas.foreground);
+        }
         rail_width(&mut style, progress);
         let item_gap = COLLAPSED_ITEM_GAP * (1. - progress);
         let mut destinations_style = Style::column().gap(item_gap);
@@ -208,7 +273,8 @@ impl Theme {
                     .styled(Style::column().height(Length::Px(0.)).grow(1.).clip(true)),
             )
             .children(children)
-            .accessibility_scroll_pages();
+            .accessibility_scroll_pages()
+            .vertical_touch_scroll();
             rail.children([viewport])
         } else {
             rail.children(children)
@@ -250,10 +316,37 @@ impl Theme {
                 width_fraction: 1.,
                 hidden_fraction: 0.,
                 available_width: EXPANDED_MAX_WIDTH,
+                colors: None,
             },
         )
         .modal_with_backdrop(
-            self.navigation_modal_layer(options.id, options.direction, 1.),
+            self.navigation_modal_layer(options.id, options.direction, 1., None),
+            dismiss,
+        )
+    }
+
+    /// Build a modal wide rail with host system colors.
+    pub fn modal_wide_navigation_rail_with_system_colors<M: Clone>(
+        &self,
+        options: ModalWideNavigationRailOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        dismiss: M,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.modal_wide_rail_panel(
+            options,
+            options.id,
+            items,
+            dismiss.clone(),
+            ModalRailLayout {
+                width_fraction: 1.,
+                hidden_fraction: 0.,
+                available_width: EXPANDED_MAX_WIDTH,
+                colors: Some(colors),
+            },
+        )
+        .modal_with_backdrop(
+            self.navigation_modal_layer(options.id, options.direction, 1., Some(colors)),
             dismiss,
         )
     }
@@ -279,6 +372,33 @@ impl Theme {
                 open,
                 collapse,
                 frame,
+                colors: None,
+            },
+            |panel| panel,
+        )
+    }
+
+    /// Build the current animated modal layer with host system colors.
+    #[allow(clippy::too_many_arguments)]
+    pub fn animated_modal_wide_navigation_rail_with_system_colors<M: Clone>(
+        &self,
+        options: ModalWideNavigationRailOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        dismiss: M,
+        open: bool,
+        collapse: ModalWideNavigationRailCollapse,
+        frame: WideNavigationRailMotionFrame,
+        colors: SystemContrastColors,
+    ) -> Option<View<M>> {
+        self.animated_modal_wide_rail_layer(
+            options,
+            items,
+            dismiss,
+            AnimatedModalRail {
+                open,
+                collapse,
+                frame,
+                colors: Some(colors),
             },
             |panel| panel,
         )
@@ -299,6 +419,31 @@ impl Theme {
         state: ModalWideNavigationRailSwipeOptions<'_>,
         on_drag: impl Fn(HorizontalDrag, f32) -> M + 'static,
     ) -> Option<View<M>> {
+        self.swipeable_modal_wide_rail(options, items, dismiss, state, on_drag, None)
+    }
+
+    /// A swipeable modal wide rail with host system colors.
+    pub fn swipeable_modal_wide_navigation_rail_with_system_colors<M: Clone>(
+        &self,
+        options: ModalWideNavigationRailOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        dismiss: M,
+        state: ModalWideNavigationRailSwipeOptions<'_>,
+        on_drag: impl Fn(HorizontalDrag, f32) -> M + 'static,
+        colors: SystemContrastColors,
+    ) -> Option<View<M>> {
+        self.swipeable_modal_wide_rail(options, items, dismiss, state, on_drag, Some(colors))
+    }
+
+    fn swipeable_modal_wide_rail<M: Clone>(
+        &self,
+        options: ModalWideNavigationRailOptions<'_>,
+        items: impl IntoIterator<Item = View<M>>,
+        dismiss: M,
+        state: ModalWideNavigationRailSwipeOptions<'_>,
+        on_drag: impl Fn(HorizontalDrag, f32) -> M + 'static,
+        colors: Option<SystemContrastColors>,
+    ) -> Option<View<M>> {
         let ModalWideNavigationRailSwipeOptions {
             open,
             mut frame,
@@ -309,6 +454,7 @@ impl Theme {
         let can_drag = open
             && viewport_width > 0.
             && !swipe.is_settling()
+            && !swipe.is_previewing_back()
             && (unit_fraction(frame.slide) == 1. || progress.is_some());
         if let Some(progress) = progress {
             frame.slide = progress;
@@ -322,13 +468,19 @@ impl Theme {
                 open,
                 collapse: ModalWideNavigationRailCollapse::Hide { viewport_width },
                 frame,
+                colors,
             },
             |panel| {
                 if can_drag {
-                    panel.on_horizontal_drag_with_bounds(
-                        swipe.session.clone(),
-                        move |drag, bounds| on_drag(drag, bounds.width),
-                    )
+                    panel
+                        .on_horizontal_drag_with_bounds(
+                            swipe.session.clone(),
+                            move |drag, bounds| on_drag(drag, bounds.width),
+                        )
+                        .horizontal_drag_vertical_touch(
+                            swipe.session.clone(),
+                            format!("{}-navigation", options.id),
+                        )
                 } else {
                     panel
                 }
@@ -348,6 +500,7 @@ impl Theme {
             open,
             collapse,
             frame,
+            colors,
         } = state;
         let scrim = unit_fraction(frame.scrim);
         let (width, slide, available) = match collapse {
@@ -386,9 +539,10 @@ impl Theme {
                 width_fraction: width,
                 hidden_fraction: 1. - slide,
                 available_width: available,
+                colors,
             },
         ));
-        let backdrop = self.navigation_modal_layer(panel_id, options.direction, scrim);
+        let backdrop = self.navigation_modal_layer(panel_id, options.direction, scrim, colors);
         Some(if open {
             panel.modal_with_backdrop(backdrop, dismiss)
         } else {
@@ -410,6 +564,7 @@ impl Theme {
             options.close_name,
             options.direction,
             dismiss,
+            layout.colors,
         );
         // Retiring the focus scope keeps the same destination scroll position.
         let navigation = View::new(
@@ -419,12 +574,20 @@ impl Theme {
         )
         .children(items.into_iter().map(View::accessibility_scroll_into_view))
         .roving(Roving::vertical(false))
-        .accessibility_scroll_pages();
+        .accessibility_scroll_pages()
+        .vertical_touch_scroll();
         let mut style = Style::column()
             .height(Length::Percent(1.))
             .corners(shape::large_end(options.direction))
-            .background(self.colors.surface_container)
+            .background(
+                layout
+                    .colors
+                    .map_or(self.colors.surface_container, |c| c.canvas.background),
+            )
             .clip(true);
+        if let Some(c) = layout.colors {
+            style = style.border(1., c.canvas.foreground);
+        }
         rail_width(&mut style, layout.width_fraction);
         style.min_width = style.min_width.min(layout.available_width);
         if let Length::Px(maximum) = style.max_width {
@@ -441,15 +604,17 @@ impl Theme {
             style.max_height = Length::Px(max_height);
             space(style)
         };
-        View::new(
-            Node::new(Role::Dialog, options.name)
-                .id(panel_id)
-                .box_shadows(self.elevation(Elevation::Level2))
-                .slide_horizontally(offset)
-                .shrink_to_fit_width()
-                .styled(style),
-        )
-        .children([inset(TOP_SPACE), header, inset(HEADER_SPACE), navigation])
+        let node = Node::new(Role::Dialog, options.name)
+            .id(panel_id)
+            .slide_horizontally(offset)
+            .shrink_to_fit_width()
+            .styled(style);
+        let node = if layout.colors.is_some() {
+            node
+        } else {
+            node.box_shadows(self.elevation(Elevation::Level2))
+        };
+        View::new(node).children([inset(TOP_SPACE), header, inset(HEADER_SPACE), navigation])
     }
 
     fn navigation_modal_header<M>(
@@ -459,6 +624,7 @@ impl Theme {
         close_name: &str,
         direction: LayoutDirection,
         dismiss: M,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
         let title = View::new(
             Node::new(Role::Heading, name)
@@ -468,11 +634,43 @@ impl Theme {
                 .styled(
                     Style::default()
                         .with_text_style(typography::TITLE_SMALL)
-                        .foreground(self.colors.on_surface_variant),
+                        .foreground(
+                            colors.map_or(self.colors.on_surface_variant, |c| c.canvas.foreground),
+                        ),
                 ),
         );
-        let close = self
-            .icon_button_with_text_scaling(
+        let close = if let Some(c) = colors {
+            let node = Node::new(Role::Button, close_name)
+                .id(format!("{id}-close"))
+                .focus_color(c.canvas.foreground)
+                .focus_outline_width(3.)
+                .styled(
+                    Style::row()
+                        .align(Align::Center)
+                        .justify(Align::Center)
+                        .width(Length::Px(48.))
+                        .height(Length::Px(48.))
+                        .corners(shape::FULL)
+                        .state_layer(c.canvas.foreground),
+                );
+            View::new(node)
+                .children([View::new(
+                    Node::new(Role::Text, "")
+                        .text("×")
+                        .text_scaling(TextScaling::Fixed)
+                        .styled(
+                            Style::default()
+                                .font_size(24.)
+                                .foreground(c.canvas.foreground),
+                        ),
+                )
+                .without_interaction(None)])
+                .on_press(dismiss)
+                .accessible_activation()
+                .protect_composition_on_press()
+                .cursor(CursorStyle::Pointer)
+        } else {
+            self.icon_button_with_text_scaling(
                 &format!("{id}-close"),
                 close_name,
                 ("×", TextScaling::Fixed),
@@ -482,7 +680,8 @@ impl Theme {
                 dismiss,
             )
             .accessible_activation()
-            .protect_composition_on_press();
+            .protect_composition_on_press()
+        };
         let header = Node::new(Role::Group, "")
             .id(format!("{id}-header"))
             .text_scaling(TextScaling::Expand)
@@ -490,8 +689,15 @@ impl Theme {
         View::new(in_direction(header, direction)).children([close, title])
     }
 
-    fn navigation_modal_layer(&self, id: &str, direction: LayoutDirection, progress: f32) -> Node {
-        let Color(red, green, blue, _) = self.colors.scrim;
+    fn navigation_modal_layer(
+        &self,
+        id: &str,
+        direction: LayoutDirection,
+        progress: f32,
+        colors: Option<SystemContrastColors>,
+    ) -> Node {
+        let Color(red, green, blue, alpha) =
+            colors.map_or(self.colors.scrim, |c| c.canvas.foreground);
         let mut layer = Style::row()
             .fixed(Insets::all(0.))
             .justify(match direction {
@@ -502,7 +708,7 @@ impl Theme {
                 red,
                 green,
                 blue,
-                (f32::from(SCRIM_ALPHA) * progress).round() as u8,
+                (f32::from(SCRIM_ALPHA) * f32::from(alpha) / 255. * progress).round() as u8,
             ));
         layer.z_index = 1000;
         Node::new(Role::Group, "")
@@ -519,7 +725,7 @@ impl Theme {
         direction: LayoutDirection,
         item: NavigationRailItem<'_, M>,
     ) -> View<M> {
-        self.wide_navigation_rail_item(mode, direction, item, None)
+        self.wide_navigation_rail_item(mode, direction, item, None, None)
     }
 
     /// Build a wide rail destination with a decorative badge on its icon.
@@ -536,7 +742,19 @@ impl Theme {
         item: NavigationRailItem<'_, M>,
         badge: BadgeContent<'_>,
     ) -> View<M> {
-        self.wide_navigation_rail_item(mode, direction, item, Some(badge))
+        self.wide_navigation_rail_item(mode, direction, item, Some(badge), None)
+    }
+
+    /// Build a destination with host system colors and an optional badge.
+    pub fn wide_navigation_rail_item_with_system_colors<M>(
+        &self,
+        mode: WideNavigationRailMode,
+        direction: LayoutDirection,
+        item: NavigationRailItem<'_, M>,
+        badge: Option<BadgeContent<'_>>,
+        colors: SystemContrastColors,
+    ) -> View<M> {
+        self.wide_navigation_rail_item(mode, direction, item, badge, Some(colors))
     }
 
     fn wide_navigation_rail_item<M>(
@@ -545,6 +763,7 @@ impl Theme {
         direction: LayoutDirection,
         item: NavigationRailItem<'_, M>,
         badge: Option<BadgeContent<'_>>,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
         let ItemAppearance {
             owner,
@@ -552,7 +771,9 @@ impl Theme {
             indicator_style,
             ink,
             compact_ink,
-        } = self.wide_rail_item_appearance(&item);
+        } = self.wide_rail_item_appearance_with_colors(&item, colors);
+        let indicator = indicator.id(format!("{}-indicator", item.id));
+        let owner = owner.press_ripple_to(format!("{}-indicator", item.id));
         let label_ink = match mode {
             WideNavigationRailMode::Collapsed => compact_ink,
             WideNavigationRailMode::Expanded => ink,
@@ -597,7 +818,13 @@ impl Theme {
                             .height(Length::Px(COLLAPSED_INDICATOR_HEIGHT)),
                     ),
                 )
-                .children([icon])
+                .children(
+                    std::iter::once(icon).chain(
+                        colors
+                            .filter(|_| item.state.disabled)
+                            .map(|c| rail_disabled_cue(item.id, c.canvas.foreground)),
+                    ),
+                )
                 .without_interaction(None);
                 let label = label(
                     item.label,
@@ -630,15 +857,23 @@ impl Theme {
                     ),
                     direction,
                 ))
-                .children([
-                    icon,
-                    label(
-                        item.label,
-                        typography::LABEL_LARGE,
-                        label_ink,
-                        Length::Px(label_width),
+                .children(
+                    [
+                        icon,
+                        label(
+                            item.label,
+                            typography::LABEL_LARGE,
+                            label_ink,
+                            Length::Px(label_width),
+                        ),
+                    ]
+                    .into_iter()
+                    .chain(
+                        colors
+                            .filter(|_| item.state.disabled)
+                            .map(|c| rail_disabled_cue(item.id, c.canvas.foreground)),
                     ),
-                ])
+                )
                 .without_interaction(None);
                 let inset = || space(Style::row().width(Length::Px(EXPANDED_ITEM_INSET)));
                 let owner =
@@ -655,7 +890,11 @@ impl Theme {
         }
     }
 
-    fn wide_rail_item_appearance<M>(&self, item: &NavigationRailItem<'_, M>) -> ItemAppearance {
+    fn wide_rail_item_appearance_with_colors<M>(
+        &self,
+        item: &NavigationRailItem<'_, M>,
+        colors: Option<SystemContrastColors>,
+    ) -> ItemAppearance {
         let (ink, compact_ink) = if item.state.disabled {
             let Color(r, g, b, _) = self.colors.on_surface_variant;
             let disabled = Color(r, g, b, DISABLED_INK_ALPHA);
@@ -668,19 +907,40 @@ impl Theme {
                 self.colors.on_surface_variant,
             )
         };
+        let (ink, compact_ink) = colors.map_or((ink, compact_ink), |c| {
+            if item.state.disabled {
+                let ink = c.disabled_text.unwrap_or(c.canvas.foreground);
+                (ink, ink)
+            } else if item.state.selected {
+                (c.highlight.foreground, c.canvas.foreground)
+            } else {
+                (c.canvas.foreground, c.canvas.foreground)
+            }
+        });
         let fill = if item.state.selected {
-            self.colors.secondary_container
+            colors.map_or(self.colors.secondary_container, |c| c.highlight.background)
         } else {
             Color::TRANSPARENT
         };
         let indicator = Node::new(Role::Group, "")
             .focus_outline_from_parent()
-            .focus_color(self.colors.secondary);
+            .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground));
+        let indicator = if colors.is_some() {
+            indicator.focus_outline_width(3.)
+        } else {
+            indicator
+        };
         let indicator_style = Style::row()
             .align(Align::Center)
             .corners(shape::FULL)
             .background(fill)
-            .state_layer(self.colors.on_secondary_container);
+            .state_layer(colors.map_or(self.colors.on_secondary_container, |c| {
+                if item.state.selected {
+                    c.highlight.foreground
+                } else {
+                    c.canvas.foreground
+                }
+            }));
         let owner = Node::new(Role::Button, item.name())
             .id(item.id)
             .selected(item.state.selected)
@@ -756,4 +1016,29 @@ fn in_direction(node: Node, direction: LayoutDirection) -> Node {
         LayoutDirection::LeftToRight => node,
         LayoutDirection::RightToLeft => node.reverse_row(),
     }
+}
+
+pub(crate) fn rail_disabled_cue<M>(id: &str, ink: Color) -> View<M> {
+    let dash = || {
+        View::new(
+            Node::new(Role::Group, "").styled(
+                Style::default()
+                    .width(Length::Px(4.))
+                    .height(Length::Px(2.))
+                    .background(ink),
+            ),
+        )
+        .without_interaction(None)
+    };
+    View::new(
+        Node::new(Role::Group, "")
+            .id(format!("{id}-disabled-cue"))
+            .styled(Style::row().gap(2.).absolute(Insets {
+                left: Length::Px(8.),
+                bottom: Length::Px(2.),
+                ..Insets::default()
+            })),
+    )
+    .children([dash(), dash(), dash()])
+    .without_interaction(None)
 }
