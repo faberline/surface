@@ -582,7 +582,7 @@ impl TabsDemo {
                 let item = TabItem::icon_only(
                     TAB_IDS[list][index],
                     LABELS[list][index],
-                    &self.icon,
+                    self.destination_icon(list, index),
                     PANEL_IDS[list][index],
                     Message::TabsDemo(TabsDemoEvent::Select { list, index }),
                 );
@@ -591,11 +591,8 @@ impl TabsDemo {
                     ..item
                 }
             } else {
-                let icon = if self.fitted.is_some() {
-                    Some(self.destination_icon(list, index).clone())
-                } else {
-                    (index == 2 || index == 3).then(|| self.icon.clone())
-                };
+                let with_icons = list == 0 || self.badged || self.fitted.is_some();
+                let icon = with_icons.then(|| self.destination_icon(list, index).clone());
                 TabItem {
                     id: TAB_IDS[list][index],
                     label: LABELS[list][index],

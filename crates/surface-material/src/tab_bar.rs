@@ -23,8 +23,12 @@ const SCROLL_CELL_MIN: f32 = 90.;
 const SCROLL_EDGE: f32 = 52.;
 const ICON_SIZE: f32 = 24.;
 const CELL_PADDING: f32 = 8.;
+const STACKED_BADGE_PADDING: f32 = 6.;
 const INLINE_ICON_GAP: f32 = 8.;
 const INLINE_BADGE_GAP: f32 = 4.;
+const DIVIDER_HEIGHT: f32 = 1.;
+const FOCUS_WIDTH: f32 = 3.;
+const FOCUS_RADIUS: f32 = 14.;
 const HOVER_ALPHA: u8 = 20;
 const INTERACTION_ALPHA: u8 = 26;
 
@@ -175,7 +179,7 @@ impl<'a> TabBarOptions<'a> {
                 } else {
                     0.
                 };
-                2. * CELL_PADDING + icon + badge
+                2. * self.cell_padding(has_icon, true) + icon + badge
             })
             .collect();
         let mut first_unfit = |cell_width: f32| {
@@ -205,6 +209,19 @@ impl<'a> TabBarOptions<'a> {
         }
         self.layout = TabBarLayout::Scrollable;
         Ok(self)
+    }
+
+    fn cell_padding(self, has_icon: bool, has_badge_slot: bool) -> f32 {
+        if has_icon
+            && has_badge_slot
+            && self.kind == TabBarKind::Primary
+            && usable_label_scale(self.text_scale) <= 1.
+        {
+            // At the default scale the extra space above the icon fits in 64 dp.
+            STACKED_BADGE_PADDING
+        } else {
+            CELL_PADDING
+        }
     }
 }
 
@@ -365,7 +382,10 @@ impl Theme {
             View::new(
                 Node::new(Role::Group, "")
                     .id(member(options.id, "indicator"))
-                    .styled(bottom_overlay(options.kind.indicator_height())),
+                    .styled(bottom_overlay(
+                        options.kind.indicator_height(),
+                        DIVIDER_HEIGHT,
+                    )),
             )
             .paint_fill_contour(motion.painter(options.kind, self.colors.primary))
             .without_interaction(None),
@@ -408,7 +428,7 @@ impl Theme {
         let divider = View::new(
             Node::new(Role::Group, "")
                 .id(member(options.id, "divider"))
-                .styled(bottom_overlay(1.).background(self.colors.outline_variant)),
+                .styled(bottom_overlay(DIVIDER_HEIGHT, 0.).background(self.colors.outline_variant)),
         )
         .without_interaction(None);
         Some(
@@ -421,7 +441,7 @@ impl Theme {
                             .background(self.colors.surface),
                     ),
             )
-            .children([divider, scroll]),
+            .children([scroll, divider]),
         )
     }
 
@@ -480,7 +500,7 @@ impl Theme {
         let layer = if selected { on } else { self.colors.on_surface };
         let content = tab_content(self, options, &item, ink, badge);
         let mut style = Style::column()
-            .padding(CELL_PADDING)
+            .padding(options.cell_padding(item.icon.is_some(), badge.is_some()))
             .align(Align::Center)
             .justify(Align::Center)
             .state_layer(layer);
@@ -492,17 +512,26 @@ impl Theme {
                 style.max_width = Length::Px(options.available_width);
             }
         }
+        // Leave room for the selection indicator beneath a focused active tab.
+        let focus_bottom = if selected {
+            options.kind.indicator_height() + FOCUS_WIDTH
+        } else {
+            DIVIDER_HEIGHT
+        };
         let focus_outline = View::new(
             Node::new(Role::Group, "")
                 .id(member(item.id, "focus-ring"))
                 .styled(
                     Style::column()
-                        .corners(Corners::all(4.))
-                        .absolute(Insets::all(0.)),
+                        .corners(Corners::all(FOCUS_RADIUS))
+                        .absolute(Insets {
+                            bottom: Length::Px(focus_bottom),
+                            ..Insets::all(0.)
+                        }),
                 )
                 .focus_outline_from_parent()
                 .focus_color(self.colors.secondary)
-                .focus_outline_width(3.),
+                .focus_outline_width(FOCUS_WIDTH),
         )
         .without_interaction(None);
         let tab = Node::new(Role::Tab, name)
@@ -630,12 +659,10 @@ fn tab_content<M>(
             .children(children)
             .without_interaction(None);
     }
+    let needs_headroom = badge.is_some() && has_primary_icon;
+    let large_badge = needs_headroom && usable_label_scale(options.text_scale) > 1.;
     let mut style = match options.kind {
-        TabBarKind::Primary => Style::column().gap(if badge.is_some() && has_primary_icon {
-            6.
-        } else {
-            4.
-        }),
+        TabBarKind::Primary => Style::column().gap(if large_badge { 6. } else { 4. }),
         TabBarKind::Secondary => Style::row().gap(INLINE_ICON_GAP),
     };
     style.max_width = Length::Percent(1.);
@@ -643,8 +670,8 @@ fn tab_content<M>(
         .id(member(item.id, "content"))
         .styled(style.align(Align::Center).justify(Align::Center))
         .shrink_to_fit_width();
-    let headroom = (badge.is_some() && has_primary_icon)
-        .then(|| badge_headroom_with_minimum::<M>(0., 2.))
+    let headroom = needs_headroom
+        .then(|| badge_headroom_with_minimum::<M>(0., if large_badge { 2. } else { 0. }))
         .into_iter();
     let children = headroom
         .chain(icon)
@@ -728,11 +755,11 @@ fn logical_node(node: Node, direction: LayoutDirection) -> Node {
     }
 }
 
-fn bottom_overlay(height: f32) -> Style {
+fn bottom_overlay(height: f32, bottom: f32) -> Style {
     Style::column().height(Length::Px(height)).absolute(Insets {
         left: Length::Px(0.),
         right: Length::Px(0.),
-        bottom: Length::Px(0.),
+        bottom: Length::Px(bottom),
         ..Insets::default()
     })
 }

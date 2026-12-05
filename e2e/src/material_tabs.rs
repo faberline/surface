@@ -196,9 +196,7 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool, capture: &str) -> Result<
     let secondary_divider = bounds(tab, &part(SECONDARY, "divider")).await?;
     let all = bounds(tab, "tabs-demo-all").await?;
     let icon_a = bounds(tab, &part(ACTIVITY, "icon")).await?;
-    let icon_b = bounds(tab, &part(UNREAD, "icon")).await?;
     let label_a = bounds(tab, &part(ACTIVITY, "label")).await?;
-    let label_b = bounds(tab, &part(UNREAD, "label")).await?;
     let overview = bounds(tab, &part(OVERVIEW, "label")).await?;
     check!(
         cells
@@ -210,10 +208,18 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool, capture: &str) -> Result<
         near(top[3], 64.) && near(low[3], 48.),
         "primary stacked and secondary inline row heights"
     );
-    for icon in [icon_a, icon_b] {
+    let export = tab.eval_json("window.gallery.export_dom()").await?;
+    for (id, _) in &FIXED[..3] {
+        let icon = bounds(tab, &part(id, "icon")).await?;
         check!(
             near(icon[2], 24.) && near(icon[3], 24.),
             "24 dp vector icon"
+        );
+    }
+    for (id, _) in &FIXED[3..] {
+        check!(
+            crate::ime::find_node(&export, &part(id, "icon")).is_err(),
+            "the secondary row uses text for every tab"
         );
     }
     check!(
@@ -221,20 +227,18 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool, capture: &str) -> Result<
         "primary icon is above text"
     );
     check!(
-        near(label_b[0] - right(icon_b), 8.),
-        "secondary inline icon gap"
-    );
-    check!(
-        near(marks[0][2], overview[2].max(24.)) && near(marks[0][3], 3.),
-        "primary mark uses content width and 3 dp height"
+        near(marks[0][2], (overview[2] - 4.).max(24.))
+            && near(middle(marks[0]), middle(overview))
+            && near(marks[0][3], 3.),
+        "primary mark has a 2 dp inset on each side, 24 dp minimum width and 3 dp height"
     );
     check!(
         near(marks[1][2], unread[2]) && near(marks[1][3], 2.),
         "secondary mark uses full cell width and 2 dp height"
     );
     check!(
-        near(bottom(marks[0]), bottom(top)) && near(bottom(marks[1]), bottom(low)),
-        "both marks hug the bottom"
+        near(bottom(marks[0]), divider[1]) && near(bottom(marks[1]), secondary_divider[1]),
+        "each indicator ends immediately above its divider"
     );
     let raster = picture(env, tab, capture).await?;
     let primary = ink(&model, "primary")?;
@@ -254,7 +258,10 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool, capture: &str) -> Result<
         );
     }
     let mut divider_samples = Vec::new();
-    for (strip, bounds, cell) in [(top, divider, cells[1]), (low, secondary_divider, all)] {
+    for (strip, bounds, cell, mark) in [
+        (top, divider, cells[1], marks[0]),
+        (low, secondary_divider, all, marks[1]),
+    ] {
         check!(
             near(bounds[2], strip[2]) && near(bounds[3], 1.),
             "one 1 dp strip divider"
@@ -265,7 +272,14 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool, capture: &str) -> Result<
             divider_color,
             "Outline variant divider PNG"
         );
-        divider_samples.push(json!({"point": point, "rect": bounds}));
+        let selected_point = [middle(mark), bounds[1] + 0.5];
+        check_eq!(
+            raster.sample(selected_point[0], selected_point[1])?,
+            divider_color,
+            "the 1 dp divider remains visible below the selected indicator"
+        );
+        divider_samples
+            .push(json!({"point": point, "selected_point": selected_point, "rect": bounds}));
     }
     check_eq!(
         raster.sample(middle(cells[1]), cells[1][1] + 4.)?,
@@ -278,8 +292,23 @@ async fn fixed_paint(env: &Env, tab: &Tab, dark: bool, capture: &str) -> Result<
     );
     if !dark {
         let ring = bounds(tab, &part(OVERVIEW, "focus-ring")).await?;
+        let ring_bottom = bottom(ring);
+        check!(
+            near(marks[0][1] - ring_bottom, 2.),
+            "selected focus ring clears the indicator by 2 dp"
+        );
         check_eq!(
-            raster.sample(ring[0] + 12., ring[1] + 1.5)?,
+            raster.sample(middle(marks[0]), ring_bottom - 1.5)?,
+            ink(&model, "secondary")?,
+            "bottom edge of the keyboard focus ring"
+        );
+        let gap = raster.sample(middle(marks[0]), ring_bottom + 1.)?;
+        check!(
+            gap != primary && gap != ink(&model, "secondary")?,
+            "focus and selection have a visible gap"
+        );
+        check_eq!(
+            raster.sample(middle(ring), ring[1] + 1.5)?,
             ink(&model, "secondary")?,
             "keyboard focus PNG"
         );
@@ -647,14 +676,27 @@ async fn badge_paint(
         contains([0., 0., canvas[2], canvas[3]], badge) && contains(cell, badge),
         "the badge fits the visible tab target"
     );
+    let icon = bounds(tab, &part(owner, "icon")).await?;
     if owner == ACTIVITY {
-        let icon = bounds(tab, &part(owner, "icon")).await?;
+        check!(
+            near(cell[3], 64.),
+            "primary badge fits the standard 64 dp icon and label row"
+        );
         check!(
             near(bottom(badge) - icon[1], 6.) && bottom(badge) < label[1] + 1.,
             "the stacked badge overlaps the icon by 6 dp and leaves the text clear"
         );
         check!(near(badge[2], 6.) && near(badge[3], 6.), "the dot is 6 dp");
     } else {
+        let icon_gap = if rtl {
+            icon[0] - right(label)
+        } else {
+            label[0] - right(icon)
+        };
+        check!(
+            near(icon_gap, 8.),
+            "secondary icon leaves 8 dp to its label"
+        );
         let gap = if rtl {
             label[0] - right(badge)
         } else {
@@ -1175,7 +1217,7 @@ async fn system_color_tabs(env: &Env, tab: &Tab, profile: &str) -> Result<Value>
         disabled_samples.push(json!({"id":id,"label":label,"pixels":pixels}));
     }
     let ring = bounds(tab, &part(OVERVIEW, "focus-ring")).await?;
-    let ring_at = [ring[0] + 12., ring[1] + 1.5];
+    let ring_at = [middle(ring), ring[1] + 1.5];
     let focus_ink = frame.sample(ring_at[0], ring_at[1])?;
     check_eq!(focus_ink, foreground, "focus outline paints CanvasText");
     let mark = indicator(tab, 0).await?;
@@ -1301,7 +1343,7 @@ async fn icon_only_paint(env: &Env, tab: &Tab, id: &str, profile: &str) -> Resul
     let mark = indicator(tab, 0).await?;
     let mark_at = [middle(mark), mark[1] + mark[3] / 2.];
     let ring = bounds(tab, &part(id, "focus-ring")).await?;
-    let ring_at = [ring[0] + 12., ring[1] + 1.5];
+    let ring_at = [middle(ring), ring[1] + 1.5];
     let frame = picture(env, tab, profile).await?;
     let icon_pixels = frame
         .colors(icon)?
@@ -1626,6 +1668,13 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
         "proxy press reveals the selected overview tab"
     );
     fitted_active_panel(&tab, OVERVIEW, "總覽").await?;
+    let revealed_overview = fitted_label_picture(
+        env,
+        &tab,
+        OVERVIEW,
+        "fitting-revealed-overview-dark-rtl-200",
+    )
+    .await?;
     focus_projected(&tab, HISTORY).await?;
     tab.press("Enter").await?;
     select_state(&tab, HISTORY, 3).await?;
@@ -1670,7 +1719,7 @@ pub(super) async fn run_label_fitting(env: &Env, chrome: &Chrome, url: &str) -> 
             "offscreen_navigation": {
                 "viewport": clip_before, "before_focus": overview_before, "after_focus": overview_after,
                 "before_press": overview_again, "after_press": overview_selected,
-                "disabled_proxy": disabled_proxy,
+                "disabled_proxy": disabled_proxy, "selected_overview_picture": revealed_overview,
                 "final_selected": final_state["selected"][0], "final_requests": final_state["requests"][0],
             },
         }),

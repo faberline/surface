@@ -337,6 +337,7 @@
     },
     {
       "id": "tabs",
+      "stitch_audit": "docs/stitch-md3/tabs.md",
       "spec": "https://m3.material.io/components/tabs/overview",
       "status": "complete",
       "variant_review": "Reviewed Google Material 3 Primary and Secondary, fixed and scrollable rows, label, icon and label, named icon-only items, and optional badges. Google documents horizontal content swipes for fixed rows. The Web keyboard and selected-panel relationships follow the WAI-ARIA Tabs pattern. https://developer.android.com/develop/ui/compose/components/tabs https://github.com/material-components/material-components-android/blob/01531388117b6d3c77161ae5f72341eb42bad995/docs/components/Tabs.md#anatomy https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
