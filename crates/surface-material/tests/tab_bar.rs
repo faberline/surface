@@ -553,7 +553,7 @@ fn fixed_geometry_paint_and_focus_are_distinct_for_both_kinds() {
         }
         let pose = runtime.app().motion.indicator().unwrap();
         assert_eq!(pose.height, underline);
-        assert_eq!(pose.y + pose.height, base_height);
+        assert_eq!(pose.y + pose.height, base_height - 1.);
         assert_eq!(
             pose.width,
             if kind == TabBarKind::Primary {
@@ -836,6 +836,62 @@ fn exact_interaction_ink_and_selected_pointer_feedback_never_repeat_selection() 
 }
 
 #[test]
+fn keyboard_focus_keeps_the_active_indicator_and_full_divider_visible() {
+    for (kind, height) in [(TabBarKind::Primary, 3.), (TabBarKind::Secondary, 2.)] {
+        let mut runtime = make(new(kind, TabBarLayout::Fixed, LayoutDirection::LeftToRight));
+        let colors = runtime.app().theme().colors;
+        tap(&mut runtime, false);
+        tap(&mut runtime, false);
+        assert_eq!(runtime.focused(), Some("inbox"));
+        for (id, bottom_inset) in [("inbox", height + 3.), ("archive", 1.)] {
+            assert_eq!(runtime.focused(), Some(id));
+            let paint = tick(&mut runtime, 64.);
+            let cell = bounds(&runtime, id);
+            let ring = bounds(&runtime, &format!("{id}-focus-ring"));
+            assert_eq!(
+                ring,
+                Rect::new(cell.x, cell.y, cell.width, cell.height - bottom_inset)
+            );
+            let strokes: Vec<_> = paint
+                .ops()
+                .iter()
+                .filter_map(|op| match op {
+                    ExtendedPaintOp::Legacy(PaintOp::ShapeStroke {
+                        rect,
+                        width,
+                        color,
+                        corners,
+                        ..
+                    }) => Some((*rect, *width, *color, corners.top_left)),
+                    ExtendedPaintOp::Legacy(PaintOp::Stroke {
+                        rect,
+                        width,
+                        color,
+                        radius,
+                        ..
+                    }) => Some((*rect, *width, *color, *radius)),
+                    _ => None,
+                })
+                .collect();
+            assert!(
+                strokes.contains(&(ring, 3., colors.secondary, 14.)),
+                "{id}: {ring:?}, {strokes:?}"
+            );
+            let strip = bounds(&runtime, "tabs");
+            let divider = Rect::new(strip.x, strip.y + strip.height - 1., strip.width, 1.);
+            let indicator = runtime.app().motion.indicator().unwrap();
+            assert_eq!(indicator.y + indicator.height, strip.height - 1.);
+            assert!(paint.ops().iter().any(|op| matches!(
+                op,
+                ExtendedPaintOp::Legacy(PaintOp::Quad { rect, color, .. })
+                    if *rect == divider && *color == colors.outline_variant
+            )));
+            edit(&mut runtime, EditKey::Right);
+        }
+    }
+}
+
+#[test]
 fn focus_reveal_and_physical_wheel_use_a_real_bounded_scroller_in_both_directions() {
     for (direction, kind) in [
         (LayoutDirection::LeftToRight, TabBarKind::Primary),
@@ -1108,6 +1164,22 @@ struct BadgedFixture {
     disabled: bool,
 }
 
+impl BadgedFixture {
+    fn options(&self) -> TabBarOptions<'static> {
+        TabBarOptions {
+            id: "badged-tabs",
+            name: "Messages",
+            kind: self.kind,
+            layout: TabBarLayout::Fixed,
+            direction: self.direction,
+            available_width: self.width,
+            text_scale: self.scale,
+            selected: Some("one"),
+            activation: TabActivation::Manual,
+        }
+    }
+}
+
 impl Application for BadgedFixture {
     type Message = Message;
 
@@ -1129,21 +1201,10 @@ impl Application for BadgedFixture {
             panel_id: "panel-one",
             on_select: Message::Select("inbox"),
         };
-        let options = TabBarOptions {
-            id: "badged-tabs",
-            name: "Messages",
-            kind: self.kind,
-            layout: TabBarLayout::Fixed,
-            direction: self.direction,
-            available_width: self.width,
-            text_scale: self.scale,
-            selected: Some("one"),
-            activation: TabActivation::Manual,
-        };
         View::new(Node::new(Role::Group, "").styled(Style::column())).children([
             theme
                 .tab_bar_with_badges(
-                    options,
+                    self.options(),
                     [BadgedTabItem {
                         item,
                         badge: self.badge,
@@ -1199,6 +1260,44 @@ fn primary_icon_badge_uses_the_tab_name_and_stays_decorative() {
     );
     assert_eq!(node(&runtime, "one").is_selected(), Some(true));
     assert!(runtime.dom().by_id("panel-one").is_some());
+}
+
+#[test]
+fn default_primary_badges_fit_the_64_dp_icon_and_label_row() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut baseline = None;
+        for badge in [
+            BadgeContent::Hidden,
+            BadgeContent::Dot,
+            BadgeContent::Count(3),
+        ] {
+            let mut runtime = Runtime::new(BadgedFixture {
+                kind: TabBarKind::Primary,
+                direction,
+                width: 160.,
+                scale: 1.,
+                label: "Flights",
+                icon: true,
+                motion: TabBarMotion::default(),
+                badge,
+                name: None,
+                disabled: false,
+            })
+            .unwrap();
+            tick_badged(&mut runtime);
+            let tab = bounds(&runtime, "one");
+            let icon = bounds(&runtime, "one-icon");
+            let label = bounds(&runtime, "one-label");
+            assert_eq!(tab.height, 64.);
+            assert_eq!(label.y - (icon.y + icon.height), 4.);
+            assert_eq!(*baseline.get_or_insert((icon, label)), (icon, label));
+            if badge != BadgeContent::Hidden {
+                let badge = bounds(&runtime, "one-badge");
+                assert_eq!(badge.intersect(tab), badge);
+                assert_eq!(badge.y + badge.height - icon.y, 6.);
+            }
+        }
+    }
 }
 
 #[test]
@@ -1265,6 +1364,62 @@ fn primary_text_only_badge_centers_inline_and_preserves_label_width() {
     assert!((content.x + content.width / 2. - tab.x - tab.width / 2.).abs() <= 1.);
     assert!((badge.x - label.x - label.width - 4.).abs() <= 1.);
     assert_eq!(badge.intersect(tab), badge);
+}
+
+#[test]
+fn primary_indicator_insets_the_laid_out_content_and_keeps_a_24_dp_minimum() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        for (label, icon, badge) in [
+            ("All", false, BadgeContent::Hidden),
+            ("Search", false, BadgeContent::Hidden),
+            ("Flights", false, BadgeContent::Count(3)),
+            ("Flights", true, BadgeContent::Count(3)),
+            ("", true, BadgeContent::Dot),
+        ] {
+            let mut runtime = Runtime::new(BadgedFixture {
+                kind: TabBarKind::Primary,
+                direction,
+                width: 160.,
+                scale: 1.,
+                label,
+                icon,
+                motion: TabBarMotion::default(),
+                badge,
+                name: Some("Destination"),
+                disabled: false,
+            })
+            .unwrap();
+            tick_badged(&mut runtime);
+            let mut motion = TabBarMotion::default();
+            motion.advance(
+                runtime.app().options(),
+                &AnimationFrame {
+                    now_ms: None,
+                    reduced_motion: true,
+                    dom: runtime.dom(),
+                    layout: runtime.computed(),
+                },
+                &runtime.queue(),
+            );
+            let mark = motion.indicator().unwrap();
+            let strip = bounds(&runtime, "badged-tabs-strip");
+            let content = bounds(&runtime, "one-content");
+            assert_eq!(mark.width, (content.width - 4.).max(24.));
+            assert_eq!(
+                mark.x + strip.x + mark.width / 2.,
+                content.x + content.width / 2.
+            );
+            if !icon && badge != BadgeContent::Hidden {
+                let label = bounds(&runtime, "one-label");
+                let badge = bounds(&runtime, "one-badge");
+                // Layout rounds the children and their parent to pixels independently.
+                let left = label.x.min(badge.x);
+                let right = (label.x + label.width).max(badge.x + badge.width);
+                assert!((mark.x + strip.x - left - 2.).abs() <= 1.);
+                assert!((right - mark.x - strip.x - mark.width - 2.).abs() <= 1.);
+            }
+        }
+    }
 }
 
 #[test]

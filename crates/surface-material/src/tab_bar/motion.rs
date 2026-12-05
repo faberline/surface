@@ -251,30 +251,24 @@ impl TabBarMotion {
             let tab_bounds = layout.nodes[tab.index()].bounds;
             let (center, width) = match options.kind {
                 TabBarKind::Primary => {
-                    // A text-only tab can put a badge beside its label. Measure
-                    // the label for the indicator so badge changes keep its width.
-                    let part = if frame.dom.by_id(&member(key, "icon")).is_some() {
-                        "content"
-                    } else {
-                        "label"
-                    };
-                    let Some(content) = frame.dom.by_id(&member(key, part)) else {
+                    let Some(content) = frame.dom.by_id(&member(key, "content")) else {
                         continue;
                     };
                     let content = layout.nodes[content.index()].bounds;
+                    // Inset each edge of the label, including any inline badge, by 2 dp.
                     (
-                        tab_bounds.x + tab_bounds.width / 2.,
-                        content.width.max(24.).min(tab_bounds.width),
+                        content.x + content.width / 2.,
+                        (content.width - 4.).max(24.).min(tab_bounds.width),
                     )
                 }
                 TabBarKind::Secondary => (tab_bounds.x + tab_bounds.width / 2., tab_bounds.width),
             };
-            if width > 0. && strip_bounds.height >= height {
+            if width > 0. && strip_bounds.height >= height + 1. {
                 self.measured.push((
                     key.to_owned(),
                     Rect::new(
                         center - strip_bounds.x - width / 2.,
-                        strip_bounds.height - height,
+                        strip_bounds.height - 1. - height,
                         width,
                         height,
                     ),
