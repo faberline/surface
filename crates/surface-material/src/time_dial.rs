@@ -31,9 +31,9 @@ use crate::{
 
 const FACE: f32 = 256.;
 const FACE_HANDLE: f32 = 48.;
-const VERTICAL_FIELD: f32 = 132.;
+const FIELD_WIDTH: f32 = 100.;
+const WIDE_FIELD: f32 = 132.;
 const SEPARATOR: f32 = 16.;
-const HORIZONTAL_WIDTH: f32 = VERTICAL_FIELD * 2. + SEPARATOR;
 const PERIOD_WIDTH: f32 = 56.;
 const PERIOD_GAP: f32 = 12.;
 const HORIZONTAL_PADDING: f32 = 24.;
@@ -82,20 +82,25 @@ pub fn time_dial_layout(
     }
     let scale = effective_scale(text_scale).max(1.);
     let has_period = clock == ClockFormat::TwelveHour;
-    let vertical_width = vertical_controls_width(has_period) + 2. * PANEL_PADDING;
-    let vertical_height = FACE
-        + 2. * BODY_GAP
-        + FOOTER_GAP
-        + 2. * PANEL_PADDING
-        + control_height(scale)
-        + footer_height(scale);
-    let horizontal_width = HORIZONTAL_WIDTH + HORIZONTAL_GAP + FACE + 2. * HORIZONTAL_PADDING;
-    let horizontal_controls = control_height(scale)
+    let vertical_width =
+        controls_width(TimeDialLayout::Vertical, has_period, scale) + 2. * PANEL_PADDING;
+    let vertical_height = field_height(scale)
+        + BODY_GAP
+        + FACE
+        + BODY_GAP
+        + footer_height(scale)
+        + 2. * PANEL_PADDING;
+    let horizontal_width = controls_width(TimeDialLayout::Horizontal, has_period, scale)
+        + HORIZONTAL_GAP
+        + FACE
+        + 2. * HORIZONTAL_PADDING;
+    let horizontal_controls = field_height(scale)
         + if has_period {
-            period_height(scale) + BODY_GAP
+            SEPARATOR + period_height(scale)
         } else {
             0.
         };
+    // Keep the complete face on short landscape screens by tightening only the footer gap.
     let horizontal_height =
         FACE.max(horizontal_controls) + 2. * HORIZONTAL_PADDING + FOOTER_GAP + footer_height(scale);
     let fits = |w, h| w + 2. * PANEL_MARGIN <= width && h + 2. * PANEL_MARGIN <= height;
@@ -117,21 +122,38 @@ fn effective_scale(scale: f32) -> f32 {
     }
 }
 
-fn vertical_controls_width(period: bool) -> f32 {
-    HORIZONTAL_WIDTH
-        + if period {
-            PERIOD_WIDTH + PERIOD_GAP
-        } else {
-            0.
-        }
+fn field_width(layout: TimeDialLayout, period: bool, scale: f32) -> f32 {
+    let regular = if layout == TimeDialLayout::Vertical && !period {
+        WIDE_FIELD
+    } else {
+        FIELD_WIDTH
+    };
+    // Leave room for two full-width digits when the host magnifies the dial.
+    regular + (WIDE_FIELD - regular) * (scale - 1.).clamp(0., 1.)
 }
 
-fn control_height(scale: f32) -> f32 {
-    28. * scale + field_height(scale) + 20. * scale + 2. * BODY_GAP
+fn controls_width(layout: TimeDialLayout, period: bool, scale: f32) -> f32 {
+    let period_space = if layout == TimeDialLayout::Vertical && period {
+        8. + PERIOD_WIDTH
+    } else {
+        0.
+    };
+    2. * field_width(layout, period, scale) + SEPARATOR + period_space
+}
+
+fn horizontal_footer_gap(height: f32, scale: f32, period: bool) -> f32 {
+    let controls = field_height(scale)
+        + if period {
+            SEPARATOR + period_height(scale)
+        } else {
+            0.
+        };
+    (height - 2. * (PANEL_MARGIN + HORIZONTAL_PADDING) - FACE.max(controls) - footer_height(scale))
+        .clamp(FOOTER_GAP, HORIZONTAL_PADDING)
 }
 
 fn field_height(scale: f32) -> f32 {
-    88_f32.max(52. * scale + 12.)
+    120_f32.max(52. * scale + 12.)
 }
 
 fn period_height(scale: f32) -> f32 {
@@ -335,12 +357,15 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
             } else {
                 match layout {
                     TimeDialLayout::Vertical => (
-                        vertical_controls_width(self.state.input().period().is_some())
+                        controls_width(layout, self.state.input().period().is_some(), self.scale)
                             + 2. * PANEL_PADDING,
                         PANEL_PADDING,
                     ),
                     TimeDialLayout::Horizontal => (
-                        HORIZONTAL_WIDTH + HORIZONTAL_GAP + FACE + 2. * HORIZONTAL_PADDING,
+                        controls_width(layout, self.state.input().period().is_some(), self.scale)
+                            + HORIZONTAL_GAP
+                            + FACE
+                            + 2. * HORIZONTAL_PADDING,
                         HORIZONTAL_PADDING,
                     ),
                 }
@@ -354,13 +379,7 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
                 DialMode::Input,
             )
         } else {
-            let width = (options.viewport.width - 2. * PANEL_MARGIN).max(0.).min(
-                if self.state.input().period().is_some() {
-                    336.
-                } else {
-                    264.
-                },
-            );
+            let width = self.input.modal_width();
             let reason = fit.is_none().then(|| {
                 text(
                     self.input.id("unfit"),
@@ -399,9 +418,23 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         if layout.is_some() {
             actions = actions.restore_focus_in_subtree_on_removal(self.input.id("hour-input"));
         }
+        let gap = if self.is_baseline() {
+            FOOTER_GAP
+        } else {
+            match layout {
+                Some(TimeDialLayout::Vertical) => BODY_GAP,
+                Some(TimeDialLayout::Horizontal) => horizontal_footer_gap(
+                    options.viewport.height,
+                    self.scale.max(1.),
+                    self.state.input().period().is_some(),
+                ),
+                None => FOOTER_GAP,
+            }
+        };
         self.input.modal_panel(
             width,
             padding,
+            gap,
             body,
             actions,
             self.input
@@ -469,46 +502,51 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         }
         let vertical = layout == TimeDialLayout::Vertical;
         let period = self.state.input().period();
-        let width = if vertical {
-            vertical_controls_width(period.is_some())
-        } else {
-            HORIZONTAL_WIDTH
-        };
-        let title = self.input.title(width);
-        let fields = self.fields(None);
-        let help = View::new(Node::new(Role::Group, "").styled(Style::column().gap(2.))).children(
-            [TimeField::Hour, TimeField::Minute]
-                .into_iter()
-                .filter_map(|field| self.error(field)),
-        );
-        let controls = if vertical {
+        let width = controls_width(layout, period.is_some(), self.scale);
+        let field_width = field_width(layout, period.is_some(), self.scale);
+        let fields = self.fields(field_width, None);
+        let mut controls = if vertical {
             let row = View::new(
                 self.input.row(
-                    Node::new(Role::Group, "")
-                        .styled(Style::row().gap(PERIOD_GAP).align(Align::Center)),
+                    Node::new(Role::Group, "").styled(Style::row().gap(8.).align(Align::Center)),
                 ),
             )
             .children(
                 std::iter::once(fields)
                     .chain(period.map(|value| self.input.picker_period(value, true, PERIOD_WIDTH))),
             );
-            vec![title, row, help]
+            vec![row]
         } else {
-            let period = period.map(|value| self.input.picker_period(value, false, 100.));
-            [title, fields, help].into_iter().chain(period).collect()
+            let period = period.map(|value| self.input.dial_period_row(value, field_width));
+            std::iter::once(fields).chain(period).collect()
         };
-        let mut style = Style::column().width(Length::Px(width)).gap(BODY_GAP);
-        let scale = self.scale.max(1.);
-        style.max_height = Length::Px(if vertical {
-            control_height(scale)
+        controls.extend(
+            [TimeField::Hour, TimeField::Minute]
+                .into_iter()
+                .filter_map(|field| self.error(field)),
+        );
+        let mut style = Style::column().width(Length::Px(width)).gap(if vertical {
+            BODY_GAP
         } else {
-            // The controls can grow beside the face. Reserve enough room
-            // for the footer before the controls need to scroll.
-            self.input.options.viewport.height
-                - 2. * (PANEL_MARGIN + HORIZONTAL_PADDING)
-                - FOOTER_GAP
-                - footer_height(scale)
+            SEPARATOR
         });
+        let reserved = if vertical {
+            2. * PANEL_PADDING + FACE + 2. * BODY_GAP
+        } else {
+            2. * HORIZONTAL_PADDING
+                + horizontal_footer_gap(
+                    self.input.options.viewport.height,
+                    self.scale.max(1.),
+                    period.is_some(),
+                )
+        };
+        style.max_height = Length::Px(
+            (self.input.options.viewport.height
+                - 2. * PANEL_MARGIN
+                - footer_height(self.scale.max(1.))
+                - reserved)
+                .max(0.),
+        );
         style.clip = true;
         View::new(
             Node::new(Role::Group, "")
@@ -522,12 +560,12 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
     fn baseline_controls(&self, layout: TimeDialLayout) -> View<M> {
         let vertical = layout == TimeDialLayout::Vertical;
         let metrics = baseline::DialMetrics::new(layout, self.scale, self.state.input().clock());
-        let fields = self.fields(Some(&metrics));
+        let fields = self.fields(metrics.field_width, Some(&metrics));
         let period = self.state.input().period().map(|value| {
             self.input
                 .baseline_period(value, metrics.period, self.scale)
         });
-        let mut controls = vec![self.input.title(metrics.controls_width)];
+        let mut controls = vec![self.input.baseline_title(metrics.controls_width)];
         if vertical {
             let row = View::new(
                 self.input.row(
@@ -563,7 +601,7 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         .accessibility_scroll_pages()
     }
 
-    fn fields(&self, baseline: Option<&baseline::DialMetrics>) -> View<M> {
+    fn fields(&self, field_width: f32, baseline: Option<&baseline::DialMetrics>) -> View<M> {
         let mut separator_type = typography::DISPLAY_LARGE_EMPHASIZED;
         if baseline.is_some() {
             separator_type = typography::DISPLAY_LARGE;
@@ -603,9 +641,9 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
             ),
         )
         .children([
-            self.selector(TimeField::Hour, baseline),
+            self.selector(TimeField::Hour, field_width, baseline),
             separator,
-            self.selector(TimeField::Minute, baseline),
+            self.selector(TimeField::Minute, field_width, baseline),
         ])
     }
 
@@ -616,7 +654,12 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         }
     }
 
-    fn selector(&self, field: TimeField, baseline: Option<&baseline::DialMetrics>) -> View<M> {
+    fn selector(
+        &self,
+        field: TimeField,
+        width: f32,
+        baseline: Option<&baseline::DialMetrics>,
+    ) -> View<M> {
         let session = self.state.input();
         let validation = session.validation().field(field);
         let preview = self
@@ -632,8 +675,10 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
         let disabled = self.input.options.disabled;
         let ink = if disabled {
             self.input.disabled_ink()
-        } else if selected {
+        } else if selected && baseline.is_some() {
             colors.on_primary_container
+        } else if selected {
+            colors.primary
         } else {
             colors.on_surface
         };
@@ -656,28 +701,36 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
             ),
             Err(error) => (self.input.options.labels.error_text)(field, error, session.clock()),
         };
-        let corners = match (baseline.is_some(), selected) {
-            (true, _) => shape::SMALL,
-            (false, true) => shape::LARGE,
-            (false, false) => shape::MEDIUM,
+        let corners = if baseline.is_some() {
+            shape::SMALL
+        } else {
+            shape::LARGE
         };
         let surface = if baseline.is_some() {
             colors.surface_container_highest
         } else {
             colors.surface_container_lowest
         };
-        let width = baseline.map_or(VERTICAL_FIELD, |metrics| metrics.field_width);
         let mut style = Style::column()
             .width(Length::Px(width))
             .align(Align::Center)
             .justify(Align::Center)
             .corners(corners)
-            .background(if selected && !disabled {
+            .background(if baseline.is_some() && selected && !disabled {
                 colors.primary_container
             } else {
                 surface
             })
             .state_layer(ink);
+        if baseline.is_none() {
+            if disabled {
+                style = style
+                    .background(Color::TRANSPARENT)
+                    .border(1., self.input.disabled_ink());
+            } else if selected {
+                style = style.border(2., colors.primary);
+            }
+        }
         if let Some(c) = self.input.colors {
             style = style
                 .background(if disabled {
@@ -741,17 +794,15 @@ impl<M: Clone + 'static> Dial<'_, '_, M> {
             };
             text(id, &digits, number_style, ink)
         };
-        let caption = baseline.is_none().then(|| {
-            text("", self.caption(field), typography::LABEL_MEDIUM, ink).without_interaction(None)
-        });
         let view = button(
             node,
             (!disabled).then(|| (self.emit)(DialEvent::SetField(field))),
         )
         .children(
-            caption
-                .into_iter()
-                .chain([number.without_interaction(None)]),
+            std::iter::once(number.without_interaction(None)).chain(
+                (baseline.is_none() && self.input.colors.is_none() && selected && !disabled)
+                    .then(|| crate::time_input::focused_time_field_border(colors.primary)),
+            ),
         );
         if disabled {
             return view;

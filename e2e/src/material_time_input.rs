@@ -304,9 +304,8 @@ async fn inline(env: &Env, tab: &Tab) -> Result<Value> {
     tab.press("Shift+Tab").await?;
     focused(tab, &pm).await?;
     let image = Raster::read(tab, capture(env, tab, "wide-inline-12h").await?).await?;
-    let label = part(INLINE, "hour-label");
-    let ink = authored_color(tab, &label, "style.foreground").await?;
-    let label_contrast = painted_contrast(&image, bounds(tab, &label).await?, ink, 4.5)?;
+    let ink = authored_color(tab, &hour, "style.foreground").await?;
+    let digit_contrast = painted_contrast(&image, bounds(tab, &hour).await?, ink, 4.5)?;
     activate(tab, SUBMIT).await?;
     ready(
         tab,
@@ -330,7 +329,7 @@ async fn inline(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     Ok(
         json!({"field_bounds":[hour_rect,minute_rect],"hour_hint":hour_hint,"minute_hint":minute_hint,
-        "period_bounds":[a,p],"am":"00:05","pm":"12:05","submits":1,"label_contrast":label_contrast,
+        "period_bounds":[a,p],"am":"00:05","pm":"12:05","submits":1,"digit_contrast":digit_contrast,
         "pointer_tab_focus":{"runtime":pm,"browser":canvas_focus}}),
     )
 }

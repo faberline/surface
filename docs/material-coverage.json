@@ -96,6 +96,7 @@
     },
     {
       "id": "time-pickers",
+      "stitch_audit": "docs/stitch-md3/time-pickers.md",
       "spec": "https://m3.material.io/components/time-pickers/overview",
       "status": "complete",
       "variant_review": "Reviewed the Baseline modal Input and Dial, and the Expressive Input, Dial and Scroll forms, against the Google Material 3 Time Picker guidance. The review includes locale, 12- and 24-hour formats, compact layout, keyboard flow and opt-in host colors.",

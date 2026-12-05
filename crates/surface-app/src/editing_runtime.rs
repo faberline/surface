@@ -10,11 +10,21 @@ use surface::{
 
 const CARET_REVEAL_WIDTH: f32 = 2.;
 
-fn right_alignment_space(content_width: f32, layout: &TextLayout) -> f32 {
+fn single_line_alignment_space(
+    content_width: f32,
+    layout: &TextLayout,
+    alignment: TextAlignment,
+) -> f32 {
     let text_right = layout.clusters.iter().fold(0_f32, |right, cluster| {
         right.max(cluster.bounds.x + cluster.bounds.width)
     });
-    content_width - text_right - CARET_REVEAL_WIDTH
+    let space = content_width - text_right;
+    let caret_room = space - CARET_REVEAL_WIDTH;
+    match alignment {
+        TextAlignment::Left => 0.,
+        TextAlignment::Center => (space / 2.).min(caret_room),
+        TextAlignment::Right => caret_room,
+    }
 }
 
 fn hint_bounds(
@@ -590,9 +600,10 @@ impl<A: Application> Runtime<A> {
                 origin.width,
                 origin.height - top_inset,
             );
-            let right_aligned = binding.right_align_single_line_text && !options.multiline;
-            let horizontal_space =
-                right_aligned.then(|| right_alignment_space(content_width, &layout));
+            let single_alignment = binding.single_line_text_alignment;
+            let aligned = !options.multiline && single_alignment != TextAlignment::Left;
+            let horizontal_space = aligned
+                .then(|| single_line_alignment_space(content_width, &layout, single_alignment));
             let horizontal_inset = horizontal_space.unwrap_or_default().max(0.);
             origin.x += horizontal_inset;
             origin.width -= horizontal_inset;
@@ -668,28 +679,30 @@ impl<A: Application> Runtime<A> {
                         || focused)
             });
             let animated = binding.placeholder_presentation == PlaceholderPresentation::Animated;
-            let hint_layout = placeholder
-                .filter(|_| right_aligned || animated)
-                .map(|hint| {
-                    if let Some(alignment) = alignment {
-                        measurer.text_layout_aligned_styled(
-                            &hint.0,
-                            &text_style,
-                            content_width,
-                            alignment,
-                        )
-                    } else {
-                        measurer.text_layout_styled(
-                            &hint.0,
-                            &text_style,
-                            options.multiline.then_some(content_width),
-                        )
-                    }
-                });
+            let hint_layout = placeholder.filter(|_| aligned || animated).map(|hint| {
+                if let Some(alignment) = alignment {
+                    measurer.text_layout_aligned_styled(
+                        &hint.0,
+                        &text_style,
+                        content_width,
+                        alignment,
+                    )
+                } else {
+                    measurer.text_layout_styled(
+                        &hint.0,
+                        &text_style,
+                        options.multiline.then_some(content_width),
+                    )
+                }
+            });
             let paint_scroll_x = match &hint_layout {
-                Some(layout) if right_aligned => {
-                    let space = right_alignment_space(content_width, layout);
-                    if animated && space < -CARET_REVEAL_WIDTH {
+                Some(layout) if aligned => {
+                    let space =
+                        single_line_alignment_space(content_width, layout, single_alignment);
+                    if animated
+                        && single_alignment == TextAlignment::Right
+                        && space < -CARET_REVEAL_WIDTH
+                    {
                         // An overflowing right-aligned hint starts at the
                         // right edge of the clip. Short hints keep caret room.
                         -space - CARET_REVEAL_WIDTH

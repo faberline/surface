@@ -142,7 +142,13 @@ async fn rotor(tab: &Tab, id: &str) -> Result<Rotor> {
     let rect: Rect = target.b.try_into().ok().context("rotor rectangle")?;
     Ok(Rotor {
         center: (target.x, target.y),
-        row: rect[3] / 3.,
+        // The middle target is 52 dp. Each neighbor is at least 48 dp.
+        // At large text all three rows can be taller than 52 dp.
+        row: if rect[3] < 3. * 52. {
+            (rect[3] + 52.) / 4.
+        } else {
+            rect[3] / 3.
+        },
         rect,
     })
 }
@@ -205,9 +211,10 @@ async fn wheels(env: &Env, tab: &Tab) -> Result<Value> {
     check!(
         (100. ..=132.).contains(&hour.rect[2])
             && near(hour.rect[2], minute.rect[2])
-            && near(hour.row, 48.)
-            && near(minute.row, 48.),
-        "two equally sized wide rotors each paint three 48 dp rows: {:?}, {:?}",
+            && near(hour.rect[3], 148.)
+            && near(minute.rect[3], 148.)
+            && near(hour.row, 50.),
+        "two equally sized wheels have 48 dp neighbors and a 52 dp middle target: {:?}, {:?}",
         hour.rect,
         minute.rect
     );

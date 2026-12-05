@@ -442,6 +442,7 @@ fn mode_switch_retires_focus_and_keeps_the_unresolved_peer_raw_and_touched() {
         input(&mut state, TimeInputEvent::FinishEditing(Minute)),
         NoEffect
     );
+    assert!(state.observe_input_focus(Some(Hour)));
     assert!(!state.observe_input_focus(Some(Hour)));
     state.apply(Event::Show(TimeScrollMode::Scroll), true);
     assert_eq!(state.column(Hour).selected, Some(9));

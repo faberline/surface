@@ -116,7 +116,7 @@ pub struct View<M> {
     input: Option<Rc<dyn Fn(String) -> M>>,
     text_options: TextOptions,
     single_line_vertical_placement: SingleLineVerticalPlacement,
-    right_align_single_line_text: bool,
+    single_line_text_alignment: TextAlignment,
     single_line_text_horizontal_inset: f32,
     single_line_text_horizontal_bounds: Option<String>,
     multiline_text_viewport: Option<(String, TextAlignment)>,
@@ -221,7 +221,7 @@ impl<M> View<M> {
             input: None,
             text_options: TextOptions::default(),
             single_line_vertical_placement: SingleLineVerticalPlacement::Top,
-            right_align_single_line_text: false,
+            single_line_text_alignment: TextAlignment::Left,
             single_line_text_horizontal_inset: 0.,
             single_line_text_horizontal_bounds: None,
             multiline_text_viewport: None,
@@ -715,8 +715,14 @@ impl<M> View<M> {
     /// Align a single-line editor's text, placeholder, and caret to the right.
     /// Long values scroll to keep the caret visible. The hit target and the
     /// shaped order of the text use the same rules as other editors.
-    pub fn right_align_single_line_text(mut self) -> Self {
-        self.right_align_single_line_text = true;
+    pub fn right_align_single_line_text(self) -> Self {
+        self.single_line_text_alignment(TextAlignment::Right)
+    }
+
+    /// Align a single-line editor's text, placeholder and caret horizontally.
+    /// Overflowing text scrolls to the caret. Multiline editors use their own viewport.
+    pub fn single_line_text_alignment(mut self, alignment: TextAlignment) -> Self {
+        self.single_line_text_alignment = alignment;
         self
     }
 
@@ -1601,7 +1607,7 @@ struct Binding<M> {
     input: Option<Rc<dyn Fn(String) -> M>>,
     text_options: TextOptions,
     single_line_vertical_placement: SingleLineVerticalPlacement,
-    right_align_single_line_text: bool,
+    single_line_text_alignment: TextAlignment,
     single_line_text_horizontal_inset: f32,
     single_line_text_horizontal_bounds: Option<String>,
     multiline_text_viewport: Option<(String, TextAlignment)>,
@@ -2183,7 +2189,7 @@ impl<A: Application> Runtime<A> {
                     input: view.input,
                     text_options: view.text_options,
                     single_line_vertical_placement: view.single_line_vertical_placement,
-                    right_align_single_line_text: view.right_align_single_line_text,
+                    single_line_text_alignment: view.single_line_text_alignment,
                     single_line_text_horizontal_inset: view.single_line_text_horizontal_inset,
                     single_line_text_horizontal_bounds: view.single_line_text_horizontal_bounds,
                     multiline_text_viewport: view.multiline_text_viewport,

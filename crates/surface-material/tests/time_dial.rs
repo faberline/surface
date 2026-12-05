@@ -54,6 +54,7 @@ enum Message {
 struct App {
     state: Option<DialState>,
     animate_hand: bool,
+    disabled: bool,
     forced: bool,
     baseline: bool,
     hand: Option<DialHandMotion>,
@@ -72,6 +73,7 @@ impl App {
         Self {
             state: None,
             animate_hand: false,
+            disabled: false,
             forced: false,
             baseline: false,
             hand: None,
@@ -171,7 +173,7 @@ impl Application for App {
                     direction: self.direction,
                     presentation: TimeInputPresentation::Modal,
                     viewport: self.viewport,
-                    disabled: false,
+                    disabled: self.disabled,
                     restore_focus_to: Some("open"),
                 },
                 labels: &DIAL_LABELS,
@@ -309,6 +311,7 @@ fn arrangements_keep_the_full_dial_face_and_modal_actions() {
     assert_eq!(time_dial_layout(f32::INFINITY, 800., 1., TwelveHour), None);
     for (width, height, clock, direction) in [
         (390., 720., TwelveHour, LeftToRight),
+        (320., 512., TwentyFourHour, RightToLeft),
         (844., 390., TwelveHour, LeftToRight),
         (844., 390., TwentyFourHour, RightToLeft),
     ] {
@@ -328,6 +331,8 @@ fn arrangements_keep_the_full_dial_face_and_modal_actions() {
             is_contained(rect(&runtime, id), dialog);
         }
         assert_eq!(node(&runtime, "time").role(), Role::Dialog);
+        assert_eq!(node(&runtime, "time").name(), runtime.app().title);
+        assert!(runtime.dom().by_id("time-title").is_none());
         assert_eq!(
             runtime.accessibility_frame().unwrap().modal_root(),
             runtime.dom().by_id("time")
@@ -337,6 +342,44 @@ fn arrangements_keep_the_full_dial_face_and_modal_actions() {
             runtime.dom().by_id("time-period").is_some(),
             clock == TwelveHour
         );
+    }
+}
+
+#[test]
+fn expressive_dial_matches_the_reference_field_face_and_footer_geometry() {
+    let direction = LayoutDirection::LeftToRight;
+    for (width, height, clock, field_width, panel_width, panel_height) in [
+        (390., 720., ClockFormat::TwelveHour, 100., 304., 472.),
+        (390., 720., ClockFormat::TwentyFourHour, 132., 304., 472.),
+        (844., 430., ClockFormat::TwelveHour, 100., 572., 376.),
+        (844., 430., ClockFormat::TwentyFourHour, 100., 572., 376.),
+    ] {
+        let runtime = open(App::new(width, height, clock, direction));
+        let panel = rect(&runtime, "time");
+        let hour = rect(&runtime, HOUR);
+        let minute = rect(&runtime, MINUTE);
+        let face = rect(&runtime, FACE);
+        let footer = rect(&runtime, "time-actions");
+        assert_eq!((panel.width, panel.height), (panel_width, panel_height));
+        assert_eq!((hour.width, hour.height), (field_width, 120.));
+        assert_eq!(minute.x - (hour.x + hour.width), 16.);
+        assert_eq!((face.width, face.height), (256., 256.));
+        if width < height {
+            assert_eq!((hour.x - panel.x, hour.y - panel.y), (12., 12.));
+            assert_eq!(face.y - (hour.y + hour.height), 12.);
+            assert_eq!(footer.y - (face.y + face.height), 12.);
+            if clock == ClockFormat::TwelveHour {
+                let am = rect(&runtime, "time-am");
+                let pm = rect(&runtime, "time-pm");
+                assert_eq!((am.width, am.height), (56., 56.));
+                assert_eq!(am.x - (minute.x + minute.width), 8.);
+                assert_eq!(pm.y - (am.y + am.height), 8.);
+            }
+        } else {
+            assert_eq!((hour.x - panel.x, face.y - panel.y), (24., 24.));
+            assert_eq!(face.x - (minute.x + minute.width), 52.);
+            assert_eq!(footer.y - (face.y + face.height), 24.);
+        }
     }
 }
 
@@ -364,7 +407,26 @@ fn magnified_horizontal_dial_keeps_both_period_buttons_visible() {
 }
 
 #[test]
-fn horizontal_dial_keeps_face_and_actions_visible_with_a_long_title() {
+fn long_period_names_keep_both_actions_reachable_in_a_magnified_horizontal_dial() {
+    let mut app = App::new(
+        1024.,
+        640.,
+        ClockFormat::TwelveHour,
+        LayoutDirection::LeftToRight,
+    );
+    app.locale = TimeInputLocale::new("Before midday", "After midday", ":");
+    app.scale = 2.;
+    let runtime = open(app);
+    let controls = rect(&runtime, "time-dial-controls");
+    for (id, name) in [("time-am", "Before midday"), ("time-pm", "After midday")] {
+        let target = rect(&runtime, id);
+        assert!(target.width >= 48. && target.height >= 48.);
+        assert_eq!(target.intersect(controls), target);
+        assert_eq!(node(&runtime, id).name(), name);
+    }
+}
+#[test]
+fn horizontal_dial_uses_a_long_accessible_name_without_scrolling_controls() {
     let mut app = App::new(
         844.,
         390.,
@@ -382,8 +444,12 @@ fn horizontal_dial_keeps_face_and_actions_visible_with_a_long_title() {
     for id in ["time-dial-controls", FACE, "time-confirm", "time-cancel"] {
         is_contained(rect(&runtime, id), dialog);
     }
-    let scroll = runtime.scroll_metrics("time-dial-controls").unwrap();
-    assert!(scroll.content.1 > scroll.viewport.1);
+    assert_eq!(node(&runtime, "time").name(), runtime.app().title);
+    assert!(runtime.dom().by_id("time-title").is_none());
+    let controls = rect(&runtime, "time-dial-controls");
+    for id in [HOUR, MINUTE] {
+        is_contained(rect(&runtime, id), controls);
+    }
 }
 
 #[test]
@@ -439,6 +505,44 @@ fn runtime_point_capture_previews_cancels_and_accepts_only_at_release() {
     assert_eq!(runtime.app().commits, 1);
     assert_eq!(runtime.app().saved, TimeOfDay::new(6, 7).unwrap());
     assert_eq!(runtime.focused(), Some("open"));
+}
+
+#[test]
+fn disabled_dial_keeps_the_name_and_cancel_action_without_accepting_a_held_pointer() {
+    let mut app = App::new(
+        390.,
+        720.,
+        ClockFormat::TwelveHour,
+        LayoutDirection::LeftToRight,
+    );
+    app.disabled = true;
+    let mut runtime = open(app);
+    assert_eq!(runtime.focused(), Some("time-cancel"));
+    assert_eq!(node(&runtime, "time").name(), runtime.app().title);
+    assert!(runtime.dom().by_id("time-title").is_none());
+    for id in [
+        HOUR,
+        MINUTE,
+        "time-am",
+        "time-pm",
+        "time-use-input",
+        "time-confirm",
+    ] {
+        assert!(node(&runtime, id).is_disabled());
+    }
+    let face = rect(&runtime, FACE);
+    let (x, y) = (face.x + 228., face.y + 128.);
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    render(&mut runtime);
+    assert_eq!(state(&runtime).preview(), None);
+    runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+    render(&mut runtime);
+    assert_eq!(state(&runtime).field(), TimeField::Hour);
+    assert_eq!(state(&runtime).input().raw(TimeField::Hour), "9");
+    runtime.activate("time-cancel").unwrap();
+    render(&mut runtime);
+    assert_eq!(runtime.focused(), Some("open"));
+    assert_eq!(runtime.app().commits, 0);
 }
 
 #[test]
@@ -502,6 +606,8 @@ fn compact_uses_the_same_dialog_and_needs_an_explicit_return() {
     render(&mut runtime);
     assert_eq!(state(&runtime).mode(), DialMode::Input);
     assert!(runtime.dom().by_id(FACE).is_none());
+    assert!(runtime.dom().by_id("time-title").is_none());
+    assert_eq!(node(&runtime, "time").name(), runtime.app().title);
     assert!(node(&runtime, "time-use-dial").is_disabled());
     assert_eq!(node(&runtime, "time-unfit").name(), DIAL_LABELS.unfit);
     assert_eq!(runtime.focused(), Some("time-hour-input"));
@@ -904,6 +1010,45 @@ fn reduced_motion_and_unfit_layout_retire_an_active_hand_track() {
     runtime.activate("time-use-dial").unwrap();
     assert_eq!(sample(&mut runtime, 22.), start);
     assert!(!runtime.needs_frame());
+}
+
+#[test]
+fn expressive_dial_moves_the_primary_outline_and_digits_to_the_selected_field() {
+    let mut runtime = open(App::new(
+        960.,
+        800.,
+        ClockFormat::TwelveHour,
+        LayoutDirection::LeftToRight,
+    ));
+    let c = Theme::light().colors;
+    for (active, value, idle, idle_value) in [
+        (
+            HOUR,
+            "time-hour-dial-value",
+            MINUTE,
+            "time-minute-dial-value",
+        ),
+        (
+            MINUTE,
+            "time-minute-dial-value",
+            HOUR,
+            "time-hour-dial-value",
+        ),
+    ] {
+        runtime.activate(active).unwrap();
+        render(&mut runtime);
+        let selected = node(&runtime, active).style();
+        let unselected = node(&runtime, idle).style();
+        assert_eq!(selected.background, c.surface_container_lowest);
+        assert_eq!(
+            (selected.border_width, selected.border_color),
+            (2., c.primary)
+        );
+        assert_eq!(node(&runtime, value).style().foreground, c.primary);
+        assert_eq!(unselected.background, c.surface_container_lowest);
+        assert_eq!(unselected.border_width, 0.);
+        assert_eq!(node(&runtime, idle_value).style().foreground, c.on_surface);
+    }
 }
 
 #[test]

@@ -292,23 +292,24 @@ impl TimeInputSession {
         }
     }
 
-    /// Validate once when a previously observed field loses focus. Return
-    /// whether the visible error or normalized text changed.
+    /// Refresh the field's focused appearance on a focus change. Leaving
+    /// a field also validates and normalizes its value.
     pub fn observe_input_focus(&mut self, focused: Option<TimeField>) -> bool {
         let previous = std::mem::replace(&mut self.focused, focused);
-        if let Some(field) = previous.filter(|field| Some(*field) != focused) {
-            self.finish(field)
-        } else {
-            false
+        if previous == focused {
+            return false;
         }
+        if let Some(field) = previous {
+            self.finish(field);
+        }
+        true
     }
 
     /// Track accepted editor focus for a Baseline time picker. An entry, exit
     /// or move between fields needs a rebuild to update its fill and outline.
     /// Normal editor blur still validates and normalizes the previous field.
     pub fn observe_baseline_input_focus(&mut self, focused: Option<TimeField>) -> bool {
-        let changed = self.focused != focused;
-        self.observe_input_focus(focused) || changed
+        self.observe_input_focus(focused)
     }
 
     pub(crate) const fn focused_input_field(&self) -> Option<TimeField> {

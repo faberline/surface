@@ -367,10 +367,7 @@ async fn input_case(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let expressive_image = capture(env, tab, "input-expressive-forced").await?;
     let inline_bounds = bounds(tab, expressive_hour).await?;
     check_eq!(
-        expressive_image.sample(
-            inline_bounds[0] + inline_bounds[2] - 5.,
-            inline_bounds[1] + 6.
-        )?,
+        face_sample(&expressive_image, inline_bounds)?,
         over(rgb(expressive_canvas), expressive_field),
         "Expressive inline editor paints the measured Field fill"
     );

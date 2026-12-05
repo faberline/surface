@@ -1,4 +1,4 @@
-use surface::{Color, Length, Node, Rect, Role, Style, TextMeasurer, TextScaling};
+use surface::{Color, Length, Node, PaintOp, Rect, Role, Style, TextMeasurer, TextScaling};
 use surface_app::{
     AnimationFrame, AnimationUpdate, Application, EditKey, Event, FrameInput, ImeEvent,
     InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, SystemColorPair, SystemContrastColors,
@@ -42,6 +42,7 @@ struct Demo {
     session: Option<TimeInputSession>,
     clock: ClockFormat,
     presentation: TimeInputPresentation,
+    labels: &'static TimeInputLabels<'static>,
     direction: LayoutDirection,
     viewport: Rect,
     scale: f32,
@@ -124,7 +125,7 @@ impl Application for Demo {
             let options = TimeInputOptions {
                 id: "time",
                 title: "輸入時間",
-                labels: &LABELS,
+                labels: self.labels,
                 locale: locale(),
                 direction: self.direction,
                 presentation: self.presentation,
@@ -201,6 +202,7 @@ fn demo(presentation: TimeInputPresentation, clock: ClockFormat, width: f32, hei
         session: None,
         clock,
         presentation,
+        labels: &LABELS,
         direction: LayoutDirection::LeftToRight,
         viewport: Rect::new(0., 0., width, height),
         scale: 1.,
@@ -283,6 +285,8 @@ fn modal_input_exposes_per_field_help_and_errors_then_commits_only_on_confirm() 
     ));
     assert_eq!(runtime.focused(), Some(HOUR));
     assert_eq!(node(&runtime, "time").role(), Role::Dialog);
+    assert_eq!(node(&runtime, "time").name(), "輸入時間");
+    assert!(runtime.dom().by_id("time-title").is_none());
     assert_eq!(node(&runtime, "time-separator").style().font_size, 57.);
     assert_eq!(
         node(&runtime, "time-separator").text_scaling_mode(),
@@ -352,6 +356,87 @@ fn modal_input_exposes_per_field_help_and_errors_then_commits_only_on_confirm() 
     assert_eq!(runtime.app().saved, TimeOfDay::new(12, 6));
     assert_eq!(runtime.app().commits, 1);
     assert_eq!(runtime.focused(), Some("open"));
+}
+
+fn assert_editor_centered(runtime: &mut Runtime<Demo>, field: Rect) {
+    let mut caret_x = |key| {
+        runtime
+            .dispatch(Event::Edit {
+                key,
+                by_word: false,
+                extend: false,
+            })
+            .unwrap();
+        render(runtime);
+        runtime.input_snapshot().unwrap().caret.unwrap().x
+    };
+    let start = caret_x(EditKey::Home);
+    let end = caret_x(EditKey::End);
+    assert!(((start + end) / 2. - (field.x + field.width / 2.)).abs() <= 1.);
+}
+
+#[test]
+fn expressive_modal_uses_reference_geometry_and_adds_help_when_requested() {
+    const NO_HINTS: TimeInputLabels<'static> = TimeInputLabels {
+        hour_hint: "",
+        minute_hint: "",
+        ..LABELS
+    };
+    let mut day = demo(
+        TimeInputPresentation::Modal,
+        ClockFormat::TwentyFourHour,
+        390.,
+        720.,
+    );
+    day.labels = &NO_HINTS;
+    let day = open(day);
+    assert_eq!(
+        (bounds(&day, "time").width, bounds(&day, "time").height),
+        (240., 200.)
+    );
+    assert!(day.dom().by_id("time-period").is_none());
+    for labels in [&NO_HINTS, &LABELS] {
+        let mut app = demo(
+            TimeInputPresentation::Modal,
+            ClockFormat::TwelveHour,
+            390.,
+            720.,
+        );
+        app.labels = labels;
+        let mut runtime = open(app);
+        let panel = bounds(&runtime, "time");
+        let hour = bounds(&runtime, HOUR);
+        let minute = bounds(&runtime, MINUTE);
+        let am = bounds(&runtime, "time-am");
+        let pm = bounds(&runtime, "time-pm");
+        assert_eq!(panel.width, 304.);
+        assert_eq!((hour.width, hour.height), (100., 120.));
+        assert_eq!((hour.x - panel.x, hour.y - panel.y), (12., 12.));
+        assert_eq!(minute.x - (hour.x + hour.width), 16.);
+        assert_eq!((am.width, am.height), (56., 56.));
+        assert_eq!(am.x - (minute.x + minute.width), 8.);
+        assert_eq!(pm.y - (am.y + am.height), 8.);
+        if labels.hour_hint.is_empty() {
+            assert_eq!(panel.height, 200.);
+            assert!(runtime.dom().by_id("time-hour-hint").is_none());
+        } else {
+            assert!(panel.height > 200.);
+            assert_eq!(
+                description(&runtime, HOUR).as_deref(),
+                Some("time-hour-hint")
+            );
+        }
+        runtime.activate("time-confirm").unwrap();
+        render(&mut runtime);
+        assert!(bounds(&runtime, "time-hour-error").y >= hour.y);
+        assert_eq!(
+            description(&runtime, HOUR).as_deref(),
+            Some("time-hour-error")
+        );
+        runtime.activate(HOUR).unwrap();
+        replace(&mut runtime, "09");
+        assert_editor_centered(&mut runtime, hour);
+    }
 }
 
 #[test]
@@ -488,12 +573,23 @@ fn inline_keeps_the_surrounding_scope_and_exposes_preview_without_committing() {
     let mut runtime = open(app);
     assert_eq!(runtime.focused(), Some("open"));
     assert_eq!(node(&runtime, "time").role(), Role::Group);
+    assert_eq!(node(&runtime, "time").name(), "輸入時間");
+    assert!(runtime.dom().by_id("time-title").is_none());
     assert_eq!(runtime.accessibility_frame().unwrap().modal_root(), None);
     assert!(runtime.dom().by_id("time-confirm").is_none());
     assert!(runtime.dom().by_id("time-cancel").is_none());
     assert_eq!(node(&runtime, "time-am").is_checked(), Some(true));
     tab(&mut runtime);
     assert_eq!(runtime.focused(), Some(HOUR));
+    let hour = bounds(&runtime, HOUR);
+    let minute = bounds(&runtime, MINUTE);
+    let am = bounds(&runtime, "time-am");
+    let pm = bounds(&runtime, "time-pm");
+    assert_eq!((hour.width, hour.height), (124., 140.));
+    assert_eq!(minute.width, hour.width);
+    assert_eq!(minute.x - (am.x + am.width), 8.);
+    assert_eq!(pm.y - (am.y + am.height), 8.);
+    assert_editor_centered(&mut runtime, hour);
     replace(&mut runtime, "１１");
     assert_eq!(
         runtime
@@ -528,6 +624,77 @@ fn disabled_modal_gives_focus_to_cancel_and_has_no_writable_field() {
     render(&mut runtime);
     assert_eq!(runtime.focused(), Some("open"));
     assert_eq!(runtime.app().commits, 0);
+}
+
+#[test]
+fn expressive_fields_show_the_editing_field_and_validation_with_theme_colors() {
+    let mut app = demo(
+        TimeInputPresentation::Modal,
+        ClockFormat::TwelveHour,
+        960.,
+        720.,
+    );
+    app.saved = TimeOfDay::new(9, 7);
+    let mut runtime = open(app);
+    let c = Theme::light().colors;
+    let assert_fields = |runtime: &Runtime<Demo>, active, inactive| {
+        let focused = node(runtime, active).style();
+        let idle = node(runtime, inactive).style();
+        assert_eq!(
+            (focused.background, focused.foreground),
+            (c.surface_container_lowest, c.primary)
+        );
+        assert_eq!(
+            (focused.border_width, focused.border_color),
+            (2., c.primary)
+        );
+        assert_eq!(
+            (idle.background, idle.foreground),
+            (c.surface_container_lowest, c.on_surface)
+        );
+        assert_eq!(idle.border_width, 0.);
+    };
+    assert_fields(&runtime, HOUR, MINUTE);
+    let field = bounds(&runtime, HOUR);
+    let paint = runtime.render(960., 720., &mut TestMetrics).unwrap();
+    for (color, inner) in [(c.secondary, false), (c.primary, true)] {
+        assert!(
+            paint.ops.iter().any(|op| match op {
+                PaintOp::Stroke {
+                    rect,
+                    width,
+                    color: ink,
+                    ..
+                }
+                | PaintOp::ShapeStroke {
+                    rect,
+                    width,
+                    color: ink,
+                    ..
+                } if *width == 2. && *ink == color => {
+                    if inner {
+                        rect.intersect(field) == *rect
+                            && rect.y >= field.y + 3.
+                            && rect.width >= field.width - 20.
+                    } else {
+                        *rect == field
+                    }
+                }
+                _ => false,
+            }),
+            "expected a distinct {color:?} stroke on the focused time field"
+        );
+    }
+    tab(&mut runtime);
+    assert_fields(&runtime, MINUTE, HOUR);
+    replace(&mut runtime, "60");
+    assert!(enter(&mut runtime));
+    let invalid = node(&runtime, MINUTE).style();
+    assert_eq!(
+        (invalid.background, invalid.foreground),
+        (c.error_container, c.on_error_container)
+    );
+    assert_eq!((invalid.border_width, invalid.border_color), (2., c.error));
 }
 
 #[test]
