@@ -183,14 +183,17 @@ impl Theme {
             return None;
         }
         let mut tokens = options.size.tokens();
-        if baseline {
+        let (icon_padding, label_padding) = if baseline {
             tokens.icon = 18.;
-            tokens.side = if options.appearance == ButtonAppearance::Text {
-                12.
-            } else {
-                24.
-            };
-        }
+            match (options.appearance, options.icon.is_some()) {
+                (ButtonAppearance::Text, true) => (12., 16.),
+                (ButtonAppearance::Text, false) => (12., 12.),
+                (_, true) => (16., 24.),
+                (_, false) => (24., 24.),
+            }
+        } else {
+            (tokens.side, tokens.side)
+        };
         let font = tokens.font.clone().scaled(options.text_scale);
         if !font.font_size.is_finite() || !font.line_height.is_some_and(f32::is_finite) {
             return None;
@@ -200,6 +203,8 @@ impl Theme {
             tokens: tokens.clone(),
             font: font.clone(),
             icon_side: options.icon.map(IconSide::from),
+            icon_padding,
+            label_padding,
             direction: options.direction,
             max_width: options.max_width,
         };
@@ -270,11 +275,7 @@ impl Theme {
                     )
                     .state_layer(palette.state_ink),
             )
-            .state_layer_alphas(
-                HOVER,
-                if baseline { 31 } else { ACTIVE },
-                if baseline { 31 } else { ACTIVE },
-            )
+            .state_layer_alphas(HOVER, ACTIVE, ACTIVE)
             .box_shadows(self.elevation(palette.elevation))
             .interaction_box_shadows(Some(self.elevation(palette.hover_elevation)), None, None)
             .interaction_box_shadows_from_parent();
@@ -518,6 +519,8 @@ struct Layout {
     tokens: Tokens,
     font: TextStyle,
     icon_side: Option<IconSide>,
+    icon_padding: f32,
+    label_padding: f32,
     direction: LayoutDirection,
     max_width: f32,
 }
@@ -539,13 +542,12 @@ impl Layout {
         let icon = self.icon_side.map_or(0., |_| self.tokens.icon);
         let gap = if icon > 0. { self.tokens.gap } else { 0. };
         let extra = icon + gap;
-        let width = (natural + extra + 2. * self.tokens.side)
-            .ceil()
-            .min(available);
+        let padding = self.icon_padding + self.label_padding;
+        let width = (natural + extra + padding).ceil().min(available);
         let vertical = icon > 0. && width < extra + minimum_label;
         let usable = if vertical { width } else { width - extra };
-        let side = ((usable - natural.min(2. * minimum_label)) / 2.).clamp(0., self.tokens.side);
-        let label_width = natural.min((usable - 2. * side).max(1.));
+        let available_padding = (usable - natural.min(2. * minimum_label)).clamp(0., padding);
+        let label_width = natural.min((usable - available_padding).max(1.));
         let label_height = fonts
             .measure_text(&self.label, &self.font, Some(label_width))
             .1
@@ -624,8 +626,17 @@ impl MeasuredGroupLayout for Layout {
                 Rect::new((width - icon) / 2., art_y, icon, icon),
             )
         } else {
-            let start = (width - label_width - content.extra) / 2.;
-            let (label_x, icon_x) = if self.art_left() {
+            let art_left = self.art_left();
+            let space = (width - label_width - content.extra).max(0.);
+            // Reduce both insets equally until the smaller one reaches zero.
+            let icon_inset =
+                ((space + self.icon_padding - self.label_padding) / 2.).clamp(0., space);
+            let start = if art_left {
+                icon_inset
+            } else {
+                space - icon_inset
+            };
+            let (label_x, icon_x) = if art_left {
                 (start + content.extra, start)
             } else {
                 (start, start + label_width + self.tokens.gap)
