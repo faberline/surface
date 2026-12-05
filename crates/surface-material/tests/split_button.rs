@@ -342,6 +342,207 @@ fn split_tokens_cover_all_sizes_and_appearances() {
 }
 
 #[test]
+fn leading_content_uses_the_measured_gap_and_logical_insets() {
+    use surface_material::ButtonGroupSize::*;
+    for (size, expected, start, end) in [
+        (ExtraSmall, 4., 12., 10.),
+        (Small, 8., 16., 12.),
+        (Medium, 8., 24., 24.),
+        (Large, 12., 48., 48.),
+        (ExtraLarge, 16., 64., 64.),
+    ] {
+        for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+            let mut app = Runtime::new(Example {
+                size,
+                direction,
+                form: Form::Both,
+                ..Example::default()
+            })
+            .unwrap();
+            paint(&mut app, 0.);
+            paint(&mut app, 16.);
+            let content = app.dom().by_id("split-leading-content").unwrap();
+            let icon = app.dom().children(content).next().unwrap();
+            let icon = app.computed().unwrap().nodes[icon.index()].bounds;
+            let label = rect(&app, "split-label");
+            let gap = match direction {
+                LayoutDirection::LeftToRight => label.x - (icon.x + icon.width),
+                LayoutDirection::RightToLeft => icon.x - (label.x + label.width),
+            };
+            assert_eq!(gap, expected, "{size:?} {direction:?}");
+            let face = rect(&app, "split-leading-face");
+            let content = rect(&app, "split-leading-content");
+            let left = content.x - face.x;
+            let right = (face.x + face.width) - (content.x + content.width);
+            let logical = match direction {
+                LayoutDirection::LeftToRight => (left, right),
+                LayoutDirection::RightToLeft => (right, left),
+            };
+            assert_eq!(logical, (start, end), "{size:?} {direction:?}");
+        }
+    }
+}
+
+#[test]
+fn trailing_chevron_uses_each_sizes_optical_offset_and_centers_when_open() {
+    use surface_material::ButtonGroupSize::*;
+    for (size, offset) in [
+        (ExtraSmall, 1.),
+        (Small, 1.),
+        (Medium, 2.),
+        (Large, 3.),
+        (ExtraLarge, 6.),
+    ] {
+        for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+            let mut app = Runtime::new(Example {
+                size,
+                direction,
+                built_in: false,
+                ..Example::default()
+            })
+            .unwrap();
+            app.set_reduced_motion(true);
+            let sign = if direction == LayoutDirection::LeftToRight {
+                -1.
+            } else {
+                1.
+            };
+            for (open, expected) in [(false, sign * offset), (true, 0.), (false, sign * offset)] {
+                if app.app().open != open {
+                    app.apply(Message::Toggle).unwrap();
+                }
+                paint(&mut app, 0.);
+                paint(&mut app, 16.);
+                let center_x = |id| center(rect(&app, id)).0;
+                assert_eq!(
+                    center_x("split-chevron") - center_x("split-trailing-face"),
+                    expected,
+                    "{size:?} {direction:?} open={open}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn hover_changes_only_the_active_faces_elevation_and_state_layer() {
+    use surface_material::ButtonGroupAppearance::*;
+    let theme = Theme::light();
+    let shadow = theme.colors.shadow;
+    for appearance in [Elevated, Filled, Tonal, Outlined] {
+        let mut app = Runtime::new(Example {
+            appearance,
+            ..Example::default()
+        })
+        .unwrap();
+        let idle = paint(&mut app, 0.);
+        let face = rect(&app, "split-leading-face");
+        let left_shadow_edge = |list: &ExtendedDisplayList| {
+            list.ops()
+                .iter()
+                .filter_map(|op| match op {
+                    ExtendedPaintOp::Legacy(
+                        PaintOp::ShapeStroke { rect, color, .. }
+                        | PaintOp::Shape { rect, color, .. },
+                    ) if (color.0, color.1, color.2) == (shadow.0, shadow.1, shadow.2)
+                        && rect.x < face.x
+                        && rect.y < face.y + face.height =>
+                    {
+                        Some(rect.x)
+                    }
+                    _ => None,
+                })
+                .fold(face.x, f32::min)
+        };
+        let (x, y) = center(face);
+        app.dispatch(Event::PointerMove { x, y }).unwrap();
+        let hovered = paint(&mut app, 16.);
+        let Color(r, g, b, _) = node(&app, "split-label").style().foreground;
+        assert!(hovered.ops().iter().any(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::Shape { rect, color, .. }) if *rect == face && *color == Color(r,g,b,20))));
+        let idle_edge = left_shadow_edge(&idle);
+        let hovered_edge = left_shadow_edge(&hovered);
+        if appearance == Outlined {
+            assert_eq!(hovered_edge, idle_edge);
+        } else {
+            assert!(
+                hovered_edge < idle_edge,
+                "{appearance:?} hover={hovered_edge} idle={idle_edge}"
+            );
+        }
+        app.dispatch(Event::PointerDown { x, y }).unwrap();
+        assert_eq!(left_shadow_edge(&paint(&mut app, 32.)), idle_edge);
+    }
+}
+
+#[test]
+fn keyboard_focus_uses_one_state_layer_on_the_closed_or_open_trailing_face() {
+    let mut app = Runtime::new(Example {
+        built_in: false,
+        ..Example::default()
+    })
+    .unwrap();
+    paint(&mut app, 0.);
+    for _ in 0..3 {
+        tab(&mut app, false);
+    }
+    assert_eq!(app.focused(), Some("split-trailing"));
+    for open in [false, true] {
+        if open {
+            app.apply(Message::Toggle).unwrap();
+        }
+        paint(&mut app, 16.);
+        let list = paint(&mut app, 32.);
+        let face = rect(&app, "split-trailing-face");
+        let Color(r, g, b, _) = Theme::light().colors.on_primary;
+        let count = list
+            .ops()
+            .iter()
+            .filter(|op| {
+                matches!(op, ExtendedPaintOp::Legacy(
+           PaintOp::Shape {rect,color,..} | PaintOp::Quad {rect,color,..}
+        ) if *rect == face && *color == Color(r,g,b,26))
+            })
+            .count();
+        assert_eq!(count, 1, "open={open}");
+    }
+}
+
+#[test]
+fn disabled_faces_use_the_standard_expressive_button_palette() {
+    use surface_material::ButtonGroupAppearance::*;
+    for dark in [false, true] {
+        let theme = if dark { Theme::dark() } else { Theme::light() };
+        let Color(r, g, b, _) = theme.colors.on_surface;
+        for appearance in [Elevated, Filled, Tonal, Outlined] {
+            let mut app = Runtime::new(Example {
+                dark,
+                appearance,
+                leading_disabled: true,
+                trailing_disabled: true,
+                ..Example::default()
+            })
+            .unwrap();
+            paint(&mut app, 0.);
+            for side in ["leading", "trailing"] {
+                let face = node(&app, &format!("split-{side}-face"));
+                assert_eq!(face.style().background, Color(r, g, b, 26));
+                if appearance == Outlined {
+                    assert_eq!(face.style().border_color, theme.colors.outline_variant);
+                }
+                assert_eq!(
+                    face.box_shadow_layers(),
+                    theme.elevation(surface_material::Elevation::Level0)
+                );
+            }
+            assert_eq!(
+                node(&app, "split-label").style().foreground,
+                Color(r, g, b, 97)
+            );
+        }
+    }
+}
+
+#[test]
 fn split_xl_keeps_both_faces_and_the_icon_when_rtl_text_wraps_at_200_percent() {
     let mut app = Runtime::new(Example {
         size: SplitButtonSize::ExtraLarge,
@@ -609,6 +810,63 @@ fn popup_alignment_flips_and_preserves_room_in_a_short_viewport() {
 }
 
 #[test]
+fn keyboard_focus_outlines_only_its_half_above_both_faces() {
+    for dark in [false, true] {
+        for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+            let mut app = Runtime::new(Example {
+                size: SplitButtonSize::ExtraSmall,
+                direction,
+                dark,
+                ..Example::default()
+            })
+            .unwrap();
+            paint(&mut app, 0.);
+            tab(&mut app, false);
+            let theme = if dark { Theme::dark() } else { Theme::light() };
+            for (side, other, time) in
+                [("leading", "trailing", 300.), ("trailing", "leading", 600.)]
+            {
+                tab(&mut app, false);
+                let action = format!("split-{side}");
+                assert_eq!(app.focused(), Some(action.as_str()));
+                paint(&mut app, time);
+                let frame = paint(&mut app, time + 200.);
+                let face = rect(&app, &format!("{action}-face"));
+                let neighbor = rect(&app, &format!("split-{other}-face"));
+                let expected = Rect::new(
+                    face.x - 5.,
+                    face.y - 5.,
+                    face.width + 10.,
+                    face.height + 10.,
+                );
+                let strokes: Vec<_> = frame
+                    .ops()
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(index, op)| match op {
+                        ExtendedPaintOp::Legacy(PaintOp::ShapeStroke {
+                            rect,
+                            width,
+                            color,
+                            ..
+                        }) if *color == theme.colors.secondary => Some((index, *rect, *width)),
+                        _ => None,
+                    })
+                    .collect();
+                let [(stroke_index, bounds, thickness)] = strokes.as_slice() else {
+                    panic!("expected one focus stroke for {side}, found {strokes:?}");
+                };
+                assert_eq!((*bounds, *thickness), (expected, 3.));
+                let face_index = frame.ops().iter().rposition(|op|
+                    matches!(op, ExtendedPaintOp::Legacy(PaintOp::Shape { rect, .. }) if *rect == neighbor)
+                ).expect("the neighboring face is painted");
+                assert!(*stroke_index > face_index);
+            }
+        }
+    }
+}
+
+#[test]
 fn system_colors_cover_faces_focus_disabled_and_popup() {
     let c = system_colors();
     for appearance in [
@@ -729,7 +987,7 @@ fn each_half_has_real_accepted_ripple_cancel_and_reduced_motion() {
             } else {
                 Theme::light().colors.on_primary
             };
-            let ink = Color(r, g, b, 31);
+            let ink = Color(r, g, b, 26);
             assert!(frame.ops().iter().any(|op| matches!(op, ExtendedPaintOp::Legacy(PaintOp::Shape { rect, color, .. }) if *rect == face && *color == ink)));
             if touch {
                 app.dispatch_touch(Event::PointerUp { x, y }).unwrap();
