@@ -17,7 +17,7 @@ const PLAIN_POPUP: &str = "tooltip-demo-plain-popup";
 const RICH_POPUP: &str = "tooltip-demo-rich-popup";
 const BODY: &str = "tooltip-demo-body-action";
 const ACTION: &str = "tooltip-demo-action";
-const DESCRIPTION: &str = "複製目前所選的文字。";
+const DESCRIPTION: &str = "複製目前所選的文字，不會變更原始內容。";
 pub(super) const MOTION_STEPS: [&str; 2] = ["M399", "M400"];
 pub(super) const PERSISTENCE_STEPS: [&str; 2] = ["M460", "M461"];
 
@@ -240,10 +240,20 @@ async fn plain(env: &Env, tab: &Tab) -> Result<Value> {
     shown(tab, PLAIN).await?;
     focused(tab, BODY).await?;
     move_over(tab, BODY).await?;
+    advance(tab, 3100).await?;
+    shown(tab, PLAIN).await?;
+    move_over(tab, PLAIN_POPUP).await?;
+    advance(tab, 4000).await?;
+    shown(tab, PLAIN).await?;
+    move_over(tab, BODY).await?;
+    advance(tab, 5499).await?;
+    shown(tab, PLAIN).await?;
+    advance(tab, 5500).await?;
     hidden(tab).await?;
     tab.eval("delete performance.now").await?;
     Ok(json!({"owner":anchor.b,"popup":tip,"gap_probe_y":middle,
-        "threshold_ms":500,"description":description,"dismissed_without_focus_change":true}))
+        "threshold_ms":500,"hover_exit_ms":1500,"reentry_cancels_exit":true,
+        "description":description,"dismissed_without_focus_change":true}))
 }
 
 async fn rich(env: &Env, tab: &Tab) -> Result<Value> {
@@ -305,8 +315,21 @@ async fn rich(env: &Env, tab: &Tab) -> Result<Value> {
         json!(actions + 1),
         "outside click does not trigger the tooltip action"
     );
+    select(tab, "tooltip-demo-top", "d.top").await?;
+    focus(tab, RICH).await?;
+    shown(tab, RICH).await?;
+    let below = position(tab, RICH, RICH_POPUP, "below").await?;
+    let title = bounds(tab, &format!("{RICH_POPUP}-title")).await?;
+    let action_label = bounds(tab, &format!("{ACTION}-label")).await?;
+    check!(
+        near(action_label[0], title[0]),
+        "the LTR rich action label starts in line with the title"
+    );
+    capture(env, tab, "rich-below").await?;
+    tab.press("Escape").await?;
+    hidden(tab).await?;
     Ok(
-        json!({"popup":popup,"body_actions":body_actions+1,"actions":actions+1,
+        json!({"popup":popup,"below":below,"body_actions":body_actions+1,"actions":actions+1,
         "focus_restored_to":RICH}),
     )
 }
@@ -440,6 +463,11 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     let text = bounds(tab, &format!("{RICH_POPUP}-text")).await?;
     let title = bounds(tab, &format!("{RICH_POPUP}-title")).await?;
     let action = bounds(tab, ACTION).await?;
+    let action_label = bounds(tab, &format!("{ACTION}-label")).await?;
+    check!(
+        near(action_label[0] + action_label[2], title[0] + title[2]),
+        "the RTL rich action label starts in line with the title"
+    );
     check!(
         [text, title, action]
             .into_iter()
@@ -986,6 +1014,12 @@ async fn persistent_wide(env: &Env, chrome: &Chrome, url: &str) -> Result<Value>
         PERSISTENCE_STEPS[0],
         "persistent rich tooltip survives idle, focus and hover departure, while outside mouse, Escape and action remain live",
     );
+    move_over(&tab, RICH).await?;
+    advance(&tab, 600).await?;
+    hidden(&tab).await?;
+    move_over(&tab, BODY).await?;
+    focus(&tab, RICH).await?;
+    hidden(&tab).await?;
     persistent_open(&tab).await?;
     advance(&tab, 1_000).await?;
     ready(&tab, "d.motion_opacity >= 0.999 && d.motion_scale >= 0.999").await?;
@@ -1243,6 +1277,26 @@ async fn persistent_compact(env: &Env, chrome: &Chrome, url: &str) -> Result<Val
         json!(before_actions),
         "outside Body touch does not activate the rich action"
     );
+    let owner = point(&tab, RICH).await?;
+    let contact = Some((owner.x, owner.y));
+    touch(&tab, "touchStart", contact).await?;
+    advance(&tab, 11_499).await?;
+    hidden(&tab).await?;
+    advance(&tab, 11_500).await?;
+    hidden(&tab).await?;
+    advance(&tab, 12_200).await?;
+    touch(&tab, "touchEnd", None).await?;
+    hidden(&tab)
+        .await
+        .context("long press release stays closed")?;
+
+    advance(&tab, 12_500).await?;
+    touch(&tab, "touchStart", contact).await?;
+    advance(&tab, 12_590).await?;
+    touch(&tab, "touchEnd", None).await?;
+    ready(&tab, "d.shown && d.persistent").await?;
+    tab.press("Escape").await?;
+    hidden(&tab).await?;
     let touch_events = tab.eval("window.tooltipPersistentEvents").await?;
     let observed = touch_events
         .as_array()
@@ -1252,13 +1306,13 @@ async fn persistent_compact(env: &Env, chrome: &Chrome, url: &str) -> Result<Val
             .iter()
             .filter(|event| event["kind"] == "pointerdown" && event["trusted"] == true)
             .count()
-            >= 2
+            >= 4
             && observed
                 .iter()
                 .filter(|event| event["kind"] == "pointerup" && event["trusted"] == true)
                 .count()
-                >= 2,
-        "blank and Body taps deliver trusted pointer events"
+                >= 4,
+        "outside taps, the owner hold and the short owner tap deliver trusted pointer events"
     );
 
     tab.cdp(
