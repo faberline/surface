@@ -12,7 +12,14 @@ const PANEL_HEIGHT: f32 = 456.;
 const FIELD_GAP: f32 = 4.;
 const MIN_TARGET: f32 = 48.;
 pub(crate) const DOCKED_HEADER_HEIGHT: f32 = 64.;
-const MIN_PANEL_HEIGHT: f32 = DOCKED_HEADER_HEIGHT + MIN_TARGET;
+
+pub(crate) fn calendar_header_height(width: f32) -> f32 {
+    if width < PANEL_WIDTH {
+        2. * MIN_TARGET
+    } else {
+        DOCKED_HEADER_HEIGHT
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DockedDatePickerMode {
@@ -96,6 +103,29 @@ impl DockedDatePickerState {
 
     pub const fn calendar(&self) -> &DatePickerSession {
         &self.calendar
+    }
+
+    /// Place the open calendar or list at the field. The calendar height
+    /// follows the displayed month and the locale's first weekday.
+    pub fn popup_bounds(
+        &self,
+        anchor: Rect,
+        viewport: Rect,
+        locale: &DatePickerLocale<'_>,
+    ) -> Option<Rect> {
+        let (height, header) = match self.mode? {
+            DockedDatePickerMode::Calendar => {
+                let weeks = self.calendar.month().week_count(locale.first_weekday);
+                let header = calendar_header_height(viewport.width);
+                let height =
+                    PANEL_HEIGHT - DOCKED_HEADER_HEIGHT + header - (6 - weeks) as f32 * MIN_TARGET;
+                (height, header)
+            }
+            DockedDatePickerMode::Month | DockedDatePickerMode::Year => {
+                (PANEL_HEIGHT, DOCKED_HEADER_HEIGHT)
+            }
+        };
+        place_panel(anchor, viewport, locale.direction, height, header)
     }
 
     /// Feed the editor's stable focus ID from the app's frame hook. An
@@ -215,7 +245,10 @@ impl DockedDatePickerState {
                 }
                 return DatePickerEffect::Dismiss;
             }
-            (Some(Calendar), event @ (BrowseMonth(_) | Navigate(_) | NavigateFrom(_, _)))
+            (
+                Some(Calendar),
+                event @ (BrowseMonth(_) | BrowseYears(_) | Navigate(_) | NavigateFrom(_, _)),
+            )
             | (Some(Year), event @ BrowseYears(_)) => {
                 self.calendar.apply(event, constraints, locale);
             }
@@ -289,6 +322,22 @@ pub fn place_docked_date_picker(
     viewport: Rect,
     direction: LayoutDirection,
 ) -> Option<Rect> {
+    place_panel(
+        anchor,
+        viewport,
+        direction,
+        PANEL_HEIGHT,
+        DOCKED_HEADER_HEIGHT,
+    )
+}
+
+fn place_panel(
+    anchor: Rect,
+    viewport: Rect,
+    direction: LayoutDirection,
+    preferred_height: f32,
+    header_height: f32,
+) -> Option<Rect> {
     if !valid_rect(anchor)
         || !valid_rect(viewport)
         || !valid_rect(anchor.intersect(viewport))
@@ -309,12 +358,17 @@ pub fn place_docked_date_picker(
     let above = anchor.y - FIELD_GAP;
     let room_below = (viewport.y + viewport.height - below).max(0.);
     let room_above = (above - viewport.y).max(0.);
-    if room_below >= PANEL_HEIGHT || room_below >= room_above {
-        let height = PANEL_HEIGHT.min(room_below);
-        (height >= MIN_PANEL_HEIGHT).then_some(Rect::new(x, below, width, height))
+    if room_below >= preferred_height || room_below >= room_above {
+        let height = preferred_height.min(room_below);
+        (height >= header_height + MIN_TARGET).then_some(Rect::new(x, below, width, height))
     } else {
-        let height = PANEL_HEIGHT.min(room_above);
-        (height >= MIN_PANEL_HEIGHT).then_some(Rect::new(x, above - height, width, height))
+        let height = preferred_height.min(room_above);
+        (height >= header_height + MIN_TARGET).then_some(Rect::new(
+            x,
+            above - height,
+            width,
+            height,
+        ))
     }
 }
 

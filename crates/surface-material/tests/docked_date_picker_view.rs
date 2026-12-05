@@ -7,7 +7,7 @@ use surface_material::{
     shape::LayoutDirection, CivilDate, DateBounds, DateInputFormat, DateInputOrder,
     DateInputSeparator, DatePickerConstraints, DatePickerEffect, DatePickerLocale,
     DockedDatePickerEvent, DockedDatePickerLabels, DockedDatePickerMode, DockedDatePickerOptions,
-    DockedDatePickerState, Theme, Weekday,
+    DockedDatePickerState, Theme, Weekday, YearMonth,
 };
 
 const WIDTH: f32 = 320.;
@@ -65,12 +65,23 @@ fn locale() -> DatePickerLocale<'static> {
 
 struct Demo {
     picker: DockedDatePickerState,
+    direction: LayoutDirection,
+    width: f32,
+    scale: f32,
+    month_name: &'static dyn Fn(YearMonth) -> String,
     anchor: Option<Rect>,
     commits: usize,
     forced: bool,
 }
 
 impl Demo {
+    fn locale(&self) -> DatePickerLocale<'static> {
+        DatePickerLocale {
+            direction: self.direction,
+            ..locale()
+        }
+    }
+
     fn record(&mut self, result: DatePickerEffect) {
         self.commits += usize::from(matches!(result, DatePickerEffect::Commit(_)));
     }
@@ -86,6 +97,10 @@ impl Default for Demo {
                 &locale(),
             ),
             anchor: None,
+            width: WIDTH,
+            scale: 2.,
+            month_name: LABELS.month_name,
+            direction: LayoutDirection::RightToLeft,
             commits: 0,
             forced: false,
         }
@@ -96,9 +111,10 @@ impl Application for Demo {
     type Message = DockedDatePickerEvent;
 
     fn update(&mut self, message: Self::Message) {
+        let locale = self.locale();
         let effect = self
             .picker
-            .apply(message, date(2024, 2, 29), constraints(), &locale());
+            .apply(message, date(2024, 2, 29), constraints(), &locale);
         self.record(effect);
     }
 
@@ -120,9 +136,10 @@ impl Application for Demo {
             moved = anchor != self.anchor;
             self.anchor = anchor;
         }
+        let locale = self.locale();
         let (edited, effect) =
             self.picker
-                .observe_input_focus(input.focused == Some(INPUT), constraints(), &locale());
+                .observe_input_focus(input.focused == Some(INPUT), constraints(), &locale);
         self.record(effect);
         InputAnimationUpdate {
             animation: AnimationUpdate {
@@ -134,7 +151,7 @@ impl Application for Demo {
     }
 
     fn text_scale(&self) -> f32 {
-        2.
+        self.scale
     }
 
     fn view(&self) -> View<Self::Message> {
@@ -147,11 +164,14 @@ impl Application for Demo {
         let options = DockedDatePickerOptions {
             id: "docked",
             today: date(2024, 2, 29),
-            viewport: Rect::new(0., 0., WIDTH, HEIGHT),
+            viewport: Rect::new(0., 0., self.width, HEIGHT),
             anchor: self.anchor,
             constraints: constraints(),
-            locale: &locale(),
-            labels: &LABELS,
+            locale: &self.locale(),
+            labels: &DockedDatePickerLabels {
+                month_name: self.month_name,
+                ..LABELS
+            },
             restore_focus_to: Some("previous"),
         };
         let docked = if self.forced {
@@ -201,12 +221,313 @@ impl TextMeasurer for Metrics {
 }
 
 fn render(runtime: &mut Runtime<Demo>) {
-    runtime.render(WIDTH, HEIGHT, &mut Metrics).unwrap();
+    runtime
+        .render(runtime.app().width, HEIGHT, &mut Metrics)
+        .unwrap();
 }
 
 fn rect(runtime: &Runtime<Demo>, name: &str) -> Rect {
     let id = runtime.dom().by_id(name).unwrap();
     runtime.computed().unwrap().nodes[id.index()].bounds
+}
+
+#[test]
+fn calendar_button_fits_inside_the_trailing_end_of_the_editor() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut runtime = Runtime::new(Demo {
+            direction,
+            ..Demo::default()
+        })
+        .unwrap();
+        render(&mut runtime);
+        let input = rect(&runtime, INPUT);
+        let button = rect(&runtime, TRIGGER);
+        assert_eq!(button.intersect(input), button);
+        assert!(button.width >= 48. && button.height >= 48.);
+        runtime.activate(INPUT).unwrap();
+        runtime
+            .dispatch(Event::Text("20012/02/290123456789".into()))
+            .unwrap();
+        let key = match direction {
+            LayoutDirection::LeftToRight => EditKey::End,
+            LayoutDirection::RightToLeft => EditKey::Home,
+        };
+        runtime
+            .dispatch(Event::Edit {
+                key,
+                by_word: false,
+                extend: false,
+            })
+            .unwrap();
+        render(&mut runtime);
+        let caret = runtime.input_snapshot().unwrap().caret.unwrap();
+        match direction {
+            LayoutDirection::LeftToRight => assert!(caret.x + caret.width <= button.x),
+            LayoutDirection::RightToLeft => assert!(button.x + button.width <= caret.x),
+        }
+    }
+}
+
+#[test]
+fn adjoining_september_dates_expose_their_own_month_in_the_october_calendar() {
+    let october = date(2026, 10, 15);
+    let mut runtime = Runtime::new(Demo {
+        picker: DockedDatePickerState::new(Some(october), october, constraints(), &locale()),
+        ..Demo::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    render(&mut runtime);
+    runtime.activate(TRIGGER).unwrap();
+    render(&mut runtime);
+    assert!(runtime.dom().by_id("docked-week-4").is_some());
+    assert!(runtime.dom().by_id("docked-week-5").is_none());
+    let frame = runtime.accessibility_frame().unwrap();
+    for day in 27..=30 {
+        for (kind, month) in [("adjacent", 9), ("day", 10)] {
+            let actual = date(2026, month, day);
+            let id = runtime
+                .dom()
+                .by_id(&format!("docked-{kind}-{actual}"))
+                .unwrap();
+            let cell = frame.node(id).unwrap().node;
+            assert_eq!(cell.accessibility_grid_role(), Some(GridRole::GridCell));
+            assert_eq!(cell.name(), actual.to_string());
+        }
+    }
+}
+
+#[test]
+fn month_and_year_arrows_fit_in_logical_order_and_browse_without_committing() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        for (width, scale) in [(360., 1.), (320., 2.)] {
+            let leap = date(2024, 2, 29);
+            let mut runtime = Runtime::new(Demo {
+                picker: DockedDatePickerState::new(Some(leap), leap, constraints(), &locale()),
+                width,
+                scale,
+                direction,
+                ..Demo::default()
+            })
+            .unwrap();
+            render(&mut runtime);
+            render(&mut runtime);
+            runtime.activate(TRIGGER).unwrap();
+            render(&mut runtime);
+            let header = rect(&runtime, "docked-header");
+            let mut rows = Vec::new();
+            for group in [
+                ["docked-prev", "docked-month", "docked-next"],
+                ["docked-prev-year", "docked-year", "docked-next-year"],
+            ] {
+                let controls = group.map(|id| rect(&runtime, id));
+                for control in controls {
+                    assert_eq!(
+                        control.intersect(header),
+                        control,
+                        "{width} {direction:?} {group:?}"
+                    );
+                    assert!(control.width >= 48. && control.height >= 48.);
+                }
+                for pair in controls.windows(2) {
+                    assert_eq!(pair[0].y, pair[1].y);
+                    if direction == LayoutDirection::LeftToRight {
+                        assert!(pair[0].x + pair[0].width <= pair[1].x);
+                    } else {
+                        assert!(pair[1].x + pair[1].width <= pair[0].x);
+                    }
+                }
+                rows.push(controls[0].y);
+            }
+            if width < 360. {
+                assert!(rows[1] >= rows[0] + 48.);
+            } else {
+                assert_eq!(rows[0], rows[1]);
+            }
+            let prev = runtime
+                .dom()
+                .get(runtime.dom().by_id("docked-prev-year").unwrap())
+                .unwrap();
+            assert!(prev.is_disabled());
+            let next = runtime
+                .dom()
+                .get(runtime.dom().by_id("docked-next-year").unwrap())
+                .unwrap();
+            assert_eq!(next.name(), "選擇年份 2025");
+            let next = rect(&runtime, "docked-next-year");
+            let (x, y) = (next.x + next.width / 2., next.y + next.height / 2.);
+            runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+            runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+            render(&mut runtime);
+            assert_eq!(
+                runtime.app().picker.calendar().active(),
+                Some(date(2025, 2, 28))
+            );
+            runtime.activate("docked-prev-year").unwrap();
+            render(&mut runtime);
+            assert_eq!(runtime.app().picker.calendar().active(), Some(leap));
+            for _ in 2024..2030 {
+                assert!(runtime.activate("docked-next-year").unwrap());
+                render(&mut runtime);
+            }
+            let next = runtime
+                .dom()
+                .get(runtime.dom().by_id("docked-next-year").unwrap())
+                .unwrap();
+            assert!(next.is_disabled());
+            assert_eq!(
+                runtime.app().picker.calendar().active(),
+                Some(date(2030, 2, 28))
+            );
+            assert_eq!(runtime.app().picker.calendar().draft(), Some(leap));
+            assert_eq!(runtime.app().picker.committed(), Some(leap));
+            assert_eq!(runtime.app().commits, 0);
+        }
+    }
+}
+
+#[test]
+fn wide_header_exposes_the_whole_hit_target_with_shaped_month_and_year_labels() {
+    let mut text = surface_wgpu::TextSystem::default();
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        for month in [2, 9, 10] {
+            for english in [false, true] {
+                let selected = date(2026, month, 10);
+                let mut demo = Demo {
+                    picker: DockedDatePickerState::new(
+                        Some(selected),
+                        selected,
+                        constraints(),
+                        &locale(),
+                    ),
+                    direction,
+                    width: 960.,
+                    scale: 1.,
+                    ..Demo::default()
+                };
+                if english {
+                    demo.month_name = &|month| {
+                        match month.month() {
+                            2 => "February",
+                            9 => "September",
+                            10 => "October",
+                            _ => unreachable!(),
+                        }
+                        .to_owned()
+                    };
+                }
+                let mut runtime = Runtime::new(demo).unwrap();
+                runtime.render(960., 844., &mut text).unwrap();
+                runtime.render(960., 844., &mut text).unwrap();
+                runtime.activate(TRIGGER).unwrap();
+                runtime.render(960., 844., &mut text).unwrap();
+                let layout = runtime.computed().unwrap();
+                for control in ["prev", "month", "next", "prev-year", "year", "next-year"] {
+                    let id = runtime.dom().by_id(&format!("docked-{control}")).unwrap();
+                    let node = &layout.nodes[id.index()];
+                    let bounds = node.bounds;
+                    assert_eq!(
+                        bounds.intersect(node.clip),
+                        bounds,
+                        "{control} {direction:?} {month} {english}"
+                    );
+                    assert!(bounds.width >= 48. && bounds.height >= 48.);
+                    for x in [bounds.x + 0.25, bounds.x + bounds.width - 0.25] {
+                        for y in [bounds.y + 0.25, bounds.y + bounds.height - 0.25] {
+                            assert_eq!(
+                                layout.hit_test(runtime.dom(), x, y),
+                                Some(id),
+                                "{control} {direction:?} {month} {english} {x} {y}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_narrow_header_reveals_each_arrow_during_keyboard_traversal() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let middle = date(2026, 2, 10);
+        let mut runtime = Runtime::new(Demo {
+            picker: DockedDatePickerState::new(Some(middle), middle, constraints(), &locale()),
+            width: 128.,
+            direction,
+            ..Demo::default()
+        })
+        .unwrap();
+        render(&mut runtime);
+        render(&mut runtime);
+        runtime.activate(TRIGGER).unwrap();
+        render(&mut runtime);
+        // Start at the month selector and visit the surrounding controls with Tab.
+        assert!(runtime
+            .key(&KeyPress::new(
+                Key::Character("m".into()),
+                Modifiers {
+                    shift: true,
+                    ..Modifiers::default()
+                }
+            ))
+            .unwrap());
+        runtime
+            .dispatch(Event::FocusNext { reverse: true })
+            .unwrap();
+        for id in [
+            "docked-prev",
+            "docked-month",
+            "docked-next",
+            "docked-prev-year",
+            "docked-year",
+            "docked-next-year",
+        ] {
+            render(&mut runtime);
+            assert_eq!(runtime.focused(), Some(id));
+            let control = rect(&runtime, id);
+            let header = rect(&runtime, "docked-header");
+            assert_eq!(
+                control.intersect(header),
+                control,
+                "{direction:?} {id} {header:?}"
+            );
+            runtime
+                .dispatch(Event::FocusNext { reverse: false })
+                .unwrap();
+        }
+    }
+}
+
+#[test]
+fn shifted_page_keys_move_the_focused_day_across_a_leap_year() {
+    let leap = date(2024, 2, 29);
+    let mut runtime = Runtime::new(Demo {
+        picker: DockedDatePickerState::new(Some(leap), leap, constraints(), &locale()),
+        ..Demo::default()
+    })
+    .unwrap();
+    render(&mut runtime);
+    render(&mut runtime);
+    runtime.activate(TRIGGER).unwrap();
+    render(&mut runtime);
+    assert_eq!(runtime.focused(), Some("docked-day-2024-02-29"));
+    for (key, target) in [
+        (EditKey::PageDown, "docked-day-2025-02-28"),
+        (EditKey::PageUp, "docked-day-2024-02-29"),
+    ] {
+        runtime
+            .dispatch(Event::Edit {
+                key,
+                by_word: false,
+                extend: true,
+            })
+            .unwrap();
+        render(&mut runtime);
+        assert_eq!(runtime.focused(), Some(target));
+    }
+    assert_eq!(runtime.app().picker.committed(), Some(leap));
+    assert_eq!(runtime.app().commits, 0);
 }
 
 #[test]
@@ -320,7 +641,14 @@ fn docked_pointer_open_and_month_list_keep_the_unsubmitted_editor_live() {
     assert_eq!(adjacent.accessibility_grid_role(), Some(GridRole::GridCell));
     assert!(adjacent.is_disabled());
     assert!(!adjacent.is_focusable());
-    for id in ["docked-prev", "docked-next", "docked-month", "docked-year"] {
+    for id in [
+        "docked-prev",
+        "docked-next",
+        "docked-month",
+        "docked-year",
+        "docked-prev-year",
+        "docked-next-year",
+    ] {
         let control = rect(&runtime, id);
         assert!(
             control.width >= 48. && control.height >= 48.,

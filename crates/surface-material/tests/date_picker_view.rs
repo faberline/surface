@@ -308,15 +308,27 @@ fn compact_rtl_keeps_grid_geometry_focus_and_draft_independent() {
         runtime.app().session.as_ref().unwrap().mode(),
         DatePickerMode::Year
     );
-    for _ in 0..12 {
-        if runtime.focused() == Some("picker-year-2024") {
-            break;
-        }
-        runtime
-            .dispatch(Event::FocusNext { reverse: false })
-            .unwrap();
-    }
     assert_eq!(runtime.focused(), Some("picker-year-2024"));
+    let year = rect(&runtime, "picker-year-2024");
+    let body = rect(&runtime, "picker-body");
+    assert_eq!(year.intersect(body), year);
+    let opened_at = runtime.scroll_metrics("picker-body").unwrap().offset.1;
+    runtime
+        .dispatch(Event::Scroll {
+            x: year.x + year.width / 2.,
+            y: year.y + year.height / 2.,
+            delta_x: 0.,
+            delta_y: -48.,
+        })
+        .unwrap();
+    render(&mut runtime);
+    let scrolled_to = runtime.scroll_metrics("picker-body").unwrap().offset.1;
+    assert!(scrolled_to < opened_at);
+    render(&mut runtime);
+    assert_eq!(
+        runtime.scroll_metrics("picker-body").unwrap().offset.1,
+        scrolled_to
+    );
     for (key, target) in [
         (EditKey::Down, "picker-year-2027"),
         (EditKey::PageDown, "picker-year-2099"),

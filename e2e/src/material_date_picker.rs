@@ -176,13 +176,36 @@ async fn year_panel(env: &Env, tab: &Tab) -> Result<Value> {
     capture(env, tab, "calendar-dark").await?;
     click(tab, &part("month")).await?;
     picker_state(tab, "d.session.mode === 'Year'").await?;
+    let selected_id = part("year-2024");
+    runtime_focused(tab, &selected_id).await?;
+    let selected = point(tab, &selected_id).await?;
+    let body = point(tab, &part("body")).await?;
+    check!(
+        selected.b[1] >= body.b[1] && selected.b[1] + selected.b[3] <= body.b[1] + body.b[3],
+        "the selected year is fully visible on opening: {:?} in {:?}",
+        selected.b,
+        body.b
+    );
     let year = point(tab, &part("years")).await?;
     check!(
         year.b[2] > 0. && year.b[3] > 0.,
         "year view has room to scroll"
     );
     capture(env, tab, "years-dark").await?;
-    click(tab, &part("year-prev")).await?;
+    tab.mouse_move(selected.x, selected.y).await?;
+    tab.wheel(0., -year.b[3]).await?;
+    let previous = part("year-prev");
+    tab.wait_for(&format!(
+        "(() => {{
+            const [, y, , height] = window.gallery.control_bounds({});
+            return y >= {} && y + height <= {};
+        }})()",
+        js(&previous),
+        body.b[1],
+        body.b[1] + body.b[3]
+    ))
+    .await?;
+    click(tab, &previous).await?;
     picker_state(
         tab,
         "d.session.mode === 'Year' && d.session.month[0] === 1900",

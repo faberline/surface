@@ -25,7 +25,7 @@ const DIALOG_HEIGHT: f32 = 524.;
 const INPUT_WIDTH: f32 = 328.;
 const INPUT_HEIGHT: f32 = 512.;
 const HEADER_HEIGHT: f32 = 120.;
-const STANDARD_INSET: f32 = 12.;
+pub(super) const STANDARD_INSET: f32 = 12.;
 pub(crate) const TARGET: f32 = 48.;
 
 /// The caller's preferred presentation of the single-date modal.
@@ -602,7 +602,7 @@ pub(crate) fn date_editor<M: Clone + 'static>(
         )
     };
     let mut style = style
-        .padding(12.)
+        .padding(STANDARD_INSET)
         .corners(shape::EXTRA_SMALL)
         .border(
             1.,

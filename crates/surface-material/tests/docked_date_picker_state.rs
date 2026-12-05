@@ -56,6 +56,43 @@ fn apply(state: &mut State, event: Event, policy: DatePickerConstraints<'_>) -> 
     state.apply(event, today(), policy, &locale())
 }
 
+#[test]
+fn docked_placement_fits_the_month_and_the_local_first_weekday() {
+    let field = Rect::new(20., 440., 260., 56.);
+    let wide = Rect::new(0., 0., 720., 1024.);
+    let compact = Rect::new(0., 0., 320., 1024.);
+    let short = Rect::new(0., 0., 720., 912.);
+    for (month, first_weekday, height, short_y) in [
+        (2, Weekday::Sunday, 360., 500.),
+        (2, Weekday::Monday, 408., 500.),
+        (5, Weekday::Sunday, 456., 0.),
+    ] {
+        let locale = DatePickerLocale {
+            first_weekday,
+            ..locale()
+        };
+        let date = date(2026, month, 10);
+        let mut state = State::new(Some(date), date, all_dates(), &locale);
+        assert_eq!(state.popup_bounds(field, wide, &locale), None);
+        state.apply(Event::ToggleCalendar, date, all_dates(), &locale);
+        let bounds = state.popup_bounds(field, wide, &locale).unwrap();
+        assert_eq!(bounds, Rect::new(20., 500., 360., height));
+        // The shorter viewport fits four or five weeks below. Six flip above.
+        assert_eq!(
+            state.popup_bounds(field, short, &locale).unwrap().y,
+            short_y
+        );
+        let compact_bounds = state.popup_bounds(field, compact, &locale).unwrap();
+        assert_eq!(compact_bounds.height, height + 32.);
+
+        state.apply(Event::SetMode(Mode::Month), date, all_dates(), &locale);
+        assert_eq!(
+            state.popup_bounds(field, compact, &locale).unwrap().height,
+            456.
+        );
+    }
+}
+
 fn observe(
     state: &mut State,
     focused: bool,
