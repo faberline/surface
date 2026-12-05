@@ -304,8 +304,20 @@ async fn baseline_wide(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
 
     let id = "button-baseline-command-filled";
     let g = geometry(tab, id).await?;
-    focus_projected(tab, id).await?;
+    focus_projected(tab, "button-baseline-command-elevated").await?;
+    tab.press("Tab").await?;
     focused(tab, id).await?;
+    let [red, green, blue, _] = palette_color(&model, "on_primary")?;
+    let state_color = over(
+        rgb(palette_color(&model, "primary")?),
+        [red, green, blue, 26],
+    );
+    let focus_frame = capture(env, tab, "material-buttons-baseline-filled-focus.png").await?;
+    check_eq!(
+        face_pixel(&focus_frame, g.face)?,
+        state_color,
+        "keyboard focus paints a 10 percent On primary state layer"
+    );
     let at_focus = corners(&export(tab).await?, &part(id, "face"))?;
     check!(
         round(at_focus),
@@ -316,6 +328,12 @@ async fn baseline_wide(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         .await?;
     tab.mouse_down().await?;
     pressed(tab, Some(id)).await?;
+    let held_frame = capture(env, tab, "material-buttons-baseline-filled-held.png").await?;
+    check_eq!(
+        face_pixel(&held_frame, g.face)?,
+        state_color,
+        "holding the pointer paints a 10 percent On primary state layer"
+    );
     let held = corners(&export(tab).await?, &part(id, "face"))?;
     check!(
         round(held) && held == at_focus,

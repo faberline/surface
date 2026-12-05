@@ -1,3 +1,5 @@
+use std::sync::LazyLock;
+
 use surface::{
     Align, Color, Corners, ExtendedPaintOp, Node, PaintOp, Rect, Role, Style, TextMeasurer,
 };
@@ -9,6 +11,9 @@ use surface_material::{
     shape::LayoutDirection, BaselineButtonOptions, ButtonAppearance, ButtonIcon, ButtonOptions,
     ButtonShape, Theme, VectorIcon,
 };
+
+static ICON: LazyLock<VectorIcon> =
+    LazyLock::new(|| VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap());
 
 #[derive(Clone)]
 enum Message {
@@ -24,7 +29,7 @@ struct Model {
     rtl: bool,
     scale: f32,
     width: f32,
-    icon: bool,
+    icon: Option<ButtonIcon<'static>>,
     contrast: DisplayContrast,
     hits: usize,
 }
@@ -40,7 +45,7 @@ impl Default for Model {
             rtl: false,
             scale: 1.,
             width: 280.,
-            icon: false,
+            icon: None,
             contrast: DisplayContrast::Normal,
             hits: 0,
         }
@@ -58,8 +63,6 @@ impl Application for Model {
         } else {
             Theme::light()
         };
-        let art = VectorIcon::new([[2., 2.], [22., 2.], [12., 22.]]).unwrap();
-        let icon = self.icon.then_some(ButtonIcon::Leading(&art));
         let direction = if self.rtl {
             LayoutDirection::RightToLeft
         } else {
@@ -71,7 +74,7 @@ impl Application for Model {
             options.disabled = self.disabled;
             options.direction = direction;
             options.text_scale = self.scale;
-            options.icon = icon;
+            options.icon = self.icon;
             theme.baseline_button_with_display_contrast(options, Message::Press, self.contrast)
         } else {
             let mut options = ButtonOptions::new("button", "確認選擇", self.width);
@@ -80,7 +83,7 @@ impl Application for Model {
             options.checked = self.checked;
             options.direction = direction;
             options.text_scale = self.scale;
-            options.icon = icon;
+            options.icon = self.icon;
             options.shape = ButtonShape::Square;
             theme.button_with_display_contrast(options, Message::Press, self.contrast)
         }
@@ -237,7 +240,7 @@ fn baseline_outline_focus_and_press_keep_round_shape_and_one_action() {
 }
 
 #[test]
-fn baseline_state_layers_use_eight_twelve_twelve_percent() {
+fn baseline_state_layers_use_eight_ten_ten_percent() {
     let mut app = Runtime::new(Model::default()).unwrap();
     draw(&mut app);
     let face = rect(&app, "button-face");
@@ -250,10 +253,10 @@ fn baseline_state_layers_use_eight_twelve_twelve_percent() {
     app.dispatch(Event::PointerMove { x, y }).unwrap();
     assert!(has_layer(&draw(&mut app), 20));
     app.dispatch(Event::FocusNext { reverse: false }).unwrap();
-    assert!(has_layer(&draw(&mut app), 31));
+    assert!(has_layer(&draw(&mut app), 26));
     app.set_reduced_motion(true);
     app.dispatch(Event::PointerDown { x, y }).unwrap();
-    assert!(has_layer(&draw(&mut app), 31));
+    assert!(has_layer(&draw(&mut app), 26));
 }
 
 #[test]
@@ -267,7 +270,7 @@ fn baseline_ripple_accepts_and_cancels_and_reduced_motion_is_static() {
     draw(&mut app);
     app.set_time(100.);
     let frame = app.render_extended(320., 600., &mut Metrics).unwrap();
-    let ink = alpha(Theme::light().colors.on_primary, 31);
+    let ink = alpha(Theme::light().colors.on_primary, 26);
     assert!(frame
         .ops()
         .iter()
@@ -308,6 +311,70 @@ fn baseline_text_uses_twelve_dp_side_padding() {
         rect(&filled, "button-face").width - rect(&text, "button-face").width,
         24.
     );
+}
+
+#[test]
+fn baseline_icon_and_label_side_padding_follow_the_icon_in_both_directions() {
+    use ButtonAppearance::*;
+    let right = |r: Rect| r.x + r.width;
+    for appearance in [Elevated, Filled, Tonal, Outlined, Text] {
+        for rtl in [false, true] {
+            for icon in [
+                None,
+                Some(ButtonIcon::Leading(&ICON)),
+                Some(ButtonIcon::Trailing(&ICON)),
+            ] {
+                for scale in [1., 2.] {
+                    // At 200% the label wraps while both intended insets still fit.
+                    let mut app = Runtime::new(Model {
+                        appearance,
+                        rtl,
+                        icon,
+                        scale,
+                        width: 132.,
+                        ..Model::default()
+                    })
+                    .unwrap();
+                    draw(&mut app);
+                    let face = rect(&app, "button-face");
+                    let label = rect(&app, "button-label");
+                    assert_eq!(face.intersect(label), label);
+                    if scale == 2. && icon.is_some() {
+                        assert!(face.height > 60.);
+                    }
+                    if let Some(position) = icon {
+                        let art = rect(&app, "button-icon");
+                        let art_left = matches!(position, ButtonIcon::Leading(_)) != rtl;
+                        let (icon_inset, label_inset, gap) = if art_left {
+                            (
+                                art.x - face.x,
+                                right(face) - right(label),
+                                label.x - right(art),
+                            )
+                        } else {
+                            (
+                                right(face) - right(art),
+                                label.x - face.x,
+                                art.x - right(label),
+                            )
+                        };
+                        let expected = if appearance == Text {
+                            (12., 16., 8.)
+                        } else {
+                            (16., 24., 8.)
+                        };
+                        assert_eq!((icon_inset, label_inset, gap), expected);
+                    } else {
+                        let padding = if appearance == Text { 12. } else { 24. };
+                        assert_eq!(
+                            (label.x - face.x, right(face) - right(label)),
+                            (padding, padding)
+                        );
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[test]
@@ -382,7 +449,7 @@ fn baseline_scaled_rtl_icon_keeps_target_and_reverses_logical_order() {
             rtl,
             scale: 2.,
             width: 100.,
-            icon: true,
+            icon: Some(ButtonIcon::Leading(&ICON)),
             ..Model::default()
         })
         .unwrap();
@@ -411,7 +478,7 @@ fn baseline_scaled_rtl_icon_keeps_target_and_reverses_logical_order() {
 #[test]
 fn system_pair_ink_keeps_its_alpha_in_vector_art() {
     let mut app = Runtime::new(Model {
-        icon: true,
+        icon: Some(ButtonIcon::Leading(&ICON)),
         contrast: forced(),
         ..Model::default()
     })

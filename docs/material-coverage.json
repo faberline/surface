@@ -15,6 +15,7 @@
     },
     {
       "id": "buttons",
+      "stitch_audit": "docs/stitch-md3/buttons.md",
       "spec": "https://m3.material.io/components/buttons/overview",
       "status": "complete",
       "variant_review": "Reviewed the Baseline command appearances and optional display-contrast behavior against the Google Material 3 buttons guidance. Expressive commands and controlled toggles remain available through their existing API.",
