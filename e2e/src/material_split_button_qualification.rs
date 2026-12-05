@@ -586,10 +586,11 @@ async fn system_colors(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     );
     let disabled_image = capture(env, tab, "forced-disabled-main").await?;
     let disabled_face = bounds(tab, MAIN_FACE).await?;
+    let content = bounds(tab, "split-track-leading-content").await?;
     assert_color(
         disabled_image.sample(
-            disabled_face[0] + disabled_face[2] * 0.7,
-            disabled_face[1] + disabled_face[3] * 0.72,
+            disabled_face[0] + disabled_face[2] / 2.,
+            (disabled_face[1] + content[1]) / 2.,
         )?,
         rgb(canvas),
         8,

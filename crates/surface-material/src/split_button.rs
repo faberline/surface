@@ -15,7 +15,8 @@ use crate::{
 
 const TOUCH: f32 = 48.;
 const GAP: f32 = 2.;
-const OPTICAL_CENTER: f32 = 0.11;
+const FOCUS_WIDTH: f32 = 3.;
+const FOCUS_OUTSET: f32 = 2. + FOCUS_WIDTH;
 const MENU_PADDING: f32 = 8.;
 const MENU_WIDTH: f32 = 240.;
 
@@ -176,6 +177,11 @@ impl Theme {
             trailing_palette.ink,
         );
         let trailer_pad = (widths.trailing - widths.chevron) / 2.;
+        let chevron_offset = if open {
+            0.
+        } else {
+            tokens.chevron_offset.min(trailer_pad)
+        };
         let leading_face = render_face(
             self,
             FaceOptions {
@@ -198,7 +204,7 @@ impl Theme {
                 id: &format!("{trailer_id}-face"),
                 width: widths.trailing,
                 height,
-                padding: (trailer_pad, trailer_pad),
+                padding: (trailer_pad - chevron_offset, trailer_pad + chevron_offset),
                 corners: trailing_shape,
                 palette: trailing_palette,
                 outline: tokens.outline,
@@ -209,6 +215,7 @@ impl Theme {
             chevron,
         );
 
+        let focus_ink = colors.map_or(self.colors.secondary, |c| c.canvas.foreground);
         let leading = button(
             Node::new(Role::Button, label)
                 .id(&primary_id)
@@ -218,12 +225,12 @@ impl Theme {
             on_primary,
             options.restore_focus_to,
             &format!("{primary_id}-face"),
-            colors.map(|c| FocusGeometry {
+            FocusGeometry {
                 id: &primary_id,
                 height,
                 corners: leading_shape,
-                ink: c.canvas.foreground,
-            }),
+                ink: focus_ink,
+            },
         )
         .restore_focus_on_removal(&trailer_id);
         let leading = if let Some(fallback) = options.restore_focus_to {
@@ -247,12 +254,12 @@ impl Theme {
             on_toggle,
             options.restore_focus_to,
             &format!("{trailer_id}-face"),
-            colors.map(|c| FocusGeometry {
+            FocusGeometry {
                 id: &trailer_id,
                 height,
                 corners: trailing_shape,
-                ink: c.canvas.foreground,
-            }),
+                ink: focus_ink,
+            },
         )
         .restore_focus_on_removal(&primary_id);
         let trailing = if let Some(fallback) = options.restore_focus_to {
@@ -321,7 +328,7 @@ fn button<M>(
     message: M,
     restore_focus_to: Option<&str>,
     face_id: &str,
-    focus: Option<FocusGeometry<'_>>,
+    focus: FocusGeometry<'_>,
 ) -> View<M> {
     let disabled = node.is_disabled();
     let mut style = Style::row()
@@ -329,30 +336,37 @@ fn button<M>(
         .align(Align::Center)
         .justify(Align::Center);
     style.min_height = TOUCH;
-    let ring = focus.map(|f| {
-        let gap = 5.;
-        let corners = f.corners.resolve(width, f.height);
+    let ring = (!disabled).then(|| {
+        let FocusGeometry {
+            id,
+            height,
+            corners,
+            ink,
+        } = focus;
+        let outset = FOCUS_OUTSET;
+        let corners = corners.resolve(width, height);
         let mut ring_style = Style::column()
-            .width(Length::Px(width + 2. * gap))
-            .height(Length::Px(f.height + 2. * gap))
+            .width(Length::Px(width + 2. * outset))
+            .height(Length::Px(height + 2. * outset))
             .absolute(Insets {
-                left: Length::Px(-gap),
-                top: Length::Px((TOUCH.max(f.height) - f.height) / 2. - gap),
+                left: Length::Px(-outset),
+                top: Length::Px((TOUCH.max(height) - height) / 2. - outset),
                 ..Insets::default()
             })
             .corners(Corners::new(
-                corners.top_left + gap,
-                corners.top_right + gap,
-                corners.bottom_right + gap,
-                corners.bottom_left + gap,
-            ));
+                corners.top_left + outset,
+                corners.top_right + outset,
+                corners.bottom_right + outset,
+                corners.bottom_left + outset,
+            ))
+            .transition(STATE_CHANGE);
         ring_style.min_width = 0.;
         View::new(
             Node::new(Role::Group, "")
-                .id(format!("{}-focus-ring", f.id))
+                .id(format!("{id}-focus-ring"))
                 .styled(ring_style)
-                .focus_color(f.ink)
-                .focus_outline_width(3.)
+                .focus_color(ink)
+                .focus_outline_width(FOCUS_WIDTH)
                 .focus_outline_from_parent(),
         )
         .visual_overlay()
@@ -381,6 +395,7 @@ struct Tokens {
     padding: (f32, f32),
     chevron: f32,
     trailing_padding: f32,
+    chevron_offset: f32,
     leading_icon: f32,
     icon_gap: f32,
     font: TextStyle,
@@ -405,8 +420,9 @@ impl Tokens {
             padding: [(12., 10.), (16., 12.), (24., 24.), (48., 48.), (64., 64.)][index],
             chevron: [22., 22., 26., 38., 50.][index],
             trailing_padding: [13., 13., 15., 29., 43.][index],
+            chevron_offset: [1., 1., 2., 3., 6.][index],
             leading_icon: shared.text_icon,
-            icon_gap: shared.icon_gap,
+            icon_gap: [4., 8., 8., 12., 16.][index],
             font: shared.font,
             outline: [1., 1., 1., 2., 3.][index],
         }
@@ -515,17 +531,15 @@ fn wrapped_content_inset(
     tokens: &Tokens,
 ) -> f32 {
     // Use the largest possible outer radius, even while height is settling.
-    // Optical centering always moves away from that outer edge.
     let outer_radius = width / 2.;
     let inner_radius = tokens.active.max(tokens.waiting).min(outer_radius);
-    let max_shift = (OPTICAL_CENTER * (outer_radius - tokens.waiting).max(0.)).min(end);
     let spare = (width - content_width - start - end).max(0.) / 2.;
     let clearance = |radius: f32, edge_gap: f32| {
         let inset = (radius - edge_gap).clamp(0., radius);
         radius - (radius * radius - inset * inset).max(0.).sqrt()
     };
     let outer = clearance(outer_radius, start + spare);
-    let inner = clearance(inner_radius, end + spare - max_shift);
+    let inner = clearance(inner_radius, end + spare);
     outer.max(inner).ceil() + 1.
 }
 
@@ -559,6 +573,7 @@ struct FacePalette {
     ink: Color,
     border: Option<Color>,
     elevation: Elevation,
+    hover_elevation: Elevation,
 }
 
 impl FacePalette {
@@ -586,6 +601,7 @@ impl FacePalette {
                     c.canvas.foreground
                 }),
                 elevation: Elevation::Level0,
+                hover_elevation: Elevation::Level0,
             };
         }
         let c = theme.colors;
@@ -608,14 +624,11 @@ impl FacePalette {
         };
         if disabled {
             return Self {
-                fill: if border.is_some() {
-                    Color::TRANSPARENT
-                } else {
-                    alpha(c.on_surface, 31)
-                },
+                fill: alpha(c.on_surface, 26),
                 ink: alpha(c.on_surface, 97),
-                border: border.map(|_| alpha(c.on_surface, 31)),
+                border,
                 elevation: Elevation::Level0,
+                hover_elevation: Elevation::Level0,
             };
         }
         Self {
@@ -623,6 +636,11 @@ impl FacePalette {
             ink,
             border,
             elevation,
+            hover_elevation: match style {
+                Elevated => Elevation::Level2,
+                Filled | Tonal => Elevation::Level1,
+                Outlined => Elevation::Level0,
+            },
         }
     }
 }
@@ -653,12 +671,10 @@ fn render_face<M>(theme: &Theme, options: FaceOptions<'_>, content: View<M>) -> 
         open,
         forced,
     } = options;
-    let resolved = corners.resolve(width, height);
     let (left, right) = match direction {
         LayoutDirection::LeftToRight => padding,
         LayoutDirection::RightToLeft => (padding.1, padding.0),
     };
-    let offset = (OPTICAL_CENTER * (resolved.top_left - resolved.top_right)).clamp(-left, right);
     let mut style = Style::row()
         .width(Length::Px(width))
         .justify(Align::Center)
@@ -693,19 +709,17 @@ fn render_face<M>(theme: &Theme, options: FaceOptions<'_>, content: View<M>) -> 
         Node::new(Role::Group, "")
             .id(id)
             .styled(style)
+            // The open face already has the selected state layer.
+            .state_layer_alphas(if open { 0 } else { 20 }, if open { 0 } else { 26 }, 26)
             .box_shadows(theme.elevation(palette.elevation))
-            .focus_color(if forced {
-                Color::TRANSPARENT
-            } else {
-                theme.colors.secondary
-            })
-            .focus_outline_from_parent(),
+            .interaction_box_shadows(Some(theme.elevation(palette.hover_elevation)), None, None)
+            .interaction_box_shadows_from_parent(),
     )
-    .children(state_layer.into_iter().chain([
-        space(left + offset),
-        content,
-        space(right - offset),
-    ]))
+    .children(
+        state_layer
+            .into_iter()
+            .chain([space(left), content, space(right)]),
+    )
 }
 
 fn leading_content<M>(

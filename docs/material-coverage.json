@@ -76,6 +76,7 @@
     },
     {
       "id": "split-button",
+      "stitch_audit": "docs/stitch-md3/split-button.md",
       "spec": "https://m3.material.io/components/split-button",
       "status": "complete",
       "variant_review": "Five sizes, four appearances, independent actions, optional menu and host system contrast colors.",
