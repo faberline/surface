@@ -370,6 +370,7 @@
     },
     {
       "id": "tooltips",
+      "stitch_audit": "docs/stitch-md3/tooltips.md",
       "spec": "https://m3.material.io/components/tooltips/overview",
       "status": "complete",
       "variant_review": "Reviewed anchored plain and rich tooltips with optional title, action and caret. The AndroidX Material 3 comparison covers the anchor gap, minimum size, caret size, and separate scale and opacity motion. https://developer.android.com/develop/ui/compose/components/tooltip https://android.googlesource.com/platform/frameworks/support/+/c4cb9c1561c1d4315d2a5836b3ed88d1bd039514/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Tooltip.kt The rich action sample opts into persistent visibility using the pinned AndroidX TooltipState reference.",

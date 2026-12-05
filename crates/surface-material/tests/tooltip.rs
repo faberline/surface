@@ -42,9 +42,10 @@ fn placement_respects_the_available_rect_even_when_neither_side_fits() {
     let viewport = Rect::new(12., 20., 112., 72.);
     let anchor = Rect::new(-4., 40., 48., 20.);
     let placed = place_tooltip(anchor, (240., 200.), viewport, TooltipSide::Above).unwrap();
-    assert_eq!(placed.bounds, viewport);
+    assert_eq!(placed.bounds, Rect::new(12., 64., 112., 28.));
     assert_eq!(placed.side, TooltipSide::Below);
     assert_eq!(placed.caret_x, 16.);
+    assert!(place_tooltip(viewport, (40., 24.), viewport, TooltipSide::Above).is_none());
     for invalid in [
         Rect::default(),
         Rect::new(200., 40., 48., 48.),
@@ -260,19 +261,20 @@ fn plain_layout_has_material_tokens_without_moving_owner_focus() {
 
 #[test]
 fn passive_rich_and_plain_widths_are_capped_and_flip_when_near_the_top() {
-    for (kind, max_width) in [(TooltipKind::Plain, 200.), (TooltipKind::Rich, 320.)] {
+    let long_text = "更多顯示設定可以幫助你清楚瞭解及管理工作區的內容、權限和外觀。";
+    for kind in [TooltipKind::Plain, TooltipKind::Rich] {
         let mut demo = Demo::new(kind);
-        demo.text = BODY;
+        demo.text = long_text;
         demo.viewport = Rect::new(4., 4., 632., 472.);
         demo.anchor = Rect::new(584., 6., 48., 48.);
         let mut runtime = Runtime::new(demo).unwrap();
         let tip = measure(&mut runtime, 640., 480.);
-        assert_eq!(tip.width, max_width);
+        assert_eq!(tip.width, 320.);
         assert_eq!(tip.y, 58.);
         assert_eq!(tip.x + tip.width, 636.);
         let surface = node(&runtime, SURFACE);
         assert_eq!(surface.role(), Role::Tooltip);
-        assert!(surface.name().contains(BODY));
+        assert!(surface.name().contains(long_text));
         assert_eq!(bounds(&runtime, "tooltip-caret").y + 8., tip.y);
     }
 }
@@ -309,6 +311,11 @@ fn rich_action_is_nonmodal_and_restores_its_anchor_after_dismissal() {
         node(&runtime, "tooltip-text").style().text_style(),
         typography::BODY_MEDIUM
     );
+    let heading = bounds(&runtime, "tooltip-title");
+    let body = bounds(&runtime, "tooltip-text");
+    assert_eq!(heading.y, tip.y + 12.);
+    assert_eq!(body.y, heading.y + heading.height + 4.);
+    assert_eq!(bounds(&runtime, ACTION).y, body.y + body.height + 12.);
     assert!(tip.width <= 320. && runtime.app().viewport.intersect(tip) == tip);
     let frame = runtime.accessibility_frame().unwrap();
     assert!(frame
@@ -338,6 +345,24 @@ fn rich_action_is_nonmodal_and_restores_its_anchor_after_dismissal() {
 }
 
 #[test]
+fn rich_action_stays_inert_when_neither_side_can_fit_its_target() {
+    let mut demo = Demo::new(TooltipKind::Rich);
+    demo.action = true;
+    demo.viewport = Rect::new(0., 0., 320., 58.);
+    demo.anchor = Rect::new(100., 5., 48., 48.);
+    let mut runtime = Runtime::new(demo).unwrap();
+    runtime.activate(OWNER).unwrap();
+    measure(&mut runtime, 320., 58.);
+    let action = runtime.dom().by_id(ACTION).unwrap();
+    let frame = runtime.accessibility_frame().unwrap();
+    assert!(frame.activation_target(action).is_none());
+    runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    assert_ne!(runtime.focused(), Some(ACTION));
+}
+
+#[test]
 fn narrow_rtl_large_text_stays_bounded_and_lets_the_rich_action_scroll_into_view() {
     let mut demo = Demo::new(TooltipKind::Rich);
     demo.theme = Theme::dark();
@@ -348,7 +373,7 @@ fn narrow_rtl_large_text_stays_bounded_and_lets_the_rich_action_scroll_into_view
     demo.action = true;
     let mut runtime = Runtime::new(demo).unwrap();
     let tip = measure(&mut runtime, 128., 140.);
-    assert_eq!(tip, runtime.app().viewport);
+    assert_eq!(tip, Rect::new(8., 56., 112., 76.));
     let text = bounds(&runtime, "tooltip-text");
     assert!(text.height > tip.height);
     assert!(text.x >= tip.x + 16. && text.x + text.width <= tip.x + tip.width - 16.);

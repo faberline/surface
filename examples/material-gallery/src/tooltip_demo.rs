@@ -1,8 +1,11 @@
-use surface::{Align, Length, Node, Rect, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, InputAnimationUpdate, View};
+use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, CursorStyle, FrameInput, InputAnimationUpdate, View,
+};
 use surface_material::{
-    shape::LayoutDirection, ButtonKind, ChoiceState, Theme, TooltipInput, TooltipMotion,
-    TooltipOptions, TooltipSide, TooltipState,
+    shape::{self, LayoutDirection},
+    typography, ButtonKind, ChoiceState, Theme, TooltipInput, TooltipMotion, TooltipOptions,
+    TooltipPlacement, TooltipSide, TooltipState,
 };
 
 use crate::Message;
@@ -15,9 +18,11 @@ const RICH: &str = "tooltip-demo-rich";
 const PLAIN_POPUP: &str = "tooltip-demo-plain-popup";
 const RICH_POPUP: &str = "tooltip-demo-rich-popup";
 const ACTION: &str = "tooltip-demo-action";
-const PLAIN_TEXT: &str = "複製目前所選的文字。";
+const PLAIN_TEXT: &str = "複製目前所選的文字，不會變更原始內容。";
 const RICH_TITLE: &str = "分享設定";
 const RICH_TEXT: &str = "你可以在分享之前查看誰能存取這個工作區。";
+const PERSISTENT_TOUCH_HOLD_MS: f64 = 500.;
+const ACTION_TARGET: f32 = 48.;
 const ANCHORS: [&str; 2] = [PLAIN, RICH];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -197,8 +202,15 @@ impl TooltipDemo {
                 .active()
                 .and_then(|anchor| rect(popup_id(anchor)));
         }
-        let hover = input.pointer.and_then(|point| self.anchor_at(point));
-        let focus = input.focused.filter(|key| ANCHORS.contains(key));
+        let automatic = |anchor: &&str| !self.persistent_mode || *anchor != RICH;
+        let hover = input
+            .pointer
+            .and_then(|point| self.anchor_at(point))
+            .filter(automatic);
+        let focus = input
+            .focused
+            .filter(|key| ANCHORS.contains(key))
+            .filter(automatic);
         let touch_anchor = input.touch.and_then(|contact| {
             let dx = contact.position.0 - contact.origin.0;
             let dy = contact.position.1 - contact.origin.1;
@@ -208,6 +220,13 @@ impl TooltipDemo {
                 None
             }
         });
+        let persistent_hold = input
+            .touch
+            .filter(|_| self.persistent_mode && touch_anchor == Some(RICH))
+            .and_then(|contact| frame.now_ms.zip(contact.started_ms))
+            .map(|(now, start)| now - start)
+            .filter(|elapsed| elapsed.is_finite())
+            .map(|elapsed| elapsed >= PERSISTENT_TOUCH_HOLD_MS);
         let active_rect = self.state.active().and_then(|key| self.anchor_rect(key));
         let popup_active = self.measured_size.is_some()
             && self.popup.is_some_and(|popup| {
@@ -224,7 +243,7 @@ impl TooltipDemo {
             focused_anchor: focus,
             popup_active,
             touching: input.touch.is_some(),
-            touch_anchor,
+            touch_anchor: touch_anchor.filter(automatic),
             touch_started_ms: input.touch.and_then(|contact| contact.started_ms),
             touch_cancelled: input.touch_cancelled,
         });
@@ -262,10 +281,12 @@ impl TooltipDemo {
                 rebuild,
                 request_next: motion_update.request_next
                     || update.request_next
+                    || persistent_hold == Some(false)
                     || self.anchors.iter().all(Option::is_none)
                     || (self.state.active().is_some() && self.measured_size.is_none()),
             },
-            suppress_touch_activation: update.suppress_touch_activation,
+            suppress_touch_activation: update.suppress_touch_activation
+                || persistent_hold == Some(true),
         }
     }
 
@@ -282,6 +303,21 @@ impl TooltipDemo {
                 rect.filter(|bounds| bounds.contains(point.0, point.1))
                     .map(|_| name)
             })
+    }
+
+    fn placement(&self, anchor: &str) -> Option<TooltipPlacement> {
+        let interactive = anchor == RICH;
+        let visible_height = if interactive { ACTION_TARGET } else { 24. };
+        surface_material::place_tooltip(
+            self.anchor_rect(anchor)?,
+            self.measured_size?,
+            self.viewport_rect(),
+            preferred_side(anchor),
+        )
+        .filter(|placed| {
+            placed.bounds.height >= visible_height
+                && (!interactive || placed.bounds.width >= ACTION_TARGET)
+        })
     }
 
     pub(crate) fn update(&mut self, event: TooltipEvent) {
@@ -313,7 +349,7 @@ impl TooltipDemo {
             }
             TooltipEvent::Persistence => {
                 self.persistent_mode = !self.persistent_mode;
-                if !self.persistent_mode && self.state.is_persistent() {
+                if self.state.active() == Some(RICH) {
                     self.dismiss();
                 }
             }
@@ -413,7 +449,7 @@ impl TooltipDemo {
             theme
                 .tonal_button(RICH, "分享", app(TooltipEvent::OpenRich))
                 .disclosure_expanded(
-                    self.state.active() == Some(RICH) && self.measured_size.is_some(),
+                    self.state.active() == Some(RICH) && self.placement(RICH).is_some(),
                 )
                 .accessible_activation(),
         ])]
@@ -520,7 +556,7 @@ impl TooltipDemo {
             title: rich.then_some(RICH_TITLE),
             anchor: self.anchor_rect(anchor)?,
             viewport: self.viewport_rect(),
-            preferred: TooltipSide::Above,
+            preferred: preferred_side(anchor),
             direction: if self.rtl {
                 LayoutDirection::RightToLeft
             } else {
@@ -533,11 +569,7 @@ impl TooltipDemo {
         if rich {
             theme.rich_tooltip_with_motion(
                 options,
-                Some(
-                    theme
-                        .tonal_button(ACTION, "查看選項", app(TooltipEvent::Action))
-                        .accessible_activation(),
-                ),
+                Some(self.rich_action(theme)),
                 open,
                 &self.motion,
             )
@@ -546,23 +578,68 @@ impl TooltipDemo {
         }
     }
 
+    fn rich_action(&self, theme: &Theme) -> View<Message> {
+        let text = "查看選項";
+        let ink = theme.colors.primary;
+        let mut button = Style::row()
+            .align(Align::Center)
+            .justify(if self.rtl { Align::End } else { Align::Start })
+            .corners(shape::FULL)
+            .state_layer(ink);
+        button.min_height = ACTION_TARGET;
+        button.min_width = ACTION_TARGET;
+        let label = View::new(
+            Node::new(Role::Text, "")
+                .id(format!("{ACTION}-label"))
+                .text(text)
+                .styled(
+                    Style::column()
+                        .foreground(ink)
+                        .with_text_style(typography::LABEL_LARGE),
+                ),
+        )
+        .without_interaction(None);
+        let ring = View::new(
+            Node::new(Role::Group, "")
+                .styled(
+                    Style::column()
+                        .absolute(Insets::all(-5.))
+                        .corners(shape::FULL),
+                )
+                .focus_outline_from_parent()
+                .focus_outline_width(3.)
+                .focus_color(theme.colors.secondary),
+        )
+        .without_interaction(None);
+        View::new(
+            Node::new(Role::Button, text)
+                .id(ACTION)
+                .styled(button)
+                .state_layer_alphas(20, 26, 26)
+                .focus_color(Color::TRANSPARENT),
+        )
+        .children([label, ring])
+        .on_press(app(TooltipEvent::Action))
+        .accessible_activation()
+        .focus_on_pointer_release()
+        .protect_composition_on_press()
+        .suppress_repeated_activation()
+        .cursor(CursorStyle::Pointer)
+    }
+
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
         let motion_target_open = self.state.active().is_some();
         let motion_owner = self.state.active().or(self.exit_anchor);
-        let placement = self.state.active().and_then(|anchor| {
-            surface_material::place_tooltip(
-                self.anchor_rect(anchor)?,
-                self.measured_size?,
-                self.viewport_rect(),
-                TooltipSide::Above,
-            )
-        });
+        let placement = self
+            .state
+            .active()
+            .and_then(|anchor| self.placement(anchor));
         serde_json::json!({
             "active": self.state.active(),
             "persistent_mode": self.persistent_mode,
             "persistent": self.state.is_persistent(),
-            "shown": self.measured_size.is_some() && self.state.active().is_some(),
+            "shown": placement.is_some(),
             "side": placement.map(|value| match value.side {
                 TooltipSide::Above => "above", TooltipSide::Below => "below",
             }),
@@ -574,6 +651,14 @@ impl TooltipDemo {
             "motion_opacity": self.motion.opacity(),
             "plain_surface": theme.colors.inverse_surface, "rich_surface": theme.colors.surface_container,
         })
+    }
+}
+
+fn preferred_side(anchor: &str) -> TooltipSide {
+    if anchor == RICH {
+        TooltipSide::Below
+    } else {
+        TooltipSide::Above
     }
 }
 

@@ -1,6 +1,6 @@
 const HOVER_DELAY_MS: f64 = 500.;
 const LONG_PRESS_MS: f64 = 500.;
-const TOUCH_VISIBLE_MS: f64 = 1500.;
+const DISMISS_DELAY_MS: f64 = 1500.;
 
 /// The current tooltip owners and activity for one application frame.
 ///
@@ -30,6 +30,7 @@ pub struct TooltipUpdate {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Trigger {
     Owner,
+    Hover { expires_ms: Option<f64> },
     Persistent,
     Touch { expires_ms: Option<f64> },
 }
@@ -42,9 +43,10 @@ struct Visible {
 /// Controls one visible tooltip among the application's stable anchor IDs.
 ///
 /// Focus and deliberate activation open immediately. Mouse hover waits
-/// 500 ms and stays open while the owner or popup is active. A touch
-/// long press uses 500 ms and consumes the corresponding release.
-/// The touch popup stays for 1500 ms after release.
+/// 500 ms to open. Leaving the anchor and popup starts a 1500 ms delay.
+/// Returning to either cancels the delay. A new tooltip replaces the old
+/// one as soon as it opens. A touch long press uses 500 ms, consumes the
+/// corresponding release, and stays visible for 1500 ms after release.
 #[derive(Default)]
 pub struct TooltipState {
     visible: Option<Visible>,
@@ -89,11 +91,9 @@ impl TooltipState {
     /// Dismiss the popup and wait for that anchor to be left before
     /// allowing automatic opening again.
     pub fn dismiss(&mut self) -> bool {
-        let pending = self.pending_hover.take();
-        if let Some(visible) = self.visible.take() {
-            self.dismissed_anchor = Some(visible.anchor);
-            true
-        } else if let Some((anchor, _)) = pending {
+        let visible = self.visible.take().map(|visible| visible.anchor);
+        let hovered = self.pending_hover.take().map(|(anchor, _)| anchor);
+        if let Some(anchor) = hovered.or(visible) {
             self.dismissed_anchor = Some(anchor);
             true
         } else {
@@ -191,7 +191,7 @@ impl TooltipState {
         }) = &mut self.visible
         {
             if let Some(now) = now {
-                let expires = *expires_ms.get_or_insert(now + TOUCH_VISIBLE_MS);
+                let expires = *expires_ms.get_or_insert(now + DISMISS_DELAY_MS);
                 if now < expires || input.popup_active {
                     return now < expires;
                 }
@@ -203,19 +203,32 @@ impl TooltipState {
             .focused_anchor
             .filter(|anchor| Some(*anchor) != self.touch_focus.as_deref());
         let candidate = focus.or(input.hovered_anchor);
-        if self
-            .visible
-            .as_ref()
-            .is_some_and(|visible| input.popup_active || candidate == Some(visible.anchor.as_str()))
-        {
-            return false;
+        let mut lingering = false;
+        if let Some(visible) = &mut self.visible {
+            let owner = Some(visible.anchor.as_str());
+            if candidate == owner || (input.popup_active && focus.is_none()) {
+                if focus == owner {
+                    visible.trigger = Trigger::Owner;
+                } else if input.hovered_anchor == owner
+                    || matches!(visible.trigger, Trigger::Hover { .. })
+                {
+                    visible.trigger = Trigger::Hover { expires_ms: None };
+                }
+                self.pending_hover = None;
+                return false;
+            }
+            if let (Trigger::Hover { expires_ms }, Some(now)) = (&mut visible.trigger, now) {
+                lingering = now < *expires_ms.get_or_insert(now + DISMISS_DELAY_MS);
+            }
         }
-        self.visible = None;
+        if !lingering {
+            self.visible = None;
+        }
         let Some(anchor) =
             candidate.filter(|anchor| Some(*anchor) != self.dismissed_anchor.as_deref())
         else {
             self.pending_hover = None;
-            return false;
+            return lingering;
         };
         if let Some(now) = now.filter(|_| focus.is_none()) {
             let deadline = match &mut self.pending_hover {
@@ -230,7 +243,12 @@ impl TooltipState {
                 return true;
             }
         }
-        self.show(anchor, Trigger::Owner);
+        let trigger = if focus.is_some() {
+            Trigger::Owner
+        } else {
+            Trigger::Hover { expires_ms: None }
+        };
+        self.show(anchor, trigger);
         false
     }
 
@@ -291,6 +309,81 @@ mod tests {
         assert!(!state.update(hover("first", 6000.)).request_next);
         state.update(TooltipInput::default());
         assert!(state.update(hover("first", 7000.)).request_next);
+    }
+
+    fn idle(ms: f64) -> TooltipInput<'static> {
+        TooltipInput {
+            now_ms: Some(ms),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn pointer_leave_starts_a_full_delay_after_the_last_owner_or_popup_visit() {
+        let mut state = TooltipState::default();
+        state.update(hover("first", 0.));
+        state.update(hover("first", 500.));
+        let leave = state.update(idle(600.));
+        assert!(!leave.changed && leave.request_next);
+        assert!(!state.update(hover("first", 1400.)).request_next);
+        assert!(state.update(idle(1500.)).request_next);
+        assert!(
+            !state
+                .update(TooltipInput {
+                    popup_active: true,
+                    ..idle(2900.)
+                })
+                .request_next
+        );
+        assert!(state.update(idle(4000.)).request_next);
+        assert!(state.update(idle(5499.)).request_next);
+        assert_eq!(state.active(), Some("first"));
+        let expire = state.update(idle(5500.));
+        assert!(expire.changed && !expire.request_next);
+        assert_eq!(state.active(), None);
+    }
+
+    #[test]
+    fn new_hover_replaces_the_lingering_owner_only_after_its_own_delay() {
+        let mut state = TooltipState::default();
+        state.update(hover("first", 0.));
+        state.update(hover("first", 500.));
+        assert!(state.update(hover("second", 600.)).request_next);
+        assert!(state.update(hover("second", 1099.)).request_next);
+        assert_eq!(state.active(), Some("first"));
+        assert!(state.update(hover("second", 1100.)).changed);
+        assert_eq!(state.active(), Some("second"));
+        state.update(idle(1200.));
+        let focus = state.update(TooltipInput {
+            focused_anchor: Some("third"),
+            ..idle(1300.)
+        });
+        assert!(focus.changed && !focus.request_next);
+        assert_eq!(state.active(), Some("third"));
+        assert!(
+            !state
+                .update(TooltipInput {
+                    popup_active: true,
+                    ..idle(1310.)
+                })
+                .changed
+        );
+        assert!(state.update(idle(1320.)).changed);
+        assert_eq!(state.active(), None);
+    }
+
+    #[test]
+    fn escape_cancels_pending_hover_and_the_current_leave_delay() {
+        let mut state = TooltipState::default();
+        state.update(hover("first", 0.));
+        state.update(hover("first", 500.));
+        state.update(hover("second", 600.));
+        assert!(state.dismiss());
+        assert_eq!(state.active(), None);
+        assert!(!state.update(hover("second", 4000.)).request_next);
+        state.update(idle(4100.));
+        assert!(state.update(hover("second", 4200.)).request_next);
+        assert!(state.update(hover("second", 4700.)).changed);
     }
 
     #[test]

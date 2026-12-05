@@ -2174,22 +2174,27 @@ action and dismissal.
 Supply anchor and viewport bounds in logical pixels. On the first
 frame, omit `TooltipOptions::measured_size`. Read the tooltip's
 measured bounds from the next layout and supply the size on rebuild.
-The first layout measures without paint or input. Placement starts
-above by default, flips when needed, and clamps to the viewport.
-Invalidate the measurement when content, text scale or viewport changes.
+The first layout measures without paint or input. Place plain tooltips
+above their owner and rich desktop tooltips below. Placement flips when
+needed. If neither side fits, it uses the larger side and keeps the owner
+clear. Invalidate the measurement when content, text scale or viewport
+changes.
 
 `TooltipState` controls one active anchor. Opt into
 `Application::observes_frame_input` and forward pointer, focus and
 touch state from `animation_frame_with_input`. Include the visible
 popup and the gap next to its anchor in the hover region. Hover and
-long press wait 500 ms in Surface. Focus and explicit rich activation
-open immediately. The input hook suppresses a long press's original
+long press wait 500 ms in Surface. A tooltip opened by hover stays visible
+for 1,500 ms after the pointer leaves the owner and popup. Focus and
+explicit rich activation open immediately. The input hook suppresses a long press's original
 activation. Escape dismisses transient content after IME and modal
 handling. The caller can use `cancel_transient` to dismiss even when
 the hovered anchor did not take focus.
 
 The Gallery's rich action sample can opt into persistent visibility.
-Call `TooltipState::activate_persistent` with its stable anchor. The caller
+Open a persistent tooltip by activation and omit its anchor from automatic
+hover, focus and long-press input. Call `TooltipState::activate_persistent`
+with its stable anchor. The caller
 handles Escape, the rich action, and outside input. The Gallery uses the
 optional `Application::nonmodal_primary_press` hook to dismiss on an
 outside press and deliver that press to its original target. Choose

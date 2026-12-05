@@ -9,7 +9,9 @@ use super::tooltip_motion::TooltipMotion;
 
 const GAP: f32 = 4.;
 const MIN_WIDTH: f32 = 40.;
+const MAX_WIDTH: f32 = 320.;
 const MIN_HEIGHT: f32 = 24.;
+const MIN_ACTION_TARGET: f32 = 48.;
 const CARET_WIDTH: f32 = 16.;
 const CARET_HEIGHT: f32 = 8.;
 
@@ -18,15 +20,6 @@ const CARET_HEIGHT: f32 = 8.;
 pub enum TooltipKind {
     Plain,
     Rich,
-}
-
-impl TooltipKind {
-    fn max_width(self) -> f32 {
-        match self {
-            Self::Plain => 200.,
-            Self::Rich => 320.,
-        }
-    }
 }
 
 /// The preferred or actual vertical side of the anchor.
@@ -50,8 +43,8 @@ pub struct TooltipPlacement {
 ///
 /// The tooltip is centered horizontally, with a 4 dp gap. It flips to the
 /// opposite side when the preferred side is full. If neither side fits,
-/// use the side with more room and constrain the result to the viewport.
-/// An invalid, empty, or entirely offscreen anchor has no placement.
+/// use the side with more room and keep the anchor clear.
+/// No placement is returned when the anchor is invalid or has no room.
 pub fn place_tooltip(
     anchor: Rect,
     popup_size: (f32, f32),
@@ -69,8 +62,8 @@ pub fn place_tooltip(
     let x = (center - width / 2.).clamp(viewport.x, max_x);
     let above_edge = anchor.y - GAP;
     let below_edge = anchor.y + anchor.height + GAP;
-    let above_room = above_edge - viewport.y;
-    let below_room = viewport.y + viewport.height - below_edge;
+    let above_room = (above_edge - viewport.y).max(0.);
+    let below_room = (viewport.y + viewport.height - below_edge).max(0.);
     let side = match preferred {
         TooltipSide::Above if above_room >= height => TooltipSide::Above,
         TooltipSide::Below if below_room >= height => TooltipSide::Below,
@@ -78,13 +71,18 @@ pub fn place_tooltip(
         _ if below_room > above_room => TooltipSide::Below,
         _ => preferred,
     };
-    let y = match side {
-        TooltipSide::Above => above_edge - height,
-        TooltipSide::Below => below_edge,
+    let (y, height) = match side {
+        TooltipSide::Above => {
+            let height = height.min(above_room);
+            (above_edge - height, height)
+        }
+        TooltipSide::Below => (below_edge, height.min(below_room)),
     };
-    let max_y = (viewport.y + viewport.height - height).max(viewport.y);
+    if !positive(height) {
+        return None;
+    }
     Some(TooltipPlacement {
-        bounds: Rect::new(x, y.clamp(viewport.y, max_y), width, height),
+        bounds: Rect::new(x, y, width, height),
         side,
         caret_x: (center - x).clamp(0., width),
     })
@@ -211,9 +209,15 @@ impl Theme {
                 Elevation::Level2,
             ),
         };
-        let max_width = kind.max_width().min(options.viewport.width);
+        let max_width = MAX_WIDTH.min(options.viewport.width);
         let min_width = MIN_WIDTH.min(max_width);
         let min_height = MIN_HEIGHT.min(options.viewport.height);
+        let interactive = action.is_some();
+        let visible_height = if interactive {
+            MIN_ACTION_TARGET
+        } else {
+            MIN_HEIGHT
+        };
         let placement = options.measured_size.and_then(|(width, height)| {
             if positive(width) && positive(height) {
                 place_tooltip(
@@ -222,6 +226,10 @@ impl Theme {
                     options.viewport,
                     options.preferred,
                 )
+                .filter(|placed| {
+                    placed.bounds.height >= visible_height
+                        && (!interactive || placed.bounds.width >= MIN_ACTION_TARGET)
+                })
             } else {
                 None
             }
@@ -249,7 +257,6 @@ impl Theme {
             style.width = Length::Px(placement.bounds.width);
             style.height = Length::Px(placement.bounds.height);
         }
-        let interactive = action.is_some();
         let title = if kind == TooltipKind::Rich {
             options.title
         } else {
@@ -333,7 +340,7 @@ impl Theme {
             },
         );
         let interactive = action.is_some();
-        let tail = action.map(|action| [space(16.), action]);
+        let tail = action.map(|action| [space(12.), action]);
         let mut lines = Style::column().align(align);
         lines.max_width = Length::Percent(1.);
         let labels = View::new(
@@ -359,11 +366,10 @@ impl Theme {
         ]);
         // Approximate the first-baseline insets with the line boxes provided
         // by Surface's text measurer. Simple tooltips use symmetric padding.
-        let (top, bottom) = match (title.is_some(), interactive) {
+        let (top, bottom) = match (rich, interactive) {
             (true, true) => (12., 8.),
             (true, false) => (12., 16.),
-            (false, true) => (8., 8.),
-            (false, false) => (4., 4.),
+            (false, _) => (4., 4.),
         };
         let mut style = Style::column().clip(true);
         style.max_height = Length::Percent(1.);
