@@ -46,6 +46,7 @@ pub struct TimeInputLabels<'a> {
 #[derive(Clone, Copy)]
 pub struct TimeInputOptions<'a> {
     pub id: &'a str,
+    /// Accessible name of the picker. Baseline also shows it as a heading.
     pub title: &'a str,
     pub labels: &'a TimeInputLabels<'a>,
     pub locale: TimeInputLocale<'a>,
@@ -126,6 +127,22 @@ pub(crate) fn time_focus_ink(mut colors: SystemContrastColors, face: SystemColor
     }
 }
 
+/// Keep the active field's stroke visible inside the keyboard focus outline.
+pub(crate) fn focused_time_field_border<M>(ink: Color) -> View<M> {
+    View::new(
+        Node::new(Role::Group, "")
+            .styled(
+                Style::column()
+                    .absolute(Insets::all(4.))
+                    .corners(shape::MEDIUM),
+            )
+            .focus_outline_from_parent()
+            .focus_color(ink)
+            .focus_outline_width(2.),
+    )
+    .without_interaction(None)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum TimePickerStyle {
     Expressive,
@@ -180,11 +197,11 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
             .children([self.body(available, period, false)]);
         }
 
-        let default_width = if period.is_some() { 336. } else { 264. };
-        let width = (available - PANEL_MARGIN * 2.).max(0.).min(default_width);
+        let width = self.modal_width();
         self.modal_panel(
             width,
             PANEL_PADDING,
+            8.,
             self.modal_body(width, None),
             self.actions(None),
             self.id(if self.options.disabled {
@@ -195,51 +212,36 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         )
     }
 
+    pub(crate) fn modal_width(&self) -> f32 {
+        let preferred = if self.session.period().is_some() {
+            304.
+        } else {
+            240.
+        };
+        (self.options.viewport.width - 2. * PANEL_MARGIN).clamp(0., preferred)
+    }
+
     pub(crate) fn modal_body(&self, width: f32, extra: Option<View<M>>) -> View<M> {
-        // The Dialog keeps its accessible title at every height. In a short
-        // modal, use the available body height for fields and their help.
         let inner_width = (width - PANEL_PADDING * 2.).max(0.);
-        let title = (!self.short_modal()).then(|| self.title(inner_width));
         View::new(
             Node::new(Role::Group, "")
                 .id(self.id("body"))
                 .shrink_to_fit_height()
                 .styled(Style::column().clip(true).gap(12.)),
         )
-        .children(title.into_iter().chain(extra).chain([self.body(
-            inner_width,
-            self.session.period(),
-            true,
-        )]))
-        .accessibility_scroll_pages()
-    }
-
-    pub(crate) fn title(&self, width: f32) -> View<M> {
-        let (text_style, ink) = match self.style {
-            TimePickerStyle::Expressive => (typography::TITLE_LARGE, self.theme.colors.on_surface),
-            TimePickerStyle::Baseline => (
-                typography::LABEL_MEDIUM,
-                self.theme.colors.on_surface_variant,
-            ),
-        };
-        View::new(
-            Node::new(Role::Heading, self.options.title)
-                .id(self.id("title"))
-                .text(self.options.title)
-                .shrink_to_fit_width()
-                .styled(
-                    Style::column()
-                        .width(Length::Px(width))
-                        .with_text_style(text_style)
-                        .foreground(ink),
-                ),
+        .children(
+            extra
+                .into_iter()
+                .chain([self.body(inner_width, self.session.period(), true)]),
         )
+        .accessibility_scroll_pages()
     }
 
     pub(crate) fn modal_panel(
         &self,
         width: f32,
         padding: f32,
+        gap: f32,
         body: View<M>,
         actions: View<M>,
         initial_focus: String,
@@ -251,7 +253,7 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         let mut panel_style = Style::column()
             .width(Length::Px(width))
             .padding(padding)
-            .gap(8.)
+            .gap(gap)
             .corners(shape::EXTRA_LARGE)
             .background(background)
             .clip(true);
@@ -301,60 +303,94 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
     }
 
     pub(crate) fn body(&self, width: f32, period: Option<TimePeriod>, modal: bool) -> View<M> {
-        let alongside = period.is_some() && width >= if modal { 312. } else { 392. };
-        let period_width = if modal { 56. } else { 48. };
+        self.form(width, period, modal, None)
+    }
+
+    pub(crate) fn inline_body_with_toggle(
+        &self,
+        width: f32,
+        period: Option<TimePeriod>,
+        toggle: Option<View<M>>,
+    ) -> View<M> {
+        self.form(width, period, false, toggle)
+    }
+
+    fn form(
+        &self,
+        width: f32,
+        period: Option<TimePeriod>,
+        modal: bool,
+        toggle: Option<View<M>>,
+    ) -> View<M> {
+        let period_width = if modal { 56. } else { TARGET };
+        let alongside = (period.is_some() || toggle.is_some())
+            && width >= 2. * 100. + SEPARATOR_WIDTH + 8. + period_width
+            && !(modal && self.short_modal());
         let field_width =
             ((width - SEPARATOR_WIDTH - if alongside { period_width + 8. } else { 0. }) / 2.)
                 .max(0.);
-        let fields = self.fields(field_width, alongside);
+        let fields = self.fields(field_width, alongside, modal);
         let period = period.map(|selected| self.period(selected, alongside, period_width, modal));
-        let style = if alongside {
-            Style::row()
-                .width(Length::Percent(1.))
-                .align(Align::Center)
-                .gap(8.)
+        let controls = if let Some(toggle) = toggle {
+            let style = if alongside {
+                Style::column()
+            } else {
+                Style::row()
+            }
+            .gap(8.)
+            .align(Align::Center);
+            Some(
+                View::new(self.row(Node::new(Role::Group, "").styled(style)))
+                    .children(period.into_iter().chain([toggle])),
+            )
         } else {
-            Style::column().width(Length::Percent(1.)).gap(8.)
+            period
         };
+        let style = if alongside {
+            Style::row().align(Align::Center)
+        } else {
+            Style::column()
+        }
+        .width(Length::Percent(1.))
+        .gap(8.);
         let id = if modal { "form" } else { "body" };
         View::new(self.row(Node::new(Role::Group, "").id(self.id(id)).styled(style)))
-            .children(std::iter::once(fields).chain(period))
+            .children(std::iter::once(fields).chain(controls))
     }
 
-    fn fields(&self, width: f32, grows: bool) -> View<M> {
+    fn fields(&self, width: f32, grows: bool, modal: bool) -> View<M> {
         let labels = self.options.labels;
         let text_ink = self.theme.colors.on_surface;
         let short = self.short_modal();
-        let label = |part, caption| {
-            let size = if short {
-                typography::LABEL_MEDIUM
-            } else {
-                typography::LABEL_LARGE
-            };
-            text(self.id(part), caption, size, text_ink)
-        };
         let digits = if short {
             typography::TITLE_LARGE
-        } else if width >= 155. {
+        } else if (modal && width >= 100.) || width >= 155. {
             typography::DISPLAY_MEDIUM
         } else if width >= 122. {
             typography::HEADLINE_MEDIUM
         } else {
             typography::TITLE_LARGE
         };
+        let height = if short {
+            FIELD_HEIGHT
+        } else if modal {
+            120.
+        } else {
+            140.
+        };
         let hour = self.field(
             TimeField::Hour,
             labels.hour,
             labels.hour_hint,
             digits.clone(),
-            FIELD_HEIGHT,
+            height,
         );
         let minute = self.field(
             TimeField::Minute,
             labels.minute,
             labels.minute_hint,
             digits,
-            FIELD_HEIGHT,
+            height,
         );
         let separator_type = if short || self.options.viewport.width < 360. {
             typography::TITLE_LARGE_EMPHASIZED
@@ -376,6 +412,7 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                 .text_scaling(TextScaling::Fixed)
                 .styled(
                     Style::column()
+                        .height(Length::Px(separator_type.line_height_px()))
                         .with_text_style(separator_type)
                         .foreground(text_ink),
                 ),
@@ -387,20 +424,21 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         } else {
             fields.width(Length::Percent(1.))
         };
+        let mut rows = vec![self.columns(hour.0, separator, minute.0)];
+        if !labels.hour_hint.is_empty()
+            || !labels.minute_hint.is_empty()
+            || [TimeField::Hour, TimeField::Minute]
+                .into_iter()
+                .any(|field| self.session.displayed_error(field).is_some())
+        {
+            rows.push(self.columns(hour.1, self.spacer(), minute.1));
+        }
         View::new(
             Node::new(Role::Group, "")
                 .id(self.id("fields"))
                 .styled(fields),
         )
-        .children([
-            self.columns(
-                label("hour-label", labels.hour),
-                self.spacer(),
-                label("minute-label", labels.minute),
-            ),
-            self.columns(hour.0, separator, minute.0),
-            self.columns(hour.1, self.spacer(), minute.1),
-        ])
+        .children(rows)
     }
 
     fn spacer(&self) -> View<M> {
@@ -447,9 +485,8 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         };
         let help_id = self.id(&format!("{part}-{help_name}"));
         let baseline = self.style == TimePickerStyle::Baseline;
-        let focused =
-            baseline && !self.options.disabled && self.session.focused_input_field() == Some(field);
-        let (corners, background, text_ink) = if focused {
+        let focused = !self.options.disabled && self.session.focused_input_field() == Some(field);
+        let (corners, background, text_ink) = if baseline && focused {
             (
                 shape::SMALL,
                 colors.primary_container,
@@ -461,11 +498,21 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                 colors.surface_container_highest,
                 colors.on_surface,
             )
+        } else if error.is_some() && !self.options.disabled {
+            (
+                shape::LARGE,
+                colors.error_container,
+                colors.on_error_container,
+            )
         } else {
             (
-                shape::MEDIUM,
+                shape::LARGE,
                 colors.surface_container_lowest,
-                colors.on_surface,
+                if focused {
+                    colors.primary
+                } else {
+                    colors.on_surface
+                },
             )
         };
         let mut style = Style::column()
@@ -489,6 +536,10 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                     colors.primary
                 },
             );
+        } else if !baseline && self.options.disabled {
+            style = style
+                .background(Color::TRANSPARENT)
+                .border(1., self.disabled_ink());
         } else if error.is_some() {
             style = style.border(1., colors.error);
         }
@@ -516,23 +567,37 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                     c.canvas.foreground,
                 );
         }
-        let mut input = View::new(
-            Node::new(Role::TextInput, label)
-                .id(self.id(&format!("{part}-input")))
-                .text(self.session.raw(field))
-                .described_by_text(&help_id)
-                .focus_color(if let Some(c) = self.colors {
-                    time_focus_ink(c, c.field.unwrap_or(c.canvas))
-                } else if baseline {
-                    Color::TRANSPARENT
-                } else if error.is_some() {
+        let node = Node::new(Role::TextInput, label)
+            .id(self.id(&format!("{part}-input")))
+            .text(self.session.raw(field))
+            .focus_color(if let Some(c) = self.colors {
+                time_focus_ink(c, c.field.unwrap_or(c.canvas))
+            } else if baseline {
+                Color::TRANSPARENT
+            } else if error.is_some() {
+                colors.error
+            } else {
+                colors.secondary
+            })
+            .disabled(self.options.disabled)
+            .styled(style);
+        let mut input = View::new(if help.is_empty() {
+            node
+        } else {
+            node.described_by_text(&help_id)
+        });
+        if !baseline {
+            input = input
+                .center_single_line_text()
+                .single_line_text_alignment(surface::TextAlignment::Center);
+            if self.colors.is_none() && !self.options.disabled {
+                input = input.children([focused_time_field_border(if error.is_some() {
                     colors.error
                 } else {
-                    colors.secondary
-                })
-                .disabled(self.options.disabled)
-                .styled(style),
-        );
+                    colors.primary
+                })]);
+            }
+        }
         if !self.options.disabled {
             let edit = self.emit.clone();
             let finish = self.emit.clone();
@@ -561,11 +626,22 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
     }
 
     fn period(&self, selected: TimePeriod, column: bool, width: f32, modal: bool) -> View<M> {
-        self.period_view(selected, column, width, modal, None)
+        self.period_view(selected, column, width, modal, None, 8.)
     }
 
     pub(crate) fn picker_period(&self, selected: TimePeriod, column: bool, width: f32) -> View<M> {
-        self.period_view(selected, column, width, true, (!column).then_some(width))
+        self.period_view(
+            selected,
+            column,
+            width,
+            self.options.presentation == TimeInputPresentation::Modal,
+            (!column).then_some(width),
+            8.,
+        )
+    }
+
+    pub(crate) fn dial_period_row(&self, selected: TimePeriod, width: f32) -> View<M> {
+        self.period_view(selected, false, width, true, Some(width), SEPARATOR_WIDTH)
     }
 
     fn period_view(
@@ -575,11 +651,12 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         width: f32,
         modal: bool,
         row_width: Option<f32>,
+        gap: f32,
     ) -> View<M> {
         let style = if column {
-            Style::column().width(Length::Px(width)).gap(8.)
+            Style::column().width(Length::Px(width)).gap(gap)
         } else {
-            Style::row().gap(8.)
+            Style::row().gap(gap)
         };
         let make_period = |period, id| {
             let active = selected == period;
@@ -618,11 +695,7 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                 } else {
                     colors.surface_container_lowest
                 })
-                .state_layer(if active {
-                    colors.on_primary_container
-                } else {
-                    colors.on_surface
-                });
+                .state_layer(ink);
             if let Some(c) = self.colors {
                 style = style
                     .background(if disabled {
@@ -641,7 +714,12 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                         },
                     );
             }
-            style.min_height = TARGET;
+            style.min_height =
+                if column && self.options.presentation == TimeInputPresentation::Modal {
+                    56.
+                } else {
+                    TARGET
+                };
             style.min_width = TARGET;
             if column {
                 style.width = Length::Percent(1.);
@@ -653,6 +731,7 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
                 Node::new(Role::Radio, label)
                     .id(self.id(id))
                     .checked(active)
+                    .interaction_corners(None, (!disabled).then_some(shape::SMALL), None)
                     .focus_color(self.colors.map_or(colors.secondary, |c| {
                         time_focus_ink(c, if active { c.highlight } else { c.button })
                     }))

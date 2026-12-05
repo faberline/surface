@@ -459,7 +459,22 @@ fn caret_taller_than_the_editor_viewport_keeps_its_position_on_repeated_frames()
 
 #[test]
 fn right_aligned_editor_shares_paint_pointer_and_composition_geometry() {
-    struct Editor(String);
+    editor_alignment_geometry(surface::TextAlignment::Right, 130., 194., 162., 186.);
+}
+
+#[test]
+fn centered_editor_shares_paint_pointer_and_composition_geometry() {
+    editor_alignment_geometry(surface::TextAlignment::Center, 68., 100., 84., 96.);
+}
+
+fn editor_alignment_geometry(
+    alignment: surface::TextAlignment,
+    hint_x: f32,
+    empty_caret: f32,
+    text_x: f32,
+    resized_x: f32,
+) {
+    struct Editor(String, surface::TextAlignment);
 
     impl Application for Editor {
         type Message = String;
@@ -469,7 +484,7 @@ fn right_aligned_editor_shares_paint_pointer_and_composition_geometry() {
         }
 
         fn view(&self) -> View<String> {
-            View::new(Node::new(Role::Group, "Page")).children([View::new(
+            let field = View::new(
                 Node::new(Role::TextInput, "搜尋文件")
                     .id("query")
                     .text(&self.0)
@@ -480,11 +495,16 @@ fn right_aligned_editor_shares_paint_pointer_and_composition_geometry() {
                             .line_height(24.),
                     ),
             )
-            .center_single_line_text()
-            .right_align_single_line_text()
-            .inset_single_line_text_horizontally(4.)
-            .text_input_placeholder("搜尋文件", Color::rgb(90, 78, 87))
-            .on_input(|value| value)])
+            .center_single_line_text();
+            let field = if self.1 == surface::TextAlignment::Right {
+                field.right_align_single_line_text()
+            } else {
+                field.single_line_text_alignment(self.1)
+            };
+            View::new(Node::new(Role::Group, "Page")).children([field
+                .inset_single_line_text_horizontally(4.)
+                .text_input_placeholder("搜尋文件", Color::rgb(90, 78, 87))
+                .on_input(|value| value)])
         }
     }
 
@@ -504,21 +524,30 @@ fn right_aligned_editor_shares_paint_pointer_and_composition_geometry() {
             .expect("expected editor paint run")
     }
 
-    let mut runtime = Runtime::new(Editor(String::new())).unwrap();
+    let mut runtime = Runtime::new(Editor(String::new(), alignment)).unwrap();
     runtime.activate("query").unwrap();
     let empty = runtime.render(200., 80., &mut Metrics).unwrap();
-    assert_eq!(text_origin(&empty, "搜尋文件"), (130., 12.));
+    assert_eq!(text_origin(&empty, "搜尋文件"), (hint_x, 12.));
     let input = runtime.input_snapshot().unwrap();
     assert_eq!(input.value, "");
-    assert_eq!(input.caret.unwrap(), Rect::new(194., 12., 1., 24.));
+    assert_eq!(input.caret.unwrap(), Rect::new(empty_caret, 12., 1., 24.));
 
     runtime.dispatch(Event::Text("設計".into())).unwrap();
     let query = runtime.render(200., 80., &mut Metrics).unwrap();
-    assert_eq!(text_origin(&query, "設計"), (162., 12.));
+    assert_eq!(text_origin(&query, "設計"), (text_x, 12.));
     for event in [
-        Event::PointerDown { x: 164., y: 20. },
-        Event::PointerMove { x: 175., y: 20. },
-        Event::PointerUp { x: 175., y: 20. },
+        Event::PointerDown {
+            x: text_x + 2.,
+            y: 20.,
+        },
+        Event::PointerMove {
+            x: text_x + 13.,
+            y: 20.,
+        },
+        Event::PointerUp {
+            x: text_x + 13.,
+            y: 20.,
+        },
     ] {
         runtime.dispatch(event).unwrap();
     }
@@ -532,7 +561,7 @@ fn right_aligned_editor_shares_paint_pointer_and_composition_geometry() {
         .ops
         .iter()
         .any(|op| matches!(op, PaintOp::Quad { rect, .. }
-        if *rect == Rect::new(162., 12., 16., 24.))));
+        if *rect == Rect::new(text_x, 12., 16., 24.))));
 
     runtime.dispatch(Event::Ime(ImeEvent::Begin)).unwrap();
     runtime
@@ -542,16 +571,16 @@ fn right_aligned_editor_shares_paint_pointer_and_composition_geometry() {
         }))
         .unwrap();
     let preedit = runtime.render(224., 80., &mut Metrics).unwrap();
-    assert_eq!(text_origin(&preedit, "ㄕ計"), (186., 12.));
+    assert_eq!(text_origin(&preedit, "ㄕ計"), (resized_x, 12.));
     assert!(preedit
         .ops
         .iter()
         .any(|op| matches!(op, PaintOp::Quad { rect, .. }
-        if *rect == Rect::new(186., 34., 16., 1.))));
+        if *rect == Rect::new(resized_x, 34., 16., 1.))));
     let snapshot = runtime.input_snapshot().unwrap();
     assert!(snapshot.composing);
     assert_eq!(snapshot.value, "設計");
-    assert_eq!(snapshot.caret.unwrap().x, 202.);
+    assert_eq!(snapshot.caret.unwrap().x, resized_x + 16.);
     runtime.dispatch(Event::Ime(ImeEvent::Cancel)).unwrap();
 
     let long = "文".repeat(20);
@@ -574,7 +603,7 @@ fn right_aligned_editor_shares_paint_pointer_and_composition_geometry() {
     runtime.dispatch(Event::Blur).unwrap();
     runtime.apply(String::new()).unwrap();
     let cleared = runtime.render(200., 80., &mut Metrics).unwrap();
-    assert_eq!(text_origin(&cleared, "搜尋文件"), (130., 12.));
+    assert_eq!(text_origin(&cleared, "搜尋文件"), (hint_x, 12.));
 }
 
 #[test]

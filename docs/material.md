@@ -904,16 +904,17 @@ fonts cover the Chinese and Japanese examples in Material Gallery.
 Other scripts may need an added font.
 
 Forward input events to `session.apply`. Call `observe_input_focus`
-from the app's input frame hook to validate the prior field when focus
-leaves it. Enter finishes the focused field. The input method handles
+from the app's input frame hook. Rebuild when it returns true. This
+shows focus on the new field and validates the previous field.
+Enter finishes the focused field. The input method handles
 Enter during composition. Each field has its own description for its
 hint or error. Read `validation().candidate()` for an inline preview.
 Store the time only on `TimeInputEffect::Commit`. Drop the modal
 session on Commit or Dismiss. An inline form sends Confirm through its
 own submit control.
 In a short dialog, the body scrolls and the action buttons stay in
-view. The dialog keeps its accessible name when the visible heading
-is omitted to make room for the fields and their hints.
+view. Expressive pickers use the supplied title as their accessible name.
+Baseline modals also display the title above the fields.
 
 In Material Gallery, choose 浮層, then 時間輸入. This scene lets you change
 format, locale, direction, theme and text scale. Use it in the
@@ -980,9 +981,10 @@ the editor and the input method handles Enter during composition.
 Use a separate Save action in an inline form. The modal has Save and
 Cancel and returns focus to its opener on close.
 
-The published example shows a 100 × 120 dp field. Surface reserves
-three 48 dp rows to meet the touch target rule and grows the rows for
-larger text. Each field has one adjustable accessibility target with
+The modal example shows a 100 × 120 dp field. At normal text size,
+Surface reserves 48 dp for each neighboring value and 52 dp for the
+middle value. Its wheel is 148 dp high. The wheel grows for larger
+text. Each field has one adjustable accessibility target with
 a localized accepted value. The Web projection uses a spinbutton.
 The macOS adapter exposes an incrementor. The neighboring numerals
 are paint inside the same field.

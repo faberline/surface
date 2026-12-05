@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use surface::{AdjustableValue, Align, Insets, Length, Node, Rect, Role, Style};
+use surface::{AdjustableValue, Align, Color, Insets, Length, Node, Rect, Role, Style};
 use surface_app::{
     EditKey, FocusNavigation, PointDrag, SystemContrastColors, VerticalScrollResponse, View,
 };
@@ -46,6 +46,7 @@ pub struct TimeScrollOptions<'a> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TimeScrollLayout {
     pub field_width: f32,
+    /// Height of either neighboring value's tap target.
     pub row_height: f32,
     pub content_width: f32,
     pub period_below: bool,
@@ -53,11 +54,65 @@ pub struct TimeScrollLayout {
     period_side_width: f32,
 }
 
+struct WheelRow {
+    value: u8,
+    top: f32,
+    bottom: f32,
+    selected: bool,
+    placeholder: bool,
+}
+
+impl TimeScrollLayout {
+    fn selected_height(self) -> f32 {
+        self.row_height.max(52.)
+    }
+
+    fn wheel_height(self) -> f32 {
+        self.row_height * 2. + self.selected_height()
+    }
+
+    fn step(self) -> f32 {
+        (self.row_height + self.selected_height()) / 2.
+    }
+
+    fn visible_rows(self, column: TimeScrollColumn) -> impl Iterator<Item = WheelRow> {
+        let active = column.preview.or(column.selected);
+        let center = column.offset.round() as i16;
+        (-2..=2).filter_map(move |relative| {
+            let index = center + relative;
+            let value = u8::try_from(i16::from(column.minimum) + index).ok()?;
+            if !(column.minimum..=column.maximum).contains(&value) {
+                return None;
+            }
+            let selected = active == Some(value);
+            let height = if selected {
+                self.selected_height()
+            } else {
+                self.row_height
+            };
+            let top = (self.wheel_height() - height) / 2.
+                + (f32::from(index) - column.offset) * self.step();
+            // Paint and hit testing share these pixel-aligned, half-open bounds.
+            let bottom = (top + height).round();
+            let top = top.round();
+            (bottom > 0. && top < self.wheel_height()).then_some(WheelRow {
+                value,
+                top,
+                bottom,
+                selected,
+                placeholder: active.is_none() && relative == 0,
+            })
+        })
+    }
+}
+
 fn number_type(scale: f32) -> surface::TextStyle {
     if scale > 1.5 {
         typography::HEADLINE_SMALL
+    } else if scale > 1. {
+        typography::HEADLINE_LARGE
     } else {
-        typography::HEADLINE_MEDIUM
+        typography::DISPLAY_MEDIUM
     }
 }
 
@@ -81,7 +136,7 @@ pub fn time_scroll_layout(
     let modal = presentation == TimeInputPresentation::Modal;
     let period = clock == ClockFormat::TwelveHour;
     let typography = number_type(scale);
-    let field_min = (typography.font_size * scale * 2. + 16.).max(80.);
+    let field_min = (typography.font_size * scale * 2. + 8.).max(PREFERRED_FIELD);
     if field_min > MAX_FIELD {
         return None;
     }
@@ -112,19 +167,24 @@ pub fn time_scroll_layout(
         0.
     };
     let inline_toggle_below =
-        !modal && (period_below || available < fields_min + period_side + TARGET + GAP);
-    let toggle_side = if !modal && !inline_toggle_below {
+        !modal && (period_below || (!period && available < fields_min + TARGET + GAP));
+    let toggle_side = if !modal && !period && !inline_toggle_below {
         TARGET + GAP
     } else {
         0.
     };
-    let row_height = TARGET.max(typography.line_height_px() * scale + 8.);
-    let field_width =
-        ((available - SEPARATOR - period_side - toggle_side) / 2.).min(if width >= 480. {
+    let row_height = if scale > 1. {
+        TARGET.max(typography.line_height_px() * scale + 8.)
+    } else {
+        TARGET
+    };
+    let field_width = ((available - SEPARATOR - period_side - toggle_side) / 2.).min(
+        if !modal && width >= 480. || scale > 1. {
             MAX_FIELD
         } else {
             PREFERRED_FIELD.max(field_min)
-        });
+        },
+    );
     let mut below = 0.;
     if period_below || inline_toggle_below {
         let period_height = if period_below { 40. * scale + 8. } else { 0. };
@@ -133,14 +193,20 @@ pub fn time_scroll_layout(
     if modal {
         below += TARGET.max(40. * scale + 8.) + GAP;
     }
-    (3. * row_height + margin + below <= height).then_some(TimeScrollLayout {
+    let layout = TimeScrollLayout {
         field_width,
         row_height,
         content_width: field_width * 2. + SEPARATOR + period_side + toggle_side,
         period_below,
         inline_toggle_below,
         period_side_width,
-    })
+    };
+    let controls_height = if !modal && period && !period_below {
+        3. * TARGET + 2. * GAP
+    } else {
+        0.
+    };
+    (layout.wheel_height().max(controls_height) + margin + below <= height).then_some(layout)
 }
 
 impl Theme {
@@ -230,16 +296,7 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
         );
         let mut modal_toggle = Some(toggle);
         let width = layout.map_or_else(
-            || {
-                let preferred = if self.input.session.period().is_some() {
-                    336.
-                } else {
-                    264.
-                };
-                (options.viewport.width - 2. * PANEL_MARGIN)
-                    .max(0.)
-                    .min(preferred)
-            },
+            || self.input.modal_width(),
             |layout| {
                 let footer_button = TARGET.max(56. * self.scale + 8.);
                 let footer_width = TARGET + 2. * GAP + 2. * footer_button;
@@ -265,12 +322,11 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
             View::new(Node::new(Role::Group, "").styled(Style::column().gap(GAP))).children(
                 fallback_reason
                     .into_iter()
-                    .chain([self.input.body(
+                    .chain([self.input.inline_body_with_toggle(
                         options.viewport.width.max(0.),
                         self.input.session.period(),
-                        false,
-                    )])
-                    .chain(modal_toggle.take()),
+                        modal_toggle.take(),
+                    )]),
             )
         };
         if modal {
@@ -284,6 +340,7 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
             self.input.modal_panel(
                 width,
                 PANEL_PADDING,
+                GAP,
                 body,
                 self.input.actions(modal_toggle),
                 initial,
@@ -390,7 +447,11 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
             .children(children)
         };
         let mut main = vec![fields];
-        if !layout.period_below {
+        if !modal && !layout.period_below && period.is_some() && toggle.is_some() {
+            let controls =
+                Node::new(Role::Group, "").styled(Style::column().align(Align::Center).gap(GAP));
+            main.push(View::new(controls).children(period.take().into_iter().chain(toggle.take())));
+        } else if !layout.period_below {
             main.extend(period.take());
         }
         if !layout.inline_toggle_below {
@@ -447,17 +508,21 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
             .styled(
                 Style::column()
                     .width(Length::Px(layout.field_width))
-                    .height(Length::Px(layout.row_height * 3.))
+                    .height(Length::Px(layout.wheel_height()))
                     .clip(true)
                     .corners(shape::LARGE)
-                    .background(colors.surface_container_lowest)
+                    .background(if disabled {
+                        Color::TRANSPARENT
+                    } else {
+                        colors.surface_container_lowest
+                    })
                     .state_layer(colors.on_surface),
             );
         let node = if let Some(c) = self.input.colors {
             node.styled(
                 Style::column()
                     .width(Length::Px(layout.field_width))
-                    .height(Length::Px(layout.row_height * 3.))
+                    .height(Length::Px(layout.wheel_height()))
                     .clip(true)
                     .corners(shape::LARGE)
                     .background(c.canvas.background)
@@ -475,7 +540,7 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
         }
         let neighbor = self.input.id(wheel_part(other_field(field)));
         let rtl = self.input.options.direction == LayoutDirection::RightToLeft;
-        let row_height = layout.row_height;
+        let row_height = layout.step();
         let drag_session = self.state.drag_session(field);
         let drag = self.emit.clone();
         let wheel_scroll = self.emit.clone();
@@ -498,7 +563,7 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
                 Some(drag(TimeScrollEvent::Drag {
                     field,
                     session: drag_session.clone(),
-                    sample: wheel_drag(point, bounds, row_height, column),
+                    sample: wheel_drag(point, bounds, layout, column),
                     row_height,
                 }))
             })
@@ -552,53 +617,57 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
         let h = layout.row_height;
         let w = layout.field_width;
         let active = column.preview.or(column.selected);
-        let center = column.offset.round() as i16;
         let digits = number_type(self.scale);
-        let rows: Vec<_> = (-2..=2)
-            .filter_map(|relative| {
-                let index = center + relative;
-                let value = u8::try_from(i16::from(column.minimum) + index).ok()?;
-                if !(column.minimum..=column.maximum).contains(&value) {
-                    return None;
-                }
-                let top = (1. + f32::from(index) - column.offset) * h;
-                if top + h <= 0. || top >= 3. * h {
-                    return None;
-                }
-                let label = if active.is_none() && relative == 0 {
+        let rows: Vec<_> = layout
+            .visible_rows(column)
+            .map(|row| {
+                let label = if row.placeholder {
                     "–".to_owned()
                 } else {
-                    self.input.session.digit_text(field, value)
+                    self.input.session.digit_text(field, row.value)
                 };
-                let size = if active == Some(value) {
+                let size = if row.selected {
                     digits.clone()
+                } else if self.scale <= 1. {
+                    typography::DISPLAY_SMALL
                 } else {
                     typography::TITLE_LARGE
                 };
-                Some((label, size, top))
+                let color =
+                    if row.selected || self.input.options.disabled || self.input.colors.is_some() {
+                        ink
+                    } else {
+                        colors.outline
+                    };
+                (label, size, color, row.top, row.bottom - row.top)
             })
             .collect();
-        let normal_rows = rows.iter().map(|(label, size, top)| {
-            View::new(Node::new(Role::Group, "").styled(at(centered(w, h), 0., *top)))
-                .children([text("", label, size.clone(), ink)])
+        let normal_rows = rows.iter().map(|(label, size, color, top, height)| {
+            View::new(Node::new(Role::Group, "").styled(at(centered(w, *height), 0., *top)))
+                .children([text("", label, size.clone(), *color)])
         });
         let separator_ink = if self.input.session.displayed_error(field).is_some() {
             colors.error
         } else {
             colors.outline
         };
-        let rules = [h, h * 2.].map(|y| {
-            View::new(
-                Node::new(Role::Group, "").styled(at(
-                    Style::column()
-                        .width(Length::Px(w - 16.))
-                        .height(Length::Px(1.))
-                        .background(separator_ink),
-                    8.,
-                    y,
-                )),
-            )
-        });
+        let show_rules =
+            self.input.colors.is_some() || self.input.session.displayed_error(field).is_some();
+        let rules = [h, h + layout.selected_height()]
+            .into_iter()
+            .filter(|_| show_rules)
+            .map(|y| {
+                View::new(
+                    Node::new(Role::Group, "").styled(at(
+                        Style::column()
+                            .width(Length::Px(w - 16.))
+                            .height(Length::Px(1.))
+                            .background(separator_ink),
+                        8.,
+                        y,
+                    )),
+                )
+            });
         let lane = self
             .input
             .colors
@@ -615,7 +684,7 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
                     Node::new(Role::Group, "")
                         .id(self.input.id(&format!("{}-lane", wheel_part(field))))
                         .styled(
-                            at(centered(w - 16., h), 8., h)
+                            at(centered(w - 16., layout.selected_height()), 8., h)
                                 .clip(true)
                                 .background(c.highlight.background)
                                 .border(
@@ -628,13 +697,22 @@ impl<M: Clone + 'static> ScrollPicker<'_, '_, M> {
                                 ),
                         ),
                 )
-                .children(rows.iter().map(|(label, size, top)| {
-                    View::new(Node::new(Role::Group, "").styled(at(centered(w, h), -8., *top - h)))
-                        .children([text("", label, size.clone(), c.highlight.foreground)])
+                .children(rows.iter().map(|(label, size, _, top, height)| {
+                    View::new(Node::new(Role::Group, "").styled(at(
+                        centered(w, *height),
+                        -8.,
+                        *top - h,
+                    )))
+                    .children([text(
+                        "",
+                        label,
+                        size.clone(),
+                        c.highlight.foreground,
+                    )])
                 }))
                 .without_interaction(None)
             });
-        View::new(Node::new(Role::Group, "").styled(centered(w, h * 3.)))
+        View::new(Node::new(Role::Group, "").styled(centered(w, layout.wheel_height())))
             .children(normal_rows.chain(lane).chain(rules))
             .without_interaction(None)
     }
@@ -680,22 +758,26 @@ fn other_field(field: TimeField) -> TimeField {
 fn wheel_drag(
     point: PointDrag,
     bounds: Rect,
-    row: f32,
+    layout: TimeScrollLayout,
     column: TimeScrollColumn,
 ) -> TimeScrollDrag {
     match point {
         PointDrag::Tap {
-            position: (_, y), ..
+            position: (x, y), ..
         } => {
-            let value =
-                (f32::from(column.minimum) + column.offset + (y - bounds.y) / row - 1.5).round();
-            let inside = (f32::from(column.minimum)..=f32::from(column.maximum)).contains(&value);
-            if inside && (column.selected.is_some() || (y - bounds.y - 1.5 * row).abs() >= row / 2.)
+            let local_y = y - bounds.y;
+            let center_distance = (local_y - bounds.height / 2.).abs();
+            if !bounds.contains(x, y)
+                || (column.selected.is_none() && center_distance < layout.selected_height() / 2.)
             {
-                TimeScrollDrag::Tap { value: value as u8 }
-            } else {
-                TimeScrollDrag::Cancel
+                return TimeScrollDrag::Cancel;
             }
+            layout
+                .visible_rows(column)
+                .find(|row| !row.placeholder && row.top <= local_y && local_y < row.bottom)
+                .map_or(TimeScrollDrag::Cancel, |row| TimeScrollDrag::Tap {
+                    value: row.value,
+                })
         }
         PointDrag::Move { origin, position } | PointDrag::End { origin, position } => {
             let delta_y = position.1 - origin.1;

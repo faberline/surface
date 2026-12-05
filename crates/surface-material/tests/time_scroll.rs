@@ -321,7 +321,7 @@ fn inline_wheels_have_three_target_rows_and_one_adjustable_owner_each() {
     ));
     assert_eq!(runtime.accessibility_frame().unwrap().modal_root(), None);
     for id in [HOUR, MINUTE] {
-        assert_eq!(visible_rect(&runtime, id).height, 3. * 48.);
+        assert_eq!(visible_rect(&runtime, id).height, 48. + 52. + 48.);
     }
     assert!(visible_rect(&runtime, HOUR).x > visible_rect(&runtime, MINUTE).x);
     assert!(runtime.dom().by_id("picker-period").is_none());
@@ -364,6 +364,23 @@ fn inline_wheels_have_three_target_rows_and_one_adjustable_owner_each() {
     );
     assert_eq!(runtime.focused(), Some(MINUTE));
     assert_eq!(runtime.app().commits, 0);
+}
+
+#[test]
+fn inline_period_and_keyboard_share_a_column_next_to_the_wheels() {
+    let runtime = start(App::new(
+        TimeInputPresentation::Inline,
+        ClockFormat::TwelveHour,
+        1.,
+    ));
+    let hour = visible_rect(&runtime, HOUR);
+    let am = visible_rect(&runtime, "picker-am");
+    let pm = visible_rect(&runtime, "picker-pm");
+    let keyboard = visible_rect(&runtime, "picker-use-input");
+    assert!(am.x + am.width <= hour.x);
+    assert!(am.y + am.height <= pm.y && pm.y + pm.height <= keyboard.y);
+    assert_eq!(am.x + am.width / 2., keyboard.x + keyboard.width / 2.);
+    assert!(keyboard.width >= 48. && keyboard.height >= 48.);
 }
 
 #[test]
@@ -486,6 +503,93 @@ fn physical_neighbor_tap_and_release_only_drag_accept_one_value_each() {
 }
 
 #[test]
+fn taps_follow_the_painted_edges_while_the_minute_wheel_moves_in_either_direction() {
+    for delta in [-15., -12.5, 0., 12.5] {
+        for (bottom, inset, expected) in [
+            (false, -0.25, 6),
+            (false, 0., 7),
+            (false, 0.25, 7),
+            (true, -0.75, 7),
+            (true, 0., 8),
+            (true, 0.25, 8),
+        ] {
+            let mut runtime = start(App::new(
+                TimeInputPresentation::Inline,
+                ClockFormat::TwentyFourHour,
+                1.,
+            ));
+            runtime.set_time(100.);
+            draw(&mut runtime);
+            let wheel = visible_rect(&runtime, MINUTE);
+            let x = wheel.x + wheel.width / 2.;
+            runtime
+                .dispatch(Event::Scroll {
+                    x,
+                    y: wheel.y + wheel.height / 2.,
+                    delta_x: 0.,
+                    delta_y: delta,
+                })
+                .unwrap();
+            draw(&mut runtime);
+            assert_eq!(
+                state(&runtime).column(TimeField::Minute).offset,
+                7. + delta / 50.
+            );
+            let layout = runtime.computed().unwrap();
+            let row = runtime
+                .dom()
+                .iter()
+                .filter(|(_, node)| node.text_value() == Some("07"))
+                .filter_map(|(_, node)| node.parent())
+                .map(|id| layout.nodes[id.index()].bounds)
+                .find(|bounds| bounds.x == wheel.x && bounds.height == 52.)
+                .expect("painted 07 row in the Minute wheel");
+            let y = row.y + if bottom { row.height } else { 0. } + inset;
+            runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+            runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+            draw(&mut runtime);
+            assert_eq!(
+                state(&runtime).input().validation().candidate(),
+                Some(time(9, expected)),
+                "wheel delta {delta}, bottom {bottom}, inset {inset}"
+            );
+            assert_eq!(runtime.app().commits, 0);
+        }
+    }
+}
+
+#[test]
+fn consecutive_taps_keep_blank_rows_and_an_unset_center_empty() {
+    for (initial, taps) in [
+        (None, [(24., None), (74., None), (100., Some(1))]),
+        (Some(0), [(24., Some(0)), (100., Some(1)), (24., Some(0))]),
+        (
+            Some(59),
+            [(124., Some(59)), (24., Some(58)), (100., Some(59))],
+        ),
+    ] {
+        let mut app = App::new(
+            TimeInputPresentation::Inline,
+            ClockFormat::TwentyFourHour,
+            1.,
+        );
+        let draft = TimeInputSession::new(initial.map(|m| time(9, m)), app.clock, locale());
+        app.state = Some(TimeScrollState::new(draft, TimeScrollMode::Scroll, true));
+        let mut runtime = start(app);
+        let wheel = visible_rect(&runtime, MINUTE);
+        let x = wheel.x + wheel.width / 2.;
+        for (local_y, expected) in taps {
+            let y = wheel.y + local_y;
+            runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+            runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+            draw(&mut runtime);
+            assert_eq!(state(&runtime).column(TimeField::Minute).selected, expected);
+        }
+        assert_eq!(runtime.app().commits, 0);
+    }
+}
+
+#[test]
 fn roomy_two_hundred_percent_layout_keeps_whole_wheels_and_actions_visible() {
     assert!(time_scroll_layout(
         320.,
@@ -512,6 +616,21 @@ fn roomy_two_hundred_percent_layout_keeps_whole_wheels_and_actions_visible() {
             let action = visible_rect(&runtime, id);
             assert!(action.height >= 48. && action.width >= 48.);
         }
+        assert_eq!(node(&runtime, PICKER).name(), "選擇時間");
+        assert!(runtime.dom().by_id("picker-title").is_none());
+        runtime.activate("picker-use-input").unwrap();
+        draw(&mut runtime);
+        assert_eq!(runtime.focused(), Some("picker-hour-input"));
+        if presentation == TimeInputPresentation::Inline {
+            let hour = visible_rect(&runtime, "picker-hour-input");
+            let pm = visible_rect(&runtime, "picker-pm");
+            let toggle = visible_rect(&runtime, "picker-use-scroll");
+            assert!(pm.x + pm.width <= hour.x);
+            assert!(toggle.y >= pm.y + pm.height);
+            assert_eq!(pm.x + pm.width / 2., toggle.x + toggle.width / 2.);
+        }
+        assert_eq!(node(&runtime, PICKER).name(), "選擇時間");
+        assert!(runtime.dom().by_id("picker-title").is_none());
     }
 }
 

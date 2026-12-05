@@ -144,6 +144,7 @@ impl Theme {
         input.modal_panel(
             width,
             padding,
+            FOOTER_GAP,
             input.baseline_modal_body(width, padding, text_scale, None),
             input.actions(None),
             input.id(if options.disabled {
@@ -183,6 +184,21 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         ((available - editor_height - footer) / 2.).clamp(0., BASELINE_PANEL_PADDING)
     }
 
+    pub(crate) fn baseline_title(&self, width: f32) -> View<M> {
+        View::new(
+            Node::new(Role::Heading, self.options.title)
+                .id(self.id("title"))
+                .text(self.options.title)
+                .shrink_to_fit_width()
+                .styled(
+                    Style::column()
+                        .width(Length::Px(width))
+                        .with_text_style(typography::LABEL_MEDIUM)
+                        .foreground(self.theme.colors.on_surface_variant),
+                ),
+        )
+    }
+
     pub(crate) fn baseline_modal_body(
         &self,
         width: f32,
@@ -191,7 +207,7 @@ impl<M: Clone + 'static> TimeInput<'_, '_, M> {
         extra: Option<View<M>>,
     ) -> View<M> {
         let inner_width = (width - padding * 2.).max(0.);
-        let title = (!self.short_modal()).then(|| self.title(inner_width));
+        let title = (!self.short_modal()).then(|| self.baseline_title(inner_width));
         View::new(
             Node::new(Role::Group, "")
                 .id(self.id("body"))

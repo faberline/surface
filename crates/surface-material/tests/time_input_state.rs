@@ -158,7 +158,7 @@ fn field_errors_follow_blur_and_edit_independently() {
     edit(&mut session, Minute, "６０");
     assert_eq!(session.displayed_error(Hour), None);
     assert_eq!(session.displayed_error(Minute), None);
-    assert!(!session.observe_input_focus(Some(Hour)));
+    assert!(session.observe_input_focus(Some(Hour)));
     assert!(!session.observe_input_focus(Some(Hour)));
     assert!(session.observe_input_focus(Some(Minute)));
     assert_eq!(session.displayed_error(Hour), Some(Error::OutOfRange));

@@ -62,7 +62,7 @@ fn valid_hour_and_invalid_minute_keep_their_own_text_and_error_on_toggle() {
     edit(&mut state, Minute, "６０");
     input(&mut state, FinishEditing(Minute));
     input(&mut state, SelectPeriod(Pm));
-    assert!(!state.observe_input_focus(Some(Hour)));
+    assert!(state.observe_input_focus(Some(Hour)));
     state.apply(DialEvent::Show(DialMode::Dial));
     assert_eq!(state.input().raw(Hour), "０９");
     assert_eq!(state.input().raw(Minute), "６０");
@@ -118,14 +118,14 @@ fn stale_editor_events_and_invalid_numeric_choices_have_no_effect_in_dial() {
 fn intentional_mode_change_keeps_raw_but_normal_input_blur_normalizes_it() {
     let mut state = session(None, TwentyFourHour, DialMode::Input);
     edit(&mut state, Hour, "９");
-    assert!(!state.observe_input_focus(Some(Hour)));
+    assert!(state.observe_input_focus(Some(Hour)));
     state.apply(DialEvent::Show(DialMode::Dial));
     assert!(!state.observe_input_focus(None));
     state.apply(DialEvent::Show(DialMode::Input));
     assert!(!state.observe_input_focus(None));
     assert_eq!(state.input().raw(Hour), "９");
 
-    assert!(!state.observe_input_focus(Some(Hour)));
+    assert!(state.observe_input_focus(Some(Hour)));
     assert!(state.observe_input_focus(Some(Minute)));
     assert_eq!(state.input().raw(Hour), "09");
 }
