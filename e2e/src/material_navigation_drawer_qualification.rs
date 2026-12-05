@@ -5,7 +5,10 @@ use serde_json::{json, Value};
 
 use super::{
     click,
-    material_time_input::{activate, ax, ax_property, ax_tree, bounds, focused, resize},
+    material_list_corners::reduced_motion,
+    material_time_input::{
+        activate, ax, ax_property, ax_tree, bounds, focus_projected, focused, resize,
+    },
     material_web_contrast::{contrast, media_scheme, palette_with_disabled, Blend},
     material_web_contrast_png::{CanvasPng, Rgb},
     point, state, until,
@@ -132,6 +135,100 @@ async fn open_fixture(tab: &Tab, url: &str) -> Result<()> {
     ready(tab, "!d.open && d.standard_mode === 'permanent'").await
 }
 
+async fn inbox_contour(tab: &Tab) -> Result<Value> {
+    tab.eval(
+        "(() => {
+            const nodes = JSON.parse(window.gallery.export_dom()).dom.nodes;
+            const row = nodes.find(n => n.stable_id === 'drawer-standard-inbox');
+            function contour(node) {
+                if (node.fill_contour) return node.fill_contour.points;
+                for (let i = node.first_child; Number.isInteger(i) && i >= 0; i = nodes[i].next_sibling) {
+                    const points = contour(nodes[i]);
+                    if (points) return points;
+                }
+            }
+            return contour(row);
+        })()",
+    )
+    .await
+}
+
+async fn inactive_states(env: &Env, tab: &Tab) -> Result<()> {
+    let palette = &state(tab).await?["button_demo"]["palette"];
+    let ink = rgba(&palette["on_surface"])?;
+    let focus_ink = rgb(rgba(&palette["secondary"])?);
+    let dom = tab.eval_json("window.gallery.export_dom()").await?;
+    let surface = rgb(node_rgba(&dom, STANDARD, "background")?);
+    let label = text_bounds(&dom, INBOX)?;
+    let row = point(tab, INBOX).await?;
+    let [x, y, w, h] = bounds(tab, INBOX).await?;
+    reduced_motion(tab, true).await?;
+    for (phase, alpha, layer_role) in [
+        ("hover", 20, "on_surface"),
+        ("focus", 26, "on_surface"),
+        ("press", 26, "on_secondary_container"),
+    ] {
+        match phase {
+            "hover" => tab.mouse_move(row.x, row.y).await?,
+            "focus" => {
+                tab.mouse_move(row.canvas[0] + 1., row.canvas[1] + 1.)
+                    .await?;
+                focus_projected(tab, INBOX).await?;
+            }
+            _ => {
+                tab.cdp(
+                    "Emulation.setTouchEmulationEnabled",
+                    json!({"enabled":true,"maxTouchPoints":1}),
+                )
+                .await?;
+                touch(tab, "touchStart", Some((row.x, row.y))).await?;
+            }
+        }
+        let image = CanvasPng::capture_file(
+            env,
+            tab,
+            &format!("material-navigation-drawer-inactive-{phase}.png"),
+            2.,
+        )
+        .await?;
+        let actual = image.sample(x + w - 42., y + h / 2.)?;
+        let mut layer = rgba(&palette[layer_role])?;
+        layer[3] = alpha;
+        let expected = Blend::ByteSpace.over(surface, layer);
+        check!(
+            actual.iter().zip(expected).all(|(a, b)| a.abs_diff(b) <= 1),
+            "{phase} row layer: {actual:?} versus {expected:?}"
+        );
+        check!(
+            image.count_color(label, rgb(ink))? > 3,
+            "{phase} label paints OnSurface"
+        );
+        if phase == "focus" {
+            for offset in [0.5, 1.5, 2.5] {
+                check_eq!(
+                    image.sample(x + w / 2., y + offset)?,
+                    focus_ink,
+                    "three-dp focus ring inside the row"
+                );
+            }
+            for offset in [-0.5, 3.5] {
+                check!(
+                    image.sample(x + w / 2., y + offset)? != focus_ink,
+                    "focus ring ends at its specified edges"
+                );
+            }
+        }
+    }
+    touch(tab, "touchCancel", None).await?;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":false}),
+    )
+    .await?;
+    reduced_motion(tab, false).await?;
+    ready(tab, "d.standard_selected === 'home'").await
+}
+
 async fn wide(env: &Env, tab: &Tab) -> Result<Value> {
     step(
         STEPS[0],
@@ -163,6 +260,14 @@ async fn wide(env: &Env, tab: &Tab) -> Result<Value> {
         before["standard_actions"],
         "disabled destination does not route"
     );
+    let inactive_icon = inbox_contour(tab).await?;
+    check!(
+        inactive_icon
+            .as_array()
+            .is_some_and(|points| !points.is_empty()),
+        "inactive Inbox icon has a contour"
+    );
+    inactive_states(env, tab).await?;
     activate(tab, HOME).await?;
     tab.press("ArrowDown").await?;
     focused(tab, INBOX).await?;
@@ -173,6 +278,14 @@ async fn wide(env: &Env, tab: &Tab) -> Result<Value> {
     );
     tab.press("Enter").await?;
     ready(tab, "d.standard_selected === 'inbox'").await?;
+    let selected_icon = inbox_contour(tab).await?;
+    check!(
+        selected_icon
+            .as_array()
+            .is_some_and(|points| !points.is_empty())
+            && selected_icon != inactive_icon,
+        "selecting Inbox changes its outline to a different filled silhouette"
+    );
     tab.wait_for(&format!(
         "{}?.getAttribute('aria-current')==='page' && !{}?.hasAttribute('aria-current')",
         target(INBOX),

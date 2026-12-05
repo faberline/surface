@@ -79,12 +79,13 @@ impl FillContour {
         Some(Self { points, color })
     }
 
-    pub(crate) fn resolve(&self, node: Rect, clip: Rect) -> Option<PathFill> {
-        if self.color.3 == 0 {
+    pub(crate) fn resolve(&self, node: Rect, clip: Rect, ink: Option<Color>) -> Option<PathFill> {
+        let ink = ink.unwrap_or(self.color);
+        if ink.3 == 0 {
             return None;
         }
         let points = self.points.iter().map(|&[x, y]| [node.x + x, node.y + y]);
-        let path = PathFill::new(points, self.color, clip)?;
+        let path = PathFill::new(points, ink, clip)?;
         valid_rect(path.rect().intersect(clip)).then_some(path)
     }
 }

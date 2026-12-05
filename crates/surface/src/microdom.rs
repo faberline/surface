@@ -208,6 +208,8 @@ pub struct Node {
     state_layer_alphas: Option<[u8; 3]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     press_state_layer_ink: Option<Color>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    foreground_on_parent_interaction: Option<Color>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     focus_outline_from_parent: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -322,6 +324,7 @@ impl Node {
             focus_outline_width: None,
             state_layer_alphas: None,
             press_state_layer_ink: None,
+            foreground_on_parent_interaction: None,
             focus_outline_from_parent: false,
             rounded_paint_radius: None,
             rounded_paint_corners: None,
@@ -859,6 +862,24 @@ impl Node {
     pub fn press_state_layer_ink(mut self, color: Color) -> Self {
         self.press_state_layer_ink = Some(color);
         self
+    }
+
+    /// Use this foreground for text and contour paint when the immediate
+    /// parent is hovered, pressed or shows keyboard focus.
+    pub fn foreground_on_parent_interaction(mut self, color: Color) -> Self {
+        self.foreground_on_parent_interaction = Some(color);
+        self
+    }
+
+    pub(crate) fn presented_interaction_foreground(
+        &self,
+        focus: Option<NodeId>,
+        interaction: crate::InteractionState,
+    ) -> Option<Color> {
+        let ink = self.foreground_on_parent_interaction?;
+        let parent = Some(self.parent()?);
+        (parent == focus || parent == interaction.hovered || parent == interaction.pressed)
+            .then_some(ink)
     }
 
     pub(crate) fn resolved_press_state_layer_ink(&self) -> Color {

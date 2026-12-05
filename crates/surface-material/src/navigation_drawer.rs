@@ -1,8 +1,11 @@
 //! Directional Material navigation drawer and destinations.
 
+use material_colors::{color::Argb, hct::Hct};
 use surface::{Align, Color, FillContour, Insets, Length, Node, Role, Style, TextScaling};
 use surface_app::{CursorStyle, HorizontalDrag, Roving, SystemContrastColors, View};
 
+#[cfg(test)]
+mod paint_tests;
 mod swipe;
 pub use swipe::NavigationDrawerSwipe;
 
@@ -14,8 +17,6 @@ use crate::{
 // See the pinned AndroidX NavigationDrawerTokens linked on the public builder.
 const MAX_WIDTH: f32 = 360.;
 const MIN_DESTINATION_HEIGHT: f32 = 56.;
-// The pinned AndroidX ScrimTokens.ContainerOpacity is 32%.
-const SCRIM_ALPHA: u8 = 82;
 const SWIPE_EDGE: f32 = 24.;
 const DISABLED_INK_ALPHA: u8 = 97;
 const CLOSE_ICON: [[f32; 2]; 12] = [
@@ -113,6 +114,11 @@ impl Theme {
         } else {
             Color::TRANSPARENT
         };
+        let layer = if colors.is_some() || item.state.selected {
+            ink
+        } else {
+            self.colors.on_surface
+        };
         let mut style = Style::row()
             .align(Align::Center)
             .gap(12.)
@@ -120,7 +126,7 @@ impl Theme {
             .padding(16.)
             .corners(shape::FULL)
             .background(fill)
-            .state_layer(ink)
+            .state_layer(layer)
             .transition(STATE_CHANGE);
         style.min_height = MIN_DESTINATION_HEIGHT;
         let node = Node::new(Role::Button, name)
@@ -130,28 +136,48 @@ impl Theme {
             .disabled(item.state.disabled)
             .text_scaling(TextScaling::Expand)
             .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
+            .focus_outline_width(3.)
             .styled(style)
             .press_ripple(None);
-        let node = if colors.is_some() {
-            node.focus_outline_width(3.)
+        let node = if colors.is_none() {
+            node.press_state_layer_ink(self.colors.on_secondary_container)
+                .state_layer_alphas(20, 26, 26)
         } else {
             node
         };
+        let label_style = if item.state.selected {
+            typography::LABEL_LARGE_EMPHASIZED
+        } else {
+            typography::LABEL_LARGE
+        };
+        let interaction_ink = |node: Node| {
+            if colors.is_none() && !item.state.disabled && !item.state.selected {
+                node.foreground_on_parent_interaction(self.colors.on_surface)
+            } else {
+                node
+            }
+        };
+        let size = VectorIconSize::Dp24.dp();
+        let icon = Node::new(Role::Group, "")
+            .styled(centered_square(size).clip(true))
+            .fill_contour(
+                item.icon
+                    .contour_dp(size, ink)
+                    .expect("validated icon contour"),
+            );
         let label = Node::new(Role::Text, "")
             .text(item.label)
             .shrink_to_fit_width()
             .styled(
                 Style::default()
-                    .with_text_style(typography::LABEL_LARGE)
+                    .with_text_style(label_style)
                     .foreground(ink),
             );
         let view = View::new(in_direction(node, item.direction))
             .children(
                 [
-                    item.icon
-                        .view(VectorIconSize::Dp24, ink)
-                        .without_interaction(None),
-                    View::new(label).without_interaction(None),
+                    View::new(interaction_ink(icon)).without_interaction(None),
+                    View::new(interaction_ink(label)).without_interaction(None),
                 ]
                 .into_iter()
                 .chain(
@@ -175,8 +201,8 @@ impl Theme {
     /// Mount it after normal page content. Remove it when the application
     /// receives `dismiss` from Close, Escape or a click on the scrim. The
     /// drawer traps focus and the runtime restores the opener's focus.
-    /// The Close button is the first Tab stop. The body scrolls separately
-    /// and the arrow keys move among its enabled destinations.
+    /// The first enabled destination gets initial focus. The body scrolls
+    /// separately and the arrow keys move among its enabled destinations.
     ///
     /// In addition to `id`, this reserves `{id}-layer`, `{id}-header`,
     /// `{id}-title`, `{id}-close` and `{id}-navigation`.
@@ -337,9 +363,10 @@ impl Theme {
             .text_scaling(TextScaling::Expand)
             .styled(Style::row().align(Align::Center).padding(12.).gap(12.));
         let header = View::new(in_direction(header, options.direction)).children([close, title]);
+        let navigation_id = format!("{id}-navigation");
         let navigation = View::new(
             Node::new(Role::Navigation, options.navigation_name)
-                .id(format!("{id}-navigation"))
+                .id(navigation_id.clone())
                 .styled(
                     Style::column()
                         .width(Length::Percent(1.))
@@ -350,7 +377,7 @@ impl Theme {
                 ),
         )
         .children(items)
-        .roving(Roving::vertical(false))
+        .roving_first(Roving::vertical(false))
         .accessibility_scroll_pages()
         .vertical_touch_scroll();
         let mut panel_style = Style::column()
@@ -374,7 +401,9 @@ impl Theme {
         } else {
             node.box_shadows(self.elevation(Elevation::Level1))
         };
-        View::new(node).children([header, navigation])
+        View::new(node)
+            .children([header, navigation])
+            .modal_initial_focus_in(navigation_id)
     }
 
     fn drawer_close_button<M>(
@@ -418,8 +447,9 @@ impl Theme {
         progress: f32,
         colors: Option<SystemContrastColors>,
     ) -> Node {
-        let Color(red, green, blue, alpha) =
-            colors.map_or(self.colors.scrim, |c| c.canvas.foreground);
+        let scrim = colors.map_or_else(|| self.navigation_drawer_scrim(), |c| c.canvas.foreground);
+        let Color(red, green, blue, alpha) = scrim;
+        let opacity = if colors.is_some() { 82. / 255. } else { 1. };
         let mut layer = Style::row()
             .fixed(Insets::all(0.))
             .justify(match options.direction {
@@ -430,12 +460,28 @@ impl Theme {
                 red,
                 green,
                 blue,
-                (f32::from(SCRIM_ALPHA) * (f32::from(alpha) / 255.) * progress).round() as u8,
+                (f32::from(alpha) * opacity * progress).round() as u8,
             ));
         layer.z_index = 1000;
         Node::new(Role::Group, "")
             .id(format!("{}-layer", options.id))
             .styled(layer)
+    }
+
+    pub(crate) fn navigation_drawer_scrim(&self) -> Color {
+        // The drawer specification replaces its deprecated scrim tokens
+        // with Neutral Variant tone 10 at 50%. Start from this theme's
+        // neutral-variant role, including custom color schemes.
+        let Color(red, green, blue, _) = self.colors.surface_variant;
+        let mut neutral = Hct::new(Argb {
+            alpha: 255,
+            red,
+            green,
+            blue,
+        });
+        neutral.set_tone(10.);
+        let argb = Argb::from(neutral);
+        Color(argb.red, argb.green, argb.blue, 128)
     }
 }
 

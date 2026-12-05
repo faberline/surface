@@ -17,6 +17,7 @@ mod date_range_picker_demo;
 mod dialog_demo;
 mod divider_demo;
 mod docked_date_picker_demo;
+mod drawer_icons;
 mod elevation_foundation_demo;
 mod extended_fab_demo;
 mod fab_demo;
@@ -132,14 +133,15 @@ use slider_inset_demo::{SliderInsetDemo, SliderInsetDemoEvent};
 use snackbar_demo::{SnackbarDemo, SnackbarEvent};
 use split_demo::{SplitDemo, SplitEvent};
 use state_layers_demo::{StateLayersDemo, StateLayersEvent};
-use surface::{Color, Node, RangeValue, Role, Style};
+use surface::{Color, Length, Node, RangeValue, Role, Style};
 use surface_app::{
     AnimationFrame, AnimationUpdate, Application, DisplayContrast, FrameInput, FramePress,
     InputAnimationUpdate, Key, Modifiers, Queue, SystemColorPair, View,
 };
 use surface_material::{
     ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind, FabColor, FabSize,
-    IconButtonKind, NavigationRailItem, SegmentPosition, Theme,
+    IconButtonKind, NavigationDrawerItem, NavigationRailItem, SegmentPosition,
+    StandardNavigationDrawerOptions, Theme,
 };
 use switch_demo::{SwitchDemo, SwitchDemoEvent};
 use tabs_demo::{TabsDemo, TabsDemoEvent};
@@ -2136,31 +2138,49 @@ impl Application for Gallery {
                     None => t.navigation_rail("nav-rail", "Destinations", rail_items),
                 };
                 children.push(t.card("navigation-rail-card", [rail]));
-                children.push(
-                    t.card(
-                        "navigation-drawer-card",
-                        [t.navigation_drawer(
-                            "nav-drawer",
-                            "Destinations",
-                            [
-                                ("drawer-inbox", "Inbox", "I"),
-                                ("drawer-sent", "Sent", "S"),
-                                ("drawer-trash", "Trash", "T"),
-                            ]
-                            .into_iter()
-                            .enumerate()
-                            .map(|(i, (id, name, icon))| {
-                                t.navigation_drawer_item(
-                                    id,
-                                    name,
-                                    icon,
-                                    choice(self.drawer == i),
-                                    Message::Drawer(i),
-                                )
-                            }),
-                        )],
+                use drawer_icons::DrawerIcon;
+                let drawer_options = StandardNavigationDrawerOptions {
+                    id: "nav-drawer",
+                    navigation_name: "Destinations",
+                    headline: None,
+                    direction: surface_material::shape::LayoutDirection::LeftToRight,
+                };
+                let drawer_items = [
+                    ("drawer-inbox", "Inbox", DrawerIcon::Inbox),
+                    ("drawer-sent", "Sent", DrawerIcon::Sent),
+                    ("drawer-trash", "Trash", DrawerIcon::Trash),
+                ]
+                .into_iter()
+                .enumerate()
+                .map(|(index, (id, label, icon))| {
+                    let state = choice(self.drawer == index);
+                    let item = NavigationDrawerItem {
+                        id,
+                        label,
+                        accessible_name: label,
+                        icon: icon.icon(state.selected),
+                        direction: drawer_options.direction,
+                        state,
+                        message: Message::Drawer(index),
+                    };
+                    match system_colors {
+                        Some(colors) => t.navigation_drawer_item_with_system_colors(item, colors),
+                        None => t.navigation_drawer_item_with_icon(item),
+                    }
+                });
+                let drawer = match system_colors {
+                    Some(colors) => t.standard_navigation_drawer_sheet_with_system_colors(
+                        drawer_options,
+                        drawer_items,
+                        colors,
                     ),
-                );
+                    None => t.standard_navigation_drawer_sheet(drawer_options, drawer_items),
+                };
+                let drawer_frame = View::new(
+                    Node::new(Role::Group, "").styled(Style::column().height(Length::Px(194.))),
+                )
+                .children([drawer]);
+                children.push(t.card("navigation-drawer-card", [drawer_frame]));
                 children.push(
                     self.wide_rail_demo
                         .card(&t, self.rail_large_text, system_colors),

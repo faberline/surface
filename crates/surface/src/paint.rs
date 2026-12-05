@@ -867,10 +867,11 @@ fn compile_into<Op: CompileOp>(
         if visible && s.background.3 > 0 {
             ops.push(*id, outline.fill(g.bounds, g.clip, s.background));
         }
+        let foreground = n.presented_interaction_foreground(focused, interaction);
         if let Some(path) = n
             .fill_contour
             .as_ref()
-            .and_then(|fill| fill.resolve(g.bounds, g.clip))
+            .and_then(|fill| fill.resolve(g.bounds, g.clip, foreground))
         {
             ops.push_fill(*id, path);
         }
@@ -1034,9 +1035,10 @@ fn compile_into<Op: CompileOp>(
             focus.push(*id, &mut ops);
         }
         let placeholder = n.text_input_placeholder();
-        let text_run = placeholder
-            .map(|(text, ink, _)| (text, ink))
-            .or_else(|| n.text_value().map(|text| (text, s.foreground)));
+        let text_run = placeholder.map(|(text, ink, _)| (text, ink)).or_else(|| {
+            n.text_value()
+                .map(|text| (text, foreground.unwrap_or(s.foreground)))
+        });
         if let Some((text, text_color)) = text_run {
             let padded = g.bounds.inset(s.padding);
             let mut rect = padded.inset_horizontal(n.presented_text_input_horizontal_inset);
@@ -1118,7 +1120,7 @@ fn compile_into<Op: CompileOp>(
                     clip,
                     text: text.to_owned(),
                     font_size: s.font_size,
-                    color: s.foreground,
+                    color: foreground.unwrap_or(s.foreground),
                 }
             };
             let alignment = if matches!(

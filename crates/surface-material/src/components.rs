@@ -1514,7 +1514,7 @@ impl Theme {
                 .styled(self.drawer_style()),
         )
         .children(items)
-        .roving(Roving::vertical(false))
+        .roving_first(Roving::vertical(false))
     }
     pub fn modal_navigation_drawer<M>(
         &self,
@@ -1523,21 +1523,24 @@ impl Theme {
         items: impl IntoIterator<Item = View<M>>,
         dismiss: M,
     ) -> View<M> {
-        let mut style = self.drawer_style();
+        let mut style = self
+            .drawer_style()
+            .background(self.colors.surface_container_low);
         style.height = Length::Percent(1.);
         style.max_width = Length::Percent(1.);
         let panel = View::new(
             Node::new(Role::Navigation, name)
                 .id(id)
                 .tab_index(-1)
-                .styled(style),
+                .styled(style)
+                .box_shadows(self.elevation(Elevation::Level1)),
         )
         .children(items)
-        .roving(Roving::vertical(false))
+        .roving_first(Roving::vertical(false))
         .modal(dismiss);
         let mut layer = Style::row()
             .fixed(Insets::all(0.))
-            .background(Color(0, 0, 0, 80));
+            .background(self.navigation_drawer_scrim());
         layer.z_index = 1000;
         View::new(
             Node::new(Role::Group, "Drawer overlay")
@@ -1551,7 +1554,7 @@ impl Theme {
             .width(Length::Px(360.))
             .padding(12.)
             .gap(0.)
-            .corners(shape::EXTRA_LARGE)
+            .corners(shape::large_end(LayoutDirection::LeftToRight))
             .background(self.colors.surface)
     }
     pub fn chip<M>(

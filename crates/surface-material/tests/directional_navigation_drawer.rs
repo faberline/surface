@@ -41,6 +41,7 @@ struct Drawer {
     icon: VectorIcon,
     open: bool,
     selected: usize,
+    disabled: [bool; DESTINATIONS.len()],
     presses: usize,
     background_presses: usize,
     swipe: Option<NavigationDrawerSwipe>,
@@ -57,6 +58,7 @@ impl Drawer {
             icon: VectorIcon::new([[0., 0.], [24., 0.], [12., 24.]]).unwrap(),
             open: false,
             selected: 0,
+            disabled: [false, true, false, false, false],
             presses: 0,
             background_presses: 0,
             swipe: None,
@@ -160,7 +162,7 @@ impl Application for Drawer {
                             direction: self.direction,
                             state: ChoiceState {
                                 selected: self.selected == index,
-                                disabled: index == 1,
+                                disabled: self.disabled[index],
                             },
                             message: Message::Select(index),
                         })
@@ -219,7 +221,7 @@ fn drawer_mirrors_the_sheet_and_icon_while_exposing_one_named_action() {
             runtime.render(800., 480., &mut fonts).unwrap();
             runtime.activate(OPENER).unwrap();
             let paint = runtime.render_extended(800., 480., &mut fonts).unwrap();
-            assert_eq!(runtime.focused(), Some(CLOSE));
+            assert_eq!(runtime.focused(), Some("home"));
             let dialog = node_id(&runtime, DIALOG);
             let navigation = node_id(&runtime, NAVIGATION);
             let home = node_id(&runtime, "home");
@@ -247,8 +249,7 @@ fn drawer_mirrors_the_sheet_and_icon_while_exposing_one_named_action() {
                 .dom()
                 .get(node_id(&runtime, "drawer-layer"))
                 .unwrap();
-            let Color(red, green, blue, _) = theme.colors.scrim;
-            assert_eq!(scrim.style().background, Color(red, green, blue, 82));
+            assert_eq!(scrim.style().background, Color(29, 26, 34, 128));
             assert_eq!(
                 runtime.dom().get(home).unwrap().style().background,
                 theme.colors.secondary_container
@@ -273,7 +274,8 @@ fn drawer_mirrors_the_sheet_and_icon_while_exposing_one_named_action() {
                 );
             }
             assert!(paint.ops().iter().any(|op| matches!(
-                op, ExtendedPaintOp::FillPath(path) if path.clip() == icon
+                op, ExtendedPaintOp::FillPath(path) if path.rect() == icon
+                    && path.clip().intersect(icon) == icon
                     && path.color() == theme.colors.on_secondary_container
             )));
 
@@ -320,6 +322,23 @@ fn drawer_mirrors_the_sheet_and_icon_while_exposing_one_named_action() {
 }
 
 #[test]
+fn modal_initial_focus_skips_disabled_destinations_and_falls_back_to_close() {
+    let mut fonts = TextSystem::default();
+    for (disabled, expected) in [
+        ([true, true, false, false, false], "files"),
+        ([true; DESTINATIONS.len()], CLOSE),
+    ] {
+        let mut drawer = Drawer::new(Theme::light(), LayoutDirection::LeftToRight, 1.);
+        drawer.disabled = disabled;
+        let mut runtime = Runtime::new(drawer).unwrap();
+        runtime.render(800., 480., &mut fonts).unwrap();
+        runtime.activate(OPENER).unwrap();
+        runtime.render(800., 480., &mut fonts).unwrap();
+        assert_eq!(runtime.focused(), Some(expected));
+    }
+}
+
+#[test]
 fn compact_drawer_scrolls_a_wrapped_label_without_moving_close_or_losing_focus() {
     let mut runtime =
         Runtime::new(Drawer::new(Theme::dark(), LayoutDirection::LeftToRight, 2.)).unwrap();
@@ -328,11 +347,14 @@ fn compact_drawer_scrolls_a_wrapped_label_without_moving_close_or_losing_focus()
     runtime.activate(OPENER).unwrap();
     runtime.render(320., 240., &mut fonts).unwrap();
     assert_eq!(bounds(&runtime, DIALOG), Rect::new(0., 0., 320., 240.));
-    assert_eq!(runtime.focused(), Some(CLOSE));
-    for expected in ["home", CLOSE, "home"] {
-        runtime
-            .dispatch(Event::FocusNext { reverse: false })
-            .unwrap();
+    assert_eq!(runtime.focused(), Some("home"));
+    for (reverse, expected) in [
+        (true, CLOSE),
+        (false, "home"),
+        (false, CLOSE),
+        (false, "home"),
+    ] {
+        runtime.dispatch(Event::FocusNext { reverse }).unwrap();
         assert_eq!(runtime.focused(), Some(expected));
     }
     runtime.render(320., 240., &mut fonts).unwrap();
@@ -418,7 +440,7 @@ fn compact_drawer_scrolls_a_wrapped_label_without_moving_close_or_losing_focus()
     runtime.render(320., 240., &mut fonts).unwrap();
     runtime.activate(OPENER).unwrap();
     runtime.render(320., 240., &mut fonts).unwrap();
-    assert_eq!(runtime.focused(), Some(CLOSE));
+    assert_eq!(runtime.focused(), Some("home"));
     let close_action = runtime
         .accessibility_frame()
         .unwrap()
@@ -475,7 +497,7 @@ fn edge_drag_previews_in_both_directions_before_committing_focus_once() {
                 < 0.01
         );
         let active_width = viewport_width.min(360.);
-        let expected_alpha = (82. * 90. / active_width).round() as u8;
+        let expected_alpha = (128. * 90. / active_width).round() as u8;
         assert_eq!(
             runtime
                 .dom()
@@ -507,7 +529,7 @@ fn edge_drag_previews_in_both_directions_before_committing_focus_once() {
         render(&mut runtime, &mut fonts, 556.);
         render(&mut runtime, &mut fonts, 700.);
         assert_eq!(runtime.app().swipe_commits, [true]);
-        assert_eq!(runtime.focused(), Some(CLOSE));
+        assert_eq!(runtime.focused(), Some("home"));
         assert_eq!(
             runtime.accessibility_frame().unwrap().modal_root(),
             Some(node_id(&runtime, DIALOG))
@@ -582,7 +604,7 @@ fn short_fling_closes_with_reduce_motion_and_restores_the_opener() {
     runtime.render(800., 480., &mut fonts).unwrap();
     runtime.activate(OPENER).unwrap();
     runtime.render(800., 480., &mut fonts).unwrap();
-    assert_eq!(runtime.focused(), Some(CLOSE));
+    assert_eq!(runtime.focused(), Some("home"));
     let home = bounds(&runtime, "home");
     let x = home.x + 60.;
     let y = home.y + home.height / 2.;
@@ -596,7 +618,7 @@ fn short_fling_closes_with_reduce_motion_and_restores_the_opener() {
         .unwrap();
     runtime.render(800., 480., &mut fonts).unwrap();
     assert!(runtime.needs_frame());
-    assert_eq!(runtime.focused(), Some(CLOSE));
+    assert_eq!(runtime.focused(), Some("home"));
     assert_eq!(
         runtime.accessibility_frame().unwrap().modal_root(),
         Some(node_id(&runtime, DIALOG))
