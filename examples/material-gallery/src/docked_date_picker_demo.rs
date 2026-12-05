@@ -1,8 +1,8 @@
 use surface::{Align, Insets, Length, Node, Rect, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, FrameInput, SystemContrastColors, View};
 use surface_material::{
-    place_docked_date_picker, ButtonKind, CivilDate, DatePickerEffect, DockedDatePickerEvent,
-    DockedDatePickerLabels, DockedDatePickerOptions, DockedDatePickerState, Theme, YearMonth,
+    ButtonKind, CivilDate, DatePickerEffect, DockedDatePickerEvent, DockedDatePickerLabels,
+    DockedDatePickerOptions, DockedDatePickerState, Theme, YearMonth,
 };
 
 use crate::{
@@ -154,9 +154,7 @@ impl DockedDateDemo {
         let locale = locale(false, self.rtl);
         let lost_popup = self.picker.mode().is_some()
             && new_anchor
-                .and_then(|anchor| {
-                    place_docked_date_picker(anchor, self.viewport, locale.direction)
-                })
+                .and_then(|anchor| self.picker.popup_bounds(anchor, self.viewport, &locale))
                 .is_none();
         if lost_popup {
             while self.picker.mode().is_some() {
@@ -278,12 +276,13 @@ impl DockedDateDemo {
             restore_focus_to: Some("docked-date-picker-demo-outside"),
         };
         let on_event = |event| Message::DockedDate(DockedDateDemoEvent::Picker(event));
-        let picker = match system_colors {
-            Some(colors) => {
-                theme.docked_date_picker_with_system_colors(options, &self.picker, on_event, colors)
-            }
-            None => theme.docked_date_picker(options, &self.picker, on_event),
-        };
+        let picker = theme.docked_date_picker_with_year_labels(
+            options,
+            &self.picker,
+            on_event,
+            ["上一年", "下一年"],
+            system_colors,
+        );
         let mut position = Insets {
             left: Length::Px(20.),
             ..Insets::default()

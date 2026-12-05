@@ -10,10 +10,9 @@ use crate::{
         button,
         calendar_view::{CalendarGrid, YEAR_PAGE},
         date_editor, date_icon_button, date_system_theme, disabled_ink, text, DateEditorOptions,
-        Glyph, TARGET,
+        Glyph, STANDARD_INSET, TARGET,
     },
-    docked_date_picker_state::DOCKED_HEADER_HEIGHT,
-    place_docked_date_picker,
+    docked_date_picker_state::{calendar_header_height, DOCKED_HEADER_HEIGHT},
     shape::{self, LayoutDirection},
     typography, CivilDate, DatePickerConstraints, DatePickerEvent, DatePickerLocale,
     DockedDatePickerEvent, DockedDatePickerMode, DockedDatePickerState, StepDirection, Theme,
@@ -66,7 +65,7 @@ impl Theme {
         state: &DockedDatePickerState,
         on_event: impl Fn(DockedDatePickerEvent) -> M + 'static,
     ) -> View<M> {
-        self.docked_date_picker_inner(options, state, on_event, None)
+        self.docked_date_picker_inner(options, state, on_event, None, None)
     }
 
     /// Build the docked picker with host system contrast colors.
@@ -77,8 +76,20 @@ impl Theme {
         on_event: impl Fn(DockedDatePickerEvent) -> M + 'static,
         colors: SystemContrastColors,
     ) -> View<M> {
-        let theme = date_system_theme(self, colors);
-        theme.docked_date_picker_inner(options, state, on_event, Some(colors))
+        self.docked_date_picker_inner(options, state, on_event, None, Some(colors))
+    }
+
+    /// Set the spoken names for the previous and next year arrows, in that order.
+    /// The other constructors use the caller's localized year label and the target year.
+    pub fn docked_date_picker_with_year_labels<M: Clone + 'static>(
+        &self,
+        options: DockedDatePickerOptions<'_>,
+        state: &DockedDatePickerState,
+        on_event: impl Fn(DockedDatePickerEvent) -> M + 'static,
+        year_labels: [&str; 2],
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
+        self.docked_date_picker_inner(options, state, on_event, Some(year_labels), colors)
     }
 
     fn docked_date_picker_inner<M: Clone + 'static>(
@@ -86,10 +97,13 @@ impl Theme {
         options: DockedDatePickerOptions<'_>,
         state: &DockedDatePickerState,
         on_event: impl Fn(DockedDatePickerEvent) -> M + 'static,
+        year_labels: Option<[&str; 2]>,
         colors: Option<SystemContrastColors>,
     ) -> View<M> {
+        let system_theme = colors.map(|colors| date_system_theme(self, colors));
         Docked {
-            theme: self,
+            theme: system_theme.as_ref().unwrap_or(self),
+            year_labels,
             colors,
             options,
             state,
@@ -101,6 +115,7 @@ impl Theme {
 
 struct Docked<'a, 'b, M> {
     theme: &'a Theme,
+    year_labels: Option<[&'a str; 2]>,
     colors: Option<SystemContrastColors>,
     options: DockedDatePickerOptions<'b>,
     state: &'a DockedDatePickerState,
@@ -125,11 +140,8 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
             .state
             .mode()
             .zip(self.options.anchor.and_then(|anchor| {
-                place_docked_date_picker(
-                    anchor,
-                    self.options.viewport,
-                    self.options.locale.direction,
-                )
+                self.state
+                    .popup_bounds(anchor, self.options.viewport, self.options.locale)
             }));
         let field = self.field(popup.is_some());
         let root = |role, name| {
@@ -164,7 +176,7 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
                 raw: self.state.raw_input(),
                 error: self.state.error().map(self.options.locale.error_text),
                 colors: self.colors,
-                style: Style::column().width(Length::Px(0.)).grow(1.),
+                style: Style::column().width(Length::Percent(1.)),
             },
             move |value| edit(DockedDatePickerEvent::Edit(value)),
             (self.emit)(DockedDatePickerEvent::FinishEditing),
@@ -184,14 +196,47 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
         } else {
             trigger
         };
-        let row = View::new(
-            self.row(
-                Node::new(Role::Group, "")
-                    .id(self.id("input-row"))
-                    .styled(Style::row().gap(4.).align(Align::Center)),
+        let logical_insets = |start, end| {
+            let (left, right) = match self.options.locale.direction {
+                LayoutDirection::LeftToRight => (start, end),
+                LayoutDirection::RightToLeft => (end, start),
+            };
+            Insets {
+                left,
+                right,
+                ..Insets::all(0.)
+            }
+        };
+        let button_inset = 4.;
+        let button_slot = View::new(
+            Node::new(Role::Group, "").styled(
+                Style::column()
+                    .width(Length::Px(TARGET))
+                    .justify(Align::Center)
+                    .absolute(logical_insets(Length::Auto, Length::Px(button_inset))),
             ),
         )
-        .children([editor.input, trigger]);
+        .children([trigger]);
+        let value_id = self.id("value-box");
+        let value_box = View::new(Node::new(Role::Group, "").id(&value_id).styled(
+            Style::column().absolute(logical_insets(
+                Length::Px(STANDARD_INSET),
+                Length::Px(TARGET + button_inset + 4.),
+            )),
+        ))
+        .without_interaction(None);
+        let row = View::new(
+            Node::new(Role::Group, "")
+                .id(self.id("input-row"))
+                .styled(Style::column()),
+        )
+        .children([
+            editor
+                .input
+                .single_line_text_horizontal_bounds_from(value_id),
+            value_box,
+            button_slot,
+        ]);
         View::new(
             Node::new(Role::Group, "")
                 .id(self.id("field"))
@@ -222,7 +267,7 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
                     .map_or_else(|| self.id("month"), |date| self.id(&format!("day-{date}")));
                 let title = (self.options.locale.month_title)(month);
                 (
-                    self.calendar_header(month, &title),
+                    self.calendar_header(month, &title, bounds.width),
                     grid.view(&title),
                     focus,
                 )
@@ -314,7 +359,7 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
         self.id(&format!("year-{year:04}"))
     }
 
-    fn calendar_header(&self, month: YearMonth, title: &str) -> View<M> {
+    fn calendar_header(&self, month: YearMonth, title: &str, width: f32) -> View<M> {
         let labels = self.options.labels;
         let (left, right) = self.arrows();
         let min_month = self.options.constraints.bounds.min().year_month();
@@ -354,20 +399,64 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
                 DockedDatePickerMode::Year,
             )
             .restore_focus_on_removal(self.year_id(month.year()));
+        let year_arrow = |id, glyph, target: Option<YearMonth>, label_index: usize| {
+            let year = target.map(YearMonth::year);
+            let label = self.year_labels.map_or_else(
+                || {
+                    year.map_or_else(
+                        || labels.choose_year.to_owned(),
+                        |year| format!("{} {year:04}", labels.choose_year),
+                    )
+                },
+                |names| names[label_index].to_owned(),
+            );
+            let event = year
+                .filter(|year| (min_month.year()..=max_month.year()).contains(year))
+                .map(|year| DockedDatePickerEvent::Calendar(DatePickerEvent::BrowseYears(year)));
+            self.icon(id, &label, glyph, event)
+                .restore_focus_on_removal(self.id("year"))
+        };
+        let previous_year = year_arrow("prev-year", left, month.step(-12), 0);
+        let next_year = year_arrow("next-year", right, month.step(12), 1);
+
+        let height = calendar_header_height(width);
+        let stacked = height > DOCKED_HEADER_HEIGHT;
+        let group = |children| {
+            let mut style = Style::row().grow(1.).align(Align::Center);
+            if !stacked {
+                style.min_width = width / 2.;
+            }
+            View::new(self.row(Node::new(Role::Group, "").styled(style))).children(children)
+        };
+        let mut groups = if stacked {
+            Style::column()
+        } else {
+            Style::row().width(Length::Percent(1.)).wrap(true)
+        };
+        groups.min_width = width.max(3. * TARGET);
         let status = View::new(
             self.row(
                 Node::new(Role::Status, title)
                     .id(self.id("month-status"))
-                    .styled(
-                        Style::row()
-                            .width(Length::Px(0.))
-                            .grow(1.)
-                            .align(Align::Center),
-                    ),
+                    .styled(groups),
             ),
         )
-        .children([month_menu, year_menu]);
-        self.header([previous, status, next])
+        .children([
+            group([previous, month_menu, next]),
+            group([previous_year, year_menu, next_year]),
+        ]);
+        let mut style = Style::column()
+            .align(Align::Start)
+            .justify(Align::Center)
+            .clip(true);
+        style.min_height = height;
+        View::new(
+            Node::new(Role::Group, "")
+                .id(self.id("header"))
+                .styled(style),
+        )
+        .children([status])
+        .accessibility_scroll_pages()
     }
 
     fn header(&self, children: impl IntoIterator<Item = View<M>>) -> View<M> {
@@ -415,7 +504,6 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
         let caption = text("", value, typography::LABEL_LARGE, ink);
         let arrow = self.glyph(Glyph::Down.vector(), 18., ink);
         let mut visual = Style::row()
-            .width(Length::Percent(1.))
             .padding(2.)
             .gap(2.)
             .align(Align::Center)
@@ -427,7 +515,6 @@ impl<M: Clone + 'static> Docked<'_, '_, M> {
             .children([caption, arrow])
             .without_interaction(None);
         let mut target = Style::row()
-            .width(Length::Px(0.))
             .grow(1.)
             .align(Align::Center)
             .justify(Align::Center)

@@ -281,8 +281,8 @@ async fn placement(tab: &Tab, above: bool) -> Result<Value> {
         );
     }
     check!(
-        (popup[2] - 360.).abs() <= 0.75 && (popup[3] - 456.).abs() <= 0.75,
-        "desktop popup matches the docked token bounds: {popup:?}"
+        (popup[2] - 360.).abs() <= 0.75 && (popup[3] - 408.).abs() <= 0.75,
+        "the five-week February calendar fits the desktop popup: {popup:?}"
     );
     Ok(json!({"anchor":anchor,"popup":popup,"above":above}))
 }

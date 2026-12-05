@@ -817,11 +817,15 @@ either mode and switch locale, text scale, theme, and direction.
 Keep a `DockedDatePickerState` for the field. Pass the current viewport
 and the latest layout bounds of `{id}-field` to
 `Theme::docked_date_picker`. Read those bounds from `AnimationFrame`.
-Update the view when the field moves. The panel fits below or above
-the field and can scroll inside a short viewport.
+Update the view when the field moves. Use `DockedDatePickerState::popup_bounds`
+to get the bounds for the current mode. The calendar has four to six
+weeks, depending on the month and the locale's first weekday. The panel
+fits below or above the field and can scroll inside a short viewport.
 
-The field and calendar button have separate Tab stops. The button
-opens the calendar. Month and year lists change the month on display.
+The calendar button sits inside the field at the trailing edge. It has
+a separate Tab stop and opens the calendar. The editor leaves room for
+the button in both text directions. Use the arrows to step one month or
+one year. Open the month or year list to jump farther.
 Choosing a day submits it. Escape closes a month or year list first.
 Dismiss the calendar to restore focus to its button.
 

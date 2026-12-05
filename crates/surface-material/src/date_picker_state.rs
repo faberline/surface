@@ -137,6 +137,11 @@ impl YearMonth {
         self.date(day.clamp(1, self.days_in_month()))
     }
 
+    pub(crate) fn week_count(self, first_weekday: Weekday) -> usize {
+        let leading = weekday_offset(self.date(1).weekday(), first_weekday);
+        (leading + usize::from(self.days_in_month())).div_ceil(7)
+    }
+
     /// Six weeks of cells in chronological order. Adjacent months are blank.
     /// Rotate the weekday labels with the same first weekday.
     pub fn calendar_days(self, first_weekday: Weekday) -> [Option<CivilDate>; 42] {

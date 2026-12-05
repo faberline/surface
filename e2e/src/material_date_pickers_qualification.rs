@@ -185,22 +185,13 @@ async fn modal_case(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
 
     click(tab, &part(MODAL, "month")).await?;
     let years = wait_state(tab, "date_picker", "d.session?.mode === 'Year'").await?;
-    let month_id = part(MODAL, "month");
+    let year_id = part(MODAL, "year-2024");
     check_eq!(
         state(tab).await?["focused"],
-        json!(month_id),
-        "pointer selection moves runtime focus to the month control"
+        json!(year_id),
+        "opening the year list moves runtime focus to the current year"
     );
-    focus(tab, &month_id).await?;
-    let year_id = part(MODAL, "year-2024");
-    for _ in 0..5 {
-        if state(tab).await?["focused"] == year_id {
-            break;
-        }
-        tab.press("Tab").await?;
-        tab.settle().await?;
-    }
-    focused_control(tab, &year_id).await?;
+    focus(tab, &year_id).await?;
     tab.press("Enter").await?;
     let returned = wait_state(
         tab,

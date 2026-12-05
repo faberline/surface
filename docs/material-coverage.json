@@ -85,6 +85,7 @@
     },
     {
       "id": "date-pickers",
+      "stitch_audit": "docs/stitch-md3/date-pickers.md",
       "spec": "https://m3.material.io/components/date-pickers/overview",
       "status": "complete",
       "implemented": "Single-date modal calendar, year view and modal input. Localized Gregorian dates and week starts, unavailable dates, caller-owned draft and commit, adaptive full-screen layout, RTL and constrained scrolling. Docked single-date input and calendar button, anchored placement, month and year lists, typed and calendar commits, and retained editor focus during pointer press. Full-screen range calendar and range input. Inclusive endpoints, span policy, range paint, two editors, bounded scroll and explicit Save. Modal single-date swipe paging with a passive preview, narrow grid panning, RTL and Reduce Motion. Docked Shift+M and Shift+Y focus the month and year controls. Host system contrast colors are available for modal, docked and range pickers. Live screen-reader speech remains unverified. On narrow docked calendars, single-finger horizontal movement pans the 48 dp date targets. Arrow keys skip unavailable dates across a month boundary in both directions.",

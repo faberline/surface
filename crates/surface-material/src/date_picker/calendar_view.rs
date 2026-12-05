@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use surface::{Align, Color, GridRole, Insets, Length, Node, Role, Style};
-use surface_app::{EditKey, FocusNavigation, Roving, SystemContrastColors, View};
+use surface_app::{CursorStyle, EditKey, FocusNavigation, Roving, SystemContrastColors, View};
 
 use crate::{
     fab::needs_edge,
@@ -409,67 +409,70 @@ impl MonthGrid<'_, '_> {
         day: impl Fn(CivilDate) -> View<M>,
     ) -> View<M> {
         let days = self.month.calendar_days(self.locale.first_weekday);
-        let weeks = days
-            .as_chunks::<WEEK_LENGTH>()
-            .0
-            .iter()
-            .enumerate()
-            .map(|(week, dates)| {
-                let cells = dates.iter().copied().enumerate().map(|(column, date)| {
-                    if let Some(date) = date {
-                        day(date)
-                    } else {
-                        self.passive_day(week * WEEK_LENGTH + column)
-                    }
-                });
-                let row_id = self.id(&format!("week-{week}"));
-                let band = range_band::range_band(self.month, dates, range, self.locale.direction)
-                    .map(|band| {
-                        View::new(
-                            Node::new(Role::Group, "")
-                                .id(format!("{row_id}-band"))
-                                .styled(
-                                    centered(band.width, band.height)
-                                        .background(self.theme.colors.secondary_container)
-                                        .border(
-                                            if self.colors.is_some() { 1. } else { 0. },
-                                            self.colors.map_or(Color::TRANSPARENT, range_edge),
-                                        )
-                                        .absolute(Insets {
-                                            top: Length::Px(band.y),
-                                            left: Length::Px(band.x),
-                                            ..Insets::default()
-                                        }),
-                                ),
-                        )
-                        .children(self.colors.map(|c| {
-                            View::new(
-                                Node::new(Role::Group, "").styled(
-                                    Style::column()
-                                        .width(Length::Percent(1.))
-                                        .height(Length::Px(2.))
-                                        .background(range_edge(c))
-                                        .absolute(Insets {
-                                            bottom: Length::Px(3.),
-                                            left: Length::Px(0.),
-                                            ..Insets::default()
-                                        }),
-                                ),
-                            )
-                            .without_interaction(None)
-                        }))
-                        .without_interaction(None)
-                    });
-                View::new(
-                    self.row(
-                        Node::new(Role::Group, "")
-                            .id(row_id)
-                            .grid_role(GridRole::Row)
-                            .styled(Style::row().width(Length::Px(GRID_WIDTH))),
-                    ),
-                )
-                .children(band.into_iter().chain(cells))
+        let (weeks, _) = days.as_chunks::<WEEK_LENGTH>();
+        // Docked pickers end at the week that contains the last day.
+        let weeks = if self.adjacent_dates {
+            &weeks[..self.month.week_count(self.locale.first_weekday)]
+        } else {
+            weeks
+        };
+        let weeks = weeks.iter().enumerate().map(|(week, dates)| {
+            let cells = dates.iter().copied().enumerate().map(|(column, date)| {
+                if let Some(date) = date {
+                    day(date)
+                } else {
+                    self.passive_day(week * WEEK_LENGTH + column)
+                }
             });
+            let row_id = self.id(&format!("week-{week}"));
+            let band = range_band::range_band(self.month, dates, range, self.locale.direction).map(
+                |band| {
+                    View::new(
+                        Node::new(Role::Group, "")
+                            .id(format!("{row_id}-band"))
+                            .styled(
+                                centered(band.width, band.height)
+                                    .background(self.theme.colors.secondary_container)
+                                    .border(
+                                        if self.colors.is_some() { 1. } else { 0. },
+                                        self.colors.map_or(Color::TRANSPARENT, range_edge),
+                                    )
+                                    .absolute(Insets {
+                                        top: Length::Px(band.y),
+                                        left: Length::Px(band.x),
+                                        ..Insets::default()
+                                    }),
+                            ),
+                    )
+                    .children(self.colors.map(|c| {
+                        View::new(
+                            Node::new(Role::Group, "").styled(
+                                Style::column()
+                                    .width(Length::Percent(1.))
+                                    .height(Length::Px(2.))
+                                    .background(range_edge(c))
+                                    .absolute(Insets {
+                                        bottom: Length::Px(3.),
+                                        left: Length::Px(0.),
+                                        ..Insets::default()
+                                    }),
+                            ),
+                        )
+                        .without_interaction(None)
+                    }))
+                    .without_interaction(None)
+                },
+            );
+            View::new(
+                self.row(
+                    Node::new(Role::Group, "")
+                        .id(row_id)
+                        .grid_role(GridRole::Row)
+                        .styled(Style::row().width(Length::Px(GRID_WIDTH))),
+                ),
+            )
+            .children(band.into_iter().chain(cells))
+        });
         View::new(grid).children(std::iter::once(self.weekdays()).chain(weeks))
     }
 
@@ -770,19 +773,26 @@ impl<M: Clone + 'static> Picker<'_, '_, M> {
         } else {
             DatePickerMode::Year
         };
-        let title_control = button(
+        let title_control = View::new(
             self.row(
                 Node::new(Role::Button, name)
                     .id(self.id("month"))
                     .styled(style),
             ),
-            Some((self.emit)(DatePickerEvent::SetMode(mode))),
         )
         .children([
             caption.without_interaction(None),
             icon.without_interaction(None),
         ])
-        .disclosure_expanded(show_year);
+        .disclosure_expanded(show_year)
+        .accessible_activation()
+        .cursor(CursorStyle::Pointer);
+        let toggle = (self.emit)(DatePickerEvent::SetMode(mode));
+        let title_control = if show_year {
+            title_control.on_press(toggle)
+        } else {
+            title_control.on_press_then_focus(toggle, self.id(&format!("year-{:04}", month.year())))
+        };
         let status = View::new(
             Node::new(Role::Status, title)
                 .id(self.id("month-status"))
