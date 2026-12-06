@@ -116,6 +116,7 @@ pub(crate) struct PressRipple {
     pub(crate) target: Option<String>,
     pub(crate) presented: Option<PresentedPressRipple>,
     requires_activation: bool,
+    follows_face_width: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -212,6 +213,8 @@ pub struct Node {
     foreground_on_parent_interaction: Option<Color>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     focus_outline_from_parent: bool,
+    #[serde(skip)]
+    focus_outline_ancestor: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rounded_paint_radius: Option<f32>,
     #[serde(skip)]
@@ -326,6 +329,7 @@ impl Node {
             press_state_layer_ink: None,
             foreground_on_parent_interaction: None,
             focus_outline_from_parent: false,
+            focus_outline_ancestor: None,
             rounded_paint_radius: None,
             rounded_paint_corners: None,
             rounded_presented_descendant_paint: false,
@@ -499,6 +503,7 @@ impl Node {
             target: None,
             presented: None,
             requires_activation: true,
+            follows_face_width: false,
         }));
         self
     }
@@ -513,6 +518,7 @@ impl Node {
             target: None,
             presented: None,
             requires_activation: false,
+            follows_face_width: false,
         }));
         self
     }
@@ -527,6 +533,7 @@ impl Node {
             target: Some(target.into()),
             presented: None,
             requires_activation: true,
+            follows_face_width: false,
         }));
         self
     }
@@ -545,6 +552,7 @@ impl Node {
             target: Some(target.into()),
             presented: None,
             requires_activation: true,
+            follows_face_width: false,
         }));
         self
     }
@@ -552,6 +560,22 @@ impl Node {
     #[doc(hidden)]
     pub fn press_ripple_target_name(&self) -> Option<&str> {
         self.press_ripple.as_ref()?.target.as_deref()
+    }
+
+    /// Keep the accepted ripple on a face that changes width during a press.
+    /// Call after configuring the ripple. Height changes still end feedback.
+    pub fn press_ripple_follows_face_width(mut self) -> Self {
+        if let Some(ripple) = &mut self.press_ripple {
+            Arc::make_mut(ripple).follows_face_width = true;
+        }
+        self
+    }
+
+    #[doc(hidden)]
+    pub fn ripple_follows_face_width(&self) -> bool {
+        self.press_ripple
+            .as_ref()
+            .is_some_and(|ripple| ripple.follows_face_width)
     }
 
     #[doc(hidden)]
@@ -736,10 +760,44 @@ impl Node {
     pub fn outlines_parent_focus(&self) -> bool {
         self.focus_outline_from_parent
     }
-    pub(crate) fn paints_focus_outline(&self, id: NodeId, focused: Option<NodeId>) -> bool {
-        focused.is_some_and(|focus| {
-            focus == id || (self.outlines_parent_focus() && self.parent() == Some(focus))
-        })
+
+    /// Paint this outline while the named ancestor has visible keyboard focus.
+    /// The node can sit inside a measured visual face. This paint binding is
+    /// runtime-only and stays out of snapshots.
+    pub fn focus_outline_from_ancestor(mut self, ancestor_id: impl Into<String>) -> Self {
+        self.focus_outline_ancestor = Some(ancestor_id.into());
+        self
+    }
+
+    /// Stable ID of the ancestor whose keyboard focus can show this outline.
+    pub fn focus_outline_ancestor(&self) -> Option<&str> {
+        self.focus_outline_ancestor.as_deref()
+    }
+
+    pub(crate) fn paints_focus_outline(
+        &self,
+        dom: &MicroDom,
+        id: NodeId,
+        focused: Option<NodeId>,
+    ) -> bool {
+        let Some(focus) = focused else { return false };
+        if focus == id || (self.outlines_parent_focus() && self.parent() == Some(focus)) {
+            return true;
+        }
+        let Some(ancestor) = self.focus_outline_ancestor() else {
+            return false;
+        };
+        if dom.by_id(ancestor) != Some(focus) {
+            return false;
+        }
+        let mut parent = self.parent();
+        while let Some(id) = parent {
+            if id == focus {
+                return true;
+            }
+            parent = dom.get(id).ok().and_then(Node::parent);
+        }
+        false
     }
     /// Lay out a row from right to left. Its children keep their logical
     /// source order for accessibility and focus navigation.

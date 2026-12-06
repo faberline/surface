@@ -975,7 +975,7 @@ fn compile_into<Op: CompileOp>(
         }
         let focus_color = n
             .focus_outline_color()
-            .filter(|_| n.paints_focus_outline(*id, focused));
+            .filter(|_| n.paints_focus_outline(dom, *id, focused));
         let focus = focus_color.map(|color| {
             let width = n.resolved_focus_outline_width();
             FocusPaint {

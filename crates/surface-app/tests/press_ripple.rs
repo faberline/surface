@@ -16,6 +16,7 @@ enum Message {
     Activate,
     Observe,
     Show(bool),
+    Size(f32, f32),
     Role(Role),
     Open,
     Close,
@@ -25,6 +26,8 @@ struct App {
     observe: bool,
     passive_tab: bool,
     shown: bool,
+    size: (f32, f32),
+    follows_width: bool,
     role: Role,
     modal: bool,
     drag: Option<PointDragSession>,
@@ -38,6 +41,8 @@ impl Default for App {
             observe: false,
             passive_tab: false,
             shown: true,
+            size: (240., 60.),
+            follows_width: false,
             role: Role::Button,
             modal: false,
             drag: None,
@@ -55,6 +60,7 @@ impl Application for App {
             Message::Activate => self.taps += 1,
             Message::Observe => self.observe = true,
             Message::Show(value) => self.shown = value,
+            Message::Size(width, height) => self.size = (width, height),
             Message::Role(role) => self.role = role,
             Message::Open => self.modal = true,
             Message::Close => self.modal = false,
@@ -85,8 +91,8 @@ impl Application for App {
                 .id(ROW)
                 .styled(
                     Style::column()
-                        .width(Length::Px(240.))
-                        .height(Length::Px(60.))
+                        .width(Length::Px(self.size.0))
+                        .height(Length::Px(self.size.1))
                         .corners(Corners::new(4., 16., 16., 4.))
                         .state_layer(INK),
                 )
@@ -97,7 +103,13 @@ impl Application for App {
                         .press_ripple_on_focusable(),
                 )
             } else {
-                View::new(node.press_ripple(None)).on_press(Message::Activate)
+                let node = node.press_ripple(None);
+                let node = if self.follows_width {
+                    node.press_ripple_follows_face_width()
+                } else {
+                    node
+                };
+                View::new(node).on_press(Message::Activate)
             };
             if let Some(session) = &self.drag {
                 row.on_point_drag_with_bounds(session.clone(), |_, _| None)
@@ -341,6 +353,27 @@ fn rejected_release_scope_replacement_and_geometry_changes_clear_the_wave() {
     assert!(wave(&frame(&mut runtime, 115.)).is_none());
     assert_eq!(runtime.app().taps, 5);
     assert!(!runtime.needs_frame());
+}
+
+#[test]
+fn a_ripple_can_follow_face_width_without_following_height_changes() {
+    for follows_width in [false, true] {
+        let mut runtime = Runtime::new(App {
+            size: (208., 60.),
+            follows_width,
+            ..App::default()
+        })
+        .unwrap();
+        frame(&mut runtime, 0.);
+        down(&mut runtime);
+        frame(&mut runtime, 0.);
+        assert!(wave(&frame(&mut runtime, 75.)).is_some());
+
+        runtime.apply(Message::Size(240., 60.)).unwrap();
+        assert_eq!(wave(&frame(&mut runtime, 90.)).is_some(), follows_width);
+        runtime.apply(Message::Size(240., 68.)).unwrap();
+        assert!(wave(&frame(&mut runtime, 105.)).is_none());
+    }
 }
 
 #[test]

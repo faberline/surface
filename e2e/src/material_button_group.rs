@@ -214,6 +214,159 @@ fn face_style(export: &Value, n: usize) -> Result<&Value> {
     Ok(&find_node(export, &face(n))?["style"])
 }
 
+fn pixel_color(value: &Value) -> Result<Rgb> {
+    let [r, g, b, _]: [u8; 4] = serde_json::from_value(value.clone())?;
+    Ok([r, g, b])
+}
+
+async fn xs_icon_gap(tab: &Tab) -> Result<()> {
+    let export = dom(tab).await?;
+    let face = find_node(&export, &face(0))?;
+    let icon_index = face["first_child"].as_u64().context("first button icon")? as usize;
+    let icon = &export["layout"]["nodes"][icon_index]["bounds"];
+    let icon_x = icon["x"].as_f64().context("icon x")?;
+    let width = icon["width"].as_f64().context("icon width")?;
+    let label = bounds(tab, "button-group-item-0-label").await?;
+    check!(
+        near(width, 20.) && near(label[0] - icon_x - width, 4.),
+        "XS uses a 20 dp icon and a 4 dp gap to its label"
+    );
+    Ok(())
+}
+
+async fn ordinary_feedback(env: &Env, tab: &Tab, kind: &str) -> Result<()> {
+    choice(tab, "kind", kind, kind).await?;
+    choice(tab, "size", "xs", "size-xs").await?;
+    xs_icon_gap(tab).await?;
+    choice(tab, "size", "s", "size-s").await?;
+    let palette = &state(tab).await?["button_demo"]["palette"];
+    let outline_color = pixel_color(&palette["secondary"])?;
+    let ink = pixel_color(&palette["on_secondary_container"])?;
+    let export = dom(tab).await?;
+    let base = pixel_color(&face_style(&export, 0)?["background"])?;
+    let [x, y, w, _] = bounds(tab, &face(0)).await?;
+    let hit = point(tab, &item(0)).await?;
+    reduce_motion(tab, true).await?;
+    tab.mouse_move(hit.x, hit.y).await?;
+    for (phase, alpha) in [("hover", 20), ("focus", 26), ("pressed", 26)] {
+        if phase == "focus" {
+            tab.mouse_move(5., 50.).await?;
+            focus(tab, &item(0)).await?;
+        } else if phase == "pressed" {
+            tab.cdp(
+                "Emulation.setTouchEmulationEnabled",
+                json!({"enabled":true,"maxTouchPoints":1}),
+            )
+            .await?;
+            touch(tab, "touchStart", Some((hit.x, hit.y))).await?;
+            ready(tab, "d.pressed === 0").await?;
+        }
+        let image = Image::capture(env, tab, &format!("{kind}-ordinary-{phase}")).await?;
+        let expected = painted_fill(&json!([ink[0], ink[1], ink[2], alpha]), base)?;
+        let fill = image.sample(x + w / 2., y + 8.)?;
+        check!(
+            distance(fill, expected) <= 3,
+            "{kind} {phase} state layer: {fill:?} versus {expected:?}"
+        );
+        if phase == "focus" {
+            for offset in [-4.5, -3.5, -2.5] {
+                check_eq!(
+                    image.sample(x + w / 2., y + offset)?,
+                    outline_color,
+                    "three-dp external Secondary outline"
+                );
+            }
+            for offset in [-5.5, -1.5, -0.5] {
+                check!(
+                    image.sample(x + w / 2., y + offset)? != outline_color,
+                    "focus ring has two dp of clear separation"
+                );
+            }
+            if kind == "connected" {
+                // Use the disabled neighbor. Its fill differs from Secondary.
+                let [x, y, w, h] = bounds(tab, &face(1)).await?;
+                let probe = (x + w + 3.5, y + h / 2.);
+                check!(
+                    image.sample(probe.0, probe.1)? != outline_color,
+                    "disabled neighbor starts without a focus ring"
+                );
+                focus(tab, &item(1)).await?;
+                let focused = Image::capture(env, tab, "connected-neighbor-focus").await?;
+                check_eq!(
+                    focused.sample(probe.0, probe.1)?,
+                    outline_color,
+                    "focus ring paints over the adjacent connected face"
+                );
+            }
+        }
+    }
+    touch(tab, "touchCancel", None).await?;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":false}),
+    )
+    .await?;
+    reduce_motion(tab, false).await?;
+    choice(tab, "appearance", "outlined", "appearance-outlined").await?;
+    let authored = dom(tab).await?;
+    check_eq!(
+        &face_style(&authored, 2)?["border_color"],
+        &palette["outline_variant"],
+        "disabled outlined stroke uses the full OutlineVariant color"
+    );
+    choice(tab, "appearance", "tonal", "appearance-tonal").await?;
+    let authored = dom(tab).await?;
+    let disabled = &face_style(&authored, 2)?["background"];
+    let ink = pixel_color(&palette["on_surface"])?;
+    check_eq!(
+        disabled,
+        &json!([ink[0], ink[1], ink[2], 26]),
+        "disabled fill uses ten percent OnSurface"
+    );
+    Ok(())
+}
+
+async fn spatial_press(env: &Env, tab: &Tab, kind: &str) -> Result<()> {
+    let [x, y, w, h] = bounds(tab, &face(0)).await?;
+    let canvas = tab.canvas_box().await?;
+    let near_x = x + w * 0.22;
+    let far_x = x + w * 0.78;
+    let probe_y = y + h * 0.2;
+    tab.mouse_move(canvas[0] + near_x, canvas[1] + probe_y)
+        .await?;
+    tab.settle().await?;
+    super::material_list_corners::freeze(tab).await?;
+    tab.mouse_down().await?;
+    ready(tab, "d.pressed === 0").await?;
+    let mut samples = Vec::new();
+    for elapsed in [0, 30, 75, 340] {
+        super::material_list_corners::tick(tab, elapsed).await?;
+        let image = Image::capture(env, tab, &format!("{kind}-ripple-{elapsed}")).await?;
+        let outside = image.sample(x - 2., y + h / 2.)?;
+        samples.push([
+            image.sample(near_x, probe_y)?,
+            image.sample(far_x, probe_y)?,
+            outside,
+        ]);
+    }
+    check!(
+        distance(samples[0][0], samples[1][0]) >= 4 && distance(samples[0][1], samples[1][1]) <= 3,
+        "{kind} press begins at the pointer: {samples:?}"
+    );
+    check!(
+        distance(samples[0][1], samples[3][1]) >= 5,
+        "{kind} press reaches the far side over time"
+    );
+    check!(
+        samples.iter().all(|s| s[2] == samples[0][2]),
+        "{kind} ripple stays inside the active face"
+    );
+    tab.press("Escape").await?;
+    tab.mouse_up().await?;
+    tab.eval("delete performance.now").await?;
+    ready(tab, "d.pressed === null").await
+}
+
 fn corners(style: &Value) -> Result<[f64; 4]> {
     let c = &style["corners"];
     let uniform = style["radius"].as_f64().unwrap_or(0.);
@@ -309,6 +462,11 @@ async fn sizes_and_paint(env: &Env, tab: &Tab) -> Result<Value> {
         "light and dark buttons use distinct palettes"
     );
     color_mode(tab, false).await?;
+    for kind in ["standard", "connected"] {
+        ordinary_feedback(env, tab, kind).await?;
+        spatial_press(env, tab, kind).await?;
+    }
+    choice(tab, "kind", "standard", "standard").await?;
     Ok(json!({"sizes":dimensions,"round":round,"square":square,"themes":themes}))
 }
 
@@ -694,11 +852,14 @@ async fn reveal_item(tab: &Tab, id: &str) -> Result<Rect> {
 }
 
 fn label_layout(export: &Value, index: usize, name: &str) -> Result<Rect> {
-    let face = find_node(export, &face(index))?;
-    let label_id = face["last_child"]
-        .as_u64()
-        .context("button face label id")?;
-    let label = &export["dom"]["nodes"][label_id as usize];
+    let stable_id = format!("{}-label", item(index));
+    let (label_id, label) = export["dom"]["nodes"]
+        .as_array()
+        .context("exported nodes")?
+        .iter()
+        .enumerate()
+        .find(|(_, node)| node["stable_id"] == stable_id)
+        .context("rendered label node")?;
     check_eq!(label["text"].as_str(), Some(name), "rendered label text");
     let layout = export["layout"]["nodes"]
         .as_array()
@@ -770,10 +931,22 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     }
     let leading = bounds(tab, &item(0)).await?;
     check!(
-        contains(view, leading) && near(leading[0] + leading[2], view[0] + view[2]),
+        contains(view, leading) && near(leading[0] + leading[2] + 5., view[0] + view[2]),
         "RTL starts with the whole logical first button visible at the right edge"
     );
     focus(tab, &item(0)).await?;
+    let ring = bounds(tab, &format!("{}-focus-ring", item(0))).await?;
+    check!(
+        contains(view, ring),
+        "RTL scroll endpoint leaves room for the entire focus outline"
+    );
+    let active = Image::capture(env, tab, "compact-rtl-leading-focus").await?;
+    let secondary = pixel_color(&state(tab).await?["button_demo"]["palette"]["secondary"])?;
+    check_eq!(
+        active.sample(ring[0] + ring[2] - 1.5, ring[1] + ring[3] / 2.)?,
+        secondary,
+        "the external focus stroke is visible at the right viewport edge"
+    );
     tab.press("ArrowLeft").await?;
     focused(tab, &item(1)).await?;
     tab.press("ArrowLeft").await?;

@@ -28,6 +28,7 @@ pub(crate) struct PressRippleContact {
     child: Option<String>,
     bounds: Rect,
     offset: (f32, f32),
+    follows_face_width: bool,
 }
 
 fn paint_bounds(computed: &ComputedDom, id: NodeId) -> Option<Rect> {
@@ -139,6 +140,7 @@ impl<A: Application> Runtime<A> {
             child: node.press_ripple_target_name().map(str::to_owned),
             bounds,
             offset: (bounds.x - owner_bounds.x, bounds.y - owner_bounds.y),
+            follows_face_width: node.ripple_follows_face_width(),
         })
     }
 
@@ -151,6 +153,7 @@ impl<A: Application> Runtime<A> {
         let node = self.press_ripple_owner(owner)?;
         if node.role() != contact.role
             || node.press_ripple_target_name() != contact.child.as_deref()
+            || node.ripple_follows_face_width() != contact.follows_face_width
         {
             return None;
         }
@@ -194,8 +197,9 @@ impl<A: Application> Runtime<A> {
             .filter(|&(owner, target)| {
                 let visible = paint_bounds(computed, target).zip(paint_bounds(computed, owner));
                 visible.is_some_and(|(bounds, owner_bounds)| {
-                    (bounds.width, bounds.height)
-                        == (wave.contact.bounds.width, wave.contact.bounds.height)
+                    bounds.height == wave.contact.bounds.height
+                        && (wave.contact.follows_face_width
+                            || bounds.width == wave.contact.bounds.width)
                         && (bounds.x - owner_bounds.x - wave.contact.offset.0).abs() <= 0.01
                         && (bounds.y - owner_bounds.y - wave.contact.offset.1).abs() <= 0.01
                 })
