@@ -17,6 +17,8 @@ const BACK: &str = "fab-demo-back";
 const ACTION: &str = "fab-demo-action";
 const FACE: &str = "fab-demo-action-face";
 const RING: &str = "fab-demo-action-focus-ring";
+const BASELINE_ACTION: &str = "baseline-fab-enabled";
+const BASELINE_LABEL: &str = "Add baseline";
 const SCROLL: &str = "fab-demo-scroll";
 const VISIBILITY: &str = "fab-demo-toggle-visibility";
 const TOOLTIP: &str = "fab-demo-tooltip";
@@ -160,6 +162,14 @@ impl FabDemo {
         }
     }
 
+    fn primary_action(&self) -> (&'static str, &'static str) {
+        if self.baseline {
+            (BASELINE_ACTION, BASELINE_LABEL)
+        } else {
+            (ACTION, LABEL)
+        }
+    }
+
     pub(crate) fn frame(
         &mut self,
         frame: &AnimationFrame<'_>,
@@ -182,7 +192,7 @@ impl FabDemo {
         let motion = self
             .motion
             .advance(ACTION, frame, input, press, hovered, self.action_visible);
-        let mut update = self.tooltip_frame(frame, input, pressed == Some(ACTION), hovered);
+        let mut update = self.tooltip_frame(frame, input, pressed, hovered);
         update.animation.rebuild |= motion.rebuild;
         update.animation.request_next |= motion.request_next;
         update
@@ -192,12 +202,14 @@ impl FabDemo {
         &mut self,
         frame: &AnimationFrame<'_>,
         input: &FrameInput<'_>,
-        pressing: bool,
+        pressed: Option<&str>,
         hovered: Option<&str>,
     ) -> InputAnimationUpdate {
-        if self.disabled || !self.action_visible {
+        if !self.action_visible || (!self.baseline && self.disabled) {
             return InputAnimationUpdate::default();
         }
+        let (action, _) = self.primary_action();
+        let pressing = pressed == Some(action);
         let bounds = |id: &str| {
             let geometry = frame.layout?.nodes.get(frame.dom.by_id(id)?.index())?;
             let rect = geometry.bounds;
@@ -206,19 +218,23 @@ impl FabDemo {
         let active = self.tooltip.active().is_some();
         let mut update = InputAnimationUpdate::default();
         if frame.layout.is_some() {
-            let next = bounds(RING).or_else(|| bounds(FACE));
+            let next = if self.baseline {
+                bounds(action)
+            } else {
+                bounds(RING).or_else(|| bounds(FACE))
+            };
             update.animation.rebuild |= active && next != self.anchor;
             self.anchor = next;
         }
 
-        let face = bounds(FACE).or(self.anchor);
+        let face = bounds(if self.baseline { action } else { FACE }).or(self.anchor);
         let owns = |(x, y)| face.is_some_and(|rect| rect.contains(x, y));
         let pointer = input.pointer.filter(|_| !pressing);
-        let hovered_anchor = hovered.filter(|id| !pressing && *id == ACTION);
+        let hovered_anchor = hovered.filter(|id| !pressing && *id == action);
         let touch_anchor = input.touch.and_then(|contact| {
             let dx = contact.position.0 - contact.origin.0;
             let dy = contact.position.1 - contact.origin.1;
-            (dx * dx + dy * dy <= 64. && owns(contact.origin)).then_some(ACTION)
+            (dx * dx + dy * dy <= 64. && owns(contact.origin)).then_some(action)
         });
         let popup = active.then(|| bounds(TOOLTIP)).flatten();
         let popup_active = self.tooltip_size.is_some()
@@ -234,7 +250,9 @@ impl FabDemo {
         let tooltip = self.tooltip.update(TooltipInput {
             now_ms: frame.now_ms,
             hovered_anchor,
-            focused_anchor: input.focused.filter(|id| !pressing && *id == ACTION),
+            focused_anchor: input
+                .focused
+                .filter(|id| frame.dom.keyboard_focus_visible() && !pressing && *id == action),
             popup_active,
             touching: input.touch.is_some(),
             touch_anchor,
@@ -258,7 +276,12 @@ impl FabDemo {
 
     pub(crate) fn update(&mut self, event: FabEvent) {
         match event {
-            FabEvent::Baseline => self.baseline = !self.baseline,
+            FabEvent::Baseline => {
+                self.baseline = !self.baseline;
+                self.tooltip = TooltipState::default();
+                self.anchor = None;
+                self.tooltip_size = None;
+            }
             FabEvent::BaselineActivate => self.baseline_actions += 1,
             FabEvent::Show => self.open = true,
             FabEvent::Back => self.leave(),
@@ -357,9 +380,9 @@ impl FabDemo {
         .children(
             [
                 header,
+                self.anchor(theme, contrast),
                 settings,
                 self.body(theme),
-                self.anchor(theme, contrast),
             ]
             .into_iter()
             .chain(self.popup(theme)),
@@ -381,13 +404,13 @@ impl FabDemo {
         let switches = [
             (
                 VISIBILITY,
-                "顯示按鈕",
+                "可用時顯示",
                 self.action_visible,
                 FabEvent::Visibility,
             ),
             (
                 "fab-demo-disable",
-                "停用按鈕",
+                "相容停用",
                 self.disabled,
                 FabEvent::Disable,
             ),
@@ -498,32 +521,37 @@ impl FabDemo {
                     .id("baseline-fab-anchor")
                     .styled(style),
             )
-            .children([
-                theme
-                    .fab_with_display_contrast(
-                        "baseline-fab-enabled",
-                        "Add baseline",
-                        "+",
-                        FabSize::Regular,
-                        FabColor::Primary,
-                        false,
-                        app(FabEvent::BaselineActivate),
-                        contrast,
-                    )
-                    .accessible_activation(),
-                theme
-                    .fab_with_display_contrast(
-                        "baseline-fab-disabled",
-                        "Add disabled baseline",
-                        "+",
-                        FabSize::Regular,
-                        FabColor::Primary,
-                        true,
-                        app(FabEvent::BaselineActivate),
-                        contrast,
-                    )
-                    .accessible_activation(),
-            ]);
+            .children(
+                self.action_visible
+                    .then(|| {
+                        theme
+                            .fab_with_display_contrast(
+                                BASELINE_ACTION,
+                                BASELINE_LABEL,
+                                "+",
+                                FabSize::Regular,
+                                FabColor::Primary,
+                                false,
+                                app(FabEvent::BaselineActivate),
+                                contrast,
+                            )
+                            .restore_focus_on_removal(VISIBILITY)
+                            .accessible_activation()
+                    })
+                    .into_iter()
+                    .chain([theme
+                        .fab_with_display_contrast(
+                            "baseline-fab-disabled",
+                            "Add disabled baseline",
+                            "+",
+                            FabSize::Regular,
+                            FabColor::Primary,
+                            true,
+                            app(FabEvent::BaselineActivate),
+                            contrast,
+                        )
+                        .accessible_activation()]),
+            );
         }
         let width = (self.viewport.width - 2. * EDGE).max(1.);
         let mut style = Style::row()
@@ -566,16 +594,17 @@ impl FabDemo {
 
     fn popup(&self, theme: &Theme) -> Option<View<Message>> {
         self.tooltip.active()?;
+        let (action, label) = self.primary_action();
         Some(theme.plain_tooltip(TooltipOptions {
             id: TOOLTIP,
-            text: LABEL,
+            text: label,
             title: None,
             anchor: self.anchor?,
             viewport: self.viewport,
             preferred: TooltipSide::Above,
             direction: self.direction(),
             caret: false,
-            restore_focus_to: ACTION,
+            restore_focus_to: action,
             measured_size: self.tooltip_size,
         }))
     }

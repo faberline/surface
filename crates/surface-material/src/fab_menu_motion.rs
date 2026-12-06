@@ -175,7 +175,7 @@ impl FabMenuMotion {
         let trigger = self.trigger.advance(
             &format!("{}-trigger", target.id),
             frame,
-            &FrameInput { focused, ..*input },
+            input,
             press,
             hovered,
             true,

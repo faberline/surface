@@ -367,14 +367,14 @@ async fn geometry_and_paint(env: &Env, tab: &Tab) -> Result<Value> {
     )
 }
 
-async fn pin_clock(tab: &Tab) -> Result<()> {
+pub(super) async fn pin_clock(tab: &Tab) -> Result<()> {
     // Chrome still delivers real input and frames. Control only elapsed time.
     tab.eval("(() => { const start = Math.ceil(performance.now()); window.fabTime = 0;
         Object.defineProperty(performance, 'now', {configurable:true,value:() => start + window.fabTime}); })()").await?;
     Ok(())
 }
 
-async fn advance(tab: &Tab, ms: u32) -> Result<()> {
+pub(super) async fn advance(tab: &Tab, ms: u32) -> Result<()> {
     tab.eval(&format!("window.fabTime = {ms}")).await?;
     tab.settle().await
 }
@@ -531,18 +531,14 @@ async fn named_ax(tab: &Tab, role: &str) -> Result<Vec<Value>> {
 }
 
 async fn tab_to_action(tab: &Tab) -> Result<String> {
-    let preceding = tab.eval(&format!("(() => {{ const stops = [...document.querySelectorAll('#surface-accessibility [data-surface-node]')];
-        const index = stops.indexOf({}); return index > 0 ? stops[index-1].dataset.surfaceId : null; }})()",projected(ACTION))).await?;
-    let preceding = preceding
-        .as_str()
-        .context("Tab stop before expressive FAB")?;
+    let preceding = "fab-demo-large-text";
     focus(tab, preceding).await?;
     tab.press("Tab").await?;
     focused(tab, ACTION).await?;
     Ok(preceding.to_owned())
 }
 
-async fn touch(tab: &Tab, kind: &str, location: Option<(f64, f64)>) -> Result<()> {
+pub(super) async fn touch(tab: &Tab, kind: &str, location: Option<(f64, f64)>) -> Result<()> {
     let points = location.map_or_else(|| json!([]), |(x, y)| json!([{"x":x,"y":y,"id":1}]));
     tab.cdp(
         "Input.dispatchTouchEvent",
@@ -552,7 +548,7 @@ async fn touch(tab: &Tab, kind: &str, location: Option<(f64, f64)>) -> Result<()
     tab.settle().await
 }
 
-async fn touch_enabled(tab: &Tab, enabled: bool) -> Result<()> {
+pub(super) async fn touch_enabled(tab: &Tab, enabled: bool) -> Result<()> {
     tab.cdp(
         "Emulation.setTouchEmulationEnabled",
         json!({"enabled":enabled,"maxTouchPoints":1}),
@@ -574,18 +570,36 @@ async fn ring(env: &Env, tab: &Tab, name: &str) -> Result<Value> {
             && style["border_width"].as_f64().is_some_and(|v| near(v, 3.)),
         "keyboard focus has a 3 dp exterior ring with a 2 dp gap"
     );
-    check!(
-        near(layer_alpha(&export)?, 26.),
-        "keyboard focus paints the 10 percent state layer"
-    );
+    let fill = rgb(&find_node(&export, FACE)?["style"]["background"])?;
+    let ink = rgb(&find_node(&export, ICON)?["fill_contour"]["color"])?;
     let image = Image::capture(env, tab, name).await?;
     let top = image.sample(x + w / 2., y - 3.5)?;
     let gap = image.sample(x + w / 2., y - 1.)?;
+    check!(
+        distance(
+            image.sample(x + w / 2., y + 7.5)?,
+            blend(fill, ink, 26. / 255.)
+        ) <= 9,
+        "keyboard focus paints the 10 percent state layer"
+    );
     check!(
         distance(top, ring_color) <= 9 && distance(gap, ring_color) > 14,
         "PNG paints the exterior ring and leaves its gap clear"
     );
     Ok(json!({"bounds":ring,"stroke":top,"gap":gap}))
+}
+
+async fn pointer_focus(env: &Env, tab: &Tab, name: &str) -> Result<()> {
+    let image = Image::capture(env, tab, name).await?;
+    let [x, y, w, _] = bounds(tab, FACE).await?;
+    let ring = rgb(&state(tab).await?["button_demo"]["palette"]["secondary"])?;
+    let fill = rgb(&find_node(&dom(tab).await?, FACE)?["style"]["background"])?;
+    check!(
+        distance(image.sample(x + w / 2., y - 3.5)?, ring) > 18
+            && distance(image.sample(x + w / 2., y + 7.5)?, fill) <= 8,
+        "pointer focus leaves the exterior clear and the released face at rest"
+    );
+    Ok(())
 }
 
 async fn action(env: &Env, tab: &Tab) -> Result<Value> {
@@ -633,6 +647,21 @@ async fn action(env: &Env, tab: &Tab) -> Result<Value> {
         "Chrome delivers the actual touch tap"
     );
     touch_enabled(tab, false).await?;
+    reduced_motion(tab, true).await?;
+    pointer_focus(env, tab, "touch-focus").await?;
+    tab.eval("document.getElementById('surface').focus()")
+        .await?;
+    focus(tab, ACTION).await?;
+    ring(env, tab, "assistive-focus").await?;
+    let hit = point(tab, ACTION).await?;
+    tab.mouse_move(hit.x, hit.y).await?;
+    tab.mouse_down().await?;
+    tab.mouse_up().await?;
+    ready(tab, "d.actions === 5").await?;
+    clear_pointer(tab).await?;
+    until(tab, &format!("s.focused === {}", js(ACTION))).await?;
+    pointer_focus(env, tab, "mouse-focus").await?;
+    tip_hidden(tab).await?;
     select(tab, "disable", "d.disabled").await?;
     clear_pointer(tab).await?;
     tab.wait_for(&format!("{proxy} === null || ({proxy}.getAttribute('aria-disabled') === 'true' && !{proxy}.dataset.surfaceAction)")).await?;
@@ -646,15 +675,15 @@ async fn action(env: &Env, tab: &Tab) -> Result<Value> {
     click(tab, ACTION).await?;
     ready(
         tab,
-        "d.actions === 4 && d.ripple === null && !d.tooltip_shown",
+        "d.actions === 5 && d.ripple === null && !d.tooltip_shown",
     )
     .await?;
     focus(tab, &previous).await?;
     tab.press("Tab").await?;
-    focused(tab, "fab-demo-back").await?;
+    focused(tab, VISIBILITY).await?;
     capture(env, tab, "disabled").await?;
     Ok(
-        json!({"ax":ax,"focus":focus_ring,"previous_tab":previous,"disabled_next":"fab-demo-back","actions":4,"trusted_touch":true}),
+        json!({"ax":ax,"focus":focus_ring,"previous_tab":previous,"disabled_next":VISIBILITY,"actions":5,"trusted_touch":true}),
     )
 }
 

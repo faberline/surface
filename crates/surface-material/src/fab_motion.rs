@@ -132,7 +132,7 @@ impl ExpressiveFabMotion {
         self.interaction = source
             .map(|_| Interaction {
                 hovered: hovered == Some(id),
-                focused: input.focused == Some(id),
+                focused: frame.dom.keyboard_focus_visible() && input.focused == Some(id),
                 pressed: press.is_some_and(|event| event.phase == FramePressPhase::Held),
             })
             .unwrap_or_default();

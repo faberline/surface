@@ -251,7 +251,6 @@ impl MenuContext<'_> {
             face,
             content.on_toggle,
             motion.visibility_opacity() > 0.,
-            true,
         )
         .menu_expanded(open);
         if !open && !options.disabled && !content.items.is_empty() {
@@ -398,8 +397,8 @@ impl MenuContext<'_> {
                 },
             )
         };
-        let trigger = fab_action(fab, geometry.side, face, content.on_toggle, true, true)
-            .disclosure_expanded(open);
+        let trigger =
+            fab_action(fab, geometry.side, face, content.on_toggle, true).disclosure_expanded(open);
         let probes = measure_labels(&content.items, &rows);
         let list = list
             .filter(|_| !options.disabled && (open || self.motion.items_present()))

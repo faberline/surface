@@ -909,7 +909,7 @@ fn compile_into<Op: CompileOp>(
         let ripple = n
             .press_ripple
             .as_deref()
-            .filter(|ripple| ripple.target.is_none())
+            .filter(|_| dom.press_ripple_paint_target(*id) == Some(*id))
             .or_else(|| {
                 let parent = n.parent()?;
                 let ripple = dom.get(parent).ok()?.press_ripple.as_deref()?;

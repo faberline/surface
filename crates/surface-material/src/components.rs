@@ -293,8 +293,8 @@ impl Theme {
             view.cursor(CursorStyle::Pointer)
         }
     }
-    /// A floating action button. `name` is the accessible name; `icon` is a
-    /// short text glyph (there is no icon system yet).
+    /// A legacy floating action button with an accessible name and a short
+    /// decorative text glyph. Use [Theme::expressive_fab] for a vector icon.
     #[allow(clippy::too_many_arguments)]
     pub fn fab<M>(
         &self,
@@ -408,7 +408,8 @@ impl Theme {
             Node::new(Role::Group, "")
                 .styled(focus_style)
                 .focus_outline_from_parent()
-                .focus_color(forced.map_or(self.primary, |c| c.canvas.foreground))
+                .focus_color(forced.map_or(self.colors.secondary, |c| c.canvas.foreground))
+                .keyboard_focus_only()
                 .focus_outline_width(FOCUS_WIDTH),
         )
         .without_interaction(None);
@@ -430,6 +431,8 @@ impl Theme {
         };
         let mut face = Node::new(Role::Group, "")
             .styled(visual)
+            .keyboard_focus_only()
+            .state_layer_alphas(20, 26, 26)
             .box_shadows(shadows(level));
         if !disabled {
             face = face
@@ -440,25 +443,28 @@ impl Theme {
                 )
                 .interaction_box_shadows_from_parent();
         }
+        let glyph_ink = if disabled && forced.is_none() {
+            self.outline
+        } else {
+            foreground
+        };
+        let glyph = View::new(
+            Node::new(Role::Text, icon)
+                .text(icon)
+                .text_scaling(TextScaling::Fixed)
+                .styled(Style::default().font_size(icon_size).foreground(glyph_ink)),
+        )
+        .visual_overlay();
         let mut view = View::new(
             Node::new(Role::Button, name)
                 .id(id)
                 .disabled(disabled)
                 .focus_color(Color::TRANSPARENT)
+                .keyboard_focus_only()
+                .press_ripple_to_first_child()
                 .styled(touch),
         )
-        .children([
-            View::new(face).children([label(
-                icon,
-                if disabled && forced.is_none() {
-                    self.outline
-                } else {
-                    foreground
-                },
-                icon_size,
-            )]),
-            focus,
-        ])
+        .children([View::new(face).children([glyph]), focus])
         .on_press(message);
         if !disabled {
             view = view.cursor(CursorStyle::Pointer);

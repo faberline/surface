@@ -49,6 +49,7 @@
     },
     {
       "id": "floating-action-button",
+      "stitch_audit": "docs/stitch-md3/floating-action-button.md",
       "spec": "https://m3.material.io/components/floating-action-button/overview",
       "status": "complete",
       "implemented": "Expressive icon FAB supports regular, medium and large sizes, six palettes, standard and lowered elevation, named actions, disabled state, focus and clipped ripple. The legacy glyph builder retains small, regular and large sizes and four palettes. Both builders support display contrast.",

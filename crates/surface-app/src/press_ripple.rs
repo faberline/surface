@@ -25,6 +25,7 @@ struct Wave {
 #[derive(Clone)]
 pub(crate) struct PressRippleContact {
     role: Role,
+    paints_child: bool,
     child: Option<String>,
     bounds: Rect,
     offset: (f32, f32),
@@ -137,7 +138,12 @@ impl<A: Application> Runtime<A> {
         let owner_bounds = paint_bounds(computed, owner)?;
         Some(PressRippleContact {
             role: node.role(),
-            child: node.press_ripple_target_name().map(str::to_owned),
+            paints_child: target != owner,
+            child: if target != owner {
+                self.stable(target)
+            } else {
+                None
+            },
             bounds,
             offset: (bounds.x - owner_bounds.x, bounds.y - owner_bounds.y),
             follows_face_width: node.ripple_follows_face_width(),
@@ -151,13 +157,16 @@ impl<A: Application> Runtime<A> {
     ) -> Option<(NodeId, NodeId)> {
         let owner = self.dom.by_id(owner)?;
         let node = self.press_ripple_owner(owner)?;
+        let target = self.dom.press_ripple_paint_target(owner)?;
         if node.role() != contact.role
-            || node.press_ripple_target_name() != contact.child.as_deref()
+            || (target != owner) != contact.paints_child
+            || (target != owner
+                && self.dom.get(target).ok()?.stable_id() != contact.child.as_deref())
             || node.ripple_follows_face_width() != contact.follows_face_width
         {
             return None;
         }
-        Some((owner, self.dom.press_ripple_paint_target(owner)?))
+        Some((owner, target))
     }
 
     pub(crate) fn cancel_press_ripple(&mut self) -> bool {
