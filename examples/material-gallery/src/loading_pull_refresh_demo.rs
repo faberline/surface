@@ -171,7 +171,7 @@ impl PullRefreshDemo {
                     },
                     &self.motion,
                 )
-            } else if self.tracking && !self.invalidated {
+            } else if self.distance > 0. {
                 theme.loading_indicator_with_progress(
                     LoadingIndicatorOptions {
                         id: "loading-pull-refresh-indicator",

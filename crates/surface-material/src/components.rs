@@ -1,7 +1,6 @@
 use crate::{
     badge::badge_headroom,
     fab::{FOCUS_GAP, FOCUS_WIDTH},
-    loading_indicator::{loading_container, ACTIVE_SIZE, DEFAULT_SIZE},
     motion::STATE_CHANGE,
     shape::{self, LayoutDirection},
     tokens::blend,
@@ -125,19 +124,6 @@ pub enum FabColor {
 pub enum LoadingKind {
     Default,
     Contained,
-}
-
-/// Corner radius of the 38 px indicator for each of the seven shape steps.
-/// Even steps are circles (radius 19); odd steps are rounder squares.
-fn loading_corners(phase: f32) -> Corners {
-    const RADII: [f32; 7] = [19., 12., 19., 8., 19., 14., 19.];
-    let phase = if phase.is_finite() {
-        phase.clamp(0., 1.)
-    } else {
-        0.
-    };
-    let step = ((phase * 7.0).floor() as usize).min(6);
-    Corners::all(RADII[step])
 }
 
 /// Labels at the two sizes Material names map to their type roles. Any other
@@ -470,24 +456,6 @@ impl Theme {
             view = view.cursor(CursorStyle::Pointer);
         }
         view
-    }
-    /// Indeterminate loading indicator. The application owns `phase` (0 to 1)
-    /// and changes it over time. See [`Theme::loading_indicator_with_motion`]
-    /// for the continuous contour animation.
-    pub fn loading_indicator<M>(
-        &self,
-        id: &str,
-        name: &str,
-        kind: LoadingKind,
-        phase: f32,
-    ) -> View<M> {
-        let (outer, indicator) = loading_container(self, kind, DEFAULT_SIZE);
-        let shape = Style::default()
-            .width(Length::Px(ACTIVE_SIZE))
-            .height(Length::Px(ACTIVE_SIZE))
-            .corners(loading_corners(phase))
-            .background(indicator);
-        View::new(Node::new(Role::Progress, name).id(id).styled(outer)).children([box_view(shape)])
     }
     // The spec fixes this signature; the clippy gate needs the lint allowed here.
     #[allow(clippy::too_many_arguments)]

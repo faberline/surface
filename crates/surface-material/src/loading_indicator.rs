@@ -10,8 +10,8 @@ use crate::{fab_motion::Spring, shape, LoadingKind, Theme};
 
 mod contours;
 
-pub(super) const DEFAULT_SIZE: f32 = 48.;
-pub(super) const ACTIVE_SIZE: f32 = 38.;
+const DEFAULT_SIZE: f32 = 48.;
+const ACTIVE_SIZE: f32 = 38.;
 const SHAPE_COUNT: usize = 7;
 const PAIR_MS: f64 = 650.;
 const ROTATION_MS: f64 = 4666.;
@@ -108,12 +108,16 @@ impl LoadingIndicatorMotion {
 }
 
 fn pose_at(elapsed_ms: f64) -> LoadingIndicatorPose {
+    let spin = (elapsed_ms % ROTATION_MS) / ROTATION_MS * 360.;
+    pose_with_spin(elapsed_ms, spin)
+}
+
+fn pose_with_spin(elapsed_ms: f64, spin: f64) -> LoadingIndicatorPose {
     // Seven shapes and four quarter-turns return to their joint origin after
     // 28 intervals. The independent spin keeps running across that wrap.
     let time_in_cycle = elapsed_ms % (PAIR_MS * (4 * SHAPE_COUNT) as f64);
     let pair = (time_in_cycle / PAIR_MS) as usize;
     let morph = morph_progress(time_in_cycle % PAIR_MS);
-    let spin = (elapsed_ms % ROTATION_MS) / ROTATION_MS * 360.;
     let angle = (1. + (pair % 4) as f64 + morph) * QUARTER_TURN + spin;
     LoadingIndicatorPose {
         shape_index: pair % SHAPE_COUNT,
@@ -185,6 +189,38 @@ impl Theme {
         View::new(indicator).children([shape])
     }
 
+    /// Draw an indeterminate indicator at an application-owned phase.
+    /// Finite phases are clamped to 0–1, one pass through the seven shapes.
+    /// Non-finite phases use the first pose. Use the retained motion builder
+    /// for continuous rotation across repeated shape cycles.
+    pub fn loading_indicator<M>(
+        &self,
+        id: &str,
+        name: &str,
+        kind: LoadingKind,
+        phase: f32,
+    ) -> View<M> {
+        let phase = if phase.is_finite() {
+            f64::from(phase.clamp(0., 1.).rem_euclid(1.))
+        } else {
+            0.
+        };
+        let elapsed_ms = phase * SHAPE_COUNT as f64 * PAIR_MS;
+        // Seven quarter turns plus 450 degrees complete three rotations.
+        // The app can wrap its normalized phase without a visual jump.
+        let pose = pose_with_spin(elapsed_ms, phase * 450.);
+        self.indeterminate_loading_indicator(
+            LoadingIndicatorOptions {
+                id,
+                name,
+                kind,
+                size: DEFAULT_SIZE,
+            },
+            LoadingIndicatorColors::default(),
+            move || pose,
+        )
+    }
+
     /// Draw a continuously morphing indeterminate indicator.
     /// Retain the motion in the application and advance it on each frame.
     pub fn loading_indicator_with_motion<M>(
@@ -206,6 +242,16 @@ impl Theme {
         motion: &LoadingIndicatorMotion,
         colors: LoadingIndicatorColors,
     ) -> View<M> {
+        let pose = Rc::clone(&motion.pose);
+        self.indeterminate_loading_indicator(options, colors, move || pose.get())
+    }
+
+    fn indeterminate_loading_indicator<M>(
+        &self,
+        options: LoadingIndicatorOptions<'_>,
+        colors: LoadingIndicatorColors,
+        pose: impl Fn() -> LoadingIndicatorPose + 'static,
+    ) -> View<M> {
         let size = if options.size.is_finite() {
             options.size.clamp(24., 240.)
         } else {
@@ -213,13 +259,12 @@ impl Theme {
         };
         let (outer, ink) = loading_container_with_colors(self, options.kind, size, colors);
         let active_size = size * (ACTIVE_SIZE / DEFAULT_SIZE);
-        let pose = Rc::clone(&motion.pose);
         let shape = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{}-shape", options.id))
                 .styled(square(active_size)),
         )
-        .paint_fill_contour(move || paint_outline(active_size, ink, pose.get()))
+        .paint_fill_contour(move || paint_outline(active_size, ink, pose()))
         .without_interaction(None);
         View::new(
             Node::new(Role::Progress, options.name)
@@ -333,7 +378,7 @@ impl MeasuredGroupLayout for LoadingLayout {
     }
 }
 
-pub(super) fn loading_container(theme: &Theme, kind: LoadingKind, size: f32) -> (Style, Color) {
+fn loading_container(theme: &Theme, kind: LoadingKind, size: f32) -> (Style, Color) {
     let outer = Style::row()
         .align(Align::Center)
         .justify(Align::Center)

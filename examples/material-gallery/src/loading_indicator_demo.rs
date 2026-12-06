@@ -160,7 +160,7 @@ impl LoadingDemo {
             .accessible_activation()
     }
 
-    fn determinate_samples(&self, theme: &Theme, dark: bool) -> View<Message> {
+    fn determinate_samples(&self, theme: &Theme, dark: bool, forced: bool) -> View<Message> {
         let (custom_indicator, custom_container) = if dark {
             (Color::rgb(166, 228, 255), Color::rgb(184, 241, 227))
         } else {
@@ -180,6 +180,7 @@ impl LoadingDemo {
             (
                 "loading-determinate-default",
                 "主題預設 · 無容器",
+                "載入搜尋結果",
                 "primary",
                 LoadingKind::Default,
                 LoadingIndicatorColors::default(),
@@ -187,6 +188,7 @@ impl LoadingDemo {
             (
                 "loading-determinate-default-custom",
                 "自訂色 · 無容器",
+                "載入預覽圖片",
                 if dark { "#A6E4FF" } else { "#006874" },
                 LoadingKind::Default,
                 LoadingIndicatorColors {
@@ -197,6 +199,7 @@ impl LoadingDemo {
             (
                 "loading-determinate-contained",
                 "主題預設 · 含容器",
+                "讀取離線快取",
                 "primary container",
                 LoadingKind::Contained,
                 LoadingIndicatorColors::default(),
@@ -204,6 +207,7 @@ impl LoadingDemo {
             (
                 "loading-determinate-contained-custom",
                 "自訂色 · 含容器",
+                "同步專案檔案",
                 custom_on_container_hex,
                 LoadingKind::Contained,
                 LoadingIndicatorColors {
@@ -214,7 +218,12 @@ impl LoadingDemo {
         ];
         let specimens = samples
             .into_iter()
-            .map(|(id, title, colors_text, kind, colors)| {
+            .map(|(id, title, name, colors_text, kind, colors)| {
+                let (colors_text, colors) = if forced {
+                    ("依系統色顯示", LoadingIndicatorColors::default())
+                } else {
+                    (colors_text, colors)
+                };
                 View::new(
                     Node::new(Role::Group, title)
                         .id(format!("{id}-specimen"))
@@ -232,7 +241,7 @@ impl LoadingDemo {
                     theme.loading_indicator_with_progress_and_colors(
                         LoadingIndicatorOptions {
                             id,
-                            name: title,
+                            name,
                             kind,
                             size: 48.,
                         },
@@ -255,7 +264,7 @@ impl LoadingDemo {
         .children(specimens)])
     }
 
-    fn determinate_view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    fn determinate_view(&self, theme: &Theme, dark: bool, forced: bool) -> View<Message> {
         let progress_options = [("10", "10%", 0.1), ("50", "50%", 0.5), ("90", "90%", 0.9)];
         let progress_controls = View::new(
             Node::new(Role::Group, "選擇載入進度")
@@ -298,7 +307,7 @@ impl LoadingDemo {
                 ),
         )
         .accessibility_scroll_pages()
-        .children([self.determinate_samples(theme, dark)]);
+        .children([self.determinate_samples(theme, dark, forced)]);
         View::new(
             Node::new(Role::Window, "可量測載入")
                 .id("loading-determinate-page")
@@ -357,9 +366,9 @@ impl LoadingDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(&self, theme: &Theme, dark: bool, forced: bool) -> View<Message> {
         if self.route == Route::Determinate {
-            return self.determinate_view(theme, dark);
+            return self.determinate_view(theme, dark, forced);
         }
 
         let choice = |selected| ChoiceState {
