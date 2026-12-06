@@ -142,6 +142,53 @@ fn wave(list: &ExtendedDisplayList) -> (usize, &PathFill) {
 }
 
 #[test]
+fn ripple_on_an_anonymous_first_child_keeps_the_larger_hit_area() {
+    let mut dom = MicroDom::new(Node::new(Role::Window, "Actions"));
+    let owner = dom
+        .append(
+            dom.root(),
+            Node::new(Role::Button, "Add")
+                .press_ripple_to_first_child()
+                .styled(
+                    Style::column()
+                        .width(Length::Px(48.))
+                        .height(Length::Px(48.))
+                        .align(Align::Center)
+                        .justify(Align::Center),
+                ),
+        )
+        .unwrap();
+    let face = dom
+        .append(
+            owner,
+            Node::new(Role::Group, "")
+                .state_layer_alphas(20, 26, 26)
+                .styled(
+                    Style::column()
+                        .width(Length::Px(40.))
+                        .height(Length::Px(40.))
+                        .corners(Corners::all(12.))
+                        .state_layer(INK)
+                        .background(FACE),
+                ),
+        )
+        .unwrap();
+    let computed = layout(&dom);
+    let hit = computed.nodes[owner.index()].bounds;
+    let visual = computed.nodes[face.index()].bounds;
+    assert_eq!(visual, hit.inset(4.));
+    assert_eq!(dom.press_ripple_paint_target(owner), Some(face));
+    dom.set_presented_press_ripple(owner, (4., 20.), 1., 1.)
+        .unwrap();
+    let (list, owners) = display(&dom, &computed, None, held(owner));
+    let (index, path) = wave(&list);
+    assert_eq!(owners[index], face);
+    assert_eq!(path.rect(), visual);
+    assert_eq!(path.color(), PRESSED);
+    assert!(!path.points().contains(&[visual.x, visual.y]));
+}
+
+#[test]
 fn live_opt_in_preserves_exact_dom_and_legacy_paint() {
     let former = scene(true, None, 0.);
     let mut current = scene(true, Some(Some("media")), 0.);

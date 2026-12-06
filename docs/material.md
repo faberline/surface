@@ -166,7 +166,7 @@ does not change application state.
 | `command_menu_with_submenus` | Baseline command menu with first-level child menus |
 | `vertical_choice_menu` | Expressive Standard and Vibrant menus with named single-choice or multiple-choice groups |
 | `vertical_choice_menu_with_appearance` | Expressive choice menus with optional system colors for checked rows |
-| `fab` | Small, regular and large; surface, primary, secondary and tertiary containers; disabled state; no elevation or ripple yet |
+| `fab` | Legacy glyph FAB in three sizes and four palettes, with elevation, keyboard focus and bounded press feedback |
 | `expressive_fab` | Square icon action in three sizes with six palettes, lowered elevation, an exterior focus ring, and a clipped press ripple |
 | `extended_fab` | One named action with an optional icon, three sizes, six palettes, and scroll-driven expansion |
 | `fab_menu` | Native floating actions or an anchored Web menu with one stable FAB, caller-owned open state, and focus return |
@@ -1480,6 +1480,12 @@ or becomes disabled, the fallback ID lets focus move to another action.
 Use the existing plain tooltip with the same localized label for a visual
 name on hover or focus. Add a longer description only when it gives
 information beyond that name.
+
+When the primary action is unavailable, hide it. The expressive builder
+supports a controlled visibility target, and the legacy builder can be
+omitted from the view. The Gallery also shows the supported disabled
+appearance for compatibility. The legacy glyph stays the same size
+when surrounding text grows.
 
 The Gallery places the FAB at the logical trailing corner while the notes
 scroll. From 動作, choose 圖示浮動按鈕. The headless Gallery can replay the

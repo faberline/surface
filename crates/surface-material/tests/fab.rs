@@ -231,7 +231,7 @@ fn legacy_focus_outline_is_exterior_for_all_three_sizes() {
         );
 
         let paint = DisplayList::compile(dom, computed, Some(button));
-        let primary = Theme::light().primary;
+        let focus_ink = Theme::light().colors.secondary;
         let exterior_strokes = paint
             .ops
             .iter()
@@ -246,7 +246,7 @@ fn legacy_focus_outline_is_exterior_for_all_three_sizes() {
                     *rect == ring_bounds
                         && *radius == corner.top_left + outset
                         && *width == 3.
-                        && *color == primary
+                        && *color == focus_ink
                 }
                 PaintOp::ShapeStroke {
                     rect,
@@ -258,17 +258,17 @@ fn legacy_focus_outline_is_exterior_for_all_three_sizes() {
                     *rect == ring_bounds
                         && *corners == Corners::all(corner.top_left + outset)
                         && *width == 3.
-                        && *color == primary
+                        && *color == focus_ink
                 }
                 _ => false,
             })
             .count();
-        assert_eq!(exterior_strokes, 1, "{size:?} exterior primary stroke");
+        assert_eq!(exterior_strokes, 1, "{size:?} exterior focus stroke");
         assert!(
             !paint.ops.iter().any(|op| matches!(
                 op,
                 PaintOp::Stroke { rect, color, .. } | PaintOp::ShapeStroke { rect, color, .. }
-                    if *rect == button_bounds && *color == primary
+                    if *rect == button_bounds && *color == focus_ink
             )),
             "{size:?} parent has no hidden inside focus stroke"
         );

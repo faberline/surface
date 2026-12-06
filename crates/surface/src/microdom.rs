@@ -110,10 +110,17 @@ pub(crate) struct AbsoluteOverlayFit {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+pub(crate) enum PressRippleTarget {
+    Owner,
+    FirstChild,
+    NamedChild(String),
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct PressRipple {
     pub(crate) after: Option<String>,
     pub(crate) after_group: bool,
-    pub(crate) target: Option<String>,
+    pub(crate) target: PressRippleTarget,
     pub(crate) presented: Option<PresentedPressRipple>,
     requires_activation: bool,
     follows_face_width: bool,
@@ -506,7 +513,7 @@ impl Node {
         self.press_ripple = Some(Arc::new(PressRipple {
             after,
             after_group: false,
-            target: None,
+            target: PressRippleTarget::Owner,
             presented: None,
             requires_activation: true,
             follows_face_width: false,
@@ -521,7 +528,7 @@ impl Node {
         self.press_ripple = Some(Arc::new(PressRipple {
             after: None,
             after_group: false,
-            target: None,
+            target: PressRippleTarget::Owner,
             presented: None,
             requires_activation: false,
             follows_face_width: false,
@@ -536,7 +543,21 @@ impl Node {
         self.press_ripple = Some(Arc::new(PressRipple {
             after: None,
             after_group: false,
-            target: Some(target.into()),
+            target: PressRippleTarget::NamedChild(target.into()),
+            presented: None,
+            requires_activation: true,
+            follows_face_width: false,
+        }));
+        self
+    }
+
+    /// Paint an accepted press ripple on the first passive Group child.
+    /// It supplies the outline and ink. The owner supplies the hit area.
+    pub fn press_ripple_to_first_child(mut self) -> Self {
+        self.press_ripple = Some(Arc::new(PressRipple {
+            after: None,
+            after_group: false,
+            target: PressRippleTarget::FirstChild,
             presented: None,
             requires_activation: true,
             follows_face_width: false,
@@ -555,7 +576,7 @@ impl Node {
         self.press_ripple = Some(Arc::new(PressRipple {
             after: Some(after.into()),
             after_group: true,
-            target: Some(target.into()),
+            target: PressRippleTarget::NamedChild(target.into()),
             presented: None,
             requires_activation: true,
             follows_face_width: false,
@@ -565,7 +586,10 @@ impl Node {
 
     #[doc(hidden)]
     pub fn press_ripple_target_name(&self) -> Option<&str> {
-        self.press_ripple.as_ref()?.target.as_deref()
+        match &self.press_ripple.as_ref()?.target {
+            PressRippleTarget::NamedChild(name) => Some(name),
+            _ => None,
+        }
     }
 
     /// Keep the accepted ripple on a face that changes width during a press.
@@ -1474,11 +1498,13 @@ impl MicroDom {
     /// Resolve the live paint node for the owner's requested ripple.
     #[doc(hidden)]
     pub fn press_ripple_paint_target(&self, owner: NodeId) -> Option<NodeId> {
-        let ripple = self.get(owner).ok()?.press_ripple.as_deref()?;
-        let Some(target) = ripple.target.as_deref() else {
-            return Some(owner);
+        let node = self.get(owner).ok()?;
+        let ripple = node.press_ripple.as_deref()?;
+        let target = match &ripple.target {
+            PressRippleTarget::Owner => return Some(owner),
+            PressRippleTarget::FirstChild => node.first_child?,
+            PressRippleTarget::NamedChild(name) => self.by_id(name)?,
         };
-        let target = self.by_id(target)?;
         let node = self.get(target).ok()?;
         (node.parent() == Some(owner)
             && node.role() == Role::Group

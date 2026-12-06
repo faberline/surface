@@ -103,7 +103,6 @@ impl Theme {
             face,
             content.on_press,
             motion.visibility_opacity() > 0.,
-            false,
         )
     }
 }
@@ -153,20 +152,17 @@ pub(super) fn fab_action<M>(
     face: View<M>,
     action: M,
     painted: bool,
-    keyboard_focus_only: bool,
 ) -> View<M> {
     let available = options.visible && painted;
     let mut hit = square(side).align(Align::Center).justify(Align::Center);
     hit.min_width = side;
     hit.min_height = side;
-    let mut node = Node::new(Role::Button, options.name)
+    let node = Node::new(Role::Button, options.name)
         .id(options.id)
         .styled(hit)
         .focus_color(Color::TRANSPARENT)
+        .keyboard_focus_only()
         .disabled(options.disabled || !available);
-    if keyboard_focus_only {
-        node = node.keyboard_focus_only();
-    }
     let control = View::new(node).children([face.without_interaction(None)]);
     let control = match options.restore_focus_to {
         Some(fallback) => control.restore_focus_on_removal(fallback),
