@@ -347,36 +347,41 @@ impl Theme {
                             } else {
                                 c.canvas.background
                             }
-                        } else if checked && !disabled {
+                        } else if checked {
                             self.colors.secondary_container
                         } else {
                             Color::TRANSPARENT
                         })
                         .state_layer(if disabled { Color::TRANSPARENT } else { ink }),
                 )
+                .keyboard_focus_only()
                 .state_layer_alphas(20, 26, 26)
                 .measured_group(layout),
         )
         .children(children);
-        let focus = View::new(
+        let focus = passive(
             Node::new(Role::Group, "")
                 .id(format!("{}-focus", item.id))
-                .styled(Style::column().corners(edge.corners()))
+                .styled(Style::column().corners(edge.focus_corners()))
                 .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
                 .focus_outline_width(FOCUS_WIDTH)
-                .focus_outline_from_parent(),
-        )
-        .visual_overlay();
-        let action = View::new(
-            Node::new(if single { Role::Radio } else { Role::Checkbox }, name)
-                .id(item.id)
-                .disabled(disabled)
-                .checked(checked)
-                .focus_color(Color::TRANSPARENT)
-                .press_ripple_to(face_id)
-                .measured_group(ActionLayout),
-        )
-        .children([face, focus]);
+                .keyboard_focus_only()
+                .focus_outline_from_parent()
+                .paint_above_parent_siblings(),
+        );
+        let selected_required = single && checked && !clearable;
+        let mut node = Node::new(if single { Role::Radio } else { Role::Checkbox }, name)
+            .id(item.id)
+            .disabled(disabled)
+            .checked(checked)
+            .focus_color(Color::TRANSPARENT)
+            .keyboard_focus_only()
+            .press_ripple_to(face_id)
+            .measured_group(ActionLayout);
+        if selected_required {
+            node = node.press_ripple_without_activation();
+        }
+        let action = View::new(node).children([face, focus]);
         if disabled {
             return Some(action);
         }
@@ -384,7 +389,7 @@ impl Theme {
         let action = action
             .accessibility_scroll_into_view()
             .cursor(CursorStyle::Pointer);
-        if single && checked && !clearable {
+        if selected_required {
             Some(action)
         } else {
             Some(
@@ -478,6 +483,21 @@ impl Edge {
             Self::Middle => Corners::ZERO,
             Self::Right => Corners::end(Corners::FULL_RADIUS),
         }
+    }
+
+    fn focus_corners(self) -> Corners {
+        let Corners {
+            top_left,
+            top_right,
+            bottom_right,
+            bottom_left,
+        } = self.corners();
+        Corners::new(
+            top_left + FOCUS_OUTSET,
+            top_right + FOCUS_OUTSET,
+            bottom_right + FOCUS_OUTSET,
+            bottom_left + FOCUS_OUTSET,
+        )
     }
 }
 

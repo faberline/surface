@@ -20,6 +20,8 @@ const LARGE_TEXT: &str = "segmented-demo-large-text";
 const AFTER: &str = "segmented-demo-after";
 const TITLE: &str = "分段按鈕";
 const PADDING: f32 = 16.;
+const PAGE_PADDING: f32 = 28.;
+const CARD_PADDING: f32 = 24.;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Group {
@@ -51,15 +53,24 @@ impl Sample {
 }
 
 const COMPARISON: [Sample; 2] = [
-    Sample::text("segment-left-pane", "左側"),
-    Sample::text("segment-right-pane", "右側"),
+    Sample {
+        icon: Some(SampleIcon::Left),
+        ..Sample::text("segment-left-pane", "左側")
+    },
+    Sample {
+        icon: Some(SampleIcon::Right),
+        ..Sample::text("segment-right-pane", "右側")
+    },
 ];
 const VIEWS: [Sample; 3] = [
     Sample {
+        label: false,
         icon: Some(SampleIcon::List),
         ..Sample::text("segment-list-view", "清單檢視")
     },
     Sample {
+        label: false,
+        icon: Some(SampleIcon::Table),
         disabled: true,
         ..Sample::text("segment-table-view", "表格檢視")
     },
@@ -122,6 +133,7 @@ pub enum SegmentedDemoEvent {
     ToggleDirection,
     ToggleLargeText,
     Choose(Group, &'static str),
+    ToggleAction(usize),
     After,
 }
 
@@ -135,6 +147,7 @@ pub(crate) struct SegmentedDemo {
     view: &'static str,
     clearable: Option<&'static str>,
     filters: BTreeSet<&'static str>,
+    actions: [bool; 3],
     activations: usize,
     after: usize,
 }
@@ -151,6 +164,7 @@ impl Default for SegmentedDemo {
             view: VIEWS[2].id,
             clearable: None,
             filters: BTreeSet::new(),
+            actions: [true, false, true],
             activations: 0,
             after: 0,
         }
@@ -174,12 +188,12 @@ impl SegmentedDemo {
         }
     }
 
-    pub(crate) fn viewport_changed(&mut self, width: f32) -> bool {
+    pub(crate) fn viewport_changed(&mut self, width: f32, gallery_examples: bool) -> bool {
         if self.width == width {
             return false;
         }
         self.width = width;
-        self.visible
+        self.visible || gallery_examples
     }
 
     pub(crate) fn update(&mut self, event: SegmentedDemoEvent) {
@@ -210,6 +224,11 @@ impl SegmentedDemo {
                 self.activations += 1;
             }
             Choose(..) => {}
+            ToggleAction(index) => {
+                if let Some(selected) = self.actions.get_mut(index) {
+                    *selected = !*selected;
+                }
+            }
             After => self.after += 1,
         }
     }
@@ -225,6 +244,92 @@ impl SegmentedDemo {
             "可清除的分段單選",
             SegmentedDemoEvent::ShowClearable,
         )
+    }
+
+    pub(crate) fn selection_example(
+        &self,
+        theme: &Theme,
+        selected: usize,
+        colors: DisplayContrast,
+    ) -> View<Message> {
+        let ids = ["segment-0", "segment-1", "segment-2"];
+        let items = ["清單", "網格", "停用"]
+            .into_iter()
+            .enumerate()
+            .map(|(index, name)| BaselineSegmentedItem {
+                id: ids[index],
+                label: Some(name),
+                name: None,
+                icon: None,
+                disabled: index == 2,
+                on_activate: Message::Segment(index),
+            });
+        let options = self.example_options(
+            "segments",
+            "版面",
+            PAGE_PADDING + CARD_PADDING,
+            BaselineSegmentedSelection::Single(ids.get(selected).copied().unwrap_or(ids[0])),
+        );
+        Self::build_example(theme, options, items, colors)
+    }
+
+    pub(crate) fn action_example(&self, theme: &Theme, colors: DisplayContrast) -> View<Message> {
+        let ids = ["seg-a", "seg-b", "seg-c"];
+        let selection: Vec<_> = ids
+            .into_iter()
+            .zip(self.actions)
+            .filter_map(|(id, selected)| selected.then_some(id))
+            .collect();
+        let items = ["日", "週", "月"]
+            .into_iter()
+            .enumerate()
+            .map(|(index, name)| BaselineSegmentedItem {
+                id: ids[index],
+                label: Some(name),
+                name: None,
+                icon: None,
+                disabled: false,
+                on_activate: Message::SegmentedDemo(SegmentedDemoEvent::ToggleAction(index)),
+            });
+        let options = self.example_options(
+            "segments-multi",
+            "時間範圍",
+            PAGE_PADDING,
+            BaselineSegmentedSelection::Multiple(&selection),
+        );
+        Self::build_example(theme, options, items, colors)
+    }
+
+    fn example_options<'a>(
+        &self,
+        id: &'a str,
+        name: &'a str,
+        padding: f32,
+        selection: BaselineSegmentedSelection<'a>,
+    ) -> BaselineSegmentedButtonOptions<'a> {
+        BaselineSegmentedButtonOptions {
+            id,
+            name,
+            available_width: (self.width - 2. * padding).clamp(58., 420.),
+            direction: LayoutDirection::LeftToRight,
+            text_scale: 1.,
+            selection,
+        }
+    }
+
+    fn build_example<'a>(
+        theme: &Theme,
+        options: BaselineSegmentedButtonOptions<'a>,
+        items: impl IntoIterator<Item = BaselineSegmentedItem<'a, Message>>,
+        colors: DisplayContrast,
+    ) -> View<Message> {
+        match colors {
+            DisplayContrast::Forced(colors) => {
+                theme.baseline_segmented_button_with_system_colors(options, items, colors)
+            }
+            _ => theme.baseline_segmented_button(options, items),
+        }
+        .expect("valid Gallery example")
     }
 
     fn launcher(theme: &Theme, id: &str, label: &str, event: SegmentedDemoEvent) -> View<Message> {
@@ -421,13 +526,27 @@ impl SegmentedDemo {
 #[derive(Clone, Copy)]
 enum SampleIcon {
     List,
+    Table,
     Grid,
+    Left,
+    Right,
 }
 
 impl SampleIcon {
     fn art(self) -> &'static VectorIcon {
         static LIST: OnceLock<VectorIcon> = OnceLock::new();
+        static TABLE: OnceLock<VectorIcon> = OnceLock::new();
         static GRID: OnceLock<VectorIcon> = OnceLock::new();
+        static LEFT: OnceLock<VectorIcon> = OnceLock::new();
+        static RIGHT: OnceLock<VectorIcon> = OnceLock::new();
+        const CHEVRON: [[f32; 2]; 6] = [
+            [7., 12.],
+            [15., 4.],
+            [18., 7.],
+            [13., 12.],
+            [18., 17.],
+            [15., 20.],
+        ];
         match self {
             Self::List => LIST.get_or_init(|| {
                 VectorIcon::from_contours([
@@ -435,6 +554,14 @@ impl SampleIcon {
                     [[2., 15.], [22., 15.], [22., 21.], [2., 21.]],
                 ])
                 .expect("valid list icon")
+            }),
+            Self::Table => TABLE.get_or_init(|| {
+                VectorIcon::from_contours([
+                    [[2., 3.], [22., 3.], [22., 7.], [2., 7.]],
+                    [[2., 10.], [11., 10.], [11., 21.], [2., 21.]],
+                    [[14., 10.], [22., 10.], [22., 21.], [14., 21.]],
+                ])
+                .expect("valid table icon")
             }),
             Self::Grid => GRID.get_or_init(|| {
                 VectorIcon::from_contours([
@@ -444,6 +571,10 @@ impl SampleIcon {
                     [[14., 14.], [21., 14.], [21., 21.], [14., 21.]],
                 ])
                 .expect("valid grid icon")
+            }),
+            Self::Left => LEFT.get_or_init(|| VectorIcon::new(CHEVRON).expect("valid chevron")),
+            Self::Right => RIGHT.get_or_init(|| {
+                VectorIcon::new(CHEVRON.map(|[x, y]| [24. - x, y])).expect("valid chevron")
             }),
         }
     }

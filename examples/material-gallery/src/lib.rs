@@ -140,8 +140,8 @@ use surface_app::{
 };
 use surface_material::{
     ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind, FabColor, FabSize,
-    IconButtonKind, NavigationDrawerItem, NavigationRailItem, SegmentPosition,
-    StandardNavigationDrawerOptions, Theme,
+    IconButtonKind, NavigationDrawerItem, NavigationRailItem, StandardNavigationDrawerOptions,
+    Theme,
 };
 use switch_demo::{SwitchDemo, SwitchDemoEvent};
 use tabs_demo::{TabsDemo, TabsDemoEvent};
@@ -732,7 +732,9 @@ impl Application for Gallery {
         let text_field_adornments = self.text_field_adornments_demo.viewport_changed(width);
         let text_field_counter = self.text_field_counter_demo.viewport_changed(width);
         let multiline_text_field = self.multiline_text_field_demo.viewport_changed(width);
-        let segmented = self.segmented_demo.viewport_changed(width);
+        let segmented = self
+            .segmented_demo
+            .viewport_changed(width, self.section <= 1);
         let sliders = self.slider_demo.viewport_changed(width, height);
         let slider_forms = self.slider_forms_demo.viewport_changed(width, height);
         let range_sliders = self.range_slider_demo.viewport_changed(width, height);
@@ -1280,7 +1282,12 @@ impl Application for Gallery {
                 self.text_field_placeholder_demo.update(event)
             }
             Message::MultilineTextFieldDemo(event) => self.multiline_text_field_demo.update(event),
-            Message::SegmentedDemo(event) => self.segmented_demo.update(event),
+            Message::SegmentedDemo(event) => {
+                if matches!(event, SegmentedDemoEvent::ToggleAction(_)) {
+                    self.clicks += 1;
+                }
+                self.segmented_demo.update(event);
+            }
             Message::SliderDemo(event) => self.slider_demo.update(event),
             Message::SliderForms(event) => self.slider_forms_demo.update(event),
             Message::RangeSliderDemo(event) => self.range_slider_demo.update(event),
@@ -1757,22 +1764,10 @@ impl Application for Gallery {
                                     },
                                 ),
                             ),
-                            t.segmented_buttons(
-                                "segments",
-                                "版面",
-                                ["清單", "網格", "停用"].into_iter().enumerate().map(
-                                    |(i, name)| {
-                                        t.segmented_button(
-                                            &format!("segment-{i}"),
-                                            name,
-                                            ChoiceState {
-                                                selected: self.segment == i,
-                                                disabled: i == 2,
-                                            },
-                                            Message::Segment(i),
-                                        )
-                                    },
-                                ),
+                            self.segmented_demo.selection_example(
+                                &t,
+                                self.segment,
+                                self.display_contrast,
                             ),
                             t.text("volume-label", format!("音量 {}", self.volume)),
                             t.slider(
@@ -1862,230 +1857,207 @@ impl Application for Gallery {
                             )
                         }),
                 );
-                children.push(t.card(
-                    "action-card",
-                    [
-                        t.text("click-count", format!("已執行 {} 次", self.clicks)),
-                        t.row([
-                            t.button_with(
-                                "filled",
-                                "Filled",
-                                ButtonKind::Filled,
-                                false,
-                                Message::Click,
-                            ),
-                            t.button_with(
-                                "tonal",
-                                "Tonal",
-                                ButtonKind::Tonal,
-                                false,
-                                Message::Click,
-                            ),
-                            t.button_with(
-                                "outlined",
-                                "Outlined",
-                                ButtonKind::Outlined,
-                                false,
-                                Message::Click,
-                            ),
-                            t.button_with(
-                                "text-button",
-                                "Text",
-                                ButtonKind::Text,
-                                false,
-                                Message::Click,
-                            ),
-                            t.button_with(
-                                "disabled-action",
-                                "Disabled",
-                                ButtonKind::Filled,
-                                true,
-                                Message::Click,
-                            ),
-                            ProgressDemo::show_button(&t),
-                        ]),
-                        t.row([
-                            t.chip(
-                                "assist",
-                                "協助",
-                                ChipKind::Assist,
-                                choice(false),
-                                Message::Click,
-                                None,
-                            ),
-                            t.chip(
-                                "suggestion",
-                                "建議",
-                                ChipKind::Suggestion,
-                                choice(false),
-                                Message::Click,
-                                None,
-                            ),
-                            t.chip(
-                                "filter",
-                                "已選取",
-                                ChipKind::Filter,
-                                choice(self.filter),
-                                Message::Filter,
-                                None,
-                            ),
-                        ]),
-                        t.segmented_buttons(
-                            "segments-multi",
-                            "樣式",
-                            [
-                                t.segment(
-                                    "seg-a",
-                                    "日",
-                                    SegmentPosition::First,
-                                    choice(true),
+                children.push(
+                    t.card(
+                        "action-card",
+                        [
+                            t.text("click-count", format!("已執行 {} 次", self.clicks)),
+                            t.row([
+                                t.button_with(
+                                    "filled",
+                                    "Filled",
+                                    ButtonKind::Filled,
+                                    false,
                                     Message::Click,
                                 ),
-                                t.segment(
-                                    "seg-b",
-                                    "週",
-                                    SegmentPosition::Middle,
+                                t.button_with(
+                                    "tonal",
+                                    "Tonal",
+                                    ButtonKind::Tonal,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.button_with(
+                                    "outlined",
+                                    "Outlined",
+                                    ButtonKind::Outlined,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.button_with(
+                                    "text-button",
+                                    "Text",
+                                    ButtonKind::Text,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.button_with(
+                                    "disabled-action",
+                                    "Disabled",
+                                    ButtonKind::Filled,
+                                    true,
+                                    Message::Click,
+                                ),
+                                ProgressDemo::show_button(&t),
+                            ]),
+                            t.row([
+                                t.chip(
+                                    "assist",
+                                    "協助",
+                                    ChipKind::Assist,
                                     choice(false),
                                     Message::Click,
+                                    None,
                                 ),
-                                t.segment(
-                                    "seg-c",
-                                    "月",
-                                    SegmentPosition::Last,
-                                    choice(true),
+                                t.chip(
+                                    "suggestion",
+                                    "建議",
+                                    ChipKind::Suggestion,
+                                    choice(false),
+                                    Message::Click,
+                                    None,
+                                ),
+                                t.chip(
+                                    "filter",
+                                    "已選取",
+                                    ChipKind::Filter,
+                                    choice(self.filter),
+                                    Message::Filter,
+                                    None,
+                                ),
+                            ]),
+                            self.segmented_demo
+                                .action_example(&t, self.display_contrast),
+                            t.row([
+                                t.fab(
+                                    "fab-small",
+                                    "Add small",
+                                    "+",
+                                    FabSize::Small,
+                                    FabColor::Primary,
+                                    false,
                                     Message::Click,
                                 ),
-                            ],
-                        ),
-                        t.row([
-                            t.fab(
-                                "fab-small",
-                                "Add small",
-                                "+",
-                                FabSize::Small,
-                                FabColor::Primary,
-                                false,
-                                Message::Click,
-                            ),
-                            t.fab(
-                                "fab",
-                                "Add",
-                                "+",
-                                FabSize::Regular,
-                                FabColor::Primary,
-                                false,
-                                Message::Click,
-                            ),
-                            t.fab(
-                                "fab-large",
-                                "Add large",
-                                "+",
-                                FabSize::Large,
-                                FabColor::Tertiary,
-                                false,
-                                Message::Click,
-                            ),
-                            t.fab(
-                                "fab-surface",
-                                "Add surface",
-                                "+",
-                                FabSize::Regular,
-                                FabColor::Surface,
-                                false,
-                                Message::Click,
-                            ),
-                            t.fab(
-                                "fab-secondary",
-                                "Add secondary",
-                                "+",
-                                FabSize::Regular,
-                                FabColor::Secondary,
-                                false,
-                                Message::Click,
-                            ),
-                            t.fab(
-                                "fab-disabled",
-                                "Add disabled",
-                                "+",
-                                FabSize::Regular,
-                                FabColor::Primary,
-                                true,
-                                Message::Click,
-                            ),
-                        ]),
-                        nav_bar,
-                        t.row([
-                            t.linear_progress(
-                                "lp-determinate",
-                                "Determinate progress",
-                                Some(0.4),
-                                0.,
-                            ),
-                            t.linear_progress("lp-indeterminate", "Loading", None, 0.5),
-                        ]),
-                        t.row([
-                            t.icon_button(
-                                "icon-standard",
-                                "Favorite",
-                                "★",
-                                IconButtonKind::Standard,
-                                None,
-                                false,
-                                Message::Click,
-                            ),
-                            t.icon_button(
-                                "icon-filled",
-                                "Favorite filled",
-                                "★",
-                                IconButtonKind::Filled,
-                                None,
-                                false,
-                                Message::Click,
-                            ),
-                            t.icon_button(
-                                "icon-tonal",
-                                "Favorite tonal",
-                                "★",
-                                IconButtonKind::Tonal,
-                                None,
-                                false,
-                                Message::Click,
-                            ),
-                            t.icon_button(
-                                "icon-outlined",
-                                "Favorite outlined",
-                                "★",
-                                IconButtonKind::Outlined,
-                                None,
-                                false,
-                                Message::Click,
-                            ),
-                            t.icon_button(
-                                "icon-toggle",
-                                "Favorite toggle",
-                                if self.icon_button_demo.legacy_checked() {
-                                    "★"
-                                } else {
-                                    "☆"
-                                },
-                                IconButtonKind::Filled,
-                                Some(self.icon_button_demo.legacy_checked()),
-                                false,
-                                Message::IconButtonDemo(IconButtonDemoEvent::ToggleLegacy),
-                            ),
-                            t.icon_button(
-                                "icon-disabled",
-                                "Favorite disabled",
-                                "★",
-                                IconButtonKind::Filled,
-                                None,
-                                true,
-                                Message::Click,
-                            ),
-                        ]),
-                        LoadingDemo::show_button(&t),
-                    ],
-                ));
+                                t.fab(
+                                    "fab",
+                                    "Add",
+                                    "+",
+                                    FabSize::Regular,
+                                    FabColor::Primary,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.fab(
+                                    "fab-large",
+                                    "Add large",
+                                    "+",
+                                    FabSize::Large,
+                                    FabColor::Tertiary,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.fab(
+                                    "fab-surface",
+                                    "Add surface",
+                                    "+",
+                                    FabSize::Regular,
+                                    FabColor::Surface,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.fab(
+                                    "fab-secondary",
+                                    "Add secondary",
+                                    "+",
+                                    FabSize::Regular,
+                                    FabColor::Secondary,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.fab(
+                                    "fab-disabled",
+                                    "Add disabled",
+                                    "+",
+                                    FabSize::Regular,
+                                    FabColor::Primary,
+                                    true,
+                                    Message::Click,
+                                ),
+                            ]),
+                            nav_bar,
+                            t.row([
+                                t.linear_progress(
+                                    "lp-determinate",
+                                    "Determinate progress",
+                                    Some(0.4),
+                                    0.,
+                                ),
+                                t.linear_progress("lp-indeterminate", "Loading", None, 0.5),
+                            ]),
+                            t.row([
+                                t.icon_button(
+                                    "icon-standard",
+                                    "Favorite",
+                                    "★",
+                                    IconButtonKind::Standard,
+                                    None,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.icon_button(
+                                    "icon-filled",
+                                    "Favorite filled",
+                                    "★",
+                                    IconButtonKind::Filled,
+                                    None,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.icon_button(
+                                    "icon-tonal",
+                                    "Favorite tonal",
+                                    "★",
+                                    IconButtonKind::Tonal,
+                                    None,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.icon_button(
+                                    "icon-outlined",
+                                    "Favorite outlined",
+                                    "★",
+                                    IconButtonKind::Outlined,
+                                    None,
+                                    false,
+                                    Message::Click,
+                                ),
+                                t.icon_button(
+                                    "icon-toggle",
+                                    "Favorite toggle",
+                                    if self.icon_button_demo.legacy_checked() {
+                                        "★"
+                                    } else {
+                                        "☆"
+                                    },
+                                    IconButtonKind::Filled,
+                                    Some(self.icon_button_demo.legacy_checked()),
+                                    false,
+                                    Message::IconButtonDemo(IconButtonDemoEvent::ToggleLegacy),
+                                ),
+                                t.icon_button(
+                                    "icon-disabled",
+                                    "Favorite disabled",
+                                    "★",
+                                    IconButtonKind::Filled,
+                                    None,
+                                    true,
+                                    Message::Click,
+                                ),
+                            ]),
+                            LoadingDemo::show_button(&t),
+                        ],
+                    ),
+                );
                 if self.input_chip {
                     children.push(t.chip(
                         "input-chip",

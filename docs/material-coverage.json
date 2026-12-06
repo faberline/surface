@@ -71,6 +71,7 @@
     },
     {
       "id": "segmented-buttons",
+      "stitch_audit": "docs/stitch-md3/segmented-buttons.md",
       "spec": "https://m3.material.io/components/segmented-buttons/overview",
       "status": "complete",
       "variant_review": "Reviewed the Baseline outlined radio and checkbox groups, including the optional clearable single-choice form and host system colors, against the Google Material 3 guidance. The Expressive Connected button group remains a separate API.",
