@@ -113,6 +113,12 @@ async fn run_profile(env: &Env, tab: &Tab) -> Result<Value> {
     touch(tab, "touchMove", Some((x, y - height * 0.5))).await?;
     ready(tab, "d.visible_fraction > 0.1 && d.visible_fraction < 0.9").await?;
     let half = app(tab).await?;
+    until(tab, &format!("s.focused === {}", js(HIDE))).await?;
+    check_eq!(
+        tab.eval(&format!("{} === null", projected(ACTION))).await?,
+        true,
+        "partly clipped action leaves the web accessibility tree"
+    );
     check!(
         number(&half, "body_offset")?.abs() < 1.,
         "the bar hides before content moves"

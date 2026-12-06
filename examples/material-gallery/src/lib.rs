@@ -1582,7 +1582,7 @@ impl Application for Gallery {
             return self.carousel_demo.view(&t, self.dark);
         }
         if self.app_bar_demo.visible() {
-            return self.app_bar_demo.view(&t, self.dark);
+            return self.app_bar_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.app_bar_badge_demo.visible() {
             return self.app_bar_badge_demo.view(&t, self.dark);

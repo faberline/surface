@@ -1,13 +1,14 @@
 use surface::{Length, Node, Rect, Role, Style};
 use surface_app::{
-    AnimationFrame, AnimationUpdate, NestedSheetBounds, NestedSheetEvent, NestedTouchOrder,
-    NestedTouchSession, View,
+    AnimationFrame, AnimationUpdate, DisplayContrast, NestedSheetBounds, NestedSheetEvent,
+    NestedTouchOrder, NestedTouchSession, View,
 };
 use surface_material::{
     shape::LayoutDirection, AppBarContent, AppBarKind, AppBarOptions, AppBarScroll,
     AppBarScrollBehavior, AppBarScrollSettle, AppBarScrollUpdate, AppBarSearchContent,
-    AppBarSearchMotion, AppBarSearchOptions, AppBarSearchTransition, AppBarTitleAlignment,
-    AppBarVisibility, AppBarVisibilityMeasurement, ButtonKind, ChoiceState, Theme,
+    AppBarSearchEntryOptions, AppBarSearchMotion, AppBarSearchOptions, AppBarSearchTransition,
+    AppBarTitleAlignment, AppBarVisibility, AppBarVisibilityMeasurement, ButtonKind, ChoiceState,
+    Theme,
 };
 
 use crate::Message;
@@ -16,6 +17,7 @@ pub(crate) const SECTION: usize = 1;
 const SHOW: &str = "app-bar-demo-show";
 const BACK: &str = "app-bar-demo-back";
 const BAR: &str = "app-bar-demo-bar";
+const LEADING: &str = "app-bar-demo-leading";
 const SCROLL: &str = "app-bar-demo-scroll";
 const SEARCH: &str = "app-bar-demo-search";
 const ENTRY: &str = "app-bar-demo-search-entry";
@@ -50,7 +52,6 @@ pub enum AppBarEvent {
     Query(String),
     Select(&'static str),
     SelectContext(bool),
-    Leading,
     Action,
 }
 
@@ -242,7 +243,7 @@ impl AppBarDemo {
         }
         if !self.search_open && self.search_motion.progress() == 0. && frame.layout.is_some() {
             self.search_anchor = if self.kind == AppBarKind::Search {
-                AppBarSearchMotion::measured_anchor(frame, BAR)
+                AppBarSearchMotion::measured_anchor(frame, ENTRY)
             } else {
                 None
             };
@@ -319,7 +320,6 @@ impl AppBarDemo {
                 self.contextual = selected;
                 self.reset_touch();
             }
-            AppBarEvent::Leading => self.selected = None,
             AppBarEvent::Action => self.actions += 1,
         }
     }
@@ -333,13 +333,18 @@ impl AppBarDemo {
                 false,
                 app(AppBarEvent::Show),
             )
-            .restore_focus_on_removal(BACK)
+            .restore_focus_on_removal(LEADING)
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         let options = self.options();
-        let content = self.bar_content(theme);
+        let content = self.bar_content(theme, contrast);
         let bar = theme.expressive_app_bar(options, content, self.title_alignment());
         let bar = if self.hiding() {
             theme.app_bar_with_visibility(
@@ -412,13 +417,7 @@ impl AppBarDemo {
     fn options(&self) -> AppBarOptions<'static> {
         AppBarOptions {
             id: BAR,
-            title: if self.contextual {
-                "已選取 1 項"
-            } else if self.long_title && self.kind != AppBarKind::Search {
-                LONG_TITLE
-            } else {
-                TITLE
-            },
+            title: self.displayed_title(),
             subtitle: self.shows_subtitle().then_some(SUBTITLE),
             kind: if self.contextual {
                 AppBarKind::Small
@@ -435,6 +434,61 @@ impl AppBarDemo {
         }
     }
 
+    fn displayed_title(&self) -> &'static str {
+        if self.kind == AppBarKind::Search && !self.contextual {
+            return TITLE;
+        }
+        let controls = if self.contextual {
+            2.
+        } else {
+            let actions = if self.shows_disabled_action() { 2. } else { 1. };
+            if self.title_alignment() == AppBarTitleAlignment::Center {
+                actions * 2.
+            } else {
+                actions + 1.
+            }
+        };
+        let available = (self.width - 48. * controls - 16.) / self.text_scale();
+        if self.contextual {
+            return if available >= 126. {
+                "已選取 1 項"
+            } else {
+                "已選 1 項"
+            };
+        }
+        let full = if self.long_title { LONG_TITLE } else { TITLE };
+        let expanded_font = match self.kind {
+            AppBarKind::MediumFlexible => Some(28.),
+            AppBarKind::LargeFlexible => Some(36.),
+            _ => None,
+        };
+        if let Some(font) = expanded_font.filter(|_| self.scroll.collapse() < 0.5) {
+            let capacity = ((self.width - 32.) / (font * self.text_scale())).floor() * 2.;
+            if capacity >= full.chars().count() as f32 {
+                return full;
+            }
+            if self.long_title && capacity >= 7. {
+                return "工作區顯示設定";
+            }
+        } else if available >= 22. * full.chars().count() as f32 {
+            return full;
+        }
+        if self.long_title && available >= 88. {
+            "顯示設定"
+        } else if self.long_title {
+            "設定"
+        } else {
+            "總覽"
+        }
+    }
+
+    fn shows_disabled_action(&self) -> bool {
+        (!self.large_text || self.width >= 420.)
+            && !(self.kind == AppBarKind::Search
+                && self.width < 560.
+                && self.title_alignment() == AppBarTitleAlignment::Center)
+    }
+
     fn shows_subtitle(&self) -> bool {
         if self.contextual {
             false
@@ -447,21 +501,22 @@ impl AppBarDemo {
         }
     }
 
-    fn bar_content(&self, theme: &Theme) -> AppBarContent<Message> {
+    fn bar_content(&self, theme: &Theme, contrast: DisplayContrast) -> AppBarContent<Message> {
         let icon = |id, label, glyph, disabled, event| {
             theme.app_bar_icon_button(id, label, glyph, disabled, app(event))
         };
         if self.contextual {
             return AppBarContent {
                 leading: Some(
-                    icon(
-                        "app-bar-demo-context-close",
-                        "取消選取",
-                        "×",
-                        false,
-                        AppBarEvent::SelectContext(false),
-                    )
-                    .restore_focus_on_removal(CONTEXT),
+                    theme
+                        .app_bar_leading_icon_button(
+                            "app-bar-demo-context-close",
+                            "取消選取",
+                            "×",
+                            false,
+                            app(AppBarEvent::SelectContext(false)),
+                        )
+                        .restore_focus_on_removal(CONTEXT),
                 ),
                 actions: vec![icon(
                     "app-bar-demo-context-action",
@@ -475,9 +530,6 @@ impl AppBarDemo {
             };
         }
         let back = if self.rtl { "→" } else { "←" };
-        let compact_centered_search = self.kind == AppBarKind::Search
-            && self.width < 560.
-            && self.title_alignment() == AppBarTitleAlignment::Center;
         let mut actions = vec![icon(
             "app-bar-demo-action",
             "重新整理",
@@ -485,7 +537,7 @@ impl AppBarDemo {
             false,
             AppBarEvent::Action,
         )];
-        if !compact_centered_search {
+        if self.shows_disabled_action() {
             actions.push(icon(
                 "app-bar-demo-disabled",
                 "尚未開放",
@@ -495,28 +547,39 @@ impl AppBarDemo {
             ));
         }
         let search_label = "搜尋工作區";
-        let visible_search_label = if compact_centered_search {
+        let visible_search_label = if self.width < 420. && self.large_text
+            || self.width < 560. && self.title_alignment() == AppBarTitleAlignment::Center
+        {
             "搜尋"
         } else {
             search_label
         };
-        AppBarContent {
-            leading: Some(icon(
-                "app-bar-demo-leading",
-                "返回專案",
+        let leading = if self.kind == AppBarKind::Search {
+            icon(LEADING, "返回元件總覽", back, false, AppBarEvent::Back)
+        } else {
+            theme.app_bar_leading_icon_button(
+                LEADING,
+                "返回元件總覽",
                 back,
                 false,
-                AppBarEvent::Leading,
-            )),
+                app(AppBarEvent::Back),
+            )
+        };
+        AppBarContent {
+            leading: Some(leading.restore_focus_on_removal(SHOW)),
             actions,
             search: (self.kind == AppBarKind::Search).then(|| {
                 theme
-                    .app_bar_search_entry_aligned(
-                        ENTRY,
-                        search_label,
-                        visible_search_label,
-                        self.direction(),
-                        self.title_alignment(),
+                    .app_bar_search_entry_with_options(
+                        AppBarSearchEntryOptions {
+                            id: ENTRY,
+                            label: search_label,
+                            visible_label: visible_search_label,
+                            direction: self.direction(),
+                            alignment: self.title_alignment(),
+                            scrolled: self.scroll.scrolled(),
+                        },
+                        contrast,
                         app(AppBarEvent::OpenSearch),
                     )
                     .disclosure_expanded(self.search_open)

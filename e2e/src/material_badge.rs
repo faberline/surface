@@ -944,8 +944,18 @@ async fn open_app_bar_badges(tab: &Tab, url: &str) -> Result<()> {
     crate::smoke::ready(tab, "gallery").await?;
     visible_click(tab, "section-1").await?;
     until(tab, "s.section === 1").await?;
-    visible_click(tab, APP_BAR_BADGE_SHOW).await?;
-    until(tab, "s.app_bar_badges.visible").await
+    reveal(tab, APP_BAR_BADGE_SHOW).await?;
+    tab.eval(&format!("{}?.focus()", element(APP_BAR_BADGE_SHOW)))
+        .await?;
+    tab.press("Enter").await?;
+    until(
+        tab,
+        &format!(
+            "s.app_bar_badges.visible && s.focused === {}",
+            js(APP_BAR_ACTIVITY)
+        ),
+    )
+    .await
 }
 
 async fn app_bar_count_text(tab: &Tab) -> Result<Rect> {
