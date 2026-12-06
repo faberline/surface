@@ -2087,7 +2087,14 @@ impl Theme {
         name: &str,
         content: impl IntoIterator<Item = View<M>>,
     ) -> View<M> {
-        self.sheet_panel(id, name, Role::Group, content, None)
+        self.sheet_panel(
+            id,
+            name,
+            Role::Group,
+            content,
+            None,
+            crate::bottom_sheet::MAX_WIDTH,
+        )
     }
     pub fn modal_bottom_sheet<M>(
         &self,
@@ -2096,12 +2103,38 @@ impl Theme {
         content: impl IntoIterator<Item = View<M>>,
         dismiss: M,
     ) -> View<M> {
-        let panel = self.sheet_panel(id, name, Role::Dialog, content, Some(dismiss));
+        self.modal_bottom_sheet_for_width(
+            id,
+            name,
+            crate::bottom_sheet::MAX_WIDTH,
+            content,
+            dismiss,
+        )
+    }
+
+    /// Build a content-sized modal sheet within the supplied viewport width.
+    pub fn modal_bottom_sheet_for_width<M>(
+        &self,
+        id: &str,
+        name: &str,
+        viewport_width: f32,
+        content: impl IntoIterator<Item = View<M>>,
+        dismiss: M,
+    ) -> View<M> {
+        let panel = self.sheet_panel(
+            id,
+            name,
+            Role::Dialog,
+            content,
+            Some(dismiss),
+            crate::bottom_sheet::max_width_for_layout(viewport_width),
+        );
+        let Color(r, g, b, _) = self.colors.scrim;
         let mut layer = Style::default()
             .fixed(Insets::all(0.))
             .align(Align::Center)
             .justify(Align::End)
-            .background(Color(0, 0, 0, 80));
+            .background(Color(r, g, b, crate::bottom_sheet::SCRIM_ALPHA));
         layer.z_index = 1000;
         View::new(
             Node::new(Role::Group, "Sheet overlay")
@@ -2117,6 +2150,7 @@ impl Theme {
         role: Role,
         content: impl IntoIterator<Item = View<M>>,
         dismiss: Option<M>,
+        max_width: f32,
     ) -> View<M> {
         let mut style = Style::column()
             .align(Align::Center)
@@ -2126,17 +2160,9 @@ impl Theme {
             .corners(shape::EXTRA_LARGE_TOP)
             .background(self.colors.surface_container_low)
             .clip(true);
-        style.max_width = Length::Px(640.);
-        let mut children = vec![box_view(
-            Style::default()
-                .width(Length::Px(32.))
-                .height(Length::Px(4.))
-                .corners(Corners::all(2.))
-                .background(self.colors.on_surface_variant),
-        )];
-        children.extend(content);
+        style.max_width = Length::Px(max_width);
         let panel =
-            View::new(Node::new(role, name).id(id).tab_index(-1).styled(style)).children(children);
+            View::new(Node::new(role, name).id(id).tab_index(-1).styled(style)).children(content);
         match dismiss {
             Some(dismiss) => panel.modal(dismiss),
             None => panel,

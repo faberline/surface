@@ -439,8 +439,8 @@ impl Theme {
         on_drag: impl Fn(VerticalDrag) -> M + 'static,
         bind_sheet: impl FnOnce(View<M>) -> View<M>,
     ) -> View<M> {
-        let mut options = placed.options;
-        options.heights = motion.heights.heights;
+        let mut placed = placed;
+        placed.options.heights = motion.heights.heights;
         let state = match motion.state {
             BottomSheetAnchor::Closed => BottomSheetState::Closed,
             BottomSheetAnchor::Expanded => BottomSheetState::Expanded,
@@ -449,12 +449,11 @@ impl Theme {
             }
         };
         self.bottom_sheet_at_height(
-            options,
+            placed,
             SheetPlacement {
                 state,
                 visible_height: motion.height,
                 direction,
-                placement: placed.placement,
             },
             content,
             |handle| {

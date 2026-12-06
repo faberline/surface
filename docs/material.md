@@ -2684,6 +2684,12 @@ closes a standard sheet from inside the sheet. Escape closes the active
 modal first. Focus returns to the opener when the sheet closes. The
 header stays fixed while the heading and body scroll below it.
 
+Use `with_available_width` on the placed options when the layout
+width is known. Above 640 dp, it leaves at least 56 dp on both sides.
+For ordinary expanded sheets, leave 72 dp above the sheet on compact
+layouts and 56 dp on wider layouts. For an ordinary initial modal,
+choose a Peek or Partial height within half the viewport.
+
 Use `Theme::bottom_sheet_with_motion` to enable vertical drag on the
 handle. Give `BottomSheetMotion::new` the same heights and presentation.
 Call `set_state` when the application changes state. Forward handle
@@ -2695,8 +2701,9 @@ own target below the handle.
 
 In Material Gallery, choose 浮層, then 底部面板. Try both presentations,
 open directly to Expanded, and turn on large text in a narrow viewport.
-The original `bottom_sheet` and `modal_bottom_sheet` builders remain
-available.
+The content-sized `bottom_sheet` and `modal_bottom_sheet` builders
+omit the resize grip. When the modal's viewport width is known,
+`modal_bottom_sheet_for_width` applies the same side clearance.
 
 For a wide desktop layout, opt in with
 `BottomSheetOptions::with_placement(BottomSheetPlacement::DesktopDetached)`.

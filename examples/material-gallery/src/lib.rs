@@ -753,7 +753,9 @@ impl Application for Gallery {
         let progress = self.progress_demo.viewport_changed(width);
         let loading = self.loading_demo.viewport_changed(width);
         let side_sheet = self.side_sheet_demo.viewport_changed(width, height);
-        let bottom_sheet = self.bottom_sheet_demo.viewport_changed(width, height);
+        let simple_sheet_resized = self.sheet && self.bottom_sheet_demo.viewport_width() != width;
+        let bottom_sheet =
+            self.bottom_sheet_demo.viewport_changed(width, height) || simple_sheet_resized;
         let button_group = self.button_group_demo.viewport_changed(width);
         let split = self.split_demo.viewport_changed(width);
         let date_picker = self.date_picker_demo.viewport_changed(width, height);
@@ -795,7 +797,7 @@ impl Application for Gallery {
             || (self.progress_demo.visible() && progress)
             || (self.loading_demo.visible() && loading)
             || (self.side_sheet_demo.visible() && side_sheet)
-            || (self.bottom_sheet_demo.visible() && bottom_sheet)
+            || bottom_sheet
             || button_group
             || split
             || extended_fab
@@ -1502,7 +1504,7 @@ impl Application for Gallery {
             return self.side_sheet_demo.view(&t, self.dark);
         }
         if self.bottom_sheet_demo.visible() {
-            return self.bottom_sheet_demo.view(&t, self.dark);
+            return self.bottom_sheet_demo.view(&t, self.dark, system_colors);
         }
         if self.button_group_demo.visible() {
             return self.button_group_demo.view(&t, self.dark, system_colors);
@@ -2330,12 +2332,20 @@ impl Application for Gallery {
             ));
         }
         if self.sheet {
-            children.push(t.modal_bottom_sheet(
+            let sheet_theme = system_colors.map_or(t, |colors| {
+                Theme::from_forced_colors(
+                    (colors.canvas.background, colors.canvas.foreground),
+                    (colors.button.background, colors.button.foreground),
+                    self.dark,
+                )
+            });
+            children.push(sheet_theme.modal_bottom_sheet_for_width(
                 "gallery-sheet",
                 "底部面板",
+                self.bottom_sheet_demo.viewport_width(),
                 [
-                    t.text("sheet-help", "這是底部面板。"),
-                    t.button_with(
+                    sheet_theme.text("sheet-help", "這是底部面板。"),
+                    sheet_theme.button_with(
                         "sheet-close",
                         "關閉",
                         ButtonKind::Text,

@@ -246,8 +246,8 @@ impl Theme {
         on_drag: impl Fn(VerticalDrag) -> M + 'static,
     ) -> View<M> {
         self.bottom_sheet_at_height(
-            options.options,
-            SheetPlacement::left_to_right(state, motion.height, options.placement),
+            options,
+            SheetPlacement::left_to_right(state, motion.height),
             content,
             |handle| {
                 if state != BottomSheetState::Closed && !motion.is_settling() {

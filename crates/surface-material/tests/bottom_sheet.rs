@@ -98,18 +98,13 @@ fn approx(a: f32, b: f32) -> bool {
 }
 
 #[test]
-fn standard_sheet_has_handle_and_top_corners() {
+fn fixed_standard_sheet_has_content_and_top_corners() {
     let r = render(false, Mode::Standard, false, 400., 600.);
     let dom = r.dom();
     let sheet = dom.by_id("sheet").expect("sheet");
-    let handle = dom.children(sheet).next().expect("handle child");
-    let handle_bounds = r.computed().unwrap().nodes[handle.index()].bounds;
-    assert!(approx(handle_bounds.width, 32.), "handle width");
-    assert!(approx(handle_bounds.height, 4.), "handle height");
-    let handle_style = dom.get(handle).unwrap().style().clone();
     assert_eq!(
-        handle_style.background,
-        Theme::light().colors.on_surface_variant
+        dom.children(sheet).collect::<Vec<_>>(),
+        [dom.by_id("body").unwrap()]
     );
     let style = dom.get(sheet).unwrap().style().clone();
     assert_eq!(style.corners, Some(shape::EXTRA_LARGE_TOP));
@@ -211,6 +206,7 @@ struct ControlledSheet {
     main_presses: u32,
     covered_presses: u32,
     detached: bool,
+    available_width: Option<f32>,
 }
 
 impl ControlledSheet {
@@ -224,6 +220,7 @@ impl ControlledSheet {
             main_presses: 0,
             covered_presses: 0,
             detached: false,
+            available_width: None,
         }
     }
 }
@@ -321,15 +318,17 @@ impl Application for ControlledSheet {
             on_toggle: ControlledMessage::Toggle,
             on_dismiss: ControlledMessage::Close,
         };
-        if self.detached {
-            self.theme.bottom_sheet_layout_with_placement(
-                options.with_placement(BottomSheetPlacement::DesktopDetached),
-                self.state,
-                content,
-            )
+        let placement = if self.detached {
+            BottomSheetPlacement::DesktopDetached
         } else {
-            self.theme.bottom_sheet_layout(options, self.state, content)
-        }
+            BottomSheetPlacement::Attached
+        };
+        let options = options.with_placement(placement);
+        let options = self
+            .available_width
+            .map_or(options, |width| options.with_available_width(width));
+        self.theme
+            .bottom_sheet_layout_with_placement(options, self.state, content)
     }
 }
 
@@ -375,7 +374,7 @@ fn expanded_standard_sheet_with_equal_anchors_disables_only_the_handle() {
     runtime.render(400., 600., &mut WrappingMetrics).unwrap();
     let handle_id = runtime.dom().by_id("controlled-handle").unwrap();
     assert!(runtime.dom().get(handle_id).unwrap().is_disabled());
-    assert_eq!(controlled_bounds(&runtime, "controlled-handle").width, 48.);
+    assert_eq!(controlled_bounds(&runtime, "controlled-handle").width, 352.);
     assert!(runtime
         .accessibility_frame()
         .unwrap()
@@ -384,6 +383,40 @@ fn expanded_standard_sheet_with_equal_anchors_disables_only_the_handle() {
     runtime.activate("controlled-close").unwrap();
     assert_eq!(runtime.app().state, BottomSheetState::Closed);
     assert_eq!(runtime.focused(), Some("open-sheet"));
+}
+
+#[test]
+fn wide_sheet_keeps_side_clearance_and_the_header_actions_have_distinct_targets() {
+    for presentation in [
+        BottomSheetPresentation::Standard,
+        BottomSheetPresentation::Modal,
+    ] {
+        let mut app = ControlledSheet::new(presentation);
+        app.available_width = Some(700.);
+        let mut runtime = Runtime::new(app).unwrap();
+        let mut fonts = WrappingMetrics;
+        runtime.render(700., 640., &mut fonts).unwrap();
+        runtime.activate("open-sheet").unwrap();
+        runtime.render(700., 640., &mut fonts).unwrap();
+        let panel = controlled_bounds(&runtime, "controlled");
+        let handle = controlled_bounds(&runtime, "controlled-handle");
+        assert_eq!((panel.x, panel.width), (56., 588.));
+        assert_eq!(handle.x, panel.x);
+        assert_eq!((handle.width, handle.height), (540., 48.));
+        controlled_click(&mut runtime, panel.x + 24., panel.y + 24.);
+        assert_eq!(runtime.app().state, BottomSheetState::Expanded);
+
+        runtime.render(700., 640., &mut fonts).unwrap();
+        let close = controlled_bounds(&runtime, "controlled-close");
+        assert_eq!((close.width, close.height), (48., 48.));
+        assert_eq!(
+            controlled_bounds(&runtime, "controlled-handle").x + handle.width,
+            close.x
+        );
+        controlled_click(&mut runtime, close.x + 24., close.y + 24.);
+        assert_eq!(runtime.app().state, BottomSheetState::Closed);
+        assert_eq!(runtime.focused(), Some("open-sheet"));
+    }
 }
 
 #[test]
@@ -420,7 +453,7 @@ fn controlled_sheets_are_bottom_anchored_and_modal_controls_have_real_targets() 
             );
             assert_eq!(
                 controlled_bounds(&runtime, "controlled-handle"),
-                Rect::new(476., 448., 48., 48.)
+                Rect::new(180., 448., 592., 48.)
             );
             assert_eq!(
                 controlled_bounds(&runtime, "controlled-close"),
@@ -604,7 +637,7 @@ fn clipped_height_leaves_controls_reachable_and_scrolls_the_wrapped_title() {
         );
         let handle = controlled_bounds(&runtime, "controlled-handle");
         let close = controlled_bounds(&runtime, "controlled-close");
-        assert_eq!((handle.width, handle.height), (48., 48.));
+        assert_eq!((handle.width, handle.height), (72., 48.));
         assert!(handle.x >= 0. && handle.x + handle.width <= close.x);
         assert_eq!(close.x + close.width, 120.);
         let content = controlled_bounds(&runtime, "controlled-content");

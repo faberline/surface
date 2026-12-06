@@ -1,5 +1,6 @@
 //! Bottom sheet interactions through Chromium's trusted input and WebGPU paint.
 
+use super::material_web_contrast_png::CanvasPng;
 use super::{click, point, state, until};
 use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
@@ -152,6 +153,43 @@ async fn capture(env: &Env, tab: &Tab, name: &str) -> Result<()> {
         .await
 }
 
+async fn handle_focus_ink(env: &Env, tab: &Tab, name: &str, visible: bool) -> Result<()> {
+    let [x, y, width, height] = bounds(tab, HEADER).await?;
+    let cx = x + width / 2.;
+    let cy = y + height / 2.;
+    let contrast = &state(tab).await?["display_contrast"];
+    let expected = if contrast["mode"] == "forced" {
+        &contrast["system_colors"]["canvas"]["foreground"]
+    } else {
+        &contrast["theme"]["focus"]
+    };
+    let [r, g, b, _]: [u8; 4] = serde_json::from_value(expected.clone())?;
+    let color = [r, g, b];
+    let png =
+        CanvasPng::capture_file(env, tab, &format!("material-bottom-sheet-{name}.png"), 2.).await?;
+    for offset in [0.5, 1.5, 2.5] {
+        for (xx, yy) in [
+            (cx, cy - 18. + offset),
+            (cx, cy + 18. - offset),
+            (cx - 25. + offset, cy),
+            (cx + 25. - offset, cy),
+        ] {
+            check_eq!(
+                png.sample(xx, yy)? == color,
+                visible,
+                "handle focus at ({xx},{yy}) in {name}"
+            );
+        }
+    }
+    for yy in [cy - 19., cy - 14., cy + 14., cy + 19.] {
+        check!(
+            png.sample(cx, yy)? != color,
+            "centered handle ring has a clear edge in {name}"
+        );
+    }
+    Ok(())
+}
+
 async fn standard(env: &Env, tab: &Tab) -> Result<Value> {
     step(
         "M50",
@@ -199,6 +237,7 @@ async fn standard(env: &Env, tab: &Tab) -> Result<Value> {
     );
 
     focus(tab, HANDLE).await?;
+    handle_focus_ink(env, tab, "assistive-handle", true).await?;
     tab.press("Enter").await?;
     anchor(tab, "expanded").await?;
     let expanded = panel_bounds(tab).await?;
@@ -212,8 +251,23 @@ async fn standard(env: &Env, tab: &Tab) -> Result<Value> {
     ))
     .await?;
     focused(tab, HANDLE).await?;
-    click(tab, HANDLE).await?;
+    handle_focus_ink(env, tab, "keyboard-handle", true).await?;
+    let header = point(tab, HEADER).await?;
+    let [_, _, width, height] = bounds(tab, HANDLE).await?;
+    check!(
+        height == 48. && (header.b[2] - width - 48.).abs() <= 0.75,
+        "the resize control and Close partition the 48 dp header"
+    );
+    tab.click(
+        header.canvas[0] + header.b[0] + 24.,
+        header.canvas[1] + header.b[1] + 24.,
+    )
+    .await?;
     anchor(tab, "peek").await?;
+    tab.mouse_move(header.canvas[0] + 2., header.canvas[1] + 2.)
+        .await?;
+    model_focus(tab, HANDLE).await?;
+    handle_focus_ink(env, tab, "pointer-handle", false).await?;
     check_eq!(
         panel_bounds(tab).await?,
         peek,
@@ -228,7 +282,23 @@ async fn standard(env: &Env, tab: &Tab) -> Result<Value> {
         total(&initial, "dismissals")? + 1,
         "close dismisses once"
     );
-    Ok(json!({"peek":peek,"expanded":expanded,"closed":closed}))
+    resize(tab, 700, 640).await?;
+    click(tab, OPEN).await?;
+    anchor(tab, "peek").await?;
+    let fitted = panel_bounds(tab).await?;
+    check_eq!(fitted[0], 56., "700 dp attached sheet left margin");
+    check_eq!(
+        700. - fitted[0] - fitted[2],
+        56.,
+        "700 dp attached sheet right margin"
+    );
+    click(tab, HANDLE).await?;
+    anchor(tab, "expanded").await?;
+    check_eq!(panel_bounds(tab).await?[1], 56., "wide expanded top margin");
+    click(tab, CLOSE).await?;
+    anchor(tab, "closed").await?;
+    resize(tab, 960, 760).await?;
+    Ok(json!({"peek":peek,"expanded":expanded,"closed":closed,"fitted_700":fitted}))
 }
 
 async fn painted_region(env: &Env, tab: &Tab, name: &str, rect: [f64; 4]) -> Result<Vec<u8>> {
@@ -576,6 +646,19 @@ async fn compact_scroll(env: &Env, tab: &Tab) -> Result<Value> {
         "320 dp dark mode wraps 200% text and clips the real scrolled content",
     );
     select(tab, "bottom-sheet-demo-scale", "d.text_scale === 2").await?;
+    resize(tab, 320, 420).await?;
+    focus(tab, OPEN).await?;
+    tab.press("Enter").await?;
+    anchor(tab, "peek").await?;
+    check_eq!(
+        panel_bounds(tab).await?[3],
+        210.,
+        "the initial modal peek fits half of a short viewport"
+    );
+    tab.press("Escape").await?;
+    anchor(tab, "closed").await?;
+    focused(tab, OPEN).await?;
+    resize(tab, 960, 760).await?;
     select(tab, "bottom-sheet-demo-skip-peek", "d.skip_peek").await?;
     click(tab, "theme").await?;
     until(tab, "s.dark").await?;
@@ -825,8 +908,15 @@ async fn gesture(tab: &Tab, device: Device, phase: Phase, (x, y): (f64, f64)) ->
 
 async fn drag(tab: &Tab, device: Device, dy: f64) -> Result<(f64, f64)> {
     let handle = point(tab, HANDLE).await?;
-    let start = (handle.x, handle.y);
-    let end = (handle.x, handle.y + dy);
+    let header = bounds(tab, HEADER).await?;
+    let close = bounds(tab, CLOSE).await?;
+    let x = if close[0] <= header[0] + 1. {
+        header[0] + header[2] - 24.
+    } else {
+        header[0] + 24.
+    };
+    let start = (handle.canvas[0] + x, handle.y);
+    let end = (start.0, start.1 + dy);
     check!(
         end.1 > handle.canvas[1] && end.1 < handle.canvas[1] + handle.canvas[3],
         "drag lands inside canvas"
@@ -1080,12 +1170,23 @@ async fn keyboard_anchors(env: &Env, tab: &Tab) -> Result<Value> {
     anchor(tab, "expanded").await?;
     let expanded_frame = nested_sample(tab).await?;
     capture(env, tab, "nested-wide-light-expanded").await?;
+    tab.press("Space").await?;
+    anchor(tab, "peek").await?;
     tab.press("Enter").await?;
     anchor(tab, "partial").await?;
     focus(tab, CLOSE).await?;
     tab.press("Enter").await?;
     anchor(tab, "closed").await?;
     focused(tab, OPEN).await?;
+    tab.press("Enter").await?;
+    anchor(tab, "partial").await?;
+    click(tab, "bottom-sheet-demo-back").await?;
+    click(tab, "bottom-sheet-demo-show").await?;
+    anchor(tab, "closed").await?;
+    tab.wait_for(&format!("{} === null", projected(PANEL)))
+        .await?;
+    click(tab, OPEN).await?;
+    anchor(tab, "partial").await?;
     Ok(json!({"partial":partial_frame,"expanded":expanded_frame,"restored_focus":OPEN}))
 }
 
@@ -1130,6 +1231,17 @@ async fn nested_touch(env: &Env, tab: &Tab) -> Result<Value> {
     let expanded = partial["expanded_height"]
         .as_f64()
         .context("expanded height")?;
+    check_eq!(middle, 290., "320×580 modal opens at half the viewport");
+    check_eq!(
+        expanded,
+        508.,
+        "72 dp stays above the compact expanded sheet"
+    );
+    check_eq!(
+        partial["peek_height"].as_f64(),
+        Some(246.),
+        "enlarged text retains a distinct peek"
+    );
     let span = expanded - middle;
     check!(span > 48., "compact layout still has room to expand");
     let p = point(tab, CONTENT).await?;
@@ -1310,7 +1422,20 @@ async fn desktop_standard_gap(env: &Env, tab: &Tab) -> Result<Value> {
         resized["desktop_detached"] == true && resized["edge_inset"].as_f64() == Some(16.),
         "desktop detach setting survives a viewport resize"
     );
+    resize(tab, 320, 580).await?;
+    ready(tab, "!d.desktop_detached && d.edge_inset === 0").await?;
+    click(tab, OPEN).await?;
+    anchor(tab, "peek").await?;
+    let compact = panel_bounds(tab).await?;
+    check_eq!(
+        [compact[0], compact[2]],
+        [0., 320.],
+        "narrow viewport uses a full-width attached sheet"
+    );
+    click(tab, CLOSE).await?;
+    anchor(tab, "closed").await?;
     resize(tab, 1280, 980).await?;
+    ready(tab, "d.desktop_detached && d.edge_inset === 16").await?;
     select(tab, ANCHORS_MODE, "d.anchors_mode").await?;
     let profile = sheet(tab).await?;
     check!(
@@ -1518,6 +1643,16 @@ async fn desktop_modal_gap(env: &Env, tab: &Tab) -> Result<Value> {
         "bottom-gap dismissal does not activate the page action"
     );
     capture(env, tab, "desktop-modal-gap-closed").await?;
+    tab.cdp("Emulation.setEmulatedMedia", json!({"features":[{"name":"forced-colors","value":"active"},{"name":"prefers-color-scheme","value":"dark"},{"name":"prefers-reduced-motion","value":"reduce"}]})).await?;
+    until(tab, "s.display_contrast.mode === 'forced'").await?;
+    focus(tab, OPEN).await?;
+    tab.press("Enter").await?;
+    anchor(tab, "partial").await?;
+    focused(tab, HANDLE).await?;
+    handle_focus_ink(env, tab, "forced-dark-keyboard-handle", true).await?;
+    tab.press("Escape").await?;
+    anchor(tab, "closed").await?;
+    focused(tab, OPEN).await?;
     Ok(json!({
         "profile":{"viewport":[1280,980],"theme":"dark","direction":"rtl","presentation":"modal"},
         "expanded":{"bounds":expanded_bounds,"edge_inset":expanded["edge_inset"],"corners":corners,
