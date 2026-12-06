@@ -1,4 +1,4 @@
-use surface::{Color, ExtendedPaintOp, PaintOp, Rect, Role, TextMeasurer};
+use surface::{Color, ExtendedPaintOp, PaintOp, Rect, Role, TextAlignment, TextMeasurer};
 use surface_app::{AccessibilityActivationResult, Application, EditKey, Event, Runtime, View};
 use surface_material::{typography, ChoiceState, NavigationRailItem, Theme, VectorIcon};
 use surface_wgpu::TextSystem;
@@ -226,6 +226,7 @@ const DESTINATIONS: [(&str, &str, &str); 3] = [
 struct VectorRail {
     theme: Theme,
     scale: f32,
+    labels: bool,
     icon: VectorIcon,
     selected: usize,
     activations: usize,
@@ -236,6 +237,7 @@ impl VectorRail {
         Self {
             theme,
             scale,
+            labels: true,
             icon: VectorIcon::new([[2., 3.], [22., 3.], [12., 21.]]).unwrap(),
             selected: 0,
             activations: 0,
@@ -266,7 +268,7 @@ impl Application for VectorRail {
                     self.theme
                         .navigation_rail_item_with_icon(NavigationRailItem {
                             id,
-                            label,
+                            label: if self.labels { label } else { "" },
                             accessible_name,
                             icon: &self.icon,
                             state: ChoiceState {
@@ -286,7 +288,11 @@ fn vector_rail_keeps_classic_geometry_and_wraps_real_chinese_glyphs_at_200_perce
     for theme in [Theme::light(), Theme::dark()] {
         let mut normal = Runtime::new(VectorRail::new(theme, 1.)).unwrap();
         normal.render(320., 560., &mut fonts).unwrap();
-        assert_eq!(bounds(&normal, "search").height, 64.);
+        let next = bounds(&normal, "disabled");
+        let search = bounds(&normal, "search");
+        assert_eq!((search.width, search.height), (80., 56.));
+        assert_eq!(search.x, bounds(&normal, "compact-rail").x);
+        assert_eq!(search.y - next.y, 60.);
         let mut large = Runtime::new(VectorRail::new(theme, 2.)).unwrap();
         let frame = large.render_extended(320., 560., &mut fonts).unwrap();
         assert_eq!(bounds(&large, "compact-rail").width, 80.);
@@ -301,7 +307,10 @@ fn vector_rail_keeps_classic_geometry_and_wraps_real_chinese_glyphs_at_200_perce
                 theme.colors.secondary_container,
                 theme.colors.on_secondary_container,
             ),
-            ("disabled", Color::TRANSPARENT, theme.outline),
+            ("disabled", Color::TRANSPARENT, {
+                let Color(r, g, b, _) = theme.colors.on_surface_variant;
+                Color(r, g, b, 97)
+            }),
             (
                 "search",
                 Color::TRANSPARENT,
@@ -332,18 +341,25 @@ fn vector_rail_keeps_classic_geometry_and_wraps_real_chinese_glyphs_at_200_perce
         let (label, clip, style) = frame
             .ops()
             .iter()
-            .find_map(|op| match op {
-                ExtendedPaintOp::Legacy(PaintOp::StyledText {
+            .find_map(|op| {
+                let ExtendedPaintOp::AlignedText(aligned) = op else {
+                    return None;
+                };
+                let PaintOp::StyledText {
                     rect,
                     clip,
                     text,
                     style,
                     ..
-                }) if text == SETTINGS => Some((*rect, *clip, style)),
-                _ => None,
+                } = aligned.run()
+                else {
+                    return None;
+                };
+                (text == SETTINGS && aligned.alignment() == TextAlignment::Center)
+                    .then_some((*rect, *clip, style))
             })
             .expect("the caller's visible label paints");
-        assert_eq!(style, &typography::LABEL_MEDIUM.scaled(2.));
+        assert_eq!(style, &typography::LABEL_MEDIUM_EMPHASIZED.scaled(2.));
         assert!(label.height >= style.line_height_px() * 2.);
         assert_eq!(label.intersect(clip), label);
         assert_eq!(label.intersect(settings), label);
@@ -359,6 +375,34 @@ fn vector_rail_keeps_classic_geometry_and_wraps_real_chinese_glyphs_at_200_perce
             );
         }
     }
+}
+
+#[test]
+fn icon_only_vector_rail_keeps_its_name_and_uses_the_tall_indicator() {
+    let mut app = VectorRail::new(Theme::light(), 1.);
+    app.labels = false;
+    let mut runtime = Runtime::new(app).unwrap();
+    runtime
+        .render(320., 560., &mut TextSystem::default())
+        .unwrap();
+    let search = runtime.dom().by_id("search").unwrap();
+    let indicator = {
+        let mut children = runtime.dom().children(search);
+        let indicator = children.next().unwrap();
+        let outline = children.next().unwrap();
+        assert!(runtime.dom().get(outline).unwrap().outlines_parent_focus());
+        assert!(children.next().is_none());
+        indicator
+    };
+    let face = runtime.computed().unwrap().nodes[indicator.index()].bounds;
+    let owner = bounds(&runtime, "search");
+    assert_eq!((face.width, face.height), (56., 56.));
+    assert_eq!((owner.width, owner.height), (80., 56.));
+    assert_eq!(runtime.dom().get(search).unwrap().name(), "搜尋檔案");
+    let (x, y) = (owner.x + 2., owner.y + owner.height / 2.);
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+    assert_eq!(runtime.app().selected, 2);
 }
 
 #[test]
@@ -394,6 +438,14 @@ fn named_vector_rail_has_one_press_per_enabled_destination_and_manual_vertical_f
 
     runtime
         .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    assert_eq!(runtime.focused(), Some("settings"));
+    runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    assert_eq!(runtime.focused(), Some("search"));
+    runtime
+        .dispatch(Event::FocusNext { reverse: true })
         .unwrap();
     assert_eq!(runtime.focused(), Some("settings"));
     for (key, focus) in [

@@ -352,25 +352,26 @@ fn modal_exposes_only_its_named_navigation_and_traps_focus_until_dismissal() {
         assert!(node(&runtime, "archive").is_disabled());
         assert!(runtime.activate("background").is_err());
 
-        runtime
-            .dispatch(Event::FocusNext { reverse: false })
-            .unwrap();
-        assert_eq!(runtime.focused(), Some("home"));
-        runtime
-            .dispatch(Event::FocusNext { reverse: false })
-            .unwrap();
-        assert_eq!(runtime.focused(), Some(CLOSE));
+        for id in ["home", "inbox", "settings", "help", CLOSE] {
+            runtime
+                .dispatch(Event::FocusNext { reverse: false })
+                .unwrap();
+            assert_eq!(runtime.focused(), Some(id));
+        }
         runtime
             .dispatch(Event::FocusNext { reverse: true })
             .unwrap();
-        assert_eq!(runtime.focused(), Some("home"));
-        runtime
-            .dispatch(Event::Edit {
-                key: EditKey::Down,
-                extend: false,
-                by_word: false,
-            })
-            .unwrap();
+        assert_eq!(runtime.focused(), Some("help"));
+        for id in ["settings", "inbox"] {
+            runtime
+                .dispatch(Event::Edit {
+                    key: EditKey::Up,
+                    extend: false,
+                    by_word: false,
+                })
+                .unwrap();
+            assert_eq!(runtime.focused(), Some(id));
+        }
         assert_eq!(runtime.focused(), Some("inbox"));
         runtime.dispatch(Event::Activate).unwrap();
         assert_eq!(runtime.app().selected, 2);
@@ -551,8 +552,8 @@ fn focused_scaled_inbox_stays_fully_visible_at_320_by_240() {
     assert!(paint.ops().iter().any(|op| matches!(
         op,
         ExtendedPaintOp::Legacy(PaintOp::Stroke { rect, clip, width, color, .. })
-            if *color == focus_color && *width == 2.
-                && rect.y == inbox.y && rect.height == inbox.height
+            if *color == focus_color && *width == 3.
+                && *rect == inbox
                 && rect.intersect(*clip) == *rect
     )));
 }

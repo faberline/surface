@@ -1,12 +1,14 @@
 use crate::{
     badge::badge_headroom,
     fab::{FOCUS_GAP, FOCUS_WIDTH},
+    flexible_navigation_bar::indicator_lane,
     motion::STATE_CHANGE,
     shape::{self, LayoutDirection},
     tokens::blend,
     typography,
     vector_icon::VectorIconSize,
-    BadgeBoundary, BadgeContent, BadgedAnchorOptions, Elevation, Theme, VectorIcon,
+    BadgeBoundary, BadgeContent, BadgedAnchorOptions, Elevation, NavigationBarMotion, Theme,
+    VectorIcon,
 };
 use surface::{
     Align, Color, Corners, Insets, Length, Node, RangeValue, Role, Style, TextAlignment,
@@ -1014,7 +1016,7 @@ impl Theme {
         destination: crate::NavigationBarDestination<'_, M>,
         direction: LayoutDirection,
         colors: Option<SystemContrastColors>,
-        motion: &crate::NavigationBarMotion,
+        motion: &NavigationBarMotion,
     ) -> View<M> {
         self.navigation_bar_destination_impl(destination, direction, colors, Some(motion))
     }
@@ -1024,7 +1026,7 @@ impl Theme {
         destination: crate::NavigationBarDestination<'_, M>,
         direction: LayoutDirection,
         colors: Option<SystemContrastColors>,
-        motion: Option<&crate::NavigationBarMotion>,
+        motion: Option<&NavigationBarMotion>,
     ) -> View<M> {
         let item = destination.item;
         let state = item.state;
@@ -1403,67 +1405,147 @@ impl Theme {
         item: NavigationRailItem<'_, M>,
         colors: SystemContrastColors,
     ) -> View<M> {
+        self.navigation_rail_vector_item(item, Some(colors), None)
+    }
+
+    /// Build a Baseline rail destination with retained selection motion.
+    /// Advance the motion with the same destination ID used by the item.
+    pub fn navigation_rail_item_with_motion<M>(
+        &self,
+        item: NavigationRailItem<'_, M>,
+        colors: Option<SystemContrastColors>,
+        motion: &NavigationBarMotion,
+    ) -> View<M> {
+        self.navigation_rail_vector_item(item, colors, Some(motion))
+    }
+
+    fn navigation_rail_vector_item<M>(
+        &self,
+        item: NavigationRailItem<'_, M>,
+        colors: Option<SystemContrastColors>,
+        motion: Option<&NavigationBarMotion>,
+    ) -> View<M> {
         let state = item.state;
-        let ink = if state.disabled {
-            colors.disabled_text.unwrap_or(colors.canvas.foreground)
-        } else if state.selected {
-            colors.highlight.foreground
+        let has_label = !item.label.trim().is_empty();
+        let (icon_ink, label_ink) = if state.disabled {
+            let Color(r, g, b, _) = self.colors.on_surface_variant;
+            let ink = Color(r, g, b, 97);
+            (ink, ink)
         } else {
-            colors.canvas.foreground
+            navigation_inks(self, state)
         };
-        let label_ink = if state.disabled {
-            ink
-        } else {
-            colors.canvas.foreground
-        };
-        let fill = if state.selected {
-            colors.highlight.background
-        } else {
-            Color::TRANSPARENT
-        };
+        let (icon_ink, label_ink) = colors.map_or((icon_ink, label_ink), |c| {
+            if state.disabled {
+                let ink = c.disabled_text.unwrap_or(c.canvas.foreground);
+                (ink, ink)
+            } else if state.selected {
+                (c.highlight.foreground, c.canvas.foreground)
+            } else {
+                (c.canvas.foreground, c.canvas.foreground)
+            }
+        });
+        let layer_ink = colors.map_or(self.colors.on_surface, |c| {
+            if state.selected {
+                c.highlight.foreground
+            } else {
+                c.canvas.foreground
+            }
+        });
+        let interaction_ink = (colors.is_none() && !state.selected && !state.disabled)
+            .then_some(self.colors.on_surface);
+        let mut indicator_style =
+            navigation_indicator(self, 56., state.selected).state_layer(layer_ink);
+        if let Some(c) = colors {
+            indicator_style.background = if state.selected {
+                c.highlight.background
+            } else {
+                Color::TRANSPARENT
+            };
+        }
+        if !has_label {
+            indicator_style.height = Length::Px(56.);
+        }
+        let lane = motion.map(|m| {
+            let fill = std::mem::replace(&mut indicator_style.background, Color::TRANSPARENT);
+            // The host's HighlightText must always sit on Highlight.
+            let progress = if colors.is_some() && state.selected {
+                1.
+            } else {
+                m.progress_for(item.id, state.selected)
+            };
+            indicator_lane(item.id, fill, progress)
+        });
         let indicator_id = format!("{}-indicator", item.id);
+        let art =
+            item.icon
+                .view_with_interaction_ink(VectorIconSize::Dp24, icon_ink, interaction_ink);
         let indicator = View::new(
             Node::new(Role::Group, "")
                 .id(&indicator_id)
-                .styled(
-                    navigation_indicator(self, 56., state.selected)
-                        .background(fill)
-                        .state_layer(ink),
-                )
+                .styled(indicator_style)
+                .keyboard_focus_only()
                 .state_layer_alphas(20, 26, 26),
         )
-        .children(
-            std::iter::once(item.icon.view(VectorIconSize::Dp24, ink)).chain(state.disabled.then(
-                || {
-                    crate::wide_navigation_rail::rail_disabled_cue(
-                        item.id,
-                        colors.canvas.foreground,
-                    )
-                },
-            )),
-        )
+        .children(lane.into_iter().chain([art]).chain(
+            colors.filter(|_| state.disabled).map(|c| {
+                crate::wide_navigation_rail::rail_disabled_cue(item.id, c.canvas.foreground)
+            }),
+        ))
         .without_interaction(None);
-        let style = navigation_item_style(self, label_ink, 64.)
+        let mut style = Style::column()
+            .align(Align::Center)
+            .justify(Align::Center)
+            .gap(4.)
             .width(Length::Percent(1.))
-            .padding(2.);
+            .padding(if has_label { 2. } else { 0. });
+        style.min_height = 56.;
         let node = Node::new(Role::Button, item.name())
             .id(item.id)
             .selected(state.selected)
             .disabled(state.disabled)
             .current_page(state.selected)
             .text_scaling(TextScaling::Expand)
-            .focus_color(colors.canvas.foreground)
-            .focus_outline_width(3.)
-            .styled(style)
-            .press_ripple_to(indicator_id);
-        let view = View::new(node).children([
-            indicator,
-            nav_label(item.label, label_ink).without_interaction(None),
-        ]);
+            .focus_color(Color::TRANSPARENT)
+            .styled(style);
+        let node = if motion.is_some() {
+            node.press_ripple_to_after(indicator_id, format!("{}-indicator-fill", item.id))
+        } else {
+            node.press_ripple_to(indicator_id)
+        };
+        let label = has_label.then(|| {
+            let text_style = if state.selected {
+                typography::LABEL_MEDIUM_EMPHASIZED
+            } else {
+                typography::LABEL_MEDIUM
+            };
+            let label = Node::new(Role::Text, "")
+                .text(item.label)
+                .text_alignment(TextAlignment::Center)
+                .keyboard_focus_only()
+                .styled(
+                    Style::column()
+                        .width(Length::Percent(1.))
+                        .with_text_style(text_style)
+                        .foreground(label_ink),
+                );
+            let label = if let Some(ink) = interaction_ink {
+                label.foreground_on_parent_interaction(ink)
+            } else {
+                label
+            };
+            View::new(label).without_interaction(None)
+        });
+        let focus = crate::wide_navigation_rail::rail_focus_outline(
+            colors.map_or(self.colors.secondary, |c| c.canvas.foreground),
+            Style::default().absolute(Insets::all(0.)),
+        );
+        let view = View::new(node).children([indicator].into_iter().chain(label).chain([focus]));
         if state.disabled {
             view
         } else {
-            view.on_press(item.message).accessible_activation()
+            view.on_press(item.message)
+                .accessible_activation()
+                .cursor(CursorStyle::Pointer)
         }
     }
 
@@ -1475,22 +1557,38 @@ impl Theme {
         items: impl IntoIterator<Item = View<M>>,
         colors: SystemContrastColors,
     ) -> View<M> {
-        View::new(
-            Node::new(Role::Navigation, name).id(id).styled(
-                Style::column()
-                    .align(Align::Center)
-                    .gap(12.)
-                    .padding(12.)
-                    .width(Length::Px(80.))
-                    .background(colors.canvas.background)
-                    .border(1., colors.canvas.foreground)
-                    .clip(true),
-            ),
-        )
-        .children(items)
-        .roving(Roving::vertical(false))
-        .accessibility_scroll_pages()
-        .vertical_touch_scroll()
+        self.classic_navigation_rail(id, name, items, Some(colors))
+    }
+
+    fn classic_navigation_rail<M>(
+        &self,
+        id: &str,
+        name: &str,
+        items: impl IntoIterator<Item = View<M>>,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
+        let style = Style::column()
+            .align(Align::Stretch)
+            .gap(4.)
+            .width(Length::Px(80.))
+            .background(colors.map_or(self.colors.surface, |c| c.canvas.background));
+        let style = if let Some(c) = colors {
+            style.border(1., c.canvas.foreground).clip(true)
+        } else {
+            style
+        };
+        // The zero-height spacers let the 4 dp gap give the vertical insets
+        // without taking any width from the destinations.
+        let edge = || box_view(Style::default().height(Length::Px(0.))).without_interaction(None);
+        let rail = View::new(Node::new(Role::Navigation, name).id(id).styled(style))
+            .children([edge()].into_iter().chain(items).chain([edge()]))
+            .roving(Roving::vertical(false))
+            .tab_through_roving_members();
+        if colors.is_some() {
+            rail.accessibility_scroll_pages().vertical_touch_scroll()
+        } else {
+            rail
+        }
     }
 
     pub fn navigation_rail_item<M>(
@@ -1530,36 +1628,7 @@ impl Theme {
     /// Build a compact rail destination with a 24 dp vector icon.
     /// The icon and label are visual parts of one accessible button.
     pub fn navigation_rail_item_with_icon<M>(&self, item: NavigationRailItem<'_, M>) -> View<M> {
-        let (icon_color, label_color) = navigation_inks(self, item.state);
-        let indicator = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-indicator", item.id))
-                .styled(
-                    navigation_indicator(self, 56., item.state.selected)
-                        .state_layer(self.colors.on_secondary_container),
-                ),
-        )
-        .children([item.icon.view(VectorIconSize::Dp24, icon_color)])
-        .without_interaction(None);
-        let style = navigation_item_style(self, label_color, 64.)
-            .width(Length::Percent(1.))
-            .padding(2.);
-        View::new(
-            Node::new(Role::Button, item.name())
-                .id(item.id)
-                .selected(item.state.selected)
-                .disabled(item.state.disabled)
-                .current_page(item.state.selected)
-                .text_scaling(TextScaling::Expand)
-                .styled(style)
-                .press_ripple_to(format!("{}-indicator", item.id)),
-        )
-        .children([
-            indicator,
-            nav_label(item.label, label_color).without_interaction(None),
-        ])
-        .on_press(item.message)
-        .accessible_activation()
+        self.navigation_rail_vector_item(item, None, None)
     }
 
     pub fn navigation_rail<M>(
@@ -1568,18 +1637,7 @@ impl Theme {
         name: &str,
         items: impl IntoIterator<Item = View<M>>,
     ) -> View<M> {
-        View::new(
-            Node::new(Role::Navigation, name).id(id).styled(
-                Style::column()
-                    .align(Align::Center)
-                    .gap(12.)
-                    .padding(12.)
-                    .width(Length::Px(80.))
-                    .background(self.colors.surface),
-            ),
-        )
-        .children(items)
-        .roving(Roving::vertical(false))
+        self.classic_navigation_rail(id, name, items, None)
     }
     pub fn navigation_drawer_item<M>(
         &self,

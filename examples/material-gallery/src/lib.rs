@@ -140,8 +140,8 @@ use surface_app::{
 };
 use surface_material::{
     ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind, FabColor, FabSize,
-    IconButtonKind, NavigationDrawerItem, NavigationRailItem, StandardNavigationDrawerOptions,
-    Theme,
+    IconButtonKind, NavigationBarMotion, NavigationDrawerItem, NavigationRailItem,
+    StandardNavigationDrawerOptions, Theme,
 };
 use switch_demo::{SwitchDemo, SwitchDemoEvent};
 use tabs_demo::{TabsDemo, TabsDemoEvent};
@@ -161,6 +161,8 @@ use wide_navigation_rail_demo::{WideRailDemo, WideRailEvent};
 
 const TYPOGRAPHY_SECTION: usize = 4;
 
+const RAIL_IDS: [&str; 3] = ["rail-home", "rail-search", "rail-more"];
+
 pub struct Gallery {
     pub section: usize,
     pub dark: bool,
@@ -179,6 +181,7 @@ pub struct Gallery {
     pub name: String,
     pub draft: String,
     pub rail: usize,
+    rail_motion: NavigationBarMotion,
     pub drawer: usize,
     pub nav: usize,
     rail_large_text: bool,
@@ -276,6 +279,7 @@ impl Default for Gallery {
             name: "Surface".into(),
             draft: String::new(),
             rail: 0,
+            rail_motion: NavigationBarMotion::new(Some(RAIL_IDS[0])),
             drawer: 0,
             nav: 0,
             rail_large_text: false,
@@ -980,6 +984,13 @@ impl Application for Gallery {
         let tabs = self.tabs_demo.frame(&frame, self.queue.as_ref());
         let chips = self.chip_demo.frame(&frame);
         self.card_demo.frame(&frame);
+        let classic_rail = if frame.dom.by_id("nav-rail").is_some() {
+            self.rail_motion
+                .advance(&frame, RAIL_IDS.get(self.rail).copied())
+        } else {
+            AnimationUpdate::default()
+        };
+        let rail_badges = self.wide_navigation_badge_demo.frame(&frame);
         let inline = self.wide_rail_demo.frame(&frame);
         let modal = self.modal_wide_rail_demo.frame(&frame);
         let snackbar = self.snackbar_demo.frame(&frame);
@@ -1009,6 +1020,8 @@ impl Application for Gallery {
         AnimationUpdate {
             rebuild: chips.rebuild
                 || tabs.rebuild
+                || classic_rail.rebuild
+                || rail_badges.rebuild
                 || inline.rebuild
                 || modal.rebuild
                 || snackbar.rebuild
@@ -1038,6 +1051,8 @@ impl Application for Gallery {
                 || badge_motion.rebuild,
             request_next: chips.request_next
                 || tabs.request_next
+                || classic_rail.request_next
+                || rail_badges.request_next
                 || inline.request_next
                 || modal.request_next
                 || snackbar.request_next
@@ -2067,27 +2082,27 @@ impl Application for Gallery {
                     CardKind::Filled,
                     [t.text("filled-description", "Filled card")],
                 ));
-                let rail_items = [
-                    ("rail-home", "Home", rail_icons::Destination::Home.icon()),
-                    ("rail-search", "Search", rail_icons::search()),
-                    ("rail-more", "More", rail_icons::more()),
-                ]
-                .into_iter()
-                .enumerate()
-                .map(|(i, (id, name, icon))| {
-                    let item = NavigationRailItem {
-                        id,
-                        label: name,
-                        accessible_name: name,
-                        icon,
-                        state: choice(self.rail == i),
-                        message: Message::Rail(i),
-                    };
-                    match system_colors {
-                        Some(colors) => t.navigation_rail_item_with_system_colors(item, colors),
-                        None => t.navigation_rail_item_with_icon(item),
-                    }
-                });
+                let rail_items = RAIL_IDS
+                    .iter()
+                    .zip(["Home", "Search", "More"])
+                    .enumerate()
+                    .map(|(i, (id, name))| {
+                        let selected = self.rail == i;
+                        let icon = match i {
+                            0 => rail_icons::Destination::Home.rail_icon(selected),
+                            1 => rail_icons::search_rail_icon(selected),
+                            _ => rail_icons::more_rail_icon(selected),
+                        };
+                        let item = NavigationRailItem {
+                            id,
+                            label: name,
+                            accessible_name: name,
+                            icon,
+                            state: choice(selected),
+                            message: Message::Rail(i),
+                        };
+                        t.navigation_rail_item_with_motion(item, system_colors, &self.rail_motion)
+                    });
                 let rail = match system_colors {
                     Some(colors) => t.navigation_rail_with_system_colors(
                         "nav-rail",

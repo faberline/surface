@@ -2,7 +2,8 @@ use surface::{Align, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
 use surface_material::{
     adaptive::WindowWidthSizeClass, shape::LayoutDirection, ChoiceState, IconButtonKind,
-    NavigationRailItem, Theme, WideNavigationRailMotion, WideNavigationRailMotionKind,
+    NavigationBarMotion, NavigationRailItem, Theme, WideNavigationRailMotion,
+    WideNavigationRailMotionKind,
 };
 
 use crate::{rail_icons::Destination, Message};
@@ -73,12 +74,14 @@ pub(crate) struct WideRailDemo {
     selected: Destination,
     actions: usize,
     motion: WideNavigationRailMotion,
+    selection_motion: NavigationBarMotion,
 }
 
 impl Default for WideRailDemo {
     fn default() -> Self {
         Self {
             expanded: false,
+            selection_motion: NavigationBarMotion::new(Some(HOME.id)),
             compact: false,
             rtl: false,
             selected: Destination::default(),
@@ -115,8 +118,18 @@ impl WideRailDemo {
         let now = frame
             .now_ms
             .filter(|_| frame.dom.by_id(NAVIGATION).is_some());
-        self.motion
-            .advance(self.expanded, now, frame.reduced_motion)
+        let layout = self
+            .motion
+            .advance(self.expanded, now, frame.reduced_motion);
+        if frame.dom.by_id(NAVIGATION).is_none() {
+            return layout;
+        }
+        let selected = self.page().id;
+        let selection = self.selection_motion.advance(frame, Some(selected));
+        AnimationUpdate {
+            rebuild: layout.rebuild || selection.rebuild,
+            request_next: layout.request_next || selection.request_next,
+        }
     }
 
     pub(crate) fn card(
@@ -180,7 +193,7 @@ impl WideRailDemo {
                             id: page.id,
                             label: page.label,
                             accessible_name: page.name,
-                            icon: page.destination.icon(),
+                            icon: page.destination.rail_icon(state.selected),
                             state,
                             message: Message::WideRail(WideRailEvent::Select(page.destination)),
                         })
@@ -236,23 +249,20 @@ impl WideRailDemo {
                     id: page.id,
                     label: page.rail_label.unwrap_or(page.label),
                     accessible_name: page.name,
-                    icon: page.destination.icon(),
+                    icon: page
+                        .destination
+                        .rail_icon(page.destination == self.selected),
                     state: page.state(self.selected),
                     message: Message::WideRail(WideRailEvent::Select(page.destination)),
                 };
-                match colors {
-                    Some(colors) => theme.animated_wide_navigation_rail_item_with_system_colors(
-                        motion.rail,
-                        direction,
-                        item,
-                        colors,
-                    ),
-                    None => theme.animated_wide_navigation_rail_item_with_icon(
-                        motion.rail,
-                        direction,
-                        item,
-                    ),
-                }
+                theme.wide_navigation_rail_item_with_motion(
+                    motion.rail,
+                    direction,
+                    item,
+                    None,
+                    colors,
+                    &self.selection_motion,
+                )
             });
             let rail = match colors {
                 Some(colors) => theme.animated_scrollable_wide_navigation_rail_with_system_colors(

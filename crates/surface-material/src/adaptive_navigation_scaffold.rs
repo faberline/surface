@@ -105,23 +105,18 @@ impl Theme {
                             item.icon = icon;
                         }
                     }
-                    if let Some(badge) = entry.badge {
-                        self.wide_navigation_rail_item_with_badge(
-                            WideNavigationRailMode::Collapsed,
-                            options.direction,
-                            item,
-                            badge,
-                        )
-                    } else {
-                        self.wide_navigation_rail_item_with_icon(
-                            WideNavigationRailMode::Collapsed,
-                            options.direction,
-                            item,
-                        )
-                    }
+                    self.wide_navigation_rail_item(
+                        WideNavigationRailMode::Collapsed,
+                        options.direction,
+                        item,
+                        entry.badge,
+                        colors,
+                        motion,
+                    )
                     .suppress_repeated_activation()
                     .accessibility_scroll_into_view()
                 }),
+                colors,
             ),
         };
         Some(adaptive_scaffold_shell(options, page, navigation, rail))
@@ -132,8 +127,8 @@ impl Theme {
     /// This width-only policy uses the vertical bar below 600 dp, the horizontal
     /// bar from 600 dp to below 840 dp, and the collapsed wide rail at 840 dp and
     /// above. The rail scrolls independently when its destinations do not fit.
-    /// The rail uses one Tab stop with Up and Down to move focus. In a bar,
-    /// Tab visits each enabled destination.
+    /// Tab visits each enabled destination. Up and Down also move focus in
+    /// the rail.
     ///
     /// Supply three to five destinations in reading order. Reuse their IDs and
     /// the page's IDs across resizes. The caller chooses the current page and
@@ -183,6 +178,7 @@ impl Theme {
                     .suppress_repeated_activation()
                     .accessibility_scroll_into_view()
                 }),
+                None,
             ),
         };
         Some(adaptive_scaffold_shell(options, page, navigation, rail))
@@ -242,6 +238,7 @@ impl Theme {
                     .suppress_repeated_activation()
                     .accessibility_scroll_into_view()
                 }),
+                None,
             ),
         };
         Some(adaptive_scaffold_shell(options, page, navigation, rail))

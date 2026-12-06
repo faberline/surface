@@ -871,11 +871,21 @@ impl<M> View<M> {
     pub fn roving(mut self, options: Roving) -> Self {
         self.roving = Some(controls::RovingGroup {
             options,
+            tab_through: false,
             first_enabled_on_entry: false,
             retain_focus: false,
             arrows: controls::RovingArrows::Axis,
             reveal_after_rebuild: false,
         });
+        self
+    }
+
+    /// Give each enabled member of a roving group its own Tab stop.
+    /// Call this after configuring the group's arrow navigation.
+    pub fn tab_through_roving_members(mut self) -> Self {
+        if let Some(group) = &mut self.roving {
+            group.tab_through = true;
+        }
         self
     }
 
@@ -885,6 +895,7 @@ impl<M> View<M> {
     pub fn roving_first(mut self, options: Roving) -> Self {
         self.roving = Some(controls::RovingGroup {
             options,
+            tab_through: false,
             first_enabled_on_entry: true,
             retain_focus: false,
             arrows: controls::RovingArrows::Axis,
@@ -900,6 +911,7 @@ impl<M> View<M> {
     pub fn roving_retained(mut self, options: Roving) -> Self {
         self.roving = Some(controls::RovingGroup {
             options,
+            tab_through: false,
             first_enabled_on_entry: false,
             retain_focus: true,
             arrows: controls::RovingArrows::Axis,
@@ -914,6 +926,7 @@ impl<M> View<M> {
     pub fn roving_retained_layout(mut self, options: Roving) -> Self {
         self.roving = Some(controls::RovingGroup {
             options,
+            tab_through: false,
             first_enabled_on_entry: false,
             retain_focus: true,
             arrows: controls::RovingArrows::Axis,
@@ -930,6 +943,7 @@ impl<M> View<M> {
     pub fn roving_all_arrows(mut self) -> Self {
         self.roving = Some(controls::RovingGroup {
             options: Roving::vertical(false),
+            tab_through: false,
             first_enabled_on_entry: true,
             retain_focus: true,
             arrows: controls::RovingArrows::All,
@@ -951,6 +965,7 @@ impl<M> View<M> {
     pub fn roving_grid(mut self) -> Self {
         self.roving = Some(controls::RovingGroup {
             options: Roving::horizontal(false),
+            tab_through: false,
             first_enabled_on_entry: true,
             retain_focus: true,
             arrows: controls::RovingArrows::Grid,
@@ -970,6 +985,7 @@ impl<M> View<M> {
     pub fn roving_radio_group(mut self, reverse_horizontal: bool) -> Self {
         self.roving = Some(controls::RovingGroup {
             options: Roving::vertical(true),
+            tab_through: false,
             first_enabled_on_entry: false,
             retain_focus: true,
             arrows: controls::RovingArrows::Radio { reverse_horizontal },

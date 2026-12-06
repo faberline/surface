@@ -158,6 +158,7 @@
     },
     {
       "id": "navigation-rail",
+      "stitch_audit": "docs/stitch-md3/navigation-rail.md",
       "unit_evidence": "Adaptive scaffold tests cover 96 dp leading placement in both directions, the rail handoff, one retained focus target and independent rail and page scroll in a short viewport. Wide navigation rail tests cover the legacy layout, large-text badge headroom, owned hit area, decorative accessibility, disabled activation and mirrored label clearance. Adaptive scaffold tests check that the wide layout keeps badged destinations inside their owners. The exact candidate passed 1,906 Rust tests. https://github.com/faberline/surface/tree/c55c0b3fe412bbf48efd8327a5dc06cd13294dcf/docs/evidence/md3/navigation-rail-v01135-local",
       "spec": "https://m3.material.io/components/navigation-rail/overview",
       "status": "complete",
