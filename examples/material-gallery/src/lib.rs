@@ -1501,7 +1501,9 @@ impl Application for Gallery {
                 .view(&t, self.dark, system_colors.is_some());
         }
         if self.side_sheet_demo.visible() {
-            return self.side_sheet_demo.view(&t, self.dark);
+            return self
+                .side_sheet_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.bottom_sheet_demo.visible() {
             return self.bottom_sheet_demo.view(&t, self.dark, system_colors);

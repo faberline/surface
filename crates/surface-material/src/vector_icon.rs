@@ -3,6 +3,21 @@ use surface_app::View;
 
 const VIEWBOX: f32 = 24.;
 
+pub(crate) const CLOSE_ICON: [[f32; 2]; 12] = [
+    [5., 6.4],
+    [6.4, 5.],
+    [12., 10.6],
+    [17.6, 5.],
+    [19., 6.4],
+    [13.4, 12.],
+    [19., 17.6],
+    [17.6, 19.],
+    [12., 13.4],
+    [6.4, 19.],
+    [5., 17.6],
+    [10.6, 12.],
+];
+
 pub(crate) fn chevron_contour(size: f32, angle: f32, ink: Color) -> Option<FillContour> {
     let (sine, cosine) = angle.to_radians().sin_cos();
     let point = |(x, y): (f32, f32)| {

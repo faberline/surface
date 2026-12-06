@@ -78,7 +78,7 @@ impl Theme {
         icon: MaterialIcon<'_>,
         message: M,
     ) -> Option<View<M>> {
-        self.build_icon_button(options, IconButtonArtwork::Glyph(icon), None, message)
+        self.build_icon_button(options, IconButtonArtwork::Glyph(icon), None, true, message)
     }
 
     /// Build a standalone icon button using resolved host forced colors.
@@ -91,22 +91,47 @@ impl Theme {
         contrast: DisplayContrast,
         message: M,
     ) -> Option<View<M>> {
-        match contrast {
-            DisplayContrast::Forced(colors) => {
-                let theme = Theme::from_forced_colors(
+        self.icon_button_with_contrast(options, icon, contrast, true, message)
+    }
+
+    /// Use anonymous artwork when embedding a button in a component whose
+    /// callers already own the surrounding ID namespace.
+    pub(crate) fn embedded_icon_button<M>(
+        &self,
+        options: IconButtonOptions<'_>,
+        icon: MaterialIcon<'_>,
+        contrast: DisplayContrast,
+        message: M,
+    ) -> Option<View<M>> {
+        self.icon_button_with_contrast(options, icon, contrast, false, message)
+    }
+
+    fn icon_button_with_contrast<M>(
+        &self,
+        options: IconButtonOptions<'_>,
+        icon: MaterialIcon<'_>,
+        contrast: DisplayContrast,
+        named_artwork: bool,
+        message: M,
+    ) -> Option<View<M>> {
+        let (forced, disabled_text) = match contrast {
+            DisplayContrast::Forced(colors) => (
+                Some(Theme::from_forced_colors(
                     (colors.canvas.background, colors.canvas.foreground),
                     (colors.button.background, colors.button.foreground),
                     self.is_dark,
-                );
-                theme.build_icon_button(
-                    options,
-                    IconButtonArtwork::Glyph(icon),
-                    colors.disabled_text,
-                    message,
-                )
-            }
-            _ => self.icon_button_with_options(options, icon, message),
-        }
+                )),
+                colors.disabled_text,
+            ),
+            _ => (None, None),
+        };
+        forced.as_ref().unwrap_or(self).build_icon_button(
+            options,
+            IconButtonArtwork::Glyph(icon),
+            disabled_text,
+            named_artwork,
+            message,
+        )
     }
 
     /// A 48 dp trailing action. The field paints the separate passive glyph.
@@ -135,6 +160,7 @@ impl Theme {
                 pair,
             },
             None,
+            true,
             message,
         )
     }
@@ -144,6 +170,7 @@ impl Theme {
         options: IconButtonOptions<'_>,
         artwork: IconButtonArtwork<'_>,
         disabled_text: Option<Color>,
+        named_artwork: bool,
         message: M,
     ) -> Option<View<M>> {
         if options.id.trim().is_empty() || options.name.trim().is_empty() {
@@ -189,10 +216,11 @@ impl Theme {
         let pressed_corners =
             |outset| (!options.disabled).then_some(Corners::all(tokens.pressed_radius + outset));
 
-        let face_id = format!("{}-face", options.id);
+        let artwork_owner = named_artwork.then_some(options.id);
+        let face_node = artwork_node(artwork_owner, "face");
+        let face_id = face_node.stable_id().map(str::to_owned);
         let mut face = View::new(
-            Node::new(Role::Group, "")
-                .id(&face_id)
+            face_node
                 .styled(
                     centered_box(width, height)
                         .corners(Corners::all(radius))
@@ -218,8 +246,7 @@ impl Theme {
         .without_interaction(None);
         if let Some(asset) = asset {
             let icon_view = View::new(
-                Node::new(Role::Group, "")
-                    .id(format!("{}-icon", options.id))
+                artwork_node(artwork_owner, "icon")
                     .styled(centered_box(tokens.icon, tokens.icon))
                     .fill_contour(asset.contour_dp(tokens.icon, palette.icon)?),
             );
@@ -236,15 +263,13 @@ impl Theme {
         }
         let backing = field_pair.map(|pair| {
             View::new(
-                Node::new(Role::Group, "")
-                    .id(format!("{}-system-face", options.id))
+                artwork_node(artwork_owner, "system-face")
                     .styled(focus_style.clone().background(pair.background)),
             )
             .without_interaction(None)
         });
         let focus = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-focus", options.id))
+            artwork_node(artwork_owner, "focus")
                 .styled(focus_style)
                 // The focus outline uses the same target plus its outset.
                 .interaction_corners(None, pressed_corners(FOCUS_OUTSET), None)
@@ -262,8 +287,12 @@ impl Theme {
             .styled(centered_box(target_width, target_height))
             .disabled(options.disabled)
             .focus_color(Color::TRANSPARENT)
-            .keyboard_focus_only()
-            .press_ripple_to(face_id);
+            .keyboard_focus_only();
+        action = if let Some(face_id) = face_id {
+            action.press_ripple_to(face_id)
+        } else {
+            action.press_ripple_to_first_child()
+        };
         if let Some(value) = checked {
             action = action.checked(value);
         }
@@ -293,6 +322,15 @@ impl Theme {
                 .suppress_repeated_activation()
                 .cursor(CursorStyle::Pointer),
         )
+    }
+}
+
+fn artwork_node(owner: Option<&str>, suffix: &str) -> Node {
+    let node = Node::new(Role::Group, "");
+    if let Some(owner) = owner {
+        node.id(format!("{owner}-{suffix}"))
+    } else {
+        node
     }
 }
 
