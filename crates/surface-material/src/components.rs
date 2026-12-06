@@ -504,7 +504,7 @@ impl Theme {
         self.icon_button_with_text_scaling(
             id,
             name,
-            (icon, TextScaling::Scale),
+            (icon, TextScaling::Fixed),
             kind,
             selected,
             disabled,
@@ -512,8 +512,56 @@ impl Theme {
         )
     }
 
+    /// Build a Baseline icon button with the host's forced colors when supplied.
+    #[allow(clippy::too_many_arguments)]
+    pub fn icon_button_with_display_contrast<M>(
+        &self,
+        id: &str,
+        name: &str,
+        icon: &str,
+        kind: IconButtonKind,
+        selected: Option<bool>,
+        disabled: bool,
+        contrast: DisplayContrast,
+        message: M,
+    ) -> View<M> {
+        if let DisplayContrast::Forced(colors) = contrast {
+            let theme = Self::from_forced_colors(
+                (colors.canvas.background, colors.canvas.foreground),
+                (colors.button.background, colors.button.foreground),
+                self.is_dark,
+            );
+            theme.baseline_icon_button(
+                id,
+                name,
+                (icon, TextScaling::Fixed),
+                kind,
+                selected,
+                disabled,
+                colors.disabled_text,
+                message,
+            )
+        } else {
+            self.icon_button(id, name, icon, kind, selected, disabled, message)
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn icon_button_with_text_scaling<M>(
+        &self,
+        id: &str,
+        name: &str,
+        glyph: (&str, TextScaling),
+        kind: IconButtonKind,
+        selected: Option<bool>,
+        disabled: bool,
+        message: M,
+    ) -> View<M> {
+        self.baseline_icon_button(id, name, glyph, kind, selected, disabled, None, message)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn baseline_icon_button<M>(
         &self,
         id: &str,
         name: &str,
@@ -521,6 +569,7 @@ impl Theme {
         kind: IconButtonKind,
         selected: Option<bool>,
         disabled: bool,
+        disabled_text: Option<Color>,
         message: M,
     ) -> View<M> {
         let on = selected == Some(true);
@@ -546,45 +595,101 @@ impl Theme {
                 (Color::TRANSPARENT, c.on_surface_variant, true)
             }
         };
+        let Color(r, g, b, _) = c.on_surface;
+        let disabled_fill = Color(r, g, b, 31);
         let mut visual = Style::row()
             .align(Align::Center)
             .justify(Align::Center)
             .width(Length::Px(40.))
             .height(Length::Px(40.))
             .corners(shape::FULL)
-            .state_layer(foreground)
-            .background(if disabled { self.disabled } else { background })
+            .state_layer(if disabled {
+                Color::TRANSPARENT
+            } else {
+                foreground
+            })
+            .background(if disabled && background != Color::TRANSPARENT {
+                disabled_fill
+            } else {
+                background
+            })
             .transition(STATE_CHANGE);
         if bordered {
-            visual = visual.border(1., self.outline);
+            let outline = if disabled {
+                disabled_text.unwrap_or(disabled_fill)
+            } else {
+                self.outline
+            };
+            visual = visual.border(1., outline);
         }
         let touch = Style::row()
             .width(Length::Px(48.))
             .height(Length::Px(48.))
             .align(Align::Center)
-            .justify(Align::Center)
-            // The focus ring lands on this node. It follows the circle.
-            .foreground(self.primary)
-            .corners(shape::FULL);
+            .justify(Align::Center);
+        let focus_alpha = if kind == IconButtonKind::Outlined {
+            20
+        } else {
+            26
+        };
+        let mut face = Node::new(Role::Group, "")
+            .styled(visual)
+            .keyboard_focus_only()
+            .state_layer_alphas(20, focus_alpha, 26);
+        if bordered && !disabled {
+            face = face.press_state_layer_ink(c.on_surface);
+        }
+        let face = View::new(face).without_interaction(None);
+        let focus = View::new(
+            Node::new(Role::Group, "")
+                .styled(
+                    Style::row()
+                        .width(Length::Px(50.))
+                        .height(Length::Px(50.))
+                        .corners(shape::FULL)
+                        .absolute(Insets {
+                            left: Length::Px(-1.),
+                            top: Length::Px(-1.),
+                            ..Insets::default()
+                        }),
+                )
+                .focus_outline_from_parent()
+                .keyboard_focus_only()
+                .focus_color(c.secondary)
+                .focus_outline_width(3.),
+        )
+        .without_interaction(None);
         let mut node = Node::new(Role::Button, name)
             .id(id)
             .disabled(disabled)
+            .focus_color(Color::TRANSPARENT)
+            .keyboard_focus_only()
+            .press_ripple_to_first_child()
             .styled(touch);
         if let Some(v) = selected {
-            node = node.selected(v);
+            node = node.selected(v).checked(v);
         }
-        let ink = if disabled { self.outline } else { foreground };
-        let symbol = Node::new(Role::Text, icon)
+        let ink = if disabled {
+            disabled_text.unwrap_or(Color(r, g, b, 97))
+        } else {
+            foreground
+        };
+        let mut symbol = Node::new(Role::Text, icon)
             .text(icon)
             .text_scaling(scaling)
             .styled(Style::default().font_size(24.).foreground(ink));
-        let view = View::new(node)
-            .children([box_view(visual).children([View::new(symbol)])])
-            .on_press(message);
+        if bordered && !disabled {
+            symbol = symbol.foreground_on_ancestor_press(id, c.on_surface);
+        }
+        let view = View::new(node).children([face.children([View::new(symbol)]), focus]);
         if disabled {
             view
         } else {
-            view.cursor(CursorStyle::Pointer)
+            view.on_press(message)
+                .accessible_activation()
+                .accessibility_scroll_into_view()
+                .suppress_repeated_activation()
+                .cursor(CursorStyle::Pointer)
         }
     }
 

@@ -689,23 +689,31 @@ fn pressed_face_and_focus_follow_the_same_spring_through_a_toggle_and_cancel() {
     let face = bounds(&runtime, FACE);
     let focus = bounds(&runtime, FOCUS);
     let colors = runtime.app().theme().colors;
-    let radius = |list: &ExtendedDisplayList, fill| {
+    let radius = |list: &ExtendedDisplayList, fill, show_focus| {
         let face_radius = quad(list, face, fill).expect("button face");
-        let (focus_radius, focus_width) =
-            stroke(list, focus, colors.secondary).expect("keyboard focus ring");
-        assert_eq!(focus_width, 3.);
-        assert!((focus_radius - face_radius - 5.).abs() < 0.001);
+        let focus_ring = stroke(list, focus, colors.secondary);
+        if show_focus {
+            let (focus_radius, focus_width) = focus_ring.expect("keyboard focus ring");
+            assert_eq!(focus_width, 3.);
+            assert!((focus_radius - face_radius - 5.).abs() < 0.001);
+        } else {
+            assert_eq!(focus_ring, None, "pointer feedback hides the focus ring");
+        }
         face_radius
     };
+    assert_eq!(
+        radius(&paint(&mut runtime), colors.surface_container, true),
+        20.
+    );
     let (x, y) = (hit.x + 1., hit.y + 1.);
     runtime.dispatch(Event::PointerDown { x, y }).unwrap();
     let start = paint(&mut runtime);
-    assert_eq!(radius(&start, colors.surface_container), 20.);
+    assert_eq!(radius(&start, colors.surface_container, false), 20.);
     assert!(runtime.needs_frame());
 
     runtime.set_time(50.);
     let mid = paint(&mut runtime);
-    let held = radius(&mid, colors.surface_container);
+    let held = radius(&mid, colors.surface_container, false);
     let angular_rate = 800_f32.sqrt();
     let decay = (-angular_rate * 0.6 * 0.05).exp();
     let (sin, cos) = (angular_rate * 0.8 * 0.05).sin_cos();
@@ -714,25 +722,34 @@ fn pressed_face_and_focus_follow_the_same_spring_through_a_toggle_and_cancel() {
     assert_eq!(runtime.app().requests, 0);
 
     runtime.apply(Message::Set(true)).unwrap();
-    assert_eq!(radius(&paint(&mut runtime), colors.primary), held);
+    assert_eq!(radius(&paint(&mut runtime), colors.primary, false), held);
     let semantic = runtime.dom().get(node_id(&runtime, ID)).unwrap();
     assert_eq!(semantic.is_checked(), Some(true));
     assert_eq!(bounds(&runtime, ID), hit);
 
     runtime.cancel_pointer().unwrap();
     let retarget = paint(&mut runtime);
-    assert_eq!(radius(&retarget, colors.primary), held);
+    assert_eq!(radius(&retarget, colors.primary, false), held);
+    let target = runtime
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(node_id(&runtime, ID))
+        .unwrap();
+    assert_eq!(
+        runtime.accessibility_focus(&target).unwrap(),
+        surface_app::AccessibilityFocusResult::Rebuilt
+    );
     runtime.set_time(60.);
-    let continuing = radius(&paint(&mut runtime), colors.primary);
+    let continuing = radius(&paint(&mut runtime), colors.primary, true);
     assert!(continuing < held, "retarget retains incoming velocity");
 
     runtime.set_reduced_motion(true);
-    assert_eq!(radius(&paint(&mut runtime), colors.primary), 12.);
+    assert_eq!(radius(&paint(&mut runtime), colors.primary, true), 12.);
     assert!(!runtime.needs_frame());
     runtime.set_reduced_motion(false);
     runtime.set_time(480.);
     let settled = paint(&mut runtime);
-    assert_eq!(radius(&settled, colors.primary), 12.);
+    assert_eq!(radius(&settled, colors.primary, true), 12.);
     assert!(!runtime.needs_frame());
     assert_eq!(runtime.focused(), Some(ID));
     assert_eq!(runtime.app().requests, 0);

@@ -211,6 +211,7 @@ impl Theme {
                 // owns input and will supply its pressed state here.
                 .interaction_corners(None, pressed_corners(0.), None)
                 .interaction_corners_from_parent()
+                .keyboard_focus_only()
                 .animate_interaction_corners_with_spring(CORNER_STIFFNESS, CORNER_DAMPING_RATIO)
                 .state_layer_alphas(20, 26, 26),
         )
@@ -248,6 +249,7 @@ impl Theme {
                 // The focus outline uses the same target plus its outset.
                 .interaction_corners(None, pressed_corners(FOCUS_OUTSET), None)
                 .interaction_corners_from_parent()
+                .keyboard_focus_only()
                 .animate_interaction_corners_with_spring(CORNER_STIFFNESS, CORNER_DAMPING_RATIO)
                 .focus_outline_from_parent()
                 .focus_color(field_pair.map_or(self.colors.secondary, |pair| pair.foreground))
@@ -260,6 +262,7 @@ impl Theme {
             .styled(centered_box(target_width, target_height))
             .disabled(options.disabled)
             .focus_color(Color::TRANSPARENT)
+            .keyboard_focus_only()
             .press_ripple_to(face_id);
         if let Some(value) = checked {
             action = action.checked(value);

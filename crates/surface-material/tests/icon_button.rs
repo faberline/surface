@@ -1,4 +1,4 @@
-use surface::{Color, MicroDom, Role, TextMeasurer};
+use surface::{Color, ExtendedPaintOp, MicroDom, PaintOp, Role, TextMeasurer};
 use surface_app::{Application, Event, Runtime, View};
 use surface_material::{shape, IconButtonKind, Theme};
 
@@ -160,6 +160,11 @@ fn toggle_state_reaches_the_node() {
             expected,
             "{selected:?}"
         );
+        let frame = r.accessibility_frame().unwrap();
+        let button = frame.node(id).unwrap().node;
+        assert_eq!(button.is_checked(), expected);
+        assert_eq!(frame.children(id).count(), 0);
+        assert!(frame.activation_target(id).is_some());
     }
 }
 
@@ -167,14 +172,41 @@ fn toggle_state_reaches_the_node() {
 fn disabled_uses_the_disabled_color_and_is_not_focusable() {
     let (theme, r) = render(false, IconButtonKind::Filled, None, true);
     let (id, child) = outer_and_child(&r);
+    let Color(r_ink, g, b, _) = theme.colors.on_surface;
     assert_eq!(
         r.dom().get(child).unwrap().style().background,
-        theme.disabled
+        Color(r_ink, g, b, 31)
     );
     assert!(r.dom().get(id).unwrap().is_disabled());
     let mut r = r;
     r.dispatch(Event::FocusNext { reverse: false }).unwrap();
     assert_ne!(r.focused(), Some("ib"));
+}
+
+#[test]
+fn outlined_glyph_uses_the_pressed_ink_and_restores_after_cancellation() {
+    let (theme, mut runtime) = render(false, IconButtonKind::Outlined, None, false);
+    let colors = theme.colors;
+    let assert_glyph = |runtime: &mut Runtime<App>, expected, label| {
+        let list = runtime.render_extended(400., 300., &mut Metrics).unwrap();
+        let ink = list.ops().iter().find_map(|op| match op {
+            ExtendedPaintOp::Legacy(PaintOp::Text { text, color, .. }) if text == "★" => {
+                Some(*color)
+            }
+            _ => None,
+        });
+        assert_eq!(ink, Some(expected), "{label}");
+    };
+    assert_glyph(&mut runtime, colors.on_surface_variant, "rest");
+    let (id, _) = outer_and_child(&runtime);
+    let hit = runtime.computed().unwrap().nodes[id.index()].bounds;
+    let (x, y) = (hit.x + 6., hit.y + 12.);
+    runtime.dispatch(Event::PointerMove { x, y }).unwrap();
+    assert_glyph(&mut runtime, colors.on_surface_variant, "hover");
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    assert_glyph(&mut runtime, colors.on_surface, "press");
+    runtime.cancel_pointer().unwrap();
+    assert_glyph(&mut runtime, colors.on_surface_variant, "cancel");
 }
 
 #[test]

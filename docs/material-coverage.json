@@ -60,6 +60,7 @@
     },
     {
       "id": "icon-buttons",
+      "stitch_audit": "docs/stitch-md3/icon-buttons.md",
       "spec": "https://m3.material.io/components/icon-buttons/overview",
       "status": "complete",
       "implemented": "Standard, Filled, Tonal and Outlined commands and toggles use vector icons, independent targets, one accessible action name and a checked value for toggles. Standalone buttons can opt into host Canvas and Button colors and use GrayText for disabled ink. A pressed shape and clipped ripple stay within the face, and the exterior focus ring follows the same corner motion.",

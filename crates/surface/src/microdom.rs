@@ -218,6 +218,8 @@ pub struct Node {
     press_state_layer_ink: Option<Color>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     foreground_on_parent_interaction: Option<Color>,
+    #[serde(skip)]
+    foreground_on_ancestor_press: Option<(String, Color)>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     focus_outline_from_parent: bool,
     #[serde(skip)]
@@ -339,6 +341,7 @@ impl Node {
             state_layer_alphas: None,
             press_state_layer_ink: None,
             foreground_on_parent_interaction: None,
+            foreground_on_ancestor_press: None,
             focus_outline_from_parent: false,
             focus_outline_ancestor: None,
             keyboard_focus_only: false,
@@ -845,12 +848,13 @@ impl Node {
         let Some(ancestor) = self.focus_outline_ancestor() else {
             return false;
         };
-        if dom.by_id(ancestor) != Some(focus) {
-            return false;
-        }
+        dom.by_id(ancestor) == Some(focus) && self.has_ancestor(dom, focus)
+    }
+
+    fn has_ancestor(&self, dom: &MicroDom, ancestor: NodeId) -> bool {
         let mut parent = self.parent();
         while let Some(id) = parent {
-            if id == focus {
+            if id == ancestor {
                 return true;
             }
             parent = dom.get(id).ok().and_then(Node::parent);
@@ -987,11 +991,30 @@ impl Node {
         self
     }
 
+    /// Use this foreground only during a press on the named ancestor.
+    /// This paint binding is available in the live tree.
+    pub fn foreground_on_ancestor_press(
+        mut self,
+        ancestor_id: impl Into<String>,
+        color: Color,
+    ) -> Self {
+        self.foreground_on_ancestor_press = Some((ancestor_id.into(), color));
+        self
+    }
+
     pub(crate) fn presented_interaction_foreground(
         &self,
+        dom: &MicroDom,
         focus: Option<NodeId>,
         interaction: crate::InteractionState,
     ) -> Option<Color> {
+        if let (Some((ancestor, ink)), Some(pressed)) =
+            (&self.foreground_on_ancestor_press, interaction.pressed)
+        {
+            if dom.by_id(ancestor) == Some(pressed) && self.has_ancestor(dom, pressed) {
+                return Some(*ink);
+            }
+        }
         let ink = self.foreground_on_parent_interaction?;
         let parent = Some(self.parent()?);
         (parent == focus || parent == interaction.hovered || parent == interaction.pressed)

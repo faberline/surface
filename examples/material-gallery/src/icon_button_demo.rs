@@ -17,11 +17,69 @@ const COMMAND: &str = "icon-button-demo-command";
 const TOGGLE: &str = "icon-button-demo-toggle";
 const TOOLTIP: &str = "icon-button-demo-tooltip";
 const SCROLL: &str = "icon-button-demo-scroll";
+const BASELINE: &str = "icon-button-demo-baseline";
+
+struct BaselineStyle {
+    kind: IconButtonKind,
+    ids: [&'static str; 3],
+    glyph: &'static str,
+    action: &'static str,
+    toggle: &'static str,
+}
+
+const BASELINE_STYLES: [BaselineStyle; 4] = [
+    BaselineStyle {
+        kind: IconButtonKind::Standard,
+        ids: [
+            "icon-button-baseline-standard-command",
+            "icon-button-baseline-standard-toggle",
+            "icon-button-baseline-standard-disabled",
+        ],
+        glyph: "×",
+        action: "關閉",
+        toggle: "加星號（標準）",
+    },
+    BaselineStyle {
+        kind: IconButtonKind::Filled,
+        ids: [
+            "icon-button-baseline-filled-command",
+            "icon-button-baseline-filled-toggle",
+            "icon-button-baseline-filled-disabled",
+        ],
+        glyph: "✓",
+        action: "儲存",
+        toggle: "加星號（實心）",
+    },
+    BaselineStyle {
+        kind: IconButtonKind::Tonal,
+        ids: [
+            "icon-button-baseline-tonal-command",
+            "icon-button-baseline-tonal-toggle",
+            "icon-button-baseline-tonal-disabled",
+        ],
+        glyph: "★",
+        action: "收藏",
+        toggle: "加星號（色調）",
+    },
+    BaselineStyle {
+        kind: IconButtonKind::Outlined,
+        ids: [
+            "icon-button-baseline-outlined-command",
+            "icon-button-baseline-outlined-toggle",
+            "icon-button-baseline-outlined-disabled",
+        ],
+        glyph: "＋",
+        action: "新增",
+        toggle: "加星號（外框）",
+    },
+];
 
 #[derive(Clone)]
 pub enum IconButtonDemoEvent {
     Show,
     Back,
+    SwitchBaseline,
+    ToggleLegacy,
     ToggleDirection,
     ToggleLargeText,
     Activate(&'static str),
@@ -32,6 +90,8 @@ pub(crate) struct IconButtonDemo {
     rtl: bool,
     large_text: bool,
     checked: bool,
+    baseline: bool,
+    baseline_checked: [bool; BASELINE_STYLES.len()],
     requests: usize,
     last: Option<&'static str>,
     viewport: Rect,
@@ -48,6 +108,8 @@ impl Default for IconButtonDemo {
             rtl: false,
             large_text: false,
             checked: false,
+            baseline: false,
+            baseline_checked: [false; BASELINE_STYLES.len()],
             requests: 0,
             last: None,
             viewport: Rect::new(0., 0., 960., 800.),
@@ -99,6 +161,13 @@ impl IconButtonDemo {
         match event {
             Show => self.visible = true,
             Back => self.leave(),
+            SwitchBaseline => {
+                self.baseline = !self.baseline;
+                self.tooltip = TooltipState::default();
+                self.anchor = None;
+                self.tooltip_size = None;
+            }
+            ToggleLegacy => self.baseline_checked[1] = !self.baseline_checked[1],
             ToggleDirection => {
                 self.rtl = !self.rtl;
                 self.tooltip_size = None;
@@ -112,6 +181,12 @@ impl IconButtonDemo {
                 self.last = Some(id);
                 if id == TOGGLE {
                     self.checked = !self.checked;
+                    self.tooltip_size = None;
+                } else if let Some(index) =
+                    BASELINE_STYLES.iter().position(|style| style.ids[1] == id)
+                {
+                    self.baseline_checked[index] = !self.baseline_checked[index];
+                    self.tooltip_size = None;
                 }
             }
         }
@@ -127,23 +202,23 @@ impl IconButtonDemo {
         if !self.visible {
             return InputAnimationUpdate::default();
         }
-        let geometry = |id| frame.layout?.nodes.get(frame.dom.by_id(id)?.index());
+        let geometry = |id: &str| frame.layout?.nodes.get(frame.dom.by_id(id)?.index());
         self.reduced_motion = frame.reduced_motion;
         let mut update = InputAnimationUpdate::default();
-        if frame.layout.is_some() {
-            let anchor = geometry(COMMAND)
+        let anchor_bounds = |id: &str| {
+            geometry(id)
                 .map(|target| target.bounds.intersect(target.clip))
-                .filter(|rect| rect.width > 0. && rect.height > 0.);
-            update.animation.rebuild = self.tooltip.active().is_some() && anchor != self.anchor;
-            self.anchor = anchor;
-        }
+                .filter(|rect| rect.width > 0. && rect.height > 0.)
+        };
 
         let active = self.tooltip.active().is_some();
         let popup = active
             .then(|| geometry(TOOLTIP).map(|tooltip| tooltip.bounds))
             .flatten()
             .filter(|rect| rect.width > 0. && rect.height > 0.);
-        let can_show = self.anchor.is_some() && pressed != Some(COMMAND);
+        let can_show = |id: &&str| {
+            self.hint(id).is_some() && pressed != Some(*id) && anchor_bounds(id).is_some()
+        };
         let popup_active = self.tooltip_size.is_some()
             && input.pointer.is_some_and(|point| {
                 popup.is_some_and(|popup| {
@@ -156,22 +231,32 @@ impl IconButtonDemo {
         let touch_anchor = input.touch.and_then(|touch| {
             let dx = touch.position.0 - touch.origin.0;
             let dy = touch.position.1 - touch.origin.1;
-            let target = geometry(COMMAND)?.bounds;
-            (self.anchor.is_some()
+            let id = pressed?;
+            let target = anchor_bounds(id)?;
+            (self.hint(id).is_some()
                 && dx * dx + dy * dy <= 64.
                 && target.contains(touch.origin.0, touch.origin.1))
-            .then_some(COMMAND)
+            .then_some(id)
         });
+        let hovered_anchor = hovered.filter(can_show);
+        let focused_anchor = input
+            .focused
+            .filter(|id| frame.dom.keyboard_focus_visible() && can_show(id));
         let tooltip = self.tooltip.update(TooltipInput {
             now_ms: frame.now_ms,
-            hovered_anchor: hovered.filter(|id| can_show && *id == COMMAND),
-            focused_anchor: input.focused.filter(|id| can_show && *id == COMMAND),
+            hovered_anchor,
+            focused_anchor,
             popup_active,
             touching: input.touch.is_some(),
             touch_anchor,
             touch_started_ms: input.touch.and_then(|touch| touch.started_ms),
             touch_cancelled: input.touch_cancelled,
         });
+        if frame.layout.is_some() {
+            let anchor = self.tooltip.active().and_then(anchor_bounds);
+            update.animation.rebuild = self.tooltip.active().is_some() && anchor != self.anchor;
+            self.anchor = anchor;
+        }
         if tooltip.changed {
             self.tooltip_size = None;
             update.animation.rebuild = true;
@@ -209,19 +294,97 @@ impl IconButtonDemo {
     }
 
     fn popup(&self, theme: &Theme) -> Option<View<Message>> {
-        self.tooltip.active()?;
+        let id = self.tooltip.active()?;
         Some(theme.plain_tooltip(TooltipOptions {
             id: TOOLTIP,
-            text: "儲存目前對話",
+            text: self.hint(id)?,
             title: None,
             anchor: self.anchor?,
             viewport: self.viewport,
             preferred: TooltipSide::Above,
             direction: self.direction(),
             caret: false,
-            restore_focus_to: COMMAND,
+            restore_focus_to: id,
             measured_size: self.tooltip_size,
         }))
+    }
+
+    fn hint(&self, id: &str) -> Option<&'static str> {
+        match id {
+            COMMAND => return Some("儲存目前對話"),
+            TOGGLE if self.checked => return Some("移除星號"),
+            _ => {}
+        }
+        SAMPLES
+            .iter()
+            .find(|sample| sample.id == id && !sample.disabled)
+            .map(|sample| sample.name)
+            .or_else(|| {
+                BASELINE_STYLES
+                    .iter()
+                    .enumerate()
+                    .find_map(|(index, style)| {
+                        if style.ids[0] == id {
+                            Some(style.action)
+                        } else {
+                            let hint = if self.baseline_checked[index] {
+                                "移除星號"
+                            } else {
+                                style.toggle
+                            };
+                            (style.ids[1] == id).then_some(hint)
+                        }
+                    })
+            })
+    }
+
+    pub(crate) fn legacy_checked(&self) -> bool {
+        self.baseline_checked[1]
+    }
+
+    fn baseline_rows(&self, theme: &Theme, contrast: DisplayContrast) -> Vec<View<Message>> {
+        let rows = [
+            ("icon-button-baseline-commands", "預設"),
+            ("icon-button-baseline-toggles", "切換"),
+            ("icon-button-baseline-disabled-row", "停用"),
+        ];
+        rows.into_iter()
+            .enumerate()
+            .flat_map(|(row, (id, label))| {
+                let buttons = BASELINE_STYLES.iter().enumerate().map(|(column, style)| {
+                    let id = style.ids[row];
+                    let selected = (row == 1).then_some(self.baseline_checked[column]);
+                    let glyph = match selected {
+                        Some(true) => "★",
+                        Some(false) => "☆",
+                        None => style.glyph,
+                    };
+                    let name = if selected.is_some() {
+                        style.toggle
+                    } else {
+                        style.action
+                    };
+                    let mut button = theme.icon_button_with_display_contrast(
+                        id,
+                        name,
+                        glyph,
+                        style.kind,
+                        selected,
+                        row == 2,
+                        contrast,
+                        Message::IconButtonDemo(IconButtonDemoEvent::Activate(id)),
+                    );
+                    if self.tooltip.active() == Some(id) {
+                        button = button.described_by(TOOLTIP);
+                    }
+                    button
+                });
+                [
+                    theme.text(&format!("{id}-label"), label),
+                    self.specimen_row(id, buttons),
+                ]
+            })
+            .collect()
     }
 
     fn specimen_row(
@@ -272,6 +435,12 @@ impl IconButtonDemo {
                 Message::IconButtonDemo(ToggleDirection),
             ),
             toggle(
+                BASELINE,
+                "基準版",
+                self.baseline,
+                Message::IconButtonDemo(SwitchBaseline),
+            ),
+            toggle(
                 "icon-button-demo-large-text",
                 "大字",
                 self.large_text,
@@ -279,30 +448,6 @@ impl IconButtonDemo {
             ),
         ]);
 
-        let assets = [
-            MaterialIcon::Command(rail_icons::Destination::Archive.icon()),
-            MaterialIcon::Toggle {
-                checked: self.checked,
-                off: star_outline(),
-                on: star_fill(),
-            },
-            MaterialIcon::Command(lock()),
-            MaterialIcon::Command(rail_icons::search()),
-            MaterialIcon::Command(rail_icons::more()),
-            MaterialIcon::Command(rail_icons::Destination::Inbox.icon()),
-        ];
-        let [command, toggle, disabled, medium, large, extra_large] =
-            std::array::from_fn(|index| {
-                let options = SAMPLES[index];
-                theme
-                    .icon_button_with_options_and_display_contrast(
-                        options,
-                        assets[index],
-                        contrast,
-                        Message::IconButtonDemo(Activate(options.id)),
-                    )
-                    .expect("valid Gallery icon button")
-            });
         let mut scroll_style = Style::column()
             .width(Length::Percent(1.))
             .height(Length::Px(0.))
@@ -311,15 +456,14 @@ impl IconButtonDemo {
             .padding(6.)
             .clip(true);
         scroll_style.max_width = Length::Px(640.);
+        let specimens = if self.baseline {
+            self.baseline_rows(theme, contrast)
+        } else {
+            self.expressive_rows(theme, contrast)
+        };
         let preview = View::new(Node::new(Role::Group, "").id(SCROLL).styled(scroll_style))
             .accessibility_scroll_pages()
-            .children([
-                self.specimen_row(
-                    "icon-button-demo-compact",
-                    [command, toggle, disabled, medium],
-                ),
-                self.specimen_row("icon-button-demo-sizes", [large, extra_large]),
-            ]);
+            .children(specimens);
         View::new(
             Node::new(Role::Window, "Material gallery")
                 .id("icon-button-demo-route")
@@ -346,6 +490,42 @@ impl IconButtonDemo {
         )
     }
 
+    fn expressive_rows(&self, theme: &Theme, contrast: DisplayContrast) -> Vec<View<Message>> {
+        let assets = [
+            MaterialIcon::Command(rail_icons::Destination::Archive.icon()),
+            MaterialIcon::Toggle {
+                checked: self.checked,
+                off: star_outline(),
+                on: star_fill(),
+            },
+            MaterialIcon::Command(lock()),
+            MaterialIcon::Command(rail_icons::search()),
+            MaterialIcon::Command(rail_icons::more()),
+            MaterialIcon::Command(rail_icons::Destination::Inbox.icon()),
+        ];
+        let [command, toggle, disabled, medium, large, extra_large] =
+            std::array::from_fn(|index| {
+                let mut options = SAMPLES[index];
+                options.description =
+                    (self.tooltip.active() == Some(options.id)).then_some(TOOLTIP);
+                theme
+                    .icon_button_with_options_and_display_contrast(
+                        options,
+                        assets[index],
+                        contrast,
+                        Message::IconButtonDemo(IconButtonDemoEvent::Activate(options.id)),
+                    )
+                    .expect("valid Gallery icon button")
+            });
+        vec![
+            self.specimen_row(
+                "icon-button-demo-compact",
+                [command, toggle, disabled, medium],
+            ),
+            self.specimen_row("icon-button-demo-sizes", [large, extra_large]),
+        ]
+    }
+
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn inspect(&self, theme: &Theme) -> serde_json::Value {
         let color = |surface::Color(r, g, b, a)| [r, g, b, a];
@@ -355,6 +535,8 @@ impl IconButtonDemo {
             "rtl": self.rtl,
             "text_scale": self.text_scale(),
             "checked": self.checked,
+            "baseline": self.baseline,
+            "baseline_checked": self.baseline_checked,
             "requests": self.requests,
             "last": self.last,
             "width": self.viewport.width,
@@ -384,7 +566,7 @@ const SAMPLES: [IconButtonOptions<'static>; 6] = [
     IconButtonOptions {
         id: COMMAND,
         name: "儲存",
-        description: Some(TOOLTIP),
+        description: None,
         kind: IconButtonKind::Filled,
         size: IconButtonSize::ExtraSmall,
         width: IconButtonWidth::Narrow,
