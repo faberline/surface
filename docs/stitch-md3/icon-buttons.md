@@ -33,6 +33,8 @@ Independent Chrome probes captured 82 Expressive states, 180 Baseline states, 27
 
 Apple M1 Max Metal verified the replacement glyph in five Gallery profiles. Earlier native runs with the same component code captured 220 Gallery frames and 135 input phases. They measured the Baseline star at 20 × 18 device pixels at both 100% and 200% text. Chrome emulated touch and Forced Colors. Physical touch and spoken assistive output did not run.
 
+Both initial Ubuntu checks reproduced a stack overflow in the Gallery multiline-editor test. The first pressed-glyph binding made every node 32 bytes larger on ARM64. The revised binding uses the existing paint flag byte and reads the press ink from the face. The rebuilt Gallery WASM SHA-256 was `4c37ab1a97452dd5610360c93ea41b6fe161ba04f9ae90864e16c748a40e9fb9`. Its five Chrome cases again passed 722 checks. The 33 board captures and seven detail placements reproduced the published image bytes.
+
 The macOS workspace check passed provenance, formatting, Clippy, 1,964 Rust tests and three WASM checks. The default run skipped 24 tests. All 21 separate Apple M1 Max Metal tests passed.
 
 ## Stitch readback

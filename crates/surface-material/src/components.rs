@@ -679,7 +679,7 @@ impl Theme {
             .text_scaling(scaling)
             .styled(Style::default().font_size(24.).foreground(ink));
         if bordered && !disabled {
-            symbol = symbol.foreground_on_ancestor_press(id, c.on_surface);
+            symbol = symbol.foreground_from_parent_press_layer();
         }
         let view = View::new(node).children([face.children([View::new(symbol)]), focus]);
         if disabled {
