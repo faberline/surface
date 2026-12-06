@@ -32,8 +32,9 @@ API and a pull-to-refresh example. [Usage](https://m3.material.io/components/loa
   native Metal, the caller-controlled phase used to produce only four
   distinct shapes at the seven step boundaries. It now draws the same seven
   contours as the timed API. Its normalized phase wraps without a visible
-  jump. The retained animation keeps its 650 ms shape interval and independent
-  4,666 ms rotation. Reduced Motion keeps a still pose and stops frame
+  jump. The caller-controlled API still reserves only the ID that the caller
+  supplies. The retained animation keeps its 650 ms shape interval and
+  independent 4,666 ms rotation. Reduced Motion keeps a still pose and stops frame
   requests. [Shape guidance](https://m3.material.io/components/loading-indicator/guidelines#d8a820ad-c859-4e3e-b12f-fe8e6d246c95) ·
   [Pinned AndroidX animation](https://android.googlesource.com/platform/frameworks/support/+/428942a35fedec39ca7253a473a2ec3be06f614c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/LoadingIndicator.kt#380)
 - The four determinate progressbars used appearance labels in Chrome's
@@ -64,7 +65,7 @@ the cycle, Reduced Motion, keyboard focus, dark RTL at 320 dp with
 used the supplied system colors in both light and dark emulation. Their
 active shapes measured 21:1 against the immediate backing. The tested
 WASM SHA-256 was
-`bbcca9144e5c6d04cd5875ff7b05cda51111af72897d2ebb108426239b8ef031`.
+`15dc356a6e3b6d8b2a6f863422760f1115d40e3b6b9259c5535895164afdee9e`.
 
 Independent Chrome checks sampled 70 Gallery frames. Apple M1 Max Metal
 rendered 55 main Gallery frames, 22 supplementary system-color and compact
@@ -74,7 +75,7 @@ Chrome used emulated touch and Forced Colors. The native tests injected
 system color values. Physical touch, OS color delivery, and spoken
 screen-reader output did not run.
 
-The macOS workspace check passed provenance, formatting, Clippy, 1,966
+The macOS workspace check passed provenance, formatting, Clippy, 1,967
 Rust tests and three WASM checks. The default run skipped 24 tests. All
 21 separate Metal tests passed. The earlier multiline Gallery regression
 passed five runs on ARM64 with a 2,032 KiB thread stack.
@@ -94,6 +95,8 @@ and keyboard. The test recalculated 38 determinate contours.
 All seven original IDs returned the submitted HTML and PNG bytes.
 Chromium reproduced all seven previews from the downloaded HTML.
 The three Gallery pages embed seven placements from fresh captures.
+The final Gallery build reproduced all 37 embedded Gallery images byte
+for byte. The replay used 433.2 ms for the wide light frame.
 
 <details>
 <summary>SHA-256 of files downloaded from Stitch</summary>

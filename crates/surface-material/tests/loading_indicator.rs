@@ -69,6 +69,40 @@ fn role_is_progress_and_has_no_range() {
 }
 
 #[test]
+fn caller_owned_indicators_only_reserve_their_requested_ids() {
+    let mut runtime = Runtime::new(App(
+        false,
+        Box::new(|theme| {
+            theme.page([
+                theme.loading_indicator("load", "Loading files", LoadingKind::Default, 0.1),
+                theme.loading_indicator(
+                    "load-shape",
+                    "Loading images",
+                    LoadingKind::Contained,
+                    0.4,
+                ),
+            ])
+        }),
+    ))
+    .unwrap();
+    let frame = runtime.render_extended(400., 300., &mut Metrics).unwrap();
+    for id in ["load", "load-shape"] {
+        let node = runtime.dom().by_id(id).unwrap();
+        assert_eq!(runtime.dom().get(node).unwrap().role(), Role::Progress);
+        let shape = runtime.dom().children(node).next().unwrap();
+        assert!(runtime.dom().get(shape).unwrap().stable_id().is_none());
+    }
+    assert_eq!(
+        frame
+            .ops()
+            .iter()
+            .filter(|op| matches!(op, ExtendedPaintOp::FillPath(_)))
+            .count(),
+        2
+    );
+}
+
+#[test]
 fn colors_use_tokens_in_both_themes() {
     for dark in [false, true] {
         let (theme, mut r) = render(dark, LoadingKind::Default, 0.);

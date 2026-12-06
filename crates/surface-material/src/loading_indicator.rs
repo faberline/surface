@@ -217,6 +217,7 @@ impl Theme {
                 size: DEFAULT_SIZE,
             },
             LoadingIndicatorColors::default(),
+            None,
             move || pose,
         )
     }
@@ -243,13 +244,15 @@ impl Theme {
         colors: LoadingIndicatorColors,
     ) -> View<M> {
         let pose = Rc::clone(&motion.pose);
-        self.indeterminate_loading_indicator(options, colors, move || pose.get())
+        let shape_id = format!("{}-shape", options.id);
+        self.indeterminate_loading_indicator(options, colors, Some(shape_id), move || pose.get())
     }
 
     fn indeterminate_loading_indicator<M>(
         &self,
         options: LoadingIndicatorOptions<'_>,
         colors: LoadingIndicatorColors,
+        shape_id: Option<String>,
         pose: impl Fn() -> LoadingIndicatorPose + 'static,
     ) -> View<M> {
         let size = if options.size.is_finite() {
@@ -259,13 +262,15 @@ impl Theme {
         };
         let (outer, ink) = loading_container_with_colors(self, options.kind, size, colors);
         let active_size = size * (ACTIVE_SIZE / DEFAULT_SIZE);
-        let shape = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-shape", options.id))
-                .styled(square(active_size)),
-        )
-        .paint_fill_contour(move || paint_outline(active_size, ink, pose()))
-        .without_interaction(None);
+        let shape = Node::new(Role::Group, "").styled(square(active_size));
+        let shape = if let Some(id) = shape_id {
+            shape.id(id)
+        } else {
+            shape
+        };
+        let shape = View::new(shape)
+            .paint_fill_contour(move || paint_outline(active_size, ink, pose()))
+            .without_interaction(None);
         View::new(
             Node::new(Role::Progress, options.name)
                 .id(options.id)
