@@ -32,6 +32,7 @@ const HORIZONTAL_CELL_WIDTH: f32 = 112.;
 const HORIZONTAL_ICON_SIZE: f32 = 24.;
 const HORIZONTAL_PILL_INSET: f32 = 16.;
 const HORIZONTAL_PILL_Y_PADDING: f32 = 8.;
+const HORIZONTAL_BADGED_LABEL_OFFSET: f32 = 4.;
 const HORIZONTAL_BAR_Y_PADDING: f32 = 12.;
 const HORIZONTAL_ART_WIDTH: f32 = 2. * HORIZONTAL_PILL_INSET + HORIZONTAL_ICON_SIZE + LABEL_GAP;
 
@@ -628,14 +629,13 @@ impl Theme {
                             .absolute(inset),
                     ),
                 )
-                .children([self.navigation_badged_anchor(
+                // The badge ends where the adjacent label begins.
+                .children([self.horizontal_navigation_badged_anchor(
                     anchor,
                     content,
-                    BadgedAnchorOptions {
-                        direction,
-                        ..Default::default()
-                    },
-                    Some((item.id, BadgeBoundary::Owner)),
+                    direction,
+                    item.id,
+                    HORIZONTAL_BADGED_LABEL_OFFSET,
                 )])
                 .without_interaction(None)
             });
@@ -804,10 +804,14 @@ impl MeasuredGroupLayout for HorizontalPill {
             .ceil()
             .min(HORIZONTAL_CELL_WIDTH - HORIZONTAL_ART_WIDTH);
         let text_height = label_height(text, &styles, text_width, fonts);
+        let label_offset = if self.badged {
+            HORIZONTAL_BADGED_LABEL_OFFSET
+        } else {
+            0.
+        };
         (
             HORIZONTAL_ART_WIDTH + text_width,
-            HORIZONTAL_ICON_SIZE.max(text_height + if self.badged { 4. } else { 0. })
-                + 2. * HORIZONTAL_PILL_Y_PADDING,
+            HORIZONTAL_ICON_SIZE.max(text_height + label_offset) + 2. * HORIZONTAL_PILL_Y_PADDING,
         )
     }
 
@@ -849,7 +853,7 @@ impl MeasuredGroupLayout for HorizontalPill {
             Rect::new(
                 label_x,
                 if self.badged {
-                    HORIZONTAL_PILL_Y_PADDING + 4.
+                    HORIZONTAL_PILL_Y_PADDING + HORIZONTAL_BADGED_LABEL_OFFSET
                 } else {
                     (height - text_height) / 2.
                 },

@@ -276,8 +276,8 @@ async fn light(env: &Env, tab: &Tab) -> Result<Value> {
         .context("anchored dot is missing from the WebGPU PNG")?;
     dot_size(dot)?;
     check!(
-        dot.x > owner.x + owner.width / 2.,
-        "LTR dot is at logical end"
+        (dot.right() - (owner.right() - 12.)).abs() <= 1. && (dot.y - owner.y - 12.).abs() <= 1.,
+        "dot meets the top-end corner of the centered 24 dp artwork"
     );
 
     reveal(tab, "badge-standalone-dot").await?;
@@ -313,6 +313,22 @@ async fn light(env: &Env, tab: &Tab) -> Result<Value> {
          {label_node}?.textContent === '有新內容' && !{label_node}.hasAttribute('tabindex')"
     ))
     .await?;
+    let tree = tab.cdp("Accessibility.getFullAXTree", json!({})).await?;
+    let nodes = tree["nodes"].as_array().context("Chrome AX nodes")?;
+    for name in ["有新訊息", "有新內容"] {
+        check!(
+            nodes.iter().any(|node| node["ignored"] == false
+                && node["role"]["value"] == "StaticText"
+                && node["name"]["value"] == name),
+            "Chrome exposes the standalone badge as static text: {name}"
+        );
+    }
+    check!(
+        !nodes
+            .iter()
+            .any(|node| node["ignored"] == false && node["name"]["value"] == "新"),
+        "standalone badge artwork adds no duplicate spoken label"
+    );
     Ok(json!({"anchor":baseline, "dot":dot.relative(owner),
         "standalone_label":pill.relative(solo_label), "color":fill}))
 }
@@ -340,7 +356,11 @@ async fn visible_text(tab: &Tab, text: &str, preview: Rect) -> Result<()> {
 }
 
 async fn accessible_anchor(tab: &Tab, count: u64, selected: bool) -> Result<()> {
-    let name = format!("收件匣，{count} 則未讀");
+    let name = if count == 0 {
+        "收件匣".to_owned()
+    } else {
+        format!("收件匣，{count} 則未讀")
+    };
     let anchor = element(INBOX);
     tab.wait_for(&format!(
         "{anchor}?.getAttribute('role') === 'button' &&
@@ -385,7 +405,7 @@ async fn accessible_anchor(tab: &Tab, count: u64, selected: bool) -> Result<()> 
     check_eq!(
         node["name"]["value"],
         name,
-        "the owner keeps the uncapped count"
+        "the owner announces its current unread status"
     );
     let properties = node["properties"]
         .as_array()
@@ -421,16 +441,42 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     let paint = image.scan(preview, fill, Some(owner));
     let painted = paint.bounds.context("label pixels are missing")?;
     full_badge(&image, painted, ink)?;
+    check!(
+        (painted.x - owner.x - 24.).abs() <= 1. && (painted.bottom() - owner.y - 26.).abs() <= 1.,
+        "the count badge overlaps the artwork by 12 dp horizontally and 14 dp vertically"
+    );
     let inside = paint
         .inside
         .context("badge does not overlap the Inbox target")?;
     tab.click(inside.0, inside.1).await?;
     ready(
         tab,
-        "badge.count === 1000 && badge.presses === 1 && badge.selected",
+        "badge.count === 0 && badge.kind === 'hidden' && badge.presses === 1 && badge.selected",
     )
     .await?;
     until(tab, "s.focused === 'badge-inbox'").await?;
+    accessible_anchor(tab, 0, true).await?;
+    let cleared = screenshot(env, tab, "material-badge-light-acknowledged.png").await?;
+    check_eq!(
+        cleared.scan(preview, fill, None).pixels,
+        0,
+        "opening Inbox clears its badge"
+    );
+    kind(tab, "count").await?;
+    ready(
+        tab,
+        "badge.count === 999 && badge.navigation_unread === 999",
+    )
+    .await?;
+    visible_click(tab, "badge-add-unread").await?;
+    ready(
+        tab,
+        "badge.count === 1000 && badge.navigation_unread === 1000 && badge.presses === 1",
+    )
+    .await?;
+    reveal(tab, PREVIEW).await?;
+    let preview = Rect::from_point(&point(tab, PREVIEW).await?);
+    let owner = Rect::from_point(&point(tab, INBOX).await?);
     accessible_anchor(tab, 1000, true).await?;
     visible_text(tab, "999+", preview).await?;
 
@@ -462,13 +508,13 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     tab.press("Enter").await?;
     ready(
         tab,
-        "badge.count === 1001 && badge.presses === 2 && !badge.selected",
+        "badge.count === 0 && badge.kind === 'hidden' && badge.presses === 2 && !badge.selected",
     )
     .await?;
     until(tab, "s.focused === 'badge-inbox'").await?;
     tab.wait_for(&format!("document.activeElement === {anchor}"))
         .await?;
-    accessible_anchor(tab, 1001, false).await?;
+    accessible_anchor(tab, 0, false).await?;
     tab.press("Tab").await?;
     until(tab, "s.focused !== 'badge-inbox' && s.focused !== null").await?;
     tab.press("Shift+Tab").await?;
@@ -478,7 +524,9 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
         2,
         "keyboard focus does not activate the anchor"
     );
-    Ok(json!({"count":1001,"painted":"999+","presses":2,"inside":inside,"outside":outside}))
+    Ok(
+        json!({"count":0,"overflow_count":1000,"painted_overflow":"999+","presses":2,"inside":inside,"outside":outside}),
+    )
 }
 
 async fn compact(env: &Env, tab: &Tab, light: &Value) -> Result<Value> {
@@ -649,15 +697,29 @@ async fn navigation_and_scroll(env: &Env, tab: &Tab) -> Result<Value> {
     tab.wait_for(&format!("{home}?.getAttribute('aria-current') === 'page' &&
          {inbox}?.getAttribute('role') === 'button' && {archive}?.getAttribute('aria-disabled') === 'true'"))
         .await?;
+    tab.wait_for(&format!(
+        "{inbox}?.getAttribute('aria-label') === '收件匣，1000 則未讀'"
+    ))
+    .await?;
+    let nav_artwork = navigation_artwork(env, tab).await?;
     visible_click(tab, NAV_INBOX).await?;
-    ready(tab, "badge.nav === 1").await?;
+    ready(tab, "badge.nav === 1 && badge.navigation_unread === 0").await?;
     until(tab, "s.focused === 'badge-nav-1'").await?;
     tab.wait_for(&format!(
         "{inbox}?.getAttribute('aria-current') === 'page' &&
         !{home}?.hasAttribute('aria-current') && !{archive}?.hasAttribute('aria-current')"
     ))
     .await?;
-    let nav_artwork = navigation_artwork(env, tab).await?;
+    tab.wait_for(&format!("{inbox}?.getAttribute('aria-label') === '收件匣'"))
+        .await?;
+    let owner = Rect::from_point(&point(tab, NAV_INBOX).await?);
+    let (fill, _) = colors(tab).await?;
+    let cleared = screenshot(env, tab, "material-badge-dark-rtl-nav-cleared-200.png").await?;
+    check_eq!(
+        cleared.scan(owner, fill, None).pixels,
+        0,
+        "selecting the destination clears its count"
+    );
     kind(tab, "dot").await?;
     ready(tab, "badge.nav === 1").await?;
     reveal(tab, NAV_INBOX).await?;

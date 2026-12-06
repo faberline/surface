@@ -28,6 +28,7 @@ const NAVIGATION_LABEL_VERTICAL_OVERLAP: f32 = 4.;
 enum BadgePlacement {
     Standalone,
     Navigation,
+    HorizontalNavigation { label_offset: f32 },
     TabIcon,
     BesideNavigationLabel { gap: f32 },
 }
@@ -56,6 +57,7 @@ impl BadgePlacement {
         match self {
             Self::Standalone => (LABEL_HORIZONTAL_OVERLAP, LABEL_VERTICAL_OVERLAP),
             Self::Navigation => (LABEL_HORIZONTAL_OVERLAP, NAVIGATION_LABEL_VERTICAL_OVERLAP),
+            Self::HorizontalNavigation { label_offset } => (LABEL_HORIZONTAL_OVERLAP, label_offset),
             Self::TabIcon => (LABEL_HORIZONTAL_OVERLAP, 6.),
             Self::BesideNavigationLabel { gap } => (gap, NAVIGATION_LABEL_VERTICAL_OVERLAP),
         }
@@ -147,17 +149,22 @@ pub(crate) fn badge_headroom<M>(art_top_inset: f32) -> View<M> {
 }
 
 pub(crate) fn badge_headroom_with_minimum<M>(art_top_inset: f32, minimum: f32) -> View<M> {
-    // An empty label gives layout the same scaled typography as a real
-    // badge without producing ink or a second accessible label.
-    let label = Node::new(Role::Group, "")
-        .text("")
-        .styled(Style::default().with_text_style(typography::LABEL_SMALL));
     View::new(Node::new(Role::Group, "").measured_group(BadgeHeadroom {
         art_top_inset,
         minimum: minimum.max(0.),
     }))
-    .children([View::new(label)])
+    .children([badge_typography_probe()])
     .without_interaction(None)
+}
+
+fn badge_typography_probe<M>() -> View<M> {
+    // An empty label gives layout the same scaled typography as a real
+    // badge without producing ink or a second accessible label.
+    View::new(
+        Node::new(Role::Group, "")
+            .text("")
+            .styled(Style::default().with_text_style(typography::LABEL_SMALL)),
+    )
 }
 
 #[derive(Debug)]
@@ -191,6 +198,26 @@ impl MeasuredGroupLayout for BadgeHeadroom {
         _size: (f32, f32),
         _fonts: &mut dyn TextMeasurer,
     ) -> Vec<Rect> {
+        vec![Rect::default()]
+    }
+}
+
+#[derive(Debug)]
+struct NavigationBadgeOffset;
+
+impl MeasuredGroupLayout for NavigationBadgeOffset {
+    fn measure(&self, children: &[&Node], _: Option<f32>, _: &mut dyn TextMeasurer) -> (f32, f32) {
+        let height = children[0].style().text_style().line_height_px();
+        // Use the standard 14 dp overlap at normal size. Raise the label as
+        // text grows so the count and the navigation icon both remain legible.
+        let clearance = (2. - height / LABEL_SIZE).clamp(0., 1.);
+        (
+            0.,
+            (LABEL_VERTICAL_OVERLAP - NAVIGATION_LABEL_VERTICAL_OVERLAP) * clearance,
+        )
+    }
+
+    fn place(&self, _: &[&Node], _: (f32, f32), _: &mut dyn TextMeasurer) -> Vec<Rect> {
         vec![Rect::default()]
     }
 }
@@ -319,6 +346,27 @@ impl Theme {
         )
     }
 
+    pub(crate) fn horizontal_navigation_badged_anchor<M>(
+        &self,
+        anchor: View<M>,
+        content: BadgeContent<'_>,
+        direction: LayoutDirection,
+        owner_id: &str,
+        label_offset: f32,
+    ) -> View<M> {
+        self.anchored_badge(
+            anchor,
+            content,
+            BadgedAnchorOptions {
+                direction,
+                ..Default::default()
+            },
+            Some((owner_id, BadgeBoundary::Owner)),
+            BadgePlacement::HorizontalNavigation { label_offset },
+            BadgeFace::Unnamed,
+        )
+    }
+
     pub(crate) fn tab_icon_badged_anchor<M>(
         &self,
         anchor: View<M>,
@@ -431,14 +479,20 @@ impl Theme {
             _ => badge,
         };
 
-        // A zero-sized sibling follows the measured anchor's edge inside a
-        // stretched row. Its stacking order keeps the badge above the anchor.
-        let mut lane = Style::default()
-            .width(Length::Px(0.))
-            .height(Length::Px(0.));
+        // The zero-width sibling follows the measured anchor's edge. The
+        // optional offset only changes the badge's vertical origin.
+        let offset =
+            (label.is_some() && matches!(placement, BadgePlacement::Navigation)).then(|| {
+                View::new(Node::new(Role::Group, "").measured_group(NavigationBadgeOffset))
+                    .children([badge_typography_probe()])
+            });
+        let mut lane = Style::column().width(Length::Px(0.));
+        if offset.is_none() {
+            lane.height = Length::Px(0.);
+        }
         lane.z_index = 1;
         let lane = View::new(Node::new(Role::Group, "").styled(lane))
-            .children([badge])
+            .children(offset.into_iter().chain([badge]))
             .without_interaction(None);
         View::new(row).children([anchor, lane])
     }

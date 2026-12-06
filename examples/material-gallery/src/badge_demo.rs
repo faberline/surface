@@ -12,6 +12,8 @@ pub(crate) const SECTION: usize = 3;
 const INBOX: &str = "badge-inbox";
 const SCROLL_OWNER: &str = "badge-scroll-owner";
 const SHORT_LABEL_STATUS: &str = "本週新訊與提醒";
+const PREVIEW_UNREAD_COUNT: u32 = 999;
+const ICON_INSET: f32 = 12.;
 
 #[derive(Clone, Copy, Default)]
 pub enum BadgeMode {
@@ -52,6 +54,7 @@ pub enum BadgeEvent {
     Show(BadgeMode),
     Direction,
     Scale,
+    ReceiveUnread,
     PressInbox,
     PressScrollOwner,
     SelectDestination(usize),
@@ -66,8 +69,10 @@ pub(crate) struct BadgeDemo {
     count: u32,
     presses: u32,
     scroll_presses: u32,
+    scroll_unread: bool,
     selected: bool,
     nav: usize,
+    navigation_unread: u32,
     rtl: bool,
     large_text: bool,
     motion_route: bool,
@@ -80,11 +85,13 @@ impl Default for BadgeDemo {
     fn default() -> Self {
         Self {
             mode: BadgeMode::Dot,
-            count: 999,
+            count: PREVIEW_UNREAD_COUNT,
             presses: 0,
             scroll_presses: 0,
+            scroll_unread: true,
             selected: false,
             nav: 0,
+            navigation_unread: PREVIEW_UNREAD_COUNT,
             rtl: false,
             large_text: false,
             motion_route: false,
@@ -98,21 +105,43 @@ impl Default for BadgeDemo {
 impl BadgeDemo {
     pub(crate) fn update(&mut self, event: BadgeEvent) {
         match event {
-            BadgeEvent::Show(mode) => self.mode = mode,
+            BadgeEvent::Show(mode) => {
+                if self.count == 0 && matches!(mode, BadgeMode::Count) {
+                    self.count = PREVIEW_UNREAD_COUNT;
+                }
+                self.mode = mode;
+            }
             BadgeEvent::Direction => self.rtl = !self.rtl,
             BadgeEvent::Scale => self.large_text = !self.large_text,
-            BadgeEvent::PressInbox => {
+            BadgeEvent::ReceiveUnread => {
                 self.count = self.count.saturating_add(1);
+                self.navigation_unread = self.navigation_unread.saturating_add(1);
+                self.scroll_unread = true;
+                self.mode = BadgeMode::Count;
+            }
+            BadgeEvent::PressInbox => {
+                self.count = 0;
                 self.presses = self.presses.saturating_add(1);
                 self.selected = !self.selected;
-                if matches!(self.mode, BadgeMode::MaterialLabel) {
-                    self.mode = BadgeMode::MaterialLabelAcknowledged;
-                }
+                self.mode = if matches!(
+                    self.mode,
+                    BadgeMode::MaterialLabel | BadgeMode::MaterialLabelAcknowledged
+                ) {
+                    BadgeMode::MaterialLabelAcknowledged
+                } else {
+                    BadgeMode::Hidden
+                };
             }
             BadgeEvent::PressScrollOwner => {
                 self.scroll_presses = self.scroll_presses.saturating_add(1);
+                self.scroll_unread = false;
             }
-            BadgeEvent::SelectDestination(index) => self.nav = index,
+            BadgeEvent::SelectDestination(index) => {
+                self.nav = index;
+                if index == 1 {
+                    self.navigation_unread = 0;
+                }
+            }
             BadgeEvent::ShowMotion => {
                 self.motion_route = true;
                 self.motion_acknowledged = false;
@@ -175,10 +204,7 @@ impl BadgeDemo {
         let animated = theme.badged_anchor_with_motion(
             anchor,
             "badge-motion-face",
-            BadgedAnchorOptions {
-                direction: self.direction(),
-                ..Default::default()
-            },
+            self.options(),
             self.viewport,
             &self.motion,
         );
@@ -255,7 +281,8 @@ impl BadgeDemo {
     fn options(&self) -> BadgedAnchorOptions {
         BadgedAnchorOptions {
             direction: self.direction(),
-            ..Default::default()
+            top_inset: ICON_INSET,
+            end_inset: ICON_INSET,
         }
     }
 
@@ -320,7 +347,14 @@ impl BadgeDemo {
     }
 
     fn navigation(&self, theme: &Theme) -> View<Message> {
-        let inbox = format!("收件匣，{} 則未讀", self.count);
+        let (inbox, inbox_badge) = if self.navigation_unread == 0 {
+            ("收件匣".to_owned(), BadgeContent::Hidden)
+        } else {
+            (
+                format!("收件匣，{} 則未讀", self.navigation_unread),
+                BadgeContent::Count(self.navigation_unread),
+            )
+        };
         let items = [
             (
                 "badge-nav-0",
@@ -334,7 +368,7 @@ impl BadgeDemo {
                 "收件匣",
                 inbox.as_str(),
                 Destination::Inbox,
-                BadgeContent::Count(self.count),
+                inbox_badge,
             ),
             (
                 "badge-nav-2",
@@ -372,10 +406,15 @@ impl BadgeDemo {
     }
 
     fn scroll_fixture(&self, theme: &Theme) -> View<Message> {
+        let (name, badge) = if self.scroll_unread {
+            ("收件匣，1200 則未讀", BadgeContent::Count(1200))
+        } else {
+            ("收件匣", BadgeContent::Hidden)
+        };
         let owner = theme
             .icon_button(
                 SCROLL_OWNER,
-                "收件匣，1200 則未讀",
+                name,
                 "信",
                 IconButtonKind::Tonal,
                 None,
@@ -387,7 +426,7 @@ impl BadgeDemo {
         let owner = theme.badged_anchor_with_clearance(
             owner,
             SCROLL_OWNER,
-            BadgeContent::Count(1200),
+            badge,
             self.options(),
             BadgeBoundary::Clip,
         );
@@ -452,6 +491,7 @@ impl BadgeDemo {
                     ),
                 ]),
                 theme.row([
+                    change("badge-add-unread", "新增未讀", BadgeEvent::ReceiveUnread),
                     change(
                         "badge-direction",
                         if self.rtl {
@@ -492,6 +532,7 @@ impl BadgeDemo {
             "scroll_presses": self.scroll_presses,
             "selected": self.selected,
             "nav": self.nav,
+            "navigation_unread": self.navigation_unread,
             "rtl": self.rtl,
             "text_scale": text_scale,
             "error": theme.colors.error,
