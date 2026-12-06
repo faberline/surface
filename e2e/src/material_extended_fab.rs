@@ -182,6 +182,24 @@ impl Image {
     }
 }
 
+fn focus_paint(image: &Image, [x, y, width, _]: Rect, ink: Rgb, visible: bool) -> Result<()> {
+    let center = x + width / 2.;
+    for offset in [-4.5, -3.5, -2.5] {
+        let pixel = image.sample(center, y + offset)?;
+        check!(
+            (distance(pixel, ink) <= 12) == visible,
+            "focus stroke at {offset} dp paints {pixel:?}, expected visible={visible} for {ink:?}"
+        );
+    }
+    for offset in [-5.5, -1.5, -0.5] {
+        check!(
+            distance(image.sample(center, y + offset)?, ink) > 12,
+            "focus stroke leaves its exterior and two dp gap clear at {offset} dp"
+        );
+    }
+    Ok(())
+}
+
 fn distance(a: Rgb, b: Rgb) -> u16 {
     a.into_iter()
         .zip(b)
@@ -484,6 +502,8 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     let fill = rgb(&face_style(&export)?["background"])?;
     let ink = rgb(&find_node(&export, LABEL)?["style"]["foreground"])?;
     let rest = Image::capture(env, tab, "rest").await?;
+    let ring_color = rgb(&state(tab).await?["button_demo"]["palette"]["secondary"])?;
+    focus_paint(&rest, face, ring_color, false)?;
     let target = point(tab, ACTION).await?;
     tab.mouse_move(target.x, target.y).await?;
     tab.wait_for(&format!(
@@ -493,6 +513,7 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     tab.settle().await?;
     let hover = Image::capture(env, tab, "hover").await?;
+    focus_paint(&hover, face, ring_color, false)?;
     let hover_fill = hover.face_fill(face)?;
     let hover_alpha = measured_opacity(fill, ink, hover_fill);
     check!(
@@ -526,6 +547,7 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     pin_clock(tab).await?;
     advance(tab, 300).await?;
     let pressed = Image::capture(env, tab, "pressed").await?;
+    focus_paint(&pressed, face, ring_color, false)?;
     let pressed_fill = pressed.face_fill(face)?;
     let pressed_alpha = measured_opacity(fill, ink, pressed_fill);
     check!(
@@ -538,20 +560,39 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     tab.mouse_move(4., 58.).await?;
     advance(tab, 700).await?;
 
+    until(tab, &format!("s.focused === {}", js(ACTION))).await?;
+    let pointer_idle = Image::capture(env, tab, "mouse-released-away").await?;
+    focus_paint(&pointer_idle, face, ring_color, false)?;
+    check_eq!(
+        pointer_idle.face_fill(face)?,
+        rest.face_fill(face)?,
+        "logical pointer focus leaves the face at rest once the ripple ends"
+    );
+
+    // The same logical target can receive a fresh request from the accessibility projection.
+    tab.eval("document.getElementById('surface').focus()")
+        .await?;
+    focus(tab, ACTION).await?;
+    let assistive = Image::capture(env, tab, "same-target-assistive-focus").await?;
+    focus_paint(&assistive, face, ring_color, true)?;
+    ready(tab, &format!("d.actions === {}", before + 1)).await?;
+
     let previous = tab_to_action(tab).await?;
+    check_eq!(
+        previous,
+        "extended-fab-large-text",
+        "the first Tab stop after the header is the primary action"
+    );
     let ring = bounds(tab, FOCUS_RING).await?;
-    let focused_export = dom(tab).await?;
-    let ring_style = &find_node(&focused_export, FOCUS_RING)?["style"];
-    let ring_color = rgb(&ring_style["border_color"])?;
     check!(
         near(ring[0], face[0] - 5.)
             && near(ring[1], face[1] - 5.)
             && near(ring[2], face[2] + 10.)
-            && near(ring[3], face[3] + 10.)
-            && ring_style["border_width"] == 3.,
+            && near(ring[3], face[3] + 10.),
         "the keyboard focus ring has a 2 dp gap and 3 dp stroke"
     );
     let image = Image::capture(env, tab, "keyboard-focus").await?;
+    focus_paint(&image, face, ring_color, true)?;
     let x = face[0] + face[2] / 2.;
     let ring_fill = image.sample(x, face[1] - 3.5)?;
     let gap_fill = image.sample(x, face[1] - 1.)?;
@@ -582,8 +623,15 @@ async fn interaction(env: &Env, tab: &Tab) -> Result<Value> {
     touch_tap(tab, ACTION).await?;
     ready(tab, &format!("d.actions === {}", before + 5)).await?;
     tab.wait_for("window.fabTrustedTouch").await?;
+    until(tab, &format!("s.focused === {}", js(ACTION))).await?;
+    let touch = Image::capture(env, tab, "touch-after-keyboard").await?;
+    focus_paint(&touch, face, ring_color, false)?;
+    tab.eval(&format!("{}.click()", projected(ACTION))).await?;
+    ready(tab, &format!("d.actions === {}", before + 6)).await?;
+    let assistive = Image::capture(env, tab, "same-target-assistive-activation").await?;
+    focus_paint(&assistive, face, ring_color, true)?;
     Ok(
-        json!({"ax":ax,"tab_previous":previous,"actions":before+5,"hover_alpha":hover_alpha,
+        json!({"ax":ax,"tab_previous":previous,"actions":before+6,"hover_alpha":hover_alpha,
         "pressed_alpha":pressed_alpha,"focused_alpha":focused_alpha,"hover_fill":hover_fill,
         "pressed_fill":pressed_fill,"focused_fill":focus_fill,"shadow":shadow,"focus_ring":ring,"focus_ink":ring_fill}),
     )
@@ -880,8 +928,14 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     let before = data(tab).await?["actions"]
         .as_u64()
         .context("action count")?;
-    click(tab, ACTION).await?;
+    let ring_color = rgb(&state(tab).await?["button_demo"]["palette"]["secondary"])?;
+    tab_to_action(tab).await?;
+    let keyboard = Image::capture(env, tab, "compact-dark-rtl-200-keyboard").await?;
+    focus_paint(&keyboard, face, ring_color, true)?;
+    touch_tap(tab, ACTION).await?;
     ready(tab, &format!("d.actions === {}", before + 1)).await?;
+    let touch = Image::capture(env, tab, "compact-dark-rtl-200-touch").await?;
+    focus_paint(&touch, face, ring_color, false)?;
     Ok(
         json!({"face":face,"label":label,"icon":icon,"hit":hit,"glyph_ink":glyph_ink,
         "minimum_ink_clearance":minimum,"actions":before+1}),
@@ -925,7 +979,7 @@ async fn variants_and_visibility(env: &Env, tab: &Tab) -> Result<Value> {
     unavailable(tab).await?;
     focus(tab, &preceding).await?;
     tab.press("Tab").await?;
-    focused(tab, "extended-fab-back").await?;
+    focused(tab, VISIBILITY).await?;
     click(tab, ACTION).await?;
     ready(tab, &format!("d.disabled && d.actions === {actions}")).await?;
     save_png(env, tab, "disabled").await?;
@@ -1530,16 +1584,6 @@ async fn forced_wide(env: &Env, tab: &Tab) -> Result<Value> {
     let focused_export = dom(tab).await?;
     let ring = find_node(&focused_export, FOCUS_RING)?;
     check_eq!(
-        rgb(&ring["style"]["border_color"])?,
-        canvas_text[..3],
-        "focus edge uses CanvasText"
-    );
-    check_eq!(
-        ring["style"]["border_width"],
-        json!(3.),
-        "outer focus edge is three dp"
-    );
-    check_eq!(
         face_style(&focused_export)?["border_width"],
         json!(2.),
         "face has an explicit two dp edge"
@@ -1556,7 +1600,8 @@ async fn forced_wide(env: &Env, tab: &Tab) -> Result<Value> {
             && near(ring_bounds[3], face[3] + 10.),
         "focus ring keeps a two dp clear gap outside the face edge"
     );
-    save_png(env, tab, "forced-wide-light-focused").await?;
+    let image = Image::capture(env, tab, "forced-wide-light-focused").await?;
+    focus_paint(&image, face, canvas_text[..3].try_into()?, true)?;
     tab.press("Enter").await?;
     until(tab, &format!("s.extended_fab.actions === {}", before + 1)).await?;
     let actions = data(tab).await?["actions"].clone();
@@ -1642,15 +1687,12 @@ async fn forced_compact(env: &Env, tab: &Tab) -> Result<Value> {
         .context("named enabled button")?;
     let focus_dom = dom(tab).await?;
     let focus_style = find_node(&focus_dom, FOCUS_RING)?["style"].clone();
-    check_eq!(
-        rgb(&focus_style["border_color"])?,
-        system_rgba(
-            &forced["system_colors"]["canvas"]["foreground"],
-            "CanvasText"
-        )?[..3],
-        "compact focus uses CanvasText"
-    );
-    save_png(env, tab, "forced-compact-dark-rtl-200-text-only-focused").await?;
+    let canvas_text = system_rgba(
+        &forced["system_colors"]["canvas"]["foreground"],
+        "CanvasText",
+    )?;
+    let image = Image::capture(env, tab, "forced-compact-dark-rtl-200-text-only-focused").await?;
+    focus_paint(&image, face, canvas_text[..3].try_into()?, true)?;
     select(tab, "disable", "d.disabled").await?;
     let disabled_face = bounds(tab, FACE).await?;
     let disabled_export = dom(tab).await?;
@@ -1735,12 +1777,8 @@ pub(super) async fn run_forced_colors(env: &Env, chrome: &Chrome, url: &str) -> 
         let _ = bounds(&tab, FOCUS_RING).await?;
         let increased_dom = dom(&tab).await?;
         let increased_focus = find_node(&increased_dom, FOCUS_RING)?["style"].clone();
-        check_eq!(
-            increased_focus["border_color"],
-            increased["theme"]["on_surface"],
-            "the increased-contrast ring uses the effective surface foreground"
-        );
-        save_png(env, &tab, "increased-compact-dark-rtl-200-focused").await?;
+        let image = Image::capture(env, &tab, "increased-compact-dark-rtl-200-focused").await?;
+        focus_paint(&image, bounds(&tab, FACE).await?, rgb(&increased["theme"]["on_surface"])?, true)?;
         super::material_web_contrast::media(&tab, false, false).await?;
         let restored = super::material_web_contrast::contrast(&tab, "normal").await?;
         check!(tab.errors().is_empty(), "forced-color FAB has no browser errors: {:?}", tab.errors());

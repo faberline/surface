@@ -122,8 +122,8 @@ pub enum AccessibilityFocusResult {
     BlockedByComposition,
     /// Focus stayed in place until the current pointer interaction ends.
     BlockedByPointer,
-    /// Earlier queued work was applied. Render and publish the new tree;
-    /// the old focus request was not applied.
+    /// Earlier queued work or the visible indication of existing focus
+    /// changed. Render and publish the current tree.
     Rebuilt,
 }
 
@@ -1096,7 +1096,14 @@ impl<A: Application> Runtime<A> {
         if current != Some(&target.frame) || self.queue.1.get() {
             return Ok(Outcome::Rejected);
         }
-        if self.focused_node() == Some(target.id) {
+        let already_focused = self.focused_node() == Some(target.id);
+        if already_focused
+            && (self.keyboard_focus_visible
+                || !self
+                    .dom
+                    .get(target.id)
+                    .is_ok_and(Node::uses_keyboard_focus_feedback))
+        {
             return Ok(Outcome::Unchanged);
         }
         // An empty preedit can retain a replacement range until commit. Do
@@ -1132,6 +1139,11 @@ impl<A: Application> Runtime<A> {
         }) else {
             return Ok(Outcome::Rejected);
         };
+        self.keyboard_focus_visible = true;
+        if already_focused {
+            self.computed = None;
+            return Ok(Outcome::Rebuilt);
+        }
         self.focused = Some(stable_id);
         self.computed = None;
         self.layout_focus = None;
@@ -1230,6 +1242,7 @@ impl<A: Application> Runtime<A> {
         #[cfg(feature = "devtools")]
         self.trace_source(&stable_id, crate::trace::Handler::Press);
         self.focused = Some(stable_id);
+        self.keyboard_focus_visible = true;
         if let Some(target) = focus_target {
             self.apply_focus_navigation(FocusNavigation { target, message })?;
         } else {

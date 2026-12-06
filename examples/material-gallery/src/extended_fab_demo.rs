@@ -255,9 +255,9 @@ impl ExtendedFabDemo {
         )
         .children([
             header,
+            self.anchor(theme, contrast),
             settings,
             self.body(theme),
-            self.anchor(theme, contrast),
         ])
     }
 

@@ -117,6 +117,7 @@ impl Theme {
             .id(options.id)
             .styled(hit)
             .focus_color(Color::TRANSPARENT)
+            .keyboard_focus_only()
             .disabled(!enabled);
         let node = if enabled {
             node.press_ripple_to(format!("{}-face", options.id))
@@ -428,7 +429,6 @@ fn fab_face<M>(
     };
     let interaction = motion.interaction();
     let active = options.visible && !options.disabled;
-    let focus = active && interaction.focused;
     let hovered = active && interaction.hovered && !interaction.pressed;
     let level = match (options.disabled, options.elevation, hovered) {
         (true, _, _) => Elevation::Level0,
@@ -459,6 +459,7 @@ fn fab_face<M>(
     let face = Node::new(Role::Group, "")
         .id(format!("{}-face", options.id))
         .styled(face_style)
+        .keyboard_focus_only()
         .state_layer_alphas(20, 26, 26)
         .box_shadows(shadows);
     let icon = icon.and_then(|icon| {
@@ -471,7 +472,7 @@ fn fab_face<M>(
         ))
     });
     let label = label_view(options, tokens, &frame, ink);
-    let indicator = (focus && frame.opacity > 0.).then(|| {
+    let indicator = (active && frame.opacity > 0.).then(|| {
         let outset = FOCUS_GAP + FOCUS_WIDTH;
         let size = frame.face.width + 2. * outset;
         View::new(
@@ -484,10 +485,14 @@ fn fab_face<M>(
                         size,
                         frame.face.height + 2. * outset,
                     ))
-                    .corners(Corners::all(frame.radius + outset))
-                    .border(FOCUS_WIDTH, opacity(focus_ink, frame.opacity)),
-                ),
+                    .corners(Corners::all(frame.radius + outset)),
+                )
+                .focus_color(opacity(focus_ink, frame.opacity))
+                .focus_outline_width(FOCUS_WIDTH)
+                .focus_outline_from_ancestor(options.id)
+                .keyboard_focus_only(),
         )
+        .visual_overlay()
     });
     View::new(face).children(icon.into_iter().chain(label).chain(indicator))
 }

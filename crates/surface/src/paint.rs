@@ -832,6 +832,7 @@ fn compile_into<Op: CompileOp>(
             emit_boundary(&mut ops, boundary);
         }
         let n = dom.get(*id).expect("computed node belongs to DOM");
+        let focused = n.painted_focus(dom, focused);
         let authored = &computed.nodes[id.index()];
         let presented;
         let g = if let Some(bounds) = n.presented_text_paint_bounds {
