@@ -601,6 +601,14 @@ impl Node {
         self
     }
 
+    /// Keep the configured ripple when the focusable owner has no action.
+    pub fn press_ripple_without_activation(mut self) -> Self {
+        if let Some(ripple) = &mut self.press_ripple {
+            Arc::make_mut(ripple).requires_activation = false;
+        }
+        self
+    }
+
     #[doc(hidden)]
     pub fn ripple_follows_face_width(&self) -> bool {
         self.press_ripple
@@ -813,6 +821,14 @@ impl Node {
 
     const KEYBOARD_FOCUS_ONLY: u8 = 1;
     const FOREGROUND_FROM_PARENT_PRESS_LAYER: u8 = 1 << 1;
+    const PAINT_ABOVE_PARENT_SIBLINGS: u8 = 1 << 2;
+
+    /// Paint this decoration after the other children of its grandparent.
+    /// Its geometry and clip still come from its original position.
+    pub fn paint_above_parent_siblings(mut self) -> Self {
+        self.interaction_paint_flags |= Self::PAINT_ABOVE_PARENT_SIBLINGS;
+        self
+    }
 
     #[doc(hidden)]
     pub fn uses_keyboard_focus_feedback(&self) -> bool {
@@ -1857,7 +1873,12 @@ impl MicroDom {
     }
     /// Viewport layers paint after flow content, in z-index order.
     pub fn paint_order(&self) -> Vec<NodeId> {
-        fn visit(dom: &MicroDom, id: NodeId, out: &mut Vec<NodeId>) {
+        fn visit(
+            dom: &MicroDom,
+            id: NodeId,
+            out: &mut Vec<NodeId>,
+            mut peer_overlays: Option<&mut Vec<NodeId>>,
+        ) {
             out.push(id);
             let mut children: Vec<_> = dom
                 .children(id)
@@ -1866,12 +1887,24 @@ impl MicroDom {
                 })
                 .collect();
             children.sort_by_key(|id| dom.get(*id).expect("valid node").style().z_index);
-            for id in children {
-                visit(dom, id, out);
+            let mut overlays = Vec::new();
+            for child in children {
+                let flags = dom.get(child).expect("valid node").interaction_paint_flags;
+                if let Some(peers) = peer_overlays
+                    .as_deref_mut()
+                    .filter(|_| flags & Node::PAINT_ABOVE_PARENT_SIBLINGS != 0)
+                {
+                    peers.push(child);
+                    continue;
+                }
+                visit(dom, child, out, Some(&mut overlays));
+            }
+            for overlay in overlays {
+                visit(dom, overlay, out, None);
             }
         }
         let mut out = Vec::with_capacity(self.len());
-        visit(self, self.root(), &mut out);
+        visit(self, self.root(), &mut out, None);
         let mut layers: Vec<_> = self
             .iter()
             .filter(|(id, n)| *id != self.root() && n.style().position == crate::Position::Fixed)
@@ -1879,7 +1912,7 @@ impl MicroDom {
             .collect();
         layers.sort_by_key(|id| self.get(*id).expect("valid node").style().z_index);
         for id in layers {
-            visit(self, id, &mut out);
+            visit(self, id, &mut out, None);
         }
         out
     }

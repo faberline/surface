@@ -477,9 +477,21 @@ fn compact_rtl_grows_one_row_and_paints_the_whole_focus_outline() {
         )
     );
     let secondary = runtime.app().theme().colors.secondary;
-    assert!(
-        matches!(list.ops().last(), Some(ExtendedPaintOp::Legacy(PaintOp::Stroke { rect, clip, width, color, .. })) if *rect == focus && rect.intersect(*clip) == *rect && *width == 3. && *color == secondary)
-    );
+    assert!(list.ops().iter().any(|op| matches!(
+        op,
+        ExtendedPaintOp::Legacy(PaintOp::Stroke { rect, clip, radius, width, color })
+            if *rect == focus && rect.intersect(*clip) == *rect && *radius == 5.
+                && *width == 3. && *color == secondary
+    )));
+    let order = &runtime.computed().unwrap().paint_order;
+    let index = |key| {
+        order
+            .iter()
+            .position(|node| *node == id(&runtime, key))
+            .unwrap()
+    };
+    assert!(index("travel-seam-3") < index("bike-focus"));
+    assert!(index("bike-focus") < index("after"));
     let outline = rect(&runtime, "travel-outline");
     let mut prev = f32::INFINITY;
     for key in IDS {
@@ -501,6 +513,103 @@ fn compact_rtl_grows_one_row_and_paints_the_whole_focus_outline() {
         }
     }
     assert!(runtime.app().requests.is_empty());
+}
+
+#[test]
+fn focus_outline_paints_above_the_segments_inside_a_dialog() {
+    const PANEL: Color = Color(25, 26, 27, 255);
+    struct ModalModel(Model);
+    impl Application for ModalModel {
+        type Message = Message;
+
+        fn view(&self) -> View<Message> {
+            View::new(Node::new(Role::Window, "Travel")).children([View::new(
+                Node::new(Role::Dialog, "Travel mode")
+                    .id("travel-mode")
+                    .styled(Style::column().padding(12.).background(PANEL)),
+            )
+            .children([self.0.group().unwrap()])
+            .modal(Message::Noop)])
+        }
+
+        fn update(&mut self, message: Message) {
+            self.0.update(message);
+        }
+    }
+    let mut runtime = Runtime::new(ModalModel(Model::default())).unwrap();
+    runtime.render_extended(480., 300., &mut Metrics).unwrap();
+    let walk = runtime.dom().by_id("walk").unwrap();
+    let target = runtime
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(walk)
+        .unwrap();
+    runtime.accessibility_focus(&target).unwrap();
+    let painted = runtime.render_extended(480., 300., &mut Metrics).unwrap();
+    let panel = painted
+        .ops()
+        .iter()
+        .position(|op| {
+            matches!(
+                op, ExtendedPaintOp::Legacy(PaintOp::Quad { color, .. }) if *color == PANEL
+            )
+        })
+        .unwrap();
+    let focus_ink = runtime.app().0.theme().colors.secondary;
+    let focus = painted
+        .ops()
+        .iter()
+        .position(|op| {
+            matches!(
+                op, ExtendedPaintOp::Legacy(PaintOp::ShapeStroke { color, width, .. })
+                    if *color == focus_ink && *width == 3.
+            )
+        })
+        .unwrap();
+    assert!(panel < focus);
+}
+
+#[test]
+fn fixed_selected_segment_ripples_without_an_activation() {
+    let mut runtime = Runtime::new(Model::default()).unwrap();
+    runtime.set_time(0.);
+    draw(&mut runtime);
+    let face = rect(&runtime, "bike-face");
+    let (x, y) = (face.x + 8., face.y + face.height / 2.);
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    draw(&mut runtime);
+    runtime.set_time(50.);
+    let list = draw(&mut runtime);
+    let Color(r, g, b, _) = runtime.app().theme().colors.on_secondary_container;
+    assert!(list.ops().iter().any(|op| matches!(
+        op,
+        ExtendedPaintOp::FillPath(path)
+            if matches!(path.color(), Color(cr, cg, cb, a) if (cr, cg, cb) == (r, g, b) && a > 0 && a < 255)
+    )));
+    runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+    assert!(runtime.app().selection[2]);
+    assert!(runtime.app().requests.is_empty());
+}
+
+#[test]
+fn disabled_selected_segment_keeps_its_selection_color() {
+    let mut runtime = Runtime::new(Model {
+        disabled: [false, true, true, false, false],
+        ..Model::default()
+    })
+    .unwrap();
+    draw(&mut runtime);
+    let bike = id(&runtime, "bike");
+    let frame = runtime.accessibility_frame().unwrap();
+    let node = frame.node(bike).unwrap().node;
+    assert!(node.is_disabled());
+    assert_eq!(node.is_checked(), Some(true));
+    assert!(frame.focus_target(bike).is_none());
+    let face = runtime.dom().get(id(&runtime, "bike-face")).unwrap();
+    assert_eq!(
+        face.style().background,
+        runtime.app().theme().colors.secondary_container
+    );
 }
 
 #[test]
@@ -818,6 +927,8 @@ fn system_colors_keep_selection_disabled_focus_and_cancel() {
         let hit = rect(&runtime, "walk");
         let (x, y) = (hit.x + hit.width / 2., hit.y + hit.height / 2.);
         runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+        let rendered = draw(&mut runtime);
+        assert!(rendered.ops().iter().all(|op| !matches!(op, ExtendedPaintOp::Legacy(PaintOp::ShapeStroke { rect, color, width, .. }) if *rect == focus && *color == c.canvas.foreground && *width == 3.)));
         assert!(runtime.cancel_pointer().unwrap());
         runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
         assert!(runtime.app().requests.is_empty());

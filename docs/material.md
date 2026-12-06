@@ -1844,6 +1844,12 @@ to try the clearable group. Choose Connected button groups for the
 separate Expressive style.
 [Screenshots and reproduction steps](https://github.com/faberline/surface/tree/a903902737b7b411cd7e843bffe7f49d196e2fee/docs/evidence/md3/segmented-buttons-v01129-local).
 
+The focus stroke shows for keyboard and assistive input. It stays above
+adjacent segments inside the same control, including inside a dialog.
+A pressed required choice still shows feedback when it is already
+selected. The [Segmented buttons audit](stitch-md3/segmented-buttons.md)
+records the Stitch screens, Google tokens and current tests.
+
 [Material 3 segmented buttons](https://m3.material.io/components/segmented-buttons/overview) ·
 [Material 3 button groups](https://m3.material.io/components/button-groups/overview)
 

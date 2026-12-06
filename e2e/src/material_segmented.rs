@@ -6,7 +6,8 @@ use serde_json::{json, Value};
 
 use super::material_list_corners::reduced_motion;
 use super::material_time_input::{
-    activate, ax, ax_property, ax_tree, bounds, contains, focused, near, resize, Raster,
+    activate, ax, ax_property, ax_tree, bounds, contains, focus_projected, focused, near, resize,
+    Raster,
 };
 use super::{state, until};
 use crate::browser::{Chrome, Tab};
@@ -35,6 +36,8 @@ const ARCHIVED: &str = "segment-archived";
 const WIDE: &str = "material-segmented-wide.png";
 const SELECTED: &str = "material-segmented-selection.png";
 const PRESSED: &str = "material-segmented-pressed.png";
+const RELEASED: &str = "material-segmented-pointer-release.png";
+const ASSISTIVE_FOCUS: &str = "material-segmented-assistive-focus.png";
 const COMPACT: &str = "material-segmented-rtl-200.png";
 const SCROLLED: &str = "material-segmented-scroll-rtl.png";
 pub(super) const STEPS: [&str; 5] = ["M320", "M321", "M322", "M323", "M324"];
@@ -354,15 +357,51 @@ async fn pointer(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
         pressed(tab, None).await?;
         model(tab, &format!("d.activations === {requests}")).await?;
     }
-    let disabled = centre(bounds(tab, LOCAL).await?);
-    tab.click(canvas[0] + disabled[0], canvas[1] + disabled[1])
-        .await?;
     let final_state = model(
         tab,
         "d.filters.join() === 'segment-saved' && d.activations === 1",
     )
     .await?;
-    Ok(json!({"hold":hold,"final":final_state,"point":[x,y],"capture":PRESSED}))
+    check_eq!(
+        state(tab).await?["focused"],
+        json!(SAVED),
+        "touch activation keeps logical focus on the selected segment"
+    );
+    let focus = paint_color(&final_state, "focus")?;
+    let top_stroke = [centre(g.face)[0] - 20., g.focus[1], 40., 3.];
+    let released = photo(tab, env, RELEASED).await?;
+    check_eq!(
+        released
+            .colors(top_stroke)?
+            .get(&focus)
+            .copied()
+            .unwrap_or(0),
+        0,
+        "pointer focus does not paint the exterior keyboard stroke"
+    );
+    focus_projected(tab, SAVED).await?;
+    let refocused = photo(tab, env, ASSISTIVE_FOCUS).await?;
+    check!(
+        refocused
+            .colors(top_stroke)?
+            .get(&focus)
+            .copied()
+            .unwrap_or(0)
+            > 40,
+        "explicit assistive focus restores the stroke on the same segment"
+    );
+    let disabled = centre(bounds(tab, LOCAL).await?);
+    tab.click(canvas[0] + disabled[0], canvas[1] + disabled[1])
+        .await?;
+    model(
+        tab,
+        "d.filters.join() === 'segment-saved' && d.activations === 1",
+    )
+    .await?;
+    Ok(json!({
+        "hold":hold,"final":final_state,"point":[x,y],"capture":PRESSED,
+        "released":RELEASED,"assistiveFocus":ASSISTIVE_FOCUS
+    }))
 }
 
 async fn compact(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
