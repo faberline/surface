@@ -93,8 +93,8 @@ mod vector_icon;
 mod wide_navigation_rail;
 pub use adaptive_navigation_scaffold::AdaptiveNavigationScaffoldOptions;
 pub use app_bar::{
-    AppBarContent, AppBarKind, AppBarOptions, AppBarTitleAlignment, AppBarVisibility,
-    AppBarVisibilityMeasurement,
+    AppBarContent, AppBarKind, AppBarOptions, AppBarSearchEntryOptions, AppBarTitleAlignment,
+    AppBarVisibility, AppBarVisibilityMeasurement,
 };
 pub use app_bar_scroll::{
     AppBarScroll, AppBarScrollBehavior, AppBarScrollSettle, AppBarScrollUpdate,

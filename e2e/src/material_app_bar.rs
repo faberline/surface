@@ -554,13 +554,103 @@ async fn search(env: &Env, tab: &Tab) -> Result<Value> {
     Ok(json!({"entry":entry,"query":query,"after_selection":bar(tab).await?}))
 }
 
+async fn search_feedback(env: &Env, tab: &Tab, entry: Rect) -> Result<()> {
+    let [x, y, w, h] = entry;
+    let cy = y + h / 2.;
+    let canvas = tab.canvas_box().await?;
+    focus(tab, LEADING_BUTTON).await?;
+    tab.mouse_move(canvas[0] + 10., canvas[1] + 120.).await?;
+    let rest = Image::capture(env, tab, "search-resting-feedback").await?;
+    let near_contact = (x + 8., cy);
+    let far = (x + w - 32., cy);
+    let resting_fill = rest.pixel(far.0, far.1)?;
+    check_eq!(
+        rest.pixel(near_contact.0, near_contact.1)?,
+        resting_fill,
+        "both probes start in the field"
+    );
+    tab.mouse_move(canvas[0] + x + 10., canvas[1] + cy).await?;
+    tab.mouse_down().await?;
+    tab.settle().await?;
+    tab.eval("window.__appBarTime = 2030").await?;
+    let early = Image::capture(env, tab, "search-local-ripple").await?;
+    check!(
+        early.pixel(near_contact.0, near_contact.1)? != resting_fill
+            && early.pixel(far.0, far.1)? == resting_fill,
+        "the early ripple starts at the pointer and leaves the far end clear"
+    );
+    tab.eval("window.__appBarTime = 2400").await?;
+    let held = Image::capture(env, tab, "search-held-feedback").await?;
+    check!(
+        held.pixel(near_contact.0, near_contact.1)? == held.pixel(far.0, far.1)?
+            && held.pixel(far.0, far.1)? != resting_fill,
+        "the held ripple reaches the far side"
+    );
+    tab.mouse_move(canvas[0] + 10., canvas[1] + 120.).await?;
+    tab.mouse_up().await?;
+    tab.settle().await?;
+    tab.eval("window.__appBarTime = 2800").await?;
+    let cancelled = Image::capture(env, tab, "search-cancelled-feedback").await?;
+    check_eq!(
+        bar(tab).await?["search_open"],
+        false,
+        "leaving the target cancels opening"
+    );
+    check_eq!(
+        cancelled.pixel(far.0, far.1)?,
+        resting_fill,
+        "the cancelled ripple settles"
+    );
+    focus(tab, LEADING_BUTTON).await?;
+    tab.press("Tab").await?;
+    focused(tab, SEARCH).await?;
+    let focus_image = Image::capture(env, tab, "search-keyboard-feedback").await?;
+    let ring = focus_image.pixel(x - 3.5, cy)?;
+    for offset in [1., 2.5, 3.5, 4.5, 6.] {
+        let base = rest.pixel(x - offset, cy)?;
+        check_eq!(
+            cancelled.pixel(x - offset, cy)?,
+            base,
+            "pointer cancellation clears the outline at {offset}"
+        );
+        let ink = focus_image.pixel(x - offset, cy)?;
+        if (2. ..5.).contains(&offset) {
+            check!(
+                ink == ring && !similar(ink, base),
+                "keyboard focus paints a 3dp ring at {offset}"
+            );
+        } else {
+            check_eq!(
+                ink,
+                base,
+                "focus leaves the gap and outer surface intact at {offset}"
+            );
+        }
+    }
+    Ok(())
+}
+
 async fn search_motion(env: &Env, tab: &Tab) -> Result<Value> {
     step(
         "M473",
         "app bar Search moves between measured bounds and preserves input and focus",
     );
     choice(tab, "kind", "search").await?;
-    let anchor = bounds(tab, BAR).await?;
+    for width in [420, 700, 960] {
+        resize(tab, width, 760).await?;
+        let [lead_x, _, lead_w, _] = bounds(tab, LEADING).await?;
+        let [actions_x, ..] = bounds(tab, ACTIONS).await?;
+        let start = lead_x + lead_w + 8.;
+        let end = actions_x - 8.;
+        let available = end - start;
+        let entry = bounds(tab, SEARCH).await?;
+        let expected_width = available.min((available / 2.).max(312.));
+        check!(
+            near(entry[2], expected_width) && near(entry[0] + entry[2] / 2., (start + end) / 2.),
+            "{width}dp Search centers in its available space: {entry:?} {start}..{end}"
+        );
+    }
+    let anchor = bounds(tab, SEARCH).await?;
     tab.eval(r#"(() => {
         const origin = performance.now();
         window.__appBarTime = 0;
@@ -575,7 +665,11 @@ async fn search_motion(env: &Env, tab: &Tab) -> Result<Value> {
         "empty Search editor has a usable 48dp height: {editor:?}"
     );
     let start = bounds(tab, SEARCH_VIEW).await?;
-    check_eq!(start, anchor, "entry starts at the measured app bar");
+    check_eq!(
+        start,
+        anchor,
+        "entry starts at the measured Search container"
+    );
     Image::capture(env, tab, "search-motion-start").await?;
     tab.eval("window.__appBarTime = 64").await?;
     ready(tab, "d.search_progress > 0 && d.search_progress < 1").await?;
@@ -635,6 +729,7 @@ async fn search_motion(env: &Env, tab: &Tab) -> Result<Value> {
     Image::capture(env, tab, "search-motion-exit").await?;
     tab.eval("window.__appBarTime = 2000").await?;
     ready(tab, "d.search_progress === 0").await?;
+    search_feedback(env, tab, anchor).await?;
     tab.eval("delete performance.now").await?;
     Ok(
         json!({"anchor":anchor,"start":start,"entering":entering,"full":full,"exit":exit,"query":"設計","covered_pixel_samples":covered_samples}),
@@ -675,14 +770,17 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
         let title = bounds(tab, TITLE).await?;
         let leading = bounds(tab, LEADING_BUTTON).await?;
         let action = bounds(tab, ACTION).await?;
-        let disabled = bounds(tab, DISABLED).await?;
-        for item in [title, leading, action, disabled] {
+        check!(
+            find_node(&dom(tab).await?, DISABLED).is_err(),
+            "{kind} reserves compact space for its enabled actions"
+        );
+        for item in [title, leading, action] {
             check!(
                 item[2] > 0. && item[3] > 0. && contains(bar, item),
                 "{kind} control fits 320 dp: {item:?}"
             );
         }
-        for control in [leading, action, disabled] {
+        for control in [leading, action] {
             check!(
                 control[2] >= 48. && control[3] >= 48.,
                 "{kind} icon retains a 48 dp target"
@@ -700,6 +798,15 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
         check!(
             title[3] >= authored_height * 2. - 0.75,
             "{kind} provides vertical space for 200% title"
+        );
+        let max_lines = if matches!(kind, "small" | "center") {
+            1.
+        } else {
+            2.
+        };
+        check!(
+            title[3] <= max_lines * authored_height * 2. + 0.75,
+            "{kind} title fits the permitted line count at 200%: {title:?}"
         );
         let image = Image::capture(env, tab, &format!("compact-dark-{kind}")).await?;
         let ink = image.ink_bounds(title, rgb(&title_node["style"]["foreground"])?)?;
@@ -813,7 +920,19 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
     resize(tab, 960, 760).await?;
     click(tab, "section-1").await?;
     until(tab, "s.section === 1").await?;
-    click(tab, "app-bar-demo-show").await?;
+    focus(tab, "app-bar-demo-show").await?;
+    tab.press("Enter").await?;
+    focused(tab, LEADING_BUTTON).await?;
+    let export = dom(tab).await?;
+    check_eq!(
+        find_node(&export, LEADING_BUTTON)?["name"],
+        json!("返回元件總覽"),
+        "leading navigation names its destination"
+    );
+    tab.press("Enter").await?;
+    focused(tab, "app-bar-demo-show").await?;
+    tab.press("Enter").await?;
+    focused(tab, LEADING_BUTTON).await?;
     let variants = variants(env, tab).await?;
     let centered = centered(env, tab).await?;
     let scroll = scroll_modes(env, tab).await?;
@@ -1059,12 +1178,15 @@ async fn title_variants(env: &Env, tab: &Tab) -> Result<()> {
         let title = title_ink(env, tab, TITLE, &format!("variants-compact-{kind}")).await?;
         let title_bounds = measured(&title, "bounds")?;
         let line_height = title["line_height"].as_f64().context("line height")?;
+        let ink = measured(&title, "ink")?;
+        let scaled_line = line_height * 2.;
         check!(
             contains(bar_rect, title_bounds)
-                && measured(&title, "ink")?[3] - measured(&title, "ink")?[1] > line_height * 2.2,
-            "{kind} wraps long RTL title within the bar"
+                && title_bounds[3] <= scaled_line * 2. + 0.75
+                && ink[3] - ink[1] > scaled_line,
+            "{kind} paints its long title in two lines at 200%: {title:?}"
         );
-        for id in [LEADING_BUTTON, ACTION, DISABLED] {
+        for id in [LEADING_BUTTON, ACTION] {
             let control = bounds(tab, id).await?;
             check!(
                 contains(bar_rect, control) && control[2] >= 48. && control[3] >= 48.,

@@ -25,6 +25,7 @@ struct Demo {
     subtitle: bool,
     scale: f32,
     title: &'static str,
+    search_label: &'static str,
     search_opens: u32,
 }
 
@@ -39,6 +40,7 @@ impl Demo {
             subtitle: false,
             scale: 1.,
             title: "Workspace",
+            search_label: "搜尋協作工作區",
             search_opens: 0,
         }
     }
@@ -93,7 +95,7 @@ impl Application for Demo {
                 search: (self.kind == AppBarKind::Search).then(|| {
                     self.theme.app_bar_search_entry_in_direction(
                         "search",
-                        "搜尋協作工作區",
+                        self.search_label,
                         self.direction,
                         Message::Search,
                     )
@@ -290,7 +292,7 @@ fn scroll_appearance_keeps_the_same_geometry_and_uses_theme_colors() {
         );
         assert_eq!(
             node(&app, "app-bar").box_shadow_layers(),
-            theme.elevation(Elevation::Level2)
+            theme.elevation(Elevation::Level0)
         );
     }
 }
@@ -310,7 +312,7 @@ fn search_entry_has_a_name_and_activates_without_a_text_field() {
     assert_eq!(node(&app, "search").style().corner_radii(), shape::FULL);
     assert_eq!(
         node(&app, "search").style().background,
-        Theme::light().colors.surface_container_high
+        Theme::light().colors.surface_container
     );
     assert!(app.dom().by_id("app-bar-title").is_none());
     assert!(app
@@ -327,6 +329,15 @@ fn search_entry_has_a_name_and_activates_without_a_text_field() {
     assert!(frame
         .activation_target(app.dom().by_id("search").unwrap())
         .is_some());
+
+    let mut multiline = Demo::new(AppBarKind::Search);
+    multiline.search_label = "搜尋協作\n工作區";
+    let mut app = Runtime::new(multiline).unwrap();
+    layout(&mut app, 440.);
+    assert!(app.dom().by_id("search-label").is_none());
+    assert!(app.dom().iter().any(|(_, node)| {
+        node.text_value() == Some("搜尋協作\n工作區") && node.stable_id().is_none()
+    }));
 }
 
 #[derive(Clone, Copy)]
@@ -452,6 +463,8 @@ fn visibility_tracks_measured_height_and_hidden_actions_are_inert() {
     let bar_node = rt.dom().by_id("measured-bar").unwrap();
     let bar_layout = &rt.computed().unwrap().nodes[bar_node.index()];
     assert!(bar_layout.clip.height <= measure * 0.5);
+    assert_eq!(rt.focused(), Some("fallback"));
+    assert!(rt.activate("visible-action").is_err());
     rt.apply(VisibilityMessage::Set(0.)).unwrap();
     assert_eq!(rt.focused(), Some("fallback"));
     draw_visibility(&mut rt, 320.);
@@ -510,12 +523,16 @@ impl Application for ExpressiveDemo {
             "搜尋"
         };
         let search = (self.kind == AppBarKind::Search).then(|| {
-            theme.app_bar_search_entry_aligned(
-                "aligned-search",
-                "搜尋工作區",
-                visible_label,
-                self.direction,
-                self.alignment,
+            theme.app_bar_search_entry_with_options(
+                surface_material::AppBarSearchEntryOptions {
+                    id: "aligned-search",
+                    label: "搜尋工作區",
+                    visible_label,
+                    direction: self.direction,
+                    alignment: self.alignment,
+                    scrolled: self.scrolled,
+                },
+                surface_app::DisplayContrast::Normal,
                 Message::Search,
             )
         });
@@ -683,6 +700,38 @@ fn start_search_label_follows_logical_direction_and_keeps_full_accessible_name()
             assert!((label.x - node.clip.x).abs() <= 0.5);
         } else {
             assert!((label.x + label.width - node.clip.x - node.clip.width).abs() <= 0.5);
+        }
+    }
+}
+
+#[test]
+fn search_pill_is_centered_and_adapts_before_and_after_scroll() {
+    use surface_material::AppBarTitleAlignment::{Center, Start};
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        for alignment in [Start, Center] {
+            let mut rt = expressive(AppBarKind::Search, alignment, direction, 0.);
+            rt.apply(Message::Change(0., false)).unwrap();
+            for (window, available, expected) in [
+                (412., 292., 292.),
+                (596., 476., 312.),
+                (744., 624., 312.),
+                (918., 798., 399.),
+            ] {
+                rt.render_extended(window, 600., &mut Wrapping).unwrap();
+                let search = expressive_bounds(&rt, "aligned-search");
+                assert_eq!(search.width, expected, "available lane {available}");
+                assert!((center(search) - window / 2.).abs() <= 0.5);
+                assert_eq!(
+                    node(&rt, "aligned-search").style().background,
+                    Theme::light().colors.surface_container
+                );
+            }
+            rt.apply(Message::Change(0., true)).unwrap();
+            rt.render_extended(918., 600., &mut Wrapping).unwrap();
+            assert_eq!(
+                node(&rt, "aligned-search").style().background,
+                Theme::light().colors.surface_container_highest
+            );
         }
     }
 }

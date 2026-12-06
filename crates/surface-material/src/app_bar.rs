@@ -4,16 +4,22 @@ use surface::{
     Align, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
     TextMeasurer, TextScaling, TextStyle,
 };
-use surface_app::{AnimationFrame, AnimationUpdate, CursorStyle, View};
+use surface_app::{AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, View};
 
 use crate::{
     motion::STATE_CHANGE, shape, shape::LayoutDirection, typography, vector_icon::VectorIconSize,
-    Elevation, IconButtonKind, Theme, VectorIcon,
+    IconButtonKind, Theme, VectorIcon,
 };
 
 const SMALL_HEIGHT: f32 = 64.;
 const CONTROL_SIZE: f32 = 48.;
 const EDGE_SPACE: f32 = 4.;
+const SEARCH_LANE_GAP: f32 = 8.;
+const SEARCH_HEIGHT: f32 = 56.;
+const SEARCH_FULL_WIDTH_LIMIT: f32 = 312.;
+const SEARCH_ICON: f32 = 24.;
+const SEARCH_PADDING: f32 = 12.;
+const SEARCH_FOCUS_OUTSET: f32 = 5.;
 
 /// The kind of app bar at the top of a page.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -84,6 +90,19 @@ pub struct AppBarContent<M> {
     pub search: Option<View<M>>,
 }
 
+/// Labels and colors for an adaptive app bar Search entry.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AppBarSearchEntryOptions<'a> {
+    pub id: &'a str,
+    /// The full accessible name.
+    pub label: &'a str,
+    /// A short visible label that fits at the application's narrowest width.
+    pub visible_label: &'a str,
+    pub direction: LayoutDirection,
+    pub alignment: AppBarTitleAlignment,
+    pub scrolled: bool,
+}
+
 /// Caller-controlled visibility. One is fully visible; zero is hidden.
 #[derive(Clone, Copy, Debug)]
 pub struct AppBarVisibility<'a> {
@@ -96,21 +115,42 @@ pub struct AppBarVisibility<'a> {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct AppBarVisibilityMeasurement {
     height: Option<f32>,
+    first_target_top: Option<f32>,
 }
 
 impl AppBarVisibilityMeasurement {
     /// Update from the application's frame callback using the bar's stable ID.
     pub fn advance(&mut self, bar_id: &str, frame: &AnimationFrame<'_>) -> AnimationUpdate {
-        let previous = self.height;
+        let previous = *self;
         if let Some(layout) = frame.layout {
-            self.height = frame
+            *self = frame
                 .dom
                 .by_id(bar_id)
-                .and_then(|id| layout.nodes.get(id.index()))
-                .map(|node| node.bounds.height)
-                .filter(|height| height.is_finite() && *height > 0.);
+                .and_then(|id| {
+                    let bar = layout.nodes.get(id.index())?.bounds;
+                    if !bar.height.is_finite() || bar.height <= 0. {
+                        return None;
+                    }
+                    let mut pending = vec![id];
+                    let mut first_target_top = None;
+                    while let Some(id) = pending.pop() {
+                        let node = frame.dom.get(id).ok()?;
+                        let bounds = layout.nodes.get(id.index())?.bounds;
+                        let top = bounds.y - bar.y;
+                        if node.is_focusable() && top.is_finite() && bounds.height > 0. {
+                            first_target_top =
+                                Some(first_target_top.map_or(top, |old: f32| old.min(top)));
+                        }
+                        pending.extend(frame.dom.children(id));
+                    }
+                    Some(Self {
+                        height: Some(bar.height),
+                        first_target_top,
+                    })
+                })
+                .unwrap_or_default();
         }
-        let changed = previous != self.height;
+        let changed = previous != *self;
         AnimationUpdate {
             rebuild: changed,
             request_next: changed || (frame.layout.is_none() && frame.dom.by_id(bar_id).is_some()),
@@ -127,7 +167,8 @@ impl Theme {
     /// Wrap an ordinary app bar in a measured, clipped visibility viewport.
     /// Keep the measurement and bar ID stable across updates. Before the first
     /// measurement a partly visible bar remains fully visible for one frame.
-    /// A hidden bar takes no space and cannot receive input or accessibility.
+    /// A hidden bar takes no space. An app bar with clipped actions cannot
+    /// receive input or accessibility until its controls are visible again.
     pub fn app_bar_with_visibility<M>(
         &self,
         bar_id: &str,
@@ -158,7 +199,11 @@ impl Theme {
         let viewport = View::new(Node::new(Role::Group, "").id(id).styled(style))
             .children([View::new(Node::new(Role::Group, "").styled(content_style)).children([bar])])
             .observe_scroll_geometry();
-        if fraction == 0. {
+        let clips_actions = measurement
+            .height
+            .zip(measurement.first_target_top)
+            .is_some_and(|(height, top)| height * (1. - fraction) > top);
+        if fraction == 0. || clips_actions {
             viewport.without_interaction(visibility.focus_fallback)
         } else {
             viewport
@@ -184,6 +229,20 @@ impl Theme {
             on_press,
         )
         .accessible_activation()
+    }
+
+    /// A leading navigation action on an ordinary top app bar.
+    pub fn app_bar_leading_icon_button<M>(
+        &self,
+        id: &str,
+        label: &str,
+        icon: &str,
+        disabled: bool,
+        on_press: M,
+    ) -> View<M> {
+        let mut theme = *self;
+        theme.colors.on_surface_variant = self.colors.on_surface;
+        theme.app_bar_icon_button(id, label, icon, disabled, on_press)
     }
 
     /// Create a Material 3 app bar.
@@ -255,6 +314,7 @@ impl Theme {
         ))
         .children(actions);
         let has_search = options.kind == AppBarKind::Search && search.is_some();
+        let expressive_search = has_search && alignment.is_some();
         let middle = if lower_heading {
             None
         } else if has_search {
@@ -262,23 +322,24 @@ impl Theme {
         } else {
             Some(self.app_bar_heading(options, centered, false, collapse, alignment.is_some()))
         };
-        let middle = View::new(
-            Node::new(Role::Group, "").styled(
-                Style::column()
-                    .width(Length::Px(0.))
-                    .grow(1.)
-                    .align(if centered {
-                        Align::Center
-                    } else {
-                        Align::Stretch
-                    }),
+        let middle = View::new(Node::new(Role::Group, "").styled(
+            Style::column().width(Length::Px(0.)).grow(1.).align(
+                if centered || expressive_search {
+                    Align::Center
+                } else {
+                    Align::Stretch
+                },
             ),
-        )
+        ))
         .children(middle);
         let mut row = Style::row()
             .width(Length::Percent(1.))
             .padding(EDGE_SPACE)
-            .gap(EDGE_SPACE)
+            .gap(if expressive_search {
+                SEARCH_LANE_GAP
+            } else {
+                EDGE_SPACE
+            })
             .align(Align::Center);
         row.min_height = if lower_heading {
             SMALL_HEIGHT - 16. * collapse
@@ -302,11 +363,6 @@ impl Theme {
             .transition(STATE_CHANGE);
         let expanded_space = options.collapse_distance() * (1. - collapse);
         style.min_height = SMALL_HEIGHT + expanded_space;
-        let elevation = if options.scrolled && alignment.is_none() {
-            Elevation::Level2
-        } else {
-            Elevation::Level0
-        };
         let heading = lower_heading.then(|| {
             // The title row and bottom space shrink before the heading moves
             // into the controls. Their measured minimums still fit large text.
@@ -336,8 +392,7 @@ impl Theme {
         View::new(
             Node::new(Role::Group, if has_search { options.title } else { "" })
                 .id(options.id)
-                .styled(style)
-                .box_shadows(self.elevation(elevation)),
+                .styled(style),
         )
         .children(std::iter::once(controls).chain(heading))
     }
@@ -369,20 +424,17 @@ impl Theme {
         );
         let mut style = Style::row()
             .width(Length::Percent(1.))
-            .padding(12.)
-            .gap(12.)
+            .padding(SEARCH_PADDING)
+            .gap(SEARCH_PADDING)
             .align(Align::Center)
             .corners(shape::FULL)
             .foreground(self.colors.secondary)
-            .background(self.colors.surface_container_high)
+            .background(self.colors.surface_container)
             .state_layer(self.colors.on_surface_variant)
             .transition(STATE_CHANGE);
-        style.min_height = 56.;
+        style.min_height = SEARCH_HEIGHT;
         View::new(logical_row(
-            Node::new(Role::Button, label)
-                .id(id)
-                .styled(style)
-                .box_shadows(self.elevation(Elevation::Level3)),
+            Node::new(Role::Button, label).id(id).styled(style),
             direction,
         ))
         .children([
@@ -407,6 +459,53 @@ impl Theme {
         alignment: AppBarTitleAlignment,
         on_press: M,
     ) -> View<M> {
+        self.app_bar_search_entry_with_options(
+            AppBarSearchEntryOptions {
+                id,
+                label,
+                visible_label,
+                direction,
+                alignment,
+                scrolled: false,
+            },
+            DisplayContrast::Normal,
+            on_press,
+        )
+    }
+
+    /// Build an adaptive Search entry that can use the host's forced colors.
+    ///
+    /// The entry fills the available lane through 312 dp. It grows beyond
+    /// that width when half the available lane is greater than 312 dp.
+    /// Its width and the label's alignment are independent.
+    /// The passive label reserves `{id}-label`.
+    pub fn app_bar_search_entry_with_options<M>(
+        &self,
+        options: AppBarSearchEntryOptions<'_>,
+        contrast: DisplayContrast,
+        on_press: M,
+    ) -> View<M> {
+        let AppBarSearchEntryOptions {
+            id,
+            label,
+            visible_label,
+            direction,
+            alignment,
+            scrolled,
+        } = options;
+        let forced = match contrast {
+            DisplayContrast::Forced(colors) => Some(colors.canvas),
+            _ => None,
+        };
+        let foreground = forced.map_or(self.colors.on_surface, |colors| colors.foreground);
+        let label_ink = forced.map_or(self.colors.on_surface_variant, |colors| colors.foreground);
+        let focus_ink = forced.map_or(self.colors.secondary, |colors| colors.foreground);
+        let background = if scrolled {
+            self.colors.surface_container_highest
+        } else {
+            self.colors.surface_container
+        };
+
         let line = visible_label.lines().next().unwrap_or("");
         let text = View::new(
             Node::new(Role::Text, "")
@@ -415,50 +514,73 @@ impl Theme {
                 .styled(
                     Style::column()
                         .with_text_style(typography::BODY_LARGE)
-                        .foreground(self.colors.on_surface_variant),
+                        .foreground(label_ink),
                 ),
         )
         .without_interaction(None);
         let text = View::new(
             Node::new(Role::Group, "")
+                // Give the measurement wrapper the same scaled line height
+                // as its label, with no extra visible or accessible text.
+                .text("")
                 .measured_group(SearchEntryTextLayout {
                     alignment,
                     direction,
                 })
-                .styled(Style::column().width(Length::Px(0.)).grow(1.).clip(true)),
+                .styled(
+                    Style::column()
+                        .with_text_style(typography::BODY_LARGE)
+                        .clip(true),
+                ),
         )
         .children([text]);
-        let balance = View::new(
-            Node::new(Role::Group, "").styled(
-                Style::column()
-                    .width(Length::Px(24.))
-                    .height(Length::Px(24.)),
+        let icon = View::new(
+            Node::new(Role::Group, "").fill_contour(
+                search_icon()
+                    .contour_dp(SEARCH_ICON, foreground)
+                    .expect("valid Search icon"),
             ),
         )
         .without_interaction(None);
+        let focus = View::new(
+            Node::new(Role::Group, "")
+                .styled(Style::column().corners(shape::FULL))
+                .focus_outline_from_parent()
+                .keyboard_focus_only()
+                .focus_color(focus_ink)
+                .focus_outline_width(3.),
+        )
+        .without_interaction(None);
         let mut style = Style::row()
-            .width(Length::Percent(1.))
-            .padding(12.)
-            .gap(12.)
-            .align(Align::Center)
             .corners(shape::FULL)
-            .foreground(self.colors.secondary)
-            .background(self.colors.surface_container_high)
-            .state_layer(self.colors.on_surface_variant)
+            .background(forced.map_or(background, |colors| colors.background))
+            .state_layer(foreground)
             .transition(STATE_CHANGE);
-        style.min_height = 56.;
+        style.min_height = SEARCH_HEIGHT;
+        if let Some(colors) = forced {
+            style = style.border(1., colors.foreground);
+        }
         View::new(logical_row(
-            Node::new(Role::Button, label).id(id).styled(style),
+            Node::new(Role::Button, label)
+                .id(id)
+                .styled(style)
+                .measured_group(SearchEntryLayout {
+                    direction,
+                    alignment,
+                })
+                .press_ripple(None)
+                .state_layer_alphas(20, 26, 26)
+                .keyboard_focus_only()
+                .focus_color(surface::Color::TRANSPARENT),
             direction,
         ))
-        .children([
-            search_icon().view(VectorIconSize::Dp24, self.colors.on_surface),
-            text,
-            balance,
-        ])
+        .children([icon, text, focus])
         .on_press(on_press)
         .accessible_activation()
+        .accessibility_scroll_into_view()
+        .focus_on_pointer_release()
         .protect_composition_on_press()
+        .suppress_repeated_activation()
         .cursor(CursorStyle::Pointer)
     }
 
@@ -539,6 +661,73 @@ impl Theme {
         }
         View::new(Node::new(Role::Group, "").styled(style))
             .children(std::iter::once(title).chain(subtitle))
+    }
+}
+
+#[derive(Debug)]
+struct SearchEntryLayout {
+    direction: LayoutDirection,
+    alignment: AppBarTitleAlignment,
+}
+
+impl MeasuredGroupLayout for SearchEntryLayout {
+    fn places_measured_groups(&self) -> bool {
+        true
+    }
+
+    fn measure(
+        &self,
+        children: &[&Node],
+        available_width: Option<f32>,
+        _: &mut dyn TextMeasurer,
+    ) -> (f32, f32) {
+        let available = available_width.unwrap_or(SEARCH_FULL_WIDTH_LIMIT);
+        let width = available.min(SEARCH_FULL_WIDTH_LIMIT.max(available / 2.));
+        let line_height = children[1].style().line_height.unwrap_or(24.);
+        (width, SEARCH_HEIGHT.max(line_height + 2. * SEARCH_PADDING))
+    }
+
+    fn place(
+        &self,
+        _: &[&Node],
+        (width, height): (f32, f32),
+        _: &mut dyn TextMeasurer,
+    ) -> Vec<Rect> {
+        let label_start = SEARCH_PADDING + SEARCH_ICON + SEARCH_PADDING;
+        let label_end = if self.alignment == AppBarTitleAlignment::Center {
+            label_start
+        } else {
+            SEARCH_PADDING
+        };
+        let label_width = (width - label_start - label_end).max(0.);
+        let label_height = (height - 2. * SEARCH_PADDING).max(0.);
+        let physical_start = |start, item_width| {
+            if self.direction == LayoutDirection::RightToLeft {
+                width - start - item_width
+            } else {
+                start
+            }
+        };
+        vec![
+            Rect::new(
+                physical_start(SEARCH_PADDING, SEARCH_ICON),
+                (height - SEARCH_ICON) / 2.,
+                SEARCH_ICON,
+                SEARCH_ICON,
+            ),
+            Rect::new(
+                physical_start(label_start, label_width),
+                SEARCH_PADDING,
+                label_width,
+                label_height,
+            ),
+            Rect::new(
+                -SEARCH_FOCUS_OUTSET,
+                -SEARCH_FOCUS_OUTSET,
+                width + 2. * SEARCH_FOCUS_OUTSET,
+                height + 2. * SEARCH_FOCUS_OUTSET,
+            ),
+        ]
     }
 }
 
