@@ -1,7 +1,9 @@
 use std::sync::OnceLock;
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, Queue, ScrollTarget, SystemContrastColors, View,
+};
 use surface_material::{
     adaptive::WindowWidthSizeClass, shape::LayoutDirection, typography, ButtonKind, ChoiceState,
     FlexibleNavigationBarOptions, NavigationBarDestination, NavigationBarMotion,
@@ -125,7 +127,11 @@ impl FlexibleNavigationBarDemo {
         self.motion.advance(frame, Some(IDS[self.selected]))
     }
 
-    pub(crate) fn update(&mut self, event: FlexibleNavigationBarDemoEvent) {
+    pub(crate) fn update(
+        &mut self,
+        event: FlexibleNavigationBarDemoEvent,
+        queue: Option<&Queue<Message>>,
+    ) {
         use FlexibleNavigationBarDemoEvent::*;
         match event {
             Show | ShowMedium | ShowBaseline => {
@@ -144,11 +150,54 @@ impl FlexibleNavigationBarDemo {
                 }
             }
             Choose(index) if index < self.count && index != DISABLED => {
+                if let Some(queue) = queue.filter(|_| index == self.selected) {
+                    queue.scroll_to(SCROLL, ScrollTarget::Top);
+                }
                 self.selected = index;
                 self.activations += 1;
             }
             SetCount(_) | Choose(_) => {}
         }
+    }
+
+    pub(crate) fn baseline_summary(
+        theme: &Theme,
+        selected: usize,
+        colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
+        let items = [
+            ("nav-home", "Home"),
+            ("nav-search", "Explore"),
+            ("nav-more", "Saved"),
+        ];
+        let items = items.into_iter().enumerate().map(|(index, (id, label))| {
+            theme.navigation_bar_destination_with_contrast(
+                NavigationBarDestination {
+                    item: NavigationRailItem {
+                        id,
+                        label,
+                        accessible_name: label,
+                        icon: icon(index, false),
+                        state: ChoiceState {
+                            selected: selected == index,
+                            disabled: false,
+                        },
+                        message: Message::Nav(index),
+                    },
+                    selected_icon: Some(icon(index, true)),
+                    badge: None,
+                },
+                LayoutDirection::LeftToRight,
+                colors,
+            )
+        });
+        theme.navigation_bar_with_contrast(
+            "nav-bar",
+            "Destinations",
+            LayoutDirection::LeftToRight,
+            items,
+            colors,
+        )
     }
 
     pub(crate) fn show_button(theme: &Theme) -> View<Message> {

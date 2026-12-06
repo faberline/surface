@@ -4,7 +4,7 @@ use surface::{
 };
 use surface_app::{Application, Event, Key, KeyPress, Modifiers, Runtime, View};
 use surface_material::{
-    shape::LayoutDirection, typography, ChoiceState, Elevation, FlexibleNavigationBarOptions,
+    shape::LayoutDirection, typography, ChoiceState, FlexibleNavigationBarOptions,
     NavigationRailItem, Theme, VectorIcon,
 };
 use surface_wgpu::TextSystem;
@@ -157,11 +157,11 @@ fn ink_at(list: &ExtendedDisplayList, bounds: Rect, expected: Color, radius: f32
 fn accepts_only_compact_width_and_three_to_five_complete_cells() {
     for (count, width, valid) in [
         (2, 320., false),
-        (3, 167., false),
-        (3, 168., true),
+        (3, 143., false),
+        (3, 144., true),
         (4, 320., true),
-        (5, 279., false),
-        (5, 280., true),
+        (5, 239., false),
+        (5, 240., true),
         (5, 599., true),
         (5, 600., false),
         (6, 320., false),
@@ -180,6 +180,28 @@ fn accepts_only_compact_width_and_three_to_five_complete_cells() {
             valid,
             "{count} at {width}"
         );
+    }
+}
+
+#[test]
+fn five_compact_destinations_fit_a_260_dp_window() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut runtime = Runtime::new(Page {
+            width: 260.,
+            count: 5,
+            direction,
+            ..Page::default()
+        })
+        .unwrap();
+        runtime.render_extended(260., 100., &mut Fonts).unwrap();
+        let bar = rect(&runtime, BAR);
+        assert_eq!(bar.width, 260.);
+        for id in &ITEMS[..5] {
+            let cell = rect(&runtime, id);
+            let pill = rect(&runtime, &format!("{id}-indicator"));
+            assert_eq!((cell.width, pill.width), (52., 52.));
+            assert_eq!(pill.intersect(cell), pill);
+        }
     }
 }
 
@@ -226,7 +248,10 @@ fn pill_icons_and_text_use_expressive_geometry_and_palette_in_both_themes() {
         let paint = draw(&mut runtime);
         let bar = node(&runtime, BAR);
         assert_eq!(bar.style().background, theme.colors.surface_container);
-        assert_eq!(bar.box_shadow_layers(), theme.elevation(Elevation::Level2));
+        assert!(bar
+            .box_shadow_layers()
+            .iter()
+            .all(|layer| layer.color.3 == 0));
         assert!(ink_at(
             &paint,
             rect(&runtime, BAR),
@@ -360,8 +385,15 @@ fn pointer_uses_the_full_target_and_keeps_state_ink_within_the_pill() {
     runtime.dispatch(Event::PointerUp { x, y }).unwrap();
     assert_eq!(runtime.app().received, [2]);
     assert_eq!(node(&runtime, "saved").is_current_page(), Some(true));
-    let focus = draw(&mut runtime);
-    assert!(ink_at(&focus, pill, Color(r, g, b, 26), 16.));
+    let hover = draw(&mut runtime);
+    assert!(ink_at(&hover, pill, Color(r, g, b, 20), 16.));
+    assert!(!ink_at(&hover, pill, Color(r, g, b, 26), 16.));
+    runtime
+        .dispatch(Event::PointerMove { x: -2., y: -2. })
+        .unwrap();
+    let rest = draw(&mut runtime);
+    assert!(!ink_at(&rest, pill, Color(r, g, b, 20), 16.));
+    assert_eq!(runtime.focused(), Some("saved"));
     assert_eq!(rect(&runtime, "saved"), row);
 }
 
@@ -574,10 +606,10 @@ fn medium_active_label_and_icon_share_the_pill_color_and_mirror() {
             node(&runtime, BAR).style().background,
             theme.colors.surface_container
         );
-        assert_eq!(
-            node(&runtime, BAR).box_shadow_layers(),
-            theme.elevation(Elevation::Level2)
-        );
+        assert!(node(&runtime, BAR)
+            .box_shadow_layers()
+            .iter()
+            .all(|layer| layer.color.3 == 0));
         for key in ["home", "explore", "saved"] {
             let cell = rect(&runtime, key);
             let indicator = format!("{key}-indicator");

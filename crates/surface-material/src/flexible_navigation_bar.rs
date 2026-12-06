@@ -17,11 +17,12 @@ use crate::{
     shape::{self, LayoutDirection},
     typography,
     vector_icon::VectorIconSize,
-    BadgeBoundary, BadgeContent, BadgedAnchorOptions, ChoiceState, Elevation, NavigationRailItem,
-    Theme, VectorIcon,
+    BadgeBoundary, BadgeContent, BadgedAnchorOptions, ChoiceState, NavigationRailItem, Theme,
+    VectorIcon,
 };
 
 const MIN_HEIGHT: f32 = 64.;
+const MIN_DESTINATION_WIDTH: f32 = 48.;
 const INDICATOR_WIDTH: f32 = 56.;
 const VERTICAL_PADDING: f32 = 6.;
 const LABEL_GAP: f32 = 4.;
@@ -287,9 +288,9 @@ impl Theme {
     /// caller's state directly. The visible label wraps and grows with text.
     /// The caller positions the bar within the viewport.
     ///
-    /// Returns `None` outside compact width or when the width cannot contain
-    /// one 56 dp indicator per destination. Use a different layout in those
-    /// cases.
+    /// Returns `None` outside compact width or when a destination would
+    /// have less than 48 dp of touch width. The 56 dp indicator fits inside
+    /// its destination at narrower widths.
     pub fn flexible_navigation_bar<'a, M: 'a>(
         &self,
         options: FlexibleNavigationBarOptions<'_>,
@@ -311,7 +312,7 @@ impl Theme {
             return None;
         }
         let items: Vec<_> = items.into_iter().take(6).map(split).collect();
-        if !(3..=5).contains(&items.len()) || width < INDICATOR_WIDTH * items.len() as f32 {
+        if !(3..=5).contains(&items.len()) || width < MIN_DESTINATION_WIDTH * items.len() as f32 {
             return None;
         }
 
@@ -419,11 +420,6 @@ impl Theme {
         let node = Node::new(Role::Navigation, options.name)
             .id(options.id)
             .styled(style);
-        let node = if colors.is_some() {
-            node
-        } else {
-            node.box_shadows(self.elevation(Elevation::Level2))
-        };
         physical_row(node, options.direction)
     }
 
@@ -467,31 +463,31 @@ impl Theme {
         };
         let lane = motion
             .map(|m| indicator_lane(item.id, fill, m.progress_for(item.id, item.state.selected)));
-        let indicator =
-            View::new(
-                Node::new(Role::Group, "")
-                    .id(format!("{}-indicator", item.id))
-                    .styled(
-                        navigation_indicator(self, INDICATOR_WIDTH, item.state.selected)
-                            .background(if motion.is_some() {
-                                Color::TRANSPARENT
-                            } else {
-                                fill
-                            })
-                            .state_layer(colors.map_or(self.colors.on_secondary_container, |c| {
-                                c.canvas.foreground
-                            })),
-                    )
-                    .state_layer_alphas(20, 26, 26),
-            )
-            .children(
-                lane.into_iter().chain([art]).chain(
-                    colors
-                        .filter(|_| item.state.disabled)
-                        .map(|c| disabled_cue(item.id, c.canvas.foreground)),
-                ),
-            )
-            .without_interaction(None);
+        let mut indicator_style = navigation_indicator(self, INDICATOR_WIDTH, item.state.selected)
+            .background(if motion.is_some() {
+                Color::TRANSPARENT
+            } else {
+                fill
+            })
+            .state_layer(
+                colors.map_or(self.colors.on_secondary_container, |c| c.canvas.foreground),
+            );
+        indicator_style.max_width = Length::Percent(1.);
+        let indicator = View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-indicator", item.id))
+                .styled(indicator_style)
+                .keyboard_focus_only()
+                .state_layer_alphas(20, 26, 26),
+        )
+        .children(
+            lane.into_iter().chain([art]).chain(
+                colors
+                    .filter(|_| item.state.disabled)
+                    .map(|c| disabled_cue(item.id, c.canvas.foreground)),
+            ),
+        )
+        .without_interaction(None);
         let label = View::new(
             Node::new(Role::Text, "")
                 .id(format!("{}-label", item.id))
@@ -571,35 +567,38 @@ impl Theme {
         );
         let wrapped =
             badge.is_some() || motion.is_some() || (colors.is_some() && item.state.disabled);
-        let indicator =
-            View::new(
-                Node::new(Role::Group, "")
-                    .id(format!(
-                        "{}-{}",
-                        item.id,
-                        if wrapped {
-                            "indicator-content"
+        let layer_ink = colors.map_or(self.colors.on_secondary_container, |c| c.canvas.foreground);
+        let indicator = View::new(
+            Node::new(Role::Group, "")
+                .id(format!(
+                    "{}-{}",
+                    item.id,
+                    if wrapped {
+                        "indicator-content"
+                    } else {
+                        "indicator"
+                    }
+                ))
+                .styled(
+                    Style::row()
+                        .corners(shape::FULL)
+                        .background(if wrapped { Color::TRANSPARENT } else { fill })
+                        .state_layer(if wrapped {
+                            Color::TRANSPARENT
                         } else {
-                            "indicator"
-                        }
-                    ))
-                    .styled(
-                        Style::row()
-                            .corners(shape::FULL)
-                            .background(if wrapped { Color::TRANSPARENT } else { fill })
-                            .state_layer(colors.map_or(self.colors.on_secondary_container, |c| {
-                                c.canvas.foreground
-                            }))
-                            .transition(STATE_CHANGE),
-                    )
-                    .state_layer_alphas(20, 26, 26)
-                    .measured_group(HorizontalPill {
-                        direction,
-                        badged: badge.is_some(),
-                    }),
-            )
-            .children([icon, label])
-            .without_interaction(None);
+                            layer_ink
+                        })
+                        .transition(STATE_CHANGE),
+                )
+                .keyboard_focus_only()
+                .state_layer_alphas(20, 26, 26)
+                .measured_group(HorizontalPill {
+                    direction,
+                    badged: badge.is_some(),
+                }),
+        )
+        .children([icon, label])
+        .without_interaction(None);
         let indicator = if wrapped {
             let inset = match direction {
                 LayoutDirection::LeftToRight => Insets {
@@ -661,11 +660,10 @@ impl Theme {
                             } else {
                                 fill
                             })
-                            .state_layer(colors.map_or(self.colors.on_secondary_container, |c| {
-                                c.canvas.foreground
-                            }))
+                            .state_layer(layer_ink)
                             .transition(STATE_CHANGE),
                     )
+                    .keyboard_focus_only()
                     .state_layer_alphas(20, 26, 26),
             )
             .children(
@@ -751,6 +749,7 @@ impl Theme {
             .disabled(state.disabled)
             .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
             .focus_outline_width(3.)
+            .keyboard_focus_only()
             .styled(style);
         {
             node = if moving_indicator {

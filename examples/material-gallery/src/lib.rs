@@ -1340,10 +1340,12 @@ impl Application for Gallery {
             Message::FlexibleNavigationBadgeDemo(event) => {
                 self.flexible_navigation_badge_demo.update(event)
             }
-            Message::FlexibleNavigationBarDemo(event) => {
-                self.flexible_navigation_bar_demo.update(event)
-            }
-            Message::AdaptiveNavigationDemo(event) => self.adaptive_navigation_demo.update(event),
+            Message::FlexibleNavigationBarDemo(event) => self
+                .flexible_navigation_bar_demo
+                .update(event, self.queue.as_ref()),
+            Message::AdaptiveNavigationDemo(event) => self
+                .adaptive_navigation_demo
+                .update(event, self.queue.as_ref()),
             Message::AdaptiveWindowClasses(event) => {
                 self.adaptive_window_classes_demo.update(event)
             }
@@ -1840,27 +1842,8 @@ impl Application for Gallery {
                     WideNavigationBadgeDemo::show_button(&t),
                     AppBarBadgeDemo::show_button(&t),
                 ]));
-                let nav_items = [
-                    ("nav-home", "Home", "H"),
-                    ("nav-search", "Search", "S"),
-                    ("nav-more", "More", "M"),
-                ];
-                let nav_bar = t.navigation_bar(
-                    "nav-bar",
-                    "Destinations",
-                    nav_items
-                        .into_iter()
-                        .enumerate()
-                        .map(|(i, (id, name, icon))| {
-                            t.navigation_bar_item(
-                                id,
-                                name,
-                                icon,
-                                choice(self.nav == i),
-                                Message::Nav(i),
-                            )
-                        }),
-                );
+                let nav_bar =
+                    FlexibleNavigationBarDemo::baseline_summary(&t, self.nav, system_colors);
                 children.push(
                     t.card(
                         "action-card",

@@ -136,6 +136,7 @@
     },
     {
       "id": "navigation-bar",
+      "stitch_audit": "docs/stitch-md3/navigation-bar.md",
       "spec": "https://m3.material.io/components/navigation-bar/overview",
       "status": "complete",
       "variant_review": "Baseline, compact and medium bars cover selection, disabled destinations, focus, labels and the supported layout widths.",
