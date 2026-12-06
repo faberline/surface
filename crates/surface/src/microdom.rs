@@ -822,6 +822,7 @@ impl Node {
     const KEYBOARD_FOCUS_ONLY: u8 = 1;
     const FOREGROUND_FROM_PARENT_PRESS_LAYER: u8 = 1 << 1;
     const PAINT_ABOVE_PARENT_SIBLINGS: u8 = 1 << 2;
+    const FOREGROUND_ON_ANCESTOR_INTERACTION: u8 = 1 << 3;
 
     /// Paint this decoration after the other children of its grandparent.
     /// Its geometry and clip still come from its original position.
@@ -1003,6 +1004,15 @@ impl Node {
     /// parent is hovered, pressed or shows keyboard focus.
     pub fn foreground_on_parent_interaction(mut self, color: Color) -> Self {
         self.foreground_on_parent_interaction = Some(color);
+        self.interaction_paint_flags &= !Self::FOREGROUND_ON_ANCESTOR_INTERACTION;
+        self
+    }
+
+    /// Use a foreground for text or contour paint when an ancestor is
+    /// hovered, pressed, or shows keyboard focus.
+    pub fn foreground_on_ancestor_interaction(mut self, color: Color) -> Self {
+        self.foreground_on_parent_interaction = Some(color);
+        self.interaction_paint_flags |= Self::FOREGROUND_ON_ANCESTOR_INTERACTION;
         self
     }
 
@@ -1026,9 +1036,17 @@ impl Node {
             }
         }
         let ink = self.foreground_on_parent_interaction?;
-        let parent = Some(self.parent()?);
-        (parent == focus || parent == interaction.hovered || parent == interaction.pressed)
-            .then_some(ink)
+        let mut parent = self.parent()?;
+        loop {
+            let target = Some(parent);
+            if target == focus || target == interaction.hovered || target == interaction.pressed {
+                return Some(ink);
+            }
+            if self.interaction_paint_flags & Self::FOREGROUND_ON_ANCESTOR_INTERACTION == 0 {
+                return None;
+            }
+            parent = dom.get(parent).ok()?.parent()?;
+        }
     }
 
     pub(crate) fn resolved_press_state_layer_ink(&self) -> Color {

@@ -308,6 +308,9 @@ async fn medium_motion(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         saved_fill[0] + saved_fill[2] - 8.,
         saved_fill[1] + saved_fill[3] / 2.,
     ];
+    focus_projected(tab, BACK).await?;
+    focused(tab, BACK).await?;
+    tab.mouse_move(bar[0] + 2., bar[1] + 2.).await?;
     let baseline = capture(env, tab, "medium-paint-before-press").await?;
     let before = baseline.sample(sample[0], sample[1])?;
     mouse(
@@ -326,6 +329,13 @@ async fn medium_motion(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         1,
     )
     .await?;
+    let contact = capture(env, tab, "medium-paint-contact").await?;
+    let initial_pixel = contact.sample(sample[0], sample[1])?;
+    check!(
+        distance(initial_pixel, before) <= 9,
+        "the far end keeps its rest color at the start of the ripple"
+    );
+    tick(tab, 1150).await?;
     let pressed = capture(env, tab, "medium-paint-pressed").await?;
     let actual = pressed.sample(sample[0], sample[1])?;
     let expected = over(rgb(fill_color), [ink[0], ink[1], ink[2], 26]);
@@ -360,7 +370,7 @@ async fn medium_motion(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     Ok(
         json!({"initial":initial,"after_cancel":after_cancel,"mid_progress":progress,
         "mid_fill":mid,"settled":settled,"pressed_pixel":actual,"expected_overlay":expected,
-        "before_press":before,"trusted_pointer":pointers}),
+        "before_press":before,"initial_pixel":initial_pixel,"trusted_pointer":pointers}),
     )
 }
 
@@ -622,6 +632,14 @@ async fn forced_compact(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         after_entry[1] < before_entry[1],
         "real wheel scrolls page content"
     );
+    activate(tab, SAVED).await?;
+    selection(tab, SAVED, "收藏", 2).await?;
+    tab.wait_for(&format!(
+        "Math.abs(window.gallery.control_bounds({LAST_ENTRY:?})[1] - {}) <= 0.5",
+        before_entry[1]
+    ))
+    .await?;
+    let reselected_entry = bounds(tab, LAST_ENTRY).await?;
     Ok(
         json!({"css":css,"canvas":canvas,"canvas_text":canvas_text,"highlight":highlight,
         "highlight_text":highlight_text,"gray_text":gray_text,"navigation_ax":navigation,
@@ -629,7 +647,7 @@ async fn forced_compact(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "forced_pixels":forced_pixels,"normal_pixels_before":normal_pixels,
         "normal_pixels_restored":[restored.sample(normal_points[0][0],normal_points[0][1])?,
             restored.sample(normal_points[1][0],normal_points[1][1])?,restored.sample(normal_points[2][0],normal_points[2][1])?],
-        "scroll_before":before_entry,"scroll_after":after_entry,"external_focus":BACK,
+        "scroll_before":before_entry,"scroll_after":after_entry,"scroll_after_reselect":reselected_entry,"external_focus":BACK,
         "screenshot":format!("{STEM}-compact-forced.png")}),
     )
 }
@@ -654,6 +672,19 @@ async fn baseline_and_badges(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         home_fill[2] > 0.,
         "Baseline selected endpoint paints its full indicator"
     );
+    let [_, cell_y, _, cell_height] = bounds(tab, HOME).await?;
+    let [_, pill_y, pill_width, pill_height] = bounds(tab, &format!("{HOME}-indicator")).await?;
+    check_eq!(
+        [pill_y - cell_y, pill_width, pill_height, cell_height],
+        [12., 64., 32., 80.],
+        "Baseline padding and size"
+    );
+    focus_projected(tab, HOME).await?;
+    for id in [SAVED, UPDATES, SETTINGS] {
+        tab.press("Tab").await?;
+        focused(tab, id).await?;
+        selection(tab, HOME, "首頁", 0).await?;
+    }
     focus_projected(tab, SAVED).await?;
     tab.press("Enter").await?;
     selection(tab, SAVED, "收藏", 1).await?;
@@ -665,9 +696,37 @@ async fn baseline_and_badges(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "Reduce Motion snaps the Baseline selection to its endpoint"
     );
     capture(env, tab, "baseline-reduced-motion-endpoint").await?;
+    let cell = bounds(tab, SAVED).await?;
+    let sample = [cell[0] + 1., cell[1] + cell[3] / 2.];
+    let ink = rgb(rgba(
+        &state(tab).await?["navigation_bar"]["palette"]["secondary"],
+        "focus ink",
+    )?);
+    let keyboard = capture(env, tab, "baseline-keyboard-focus").await?;
+    check_eq!(
+        keyboard.sample(sample[0], sample[1])?,
+        ink,
+        "keyboard focus paints the cell stroke"
+    );
+    let canvas = tab.canvas_box().await?;
+    let x = canvas[0] + cell[0] + cell[2] / 2.;
+    let y = canvas[1] + cell[1] + cell[3] / 2.;
+    mouse(tab, "mouseMoved", x, y, 0).await?;
+    mouse(tab, "mousePressed", x, y, 1).await?;
+    mouse(tab, "mouseReleased", x, y, 0).await?;
+    tab.mouse_move(canvas[0] + 2., canvas[1] + 2.).await?;
+    selection(tab, SAVED, "收藏", 2).await?;
+    until(tab, &format!("s.focused === {}", js(SAVED))).await?;
+    let pointer = capture(env, tab, "baseline-pointer-focus").await?;
+    let pointer_pixel = pointer.sample(sample[0], sample[1])?;
+    check!(
+        distance(pointer_pixel, ink) > 12,
+        "pointer focus kept the keyboard stroke"
+    );
     let baseline = json!({"home_fill":home_fill,"saved_fill":saved_fill,
         "selected":state(tab).await?["navigation_bar"]["selected"],
         "progress":state(tab).await?["navigation_bar"]["indicator_progress"],
+        "keyboard_stroke":ink,"pointer_pixel":pointer_pixel,
         "screenshot":format!("{STEM}-baseline-reduced-motion-endpoint.png")});
 
     route(tab, url, BADGE_SHOW, 839, 760).await?;

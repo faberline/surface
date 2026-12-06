@@ -477,8 +477,8 @@ direction in `FlexibleNavigationBarOptions`. Supply three to five
 selection message. You can supply a separate accessible name when the
 visible label needs more context.
 
-The bar starts at 64 dp. It uses the Surface Container color and Level 2
-elevation. Icons are 24 dp. The selected indicator is 56 × 32 dp. Each
+The bar starts at 64 dp. It uses Surface Container as its color.
+Icons are 24 dp. The selected indicator is normally 56 × 32 dp. Each
 label uses Label Medium and wraps within its equal-width destination. The
 bar grows when the labels wrap. The selected label also requests a heavier
 weight from the host's fonts.
@@ -486,12 +486,18 @@ weight from the host's fonts.
 Place the bar at the bottom of the layout. Give the page above it its own
 scroll area so text scaling can grow the bar. The builder returns `None`
 at widths of 600 dp or more, when a destination would be narrower than
-56 dp, or when the count falls outside the supported range. Use another
+48 dp, or when the count falls outside the supported range. Use another
 navigation layout in those cases.
 
 Tab moves through enabled destinations in reading order. Enter, Space
 and pointer input send the destination's message. The application updates
 the selection and page. The chosen destination exposes the current page.
+The focus stroke shows for keyboard or assistive focus. Pointer input
+shows interaction feedback in the indicator.
+
+Use `navigation_bar_with_contrast` and its destination builders for the
+80 dp Baseline bar. Tab goes through enabled destinations. The older
+`navigation_bar_with_direction` builder keeps its arrow-key navigation.
 
 Use `flexible_navigation_bar_with_contrast` or
 `horizontal_flexible_navigation_bar_with_contrast` to pass optional
@@ -544,7 +550,8 @@ through enabled destinations. Enter, Space and pointer input select a
 destination. The application owns the current destination and page.
 
 The shortest supported viewport is 64 dp. Give the bars more height
-when labels wrap. The compact bar needs at least 56 dp per destination.
+when labels wrap. The compact bar needs at least 48 dp per destination.
+The 56 dp indicator fits inside its destination in narrower windows.
 
 Open **自適應導覽** in the Gallery's **色彩** tab. Resize the window with
 focus in the draft field to try all three layouts.

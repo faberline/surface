@@ -1,9 +1,11 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, SystemContrastColors, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, Queue, ScrollTarget, SystemContrastColors, View,
+};
 use surface_material::{
-    shape::LayoutDirection, typography, AdaptiveNavigationScaffoldOptions, BadgeContent,
-    ButtonKind, ChoiceState, NavigationBarDestination, NavigationBarMotion, NavigationRailItem,
-    TextFieldOptions, Theme,
+    adaptive::WindowWidthSizeClass, shape::LayoutDirection, typography,
+    AdaptiveNavigationScaffoldOptions, BadgeContent, ButtonKind, ChoiceState,
+    NavigationBarDestination, NavigationBarMotion, NavigationRailItem, TextFieldOptions, Theme,
 };
 
 use crate::{flexible_navigation_bar_demo::icon, scroll_field_demo::control_row, Message};
@@ -105,7 +107,11 @@ impl AdaptiveNavigationDemo {
         self.motion.advance(frame, Some(IDS[self.selected]))
     }
 
-    pub(crate) fn update(&mut self, event: AdaptiveNavigationDemoEvent) {
+    pub(crate) fn update(
+        &mut self,
+        event: AdaptiveNavigationDemoEvent,
+        queue: Option<&Queue<Message>>,
+    ) {
         use AdaptiveNavigationDemoEvent::*;
         match event {
             Show => {
@@ -123,6 +129,14 @@ impl AdaptiveNavigationDemo {
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
             Choose(index) if index < IDS.len() && index != DISABLED => {
+                let same_bottom_destination = index == self.selected
+                    && matches!(
+                        WindowWidthSizeClass::from_dp(self.viewport.0),
+                        Some(WindowWidthSizeClass::Compact | WindowWidthSizeClass::Medium)
+                    );
+                if let Some(queue) = queue.filter(|_| same_bottom_destination) {
+                    queue.scroll_to(PAGE, ScrollTarget::Top);
+                }
                 self.selected = index;
                 self.activations += 1;
                 if self.badge_mode && index == UPDATES {

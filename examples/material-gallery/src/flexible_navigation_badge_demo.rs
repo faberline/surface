@@ -204,7 +204,7 @@ impl FlexibleNavigationBadgeDemo {
         let bar = bar.unwrap_or_else(|| {
             theme.text(
                 "navigation-badges-demo-width-hint",
-                "請將視窗加寬至 280 dp 以上。",
+                "請將視窗加寬至 240 dp 以上。",
             )
         });
 

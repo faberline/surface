@@ -8,7 +8,10 @@ use crate::{
     vector_icon::VectorIconSize,
     BadgeBoundary, BadgeContent, BadgedAnchorOptions, Elevation, Theme, VectorIcon,
 };
-use surface::{Align, Color, Corners, Insets, Length, Node, RangeValue, Role, Style, TextScaling};
+use surface::{
+    Align, Color, Corners, Insets, Length, Node, RangeValue, Role, Style, TextAlignment,
+    TextScaling,
+};
 use surface_app::{CursorStyle, DisplayContrast, Roving, SystemContrastColors, View};
 
 #[derive(Clone, Copy, Debug)]
@@ -1046,7 +1049,10 @@ impl Theme {
         } else {
             item.icon
         };
-        let mut art = icon.view(VectorIconSize::Dp24, icon_ink);
+        let interaction_ink = (colors.is_none() && !state.selected && !state.disabled)
+            .then_some(self.colors.on_surface);
+        let mut art =
+            icon.view_with_interaction_ink(VectorIconSize::Dp24, icon_ink, interaction_ink);
         if let Some(badge) = destination.badge {
             art = self.navigation_badged_anchor(
                 art,
@@ -1080,18 +1086,26 @@ impl Theme {
                 m.progress_for(item.id, state.selected),
             )
         });
+        let layer_ink = colors.map_or(self.colors.on_surface, |c| {
+            if state.selected {
+                c.highlight.foreground
+            } else {
+                c.canvas.foreground
+            }
+        });
+        let mut indicator_style = navigation_indicator(self, 64., state.selected)
+            .background(if motion.is_some() {
+                Color::TRANSPARENT
+            } else {
+                fill
+            })
+            .state_layer(layer_ink);
+        indicator_style.max_width = Length::Percent(1.);
         let indicator = View::new(
             Node::new(Role::Group, "")
                 .id(&indicator_id)
-                .styled(
-                    navigation_indicator(self, 64., state.selected)
-                        .background(if motion.is_some() {
-                            Color::TRANSPARENT
-                        } else {
-                            fill
-                        })
-                        .state_layer(icon_ink),
-                )
+                .styled(indicator_style)
+                .keyboard_focus_only()
                 .state_layer_alphas(20, 26, 26),
         )
         .children(lane.into_iter().chain([art]).chain(
@@ -1100,8 +1114,13 @@ impl Theme {
             }),
         ))
         .without_interaction(None);
-        let mut style = navigation_item_style(self, label_ink, 80.).grow(1.);
+        let mut style = Style::column()
+            .width(Length::Px(0.))
+            .grow(1.)
+            .align(Align::Center)
+            .gap(4.);
         style.min_width = 48.;
+        style.min_height = 80.;
         let node = Node::new(Role::Button, item.name())
             .id(item.id)
             .selected(state.selected)
@@ -1111,20 +1130,47 @@ impl Theme {
             .shrink_to_fit_width()
             .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
             .focus_outline_width(3.)
+            .keyboard_focus_only()
             .styled(style);
         let node = if motion.is_some() {
             node.press_ripple_to_after(indicator_id, format!("{}-indicator-fill", item.id))
         } else {
             node.press_ripple_to(indicator_id)
         };
+        let text_style = if state.selected {
+            typography::LABEL_MEDIUM_EMPHASIZED
+        } else {
+            typography::LABEL_MEDIUM
+        };
+        let label = Node::new(Role::Text, "")
+            .text(item.label)
+            .text_alignment(TextAlignment::Center)
+            .keyboard_focus_only()
+            .styled(
+                Style::column()
+                    .width(Length::Percent(1.))
+                    .with_text_style(text_style)
+                    .foreground(label_ink),
+            );
+        let label = if let Some(ink) = interaction_ink {
+            label.foreground_on_parent_interaction(ink)
+        } else {
+            label
+        };
+        // The gaps next to these spaces give the 12 dp top and 16 dp
+        // bottom insets while leaving 4 dp between artwork and label.
         let view = View::new(node).children([
+            box_view(Style::default().height(Length::Px(8.))),
             indicator,
-            nav_label(item.label, label_ink).without_interaction(None),
+            View::new(label).without_interaction(None),
+            box_view(Style::default().height(Length::Px(12.))),
         ]);
         if state.disabled {
             view
         } else {
-            view.on_press(item.message).accessible_activation()
+            view.on_press(item.message)
+                .accessible_activation()
+                .cursor(CursorStyle::Pointer)
         }
     }
 
@@ -1137,26 +1183,21 @@ impl Theme {
         items: impl IntoIterator<Item = View<M>>,
         colors: Option<SystemContrastColors>,
     ) -> View<M> {
+        let mut style = Style::row()
+            .align(Align::Stretch)
+            .width(Length::Percent(1.))
+            .background(colors.map_or(self.colors.surface_container, |c| c.canvas.background));
+        style.min_height = 80.;
         let node = Node::new(Role::Navigation, name)
             .id(id)
             .text_scaling(TextScaling::Expand)
-            .styled(
-                Style::row()
-                    .align(Align::Center)
-                    .width(Length::Percent(1.))
-                    .height(Length::Px(80.))
-                    .background(
-                        colors.map_or(self.colors.surface_container, |c| c.canvas.background),
-                    ),
-            );
+            .styled(style);
         let node = if direction == LayoutDirection::RightToLeft {
             node.reverse_row()
         } else {
             node
         };
-        View::new(node)
-            .children(items)
-            .roving(Roving::horizontal(false))
+        View::new(node).children(items)
     }
 
     pub fn navigation_bar_item<M>(

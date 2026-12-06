@@ -89,22 +89,31 @@ impl VectorIcon {
     }
 
     pub(crate) fn view<M>(&self, size: VectorIconSize, color: Color) -> View<M> {
-        self.view_dp(size.dp(), color)
+        self.view_with_interaction_ink(size, color, None)
     }
 
-    fn view_dp<M>(&self, size: f32, color: Color) -> View<M> {
+    pub(crate) fn view_with_interaction_ink<M>(
+        &self,
+        size: VectorIconSize,
+        color: Color,
+        interaction_ink: Option<Color>,
+    ) -> View<M> {
+        let size = size.dp();
         let contour = self
             .contour_dp(size, color)
             .expect("validated icon contour");
         let length = Length::Px(size);
         let square = Style::row().width(length).height(length);
-        View::new(Node::new(Role::Group, "").styled(square.clone().clip(true))).children([
-            View::new(
-                Node::new(Role::Group, "")
-                    .styled(square)
-                    .fill_contour(contour),
-            ),
-        ])
+        let art = Node::new(Role::Group, "")
+            .styled(square.clone())
+            .fill_contour(contour);
+        let art = if let Some(ink) = interaction_ink {
+            art.foreground_on_ancestor_interaction(ink)
+                .keyboard_focus_only()
+        } else {
+            art
+        };
+        View::new(Node::new(Role::Group, "").styled(square.clip(true))).children([View::new(art)])
     }
 
     pub(crate) fn contour_dp(&self, size: f32, color: Color) -> Option<FillContour> {
