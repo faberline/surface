@@ -193,6 +193,7 @@
       "id": "app-bars",
       "spec": "https://m3.material.io/components/app-bars/overview",
       "status": "complete",
+      "stitch_audit": "docs/stitch-md3/app-bars.md",
       "variant_review": "Reviewed the current Google Material Small, Medium Flexible, Large Flexible and Search app bars, title alignment, scrolled container colors and Search entry states. The former CenterAligned form and contextual composition remain supported.",
       "desktop_evidence": "Headless native Gallery produced ten matching Page.screenshot, CLI and MCP PNG sets. They show the Small and CenterAligned bars, wide and compact Search, and a wrapped Large Flexible title at 320 dp in dark RTL at 200% text. Offscreen Metal passed 21 tests. Native pointer and wheel input did not run. https://github.com/faberline/surface/tree/e0c6ab8a54f4e5334f5df11ed89f16b9f9bf1911/docs/evidence/md3/app-bars-v01120-local",
       "web_evidence": "Hardware Chrome WebGPU passed 467 Material cases and 39,821 checks. M56–M62 cover layouts, wheel input, editable Search and contextual focus. M473 measures Search View opening and exit. M474 checks trusted emulated touch hide, reveal, release and cancel. M475 covers visible title alignment, narrow Search input and full accessible naming. M415 and M416 cover the badge actions. https://github.com/faberline/surface/tree/e0c6ab8a54f4e5334f5df11ed89f16b9f9bf1911/docs/evidence/md3/app-bars-v01120-local",

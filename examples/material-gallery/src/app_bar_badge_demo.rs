@@ -81,7 +81,7 @@ impl AppBarBadgeDemo {
                 false,
                 app(AppBarBadgeEvent::Show),
             )
-            .restore_focus_on_removal(BACK)
+            .restore_focus_on_removal(ACTIVITY)
             .accessible_activation()
     }
 

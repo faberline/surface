@@ -38,12 +38,12 @@ impl AppBarSearchMotion {
         }
     }
 
-    /// Fraction from the measured app bar to the full viewport.
+    /// Fraction from the measured Search entry to the full viewport.
     pub fn progress(&self) -> f32 {
         self.progress
     }
 
-    /// Measure a fully visible app bar in the last completed layout.
+    /// Measure a fully visible Search entry in the last completed layout.
     pub fn measured_anchor(frame: &AnimationFrame<'_>, id: &str) -> Option<Rect> {
         let layout = frame.layout?;
         let node = layout.nodes.get(frame.dom.by_id(id)?.index())?;
