@@ -1475,7 +1475,9 @@ impl Application for Gallery {
             return self.pull_refresh_demo.view(&t, self.dark);
         }
         if self.loading_demo.visible() {
-            return self.loading_demo.view(&t, self.dark);
+            return self
+                .loading_demo
+                .view(&t, self.dark, system_colors.is_some());
         }
         if self.side_sheet_demo.visible() {
             return self.side_sheet_demo.view(&t, self.dark);

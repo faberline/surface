@@ -885,25 +885,25 @@ pub(super) async fn run_determinate(env: &Env, chrome: &Chrome, url: &str) -> Re
     let variants = [
         (
             "loading-determinate-default",
-            "主題預設 · 無容器",
+            "載入搜尋結果",
             [101, 85, 143],
             None,
         ),
         (
             "loading-determinate-default-custom",
-            "自訂色 · 無容器",
+            "載入預覽圖片",
             [0, 104, 116],
             None,
         ),
         (
             "loading-determinate-contained",
-            "主題預設 · 含容器",
+            "讀取離線快取",
             [32, 16, 71],
             Some([233, 221, 255]),
         ),
         (
             "loading-determinate-contained-custom",
-            "自訂色 · 含容器",
+            "同步專案檔案",
             [232, 255, 248],
             Some([0, 77, 64]),
         ),
@@ -997,6 +997,8 @@ pub(super) async fn run_determinate(env: &Env, chrome: &Chrome, url: &str) -> Re
             variants[index].0
         );
     }
+    activate(&tab, "loading-determinate-progress-50").await?;
+    let forced = determinate_forced_colors(env, &tab).await?;
     activate(&tab, "loading-determinate-back").await?;
     reveal_gallery_opener(&tab, "loading-determinate-show").await?;
     focused(&tab, "loading-determinate-show").await?;
@@ -1005,8 +1007,50 @@ pub(super) async fn run_determinate(env: &Env, chrome: &Chrome, url: &str) -> Re
         errors.is_empty(),
         "determinate loading page errors: {errors:?}"
     );
-    env.write_json("browser-material-loading-determinate.json",&json!({"browser":chrome.version,"profile":"wide-light","states":states,"focus_restored_to":"loading-determinate-show","errors":errors,
+    env.write_json("browser-material-loading-determinate.json",&json!({"browser":chrome.version,"profile":"wide-light","states":states,"forced_colors":forced,"focus_restored_to":"loading-determinate-show","errors":errors,
         "limits":["headless browser keyboard, not physical input or spoken accessibility","no assertion of AX numeric identity across progress updates"]}))
+}
+
+async fn determinate_forced_colors(env: &Env, tab: &Tab) -> Result<Vec<Value>> {
+    use super::material_web_contrast::{contrast as contrast_mode, media_scheme};
+
+    let variants = [
+        ("loading-determinate-default", "canvas"),
+        ("loading-determinate-default-custom", "canvas"),
+        ("loading-determinate-contained", "button"),
+        ("loading-determinate-contained-custom", "button"),
+    ];
+    let mut report = Vec::new();
+    for scheme in ["light", "dark"] {
+        // Each run must see the current scheme's fresh host colors.
+        media_scheme(tab, false, false, Some(scheme)).await?;
+        contrast_mode(tab, "normal").await?;
+        media_scheme(tab, true, false, Some(scheme)).await?;
+        let system = contrast_mode(tab, "forced").await?["system_colors"].take();
+        let image = capture(env, tab, &format!("determinate-forced-{scheme}")).await?;
+        let mut samples = Vec::new();
+        for (id, pair) in variants {
+            let read = |key: &str| -> Result<Rgb> {
+                let [r, g, b, _]: [u8; 4] = serde_json::from_value(system[pair][key].clone())?;
+                Ok([r, g, b])
+            };
+            let body = bounds(tab, id).await?;
+            let ink = read("foreground")?;
+            let back = read("background")?;
+            let center = image.sample(body[0] + 24., body[1] + 24.)?;
+            let top = image.sample(body[0] + 24., body[1] + 3.)?;
+            let ratio = contrast(center, top);
+            check!(
+                distance(center, ink) <= 8 && distance(top, back) <= 8 && ratio >= 3.,
+                "{scheme} host colors for {id}: shape {center:?}, background {top:?}, contrast {ratio}"
+            );
+            samples.push(json!({"id":id,"ink":center,"background":top,"contrast":ratio}));
+        }
+        report.push(json!({"scheme":scheme,"samples":samples}));
+    }
+    media_scheme(tab, false, false, Some("light")).await?;
+    contrast_mode(tab, "normal").await?;
+    Ok(report)
 }
 
 async fn refresh_touch(tab: &Tab, kind: &str, point: Option<[f64; 2]>) -> Result<()> {
@@ -1113,6 +1157,21 @@ pub(super) async fn run_pull_refresh(env: &Env, chrome: &Chrome, url: &str) -> R
         json!({"enabled":true,"maxTouchPoints":1}),
     )
     .await?;
+    let indicator = projected("loading-pull-refresh-indicator");
+    for position in [[start[0] + 32., start[1]], moved(-32.)] {
+        refresh_touch(&tab, "touchStart", Some(start)).await?;
+        refresh_touch(&tab, "touchMove", Some(position)).await?;
+        tab.wait_for(&format!("{indicator} === null")).await?;
+        refresh_count(&tab, 0, false).await?;
+        refresh_touch(&tab, "touchEnd", None).await?;
+    }
+    refresh_touch(&tab, "touchStart", Some(start)).await?;
+    refresh_touch(&tab, "touchMove", Some(moved(32.))).await?;
+    refresh_ax(&tab, "下拉進度", Some(0.5)).await?;
+    refresh_touch(&tab, "touchMove", Some(start)).await?;
+    tab.wait_for(&format!("{indicator} === null")).await?;
+    refresh_touch(&tab, "touchEnd", None).await?;
+    refresh_count(&tab, 0, false).await?;
     refresh_touch(&tab, "touchStart", Some(start)).await?;
     refresh_touch(&tab, "touchMove", Some(moved(32.))).await?;
     let below = refresh_ax(&tab, "下拉進度", Some(0.5)).await?;
@@ -1167,6 +1226,7 @@ pub(super) async fn run_pull_refresh(env: &Env, chrome: &Chrome, url: &str) -> R
     env.write_json("browser-material-loading-pull-refresh.json",&json!({
         "browser":chrome.version,"profile":"wide-light","handle":handle,"below":below,"threshold":threshold,
         "busy":busy,"keyboard_busy":keyboard_busy,"requests_after_touch":1,"requests_final":2,
+        "no_indicator":["horizontal","upward","back_to_origin"],
         "focus_restored_to":"loading-pull-refresh-show","events":events,"errors":errors,
         "limits":["CDP touch is emulated, not physical input","dedicated handle only; general touch scroll handoff was not tested","live screen-reader speech was not tested"]
     }))

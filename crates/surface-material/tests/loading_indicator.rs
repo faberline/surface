@@ -1,5 +1,5 @@
 use surface::{
-    Color, Corners, ExtendedDisplayList, ExtendedPaintOp, MicroDom, NodeId, PathFill, Rect, Role,
+    Color, ExtendedDisplayList, ExtendedPaintOp, MicroDom, NodeId, PathFill, Rect, Role,
     TextMeasurer,
 };
 use surface_app::{AnimationFrame, AnimationUpdate, Application, Runtime, View};
@@ -69,24 +69,59 @@ fn role_is_progress_and_has_no_range() {
 }
 
 #[test]
+fn caller_owned_indicators_only_reserve_their_requested_ids() {
+    let mut runtime = Runtime::new(App(
+        false,
+        Box::new(|theme| {
+            theme.page([
+                theme.loading_indicator("load", "Loading files", LoadingKind::Default, 0.1),
+                theme.loading_indicator(
+                    "load-shape",
+                    "Loading images",
+                    LoadingKind::Contained,
+                    0.4,
+                ),
+            ])
+        }),
+    ))
+    .unwrap();
+    let frame = runtime.render_extended(400., 300., &mut Metrics).unwrap();
+    for id in ["load", "load-shape"] {
+        let node = runtime.dom().by_id(id).unwrap();
+        assert_eq!(runtime.dom().get(node).unwrap().role(), Role::Progress);
+        let shape = runtime.dom().children(node).next().unwrap();
+        assert!(runtime.dom().get(shape).unwrap().stable_id().is_none());
+    }
+    assert_eq!(
+        frame
+            .ops()
+            .iter()
+            .filter(|op| matches!(op, ExtendedPaintOp::FillPath(_)))
+            .count(),
+        2
+    );
+}
+
+#[test]
 fn colors_use_tokens_in_both_themes() {
     for dark in [false, true] {
-        let (theme, r) = render(dark, LoadingKind::Default, 0.);
-        let (outer, child) = outer_and_child(&r);
-        let dom = r.dom();
+        let (theme, mut r) = render(dark, LoadingKind::Default, 0.);
+        let (outer, _) = outer_and_child(&r);
+        let frame = r.render_extended(400., 300., &mut Metrics).unwrap();
         assert_eq!(
-            dom.get(child).unwrap().style().background,
+            active_outline(&frame).color(),
             theme.colors.primary,
             "default indicator dark={dark}"
         );
         assert_eq!(
-            dom.get(outer).unwrap().style().background,
+            r.dom().get(outer).unwrap().style().background,
             Color::TRANSPARENT,
             "default has no container dark={dark}"
         );
 
-        let (theme, r) = render(dark, LoadingKind::Contained, 0.);
-        let (outer, child) = outer_and_child(&r);
+        let (theme, mut r) = render(dark, LoadingKind::Contained, 0.);
+        let (outer, _) = outer_and_child(&r);
+        let frame = r.render_extended(400., 300., &mut Metrics).unwrap();
         let dom = r.dom();
         assert_eq!(
             dom.get(outer).unwrap().style().background,
@@ -94,7 +129,7 @@ fn colors_use_tokens_in_both_themes() {
             "contained container dark={dark}"
         );
         assert_eq!(
-            dom.get(child).unwrap().style().background,
+            active_outline(&frame).color(),
             theme.colors.on_primary_container,
             "contained indicator dark={dark}"
         );
@@ -106,41 +141,34 @@ fn colors_use_tokens_in_both_themes() {
     }
 }
 
-#[test]
-fn phase_selects_the_shape_step() {
-    let cases = [
-        (0., 19.),
-        (0.15, 12.),
-        (0.3, 19.),
-        (0.45, 8.),
-        (0.99, 19.),
-        (1.0, 19.),
-        (-1., 19.),
-        (f32::NAN, 19.),
-        (2., 19.),
-    ];
-    for (phase, radius) in cases {
-        let (_, r) = render(false, LoadingKind::Default, phase);
-        let (_, child) = outer_and_child(&r);
-        assert_eq!(
-            r.dom().get(child).unwrap().style().corners,
-            Some(Corners::all(radius)),
-            "phase={phase}"
-        );
-    }
+fn manual_frame(phase: f32) -> ExtendedDisplayList {
+    let (_, mut runtime) = render(false, LoadingKind::Default, phase);
+    let frame = runtime.render_extended(400., 300., &mut Metrics).unwrap();
+    assert!(!runtime.needs_frame(), "the caller owns the clock");
+    frame
 }
 
 #[test]
-fn phase_changes_the_output() {
-    // Negative test: this fails if the application's phase is ignored.
-    let (_, r0) = render(false, LoadingKind::Default, 0.);
-    let (_, r1) = render(false, LoadingKind::Default, 0.15);
-    let (_, c0) = outer_and_child(&r0);
-    let (_, c1) = outer_and_child(&r1);
-    assert_ne!(
-        r0.dom().get(c0).unwrap().style().corners,
-        r1.dom().get(c1).unwrap().style().corners
-    );
+fn phase_draws_a_closed_cycle_of_real_outlines() {
+    let first = manual_frame(0.);
+    let first = active_outline(&first).points();
+    for phase in [1., -1., 2., f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        assert_eq!(active_outline(&manual_frame(phase)).points(), first);
+    }
+    let mut previous = manual_frame(0.);
+    for step in 1..7 {
+        let frame = manual_frame(step as f32 / 7.);
+        assert_ne!(
+            active_outline(&frame).points(),
+            active_outline(&previous).points()
+        );
+        previous = frame;
+    }
+    let last = manual_frame(0.9999);
+    for (a, b) in active_outline(&last).points().iter().zip(first) {
+        close_enough(a[0], b[0], 0.04);
+        close_enough(a[1], b[1], 0.04);
+    }
 }
 
 struct AnimatedIndicator {

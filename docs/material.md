@@ -666,9 +666,15 @@ and the [pinned wavy implementation](https://android.googlesource.com/platform/f
 
 ## Expressive loading indicator
 
-Use `Theme::loading_indicator_with_progress` when the task has a known
-fraction from 0 to 1. It draws a determinate contour and exposes that value
-as a progress range. The caller’s value sets the pose.
+Material 3 lists two Expressive loading indicators, Default and Contained.
+Choose them for operations expected to take 200 ms to 5 seconds. Skip the
+indicator for shorter waits. Use a progress indicator for longer operations
+or to show how much work remains. Give the active shape at least 3:1 contrast
+against its immediate background.
+
+When you use the AndroidX determinate pattern, pass a fraction from 0 to 1
+to `Theme::loading_indicator_with_progress`. It draws a contour and exposes
+the value as a progress range. The caller’s value sets the pose.
 
 ```rust
 theme.loading_indicator_with_progress(
@@ -707,8 +713,8 @@ theme.loading_indicator_with_progress_and_colors(
 When the app uses `Theme::from_forced_colors`, the default active shape uses
 the supplied Canvas foreground. Contained uses the Button background for its
 circle and Button foreground for its active shape. An explicit `Some(color)`
-is an authored override. Use a color that is readable against
-the app’s background.
+is an authored override. Omit the override when the host supplies forced
+colors, as the Gallery does.
 
 For an unknown amount of work, retain one `LoadingIndicatorMotion` while
 the operation runs. In `Application::animation_frame`, call
@@ -731,8 +737,9 @@ Use a stable ID and a localized name for the task. The indeterminate
 indicator has no numeric value or Tab stop. Default paints the active shape
 in Primary. Contained uses a Primary Container circle with an On Primary
 Container shape. The default square is 48 dp with a 38 dp active box. Sizes
-from 24 to 240 dp keep that ratio. The older `Theme::loading_indicator`
-builder remains available when the app supplies a manual phase.
+from 24 to 240 dp keep that ratio. `Theme::loading_indicator` also renders
+the seven contours with a phase from 0 to 1 supplied by the app. The first
+and last poses match so the app can repeat the phase.
 
 The seven shapes follow the pinned AndroidX sequence. A spring moves
 between shapes every 650 ms. A separate spin turns once in 4,666 ms.
@@ -754,6 +761,7 @@ list is at the top. Keyboard users can activate 重新整理, then 完成.
 Starting moves focus to 完成. Completing the refresh returns focus to
 重新整理.
 
+[Material 3 loading indicator guidelines](https://m3.material.io/components/loading-indicator/guidelines) ·
 [Material 3 loading indicator specs](https://m3.material.io/components/loading-indicator/specs) ·
 [Pinned AndroidX motion and shapes](https://android.googlesource.com/platform/frameworks/support/+/428942a35fedec39ca7253a473a2ec3be06f614c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/LoadingIndicator.kt#380) ·
 [Pinned AndroidX determinate Loading API](https://android.googlesource.com/platform/frameworks/support/+/428942a35fedec39ca7253a473a2ec3be06f614c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/LoadingIndicator.kt#100) ·
