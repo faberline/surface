@@ -656,12 +656,22 @@ fn connected_large_text_keeps_a_uniform_row_and_reveals_offscreen_choice() {
     assert_eq!(app.app().selected, ["second"]);
     key(&mut app, EditKey::End);
     assert_eq!(app.focused(), Some("fourth"));
-    paint(&mut app, 48.);
+    app.set_time(48.);
+    let paint = app.render(900., 600., &mut TextMetrics).unwrap();
     assert!(node(&app, "group-viewport").style().scroll_x > 0.);
     assert!(
         geometry(&app, "fourth").x + geometry(&app, "fourth").width
             <= viewport.x + viewport.width + 0.3
     );
+    let face = geometry(&app, "fourth-face");
+    let ring = geometry(&app, "fourth-focus-ring");
+    assert_eq!(ring, face.inset(-5.));
+    assert_eq!(ring.intersect(viewport), ring);
+    assert!(paint.ops.iter().any(|op| matches!(
+        op,
+        PaintOp::Stroke { rect, width, color, .. } | PaintOp::ShapeStroke { rect, width, color, .. }
+            if *rect == ring && *width == 3. && *color == Theme::light().colors.secondary
+    )));
     app.dispatch(Event::Activate).unwrap();
     assert_eq!(app.app().selected, ["second", "fourth"]);
 }
@@ -679,10 +689,11 @@ fn rtl_overflow_starts_at_logical_start_before_focus_moves() {
     paint(&mut app, 16.);
     let viewport = geometry(&app, "group-viewport");
     let first = geometry(&app, "first");
-    close(first.x + first.width, viewport.x + viewport.width);
+    close(first.x + first.width + 5., viewport.x + viewport.width);
     assert!(geometry(&app, "fourth").x < viewport.x);
     app.dispatch(Event::FocusNext { reverse: false }).unwrap();
     key(&mut app, EditKey::End);
     paint(&mut app, 32.);
-    close(geometry(&app, "fourth").x, viewport.x);
+    close(geometry(&app, "fourth").x, viewport.x + 5.);
+    close(geometry(&app, "fourth-focus-ring").x, viewport.x);
 }

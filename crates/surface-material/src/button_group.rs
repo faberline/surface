@@ -5,12 +5,18 @@ use surface::{
 };
 use surface_app::{CursorStyle, Roving, SystemContrastColors, View};
 
+#[cfg(test)]
+mod token_tests;
+
 use crate::{
     button_group_layout::{GroupLayout, Slot, TOUCH},
+    fab::{FOCUS_GAP, FOCUS_WIDTH},
     motion::STATE_CHANGE,
     shape::{self, LayoutDirection},
     typography, ButtonGroupMotion, Elevation, Theme, VectorIcon,
 };
+
+const FOCUS_OUTSET: f32 = FOCUS_GAP + FOCUS_WIDTH;
 
 /// The arrangement and interaction of the items in one row.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -278,11 +284,19 @@ impl Theme {
                 menu = Some(panel.modal_focus_fallback(fallback));
             }
         }
+        // Reserve room for an exterior outline at either scroll endpoint.
+        let scroll_padding = if layout.scroll && system.is_none() {
+            FOCUS_OUTSET
+        } else {
+            0.
+        };
         let mut viewport_style = Style::column()
             .width(Length::Px(layout.viewport_width))
+            .padding(scroll_padding)
             .clip(layout.scroll);
         if layout.scroll && options.direction == LayoutDirection::RightToLeft {
-            viewport_style.scroll_x = layout.content_width - layout.viewport_width;
+            viewport_style.scroll_x =
+                layout.content_width + 2. * scroll_padding - layout.viewport_width;
         }
         let mut viewport = View::new(
             Node::new(Role::Group, "")
@@ -365,7 +379,7 @@ impl ButtonGroupSize {
             label_inset: [12., 16., 24., 48., 64.][index],
             text_icon: [20., 20., 24., 32., 40.][index],
             icon_only: [20., 24., 24., 32., 40.][index],
-            icon_gap: [8., 8., 8., 12., 16.][index],
+            icon_gap: [4., 8., 8., 12., 16.][index],
             icon_widths: [
                 [28., 32., 40.],
                 [32., 40., 52.],
@@ -499,22 +513,44 @@ fn group_button<M>(
                 .shrink_to_fit_width(),
         )
     });
+    let face_id = format!("{}-face", item.id);
     let mut face_node = group_direction(
-        Node::new(Role::Group, "")
-            .id(format!("{}-face", item.id))
-            .styled(face)
-            .focus_color(system.map_or(theme.colors.secondary, |colors| colors.canvas.background))
-            .focus_outline_from_parent(),
+        Node::new(Role::Group, "").id(&face_id).styled(face),
         options.direction,
     );
-    if system.is_some() {
-        face_node = face_node.focus_outline_width(5.);
-    }
+    face_node = if let Some(colors) = system {
+        face_node
+            .focus_color(colors.canvas.background)
+            .focus_outline_from_parent()
+            .focus_outline_width(5.)
+    } else {
+        face_node.state_layer_alphas(20, 26, 26)
+    };
     if appearance == ButtonGroupAppearance::Elevated && !item.disabled {
         face_node = face_node.box_shadows(theme.elevation(Elevation::Level1));
     }
+    let ring = (system.is_none() && !item.disabled).then(|| {
+        let corners = state.corners;
+        let style = Style::column()
+            .absolute(Insets::all(-FOCUS_OUTSET))
+            .corners(Corners::new(
+                corners.top_left + FOCUS_OUTSET,
+                corners.top_right + FOCUS_OUTSET,
+                corners.bottom_right + FOCUS_OUTSET,
+                corners.bottom_left + FOCUS_OUTSET,
+            ));
+        View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{}-focus-ring", item.id))
+                .styled(style)
+                .focus_color(theme.colors.secondary)
+                .focus_outline_width(FOCUS_WIDTH)
+                .focus_outline_from_ancestor(item.id),
+        )
+        .visual_overlay()
+    });
     let face = View::new(face_node)
-        .children(icon.into_iter().chain(label))
+        .children(icon.into_iter().chain(label).chain(ring))
         .without_interaction(None);
     let mut hit = Style::row()
         .width(Length::Px(slot.hit))
@@ -526,6 +562,12 @@ fn group_button<M>(
         .styled(hit)
         .focus_color(Color::TRANSPARENT)
         .disabled(item.disabled);
+    if system.is_none() {
+        button = button.press_ripple_to(face_id);
+        if options.kind == ButtonGroupKind::Standard {
+            button = button.press_ripple_follows_face_width();
+        }
+    }
     if let Some(checked) = state.selected {
         button = button.checked(checked);
     }
@@ -609,17 +651,9 @@ fn button_colors(
     }
     let c = theme.colors;
     if disabled {
-        let outline = (appearance == Outlined && selected != Some(true))
-            .then(|| alpha(c.outline_variant, 31));
-        return (
-            if outline.is_some() {
-                Color::TRANSPARENT
-            } else {
-                alpha(c.on_surface, 31)
-            },
-            alpha(c.on_surface, 97),
-            outline,
-        );
+        let outline =
+            (appearance == Outlined && selected != Some(true)).then_some(c.outline_variant);
+        return (alpha(c.on_surface, 26), alpha(c.on_surface, 97), outline);
     }
     match (appearance, selected) {
         (Filled, Some(false)) => (c.surface_container, c.on_surface_variant, None),

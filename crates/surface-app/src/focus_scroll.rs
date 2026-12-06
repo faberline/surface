@@ -116,14 +116,7 @@ impl<A: Application> Runtime<A> {
         let fits = |bounds: &Rect| bounds.width <= room.width && bounds.height <= room.height;
         let padded_target = target.inset(-style.padding);
         let outlined = self
-            .dom
-            .children(focused)
-            .filter_map(|child| {
-                let node = self.dom.get(child).ok()?;
-                (node.outlines_parent_focus() && node.style().position != Position::Fixed)
-                    .then_some(computed.nodes[child.index()].bounds)
-            })
-            .reduce(enclosing_rect)
+            .focus_outline_bounds(focused, computed)
             .map(|outline| enclosing_rect(padded_target, outline))
             .filter(fits);
         // Keep the whole focus indicator visible. Also show a mounted error
@@ -141,6 +134,26 @@ impl<A: Application> Runtime<A> {
             .or(outlined)
             .map_or((target, viewport), |bounds| (bounds, room));
         self.apply_reveal_rect(ancestor, computed, target, viewport)
+    }
+
+    fn focus_outline_bounds(&self, focused: NodeId, computed: &ComputedDom) -> Option<Rect> {
+        let owner = self.dom.get(focused).ok()?.stable_id();
+        let mut pending: Vec<_> = self.dom.children(focused).collect();
+        let mut bounds: Option<Rect> = None;
+        while let Some(id) = pending.pop() {
+            let node = self.dom.get(id).ok()?;
+            if node.style().position == Position::Fixed {
+                continue;
+            }
+            let direct = node.parent() == Some(focused) && node.outlines_parent_focus();
+            let explicit = owner.is_some() && node.focus_outline_ancestor() == owner;
+            if direct || explicit {
+                let outline = computed.nodes[id.index()].bounds;
+                bounds = Some(bounds.map_or(outline, |outer| enclosing_rect(outer, outline)));
+            }
+            pending.extend(self.dom.children(id));
+        }
+        bounds
     }
 
     pub(crate) fn reveal_rect_in(
