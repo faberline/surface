@@ -7,6 +7,7 @@ use surface_material::{
 };
 
 const TITLE: &str = "篩選與顯示選項";
+const CALLER_ARTWORK_IDS: [&str; 3] = ["sheet-close-face", "sheet-close-icon", "sheet-close-focus"];
 
 #[derive(Clone, Copy)]
 enum Message {
@@ -139,7 +140,11 @@ impl Application for Sheet {
                 button("last-action", "Last action", button_style()).on_press(Message::Dismiss),
             ]
             .into_iter()
-            .chain(nested),
+            .chain(nested)
+            .chain(
+                CALLER_ARTWORK_IDS
+                    .map(|id| View::new(Node::new(Role::Group, "Caller-owned artwork").id(id))),
+            ),
         );
         View::new(Node::new(Role::Window, "Workspace")).children([self.theme.side_sheet(
             SideSheetOptions {
@@ -245,7 +250,8 @@ fn all_presentations_and_styles_match_their_geometry_and_tokens() {
                         .get(runtime.dom().by_id("sheet").unwrap())
                         .unwrap();
                     assert_eq!(sheet.name(), TITLE);
-                    assert_eq!(sheet.role(), if modal { Role::Dialog } else { Role::Group });
+                    assert_eq!(sheet.role(), Role::Dialog);
+                    assert_eq!(sheet.dialog_heading_target(), Some("sheet-title"));
                     assert!(!sheet.is_tab_stop());
                     assert_eq!(
                         sheet.style().background,
@@ -286,13 +292,44 @@ fn all_presentations_and_styles_match_their_geometry_and_tokens() {
                     } else {
                         assert_eq!(layer.style().background, Color::TRANSPARENT);
                     }
-                    let close = bounds(&runtime, "sheet-close");
+                    let dom = runtime.dom();
+                    let close_id = dom.by_id("sheet-close").unwrap();
+                    let face_id = dom.children(close_id).next().unwrap();
+                    let icon_id = dom.children(face_id).next().unwrap();
+                    let computed = runtime.computed().unwrap();
+                    let close = computed.nodes[close_id.index()].bounds;
+                    let face = computed.nodes[face_id.index()].bounds;
+                    let icon = computed.nodes[icon_id.index()].bounds;
+                    assert_eq!(dom.press_ripple_paint_target(close_id), Some(face_id));
+                    for id in CALLER_ARTWORK_IDS {
+                        assert_eq!(
+                            dom.get(dom.by_id(id).unwrap()).unwrap().name(),
+                            "Caller-owned artwork"
+                        );
+                    }
+                    let panel = bounds(&runtime, "sheet");
                     let title = bounds(&runtime, "sheet-title");
+                    let content = runtime
+                        .dom()
+                        .get(runtime.dom().by_id("sheet-content").unwrap())
+                        .unwrap();
+                    let heading = runtime
+                        .dom()
+                        .get(runtime.dom().by_id("sheet-title").unwrap())
+                        .unwrap();
+                    assert_eq!(content.style().padding, 24.);
+                    assert_eq!(heading.style().foreground, theme.colors.on_surface_variant);
                     assert_eq!((close.width, close.height), (48., 48.));
+                    assert_eq!((face.width, face.height), (40., 40.));
+                    assert_eq!((icon.width, icon.height), (24., 24.));
                     if direction == LayoutDirection::LeftToRight {
-                        assert!(close.x >= title.x + title.width);
+                        assert_eq!(title.x, panel.x + 24.);
+                        assert_eq!(close.x, title.x + title.width);
+                        assert_eq!(icon.x + icon.width + 24., panel.x + panel.width);
                     } else {
-                        assert!(close.x + close.width <= title.x);
+                        assert_eq!(icon.x, panel.x + 24.);
+                        assert_eq!(close.x + close.width, title.x);
+                        assert_eq!(title.x + title.width + 24., panel.x + panel.width);
                     }
                 }
             }

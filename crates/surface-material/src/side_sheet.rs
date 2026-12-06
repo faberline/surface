@@ -4,13 +4,21 @@ mod motion;
 
 pub use motion::SideSheetMotion;
 
-use surface::{Align, Color, Insets, Length, Node, Role, Style, TextScaling};
-use surface_app::{HorizontalDrag, View};
+use surface::{Align, Color, Insets, Length, Node, Role, Style, TextAlignment, TextScaling};
+use surface_app::{DisplayContrast, HorizontalDrag, View};
 
-use crate::{shape, shape::LayoutDirection, typography, Elevation, IconButtonKind, Theme};
+use crate::{
+    shape::{self, LayoutDirection},
+    typography,
+    vector_icon::CLOSE_ICON,
+    Elevation, IconButtonKind, IconButtonOptions, IconButtonShape, IconButtonSize, IconButtonWidth,
+    MaterialIcon, Theme, VectorIcon,
+};
 
 const SHEET_WIDTH: f32 = 256.;
 const DETACHED_MARGIN: f32 = 16.;
+const SIDE_PADDING: f32 = 24.;
+const CLOSE_PADDING: f32 = 12.;
 const COPLANAR_WIDTH_LIMIT: f32 = 0.6;
 const SCRIM_ALPHA: f32 = 82.;
 
@@ -90,7 +98,14 @@ impl Theme {
         content: SideSheetContent<M>,
     ) -> View<M> {
         let reveal = if open { 1. } else { 0. };
-        self.side_sheet_layout(options, open, reveal, content, |panel| panel)
+        self.side_sheet_layout(
+            options,
+            open,
+            reveal,
+            content,
+            DisplayContrast::Normal,
+            |panel| panel,
+        )
     }
 
     /// Use the caller's animation state and enable horizontal dismissal.
@@ -107,8 +122,32 @@ impl Theme {
         content: SideSheetContent<M>,
         on_drag: impl Fn(HorizontalDrag, f32) -> M + 'static,
     ) -> View<M> {
+        self.side_sheet_with_motion_and_display_contrast(
+            options,
+            open,
+            motion,
+            content,
+            DisplayContrast::Normal,
+            on_drag,
+        )
+    }
+
+    /// Animate the sheet with the host's resolved display contrast.
+    ///
+    /// In forced colors, use a visible CanvasText edge, Canvas colors for
+    /// the panel and the host colors for its Close action. Build custom
+    /// body and panel content with the supplied host palette as well.
+    pub fn side_sheet_with_motion_and_display_contrast<M: Clone>(
+        &self,
+        options: SideSheetOptions<'_>,
+        open: bool,
+        motion: &SideSheetMotion,
+        content: SideSheetContent<M>,
+        contrast: DisplayContrast,
+        on_drag: impl Fn(HorizontalDrag, f32) -> M + 'static,
+    ) -> View<M> {
         let margin = options.margin();
-        self.side_sheet_layout(options, open, motion.reveal(), content, |panel| {
+        self.side_sheet_layout(options, open, motion.reveal(), content, contrast, |panel| {
             if open && !motion.is_settling() {
                 panel
                     .horizontal_drag_vertical_touch(
@@ -130,6 +169,7 @@ impl Theme {
         open: bool,
         reveal: f32,
         content: SideSheetContent<M>,
+        contrast: DisplayContrast,
         bind_drag: impl FnOnce(View<M>) -> View<M>,
     ) -> View<M> {
         let SideSheetContent {
@@ -158,16 +198,22 @@ impl Theme {
             if options.on_left() {
                 layout = layout.reverse_row();
             }
-            let mut reserve = Style::column().width(Length::Px(options.layer_width() * reveal));
+            let mut reserve =
+                Style::column().width(Length::Px(options.preferred_layout_width() * reveal));
             reserve.max_width = Length::Percent(COPLANAR_WIDTH_LIMIT * reveal);
             children.push(
                 View::new(Node::new(Role::Group, "").styled(reserve)).without_interaction(None),
             );
         }
         if open || reveal > 0. {
-            let sheet =
-                bind_drag(self.side_sheet_panel(options, reveal, panel, on_dismiss.clone()));
-            let layer = self.side_sheet_layer(options, reveal);
+            let sheet = bind_drag(self.side_sheet_panel(
+                options,
+                reveal,
+                panel,
+                on_dismiss.clone(),
+                contrast,
+            ));
+            let layer = self.side_sheet_layer(options, reveal, contrast);
             let rendered = if options.presentation == SideSheetPresentation::Modal {
                 if open {
                     sheet.modal_with_backdrop(layer, on_dismiss)
@@ -195,40 +241,68 @@ impl Theme {
         reveal: f32,
         panel: View<M>,
         dismiss: M,
+        contrast: DisplayContrast,
     ) -> View<M> {
         let id = options.id;
-        let title = View::new(
-            Node::new(Role::Heading, options.title)
-                .id(format!("{id}-title"))
-                .text(options.title)
-                .shrink_to_fit_width()
-                .styled(
-                    Style::default()
-                        .with_text_style(typography::TITLE_LARGE)
-                        .grow(1.)
-                        .foreground(self.colors.on_surface),
-                ),
-        );
+        let title_id = format!("{id}-title");
+        let palette = match contrast {
+            DisplayContrast::Forced(colors) => Some(colors.canvas),
+            _ => None,
+        };
+        let ink = palette.map_or(self.colors.on_surface_variant, |colors| colors.foreground);
+        let rtl = options.direction == LayoutDirection::RightToLeft;
+        let mut title = Node::new(Role::Heading, options.title)
+            .id(&title_id)
+            .text(options.title)
+            .shrink_to_fit_width()
+            .styled(
+                Style::default()
+                    .with_text_style(typography::TITLE_LARGE)
+                    .grow(1.)
+                    .foreground(ink),
+            );
+        if rtl {
+            title = title.text_alignment(TextAlignment::Right);
+        }
+        let icon = VectorIcon::new(CLOSE_ICON).expect("valid close icon");
         let close = self
-            .icon_button_with_text_scaling(
-                &format!("{id}-close"),
-                options.close_label,
-                ("×", TextScaling::Fixed),
-                IconButtonKind::Standard,
-                None,
-                false,
+            .embedded_icon_button(
+                IconButtonOptions {
+                    id: &format!("{id}-close"),
+                    name: if options.close_label.trim().is_empty() {
+                        "Close"
+                    } else {
+                        options.close_label
+                    },
+                    description: None,
+                    kind: IconButtonKind::Standard,
+                    size: IconButtonSize::Small,
+                    width: IconButtonWidth::Default,
+                    shape: IconButtonShape::Round,
+                    disabled: false,
+                },
+                MaterialIcon::Command(&icon),
+                contrast,
                 dismiss,
             )
-            .accessible_activation()
-            .protect_composition_on_press();
+            .expect("valid side sheet Close action");
+        // The 24 dp glyph is centered in its 48 dp target. Its extra 12 dp
+        // supplies both the visual spacing from the heading and the rest
+        // of the visual padding on the trailing edge.
+        let header_style = Style::row().padding(CLOSE_PADDING).align(Align::Center);
         let mut header = Node::new(Role::Group, "")
             .id(format!("{id}-header"))
             .text_scaling(TextScaling::Expand)
-            .styled(Style::row().padding(12.).gap(12.).align(Align::Center));
-        if options.direction == LayoutDirection::RightToLeft {
+            .styled(header_style);
+        if rtl {
             header = header.reverse_row();
         }
-        let header = View::new(header).children([title, close]);
+        let title_inset = View::new(
+            Node::new(Role::Group, "")
+                .styled(Style::column().width(Length::Px(SIDE_PADDING - CLOSE_PADDING))),
+        )
+        .without_interaction(None);
+        let header = View::new(header).children([title_inset, View::new(title), close]);
         let content = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{id}-content"))
@@ -236,21 +310,17 @@ impl Theme {
                     Style::column()
                         .height(Length::Px(0.))
                         .grow(1.)
-                        .padding(16.)
+                        .padding(SIDE_PADDING)
                         .clip(true),
                 ),
         )
         .children([panel])
         .accessibility_scroll_pages();
         let modal = options.presentation == SideSheetPresentation::Modal;
-        let (role, color, elevation) = if modal {
-            (
-                Role::Dialog,
-                self.colors.surface_container_low,
-                Elevation::Level1,
-            )
+        let (color, elevation) = if modal {
+            (self.colors.surface_container_low, Elevation::Level1)
         } else {
-            (Role::Group, self.colors.surface, Elevation::Level0)
+            (self.colors.surface, Elevation::Level0)
         };
         let corners = match options.style {
             SideSheetStyle::Detached => shape::LARGE,
@@ -262,8 +332,11 @@ impl Theme {
             .width(Length::Percent(1.))
             .height(Length::Percent(1.))
             .corners(corners)
-            .background(color)
+            .background(palette.map_or(color, |colors| colors.background))
             .clip(true);
+        if let Some(colors) = palette {
+            style = style.border(1., colors.foreground);
+        }
         style.max_width = Length::Px(SHEET_WIDTH);
         // A detached panel travels its own width plus the outer margin.
         let hidden = 1. - reveal;
@@ -274,10 +347,15 @@ impl Theme {
             style.inset.right = Length::Px(-options.margin() * hidden);
             1.
         };
-        let mut node = Node::new(role, options.title)
+        let mut node = Node::new(Role::Dialog, options.title)
             .id(id)
+            .dialog_labelled_by_heading(title_id)
             .styled(style)
-            .box_shadows(self.elevation(elevation))
+            .box_shadows(if palette.is_some() {
+                self.elevation(Elevation::Level0)
+            } else {
+                self.elevation(elevation)
+            })
             .slide_horizontally(side * hidden);
         if options.presentation == SideSheetPresentation::StandardOverlay {
             // The painted panel owns pointer hits in its blank areas. It
@@ -287,7 +365,12 @@ impl Theme {
         View::new(node).children([header, content])
     }
 
-    fn side_sheet_layer(&self, options: SideSheetOptions<'_>, reveal: f32) -> Node {
+    fn side_sheet_layer(
+        &self,
+        options: SideSheetOptions<'_>,
+        reveal: f32,
+        contrast: DisplayContrast,
+    ) -> Node {
         let mut layer = Style::row()
             .padding(options.margin())
             .justify(if options.on_left() {
@@ -297,7 +380,10 @@ impl Theme {
             });
         layer.z_index = 1000;
         if options.presentation == SideSheetPresentation::Modal {
-            let Color(red, green, blue, _) = self.colors.scrim;
+            let Color(red, green, blue, _) = match contrast {
+                DisplayContrast::Forced(colors) => colors.canvas.foreground,
+                _ => self.colors.scrim,
+            };
             layer = layer.fixed(Insets::all(0.)).background(Color(
                 red,
                 green,
@@ -317,7 +403,7 @@ impl Theme {
             }
             layer = layer
                 .absolute(insets)
-                .width(Length::Px(options.layer_width()));
+                .width(Length::Px(options.preferred_layout_width()));
             layer.max_width = Length::Percent(
                 if options.presentation == SideSheetPresentation::StandardCoplanar {
                     COPLANAR_WIDTH_LIMIT
@@ -348,7 +434,11 @@ impl SideSheetOptions<'_> {
         }
     }
 
-    fn layer_width(self) -> f32 {
+    /// The unconstrained width, including both margins when detached.
+    ///
+    /// An app can use this width to keep page controls in the visible
+    /// area beside a standard overlay sheet.
+    pub fn preferred_layout_width(self) -> f32 {
         SHEET_WIDTH + 2. * self.margin()
     }
 }

@@ -1,5 +1,5 @@
-use surface::{Align, Length, Node, Role, Style, TextScaling};
-use surface_app::{AnimationFrame, AnimationUpdate, HorizontalDrag, View};
+use surface::{Align, Length, Node, Role, Style, TextAlignment, TextScaling};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, HorizontalDrag, View};
 use surface_material::{
     adaptive, shape::LayoutDirection, typography, ButtonKind, ChoiceState, SideSheetContent,
     SideSheetEdge, SideSheetMotion, SideSheetOptions, SideSheetPresentation, SideSheetStyle, Theme,
@@ -162,7 +162,7 @@ impl SideSheetDemo {
     }
 
     fn presentation(&self) -> SideSheetPresentation {
-        if self.presentation == SideSheetPresentation::StandardCoplanar
+        if self.presentation != SideSheetPresentation::Modal
             && adaptive::WindowWidthSizeClass::from_dp(self.viewport[0])
                 == Some(adaptive::WindowWidthSizeClass::Compact)
         {
@@ -185,25 +185,32 @@ impl SideSheetDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
-        let layer = theme.side_sheet_with_motion(
-            SideSheetOptions {
-                id: PANEL,
-                title: TITLE,
-                close_label: "關閉側邊面板",
-                restore_focus_to: OPEN,
-                presentation: self.presentation(),
-                style: self.style,
-                edge: self.edge,
-                direction: self.direction(),
-            },
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
+        let options = SideSheetOptions {
+            id: PANEL,
+            title: TITLE,
+            close_label: "關閉側邊面板",
+            restore_focus_to: OPEN,
+            presentation: self.presentation(),
+            style: self.style,
+            edge: self.edge,
+            direction: self.direction(),
+        };
+        let layer = theme.side_sheet_with_motion_and_display_contrast(
+            options,
             self.open,
             &self.motion,
             SideSheetContent {
-                body: self.body(theme, dark),
+                body: self.body(theme, dark, options),
                 panel: self.panel(theme),
                 on_dismiss: Message::SideSheet(SideSheetEvent::Dismiss),
             },
+            contrast,
             |drag, width| Message::SideSheet(SideSheetEvent::Drag(drag, width)),
         );
         View::new(
@@ -214,7 +221,7 @@ impl SideSheetDemo {
         .children([layer])
     }
 
-    fn body(&self, theme: &Theme, dark: bool) -> View<Message> {
+    fn body(&self, theme: &Theme, dark: bool, options: SideSheetOptions<'_>) -> View<Message> {
         let choice_button = |id, label, selected, event| {
             theme
                 .segmented_button(id, label, choice(selected), Message::SideSheet(event))
@@ -315,17 +322,17 @@ impl SideSheetDemo {
                 Message::SideSheet(SideSheetEvent::MainAction),
             )
             .accessible_activation()]);
-        View::new(
+        let page = View::new(
             Node::new(Role::Group, "主要內容")
                 .id("sheet-demo-main")
                 .styled(
                     Style::column()
-                        .width(Length::Percent(1.))
+                        .width(Length::Px(0.))
+                        .grow(1.)
                         .height(Length::Percent(1.))
                         .padding(12.)
                         .gap(8.)
-                        .clip(true)
-                        .background(theme.colors.surface_container),
+                        .clip(true),
                 ),
         )
         .children([
@@ -339,15 +346,42 @@ impl SideSheetDemo {
                 format!("頁面更新 {} 次", self.main_actions),
             ),
         ])
-        .accessibility_scroll_pages()
+        .accessibility_scroll_pages();
+        let covered = if options.presentation == SideSheetPresentation::StandardOverlay
+            && (self.open || self.motion.reveal() > 0.)
+        {
+            options.preferred_layout_width()
+        } else {
+            0.
+        };
+        let space = View::new(
+            Node::new(Role::Group, "").styled(Style::column().width(Length::Px(covered))),
+        )
+        .without_interaction(None);
+        let mut body = Node::new(Role::Group, "").styled(
+            Style::row()
+                .width(Length::Percent(1.))
+                .height(Length::Percent(1.))
+                .background(theme.colors.surface_container),
+        );
+        if panel_on_left {
+            body = body.reverse_row();
+        }
+        View::new(body).children([page, space])
     }
 
     fn panel(&self, theme: &Theme) -> View<Message> {
+        let alignment = if self.rtl {
+            TextAlignment::Right
+        } else {
+            TextAlignment::Left
+        };
         let notice = |id, label: &'static str| {
             View::new(
                 Node::new(Role::Text, label)
                     .id(id)
                     .text(label)
+                    .text_alignment(alignment)
                     .text_scaling(TextScaling::Expand)
                     .shrink_to_fit_width()
                     .styled(

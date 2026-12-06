@@ -253,6 +253,74 @@ async fn surface_pixel(tab: &Tab, image: &Image, field: &str) -> Result<[u8; 3]>
     Ok(painted)
 }
 
+async fn sheet_heading(tab: &Tab, image: &Image, rtl: bool) -> Result<()> {
+    let [px, _, pw, _] = rect(&bounds(tab, PANEL).await?)?;
+    let title = bounds(tab, TITLE).await?;
+    let [tx, ty, tw, th] = rect(&title)?;
+    let [bx, _, bw, _] = rect(&point(tab, LONG).await?)?;
+    let close = bounds(tab, CLOSE).await?;
+    let [cx, _, cw, ch] = rect(&close)?;
+    let start = if rtl { px + pw - tx - tw } else { tx - px };
+    let end = if rtl {
+        cx + cw / 2. - px
+    } else {
+        px + pw - cx - cw / 2.
+    };
+    check!(
+        near(start, 24.) && near(bx - px, 24.) && near(px + pw - bx - bw, 24.),
+        "title and content use 24 dp logical gutters"
+    );
+    check!(
+        near(end, 36.) && near(cw, 48.) && near(ch, 48.),
+        "Close keeps its 48 dp target and inset"
+    );
+    let dom = export(tab).await?;
+    let ink = rgb(color(&find_node(&dom, LONG)?["style"]["foreground"])?);
+    check_eq!(
+        rgb(color(&find_node(&dom, TITLE)?["style"]["foreground"])?),
+        ink,
+        "title uses on-surface-variant"
+    );
+    let mut painted = 0;
+    for y in ty.ceil() as usize..(ty + th).floor() as usize {
+        for x in tx.ceil() as usize..(tx + tw).floor() as usize {
+            if image.pixel(title.canvas[0] + x as f64, title.canvas[1] + y as f64)? == ink {
+                painted += 1;
+            }
+        }
+    }
+    check!(painted >= 16, "real heading glyphs use the requested ink");
+    tab.wait_for(&format!(
+        "{}?.getAttribute('aria-labelledby')?.split(/\\s+/).includes({}?.id)",
+        element(PANEL),
+        element(TITLE)
+    ))
+    .await?;
+    Ok(())
+}
+
+async fn close_ring(tab: &Tab, image: &Image, visible: bool) -> Result<()> {
+    let close = bounds(tab, CLOSE).await?;
+    let s = state(tab).await?;
+    let contrast = &s["display_contrast"];
+    let focus = if contrast["mode"] == "forced" {
+        &contrast["system_colors"]["canvas"]["foreground"]
+    } else {
+        &contrast["theme"]["focus"]
+    };
+    let ink = rgb(color(focus)?);
+    for d in [22.5, 23.5, 24.5] {
+        for (dx, dy) in [(d, 0.), (-d, 0.), (0., d), (0., -d)] {
+            check_eq!(
+                image.pixel(close.x + dx, close.y + dy)? == ink,
+                visible,
+                "Close keyboard outline visibility"
+            );
+        }
+    }
+    Ok(())
+}
+
 async fn standard(env: &Env, tab: &Tab, mode: &str) -> Result<Value> {
     if mode == "overlay" {
         step(
@@ -351,6 +419,13 @@ async fn standard(env: &Env, tab: &Tab, mode: &str) -> Result<Value> {
                     let tag = format!("{mode}-{style}-{}", if rtl { "rtl" } else { "ltr" });
                     let image = Image::capture(env, tab, &tag).await?;
                     surface_pixel(tab, &image, "standard_surface").await?;
+                    sheet_heading(tab, &image, rtl).await?;
+                    let tree = tab.cdp("Accessibility.getFullAXTree", json!({})).await?;
+                    let dialog = ax_node(&tree, "dialog", "工作區詳細資料")?;
+                    check!(
+                        !ax_flag(&dialog, "modal"),
+                        "standard side sheet is a named nonmodal dialog"
+                    );
                     let x = main.canvas[0] + if right { 8. } else { main.canvas[2] - 8. };
                     let y = main.canvas[1] + 8.;
                     let base = bare.pixel(x, y)?;
@@ -446,6 +521,8 @@ async fn modal(env: &Env, tab: &Tab) -> Result<Value> {
     );
     let image = Image::capture(env, tab, "modal-docked-light").await?;
     surface_pixel(tab, &image, "active_surface").await?;
+    sheet_heading(tab, &image, false).await?;
+    close_ring(tab, &image, true).await?;
     let scrim = color(&find_node(&dom, SCRIM)?["style"]["background"])?;
     let base_pixel = bare.pixel(probe.0, probe.1)?;
     let painted_pixel = image.pixel(probe.0, probe.1)?;
@@ -496,6 +573,9 @@ async fn modal(env: &Env, tab: &Tab) -> Result<Value> {
 
     visible_click(tab, OPEN).await?;
     endpoint(tab, true).await?;
+    focused(tab, CLOSE).await?;
+    let pointer = Image::capture(env, tab, "pointer-open-close").await?;
+    close_ring(tab, &pointer, false).await?;
     let panel = point(tab, PANEL).await?;
     check!(
         !in_rect(
@@ -721,6 +801,68 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     )
 }
 
+async fn adaptive_overlay(tab: &Tab) -> Result<()> {
+    select(
+        tab,
+        "sheet-demo-overlay",
+        "d.effective_presentation === 'overlay'",
+    )
+    .await?;
+    for edge in ["start", "end"] {
+        select(
+            tab,
+            &format!("sheet-demo-edge-{edge}"),
+            &format!("d.edge === {}", js(edge)),
+        )
+        .await?;
+        viewport(tab, 599, 580).await?;
+        ready(tab,"d.rtl && d.text_scale === 2 && d.presentation === 'overlay' && d.effective_presentation === 'modal'").await?;
+        focus_element(tab, OPEN).await?;
+        tab.press("Enter").await?;
+        endpoint(tab, true).await?;
+        projected_focus(tab, CLOSE).await?;
+        tab_to_last(tab).await?;
+        tab.press("Tab").await?;
+        projected_focus(tab, CLOSE).await?;
+        viewport(tab, 600, 580).await?;
+        ready(tab, "d.open && d.effective_presentation === 'overlay'").await?;
+        let panel = geometry(tab, true, edge == "start").await?;
+        tab_to_last(tab).await?;
+        for id in [
+            "sheet-demo-back",
+            "theme",
+            "sheet-demo-rtl",
+            "sheet-demo-scale",
+            "sheet-demo-overlay",
+            "sheet-demo-coplanar",
+            "sheet-demo-modal",
+            "sheet-demo-docked",
+            "sheet-demo-detached",
+            "sheet-demo-edge-start",
+            "sheet-demo-edge-end",
+            OPEN,
+            MAIN,
+        ] {
+            tab.press("Tab").await?;
+            projected_focus(tab, id).await?;
+            let [x, _, width, _] = rect(&bounds(tab, id).await?)?;
+            check!(
+                x + width <= panel[0] + 0.75 || x >= panel[0] + panel[2] - 0.75,
+                "focused {id} remains outside the {edge} overlay"
+            );
+        }
+        let count = next_count(&sheet(tab).await?, "main_actions")?;
+        tab.press("Enter").await?;
+        ready(tab, &format!("d.open && d.main_actions === {count}")).await?;
+        focus_element(tab, CLOSE).await?;
+        tab.press("Escape").await?;
+        endpoint(tab, false).await?;
+        projected_focus(tab, OPEN).await?;
+        viewport(tab, 960, 760).await?;
+    }
+    Ok(())
+}
+
 async fn media(tab: &Tab, preference: &str) -> Result<()> {
     tab.cdp(
         "Emulation.setEmulatedMedia",
@@ -750,7 +892,7 @@ async fn pin_clock(tab: &Tab) -> Result<()> {
     Ok(())
 }
 
-async fn advance(tab: &Tab, ms: u32) -> Result<()> {
+async fn advance(tab: &Tab, ms: f64) -> Result<()> {
     tab.eval(&format!("window.sideSheetTestElapsed = {ms}"))
         .await?;
     tab.settle().await
@@ -760,7 +902,23 @@ async fn animate_open(env: &Env, tab: &Tab) -> Result<Value> {
     pin_clock(tab).await?;
     visible_click(tab, OPEN).await?;
     ready(tab, "d.open && d.settling && d.reveal === 0").await?;
-    advance(tab, 100).await?;
+    for (ms, expected) in [(27.5, 0.09347987), (68.75, 0.77283119)] {
+        advance(tab, ms).await?;
+        let reveal = sheet(tab).await?["reveal"]
+            .as_f64()
+            .context("side sheet reveal")?;
+        check!(
+            (reveal - expected).abs() < 0.003,
+            "at {ms} ms the Emphasized path reveals {expected}, got {reveal}"
+        );
+        let [x, _, width, _] = rect(&point(tab, PANEL).await?)?;
+        let canvas_width = tab.canvas_box().await?[2];
+        check!(
+            near(x, canvas_width - width * expected),
+            "painted panel follows the Emphasized path at {ms} ms"
+        );
+    }
+    advance(tab, 100.).await?;
     ready(tab, "d.open && d.settling && d.reveal > 0 && d.reveal < 1").await?;
     let mid = sheet(tab).await?;
     let midpoint = point(tab, PANEL).await?;
@@ -770,7 +928,7 @@ async fn animate_open(env: &Env, tab: &Tab) -> Result<Value> {
         "intermediate WebGPU frame is between the open and hidden edges"
     );
     Image::capture(env, tab, "modal-enter-100ms").await?;
-    advance(tab, 280).await?;
+    advance(tab, 280.).await?;
     endpoint(tab, true).await?;
     tab.eval("delete performance.now").await?;
     Ok(json!({"elapsed_ms":100,"bounds":midpoint.b,"reveal":mid["reveal"]}))
@@ -1189,6 +1347,51 @@ async fn motion(env: &Env, tab: &Tab) -> Result<Value> {
     )
 }
 
+async fn forced_edges(env: &Env, tab: &Tab) -> Result<()> {
+    select(
+        tab,
+        "sheet-demo-overlay",
+        "d.effective_presentation === 'overlay'",
+    )
+    .await?;
+    select(tab, "sheet-demo-detached", "d.style === 'detached'").await?;
+    for scheme in ["light", "dark"] {
+        tab.cdp("Emulation.setEmulatedMedia",json!({"features":[{"name":"forced-colors","value":"active"},{"name":"prefers-color-scheme","value":scheme},{"name":"prefers-reduced-motion","value":"reduce"}]})).await?;
+        until(tab, "s.display_contrast.mode === 'forced'").await?;
+        focus_element(tab, OPEN).await?;
+        tab.press("Enter").await?;
+        endpoint(tab, true).await?;
+        focus_element(tab, CLOSE).await?;
+        let img = Image::capture(env, tab, &format!("forced-{scheme}-edge")).await?;
+        let system = &state(tab).await?["display_contrast"]["system_colors"]["canvas"];
+        let bg = rgb(color(&system["background"])?);
+        let edge = rgb(color(&system["foreground"])?);
+        let panel = bounds(tab, PANEL).await?;
+        let [x, y, w, h] = rect(&panel)?;
+        let cy = panel.canvas[1] + y + h * 0.9;
+        let left = panel.canvas[0] + x;
+        for (offset, expected) in [
+            (-1., bg),
+            (0.5, edge),
+            (1.5, bg),
+            (w - 1.5, bg),
+            (w - 0.5, edge),
+            (w + 1., bg),
+        ] {
+            check_eq!(
+                img.pixel(left + offset, cy)?,
+                expected,
+                "{scheme} host colors remain clear on both sides of the panel"
+            );
+        }
+        close_ring(tab, &img, true).await?;
+        tab.press("Escape").await?;
+        endpoint(tab, false).await?;
+        projected_focus(tab, OPEN).await?;
+    }
+    Ok(())
+}
+
 async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
     crate::smoke::ready(tab, "gallery").await?;
     tab.cdp("Accessibility.enable", json!({})).await?;
@@ -1213,7 +1416,9 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
     let coplanar = standard(env, tab, "coplanar").await?;
     let modal = modal(env, tab).await?;
     let compact = compact(env, tab).await?;
+    adaptive_overlay(tab).await?;
     let motion = motion(env, tab).await?;
+    forced_edges(env, tab).await?;
     let errors = tab.errors();
     check!(errors.is_empty(), "side sheet page errors: {errors:?}");
     env.write_json(

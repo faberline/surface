@@ -10,7 +10,10 @@ mod swipe;
 pub use swipe::NavigationDrawerSwipe;
 
 use crate::{
-    motion::STATE_CHANGE, shape, shape::LayoutDirection, typography, vector_icon::VectorIconSize,
+    motion::STATE_CHANGE,
+    shape::{self, LayoutDirection},
+    typography,
+    vector_icon::{VectorIconSize, CLOSE_ICON},
     ChoiceState, Elevation, Theme, VectorIcon,
 };
 
@@ -19,20 +22,6 @@ const MAX_WIDTH: f32 = 360.;
 const MIN_DESTINATION_HEIGHT: f32 = 56.;
 const SWIPE_EDGE: f32 = 24.;
 const DISABLED_INK_ALPHA: u8 = 97;
-const CLOSE_ICON: [[f32; 2]; 12] = [
-    [5., 6.4],
-    [6.4, 5.],
-    [12., 10.6],
-    [17.6, 5.],
-    [19., 6.4],
-    [13.4, 12.],
-    [19., 17.6],
-    [17.6, 19.],
-    [12., 13.4],
-    [6.4, 19.],
-    [5., 17.6],
-    [10.6, 12.],
-];
 
 /// A caller-controlled drawer destination with decorative vector art.
 pub struct NavigationDrawerItem<'a, M> {

@@ -1,7 +1,7 @@
 use surface_app::{AnimationUpdate, HorizontalDrag, HorizontalDragSession};
 
 use super::SideSheetEdge;
-use crate::{motion::easing, shape::LayoutDirection};
+use crate::{motion::easing::emphasized_path_sample, shape::LayoutDirection};
 
 // At Android Material Components 66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad,
 // the side sheet animation resources use emphasized easing and 275 ms.
@@ -168,7 +168,7 @@ impl SideSheetMotion {
             let start = *settle.start_ms.get_or_insert(now);
             let elapsed = (now - start).max(0.);
             if elapsed < SETTLE_MS && settle.from != settle.target {
-                let eased = easing::EMPHASIZED.sample((elapsed / SETTLE_MS) as f32);
+                let eased = emphasized_path_sample((elapsed / SETTLE_MS) as f32);
                 let sampled = settle.from + (settle.target - settle.from) * eased;
                 // A host clock that briefly steps backward cannot undo an
                 // earlier displayed frame.
@@ -308,6 +308,8 @@ mod tests {
         sheet.set_open(true);
         assert_eq!(sheet.reveal(), 0.);
         assert!(sheet.advance(Some(100.), false).0.request_next);
+        assert!(sheet.advance(Some(127.5), false).0.rebuild);
+        assert!((sheet.reveal() - 0.09347987).abs() < 0.00001);
         assert!(sheet.advance(Some(200.), false).0.rebuild);
         let entering = sheet.reveal();
         assert!(entering > 0. && entering < 1.);
