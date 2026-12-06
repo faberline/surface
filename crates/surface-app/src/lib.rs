@@ -103,6 +103,11 @@ enum PlaceholderPresentation {
 
 pub use editor_paint::TextInputPaintState;
 
+enum ModalInitialFocus {
+    Target(String),
+    FirstIn(String),
+}
+
 /// One view of application state. Messages return through `Application::update`.
 pub struct View<M> {
     node: Node,
@@ -135,7 +140,7 @@ pub struct View<M> {
     block_application_shortcuts: bool,
     dismiss_on_tab: bool,
     modal_focus_fallback: Option<String>,
-    modal_initial_focus: Option<String>,
+    modal_initial_focus: Option<ModalInitialFocus>,
     cancel_within: Option<M>,
     key: Option<KeyHandler<M>>,
     focus_shortcuts: Vec<Shortcut<String>>,
@@ -1361,7 +1366,14 @@ impl<M> View<M> {
     /// Prefer a focusable descendant with this stable ID on modal entry.
     /// If it is unavailable, use the first reachable control.
     pub fn modal_initial_focus(mut self, target: impl Into<String>) -> Self {
-        self.modal_initial_focus = Some(target.into());
+        self.modal_initial_focus = Some(ModalInitialFocus::Target(target.into()));
+        self
+    }
+    /// Start at the first enabled Tab stop within this named group on modal
+    /// entry. If the group has no available control, use the modal's first
+    /// reachable control.
+    pub fn modal_initial_focus_in(mut self, group: impl Into<String>) -> Self {
+        self.modal_initial_focus = Some(ModalInitialFocus::FirstIn(group.into()));
         self
     }
     /// Wrap this modal panel in its backdrop. Keep owned popups inside the
@@ -1627,7 +1639,7 @@ struct Binding<M> {
     block_application_shortcuts: bool,
     dismiss_on_tab: bool,
     modal_focus_fallback: Option<String>,
-    modal_initial_focus: Option<String>,
+    modal_initial_focus: Option<ModalInitialFocus>,
     cancel_within: Option<M>,
     key: Option<KeyHandler<M>>,
     focus_shortcuts: Vec<Shortcut<String>>,

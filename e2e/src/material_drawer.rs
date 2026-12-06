@@ -28,6 +28,7 @@ const LAYOUT: &str = "drawer-standard-layout";
 const CONTENT: &str = "drawer-standard-content";
 const TOGGLE: &str = "drawer-demo-standard-toggle";
 const SHARED: &str = "drawer-demo-shared";
+const OPEN_SCRIM_ALPHA: u8 = 128;
 
 async fn drawer(tab: &Tab) -> Result<Value> {
     Ok(state(tab).await?["navigation_drawer"].clone())
@@ -391,7 +392,7 @@ async fn modal(env: &Env, tab: &Tab) -> Result<Value> {
     project_focus(tab, OPEN).await?;
     tab.press("Enter").await?;
     endpoint(tab, true).await?;
-    browser_focus(tab, CLOSE).await?;
+    browser_focus(tab, HOME).await?;
     let panel = point(tab, PANEL).await?;
     check_eq!(
         panel.b,
@@ -433,7 +434,7 @@ async fn modal(env: &Env, tab: &Tab) -> Result<Value> {
     let dimmed = Screenshot::capture(env, tab, "modal-open").await?;
     let authored = export(tab).await?;
     let scrim = color(find_node(&authored, SCRIM)?, "background")?;
-    check_eq!(scrim[3], 82, "Material drawer scrim opacity");
+    check_eq!(scrim[3], OPEN_SCRIM_ALPHA, "Material drawer scrim opacity");
     let probe = (panel.canvas[0] + panel.canvas[2] - 6., panel.canvas[1] + 6.);
     let plain = base.rgb(probe.0, probe.1)?;
     let shaded = dimmed.rgb(probe.0, probe.1)?;
@@ -444,8 +445,6 @@ async fn modal(env: &Env, tab: &Tab) -> Result<Value> {
     );
 
     tab.press("Shift+Tab").await?;
-    browser_focus(tab, HOME).await?;
-    tab.press("Tab").await?;
     browser_focus(tab, CLOSE).await?;
     tab.press("Tab").await?;
     browser_focus(tab, HOME).await?;
@@ -467,7 +466,7 @@ async fn modal(env: &Env, tab: &Tab) -> Result<Value> {
 
     visible_click(tab, OPEN).await?;
     endpoint(tab, true).await?;
-    runtime_focus(tab, CLOSE).await?;
+    runtime_focus(tab, HOME).await?;
     let outside = drawer(tab).await?;
     tab.click(behind.x, behind.y).await?;
     endpoint(tab, false).await?;
@@ -635,7 +634,8 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     );
     let header = point(tab, HEADER).await?.b;
     let before = drawer(tab).await?;
-    tab.press("Tab").await?;
+    runtime_focus(tab, HOME).await?;
+    tab.press("ArrowDown").await?;
     runtime_focus(tab, INBOX).await?;
     tab.press("ArrowDown").await?;
     runtime_focus(tab, REPORTS).await?;
@@ -828,7 +828,7 @@ async fn held_preview(
     let authored = export(tab).await?;
     let scrim = color(find_node(&authored, SCRIM)?, "background")?;
     check!(
-        (f64::from(scrim[3]) - 82. * progress).abs() <= 1.,
+        (f64::from(scrim[3]) - f64::from(OPEN_SCRIM_ALPHA) * progress).abs() <= 1.,
         "scrim opacity follows progress {progress}: {scrim:?}"
     );
     let image = Screenshot::capture(env, tab, label).await?;
@@ -922,7 +922,7 @@ async fn swipe(env: &Env, tab: &Tab, input: Input, rtl: bool) -> Result<Value> {
     .await?;
     input.release(tab, far).await?;
     endpoint(tab, true).await?;
-    runtime_focus(tab, CLOSE).await?;
+    runtime_focus(tab, HOME).await?;
     tab.wait_for(&format!(
         "{}?.getAttribute('aria-modal') === 'true' && {} === null",
         element(PANEL),
@@ -939,7 +939,7 @@ async fn swipe(env: &Env, tab: &Tab, input: Input, rtl: bool) -> Result<Value> {
         "d.open && !d.settling && d.progress > 0.3 && d.progress < 0.45",
     )
     .await?;
-    runtime_focus(tab, CLOSE).await?;
+    runtime_focus(tab, HOME).await?;
     tab.wait_for(&format!("{} === null", element(BACKGROUND)))
         .await?;
     let closing = held_preview(env, tab, rtl, &format!("{tag}-closing-held"), &base).await?;
@@ -987,7 +987,7 @@ async fn reduced_motion(env: &Env, tab: &Tab) -> Result<Value> {
     );
     click_preview_control(tab, OPEN).await?;
     endpoint(tab, true).await?;
-    runtime_focus(tab, CLOSE).await?;
+    runtime_focus(tab, HOME).await?;
     viewport(tab, 960, 760).await?;
     let panel = point(tab, PANEL).await?;
     check_eq!(
@@ -995,7 +995,7 @@ async fn reduced_motion(env: &Env, tab: &Tab) -> Result<Value> {
         [600., 0., 360., 760.],
         "open RTL panel reflows at logical start"
     );
-    runtime_focus(tab, CLOSE).await?;
+    runtime_focus(tab, HOME).await?;
     current_page(tab, REPORTS, INBOX).await?;
     let before = drawer(tab).await?;
     let origin = close_drag_origin(tab, true).await?;

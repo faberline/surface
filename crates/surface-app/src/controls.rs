@@ -497,12 +497,19 @@ impl<A: Application> Runtime<A> {
     }
 
     fn scope_entry_after_layout(&self, measured: Option<&ComputedDom>) -> Option<String> {
-        if let Some(target) = self
+        let preferred = self
             .active_scope_root()
-            .and_then(|id| self.bindings.get(&id)?.modal_initial_focus.as_deref())
-            .filter(|key| self.focusable_in_scope(key))
-        {
-            return Some(target.to_owned());
+            .and_then(|id| self.bindings.get(&id)?.modal_initial_focus.as_ref());
+        match preferred {
+            Some(super::ModalInitialFocus::Target(target)) if self.focusable_in_scope(target) => {
+                return Some(target.clone());
+            }
+            Some(super::ModalInitialFocus::FirstIn(group)) => {
+                if let Some(target) = self.first_focus_in_modal_group(group, measured) {
+                    return Some(target);
+                }
+            }
+            _ => {}
         }
         self.dom
             .iter()
@@ -525,6 +532,25 @@ impl<A: Application> Runtime<A> {
                     .and_then(|id| self.stable(id))
             })
     }
+
+    fn first_focus_in_modal_group(
+        &self,
+        key: &str,
+        measured: Option<&ComputedDom>,
+    ) -> Option<String> {
+        let group = self.dom.by_id(key).filter(|id| self.in_scope(*id))?;
+        self.dom.iter().find_map(|(id, node)| {
+            (id != group
+                && node.is_tab_stop()
+                && self.in_scope(id)
+                && self.descendant(id, group)
+                && measured.is_none_or(|layout| has_extent(layout, id))
+                && self.tab_stop_in_layout(id, None, measured, false))
+            .then(|| self.stable(id))
+            .flatten()
+        })
+    }
+
     fn focusable_in_scope(&self, key: &str) -> bool {
         self.dom
             .by_id(key)

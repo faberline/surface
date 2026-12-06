@@ -38,7 +38,8 @@ impl Theme {
     /// Place it at the logical start edge of the parent. Use
     /// [Theme::navigation_drawer_item_with_icon] for destinations. Lists may
     /// also contain dividers and [Theme::navigation_drawer_section_heading].
-    /// Up and Down move among enabled destinations, and Tab leaves the group.
+    /// Tab enters at the first enabled destination. Up and Down move among
+    /// enabled destinations, and Tab leaves the group.
     ///
     /// [AndroidX navigation drawer tokens](https://android.googlesource.com/platform/frameworks/support/+/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/NavigationDrawerTokens.kt)
     pub fn standard_navigation_drawer_sheet<M>(
@@ -206,7 +207,7 @@ impl Theme {
                 .styled(sheet),
         )
         .children(heading.into_iter().chain(items))
-        .roving(Roving::vertical(false))
+        .roving_first(Roving::vertical(false))
         .accessibility_scroll_pages()
         .vertical_touch_scroll()
     }

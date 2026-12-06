@@ -6,7 +6,7 @@ use surface_material::{
     StandardNavigationDrawerOptions, Theme,
 };
 
-use crate::{rail_icons::Destination, Message};
+use crate::{drawer_icons::DrawerIcon, Message};
 
 pub(crate) const SECTION: usize = 2;
 const MODAL: &str = "drawer-demo";
@@ -16,7 +16,7 @@ const STANDARD_TOGGLE: &str = "drawer-demo-standard-toggle";
 struct Page {
     key: &'static str,
     label: &'static str,
-    icon: Destination,
+    icon: DrawerIcon,
     disabled: bool,
 }
 
@@ -24,37 +24,37 @@ const PAGES: [Page; 6] = [
     Page {
         key: "home",
         label: "首頁",
-        icon: Destination::Home,
+        icon: DrawerIcon::Home,
         disabled: false,
     },
     Page {
         key: "archive",
         label: "封存",
-        icon: Destination::Archive,
+        icon: DrawerIcon::Archive,
         disabled: true,
     },
     Page {
         key: "inbox",
         label: "收件匣",
-        icon: Destination::Inbox,
+        icon: DrawerIcon::Inbox,
         disabled: false,
     },
     Page {
         key: "reports",
         label: "跨部門協作報告與專案進度總覽",
-        icon: Destination::Archive,
+        icon: DrawerIcon::Reports,
         disabled: false,
     },
     Page {
         key: "members",
         label: "團隊成員",
-        icon: Destination::Inbox,
+        icon: DrawerIcon::Members,
         disabled: false,
     },
     Page {
         key: "settings",
         label: "設定",
-        icon: Destination::Home,
+        icon: DrawerIcon::Settings,
         disabled: false,
     },
 ];
@@ -461,16 +461,17 @@ impl DrawerDemo {
                 };
                 [theme.divider(&format!("{id}-reports-divider")), heading]
             });
+            let state = ChoiceState {
+                selected: selected == index,
+                disabled: page.disabled,
+            };
             let item = NavigationDrawerItem {
                 id: &format!("{id}-{}", page.key),
                 label: page.label,
                 accessible_name: page.label,
-                icon: page.icon.icon(),
+                icon: page.icon.icon(state.selected),
                 direction: self.direction(),
-                state: ChoiceState {
-                    selected: selected == index,
-                    disabled: page.disabled,
-                },
+                state,
                 message: Message::DrawerDemo(select(index)),
             };
             let destination = match colors {
