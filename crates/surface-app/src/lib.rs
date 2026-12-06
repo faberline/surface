@@ -1838,7 +1838,12 @@ impl<A: Application> Runtime<A> {
         &self.dom
     }
     pub fn computed(&self) -> Option<&ComputedDom> {
-        self.computed.as_ref()
+        self.computed.as_ref().filter(|_| {
+            !self
+                .accessibility
+                .as_ref()
+                .is_some_and(|revision| revision.focus_pending_redraw)
+        })
     }
     pub fn focused(&self) -> Option<&str> {
         self.focused.as_deref()

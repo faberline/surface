@@ -1,7 +1,8 @@
 use surface::{Color, Corners, Insets, Length, Node, Rect, Role, Style, TextMeasurer};
 use surface_app::{
-    AnimationFrame, Application, EditKey, Event, FrameInput, FramePress, InputAnimationUpdate, Key,
-    KeyPress, Modifiers, Runtime, SystemColorPair, SystemContrastColors, View,
+    AccessibilityFocusResult, AnimationFrame, Application, EditKey, Event, FrameInput, FramePress,
+    InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime, SystemColorPair, SystemContrastColors,
+    View,
 };
 use surface_material::{
     fab_menu_edge_margin, shape::LayoutDirection, Elevation, ExpressiveFabSize, FabMenuAppearance,
@@ -365,6 +366,8 @@ fn native_compact_rtl_wrap_and_scroll_keep_close_first_and_reveal_the_focused_pi
     let nearest = bounds(&a, "item-5-face");
     let viewport = bounds(&a, "fab-menu-list");
     assert_eq!(nearest, nearest.intersect(viewport));
+    assert!(viewport.y + viewport.height >= close.y + close.height);
+    assert!(nearest.y + nearest.height < close.y);
     tab(&mut a, false);
     settle(&mut a, 128.);
     assert_eq!(a.focused(), Some(ITEM_IDS[0]));
@@ -394,6 +397,7 @@ fn native_compact_rtl_wrap_and_scroll_keep_close_first_and_reveal_the_focused_pi
     let ring = bounds(&a, "item-5-focus-ring");
     let viewport = bounds(&a, "fab-menu-list");
     assert_eq!(ring, ring.intersect(viewport));
+    assert!(ring.y + ring.height <= close.y);
     assert_eq!(bounds(&a, TRIGGER), close);
     assert!(node(&a, "fab-menu-list").style().scroll_y > 0.);
     assert!(a.accessibility_frame().unwrap().focus_target(id).is_some());
@@ -455,6 +459,20 @@ fn web_projects_one_expanded_trigger_in_scope_and_flips_without_moving_it() {
         })
         .unwrap();
         paint(&mut a, 128.);
+        assert_eq!(a.focused(), Some("item-1"));
+        assert!(node(&a, "item-1").is_disabled());
+        assert!(a
+            .key(&KeyPress::new(Key::Enter, Modifiers::default()))
+            .unwrap());
+        assert!(a.app().open);
+        assert_eq!(a.app().activated, None);
+        assert!(a
+            .dispatch(Event::Edit {
+                key: EditKey::Down,
+                extend: false,
+                by_word: false,
+            })
+            .unwrap());
         assert_eq!(a.focused(), Some("item-2"));
         tab(&mut a, false);
         assert!(!a.app().open);
@@ -472,6 +490,34 @@ fn web_projects_one_expanded_trigger_in_scope_and_flips_without_moving_it() {
         assert!(!a.app().open);
         assert_eq!(a.focused(), Some(TRIGGER));
     }
+}
+
+#[test]
+fn consecutive_web_focus_requests_can_use_the_same_rendered_menu() {
+    let mut a = fixture(Demo {
+        presentation: FabMenuPresentation::WebAnchored,
+        item_count: 3,
+        ..Demo::default()
+    });
+    a.activate(TRIGGER).unwrap();
+    settle(&mut a, 64.);
+    let frame = a.accessibility_frame().unwrap();
+    let enabled = frame
+        .focus_target(a.dom().by_id("item-2").unwrap())
+        .unwrap();
+    let disabled = frame
+        .focus_target(a.dom().by_id("item-1").unwrap())
+        .unwrap();
+    assert_eq!(
+        a.accessibility_focus(&enabled).unwrap(),
+        AccessibilityFocusResult::Moved
+    );
+    assert_eq!(
+        a.accessibility_focus(&disabled).unwrap(),
+        AccessibilityFocusResult::Moved
+    );
+    assert_eq!(a.focused(), Some("item-1"));
+    assert_eq!(a.app().activated, None);
 }
 
 #[test]

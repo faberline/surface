@@ -1,16 +1,16 @@
 //! Material 3 floating and anchored FAB menus.
 
 use surface::{Align, Color, Corners, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{CursorStyle, DisplayContrast, Key, SystemContrastColors, View};
+use surface_app::{CursorStyle, Key, SystemContrastColors, View};
 
 use crate::{
-    fab::{edge_ink, fab_action, fab_colors, fab_face, needs_edge, FabPose},
+    fab::{edge_ink, fab_action, fab_colors, fab_face, needs_edge, FabFacePaint, FabPose},
     fab_menu_layout::{
         fab_menu_edge_margin, place_fab_menu_floating, place_fab_menu_trigger, place_fab_menu_web,
         FAB_MENU_LIST_INSET,
     },
     shape::LayoutDirection,
-    split_button::anchored_menu,
+    split_button::{anchored_menu, AnchoredMenuOptions},
     tokens::blend,
     typography, Elevation, ExpressiveFabAppearance, ExpressiveFabElevation, ExpressiveFabOptions,
     ExpressiveFabSize, FabMenuMotion, SplitButtonMenuItem, Theme, VectorIcon,
@@ -231,18 +231,29 @@ impl MenuContext<'_> {
                 c.disabled_text = Some(c.button.foreground);
             }
         }
-        let mut trigger = self
-            .theme
-            .expressive_fab_with_display_contrast(
-                self.trigger_options(&id, options.open_label),
-                crate::ExpressiveFabContent {
-                    icon: content.icon,
-                    on_press: content.on_toggle,
-                },
-                self.motion.trigger_motion(),
-                web_colors.map_or(DisplayContrast::Normal, DisplayContrast::Forced),
-            )
-            .menu_expanded(open);
+        let fab = self.trigger_options(&id, options.open_label);
+        let motion = self.motion.trigger_motion();
+        let face = fab_face(
+            self.theme,
+            fab,
+            self.geometry,
+            &content.icon,
+            motion,
+            FabFacePaint {
+                forced: web_colors,
+                pressed: open && web_colors.is_none(),
+                ..FabFacePaint::default()
+            },
+        );
+        let mut trigger = fab_action(
+            fab,
+            self.geometry.side,
+            face,
+            content.on_toggle,
+            motion.visibility_opacity() > 0.,
+            true,
+        )
+        .menu_expanded(open);
         if !open && !options.disabled && !content.items.is_empty() {
             trigger = trigger.on_key(move |press| {
                 (press.key == Key::ArrowDown && press.modifiers.is_empty() && !press.repeat)
@@ -266,10 +277,13 @@ impl MenuContext<'_> {
                 disabled: item.disabled,
                 on_press: item.on_press,
             }),
-            self.colors,
+            AnchoredMenuOptions {
+                colors: self.colors,
+                web_fab: true,
+            },
         );
         // The menu comes first in authored order so scope entry selects its
-        // first enabled item. The trigger stays a sibling of the menu.
+        // first item. The trigger stays a sibling of the menu.
         let scope = self
             .scope(anchor, [menu, trigger])
             .modal_overlay(content.on_dismiss)
@@ -372,10 +386,20 @@ impl MenuContext<'_> {
             };
             system_face(fab, geometry, &icon, motion, system, pair)
         } else {
-            fab_face(self.theme, fab, geometry, &icon, motion, Some(colors))
+            fab_face(
+                self.theme,
+                fab,
+                geometry,
+                &icon,
+                motion,
+                FabFacePaint {
+                    colors: Some(colors),
+                    ..FabFacePaint::default()
+                },
+            )
         };
-        let trigger =
-            fab_action(fab, geometry.side, face, content.on_toggle, true).disclosure_expanded(open);
+        let trigger = fab_action(fab, geometry.side, face, content.on_toggle, true, true)
+            .disclosure_expanded(open);
         let probes = measure_labels(&content.items, &rows);
         let list = list
             .filter(|_| !options.disabled && (open || self.motion.items_present()))
@@ -384,18 +408,23 @@ impl MenuContext<'_> {
                     (stack_height + 2. * FAB_MENU_LIST_INSET - bounds.height).max(0.);
                 self.floating_list(bounds, initial_offset, content.items, rows, open, closed)
             });
-        let root = match bounds.filter(|_| animate_trigger || list.is_some()) {
-            Some(bounds) if open => {
+        let root = if let Some(bounds) = bounds.filter(|_| animate_trigger || list.is_some()) {
+            let mut style = fixed(bounds);
+            style.z_index = 1001;
+            let close = View::new(Node::new(Role::Group, "").styled(style)).children([trigger]);
+            if open {
                 let scope = self
-                    .scope(bounds, std::iter::once(trigger).chain(list))
+                    .scope(bounds, std::iter::once(close).chain(list))
                     .modal_overlay(content.on_dismiss);
                 self.focus_fallback(scope)
+            } else {
+                self.scope(
+                    bounds,
+                    std::iter::once(close).chain(list.map(View::visual_overlay)),
+                )
             }
-            Some(bounds) => self.scope(
-                bounds,
-                std::iter::once(trigger).chain(list.map(View::visual_overlay)),
-            ),
-            None => trigger,
+        } else {
+            trigger
         };
         vec![root, probes]
     }
@@ -413,19 +442,40 @@ impl MenuContext<'_> {
             LayoutDirection::LeftToRight => Align::End,
             LayoutDirection::RightToLeft => Align::Start,
         };
-        let mut style = fixed(bounds)
-            .align(align)
-            .gap(ITEM_GAP)
-            .padding(FAB_MENU_LIST_INSET)
-            .clip(true);
+        let behind_close = self
+            .anchor
+            .filter(|_| initial_offset > 0.)
+            .map_or(0., |anchor| {
+                let bottom = self.options.viewport.y + self.options.viewport.height;
+                (bottom.min(anchor.y + CLOSE_SIDE + FAB_MENU_LIST_INSET) - bounds.y - bounds.height)
+                    .max(0.)
+            });
+        let behind_close = if behind_close > ITEM_GAP {
+            behind_close
+        } else {
+            0.
+        };
+        let mut style = fixed(Rect {
+            height: bounds.height + behind_close,
+            ..bounds
+        })
+        .align(align)
+        .gap(ITEM_GAP)
+        .padding(FAB_MENU_LIST_INSET)
+        .clip(true);
         // Keep the first animated pill next to the close button visible.
         // The runtime takes over when the user scrolls or focuses a pill.
         style.scroll_y = initial_offset;
         style.z_index = 1000;
+        let spacer = (behind_close > 0.).then(|| {
+            View::new(Node::new(Role::Group, "").styled(sized(1., behind_close - ITEM_GAP)))
+                .without_interaction(None)
+        });
         View::new(
             Node::new(Role::Group, self.options.menu_label)
                 .id(format!("{}-list", self.options.id))
-                .styled(style),
+                .styled(style)
+                .scroll_reveal_bottom_inset(behind_close),
         )
         .children(
             items
@@ -434,7 +484,8 @@ impl MenuContext<'_> {
                 .enumerate()
                 .map(|(index, (item, layout))| {
                     self.floating_item(index, item, layout, open, colors)
-                }),
+                })
+                .chain(spacer),
         )
         .accessibility_scroll_pages()
     }
@@ -479,9 +530,9 @@ impl MenuContext<'_> {
         } else {
             colors
         };
-        let tint_layer = if self.colors.is_some() || !active {
+        let tint_layer = if self.colors.is_some() || !active || input.pressed {
             0.
-        } else if input.pressed || input.focused {
+        } else if input.focused {
             0.10
         } else if input.hovered {
             0.08
@@ -526,10 +577,17 @@ impl MenuContext<'_> {
                 face_style = face_style.border(2., tint(edge_ink(c), opacity));
             }
         }
+        let face_id = format!("{}-face", item.id);
         let paint = View::new(
             Node::new(Role::Group, "")
-                .id(format!("{}-face", item.id))
+                .id(&face_id)
                 .styled(face_style)
+                .state_layer_alphas(0, 0, 26)
+                .press_state_layer_ink(if active {
+                    tint(ink, opacity)
+                } else {
+                    Color::TRANSPARENT
+                })
                 .box_shadows(shadows),
         )
         .children(pill_paint(
@@ -564,14 +622,18 @@ impl MenuContext<'_> {
         });
         let mut style = sized(width, height);
         style.min_height = height;
-        let button = View::new(
-            Node::new(Role::Button, item.label)
-                .id(item.id)
-                .styled(style)
-                .disabled(item.disabled)
-                .focus_color(Color::TRANSPARENT),
-        )
-        .children(std::iter::once(paint).chain(outline));
+        let mut node = Node::new(Role::Button, item.label)
+            .id(item.id)
+            .styled(style)
+            .disabled(item.disabled)
+            .focus_color(Color::TRANSPARENT)
+            .keyboard_focus_only();
+        if active {
+            node = node
+                .press_ripple_to(face_id)
+                .press_ripple_follows_face_width();
+        }
+        let button = View::new(node).children(std::iter::once(paint).chain(outline));
         if !in_scope {
             button.without_interaction(None)
         } else if item.disabled {

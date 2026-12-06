@@ -877,6 +877,8 @@ impl<A: Application> Runtime<A> {
     }
 
     pub(crate) fn animate_application(&mut self) -> Result<(), crate::AppError> {
+        self.dom
+            .set_keyboard_focus_visible(self.keyboard_focus_visible);
         let hovered = if self.app.observes_frame_input() {
             self.pointer_position
                 .and_then(|(x, y)| self.hit(x, y))

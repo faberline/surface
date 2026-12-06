@@ -463,6 +463,17 @@ fn from_snapshot_rejects_wrong_parent() {
     );
 }
 #[test]
+fn scroll_reveal_inset_stays_out_of_snapshots() {
+    let plain = Node::new(Role::Group, "Scrollable actions");
+    let inset = plain.clone().scroll_reveal_bottom_inset(64.);
+    assert_eq!(inset.reveal_bottom_inset(), 64.);
+    let wire = serde_json::to_value(inset).unwrap();
+    assert!(wire.get("scroll_reveal_bottom_inset").is_none());
+    assert_eq!(wire, serde_json::to_value(&plain).unwrap());
+    assert_eq!(serde_json::from_value::<Node>(wire).unwrap(), plain);
+}
+
+#[test]
 fn assertive_live_status_is_an_additive_role_guarded_opt_in() {
     let plain = Node::new(Role::Status, "Saved").id("notice");
     assert!(!plain.is_assertive_live_status());
