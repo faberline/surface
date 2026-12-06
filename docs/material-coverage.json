@@ -169,6 +169,7 @@
     },
     {
       "id": "bottom-sheets",
+      "stitch_audit": "docs/stitch-md3/bottom-sheets.md",
       "spec": "https://m3.material.io/components/bottom-sheets/overview",
       "status": "complete",
       "variant_review": "Reviewed standard and modal sheets, optional anchors, and detached desktop placement. The Surface desktop gap is a deliberate 16 dp choice. The Material desktop components guidance is here: https://m3.material.io/foundations/desktop/components.",

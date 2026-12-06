@@ -1,5 +1,7 @@
 use surface::{Length, Node, Role, Style, TextAlignment, TextScaling};
-use surface_app::{AnimationFrame, AnimationUpdate, NestedSheetEvent, VerticalDrag, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, NestedSheetEvent, SystemContrastColors, VerticalDrag, View,
+};
 use surface_material::{
     shape::LayoutDirection, typography, AnchoredBottomSheetMotion, BottomSheetAnchor,
     BottomSheetAnchors, BottomSheetContent, BottomSheetHeights, BottomSheetMotion,
@@ -15,6 +17,7 @@ const BACK: &str = "bottom-sheet-demo-back";
 const OPEN: &str = "bottom-sheet-demo-open";
 const PANEL: &str = "bottom-sheet-demo-panel";
 const DESKTOP_CONTROL_MIN_WIDTH: f32 = 600.;
+const WIDE_SHEET_WIDTH: f32 = 640.;
 
 #[derive(Clone, Copy)]
 pub enum BottomSheetEvent {
@@ -59,6 +62,7 @@ impl Default for BottomSheetDemo {
     fn default() -> Self {
         let presentation = BottomSheetPresentation::Standard;
         let state = BottomSheetState::Closed;
+        let heights = BottomSheetHeights::new(206., 624.);
         Self {
             visible: false,
             state,
@@ -68,7 +72,7 @@ impl Default for BottomSheetDemo {
             placement: BottomSheetPlacement::Attached,
             viewport_width: 0.,
             viewport_height: 800.,
-            motion: BottomSheetMotion::new(state, sheet_heights(800., false, false), presentation),
+            motion: BottomSheetMotion::new(state, heights, presentation),
             reduced_motion: false,
             main_actions: 0,
             panel_actions: 0,
@@ -78,7 +82,7 @@ impl Default for BottomSheetDemo {
             anchor: BottomSheetAnchor::Closed,
             anchored_motion: AnchoredBottomSheetMotion::new(
                 BottomSheetAnchor::Closed,
-                sheet_anchors(800., false, false),
+                BottomSheetAnchors::new(heights, Some(415.)),
                 presentation,
             ),
         }
@@ -93,23 +97,38 @@ impl BottomSheetDemo {
     pub(crate) fn leave(&mut self) {
         self.visible = false;
         self.state = BottomSheetState::Closed;
+        self.anchor = BottomSheetAnchor::Closed;
         self.reset_motion();
     }
 
     pub(crate) fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
-        let desktop_control_was_visible = self.show_desktop_control();
+        let old_placement = self.effective_placement();
+        let width_changed = self.viewport_width != width;
+        let height_changed = self.viewport_height != height;
+        let width_class_changed =
+            (self.viewport_width > WIDE_SHEET_WIDTH) != (width > WIDE_SHEET_WIDTH);
         self.viewport_width = width;
-        if self.viewport_height == height {
-            return self.visible && desktop_control_was_visible != self.show_desktop_control();
-        }
         self.viewport_height = height;
-        self.reset_motion();
-        self.visible
+        if height_changed || width_class_changed || old_placement != self.effective_placement() {
+            self.reset_motion();
+        }
+        self.visible && (width_changed || height_changed)
     }
 
     fn show_desktop_control(&self) -> bool {
         self.viewport_width >= DESKTOP_CONTROL_MIN_WIDTH
-            || self.placement == BottomSheetPlacement::DesktopDetached
+    }
+
+    pub(crate) fn viewport_width(&self) -> f32 {
+        self.viewport_width
+    }
+
+    fn effective_placement(&self) -> BottomSheetPlacement {
+        if self.show_desktop_control() {
+            self.placement
+        } else {
+            BottomSheetPlacement::Attached
+        }
     }
 
     pub(crate) fn text_scale(&self) -> f32 {
@@ -149,13 +168,13 @@ impl BottomSheetDemo {
             BottomSheetEvent::Back => self.leave(),
             BottomSheetEvent::Open if self.state == Closed => {
                 if self.anchors_mode {
-                    self.set_anchor(if self.skip_peek {
-                        BottomSheetAnchor::Expanded
-                    } else {
+                    self.set_anchor(if self.can_collapse() {
                         BottomSheetAnchor::PartiallyExpanded
+                    } else {
+                        BottomSheetAnchor::Expanded
                     });
                 } else {
-                    self.set_state(if self.skip_peek { Expanded } else { Peek });
+                    self.set_state(if self.can_collapse() { Peek } else { Expanded });
                 }
             }
             BottomSheetEvent::Open | BottomSheetEvent::Dismiss => {
@@ -170,9 +189,7 @@ impl BottomSheetDemo {
                     BottomSheetAnchor::PartiallyExpanded
                 }
                 BottomSheetAnchor::PartiallyExpanded => BottomSheetAnchor::Expanded,
-                BottomSheetAnchor::Expanded if !self.skip_peek => {
-                    BottomSheetAnchor::PartiallyExpanded
-                }
+                BottomSheetAnchor::Expanded if self.can_collapse() => BottomSheetAnchor::Peek,
                 BottomSheetAnchor::Expanded
                     if self.presentation == BottomSheetPresentation::Modal =>
                 {
@@ -182,7 +199,7 @@ impl BottomSheetDemo {
             }),
             BottomSheetEvent::Toggle => self.set_state(match self.state {
                 Closed | Peek => Expanded,
-                Expanded if !self.skip_peek => Peek,
+                Expanded if self.can_collapse() => Peek,
                 Expanded if self.presentation == BottomSheetPresentation::Modal => Closed,
                 Expanded => Expanded,
             }),
@@ -235,6 +252,11 @@ impl BottomSheetDemo {
     }
 
     fn set_state(&mut self, state: BottomSheetState) {
+        let state = if state == BottomSheetState::Peek && !self.can_collapse() {
+            BottomSheetState::Expanded
+        } else {
+            state
+        };
         if self.state != state {
             self.state = state;
             self.motion.set_state(state);
@@ -245,21 +267,56 @@ impl BottomSheetDemo {
     }
 
     fn reset_motion(&mut self) {
+        let anchors = self.anchors();
+        self.anchor = anchors.canonical(self.anchor);
+        if self.anchors_mode {
+            self.state = state_for_anchor(self.anchor);
+        } else if self.state == BottomSheetState::Peek && !self.can_collapse() {
+            self.state = BottomSheetState::Expanded;
+        }
         self.motion = BottomSheetMotion::new(self.state, self.heights(), self.presentation);
         self.anchored_motion =
-            AnchoredBottomSheetMotion::new(self.anchor, self.anchors(), self.presentation);
+            AnchoredBottomSheetMotion::new(self.anchor, anchors, self.presentation);
     }
 
-    fn available_height(&self) -> f32 {
-        self.viewport_height - 2. * self.placement.inset()
+    fn geometry(&self, with_partial: bool) -> (BottomSheetHeights, Option<f32>) {
+        let top_margin = if self.viewport_width > WIDE_SHEET_WIDTH {
+            56.
+        } else {
+            72.
+        };
+        let expanded = (self.viewport_height - top_margin - self.effective_placement().inset())
+            .clamp(48., 624.);
+        if self.skip_peek {
+            return (BottomSheetHeights::new(expanded, expanded), None);
+        }
+        let modal = self.presentation == BottomSheetPresentation::Modal;
+        let opening_limit = if modal {
+            (self.viewport_height * 0.5).clamp(48., expanded)
+        } else {
+            expanded
+        };
+        let preferred_peek: f32 = if self.large_text { 246. } else { 206. };
+        let mut peek = preferred_peek.min(opening_limit);
+        let partial = with_partial.then(|| ((peek + expanded) * 0.5).min(opening_limit));
+        if let Some(p) = partial.filter(|p| *p < expanded && *p == peek && *p > 48.) {
+            peek = (48. + p) * 0.5;
+        }
+        (BottomSheetHeights::new(peek, expanded), partial)
     }
 
     fn heights(&self) -> BottomSheetHeights {
-        sheet_heights(self.available_height(), self.skip_peek, self.large_text)
+        self.geometry(self.anchors_mode).0
+    }
+
+    fn can_collapse(&self) -> bool {
+        let heights = self.heights();
+        heights.peek() < heights.expanded()
     }
 
     fn anchors(&self) -> BottomSheetAnchors {
-        sheet_anchors(self.available_height(), self.skip_peek, self.large_text)
+        let (heights, partial) = self.geometry(true);
+        BottomSheetAnchors::new(heights, partial)
     }
 
     fn set_anchor(&mut self, anchor: BottomSheetAnchor) {
@@ -267,11 +324,7 @@ impl BottomSheetDemo {
         if self.anchor != anchor {
             self.anchor = anchor;
             self.anchored_motion.set_state(anchor);
-            self.state = match anchor {
-                BottomSheetAnchor::Closed => BottomSheetState::Closed,
-                BottomSheetAnchor::Expanded => BottomSheetState::Expanded,
-                _ => BottomSheetState::Peek,
-            };
+            self.state = state_for_anchor(anchor);
             if anchor == BottomSheetAnchor::Closed {
                 self.dismissals += 1;
             }
@@ -291,12 +344,25 @@ impl BottomSheetDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        system_colors: Option<SystemContrastColors>,
+    ) -> View<Message> {
         use BottomSheetState::{Closed, Expanded, Peek};
-        let handle_label = match (self.state, self.skip_peek, self.presentation) {
-            (Expanded, false, _) => "收合底部面板",
-            (Expanded, true, BottomSheetPresentation::Modal) => "收起底部面板",
-            (Expanded, true, BottomSheetPresentation::Standard) => "底部面板已展開",
+        let forced_theme = system_colors.map(|colors| {
+            Theme::from_forced_colors(
+                (colors.canvas.background, colors.canvas.foreground),
+                (colors.button.background, colors.button.foreground),
+                dark,
+            )
+        });
+        let theme = forced_theme.as_ref().unwrap_or(theme);
+        let handle_label = match (self.state, self.can_collapse(), self.presentation) {
+            (Expanded, true, _) => "收合底部面板",
+            (Expanded, false, BottomSheetPresentation::Modal) => "收起底部面板",
+            (Expanded, false, BottomSheetPresentation::Standard) => "底部面板已展開",
             (Closed | Peek, _, _) => "展開底部面板",
         };
         let content = BottomSheetContent {
@@ -314,7 +380,9 @@ impl BottomSheetDemo {
             presentation: self.presentation,
             heights: self.heights(),
         }
-        .with_placement(self.placement);
+        .with_placement(self.effective_placement())
+        .with_available_width(self.viewport_width);
+        let options = system_colors.map_or(options, |colors| options.with_system_colors(colors));
         let sheet = if self.anchors_mode {
             theme.bottom_sheet_with_nested_touch_and_placement(
                 options,
@@ -521,8 +589,8 @@ impl BottomSheetDemo {
             "settling": if self.anchors_mode { self.anchored_motion.is_settling() } else { self.motion.is_settling() },
             "reduced_motion": self.reduced_motion,
             "skip_peek": self.skip_peek,
-            "desktop_detached": self.placement == BottomSheetPlacement::DesktopDetached,
-            "edge_inset": self.placement.inset(),
+            "desktop_detached": self.effective_placement() == BottomSheetPlacement::DesktopDetached,
+            "edge_inset": self.effective_placement().inset(),
             "main_actions": self.main_actions,
             "panel_actions": self.panel_actions,
             "dismissals": self.dismissals,
@@ -543,27 +611,49 @@ impl BottomSheetDemo {
     }
 }
 
-fn sheet_anchors(viewport_height: f32, skip_peek: bool, large_text: bool) -> BottomSheetAnchors {
-    let heights = sheet_heights(viewport_height, skip_peek, large_text);
-    let partial = (heights.peek() + heights.expanded()) / 2.;
-    BottomSheetAnchors::new(heights, Some(partial))
-}
-
-fn sheet_heights(viewport_height: f32, skip_peek: bool, large_text: bool) -> BottomSheetHeights {
-    let expanded = (viewport_height - 24.).clamp(48., 624.);
-    let peek = if skip_peek {
-        expanded
-    } else if large_text {
-        246.
-    } else {
-        206.
-    };
-    BottomSheetHeights::new(peek.min(expanded), expanded)
+fn state_for_anchor(anchor: BottomSheetAnchor) -> BottomSheetState {
+    match anchor {
+        BottomSheetAnchor::Closed => BottomSheetState::Closed,
+        BottomSheetAnchor::Expanded => BottomSheetState::Expanded,
+        BottomSheetAnchor::Peek | BottomSheetAnchor::PartiallyExpanded => BottomSheetState::Peek,
+    }
 }
 
 fn choice(selected: bool) -> ChoiceState {
     ChoiceState {
         selected,
         disabled: false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_coalesced_height_expands_on_open_and_can_dismiss_a_modal() {
+        for mode in [
+            BottomSheetPresentation::Standard,
+            BottomSheetPresentation::Modal,
+        ] {
+            for anchors_mode in [false, true] {
+                let mut demo = BottomSheetDemo::default();
+                demo.viewport_changed(320., 144.);
+                demo.update(BottomSheetEvent::Presentation(mode));
+                if anchors_mode {
+                    demo.update(BottomSheetEvent::AnchorsMode);
+                }
+                assert!(!demo.can_collapse());
+                demo.update(BottomSheetEvent::Open);
+                assert_eq!(demo.state, BottomSheetState::Expanded);
+                demo.update(BottomSheetEvent::Toggle);
+                let expected = if mode == BottomSheetPresentation::Modal {
+                    BottomSheetState::Closed
+                } else {
+                    BottomSheetState::Expanded
+                };
+                assert_eq!(demo.state, expected);
+            }
+        }
     }
 }

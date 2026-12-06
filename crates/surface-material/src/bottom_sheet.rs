@@ -1,16 +1,26 @@
 //! Material 3 bottom sheets with caller-controlled snap positions.
 
 use surface::{Align, Color, Insets, Length, Node, Role, Style, TextAlignment, TextScaling};
-use surface_app::{CursorStyle, View};
+use surface_app::{CursorStyle, SystemContrastColors, View};
 
 use crate::{
+    fab::{FOCUS_GAP, FOCUS_WIDTH},
     shape::{self, LayoutDirection},
     typography, Elevation, IconButtonKind, Theme,
 };
 
-const MAX_WIDTH: f32 = 640.;
+pub(crate) const MAX_WIDTH: f32 = 640.;
+const WIDE_SIDE_MARGIN: f32 = 56.;
 const CONTROL_SIZE: f32 = 48.;
-const SCRIM_ALPHA: f32 = 82.;
+pub(crate) const SCRIM_ALPHA: u8 = 82;
+
+pub(crate) fn max_width_for_layout(width: f32) -> f32 {
+    if width.is_finite() && width > MAX_WIDTH {
+        (width - 2. * WIDE_SIDE_MARGIN).min(MAX_WIDTH)
+    } else {
+        MAX_WIDTH
+    }
+}
 
 /// How a bottom sheet relates to the main content.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -113,6 +123,24 @@ impl BottomSheetPlacement {
 pub struct PlacedBottomSheetOptions<'a> {
     pub(crate) options: BottomSheetOptions<'a>,
     pub(crate) placement: BottomSheetPlacement,
+    available_width: Option<f32>,
+    system_colors: Option<SystemContrastColors>,
+}
+
+impl PlacedBottomSheetOptions<'_> {
+    /// Fit the sheet to the width of its containing layout or modal viewport.
+    /// Above 640 dp, leave at least 56 dp on each side.
+    pub fn with_available_width(mut self, width: f32) -> Self {
+        self.available_width = (width.is_finite() && width > 0.).then_some(width);
+        self
+    }
+
+    /// Use host colors for the container, backdrop and sheet controls.
+    /// The caller supplies matching colors for its own body and content.
+    pub fn with_system_colors(mut self, colors: SystemContrastColors) -> Self {
+        self.system_colors = Some(colors);
+        self
+    }
 }
 
 impl<'a> BottomSheetOptions<'a> {
@@ -120,6 +148,8 @@ impl<'a> BottomSheetOptions<'a> {
         PlacedBottomSheetOptions {
             options: self,
             placement,
+            available_width: None,
+            system_colors: None,
         }
     }
 }
@@ -136,20 +166,14 @@ pub(super) struct SheetPlacement {
     pub state: BottomSheetState,
     pub visible_height: f32,
     pub direction: LayoutDirection,
-    pub placement: BottomSheetPlacement,
 }
 
 impl SheetPlacement {
-    pub(super) fn left_to_right(
-        state: BottomSheetState,
-        visible_height: f32,
-        placement: BottomSheetPlacement,
-    ) -> Self {
+    pub(super) fn left_to_right(state: BottomSheetState, visible_height: f32) -> Self {
         Self {
             state,
             visible_height,
             direction: LayoutDirection::LeftToRight,
-            placement,
         }
     }
 }
@@ -194,12 +218,8 @@ impl Theme {
         content: BottomSheetContent<M>,
     ) -> View<M> {
         self.bottom_sheet_at_height(
-            options.options,
-            SheetPlacement::left_to_right(
-                state,
-                options.options.heights.height(state),
-                options.placement,
-            ),
+            options,
+            SheetPlacement::left_to_right(state, options.options.heights.height(state)),
             content,
             |handle| handle,
             |sheet| sheet,
@@ -208,7 +228,7 @@ impl Theme {
 
     pub(super) fn bottom_sheet_at_height<M: Clone>(
         &self,
-        options: BottomSheetOptions<'_>,
+        placed: PlacedBottomSheetOptions<'_>,
         placement: SheetPlacement,
         content: BottomSheetContent<M>,
         bind_handle: impl FnOnce(View<M>) -> View<M>,
@@ -218,8 +238,8 @@ impl Theme {
             state,
             visible_height,
             direction,
-            placement,
         } = placement;
+        let options = placed.options;
         let BottomSheetContent {
             body,
             panel,
@@ -253,22 +273,16 @@ impl Theme {
             // zero before the caller receives its release event.
             let panel_height = if open { height.max(1.) } else { height };
             let header = self.bottom_sheet_header(
-                options,
+                placed,
                 state,
                 on_toggle,
                 on_dismiss.clone(),
                 bind_handle,
                 direction,
             );
-            let sheet = bind_sheet(self.bottom_sheet_panel(
-                options,
-                panel_height,
-                header,
-                panel,
-                direction,
-                placement,
-            ));
-            let layer = self.bottom_sheet_layer(options, height, placement);
+            let sheet =
+                bind_sheet(self.bottom_sheet_panel(placed, panel_height, header, panel, direction));
+            let layer = self.bottom_sheet_layer(placed, height);
             let rendered = match options.presentation {
                 BottomSheetPresentation::Modal if open => {
                     sheet.modal_with_backdrop(layer, on_dismiss)
@@ -294,24 +308,34 @@ impl Theme {
 
     fn bottom_sheet_header<M>(
         &self,
-        options: BottomSheetOptions<'_>,
+        placed: PlacedBottomSheetOptions<'_>,
         state: BottomSheetState,
         on_toggle: M,
         on_dismiss: M,
         bind_handle: impl FnOnce(View<M>) -> View<M>,
         direction: LayoutDirection,
     ) -> View<M> {
+        let options = placed.options;
         let id = options.id;
         let disabled = options.presentation == BottomSheetPresentation::Standard
             && state == BottomSheetState::Expanded
             && options.heights.peek() == options.heights.expanded();
-        let handle = self.bottom_sheet_handle(options, state, disabled, on_toggle);
+        let handle = self.bottom_sheet_handle(placed, state, disabled, on_toggle, direction);
         let handle = if state != BottomSheetState::Closed && !disabled {
             bind_handle(handle)
         } else {
             handle
         };
-        let close = self
+        let forced = placed.system_colors.map(|colors| {
+            Theme::from_forced_colors(
+                (colors.canvas.background, colors.canvas.foreground),
+                (colors.button.background, colors.button.foreground),
+                self.is_dark,
+            )
+        });
+        let close = forced
+            .as_ref()
+            .unwrap_or(self)
             .icon_button_with_text_scaling(
                 &format!("{id}-close"),
                 options.close_label,
@@ -323,17 +347,6 @@ impl Theme {
             )
             .accessible_activation()
             .protect_composition_on_press();
-        let spacer = View::new(
-            Node::new(Role::Group, "")
-                .shrink_to_fit_width()
-                .styled(Style::default().width(Length::Px(CONTROL_SIZE))),
-        );
-        let mut center = Style::column()
-            .width(Length::Px(0.))
-            .grow(1.)
-            .align(Align::Center);
-        center.min_width = CONTROL_SIZE;
-        let center = View::new(Node::new(Role::Group, "").styled(center)).children([handle]);
         let header = Node::new(Role::Group, "")
             .id(format!("{id}-header"))
             .styled(
@@ -345,18 +358,20 @@ impl Theme {
             LayoutDirection::LeftToRight => header,
             LayoutDirection::RightToLeft => header.reverse_row(),
         };
-        View::new(header).children([spacer, center, close])
+        View::new(header).children([handle, close])
     }
 
     fn bottom_sheet_panel<M>(
         &self,
-        options: BottomSheetOptions<'_>,
+        placed: PlacedBottomSheetOptions<'_>,
         height: f32,
         header: View<M>,
         panel: View<M>,
         direction: LayoutDirection,
-        placement: BottomSheetPlacement,
     ) -> View<M> {
+        let options = placed.options;
+        let placement = placed.placement;
+        let colors = placed.system_colors;
         let id = options.id;
         let heading = Node::new(Role::Heading, options.title)
             .id(format!("{id}-title"))
@@ -364,7 +379,7 @@ impl Theme {
             .styled(
                 Style::default()
                     .with_text_style(typography::TITLE_LARGE)
-                    .foreground(self.colors.on_surface),
+                    .foreground(colors.map_or(self.colors.on_surface, |c| c.canvas.foreground)),
             );
         let heading = match direction {
             LayoutDirection::LeftToRight => heading,
@@ -387,9 +402,13 @@ impl Theme {
                 BottomSheetPlacement::Attached => shape::EXTRA_LARGE_TOP,
                 BottomSheetPlacement::DesktopDetached => shape::EXTRA_LARGE,
             })
-            .background(self.colors.surface_container_low)
+            .background(colors.map_or(self.colors.surface_container_low, |c| c.canvas.background))
             .clip(true);
-        style.max_width = Length::Px(MAX_WIDTH);
+        if let Some(c) = colors {
+            style = style.border(1., c.canvas.foreground);
+        }
+        let max_width = max_width_for_layout(placed.available_width.unwrap_or(MAX_WIDTH));
+        style.max_width = Length::Px(max_width);
         style.max_height = Length::Percent(1.);
         let role = match options.presentation {
             BottomSheetPresentation::Standard => Role::Group,
@@ -398,8 +417,12 @@ impl Theme {
         let node = Node::new(role, options.title)
             .id(id)
             .tab_index(-1)
-            .styled(style)
-            .box_shadows(self.elevation(Elevation::Level1));
+            .styled(style);
+        let node = if colors.is_some() {
+            node
+        } else {
+            node.box_shadows(self.elevation(Elevation::Level1))
+        };
         let node = match placement {
             BottomSheetPlacement::Attached => node,
             BottomSheetPlacement::DesktopDetached => {
@@ -411,36 +434,92 @@ impl Theme {
 
     fn bottom_sheet_handle<M>(
         &self,
-        options: BottomSheetOptions<'_>,
+        placed: PlacedBottomSheetOptions<'_>,
         state: BottomSheetState,
         disabled: bool,
         on_toggle: M,
+        direction: LayoutDirection,
     ) -> View<M> {
+        let options = placed.options;
+        let colors = placed.system_colors;
+        let id = format!("{}-handle", options.id);
+        let ink = colors.map_or(self.colors.on_surface_variant, |c| c.canvas.foreground);
+        let grip_ink = if disabled {
+            colors.and_then(|c| c.disabled_text).unwrap_or(ink)
+        } else {
+            ink
+        };
         let grip = View::new(
             Node::new(Role::Group, "").styled(
                 Style::column()
                     .width(Length::Px(32.))
                     .height(Length::Px(4.))
                     .corners(shape::FULL)
-                    .background(self.colors.on_surface_variant),
+                    .background(grip_ink),
             ),
-        );
-        let handle = View::new(
-            Node::new(Role::Button, options.handle_label)
-                .id(format!("{}-handle", options.id))
-                .disabled(disabled)
+        )
+        .without_interaction(None);
+        // Keep the indicator centered while the full header accepts a drag.
+        let width = 40.;
+        let height = 26.;
+        let outset = FOCUS_GAP + FOCUS_WIDTH;
+        let center_offset = CONTROL_SIZE / (2. * width);
+        let center_offset = match direction {
+            LayoutDirection::LeftToRight => center_offset,
+            LayoutDirection::RightToLeft => -center_offset,
+        };
+        let focus = View::new(
+            Node::new(Role::Group, "")
+                .focus_outline_from_ancestor(&id)
+                .keyboard_focus_only()
+                .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground))
+                .focus_outline_width(FOCUS_WIDTH)
                 .styled(
                     Style::column()
-                        .width(Length::Px(CONTROL_SIZE))
-                        .height(Length::Px(CONTROL_SIZE))
+                        .width(Length::Px(width + 2. * outset))
+                        .height(Length::Px(height + 2. * outset))
+                        .absolute(Insets {
+                            left: Length::Px(-outset),
+                            top: Length::Px(-outset),
+                            ..Insets::default()
+                        })
+                        .corners(shape::FULL),
+                ),
+        )
+        .without_interaction(None);
+        let art = View::new(
+            Node::new(Role::Group, "")
+                .keyboard_focus_only()
+                .disabled(disabled)
+                .slide_horizontally(center_offset)
+                .state_layer_alphas(20, 26, 26)
+                .styled(
+                    Style::column()
+                        .width(Length::Px(width))
+                        .height(Length::Px(height))
                         .align(Align::Center)
                         .justify(Align::Center)
                         .corners(shape::FULL)
-                        .foreground(self.colors.primary)
-                        .state_layer(self.colors.on_surface_variant),
+                        .state_layer(ink),
                 ),
         )
-        .children([grip])
+        .children([grip, focus])
+        .without_interaction(None);
+        let handle = View::new(
+            Node::new(Role::Button, options.handle_label)
+                .id(&id)
+                .disabled(disabled)
+                .focus_color(Color::TRANSPARENT)
+                .styled(
+                    Style::column()
+                        .width(Length::Px(0.))
+                        .height(Length::Px(CONTROL_SIZE))
+                        .grow(1.)
+                        .align(Align::Center)
+                        .justify(Align::Center),
+                ),
+        )
+        .children([art])
         .disclosure_expanded(state == BottomSheetState::Expanded);
         if disabled {
             handle
@@ -453,22 +532,20 @@ impl Theme {
         }
     }
 
-    fn bottom_sheet_layer(
-        &self,
-        options: BottomSheetOptions<'_>,
-        height: f32,
-        placement: BottomSheetPlacement,
-    ) -> Node {
+    fn bottom_sheet_layer(&self, placed: PlacedBottomSheetOptions<'_>, height: f32) -> Node {
+        let options = placed.options;
         let mut style = Style::column()
             .align(Align::Center)
             .justify(Align::End)
-            .padding(placement.inset());
+            .padding(placed.placement.inset());
         style.z_index = 1000;
         style = match options.presentation {
             BottomSheetPresentation::Standard => style.absolute(Insets::all(0.)),
             BottomSheetPresentation::Modal => {
-                let Color(red, green, blue, _) = self.colors.scrim;
-                let alpha = SCRIM_ALPHA * (height / options.heights.peek()).min(1.);
+                let Color(red, green, blue, _) = placed
+                    .system_colors
+                    .map_or(self.colors.scrim, |c| c.canvas.foreground);
+                let alpha = f32::from(SCRIM_ALPHA) * (height / options.heights.peek()).min(1.);
                 style.fixed(Insets::all(0.)).background(Color(
                     red,
                     green,
