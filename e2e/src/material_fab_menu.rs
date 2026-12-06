@@ -16,7 +16,7 @@ const ICON: &str = "fab-menu-demo-trigger-icon";
 const PANEL: &str = "fab-menu-demo-menu";
 const LIST: &str = "fab-menu-demo-list";
 const OUTSIDE: &str = "fab-menu-demo-outside";
-const OPENER_NAME: &str = "新增項目";
+const OPENER_NAME: &str = "開啟新增項目選單";
 const CLOSER_NAME: &str = "關閉動作選單";
 const MENU_NAME: &str = "動作選單";
 const LABELS: [&str; 6] = [
@@ -320,10 +320,168 @@ fn difference(a: Rgb, b: Rgb) -> u16 {
         .sum()
 }
 
+fn relative_luminance(color: Rgb) -> f64 {
+    color
+        .into_iter()
+        .zip([0.2126, 0.7152, 0.0722])
+        .map(|(byte, weight)| {
+            let value = f64::from(byte) / 255.;
+            let linear = if value <= 0.04045 {
+                value / 12.92
+            } else {
+                ((value + 0.055) / 1.055).powf(2.4)
+            };
+            weight * linear
+        })
+        .sum()
+}
+
 fn has_corner(value: &Value, radius: f64) -> bool {
     ["top_left", "top_right", "bottom_left", "bottom_right"]
         .into_iter()
         .all(|side| value[side].as_f64().is_some_and(|r| near(r, radius)))
+}
+
+fn focus_stroke(image: &Image, [x, y, width, _]: Rect, color: Rgb, visible: bool) -> Result<()> {
+    let center = x + width / 2.;
+    for offset in [-4.5, -3.5, -2.5] {
+        let pixel = image.at(center, y + offset)?;
+        check!(
+            (difference(pixel, color) <= 12) == visible,
+            "FAB menu focus at {offset} dp paints {pixel:?}, expected {color:?} visible={visible}"
+        );
+    }
+    Ok(())
+}
+
+async fn trigger_focus(env: &Env, tab: &Tab, mode: &str) -> Result<()> {
+    let color = rgb(&state(tab).await?["display_contrast"]["theme"]["focus"])?;
+    let face = bounds(tab, FACE).await?;
+    focus(tab, TRIGGER).await?;
+    tab.press("Tab").await?;
+    tab.press("Shift+Tab").await?;
+    focused(tab, TRIGGER).await?;
+    let keyboard = Image::capture(env, tab, &format!("{mode}-trigger-keyboard")).await?;
+    focus_stroke(&keyboard, face, color, true)?;
+
+    let point = point(tab, TRIGGER).await?;
+    tab.mouse_move(point.x, point.y).await?;
+    tab.mouse_down().await?;
+    runtime_focus(tab, TRIGGER).await?;
+    let pressed = Image::capture(env, tab, &format!("{mode}-trigger-pointer-down")).await?;
+    focus_stroke(&pressed, face, color, false)?;
+    tab.mouse_up().await?;
+    expanded(tab, true, mode == "web").await?;
+    tab.mouse_move(4., 48.).await?;
+    if mode == "floating" {
+        runtime_focus(tab, TRIGGER).await?;
+        let open = Image::capture(env, tab, "floating-close-pointer-away").await?;
+        focus_stroke(&open, bounds(tab, FACE).await?, color, false)?;
+    }
+    click(tab, OUTSIDE).await?;
+    expanded(tab, false, mode == "web").await?;
+    runtime_focus(tab, TRIGGER).await?;
+    let restored = Image::capture(env, tab, &format!("{mode}-trigger-pointer-restored")).await?;
+    focus_stroke(&restored, face, color, false)?;
+
+    // A new assistive request for the same control must reveal keyboard-style feedback.
+    tab.eval("document.getElementById('surface').focus()")
+        .await?;
+    focus(tab, TRIGGER).await?;
+    let assistive = Image::capture(env, tab, &format!("{mode}-trigger-assistive")).await?;
+    focus_stroke(&assistive, face, color, true)?;
+    Ok(())
+}
+
+fn pill_probes(image: &Image, [x, y, width, height]: Rect) -> Result<[Rgb; 3]> {
+    Ok([
+        image.at(x + 8., y + height / 2.)?,
+        image.at(x + width - 8., y + height / 2.)?,
+        image.at(x + 1., y + 1.)?,
+    ])
+}
+
+async fn floating_pill_press(env: &Env, tab: &Tab) -> Result<()> {
+    let button = item(0);
+    let face = bounds(tab, &part(0, "face")).await?;
+    let color = rgb(&state(tab).await?["display_contrast"]["theme"]["focus"])?;
+    let counts = actions(tab).await?;
+    tab.mouse_move(4., 48.).await?;
+    let resting = Image::capture(env, tab, "floating-item-contact-rest").await?;
+    let baseline = pill_probes(&resting, face)?;
+    tab.press("Tab").await?;
+    focused(tab, &button).await?;
+    let keyboard = Image::capture(env, tab, "floating-item-keyboard-focus").await?;
+    focus_stroke(&keyboard, face, color, true)?;
+
+    reduced(tab, false).await?;
+    touch_enabled(tab, true).await?;
+    pin_clock(tab).await?;
+    advance(tab, 0).await?;
+    let canvas = tab.canvas_box().await?;
+    tab.cdp(
+        "Input.dispatchTouchEvent",
+        json!({"type":"touchStart","touchPoints":[{
+            "x":canvas[0]+face[0]+8., "y":canvas[1]+face[1]+face[3]/2., "id":1
+        }]}),
+    )
+    .await?;
+    tab.wait_for(&format!(
+        "JSON.parse(gallery.export_dom()).interaction.pressed === {}",
+        js(&button)
+    ))
+    .await?;
+    advance(tab, 0).await?;
+    runtime_focus(tab, &button).await?;
+    let start = Image::capture(env, tab, "floating-item-contact-start").await?;
+    focus_stroke(&start, face, color, false)?;
+    let corner = pill_probes(&start, face)?[2];
+
+    advance(tab, 46).await?;
+    let early = Image::capture(env, tab, "floating-item-contact-early").await?;
+    let [near, far, edge] = pill_probes(&early, face)?;
+    check!(difference(near, baseline[0]) >= 5 && difference(far, baseline[1]) <= 4 && difference(edge, corner) <= 4,
+        "the 46 ms ripple starts at touch contact and leaves the far side and clipped corner unchanged");
+    advance(tab, 300).await?;
+    let held = Image::capture(env, tab, "floating-item-contact-held").await?;
+    let [near, far, edge] = pill_probes(&held, face)?;
+    check!(
+        difference(near, baseline[0]) >= 5
+            && difference(far, baseline[1]) >= 5
+            && difference(edge, corner) <= 4,
+        "the held ripple reaches both sides and stays inside the rounded pill"
+    );
+
+    tab.cdp(
+        "Input.dispatchTouchEvent",
+        json!({"type":"touchCancel","touchPoints":[]}),
+    )
+    .await?;
+    advance(tab, 500).await?;
+    runtime_focus(tab, &button).await?;
+    let canceled = Image::capture(env, tab, "floating-item-contact-canceled").await?;
+    focus_stroke(&canceled, face, color, false)?;
+    let [near, far, _] = pill_probes(&canceled, face)?;
+    check!(
+        difference(near, baseline[0]) <= 4 && difference(far, baseline[1]) <= 4,
+        "cancel clears ripple paint while the pill retains logical focus"
+    );
+    check_eq!(
+        actions(tab).await?,
+        counts,
+        "canceled contact does not activate a pill"
+    );
+    expanded(tab, true, false).await?;
+    touch_enabled(tab, false).await?;
+    tab.eval("delete performance.now").await?;
+    reduced(tab, true).await?;
+    tab.eval("document.getElementById('surface').focus()")
+        .await?;
+    focus(tab, &button).await?;
+    let assistive = Image::capture(env, tab, "floating-item-assistive-focus").await?;
+    focus_stroke(&assistive, face, color, true)?;
+    focus(tab, TRIGGER).await?;
+    Ok(())
 }
 
 async fn touch_enabled(tab: &Tab, enabled: bool) -> Result<()> {
@@ -390,6 +548,9 @@ async fn web_geometry(env: &Env, tab: &Tab) -> Result<Value> {
     ready(tab, "d.presentation === 'web' && !d.open && d.count === 2").await?;
     disclosure(tab, false).await?;
     let anchor = bounds(tab, FACE).await?;
+    let closed_dom = dom(tab).await?;
+    let fill = rgb(&find_node(&closed_dom, FACE)?["style"]["background"])?;
+    let ink = rgb(&find_node(&closed_dom, ICON)?["fill_contour"]["color"])?;
     open_key(tab, &item(0)).await?;
     let button_ax = disclosure(tab, true).await?;
     let menu_ax = accessibility(tab, "menu", MENU_NAME).await?;
@@ -407,6 +568,14 @@ async fn web_geometry(env: &Env, tab: &Tab) -> Result<Value> {
     let style = dom(tab).await?;
     let light_color = rgb(&find_node(&style, PANEL)?["style"]["background"])?;
     let light = Image::capture(env, tab, "web-light-above").await?;
+    let open_trigger = light.at(anchor[0] + anchor[2] / 2., anchor[1] + 7.)?;
+    let pressed: Rgb = std::array::from_fn(|i| {
+        ((u32::from(fill[i]) * 229 + u32::from(ink[i]) * 26 + 127) / 255) as u8
+    });
+    check!(
+        difference(open_trigger, pressed) <= 6 && difference(open_trigger, fill) > 12,
+        "the open Web trigger keeps the 10% pressed state while the first menu item has focus"
+    );
     let light_pixel = light.at(above[0] + above[2] / 2., above[1] + 4.)?;
     check!(
         difference(light_pixel, light_color) <= 10,
@@ -440,7 +609,8 @@ async fn web_geometry(env: &Env, tab: &Tab) -> Result<Value> {
 }
 
 async fn web_interaction(env: &Env, tab: &Tab) -> Result<Value> {
-    step("M107","Web arrows skip disabled items and dismissal restores or advances focus across keyboard and outside input");
+    step("M107","Web arrows include disabled items without activating them, and dismissal restores or advances focus");
+    trigger_focus(env, tab, "web").await?;
     item_count(tab, 6).await?;
     let initial = actions(tab).await?;
     focus(tab, TRIGGER).await?;
@@ -460,13 +630,34 @@ async fn web_interaction(env: &Env, tab: &Tab) -> Result<Value> {
         "{disabled}?.getAttribute('aria-disabled') === 'true'"
     ))
     .await?;
-    for (key, index) in [
-        ("ArrowDown", 1),
-        ("ArrowDown", 3),
-        ("ArrowUp", 1),
-        ("End", 5),
-        ("Home", 0),
-    ] {
+    for i in [1, 2] {
+        tab.press("ArrowDown").await?;
+        focused(tab, &item(i)).await?;
+    }
+    for key in ["Enter", "Space"] {
+        tab.press(key).await?;
+        expanded(tab, true, true).await?;
+        focused(tab, &item(2)).await?;
+        check_eq!(
+            actions(tab).await?,
+            initial,
+            "pressing {key} on a disabled menu item has no effect"
+        );
+    }
+    focus(tab, &item(1)).await?;
+    focus(tab, &item(2)).await?;
+    let disabled_ax = accessibility(tab, "menuitem", LABELS[2]).await?;
+    check_eq!(
+        ax_property(&disabled_ax, "focused"),
+        Some(&json!(true)),
+        "the disabled item accepts assistive focus"
+    );
+    check_eq!(
+        ax_property(&disabled_ax, "disabled"),
+        Some(&json!(true)),
+        "the focused item remains disabled in Chrome's accessibility tree"
+    );
+    for (key, index) in [("ArrowDown", 3), ("ArrowUp", 2), ("End", 5), ("Home", 0)] {
         tab.press(key).await?;
         focused(tab, &item(index)).await?;
     }
@@ -539,7 +730,7 @@ async fn web_interaction(env: &Env, tab: &Tab) -> Result<Value> {
     touch_enabled(tab, false).await?;
 
     select(tab, "all-disabled", "d.all_disabled").await?;
-    open_key(tab, TRIGGER).await?;
+    open_key(tab, &item(0)).await?;
     for i in 0..6 {
         let node = target(&item(i));
         tab.wait_for(&format!("{node}?.getAttribute('aria-disabled') === 'true'"))
@@ -547,12 +738,13 @@ async fn web_interaction(env: &Env, tab: &Tab) -> Result<Value> {
     }
     capture(env, tab, "web-all-disabled").await?;
     tab.press("Enter").await?;
-    expanded(tab, false, true).await?;
-    focused(tab, TRIGGER).await?;
+    expanded(tab, true, true).await?;
+    focused(tab, &item(0)).await?;
+    close_key(tab).await?;
     check_eq!(
         actions(tab).await?,
         expected,
-        "an all-disabled menu retains a usable close trigger"
+        "an all-disabled menu dismisses with Escape without executing an action"
     );
     Ok(
         json!({"tab_next":OUTSIDE,"tab_previous":previous,"actions":expected,
@@ -692,7 +884,9 @@ async fn floating_interaction(env: &Env, tab: &Tab) -> Result<Value> {
     item_count(tab, 6).await?;
     expanded(tab, false, false).await?;
     accessibility(tab, "button", OPENER_NAME).await?;
+    trigger_focus(env, tab, "floating").await?;
     open_key(tab, TRIGGER).await?;
+    floating_pill_press(env, tab).await?;
     let close_ax = accessibility(tab, "button", CLOSER_NAME).await?;
     check_eq!(
         ax_property(&close_ax, "expanded"),
@@ -829,15 +1023,60 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         near(pinned[0], closed[0])
             && near(pinned[1], closed[1])
             && contains(viewport, list)
-            && near(pinned[1] - bottom(list), 3.),
-        "the mirrored close holds its corner below the padded list"
+            && contains(list, pinned),
+        "the mirrored close stays fixed over the scrollable list"
     );
     let nearest = bounds(tab, &part(5, "face")).await?;
     check!(
         contains(list, nearest) && near(pinned[1] - bottom(nearest), 8.),
         "the short list starts with the nearest pill fully visible above the close"
     );
-    capture(env, tab, "floating-dark-rtl-initial-nearest").await?;
+    let initial = Image::capture(env, tab, "floating-dark-rtl-initial-nearest").await?;
+    let cx = pinned[0] + pinned[2] / 2.;
+    let cy = pinned[1] + pinned[3] / 2.;
+    let close_pixel = initial.at(cx, cy)?;
+    let canvas = tab.canvas_box().await?;
+    let row_center_y = nearest[1] + nearest[3] / 2.;
+    let scale = tab
+        .eval("devicePixelRatio")
+        .await?
+        .as_f64()
+        .context("wheel scale")?;
+    tab.mouse_move(canvas[0] + end(nearest) - 16., canvas[1] + row_center_y)
+        .await?;
+    tab.wheel(0., (row_center_y - cy) * scale).await?;
+    tab.wait_for(&format!(
+        "window.gallery.control_bounds({})[1] > {}",
+        js(part(5, "face")),
+        nearest[1] + 24.
+    ))
+    .await?;
+    let under_close = bounds(tab, &part(5, "face")).await?;
+    check!(
+        contains(under_close, [cx, cy, 1., 1.]) && same(pinned, bounds(tab, FACE).await?),
+        "manual scrolling moves the last pill behind the stationary close center"
+    );
+    let overlap = Image::capture(env, tab, "floating-dark-rtl-under-close").await?;
+    check!(
+        difference(overlap.at(cx, cy)?, close_pixel) <= 4,
+        "the close icon still paints over the overlapping pill"
+    );
+    let counts = actions(tab).await?;
+    tab.mouse_move(canvas[0] + cx, canvas[1] + cy).await?;
+    tab.mouse_down().await?;
+    tab.wait_for(&format!(
+        "JSON.parse(gallery.export_dom()).interaction.pressed === {}",
+        js(TRIGGER)
+    ))
+    .await?;
+    tab.mouse_up().await?;
+    expanded(tab, false, false).await?;
+    check_eq!(
+        actions(tab).await?,
+        counts,
+        "the close wins the overlap hit without activating the pill"
+    );
+    open_key(tab, TRIGGER).await?;
     for i in [0, 1, 3] {
         tab.press("Tab").await?;
         focused(tab, &item(i)).await?;
@@ -883,6 +1122,7 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     check!(
         scroll_end > scroll_mid
             && contains(list, last_ring)
+            && bottom(last_ring) < pinned[1]
             && same(pinned, bounds(tab, FACE).await?),
         "Tab scrolls the real clipped list to the last action while the close remains fixed"
     );
@@ -895,7 +1135,7 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let popup = bounds(tab, PANEL).await?;
     check!(contains(viewport,popup) && near(trigger[1]-bottom(popup),4.) && same(trigger,bounds(tab,FACE).await?),
         "the compact Web popup clamps to the viewport while retaining its stationary anchor and 4 dp gap");
-    for i in [1, 3] {
+    for i in [1, 2, 3] {
         tab.press("ArrowDown").await?;
         focused(tab, &item(i)).await?;
     }
@@ -910,7 +1150,16 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         contains(popup, web_row) && web_row[3] >= 48.,
         "the Web popup scrolls the full focused action into its clip"
     );
-    capture(env, tab, "web-dark-rtl-200-focused").await?;
+    let image = Image::capture(env, tab, "web-dark-rtl-200-focused").await?;
+    let center_x = web_row[0] + web_row[2] / 2.;
+    let outline = image.at(center_x, web_row[1] + 1.5)?;
+    let row_fill = image.at(center_x, web_row[1] + 5.)?;
+    let focus_color = rgb(&state(tab).await?["display_contrast"]["theme"]["focus"])?;
+    let a = relative_luminance(outline);
+    let b = relative_luminance(row_fill);
+    let focus_contrast = (a.max(b) + 0.05) / (a.min(b) + 0.05);
+    check!(difference(outline, focus_color) <= 10 && focus_contrast >= 3.,
+        "the dark Web focus outline paints Secondary against the row with {focus_contrast:.2}:1 contrast");
     let web_scroll = scroll_offset(tab, PANEL).await?;
     check!(
         web_scroll > 0.,
@@ -922,7 +1171,7 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         json!({"floating":{"trigger":closed,"close":pinned,"viewport":list,"long_face":long,"long_label":label,
         "long_icon":icon,"initial_nearest_face":nearest,"focus_ring":ring,"focus_ring_pixel":ring_pixel,"label_line_ink":lines,
         "scroll":[scroll_mid,scroll_end],"last_focus_ring":last_ring},
-        "web":{"trigger":trigger,"popup":popup,"focused_row":web_row,"scroll":web_scroll}}),
+        "web":{"trigger":trigger,"popup":popup,"focused_row":web_row,"scroll":web_scroll,"focus_pixel":outline,"focus_contrast":focus_contrast}}),
     )
 }
 

@@ -453,7 +453,7 @@ impl FabMenuDemo {
         let top = self.top && self.presentation == FabMenuPresentation::WebAnchored;
         let options = FabMenuOptions {
             id: ID,
-            open_label: "新增項目",
+            open_label: "開啟新增項目選單",
             close_label: "關閉動作選單",
             menu_label: "動作選單",
             presentation: self.presentation,

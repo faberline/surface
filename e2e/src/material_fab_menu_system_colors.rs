@@ -39,7 +39,7 @@ const LABELS: [&str; 6] = [
 ];
 const MENU_NAME: &str = "動作選單";
 const CLOSE_NAME: &str = "關閉動作選單";
-const OPEN_NAME: &str = "新增項目";
+const OPEN_NAME: &str = "開啟新增項目選單";
 
 type Rect = [f64; 4];
 type Rgb = [u8; 3];
@@ -558,14 +558,14 @@ async fn web_system_colors(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     );
 
     focus(tab, ITEMS[0]).await?;
-    tab.press("ArrowDown").await?;
-    focused(tab, ITEMS[1]).await?;
-    tab.press("ArrowDown").await?;
-    focused(tab, ITEMS[3]).await?;
+    for id in &ITEMS[1..=3] {
+        tab.press("ArrowDown").await?;
+        focused(tab, id).await?;
+    }
     let focused_row = bounds(tab, ITEMS[3]).await?;
     check!(
         contains(scroll_list, focused_row) && focused_row[3] >= 48.,
-        "keyboard navigation skips disabled item and keeps the focused target in the popup"
+        "keyboard navigation includes the disabled item and keeps the focused target in the popup"
     );
     let forced_image = capture(env, tab, "web-compact-forced").await?;
     let focused_dom = tab.eval_json("window.gallery.export_dom()").await?;

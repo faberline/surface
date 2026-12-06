@@ -86,13 +86,24 @@ impl Theme {
             DisplayContrast::Forced(colors) => Some(colors),
             _ => None,
         };
-        let face = fab_face_for_contrast(self, options, pose, &content.icon, motion, None, forced);
+        let face = fab_face(
+            self,
+            options,
+            pose,
+            &content.icon,
+            motion,
+            FabFacePaint {
+                forced,
+                ..FabFacePaint::default()
+            },
+        );
         fab_action(
             options,
             pose.side,
             face,
             content.on_press,
             motion.visibility_opacity() > 0.,
+            false,
         )
     }
 }
@@ -142,19 +153,21 @@ pub(super) fn fab_action<M>(
     face: View<M>,
     action: M,
     painted: bool,
+    keyboard_focus_only: bool,
 ) -> View<M> {
     let available = options.visible && painted;
     let mut hit = square(side).align(Align::Center).justify(Align::Center);
     hit.min_width = side;
     hit.min_height = side;
-    let control = View::new(
-        Node::new(Role::Button, options.name)
-            .id(options.id)
-            .styled(hit)
-            .focus_color(Color::TRANSPARENT)
-            .disabled(options.disabled || !available),
-    )
-    .children([face.without_interaction(None)]);
+    let mut node = Node::new(Role::Button, options.name)
+        .id(options.id)
+        .styled(hit)
+        .focus_color(Color::TRANSPARENT)
+        .disabled(options.disabled || !available);
+    if keyboard_focus_only {
+        node = node.keyboard_focus_only();
+    }
+    let control = View::new(node).children([face.without_interaction(None)]);
     let control = match options.restore_focus_to {
         Some(fallback) => control.restore_focus_on_removal(fallback),
         None => control,
@@ -172,32 +185,32 @@ pub(super) fn fab_action<M>(
     }
 }
 
+#[derive(Default)]
+pub(super) struct FabFacePaint {
+    pub(super) colors: Option<(Color, Color)>,
+    pub(super) forced: Option<SystemContrastColors>,
+    pub(super) pressed: bool,
+}
+
 pub(super) fn fab_face<M>(
     theme: &Theme,
     options: ExpressiveFabOptions<'_>,
     pose: FabPose,
     icon: &VectorIcon,
     motion: &ExpressiveFabMotion,
-    colors: Option<(Color, Color)>,
+    paint: FabFacePaint,
 ) -> View<M> {
-    fab_face_for_contrast(theme, options, pose, icon, motion, colors, None)
-}
-
-fn fab_face_for_contrast<M>(
-    theme: &Theme,
-    options: ExpressiveFabOptions<'_>,
-    pose: FabPose,
-    icon: &VectorIcon,
-    motion: &ExpressiveFabMotion,
-    colors: Option<(Color, Color)>,
-    forced: Option<SystemContrastColors>,
-) -> View<M> {
+    let FabFacePaint {
+        colors,
+        forced,
+        pressed,
+    } = paint;
     let mode = motion.interaction();
     let opacity = motion.visibility_opacity();
     let pose = pose.scaled(motion.visibility_scale());
     let active = options.visible && !options.disabled;
     let focus = active && mode.focused;
-    let hover = active && mode.hovered && !mode.pressed;
+    let hover = active && !pressed && mode.hovered && !mode.pressed;
     let level = match (options.disabled, options.elevation, hover) {
         (true, _, _) => Elevation::Level0,
         (false, ExpressiveFabElevation::Standard, true) => Elevation::Level4,
@@ -241,7 +254,7 @@ fn fab_face_for_contrast<M>(
         .styled(face_style)
         .box_shadows(shadows);
     let face_rect = Rect::new(0., 0., pose.side, pose.side);
-    let ripple_state = motion.ripple().filter(|_| active);
+    let ripple_state = motion.ripple().filter(|_| active && !pressed);
     let ripple = ripple_state.as_ref().and_then(|ripple| {
         let color = tint(ink, PRESS_OPACITY * ripple.opacity * opacity);
         let contour = ripple.contour(pose.side, pose.radius, color)?;
@@ -254,7 +267,7 @@ fn fab_face_for_contrast<M>(
     });
     let layer_opacity = if !active || ripple_state.is_some() {
         0.
-    } else if mode.pressed {
+    } else if pressed || mode.pressed {
         PRESS_OPACITY
     } else if focus {
         FOCUS_OPACITY

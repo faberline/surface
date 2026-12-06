@@ -1265,14 +1265,17 @@ application update the open state.
 Choose `NativeFloating` for the floating action pills. The square FAB
 changes into a round close button at the original top trailing corner.
 The close button is the first focus target. Tab moves from it through
-the enabled items in visual order. The list can scroll within a short
-viewport. It starts with the nearest action visible. Escape, outside
+the enabled items in visual order. In a short viewport, the list scrolls
+behind the stationary close button. The focused item stays clear of
+the close button. The list starts with the nearest action visible. Escape, outside
 input, the close button, and a chosen action can dismiss the menu.
 
 Choose `WebAnchored` for the conventional menu. The same square FAB
-reports its popup and expanded state. Focus starts at the first enabled
-item. ArrowDown without modifiers opens it. Arrow keys move between
-items. Tab and Shift+Tab dismiss the menu and continue from its opener.
+reports its popup and expanded state. The trigger looks pressed while
+the menu is open. Focus starts at the first item. ArrowDown without
+modifiers opens it. Arrow keys can focus disabled items. These items
+do not run a command. Tab and Shift+Tab dismiss the menu and continue
+from its opener.
 
 Keep one `FabMenuMotion` per menu. Pass the current open state and item
 IDs in visual order to `advance` from the detailed frame input callback.

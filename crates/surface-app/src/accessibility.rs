@@ -233,6 +233,7 @@ pub(crate) struct Revision {
     issued_adjustment_targets: RefCell<BTreeSet<NodeId>>,
     issued_scroll_page_targets: RefCell<BTreeSet<NodeId>>,
     rendered: bool,
+    pub(crate) focus_pending_redraw: bool,
 }
 
 /// A borrowed view of the current accessibility tree and layout. During a
@@ -885,8 +886,11 @@ impl<A: Application> Runtime<A> {
     /// no pending messages and the window is not waiting to close.
     pub fn accessibility_frame(&self) -> Option<AccessibilityFrame<'_, A::Message>> {
         let frame = self.accessibility_frame_raw()?;
-        (frame.revision.rendered && !self.queue.1.get() && self.queue.0.borrow().is_empty())
-            .then_some(frame)
+        (frame.revision.rendered
+            && !frame.revision.focus_pending_redraw
+            && !self.queue.1.get()
+            && self.queue.0.borrow().is_empty())
+        .then_some(frame)
     }
 
     fn accessibility_frame_raw(&self) -> Option<AccessibilityFrame<'_, A::Message>> {
@@ -939,6 +943,7 @@ impl<A: Application> Runtime<A> {
                 *revision = Revision::default();
             }
             revision.rendered = success;
+            revision.focus_pending_redraw = false;
         }
     }
 
@@ -1126,26 +1131,34 @@ impl<A: Application> Runtime<A> {
             self.flush()?;
             return Ok(Outcome::Rebuilt);
         }
-        let Some(stable_id) = self.accessibility_frame().and_then(|frame| {
-            let node = if target.web_clipped_tab {
-                if !frame.web_clipped_tab_actionable(target.id) {
-                    return None;
-                }
-                frame.node(target.id)?
-            } else {
-                frame.visible_focusable_node(target.id)?
-            };
-            node.node.stable_id().map(str::to_owned)
-        }) else {
+        // A focus change keeps the last rendered geometry usable for targets
+        // already issued by this revision. Publish new targets after drawing.
+        let Some(stable_id) = self
+            .accessibility_frame_raw()
+            .filter(|frame| frame.revision.rendered)
+            .and_then(|frame| {
+                let node = if target.web_clipped_tab {
+                    if !frame.web_clipped_tab_actionable(target.id) {
+                        return None;
+                    }
+                    frame.node(target.id)?
+                } else {
+                    frame.visible_focusable_node(target.id)?
+                };
+                node.node.stable_id().map(str::to_owned)
+            })
+        else {
             return Ok(Outcome::Rejected);
         };
+        self.accessibility
+            .as_mut()
+            .expect("focus target belongs to the rendered revision")
+            .focus_pending_redraw = true;
         self.keyboard_focus_visible = true;
         if already_focused {
-            self.computed = None;
             return Ok(Outcome::Rebuilt);
         }
         self.focused = Some(stable_id);
-        self.computed = None;
         self.layout_focus = None;
         self.ime_area = None;
         self.text_drag = None;

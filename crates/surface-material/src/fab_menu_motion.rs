@@ -157,12 +157,13 @@ impl FabMenuMotion {
         self.last_time = now;
 
         let measurements_changed = self.measure(frame, target.id);
+        let focused = input.focused.filter(|_| frame.dom.keyboard_focus_visible());
         let mut interaction_changed = false;
         for item in &mut self.items {
             let active = self.open;
             let next = Interaction {
                 hovered: active && hovered == Some(item.id.as_str()),
-                focused: active && input.focused == Some(item.id.as_str()),
+                focused: active && focused == Some(item.id.as_str()),
                 pressed: active
                     && press.is_some_and(|event| {
                         event.phase == FramePressPhase::Held && event.id == item.id
@@ -174,7 +175,7 @@ impl FabMenuMotion {
         let trigger = self.trigger.advance(
             &format!("{}-trigger", target.id),
             frame,
-            input,
+            &FrameInput { focused, ..*input },
             press,
             hovered,
             true,

@@ -3,7 +3,16 @@ use crate::{
     controls::descendant,
     AppError, Application, Runtime,
 };
-use surface::{scroll_extent, ComputedDom, MicroDom, NodeId, Position, Rect};
+use surface::{scroll_extent, ComputedDom, MicroDom, Node, NodeId, Position, Rect};
+
+fn reveal_room(bounds: Rect, node: &Node) -> Rect {
+    Rect::new(
+        bounds.x,
+        bounds.y,
+        bounds.width,
+        (bounds.height - node.reveal_bottom_inset()).max(0.),
+    )
+}
 
 fn reveal_offset(target: Rect, viewport: Rect, offset: (f32, f32), max: (f32, f32)) -> (f32, f32) {
     if viewport.width <= 0. || viewport.height <= 0. {
@@ -62,7 +71,7 @@ pub(crate) fn can_reveal(
             .filter(|_| modal.is_none_or(|root| descendant(dom, parent, root)))
             .and_then(|key| limits(parent, key))
         {
-            let viewport = clip.inset(style.padding);
+            let viewport = reveal_room(clip, parent_node).inset(style.padding);
             can_scroll |= viewport.width > 0. && viewport.height > 0. && (max.0 > 0. || max.1 > 0.);
             let next = reveal_offset(bounds, viewport, (style.scroll_x, style.scroll_y), max);
             let dx = style.scroll_x - next.0;
@@ -111,8 +120,8 @@ impl<A: Application> Runtime<A> {
         let style = node.style();
         // Reveal within the inner viewport even when an outer scroller hides it.
         // Outer ancestors are adjusted after this layout has been recomputed.
-        let viewport = geometry.bounds.inset(style.padding);
-        let room = geometry.bounds;
+        let room = reveal_room(geometry.bounds, node);
+        let viewport = room.inset(style.padding);
         let fits = |bounds: &Rect| bounds.width <= room.width && bounds.height <= room.height;
         let padded_target = target.inset(-style.padding);
         let outlined = self
@@ -162,8 +171,9 @@ impl<A: Application> Runtime<A> {
         computed: &ComputedDom,
         target: Rect,
     ) -> Result<bool, AppError> {
-        let padding = self.dom.get(ancestor)?.style().padding;
-        let viewport = computed.nodes[ancestor.index()].bounds.inset(padding);
+        let node = self.dom.get(ancestor)?;
+        let viewport =
+            reveal_room(computed.nodes[ancestor.index()].bounds, node).inset(node.style().padding);
         self.apply_reveal_rect(ancestor, computed, target, viewport)
     }
 

@@ -217,6 +217,8 @@ pub struct Node {
     focus_outline_ancestor: Option<String>,
     #[serde(skip)]
     keyboard_focus_only: bool,
+    #[serde(skip)]
+    scroll_reveal_bottom_inset: f32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rounded_paint_radius: Option<f32>,
     #[serde(skip)]
@@ -333,6 +335,7 @@ impl Node {
             focus_outline_from_parent: false,
             focus_outline_ancestor: None,
             keyboard_focus_only: false,
+            scroll_reveal_bottom_inset: 0.,
             rounded_paint_radius: None,
             rounded_paint_corners: None,
             rounded_presented_descendant_paint: false,
@@ -791,6 +794,18 @@ impl Node {
 
     pub(crate) fn painted_focus(&self, dom: &MicroDom, focused: Option<NodeId>) -> Option<NodeId> {
         focused.filter(|_| !self.keyboard_focus_only || dom.keyboard_focus_visible)
+    }
+
+    /// Keep focused descendants above an overlay at the bottom of this
+    /// scroll viewport. Pointer scrolling can still use the full clip.
+    pub fn scroll_reveal_bottom_inset(mut self, inset: f32) -> Self {
+        self.scroll_reveal_bottom_inset = if inset.is_finite() { inset.max(0.) } else { 0. };
+        self
+    }
+
+    /// Bottom inset for focus and accessibility reveal in this live viewport.
+    pub fn reveal_bottom_inset(&self) -> f32 {
+        self.scroll_reveal_bottom_inset
     }
 
     pub(crate) fn paints_focus_outline(
@@ -1357,6 +1372,12 @@ impl MicroDom {
     pub fn set_keyboard_focus_visible(&mut self, visible: bool) {
         self.keyboard_focus_visible = visible;
     }
+
+    /// Whether this live frame shows keyboard or assistive focus feedback.
+    pub fn keyboard_focus_visible(&self) -> bool {
+        self.keyboard_focus_visible
+    }
+
     fn insert(&mut self, mut node: Node) -> Result<NodeId, DomError> {
         if let Some(id) = &node.stable_id {
             if self.ids.contains_key(id) {

@@ -851,7 +851,10 @@ fn render_menu<M: Clone + 'static>(
         position,
         options.direction,
         menu.items,
-        colors,
+        AnchoredMenuOptions {
+            colors,
+            web_fab: false,
+        },
     )
     .modal_overlay(menu.on_dismiss)
     .dismiss_modal_on_tab()
@@ -863,6 +866,12 @@ fn render_menu<M: Clone + 'static>(
     })
 }
 
+#[derive(Clone, Copy)]
+pub(super) struct AnchoredMenuOptions {
+    pub(super) colors: Option<SystemContrastColors>,
+    pub(super) web_fab: bool,
+}
+
 pub(super) fn anchored_menu<'a, M>(
     theme: &Theme,
     id: &str,
@@ -870,7 +879,7 @@ pub(super) fn anchored_menu<'a, M>(
     position: Rect,
     direction: LayoutDirection,
     items: impl IntoIterator<Item = SplitButtonMenuItem<'a, M>>,
-    colors: Option<SystemContrastColors>,
+    options: AnchoredMenuOptions,
 ) -> View<M> {
     let content = View::new(
         Node::new(Role::Group, "")
@@ -884,8 +893,9 @@ pub(super) fn anchored_menu<'a, M>(
     .children(
         items
             .into_iter()
-            .map(|item| menu_item(theme, direction, item, colors)),
+            .map(|item| menu_item(theme, direction, item, options)),
     );
+    let colors = options.colors;
     View::new(
         Node::new(Role::Menu, label)
             .id(format!("{id}-menu"))
@@ -928,8 +938,9 @@ fn menu_item<M>(
     theme: &Theme,
     direction: LayoutDirection,
     item: SplitButtonMenuItem<'_, M>,
-    colors: Option<SystemContrastColors>,
+    options: AnchoredMenuOptions,
 ) -> View<M> {
+    let colors = options.colors;
     let ink = if let Some(c) = colors {
         if item.disabled {
             c.disabled_text.unwrap_or(c.canvas.foreground)
@@ -963,7 +974,12 @@ fn menu_item<M>(
         .id(item.id)
         .disabled(item.disabled)
         .styled(style);
-    let node = if let Some(c) = colors {
+    let node = if options.web_fab {
+        node.keyboard_focus_only()
+            .focus_color(colors.map_or(theme.colors.secondary, |c| c.canvas.foreground))
+            .state_layer_alphas(20, 26, 26)
+            .press_ripple(None)
+    } else if let Some(c) = colors {
         node.focus_color(c.canvas.foreground)
     } else {
         node
@@ -975,9 +991,9 @@ fn menu_item<M>(
                 .map(|view| view.without_interaction(None)),
         )
         .accessibility_scroll_into_view();
-    if item.disabled {
-        control
-    } else {
-        control.on_press(item.on_press).accessible_activation()
+    match (item.disabled, options.web_fab) {
+        (true, true) => control.focus_disabled_menu_item(),
+        (true, false) => control,
+        (false, _) => control.on_press(item.on_press).accessible_activation(),
     }
 }

@@ -38,6 +38,7 @@
     },
     {
       "id": "fab-menu",
+      "stitch_audit": "docs/stitch-md3/fab-menu.md",
       "spec": "https://m3.material.io/components/fab-menu/overview",
       "status": "complete",
       "implemented": "A stable FAB trigger with native floating pills and a Web anchored menu. Three palettes, three trigger sizes, keyboard and outside dismissal, focus restoration, clipped scrolling, responsive RTL and reduced motion. Host system contrast colors support both presentations. Physical touch and live screen-reader speech remain unverified.",
