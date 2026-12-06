@@ -13,6 +13,8 @@ use super::{
 };
 
 const TRACK_GAP: f32 = 4.;
+const STOP_SIZE: f32 = 4.;
+const MAX_STOP_INSET: f32 = 2.;
 const WAVE_AMPLITUDE: f32 = 3.;
 const DETERMINATE_WAVELENGTH: f32 = 40.;
 const INDETERMINATE_WAVELENGTH: f32 = 20.;
@@ -114,7 +116,7 @@ impl Theme {
 
         let mut track_start = 0.;
         let mut pieces = Vec::new();
-        for span in active.into_iter().filter(|span| !span.is_empty()) {
+        for mut span in active.into_iter().filter(|span| !span.is_empty()) {
             push_pill(
                 &mut pieces,
                 layout,
@@ -128,6 +130,11 @@ impl Theme {
                 TRACK_GAP
             };
             track_start = (span.end + gap_after).min(layout.width);
+            if fraction.is_some() {
+                // A positive value starts with one rounded stroke cap.
+                span.end = span.end.max(thickness.active.min(layout.width));
+                track_start = track_start.max(span.end);
+            }
             if let Some(wave) = wave.filter(|_| span.end - span.start > thickness.active) {
                 wave.push_stroke(&mut pieces, layout, span, active_color, thickness.active);
             } else {
@@ -141,15 +148,24 @@ impl Theme {
             thickness.track,
             track_color,
         );
-        if fraction.is_some() {
-            let stop = (layout.width - track_start).min(thickness.active);
-            push_pill(
-                &mut pieces,
-                layout,
-                layout.width - stop..layout.width,
-                stop,
-                active_color,
-            );
+        if let Some(fraction) = fraction {
+            let stop = STOP_SIZE.min(thickness.track).min(layout.width);
+            let inset = ((thickness.track - stop) / 2.).min(MAX_STOP_INSET);
+            let end = (layout.width - inset).max(stop);
+            let stop = if fraction > 0. {
+                let active_end = (layout.width * fraction).max(thickness.active.min(layout.width));
+                match options.shape {
+                    // Two layers of translucent active ink would darken the join.
+                    ProgressShape::Flat if active_end > end - stop => 0.,
+                    ProgressShape::Wavy => {
+                        stop.min((end - active_end - thickness.active / 2.).max(0.))
+                    }
+                    ProgressShape::Flat => stop,
+                }
+            } else {
+                stop
+            };
+            push_pill(&mut pieces, layout, end - stop..end, stop, active_color);
         }
 
         options

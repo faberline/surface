@@ -17,6 +17,7 @@ struct ProgressApp {
     reduced_motion: bool,
     colors: Option<ProgressIndicatorColors>,
     thickness: Option<ProgressIndicatorThickness>,
+    diameter: Option<f32>,
 }
 
 impl Default for ProgressApp {
@@ -29,6 +30,7 @@ impl Default for ProgressApp {
             reduced_motion: false,
             colors: None,
             thickness: None,
+            diameter: None,
         }
     }
 }
@@ -56,7 +58,14 @@ impl Application for ProgressApp {
             elapsed_ms: self.elapsed_ms,
             reduced_motion: self.reduced_motion,
         };
-        let indicator = if let Some(thickness) = self.thickness {
+        let indicator = if let Some(diameter) = self.diameter {
+            theme.circular_progress_indicator_with_size(
+                options,
+                diameter,
+                self.colors.unwrap_or_default(),
+                self.thickness.unwrap_or_default(),
+            )
+        } else if let Some(thickness) = self.thickness {
             theme.circular_progress_indicator_with_style(
                 options,
                 self.colors.unwrap_or_default(),
@@ -131,6 +140,43 @@ fn contains(path: &PathFill, [x, y]: [f32; 2]) -> bool {
         })
         .count();
     crossings % 2 == 1
+}
+
+#[test]
+fn custom_diameter_keeps_both_progress_strokes_inside_the_ring() {
+    for (shape, default) in [(ProgressShape::Flat, 40.), (ProgressShape::Wavy, 48.)] {
+        for (desired, expected) in [
+            (0., 24.),
+            (36., 36.),
+            (52., 52.),
+            (300., 240.),
+            (f32::NAN, default),
+        ] {
+            let app = ProgressApp {
+                shape,
+                diameter: Some(desired),
+                thickness: Some(ProgressIndicatorThickness {
+                    active: 8.,
+                    track: 4.,
+                }),
+                ..ProgressApp::default()
+            };
+            let mut runtime = Runtime::new(app).unwrap();
+            let paint = runtime.render_extended(300., 320., &mut Metrics).unwrap();
+            let frame = Frame { runtime, paint };
+            let bounds = frame.bounds();
+            assert_eq!((bounds.width, bounds.height), (expected, expected));
+            assert_eq!(frame.fills().count(), 2);
+            for fill in frame.fills() {
+                assert!(fill.points().iter().all(|[x, y]| {
+                    *x >= bounds.x - 0.5
+                        && *x <= bounds.x + bounds.width + 0.5
+                        && *y >= bounds.y - 0.5
+                        && *y <= bounds.y + bounds.height + 0.5
+                }));
+            }
+        }
+    }
 }
 
 #[test]

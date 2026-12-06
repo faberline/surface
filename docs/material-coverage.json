@@ -125,6 +125,7 @@
     },
     {
       "id": "progress-indicators",
+      "stitch_audit": "docs/stitch-md3/progress-indicators.md",
       "spec": "https://m3.material.io/components/progress-indicators/overview",
       "status": "complete",
       "variant_review": "Google Material 3 and the official Material Components ProgressIndicator guide cover determinate and indeterminate linear and circular forms, flat and wavy tracks, a 4 dp default stroke, rounded caps and circular sizes. Surface validates 4 and 8 dp examples and independent active and track colors and widths.",

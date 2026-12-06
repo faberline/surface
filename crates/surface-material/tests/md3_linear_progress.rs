@@ -414,9 +414,9 @@ fn independent_thickness_preserves_defaults_ranges_and_rtl_stop() {
                 if shape == ProgressShape::Flat && matches!(state, ProgressState::Determinate(_)) {
                     let active = pills(&paint, bounds(&runtime), Theme::light().primary);
                     assert!(active.iter().any(|(x, _, width, radius)| *x
-                        == if side == LeftToRight { 232. } else { 0. }
-                        && *width == 8.
-                        && *radius == 4.));
+                        == if side == LeftToRight { 236. } else { 0. }
+                        && *width == 4.
+                        && *radius == 2.));
                 }
             }
         }
@@ -469,4 +469,66 @@ fn independent_thickness_preserves_defaults_ranges_and_rtl_stop() {
         ..base
     });
     assert_eq!(bounds(&clamped).height, 240.);
+}
+
+#[test]
+fn positive_progress_starts_with_a_cap_and_thick_tracks_inset_the_four_dp_stop() {
+    for (side, start, stop) in [(LeftToRight, 0., 234.), (RightToLeft, 232., 2.)] {
+        for shape in [ProgressShape::Flat, ProgressShape::Wavy] {
+            let mut sample = Sample {
+                side,
+                thickness: Some(ProgressIndicatorThickness {
+                    active: 8.,
+                    track: 8.,
+                }),
+                ..Sample::default()
+            };
+            sample.options.shape = shape;
+            sample.options.state = ProgressState::Determinate(0.0001);
+            let (runtime, paint) = render(sample);
+            let rect = bounds(&runtime);
+            let ink = pills(&paint, rect, Theme::light().primary);
+            let cap_y = if shape == ProgressShape::Flat { 0. } else { 3. };
+            assert!(ink.contains(&(start, cap_y, 8., 4.)), "{shape:?} {side:?}");
+            assert!(
+                ink.contains(&(stop, cap_y + 2., 4., 2.)),
+                "{shape:?} {side:?}"
+            );
+
+            sample.options.state = ProgressState::Determinate(0.97);
+            let (runtime, paint) = render(sample);
+            let ink = pills(&paint, bounds(&runtime), Theme::light().primary);
+            if shape == ProgressShape::Flat {
+                assert!(ink.contains(&(stop, 2., 4., 2.)), "{side:?}");
+            } else {
+                assert!(ink
+                    .iter()
+                    .any(|(_, _, width, _)| *width > 0. && *width < 4.));
+            }
+        }
+    }
+}
+
+#[test]
+fn flat_stop_never_overlaps_translucent_active_ink() {
+    let active = Color(0, 0, 0, 128);
+    for side in [LeftToRight, RightToLeft] {
+        let mut sample = Sample {
+            side,
+            colors: Some(ProgressIndicatorColors {
+                active: Some(active),
+                track: Some(Color::TRANSPARENT),
+            }),
+            ..Sample::default()
+        };
+        for (value, active_pieces) in [(0.97, 2), (0.99, 1), (1., 1)] {
+            sample.options.state = ProgressState::Determinate(value);
+            let (runtime, paint) = render(sample);
+            assert_eq!(
+                pills(&paint, bounds(&runtime), active).len(),
+                active_pieces,
+                "{side:?}, {value}"
+            );
+        }
+    }
 }

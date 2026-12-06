@@ -58,10 +58,37 @@ impl Theme {
         colors: ProgressIndicatorColors,
         thickness: ProgressIndicatorThickness,
     ) -> View<M> {
+        self.circular_progress_indicator_with_size(
+            options,
+            default_diameter(options.shape),
+            colors,
+            thickness,
+        )
+    }
+
+    /// Set the outer diameter and optionally customize colors and stroke widths.
+    /// Finite diameters are clamped to 24–240 dp. A non-finite diameter
+    /// uses the shape's default. The waveform scales with the diameter.
+    pub fn circular_progress_indicator_with_size<M>(
+        &self,
+        options: ProgressIndicatorOptions<'_>,
+        diameter: f32,
+        colors: ProgressIndicatorColors,
+        thickness: ProgressIndicatorThickness,
+    ) -> View<M> {
         let requested = thickness.resolved();
         let wavy = matches!(options.shape, ProgressShape::Wavy);
-        let diameter = if wavy { WAVE_DIAMETER } else { FLAT_DIAMETER };
-        let wave_room = if wavy { WAVE_AMPLITUDE } else { 0. };
+        let diameter = if diameter.is_finite() {
+            diameter.clamp(24., 240.)
+        } else {
+            default_diameter(options.shape)
+        };
+        let wave_scale = diameter / WAVE_DIAMETER;
+        let wave_room = if wavy {
+            WAVE_AMPLITUDE * wave_scale
+        } else {
+            0.
+        };
         // Both widths share a centerline. Reserve wave displacement on both
         // sides of it and at least 1 dp for the innermost ring radius.
         let limit = diameter / 2. - 2. * wave_room - 1.;
@@ -83,7 +110,7 @@ impl Theme {
             |value| (-FRAC_PI_2, value * TAU),
         );
         let wave = (wavy && fraction.is_none_or(|value| value > 0.1 && value < 0.95))
-            .then(|| Wave::at(ring.radius, elapsed_ms));
+            .then(|| Wave::at(ring.radius, wave_scale, elapsed_ms));
         let gap = if wavy {
             (TRACK_GAP + thickness.active.max(thickness.track)) / ring.radius
         } else {
@@ -110,6 +137,13 @@ impl Theme {
     }
 }
 
+fn default_diameter(shape: ProgressShape) -> f32 {
+    match shape {
+        ProgressShape::Flat => FLAT_DIAMETER,
+        ProgressShape::Wavy => WAVE_DIAMETER,
+    }
+}
+
 fn indeterminate_arc(elapsed_ms: f64) -> (f32, f32) {
     let time = elapsed_ms % CYCLE_MS;
     // The Material cycle makes three full turns in six seconds. It also
@@ -132,15 +166,17 @@ fn indeterminate_arc(elapsed_ms: f64) -> (f32, f32) {
 #[derive(Clone, Copy)]
 struct Wave {
     cycles: f32,
+    amplitude: f32,
     phase: f32,
 }
 
 impl Wave {
-    fn at(radius: f32, elapsed_ms: f64) -> Self {
+    fn at(radius: f32, scale: f32, elapsed_ms: f64) -> Self {
         Self {
             // Use an integer number of lobes so the wave stays continuous
             // through the seam, close to the preferred wavelength.
-            cycles: (TAU * radius / WAVE_LENGTH).round(),
+            cycles: (TAU * radius / (WAVE_LENGTH * scale)).round(),
+            amplitude: WAVE_AMPLITUDE * scale,
             phase: ((elapsed_ms % WAVE_PERIOD_MS) / WAVE_PERIOD_MS) as f32 * TAU,
         }
     }
@@ -207,7 +243,7 @@ impl Ring {
         let (y, x) = angle.sin_cos();
         let (displacement, slope) = wave.map_or((0., 0.), |wave| {
             let (s, c) = (angle * wave.cycles - wave.phase).sin_cos();
-            (WAVE_AMPLITUDE * c, -WAVE_AMPLITUDE * wave.cycles * s)
+            (wave.amplitude * c, -wave.amplitude * wave.cycles * s)
         });
         let radius = self.radius + displacement;
         let dx = slope * x - radius * y;

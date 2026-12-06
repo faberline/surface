@@ -635,8 +635,10 @@ takes the available width and a `LayoutDirection`. Its nominal width is
 and the round stop marker follow the logical direction. Use
 `Theme::linear_progress_indicator_with_colors` and `ProgressIndicatorColors`
 to override active and track colors independently. Missing colors use theme
-defaults. The determinate stop uses the active color. Circular
-indicators are 40 dp or 48 dp in diameter. Their determinate fill starts
+defaults. The determinate stop uses the active color. It is at most
+4 dp across and fits inside the track. A thicker track can inset the
+marker up to 2 dp from the end. The default circular diameters are 40 dp
+and 48 dp. Their determinate fill starts
 at twelve o'clock and moves clockwise. Use
 `Theme::circular_progress_indicator_with_colors` for the same independent
 color overrides. Flat indeterminate indicators omit the track by default.
@@ -651,12 +653,19 @@ widths are limited by the ring geometry to keep an inner radius of at
 least 1 dp. These are Surface safeguards, not Material requirements.
 Custom thickness needs native and Browser runtime verification.
 
+Use `circular_progress_indicator_with_size` to set a 24–240 dp outer
+diameter along with optional colors and independent stroke widths.
+The waveform scales with the diameter. A non-finite diameter uses
+40 dp for flat or 48 dp for wavy.
+
 The application owns the value and clock. Pass elapsed milliseconds
 from a monotonic timer, and keep requesting frames while an unknown
 progress or wavy indicator is visible. Pass the user's Reduce Motion
 preference. The unknown state keeps a visible static frame under that
 preference. The wavy shape uses sampled vector contours on both
-renderers. The existing `Theme::linear_progress` builder remains available.
+renderers. The existing `Theme::linear_progress` builder keeps its fixed
+length, caller-controlled indeterminate bar for existing callers. Use
+`Theme::linear_progress_indicator` for the current Baseline flat treatment.
 
 In Material Gallery, choose 動作, then 進度指示器. Change the progress mode,
 value, direction, motion, theme and text size. The sample uses the

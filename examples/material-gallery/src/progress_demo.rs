@@ -157,7 +157,37 @@ impl ProgressDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn summary_samples(&self, theme: &Theme) -> View<Message> {
+        let width = (self.width - 2. * (PAGE_PADDING + 24.)).clamp(0., 240.);
+        let samples = [
+            (
+                "lp-determinate",
+                "Downloading project files",
+                ProgressState::Determinate(0.4),
+            ),
+            (
+                "lp-indeterminate",
+                "Preparing the project",
+                ProgressState::Indeterminate,
+            ),
+        ];
+        theme.row(samples.into_iter().map(|(id, name, state)| {
+            theme.linear_progress_indicator(
+                ProgressIndicatorOptions {
+                    id,
+                    name,
+                    state,
+                    shape: ProgressShape::Flat,
+                    elapsed_ms: 0.,
+                    reduced_motion: true,
+                },
+                width,
+                LayoutDirection::LeftToRight,
+            )
+        }))
+    }
+
+    pub(crate) fn view(&self, theme: &Theme, dark: bool, forced: bool) -> View<Message> {
         let change = |id, label, selected, event| {
             theme
                 .segmented_button(id, label, choice(selected), Message::Progress(event))
@@ -217,6 +247,7 @@ impl ProgressDemo {
                 .styled(Style::row().gap(CARD_GAP).align(Align::Start).wrap(true)),
         )
         .children([self.linear_card(theme), self.circular_card(theme)]);
+        let custom = custom_colors(theme, dark, forced);
         View::new(
             Node::new(Role::Window, "進度指示器")
                 .id("surface-page")
@@ -233,8 +264,8 @@ impl ProgressDemo {
             options,
             progress_controls,
             samples,
-            self.custom_linear_card(theme),
-            self.custom_circular_card(theme),
+            self.custom_linear_card(theme, custom),
+            self.custom_circular_card(theme, custom),
             self.thickness_card(theme),
         ])
         .accessibility_scroll_pages()
@@ -280,8 +311,8 @@ impl ProgressDemo {
             LayoutDirection::LeftToRight
         };
         let width = self.linear_width();
-        let flat = self.options("progress-linear-flat", "線形進度", ProgressShape::Flat);
-        let wavy = self.options("progress-linear-wavy", "波形線形進度", ProgressShape::Wavy);
+        let flat = self.options("progress-linear-flat", "下載專案檔案", ProgressShape::Flat);
+        let wavy = self.options("progress-linear-wavy", "同步離線文件", ProgressShape::Wavy);
         self.card(
             theme,
             "progress-linear-card",
@@ -295,17 +326,13 @@ impl ProgressDemo {
         )
     }
 
-    fn custom_linear_card(&self, theme: &Theme) -> View<Message> {
+    fn custom_linear_card(&self, theme: &Theme, colors: ProgressIndicatorColors) -> View<Message> {
         let direction = if self.rtl {
             LayoutDirection::RightToLeft
         } else {
             LayoutDirection::LeftToRight
         };
-        let options = self.options(
-            "progress-linear-custom",
-            "自訂色線形進度",
-            ProgressShape::Wavy,
-        );
+        let options = self.options("progress-linear-custom", "上傳報告", ProgressShape::Wavy);
         self.card(
             theme,
             "progress-linear-custom-card",
@@ -316,21 +343,18 @@ impl ProgressDemo {
                     options,
                     self.linear_width(),
                     direction,
-                    ProgressIndicatorColors {
-                        active: Some(Color::rgb(0, 96, 80)),
-                        track: Some(Color::rgb(178, 223, 219)),
-                    },
+                    colors,
                 ),
             ],
         )
     }
 
-    fn custom_circular_card(&self, theme: &Theme) -> View<Message> {
-        let options = self.options(
-            "progress-circular-custom",
-            "自訂色圓形進度",
-            ProgressShape::Wavy,
-        );
+    fn custom_circular_card(
+        &self,
+        theme: &Theme,
+        colors: ProgressIndicatorColors,
+    ) -> View<Message> {
+        let options = self.options("progress-circular-custom", "準備備份", ProgressShape::Wavy);
         self.card(
             theme,
             "progress-circular-custom-card",
@@ -338,44 +362,35 @@ impl ProgressDemo {
             [
                 theme.text("progress-circular-custom-label", "波形"),
                 theme.row([
-                    theme.circular_progress_indicator_with_colors(
-                        options,
-                        ProgressIndicatorColors {
-                            active: Some(Color::rgb(0, 96, 80)),
-                            track: Some(Color::rgb(178, 223, 219)),
-                        },
-                    ),
+                    theme.circular_progress_indicator_with_colors(options, colors),
                     theme.circular_progress_indicator_with_colors(
                         self.options(
                             "progress-circular-custom-flat",
-                            "自訂色平直圓形進度",
+                            "下載應用程式更新",
                             ProgressShape::Flat,
                         ),
-                        ProgressIndicatorColors {
-                            active: Some(Color::rgb(0, 96, 80)),
-                            track: Some(Color::rgb(178, 223, 219)),
-                        },
+                        colors,
                     ),
                     theme.circular_progress_indicator_with_colors(
                         self.options(
                             "progress-circular-active-only",
-                            "自訂前景圓形進度",
+                            "儲存相簿",
                             ProgressShape::Flat,
                         ),
                         ProgressIndicatorColors {
-                            active: Some(Color::rgb(0, 96, 80)),
                             track: None,
+                            ..colors
                         },
                     ),
                     theme.circular_progress_indicator_with_colors(
                         self.options(
                             "progress-circular-track-only",
-                            "自訂軌道圓形進度",
+                            "讀取離線快取",
                             ProgressShape::Wavy,
                         ),
                         ProgressIndicatorColors {
                             active: None,
-                            track: Some(Color::rgb(178, 223, 219)),
+                            ..colors
                         },
                     ),
                 ]),
@@ -403,7 +418,7 @@ impl ProgressDemo {
                 theme.linear_progress_indicator(
                     self.options(
                         "progress-thickness-linear-default",
-                        "線形四進度",
+                        "下載原始照片",
                         ProgressShape::Flat,
                     ),
                     self.linear_width(),
@@ -413,7 +428,7 @@ impl ProgressDemo {
                 theme.linear_progress_indicator_with_style(
                     self.options(
                         "progress-thickness-linear-eight",
-                        "線形八進度",
+                        "匯出影片",
                         ProgressShape::Flat,
                     ),
                     self.linear_width(),
@@ -425,7 +440,7 @@ impl ProgressDemo {
                 theme.linear_progress_indicator_with_style(
                     self.options(
                         "progress-thickness-linear-wave",
-                        "線形波形八進度",
+                        "上傳測試結果",
                         ProgressShape::Wavy,
                     ),
                     self.linear_width(),
@@ -436,26 +451,28 @@ impl ProgressDemo {
                 theme.text("progress-thickness-circular-default-label", "圓形 4"),
                 theme.circular_progress_indicator(self.options(
                     "progress-thickness-circular-default",
-                    "圓形四進度",
+                    "讀取專案索引",
                     ProgressShape::Flat,
                 )),
                 theme.text("progress-thickness-circular-eight-label", "圓形 8"),
-                theme.circular_progress_indicator_with_style(
+                theme.circular_progress_indicator_with_size(
                     self.options(
                         "progress-thickness-circular-eight",
-                        "圓形八進度",
+                        "建立縮圖",
                         ProgressShape::Flat,
                     ),
+                    44.,
                     colors,
                     thickness,
                 ),
                 theme.text("progress-thickness-circular-wave-label", "圓形波形 8"),
-                theme.circular_progress_indicator_with_style(
+                theme.circular_progress_indicator_with_size(
                     self.options(
                         "progress-thickness-circular-wave",
-                        "圓形波形八進度",
+                        "轉換錄音檔",
                         ProgressShape::Wavy,
                     ),
+                    52.,
                     colors,
                     thickness,
                 ),
@@ -464,10 +481,14 @@ impl ProgressDemo {
     }
 
     fn circular_card(&self, theme: &Theme) -> View<Message> {
-        let flat = self.options("progress-circular-flat", "圓形進度", ProgressShape::Flat);
+        let flat = self.options(
+            "progress-circular-flat",
+            "載入搜尋結果",
+            ProgressShape::Flat,
+        );
         let wavy = self.options(
             "progress-circular-wavy",
-            "波形圓形進度",
+            "處理預覽圖片",
             ProgressShape::Wavy,
         );
         let sample = |id, label, options| {
@@ -532,6 +553,20 @@ impl ProgressDemo {
             "active_color": theme.primary,
             "track_color": theme.colors.secondary_container,
         })
+    }
+}
+
+fn custom_colors(theme: &Theme, dark: bool, forced: bool) -> ProgressIndicatorColors {
+    let (active, track) = if forced {
+        (theme.primary, theme.colors.secondary_container)
+    } else if dark {
+        (Color::rgb(131, 215, 196), Color::rgb(34, 86, 77))
+    } else {
+        (Color::rgb(0, 96, 80), Color::rgb(178, 223, 219))
+    };
+    ProgressIndicatorColors {
+        active: Some(active),
+        track: Some(track),
     }
 }
 
