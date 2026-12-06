@@ -21,6 +21,7 @@ const BACK: &str = "icon-button-demo-back";
 const THEME: &str = "icon-button-demo-theme";
 const RTL: &str = "icon-button-demo-rtl";
 const LARGE_TEXT: &str = "icon-button-demo-large-text";
+const BASELINE: &str = "icon-button-demo-baseline";
 const SCROLL: &str = "icon-button-demo-scroll";
 const COMMAND: &str = "icon-button-demo-command";
 const TOGGLE: &str = "icon-button-demo-toggle";
@@ -203,6 +204,7 @@ struct Report {
     keyboard: Option<Keyboard>,
     pointer: Option<Pointer>,
     compact: Option<Compact>,
+    baseline: Option<Value>,
     page_errors: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     failure: Option<String>,
@@ -617,6 +619,23 @@ async fn pointer(env: &Env, tab: &Tab, url: &str) -> Result<Pointer> {
     )
     .await?;
     focus(tab, COMMAND, "surface").await?;
+    tab.mouse_move(out_x, out_y).await?;
+    tick(tab, 1600).await?;
+    ready(tab, "!d.tooltip_shown").await?;
+    let released_image = image(env, tab, probe).await?;
+    let secondary = rgb(model.palette.secondary);
+    check_eq!(
+        ink(&released_image, g.focus, secondary)?,
+        ink(&released_image, g.face, secondary)?,
+        "pointer activation keeps logical focus without painting the keyboard outline"
+    );
+    focus_projected(tab, COMMAND).await?;
+    ready(tab, "d.tooltip_shown").await?;
+    let refocused = image(env, tab, probe).await?;
+    check!(
+        ink(&refocused, g.focus, secondary)? > ink(&refocused, g.face, secondary)?,
+        "explicit assistive focus of the same command restores the outline"
+    );
     Ok(Pointer {
         slack_point,
         outside_point,
@@ -720,6 +739,101 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Compact> {
     })
 }
 
+async fn baseline(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
+    route(tab, url).await?;
+    for id in [BASELINE, THEME, RTL, LARGE_TEXT] {
+        activate(tab, id).await?;
+    }
+    resize(tab, 320, 760).await?;
+    let model = ready(tab, "d.baseline && d.rtl && d.text_scale === 2").await?;
+    let viewport = [0., 0., 320., 760.];
+    let image = image(env, tab, "material-icon-buttons-baseline-compact.png").await?;
+    let mut geometry = Vec::new();
+    for (index, kind) in ["standard", "filled", "tonal", "outlined"]
+        .into_iter()
+        .enumerate()
+    {
+        let prefix = format!("icon-button-baseline-{kind}");
+        let command = format!("{prefix}-command");
+        let toggle = format!("{prefix}-toggle");
+        let disabled = format!("{prefix}-disabled");
+        for id in [&command, &toggle, &disabled] {
+            let target = bounds(tab, id).await?;
+            check!(
+                near(target[2], 48.) && near(target[3], 48.) && contains(viewport, target),
+                format!("{id} retains a reachable 48 dp target after text grows")
+            );
+            if kind == "standard" && id != &toggle {
+                let [x, y] = middle(target);
+                let glyph = [x - 12., y - 12., 24., 24.];
+                check!(
+                    corner(&image, glyph, rgb(model.palette.background))? > 0,
+                    format!("{id} paints a supported glyph at 200% text")
+                );
+            }
+            geometry.push(json!({"id":id, "target":target}));
+        }
+        let initial = index * 3;
+        activate(tab, &command).await?;
+        ready(tab, &format!("d.requests === {}", initial + 1)).await?;
+        focus_projected(tab, &toggle).await?;
+        for repeat in [false, true, true] {
+            tab.cdp(
+                "Input.dispatchKeyEvent",
+                json!({
+                    "type":"keyDown", "key":" ", "code":"Space", "windowsVirtualKeyCode":32,
+                    "text":" ", "unmodifiedText":" ", "autoRepeat":repeat
+                }),
+            )
+            .await?;
+        }
+        tab.cdp(
+            "Input.dispatchKeyEvent",
+            json!({
+                "type":"keyUp", "key":" ", "code":"Space", "windowsVirtualKeyCode":32
+            }),
+        )
+        .await?;
+        ready(
+            tab,
+            &format!(
+                "d.baseline_checked[{index}] && d.requests === {}",
+                initial + 2
+            ),
+        )
+        .await?;
+        let proxy = projected(&toggle);
+        check_eq!(
+            tab.eval(&format!("{proxy}.getAttribute('aria-pressed')"))
+                .await?,
+            json!("true"),
+            "the controlled on state reaches the projected button"
+        );
+        let [x, y] = point(tab, middle(bounds(tab, &disabled).await?)).await?;
+        tab.click(x, y).await?;
+        ready(tab, &format!("d.requests === {}", initial + 2)).await?;
+        let [x, y] = point(tab, middle(bounds(tab, &toggle).await?)).await?;
+        tab.click(x, y).await?;
+        ready(
+            tab,
+            &format!(
+                "!d.baseline_checked[{index}] && d.requests === {}",
+                initial + 3
+            ),
+        )
+        .await?;
+        check_eq!(
+            tab.eval(&format!("{proxy}.getAttribute('aria-pressed')"))
+                .await?,
+            json!("false"),
+            "the controlled off state reaches the projected button"
+        );
+    }
+    Ok(
+        json!({"viewport":viewport,"rtl":model.rtl,"textScale":model.text_scale,"geometry":geometry}),
+    )
+}
+
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 1844, 2.).await?;
     let mut report = Report {
@@ -729,6 +843,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         keyboard: None,
         pointer: None,
         compact: None,
+        baseline: None,
         page_errors: vec![],
         failure: None,
         state_at_failure: None,
@@ -746,6 +861,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         report.pointer = Some(pointer(env, &tab, url).await.context("M296 pointer Icon Buttons")?);
         step("M297", "Icon Button compact dark RTL at 200 percent, tooltip description, and focus restore");
         report.compact = Some(compact(env, &tab, url).await.context("M297 compact Icon Buttons")?);
+        report.baseline = Some(baseline(env, &tab, url).await.context("M297 compact Baseline Icon Buttons")?);
         Ok(())
     }.await;
     report.page_errors = tab.errors();

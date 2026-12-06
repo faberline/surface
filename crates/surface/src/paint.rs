@@ -868,7 +868,7 @@ fn compile_into<Op: CompileOp>(
         if visible && s.background.3 > 0 {
             ops.push(*id, outline.fill(g.bounds, g.clip, s.background));
         }
-        let foreground = n.presented_interaction_foreground(focused, interaction);
+        let foreground = n.presented_interaction_foreground(dom, focused, interaction);
         if let Some(path) = n
             .fill_contour
             .as_ref()

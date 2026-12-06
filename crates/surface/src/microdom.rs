@@ -223,7 +223,7 @@ pub struct Node {
     #[serde(skip)]
     focus_outline_ancestor: Option<String>,
     #[serde(skip)]
-    keyboard_focus_only: bool,
+    interaction_paint_flags: u8,
     #[serde(skip)]
     scroll_reveal_bottom_inset: f32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -341,7 +341,7 @@ impl Node {
             foreground_on_parent_interaction: None,
             focus_outline_from_parent: false,
             focus_outline_ancestor: None,
-            keyboard_focus_only: false,
+            interaction_paint_flags: 0,
             scroll_reveal_bottom_inset: 0.,
             rounded_paint_radius: None,
             rounded_paint_corners: None,
@@ -807,17 +807,20 @@ impl Node {
     /// Paint focus feedback for keyboard and assistive focus only. Pointer
     /// focus still reaches the control and preserves its input semantics.
     pub fn keyboard_focus_only(mut self) -> Self {
-        self.keyboard_focus_only = true;
+        self.interaction_paint_flags |= Self::KEYBOARD_FOCUS_ONLY;
         self
     }
 
+    const KEYBOARD_FOCUS_ONLY: u8 = 1;
+    const FOREGROUND_FROM_PARENT_PRESS_LAYER: u8 = 1 << 1;
+
     #[doc(hidden)]
     pub fn uses_keyboard_focus_feedback(&self) -> bool {
-        self.keyboard_focus_only
+        self.interaction_paint_flags & Self::KEYBOARD_FOCUS_ONLY != 0
     }
 
     pub(crate) fn painted_focus(&self, dom: &MicroDom, focused: Option<NodeId>) -> Option<NodeId> {
-        focused.filter(|_| !self.keyboard_focus_only || dom.keyboard_focus_visible)
+        focused.filter(|_| !self.uses_keyboard_focus_feedback() || dom.keyboard_focus_visible)
     }
 
     /// Keep focused descendants above an overlay at the bottom of this
@@ -987,11 +990,25 @@ impl Node {
         self
     }
 
+    /// Use the parent face's press ink while the face's owner is pressed.
+    /// This paint binding stays in the live tree.
+    pub fn foreground_from_parent_press_layer(mut self) -> Self {
+        self.interaction_paint_flags |= Self::FOREGROUND_FROM_PARENT_PRESS_LAYER;
+        self
+    }
+
     pub(crate) fn presented_interaction_foreground(
         &self,
+        dom: &MicroDom,
         focus: Option<NodeId>,
         interaction: crate::InteractionState,
     ) -> Option<Color> {
+        if self.interaction_paint_flags & Self::FOREGROUND_FROM_PARENT_PRESS_LAYER != 0 {
+            let face = dom.get(self.parent()?).ok()?;
+            if interaction.pressed.is_some() && face.parent() == interaction.pressed {
+                return Some(face.resolved_press_state_layer_ink());
+            }
+        }
         let ink = self.foreground_on_parent_interaction?;
         let parent = Some(self.parent()?);
         (parent == focus || parent == interaction.hovered || parent == interaction.pressed)

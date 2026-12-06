@@ -1433,7 +1433,7 @@ the checked value.
 The five sizes each offer Narrow, Default, and Wide faces. Icons keep
 their token size when text grows. Each hit axis is at least 48 dp. Leave
 space around the button for the focus outline. Its 3 dp stroke keeps a
-2 dp gap from the face.
+2 dp gap from the face. Keyboard and assistive focus show the stroke.
 
 Round and Square specify the resting shape. The checked toggle uses the
 other shape. Accepted pointer presses animate the face and focus outline
@@ -1450,6 +1450,16 @@ stable ID as the description when it adds useful information.
 Pass the current host preference to `icon_button_with_options_and_display_contrast` when a standalone button follows system colors. It uses Canvas and CanvasText, the Button color pair, and GrayText when available. The fallback disabled icon uses the authored opacity. The caller supplies the theme for ordinary and increased contrast.
 Native testing injects the palette. Chrome supplies Forced Colors through browser emulation. The recorded accessibility checks cover roles, names and activation.
 [Icon Buttons v0.1.114 verification](https://github.com/faberline/surface/tree/283f7e5bd8ff21a2b05549fae557cc13762f1e51/docs/evidence/md3/icon-buttons-v01114-local)
+
+For Baseline, use `Theme::icon_button` or `icon_button_with_display_contrast`.
+The 24 dp glyph stays fixed inside a 40 dp round face and a 48 dp target.
+For a toggle, supply the current state and the matching glyph. Give both
+states the same action name. Both sets expose the state and prevent repeat
+keys from invoking the action again while the key is down.
+
+Open 圖示按鈕範例 in the Gallery and use 基準版 to compare both sets.
+The [Icon buttons audit](stitch-md3/icon-buttons.md) records the Stitch
+screens, official tokens and the current tests.
 
 ## Expressive icon floating action buttons
 

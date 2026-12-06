@@ -1263,7 +1263,12 @@ impl Application for Gallery {
             Message::RadioDemo(event) => self.radio_demo.update(event),
             Message::TabsDemo(event) => self.tabs_demo.update(event, self.queue.as_ref()),
             Message::ChipDemo(event) => self.chip_demo.update(event),
-            Message::IconButtonDemo(event) => self.icon_button_demo.update(event),
+            Message::IconButtonDemo(event) => {
+                if matches!(event, IconButtonDemoEvent::ToggleLegacy) {
+                    self.clicks += 1;
+                }
+                self.icon_button_demo.update(event);
+            }
             Message::ButtonDemo(event) => self.button_demo.update(event),
             Message::FilledTextFieldDemo(event) => self.filled_text_field_demo.update(event),
             Message::OutlinedTextFieldDemo(event) => self.outlined_text_field_demo.update(event),
@@ -2058,11 +2063,15 @@ impl Application for Gallery {
                             t.icon_button(
                                 "icon-toggle",
                                 "Favorite toggle",
-                                "★",
+                                if self.icon_button_demo.legacy_checked() {
+                                    "★"
+                                } else {
+                                    "☆"
+                                },
                                 IconButtonKind::Filled,
-                                Some(false),
+                                Some(self.icon_button_demo.legacy_checked()),
                                 false,
-                                Message::Click,
+                                Message::IconButtonDemo(IconButtonDemoEvent::ToggleLegacy),
                             ),
                             t.icon_button(
                                 "icon-disabled",
