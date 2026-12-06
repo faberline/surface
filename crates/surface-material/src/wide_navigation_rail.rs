@@ -12,7 +12,7 @@ pub use swipe::WideNavigationRailSwipe;
 use crate::{
     badge::badge_headroom, shape, shape::LayoutDirection, typography, vector_icon::VectorIconSize,
     BadgeBoundary, BadgeContent, BadgedAnchorOptions, Elevation, IconButtonKind,
-    NavigationRailItem, Theme,
+    NavigationBarMotion, NavigationRailItem, Theme,
 };
 
 // Pinned AndroidX WideNavigationRail and NavigationRail token files use
@@ -207,6 +207,7 @@ impl Theme {
         id: &str,
         name: &str,
         items: impl IntoIterator<Item = View<M>>,
+        colors: Option<SystemContrastColors>,
     ) -> View<M> {
         self.inline_wide_navigation_rail(
             id,
@@ -215,7 +216,7 @@ impl Theme {
             None,
             items,
             true,
-            None,
+            colors,
         )
     }
 
@@ -256,7 +257,8 @@ impl Theme {
             destinations.roving_retained_layout(roving)
         } else {
             destinations.roving(roving)
-        };
+        }
+        .tab_through_roving_members();
         let mut children = vec![space(Style::column().height(Length::Px(TOP_SPACE)))];
         if let Some(header) = header {
             children.extend([
@@ -574,6 +576,7 @@ impl Theme {
         )
         .children(items.into_iter().map(View::accessibility_scroll_into_view))
         .roving(Roving::vertical(false))
+        .tab_through_roving_members()
         .accessibility_scroll_pages()
         .vertical_touch_scroll();
         let mut style = Style::column()
@@ -725,7 +728,7 @@ impl Theme {
         direction: LayoutDirection,
         item: NavigationRailItem<'_, M>,
     ) -> View<M> {
-        self.wide_navigation_rail_item(mode, direction, item, None, None)
+        self.wide_navigation_rail_item(mode, direction, item, None, None, None)
     }
 
     /// Build a wide rail destination with a decorative badge on its icon.
@@ -742,7 +745,7 @@ impl Theme {
         item: NavigationRailItem<'_, M>,
         badge: BadgeContent<'_>,
     ) -> View<M> {
-        self.wide_navigation_rail_item(mode, direction, item, Some(badge), None)
+        self.wide_navigation_rail_item(mode, direction, item, Some(badge), None, None)
     }
 
     /// Build a destination with host system colors and an optional badge.
@@ -754,49 +757,69 @@ impl Theme {
         badge: Option<BadgeContent<'_>>,
         colors: SystemContrastColors,
     ) -> View<M> {
-        self.wide_navigation_rail_item(mode, direction, item, badge, Some(colors))
+        self.wide_navigation_rail_item(mode, direction, item, badge, Some(colors), None)
     }
 
-    fn wide_navigation_rail_item<M>(
+    pub(crate) fn wide_navigation_rail_item<M>(
         &self,
         mode: WideNavigationRailMode,
         direction: LayoutDirection,
         item: NavigationRailItem<'_, M>,
         badge: Option<BadgeContent<'_>>,
         colors: Option<SystemContrastColors>,
+        motion: Option<&NavigationBarMotion>,
     ) -> View<M> {
         let ItemAppearance {
             owner,
             indicator,
-            indicator_style,
+            mut indicator_style,
             ink,
             compact_ink,
+            focus_ink,
         } = self.wide_rail_item_appearance_with_colors(&item, colors);
-        let indicator = indicator.id(format!("{}-indicator", item.id));
-        let owner = owner.press_ripple_to(format!("{}-indicator", item.id));
+        let target = format!("{}-indicator", item.id);
+        let indicator = indicator.id(&target);
+        let lane = SelectionFill::take(&mut indicator_style, &item, colors, motion)
+            .map(|fill| fill.absolute_view(item.id, direction));
+        let owner = rail_press_target(owner, target, item.id, motion.is_some());
+        let focus = rail_focus_outline(focus_ink, Style::default().absolute(Insets::all(0.)));
         let label_ink = match mode {
             WideNavigationRailMode::Collapsed => compact_ink,
             WideNavigationRailMode::Expanded => ink,
         };
         let icon = item.icon.view(VectorIconSize::Dp24, ink);
+        let badge_theme = colors.filter(|_| badge.is_some()).map(|c| {
+            let mut theme = *self;
+            let pair = if item.state.selected {
+                c.highlight
+            } else {
+                c.canvas
+            };
+            theme.colors.error = pair.foreground;
+            theme.colors.on_error = pair.background;
+            theme
+        });
+        let badge_theme = badge_theme.as_ref().unwrap_or(self);
         let icon = match (mode, badge) {
             (_, None | Some(BadgeContent::Hidden)) => icon,
-            (WideNavigationRailMode::Collapsed, Some(content)) => self.navigation_badged_anchor(
-                icon,
-                content,
-                BadgedAnchorOptions {
+            (WideNavigationRailMode::Collapsed, Some(content)) => badge_theme
+                .navigation_badged_anchor(
+                    icon,
+                    content,
+                    BadgedAnchorOptions {
+                        direction,
+                        ..Default::default()
+                    },
+                    Some((item.id, BadgeBoundary::Owner)),
+                ),
+            (WideNavigationRailMode::Expanded, Some(content)) => badge_theme
+                .wide_rail_badged_anchor(
+                    icon,
+                    content,
                     direction,
-                    ..Default::default()
-                },
-                Some((item.id, BadgeBoundary::Owner)),
-            ),
-            (WideNavigationRailMode::Expanded, Some(content)) => self.wide_rail_badged_anchor(
-                icon,
-                content,
-                direction,
-                item.id,
-                EXPANDED_ICON_LABEL_GAP,
-            ),
+                    item.id,
+                    EXPANDED_ICON_LABEL_GAP,
+                ),
         };
         let view = match mode {
             WideNavigationRailMode::Collapsed => {
@@ -819,7 +842,7 @@ impl Theme {
                     ),
                 )
                 .children(
-                    std::iter::once(icon).chain(
+                    lane.into_iter().chain([icon]).chain(
                         colors
                             .filter(|_| item.state.disabled)
                             .map(|c| rail_disabled_cue(item.id, c.canvas.foreground)),
@@ -838,10 +861,9 @@ impl Theme {
                         (COLLAPSED_INDICATOR_HEIGHT - VectorIconSize::Dp24.dp()) / 2.;
                     let headroom = badge_headroom(art_top_inset);
                     let gap = space(Style::column().height(Length::Px(COLLAPSED_ICON_LABEL_GAP)));
-                    // Keep the indicator a direct child so it paints the owner's focus.
-                    view.children([headroom, indicator, gap, label])
+                    view.children([headroom, indicator, gap, label, focus])
                 } else {
-                    view.children([indicator, label])
+                    view.children([indicator, label, focus])
                 }
             }
             WideNavigationRailMode::Expanded => {
@@ -858,27 +880,27 @@ impl Theme {
                     direction,
                 ))
                 .children(
-                    [
-                        icon,
-                        label(
-                            item.label,
-                            typography::LABEL_LARGE,
-                            label_ink,
-                            Length::Px(label_width),
+                    lane.into_iter()
+                        .chain([
+                            icon,
+                            label(
+                                item.label,
+                                typography::LABEL_LARGE,
+                                label_ink,
+                                Length::Px(label_width),
+                            ),
+                        ])
+                        .chain(
+                            colors
+                                .filter(|_| item.state.disabled)
+                                .map(|c| rail_disabled_cue(item.id, c.canvas.foreground)),
                         ),
-                    ]
-                    .into_iter()
-                    .chain(
-                        colors
-                            .filter(|_| item.state.disabled)
-                            .map(|c| rail_disabled_cue(item.id, c.canvas.foreground)),
-                    ),
                 )
                 .without_interaction(None);
                 let inset = || space(Style::row().width(Length::Px(EXPANDED_ITEM_INSET)));
                 let owner =
                     in_direction(owner.styled(Style::row().align(Align::Center)), direction);
-                View::new(owner).children([inset(), indicator, inset()])
+                View::new(owner).children([inset(), indicator, inset(), focus])
             }
         }
         .on_press(item.message)
@@ -923,13 +945,8 @@ impl Theme {
             Color::TRANSPARENT
         };
         let indicator = Node::new(Role::Group, "")
-            .focus_outline_from_parent()
-            .focus_color(colors.map_or(self.colors.secondary, |c| c.canvas.foreground));
-        let indicator = if colors.is_some() {
-            indicator.focus_outline_width(3.)
-        } else {
-            indicator
-        };
+            .keyboard_focus_only()
+            .state_layer_alphas(20, 26, 26);
         let indicator_style = Style::row()
             .align(Align::Center)
             .corners(shape::FULL)
@@ -953,8 +970,90 @@ impl Theme {
             indicator_style,
             ink,
             compact_ink,
+            focus_ink: colors.map_or(self.colors.secondary, |c| c.canvas.foreground),
         }
     }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct SelectionFill {
+    progress: f32,
+    color: Color,
+}
+
+impl SelectionFill {
+    fn take<M>(
+        style: &mut Style,
+        item: &NavigationRailItem<'_, M>,
+        colors: Option<SystemContrastColors>,
+        motion: Option<&NavigationBarMotion>,
+    ) -> Option<Self> {
+        let motion = motion?;
+        let color = std::mem::replace(&mut style.background, Color::TRANSPARENT);
+        // The host's HighlightText must always sit on Highlight.
+        let progress = if colors.is_some() && item.state.selected {
+            1.
+        } else {
+            unit_fraction(motion.progress_for(item.id, item.state.selected))
+        };
+        Some(Self { progress, color })
+    }
+
+    fn starting_offset(self, width: f32) -> f32 {
+        // The icon center is 28 dp into the pill in both rail modes.
+        let center = EXPANDED_INDICATOR_PADDING + VectorIconSize::Dp24.dp() / 2.;
+        center.min(width) * (1. - self.progress)
+    }
+
+    fn absolute_view<M>(self, id: &str, direction: LayoutDirection) -> View<M> {
+        let start = Length::Px(self.starting_offset(f32::INFINITY));
+        let mut inset = Insets {
+            top: Length::Px(0.),
+            ..Insets::default()
+        };
+        match direction {
+            LayoutDirection::LeftToRight => inset.left = start,
+            LayoutDirection::RightToLeft => inset.right = start,
+        }
+        self.view(
+            id,
+            Style::default()
+                .width(Length::Percent(self.progress))
+                .height(Length::Percent(1.))
+                .absolute(inset),
+        )
+    }
+
+    fn view<M>(self, id: &str, style: Style) -> View<M> {
+        View::new(
+            Node::new(Role::Group, "")
+                .id(format!("{id}-indicator-fill"))
+                .styled(style.corners(shape::FULL).background(self.color)),
+        )
+        .without_interaction(None)
+    }
+}
+
+fn rail_press_target(owner: Node, target: String, item: &str, animated: bool) -> Node {
+    if animated {
+        owner.press_ripple_to_after(target, format!("{item}-indicator-fill"))
+    } else {
+        owner.press_ripple_to(target)
+    }
+}
+
+pub(crate) fn rail_focus_outline<M>(ink: Color, mut style: Style) -> View<M> {
+    // Draw after the pill, which touches the top and bottom of some items.
+    style.z_index = 2;
+    View::new(
+        Node::new(Role::Group, "")
+            .focus_outline_from_parent()
+            .keyboard_focus_only()
+            .focus_color(ink)
+            .focus_outline_width(3.)
+            .styled(style),
+    )
+    .without_interaction(None)
 }
 
 struct ItemAppearance {
@@ -963,6 +1062,7 @@ struct ItemAppearance {
     indicator_style: Style,
     ink: Color,
     compact_ink: Color,
+    focus_ink: Color,
 }
 
 fn static_rail_frame(mode: WideNavigationRailMode) -> WideNavigationRailMotionFrame {

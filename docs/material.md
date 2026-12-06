@@ -183,7 +183,7 @@ does not change application state.
 | `reorderable_list` | Stable row order, a pointer grip, and separate Move Up and Move Down buttons |
 | `media_list` | Leading images and video posters with an optional row command or app-owned checkbox |
 | `plain_tooltip` / `rich_tooltip` | Anchored descriptive text or a rich popup with optional title, caret and action |
-| `navigation_rail` | Classic 80 dp rail with a 56 × 32 dp indicator, controlled selection, arrow focus and named destinations. The vector item builder supports 24 dp icons and scaled labels. |
+| `navigation_rail` | Classic 80 dp rail with named destinations. The vector item has an 80 × 56 dp target at normal text size. Its indicator is 56 × 32 dp with a label or 56 × 56 dp with the icon alone. Tab and the vertical arrows move focus. |
 | `navigation_drawer` / `modal_navigation_drawer` | Standard and modal drawer; 360-pixel panel; 56-pixel destinations; selected and disabled destination; full-width active indicator; modal scrim, focus trap and Escape/outside dismiss; light and dark; text-glyph icons, no badge, section headline or ripple |
 | `navigation_bar` / `navigation_bar_item` | Baseline 80 dp bar with a 64 × 32 dp active indicator and arrow-key focus. Destination builders also support vector icons and badges. |
 | `flexible_navigation_bar` | Compact Expressive bar with three to five equal destinations, Tab focus and labels that grow with text |
@@ -2993,7 +2993,8 @@ The badge stays decorative and uses the destination's hit target. In the
 expanded rail its trailing edge stays before the label.
 Collapsed destinations reserve space for larger text, including after the
 badge clears. Use `Theme::scrollable_wide_navigation_rail` when the rail
-has a limited height. Arrow navigation reveals the focused destination.
+has a limited height. Tab and the vertical arrows reveal the next enabled
+destination.
 Open **寬導覽徽章** in the Navigation Gallery to try both modes.
 
 For animation, keep a `WideNavigationRailMotion` in the app.
@@ -3005,6 +3006,12 @@ The icon and indicator move together. The label keeps its
 compact wrap and fades through zero before moving beside the icon.
 Use the same destination IDs when the layout switches to a bottom
 navigation bar.
+
+For selection motion, advance `NavigationBarMotion` with the current
+destination's stable ID. Use `navigation_rail_item_with_motion` for
+the Baseline rail. Use `wide_navigation_rail_item_with_motion` for
+Expressive. The disclosure fraction controls the rail layout. The
+selection animation changes the fill inside the indicator.
 
 ### Modal wide navigation rail
 

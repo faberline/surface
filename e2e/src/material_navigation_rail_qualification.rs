@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use super::{
     click,
+    material_list_corners::{freeze, reduced_motion, tick},
     material_time_input::{
         activate, ax, ax_property, ax_tree, bounds, focus_projected, focused, resize,
     },
@@ -241,16 +242,12 @@ async fn system_item(
     let highlight_text = rgba(&palette["pairs"]["highlight"]["foreground"])?;
     let gray = rgba(&palette["disabled_text"]["rgba"])?;
     let indicator = format!("{item}-indicator");
-    check_eq!(
-        rgba(&node(&dom, &indicator)?["focus_color"])?,
-        canvas_text,
-        "{indicator} focus uses CanvasText"
-    );
+    let fill = format!("{indicator}-fill");
     let expected_fill = if selected { highlight } else { [0, 0, 0, 0] };
     check_eq!(
-        style_color(&dom, &indicator, "background")?,
+        style_color(&dom, &fill, "background")?,
         expected_fill,
-        "{indicator} uses the selected system fill"
+        "{fill} uses the selected system fill"
     );
     let text = text_child(&dom, item)?;
     let expected_label = if item.ends_with("archive") {
@@ -292,17 +289,195 @@ async fn system_item(
     Ok(json!({"label":expected_label,"indicator":indicator_bounds,"highlight":measured}))
 }
 
-async fn colors_and_layout(env: &Env, tab: &Tab) -> Result<Value> {
+fn edge_pixels(image: &CanvasPng, [x, y, w, h]: [f64; 4], inset: f64) -> Result<[Rgb; 4]> {
+    Ok([
+        image.sample(x + inset, y + h / 2.)?,
+        image.sample(x + w - inset, y + h / 2.)?,
+        image.sample(x + w / 2., y + inset)?,
+        image.sample(x + w / 2., y + h - inset)?,
+    ])
+}
+
+async fn input_focus(
+    env: &Env,
+    tab: &Tab,
+    variant: &str,
+    home: &str,
+    next: &str,
+    ring: Rgb,
+) -> Result<()> {
+    reveal(tab, home).await?;
+    focus_projected(tab, home).await?;
+    tab.press("Tab").await?;
+    focused(tab, next).await?;
+    let rect = bounds(tab, next).await?;
+    let [x, y, _, h] = rect;
+    let y = y + h / 2.;
+    let keyboard = capture(env, tab, &format!("{variant}-keyboard")).await?;
+    check_eq!(
+        keyboard.sample(x + 0.5, y)?,
+        ring,
+        "{variant} focus begins at the destination edge"
+    );
+    check_eq!(
+        edge_pixels(&keyboard, rect, 2.)?,
+        [ring; 4],
+        "{variant} paints keyboard focus on all four sides of the destination"
+    );
+    check!(
+        keyboard.sample(x + 3.5, y)? != ring,
+        "{variant} focus is bounded to 3 dp"
+    );
+    reduced_motion(tab, true).await?;
+    tab.press("Enter").await?;
+    tab.wait_for(&format!(
+        "{}?.getAttribute('aria-current') === 'page'",
+        element(next)
+    ))
+    .await?;
+    let selected_focus = capture(env, tab, &format!("{variant}-selected-keyboard")).await?;
+    let rect = bounds(tab, next).await?;
+    check_eq!(
+        edge_pixels(&selected_focus, rect, 2.5)?,
+        [ring; 4],
+        "{variant} selected fill leaves the complete 3 dp focus stroke visible"
+    );
+    reduced_motion(tab, false).await?;
+    tab.press("ArrowUp").await?;
+    focused(tab, home).await?;
+    focus_projected(tab, next).await?;
+    let assistive = capture(env, tab, &format!("{variant}-assistive")).await?;
+    check_eq!(
+        edge_pixels(&assistive, rect, 1.5)?,
+        [ring; 4],
+        "{variant} paints assistive focus on all four sides"
+    );
+    click(tab, next).await?;
+    tab.mouse_move(3., 3.).await?;
+    until(tab, &format!("s.focused === {}", js(next))).await?;
+    let pointer = capture(env, tab, &format!("{variant}-pointer")).await?;
+    check!(
+        !edge_pixels(&pointer, rect, 1.5)?.contains(&ring),
+        "{variant} pointer selection keeps logical focus and clears the visible stroke"
+    );
+    if variant == "collapsed" {
+        focus_projected(tab, home).await?;
+        tab.press("Tab").await?;
+        focused(tab, next).await?;
+        let p = point(tab, next).await?;
+        tab.cdp(
+            "Emulation.setTouchEmulationEnabled",
+            json!({"enabled":true,"maxTouchPoints":1}),
+        )
+        .await?;
+        touch(tab, "touchStart", Some((p.x, p.y))).await?;
+        touch(tab, "touchEnd", None).await?;
+        until(tab, &format!("s.focused === {}", js(next))).await?;
+        let tapped = capture(env, tab, "collapsed-touch").await?;
+        check!(
+            !edge_pixels(&tapped, rect, 1.5)?.contains(&ring),
+            "touch clears the previous keyboard focus stroke"
+        );
+        tab.cdp(
+            "Emulation.setTouchEmulationEnabled",
+            json!({"enabled":false}),
+        )
+        .await?;
+    }
+    Ok(())
+}
+
+async fn selection_motion(env: &Env, tab: &Tab, variant: &str) -> Result<()> {
+    let home = "wide-rail-home";
+    let inbox = "wide-rail-inbox";
+    reduced_motion(tab, true).await?;
+    activate(tab, home).await?;
+    reduced_motion(tab, false).await?;
+    focus_projected(tab, inbox).await?;
+    freeze(tab).await?;
+    tab.press("Enter").await?;
+    ready(tab, INLINE, "r.selected === 'wide-rail-inbox'").await?;
+    tick(tab, 46).await?;
+    let full = bounds(tab, "wide-rail-inbox-indicator").await?;
+    let early = bounds(tab, "wide-rail-inbox-indicator-fill").await?;
+    check!(
+        early[2] > 0. && early[2] < full[2],
+        "{variant} fill has an intermediate width at 46 ms: {early:?}, {full:?}"
+    );
+    let progress = early[2] / full[2];
+    let expected_start = full[0] + 28. * (1. - progress);
+    check!(
+        (early[0] - expected_start).abs() <= 1.5,
+        "{variant} grows from the icon center: {early:?}, {full:?}"
+    );
+    let chase = capture(env, tab, &format!("{variant}-selection-46ms")).await?;
+    let y = full[1] + full[3] / 2.;
+    let far_x = full[0] + full[2] - 7.;
+    tick(tab, 700).await?;
+    let settled = bounds(tab, "wide-rail-inbox-indicator-fill").await?;
+    check_eq!(
+        settled,
+        full,
+        "{variant} settled fill reaches the pill edges"
+    );
+    let complete = capture(env, tab, &format!("{variant}-selection-settled")).await?;
+    check!(
+        chase.sample(far_x, y)? != complete.sample(far_x, y)?,
+        "{variant} far edge fills after the selection starts"
+    );
+    reduced_motion(tab, true).await?;
+    activate(tab, home).await?;
+    check_eq!(
+        bounds(tab, "wide-rail-home-indicator-fill").await?,
+        bounds(tab, "wide-rail-home-indicator").await?,
+        "{variant} reduced motion reaches its selected endpoint immediately"
+    );
+    tab.eval("delete performance.now").await?;
+    Ok(())
+}
+
+async fn normal_interaction(env: &Env, tab: &Tab) -> Result<()> {
+    let normal = contrast(tab, "normal").await?;
+    let ring = rgb(rgba(&normal["theme"]["focus"])?);
+    let home = bounds(tab, "rail-home").await?;
+    let search = bounds(tab, "rail-search").await?;
+    check_eq!(
+        [home[2], home[3]],
+        [80., 56.],
+        "the Baseline labeled destination uses the full rail width"
+    );
+    check_eq!(
+        search[1] - home[1] - home[3],
+        4.,
+        "Baseline destinations are separated by 4 dp"
+    );
+    input_focus(env, tab, "baseline", "rail-home", "rail-search", ring).await?;
+    for variant in ["collapsed", "expanded"] {
+        if variant == "expanded" {
+            reveal(tab, TOGGLE).await?;
+            activate(tab, TOGGLE).await?;
+            ready(tab, INLINE, "r.expanded && !r.settling && r.rail === 1").await?;
+        }
+        input_focus(env, tab, variant, "wide-rail-home", "wide-rail-inbox", ring).await?;
+        selection_motion(env, tab, variant).await?;
+    }
+    Ok(())
+}
+
+async fn colors_and_layout(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     step(
         STEPS[0],
-        "Forced system colors remain correct in collapsed, expanded, and modal rails",
+        "Rail destinations preserve input focus, selection motion, and host system colors",
     );
+    normal_interaction(env, tab).await?;
+    select_section(tab, url).await?;
     let (appearance, palette) = forced_palette(tab, "light").await?;
     let inline = data(tab, INLINE).await?;
     check_eq!(inline["mode"], "collapsed", "inline rail starts collapsed");
     let home = "wide-rail-home";
     reveal(tab, home).await?;
-    focus_projected(tab, home).await?;
+    focus_projected(tab, TOGGLE).await?;
+    tab.mouse_move(3., 3.).await?;
     let collapsed = system_item(env, tab, home, true, true, &palette, "wide-collapsed").await?;
     let archived = system_item(
         env,
@@ -314,15 +489,30 @@ async fn colors_and_layout(env: &Env, tab: &Tab) -> Result<Value> {
         "wide-archive",
     )
     .await?;
-    let focus = bounds(tab, "wide-rail-home-indicator").await?;
+    focus_projected(tab, home).await?;
+    let focus = bounds(tab, home).await?;
     let focused_image = capture(env, tab, "wide-collapsed-focused").await?;
     let canvas_text = rgba(&palette["pairs"]["canvas"]["foreground"])?;
     let focus_pixel = focused_image.sample(focus[0] + 2., focus[1] + focus[3] / 2.)?;
     check_eq!(
-        focus_pixel,
-        rgb(canvas_text),
-        "collapsed rail focus paints CanvasText"
+        edge_pixels(&focused_image, focus, 2.)?,
+        [rgb(canvas_text); 4],
+        "collapsed rail focus paints CanvasText over the selected fill on all four sides"
     );
+    let canvas = rgba(&palette["pairs"]["canvas"]["background"])?;
+    let highlight = rgba(&palette["pairs"]["highlight"]["background"])?;
+    let mut focus_layer = rgba(&palette["pairs"]["highlight"]["foreground"])?;
+    focus_layer[3] = 26;
+    let selected_fill = Blend::ByteSpace.over(rgb(canvas), highlight);
+    let focused_fill = Blend::ByteSpace.over(selected_fill, focus_layer);
+    let pill = bounds(tab, "wide-rail-home-indicator").await?;
+    for x in [pill[0] + 7., pill[0] + pill[2] - 7.] {
+        check_eq!(
+            focused_image.sample(x, pill[1] + pill[3] / 2.)?,
+            focused_fill,
+            "selected keyboard focus overlays Highlight with 10% HighlightText"
+        );
+    }
 
     reveal(tab, TOGGLE).await?;
     click(tab, TOGGLE).await?;
@@ -410,6 +600,11 @@ async fn colors_and_layout(env: &Env, tab: &Tab) -> Result<Value> {
     ))
     .await?;
     let modal_image = capture(env, tab, "modal-forced").await?;
+    check_eq!(
+        edge_pixels(&modal_image, bounds(tab, INBOX).await?, 2.)?,
+        [rgb(canvas_text); 4],
+        "expanded modal rail focus paints CanvasText on all four sides"
+    );
     let (selected_visible, selected_color, selected_pixels) = highlight_pixels(
         tab,
         &modal_image,
@@ -683,7 +878,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let result = async {
         select_section(&tab, url).await?;
         tab.cdp("Accessibility.enable", json!({})).await?;
-        let colors = colors_and_layout(env, &tab).await?;
+        let colors = colors_and_layout(env, &tab, url).await?;
         let compact = compact_touch(env, &tab).await?;
         let back = portable_back(env, &tab).await?;
         check!(tab.errors().is_empty(), "rail qualification browser errors: {:?}", tab.errors());

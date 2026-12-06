@@ -1,8 +1,8 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{AnimationFrame, AnimationUpdate, View};
 use surface_material::{
-    shape::LayoutDirection, BadgeContent, ChoiceState, NavigationRailItem, Theme,
-    WideNavigationRailMode,
+    shape::LayoutDirection, BadgeContent, ChoiceState, NavigationBarMotion, NavigationRailItem,
+    Theme, WideNavigationRailMode,
 };
 
 use crate::{rail_icons, scroll_field_demo::control_row, Message};
@@ -64,6 +64,7 @@ pub(crate) struct WideNavigationBadgeDemo {
     selected: usize,
     activations: usize,
     inbox_acknowledged: bool,
+    selection_motion: NavigationBarMotion,
 }
 
 impl Default for WideNavigationBadgeDemo {
@@ -78,6 +79,7 @@ impl Default for WideNavigationBadgeDemo {
             selected: 0,
             activations: 0,
             inbox_acknowledged: false,
+            selection_motion: NavigationBarMotion::new(Some(IDS[0])),
         }
     }
 }
@@ -85,6 +87,14 @@ impl Default for WideNavigationBadgeDemo {
 impl WideNavigationBadgeDemo {
     pub(crate) fn visible(&self) -> bool {
         self.visible
+    }
+
+    pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
+        if !self.visible {
+            return AnimationUpdate::default();
+        }
+        self.selection_motion
+            .advance(frame, Some(IDS[self.selected]))
     }
 
     pub(crate) fn leave(&mut self) {
@@ -231,12 +241,13 @@ impl WideNavigationBadgeDemo {
                     .accessible_activation(),
             ),
             (0..IDS.len()).map(|index| {
+                let selected = self.selected == index;
                 let icon = match index {
-                    0 => rail_icons::Destination::Home.icon(),
-                    1 => rail_icons::Destination::Inbox.icon(),
-                    2 => rail_icons::search(),
-                    3 => rail_icons::more(),
-                    _ => rail_icons::Destination::Archive.icon(),
+                    0 => rail_icons::Destination::Home.rail_icon(selected),
+                    1 => rail_icons::Destination::Inbox.rail_icon(selected),
+                    2 => rail_icons::search_rail_icon(selected),
+                    3 => rail_icons::more_rail_icon(selected),
+                    _ => crate::drawer_icons::DrawerIcon::Settings.icon(selected),
                 };
                 let item = NavigationRailItem {
                     id: IDS[index],
@@ -244,13 +255,20 @@ impl WideNavigationBadgeDemo {
                     accessible_name: self.accessible_name(index),
                     icon,
                     state: ChoiceState {
-                        selected: self.selected == index,
+                        selected,
                         disabled: index == DISABLED,
                     },
                     message: event(WideNavigationBadgeEvent::Select(index)),
                 };
                 theme
-                    .wide_navigation_rail_item_with_badge(mode, direction, item, self.badge(index))
+                    .wide_navigation_rail_item_with_motion(
+                        if self.expanded { 1. } else { 0. },
+                        direction,
+                        item,
+                        Some(self.badge(index)),
+                        None,
+                        &self.selection_motion,
+                    )
                     .accessibility_scroll_into_view()
             }),
         );

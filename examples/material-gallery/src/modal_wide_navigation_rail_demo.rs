@@ -2,12 +2,12 @@ use surface::{Align, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, HorizontalDrag, SystemContrastColors, View};
 use surface_material::{
     shape::LayoutDirection, ChoiceState, IconButtonKind, ModalWideNavigationRailCollapse,
-    ModalWideNavigationRailOptions, ModalWideNavigationRailSwipeOptions, NavigationRailItem, Theme,
-    WideNavigationRailMode, WideNavigationRailMotion, WideNavigationRailMotionKind,
-    WideNavigationRailSwipe,
+    ModalWideNavigationRailOptions, ModalWideNavigationRailSwipeOptions, NavigationBarMotion,
+    NavigationRailItem, Theme, WideNavigationRailMode, WideNavigationRailMotion,
+    WideNavigationRailMotionKind, WideNavigationRailSwipe,
 };
 
-use crate::{rail_icons::Destination, Message};
+use crate::{drawer_icons::DrawerIcon, Message};
 
 pub(crate) const SECTION: usize = 1;
 const CARD: &str = "modal-wide-rail-card";
@@ -23,47 +23,53 @@ const NAVIGATION_NAME: &str = "工作區目的地";
 const OPEN_NAME: &str = "開啟導覽列";
 
 struct Page {
-    key: &'static str,
+    inline_id: &'static str,
+    modal_id: &'static str,
     label: &'static str,
     long_label: Option<&'static str>,
-    icon: Destination,
+    icon: DrawerIcon,
     disabled: bool,
 }
 
 const PAGES: [Page; 5] = [
     Page {
-        key: "home",
+        inline_id: "modal-wide-rail-inline-home",
+        modal_id: "modal-wide-rail-home",
         label: "首頁",
         long_label: None,
-        icon: Destination::Home,
+        icon: DrawerIcon::Home,
         disabled: false,
     },
     Page {
-        key: "archive",
+        inline_id: "modal-wide-rail-inline-archive",
+        modal_id: "modal-wide-rail-archive",
         label: "封存",
         long_label: None,
-        icon: Destination::Archive,
+        icon: DrawerIcon::Archive,
         disabled: true,
     },
     Page {
-        key: "inbox",
+        inline_id: "modal-wide-rail-inline-inbox",
+        modal_id: "modal-wide-rail-inbox",
         label: "收件匣",
         long_label: Some("跨部門協作與專案通知收件匣"),
-        icon: Destination::Inbox,
+        icon: DrawerIcon::Inbox,
         disabled: false,
     },
     Page {
-        key: "reports",
+        inline_id: "modal-wide-rail-inline-reports",
+        modal_id: "modal-wide-rail-reports",
         label: "報告",
         long_label: None,
-        icon: Destination::Archive,
+        icon: DrawerIcon::Reports,
         disabled: false,
     },
     Page {
-        key: "settings",
+        inline_id: "modal-wide-rail-inline-settings",
+        modal_id: "modal-wide-rail-settings",
         label: "設定",
         long_label: None,
-        icon: Destination::Home,
+        icon: DrawerIcon::Settings,
         disabled: false,
     },
 ];
@@ -90,6 +96,8 @@ pub(crate) struct ModalWideRailDemo {
     actions: usize,
     dismissals: usize,
     motion: WideNavigationRailMotion,
+    inline_selection: NavigationBarMotion,
+    modal_selection: NavigationBarMotion,
     swipe: WideNavigationRailSwipe,
     back_sample: bool,
 }
@@ -101,6 +109,8 @@ impl Default for ModalWideRailDemo {
             retain_inline: false,
             rtl: false,
             selected: 0,
+            inline_selection: NavigationBarMotion::new(Some(PAGES[0].inline_id)),
+            modal_selection: NavigationBarMotion::new(Some(PAGES[0].modal_id)),
             actions: 0,
             dismissals: 0,
             motion: WideNavigationRailMotion::new(false, WideNavigationRailMotionKind::Modal),
@@ -179,10 +189,19 @@ impl ModalWideRailDemo {
             self.close();
         }
         let motion = self.motion.advance(self.open, now, frame.reduced_motion);
-        AnimationUpdate {
+        let mut update = AnimationUpdate {
             rebuild: motion.rebuild || swipe.rebuild || dismiss,
             request_next: motion.request_next || swipe.request_next,
+        };
+        if frame.dom.by_id(CARD).is_some() {
+            let page = &PAGES[self.selected];
+            // Keep the retained rail and modal in sync even while one is hidden.
+            let inline = self.inline_selection.advance(frame, Some(page.inline_id));
+            let modal = self.modal_selection.advance(frame, Some(page.modal_id));
+            update.rebuild |= inline.rebuild || modal.rebuild;
+            update.request_next |= inline.request_next || modal.request_next;
         }
+        update
     }
 
     pub(crate) fn card(
@@ -333,42 +352,40 @@ impl ModalWideRailDemo {
         colors: Option<SystemContrastColors>,
     ) -> impl Iterator<Item = View<Message>> + 'a {
         PAGES.iter().enumerate().map(move |(index, page)| {
-            let (prefix, label) = match mode {
-                WideNavigationRailMode::Collapsed => (INLINE, page.label),
-                WideNavigationRailMode::Expanded => (DIALOG, page.long_label.unwrap_or(page.label)),
+            let (id, label, expansion, motion) = match mode {
+                WideNavigationRailMode::Collapsed => {
+                    (page.inline_id, page.label, 0., &self.inline_selection)
+                }
+                WideNavigationRailMode::Expanded => (
+                    page.modal_id,
+                    page.long_label.unwrap_or(page.label),
+                    if self.retain_inline {
+                        self.motion.frame().slide
+                    } else {
+                        1.
+                    },
+                    &self.modal_selection,
+                ),
             };
-            let id = format!("{prefix}-{}", page.key);
             let item = NavigationRailItem {
-                id: &id,
+                id,
                 label,
                 accessible_name: label,
-                icon: page.icon.icon(),
+                icon: page.icon.icon(index == self.selected),
                 state: ChoiceState {
                     selected: index == self.selected,
                     disabled: page.disabled,
                 },
                 message: Message::ModalWideRail(ModalWideRailEvent::Select(index)),
             };
-            let direction = self.direction();
-            let animated = self.retain_inline && mode == WideNavigationRailMode::Expanded;
-            match (animated, colors) {
-                (true, Some(colors)) => theme
-                    .animated_wide_navigation_rail_item_with_system_colors(
-                        self.motion.frame().slide,
-                        direction,
-                        item,
-                        colors,
-                    ),
-                (true, None) => theme.animated_wide_navigation_rail_item_with_icon(
-                    self.motion.frame().slide,
-                    direction,
-                    item,
-                ),
-                (false, Some(colors)) => theme.wide_navigation_rail_item_with_system_colors(
-                    mode, direction, item, None, colors,
-                ),
-                (false, None) => theme.wide_navigation_rail_item_with_icon(mode, direction, item),
-            }
+            theme.wide_navigation_rail_item_with_motion(
+                expansion,
+                self.direction(),
+                item,
+                None,
+                colors,
+                motion,
+            )
         })
     }
 
@@ -459,7 +476,7 @@ impl ModalWideRailDemo {
             "open": self.open,
             "retain_inline": self.retain_inline,
             "rtl": self.rtl,
-            "selected": PAGES[self.selected].key,
+            "selected": PAGES[self.selected].modal_id.strip_prefix("modal-wide-rail-"),
             "actions": self.actions,
             "dismissals": self.dismissals,
             "settling": self.motion.is_running(),

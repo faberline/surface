@@ -8,8 +8,8 @@ use surface_app::{
 };
 use surface_material::{
     shape::{self, LayoutDirection},
-    typography, BadgeContent, ChoiceState, NavigationRailItem, Theme, VectorIcon,
-    WideNavigationRailMode, WideNavigationRailMotion, WideNavigationRailMotionKind,
+    typography, BadgeContent, ChoiceState, NavigationBarMotion, NavigationRailItem, Theme,
+    VectorIcon, WideNavigationRailMode, WideNavigationRailMotion, WideNavigationRailMotionKind,
 };
 use surface_wgpu::TextSystem;
 
@@ -44,6 +44,7 @@ struct Rail {
     selected: usize,
     actions: usize,
     motion: Option<WideNavigationRailMotion>,
+    selection_motion: Option<NavigationBarMotion>,
     badge: BadgeContent<'static>,
     badged_id: &'static str,
 }
@@ -62,6 +63,7 @@ impl Rail {
             selected: 0,
             actions: 0,
             motion: None,
+            selection_motion: None,
             badge: BadgeContent::Hidden,
             badged_id: "",
         }
@@ -93,7 +95,8 @@ impl Application for Rail {
     }
 
     fn animation_frame(&mut self, frame: AnimationFrame<'_>) -> AnimationUpdate {
-        self.motion
+        let mut update = self
+            .motion
             .as_mut()
             .map_or(AnimationUpdate::default(), |motion| {
                 motion.advance(
@@ -101,7 +104,14 @@ impl Application for Rail {
                     frame.now_ms,
                     frame.reduced_motion,
                 )
-            })
+            });
+        if let Some(selection) = &mut self.selection_motion {
+            let selected = [HOME, ARCHIVE, INBOX][self.selected];
+            let motion = selection.advance(&frame, Some(selected));
+            update.rebuild |= motion.rebuild;
+            update.request_next |= motion.request_next;
+        }
+        update
     }
 
     fn view(&self) -> View<Message> {
@@ -171,7 +181,17 @@ impl Application for Rail {
                 },
                 message: Message::Select(index),
             };
-            if id == self.badged_id && self.motion.is_none() {
+            if let Some(selection) = &self.selection_motion {
+                let progress = self.motion.as_ref().unwrap().frame().rail;
+                self.theme.wide_navigation_rail_item_with_motion(
+                    progress,
+                    self.direction,
+                    item,
+                    None,
+                    None,
+                    selection,
+                )
+            } else if id == self.badged_id && self.motion.is_none() {
                 self.theme.wide_navigation_rail_item_with_badge(
                     display_mode,
                     self.direction,
@@ -860,6 +880,40 @@ fn moving_inline_rail_contains_the_wrapped_inbox_in_a_gallery_row() {
                 "{direction:?} {elapsed} ms, rail {rail:?}"
             );
         }
+    }
+}
+
+#[test]
+fn selection_fill_stays_inside_the_indicator_while_the_rail_opens() {
+    for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
+        let mut app = Rail::new(WideNavigationRailMode::Collapsed, direction);
+        app.motion = Some(WideNavigationRailMotion::new(
+            false,
+            WideNavigationRailMotionKind::Inline,
+        ));
+        app.selection_motion = Some(NavigationBarMotion::new(Some(HOME)));
+        let mut runtime = Runtime::new(app).unwrap();
+        let mut fonts = TextSystem::default();
+        runtime.set_time(100.);
+        runtime.render(960., 720., &mut fonts).unwrap();
+        runtime.apply(Message::Toggle).unwrap();
+        runtime.apply(Message::Select(2)).unwrap();
+        runtime.render(960., 720., &mut fonts).unwrap();
+
+        runtime.set_time(140.);
+        runtime.render(960., 720., &mut fonts).unwrap();
+        let pill = bounds(&runtime, "inbox-motion-indicator");
+        let fill = bounds(&runtime, "inbox-indicator-fill");
+        assert!(fill.width > 0. && fill.width < pill.width);
+        assert_eq!(fill.height, pill.height);
+        contains_rect(pill, fill);
+
+        runtime.set_time(800.);
+        runtime.render(960., 720., &mut fonts).unwrap();
+        assert_eq!(
+            bounds(&runtime, "inbox-indicator"),
+            bounds(&runtime, "inbox-indicator-fill")
+        );
     }
 }
 

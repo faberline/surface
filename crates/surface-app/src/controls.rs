@@ -44,6 +44,7 @@ impl Roving {
 #[derive(Clone, Copy)]
 pub(crate) struct RovingGroup {
     pub(crate) options: Roving,
+    pub(crate) tab_through: bool,
     pub(crate) first_enabled_on_entry: bool,
     pub(crate) retain_focus: bool,
     pub(crate) arrows: RovingArrows,
@@ -483,6 +484,9 @@ impl<A: Application> Runtime<A> {
         let Some((group, options)) = self.group(id) else {
             return true;
         };
+        if options.tab_through {
+            return true;
+        }
         let members = self.members(group, collapsed, layout);
         let current = self.focused_node().filter(|id| members.contains(id));
         current.or_else(|| self.roving_entry(&members, options, reverse)) == Some(id)
