@@ -1728,6 +1728,7 @@ pub struct Runtime<A: Application> {
     layout: LayoutEngine,
     computed: Option<ComputedDom>,
     focused: Option<String>,
+    keyboard_focus_visible: bool,
     pending_roving_focus: Option<controls::PendingRovingFocus>,
     pressed: Option<String>,
     hovered: Option<String>,
@@ -1782,6 +1783,7 @@ impl<A: Application> Runtime<A> {
             layout: LayoutEngine::default(),
             computed: None,
             focused: None,
+            keyboard_focus_visible: true,
             pending_roving_focus: None,
             pressed: None,
             hovered: None,
@@ -2535,6 +2537,7 @@ impl<A: Application> Runtime<A> {
         #[cfg(feature = "devtools")]
         let start = self.trace_now();
         let focused = self.focused.as_ref().and_then(|id| self.dom.by_id(id));
+        display_dom.set_keyboard_focus_visible(self.keyboard_focus_visible);
         let interaction = surface::InteractionState {
             hovered: self.hovered.as_ref().and_then(|id| self.dom.by_id(id)),
             pressed: self.pressed.as_ref().and_then(|id| self.dom.by_id(id)),
@@ -2622,6 +2625,9 @@ impl<A: Application> Runtime<A> {
         #[cfg(feature = "devtools")]
         let span = self.trace_input("Key", None, None, None);
         let result = self.key_press(press);
+        if matches!(result, Ok(true)) {
+            self.keyboard_focus_visible = true;
+        }
         #[cfg(feature = "devtools")]
         self.trace_input_end(span, &result);
         result
@@ -2826,7 +2832,15 @@ impl<A: Application> Runtime<A> {
         }
         #[cfg(feature = "devtools")]
         let span = self.trace_event(&event);
+        let keyboard = match event {
+            Event::PointerDown { .. } | Event::SecondaryDown { .. } => Some(false),
+            Event::FocusNext { .. } | Event::Activate | Event::Edit { .. } => Some(true),
+            _ => None,
+        };
         let result = dispatch(self, event);
+        if let (Some(visible), Ok(true)) = (keyboard, &result) {
+            self.keyboard_focus_visible = visible;
+        }
         #[cfg(feature = "devtools")]
         self.trace_input_end(span, &result);
         result

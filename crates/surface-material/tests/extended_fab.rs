@@ -3,8 +3,9 @@ use surface::{
     Style, TextMeasurer,
 };
 use surface_app::{
-    AccessibilityActivationResult, AnimationFrame, Application, DisplayContrast, Event, FrameInput,
-    InputAnimationUpdate, Runtime, SystemColorPair, SystemContrastColors, View,
+    AccessibilityActivationResult, AccessibilityFocusResult, AnimationFrame, Application,
+    DisplayContrast, Event, FrameInput, InputAnimationUpdate, Runtime, SystemColorPair,
+    SystemContrastColors, View,
 };
 use surface_material::{
     shape::LayoutDirection, Elevation, ExtendedFabAppearance, ExtendedFabContent,
@@ -216,6 +217,15 @@ fn has_fill(display: &ExtendedDisplayList, rect: Rect, color: Color) -> bool {
     })
 }
 
+fn has_focus_stroke(display: &ExtendedDisplayList, rect: Rect, color: Color) -> bool {
+    display.ops().iter().any(|operation| {
+        matches!(operation,
+            ExtendedPaintOp::Legacy(PaintOp::Stroke { rect: outline, width, color: ink, .. }
+                | PaintOp::ShapeStroke { rect: outline, width, color: ink, .. })
+                if *outline == rect && *width == 3. && *ink == color)
+    })
+}
+
 fn corner_distance([x, y]: [f32; 2], face: Rect, radius: f32) -> f32 {
     let dx = (face.x + radius - x)
         .max(x - (face.x + face.width - radius))
@@ -352,17 +362,29 @@ fn pointer_keyboard_and_accessibility_use_one_action_with_exact_feedback() {
         Theme::light().elevation(Elevation::Level3)
     );
     let focus = rect(&a, "fab-focus-ring");
-    near(node(&a, "fab-focus-ring").style().border_width, 3.);
-    near(body.x - focus.x, 5.);
-    near(focus.width - body.width, 10.);
+    let focus_ink = Theme::light().colors.secondary;
+    near(face.x - focus.x, 5.);
+    near(focus.width - face.width, 10.);
+    assert!(!has_focus_stroke(&held, focus, focus_ink));
     a.dispatch(Event::PointerUp { x, y }).unwrap();
     assert_eq!(a.app().hits, 1);
     a.dispatch(Event::PointerLeave).unwrap();
     let released = paint(&mut a, 128.);
-    assert!(has_fill(&released, face, Color(ink.0, ink.1, ink.2, 26)));
+    assert!(!has_focus_stroke(&released, focus, focus_ink));
+    assert!(!has_fill(&released, face, Color(ink.0, ink.1, ink.2, 26)));
+    let id = a.dom().by_id("fab").unwrap();
+    let target = a.accessibility_frame().unwrap().focus_target(id).unwrap();
+    assert_eq!(
+        a.accessibility_focus(&target).unwrap(),
+        AccessibilityFocusResult::Rebuilt
+    );
+    assert_eq!(a.focused(), Some("fab"));
+    assert!(has_focus_stroke(&paint(&mut a, 128.), focus, focus_ink));
     a.dispatch(Event::Activate).unwrap();
     assert_eq!(a.app().hits, 2);
-    paint(&mut a, 128.);
+    let keyboard = paint(&mut a, 128.);
+    assert!(has_focus_stroke(&keyboard, focus, focus_ink));
+    assert!(has_fill(&keyboard, face, Color(ink.0, ink.1, ink.2, 26)));
     let id = a.dom().by_id("fab").unwrap();
     let frame = a.accessibility_frame().unwrap();
     assert_eq!(frame.node(id).unwrap().node.role(), Role::Button);
@@ -432,12 +454,11 @@ fn forced_colors_keep_a_button_edge_focus_ring_and_disabled_ink() {
         for _ in 0..2 {
             a.dispatch(Event::FocusNext { reverse: false }).unwrap();
         }
-        paint(&mut a, 80.);
+        let focused = paint(&mut a, 80.);
         assert_eq!(a.focused(), Some("fab"));
-        let focus = node(&a, "fab-focus-ring").style();
-        assert_eq!(focus.border_color, canvas_ink);
-        near(focus.border_width, 3.);
-        near(rect(&a, "fab-face").x - rect(&a, "fab-focus-ring").x, 5.);
+        let focus = rect(&a, "fab-focus-ring");
+        assert!(has_focus_stroke(&focused, focus, canvas_ink));
+        near(rect(&a, "fab-face").x - focus.x, 5.);
         a.dispatch(Event::Activate).unwrap();
         assert_eq!(a.app().hits, 1);
         a.apply(Message::Disable).unwrap();

@@ -67,7 +67,6 @@ struct Segment {
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub(super) struct Interaction {
     pub hovered: bool,
-    pub focused: bool,
     pub pressed: bool,
 }
 
@@ -89,7 +88,6 @@ impl ExtendedFabMotion {
             label_size: None,
             interaction: Interaction {
                 hovered: false,
-                focused: false,
                 pressed: false,
             },
         }
@@ -190,7 +188,6 @@ impl ExtendedFabMotion {
                         .is_some_and(|((x, y), layout)| {
                             layout.hit_test(frame.dom, x, y) == Some(node)
                         }),
-                focused: input.focused == Some(id),
                 pressed: pressed == Some(id),
             })
             .unwrap_or_default();

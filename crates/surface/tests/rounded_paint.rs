@@ -487,6 +487,59 @@ fn descendant_presented_outline_follows_focus_press_and_intermediate_without_cli
 }
 
 #[test]
+fn descendant_clip_and_face_use_the_same_visible_focus() {
+    let mut dom = MicroDom::new(Node::new(Role::Window, ""));
+    let fill = Color::rgb(10, 20, 30);
+    let owner = dom
+        .append(
+            dom.root(),
+            Node::new(Role::Button, "owner")
+                .styled(box_style().radius(4.).background(fill))
+                .keyboard_focus_only()
+                .interaction_corners(None, None, Some(Corners::all(8.)))
+                .clip_descendants_to_presented_corners(),
+        )
+        .unwrap();
+    dom.append(
+        owner,
+        Node::new(Role::Text, "child")
+            .text("Child")
+            .styled(box_style()),
+    )
+    .unwrap();
+    let layout = LayoutEngine::default()
+        .compute(&dom, 200., 120., &mut Fonts)
+        .unwrap();
+    for (keyboard_focus_visible, expected) in [(true, 8.), (false, 4.)] {
+        dom.set_keyboard_focus_visible(keyboard_focus_visible);
+        let display = ExtendedDisplayList::compile_with_interaction(
+            &dom,
+            &layout,
+            Some(owner),
+            &BTreeMap::new(),
+            InteractionState::default(),
+        );
+        let face_radius = display.ops().iter().find_map(|op| match op {
+            ExtendedPaintOp::Legacy(surface::PaintOp::Quad { color, radius, .. })
+                if *color == fill =>
+            {
+                Some(*radius)
+            }
+            _ => None,
+        });
+        let clip_radius = display.ops().iter().find_map(|op| match op {
+            ExtendedPaintOp::BeginRoundedClip { radius, .. } => Some(*radius),
+            _ => None,
+        });
+        assert_eq!(face_radius, Some(expected));
+        assert_eq!(
+            clip_radius, face_radius,
+            "visible focus = {keyboard_focus_visible}"
+        );
+    }
+}
+
+#[test]
 fn presented_descendant_clip_is_opt_in_and_legacy_paint_unchanged() {
     let mut dom = MicroDom::new(Node::new(Role::Window, ""));
     let owner = dom

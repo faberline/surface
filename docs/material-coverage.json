@@ -27,6 +27,7 @@
     },
     {
       "id": "extended-fab",
+      "stitch_audit": "docs/stitch-md3/extended-fab.md",
       "spec": "https://m3.material.io/components/extended-fab/overview",
       "status": "complete",
       "variant_review": "Google Material 3 DSDB 41.1.12 revision 7989 and pinned Android Extended FAB tokens cover Small, Medium and Large Expressive sizes and six color mappings. The current Expressive guidance omits the older Baseline and Surface palettes.",

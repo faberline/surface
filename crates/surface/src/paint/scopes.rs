@@ -150,6 +150,7 @@ fn rounded_spans(
             if child.is_some() && n.clips_descendants_to_presented_corners() {
                 let geometry = &computed.nodes[owner.index()];
                 let style = n.style();
+                let focused = n.painted_focus(dom, focused);
                 let corners = n
                     .presented_interaction_corners(owner, focused, interaction)
                     .or(style.corners)

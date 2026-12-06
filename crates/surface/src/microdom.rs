@@ -215,6 +215,8 @@ pub struct Node {
     focus_outline_from_parent: bool,
     #[serde(skip)]
     focus_outline_ancestor: Option<String>,
+    #[serde(skip)]
+    keyboard_focus_only: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rounded_paint_radius: Option<f32>,
     #[serde(skip)]
@@ -330,6 +332,7 @@ impl Node {
             foreground_on_parent_interaction: None,
             focus_outline_from_parent: false,
             focus_outline_ancestor: None,
+            keyboard_focus_only: false,
             rounded_paint_radius: None,
             rounded_paint_corners: None,
             rounded_presented_descendant_paint: false,
@@ -772,6 +775,22 @@ impl Node {
     /// Stable ID of the ancestor whose keyboard focus can show this outline.
     pub fn focus_outline_ancestor(&self) -> Option<&str> {
         self.focus_outline_ancestor.as_deref()
+    }
+
+    /// Paint focus feedback for keyboard and assistive focus only. Pointer
+    /// focus still reaches the control and preserves its input semantics.
+    pub fn keyboard_focus_only(mut self) -> Self {
+        self.keyboard_focus_only = true;
+        self
+    }
+
+    #[doc(hidden)]
+    pub fn uses_keyboard_focus_feedback(&self) -> bool {
+        self.keyboard_focus_only
+    }
+
+    pub(crate) fn painted_focus(&self, dom: &MicroDom, focused: Option<NodeId>) -> Option<NodeId> {
+        focused.filter(|_| !self.keyboard_focus_only || dom.keyboard_focus_visible)
     }
 
     pub(crate) fn paints_focus_outline(
@@ -1316,6 +1335,7 @@ pub struct MicroDom {
     nodes: Vec<Node>,
     ids: BTreeMap<String, NodeId>,
     semantics: BTreeMap<(Role, String), Vec<NodeId>>,
+    keyboard_focus_visible: bool,
 }
 impl MicroDom {
     pub fn new(root: Node) -> Self {
@@ -1323,12 +1343,19 @@ impl MicroDom {
             nodes: Vec::new(),
             ids: BTreeMap::new(),
             semantics: BTreeMap::new(),
+            keyboard_focus_visible: true,
         };
         dom.insert(root).expect("a root cannot have duplicate IDs");
         dom
     }
     pub fn root(&self) -> NodeId {
         NodeId(0)
+    }
+
+    /// Set the focus paint mode for this live frame. Nodes opt in with
+    /// [Node::keyboard_focus_only]. This mode is not part of a snapshot.
+    pub fn set_keyboard_focus_visible(&mut self, visible: bool) {
+        self.keyboard_focus_visible = visible;
     }
     fn insert(&mut self, mut node: Node) -> Result<NodeId, DomError> {
         if let Some(id) = &node.stable_id {
@@ -1761,6 +1788,7 @@ impl MicroDom {
             nodes,
             ids,
             semantics,
+            keyboard_focus_visible: true,
         })
     }
     /// Viewport layers paint after flow content, in z-index order.
