@@ -1469,7 +1469,9 @@ impl Application for Gallery {
             return self.drawer_demo.view(&t, self.dark, system_colors);
         }
         if self.progress_demo.visible() {
-            return self.progress_demo.view(&t, self.dark);
+            return self
+                .progress_demo
+                .view(&t, self.dark, system_colors.is_some());
         }
         if self.pull_refresh_demo.visible() {
             return self.pull_refresh_demo.view(&t, self.dark);
@@ -1987,15 +1989,7 @@ impl Application for Gallery {
                                 ),
                             ]),
                             nav_bar,
-                            t.row([
-                                t.linear_progress(
-                                    "lp-determinate",
-                                    "Determinate progress",
-                                    Some(0.4),
-                                    0.,
-                                ),
-                                t.linear_progress("lp-indeterminate", "Loading", None, 0.5),
-                            ]),
+                            self.progress_demo.summary_samples(&t),
                             t.row([
                                 t.icon_button(
                                     "icon-standard",

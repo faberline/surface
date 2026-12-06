@@ -11,10 +11,10 @@ use std::collections::BTreeSet;
 use std::{fs::File, io::BufReader};
 
 const INDICATORS: [(&str, &str); 4] = [
-    ("progress-linear-flat", "線形進度"),
-    ("progress-linear-wavy", "波形線形進度"),
-    ("progress-circular-flat", "圓形進度"),
-    ("progress-circular-wavy", "波形圓形進度"),
+    ("progress-linear-flat", "下載專案檔案"),
+    ("progress-linear-wavy", "同步離線文件"),
+    ("progress-circular-flat", "載入搜尋結果"),
+    ("progress-circular-wavy", "處理預覽圖片"),
 ];
 
 pub(super) const CUSTOM_COLOR_STEPS: [&str; 2] = ["M425", "M426"];
@@ -769,9 +769,9 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
 }
 
 const CUSTOM: &str = "progress-linear-custom";
-const CUSTOM_NAME: &str = "自訂色線形進度";
-const CUSTOM_ACTIVE: Rgb = [0, 96, 80];
-const CUSTOM_TRACK: Rgb = [178, 223, 219];
+const CUSTOM_NAME: &str = "上傳報告";
+const CUSTOM_LIGHT: (Rgb, Rgb) = ([0, 96, 80], [178, 223, 219]);
+const CUSTOM_DARK: (Rgb, Rgb) = ([131, 215, 196], [34, 86, 77]);
 
 async fn custom_semantics(tab: &Tab, value: Option<f64>) -> Result<Value> {
     let expected = serde_json::to_string(&value)?;
@@ -892,7 +892,7 @@ async fn reveal_custom(tab: &Tab, height: u32) -> Result<Value> {
     Ok(snapshot["layout"]["nodes"][i].clone())
 }
 
-fn custom_pixels(png: &Png, area: Rect) -> Result<Value> {
+fn custom_pixels(png: &Png, area: Rect, (active, track): (Rgb, Rgb)) -> Result<Value> {
     let left = (area.x * png.scale).ceil() as usize;
     let top = (area.y * png.scale).ceil() as usize;
     let right = ((area.x + area.width) * png.scale).floor() as usize;
@@ -909,7 +909,7 @@ fn custom_pixels(png: &Png, area: Rect) -> Result<Value> {
     for y in top..bottom {
         for x in left..right {
             let rgb = png.pixel(x, y)?;
-            for (index, expected) in [CUSTOM_ACTIVE, CUSTOM_TRACK].into_iter().enumerate() {
+            for (index, expected) in [active, track].into_iter().enumerate() {
                 if distance(rgb, expected) <= 12 {
                     counts[index] += 1;
                     samples[index].get_or_insert(json!({"pixel":[x,y],"rgb":rgb}));
@@ -921,10 +921,32 @@ fn custom_pixels(png: &Png, area: Rect) -> Result<Value> {
         counts[0] > 20 && counts[1] > 20,
         "both custom colors paint: {counts:?}"
     );
+    let backing = png.sample(area, area.width / 2., -2.)?;
+    let luminance = |rgb: Rgb| {
+        rgb.into_iter()
+            .zip([0.2126, 0.7152, 0.0722])
+            .map(|(channel, weight)| {
+                let value = f64::from(channel) / 255.;
+                let linear = if value <= 0.04045 {
+                    value / 12.92
+                } else {
+                    ((value + 0.055) / 1.055).powf(2.4)
+                };
+                linear * weight
+            })
+            .sum::<f64>()
+    };
+    let (a, b) = (luminance(active), luminance(backing));
+    let contrast = (a.max(b) + 0.05) / (a.min(b) + 0.05);
+    check!(
+        contrast >= 3.,
+        "active {active:?} on {backing:?}: {contrast}"
+    );
     Ok(
         json!({"bounds_px":[left,top,right,bottom],"tolerance_rgb_distance":12,
-        "active":{"rgb":CUSTOM_ACTIVE,"count":counts[0],"sample":samples[0]},
-        "track":{"rgb":CUSTOM_TRACK,"count":counts[1],"sample":samples[1]}}),
+        "active":{"rgb":active,"count":counts[0],"sample":samples[0]},
+        "track":{"rgb":track,"count":counts[1],"sample":samples[1]},
+        "backing":backing,"contrast":contrast}),
     )
 }
 
@@ -984,7 +1006,8 @@ async fn custom_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool) ->
         },
     )
     .await?;
-    let pixels = custom_pixels(&image, area)?;
+    let colors = if compact { CUSTOM_DARK } else { CUSTOM_LIGHT };
+    let pixels = custom_pixels(&image, area, colors)?;
     let snapshot = state(&tab).await?;
     let current = &snapshot["progress"];
     let observed = json!({"dark":snapshot["dark"],"rtl":current["rtl"],"text_scale":current["text_scale"],
@@ -1009,10 +1032,23 @@ async fn custom_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool) ->
             && image.scale == 2.,
         "custom PNG scale and dimensions"
     );
+    let scheme = if compact { "dark" } else { "light" };
+    super::material_web_contrast::media_scheme(&tab, true, false, Some(scheme)).await?;
+    super::material_web_contrast::contrast(&tab, "forced").await?;
+    let current = progress(&tab).await?;
+    let forced = Png::capture(env, &tab, &format!("custom-forced-{scheme}")).await?;
+    let forced_pixels = custom_pixels(
+        &forced,
+        visible_box(&tab, CUSTOM).await?,
+        (
+            palette(&current, "active_color")?,
+            palette(&current, "track_color")?,
+        ),
+    )?;
     Ok(
         json!({"file":if compact {"material-progress-custom-dark-rtl-unknown.png"} else {"material-progress-custom-light-known.png"},
         "canvas":canvas,"viewport":viewport,"dpr":image.scale,"png_size":[image.info.width,image.info.height],
-        "layout":layout,"absolute_bounds":[area.x,area.y,area.width,area.height],"observed":observed,"ax":ax,"pixels":pixels,"errors":errors}),
+        "layout":layout,"absolute_bounds":[area.x,area.y,area.width,area.height],"observed":observed,"ax":ax,"pixels":pixels,"forced_pixels":forced_pixels,"errors":errors}),
     )
 }
 
@@ -1180,30 +1216,24 @@ async fn circular_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool) 
         viewport(&tab, 320, 680).await?;
     }
     let specimens = [
-        (
-            "progress-circular-custom",
-            "自訂色圓形進度",
-            true,
-            true,
-            true,
-        ),
+        ("progress-circular-custom", "準備備份", true, true, true),
         (
             "progress-circular-custom-flat",
-            "自訂色平直圓形進度",
+            "下載應用程式更新",
             true,
             true,
             false,
         ),
         (
             "progress-circular-active-only",
-            "自訂前景圓形進度",
+            "儲存相簿",
             true,
             false,
             false,
         ),
         (
             "progress-circular-track-only",
-            "自訂軌道圓形進度",
+            "讀取離線快取",
             false,
             true,
             true,
@@ -1229,17 +1259,18 @@ async fn circular_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool) 
     )
     .await?;
     let mut receipts = Vec::new();
+    let (authored_active, authored_track) = if compact { CUSTOM_DARK } else { CUSTOM_LIGHT };
     for (id, name, custom_active, custom_track, wavy) in specimens {
         let area = visible_box(&tab, id).await?;
         let ax =
             circular_semantics(&tab, id, name, if compact { None } else { Some(0.25) }).await?;
         let active = if custom_active {
-            CUSTOM_ACTIVE
+            authored_active
         } else {
             theme_active
         };
         let track = if custom_track {
-            CUSTOM_TRACK
+            authored_track
         } else {
             theme_track
         };
@@ -1412,7 +1443,7 @@ async fn thickness_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool)
     let cases = [
         (
             "progress-thickness-linear-default",
-            "線形四進度",
+            "下載原始照片",
             "linear-default",
             false,
             false,
@@ -1420,7 +1451,7 @@ async fn thickness_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool)
         ),
         (
             "progress-thickness-linear-eight",
-            "線形八進度",
+            "匯出影片",
             "linear-eight",
             false,
             false,
@@ -1428,7 +1459,7 @@ async fn thickness_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool)
         ),
         (
             "progress-thickness-linear-wave",
-            "線形波形八進度",
+            "上傳測試結果",
             "linear-wave",
             false,
             true,
@@ -1436,7 +1467,7 @@ async fn thickness_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool)
         ),
         (
             "progress-thickness-circular-default",
-            "圓形四進度",
+            "讀取專案索引",
             "circular-default",
             true,
             false,
@@ -1444,7 +1475,7 @@ async fn thickness_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool)
         ),
         (
             "progress-thickness-circular-eight",
-            "圓形八進度",
+            "建立縮圖",
             "circular-eight",
             true,
             false,
@@ -1452,7 +1483,7 @@ async fn thickness_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool)
         ),
         (
             "progress-thickness-circular-wave",
-            "圓形波形八進度",
+            "轉換錄音檔",
             "circular-wave",
             true,
             true,
@@ -1469,11 +1500,8 @@ async fn thickness_profile(env: &Env, chrome: &Chrome, url: &str, compact: bool)
             circular_semantics(&tab, id, name, if compact { None } else { Some(0.25) }).await?;
         let area = visible_box(&tab, id).await?;
         let expected_height = if circular {
-            if wavy {
-                48.
-            } else {
-                40.
-            }
+            let default_diameter = if wavy { 48. } else { 40. };
+            default_diameter + thickness - 4.
         } else if wavy {
             14.
         } else {
