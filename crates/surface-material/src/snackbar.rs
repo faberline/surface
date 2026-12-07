@@ -2,7 +2,8 @@
 
 use crate::{shape, shape::LayoutDirection, typography, Elevation, Theme};
 use surface::{
-    Color, FillContour, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextMeasurer,
+    Color, FillContour, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
+    TextMeasurer, TextStyle,
 };
 use surface_app::{CursorStyle, View};
 
@@ -126,9 +127,16 @@ impl Theme {
             Node::new(Role::Status, message)
                 .id(format!("{id}-text"))
                 .text(message)
+                .text_alignment(match options.direction {
+                    LayoutDirection::LeftToRight => TextAlignment::Left,
+                    LayoutDirection::RightToLeft => TextAlignment::Right,
+                })
                 .styled(
                     Style::default()
-                        .with_text_style(typography::BODY_MEDIUM)
+                        .with_text_style(TextStyle {
+                            letter_spacing: 0.25,
+                            ..typography::BODY_MEDIUM
+                        })
                         .foreground(self.colors.inverse_on_surface),
                 ),
         )];
@@ -145,11 +153,14 @@ impl Theme {
             // at the measured center of the larger hit target.
             children.push(
                 View::new(
-                    Node::new(Role::Group, "").text(label).styled(
-                        Style::default()
-                            .with_text_style(typography::LABEL_LARGE)
-                            .foreground(ink),
-                    ),
+                    Node::new(Role::Group, "")
+                        .text(label)
+                        .text_alignment(TextAlignment::Center)
+                        .styled(
+                            Style::default()
+                                .with_text_style(typography::LABEL_LARGE)
+                                .foreground(ink),
+                        ),
                 )
                 .without_interaction(None),
             );
@@ -189,12 +200,16 @@ fn control<M>(
     options: SnackbarOptions<'_>,
 ) -> View<M> {
     let view = View::new(
-        Node::new(Role::Button, label).id(id).styled(
-            Style::default()
-                .foreground(ink)
-                .corners(shape::FULL)
-                .state_layer(ink),
-        ),
+        Node::new(Role::Button, label)
+            .id(id)
+            .styled(
+                Style::default()
+                    .foreground(ink)
+                    .corners(shape::FULL)
+                    .state_layer(ink),
+            )
+            .keyboard_focus_only()
+            .state_layer_alphas(20, 26, 26),
     )
     .on_press(message)
     .accessible_activation()

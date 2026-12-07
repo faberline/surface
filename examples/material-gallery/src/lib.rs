@@ -2320,7 +2320,23 @@ impl Application for Gallery {
                 children.push(ElevationFoundationDemo::show_button(&t));
             }
         }
-        children.extend(self.snackbar_demo.layer(&t));
+        let snackbar_inset = self.snackbar_demo.focus_reveal_inset();
+        let snackbar_focus_fallback =
+            (self.section != 2).then(|| format!("section-{}", self.section));
+        children.extend(
+            self.snackbar_demo
+                .layer(&t, snackbar_focus_fallback.as_deref()),
+        );
+        if snackbar_inset > 0. {
+            // Let the last control scroll above the fixed Snackbar as well.
+            children.push(
+                View::new(
+                    Node::new(Role::Group, "")
+                        .styled(Style::column().height(Length::Px(snackbar_inset))),
+                )
+                .without_interaction(None),
+            );
+        }
         if self.dialog {
             children.push(t.dialog_with(
                 "rename-dialog",
@@ -2388,7 +2404,10 @@ impl Application for Gallery {
         if self.section == modal_wide_navigation_rail_demo::SECTION {
             children.extend(self.modal_wide_rail_demo.layer(&t, system_colors));
         }
-        let page = t.page(children);
+        let mut page = t.page(children).scroll_reveal_bottom_inset(snackbar_inset);
+        if snackbar_inset > 0. {
+            page = page.observe_scroll_geometry();
+        }
         if let Some(target) = self.snackbar_demo.shortcut_target() {
             page.focus_shortcut_within(
                 Key::Character("g".into()),

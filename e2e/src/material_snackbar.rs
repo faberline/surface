@@ -1,5 +1,6 @@
 //! Snackbar behavior through the real Gallery, Chrome input and WebGPU.
 
+use super::material_web_contrast_png::{CanvasPng, Rgb};
 use super::{click, point, state, until, Point};
 use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
@@ -162,6 +163,72 @@ async fn passive(env: &Env, tab: &Tab) -> Result<()> {
     tab.wait_for(&format!("{status} === null")).await
 }
 
+async fn control_paint(env: &Env, tab: &Tab, panel: &str, suffix: &str) -> Result<()> {
+    let id = format!("{panel}-{suffix}");
+    let control = point(tab, &id).await?;
+    let colors = tab
+        .eval(&format!(
+            "(() => {{ const nodes = JSON.parse(gallery.export_dom()).dom.nodes;
+         return [nodes.find(n=>n.stable_id==={}).style.background,
+                 nodes.find(n=>n.stable_id==={}).style.foreground]; }})()",
+            js(panel),
+            js(&id)
+        ))
+        .await?;
+    let [background, ink]: [[u8; 4]; 2] = serde_json::from_value(colors)?;
+    let assert_paint = |name: &'static str, alpha: u16, ring: bool| {
+        let file = format!("material-snackbar-{suffix}-{name}.png");
+        let b = &control.b;
+        async move {
+            let img = CanvasPng::capture_file(env, tab, &file, 2.).await?;
+            let fill: Rgb = std::array::from_fn(|i| {
+                ((u16::from(background[i]) * (255 - alpha) + u16::from(ink[i]) * alpha + 127) / 255)
+                    as u8
+            });
+            let x = b[0] + b[2] / 2.;
+            let observed = img.sample(x, b[1] + 12.)?;
+            check!(
+                observed
+                    .into_iter()
+                    .zip(fill)
+                    .all(|(a, b)| a.abs_diff(b) <= 1),
+                "{suffix} {name} uses its own state color: expected {fill:?}, got {observed:?}"
+            );
+            let edge = img.sample(x, b[1] + 1.)?;
+            let edge_is_ink = edge.into_iter().zip(ink).all(|(a, b)| a.abs_diff(b) <= 1);
+            check_eq!(edge_is_ink, ring, "{suffix} {name} keyboard focus outline");
+            Ok::<(), anyhow::Error>(())
+        }
+    };
+    let neutral = point(tab, panel).await?;
+    tab.mouse_move(neutral.x, neutral.y).await?;
+    project(tab, SHOW_UNDO).await?;
+    assert_paint("rest", 0, false).await?;
+    tab.mouse_move(control.x, control.y).await?;
+    assert_paint("hover", 20, false).await?;
+    tab.mouse_down().await?;
+    tab.eval("window.snackbarClock.elapsed += 350").await?;
+    assert_paint("held", 26, false).await?;
+    for (kind, buttons) in [("mouseMoved", 1), ("mouseReleased", 0)] {
+        tab.cdp(
+            "Input.dispatchMouseEvent",
+            json!({"type":kind,"x":neutral.x,"y":neutral.y,
+                "button":"left","buttons":buttons,"clickCount":1}),
+        )
+        .await?;
+    }
+    tab.wait_for("JSON.parse(gallery.export_dom()).interaction.pressed === null")
+        .await?;
+    ready(tab, "r.visible === 'undo'").await?;
+    assert_paint("pointer-away", 0, false).await?;
+    tab.press("Alt+G").await?;
+    if suffix == "dismiss" {
+        tab.press("Tab").await?;
+    }
+    until(tab, &format!("s.focused === {}", js(&id))).await?;
+    assert_paint("keyboard", 26, true).await
+}
+
 async fn queued(env: &Env, tab: &Tab) -> Result<()> {
     step(
         "M29",
@@ -199,6 +266,9 @@ async fn queued(env: &Env, tab: &Tab) -> Result<()> {
     finish_entrance(tab).await?;
 
     let second = panel_id(tab).await?;
+    for suffix in ["action", "dismiss"] {
+        control_paint(env, tab, &second, suffix).await?;
+    }
     check!(
         second != first,
         "FIFO replacement retains a distinct view ID"
@@ -237,6 +307,65 @@ fn contains(parent: &Point, child: &Point) -> bool {
         && child.b[1] + child.b[3] <= parent.b[1] + parent.b[3] + 1.
 }
 
+async fn uncovered_center(tab: &Tab, target: &str, panel: &str) -> Result<[f64; 2]> {
+    let control = point(tab, target).await?;
+    let overlay = super::material_time_input::bounds(tab, panel).await?;
+    let x = control.b[0] + control.b[2] / 2.;
+    let y = control.b[1] + control.b[3] / 2.;
+    let clip: [f64; 4] = serde_json::from_value(tab.eval(&format!(
+        "(() => {{const d=JSON.parse(gallery.export_dom());const i=d.dom.nodes.findIndex(n=>n.stable_id==={});const r=d.layout.nodes[i].clip;return [r.x,r.y,r.width,r.height];}})()",js(target)
+    )).await?)?;
+    check!(
+        x >= clip[0]
+            && x < clip[0] + clip[2]
+            && y >= clip[1]
+            && y < clip[1] + clip[3]
+            && x >= 0.
+            && x < control.canvas[2]
+            && y >= 0.
+            && y < control.canvas[3],
+        "the focused {target} has a visible center"
+    );
+    let [left, top, width, height] = overlay;
+    check!(
+        x < left || x >= left + width || y < top || y >= top + height,
+        "the focused {target} at {:?} is reachable beside the Snackbar {:?}",
+        control.b,
+        overlay
+    );
+    Ok([control.x, control.y])
+}
+
+async fn last_line(env: &Env, tab: &Tab, panel: &str, rtl: bool) -> Result<()> {
+    let id = format!("{panel}-text");
+    let [x, y, w, h] = super::material_time_input::bounds(tab, &id).await?;
+    let color: [u8; 4] = serde_json::from_value(
+        tab.eval(&format!(
+            "JSON.parse(gallery.export_dom()).dom.nodes.find(n=>n.stable_id==={}).style.foreground",
+            js(&id)
+        ))
+        .await?,
+    )?;
+    let side = if rtl { "rtl" } else { "ltr" };
+    let img = CanvasPng::capture_file(
+        env,
+        tab,
+        &format!("material-snackbar-{side}-last-line.png"),
+        2.,
+    )
+    .await?;
+    let band = w / 3.;
+    let ink = [color[0], color[1], color[2]];
+    let left = img.count_color([x, y + h - 38., band, 36.], ink)?;
+    let right = img.count_color([x + w - band, y + h - 38., band, 36.], ink)?;
+    let (start, end) = if rtl { (right, left) } else { (left, right) };
+    check!(
+        start > 12 && end == 0,
+        "the short {side} last line aligns to its logical start: left={left}, right={right}"
+    );
+    Ok(())
+}
+
 async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     step(
         "M30",
@@ -262,6 +391,7 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     visible_click(tab, "snackbar-scale").await?;
     ready(tab, "r.text_scale === 2").await?;
     let id = show(tab, SHOW_LONG, "long").await?;
+    project(tab, SHOW_LONG).await?;
     tab.viewport(320, 364).await?;
     tab.wait_for(
         "(() => {
@@ -313,6 +443,22 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     );
     tab.screenshot(&env.artifact("material-snackbar-dark-rtl-compact-200.png"))
         .await?;
+    uncovered_center(tab, SHOW_LONG, &id).await?;
+    last_line(env, tab, &id, true).await?;
+    tab.press("Tab").await?;
+    projected_focus(tab, "snackbar-direction").await?;
+    tab.settle().await?;
+    let [x, y] = uncovered_center(tab, "snackbar-direction", &id).await?;
+    tab.click(x, y).await?;
+    ready(tab, "!r.rtl && r.visible === 'long'").await?;
+    last_line(env, tab, &id, false).await?;
+    tab.press("Tab").await?;
+    ready(tab, "s.focused === 'snackbar-scale'").await?;
+    uncovered_center(tab, "snackbar-scale", &id).await?;
+    tab.press("Shift+Tab").await?;
+    ready(tab, "s.focused === 'snackbar-direction'").await?;
+    tab.press("Enter").await?;
+    ready(tab, "r.rtl && r.visible === 'long'").await?;
     Ok(
         json!({"id":id,"panel":panel.b,"body":body.b,"action":action.b,"dismiss":dismiss.b,
         "light_panel":light_panel.b,"light_body":light_body.b}),
@@ -627,6 +773,23 @@ pub(super) async fn run_keyboard_feedback(env: &Env, chrome: &Chrome, url: &str)
     )
     .await?;
     projected_focus(&tab, SHOW_UNDO).await?;
+
+    let moved = show(&tab, SHOW_UNDO, "undo").await?;
+    project(&tab, "section-1").await?;
+    tab.press("Enter").await?;
+    ready(&tab, "s.section === 1 && r.visible === 'undo'").await?;
+    tab.press("Alt+G").await?;
+    projected_focus(&tab, &format!("{moved}-action")).await?;
+    tab.press("Escape").await?;
+    ready(
+        &tab,
+        "r.visible === null && r.dismissed === 3 && r.acted === 0",
+    )
+    .await?;
+    projected_focus(&tab, "section-1").await?;
+    project(&tab, "section-2").await?;
+    tab.press("Enter").await?;
+    until(&tab, "s.section === 2").await?;
 
     step(
         KEYBOARD_STEPS[1],

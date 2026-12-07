@@ -8,6 +8,9 @@ use surface_material::{
 
 use crate::Message;
 
+const BOTTOM_MARGIN: f32 = 16.;
+const START_MARGIN: f32 = 4.;
+
 #[derive(Clone, Copy)]
 pub enum SnackbarEvent {
     ShowText,
@@ -153,25 +156,29 @@ impl SnackbarDemo {
         let current = self.current().map(|(id, _)| id);
         self.sync_presentation();
         let mut measurement_changed = false;
-        if let Some((id, _)) = self.presented {
+        let mut waiting_for_layout = false;
+        if let Some(node) = self
+            .presented
+            .and_then(|(id, _)| frame.dom.by_id(&Self::view_id(id)))
+        {
             let height = frame
-                .dom
-                .by_id(&Self::view_id(id))
-                .and_then(|node| frame.layout?.nodes.get(node.index()))
+                .layout
+                .and_then(|layout| layout.nodes.get(node.index()))
                 .map(|node| node.bounds.height)
                 .filter(|height| height.is_finite() && *height > 0.);
             if let Some(height) = height {
                 measurement_changed = self.panel_height != Some(height);
                 self.panel_height = Some(height);
+            } else {
+                waiting_for_layout = true;
             }
         }
         let motion = self.motion.advance(frame, current.is_some());
         self.sync_presentation();
         AnimationUpdate {
-            rebuild: previous != current
-                || motion.rebuild
-                || (measurement_changed && motion.request_next),
+            rebuild: previous != current || motion.rebuild || measurement_changed,
             request_next: motion.request_next
+                || waiting_for_layout
                 || (time.is_some() && self.queue.deadline().is_some()),
         }
     }
@@ -231,8 +238,19 @@ impl SnackbarDemo {
         Some(format!("{}-action", Self::view_id(id)))
     }
 
-    pub(crate) fn layer(&self, theme: &Theme) -> Option<View<Message>> {
+    pub(crate) fn focus_reveal_inset(&self) -> f32 {
+        self.presented
+            .and(self.panel_height)
+            .map_or(0., |height| height + BOTTOM_MARGIN)
+    }
+
+    pub(crate) fn layer(
+        &self,
+        theme: &Theme,
+        focus_fallback: Option<&str>,
+    ) -> Option<View<Message>> {
         let (id, sample) = self.presented?;
+        let restore_focus_to = focus_fallback.unwrap_or(sample.trigger());
         let action = sample
             .action()
             .map(|label| (label, Message::Snackbar(SnackbarEvent::Act(id))));
@@ -251,22 +269,25 @@ impl SnackbarDemo {
                     LayoutDirection::LeftToRight
                 },
                 action_on_new_line: false,
-                restore_focus_to: Some(sample.trigger()),
+                restore_focus_to: Some(restore_focus_to),
             },
             move || Message::Snackbar(SnackbarEvent::Dismiss(id)),
         );
         let progress = self.motion.progress();
         let (snackbar, bottom) = if let Some(start) = self.retiring_from {
             let hidden = -(self.panel_height.unwrap_or(68.) + 12.);
-            let shown = 4. + 12. * start;
+            let shown = START_MARGIN + (BOTTOM_MARGIN - START_MARGIN) * start;
             let fraction = (progress / start).min(1.);
             (
-                snackbar.without_interaction(Some(sample.trigger())),
+                snackbar.without_interaction(Some(restore_focus_to)),
                 hidden + (shown - hidden) * fraction,
             )
         } else {
             // Keep the live status visible while its small entrance settles.
-            (snackbar, 4. + 12. * progress)
+            (
+                snackbar,
+                START_MARGIN + (BOTTOM_MARGIN - START_MARGIN) * progress,
+            )
         };
         let style = Style::column().align(Align::Center).fixed(Insets {
             left: Length::Px(16.),
