@@ -3,6 +3,7 @@
 use super::*;
 
 const BASIC_OPEN: &str = "dialog-demo-basic-open";
+const BASIC_CANCEL: &str = "dialog-demo-basic-cancel";
 const BASIC_CONFIRM: &str = "dialog-demo-basic-confirm";
 const DISCARD_CONTINUE: &str = "dialog-demo-discard-cancel";
 pub(super) const CLOCK: &str = "__surfaceDialogMotionTestMs";
@@ -73,7 +74,18 @@ pub(super) async fn visible_ax(tab: &Tab, panel: &str, label: &str, action: &str
     );
     let tree = ax_tree(tab).await?;
     check_eq!(
-        ax_property(ax(&tree, "dialog", label)?, "modal"),
+        ax_property(
+            ax(
+                &tree,
+                if panel == DISCARD {
+                    "alertdialog"
+                } else {
+                    "dialog"
+                },
+                label
+            )?,
+            "modal"
+        ),
         Some(&json!(true)),
         "Chrome exposes the active dialog as modal"
     );
@@ -90,7 +102,16 @@ pub(super) async fn retired_ax(
 ) -> Result<()> {
     let tree = ax_tree(tab).await?;
     check!(
-        ax(&tree, "dialog", label).is_err(),
+        ax(
+            &tree,
+            if id == DISCARD {
+                "alertdialog"
+            } else {
+                "dialog"
+            },
+            label
+        )
+        .is_err(),
         "retained visual dialog is absent in Chrome AX"
     );
     check!(
@@ -142,7 +163,7 @@ async fn basic_motion(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     scene(tab, url, 960, 720, false).await?;
     let rest = raster(env, tab, "motion-basic-rest").await?;
     open(tab, BASIC, "basic").await?;
-    focused(tab, BASIC_CONFIRM).await?;
+    focused(tab, BASIC_CANCEL).await?;
     ready(tab, "d.opacity.basic === 0").await?;
     visible_ax(tab, BASIC, "行程通知", "我已閱讀").await?;
     background_blocked(tab).await?;
@@ -170,7 +191,7 @@ async fn basic_motion(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let entering = sample(&raster(env, tab, "motion-basic-entering").await?, points)?;
     tick(tab, 450).await?;
     ready(tab, "d.open === 'basic' && d.opacity.basic === 1").await?;
-    focused(tab, BASIC_CONFIRM).await?;
+    focused(tab, BASIC_CANCEL).await?;
     check_eq!(
         bounds(tab, BASIC).await?,
         panel,
@@ -213,7 +234,7 @@ async fn basic_motion(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     );
     tab.click(opener.x, opener.y).await?;
     ready(tab, "d.open === 'basic'").await?;
-    pointer_focus(tab, BASIC_CONFIRM).await?;
+    pointer_focus(tab, BASIC_CANCEL).await?;
     visible_ax(tab, BASIC, "行程通知", "我已閱讀").await?;
     check!(
         (alpha(tab, "basic").await? - exit_alpha).abs() < 0.0001,
@@ -250,7 +271,7 @@ async fn basic_motion(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         json!({"panel":panel,"sample_points":points,"entry_40ms":entering_alpha,"exit_40ms":exit_alpha,
         "pixels":{"rest":rest_pixels,"enter_zero":rest_pixels,"entering":entering,"opaque":full,
                   "exit_start":first_exit,"exiting":exiting,"reversed":reversed,"closed":gone},
-        "enter_scope":BASIC_CONFIRM,"exit_scope":BASIC_OPEN,"exit_ax_absent":true,
+        "enter_scope":BASIC_CANCEL,"exit_scope":BASIC_OPEN,"exit_ax_absent":true,
         "trusted_pass_through_reopened":true}),
     )
 }
@@ -361,7 +382,7 @@ async fn reduced(env: &Env, tab: &Tab, url: &str, expected: &Value) -> Result<Va
     );
     open(tab, BASIC, "basic").await?;
     ready(tab, "d.opacity.basic === 1").await?;
-    focused(tab, BASIC_CONFIRM).await?;
+    focused(tab, BASIC_CANCEL).await?;
     let panel = bounds(tab, BASIC).await?;
     let motion_panel: Rect = serde_json::from_value(expected["panel"].clone())?;
     check_eq!(

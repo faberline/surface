@@ -520,18 +520,28 @@ impl DialogDemo {
         };
         page.extend(self.basic(theme, matches!(self.active, Some(Active::Basic)), contrast));
         page.extend(self.alert(theme, matches!(self.active, Some(Active::Alert)), contrast));
-        let mut ask_discard = false;
-        if let Some(Active::Edit {
-            draft,
-            ask_discard: ask,
-        }) = &self.active
-        {
-            page.extend(self.editor(theme, draft, true, contrast));
-            ask_discard = *ask;
-        } else if let Some(draft) = &self.retiring_editor {
-            page.extend(self.editor(theme, draft, false, contrast));
+        if let Some(Active::Edit { draft, ask_discard }) = &self.active {
+            let full_screen = self.is_full_screen();
+            if *ask_discard && !full_screen {
+                // Keep the editor's selection while a Basic confirmation replaces its dialog.
+                let hidden = Style::column()
+                    .absolute(Insets::default())
+                    .width(Length::Px(0.))
+                    .height(Length::Px(0.))
+                    .clip(true);
+                page.push(Self::editor_field(draft, hidden, None).without_interaction(None));
+            } else {
+                page.extend(self.editor(theme, draft, true, contrast));
+            }
+            if *ask_discard || full_screen {
+                page.extend(self.confirmation(theme, *ask_discard, contrast));
+            }
+        } else {
+            if let Some(draft) = &self.retiring_editor {
+                page.extend(self.editor(theme, draft, false, contrast));
+            }
+            page.extend(self.confirmation(theme, false, contrast));
         }
-        page.extend(self.confirmation(theme, ask_discard, contrast));
         theme.page(page)
     }
 
@@ -542,7 +552,7 @@ impl DialogDemo {
         }
         let mut options = self.basic_options(BASIC, "行程通知");
         options.restore_focus_to = Some(BASIC_OPEN);
-        options.initial_focus = Some("dialog-demo-basic-confirm");
+        options.initial_focus = Some("dialog-demo-basic-cancel");
         let extra = [
             ("reminders", "提醒時間", "行程開始前一天及一小時發送提醒。"),
             ("timezone", "時區", "依照行程所在地的時間顯示。"),
@@ -608,6 +618,17 @@ impl DialogDemo {
         )
     }
 
+    fn editor_field(value: &str, style: Style, focus_color: Option<Color>) -> View<Message> {
+        let mut input = Node::new(Role::TextInput, "行程名稱")
+            .id(EDITOR)
+            .text(value);
+        if let Some(color) = focus_color {
+            input = input.focus_color(color);
+        }
+        View::new(input.styled(style))
+            .on_input(|value| Message::DialogDemo(DialogDemoEvent::Input(value)))
+    }
+
     fn editor(
         &self,
         theme: &Theme,
@@ -615,7 +636,7 @@ impl DialogDemo {
         open: bool,
         contrast: DisplayContrast,
     ) -> Option<View<Message>> {
-        use DialogDemoEvent::{Input, RequestClose, Save};
+        use DialogDemoEvent::{RequestClose, Save};
         let mut field_style = Style::column()
             .width(Length::Percent(1.))
             .height(Length::Px(if self.large_text { 72. } else { 56. }))
@@ -624,19 +645,17 @@ impl DialogDemo {
             .background(theme.colors.surface_container_highest)
             .foreground(theme.colors.on_surface)
             .with_text_style(typography::BODY_LARGE);
-        let mut input = Node::new(Role::TextInput, "行程名稱")
-            .id(EDITOR)
-            .text(value);
-        if let DisplayContrast::Forced(colors) = contrast {
+        let focus_color = if let DisplayContrast::Forced(colors) = contrast {
             let field = colors.field.unwrap_or(colors.canvas);
             field_style = field_style
                 .background(field.background)
                 .foreground(field.foreground)
                 .border(1., colors.canvas.foreground);
-            input = input.focus_color(colors.canvas.foreground);
-        }
-        let editor = View::new(input.styled(field_style))
-            .on_input(|value| Message::DialogDemo(Input(value)))
+            Some(colors.canvas.foreground)
+        } else {
+            None
+        };
+        let editor = Self::editor_field(value, field_style, focus_color)
             .cursor(CursorStyle::Text)
             .center_single_line_text()
             .accessibility_scroll_into_view();
@@ -742,10 +761,15 @@ impl DialogDemo {
     ) -> Option<View<Message>> {
         use DialogDemoEvent::{Discard, KeepEditing};
         let mut options = self.basic_options(DISCARD, "捨棄變更？");
+        options.alert = true;
         options.supporting = Some("未儲存的行程變更會遺失。");
         options.dismissal = ModalDismissal::Escape;
         options.initial_focus = Some("dialog-demo-discard-cancel");
-        options.restore_focus_to = Some(EDITOR);
+        options.restore_focus_to = Some(if self.is_full_screen() {
+            EDITOR
+        } else {
+            self.editor_opener()
+        });
         theme.basic_dialog_with_motion_and_display_contrast(
             options,
             BasicDialogContent {
@@ -1130,7 +1154,7 @@ mod tests {
         assert_eq!(opacity_group(&start), Some(0.));
         assert_eq!(scrim_alpha(&start), None);
         active_panel(&runtime, BASIC);
-        assert_eq!(runtime.focused(), Some("dialog-demo-basic-confirm"));
+        assert_eq!(runtime.focused(), Some("dialog-demo-basic-cancel"));
         assert!(runtime.needs_frame());
         let geometry = rect(&runtime, BASIC);
         let revision = runtime.accessibility_frame().unwrap().generation();
@@ -1178,7 +1202,7 @@ mod tests {
         let reversed = timed_frame(&mut runtime, viewport, 700.);
         assert_eq!(opacity_group(&reversed), Some(exit_alpha));
         active_panel(&runtime, BASIC);
-        assert_eq!(runtime.focused(), Some("dialog-demo-basic-confirm"));
+        assert_eq!(runtime.focused(), Some("dialog-demo-basic-cancel"));
         timed_frame(&mut runtime, viewport, 800.);
         assert!(runtime.app().dialog_demo.basic_motion.opacity() > exit_alpha);
         runtime.dispatch(Event::Cancel).unwrap();
@@ -1250,7 +1274,7 @@ mod tests {
         let cancel = rect(&runtime, "dialog-demo-basic-cancel");
         let confirm = rect(&runtime, "dialog-demo-basic-confirm");
         assert!(body.height > 0.);
-        assert_eq!(runtime.focused(), Some("dialog-demo-basic-confirm"));
+        assert_eq!(runtime.focused(), Some("dialog-demo-basic-cancel"));
         assert!(confirm.height >= 48. && confirm.y + confirm.height <= cancel.y);
         let panel = rect(&runtime, BASIC);
         for target in [confirm, cancel] {
@@ -1289,6 +1313,57 @@ mod tests {
         runtime.activate("dialog-demo-alert-confirm").unwrap();
         assert_eq!(runtime.app().dialog_demo.alerts, 1);
         assert_eq!(runtime.focused(), Some(ALERT_OPEN));
+    }
+
+    #[test]
+    fn discard_replaces_the_basic_editor_and_preserves_the_draft_selection() {
+        let compact = (599., 500.);
+        let wide = (600., 500.);
+        let mut runtime = route(compact, false);
+        runtime.activate(EDIT_OPEN).unwrap();
+        draw(&mut runtime, compact);
+        set_input(&mut runtime, "秋日散步", 12, 3);
+        let selection = runtime.input_snapshot().unwrap().selection;
+        runtime.dispatch(Event::Cancel).unwrap();
+        draw(&mut runtime, compact);
+        active_panel(&runtime, DISCARD);
+        assert!(runtime.dom().by_id(EDIT).is_some());
+
+        for size in [wide, (599., 100.), wide] {
+            draw(&mut runtime, size);
+            active_panel(&runtime, DISCARD);
+            assert!(runtime.dom().by_id(EDIT).is_none());
+            assert!(runtime
+                .dom()
+                .get(runtime.dom().by_id(DISCARD).unwrap())
+                .unwrap()
+                .is_alert_dialog());
+            let field = runtime.dom().by_id(EDITOR).unwrap();
+            assert!(runtime.accessibility_frame().unwrap().node(field).is_none());
+            assert_eq!(rect(&runtime, EDITOR).height, 0.);
+            assert_eq!(runtime.focused(), Some("dialog-demo-discard-cancel"));
+        }
+
+        runtime.dispatch(Event::Cancel).unwrap();
+        draw(&mut runtime, wide);
+        active_panel(&runtime, EDIT);
+        assert!(runtime.dom().by_id(DISCARD).is_none());
+        assert_eq!(runtime.focused(), Some(EDITOR));
+        let restored = runtime.input_snapshot().unwrap();
+        assert_eq!(restored.value, "秋日散步");
+        assert_eq!(restored.selection, selection);
+
+        runtime.dispatch(Event::Cancel).unwrap();
+        draw(&mut runtime, wide);
+        active_panel(&runtime, DISCARD);
+        assert!(runtime.dom().by_id(EDIT).is_none());
+        runtime.activate("dialog-demo-discard-confirm").unwrap();
+        draw(&mut runtime, wide);
+        assert_eq!(runtime.accessibility_frame().unwrap().modal_root(), None);
+        assert_eq!(runtime.focused(), Some(EDIT_OPEN));
+        assert_eq!(runtime.app().dialog_demo.saved, INITIAL);
+        assert_eq!(runtime.app().dialog_demo.discards, 1);
+        assert_eq!(runtime.app().dialog_demo.saves, 0);
     }
 
     #[test]

@@ -11,10 +11,9 @@ use surface::{
 use surface_app::{DisplayContrast, ModalDismissal, SystemContrastColors, View};
 
 use crate::{
-    basic_dialog::{dialog_focus_outline, DialogFocusLayout},
-    date_picker::{button, disabled_ink, Glyph},
-    shape::{self, LayoutDirection},
-    typography, Theme,
+    date_picker::{disabled_ink, Glyph},
+    shape::LayoutDirection,
+    typography, Elevation, Theme,
 };
 
 const MAX_CONTENT_RAIL: f32 = 560.;
@@ -26,6 +25,7 @@ const HEADER_GAP: f32 = 8.;
 const TOUCH_TARGET: f32 = 48.;
 const CLOSE_ICON: f32 = 24.;
 const ACTION_INSET: f32 = 8.;
+const ACTION_TARGET_INSET_Y: f32 = 8.;
 
 /// Names and placement for a full-screen dialog with one header action.
 ///
@@ -240,6 +240,7 @@ impl Theme {
                 ),
         )
         .children([body])
+        .vertical_touch_scroll()
         .accessibility_scroll_pages();
         let surface = Style::column()
             .width(Length::Px(bounds.width))
@@ -288,12 +289,13 @@ impl Theme {
         let id = |suffix| format!("{}-{suffix}", options.id);
         let on_surface = forced.map_or(self.colors.on_surface, |c| c.canvas.foreground);
         let primary = forced.map_or(self.colors.primary, |c| c.button.foreground);
-        let close = header_button(
-            id("close"),
+        let close = self.dialog_action(
+            &id("close"),
             options.close_label,
-            forced.map_or(on_surface, |c| c.button.foreground),
             Some(on_close),
+            forced.map_or(self.colors.on_surface_variant, |c| c.button.foreground),
             forced,
+            true,
         );
         let icon = View::new(
             Node::new(Role::Group, "")
@@ -325,17 +327,19 @@ impl Theme {
                         .foreground(on_surface),
                 ),
         );
-        let action = header_button(
-            id("action"),
+        let action = self.dialog_action(
+            &id("action"),
             options.action_label,
-            primary,
             (!options.action_disabled).then_some(on_action),
+            primary,
             forced,
+            false,
         );
         let caption = View::new(
             Node::new(Role::Text, "")
                 .id(id("action-label"))
                 .text(options.action_label)
+                .text_alignment(TextAlignment::Center)
                 .styled(
                     Style::column()
                         .clip(true)
@@ -354,48 +358,29 @@ impl Theme {
                 ),
         )
         .without_interaction(None);
-        View::new(
-            Node::new(Role::Group, "")
-                .id(id("header"))
-                .styled(
-                    Style::column()
-                        .width(Length::Px(width))
-                        .background(forced.map_or(self.colors.surface, |c| c.canvas.background)),
-                )
-                .measured_group(HeaderLayout {
-                    width,
-                    maximum_height: options.viewport.height - 2. * BODY_GUTTER,
-                    direction: options.direction,
-                }),
-        )
-        .children([close, icon, title, action, caption])
+        let mut style = Style::column()
+            .width(Length::Px(width))
+            .background(forced.map_or(self.colors.surface, |c| c.canvas.background));
+        style.z_index = 1;
+        let header = Node::new(Role::Group, "")
+            .id(id("header"))
+            .styled(style)
+            .measured_group(HeaderLayout {
+                width,
+                maximum_height: options.viewport.height - 2. * BODY_GUTTER,
+                direction: options.direction,
+            });
+        let header = if forced.is_some() {
+            header
+        } else {
+            header.paint_surface_when_scrolled(
+                id("body"),
+                self.colors.surface_container,
+                self.elevation(Elevation::Level2),
+            )
+        };
+        View::new(header).children([close, icon, title, action, caption])
     }
-}
-
-fn header_button<M>(
-    id: String,
-    name: &str,
-    ink: Color,
-    message: Option<M>,
-    forced: Option<SystemContrastColors>,
-) -> View<M> {
-    let mut target = Node::new(Role::Button, name).id(id);
-    let mut style = Style::row().corners(shape::FULL).state_layer(ink);
-    if let Some(colors) = forced {
-        target = target
-            .focus_color(Color::TRANSPARENT)
-            .measured_group(DialogFocusLayout);
-        style = style
-            .background(colors.button.background)
-            .border(2., colors.button.foreground);
-    }
-    let mut control = button(target.styled(style), message);
-    if let Some(colors) = forced {
-        control = control.children([dialog_focus_outline(colors.canvas.foreground)]);
-    }
-    control
-        .suppress_repeated_activation()
-        .protect_composition_on_press()
 }
 
 #[derive(Debug)]
@@ -409,6 +394,12 @@ struct HeaderParts {
     title_size: (f32, f32),
     action_width: f32,
     caption_size: (f32, f32),
+}
+
+impl HeaderParts {
+    fn action_height(&self) -> f32 {
+        (self.caption_size.1 + 2. * ACTION_TARGET_INSET_Y).max(TOUCH_TARGET)
+    }
 }
 
 impl HeaderLayout {
@@ -453,7 +444,8 @@ impl MeasuredGroupLayout for HeaderLayout {
     ) -> (f32, f32) {
         let width = available_width.map_or(self.width, |limit| self.width.min(limit));
         let parts = Self::parts(width, children, fonts);
-        let height = (parts.title_size.1.max(parts.caption_size.1) + 2. * HEADER_VERTICAL_PADDING)
+        let height = (parts.title_size.1 + 2. * HEADER_VERTICAL_PADDING)
+            .max(parts.action_height())
             .clamp(HEADER_HEIGHT, self.maximum_height);
         (width, height)
     }
@@ -489,11 +481,7 @@ impl MeasuredGroupLayout for HeaderLayout {
                 title_width,
                 title_height,
             ),
-            rect(
-                action_x,
-                parts.action_width,
-                (caption_height + 2. * HEADER_VERTICAL_PADDING).max(TOUCH_TARGET),
-            ),
+            rect(action_x, parts.action_width, parts.action_height()),
             rect(
                 action_x + (parts.action_width - caption_width) / 2.,
                 caption_width,

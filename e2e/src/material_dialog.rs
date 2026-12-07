@@ -128,10 +128,11 @@ async fn basic(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "Basic heading ID"
     );
     background_blocked(tab).await?;
-    focused(tab, "dialog-demo-basic-confirm").await?;
-    tab_to(tab, "Tab", "dialog-demo-basic-cancel").await?;
+    focused(tab, "dialog-demo-basic-cancel").await?;
     tab_to(tab, "Tab", "dialog-demo-basic-confirm").await?;
-    tab_to(tab, "Shift+Tab", "dialog-demo-basic-cancel").await?;
+    tab_to(tab, "Tab", "dialog-demo-basic-cancel").await?;
+    tab_to(tab, "Shift+Tab", "dialog-demo-basic-confirm").await?;
+    tab_to(tab, "Tab", "dialog-demo-basic-cancel").await?;
     ready(tab, "d.opacity.basic === 1").await?;
     screen(env, tab, "basic-wide").await?;
     tab.press("Escape").await?;
@@ -147,9 +148,93 @@ async fn basic(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     tab.click(x + 4., y + 4.).await?;
     ready(tab, "d.open === null").await?;
     pointer_focus(tab, "dialog-demo-basic-open").await?;
+    action_feedback(env, tab, url).await?;
     Ok(
-        json!({"ax":role,"panel":panel,"tab_cycle":["confirm","cancel","confirm","cancel"],"escape_return":true,"scrim_return":true}),
+        json!({"ax":role,"panel":panel,"tab_cycle":["cancel","confirm","cancel","confirm","cancel"],"escape_return":true,"scrim_return":true}),
     )
+}
+
+async fn action_feedback(env: &Env, tab: &Tab, url: &str) -> Result<()> {
+    motion::preference(tab, true).await?;
+    route(tab, url, 960, 720).await?;
+    open(tab, BASIC, "basic").await?;
+    tab.mouse_move(1., 1.).await?;
+    tab_to(tab, "Tab", "dialog-demo-basic-confirm").await?;
+    let id = "dialog-demo-basic-confirm";
+    let [x, y, w, h] = bounds(tab, id).await?;
+    let cx = x + w / 2.;
+    let cy = y + h / 2.;
+    let frame = raster(env, tab, "action-keyboard-focus").await?;
+    let panel_ink = frame.sample(x - 7., cy)?;
+    let ring_ink = frame.sample(x - 3.5, cy)?;
+    check!(
+        ring_ink != panel_ink,
+        "keyboard paints the exterior action outline"
+    );
+    for distance in [2.5, 3.5, 4.5] {
+        check_eq!(
+            frame.sample(x - distance, cy)?,
+            ring_ink,
+            "three dp of focus ink"
+        );
+    }
+    for distance in [0.5, 1.5, 5.5] {
+        check_eq!(
+            frame.sample(x - distance, cy)?,
+            panel_ink,
+            "focus gap and outer surface"
+        );
+    }
+    let fill = frame.sample(cx, y + 10.)?;
+    let ink = [101_u8, 85, 143]; // Primary in the Gallery's light palette.
+    let blend = |alpha: u16| -> [u8; 3] {
+        std::array::from_fn(|i| {
+            ((u16::from(panel_ink[i]) * (255 - alpha) + u16::from(ink[i]) * alpha + 127) / 255)
+                as u8
+        })
+    };
+    let near = |a: [u8; 3], b: [u8; 3]| a.iter().zip(b).all(|(x, y)| x.abs_diff(y) <= 1);
+    check!(near(fill, blend(26)), "keyboard face has 10% ink: {fill:?}");
+    tab_to(tab, "Tab", "dialog-demo-basic-cancel").await?;
+    let at = point(tab, id).await?;
+    tab.mouse_move(at.x, at.y).await?;
+    let hover = raster(env, tab, "action-hover").await?;
+    check!(
+        near(hover.sample(cx, y + 10.)?, blend(20)),
+        "hover face has 8% ink"
+    );
+    tab.mouse_down().await?;
+    let held = raster(env, tab, "action-held-reduced").await?;
+    check!(
+        near(held.sample(cx, y + 10.)?, blend(26)),
+        "reduced-motion hold has 10% ink"
+    );
+    check_eq!(
+        held.sample(x - 3.5, cy)?,
+        panel_ink,
+        "pointer hold hides the keyboard outline"
+    );
+    tab.cdp(
+        "Input.dispatchMouseEvent",
+        json!({"type":"mouseMoved","x":at.canvas[0]+2.,"y":at.canvas[1]+2.,"buttons":1}),
+    )
+    .await?;
+    tab.cdp("Input.dispatchMouseEvent", json!({"type":"mouseReleased","x":at.canvas[0]+2.,"y":at.canvas[1]+2.,"button":"left","buttons":0,"clickCount":1})).await?;
+    tab.mouse_move(1., 1.).await?;
+    ready(tab, "d.open === 'basic'").await?;
+    pointer_focus(tab, id).await?;
+    let canceled = raster(env, tab, "action-canceled").await?;
+    check_eq!(
+        canceled.sample(x - 3.5, cy)?,
+        panel_ink,
+        "canceled pointer has no outline"
+    );
+    check_eq!(
+        canceled.sample(cx, y + 10.)?,
+        panel_ink,
+        "canceled pointer restores the resting surface"
+    );
+    Ok(())
 }
 
 async fn pinned_bounds(tab: &Tab) -> Result<[Rect; 4]> {
@@ -225,9 +310,54 @@ async fn short(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     screen(env, tab, "basic-short-after").await?;
     tab.press("Enter").await?;
     dismiss(tab, "dialog-demo-basic-open").await?;
+    scroll_full_screen(env, tab, url).await?;
     Ok(
         json!({"viewport":[320,400],"dark":true,"text_scale":2,"panel":panel,"heading":heading,"body":body,"actions":[cancel,confirm],"last_content_before":before,"last_content_after":after,"pinned":true}),
     )
+}
+
+async fn scroll_full_screen(env: &Env, tab: &Tab, url: &str) -> Result<()> {
+    route(tab, url, 320, 900).await?;
+    activate(tab, "dialog-demo-large-text").await?;
+    open(tab, EDIT, "edit").await?;
+    resize(tab, 320, 300).await?;
+    ready(tab, "d.presentation === 'fullscreen' && d.text_scale === 2").await?;
+    let header = bounds(tab, "dialog-demo-edit-header").await?;
+    let form = bounds(tab, "dialog-demo-edit-form").await?;
+    let body = bounds(tab, "dialog-demo-edit-body").await?;
+    let sample = |image: &Raster| image.sample(header[0] + 8., header[1] + 15.);
+    let rest = sample(&raster(env, tab, "header-at-top").await?)?;
+    let [x, y, ..] = tab.canvas_box().await?;
+    tab.mouse_move(x + body[0] + 8., y + body[1] + body[3] - 12.)
+        .await?;
+    tab.wheel(0., 850.).await?;
+    tab.wait_for(&format!(
+        "gallery.control_bounds('dialog-demo-edit-form')[1] < {}",
+        form[1] - 50.
+    ))
+    .await?;
+    let elevated = sample(&raster(env, tab, "header-after-scroll").await?)?;
+    check!(
+        elevated != rest,
+        "scrolled content changes the pinned header from Surface to SurfaceContainer"
+    );
+    check_eq!(
+        bounds(tab, "dialog-demo-edit-header").await?,
+        header,
+        "scroll keeps the header pinned"
+    );
+    tab.wheel(0., -1000.).await?;
+    tab.wait_for(&format!(
+        "gallery.control_bounds('dialog-demo-edit-form')[1] === {}",
+        form[1]
+    ))
+    .await?;
+    check_eq!(
+        sample(&raster(env, tab, "header-back-at-top").await?)?,
+        rest,
+        "returning to the top restores the resting Surface"
+    );
+    Ok(())
 }
 
 async fn alert(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
@@ -260,6 +390,14 @@ async fn alert(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     ready(tab, "d.open === 'alert' && d.alerts === 0").await?;
 
     let panel = bounds(tab, ALERT).await?;
+    let body = bounds(tab, "dialog-demo-alert-body").await?;
+    let face = bounds(tab, "dialog-demo-alert-confirm").await?;
+    let body_gap = face[1] + 4. - body[1] - body[3];
+    let bottom_gap = panel[1] + panel[3] - (face[1] + face[3] - 4.);
+    check!(
+        (body_gap - 24.).abs() <= 1. && (bottom_gap - 24.).abs() <= 1.,
+        "short Alert body and panel bottom each sit 24dp from the action face: {body_gap}, {bottom_gap}"
+    );
     let background = point(tab, "dialog-demo-edit-open").await?;
     check!(
         background.x < background.canvas[0] + panel[0]
@@ -408,8 +546,13 @@ async fn transaction(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "d.open === 'discard' && d.draft === '秋日散步' && d.saved === '週末行程' && d.saves === 0",
     )
     .await?;
-    let role = named_modal(tab, DISCARD, "dialog", "捨棄變更？").await?;
+    let role = named_modal(tab, DISCARD, "alertdialog", "捨棄變更？").await?;
     pointer_focus(tab, "dialog-demo-discard-cancel").await?;
+    check_eq!(
+        bounds(tab, EDIT).await?,
+        [0., 0., 320., 400.],
+        "compact confirmation covers the full-screen editor"
+    );
     let tree = ax_tree(tab).await?;
     ax(&tree, "button", "繼續編輯")?;
     ax(&tree, "button", "捨棄變更")?;
@@ -436,6 +579,18 @@ async fn transaction(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     tab.press("Escape").await?;
     ready(tab, "d.open === 'discard'").await?;
     focused(tab, "dialog-demo-discard-cancel").await?;
+    resize(tab, 600, 500).await?;
+    tab.wait_for("gallery.control_bounds('dialog-demo-edit').length === 0")
+        .await?;
+    named_modal(tab, DISCARD, "alertdialog", "捨棄變更？").await?;
+    resize(tab, 320, 400).await?;
+    tab.wait_for("gallery.control_bounds('dialog-demo-edit').length === 4")
+        .await?;
+    ready(
+        tab,
+        "d.open === 'discard' && d.draft === '秋日散步' && d.saves === 0",
+    )
+    .await?;
     tab.press("Enter").await?;
     ready(
         tab,
@@ -443,6 +598,7 @@ async fn transaction(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     )
     .await?;
     editor_focus(tab).await?;
+    ax(&ax_tree(tab).await?, "textbox", "行程名稱")?;
     check_eq!(
         selection(tab).await?,
         before,
@@ -564,7 +720,7 @@ fn horizontal_ink(ink: &Ink) -> Result<[usize; 2]> {
 
 async fn discard_description(tab: &Tab) -> Result<Value> {
     let tree = ax_tree(tab).await?;
-    let dialog = ax(&tree, "dialog", "捨棄變更？")?;
+    let dialog = ax(&tree, "alertdialog", "捨棄變更？")?;
     let relation = tab.eval(&format!(
         "(() => {{const e={}; return e.getAttribute('aria-describedby').split(/\\s+/).map(id => document.getElementById(id)?.textContent).join(' ');}})()",
         projected(DISCARD)
@@ -645,7 +801,7 @@ async fn rtl_short(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     tab.press("Escape").await?;
     ready(tab, "d.open === 'discard'").await?;
     focused(tab, "dialog-demo-discard-cancel").await?;
-    named_modal(tab, DISCARD, "dialog", "捨棄變更？").await?;
+    named_modal(tab, DISCARD, "alertdialog", "捨棄變更？").await?;
     let description = discard_description(tab).await?;
     let heading = bounds(tab, "dialog-demo-discard-heading").await?;
     let body = bounds(tab, "dialog-demo-discard-body").await?;

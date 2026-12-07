@@ -851,7 +851,13 @@ fn compile_into<Op: CompileOp>(
             .presented_interaction_corners(*id, focused, interaction)
             .or(s.corners);
         let outline = Outline::resolve(s.radius, corners, g.bounds);
-        for shadow in n.presented_box_shadow_layers(*id, focused, interaction) {
+        let (background, shadows) = n.presented_scroll_surface(dom).unwrap_or_else(|| {
+            (
+                s.background,
+                n.presented_box_shadow_layers(*id, focused, interaction),
+            )
+        });
+        for shadow in shadows {
             shadow.contours(
                 g.bounds,
                 corners.unwrap_or(Corners::all(s.radius)),
@@ -866,8 +872,8 @@ fn compile_into<Op: CompileOp>(
                 },
             );
         }
-        if visible && s.background.3 > 0 {
-            ops.push(*id, outline.fill(g.bounds, g.clip, s.background));
+        if visible && background.3 > 0 {
+            ops.push(*id, outline.fill(g.bounds, g.clip, background));
         }
         let foreground = n.presented_interaction_foreground(dom, focused, interaction);
         if let Some(path) = n
@@ -943,7 +949,8 @@ fn compile_into<Op: CompileOp>(
         let [hover_alpha, focus_alpha, press_alpha] = n.resolved_state_layer_alphas();
         let press_ink = n.resolved_press_state_layer_ink();
         if (s.state_layer.3 > 0 || press_ink.3 > 0) && !n.is_disabled() {
-            let mut target = Some(*id);
+            let parent_only = n.uses_parent_state_layer();
+            let mut target = if parent_only { n.parent() } else { Some(*id) };
             let mut ink = s.state_layer;
             let mut opacity = 0;
             while let Some(ancestor) = target {
@@ -963,6 +970,9 @@ fn compile_into<Op: CompileOp>(
                     opacity = focus_alpha;
                 } else if opacity == 0 && interaction.hovered == Some(ancestor) {
                     opacity = hover_alpha;
+                }
+                if parent_only {
+                    break;
                 }
                 target = dom.get(ancestor).ok().and_then(|n| n.parent());
             }

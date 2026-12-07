@@ -131,16 +131,19 @@ async fn assert_basic_paint(
     let image = screenshot(env, tab, artifact).await?;
     let panel_fill = image.colors(panel)?;
     let action_fill = image.colors(action)?;
+    let focused_face: Rgb = std::array::from_fn(|c| {
+        ((u16::from(button[c]) * 229 + u16::from(button_text[c]) * 26 + 127) / 255) as u8
+    });
     check!(
         panel_fill.get(&canvas).copied().unwrap_or(0) > 100,
         "the actual dialog panel paints Canvas background"
     );
     check!(
-        action_fill.get(&button).copied().unwrap_or(0) > 100,
-        "the actual dialog action paints ButtonFace"
+        action_fill.get(&focused_face).copied().unwrap_or(0) > 100,
+        "focused action paints ButtonText at 10% over ButtonFace: {focused_face:?}"
     );
     let top_edge = image.sample(panel[0] + panel[2] * 0.5, panel[1] + 1.)?;
-    let action_edge = image.sample(action[0] + action[2] * 0.5, action[1] + 1.)?;
+    let action_edge = image.sample(action[0] + action[2] * 0.5, action[1] + 4.5)?;
     let focus_strip = [action[0] - 3., action[1] + 5., 3., action[3] - 10.];
     let focus_pixels = image
         .colors(focus_strip)?
@@ -165,7 +168,8 @@ async fn assert_basic_paint(
         "panel_bounds": panel,
         "action_bounds": action,
         "canvas_pixels": panel_fill.get(&canvas).copied().unwrap_or(0),
-        "button_face_pixels": action_fill.get(&button).copied().unwrap_or(0),
+        "focused_button_face_rgb": focused_face,
+        "button_face_pixels": action_fill.get(&focused_face).copied().unwrap_or(0),
         "panel_boundary_rgb": top_edge,
         "action_boundary_rgb": action_edge,
         "action_focus_canvas_text_pixels": focus_pixels,
@@ -192,7 +196,7 @@ async fn wide_light(env: &Env, tab: &Tab) -> Result<Value> {
     let (appearance, css) = forced_palette(tab, "light").await?;
     open(tab, BASIC, "basic").await?;
     ready(tab, "d.opacity.basic === 1").await?;
-    focused(tab, "dialog-demo-basic-confirm").await?;
+    focused(tab, "dialog-demo-basic-cancel").await?;
     let basic_ax = ax_tree(tab).await?;
     ax(&basic_ax, "dialog", "行程通知")?;
     let basic = assert_basic_paint(
@@ -348,7 +352,7 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
     let close_focus_bounds = bounds(tab, "dialog-demo-edit-close").await?;
     let close_focus_pixels = close_focus
         .colors([
-            close_focus_bounds[0] - 3.,
+            close_focus_bounds[0] - 1.,
             close_focus_bounds[1] + 5.,
             3.,
             close_focus_bounds[3] - 10.,
@@ -428,7 +432,7 @@ async fn compact_dark(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     focused(tab, "dialog-demo-discard-cancel").await?;
     let discard_ax = ax_tree(tab).await?;
-    let discard_dialog = ax(&discard_ax, "dialog", "捨棄變更？")?;
+    let discard_dialog = ax(&discard_ax, "alertdialog", "捨棄變更？")?;
     check_eq!(
         discard_dialog["description"]["value"],
         "未儲存的行程變更會遺失。",

@@ -149,6 +149,8 @@ pub struct Node {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     interaction_box_shadows_from_parent: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    scroll_surface: Option<Box<ScrollSurface>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     interaction_corners: Option<Box<[Option<Corners>; 3]>>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     interaction_corners_from_parent: bool,
@@ -293,6 +295,13 @@ struct InteractionBoxShadows {
     focused: Option<[BoxShadow; 2]>,
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct ScrollSurface {
+    scroll_id: String,
+    background: Color,
+    shadows: [BoxShadow; 2],
+}
+
 fn no_box_shadows(layers: &[BoxShadow; 2]) -> bool {
     *layers == [BoxShadow::NONE; 2]
 }
@@ -304,6 +313,7 @@ impl Node {
             box_shadows: [BoxShadow::NONE; 2],
             interaction_box_shadows: None,
             interaction_box_shadows_from_parent: false,
+            scroll_surface: None,
             interaction_corners: None,
             interaction_corners_from_parent: false,
             animate_interaction_corners: false,
@@ -390,6 +400,32 @@ impl Node {
     pub fn box_shadow_layers(&self) -> [BoxShadow; 2] {
         self.box_shadows
     }
+
+    /// Paint a different surface after content moves under it.
+    /// The named vertical scroll region must use clipping.
+    pub fn paint_surface_when_scrolled(
+        mut self,
+        scroll_id: impl Into<String>,
+        background: Color,
+        shadows: [BoxShadow; 2],
+    ) -> Self {
+        self.scroll_surface = Some(Box::new(ScrollSurface {
+            scroll_id: scroll_id.into(),
+            background,
+            shadows,
+        }));
+        self
+    }
+
+    pub(crate) fn presented_scroll_surface(
+        &self,
+        dom: &MicroDom,
+    ) -> Option<(Color, [BoxShadow; 2])> {
+        let surface = self.scroll_surface.as_deref()?;
+        let scroll = dom.get(dom.by_id(&surface.scroll_id)?).ok()?.style();
+        (scroll.clip && scroll.scroll_y > 0.).then_some((surface.background, surface.shadows))
+    }
+
     /// Set two paint-only shadow layers for each interaction state. Pressed
     /// wins over hovered, then focused. A missing override uses the base
     /// shadows, as does a disabled node. Pass two [`BoxShadow::NONE`] layers
@@ -831,6 +867,18 @@ impl Node {
     const PAINT_ABOVE_PARENT_SIBLINGS: u8 = 1 << 2;
     const FOREGROUND_ON_ANCESTOR_INTERACTION: u8 = 1 << 3;
     const MOUSE_HOVER_ONLY: u8 = 1 << 4;
+    const STATE_LAYER_FROM_PARENT: u8 = 1 << 5;
+
+    /// Paint this face's state layer from its direct control parent.
+    /// Hovering or pressing a surrounding container adds no state to the face.
+    pub fn state_layer_from_parent(mut self) -> Self {
+        self.interaction_paint_flags |= Self::STATE_LAYER_FROM_PARENT;
+        self
+    }
+
+    pub(crate) fn uses_parent_state_layer(&self) -> bool {
+        self.interaction_paint_flags & Self::STATE_LAYER_FROM_PARENT != 0
+    }
 
     /// Paint this decoration after the other children of its grandparent.
     /// Its geometry and clip still come from its original position.

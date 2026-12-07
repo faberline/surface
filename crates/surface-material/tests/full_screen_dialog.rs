@@ -167,6 +167,10 @@ impl Application for Fixture {
                     ));
                 }
                 rows.push(command("last", "最後欄位", Message::Background));
+                // The caller owns these IDs. Action decorations cannot reserve them.
+                rows.extend(["full-action-face", "full-action-focus"].map(|id| {
+                    View::new(Node::new(Role::Group, "").id(id)).without_interaction(None)
+                }));
                 self.theme().full_screen_dialog_with_display_contrast(
                     self.options(),
                     View::new(
@@ -342,20 +346,40 @@ fn body_scrolls_while_header_and_scope_stay_fixed() {
     let stable = [HEADER, CLOSE, TITLE, ACTION].map(|key| bounds(&runtime, key));
     let body = bounds(&runtime, BODY);
     let bottom = bounds(&runtime, "last").y;
-    runtime
-        .dispatch(Event::Scroll {
-            x: body.x + body.width / 2.,
-            y: body.y + body.height / 2.,
-            delta_x: 0.,
-            delta_y: 300.,
+    let colors = runtime.app().theme().colors;
+    let has_header_ink = |list: &surface::DisplayList, ink| {
+        list.ops.iter().any(|op| {
+            matches!(op, PaintOp::Quad { rect, color, .. } if *rect == stable[0] && *color == ink)
         })
-        .unwrap();
-    draw(&mut runtime);
+    };
+    assert!(has_header_ink(&draw(&mut runtime), colors.surface));
+    let x = body.x + body.width / 2.;
+    let y = body.y + body.height - 12.;
+    for event in [
+        Event::PointerDown { x, y },
+        Event::PointerMove { x, y: y - 45. },
+        Event::PointerUp { x, y: y - 45. },
+    ] {
+        runtime.dispatch_touch(event).unwrap();
+    }
+    assert!(has_header_ink(
+        &draw(&mut runtime),
+        colors.surface_container
+    ));
     assert!(bounds(&runtime, "last").y < bottom);
     assert_eq!(
         stable,
         [HEADER, CLOSE, TITLE, ACTION].map(|key| bounds(&runtime, key))
     );
+    runtime
+        .dispatch(Event::Scroll {
+            x,
+            y,
+            delta_x: 0.,
+            delta_y: -300.,
+        })
+        .unwrap();
+    assert!(has_header_ink(&draw(&mut runtime), colors.surface));
     assert!(runtime.activate(FALLBACK).is_err());
     click(&mut runtime, 319., 239.);
     draw(&mut runtime);
@@ -532,9 +556,17 @@ fn forced_header_uses_host_colors_and_keeps_controls_in_header() {
         .style();
     assert_eq!(panel.background, canvas.background);
     for id in [CLOSE, ACTION] {
-        let style = rt.dom().get(rt.dom().by_id(id).unwrap()).unwrap().style();
+        let owner = rt.dom().by_id(id).unwrap();
+        let face = rt.dom().children(owner).next().unwrap();
+        let style = rt.dom().get(face).unwrap().style();
+        let face = rt.computed().unwrap().nodes[face.index()].bounds;
         assert_eq!(style.background, button.background);
         assert_eq!(style.border_color, button.foreground);
         contained(bounds(&rt, HEADER), bounds(&rt, id));
+        contained(bounds(&rt, id), face);
+        assert_eq!(face.height, 40.);
+        if id == CLOSE {
+            assert_eq!(face.width, 40.);
+        }
     }
 }
