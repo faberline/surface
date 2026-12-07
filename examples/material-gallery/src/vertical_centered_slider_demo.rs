@@ -569,8 +569,8 @@ mod tests {
             let label = part("label");
             let text = part("label-text");
             assert_eq!(handle.height, 2.);
-            assert_eq!(focus.height, 12.);
-            assert_eq!(label.x + label.width + 4., focus.x);
+            assert_eq!(focus.height, 20.);
+            assert_eq!(label.x + label.width + 4., handle.x);
             assert!(label.height >= 64.);
             assert!(contains(label, text));
             for region in [target, focus, label] {

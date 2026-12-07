@@ -250,17 +250,18 @@ async fn compact(tab: &Tab, env: &Env) -> Result<Value> {
     }
     let (vertical, _, side) = SAMPLES[4];
     let v_icon = icon(tab, vertical, true, side).await?;
+    let handle = part(tab, vertical, "handle").await?;
     let label = part(tab, vertical, "label").await?;
     let ring = part(tab, vertical, "focus").await?;
     let scroll = bounds(tab, SCROLL).await?;
     check!(
-        v_icon[1] > part(tab, vertical, "handle").await?[1]
+        v_icon[1] > handle[1]
             && contains(scroll, bounds(tab, vertical).await?)
             && contains(scroll, v_icon)
             && contains(scroll, ring)
             && contains(scroll, label)
             && label[3] >= 63.
-            && label[0] + label[2] < ring[0],
+            && (handle[0] - label[0] - label[2] - 4.).abs() < 0.75,
         "vertical minimum stays at the bottom and Tab reveals the full compact glyph, ring and readout"
     );
     let image = photo(tab, env, COMPACT).await?;

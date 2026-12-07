@@ -1,10 +1,10 @@
 use super::inset_icon::{Axis, IconPaint, SliderInsetIcon};
 use super::{
-    neutral_fraction, range, ticks, Artwork, Palette, FOCUS_OUTSET, FOCUS_STROKE, INNER_RADIUS,
-    LABEL_BLOCK_PADDING, LABEL_GAP, LABEL_INLINE_PADDING, LABEL_MIN_HEIGHT, LABEL_MIN_WIDTH,
-    MIN_TARGET, RAIL_INSET,
+    handle_focus_style, neutral_fraction, range, ticks, value_indicator_text_style, Artwork,
+    Palette, FOCUS_STROKE, INNER_RADIUS, LABEL_BLOCK_PADDING, LABEL_GAP, LABEL_INLINE_PADDING,
+    LABEL_MIN_HEIGHT, LABEL_MIN_WIDTH, MIN_TARGET, RAIL_INSET,
 };
-use crate::{shape::LayoutDirection, typography, Elevation, StandardSliderOptions, Theme};
+use crate::{shape::LayoutDirection, StandardSliderOptions, Theme};
 use surface::{Color, Corners, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextMeasurer};
 use surface_app::{CursorStyle, View};
 
@@ -139,8 +139,7 @@ impl Theme {
         let size = options.size.tokens();
         let width = size.handle_height.max(MIN_TARGET);
         let engaged = options.engaged && !options.disabled;
-        let focus_overhang = ((size.handle_height - width) / 2. + FOCUS_OUTSET).max(0.);
-        let label_width = placement.label_room - focus_overhang - LABEL_GAP;
+        let label_width = placement.label_room - LABEL_GAP;
         let label = options
             .value_label
             .filter(|label| engaged && label_width >= LABEL_MIN_WIDTH && !label.trim().is_empty());
@@ -164,11 +163,6 @@ impl Theme {
                 .styled(style)
         };
         let passive = |node| View::new(node).without_interaction(None);
-        let handle_shadow = self.elevation(if options.disabled {
-            Elevation::Level0
-        } else {
-            Elevation::Level1
-        });
         let active_bottom = if centered {
             INNER_RADIUS
         } else {
@@ -192,10 +186,11 @@ impl Theme {
                 if centered { "inactive-max" } else { "inactive" },
                 palette.inactive_track(track(palette.inactive, size.outer_radius, INNER_RADIUS)),
             )),
-            passive(part("handle", pill(palette.active)).box_shadows(handle_shadow)),
+            passive(part("handle", pill(palette.active))),
             passive(
-                part("focus", Style::default().corners(Corners::full()))
+                part("focus", handle_focus_style())
                     .focus_outline_from_parent()
+                    .keyboard_focus_only()
                     .focus_outline_width(FOCUS_STROKE)
                     .focus_color(palette.focus),
             ),
@@ -231,7 +226,7 @@ impl Theme {
                         .text(label)
                         .styled(
                             Style::default()
-                                .with_text_style(typography::LABEL_LARGE)
+                                .with_text_style(value_indicator_text_style())
                                 .foreground(palette.label_foreground),
                         ),
                 ),
@@ -350,9 +345,9 @@ fn label_rects(
     }
 
     let x = if direction == LayoutDirection::RightToLeft {
-        thumb.x - FOCUS_OUTSET - LABEL_GAP - width
+        thumb.x - LABEL_GAP - width
     } else {
-        thumb.x + thumb.width + FOCUS_OUTSET + LABEL_GAP
+        thumb.x + thumb.width + LABEL_GAP
     };
     let y = (thumb.y + (thumb.height - label_height) / 2.).clamp(0., height - label_height);
     [

@@ -49,6 +49,7 @@ pub(crate) enum Action {
     Focus(AccessibilityFocusTarget),
     Press(AccessibilityActivationTarget),
     Key(AccessibilityFocusTarget, KeyPress, Option<Event>),
+    ReleaseSpace,
 }
 
 struct Target {
@@ -122,7 +123,7 @@ impl WebAccessibility {
             projecting_focus: Rc::default(),
             listeners: Vec::new(),
         };
-        for name in ["focusin", "click", "keydown", "focusout"] {
+        for name in ["focusin", "click", "keydown", "keyup", "focusout"] {
             let proxy = proxy.clone();
             let targets = Rc::clone(&bridge.targets);
             let document = bridge.document.clone();
@@ -130,6 +131,15 @@ impl WebAccessibility {
             let callback = EventListener::new(move |event: web_sys::Event| {
                 if name == "focusout" {
                     defer_focus_check(&proxy);
+                    return;
+                }
+                if name == "keyup" {
+                    if event
+                        .dyn_ref::<KeyboardEvent>()
+                        .is_some_and(|key| key.key() == " ")
+                    {
+                        let _ = proxy.send_event(UserEvent::WebAccessibility(Action::ReleaseSpace));
+                    }
                     return;
                 }
                 let Some(element) = event

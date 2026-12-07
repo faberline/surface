@@ -2,10 +2,11 @@ use std::num::NonZeroU16;
 
 use surface::{
     Color, Corners, Length, MeasuredGroupLayout, Node, RangeValue, Rect, Role, Style, TextMeasurer,
+    TextStyle,
 };
 use surface_app::{CursorStyle, SliderInputOptions, SliderScale, SystemContrastColors, View};
 
-use crate::{shape::LayoutDirection, typography, Elevation, Theme};
+use crate::{shape::LayoutDirection, typography, Theme};
 
 mod inset_icon;
 mod range_slider;
@@ -26,13 +27,38 @@ const STOP_SIZE: f32 = 4.;
 const STOP_INSET: f32 = 4.;
 const TICK_SPACING: f32 = 8.;
 const MAX_TICK_CANDIDATES: u16 = 32;
-const FOCUS_STROKE: f32 = 3.;
-const FOCUS_OUTSET: f32 = 2. + FOCUS_STROKE;
+const FOCUS_STROKE: f32 = 4.;
+const FOCUS_MINOR_OUTSET: f32 = 9.;
+const FOCUS_MAJOR_OUTSET: f32 = 10.;
 const LABEL_GAP: f32 = 4.;
 const LABEL_MIN_WIDTH: f32 = 48.;
 const LABEL_MIN_HEIGHT: f32 = 44.;
 const LABEL_INLINE_PADDING: f32 = 16.;
 const LABEL_BLOCK_PADDING: f32 = 12.;
+fn value_indicator_text_style() -> TextStyle {
+    TextStyle {
+        weight: typography::BODY_LARGE.weight,
+        letter_spacing: typography::BODY_LARGE.letter_spacing,
+        ..typography::LABEL_LARGE
+    }
+}
+
+fn handle_focus_bounds(handle: Rect) -> Rect {
+    Rect::new(
+        handle.x - FOCUS_MINOR_OUTSET,
+        handle.y - FOCUS_MAJOR_OUTSET,
+        handle.width + 2. * FOCUS_MINOR_OUTSET,
+        handle.height + 2. * FOCUS_MAJOR_OUTSET,
+    )
+}
+
+fn handle_focus_style() -> Style {
+    Style {
+        // The focus stroke crosses the edge of the value bubble.
+        z_index: 1,
+        ..Style::default().corners(Corners::full())
+    }
+}
 
 /// The five horizontal Material 3 track and handle sizes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -67,12 +93,12 @@ pub struct StandardSliderOptions<'a> {
     pub size: StandardSliderSize,
     pub direction: LayoutDirection,
     pub disabled: bool,
-    /// The owner sets this while the enabled slider is focused or pressed.
+    /// Set while the enabled slider has visible keyboard focus or is pressed.
     pub engaged: bool,
     /// Optional localized current value for the indicator and accessibility.
     ///
-    /// Reserve 53 dp above the handle for the nominal indicator and its
-    /// focus outline clearance. Allow more space for enlarged or wrapped text.
+    /// Reserve 48 dp above the handle for the nominal indicator.
+    /// Allow more space for enlarged or wrapped text.
     /// The indicator does not change the slider's target or its rail.
     pub value_label: Option<&'a str>,
 }
@@ -202,23 +228,13 @@ impl Theme {
             .without_interaction(None)
         };
 
-        let handle_shadow = if options.disabled {
-            Elevation::Level0
-        } else {
-            Elevation::Level1
-        };
-        let handle = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-handle", options.id))
-                .styled(pill(palette.active))
-                .box_shadows(self.elevation(handle_shadow)),
-        )
-        .without_interaction(None);
+        let handle = part("handle", pill(palette.active));
         let focus = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{}-focus", options.id))
-                .styled(Style::default().corners(Corners::full()))
+                .styled(handle_focus_style())
                 .focus_outline_from_parent()
+                .keyboard_focus_only()
                 .focus_outline_width(FOCUS_STROKE)
                 .focus_color(palette.focus),
         )
@@ -283,7 +299,7 @@ impl Theme {
                         .text(label)
                         .styled(
                             Style::default()
-                                .with_text_style(typography::LABEL_LARGE)
+                                .with_text_style(value_indicator_text_style())
                                 .foreground(palette.label_foreground),
                         ),
                 )
@@ -697,12 +713,7 @@ impl MeasuredGroupLayout for Artwork {
         placements.extend([
             anchored_rect(track.maximum),
             handle,
-            Rect::new(
-                handle.x - FOCUS_OUTSET,
-                handle.y - FOCUS_OUTSET,
-                handle.width + 2. * FOCUS_OUTSET,
-                handle.height + 2. * FOCUS_OUTSET,
-            ),
+            handle_focus_bounds(handle),
         ]);
         if self.neutral.is_some() {
             placements.push(if min_stop {
@@ -755,7 +766,7 @@ impl MeasuredGroupLayout for Artwork {
             let label_height = (text_height + 2. * LABEL_BLOCK_PADDING).max(LABEL_MIN_HEIGHT);
             let thumb_center = handle.x + handle.width / 2.;
             let x = (thumb_center - label_width / 2.).clamp(0., limit - label_width);
-            let y = handle.y - FOCUS_OUTSET - LABEL_GAP - label_height;
+            let y = handle.y - LABEL_GAP - label_height;
             placements.extend([
                 Rect::new(x, y, label_width, label_height),
                 Rect::new(

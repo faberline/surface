@@ -53,7 +53,7 @@ pub use host_config::{HostConfig, RasterCacheLimits};
 #[cfg(target_os = "macos")]
 pub use macos_layer::NativeLayerSlot;
 use std::{cell::RefCell, rc::Rc, sync::Arc};
-use surface_app::{Application, Event, Runtime, ScrollInput};
+use surface_app::{Application, Event, Key, Runtime, ScrollInput};
 use surface_wgpu::Renderer;
 pub use wake::WakeHandle;
 #[cfg(target_arch = "wasm32")]
@@ -754,6 +754,10 @@ impl<A: Application> Host<A> {
                 ))
             }
             Action::Key(source, press, event) => runtime.accessibility_key(&source, &press, event),
+            Action::ReleaseSpace => {
+                runtime.key_released(&Key::Space);
+                Ok(false)
+            }
         });
         if follow_focus {
             if let Some(tree) = &mut self.web_accessibility {
@@ -1469,6 +1473,13 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed => {
                 self.key_input(event_loop, event);
+            }
+            WindowEvent::KeyboardInput { event, .. }
+                if key_route::from_winit(&event.logical_key) == Some(Key::Space) =>
+            {
+                #[cfg(target_arch = "wasm32")]
+                self.flush_held_key(event_loop);
+                self.runtime.borrow_mut().key_released(&Key::Space);
             }
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::Ime(event) => {

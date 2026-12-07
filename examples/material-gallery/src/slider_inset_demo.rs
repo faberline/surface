@@ -791,7 +791,7 @@ mod tests {
         let handle = part(&runtime, v_medium, "handle");
         assert!(target.y < original.y);
         assert!(icon.y > handle.y);
-        assert_eq!(label.x + label.width + 4., focus.x);
+        assert_eq!(label.x + label.width + 4., handle.x);
         assert!(label.height >= 64.);
         assert!(contains(label, part(&runtime, v_medium, "label-text")));
         for region in [target, focus, label, icon] {

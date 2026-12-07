@@ -271,6 +271,14 @@ async fn tab_into_first(tab: &Tab) -> Result<()> {
     Ok(())
 }
 
+pub(super) async fn space_arrow(tab: &Tab, arrow: &str) -> Result<()> {
+    let space = crate::keys::key("Space")?;
+    tab.key_down(&space).await?;
+    let adjusted = tab.press(arrow).await;
+    tab.key_up(&space).await?;
+    adjusted
+}
+
 async fn keyboard(tab: &Tab, env: &Env) -> Result<Value> {
     tab_into_first(tab).await?;
     tab.press("ArrowRight").await?;
@@ -295,8 +303,12 @@ async fn keyboard(tab: &Tab, env: &Env) -> Result<Value> {
     let ring = bounds(tab, &part(IDS[0], "focus")).await?;
     let label = bounds(tab, &part(IDS[0], "label")).await?;
     check!(
-        label[1] + label[3] <= g.handle[1] + 0.75,
-        "localized value fits above the handle"
+        near(g.handle[1] - label[1] - label[3], 4.)
+            && near(ring[2], 20.)
+            && near(ring[3], 64.)
+            && near(center(ring)[0], center(g.handle)[0])
+            && near(center(ring)[1], center(g.handle)[1]),
+        "XS value label clears the handle by 4dp and its focus outline is 20 by 64dp"
     );
     let aria = ax_range(tab, 0, false).await?;
     check_eq!(
@@ -306,6 +318,19 @@ async fn keyboard(tab: &Tab, env: &Env) -> Result<Value> {
     );
     let image = photo(tab, env, KEY_PNG).await?;
     let focus_ink = ink(&image, ring, rgb(model.palette.secondary))?;
+    let ring_color = rgb(model.palette.secondary);
+    let scan_y = center(g.handle)[1];
+    for offset in [0.5, 1.5, 2.5, 3.5] {
+        check_eq!(
+            image.sample(ring[0] + offset, scan_y)?,
+            ring_color,
+            "4dp focus stroke"
+        );
+    }
+    check!(
+        image.sample(ring[0] + 4.5, scan_y)? != ring_color,
+        "the focus stroke has a clear inner edge"
+    );
     let label_ink = ink(&image, label, rgb(model.palette.inverse_on_surface))?;
     check!(
         focus_ink > 15
@@ -313,10 +338,16 @@ async fn keyboard(tab: &Tab, env: &Env) -> Result<Value> {
             && ink(&image, label, rgb(model.palette.inverse_surface))? > 15,
         "actual focus outline and localized value paint"
     );
+    space_arrow(tab, "ArrowRight").await?;
+    ready(tab, "d.values[0] === 20 && d.requests[0] === 5").await?;
+    tab.press("ArrowRight").await?;
+    ready(tab, "d.values[0] === 25 && d.requests[0] === 6").await?;
     tab.press("Tab").await?;
     focused(tab, IDS[1]).await?;
     tab.press("ArrowRight").await?;
     let discrete = ready(tab, "d.values[1] === 62.5 && d.requests[1] === 1").await?;
+    space_arrow(tab, "ArrowRight").await?;
+    ready(tab, "d.values[1] === 75 && d.requests[1] === 2").await?;
     Ok(
         json!({"geometry":g,"value_label":label,"ring":ring,"focus_ink":focus_ink,"label_ink":label_ink,
               "continuous_requests":model.requests[0],"discrete":discrete.values[1],"ax":aria,
@@ -356,6 +387,20 @@ async fn pointer(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
         tap.values[0] % 5. > 0.1,
         "continuous pointer follows the exact rail position"
     );
+    tab.mouse_move(1., 1.).await?;
+    let released = ready(tab, "!d.engaged[0] && s.focused === 'slider-demo-xs'").await?;
+    let released_geometry = geometry(tab, IDS[0]).await?;
+    let release_ring = bounds(tab, &part(IDS[0], "focus")).await?;
+    let released_paint = photo(tab, env, "material-standard-slider-pointer-released.png").await?;
+    check!(
+        near(released_geometry.handle[2], 4.)
+            && ink(
+                &released_paint,
+                release_ring,
+                rgb(released.palette.secondary)
+            )? == 0,
+        "released pointer keeps logical focus with a 4dp handle and without keyboard focus ink"
+    );
 
     tab.mouse_move(x, y).await?;
     tab.mouse_down().await?;
@@ -371,7 +416,17 @@ async fn pointer(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
         near(contact.handle[2], 2.) && near(contact.rail[2], g.rail[2]),
         "held paint does not move the input rail"
     );
-    photo(tab, env, POINTER_PNG).await?;
+    let contact_paint = photo(tab, env, POINTER_PNG).await?;
+    let contact_ring = bounds(tab, &part(IDS[0], "focus")).await?;
+    check_eq!(
+        ink(&contact_paint, contact_ring, rgb(held.palette.secondary))?,
+        0,
+        "mouse hold has no keyboard outline"
+    );
+    check!(
+        bounds(tab, &part(IDS[0], "label")).await?[3] >= 44.,
+        "mouse hold displays its value"
+    );
     resize(tab, 900, WIDE[1]).await?;
     tab.mouse_move(x - 80., y).await?;
     tab.mouse_up().await?;
@@ -390,7 +445,15 @@ async fn pointer(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
     touch(tab, "touchMove", Some(moved)).await?;
     ready(tab, "d.values[1] === 75 && d.requests[1] === 2").await?;
     touch(tab, "touchCancel", None).await?;
-    let touch_end = ready(tab, "d.values[1] === 75 && d.requests[1] === 2").await?;
+    let touch_end = ready(
+        tab,
+        "d.values[1] === 75 && d.requests[1] === 2 && !d.engaged[1]",
+    )
+    .await?;
+    check!(
+        near(geometry(tab, IDS[1]).await?.handle[2], 4.),
+        "canceled touch restores the handle width"
+    );
     let disabled = bounds(tab, IDS[5]).await?;
     let [x, y] = point(tab, disabled, 0.8).await?;
     tab.click(x, y).await?;
@@ -429,6 +492,10 @@ async fn compact(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
     let ink_count = ink(&image, label, rgb(model.palette.inverse_on_surface))?;
     check!(ink_count > 40, "200% value label contains readable ink");
     let compact_ax = ax_range(tab, 0, false).await?;
+    space_arrow(tab, "ArrowLeft").await?;
+    ready(tab, "d.values[0] === 40").await?;
+    tab.press("ArrowRight").await?;
+    ready(tab, "d.values[0] === 35").await?;
     for target in IDS.into_iter().skip(1).take(4) {
         tab.press("Tab").await?;
         focused(tab, target).await?;
@@ -448,6 +515,58 @@ async fn compact(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
     )
 }
 
+async fn home_volume(tab: &Tab, url: &str) -> Result<Value> {
+    tab.goto(url).await?;
+    crate::smoke::ready(tab, "gallery").await?;
+    resize(tab, 960, 1900).await?;
+    focus_projected(tab, "volume").await?;
+    let tree = ax_tree(tab).await?;
+    let slider = ax(&tree, "slider", "音量")?;
+    check_eq!(
+        ax_property(slider, "valuemin").and_then(Value::as_f64),
+        Some(0.),
+        "home volume minimum"
+    );
+    check_eq!(
+        ax_property(slider, "valuemax").and_then(Value::as_f64),
+        Some(100.),
+        "home volume maximum"
+    );
+    tab.press("Home").await?;
+    let projected_volume = projected("volume");
+    tab.wait_for(&format!(
+        "{projected_volume}?.getAttribute('aria-valuenow') === '0'"
+    ))
+    .await?;
+    focused(tab, "volume").await?;
+    space_arrow(tab, "ArrowRight").await?;
+    tab.wait_for(&format!(
+        "{projected_volume}?.getAttribute('aria-valuenow') === '10'"
+    ))
+    .await?;
+    focused(tab, "volume").await?;
+    tab.press("ArrowRight").await?;
+    until(tab, "s.volume === 15").await?;
+    let rail = bounds(tab, "volume-rail").await?;
+    let [x, y] = point(tab, rail, 0.333).await?;
+    tab.click(x, y).await?;
+    tab.mouse_move(1., 1.).await?;
+    until(tab, "s.volume === 35 && s.focused === 'volume'").await?;
+    tab.settle().await?;
+    let caption = tab.eval("JSON.parse(gallery.export_dom()).dom.nodes.filter(n => n.stable_id === 'volume-label').map(n => n.text)").await?;
+    check_eq!(
+        caption,
+        json!(["音量 35"]),
+        "home volume keeps its single, visible value caption"
+    );
+    let handle = bounds(tab, "volume-handle").await?;
+    check!(
+        near(handle[2], 4.) && near(handle[3], 44.),
+        "home volume returns to its XS resting handle after a pointer tap"
+    );
+    Ok(json!({"rail":rail,"pointer_fraction":0.333,"value":35,"released_handle":handle}))
+}
+
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(WIDE[0], WIDE[1] + 44, 2.).await?;
     let mut report = json!({"browser":chrome.version,"adapter":null,"wide":null,"keyboard":null,
@@ -463,6 +582,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         report["pointer"] = pointer(&tab, env, url).await.context("M300 slider pointer")?;
         step("M301", "Standard slider dark 320 dp RTL, 200 percent value text and scroll reveal");
         report["compact"] = compact(&tab, env, url).await.context("M301 slider compact")?;
+        report["home"] = home_volume(&tab, url).await.context("M301 home volume")?;
         Ok(())
     }.await;
     report["page_errors"] = json!(tab.errors());

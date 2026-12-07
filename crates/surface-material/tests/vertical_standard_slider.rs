@@ -274,7 +274,8 @@ fn rtl_upright_scaled_label_switches_side_and_fits_both_endpoints() {
             assert_eq!(bounds(&runtime, ID), hit);
             assert_eq!(bounds(&runtime, "volume-rail"), rail);
             assert_eq!(handle.height, 2.);
-            assert_eq!(ring.height, 12.);
+            assert_eq!(ring.height, 20.);
+            assert_eq!(ring.width, handle.width + 20.);
             assert_eq!(
                 center_y(handle),
                 if value == 0. { bottom(rail) } else { rail.y }
@@ -283,10 +284,10 @@ fn rtl_upright_scaled_label_switches_side_and_fits_both_endpoints() {
             assert_eq!(label.intersect(text), text);
             assert!(label.y >= hit.y && bottom(label) <= bottom(hit));
             if direction == LayoutDirection::LeftToRight {
-                assert_eq!(label.x, right(ring) + 4.);
+                assert_eq!(label.x, right(handle) + 4.);
                 assert!(right(label) <= right(hit) + placement.label_room);
             } else {
-                assert_eq!(right(label) + 4., ring.x);
+                assert_eq!(right(label) + 4., handle.x);
                 assert!(label.x >= hit.x - placement.label_room);
             }
             assert!(label.x >= 0. && right(label) <= 320.);
@@ -295,7 +296,7 @@ fn rtl_upright_scaled_label_switches_side_and_fits_both_endpoints() {
                 text, style, color, ..
             } if text == value_label && style.font_size == 28. && *color == colors.inverse_on_surface)));
             assert!(list.ops.iter().any(|op| matches!(op, PaintOp::Stroke {
-                rect, width: 3., color, ..
+                rect, width: 4., color, ..
             } if *rect == ring && *color == colors.secondary)));
             let frame = runtime.accessibility_frame().unwrap();
             let slider = id(&runtime, ID);
@@ -703,7 +704,8 @@ fn centered_vertical_uses_the_measured_handle_for_upright_200_percent_value_text
             assert_eq!(bounds(&runtime, ID), hit);
             assert_eq!(bounds(&runtime, "volume-rail"), rail);
             assert_eq!(handle.height, 2.);
-            assert_eq!(ring.height, 12.);
+            assert_eq!(ring.height, 20.);
+            assert_eq!(ring.width, handle.width + 20.);
             assert!(label.height >= 64. && label.x >= 0. && right(label) <= 320.);
             assert_eq!(label.intersect(text), text);
             if value < 0. {
@@ -712,14 +714,14 @@ fn centered_vertical_uses_the_measured_handle_for_upright_200_percent_value_text
                 assert_eq!(label.y, hit.y);
             }
             match direction {
-                LayoutDirection::LeftToRight => assert_eq!(label.x, right(ring) + 4.),
-                LayoutDirection::RightToLeft => assert_eq!(right(label) + 4., ring.x),
+                LayoutDirection::LeftToRight => assert_eq!(label.x, right(handle) + 4.),
+                LayoutDirection::RightToLeft => assert_eq!(right(label) + 4., handle.x),
             }
             assert!(list.ops.iter().any(|op| matches!(op, PaintOp::StyledText {
                 text, style, color, ..
             } if text == value_text && style.font_size == 28. && *color == colors.inverse_on_surface)));
             assert!(list.ops.iter().any(|op| matches!(op, PaintOp::Stroke {
-                rect, width: 3., color, ..
+                rect, width: 4., color, ..
             } if *rect == ring && *color == colors.secondary)));
             let frame = runtime.accessibility_frame().unwrap();
             let id = id(&runtime, ID);

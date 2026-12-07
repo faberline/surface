@@ -133,7 +133,7 @@ use slider_inset_demo::{SliderInsetDemo, SliderInsetDemoEvent};
 use snackbar_demo::{SnackbarDemo, SnackbarEvent};
 use split_demo::{SplitDemo, SplitEvent};
 use state_layers_demo::{StateLayersDemo, StateLayersEvent};
-use surface::{Color, Length, Node, RangeValue, Role, Style};
+use surface::{Color, Length, Node, Role, Style};
 use surface_app::{
     AnimationFrame, AnimationUpdate, Application, DisplayContrast, FrameInput, FramePress,
     InputAnimationUpdate, Key, Modifiers, Queue, SystemColorPair, View,
@@ -141,7 +141,8 @@ use surface_app::{
 use surface_material::{
     ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind, FabColor, FabSize,
     IconButtonKind, NavigationBarMotion, NavigationDrawerItem, NavigationRailItem,
-    StandardNavigationDrawerOptions, Theme,
+    StandardNavigationDrawerOptions, StandardSliderMode, StandardSliderOptions, StandardSliderSize,
+    Theme,
 };
 use switch_demo::{SwitchDemo, SwitchDemoEvent};
 use tabs_demo::{TabsDemo, TabsDemoEvent};
@@ -172,6 +173,7 @@ pub struct Gallery {
     pub check: CheckValue,
     pub segment: usize,
     pub volume: f64,
+    volume_engaged: bool,
     pub clicks: usize,
     pub filter: bool,
     pub input_chip: bool,
@@ -270,6 +272,7 @@ impl Default for Gallery {
             check: CheckValue::Mixed,
             segment: 0,
             volume: 40.,
+            volume_engaged: false,
             clicks: 0,
             filter: false,
             input_chip: true,
@@ -948,13 +951,20 @@ impl Application for Gallery {
         let checkbox = self.checkbox_demo.frame(&frame, &input, press, hovered);
         let radio = self.radio_demo.frame(&frame, &input, press, hovered);
         let icons = self.icon_button_demo.frame(&frame, input, pressed, hovered);
-        let sliders = self.slider_demo.observe_frame(input, pressed);
-        let slider_forms = self.slider_forms_demo.observe_frame(input, pressed);
-        let range_sliders = self.range_slider_demo.observe_frame(input, pressed);
+        let slider_input = FrameInput {
+            focused: input.focused.filter(|_| frame.dom.keyboard_focus_visible()),
+            ..input
+        };
+        let volume_engaged = [slider_input.focused, pressed].contains(&Some("volume"));
+        let volume_changed = self.volume_engaged != volume_engaged;
+        self.volume_engaged = volume_engaged;
+        let sliders = self.slider_demo.observe_frame(slider_input, pressed);
+        let slider_forms = self.slider_forms_demo.observe_frame(slider_input, pressed);
+        let range_sliders = self.range_slider_demo.observe_frame(slider_input, pressed);
         let vertical_centered = self
             .vertical_centered_slider_demo
-            .observe_frame(input, pressed);
-        let slider_inset = self.slider_inset_demo.observe_frame(input, pressed);
+            .observe_frame(slider_input, pressed);
+        let slider_inset = self.slider_inset_demo.observe_frame(slider_input, pressed);
         let tabs = self
             .tabs_demo
             .observe_interaction(&frame, input, pressed, hovered);
@@ -966,6 +976,7 @@ impl Application for Gallery {
             || radio.rebuild
             || tabs
             || icons.animation.rebuild
+            || volume_changed
             || sliders
             || slider_forms
             || range_sliders
@@ -1759,6 +1770,26 @@ impl Application for Gallery {
         ];
         match self.section {
             0 => {
+                let volume = StandardSliderOptions {
+                    id: "volume",
+                    name: "音量",
+                    min: 0.,
+                    max: 100.,
+                    value: self.volume,
+                    mode: StandardSliderMode::Discrete { intervals: 20 },
+                    size: StandardSliderSize::ExtraSmall,
+                    direction: surface_material::shape::LayoutDirection::LeftToRight,
+                    disabled: false,
+                    engaged: self.volume_engaged,
+                    value_label: None,
+                };
+                let volume = match system_colors {
+                    Some(colors) => {
+                        t.standard_slider_with_system_colors(volume, colors, Message::Volume)
+                    }
+                    None => t.standard_slider(volume, Message::Volume),
+                }
+                .expect("valid volume slider");
                 children.push(
                     t.card(
                         "selection-card",
@@ -1802,18 +1833,7 @@ impl Application for Gallery {
                                 self.display_contrast,
                             ),
                             t.text("volume-label", format!("音量 {}", self.volume)),
-                            t.slider(
-                                "volume",
-                                "音量",
-                                RangeValue {
-                                    min: 0.,
-                                    max: 100.,
-                                    step: 5.,
-                                    value: self.volume,
-                                },
-                                false,
-                                Message::Volume,
-                            ),
+                            volume,
                             ScrollFieldDemo::show_button(&t, false),
                             ScrollChoiceDemo::show_button(&t, false),
                             ScrollFieldDemo::show_button(&t, true),

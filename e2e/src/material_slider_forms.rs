@@ -434,8 +434,8 @@ async fn vertical_mouse(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "vertical active paint starts at the physical bottom"
     );
     check!(
-        label[0] > ring[0] + ring[2],
-        "LTR label stands beside the handle"
+        near(label[0] - held.handle[0] - held.handle[2], 4.),
+        "LTR value label starts 4dp beyond the handle"
     );
     let image = photo(tab, env, VERTICAL_PNG).await?;
     let colors = [
@@ -478,6 +478,10 @@ async fn vertical_mouse(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "d.vertical.values[0] === 100 && d.vertical.requests[0] === 4",
     )
     .await?;
+    super::material_standard_slider::space_arrow(tab, "ArrowDown").await?;
+    ready(tab, "d.vertical.values[0] === 90").await?;
+    tab.press("ArrowDown").await?;
+    ready(tab, "d.vertical.values[0] === 85").await?;
     let disabled = shape(tab, VERTICAL[2]).await?;
     let [disabled_x, disabled_y] = vertical_point(tab, &disabled, 25.).await?;
     tab.click(disabled_x, disabled_y).await?;
@@ -553,8 +557,26 @@ async fn compact_touch(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "d.vertical.values[1] === 25 && d.vertical.requests[1] === 4",
     )
     .await?;
-    focus_projected(tab, VERTICAL[1]).await?;
-    let model = ready(tab, "d.vertical.engaged[1]").await?;
+    ready(
+        tab,
+        "!d.vertical.engaged[1] && s.focused === 'slider-forms-demo-vertical-discrete'",
+    )
+    .await?;
+    tab.press("Shift+Tab").await?;
+    ready(
+        tab,
+        &format!("d.vertical.engaged[0] && s.focused === '{}'", VERTICAL[0]),
+    )
+    .await?;
+    tab.press("Tab").await?;
+    let model = ready(
+        tab,
+        &format!("d.vertical.engaged[1] && s.focused === '{}'", VERTICAL[1]),
+    )
+    .await?;
+    let browser_focus = tab
+        .eval("document.activeElement.dataset.surfaceId || document.activeElement.id")
+        .await?;
     let focused_geometry = shape(tab, VERTICAL[1]).await?;
     let label = part(tab, VERTICAL[1], "label").await?;
     let ring = part(tab, VERTICAL[1], "focus").await?;
@@ -566,8 +588,8 @@ async fn compact_touch(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "320 dp contains the complete focus, target and 200 percent label"
     );
     check!(
-        label[0] + label[2] < ring[0],
-        "RTL moves the upright label to the left"
+        near(focused_geometry.handle[0] - label[0] - label[2], 4.),
+        "RTL positions the upright label 4dp to the left of the handle"
     );
     let image = photo(tab, env, COMPACT_PNG).await?;
     let label_ink = ink(&image, label, rgb(model.palette.inverse_on_surface))?;
@@ -584,7 +606,7 @@ async fn compact_touch(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     Ok(
         json!({"viewport":COMPACT,"rtl":model.rtl,"dark":model.dark,"text_scale":model.text_scale,
         "geometry":focused_geometry,"label":label,"ring":ring,"label_ink":label_ink,"label_fill":label_fill,
-        "focus_ink":focus_ink,"aria":description,"vertical":model.vertical,"back_focus":SHOW,
+        "focus_ink":focus_ink,"aria":description,"vertical":model.vertical,"browser_focus_after_touch_and_tab":browser_focus,"back_focus":SHOW,
         "palette":model.palette,"capture":COMPACT_PNG}),
     )
 }

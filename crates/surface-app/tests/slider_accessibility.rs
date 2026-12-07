@@ -1,7 +1,8 @@
 use surface::{Length, Node, RangeValue, Role, Style, TextMeasurer};
 use surface_app::{
     AccessibilityAdjustment as Action, AccessibilityAdjustmentResult as Outcome,
-    AccessibilityAdjustmentTarget, AppError, Application, Event, ImeEvent, Queue, Runtime, View,
+    AccessibilityAdjustmentTarget, AppError, Application, EditKey, Event, ImeEvent, Key, KeyPress,
+    Modifiers, Queue, Runtime, View,
 };
 
 const SLIDER: &str = "volume";
@@ -129,6 +130,46 @@ fn fixture(app: App) -> Runtime<App> {
     let mut runtime = Runtime::new(app).unwrap();
     draw(&mut runtime);
     runtime
+}
+
+#[test]
+fn legacy_slider_holds_large_arrow_steps_only_until_space_release_or_focus_change() {
+    let mut runtime = fixture(App {
+        range: RangeValue {
+            min: 0.,
+            max: 100.,
+            value: 0.,
+            step: 5.,
+        },
+        ..App::default()
+    });
+    let space = KeyPress::new(Key::Space, Modifiers::default());
+    let right = Event::Edit {
+        key: EditKey::Right,
+        extend: false,
+        by_word: false,
+    };
+    runtime.activate(SLIDER).unwrap();
+    assert!(runtime.key(&space).unwrap());
+    assert!(runtime.dispatch(right.clone()).unwrap());
+    assert_eq!(runtime.app().range.value, 10.);
+    runtime.key_released(&Key::Space);
+    assert!(runtime.dispatch(right.clone()).unwrap());
+    assert_eq!(runtime.app().range.value, 15.);
+
+    assert!(runtime.key(&space).unwrap());
+    runtime.activate("editor").unwrap();
+    assert!(!runtime.key(&space).unwrap());
+    runtime.activate(SLIDER).unwrap();
+    assert!(runtime.key(&space.clone().with_repeat(true)).unwrap());
+    assert!(runtime.dispatch(right.clone()).unwrap());
+    assert_eq!(runtime.app().range.value, 20.);
+
+    assert!(runtime.key(&space).unwrap());
+    runtime.dispatch(Event::Blur).unwrap();
+    runtime.activate(SLIDER).unwrap();
+    assert!(runtime.dispatch(right).unwrap());
+    assert_eq!(runtime.app().range.value, 25.);
 }
 
 fn target(runtime: &Runtime<App>, key: &str) -> Option<AccessibilityAdjustmentTarget> {

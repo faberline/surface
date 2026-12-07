@@ -404,10 +404,10 @@ async fn engaged_paint(
     let ring = part(tab, owner, &format!("{end}-focus")).await?;
     check!(
         near(g.handles[usize::from(upper)][2], 2.)
-            && near(ring[1] - (label[1] + label[3]), 4.)
+            && near(g.handles[usize::from(upper)][1] - (label[1] + label[3]), 4.)
             && label[0] >= g.owner[0]
             && right(label) <= right(g.owner) + 0.75,
-        "one engaged thumb narrows and its measured label clears the focus outline by four dp"
+        "one engaged thumb narrows and its label clears the handle by four dp"
     );
     let image = photo(env, tab, capture).await?;
     let label_ink = ink(&image, label, rgb(palette.inverse_on_surface))?;
@@ -494,6 +494,10 @@ async fn overlap(env: &Env, tab: &Tab) -> Result<Value> {
         [0., 100.],
         "Home/End keep exact global endpoints"
     );
+    super::material_standard_slider::space_arrow(tab, "ArrowLeft").await?;
+    ready(tab, "d.samples[0].values.join(',') === '0,90'").await?;
+    tab.press("ArrowLeft").await?;
+    ready(tab, "d.samples[0].values.join(',') === '0,85'").await?;
 
     focus_projected(tab, &thumb(1, false)).await?;
     tab.press("ArrowRight").await?;
@@ -632,6 +636,11 @@ async fn mouse_capture(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let held_shape = shape(tab, 0).await?;
     rail_checks(&held_shape, &held.samples[0], false)?;
     let paint = engaged_paint(env, tab, HELD_PNG, IDS[0], true, &held_shape, &held.palette).await?;
+    check_eq!(
+        paint["focus_ink"],
+        json!(0),
+        "a held range thumb shows the value without keyboard focus ink"
+    );
 
     let foreign = at(14.).await?;
     touch(tab, "touchStart", Some(foreign)).await?;

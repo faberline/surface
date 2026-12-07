@@ -1764,6 +1764,7 @@ pub struct Runtime<A: Application> {
     computed: Option<ComputedDom>,
     focused: Option<String>,
     keyboard_focus_visible: bool,
+    slider_space_owner: Option<String>,
     pending_roving_focus: Option<controls::PendingRovingFocus>,
     pressed: Option<String>,
     hovered: Option<String>,
@@ -1819,6 +1820,7 @@ impl<A: Application> Runtime<A> {
             computed: None,
             focused: None,
             keyboard_focus_visible: true,
+            slider_space_owner: None,
             pending_roving_focus: None,
             pressed: None,
             hovered: None,
@@ -2371,6 +2373,7 @@ impl<A: Application> Runtime<A> {
         }) {
             self.focused = None;
         }
+        self.retain_slider_space_focus();
         self.hovered = self.hovered.take().filter(|key| {
             self.dom
                 .by_id(key)
@@ -2665,6 +2668,7 @@ impl<A: Application> Runtime<A> {
         #[cfg(feature = "devtools")]
         let span = self.trace_input("Key", None, None, None);
         let result = self.key_press(press);
+        self.retain_slider_space_focus();
         if matches!(result, Ok(true)) {
             self.keyboard_focus_visible = true;
         }
@@ -2672,6 +2676,21 @@ impl<A: Application> Runtime<A> {
         self.trace_input_end(span, &result);
         result
     }
+
+    /// Notify the runtime of a logical key release. A host also sends
+    /// `Event::Blur` when it loses input focus and may miss a release.
+    pub fn key_released(&mut self, key: &Key) {
+        if *key == Key::Space {
+            self.slider_space_owner = None;
+        }
+    }
+
+    fn retain_slider_space_focus(&mut self) {
+        if self.slider_space_owner.is_some() && self.slider_space_owner != self.focused {
+            self.slider_space_owner = None;
+        }
+    }
+
     fn key_press(&mut self, press: &KeyPress) -> Result<bool, AppError> {
         // The composition owns the keys. Enter commits the candidate.
         if self.editors.values().any(|editor| editor.is_composing()) {
@@ -2706,6 +2725,24 @@ impl<A: Application> Runtime<A> {
             return self.message(Some(message));
         }
         if self.navigate_key_focus(id, press)? || self.focus_shortcut(id, press) {
+            return Ok(true);
+        }
+        if press.key == Key::Space
+            && press.modifiers.is_empty()
+            && self.in_scope(id)
+            && self.focus_eligible(id)
+            && self
+                .dom
+                .get(id)
+                .is_ok_and(|node| node.role() == Role::Slider)
+            && self
+                .bindings
+                .get(&id)
+                .is_some_and(|binding| binding.value.is_some())
+        {
+            if !press.repeat {
+                self.slider_space_owner.clone_from(&self.focused);
+            }
             return Ok(true);
         }
         Ok(press.repeat
@@ -2839,6 +2876,7 @@ impl<A: Application> Runtime<A> {
         self.pending_roving_focus = None;
         let focus_changed = self.focused.as_deref() != Some(stable_id);
         if focus_changed {
+            self.slider_space_owner = None;
             self.cancel_composition();
         }
         self.focused = Some(stable_id.to_owned());
@@ -2873,6 +2911,12 @@ impl<A: Application> Runtime<A> {
         ) {
             self.pending_roving_focus = None;
         }
+        if matches!(
+            event,
+            Event::PointerDown { .. } | Event::SecondaryDown { .. } | Event::Cancel | Event::Blur
+        ) {
+            self.slider_space_owner = None;
+        }
         #[cfg(feature = "devtools")]
         let span = self.trace_event(&event);
         let keyboard = match event {
@@ -2881,6 +2925,7 @@ impl<A: Application> Runtime<A> {
             _ => None,
         };
         let result = dispatch(self, event);
+        self.retain_slider_space_focus();
         if let (Some(visible), Ok(true)) = (keyboard, &result) {
             self.keyboard_focus_visible = visible;
         }
@@ -3148,7 +3193,7 @@ impl<A: Application> Runtime<A> {
                     .and_then(|id| self.dom.get(id).ok())
                     .is_some_and(|n| n.role() != Role::TextInput)
                 {
-                    self.navigate_control(key, extend)
+                    self.navigate_control(key, extend, by_word)
                 } else {
                     self.editing_event(Event::Edit {
                         key,

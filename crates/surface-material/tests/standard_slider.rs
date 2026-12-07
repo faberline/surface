@@ -402,17 +402,20 @@ fn focus_engages_a_two_dp_handle_and_measured_label_without_moving_the_target() 
     assert_eq!(bounds(&runtime, ID), before);
     assert_eq!(bounds(&runtime, "volume-rail"), rail);
     assert_eq!((handle.width, center(handle)), (2., right(rail)));
-    assert_eq!(focus.width, 12.);
-    assert_eq!(indicator.y + indicator.height + 4., focus.y);
+    assert_eq!(focus.width, 20.);
+    assert_eq!(focus.height, 64.);
+    assert_eq!(indicator.y + indicator.height + 4., handle.y);
     assert!(indicator.height > 64.);
     assert!(indicator.x >= before.x && right(indicator) <= right(before));
     assert!(text.x >= indicator.x && right(text) <= right(indicator));
     assert!(list.ops.iter().any(|op| matches!(op, PaintOp::Stroke {
-        rect, width: 3., color, ..
+        rect, width: 4., color, ..
     } if *rect == focus && *color == colors.secondary)));
     assert!(list.ops.iter().any(|op| matches!(op, PaintOp::StyledText {
         text: painted, style, color, ..
-    } if painted == label && style.font_size == 28. && *color == colors.inverse_on_surface)));
+    } if painted == label && style.font_size == 28.
+        && style.weight == surface::TextStyle::WEIGHT_REGULAR
+        && style.letter_spacing == 1. && *color == colors.inverse_on_surface)));
     let ax = runtime.accessibility_frame().unwrap();
     assert_eq!(ax.children(id(&runtime, ID)).count(), 0);
     assert!(ax.node(id(&runtime, "volume-label-text")).is_none());
