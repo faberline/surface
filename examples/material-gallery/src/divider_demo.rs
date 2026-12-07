@@ -1,9 +1,10 @@
-use surface::{Align, Length, Node, Role, Style};
+use surface::{Align, Length, Node, Role, Style, TextAlignment, TextStyle};
 use surface_app::View;
 use surface_material::{
-    shape::LayoutDirection, typography, ButtonKind, ChoiceState, DividerKind, DividerLayout,
-    DividerWeight, ListItem, ListLines, ListMode, ListOptions, ListStyle, SideSheetContent,
-    SideSheetEdge, SideSheetOptions, SideSheetPresentation, SideSheetStyle, Theme,
+    adaptive::WindowWidthSizeClass, shape::LayoutDirection, typography, ButtonKind, ChoiceState,
+    DividerKind, DividerLayout, DividerWeight, ListItem, ListLines, ListMode, ListOptions,
+    ListStyle, SideSheetContent, SideSheetEdge, SideSheetOptions, SideSheetPresentation,
+    SideSheetStyle, Theme,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -11,6 +12,7 @@ use crate::{scroll_field_demo::control_row, Message};
 pub(crate) const SECTION: usize = 3;
 const SHOW: &str = "divider-demo-show";
 const BACK: &str = "divider-demo-back";
+const SHORT_VIEWPORT_HEIGHT: f32 = 400.;
 
 #[derive(Clone)]
 pub enum DividerDemoEvent {
@@ -31,6 +33,7 @@ pub(crate) struct DividerDemo {
     rtl: bool,
     large_text: bool,
     heavy: bool,
+    scroll_whole_page: bool,
     sheet_open: bool,
     related_activations: usize,
     sheet_activations: usize,
@@ -52,6 +55,14 @@ impl DividerDemo {
         } else {
             1.
         }
+    }
+
+    pub(crate) fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
+        let scroll_whole_page = height < SHORT_VIEWPORT_HEIGHT
+            || WindowWidthSizeClass::from_dp(width) == Some(WindowWidthSizeClass::Compact);
+        let changed = self.scroll_whole_page != scroll_whole_page;
+        self.scroll_whole_page = scroll_whole_page;
+        self.visible && changed
     }
 
     pub(crate) fn update(&mut self, event: DividerDemoEvent) {
@@ -95,6 +106,11 @@ impl DividerDemo {
         } else {
             LayoutDirection::LeftToRight
         };
+        let text_alignment = if self.rtl {
+            TextAlignment::Right
+        } else {
+            TextAlignment::Left
+        };
         let weight = if self.heavy {
             DividerWeight::Heavy
         } else {
@@ -107,28 +123,50 @@ impl DividerDemo {
                 weight,
             )
         };
-        let sample = |id: &str, label: &str, divider| {
-            View::new(Node::new(Role::Group, "").styled(Style::column().gap(4.))).children([
-                View::new(
-                    Node::new(Role::Heading, label).id(id).text(label).styled(
+        let heading = |id: &str, label: &str, typography: TextStyle| {
+            View::new(
+                Node::new(Role::Heading, label)
+                    .id(id)
+                    .text(label)
+                    .text_alignment(text_alignment)
+                    .styled(
                         Style::column()
-                            .with_text_style(typography::TITLE_MEDIUM)
+                            .with_text_style(typography)
                             .foreground(theme.on_background),
                     ),
-                ),
-                divider,
-            ])
+            )
         };
-        let vertical = View::new(
-            Node::new(Role::Group, "").styled(
-                Style::row()
-                    .align(Align::Center)
-                    .gap(16.)
-                    .height(Length::Px(64.))
-                    .width(Length::Percent(1.)),
-            ),
-        )
-        .children([
+        let text = |id: &str, label: String| {
+            View::new(
+                Node::new(Role::Text, label.clone())
+                    .id(id)
+                    .text(label)
+                    .text_alignment(text_alignment)
+                    .styled(
+                        Style::column()
+                            .with_text_style(typography::BODY_LARGE)
+                            .foreground(theme.on_background),
+                    ),
+            )
+        };
+        let named_heading = |id: &str, label: &str| heading(id, label, typography::TITLE_MEDIUM);
+        let sample = |id: &str, label: &str, divider| {
+            View::new(Node::new(Role::Group, "").styled(Style::column().gap(4.)))
+                .children([named_heading(id, label), divider])
+        };
+        let vertical_row = Node::new(Role::Group, "").styled(
+            Style::row()
+                .align(Align::Center)
+                .gap(16.)
+                .height(Length::Px(64.))
+                .width(Length::Percent(1.)),
+        );
+        let vertical_row = if self.rtl {
+            vertical_row.reverse_row()
+        } else {
+            vertical_row
+        };
+        let vertical = View::new(vertical_row).children([
             theme.text("divider-demo-items", "項目"),
             theme.decorative_divider_with_weight(
                 "divider-demo-vertical",
@@ -147,15 +185,6 @@ impl DividerDemo {
             lines: ListLines::One,
             disabled: false,
             on_activate: Some(Message::DividerDemo(event)),
-        };
-        let named_heading = |id, label| {
-            View::new(
-                Node::new(Role::Heading, label).id(id).text(label).styled(
-                    Style::column()
-                        .with_text_style(typography::TITLE_MEDIUM)
-                        .foreground(theme.colors.on_surface),
-                ),
-            )
         };
         let related_list = theme.list_with_dividers(
             ListOptions {
@@ -191,7 +220,10 @@ impl DividerDemo {
                             direction,
                         },
                     ),
-                    theme.text("divider-demo-unrelated-copy", "這一區與上方草稿項目無關。"),
+                    text(
+                        "divider-demo-unrelated-copy",
+                        "這一區與上方草稿項目無關。".into(),
+                    ),
                 ]);
         let heavy_break = View::new(
             Node::new(Role::Group, "主要區段分隔線範例")
@@ -220,7 +252,7 @@ impl DividerDemo {
             related,
             unrelated,
             heavy_break,
-            theme.text(
+            text(
                 "divider-demo-activation-status",
                 format!(
                     "清單操作 {} 次；面板操作 {} 次",
@@ -278,15 +310,16 @@ impl DividerDemo {
                 .id("divider-demo-scroll")
                 .styled(Style {
                     height: Length::Px(0.),
-                    min_height: 140.,
+                    min_height: if self.scroll_whole_page { 0. } else { 140. },
                     max_height: Length::Percent(1.),
                     grow: 1.,
                     clip: true,
                     ..Style::column()
                 }),
         )
-        .accessibility_scroll_pages()
-        .children([
+        .vertical_touch_scroll()
+        .accessibility_scroll_pages();
+        let samples = [
             sample(
                 "divider-demo-full-label",
                 "全寬",
@@ -304,7 +337,8 @@ impl DividerDemo {
             ),
             sample("divider-demo-vertical-label", "垂直", vertical),
             composition,
-        ]);
+        ];
+        let title = heading("divider-demo-title", "分隔線", typography::HEADLINE_LARGE);
         let body = View::new(
             Node::new(Role::Group, "分隔線")
                 .id("divider-demo-body")
@@ -318,12 +352,17 @@ impl DividerDemo {
                         .background(theme.colors.surface)
                         .foreground(theme.colors.on_surface),
                 ),
-        )
-        .children([
-            theme.heading("divider-demo-title", "分隔線"),
-            controls,
-            scroll,
-        ]);
+        );
+        let body = if self.scroll_whole_page {
+            let spacer = View::new(
+                Node::new(Role::Group, "").styled(Style::column().height(Length::Px(24.))),
+            );
+            let header = View::new(Node::new(Role::Group, "").styled(Style::column().gap(24.)))
+                .children([title, controls]);
+            body.children([scroll.children([header, spacer].into_iter().chain(samples))])
+        } else {
+            body.children([title, controls, scroll.children(samples)])
+        };
         let sheet = theme.side_sheet(
             SideSheetOptions {
                 id: "divider-demo-sheet-panel",
@@ -368,9 +407,9 @@ impl DividerDemo {
                         DividerWeight::Regular,
                     ),
                     named_heading("divider-demo-sheet-unrelated-heading", "其他資料"),
-                    theme.text(
+                    text(
                         "divider-demo-sheet-unrelated-copy",
-                        "此處內容與草稿設定無關。",
+                        "此處內容與草稿設定無關。".into(),
                     ),
                 ]),
                 on_dismiss: Message::DividerDemo(DismissSheet),

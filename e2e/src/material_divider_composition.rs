@@ -338,6 +338,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         for id in ["divider-demo-theme","divider-demo-rtl","divider-demo-large-text"] { activate(&tab,id).await?; }
         resize(&tab,320,1360).await?;
         report["compact"]=profile(env,&tab,true).await?;
+        report["short_touch"]=short_touch(env,&tab,url).await?;
         check!(tab.errors().is_empty(),"no Browser errors: {:?}",tab.errors());
         Ok(())
     }.await;
@@ -347,4 +348,113 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     }
     env.write_json("browser-material-divider-composition.json", &report)?;
     result
+}
+
+async fn short_touch(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
+    use super::material_fab::{touch, touch_enabled};
+    route(tab, url).await?;
+    for id in [
+        "divider-demo-theme",
+        "divider-demo-rtl",
+        "divider-demo-large-text",
+    ] {
+        activate(tab, id).await?;
+    }
+    focus_projected(tab, "divider-demo-back").await?;
+    let mut sizes = Vec::new();
+    for (width, height) in [(280, 400), (220, 460), (599, 660), (600, 660)] {
+        resize(tab, width, height).await?;
+        let view = [0., 0., f64::from(width), f64::from(height)];
+        let scroll = bounds(tab, "divider-demo-scroll").await?;
+        check!(contains(view, scroll), "scroll frame fits {width}×{height}");
+        let [cx, cy, ..] = tab.canvas_box().await?;
+        tab.mouse_move(cx + scroll[0] + 8., cy + scroll[1] + scroll[3] / 2.)
+            .await?;
+        tab.wheel(0., -3000.).await?;
+        tab.settle().await?;
+        let back = bounds(tab, "divider-demo-back").await?;
+        tab.wheel(0., 3000.).await?;
+        tab.settle().await?;
+        let button = bounds(tab, OPEN).await?;
+        check!(
+            contains(scroll, button),
+            "whole opener reachable at {width}×{height}"
+        );
+        let scrolled_back = bounds(tab, "divider-demo-back").await?;
+        check_eq!(
+            scrolled_back[1] < back[1],
+            width < 600,
+            "compact controls scroll with the examples, wide controls stay pinned"
+        );
+        sizes.push(json!({"viewport":view,"scroll":scroll,"opener":button}));
+    }
+    resize(tab, 320, 240).await?;
+    let scroll = bounds(tab, "divider-demo-scroll").await?;
+    let viewport = [0., 0., 320., 240.];
+    check!(
+        contains(viewport, scroll) && scroll[3] >= 48.,
+        "the scroll frame fits the short window: {scroll:?}"
+    );
+    let [cx, cy, ..] = tab.canvas_box().await?;
+    let x = cx + scroll[0] + 8.;
+    let y = cy + scroll[1] + scroll[3] - 8.;
+    let distance = scroll[3] - 16.;
+    tab.mouse_move(x, y).await?;
+    tab.wheel(0., -3000.).await?;
+    tab.settle().await?;
+    let first = bounds(tab, OPEN).await?;
+    check!(
+        !contains(scroll, first),
+        "sheet opener starts below the visible work area"
+    );
+    touch_enabled(tab, true).await?;
+    for _ in 0..12 {
+        if contains(scroll, bounds(tab, OPEN).await?) {
+            break;
+        }
+        touch(tab, "touchStart", Some((x, y))).await?;
+        for i in 1..=4 {
+            touch(
+                tab,
+                "touchMove",
+                Some((x, y - distance * f64::from(i) / 4.)),
+            )
+            .await?;
+        }
+        touch(tab, "touchEnd", None).await?;
+    }
+    let button = bounds(tab, OPEN).await?;
+    check!(
+        contains(scroll, button) && button[1] < first[1],
+        "touch alone brings the whole sheet opener into view: {button:?} within {scroll:?}"
+    );
+    tab.screenshot(&env.artifact("material-divider-composition-short-touch.png"))
+        .await?;
+    let tap = (
+        cx + button[0] + button[2] / 2.,
+        cy + button[1] + button[3] / 2.,
+    );
+    touch(tab, "touchStart", Some(tap)).await?;
+    touch(tab, "touchEnd", None).await?;
+    until(tab, "s.divider_demo.sheet_open").await?;
+    touch_enabled(tab, false).await?;
+    tab.press("Escape").await?;
+    until(
+        tab,
+        "!s.divider_demo.sheet_open && s.focused === 'divider-demo-sheet-open'",
+    )
+    .await?;
+    tab.press("Shift+Tab").await?;
+    until(
+        tab,
+        "s.focused === 'divider-demo-related-a' || s.focused === 'divider-demo-related-b'",
+    )
+    .await?;
+    tab.press("Tab").await?;
+    until(tab, "s.focused === 'divider-demo-sheet-open'").await?;
+    tab.press("Enter").await?;
+    until(tab, "s.divider_demo.sheet_open").await?;
+    Ok(
+        json!({"viewport":viewport,"scroll":scroll,"before":first,"after":button,"touch_and_keyboard_open":true,"resize":sizes}),
+    )
 }

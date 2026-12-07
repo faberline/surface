@@ -1,9 +1,9 @@
 use surface::{Align, Length, Node, Role, Style, TextScaling};
 use surface_app::{AnimationFrame, AnimationUpdate, HorizontalDrag, SystemContrastColors, View};
 use surface_material::{
-    shape::LayoutDirection, typography, ButtonKind, ChoiceState, ModalNavigationDrawerOptions,
-    NavigationDrawerItem, NavigationDrawerSwipe, StandardNavigationDrawerMode,
-    StandardNavigationDrawerOptions, Theme,
+    shape::LayoutDirection, typography, ButtonKind, ChoiceState, DividerKind, DividerLayout,
+    ModalNavigationDrawerOptions, NavigationDrawerItem, NavigationDrawerSwipe,
+    StandardNavigationDrawerMode, StandardNavigationDrawerOptions, Theme,
 };
 
 use crate::{drawer_icons::DrawerIcon, Message};
@@ -459,7 +459,14 @@ impl DrawerDemo {
                     ),
                     None => theme.navigation_drawer_section_heading("團隊", self.direction()),
                 };
-                [theme.divider(&format!("{id}-reports-divider")), heading]
+                let divider = theme.decorative_divider(
+                    &format!("{id}-reports-divider"),
+                    DividerLayout::Horizontal {
+                        kind: DividerKind::Full,
+                        direction: self.direction(),
+                    },
+                );
+                [divider, heading]
             });
             let state = ChoiceState {
                 selected: selected == index,

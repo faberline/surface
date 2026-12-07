@@ -269,6 +269,7 @@
     {
       "id": "divider",
       "spec": "https://m3.material.io/components/divider/overview",
+      "stitch_audit": "docs/stitch-md3/divider.md",
       "status": "complete",
       "variant_review": "Reviewed the published Google Material 3 Divider Specs, Guidelines and Accessibility sections. They cover Outline Variant, full width, a 16 dp leading inset, 16 dp on both sides, vertical use and decorative reading behavior. Google's Android style guide adds 1 dp Regular, 8 dp Heavy and 16 dp caller spacing around Heavy. The pinned sources and review are in the runtime archive. https://github.com/faberline/surface/tree/5de25ecb2f64671c2d0ce4f7d79406ca7dd634fa/docs/evidence/md3/divider-composition-v0179-runtime/source",
       "desktop_evidence": "Surface v0.1.79 headless Metal checks light List layout and the dark 320 dp RTL SideSheet at 200% text. It verifies divider geometry and paint, named List hierarchy, arrow navigation, Enter, Escape and focus return. Two replays produced four original captures. Each capture matched through Page.screenshot, CLI and MCP, and corresponding images matched between replays. The receipt identifies the tested source and shared DOM scope. https://github.com/faberline/surface/tree/5de25ecb2f64671c2d0ce4f7d79406ca7dd634fa/docs/evidence/md3/divider-composition-v0179-runtime",

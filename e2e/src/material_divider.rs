@@ -32,6 +32,43 @@ async fn route(tab: &Tab, url: &str) -> Result<()> {
     focused(tab, BACK).await
 }
 
+async fn home_lines(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
+    tab.goto(url).await?;
+    crate::smoke::ready(tab, "gallery").await?;
+    resize(tab, 960, 2200).await?;
+    activate(tab, "section-1").await?;
+    until(tab, "s.section === 1").await?;
+    let single = bounds(tab, "inset-divider").await?;
+    let middle = bounds(tab, "middle-inset-divider").await?;
+    let tree = ax_tree(tab).await?;
+    let decorative_names: Vec<_> = tree
+        .iter()
+        .filter(|n| n["ignored"] == false)
+        .filter_map(|n| n["name"]["value"].as_str())
+        .filter(|n| matches!(*n, "Divider" | "Divider inset" | "Divider spacer"))
+        .collect();
+    check!(
+        decorative_names.is_empty(),
+        "decorative Home lines and spacers remain hidden from AX: {decorative_names:?}"
+    );
+    check_eq!(
+        single[0],
+        middle[0],
+        "both Home lines use the same leading inset"
+    );
+    check_eq!(
+        single[2] - middle[2],
+        16.,
+        "the middle Home line adds a trailing 16dp inset"
+    );
+    let path = env.artifact("material-divider-home-actions.png");
+    tab.screenshot(&path).await?;
+    let image = Raster::read(tab, path).await?;
+    let expected = [202, 196, 207];
+    Ok(json!({"single":ink(&image,single,false,1,expected)?,
+              "middle":ink(&image,middle,false,1,expected)?}))
+}
+
 fn ink(
     raster: &Raster,
     rect: Rect,
@@ -156,6 +193,47 @@ async fn profile(env: &Env, tab: &Tab, compact: bool, heavy: bool) -> Result<Val
     let path = env.artifact(&format!("material-divider-{name}.png"));
     tab.screenshot(&path).await?;
     let raster = Raster::read(tab, path).await?;
+    let items = bounds(tab, "divider-demo-items").await?;
+    let notes = bounds(tab, "divider-demo-notes").await?;
+    let (left, right) = if compact {
+        (notes, items)
+    } else {
+        (items, notes)
+    };
+    check_eq!(
+        vertical[0] - left[0] - left[2],
+        16.,
+        "logical row leaves 16dp before the vertical rule"
+    );
+    check_eq!(
+        right[0] - vertical[0] - vertical[2],
+        16.,
+        "logical row leaves 16dp after the vertical rule"
+    );
+    let [x, y, w, h] = bounds(tab, "divider-demo-full-label").await?;
+    let caption_ink = if compact {
+        [230, 224, 233]
+    } else {
+        [29, 27, 32]
+    };
+    let left_ink = raster
+        .colors([x, y, w / 2., h])?
+        .get(&caption_ink)
+        .copied()
+        .unwrap_or(0);
+    let right_ink = raster
+        .colors([x + w / 2., y, w / 2., h])?
+        .get(&caption_ink)
+        .copied()
+        .unwrap_or(0);
+    check!(
+        if compact {
+            right_ink > 8 && left_ink == 0
+        } else {
+            left_ink > 8 && right_ink == 0
+        },
+        "sample caption ink follows logical start: left={left_ink}, right={right_ink}"
+    );
     let palette = if compact {
         [73, 69, 78]
     } else {
@@ -174,6 +252,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let mut report = json!({"browser":chrome.version});
     let result: Result<()> = async {
         step("M264", "wide light dividers paint the named layouts without adding focus or AX stops");
+        report["home"] = home_lines(env, &tab, url).await.context("M264 Home")?;
         route(&tab, url).await.context("M264")?;
         report["adapter"] = tab.eval("(async()=>{const a=await navigator.gpu?.requestAdapter();if(!a)return null;const {isFallbackAdapter,vendor,architecture}=a.info;return {isFallbackAdapter,vendor,architecture};})()").await?;
         check!(
