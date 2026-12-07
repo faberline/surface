@@ -1,4 +1,4 @@
-use surface::{ExtendedPaintOp, Node, Role, Style};
+use surface::{Color, ExtendedPaintOp, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, Application, EditKey, Event, Runtime, View};
 use surface_material::{
     shape::LayoutDirection, CommandMenuItem, CommandMenuMeasurement, CommandMenuOptions,
@@ -176,13 +176,33 @@ fn arrows_and_escape_restore_focus_and_active_parent_in_both_directions() {
             .unwrap()
             .style()
             .background;
-        assert_eq!(active, Theme::light().colors.tertiary_container);
+        let colors = Theme::light().colors;
+        let base = colors.surface_container_low;
+        let ink = colors.on_surface;
+        let channel =
+            |base: u8, ink: u8| (f32::from(base) * 0.92 + f32::from(ink) * 0.08).round() as u8;
+        assert_eq!(
+            active,
+            Color::rgb(
+                channel(base.0, ink.0),
+                channel(base.1, ink.1),
+                channel(base.2, ink.2)
+            )
+        );
         key(&mut rt, if rtl { EditKey::Right } else { EditKey::Left });
         render(&mut rt);
         assert_eq!(rt.focused(), Some("parent"));
         assert!(rt.dom().by_id("child").is_none());
         let parent = rt.dom().get(rt.dom().by_id("parent").unwrap()).unwrap();
         assert_eq!(parent.expanded_state(), Some(false));
+        assert_eq!(
+            rt.dom()
+                .get(rt.dom().by_id("parent-face").unwrap())
+                .unwrap()
+                .style()
+                .background,
+            Color::TRANSPARENT
+        );
         key(&mut rt, if rtl { EditKey::Left } else { EditKey::Right });
         render(&mut rt);
         assert!(rt.dispatch(Event::Cancel).unwrap());

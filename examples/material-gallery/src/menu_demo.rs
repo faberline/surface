@@ -27,8 +27,9 @@ const OPENER: &str = "menu-demo-opener";
 const MENU: &str = "menu-demo-panel";
 const SUBMENU: &str = "menu-demo-export-panel";
 const SUBMENU_ROW: &str = "menu-demo-export";
-const BOTTOM_BODY: &str = "menu-demo-preview-scroll";
-const FOOTER_CLEARANCE: f32 = 8.;
+const PREVIEW_SCROLL: &str = "menu-demo-preview-scroll";
+const TRIGGER_CLEARANCE: f32 = 8.;
+const SHORT_VIEWPORT_HEIGHT: f32 = 500.;
 
 #[derive(Clone)]
 pub enum MenuDemoEvent {
@@ -76,6 +77,7 @@ pub(crate) struct MenuDemo {
     rtl: bool,
     large_text: bool,
     bottom_anchor: bool,
+    short_viewport: bool,
     grouped: bool,
     vibrant: bool,
     last: Option<&'static str>,
@@ -86,6 +88,13 @@ pub(crate) struct MenuDemo {
 impl MenuDemo {
     pub(crate) fn visible(&self) -> bool {
         self.preview != MenuPreview::Hidden
+    }
+
+    pub(crate) fn viewport_changed(&mut self, height: f32) -> bool {
+        let short = height < SHORT_VIEWPORT_HEIGHT;
+        let changed = self.short_viewport != short;
+        self.short_viewport = short;
+        self.visible() && !self.bottom_anchor && changed
     }
 
     pub(crate) fn leave(&mut self) {
@@ -529,15 +538,18 @@ impl MenuDemo {
         let status = self
             .last
             .map(|label| theme.text("menu-demo-last", format!("已執行「{label}」")));
-        if !self.bottom_anchor {
-            return theme.page(controls.into_iter().chain([menu, list]).chain(status));
+        if !self.bottom_anchor && !self.short_viewport {
+            return theme
+                .page(controls.into_iter().chain([menu, list]).chain(status))
+                .vertical_touch_scroll()
+                .accessibility_scroll_pages();
         }
 
-        // Only the preview body scrolls. A separate footer lets the button
-        // keep its natural height and keeps the popup out of the scroll clip.
+        // The stationary trigger keeps its height and the popup stays
+        // outside the clipping region for the scrolling controls.
         let body = View::new(
             Node::new(Role::Group, "命令選單設定")
-                .id(BOTTOM_BODY)
+                .id(PREVIEW_SCROLL)
                 .styled(
                     Style::column()
                         .height(Length::Px(0.))
@@ -546,23 +558,30 @@ impl MenuDemo {
                         .clip(true),
                 ),
         )
+        .vertical_touch_scroll()
         .accessibility_scroll_pages()
         .children(controls.into_iter().chain([list]).chain(status));
         let alignment = match direction {
             LayoutDirection::LeftToRight => Align::Start,
             LayoutDirection::RightToLeft => Align::End,
         };
-        let footer = View::new(Node::new(Role::Group, "").styled(Style::column().align(alignment)))
-            .children([menu]);
+        let trigger =
+            View::new(Node::new(Role::Group, "").styled(Style::column().align(alignment)))
+                .children([menu]);
+        let children = if self.bottom_anchor {
+            [body, trigger]
+        } else {
+            [trigger, body]
+        };
         let preview = View::new(
             Node::new(Role::Group, "").styled(
                 Style::column()
                     .height(Length::Px(0.))
                     .grow(1.)
-                    .gap(FOOTER_CLEARANCE),
+                    .gap(TRIGGER_CLEARANCE),
             ),
         )
-        .children([body, footer]);
+        .children(children);
         theme.page([preview])
     }
 

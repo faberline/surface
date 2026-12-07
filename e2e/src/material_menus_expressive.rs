@@ -63,7 +63,7 @@ async fn pointer_focus(tab: &Tab, id: &str) -> Result<()> {
     .await
 }
 
-async fn freeze_clock(tab: &Tab) -> Result<()> {
+pub(super) async fn freeze_clock(tab: &Tab) -> Result<()> {
     tab.eval(&format!(
         r#"(() => {{
             const origin = performance.now();
@@ -79,7 +79,7 @@ async fn freeze_clock(tab: &Tab) -> Result<()> {
     tab.settle().await
 }
 
-async fn tick(tab: &Tab, ms: u32) -> Result<()> {
+pub(super) async fn tick(tab: &Tab, ms: u32) -> Result<()> {
     tab.eval(&format!("window.{CLOCK} += {ms}; true")).await?;
     tab.settle().await
 }
@@ -262,6 +262,13 @@ async fn journey(env: &Env, tab: &Tab) -> Result<Value> {
     let parent_box = bounds(tab, MENU).await?;
     let child_box = bounds(tab, SUBMENU).await?;
     let pdf_box = bounds(tab, PDF).await?;
+    let parent_label = bounds(tab, "menu-demo-export-label").await?;
+    let pdf_label = bounds(tab, "menu-demo-export-pdf-label").await?;
+    let pdf_support = bounds(tab, "menu-demo-export-pdf-description").await?;
+    check!(
+        parent_label[3] == 20. && pdf_label[3] == 20. && pdf_support[3] == 16.,
+        "single-line Expressive commands use a 20 dp label and a 16 dp description: {parent_label:?}, {pdf_label:?}, {pdf_support:?}"
+    );
     let canvas = tab.canvas_box().await?;
     check!(
         contains([0., 0., canvas[2], canvas[3]], parent_box),

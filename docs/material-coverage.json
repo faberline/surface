@@ -291,6 +291,7 @@
     {
       "id": "menus",
       "spec": "https://m3.material.io/components/menus/overview",
+      "stitch_audit": "docs/stitch-md3/menus.md",
       "status": "complete",
       "variant_review": "Reviewed the Google Material 3 Menus catalog and the Compose Material 3 sources. Surface covers Baseline anchored menus with a first-level child and the Expressive Standard and Vibrant styles. The Expressive menus support single and multiple choices, optional group spacing or separators, and optional supporting and trailing content. https://m3.material.io/components/menus/specs https://developer.android.com/develop/ui/compose/components/menu",
       "desktop_evidence": "The exact headless Gallery produced eight original PNG sets with matching Page.screenshot, CLI and MCP bytes. The 960 dp light profile verifies visible CanvasText headings, GrayText on Canvas, and a separate selected-item pair. The 320 dp dark RTL profile at 200% text keeps the complete shortcut visible. Each profile verifies that a disabled choice or child command sends no action and Escape returns focus by layer. The offscreen Metal suite passed 21 tests. https://github.com/faberline/surface/tree/146376117bcdb7d7d730907f25d5fe1071c13133/docs/evidence/md3/menus-v01118-local",

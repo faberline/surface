@@ -124,6 +124,7 @@ pub struct View<M> {
     activate: Option<M>,
     focus_after_activation: Option<String>,
     suppress_repeated_activation: bool,
+    menu_keyboard_navigation: bool,
     focus_disabled_menu_item: bool,
     input: Option<Rc<dyn Fn(String) -> M>>,
     text_options: TextOptions,
@@ -229,6 +230,7 @@ impl<M> View<M> {
             activate: None,
             focus_after_activation: None,
             suppress_repeated_activation: false,
+            menu_keyboard_navigation: false,
             focus_disabled_menu_item: false,
             input: None,
             text_options: TextOptions::default(),
@@ -650,6 +652,17 @@ impl<M> View<M> {
     /// Mark this button as a menu trigger and report whether its menu is open.
     pub fn menu_expanded(mut self, expanded: bool) -> Self {
         self.node = self.node.menu_expanded(expanded);
+        self
+    }
+    /// Keep the pressed state layer on this menu trigger while its menu is open.
+    pub fn press_layer_while_menu_open(mut self) -> Self {
+        self.node = self.node.press_layer_while_menu_open();
+        self
+    }
+    /// Enable Up and Down on a closed menu button, or next-letter navigation
+    /// within a roving menu. Apply this to the button and each menu panel.
+    pub fn menu_keyboard_navigation(mut self) -> Self {
+        self.menu_keyboard_navigation = true;
         self
     }
     /// Report current-page state without making the control a toggle.
@@ -1663,6 +1676,7 @@ struct Binding<M> {
     activate: Option<M>,
     focus_after_activation: Option<String>,
     suppress_repeated_activation: bool,
+    menu_keyboard_navigation: bool,
     // None is the ordinary path. Some remembers the authored Tab eligibility
     // before applying disabled, which still blocks every activation path.
     disabled_menu_tab_stop: Option<bool>,
@@ -2256,6 +2270,7 @@ impl<A: Application> Runtime<A> {
                     activate: view.activate,
                     focus_after_activation: view.focus_after_activation,
                     suppress_repeated_activation: view.suppress_repeated_activation,
+                    menu_keyboard_navigation: view.menu_keyboard_navigation,
                     disabled_menu_tab_stop,
                     input: view.input,
                     text_options: view.text_options,
@@ -2745,6 +2760,22 @@ impl<A: Application> Runtime<A> {
         }
         if self.navigate_key_focus(id, press)? || self.focus_shortcut(id, press) {
             return Ok(true);
+        }
+        if !self.has_pending_composition() {
+            let handled = match &press.key {
+                Key::ArrowUp | Key::ArrowDown if modifiers.is_empty() => {
+                    self.open_menu_by_arrow(id, press.repeat)?
+                }
+                Key::Character(letter)
+                    if !modifiers.control && !modifiers.alt && !modifiers.meta =>
+                {
+                    self.focus_menu_letter(id, letter)
+                }
+                _ => false,
+            };
+            if handled {
+                return Ok(true);
+            }
         }
         if press.key == Key::Space
             && press.modifiers.is_empty()

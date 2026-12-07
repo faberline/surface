@@ -66,6 +66,24 @@ async fn point(tab: &Tab, id: &str, x_fraction: f64) -> Result<(f64, f64)> {
 }
 
 async fn keyboard(env: &Env, tab: &Tab) -> Result<Value> {
+    for arrow in ["ArrowUp", "ArrowDown"] {
+        focus_projected(tab, OPENER).await?;
+        tab.press(arrow).await?;
+        until(tab, "s.menu_demo.open").await?;
+        focused(tab, FIRST).await?;
+        tab.press("Escape").await?;
+        focused(tab, OPENER).await?;
+    }
+    // Keep the pointer off the trigger while comparing the resting and open faces.
+    tab.mouse_move(3., 48.).await?;
+    focus_projected(tab, BACK).await?;
+    let trigger = bounds(tab, OPENER).await?;
+    let sample = [trigger[0] + trigger[2] * 0.3, trigger[1] + trigger[3] / 2.];
+    let baseline = env.artifact("material-command-menu-trigger-rest.png");
+    tab.screenshot(&baseline).await?;
+    let resting = Raster::read(tab, baseline)
+        .await?
+        .sample(sample[0], sample[1])?;
     open(tab).await?;
     check_eq!(
         tab.eval(&format!(
@@ -123,6 +141,10 @@ async fn keyboard(env: &Env, tab: &Tab) -> Result<Value> {
     let capture = env.artifact("material-command-menu-wide.png");
     tab.screenshot(&capture).await?;
     let raster = Raster::read(tab, capture).await?;
+    check!(
+        raster.sample(sample[0], sample[1])? != resting,
+        "the expanded trigger retains a pressed layer while keyboard focus is in the menu"
+    );
     let center = raster.sample(panel[0] + 3., panel[1] + panel[3] / 2.)?;
     let corner = raster.sample(panel[0], panel[1])?;
     check!(center != corner, "the rounded panel clips its top corner");
@@ -184,14 +206,32 @@ async fn dismissal(tab: &Tab) -> Result<Value> {
 }
 
 async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
-    for control in [
-        "menu-demo-theme",
-        "menu-demo-rtl",
-        "menu-demo-large-text",
-        "menu-demo-bottom",
-    ] {
+    for control in ["menu-demo-theme", "menu-demo-rtl", "menu-demo-large-text"] {
         activate(tab, control).await?;
     }
+    resize(tab, 320, 240).await?;
+    let [cx, cy, _, _] = tab.canvas_box().await?;
+    let visible = [0., 0., 320., 240.];
+    super::material_fab::touch_enabled(tab, true).await?;
+    for _ in 0..10 {
+        if contains(visible, bounds(tab, OPENER).await?) {
+            break;
+        }
+        swipe_y(tab, cx + 160., cy + 210., cy + 132.).await?;
+    }
+    check!(
+        contains(visible, bounds(tab, OPENER).await?),
+        "the top launcher can be revealed by touch at 320 by 240 and 200% text"
+    );
+    let at = point(tab, OPENER, 0.5).await?;
+    super::material_fab::touch(tab, "touchStart", Some(at)).await?;
+    super::material_fab::touch(tab, "touchEnd", None).await?;
+    until(tab, "s.menu_demo.open").await?;
+    tab.press("Escape").await?;
+    until(tab, "!s.menu_demo.open").await?;
+    super::material_fab::touch_enabled(tab, false).await?;
+    resize(tab, 960, 820).await?;
+    activate(tab, "menu-demo-bottom").await?;
     resize(tab, 320, 480).await?;
     open(tab).await?;
     let panel = bounds(tab, PANEL).await?;
@@ -251,11 +291,73 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     );
     tab.screenshot(&env.artifact("material-command-menu-compact-footer.png"))
         .await?;
+    touch_last_command(tab, PANEL).await?;
     Ok(
         json!({"trigger":trigger,"panel":panel,"last":last,"wrapped_height":rename[3],
           "scroller":scroller,"status_before":status_before,"status_after":status_after,
           "state":state(tab).await?["menu_demo"]}),
     )
+}
+
+async fn swipe_y(tab: &Tab, x: f64, start: f64, end: f64) -> Result<()> {
+    use super::material_fab::touch;
+    touch(tab, "touchStart", Some((x, start))).await?;
+    for fraction in [0.25, 0.5, 0.75, 1.] {
+        touch(
+            tab,
+            "touchMove",
+            Some((x, start + (end - start) * fraction)),
+        )
+        .await?;
+    }
+    touch(tab, "touchEnd", None).await
+}
+
+async fn touch_last_command(tab: &Tab, viewport: &str) -> Result<()> {
+    use super::material_fab::{touch, touch_enabled};
+
+    resize(tab, 320, 240).await?;
+    open(tab).await?;
+    let before = state(tab).await?["menu_demo"]["commands_executed"]
+        .as_u64()
+        .context("command count before touch scrolling")?;
+    let area = bounds(tab, viewport).await?;
+    let first = bounds(tab, FIRST).await?;
+    let [cx, cy, _, _] = tab.canvas_box().await?;
+    let x = cx + area[0] + area[2] * 0.6;
+    let end = cy + area[1] + 3.;
+    touch_enabled(tab, true).await?;
+    for attempt in 0..12 {
+        let y = if attempt == 0 {
+            cy + first[1] + first[3] * 0.85
+        } else {
+            cy + area[1] + area[3] * 0.85
+        };
+        swipe_y(tab, x, y, end).await?;
+        tab.settle().await?;
+        let menu = &state(tab).await?["menu_demo"];
+        check!(
+            menu["open"] == true && menu["commands_executed"] == before,
+            "a finger swipe scrolls the menu without activating a command"
+        );
+        if attempt == 0 {
+            check!(
+                bounds(tab, FIRST).await?[1] < first[1] - 8.,
+                "a swipe starting inside the focused command moves the menu content"
+            );
+        }
+        if contains(area, bounds(tab, LAST).await?) {
+            break;
+        }
+    }
+    check!(
+        contains(area, bounds(tab, LAST).await?),
+        "touch scrolling reveals the complete last command at 320 by 240"
+    );
+    touch(tab, "touchStart", Some(point(tab, LAST, 0.5).await?)).await?;
+    touch(tab, "touchEnd", None).await?;
+    until(tab, &format!("!s.menu_demo.open && s.menu_demo.commands_executed === {} && s.menu_demo.last === '顯示詳細資料'", before + 1)).await?;
+    touch_enabled(tab, false).await
 }
 
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
@@ -415,8 +517,39 @@ async fn vertical_vibrant(env: &Env, tab: &Tab) -> Result<Value> {
         "one group contains all commands"
     );
     let mut paint = vertical_paint(env, tab, "vibrant", group, None).await?;
-    let (x, y) = point(tab, "menu-demo-copy", 0.5).await?;
-    tab.click(x, y).await?;
+    let face = bounds(tab, "menu-demo-copy-face").await?;
+    // Both probes sit above the label ink. The pointer lands at the first probe.
+    let near = [face[0] + face[2] * 0.18, face[1] + 10.];
+    let far = [face[0] + face[2] * 0.85, near[1]];
+    let resting = Raster::read(tab, env.artifact("material-vertical-menu-vibrant.png")).await?;
+    let base = resting.sample(far[0], far[1])?;
+    check_eq!(
+        resting.sample(near[0], near[1])?,
+        base,
+        "both padding probes start on the same group surface"
+    );
+    let [cx, cy, _, _] = tab.canvas_box().await?;
+    super::material_menus_expressive::freeze_clock(tab).await?;
+    tab.mouse_move(cx + near[0], cy + near[1]).await?;
+    tab.mouse_down().await?;
+    // Present the contact at time zero before advancing its animation.
+    super::material_menus_expressive::tick(tab, 0).await?;
+    for (time, frame, covered) in [(45, "early", false), (300, "held", true)] {
+        super::material_menus_expressive::tick(tab, time).await?;
+        let path = env.artifact(&format!("material-vertical-menu-{frame}-press.png"));
+        tab.screenshot(&path).await?;
+        let raster = Raster::read(tab, path).await?;
+        let start = raster.sample(near[0], near[1])?;
+        let end = raster.sample(far[0], far[1])?;
+        check!(
+            start != base,
+            "the contact point paints during {frame}: {start:?}, resting {base:?}"
+        );
+        check!(if covered { end == start } else { end == base },
+            "the far padding changes only after the wave arrives at {frame}: {start:?}, {end:?}, resting {base:?}");
+    }
+    tab.mouse_up().await?;
+    tab.eval("delete performance.now").await?;
     until(
         tab,
         "!s.menu_demo.open && s.menu_demo.commands_executed === 2 && s.menu_demo.last === '建立副本'",
@@ -470,10 +603,59 @@ async fn vertical_overflow(env: &Env, tab: &Tab) -> Result<Value> {
         "menu-demo-theme",
         "menu-demo-rtl",
         "menu-demo-large-text",
-        "menu-demo-bottom",
     ] {
         activate(tab, control).await?;
     }
+    focus_projected(tab, BACK).await?;
+    resize(tab, 320, 500).await?;
+    let body = [0., 0., 320., 500.];
+    let start = bounds(tab, OUTSIDE).await?;
+    check!(
+        !contains(body, start),
+        "the long settings initially clip the outside action"
+    );
+    let before = state(tab).await?["menu_demo"]["outside_actions"]
+        .as_u64()
+        .context("outside activation count")?;
+    let [cx, cy, _, _] = tab.canvas_box().await?;
+    super::material_fab::touch_enabled(tab, true).await?;
+    for _ in 0..8 {
+        if contains(body, bounds(tab, OUTSIDE).await?) {
+            break;
+        }
+        swipe_y(
+            tab,
+            cx + body[0] + body[2] / 2.,
+            cy + body[1] + body[3] - 10.,
+            cy + body[1] + 10.,
+        )
+        .await?;
+        tab.settle().await?;
+    }
+    check!(
+        contains(body, bounds(tab, OUTSIDE).await?),
+        "a touch swipe reveals the entire outside action at 320 by 500"
+    );
+    check!(
+        contains(body, bounds(tab, OPENER).await?),
+        "the top launcher is reachable beside the exposed outside action"
+    );
+    check_eq!(
+        state(tab).await?["menu_demo"]["outside_actions"],
+        before,
+        "swiping does not activate a control"
+    );
+    let at = point(tab, OUTSIDE, 0.5).await?;
+    super::material_fab::touch(tab, "touchStart", Some(at)).await?;
+    super::material_fab::touch(tab, "touchEnd", None).await?;
+    until(
+        tab,
+        &format!("s.menu_demo.outside_actions === {}", before + 1),
+    )
+    .await?;
+    super::material_fab::touch_enabled(tab, false).await?;
+    resize(tab, 960, 1120).await?;
+    activate(tab, "menu-demo-bottom").await?;
     until(
         tab,
         "s.dark && s.menu_demo.grouped && s.menu_demo.vibrant &&
@@ -585,6 +767,7 @@ async fn vertical_overflow(env: &Env, tab: &Tab) -> Result<Value> {
     tab.press("Escape").await?;
     until(tab, "!s.menu_demo.open").await?;
     focused(tab, OPENER).await?;
+    touch_last_command(tab, VERTICAL_VIEWPORT).await?;
     Ok(
         json!({"panel":panel,"viewport":viewport,"content":content,"rename":rename,
               "trigger":trigger,"groups":groups,"last":last,

@@ -842,6 +842,73 @@ impl<A: Application> Runtime<A> {
             Ok(TabDismissal::Consumed)
         }
     }
+    pub(super) fn open_menu_by_arrow(
+        &mut self,
+        id: NodeId,
+        repeat: bool,
+    ) -> Result<bool, AppError> {
+        let node = self.dom.get(id)?;
+        if !self
+            .bindings
+            .get(&id)
+            .is_some_and(|binding| binding.menu_keyboard_navigation && binding.activate.is_some())
+            || node.role() != Role::Button
+            || !node.has_menu_popup()
+            || node.expanded_state() != Some(false)
+            || !node.is_focusable()
+            || !self.in_scope(id)
+        {
+            return Ok(false);
+        }
+        if repeat {
+            return Ok(true);
+        }
+        let target = self.stable(id).expect("focused menu button has an ID");
+        self.activate_id(&target)
+    }
+
+    pub(super) fn focus_menu_letter(&mut self, id: NodeId, letter: &str) -> bool {
+        if !self
+            .dom
+            .get(id)
+            .is_ok_and(|node| node.role() == Role::MenuItem)
+        {
+            return false;
+        }
+        let Some((group, _)) = self.group(id) else {
+            return false;
+        };
+        if !self.bindings[&group].menu_keyboard_navigation
+            || !self
+                .dom
+                .get(group)
+                .is_ok_and(|node| node.role() == Role::Menu)
+        {
+            return false;
+        }
+        let mut letters = letter.chars();
+        if !letters.next().is_some_and(char::is_alphabetic) || letters.next().is_some() {
+            return false;
+        }
+        let members = self.members(group, None, self.computed.as_ref());
+        let Some(current) = members.iter().position(|&member| member == id) else {
+            return false;
+        };
+        let prefix = letter.to_lowercase();
+        let next = members[current + 1..]
+            .iter()
+            .chain(&members[..=current])
+            .find(|&&member| {
+                self.dom.get(member).is_ok_and(|node| {
+                    node.role() == Role::MenuItem
+                        && node.name().trim_start().to_lowercase().starts_with(&prefix)
+                })
+            });
+        let Some(&target) = next else { return false };
+        self.focused = self.stable(target);
+        true
+    }
+
     pub(crate) fn navigate_control(
         &mut self,
         key: EditKey,
@@ -851,6 +918,14 @@ impl<A: Application> Runtime<A> {
         let Some(id) = self.focused_node() else {
             return Ok(false);
         };
+        if matches!(key, EditKey::Up | EditKey::Down)
+            && !extend
+            && !by_word
+            && !self.has_pending_composition()
+            && self.open_menu_by_arrow(id, false)?
+        {
+            return Ok(true);
+        }
         let node = self.dom.get(id)?;
         if let Some(range) = node.range_value().filter(|_| node.role() == Role::Slider) {
             let input = self

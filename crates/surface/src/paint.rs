@@ -1,4 +1,6 @@
 //! Ordered, serializable drawing commands shared by every GPU backend.
+#[cfg(test)]
+mod menu_corner_tests;
 mod press_ripple;
 mod scopes;
 mod text_selection;
@@ -6,7 +8,7 @@ mod text_selection;
 pub use text_selection::{TextSelectionColors, TextSelectionPaint, TextSelectionRegion};
 
 use crate::shadow::has_area;
-use crate::{Color, ComputedDom, Corners, MicroDom, NodeId, PathFill, Rect, Role, TextStyle};
+use crate::{Color, ComputedDom, Corners, MicroDom, Node, NodeId, PathFill, Rect, Role, TextStyle};
 use scopes::{Boundary, Scope};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, ops::Range};
@@ -832,6 +834,7 @@ fn compile_into<Op: CompileOp>(
             emit_boundary(&mut ops, boundary);
         }
         let n = dom.get(*id).expect("computed node belongs to DOM");
+        let menu_corners = n.inactive_menu_paint_corners(dom, *id, focused, interaction.hovered);
         let focused = n.painted_focus(dom, focused);
         let interaction = n.painted_interaction(dom, interaction);
         let authored = &computed.nodes[id.index()];
@@ -847,8 +850,8 @@ fn compile_into<Op: CompileOp>(
         };
         let s = n.style();
         let visible = has_area(g.bounds.intersect(g.clip));
-        let corners = n
-            .presented_interaction_corners(*id, focused, interaction)
+        let corners = menu_corners
+            .or_else(|| n.presented_interaction_corners(*id, focused, interaction))
             .or(s.corners);
         let outline = Outline::resolve(s.radius, corners, g.bounds);
         let (background, shadows) = n.presented_scroll_surface(dom).unwrap_or_else(|| {
@@ -922,8 +925,14 @@ fn compile_into<Op: CompileOp>(
                 let ripple = dom.get(parent).ok()?.press_ripple.as_deref()?;
                 (dom.press_ripple_paint_target(parent) == Some(*id)).then_some(ripple)
             });
+        let press_ink = n.resolved_press_state_layer_ink();
+        let open_menu_press_layer = press_ink.3 > 0
+            && (n.paints_open_menu_press_layer()
+                || n.parent()
+                    .and_then(|id| dom.get(id).ok())
+                    .is_some_and(Node::paints_open_menu_press_layer));
         let active_wave = ripple.and_then(|ripple| {
-            (Op::PRESS_RIPPLE && !n.is_disabled()).then_some((
+            (Op::PRESS_RIPPLE && !n.is_disabled() && !open_menu_press_layer).then_some((
                 ripple.presented?,
                 ripple.after.as_deref(),
                 ripple.after_group,
@@ -947,12 +956,14 @@ fn compile_into<Op: CompileOp>(
             });
         let mut deferred_state = None;
         let [hover_alpha, focus_alpha, press_alpha] = n.resolved_state_layer_alphas();
-        let press_ink = n.resolved_press_state_layer_ink();
         if (s.state_layer.3 > 0 || press_ink.3 > 0) && !n.is_disabled() {
             let parent_only = n.uses_parent_state_layer();
-            let mut target = if parent_only { n.parent() } else { Some(*id) };
-            let mut ink = s.state_layer;
-            let mut opacity = 0;
+            let (mut ink, mut opacity, mut target) = if open_menu_press_layer {
+                (press_ink, press_alpha, None)
+            } else {
+                let target = if parent_only { n.parent() } else { Some(*id) };
+                (s.state_layer, 0, target)
+            };
             while let Some(ancestor) = target {
                 if interaction.pressed == Some(ancestor) {
                     // The held wave provides the pressed ink, including on

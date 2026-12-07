@@ -140,6 +140,12 @@ struct PresentedPlaceholder {
     use_horizontal_offset: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+enum MenuCornerRole {
+    Scope,
+    Panel(Corners),
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Node {
     #[serde(default, skip_serializing_if = "no_box_shadows")]
@@ -152,6 +158,8 @@ pub struct Node {
     scroll_surface: Option<Box<ScrollSurface>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     interaction_corners: Option<Box<[Option<Corners>; 3]>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    menu_corners: Option<Box<MenuCornerRole>>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     interaction_corners_from_parent: bool,
     #[serde(skip)]
@@ -233,7 +241,7 @@ pub struct Node {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rounded_paint_radius: Option<f32>,
     #[serde(skip)]
-    rounded_paint_corners: Option<Corners>,
+    rounded_paint_corners: Option<Box<Corners>>,
     #[serde(skip)]
     rounded_presented_descendant_paint: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -317,6 +325,7 @@ impl Node {
             interaction_box_shadows_from_parent: false,
             scroll_surface: None,
             interaction_corners: None,
+            menu_corners: None,
             interaction_corners_from_parent: false,
             animate_interaction_corners: false,
             interaction_corner_spring: None,
@@ -501,6 +510,42 @@ impl Node {
             .any(Option::is_some)
             .then(|| Box::new(overrides));
         self
+    }
+
+    /// Group the menu panels that share an active visual state.
+    pub fn menu_panel_corner_scope(mut self) -> Self {
+        self.menu_corners = Some(Box::new(MenuCornerRole::Scope));
+        self
+    }
+
+    /// Use these corners when another menu in the same scope is hovered or
+    /// focused. The active menu keeps its authored shape. Only paint changes.
+    pub fn inactive_menu_corners(mut self, corners: Corners) -> Self {
+        if self.role == Role::Menu && corners.is_valid() {
+            self.menu_corners = Some(Box::new(MenuCornerRole::Panel(corners)));
+        }
+        self
+    }
+
+    pub(crate) fn inactive_menu_paint_corners(
+        &self,
+        dom: &MicroDom,
+        id: NodeId,
+        focus: Option<NodeId>,
+        hover: Option<NodeId>,
+    ) -> Option<Corners> {
+        let MenuCornerRole::Panel(corners) = self.menu_corners.as_deref()? else {
+            return None;
+        };
+        let (scope, _) = dom.scoped_menu_panel(Some(id))?;
+        let panel_in_scope = |target| {
+            dom.scoped_menu_panel(target)
+                .filter(|(target_scope, _)| *target_scope == scope)
+                .map(|(_, panel)| panel)
+        };
+        let active = panel_in_scope(hover.filter(|_| dom.mouse_hover_visible))
+            .or_else(|| panel_in_scope(focus))?;
+        (active != id).then_some(*corners)
     }
 
     /// Use the direct parent's interaction state to choose this node's
@@ -779,7 +824,7 @@ impl Node {
     /// bounds are unchanged. Invalid corners leave this scope disabled.
     /// The setting is runtime-only and is not included in serialized snapshots.
     pub fn clip_rounded_paint_corners(mut self, corners: Corners) -> Self {
-        self.rounded_paint_corners = corners.is_valid().then_some(corners);
+        self.rounded_paint_corners = corners.is_valid().then(|| Box::new(corners));
         self
     }
 
@@ -796,7 +841,7 @@ impl Node {
     }
 
     pub(crate) fn rounded_paint_corners(&self) -> Option<Corners> {
-        self.rounded_paint_corners
+        self.rounded_paint_corners.as_deref().copied()
     }
 
     pub(crate) fn rounded_paint_radius(&self) -> Option<f32> {
@@ -871,6 +916,22 @@ impl Node {
     const FOREGROUND_ON_ANCESTOR_INTERACTION: u8 = 1 << 3;
     const MOUSE_HOVER_ONLY: u8 = 1 << 4;
     const STATE_LAYER_FROM_PARENT: u8 = 1 << 5;
+    const OPEN_MENU_PRESS_LAYER: u8 = 1 << 6;
+
+    /// Keep the pressed state layer on an enabled button while its menu is open.
+    /// The button or its direct face can supply the state layer.
+    pub fn press_layer_while_menu_open(mut self) -> Self {
+        self.interaction_paint_flags |= Self::OPEN_MENU_PRESS_LAYER;
+        self
+    }
+
+    pub(crate) fn paints_open_menu_press_layer(&self) -> bool {
+        self.interaction_paint_flags & Self::OPEN_MENU_PRESS_LAYER != 0
+            && self.role == Role::Button
+            && !self.disabled
+            && self.has_menu_popup()
+            && self.expanded_state() == Some(true)
+    }
 
     /// Paint this face's state layer from its direct control parent.
     /// Hovering or pressing a surrounding container adds no state to the face.
@@ -1544,6 +1605,21 @@ impl MicroDom {
     /// [Node::mouse_hover_only]. This mode is not part of a snapshot.
     pub fn set_mouse_hover_visible(&mut self, visible: bool) {
         self.mouse_hover_visible = visible;
+    }
+
+    /// Find the nearest participating panel, stopping at its popup boundary.
+    fn scoped_menu_panel(&self, mut target: Option<NodeId>) -> Option<(NodeId, NodeId)> {
+        let mut panel = None;
+        while let Some(id) = target {
+            let node = self.get(id).ok()?;
+            match node.menu_corners.as_deref() {
+                Some(MenuCornerRole::Scope) => return panel.map(|panel| (id, panel)),
+                Some(MenuCornerRole::Panel(_)) if panel.is_none() => panel = Some(id),
+                _ => {}
+            }
+            target = node.parent();
+        }
+        None
     }
 
     fn insert(&mut self, mut node: Node) -> Result<NodeId, DomError> {
