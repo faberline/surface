@@ -20,6 +20,7 @@ const THEME: &str = "chip-demo-theme";
 const RTL: &str = "chip-demo-rtl";
 const LARGE: &str = "chip-demo-large";
 const SINGLE: &str = "chip-demo-single";
+const EXPRESSIVE: &str = "chip-demo-expressive";
 const ASSIST: &str = "chip-demo-assist";
 const ASSIST_RAISED: &str = "chip-demo-assist-elevated";
 const SUGGEST: &str = "chip-demo-suggest";
@@ -36,6 +37,7 @@ const LIN: &str = "chip-demo-lin";
 const LIN_REMOVE: &str = "chip-demo-lin-remove";
 const DOCUMENTS: &str = "chip-demo-documents";
 const LIN_LABEL: &str = "林小姐的工作用電子郵件";
+const LIN_REMOVE_LABEL: &str = "移除林小姐的工作用電子郵件";
 const ACTIONS: [&str; 4] = [ASSIST, ASSIST_RAISED, SUGGEST, SUGGEST_RAISED];
 const WIDE: (u32, u32) = (960, 800);
 const COMPACT: (u32, u32) = (320, 1020);
@@ -355,7 +357,7 @@ async fn wide(env: &Env, tab: &Tab) -> Result<Wide> {
         (CHEN_REMOVE, "移除小陳", "button", "收件人"),
         (MEI, "移除小美", "button", "收件人"),
         (LIN, LIN_LABEL, "button", "收件人"),
-        (LIN_REMOVE, "移除林小姐", "button", "收件人"),
+        (LIN_REMOVE, LIN_REMOVE_LABEL, "button", "收件人"),
     ] {
         let action = ax_action(&tree, id, name, role, grid)?;
         check_eq!(
@@ -444,10 +446,73 @@ async fn menu_trigger(tab: &Tab, id: &str) -> Result<()> {
     Ok(())
 }
 
+async fn expressive(env: &Env, tab: &Tab) -> Result<()> {
+    let baseline = chip_state(tab).await?.selected;
+    activate(tab, EXPRESSIVE).await?;
+    let model = ready(tab, "d.expressive").await?;
+    check_eq!(
+        model.selected,
+        baseline,
+        "changing appearance preserves the filters"
+    );
+    let photo = photo(env, tab, "material-chips-expressive-light.png").await?;
+    let surface = rgb(model.palette.surface);
+    for id in [NEWS, CHEN] {
+        let face = bounds(tab, &key(id, "face")).await?;
+        check_eq!(
+            photo.sample(face[0] + 4., face[1] + 2.)?,
+            surface,
+            format!("selected {id} has a fully rounded corner")
+        );
+        check_eq!(
+            photo.sample(center(face)[0], face[1] + 2.)?,
+            rgb(model.palette.secondary_container),
+            format!("selected {id} carries the container across the top")
+        );
+    }
+    let elevated = bounds(tab, &key(IMAGES, "face")).await?;
+    let fill = photo.sample(center(elevated)[0], elevated[1] + 2.)?;
+    check!(
+        photo.sample(elevated[0] + 3., elevated[1] + 2.)? != fill
+            && photo.sample(elevated[0] + 6., elevated[1] + 2.)? == fill,
+        "unselected Expressive Filter has the medium corner"
+    );
+    let news = bounds(tab, &key(NEWS, "face")).await?;
+    let leading = bounds(tab, &key(NEWS, "leading")).await?;
+    let label = bounds(tab, &key(NEWS, "label")).await?;
+    check!(
+        near(label[0] - right(leading), 4.),
+        "Expressive Filter leaves four dp between its checkmark and label"
+    );
+    let [x, y] = browser_point(tab, center(news)).await?;
+    tab.mouse_move(x, y).await?;
+    tab.mouse_down().await?;
+    tab.settle().await?;
+    let down = env.artifact("material-chips-expressive-pressed.png");
+    tab.screenshot(&down).await?;
+    let held = Raster::read(tab, down).await?;
+    check_eq!(
+        held.sample(news[0] + 5., news[1] + 2.)?,
+        held.sample(center(news)[0], news[1] + 2.)?,
+        "the pressed small corner exposes the fill at the top-left"
+    );
+    let outside = browser_point(tab, [WIDE.0 as f64 - 4., 4.]).await?;
+    drag_move(tab, outside).await?;
+    drop_at(tab, outside).await?;
+    activate(tab, EXPRESSIVE).await?;
+    check_eq!(
+        ready(tab, "!d.expressive").await?.selected,
+        baseline,
+        "canceled press keeps selection"
+    );
+    Ok(())
+}
+
 async fn keyboard(env: &Env, tab: &Tab) -> Result<Keyboard> {
     let mut stops = Vec::new();
     focus_projected(tab, SINGLE).await?;
     for (press, id) in [
+        ("Tab", EXPRESSIVE),
         ("Tab", ASSIST),
         ("ArrowRight", ASSIST_RAISED),
         ("End", SUGGEST_RAISED),
@@ -555,6 +620,47 @@ async fn touch(tab: &Tab, phase: &str, contact: Option<[f64; 2]>) -> Result<()> 
     Ok(())
 }
 
+pub(super) async fn drag_move(tab: &Tab, [x, y]: [f64; 2]) -> Result<()> {
+    tab.cdp(
+        "Input.dispatchMouseEvent",
+        json!({"type":"mouseMoved","x":x,"y":y,"buttons":1}),
+    )
+    .await?;
+    Ok(())
+}
+
+pub(super) async fn drop_at(tab: &Tab, [x, y]: [f64; 2]) -> Result<()> {
+    tab.cdp(
+        "Input.dispatchMouseEvent",
+        json!({"type":"mouseReleased","x":x,"y":y,"button":"left","buttons":0,"clickCount":1}),
+    )
+    .await?;
+    Ok(())
+}
+
+async fn focus_paint(
+    env: &Env,
+    tab: &Tab,
+    id: &str,
+    filename: &str,
+    face_ink: Rgb,
+    ring_ink: Rgb,
+) -> Result<()> {
+    let face = bounds(tab, &key(id, "face")).await?;
+    let image = photo(env, tab, filename).await?;
+    check_eq!(
+        image.sample(center(face)[0], face[1] - 3.5)?,
+        ring_ink,
+        format!("{id} outer focus stroke after {filename}")
+    );
+    check_eq!(
+        image.sample(center(face)[0], face[1] + 3.)?,
+        face_ink,
+        format!("{id} face after {filename}")
+    );
+    Ok(())
+}
+
 async fn pointer(env: &Env, tab: &Tab) -> Result<Pointer> {
     let assist = bounds(tab, ASSIST).await?;
     let face = bounds(tab, &key(ASSIST, "face")).await?;
@@ -575,11 +681,37 @@ async fn pointer(env: &Env, tab: &Tab) -> Result<Pointer> {
     );
     let [outside_x, outside_y] =
         browser_point(tab, [WIDE.0 as f64 - 9., WIDE.1 as f64 - 9.]).await?;
-    tab.mouse_move(outside_x, outside_y).await?;
-    tab.mouse_up().await?;
+    drag_move(tab, [outside_x, outside_y]).await?;
+    drop_at(tab, [outside_x, outside_y]).await?;
     ready(tab, "d.actions === 0 && d.edits === 0 && d.removals === 0").await?;
     tab.click(x, y).await?;
-    ready(tab, "d.actions === 1 && d.last === 'chip-demo-assist'").await?;
+    let activated = ready(tab, "d.actions === 1 && d.last === 'chip-demo-assist'").await?;
+    let surface = rgb(activated.palette.surface);
+    let secondary = rgb(activated.palette.secondary);
+    tab.mouse_move(outside_x, outside_y).await?;
+    until(tab, &format!("s.focused === {}", js(ASSIST))).await?;
+    focus_paint(
+        env,
+        tab,
+        ASSIST,
+        "material-chips-mouse-released.png",
+        surface,
+        surface,
+    )
+    .await?;
+    tab.press("ArrowRight").await?;
+    until(tab, &format!("s.focused === {}", js(ASSIST_RAISED))).await?;
+    tab.press("ArrowLeft").await?;
+    until(tab, &format!("s.focused === {}", js(ASSIST))).await?;
+    focus_paint(
+        env,
+        tab,
+        ASSIST,
+        "material-chips-keyboard-return.png",
+        held,
+        secondary,
+    )
+    .await?;
 
     tab.cdp(
         "Emulation.setTouchEmulationEnabled",
@@ -594,12 +726,6 @@ async fn pointer(env: &Env, tab: &Tab) -> Result<Pointer> {
         state(tab).await?["focused"] != DISABLED,
         "disabled touch cannot focus"
     );
-    tab.cdp(
-        "Emulation.setTouchEmulationEnabled",
-        json!({"enabled":false}),
-    )
-    .await?;
-
     let body = bounds(tab, CHEN).await?;
     let remove = bounds(tab, CHEN_REMOVE).await?;
     let icon = bounds(tab, &key(CHEN_REMOVE, "icon")).await?;
@@ -614,19 +740,25 @@ async fn pointer(env: &Env, tab: &Tab) -> Result<Pointer> {
         "remove padding is outside its small glyph"
     );
     let [x, y] = browser_point(tab, body_point).await?;
-    tab.click(x, y).await?;
+    touch(tab, "touchStart", Some([x, y])).await?;
+    touch(tab, "touchEnd", None).await?;
     let after_body = ready(
         tab,
         "d.edits === 1 && d.removals === 0 && d.last === 'chip-demo-chen'",
     )
     .await?;
-    focus(tab, CHEN, "surface").await?;
-    let touch_point = browser_point(tab, remove_point).await?;
-    tab.cdp(
-        "Emulation.setTouchEmulationEnabled",
-        json!({"enabled":true,"maxTouchPoints":1}),
+    until(tab, &format!("s.focused === {}", js(CHEN))).await?;
+    focus_paint(
+        env,
+        tab,
+        CHEN,
+        "material-chips-touch-released.png",
+        rgb(after_body.palette.secondary_container),
+        surface,
     )
     .await?;
+    focus(tab, CHEN, "surface").await?;
+    let touch_point = browser_point(tab, remove_point).await?;
     touch(tab, "touchStart", Some(touch_point)).await?;
     ready(tab, "d.edits === 1 && d.removals === 0").await?;
     touch(tab, "touchCancel", None).await?;
@@ -667,7 +799,7 @@ async fn pointer(env: &Env, tab: &Tab) -> Result<Pointer> {
     let tree = ax_tree(tab).await?;
     check!(
         tree.iter().all(|node| node["ignored"] != false
-            || !["小陳", "移除小陳", "移除小美", LIN_LABEL, "移除林小姐"]
+            || !["小陳", "移除小陳", "移除小美", LIN_LABEL, LIN_REMOVE_LABEL]
                 .iter()
                 .any(|name| node["name"]["value"] == *name)),
         "removed recipients leave the real AX tree"
@@ -746,6 +878,7 @@ async fn compact(env: &Env, tab: &Tab, url: &str) -> Result<Compact> {
     );
     focus_projected(tab, SINGLE).await?;
     for (press, id) in [
+        ("Tab", EXPRESSIVE),
         ("Tab", first.0),
         ("ArrowDown", down.0),
         ("ArrowLeft", left.0),
@@ -895,6 +1028,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             })()"
         ).await?).context("actual Chrome WebGPU adapter")?);
         report.wide = Some(wide(env, &tab).await.context("M290 wide variant and AX proof")?);
+        expressive(env, &tab).await.context("M290 Expressive Filter and Input shapes")?;
         step("M291", "keyboard grid traversal, controlled single/multiple filters, independent menu and focus paint");
         report.keyboard = Some(keyboard(env, &tab).await.context("M291 keyboard and menu proof")?);
         step("M292", "trusted pointer, touch cancellation, split recipient, deletion and retained focus");

@@ -819,10 +819,18 @@ impl Node {
         self
     }
 
+    /// Use hover paint only while a mouse is present. Touch still paints
+    /// its press feedback and reaches the same hit target.
+    pub fn mouse_hover_only(mut self) -> Self {
+        self.interaction_paint_flags |= Self::MOUSE_HOVER_ONLY;
+        self
+    }
+
     const KEYBOARD_FOCUS_ONLY: u8 = 1;
     const FOREGROUND_FROM_PARENT_PRESS_LAYER: u8 = 1 << 1;
     const PAINT_ABOVE_PARENT_SIBLINGS: u8 = 1 << 2;
     const FOREGROUND_ON_ANCESTOR_INTERACTION: u8 = 1 << 3;
+    const MOUSE_HOVER_ONLY: u8 = 1 << 4;
 
     /// Paint this decoration after the other children of its grandparent.
     /// Its geometry and clip still come from its original position.
@@ -838,6 +846,17 @@ impl Node {
 
     pub(crate) fn painted_focus(&self, dom: &MicroDom, focused: Option<NodeId>) -> Option<NodeId> {
         focused.filter(|_| !self.uses_keyboard_focus_feedback() || dom.keyboard_focus_visible)
+    }
+
+    pub(crate) fn painted_interaction(
+        &self,
+        dom: &MicroDom,
+        mut interaction: crate::InteractionState,
+    ) -> crate::InteractionState {
+        if !dom.mouse_hover_visible && self.interaction_paint_flags & Self::MOUSE_HOVER_ONLY != 0 {
+            interaction.hovered = None;
+        }
+        interaction
     }
 
     /// Keep focused descendants above an overlay at the bottom of this
@@ -1426,6 +1445,7 @@ pub struct MicroDom {
     ids: BTreeMap<String, NodeId>,
     semantics: BTreeMap<(Role, String), Vec<NodeId>>,
     keyboard_focus_visible: bool,
+    mouse_hover_visible: bool,
 }
 impl MicroDom {
     pub fn new(root: Node) -> Self {
@@ -1434,6 +1454,7 @@ impl MicroDom {
             ids: BTreeMap::new(),
             semantics: BTreeMap::new(),
             keyboard_focus_visible: true,
+            mouse_hover_visible: true,
         };
         dom.insert(root).expect("a root cannot have duplicate IDs");
         dom
@@ -1451,6 +1472,12 @@ impl MicroDom {
     /// Whether this live frame shows keyboard or assistive focus feedback.
     pub fn keyboard_focus_visible(&self) -> bool {
         self.keyboard_focus_visible
+    }
+
+    /// Update mouse hover paint for nodes that opt in with
+    /// [Node::mouse_hover_only]. This mode is not part of a snapshot.
+    pub fn set_mouse_hover_visible(&mut self, visible: bool) {
+        self.mouse_hover_visible = visible;
     }
 
     fn insert(&mut self, mut node: Node) -> Result<NodeId, DomError> {
@@ -1887,6 +1914,7 @@ impl MicroDom {
             ids,
             semantics,
             keyboard_focus_visible: true,
+            mouse_hover_visible: true,
         })
     }
     /// Viewport layers paint after flow content, in z-index order.

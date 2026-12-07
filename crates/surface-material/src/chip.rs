@@ -21,9 +21,9 @@ const VERTICAL_SLACK: f32 = (TOUCH - HEIGHT) / 2.;
 const ICON: f32 = 18.;
 const AVATAR: f32 = 24.;
 const GAP: f32 = 8.;
+const EXPRESSIVE_GAP: f32 = 4.;
 const ICON_EDGE: f32 = 8.;
 const BARE_EDGE: f32 = 16.;
-const TAIL_PAINT: f32 = GAP + ICON + ICON_EDGE;
 const MIN_SPLIT_PAINT: f32 = 88.;
 const FOCUS_STROKE: f32 = 3.;
 const FOCUS_OUTSET: f32 = 2. + FOCUS_STROKE;
@@ -31,6 +31,31 @@ const DISABLED_CONTENT: u8 = 97;
 const DISABLED_CONTAINER: u8 = 31;
 const HOVER: u8 = 20;
 const ACTIVE: u8 = 26;
+
+#[derive(Clone, Copy)]
+pub(crate) struct ChipPresentation {
+    grid: bool,
+    expressive: bool,
+}
+
+impl ChipPresentation {
+    const BASELINE: Self = Self {
+        grid: false,
+        expressive: false,
+    };
+    pub(crate) const BASELINE_GRID: Self = Self {
+        grid: true,
+        ..Self::BASELINE
+    };
+    const EXPRESSIVE: Self = Self {
+        expressive: true,
+        ..Self::BASELINE
+    };
+    pub(crate) const EXPRESSIVE_GRID: Self = Self {
+        grid: true,
+        ..Self::EXPRESSIVE
+    };
+}
 
 /// The appearance of an Assist, Filter, or Suggestion chip.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -163,6 +188,7 @@ struct Chip<'a, M> {
     kind: ChipKind,
     style: ChipStyle,
     selected: bool,
+    expressive: bool,
     leading: Option<Leading<'a>>,
     body_role: Role,
     body_name: &'a str,
@@ -183,6 +209,7 @@ impl<'a, M: Clone> Chip<'a, M> {
             kind,
             style,
             selected: false,
+            expressive: false,
             leading: leading.map(Leading::Art),
             body_role: Role::Button,
             body_name,
@@ -283,6 +310,28 @@ impl<'a, M: Clone> Chip<'a, M> {
                 .is_none_or(|part| !part.name.trim().is_empty())
             && (matches!(self.kind, ChipKind::Input)
                 || !matches!(self.leading, Some(Leading::Art(ChipLeading::Avatar(_)))))
+            && (!self.expressive || matches!(self.kind, ChipKind::Filter | ChipKind::Input))
+    }
+
+    fn corners(&self, outset: f32) -> Corners {
+        if !self.expressive {
+            Corners::all(8. + outset)
+        } else if self.selected
+            || matches!(self.leading, Some(Leading::Art(ChipLeading::Avatar(_))))
+        {
+            Corners::full()
+        } else {
+            Corners::all(12. + outset)
+        }
+    }
+
+    fn animate_corners(&self, node: Node, outset: f32, press: bool) -> Node {
+        if !self.expressive {
+            return node;
+        }
+        node.interaction_corners(None, press.then_some(Corners::all(8. + outset)), None)
+            .interaction_corners_from_parent()
+            .animate_interaction_corners_with_spring(800., 0.6)
     }
 }
 
@@ -293,6 +342,7 @@ struct Geometry {
     min_body: f32,
     max_body: f32,
     face_extension: f32,
+    gap: f32,
 }
 
 impl Geometry {
@@ -311,11 +361,13 @@ impl Geometry {
         } else {
             BARE_EDGE
         };
-        let leading_width = chip.leading.map_or(0., |leading| leading.size() + GAP);
-        let trailing_width = chip.body_icon.map_or(0., |_| ICON + GAP);
+        let gap = if chip.expressive { EXPRESSIVE_GAP } else { GAP };
+        let face_extension = if split { gap + ICON + ICON_EDGE } else { 0. };
+        let leading_width = chip.leading.map_or(0., |leading| leading.size() + gap);
+        let trailing_width = chip.body_icon.map_or(0., |_| ICON + gap);
         let label_space = typography.font_size;
         let min_body = (start + leading_width + label_space + trailing_width + end).max(if split {
-            MIN_SPLIT_PAINT - TAIL_PAINT
+            MIN_SPLIT_PAINT - face_extension
         } else {
             TOUCH
         });
@@ -325,7 +377,8 @@ impl Geometry {
             end,
             min_body,
             max_body,
-            face_extension: if split { TAIL_PAINT } else { 0. },
+            face_extension,
+            gap,
         })
     }
 }
@@ -336,6 +389,7 @@ struct Palette {
     focused_border: Color,
     label: Color,
     leading: Color,
+    leading_interaction: Option<Color>,
     trailing: Color,
     layer: Color,
     pressed: Color,
@@ -358,7 +412,9 @@ impl Palette {
         } else {
             c.on_surface_variant
         };
-        let leading = if selected && filter {
+        let leading = if chip.expressive {
+            label
+        } else if selected && filter {
             c.on_secondary_container
         } else if input && !selected {
             c.on_surface_variant
@@ -380,20 +436,28 @@ impl Palette {
         };
         let hover = if elevated {
             Elevation::Level2
-        } else if filter && selected {
+        } else if chip.expressive || filter && selected {
             Elevation::Level1
         } else {
             base
         };
         if disabled {
             let ink = alpha(c.on_surface, DISABLED_CONTENT);
-            let surface = alpha(c.on_surface, DISABLED_CONTAINER);
+            let surface = alpha(
+                c.on_surface,
+                if chip.expressive {
+                    ACTIVE
+                } else {
+                    DISABLED_CONTAINER
+                },
+            );
             return Self {
                 background: if filled { surface } else { Color::TRANSPARENT },
                 border: if filled { Color::TRANSPARENT } else { surface },
                 focused_border: Color::TRANSPARENT,
                 label: ink,
                 leading: ink,
+                leading_interaction: None,
                 trailing: ink,
                 layer: Color::TRANSPARENT,
                 pressed: Color::TRANSPARENT,
@@ -408,16 +472,21 @@ impl Palette {
             } else {
                 c.outline_variant
             },
-            focused_border: if filled { Color::TRANSPARENT } else { label },
+            focused_border: if filled || chip.expressive {
+                Color::TRANSPARENT
+            } else {
+                label
+            },
             label,
             leading,
+            leading_interaction: (input && !selected && !chip.expressive).then_some(c.primary),
             trailing: if selected {
                 c.on_secondary_container
             } else {
                 c.on_surface_variant
             },
             layer: label,
-            pressed: if filter {
+            pressed: if filter && !chip.expressive {
                 if selected {
                     c.on_surface_variant
                 } else {
@@ -467,6 +536,7 @@ impl Palette {
         };
         palette.label = pair.foreground;
         palette.leading = pair.foreground;
+        palette.leading_interaction = None;
         palette.trailing = pair.foreground;
         palette.layer = pair.foreground;
         palette.pressed = pair.foreground;
@@ -486,7 +556,7 @@ impl Theme {
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
     ) -> Option<View<M>> {
-        self.build_chip(options, content, false, None, None)
+        self.build_chip(options, content, ChipPresentation::BASELINE, None, None)
     }
 
     /// Build a standalone chip with the supplied host forced-color pairs.
@@ -498,7 +568,19 @@ impl Theme {
         content: ChipContent<'_, M>,
         contrast: DisplayContrast,
     ) -> Option<View<M>> {
-        self.chip_with_contrast(options, content, contrast, false)
+        self.chip_with_contrast(options, content, contrast, ChipPresentation::BASELINE)
+    }
+
+    /// Build an Expressive Filter or Input chip. Assist and Suggestion use
+    /// the Baseline builders. Control names, messages and hit areas stay
+    /// the same as for the Baseline variants.
+    pub fn expressive_chip_with_options_and_display_contrast<M: Clone + 'static>(
+        &self,
+        options: ChipOptions<'_>,
+        content: ChipContent<'_, M>,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.chip_with_contrast(options, content, contrast, ChipPresentation::EXPRESSIVE)
     }
 
     fn chip_with_contrast<M: Clone + 'static>(
@@ -506,7 +588,7 @@ impl Theme {
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
         contrast: DisplayContrast,
-        grid: bool,
+        presentation: ChipPresentation,
     ) -> Option<View<M>> {
         match contrast {
             DisplayContrast::Forced(colors) => {
@@ -515,9 +597,9 @@ impl Theme {
                     (colors.button.background, colors.button.foreground),
                     self.is_dark,
                 );
-                theme.build_chip(options, content, grid, Some(colors), None)
+                theme.build_chip(options, content, presentation, Some(colors), None)
             }
-            _ => self.build_chip(options, content, grid, None, None),
+            _ => self.build_chip(options, content, presentation, None, None),
         }
     }
 
@@ -529,7 +611,13 @@ impl Theme {
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
     ) -> Option<View<M>> {
-        self.build_chip(options, content, true, None, None)
+        self.build_chip(
+            options,
+            content,
+            ChipPresentation::BASELINE_GRID,
+            None,
+            None,
+        )
     }
 
     /// Build a grid chip with the supplied host contrast colors.
@@ -540,18 +628,35 @@ impl Theme {
         content: ChipContent<'_, M>,
         contrast: DisplayContrast,
     ) -> Option<View<M>> {
-        self.chip_with_contrast(options, content, contrast, true)
+        self.chip_with_contrast(options, content, contrast, ChipPresentation::BASELINE_GRID)
+    }
+
+    /// Place an Expressive Filter or Input in a named grid with the same
+    /// directional focus and separate action cells as a Baseline chip.
+    pub fn expressive_chip_in_grid_with_display_contrast<M: Clone + 'static>(
+        &self,
+        options: ChipOptions<'_>,
+        content: ChipContent<'_, M>,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.chip_with_contrast(
+            options,
+            content,
+            contrast,
+            ChipPresentation::EXPRESSIVE_GRID,
+        )
     }
 
     pub(crate) fn build_chip<M: Clone + 'static>(
         &self,
         options: ChipOptions<'_>,
         content: ChipContent<'_, M>,
-        grid: bool,
+        presentation: ChipPresentation,
         forced: Option<SystemContrastColors>,
         drag: Option<ChipDragBinding<M>>,
     ) -> Option<View<M>> {
-        let chip = Chip::new(options, content);
+        let mut chip = Chip::new(options, content);
+        chip.expressive = presentation.expressive;
         if !chip.valid(options) {
             return None;
         }
@@ -566,7 +671,8 @@ impl Theme {
             || Palette::new(self, &chip, options.disabled),
             |colors| Palette::forced(self, &chip, options.disabled, colors),
         );
-        if drag.as_ref().is_some_and(|binding| binding.dragged) {
+        let dragged = drag.as_ref().is_some_and(|binding| binding.dragged);
+        if dragged {
             let base = if palette.background.3 == 0 {
                 self.colors.surface
             } else {
@@ -575,8 +681,16 @@ impl Theme {
             palette.background = crate::tokens::blend(base, palette.layer, 0.16);
             palette.elevation = Elevation::Level4;
             palette.hover_elevation = Elevation::Level4;
+            if forced.is_none() && !chip.expressive {
+                palette.leading_interaction = None;
+                if chip.selected {
+                    palette.leading = self.colors.on_secondary_container;
+                }
+                palette.trailing = self.colors.primary;
+            }
         }
-        let face = self.chip_face(options, &geometry, &palette);
+        let can_press = !options.disabled && !dragged;
+        let face = self.chip_face(options, &chip, &geometry, &palette, can_press);
         let content = body_content(options, &chip, &geometry, font, &palette);
         let inset = |outset: f32| {
             logical_insets(
@@ -586,21 +700,24 @@ impl Theme {
                 VERTICAL_SLACK - outset,
             )
         };
-        let focus = focus_ring(
+        let focus = focus_node(
             format!("{}-focus", options.id),
             inset(FOCUS_OUTSET),
-            Corners::all(8. + FOCUS_OUTSET),
+            chip.corners(FOCUS_OUTSET),
             self.colors.secondary,
             FOCUS_STROKE,
         );
+        let focus = View::new(chip.animate_corners(focus, FOCUS_OUTSET, can_press))
+            .without_interaction(None);
         let border = (palette.focused_border.3 > 0).then(|| {
-            focus_ring(
+            View::new(focus_node(
                 format!("{}-focused-border", options.id),
                 inset(0.),
                 shape::SMALL,
                 palette.focused_border,
                 1.,
-            )
+            ))
+            .without_interaction(None)
         });
         let mut body_style = Style::column();
         body_style.min_width = geometry.min_body;
@@ -618,9 +735,16 @@ impl Theme {
             body = body.selected(chip.selected);
         }
         let keyboard_removal = chip.remove_key.is_some();
-        let second = chip
-            .secondary
-            .map(|part| self.chip_secondary(options, part, &palette, keyboard_removal, grid));
+        let second = chip.secondary.map(|part| {
+            self.chip_secondary(
+                options,
+                part,
+                &palette,
+                geometry.gap,
+                keyboard_removal,
+                presentation.grid,
+            )
+        });
         let drag = drag.map(|binding| (binding, chip.body_message.clone()));
         let body = bind_action(
             body,
@@ -655,15 +779,19 @@ impl Theme {
                     .styled(root_style),
                 options.direction,
             ))
-            .children(std::iter::once(grid_cell(options.id, body, grid)).chain(second)),
+            .children(
+                std::iter::once(grid_cell(options.id, body, presentation.grid)).chain(second),
+            ),
         )
     }
 
-    fn chip_face<M>(
+    fn chip_face<M: Clone>(
         &self,
         options: ChipOptions<'_>,
+        chip: &Chip<'_, M>,
         geometry: &Geometry,
         palette: &Palette,
+        can_press: bool,
     ) -> View<M> {
         let style = Style::row()
             .absolute(logical_insets(
@@ -672,22 +800,29 @@ impl Theme {
                 -geometry.face_extension,
                 VERTICAL_SLACK,
             ))
-            .corners(shape::SMALL)
+            .corners(chip.corners(0.))
             .background(palette.background)
-            .border(1., palette.border)
+            .border(
+                if chip.expressive && palette.border.3 == 0 {
+                    0.
+                } else {
+                    1.
+                },
+                palette.border,
+            )
             .state_layer(palette.layer)
             .transition(STATE_CHANGE);
-        View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-face", options.id))
-                .styled(style)
-                .box_shadows(self.elevation(palette.elevation))
-                .interaction_box_shadows(Some(self.elevation(palette.hover_elevation)), None, None)
-                .interaction_box_shadows_from_parent()
-                .state_layer_alphas(HOVER, ACTIVE, ACTIVE)
-                .press_state_layer_ink(palette.pressed),
-        )
-        .without_interaction(None)
+        let node = Node::new(Role::Group, "")
+            .id(format!("{}-face", options.id))
+            .styled(style)
+            .box_shadows(self.elevation(palette.elevation))
+            .interaction_box_shadows(Some(self.elevation(palette.hover_elevation)), None, None)
+            .interaction_box_shadows_from_parent()
+            .keyboard_focus_only()
+            .mouse_hover_only()
+            .state_layer_alphas(HOVER, ACTIVE, ACTIVE)
+            .press_state_layer_ink(palette.pressed);
+        View::new(chip.animate_corners(node, 0., can_press)).without_interaction(None)
     }
 
     fn chip_secondary<M: Clone + 'static>(
@@ -695,6 +830,7 @@ impl Theme {
         options: ChipOptions<'_>,
         part: Secondary<'_, M>,
         palette: &Palette,
+        gap: f32,
         keyboard_removal: bool,
         grid: bool,
     ) -> View<M> {
@@ -706,7 +842,7 @@ impl Theme {
         };
         let id = format!("{}-{suffix}", options.id);
         let style = |size: f32| {
-            let start = GAP + (ICON - size) / 2.;
+            let start = gap + (ICON - size) / 2.;
             let mut style = Style::column()
                 .width(Length::Px(size))
                 .height(Length::Px(size));
@@ -739,6 +875,8 @@ impl Theme {
                         .corners(shape::FULL)
                         .state_layer(palette.trailing),
                 )
+                .keyboard_focus_only()
+                .mouse_hover_only()
                 .state_layer_alphas(HOVER, ACTIVE, ACTIVE)
                 .press_state_layer_ink(palette.trailing),
         )
@@ -748,6 +886,7 @@ impl Theme {
                 .id(format!("{id}-focus"))
                 .styled(style(ICON + 2. * FOCUS_OUTSET).corners(shape::FULL))
                 .focus_outline_from_parent()
+                .keyboard_focus_only()
                 .focus_color(self.colors.secondary)
                 .focus_outline_width(FOCUS_STROKE),
         )
@@ -810,7 +949,7 @@ fn body_content<M>(
     );
     let leading = chip
         .leading
-        .map(|icon| leading_view(options, icon, palette.leading));
+        .map(|icon| leading_view(options, icon, palette));
     let trailing = chip
         .body_icon
         .map(|icon| glyph_view(format!("{}-trailing", options.id), icon, palette.trailing));
@@ -834,11 +973,20 @@ struct ContentsLayout {
 
 impl ContentsLayout {
     fn label_start(&self) -> f32 {
-        self.geometry.start + self.leading_size.map_or(0., |size| size + GAP)
+        self.geometry.start
+            + self
+                .leading_size
+                .map_or(0., |size| size + self.geometry.gap)
     }
 
     fn overhead(&self) -> f32 {
-        self.label_start() + self.geometry.end + if self.trailing { GAP + ICON } else { 0. }
+        self.label_start()
+            + self.geometry.end
+            + if self.trailing {
+                self.geometry.gap + ICON
+            } else {
+                0.
+            }
     }
 
     fn label_height(&self, label: &Node, width: f32, fonts: &mut dyn TextMeasurer) -> f32 {
@@ -918,7 +1066,11 @@ fn bind_action<M: Clone + 'static>(
     if let Some(expanded) = menu {
         node = node.menu_expanded(expanded);
     }
-    let view = View::new(node.disabled(disabled).focus_color(Color::TRANSPARENT));
+    let view = View::new(
+        node.disabled(disabled)
+            .focus_color(Color::TRANSPARENT)
+            .keyboard_focus_only(),
+    );
     if disabled {
         return view;
     }
@@ -942,15 +1094,25 @@ fn bind_action<M: Clone + 'static>(
     }
 }
 
-fn leading_view<M>(options: ChipOptions<'_>, leading: Leading<'_>, color: Color) -> View<M> {
+fn leading_view<M>(options: ChipOptions<'_>, leading: Leading<'_>, palette: &Palette) -> View<M> {
     let size = leading.size();
     let id = format!("{}-leading", options.id);
     let style = fixed_style(size, size);
     let node = Node::new(Role::Group, "").id(id).styled(style.clone());
     let node = match leading {
-        Leading::Check => node.fill_contour(glyph(Glyph::Check, color)),
+        Leading::Check => node.fill_contour(glyph(Glyph::Check, palette.leading)),
         Leading::Art(ChipLeading::Icon(icon)) => {
-            node.fill_contour(icon.contour_dp(size, color).expect("validated icon"))
+            let node = node.fill_contour(
+                icon.contour_dp(size, palette.leading)
+                    .expect("validated icon"),
+            );
+            if let Some(ink) = palette.leading_interaction {
+                node.keyboard_focus_only()
+                    .mouse_hover_only()
+                    .foreground_on_ancestor_interaction(ink)
+            } else {
+                node
+            }
         }
         Leading::Art(ChipLeading::Image(image) | ChipLeading::Avatar(image)) => {
             let style = if size == AVATAR {
@@ -1016,16 +1178,14 @@ fn dimmed(image: &RasterImage) -> RasterImage {
     RasterImage::new(image.width(), image.height(), pixels).expect("same image size")
 }
 
-fn focus_ring<M>(id: String, inset: Insets, corners: Corners, color: Color, width: f32) -> View<M> {
-    View::new(
-        Node::new(Role::Group, "")
-            .id(id)
-            .styled(Style::column().absolute(inset).corners(corners))
-            .focus_outline_from_parent()
-            .focus_color(color)
-            .focus_outline_width(width),
-    )
-    .without_interaction(None)
+fn focus_node(id: String, inset: Insets, corners: Corners, color: Color, width: f32) -> Node {
+    Node::new(Role::Group, "")
+        .id(id)
+        .styled(Style::column().absolute(inset).corners(corners))
+        .focus_outline_from_parent()
+        .keyboard_focus_only()
+        .focus_color(color)
+        .focus_outline_width(width)
 }
 
 fn fixed_style(width: f32, height: f32) -> Style {

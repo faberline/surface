@@ -318,6 +318,30 @@ fn seven_variants_use_the_standard_face_ink_and_enabled_action() {
 }
 
 #[test]
+fn touch_release_does_not_leave_the_mouse_hover_layer() {
+    let mut text = TextSystem::default();
+    let mut runtime = Runtime::new(Model::default()).unwrap();
+    paint(&mut runtime, &mut text);
+    let hit = bounds(&runtime, "chip");
+    let face = bounds(&runtime, "chip-face");
+    let Color(red, green, blue, _) = runtime.app().theme().colors.on_surface;
+    let hover = Color(red, green, blue, 20);
+
+    tap(&mut runtime, hit, true);
+    assert_eq!(runtime.app().requests, [Action::Body]);
+    assert!(!shape(&paint(&mut runtime, &mut text), face, hover));
+
+    let changed = runtime
+        .dispatch(Event::PointerMove {
+            x: hit.x + 1.,
+            y: hit.y + 1.,
+        })
+        .unwrap();
+    assert!(changed);
+    assert!(shape(&paint(&mut runtime, &mut text), face, hover));
+}
+
+#[test]
 fn compact_split_input_has_separate_mirrored_targets_and_scaled_text() {
     let mut text = TextSystem::default();
     for rtl in [false, true] {
@@ -397,10 +421,10 @@ fn compact_split_input_has_separate_mirrored_targets_and_scaled_text() {
         assert!(runtime.app().requests.is_empty());
         tap(&mut runtime, hit, false);
         assert_eq!(runtime.focused(), Some("chip"));
-        let focused = paint(&mut runtime, &mut text);
+        let painted = paint(&mut runtime, &mut text);
         let ring = bounds(&runtime, "chip-focus");
-        assert!(stroke(
-            &focused,
+        assert!(!stroke(
+            &painted,
             ring,
             runtime.app().theme().colors.secondary,
             3.
@@ -409,13 +433,26 @@ fn compact_split_input_has_separate_mirrored_targets_and_scaled_text() {
         tap(&mut runtime, remove, true);
         assert_eq!(runtime.app().requests, [Action::Body, Action::Remove]);
         assert_eq!(runtime.focused(), Some("chip-remove"));
-        let focused = paint(&mut runtime, &mut text);
-        assert!(stroke(
-            &focused,
+        let painted = paint(&mut runtime, &mut text);
+        assert!(!stroke(
+            &painted,
             bounds(&runtime, "chip-remove-focus"),
             runtime.app().theme().colors.secondary,
             3.
         ));
+        for (reverse, id, ring_id) in [
+            (true, "chip", "chip-focus"),
+            (false, "chip-remove", "chip-remove-focus"),
+        ] {
+            assert!(runtime.dispatch(Event::FocusNext { reverse }).unwrap());
+            assert_eq!(runtime.focused(), Some(id));
+            assert!(stroke(
+                &paint(&mut runtime, &mut text),
+                bounds(&runtime, ring_id),
+                runtime.app().theme().colors.secondary,
+                3.
+            ));
+        }
     }
 }
 

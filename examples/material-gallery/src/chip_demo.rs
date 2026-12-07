@@ -31,7 +31,7 @@ const FILTERS: [&str; 3] = ["chip-demo-news", "chip-demo-images", FILTER_MENU];
 const FILTER_TEXT: [&str; 3] = ["新聞", "圖片", "依檔案類型篩選"];
 const CONTACTS: [&str; 3] = ["chip-demo-chen", "chip-demo-mei", "chip-demo-lin"];
 const CONTACT_NAMES: [&str; 3] = ["小陳", "小美", "林小姐的工作用電子郵件"];
-const REMOVE_NAMES: [&str; 3] = ["移除小陳", "移除小美", "移除林小姐"];
+const REMOVE_NAMES: [&str; 3] = ["移除小陳", "移除小美", "移除林小姐的工作用電子郵件"];
 
 #[derive(Clone)]
 pub enum ChipDemoEvent {
@@ -40,6 +40,7 @@ pub enum ChipDemoEvent {
     ToggleDirection,
     ToggleLargeText,
     ToggleSingle,
+    ToggleExpressive,
     Action(&'static str),
     Filter(usize),
     Edit(usize),
@@ -55,6 +56,7 @@ pub(crate) struct ChipDemo {
     rtl: bool,
     large_text: bool,
     multi: bool,
+    expressive: bool,
     menu_open: bool,
     width: f32,
     selected: [bool; 3],
@@ -76,6 +78,7 @@ impl Default for ChipDemo {
             rtl: false,
             large_text: false,
             multi: true,
+            expressive: false,
             menu_open: false,
             width: 720.,
             selected: [true, false, false],
@@ -187,6 +190,7 @@ impl ChipDemo {
             Back => self.leave(),
             ToggleDirection => self.rtl = !self.rtl,
             ToggleLargeText => self.large_text = !self.large_text,
+            ToggleExpressive => self.expressive = !self.expressive,
             ToggleSingle => {
                 self.multi = !self.multi;
                 if !self.multi {
@@ -341,7 +345,8 @@ impl ChipDemo {
                 message: Message::ChipDemo(ToggleMenu),
             })
         };
-        let filter = theme.chip_in_grid_with_display_contrast(
+        let filter = self.choice_chip(
+            theme,
             self.options(FILTERS[index], FILTER_TEXT[index], false),
             ChipContent::Filter {
                 style: if index == 1 {
@@ -395,7 +400,8 @@ impl ChipDemo {
         contrast: DisplayContrast,
     ) -> Option<View<Message>> {
         use ChipDemoEvent::*;
-        theme.chip_in_grid_with_display_contrast(
+        self.choice_chip(
+            theme,
             self.options(CONTACTS[index], CONTACT_NAMES[index], false),
             ChipContent::Input {
                 leading: (index != 1).then_some(ChipLeading::Avatar(&self.avatar)),
@@ -408,6 +414,20 @@ impl ChipDemo {
             },
             contrast,
         )
+    }
+
+    fn choice_chip(
+        &self,
+        theme: &Theme,
+        options: ChipOptions<'_>,
+        content: ChipContent<'_, Message>,
+        contrast: DisplayContrast,
+    ) -> Option<View<Message>> {
+        if self.expressive {
+            theme.expressive_chip_in_grid_with_display_contrast(options, content, contrast)
+        } else {
+            theme.chip_in_grid_with_display_contrast(options, content, contrast)
+        }
     }
 
     fn grid(
@@ -439,7 +459,9 @@ impl ChipDemo {
     ) -> View<Message> {
         use ChipDemoEvent::*;
         if self.reorder.visible() {
-            return self.reorder.view(theme, dark, self.width, contrast);
+            return self
+                .reorder
+                .view(theme, dark, self.width, contrast, self.expressive);
         }
         let toggle = |id, label, selected, message| {
             theme
@@ -477,6 +499,12 @@ impl ChipDemo {
                 "單選",
                 !self.multi,
                 Message::ChipDemo(ToggleSingle),
+            ),
+            toggle(
+                "chip-demo-expressive",
+                "Expressive",
+                self.expressive,
+                Message::ChipDemo(ToggleExpressive),
             ),
         ]);
         let contacts = self.contacts();
@@ -535,6 +563,7 @@ impl ChipDemo {
             "rtl": self.rtl,
             "text_scale": self.text_scale(),
             "multi": self.multi,
+            "expressive": self.expressive,
             "menu_open": self.menu_open,
             "compact": self.compact(),
             "selected": self.selected,

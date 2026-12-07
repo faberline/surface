@@ -1,7 +1,8 @@
 //! Browser evidence for the controlled chip reorder example.
+use super::material_chips::{drag_move, drop_at};
 use super::material_list_corners::reduced_motion;
 use super::material_time_input::{
-    activate, ax, ax_tree, bounds, contains, focus_projected, focused, resize,
+    activate, ax, ax_tree, bounds, contains, focus_projected, focused, resize, Raster,
 };
 use super::{focus, state, until};
 use crate::browser::{Chrome, Tab};
@@ -54,9 +55,8 @@ async fn start_drag(tab: &Tab, from: &str, [tx, ty]: [f64; 2]) -> Result<()> {
     let [x, y] = point(tab, from).await?;
     tab.mouse_move(x, y).await?;
     tab.mouse_down().await?;
-    tab.mouse_move(x + (tx - x) * 0.5, y + (ty - y) * 0.5)
-        .await?;
-    tab.mouse_move(tx, ty).await
+    drag_move(tab, [x + (tx - x) * 0.5, y + (ty - y) * 0.5]).await?;
+    drag_move(tab, [tx, ty]).await
 }
 async fn touch(tab: &Tab, phase: &str, at: Option<[f64; 2]>) -> Result<()> {
     let points = at.map_or_else(Vec::new, |[x, y]| vec![json!({"x":x,"y":y,"id":1})]);
@@ -97,7 +97,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let after_lin = fractional_point(&tab, &format!("{LIN}-chip"), 0.75).await?;
     start_drag(&tab, CHEN, after_lin).await?;
     ready(&tab, "d.dragging && d.moves === 0 && d.edits === 1").await?;
-    tab.mouse_up().await?;
+    drop_at(&tab, after_lin).await?;
     let same = ready(
         &tab,
         "d.moves === 1 && d.removals === 0 && d.selected === 'chip-reorder-chen'",
@@ -121,9 +121,18 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         moving["fields"] == same["fields"],
         "preview keeps caller order"
     );
-    tab.screenshot(&env.artifact("material-chip-reorder-moving.png"))
-        .await?;
-    tab.mouse_up().await?;
+    let path = env.artifact("material-chip-reorder-moving.png");
+    tab.screenshot(&path).await?;
+    let primary: [u8; 4] =
+        serde_json::from_value(state(&tab).await?["display_contrast"]["theme"]["primary"].clone())?;
+    let [r, g, b, _] = primary;
+    let icon = bounds(&tab, "chip-reorder-chen-remove-icon").await?;
+    let image = Raster::read(&tab, path).await?;
+    check!(
+        image.colors(icon)?.get(&[r, g, b]).copied().unwrap_or(0) > 20,
+        "dragged recipient paints the remove icon with Primary"
+    );
+    drop_at(&tab, before_tan).await?;
     let cross = ready(&tab, "d.moves === 2 && d.removals === 0 && d.selected === 'chip-reorder-chen' && d.fields.cc.includes('chip-reorder-chen') && !d.fields.to.includes('chip-reorder-chen')").await?;
     check!(
         cross["fields"]["cc"] == json!([CHEN, TAN]),
@@ -133,19 +142,21 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let [x, y] = point(&tab, CHEN).await?;
     tab.mouse_move(x, y).await?;
     tab.mouse_down().await?;
-    tab.mouse_move(x + 24., y + 16.).await?;
+    let moved = [x + 24., y + 16.];
+    drag_move(&tab, moved).await?;
     ready(&tab, "d.dragging && d.moves === 2").await?;
     tab.press("Escape").await?;
-    tab.mouse_up().await?;
+    drop_at(&tab, moved).await?;
     let canceled = ready(&tab, "!d.dragging && d.moves === 2 && d.removals === 0").await?;
     check!(canceled["fields"] == cross["fields"], "Escape cancels drag");
     let [x, y] = point(&tab, CHEN).await?;
     let canvas = tab.canvas_box().await?;
     tab.mouse_move(x, y).await?;
     tab.mouse_down().await?;
-    tab.mouse_move(canvas[0] + 2., canvas[1] + 2.).await?;
+    let outside = [canvas[0] + 2., canvas[1] + 2.];
+    drag_move(&tab, outside).await?;
     ready(&tab, "d.dragging && d.moves === 2").await?;
-    tab.mouse_up().await?;
+    drop_at(&tab, outside).await?;
     let invalid = ready(&tab, "!d.dragging && d.moves === 2 && d.removals === 0").await?;
     check!(
         invalid["fields"] == cross["fields"],

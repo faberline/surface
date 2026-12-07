@@ -328,6 +328,7 @@ impl ChipReorderDemo {
         fields: &[ChipReorderField<'_>; 2],
         width: f32,
         contrast: DisplayContrast,
+        expressive: bool,
     ) -> View<Message> {
         let name = FIELD_NAMES[field];
         let field_id = FIELDS[field];
@@ -338,34 +339,39 @@ impl ChipReorderDemo {
         let children = rows.into_iter().map(|row| {
             row.filter_map(|index| {
                 let item = self.people[field][index];
-                let chip = theme.reorderable_input_chip_with_display_contrast(
-                    ChipOptions {
-                        id: PEOPLE[item],
-                        label: NAMES[item],
-                        accessible_name: None,
-                        direction,
-                        text_scale: scale,
-                        max_width: width,
-                        disabled: false,
+                let options = ChipOptions {
+                    id: PEOPLE[item],
+                    label: NAMES[item],
+                    accessible_name: None,
+                    direction,
+                    text_scale: scale,
+                    max_width: width,
+                    disabled: false,
+                };
+                let content = ChipContent::Input {
+                    leading: None,
+                    selected: self.selected == Some(item),
+                    body: Some(event(ChipReorderDemoEvent::Edit(item))),
+                    remove: ChipRemove {
+                        accessible_name: REMOVE[item],
+                        message: event(ChipReorderDemoEvent::Remove(item)),
                     },
-                    ChipContent::Input {
-                        leading: None,
-                        selected: self.selected == Some(item),
-                        body: Some(event(ChipReorderDemoEvent::Edit(item))),
-                        remove: ChipRemove {
-                            accessible_name: REMOVE[item],
-                            message: event(ChipReorderDemoEvent::Remove(item)),
-                        },
-                    },
-                    &self.drag,
-                    ChipReorderBinding {
-                        field_id,
-                        revision: self.revision,
-                        fields,
-                    },
-                    contrast,
-                    |message| event(ChipReorderDemoEvent::Drag(message)),
-                )?;
+                };
+                let binding = ChipReorderBinding {
+                    field_id,
+                    revision: self.revision,
+                    fields,
+                };
+                let on_input = |message| event(ChipReorderDemoEvent::Drag(message));
+                let chip = if expressive {
+                    theme.expressive_reorderable_input_chip_with_display_contrast(
+                        options, content, &self.drag, binding, contrast, on_input,
+                    )
+                } else {
+                    theme.reorderable_input_chip_with_display_contrast(
+                        options, content, &self.drag, binding, contrast, on_input,
+                    )
+                }?;
                 let recovery = self.people[field]
                     .get(index + 1)
                     .or_else(|| index.checked_sub(1).and_then(|i| self.people[field].get(i)))
@@ -396,6 +402,7 @@ impl ChipReorderDemo {
         dark: bool,
         width: f32,
         contrast: DisplayContrast,
+        expressive: bool,
     ) -> View<Message> {
         use ChipReorderDemoEvent::*;
         let toggle = |id, label, selected, message| {
@@ -449,7 +456,8 @@ impl ChipReorderDemo {
         )
         .accessibility_scroll_pages()
         .children(
-            (0..FIELDS.len()).map(|field| self.field(theme, field, &fields, width, contrast)),
+            (0..FIELDS.len())
+                .map(|field| self.field(theme, field, &fields, width, contrast, expressive)),
         );
         let style = Style::column()
             .width(Length::Percent(1.))
