@@ -357,6 +357,22 @@ impl<A: Application> Runtime<A> {
             return Ok(false);
         };
         let delta = sample.input.delta;
+        // A wheel gesture can decline an outward scroll at the end of its
+        // range. A stationary clip inside it must not trap that scroll.
+        if route.gesture.is_some()
+            && route.horizontal.is_none()
+            && route.editor.is_none()
+            && delta.1 != 0.
+            && delta.0 == 0.
+        {
+            let computed = self.computed.as_ref().expect("wheel has current geometry");
+            if let Some(ancestor) = self
+                .vertical_wheel_target(computed, target, sample.input.position)
+                .filter(|&id| id != target)
+            {
+                return self.dispatch_split_wheel(None, Some(ancestor), sample);
+            }
+        }
         if let Some(editor) = route.editor.filter(|_| delta.1 != 0.) {
             sample.input.delta.1 = self.scroll_multiline(editor, delta.1);
         }

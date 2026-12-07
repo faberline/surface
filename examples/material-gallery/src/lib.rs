@@ -1578,7 +1578,9 @@ impl Application for Gallery {
             return self.card_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.carousel_demo.visible() {
-            return self.carousel_demo.view(&t, self.dark);
+            return self
+                .carousel_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.app_bar_demo.visible() {
             return self.app_bar_demo.view(&t, self.dark, self.display_contrast);

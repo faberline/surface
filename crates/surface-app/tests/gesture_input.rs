@@ -7,6 +7,7 @@ use surface_app::{
 enum Message {
     Zoom(MagnifyInput),
     Scroll(ScrollInput),
+    ParentWheel(f32),
 }
 
 #[derive(Default)]
@@ -16,6 +17,8 @@ struct App {
     remove_viewer_on_zoom: bool,
     unclipped: bool,
     short_viewer: bool,
+    clipped_viewer: bool,
+    parent_wheel: Vec<f32>,
 }
 
 impl Application for App {
@@ -25,6 +28,7 @@ impl Application for App {
         match message {
             Message::Zoom(input) => self.zoom.push(input),
             Message::Scroll(input) => self.wheel.push(input),
+            Message::ParentWheel(delta) => self.parent_wheel.push(delta),
         }
     }
 
@@ -35,9 +39,11 @@ impl Application for App {
         let viewer_height = if self.short_viewer { 25. } else { 200. };
         let viewer = (!self.remove_viewer_on_zoom || self.zoom.is_empty()).then(|| {
             View::new(
-                Node::new(Role::Group, "viewer")
-                    .id("viewer")
-                    .styled(Style::column().height(Length::Px(viewer_height))),
+                Node::new(Role::Group, "viewer").id("viewer").styled(
+                    Style::column()
+                        .height(Length::Px(viewer_height))
+                        .clip(self.clipped_viewer),
+                ),
             )
             .on_magnify(|input| Some(Message::Zoom(input)))
             .on_scroll_input(|input| input.modifiers.meta.then_some(Message::Scroll(input)))
@@ -56,6 +62,16 @@ impl Application for App {
             ),
         )
         .children(viewer.into_iter().chain(tail));
+        let scroll = if self.clipped_viewer {
+            scroll.on_vertical_scroll(|input| {
+                Some(surface_app::VerticalScrollResponse {
+                    consumed: input.delta / 2.,
+                    message: Message::ParentWheel(input.delta),
+                })
+            })
+        } else {
+            scroll
+        };
         View::new(Node::new(Role::Window, "Test").styled(Style::column().padding(10.)))
             .children([spacer, scroll])
     }
@@ -214,6 +230,28 @@ fn wheel_handler_can_live_on_a_non_scrolling_media_slot() {
             ..command
         }],
     );
+}
+
+#[test]
+fn clipped_viewer_declines_wheel_to_its_parents_partial_scroll_handler() {
+    let mut runtime = runtime(App {
+        clipped_viewer: true,
+        ..App::default()
+    });
+    let input = ScrollInput {
+        position: (30., 45.),
+        delta: (0., 24.),
+        modifiers: Modifiers::default(),
+    };
+    assert!(runtime.dispatch_scroll_input(input).unwrap());
+    render(&mut runtime);
+    assert_eq!(runtime.app().parent_wheel, [24.]);
+    assert_eq!(
+        runtime.scroll_metrics("scroller").unwrap().offset,
+        (0., 12.)
+    );
+    assert_eq!(runtime.scroll_metrics("viewer").unwrap().offset, (0., 0.));
+    assert!(runtime.app().wheel.is_empty());
 }
 
 #[test]

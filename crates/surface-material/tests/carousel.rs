@@ -150,13 +150,46 @@ fn full_screen_and_reduced_motion_use_static_sizes() {
         } else {
             assert_eq!(initial[0].bounds.x, 16.);
         }
-        let during = layout.slots(30.);
+        let drag = initial[0].artwork.x + 12.;
+        let during = layout.slots(drag);
+        assert_eq!(during[0].bounds.x, 0.);
         for (before, after) in initial.iter().zip(during) {
             assert_eq!(before.artwork.width, after.artwork.width);
-            assert_eq!(after.artwork.x, before.artwork.x - 30.);
+            assert_eq!(after.artwork.x, before.artwork.x - drag);
         }
         assert!(initial[1].bounds.width > 0.);
     }
+}
+
+#[test]
+fn keyboard_focus_strokes_three_dp_with_two_dp_outside_the_carousel_item() {
+    let mut runtime = Runtime::new(Demo {
+        state: CarouselState::default(),
+        direction: LayoutDirection::LeftToRight,
+        kind: CarouselKind::HeroStart,
+        controls: None,
+        disable_all: false,
+        presses: 0,
+    })
+    .unwrap();
+    runtime.render(320., 220., &mut Metrics).unwrap();
+    runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    let list = runtime.render(320., 220., &mut Metrics).unwrap();
+    let card = runtime.dom().by_id("item-0").unwrap();
+    let bounds = runtime.computed().unwrap().nodes[card.index()].bounds;
+    let ring = Rect::new(
+        bounds.x - 5.,
+        bounds.y - 5.,
+        bounds.width + 10.,
+        bounds.height + 10.,
+    );
+    assert!(list.ops.iter().any(|op| matches!(
+        op,
+        PaintOp::Stroke { rect, width: 3., color, .. }
+            if *rect == ring && *color == Theme::dark().colors.secondary
+    )));
 }
 
 #[test]

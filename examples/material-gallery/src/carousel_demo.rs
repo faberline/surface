@@ -1,9 +1,9 @@
 use surface::{Align, Color, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FocusNavigation, View};
 use surface_material::{
     shape::LayoutDirection, ButtonKind, CarouselControlOptions, CarouselInput, CarouselItem,
-    CarouselKind, CarouselLayout, CarouselOptions, CarouselOrientation, CarouselPaginationOptions,
-    CarouselState, ChipKind, ChoiceState, Theme,
+    CarouselKind, CarouselLayout, CarouselNavigationOptions, CarouselOptions, CarouselOrientation,
+    CarouselPaginationOptions, CarouselState, ChipKind, ChoiceState, Theme,
 };
 
 use crate::{list_media_demo::Asset, Message};
@@ -63,6 +63,7 @@ pub enum CarouselEvent {
     Pagination,
     Artwork,
     Input(CarouselInput),
+    FocusExit,
     OpenList,
     CloseList,
     Activate(usize),
@@ -145,6 +146,11 @@ impl CarouselDemo {
         } else {
             (self.viewport.0 * 0.43).clamp(176., 250.)
         };
+        let width = if vertical {
+            self.viewport.0.min((height * 0.75).floor())
+        } else {
+            self.viewport.0
+        };
         CarouselOptions {
             id: TRACK,
             name: "風景輪播",
@@ -159,7 +165,7 @@ impl CarouselDemo {
             } else {
                 LayoutDirection::LeftToRight
             },
-            viewport: (self.viewport.0, height),
+            viewport: (width, height),
             preferred_item_extent: if self.viewport.0 < 520. { 190. } else { 258. },
             reduced_motion: self.reduced_motion,
         }
@@ -238,6 +244,7 @@ impl CarouselDemo {
             }
             CarouselEvent::Artwork => self.artwork = !self.artwork,
             CarouselEvent::Input(input) => self.send(input),
+            CarouselEvent::FocusExit => {}
             CarouselEvent::OpenList => {
                 self.send(CarouselInput::Focus(self.active()));
                 self.show_all = true;
@@ -266,7 +273,12 @@ impl CarouselDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         if self.show_all {
             return self.list(theme);
         }
@@ -290,7 +302,7 @@ impl CarouselDemo {
             .collect();
         let layout = CarouselLayout::for_items(options, &items);
         let pagination = if self.pagination {
-            theme.carousel_pagination(
+            theme.carousel_pagination_with_display_contrast(
                 &layout,
                 &self.state,
                 &items,
@@ -298,24 +310,57 @@ impl CarouselDemo {
                     id: PAGINATION,
                     label: "選擇輪播項目",
                 },
+                contrast,
                 |input| app(CarouselEvent::Input(input)),
             )
         } else {
             None
         };
-        let track = theme.carousel_with_controls(
+        let focus_exit = |id: &str| FocusNavigation {
+            target: id.to_owned(),
+            message: app(CarouselEvent::FocusExit),
+        };
+        let track = theme.carousel_with_navigation(
             options,
             &layout,
             &self.state,
             items,
-            CarouselControlOptions {
-                previous_id: "carousel-hero-prev",
-                previous_label: "上一張",
-                next_id: "carousel-hero-next",
-                next_label: "下一張",
+            CarouselNavigationOptions {
+                controls: Some(CarouselControlOptions {
+                    previous_id: "carousel-hero-prev",
+                    previous_label: "上一張",
+                    next_id: "carousel-hero-next",
+                    next_label: "下一張",
+                }),
+                focus_above: Some(focus_exit("carousel-large-text")),
+                focus_below: Some(focus_exit(SHOW_ALL)),
+                contrast,
             },
             |input| app(CarouselEvent::Input(input)),
         );
+        let content = if self.kind == CarouselKind::FullScreen {
+            let preview = View::new(
+                Node::new(Role::Group, "")
+                    .id("carousel-portrait-preview")
+                    .styled(
+                        Style::column()
+                            .width(Length::Percent(1.))
+                            .align(Align::Center)
+                            .gap(4.),
+                    ),
+            )
+            .children(
+                [
+                    theme.text("carousel-portrait-caption", "直向裝置預覽"),
+                    track,
+                ]
+                .into_iter()
+                .chain(pagination),
+            );
+            vec![preview]
+        } else {
+            std::iter::once(track).chain(pagination).collect()
+        };
         Self::page(theme, "carousel-demo-page", "風景輪播").children([
             self.header(theme, dark),
             View::new(
@@ -331,8 +376,8 @@ impl CarouselDemo {
             )
             .accessibility_scroll_pages()
             .children(
-                std::iter::once(track)
-                    .chain(pagination)
+                content
+                    .into_iter()
                     .chain([
                         self.controls(theme),
                         self.variants(theme),
@@ -692,6 +737,23 @@ fn item_name(index: usize, title: &str, count: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn full_screen_slide_fills_a_portrait_preview() {
+        let mut demo = CarouselDemo::default();
+        demo.update(CarouselEvent::Show);
+        demo.update(CarouselEvent::Kind(CarouselKind::FullScreen));
+        for (width, height) in [(960., 760.), (320., 580.), (320., 240.)] {
+            demo.viewport_changed(width, height);
+            let (preview_width, preview_height) = demo.options().viewport;
+            assert!(preview_width < preview_height);
+            assert!(preview_width <= width);
+            assert_eq!(
+                demo.layout().slots(0.)[0].bounds,
+                surface::Rect::new(0., 0., preview_width, preview_height)
+            );
+        }
+    }
 
     #[test]
     fn artwork_toggle_keeps_carousel_options_and_selection() {
