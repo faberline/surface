@@ -140,9 +140,9 @@ use surface_app::{
 };
 use surface_material::{
     ButtonKind, CardKind, CheckValue, ChipContent, ChipOptions, ChipRemove, ChipStyle, ChoiceState,
-    DividerKind, FabColor, FabSize, IconButtonKind, NavigationBarMotion, NavigationDrawerItem,
-    NavigationRailItem, StandardNavigationDrawerOptions, StandardSliderMode, StandardSliderOptions,
-    StandardSliderSize, Theme,
+    DividerKind, DividerLayout, FabColor, FabSize, IconButtonKind, NavigationBarMotion,
+    NavigationDrawerItem, NavigationRailItem, StandardNavigationDrawerOptions, StandardSliderMode,
+    StandardSliderOptions, StandardSliderSize, Theme,
 };
 use switch_demo::{SwitchDemo, SwitchDemoEvent};
 use tabs_demo::{TabsDemo, TabsDemoEvent};
@@ -793,6 +793,7 @@ impl Application for Gallery {
         let app_bar = self.app_bar_demo.viewport_changed(width, height);
         let toolbar = self.toolbar_demo.viewport_changed(width, height);
         let tooltip = self.tooltip_demo.viewport_changed(width, height);
+        let divider = self.divider_demo.viewport_changed(width, height);
         (self.section == wide_navigation_rail_demo::SECTION && (inline || modal))
             || wide_navigation_badges
             || (self.badge_demo.motion_route() && badge_motion_viewport)
@@ -845,6 +846,7 @@ impl Application for Gallery {
             || app_bar
             || toolbar
             || tooltip
+            || divider
     }
     fn observes_frame_input(&self) -> bool {
         self.radio_demo.visible()
@@ -2124,8 +2126,18 @@ impl Application for Gallery {
                     "outlined-card",
                     [t.text("outlined-description", "Outlined card · 共用的色彩與形狀")],
                 ));
-                children.push(t.divider_with("inset-divider", DividerKind::Inset));
-                children.push(t.divider_with("middle-inset-divider", DividerKind::MiddleInset));
+                for (id, kind) in [
+                    ("inset-divider", DividerKind::Inset),
+                    ("middle-inset-divider", DividerKind::MiddleInset),
+                ] {
+                    children.push(t.decorative_divider(
+                        id,
+                        DividerLayout::Horizontal {
+                            kind,
+                            direction: surface_material::shape::LayoutDirection::LeftToRight,
+                        },
+                    ));
+                }
                 children.push(t.action_card(
                     "elevated-action-card",
                     "Elevated action card",
