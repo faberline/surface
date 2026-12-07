@@ -13,9 +13,9 @@ use std::rc::Rc;
 
 use surface::{
     AdjustableValue, Align, Color, Corners, Insets, Length, MeasuredGroupLayout, Node, Rect, Role,
-    Style, TextMeasurer, TextStyle,
+    Style, TextAlignment, TextMeasurer, TextStyle,
 };
-use surface_app::{CursorStyle, EditKey, FocusNavigation, Key, PointDrag, View};
+use surface_app::{CursorStyle, DisplayContrast, EditKey, FocusNavigation, Key, PointDrag, View};
 
 use crate::{
     date_picker::{button, disabled_ink, text},
@@ -37,6 +37,9 @@ const TARGET: f32 = 48.;
 const OUTSIDE_TARGET: f32 = 14.;
 const FOCUS_WIDTH: f32 = 3.;
 const FOCUS_OUTSET: f32 = 2. + FOCUS_WIDTH;
+const HOVER_ALPHA: u8 = 20;
+const FOCUS_ALPHA: u8 = 26;
+const ACTIVE_OUTLINE: f32 = 2.;
 const MODE_GAP: f32 = 8.;
 const COPY_GAP: f32 = 4.;
 const CENTER: TextStyle = typography::DISPLAY_LARGE_EMPHASIZED;
@@ -145,6 +148,12 @@ pub struct ScrollFieldLayout {
 impl ScrollFieldLayout {
     fn slot_width(self) -> f32 {
         self.width + 2. * FOCUS_OUTSET
+    }
+
+    fn neighbor_target_height(self) -> f32 {
+        // Keep the 48 dp minimum and include the visible neighboring row
+        // when larger type and a taller face move its ink toward the center.
+        TARGET.max((self.target_height - self.row_height) / 2.)
     }
 
     fn width_with_mode(self) -> f32 {
@@ -283,8 +292,20 @@ impl Theme {
         state: &ScrollFieldState,
         on_event: impl Fn(ScrollFieldEvent) -> M + 'static,
     ) -> View<M> {
+        self.scroll_field_with_display_contrast(options, state, on_event, DisplayContrast::Normal)
+    }
+
+    /// Use the host's disabled text ink when Forced Colors provides it.
+    pub fn scroll_field_with_display_contrast<M: Clone + 'static>(
+        &self,
+        options: ScrollFieldOptions<'_>,
+        state: &ScrollFieldState,
+        on_event: impl Fn(ScrollFieldEvent) -> M + 'static,
+        contrast: DisplayContrast,
+    ) -> View<M> {
         ScrollField {
             theme: self,
+            system_disabled_ink: system_disabled_ink(contrast),
             options: options.into(),
             wheel: state,
             copy: FieldCopy::Numeric {
@@ -298,8 +319,16 @@ impl Theme {
     }
 }
 
+fn system_disabled_ink(contrast: DisplayContrast) -> Option<Color> {
+    match contrast {
+        DisplayContrast::Forced(colors) => colors.disabled_text,
+        _ => None,
+    }
+}
+
 struct ScrollField<'a, 'b, M> {
     theme: &'a Theme,
+    system_disabled_ink: Option<Color>,
     options: FieldOptions<'b>,
     wheel: &'a ScrollFieldState,
     copy: FieldCopy<'a, 'b>,
@@ -318,6 +347,11 @@ enum FieldCopy<'a, 'b> {
 impl<M: Clone + 'static> ScrollField<'_, '_, M> {
     fn id(&self, part: &str) -> String {
         format!("{}-{part}", self.options.id)
+    }
+
+    fn disabled_ink(&self) -> Color {
+        self.system_disabled_ink
+            .unwrap_or_else(|| disabled_ink(self.theme))
     }
 
     fn view(&self) -> View<M> {
@@ -367,7 +401,7 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
                 self.options.label,
                 typography::LABEL_LARGE,
                 if self.options.disabled {
-                    disabled_ink(self.theme)
+                    self.disabled_ink()
                 } else {
                     self.theme.colors.on_surface
                 },
@@ -401,7 +435,7 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
         }
         let hint = self.options.hint?;
         let ink = if self.options.disabled {
-            disabled_ink(self.theme)
+            self.disabled_ink()
         } else {
             self.theme.colors.on_surface_variant
         };
@@ -444,10 +478,11 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
         } else {
             node
         };
+        let target_height = layout.neighbor_target_height();
         let target = |suffix, y| {
             self.passive(
                 self.id(suffix),
-                at(fixed(layout.width, TARGET), FOCUS_OUTSET, y),
+                at(fixed(layout.width, target_height), FOCUS_OUTSET, y),
             )
         };
         let field = View::new(node)
@@ -460,7 +495,7 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
                     OUTSIDE_TARGET,
                 ),
                 target("above-target", 0.),
-                target("below-target", layout.target_height - TARGET),
+                target("below-target", layout.target_height - target_height),
             ])
             .restore_focus_on_removal(&editor);
         if self.options.disabled {
@@ -515,9 +550,9 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
                         {
                             return None;
                         }
-                        let (step, target) = if y < bounds.y + TARGET {
+                        let (step, target) = if y < bounds.y + target_height {
                             (ScrollFieldStep::Increase, value.checked_add(range.step()))
-                        } else if y >= bounds.y + bounds.height - TARGET {
+                        } else if y >= bounds.y + bounds.height - target_height {
                             (ScrollFieldStep::Decrease, value.checked_sub(range.step()))
                         } else {
                             return Some(drag(ScrollFieldEvent::Edit));
@@ -589,7 +624,7 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
             let row_distance = offset - index as f64;
             let (role, ink) = value_style(row_distance, colors.outline, colors.on_surface);
             let ink = if self.options.disabled {
-                alpha(ink, 97)
+                self.system_disabled_ink.unwrap_or_else(|| alpha(ink, 97))
             } else {
                 ink
             };
@@ -650,7 +685,7 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
             FieldCopy::Choice(copy) => copy.state.error().is_some(),
         };
         let ink = if self.options.disabled {
-            disabled_ink(self.theme)
+            self.disabled_ink()
         } else if error {
             colors.error
         } else {
@@ -659,8 +694,20 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
         let face = self.passive(
             self.id("face"),
             self.face_style(at(fixed(width, face_height), outset, top))
-                .border(2., ink),
+                .border(ACTIVE_OUTLINE, ink),
         );
+        let hover_layer = (!self.options.disabled).then(|| {
+            let inset = 2. * ACTIVE_OUTLINE;
+            let style = at(
+                fixed((width - inset).max(0.), (face_height - inset).max(0.)),
+                outset + ACTIVE_OUTLINE,
+                top + ACTIVE_OUTLINE,
+            )
+            .corners(Corners::all(shape::LARGE.top_left - ACTIVE_OUTLINE))
+            .background(alpha(colors.on_surface, HOVER_ALPHA));
+            View::new(Node::new(Role::Group, "").styled(style))
+                .paint_when_text_input(&id, |state| state.is_hovered)
+        });
         let raw = match &self.copy {
             FieldCopy::Numeric { .. } if self.wheel.mode() == ScrollFieldMode::Input => {
                 self.wheel.raw().to_owned()
@@ -676,23 +723,17 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
                 .disabled(self.options.disabled)
                 .invalid(error)
                 .styled(
-                    at(
-                        fixed(width, editor_height),
-                        outset,
-                        (slot_height - editor_height) / 2.,
-                    )
-                    .padding(padding)
-                    .foreground(ink)
-                    .with_text_style(font),
+                    at(fixed(width, face_height), outset, top)
+                        .padding(padding)
+                        .foreground(ink)
+                        .with_text_style(font),
                 ),
             description,
         );
-        let mut editor = View::new(node).children([self.focus_ring(
-            width,
-            face_height,
-            0.,
-            -(face_height - editor_height) / 2.,
-        )]);
+        let mut editor = View::new(node)
+            .center_single_line_text()
+            .single_line_text_alignment(TextAlignment::Center)
+            .children([self.focus_ring(width, face_height, 0., 0.)]);
         if !self.options.disabled {
             let modify = self.emit.clone();
             let actions = self.emit.clone();
@@ -714,7 +755,7 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
                 .restore_focus_on_removal(self.id("adjustable"));
         }
         View::new(Node::new(Role::Group, "").styled(fixed(width + 2. * outset, slot_height)))
-            .children([face, editor])
+            .children([face].into_iter().chain(hover_layer).chain([editor]))
     }
 
     fn mode_button(&self, editing: bool) -> View<M> {
@@ -737,7 +778,7 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
         };
         let colors = self.theme.colors;
         let ink = if self.options.disabled {
-            disabled_ink(self.theme)
+            self.disabled_ink()
         } else {
             colors.on_surface_variant
         };
@@ -783,7 +824,8 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
             Node::new(Role::Group, "")
                 .id(id)
                 .styled(style)
-                .state_layer_alphas(20, 26, 26),
+                .keyboard_focus_only()
+                .state_layer_alphas(HOVER_ALPHA, FOCUS_ALPHA, 26),
         )
         .without_interaction(None)
     }
@@ -805,6 +847,7 @@ impl<M: Clone + 'static> ScrollField<'_, '_, M> {
                 } else {
                     self.theme.colors.secondary
                 })
+                .keyboard_focus_only()
                 .focus_outline_from_parent()
                 .focus_outline_width(FOCUS_WIDTH),
         )

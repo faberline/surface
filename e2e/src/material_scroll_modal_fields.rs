@@ -723,8 +723,19 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     let shortest_description =
         editor_clipped_error(tab, QUANTITY.base, QUANTITY.label, "請輸入偶數").await?;
     let shortest_actions = full_footer(tab, shortest_panel, shortest_body, [CANCEL, SAVE]).await?;
+    let pointer_image = capture(env, tab, "shortest-editor-pointer").await?;
+    let [x, y, w, h] = shortest_ring;
+    let gap = pointer_image.sample(x + w / 2., y + 4.)?;
+    check!(
+        pointer_image.sample(x + w / 2., y + 1.5)? == gap
+            && pointer_image.sample(x + w / 2., y + h - 1.5)? == gap,
+        "reopening after a mouse Save keeps editor focus without keyboard decoration"
+    );
+    tab_sequence(tab, "Tab", &[UNIT.editor()]).await?;
+    tab_sequence(tab, "Shift+Tab", &[QUANTITY.editor()]).await?;
+    let (_, keyboard_ring) = revealed_ring(tab, QUANTITY.base, shortest_body).await?;
     let shortest_image = capture(env, tab, "shortest-editor").await?;
-    let shortest_ink = ring_pixels(&shortest_image, shortest_ring)?;
+    let shortest_ink = ring_pixels(&shortest_image, keyboard_ring)?;
     resize(tab, 320, 400).await?;
     click(tab, CANCEL).await?;
     closed(tab).await?;

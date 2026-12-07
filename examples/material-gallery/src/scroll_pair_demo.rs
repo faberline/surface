@@ -292,7 +292,12 @@ impl ScrollPairDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: surface_app::DisplayContrast,
+    ) -> View<Message> {
         use ScrollPairDemoEvent::*;
         let selected = |selected| ChoiceState {
             selected,
@@ -338,12 +343,13 @@ impl ScrollPairDemo {
                 DisableUnit,
             ),
         ]);
-        let field = theme.scroll_field_pair(
+        let field = theme.scroll_field_pair_with_display_contrast(
             self.options(),
             &self.quantity,
             &self.unit,
             |event| Message::ScrollPair(Quantity(event)),
             |event| Message::ScrollPair(Unit(event)),
+            contrast,
         );
         SCENE.view(
             theme,

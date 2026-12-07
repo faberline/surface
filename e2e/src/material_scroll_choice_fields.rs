@@ -292,6 +292,13 @@ async fn prefix(env: &Env, tab: &Tab) -> Result<Value> {
         "one typed character suggests a unique place and only explicit Enter accepts it",
     );
     edit(tab).await?;
+    super::material_scroll_fields::centered_editor(
+        env,
+        tab,
+        "scroll-choice-demo-value",
+        "choice-editor-centered",
+    )
+    .await?;
     type_query(tab, "桃").await?;
     ready(
         tab,
