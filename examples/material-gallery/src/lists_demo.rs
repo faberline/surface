@@ -3,8 +3,8 @@ use std::collections::BTreeSet;
 use surface::{Align, Length, Node, Role, Style};
 use surface_app::{DisplayContrast, View};
 use surface_material::{
-    shape::LayoutDirection, ChipKind, ChoiceState, ListItem, ListLines, ListMode, ListOptions,
-    ListStyle, MultiSelectListOptions, Theme,
+    adaptive::WindowWidthSizeClass, shape::LayoutDirection, ChipKind, ChoiceState, ListItem,
+    ListLines, ListMode, ListOptions, ListStyle, MultiSelectListOptions, Theme,
 };
 
 use crate::{rail_icons::Destination, Message};
@@ -13,6 +13,7 @@ pub(crate) const SECTION: usize = 2;
 const SHOW: &str = "lists-demo-show";
 const LIST: &str = "lists-items";
 const SCROLL: &str = "lists-scroll";
+const SHORT_VIEWPORT_HEIGHT: f32 = 400.;
 const ROWS: [(&str, &str); 6] = [
     ("lists-a", "山"),
     ("lists-b", "海"),
@@ -59,6 +60,7 @@ pub enum ListsEvent {
 
 pub(crate) struct ListsDemo {
     visible: bool,
+    scroll_whole_page: bool,
     style: ListStyle,
     mode: ListsMode,
     rtl: bool,
@@ -75,6 +77,7 @@ impl Default for ListsDemo {
     fn default() -> Self {
         Self {
             visible: false,
+            scroll_whole_page: false,
             style: ListStyle::Segmented,
             mode: ListsMode::Select,
             rtl: false,
@@ -104,6 +107,14 @@ impl ListsDemo {
 
     pub(crate) fn visible(&self) -> bool {
         self.visible
+    }
+
+    pub(crate) fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
+        let scroll_whole_page = height < SHORT_VIEWPORT_HEIGHT
+            || WindowWidthSizeClass::from_dp(width) == Some(WindowWidthSizeClass::Compact);
+        let changed = self.scroll_whole_page != scroll_whole_page;
+        self.scroll_whole_page = scroll_whole_page;
+        self.visible && changed
     }
 
     pub(crate) fn leave(&mut self) {
@@ -212,16 +223,21 @@ impl ListsDemo {
                 _ => theme.multi_select_list(options, items),
             }
         };
-        let body = View::new(Node::new(Role::Group, "").id(SCROLL).styled(Style {
+        let scroll = View::new(Node::new(Role::Group, "").id(SCROLL).styled(Style {
             height: Length::Px(0.),
-            min_height: 140.,
-            max_height: Length::Px(320.),
+            min_height: if self.scroll_whole_page { 0. } else { 140. },
+            max_height: if self.scroll_whole_page {
+                Length::Percent(1.)
+            } else {
+                Length::Px(320.)
+            },
+            gap: if self.scroll_whole_page { 8. } else { 0. },
             grow: 1.,
             clip: true,
             ..Style::column()
         }))
-        .accessibility_scroll_pages()
-        .children([list]);
+        .vertical_touch_scroll()
+        .accessibility_scroll_pages();
         let action = |id, label, event| {
             theme
                 .button(id, label, Message::Lists(event))
@@ -251,7 +267,7 @@ impl ListsDemo {
                     ),
             ),
         ]);
-        View::new(
+        let page = View::new(
             Node::new(Role::Window, "清單").id("lists-demo").styled(
                 Style::column()
                     .height(Length::Percent(1.))
@@ -262,25 +278,25 @@ impl ListsDemo {
             ),
         )
         .restore_focus_in_subtree_on_removal(SHOW)
-        .accessibility_scroll_pages()
-        .children([
-            self.controls(theme),
-            control_row("清單管理").children([
-                action("lists-demo-reorder", "倒序", ListsEvent::Reorder),
-                action(
-                    "lists-demo-remove",
-                    if self.hide_last {
-                        "還原列"
-                    } else {
-                        "移除列"
-                    },
-                    ListsEvent::ToggleLast,
-                ),
-                action("lists-demo-before", "重設", ListsEvent::Reset),
-            ]),
-            body,
-            after,
-        ])
+        .accessibility_scroll_pages();
+        let manage = control_row("清單管理").children([
+            action("lists-demo-reorder", "倒序", ListsEvent::Reorder),
+            action(
+                "lists-demo-remove",
+                if self.hide_last {
+                    "還原列"
+                } else {
+                    "移除列"
+                },
+                ListsEvent::ToggleLast,
+            ),
+            action("lists-demo-before", "重設", ListsEvent::Reset),
+        ]);
+        if self.scroll_whole_page {
+            page.children([scroll.children([self.controls(theme), manage, list, after])])
+        } else {
+            page.children([self.controls(theme), manage, scroll.children([list]), after])
+        }
     }
 
     fn rows(&self) -> impl Iterator<Item = (&'static str, &'static str)> + '_ {
@@ -452,4 +468,73 @@ fn row_name(id: Option<&str>) -> &str {
 #[cfg(target_arch = "wasm32")]
 fn box_array(rect: surface::Rect) -> [f32; 4] {
     [rect.x, rect.y, rect.width, rect.height]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Gallery;
+    use surface::{Rect, TextMeasurer};
+    use surface_app::{Event, Runtime};
+
+    struct Fonts;
+
+    impl TextMeasurer for Fonts {
+        fn measure(&mut self, text: &str, size: f32, max_width: Option<f32>) -> (f32, f32) {
+            let width = text.chars().count() as f32 * size;
+            let available = max_width.unwrap_or(width).max(1.);
+            (
+                width.min(available),
+                size * 1.5 * (width / available).ceil().max(1.),
+            )
+        }
+    }
+
+    fn bounds(runtime: &Runtime<Gallery>, id: &str) -> Rect {
+        runtime.computed().unwrap().nodes[runtime.dom().by_id(id).unwrap().index()].bounds
+    }
+
+    #[test]
+    fn compact_lists_scroll_to_the_last_row_and_clear_by_touch() {
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        for event in [
+            ListsEvent::Show,
+            ListsEvent::Direction,
+            ListsEvent::LargeText,
+        ] {
+            runtime.apply(Message::Lists(event)).unwrap();
+        }
+        runtime.render(320., 240., &mut Fonts).unwrap();
+        let scroll = bounds(&runtime, SCROLL);
+        assert!(scroll.height >= 200. && scroll.y + scroll.height <= 240.);
+        assert!(bounds(&runtime, "lists-demo-after").y >= scroll.y + scroll.height);
+
+        for _ in 0..12 {
+            runtime
+                .dispatch_touch(Event::PointerDown { x: 160., y: 195. })
+                .unwrap();
+            runtime
+                .dispatch_touch(Event::PointerMove { x: 160., y: 45. })
+                .unwrap();
+            runtime
+                .dispatch_touch(Event::PointerUp { x: 160., y: 45. })
+                .unwrap();
+            runtime.render(320., 240., &mut Fonts).unwrap();
+            let clear = bounds(&runtime, "lists-demo-after");
+            if clear.intersect(scroll) == clear {
+                break;
+            }
+        }
+        for id in ["lists-f", "lists-demo-after"] {
+            let rect = bounds(&runtime, id);
+            assert_eq!(rect.intersect(scroll), rect, "{id}");
+        }
+        assert_eq!(runtime.app().lists_demo.activations, 0);
+
+        runtime.render(960., 800., &mut Fonts).unwrap();
+        let wide_scroll = bounds(&runtime, SCROLL);
+        assert_eq!(wide_scroll.height, 320.);
+        assert!(bounds(&runtime, "lists-demo-before").y < wide_scroll.y);
+        assert!(bounds(&runtime, "lists-demo-after").y >= wide_scroll.y + wide_scroll.height);
+    }
 }

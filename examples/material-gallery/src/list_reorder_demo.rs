@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, Queue, ScrollTarget, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, Queue, ScrollTarget, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChipKind, ChoiceState, ListItem, ListLines,
     ListReorderEntry, ListReorderInput, ListReorderRequest, ListReorderState, ListStyle,
@@ -322,7 +322,7 @@ impl ListReorderDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let labels = self.rows.map(|row| {
             (
                 row,
@@ -338,9 +338,13 @@ impl ListReorderDemo {
                 move_up,
                 move_down,
             });
-        let list = theme.reorderable_list(self.options(), items, &self.state, |input| {
-            Message::ListReorder(ListReorderEvent::Input(input))
-        });
+        let list = theme.reorderable_list_with_display_contrast(
+            self.options(),
+            items,
+            &self.state,
+            contrast,
+            |input| Message::ListReorder(ListReorderEvent::Input(input)),
+        );
         let scroller = View::new(
             Node::new(Role::Group, "可排序清單捲動區")
                 .id(SCROLL)

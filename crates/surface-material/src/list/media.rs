@@ -2,9 +2,10 @@ use surface::{Align, Color, Length, Node, RasterImage, Role, Style};
 use surface_app::{SystemContrastColors, View};
 
 use super::{
-    action_item, list_icon, list_icon_size, logical_row, row_alignment, row_copy, row_trailing,
-    spacer, ListInteraction, ListItem, ListLines, ListPresentation, ListStyle, RowPlacement,
-    BASELINE_END_INSET, CHECKBOX_SIZE, EDGE_INSET, FOCUS_WIDTH, ROW_PADDING, SLOT_GAP,
+    action_item, list_icon_size, list_icon_with_interaction, logical_row, row_alignment, row_copy,
+    row_padding, row_trailing, slot_gap, spacer, ListInteraction, ListItem, ListLines,
+    ListPresentation, ListStyle, RowPlacement, BASELINE_END_INSET, CHECKBOX_SIZE, EDGE_INSET,
+    FOCUS_WIDTH,
 };
 use crate::{
     shape::{self, LayoutDirection},
@@ -134,7 +135,6 @@ impl Theme {
             direction: options.direction,
             interaction,
             disabled_foreground: None,
-            copy_alignment: None,
         };
         let items: Vec<_> = items.into_iter().collect();
         let end = items.len().saturating_sub(1);
@@ -181,7 +181,7 @@ impl MediaRow<'_> {
         self.image.map(|_| media_id(row_id))
     }
 
-    fn vertical_inset(self, lines: ListLines) -> f32 {
+    fn vertical_inset(self, style: ListStyle, lines: ListLines) -> f32 {
         if self.width < COMPACT_WIDTH {
             return COMPACT_INSET;
         }
@@ -189,7 +189,7 @@ impl MediaRow<'_> {
             Some(ListMediaKind::VideoLarge | ListMediaKind::WideThumbnail) => 12.,
             Some(_) if lines == ListLines::Three => 12.,
             Some(_) => 8.,
-            None => ROW_PADDING,
+            None => row_padding(style, lines),
         }
     }
 
@@ -200,6 +200,7 @@ impl MediaRow<'_> {
         mark: Option<View<M>>,
         ink: Color,
         supporting_ink: Color,
+        active_icon_ink: Option<Color>,
     ) -> View<M> {
         let narrow = self.width < COMPACT_WIDTH;
         let baseline = options.style == ListStyle::Baseline;
@@ -216,12 +217,12 @@ impl MediaRow<'_> {
             } else {
                 EDGE_INSET
             };
-            (start, BASELINE_END_INSET, EDGE_INSET)
+            (start, BASELINE_END_INSET, slot_gap(options.style))
         } else {
-            (EDGE_INSET, EDGE_INSET, SLOT_GAP)
+            (EDGE_INSET, EDGE_INSET, slot_gap(options.style))
         };
         let available = self.width - start - end;
-        let copy = row_copy(item, ink, supporting_ink, passive, options.copy_alignment);
+        let copy = row_copy(item, ink, supporting_ink, passive, options.direction);
 
         // Cap optional trailing text before allocating the leading slot. The
         // middle keeps more room than either side, even with a trailing mark.
@@ -256,12 +257,19 @@ impl MediaRow<'_> {
         };
 
         let body = if inline {
-            let leading = self.leading(options.style, item, media_cap, supporting_ink);
+            let leading = self.leading(
+                options.style,
+                item,
+                media_cap,
+                supporting_ink,
+                active_icon_ink,
+            );
             let trailing = row_trailing(
                 item,
                 supporting_ink,
                 passive,
                 Length::Px(trailing_label_width),
+                options.direction,
             );
             View::new(logical_row(
                 Style::row()
@@ -280,10 +288,22 @@ impl MediaRow<'_> {
             )
         } else {
             let leading = self
-                .leading(options.style, item, (available - 1.) / 2., supporting_ink)
+                .leading(
+                    options.style,
+                    item,
+                    (available - 1.) / 2.,
+                    supporting_ink,
+                    active_icon_ink,
+                )
                 .map(|view| line(Style::row()).children([view]));
-            let trailing = row_trailing(item, supporting_ink, passive, Length::Px(available))
-                .map(|view| line(Style::row().justify(Align::End)).children([view]));
+            let trailing = row_trailing(
+                item,
+                supporting_ink,
+                passive,
+                Length::Px(available),
+                options.direction,
+            )
+            .map(|view| line(Style::row().justify(Align::End)).children([view]));
             let mark = mark.map(|view| line(Style::row().justify(Align::End)).children([view]));
             View::new(
                 Node::new(Role::Group, "")
@@ -297,7 +317,7 @@ impl MediaRow<'_> {
                     .chain(mark),
             )
         };
-        let inset = self.vertical_inset(item.lines);
+        let inset = self.vertical_inset(options.style, item.lines);
         let block = || {
             View::new(Node::new(Role::Group, "").styled(Style::column().height(Length::Px(inset))))
                 .without_interaction(None)
@@ -316,6 +336,7 @@ impl MediaRow<'_> {
         item: &ListItem<'_, M>,
         media_cap: f32,
         icon_ink: Color,
+        active_icon_ink: Option<Color>,
     ) -> Option<View<M>> {
         if let Some(media) = self.image {
             let (preferred_width, preferred_height) = media.kind.dimensions();
@@ -343,10 +364,11 @@ impl MediaRow<'_> {
         }
         item.leading.map(|icon| {
             let size = list_icon_size(style);
-            list_icon(
+            list_icon_with_interaction(
                 format!("{}-leading", item.id),
                 size,
                 icon.contour_dp(size, icon_ink),
+                active_icon_ink,
             )
         })
     }

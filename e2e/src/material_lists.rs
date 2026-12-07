@@ -153,6 +153,17 @@ async fn variants(env: &Env, tab: &Tab) -> Result<Value> {
             near(a[3], 56.) && near(c[3], 72.) && near(d[3], 88.),
             "{style} uses the three compact row heights: {a:?} {c:?} {d:?}"
         );
+        let slot = bounds(tab, "lists-d-leading").await?;
+        let headline = bounds(tab, "lists-d-headline").await?;
+        let (gap_to_copy, top_inset) = if style == "baseline" {
+            (16., 12.)
+        } else {
+            (12., 10.)
+        };
+        check!(
+            near(headline[0] - slot[0] - slot[2], gap_to_copy) && near(slot[1] - d[1], top_inset),
+            "{style} three-line icon uses its label gap and top inset: {slot:?} {headline:?}"
+        );
         check!(
             near(b[1] - a[1] - a[3], gap)
                 && near(c[1] - b[1] - b[3], gap)
@@ -363,6 +374,12 @@ async fn keyboard(env: &Env, tab: &Tab) -> Result<Value> {
         "the fully clipped row has no projected target"
     );
     let initial_c = option(tab, C, "河", true, false).await?;
+    let [r, g, b] = color(tab, "on_surface").await?;
+    check_eq!(
+        node(tab, C).await?["style"]["state_layer"],
+        json!([r, g, b, 255]),
+        "selected Expressive row uses OnSurface ink for its interaction layer"
+    );
     option(tab, B, "海", false, true).await?;
     option(tab, A, "山", false, false).await?;
     let river = ax(&tree, "option", "河")?;
@@ -373,6 +390,15 @@ async fn keyboard(env: &Env, tab: &Tab) -> Result<Value> {
         "supporting text labels the option without another focus stop: {river}"
     );
     enter_selected(tab).await?;
+    for (key, id) in [
+        ("ArrowLeft", A),
+        ("ArrowLeft", F),
+        ("ArrowRight", A),
+        ("ArrowRight", C),
+    ] {
+        tab.press(key).await?;
+        focused(tab, id).await?;
+    }
     tab.press("ArrowUp").await?;
     focused(tab, A).await?;
     let stroke = focus_paint(env, tab, bounds(tab, A).await?).await?;
@@ -724,7 +750,15 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
             && node(tab, "lists-demo-status").await?["text"] == status_text.as_str(),
         "the long committed name wraps without horizontal clipping in the live status: {status:?}"
     );
-    capture(env, tab, "compact-dark-rtl-large-text").await?;
+    let image = capture(env, tab, "compact-dark-rtl-large-text").await?;
+    let [x, y, w, h] = supporting;
+    let ink = color(tab, "on_secondary_container").await?;
+    let last_line = |start| image.colors([start, y + h / 2., w / 4., h / 2.]);
+    check!(
+        last_line(x + w * 0.75)?.get(&ink).copied().unwrap_or(0) > 12
+            && last_line(x)?.get(&ink).copied().unwrap_or(0) == 0,
+        "the short last line of the RTL supporting text aligns to its right edge"
+    );
 
     tab.press("ArrowUp").await?;
     focused(tab, C).await?;
@@ -754,6 +788,42 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
     )
     .await?;
     capture(env, tab, "short-dark-rtl-selected").await?;
+    let pane = bounds(tab, SCROLL).await?;
+    check!(
+        contains([0., 0., 320., 240.], pane) && pane[3] >= 48.,
+        "compact list, controls and status fit one scroll pane: {pane:?}"
+    );
+    let [cx, cy, ..] = tab.canvas_box().await?;
+    let tx = cx + pane[0] + 6.;
+    let from = cy + pane[1] + pane[3] - 6.;
+    let to = cy + pane[1] + 6.;
+    super::material_fab::touch_enabled(tab, true).await?;
+    for _ in 0..12 {
+        if contains(pane, bounds(tab, F).await?) {
+            break;
+        }
+        super::material_fab::touch(tab, "touchStart", Some((tx, from))).await?;
+        for i in 1..=5 {
+            super::material_fab::touch(
+                tab,
+                "touchMove",
+                Some((tx, from + (to - from) * f64::from(i) / 5.)),
+            )
+            .await?;
+        }
+        super::material_fab::touch(tab, "touchEnd", None).await?;
+    }
+    let last = bounds(tab, F).await?;
+    check!(
+        contains(pane, last),
+        "touch brings the complete final row into the 320×240 view: {last:?}"
+    );
+    let point = (cx + last[0] + last[2] / 2., cy + last[1] + last[3] / 2.);
+    super::material_fab::touch(tab, "touchStart", Some(point)).await?;
+    super::material_fab::touch(tab, "touchEnd", None).await?;
+    ready(tab, "d.selected === 'lists-f' && d.activations === 4").await?;
+    super::material_fab::touch_enabled(tab, false).await?;
+    capture(env, tab, "short-last-touch").await?;
     Ok(
         json!({"row":long,"headline":title,"supporting":supporting,"overline":overline,
         "rtl_slots":[leading,label,trailing],"selection":committed,"wrapped_status":status,

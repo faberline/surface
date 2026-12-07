@@ -958,6 +958,15 @@ impl<M> View<M> {
         });
         self
     }
+    /// Use Right and Down to advance in an existing roving group. Left and
+    /// Up go back. Preserve the group's Tab entry, focus retention and
+    /// activation policy.
+    pub fn with_all_roving_arrows(mut self) -> Self {
+        if let Some(group) = &mut self.roving {
+            group.arrows = controls::RovingArrows::All;
+        }
+        self
+    }
     /// Give this named layout grid one Tab stop and manual arrow navigation.
     ///
     /// Either Tab direction enters at the first enabled member. Left and Right

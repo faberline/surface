@@ -280,6 +280,7 @@
     {
       "id": "lists",
       "spec": "https://m3.material.io/components/lists/overview",
+      "stitch_audit": "docs/stitch-md3/lists.md",
       "status": "complete",
       "variant_review": "Reviewed Baseline Standard, Expressive Standard and Expressive Segmented rows. The Gallery covers passive, action, single-select and multi-select modes; independent row actions; expansion; reordering; media; and reduced-motion shape and ripple states.",
       "desktop_evidence": "The sealed build passed 1,835 Rust tests. Eight native headless screenshot sets match across Page.screenshot, CLI and MCP, with no visible window. They cover 960 dp light field pairs and 320 dp dark RTL at 200% text. The native run records logical keys, focus, and the app's accessibility data. Offscreen Metal passed 21 tests. https://github.com/faberline/surface/tree/057f04f0788d95f7f4544d320300e29705bc35d6/docs/evidence/md3/lists-v01121-local",

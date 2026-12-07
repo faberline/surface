@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{DisplayContrast, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChipKind, ChoiceState, ListLines, ListStyle,
     ListSupplementaryAction, MultiActionListItem, MultiActionListOptions, Theme, VectorIcon,
@@ -295,14 +295,14 @@ impl ListActionsDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let direction = if self.rtl {
             LayoutDirection::RightToLeft
         } else {
             LayoutDirection::LeftToRight
         };
         let list = theme
-            .multi_action_list(
+            .multi_action_list_with_display_contrast(
                 MultiActionListOptions {
                     id: "list-actions",
                     name: "書籤動作",
@@ -311,6 +311,7 @@ impl ListActionsDemo {
                     available_width: self.available_width(),
                 },
                 self.rows().map(|row| self.item(row)),
+                contrast,
             )
             .unwrap_or_else(|| theme.text("list-actions-width", "視窗太窄"));
         let scroller = View::new(Node::new(Role::Group, "").id("list-actions-scroll").styled(

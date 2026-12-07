@@ -1,9 +1,11 @@
 use surface::{Align, Color, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, Roving, ToggleMotion, ToggleSpring, View};
+use surface_app::{
+    AnimationFrame, AnimationUpdate, DisplayContrast, Roving, ToggleMotion, ToggleSpring, View,
+};
 
 use super::{
-    action_item, list_gap, list_icon_size, ListInteraction, ListItem, ListPresentation, ListStyle,
-    RowPlacement, EDGE_INSET, SLOT_GAP,
+    action_item, list_disabled_foreground, list_gap, list_icon_size, ListInteraction, ListItem,
+    ListPresentation, ListStyle, RowPlacement, EDGE_INSET, SLOT_GAP,
 };
 use crate::{date_picker::disabled_ink, motion, shape, vector_icon::chevron_contour, Theme};
 
@@ -164,12 +166,22 @@ impl Theme {
         options: ExpandableListOptions<'_>,
         rows: impl IntoIterator<Item = ExpandableListRow<'a, M>>,
     ) -> View<M> {
+        self.expandable_list_with_display_contrast(options, rows, DisplayContrast::Normal)
+    }
+
+    /// Build an expandable list using the host's GrayText for disabled rows.
+    /// Use a theme for the same display contrast for the other colors.
+    pub fn expandable_list_with_display_contrast<'a, M>(
+        &self,
+        options: ExpandableListOptions<'_>,
+        rows: impl IntoIterator<Item = ExpandableListRow<'a, M>>,
+        contrast: DisplayContrast,
+    ) -> View<M> {
         let presentation = ListPresentation {
             style: options.style,
             direction: options.direction,
             interaction: ListInteraction::Action,
-            disabled_foreground: None,
-            copy_alignment: None,
+            disabled_foreground: list_disabled_foreground(contrast),
         };
         let gap = list_gap(options.style);
         let style = Style::column().width(Length::Percent(1.)).gap(gap);
@@ -192,6 +204,7 @@ impl Theme {
             } => self.list_branch(presentation, header, children, expanded, motion),
         }))
         .roving_retained_layout(Roving::vertical(false))
+        .with_all_roving_arrows()
     }
 
     fn list_branch<M>(
@@ -210,12 +223,14 @@ impl Theme {
         } else {
             EDGE_INSET
         };
-        let indicator = self.expansion_indicator(
-            id,
-            expanded,
-            motion.body.fraction(),
-            header.disabled || header.on_activate.is_none(),
-        );
+        let icon_ink = if header.disabled || header.on_activate.is_none() {
+            options
+                .disabled_foreground
+                .unwrap_or_else(|| disabled_ink(self))
+        } else {
+            self.colors.on_surface
+        };
+        let indicator = self.expansion_indicator(id, expanded, motion.body.fraction(), icon_ink);
         let header = self
             .list_row_control(
                 options,
@@ -299,18 +314,13 @@ impl Theme {
         header_id: &str,
         expanded: bool,
         fraction: f32,
-        disabled: bool,
+        ink: Color,
     ) -> View<M> {
         let size = Length::Px(INDICATOR_SIZE);
         let background = if expanded {
             self.colors.surface_container
         } else {
             self.colors.surface
-        };
-        let ink = if disabled {
-            disabled_ink(self)
-        } else {
-            self.colors.on_surface
         };
         let style = Style::row()
             .width(size)
