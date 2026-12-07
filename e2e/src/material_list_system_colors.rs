@@ -304,6 +304,39 @@ async fn media(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     )
 }
 
+async fn disabled_extensions(env: &Env, tab: &Tab, url: &str) -> Result<Vec<Value>> {
+    let mut results = Vec::new();
+    for (route, owner, name, paint, unchanged) in [
+        ("list-actions", "list-action-b", "海", "list-action-b-headline",
+            "s.list_actions.activations === 0 && s.list_actions.last === null"),
+        ("list-expand", "list-expand-child-disabled", "暫停行程", "list-expand-child-disabled-headline",
+            "s.list_expand.expanded && s.list_expand.toggles === 1 && s.list_expand.activations === 0"),
+        ("list-reorder", "list-reorder-a-up", "上移筆記", "list-reorder-a-up-icon",
+            "s.list_reorder.moves === 0 && s.list_reorder.order[0] === 'list-reorder-a'"),
+    ] {
+        open(tab, url, &format!("{route}-demo-show")).await?;
+        if route == "list-expand" {
+            activate(tab, "list-expand-header").await?;
+        }
+        for scheme in ["light", "dark"] {
+            let css = colors(tab, scheme).await?;
+            let gray = rgb(rgba(&css["disabled_text"]["rgba"], "GrayText")?);
+            let file = format!("material-{route}-disabled-forced-{scheme}.png");
+            let image = CanvasPng::capture_file(env, tab, &file, 2.).await?;
+            let pixels = ink(tab, &image, paint, gray).await?;
+            let tree = ax_tree(tab).await?;
+            check_eq!(ax_property(ax(&tree, "button", name)?, "disabled"), Some(&json!(true)),
+                "Chrome exposes {owner} as disabled under {scheme} system colors");
+            super::click(tab, owner).await?;
+            tab.settle().await?;
+            until(tab, unchanged).await?;
+            results.push(json!({"owner":owner,"scheme":scheme,"gray_text":gray,
+                "paint":paint,"pixels":pixels,"screenshot":file}));
+        }
+    }
+    Ok(results)
+}
+
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     step(
         "M476",
@@ -314,6 +347,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         let modes = modes(env, &tab, url).await?;
         let compact = compact(env, &tab).await?;
         let media = media(env, &tab, url).await?;
+        let disabled = disabled_extensions(env, &tab, url).await?;
         check!(
             tab.errors().is_empty(),
             "List system color page errors: {:?}",
@@ -321,7 +355,8 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         );
         env.write_json(
             "browser-material-lists-system-colors.json",
-            &json!({"step":"M476","modes":modes,"compact":compact,"media":media}),
+            &json!({"step":"M476","modes":modes,"compact":compact,"media":media,
+                "disabled_extensions":disabled}),
         )
     }
     .await;

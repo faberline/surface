@@ -1,5 +1,5 @@
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::{AnimationFrame, AnimationUpdate, View};
+use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, View};
 use surface_material::{
     shape::LayoutDirection, typography, ButtonKind, ChipKind, ChoiceState, ExpandableListOptions,
     ExpandableListRow, ListExpansionMotion, ListItem, ListLines, ListStyle, Theme,
@@ -133,7 +133,7 @@ impl ListExpandDemo {
         self.clear_actions();
     }
 
-    fn list(&self, theme: &Theme) -> View<Message> {
+    fn list(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let direction = if self.rtl {
             LayoutDirection::RightToLeft
         } else {
@@ -146,7 +146,7 @@ impl ListExpandDemo {
             false,
         );
         header.on_activate = Some(Message::ListExpand(ListExpandEvent::Toggle));
-        theme.expandable_list(
+        theme.expandable_list_with_display_contrast(
             ExpandableListOptions {
                 id: "list-expand-items",
                 name: "旅行清單",
@@ -168,10 +168,11 @@ impl ListExpandDemo {
                 ExpandableListRow::Leaf(item("list-expand-after", "回程", None, false)),
                 ExpandableListRow::Leaf(item("list-expand-end", "行程記錄", None, false)),
             ],
+            contrast,
         )
     }
 
-    pub(crate) fn view(&self, theme: &Theme) -> View<Message> {
+    pub(crate) fn view(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let viewport = View::new(
             Node::new(Role::Group, "可展開清單捲動區")
                 .id("list-expand-scroll")
@@ -185,7 +186,7 @@ impl ListExpandDemo {
                 }),
         )
         .accessibility_scroll_pages()
-        .children([self.list(theme)]);
+        .children([self.list(theme, contrast)]);
         let viewport = if self.expanded {
             // The model closes the branch while the child still has focus.
             viewport.on_cancel_within(Message::ListExpand(ListExpandEvent::Collapse))

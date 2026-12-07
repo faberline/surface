@@ -1,10 +1,11 @@
 use surface::{Align, Color, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{DisplayContrast, View};
 
 use super::{
-    button, disabled_ink, list_icon, list_icon_size, logical_row, motion, row_alignment, row_copy,
-    row_corners, shape, spacer, LayoutDirection, ListItem, ListLines, ListStyle, Theme, VectorIcon,
-    BASELINE_END_INSET, EDGE_INSET, FOCUS_WIDTH, ROW_PADDING, SEGMENT_GAP, SLOT_GAP,
+    button, disabled_ink, list_disabled_foreground, list_icon, list_icon_size, logical_row,
+    logical_text_alignment, motion, row_alignment, row_copy, row_corners, shape, spacer,
+    LayoutDirection, ListItem, ListLines, ListStyle, Theme, VectorIcon, BASELINE_END_INSET,
+    EDGE_INSET, FOCUS_WIDTH, ROW_PADDING, SEGMENT_GAP, SLOT_GAP,
 };
 
 pub(super) const TARGET: f32 = 48.;
@@ -184,14 +185,33 @@ impl Theme {
         options: MultiActionListOptions<'_>,
         items: impl IntoIterator<Item = MultiActionListItem<'a, M>>,
     ) -> Option<View<M>> {
+        self.multi_action_list_with_display_contrast(options, items, DisplayContrast::Normal)
+    }
+
+    /// Build a multiple-action list using the host's GrayText for disabled actions.
+    /// Use a theme for the same display contrast for the other colors.
+    pub fn multi_action_list_with_display_contrast<'a, M>(
+        &self,
+        options: MultiActionListOptions<'_>,
+        items: impl IntoIterator<Item = MultiActionListItem<'a, M>>,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
         if !options.available_width.is_finite() || options.available_width < TARGET {
             return None;
         }
+        let disabled_color =
+            list_disabled_foreground(contrast).unwrap_or_else(|| disabled_ink(self));
         let mut items = items.into_iter().peekable();
         let mut first = true;
         let mut rows = Vec::new();
         while let Some(item) = items.next() {
-            rows.push(self.multi_action_row(options, item, first, items.peek().is_none()));
+            rows.push(self.multi_action_row(
+                options,
+                item,
+                first,
+                items.peek().is_none(),
+                disabled_color,
+            ));
             first = false;
         }
         let gap = if options.style == ListStyle::Segmented {
@@ -218,12 +238,13 @@ impl Theme {
         item: MultiActionListItem<'_, M>,
         first: bool,
         last: bool,
+        disabled_color: Color,
     ) -> View<M> {
         let icon_size = list_icon_size(options.style);
         let actions = item
             .actions
             .into_iter()
-            .map(|action| self.supplementary_action(action, item.id, icon_size))
+            .map(|action| self.supplementary_action(action, item.id, icon_size, disabled_color))
             .collect();
         self.list_action_row(
             options,
@@ -241,6 +262,7 @@ impl Theme {
             actions,
             first,
             last,
+            disabled_color,
         )
     }
 
@@ -251,6 +273,7 @@ impl Theme {
         actions: Vec<View<M>>,
         first: bool,
         last: bool,
+        disabled_color: Color,
     ) -> View<M> {
         let placement =
             ListActionRow::new(options.available_width, options.style, &item, actions.len());
@@ -265,9 +288,8 @@ impl Theme {
         if options.direction == LayoutDirection::RightToLeft {
             row = row.reverse_row();
         }
-        View::new(row).children(
-            placement.children(self.multi_action_primary(options, item, placement), actions),
-        )
+        let primary = self.multi_action_primary(options, item, placement, disabled_color);
+        View::new(row).children(placement.children(primary, actions))
     }
 
     fn multi_action_primary<M>(
@@ -275,11 +297,11 @@ impl Theme {
         options: MultiActionListOptions<'_>,
         item: ListItem<'_, M>,
         placement: ListActionRow,
+        disabled_color: Color,
     ) -> View<M> {
         let disabled = item.disabled || item.on_activate.is_none();
         let (ink, secondary_ink) = if disabled {
-            let ink = disabled_ink(self);
-            (ink, ink)
+            (disabled_color, disabled_color)
         } else {
             (self.colors.on_surface, self.colors.on_surface_variant)
         };
@@ -298,10 +320,11 @@ impl Theme {
         action: ListSupplementaryAction<'_, M>,
         primary: &str,
         icon_size: f32,
+        disabled_color: Color,
     ) -> View<M> {
         let disabled = action.disabled || action.on_activate.is_none();
         let ink = if disabled {
-            disabled_ink(self)
+            disabled_color
         } else if action.checked == Some(true) {
             self.colors.primary
         } else {
@@ -337,7 +360,9 @@ impl Theme {
             .styled(style.state_layer(ink).transition(motion::STATE_CHANGE))
             .state_layer_alphas(20, 26, 26)
             .focus_color(self.colors.secondary)
-            .focus_outline_width(FOCUS_WIDTH);
+            .focus_outline_width(FOCUS_WIDTH)
+            .keyboard_focus_only()
+            .mouse_hover_only();
         let node = if on_activate.is_some() {
             node.press_ripple(None)
         } else {
@@ -367,7 +392,7 @@ pub(super) fn list_action_copy<M>(
     ink: Color,
     secondary_ink: Color,
 ) -> View<M> {
-    let copy = row_copy(item, ink, secondary_ink, false, None);
+    let copy = row_copy(item, ink, secondary_ink, false, options.direction);
     let leading = item.leading.map(|icon| {
         let size = list_icon_size(options.style);
         list_icon(
@@ -387,6 +412,7 @@ pub(super) fn list_action_copy<M>(
             Node::new(Role::Text, label)
                 .id(format!("{}-trailing", item.id))
                 .text(label)
+                .text_alignment(logical_text_alignment(options.direction))
                 .shrink_to_fit_width()
                 .styled(style),
         )

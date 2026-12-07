@@ -1,7 +1,7 @@
 use std::{rc::Rc, sync::OnceLock};
 
 use surface::{Color, Insets, Length, Node, Rect, Role, Style};
-use surface_app::{CursorStyle, View};
+use surface_app::{CursorStyle, DisplayContrast, View};
 
 use super::{
     can_step, ListReorderEntry, ListReorderInput, ListReorderState, MoveDirection, ReorderPreview,
@@ -10,7 +10,7 @@ use super::{
 use crate::{
     date_picker::disabled_ink,
     list::{
-        list_gap, list_icon, list_icon_size, logical_row,
+        list_disabled_foreground, list_gap, list_icon, list_icon_size, logical_row,
         multi_action::{list_action_copy, list_action_target, ListActionRow, TARGET},
     },
     shape,
@@ -38,9 +38,30 @@ impl Theme {
         state: &ListReorderState,
         on_input: impl Fn(ListReorderInput) -> M + 'static,
     ) -> Option<View<M>> {
+        self.reorderable_list_with_display_contrast(
+            options,
+            items,
+            state,
+            DisplayContrast::Normal,
+            on_input,
+        )
+    }
+
+    /// Build a reorderable list using the host's GrayText for disabled controls.
+    /// Use a theme for the same display contrast for the other colors.
+    pub fn reorderable_list_with_display_contrast<'a, M: 'static>(
+        &self,
+        options: ReorderableListOptions<'_>,
+        items: impl IntoIterator<Item = ReorderableListItem<'a, M>>,
+        state: &ListReorderState,
+        contrast: DisplayContrast,
+        on_input: impl Fn(ListReorderInput) -> M + 'static,
+    ) -> Option<View<M>> {
         if !options.available_width.is_finite() || options.available_width < TARGET {
             return None;
         }
+        let disabled_color =
+            list_disabled_foreground(contrast).unwrap_or_else(|| disabled_ink(self));
         let items: Vec<_> = items.into_iter().collect();
         let order: Vec<_> = items
             .iter()
@@ -82,7 +103,7 @@ impl Theme {
             let step = |direction, enabled: bool| {
                 enabled.then(|| on_input(ListReorderInput::step(options.revision, id, direction)))
             };
-            let grip = self.reorder_grip(id, size, up || down);
+            let grip = self.reorder_grip(id, size, up || down, disabled_color);
             let grip = if up || down {
                 state.bind_grip(grip, options, id, measured_ids.clone(), on_input.clone())
             } else {
@@ -94,6 +115,7 @@ impl Theme {
                 size,
                 MoveDirection::Up,
                 step(MoveDirection::Up, up),
+                disabled_color,
             );
             let down = self.reorder_move_button(
                 id,
@@ -101,6 +123,7 @@ impl Theme {
                 size,
                 MoveDirection::Down,
                 step(MoveDirection::Down, down),
+                disabled_color,
             );
             self.list_action_row(
                 box_options,
@@ -108,6 +131,7 @@ impl Theme {
                 vec![up, down, grip],
                 index == 0,
                 index == last,
+                disabled_color,
             )
         });
         Some(
@@ -130,6 +154,7 @@ impl Theme {
         size: f32,
         direction: MoveDirection,
         on_press: Option<M>,
+        disabled_color: Color,
     ) -> View<M> {
         let (suffix, opposite, angle) = match direction {
             MoveDirection::Up => ("up", "down", 180.),
@@ -139,7 +164,7 @@ impl Theme {
         let ink = if on_press.is_some() {
             self.colors.on_surface_variant
         } else {
-            disabled_ink(self)
+            disabled_color
         };
         let icon = list_icon(
             format!("{id}-icon"),
@@ -157,12 +182,18 @@ impl Theme {
         .restore_focus_in_subtree_on_removal(row_id)
     }
 
-    fn reorder_grip<M>(&self, row_id: &str, size: f32, enabled: bool) -> View<M> {
+    fn reorder_grip<M>(
+        &self,
+        row_id: &str,
+        size: f32,
+        enabled: bool,
+        disabled_color: Color,
+    ) -> View<M> {
         let id = format!("{row_id}-grip");
         let ink = if enabled {
             self.colors.on_surface_variant
         } else {
-            disabled_ink(self)
+            disabled_color
         };
         let icon = list_icon(
             format!("{id}-icon"),

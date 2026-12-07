@@ -283,6 +283,17 @@ fn all_list_styles_keep_row_minimums_gaps_and_exact_resting_corners() {
                 (leading.x - row.x, leading.width, leading.height),
                 (16., icon_size, icon_size)
             );
+            let first_line = if key == "c" { "overline" } else { "headline" };
+            let copy = bounds(&runtime, &format!("{key}-{first_line}"));
+            let (slot_gap, top_inset) = if style == ListStyle::Baseline {
+                (16., 12.)
+            } else {
+                (12., 10.)
+            };
+            assert_eq!(copy.x - leading.x - leading.width, slot_gap);
+            if key == "c" {
+                assert_eq!(leading.y - row.y, top_inset);
+            }
             assert_eq!(row.x + row.width - trailing.x - trailing.width, end_inset);
         }
         assert_eq!(bounds(&runtime, "b").y - bounds(&runtime, "a").y - 56., gap);
@@ -355,6 +366,8 @@ fn single_select_separates_focus_activation_and_controlled_selection() {
     assert!(frame.focus_target(id(&runtime, "missing")).is_none());
     tab(&mut runtime, false, "before");
     tab(&mut runtime, false, "c");
+    navigate(&mut runtime, EditKey::Right, "a");
+    navigate(&mut runtime, EditKey::Left, "c");
     navigate(&mut runtime, EditKey::Up, "a");
     navigate(&mut runtime, EditKey::Up, "c");
     navigate(&mut runtime, EditKey::Home, "a");
@@ -510,6 +523,23 @@ fn expressive_live_corners_and_focus_stroke_share_the_row_geometry() {
 }
 
 #[test]
+fn baseline_focus_rounds_the_stroke_without_rounding_the_row_fill() {
+    let mut runtime = runtime(App::new(ListStyle::Baseline, ListMode::Action));
+    tab(&mut runtime, false, "before");
+    tab(&mut runtime, false, "a");
+    let row = bounds(&runtime, "a");
+    let colors = Theme::light().colors;
+    let Color(r, g, b, _) = colors.on_surface;
+    let list = render(&mut runtime);
+    assert!(list.ops.iter().any(|op| matches!(op, PaintOp::Quad {
+        rect, radius: 0., color, ..
+    } if *rect == row && *color == Color(r, g, b, 26))));
+    assert!(list.ops.iter().any(|op| matches!(op, PaintOp::Stroke {
+        rect, radius: 16., width: 3., color, ..
+    } if *rect == row && *color == colors.secondary)));
+}
+
+#[test]
 fn expressive_list_hover_and_press_move_the_complete_row_outline() {
     let mut runtime = runtime(App::new(ListStyle::Segmented, ListMode::Action));
     let row = bounds(&runtime, "a");
@@ -574,8 +604,65 @@ fn expressive_list_hover_and_press_move_the_complete_row_outline() {
     );
     assert!(!runtime.needs_frame());
     runtime.dispatch(Event::PointerUp { x, y }).unwrap();
-    render(&mut runtime);
+    assert_eq!(
+        painted(&render(&mut runtime), colors.surface),
+        Some(shape::MEDIUM)
+    );
+    runtime.dispatch(Event::PointerLeave).unwrap();
+    assert_eq!(
+        painted(&render(&mut runtime), colors.surface),
+        Some(resting)
+    );
     assert_eq!(runtime.app().presses, ["a"]);
+
+    runtime.dispatch_touch(Event::PointerDown { x, y }).unwrap();
+    assert_eq!(
+        painted(&render(&mut runtime), colors.surface),
+        Some(shape::LARGE)
+    );
+    runtime.dispatch_touch(Event::PointerUp { x, y }).unwrap();
+    let released = render(&mut runtime);
+    assert_eq!(painted(&released, colors.surface), Some(resting));
+    assert!(!released.ops.iter().any(|op| matches!(op, PaintOp::Stroke {
+        rect, color, ..
+    } if *rect == row && *color == colors.secondary)));
+    assert_eq!(runtime.focused(), Some("a"));
+    assert_eq!(runtime.app().presses, ["a", "a"]);
+}
+
+#[test]
+fn selected_list_icons_change_ink_with_interaction_and_keep_label_ink() {
+    let mut runtime = runtime(App::new(
+        ListStyle::Standard,
+        ListMode::SingleSelect {
+            selected_id: Some("a"),
+        },
+    ));
+    let colors = Theme::light().colors;
+    let row = bounds(&runtime, "a");
+    let leading = bounds(&runtime, "a-leading");
+    let mark = bounds(&runtime, "a-mark");
+    let verify_ink = |runtime: &mut Runtime<App>, icon_ink| {
+        let frame = runtime.render_extended(400., 440., &mut Metrics).unwrap();
+        for icon in [leading, mark] {
+            assert!(frame.ops().iter().any(|op| matches!(op,
+                ExtendedPaintOp::FillPath(path)
+                    if path.rect().intersect(icon) == path.rect() && path.color() == icon_ink
+            )));
+        }
+        assert_eq!(
+            node(runtime, "a-headline").style().foreground,
+            colors.on_secondary_container
+        );
+    };
+    verify_ink(&mut runtime, colors.on_secondary_container);
+    runtime
+        .dispatch(Event::PointerMove {
+            x: row.x + row.width / 2.,
+            y: row.y + row.height / 2.,
+        })
+        .unwrap();
+    verify_ink(&mut runtime, colors.on_surface);
 }
 
 #[test]

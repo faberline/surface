@@ -990,11 +990,15 @@ fn compile_into<Op: CompileOp>(
             .filter(|_| n.paints_focus_outline(dom, *id, focused));
         let focus = focus_color.map(|color| {
             let width = n.resolved_focus_outline_width();
+            let radius = n.resolved_focus_outline_radius();
+            let outline = radius.map_or(outline, |radius| {
+                Outline::from_corners(Corners::all(radius).resolve(g.bounds.width, g.bounds.height))
+            });
             FocusPaint {
                 rect: g.bounds,
                 clip: g.clip,
                 color,
-                stroke: (corners.is_some() || width.is_some())
+                stroke: (corners.is_some() || width.is_some() || radius.is_some())
                     .then_some((outline, width.unwrap_or(2.))),
             }
         });

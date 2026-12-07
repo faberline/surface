@@ -277,6 +277,15 @@ async fn keyboard(tab: &Tab) -> Result<Value> {
         "the later checked row begins fully clipped: {before:?}"
     );
     enter_from_before(tab, C).await?;
+    for (key, id) in [
+        ("ArrowLeft", A),
+        ("ArrowLeft", F),
+        ("ArrowRight", A),
+        ("ArrowRight", C),
+    ] {
+        tab.press(key).await?;
+        focused(tab, id).await?;
+    }
     tab.press("ArrowUp").await?;
     focused(tab, A).await?;
     tab.press("ArrowUp").await?;

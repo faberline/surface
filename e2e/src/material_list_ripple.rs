@@ -227,20 +227,30 @@ async fn ordinary(env: &Env, tab: &Tab) -> Result<Value> {
     let fading = capture(env, tab, "release-midpoint").await?;
     let midway = sample(&fading, origin)?;
     check!(
-        distance(midway, blend(expected, ink, PRESS_ALPHA / 2.)) <= 8,
-        "the accepted release has half press alpha over retained focus after 75ms: {midway:?}"
+        distance(midway, blend(surface, ink, PRESS_ALPHA / 2.)) <= 8,
+        "the accepted release has half press alpha over the resting row after 75ms: {midway:?}"
     );
     tick(tab, 376).await?;
     let clear = capture(env, tab, "release-settled").await?;
     check_eq!(
+        state(tab).await?["focused"],
+        json!(ROW),
+        "pointer activation retains logical focus"
+    );
+    check_eq!(
+        sample(&clear, [x + w / 2., y + 1.5])?,
+        surface,
+        "pointer release and leave restore the upper edge to its resting color"
+    );
+    check_eq!(
         sample(&clear, origin)?,
-        expected,
-        "only the normal focus tint remains after 150ms"
+        surface,
+        "the row returns to rest after 150ms"
     );
     check_eq!(
         sample(&clear, far)?,
-        expected,
-        "the far side also returns to the uniform focus tint"
+        surface,
+        "the far side returns to the resting color"
     );
     check_eq!(
         bounds(tab, ROW).await?,
@@ -271,7 +281,7 @@ async fn contacts(env: &Env, tab: &Tab) -> Result<Value> {
     let far = [x + 155., y + 20.];
     let surface = palette(tab, scene, "surface").await?;
     let ink = palette(tab, scene, "on_surface").await?;
-    let focused_fill = blend(surface, ink, PRESS_ALPHA);
+    let held_fill = blend(surface, ink, PRESS_ALPHA);
     tab.eval(TRACE).await?;
     tab.eval(HOLD_FRAMES).await?;
     let quick = async {
@@ -291,20 +301,20 @@ async fn contacts(env: &Env, tab: &Tab) -> Result<Value> {
     let local = sample(&coalesced, origin)?;
     let opposite = sample(&coalesced, far)?;
     check!(
-        distance(local, blend(focused_fill, ink, PRESS_ALPHA)) <= 8,
+        distance(local, held_fill) <= 8,
         "terminal Released starts one local pulse at the real touch point: {local:?}"
     );
     check_eq!(
         opposite,
-        focused_fill,
-        "the opposite side keeps only the normal focus tint"
+        surface,
+        "the opposite side keeps the resting background"
     );
     tick(tab, 376).await?;
     let settled = capture(env, tab, "coalesced-settled").await?;
     check_eq!(
         sample(&settled, origin)?,
-        focused_fill,
-        "the coalesced pulse fades to the normal focus tint"
+        surface,
+        "the coalesced pulse fades to the resting background"
     );
 
     touch(tab, "touchStart", Some(origin)).await?;
@@ -320,8 +330,8 @@ async fn contacts(env: &Env, tab: &Tab) -> Result<Value> {
     let canceled = capture(env, tab, "after-touch-cancel").await?;
     check_eq!(
         sample(&canceled, origin)?,
-        focused_fill,
-        "touchcancel immediately leaves only the normal focus tint"
+        surface,
+        "touchcancel immediately restores the resting background"
     );
     ready(tab, scene, "d.activations === 1").await?;
 
@@ -349,8 +359,8 @@ async fn contacts(env: &Env, tab: &Tab) -> Result<Value> {
     let outside = capture(env, tab, "after-outside-release").await?;
     check_eq!(
         sample(&outside, origin)?,
-        focused_fill,
-        "outside release leaves only the normal focus tint"
+        surface,
+        "outside release restores the resting background"
     );
     ready(tab, scene, "d.activations === 1").await?;
     let events = trusted_trace(tab).await?;
@@ -369,7 +379,7 @@ async fn contacts(env: &Env, tab: &Tab) -> Result<Value> {
     Ok(
         json!({"origin":origin,"buffered_frames":queued,"coalesced":[local,opposite],
         "after_touch_cancel":sample(&canceled,origin)?,"after_outside_release":sample(&outside,origin)?,
-        "rest":surface,"focused_underlay":focused_fill,"activations":1,"events":events}),
+        "rest":surface,"restored_underlay":surface,"activations":1,"events":events}),
     )
 }
 
@@ -390,7 +400,7 @@ async fn select_media(tab: &Tab, variant: &str) -> Result<()> {
 async fn media(env: &Env, tab: &Tab) -> Result<Value> {
     step(
         "M198",
-        "a real touch tints the poster below its text, check and focus outline",
+        "a real touch tints the poster below its text and check while preserving logical focus",
     );
     let scene = Scene::Media;
     select_media(tab, "segmented").await?;
@@ -423,8 +433,7 @@ async fn media(env: &Env, tab: &Tab) -> Result<Value> {
     );
     touch(tab, "touchEnd", None).await?;
     ready(tab, scene, "d.selection_changes === 1 && d.selected.length === 1 && d.selected[0] === 'list-media-poster'").await?;
-    // The real touch retained focus on the row. Let the selected style
-    // finish animating before comparing its text and focus with the wave.
+    // Compare the same selected row during release and once the ripple clears.
     check_eq!(
         state(tab).await?["focused"],
         json!(POSTER),
@@ -455,13 +464,13 @@ async fn media(env: &Env, tab: &Tab) -> Result<Value> {
     check!(
         distance(in_fade, sample(&clear, origin)?) >= 9
             && distance(sample(&live, lip)?, sample(&clear, lip)?) >= 9,
-        "a released wave still paints above the photo and row fill while focus is present"
+        "the released wave remains visible on the photo and the row"
     );
     check!(
         focus_pixels
             .iter()
-            .all(|pixel| distance(*pixel, focus_ink) <= 5),
-        "the same, full-strength focus ink stays above the pulse"
+            .all(|pixel| distance(*pixel, focus_ink) > 20),
+        "the touch keeps logical focus without painting the keyboard ring"
     );
     check!(
         text_pixels[0] >= 6 && text_pixels[0] == text_pixels[1],
@@ -623,8 +632,8 @@ async fn reduced(env: &Env, tab: &Tab) -> Result<Value> {
     let released = capture(env, tab, "reduced-released").await?;
     check_eq!(
         sample(&released, origin)?,
-        token,
-        "release under Reduce Motion leaves only the normal focus tint"
+        surface,
+        "release under Reduce Motion restores the resting surface"
     );
     Ok(
         json!({"before":[near,opposite],"after":static_pixels,"token":token,

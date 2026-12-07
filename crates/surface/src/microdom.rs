@@ -215,6 +215,8 @@ pub struct Node {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     focus_outline_width: Option<f32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    focus_outline_radius: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     state_layer_alphas: Option<[u8; 3]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     press_state_layer_ink: Option<Color>,
@@ -346,6 +348,7 @@ impl Node {
             text_alignment: None,
             focus_color: None,
             focus_outline_width: None,
+            focus_outline_radius: None,
             state_layer_alphas: None,
             press_state_layer_ink: None,
             foreground_on_parent_interaction: None,
@@ -892,6 +895,11 @@ impl Node {
         self.interaction_paint_flags & Self::KEYBOARD_FOCUS_ONLY != 0
     }
 
+    #[doc(hidden)]
+    pub fn requires_mouse_for_hover(&self) -> bool {
+        self.interaction_paint_flags & Self::MOUSE_HOVER_ONLY != 0
+    }
+
     pub(crate) fn painted_focus(&self, dom: &MicroDom, focused: Option<NodeId>) -> Option<NodeId> {
         focused.filter(|_| !self.uses_keyboard_focus_feedback() || dom.keyboard_focus_visible)
     }
@@ -901,7 +909,7 @@ impl Node {
         dom: &MicroDom,
         mut interaction: crate::InteractionState,
     ) -> crate::InteractionState {
-        if !dom.mouse_hover_visible && self.interaction_paint_flags & Self::MOUSE_HOVER_ONLY != 0 {
+        if !dom.mouse_hover_visible && self.requires_mouse_for_hover() {
             interaction.hovered = None;
         }
         interaction
@@ -1053,6 +1061,16 @@ impl Node {
     pub(crate) fn resolved_focus_outline_width(&self) -> Option<f32> {
         self.focus_outline_width
             .filter(|&width| valid_outline_width(width))
+    }
+    /// Set the focus stroke's radius separately from the container shape.
+    /// Negative and non-finite values restore the default shape.
+    pub fn focus_outline_radius(mut self, radius: f32) -> Self {
+        self.focus_outline_radius = (radius.is_finite() && radius >= 0.).then_some(radius);
+        self
+    }
+    pub(crate) fn resolved_focus_outline_radius(&self) -> Option<f32> {
+        self.focus_outline_radius
+            .filter(|&radius| radius.is_finite() && radius >= 0.)
     }
     /// Set the state layer opacity on the 0–255 scale. This does not change
     /// the focus outline.

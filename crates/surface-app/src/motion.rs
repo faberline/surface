@@ -423,11 +423,20 @@ struct InteractionCorners {
     state: InteractionState,
     focused: Option<NodeId>,
     scope: Option<NodeId>,
+    keyboard_focus_visible: bool,
+    mouse_hover_visible: bool,
 }
 
 impl InteractionCorners {
     fn target(&self, dom: &MicroDom, id: NodeId, node: &Node) -> Option<InteractionCornerTarget> {
-        let active = node.animated_interaction_corner_target(id, self.focused, self.state)?;
+        let focused = self
+            .focused
+            .filter(|_| self.keyboard_focus_visible || !node.uses_keyboard_focus_feedback());
+        let mut state = self.state;
+        if !self.mouse_hover_visible && node.requires_mouse_for_hover() {
+            state.hovered = None;
+        }
+        let active = node.animated_interaction_corner_target(id, focused, state)?;
         let style = node.style();
         let in_scope = self
             .scope
@@ -932,6 +941,8 @@ impl<A: Application> Runtime<A> {
             state: interaction,
             focused,
             scope: self.active_scope_root(),
+            keyboard_focus_visible: self.keyboard_focus_visible,
+            mouse_hover_visible: self.pointer_position.is_some(),
         };
         self.motion.present(&self.dom, display, computed, inputs)
     }

@@ -28,6 +28,7 @@ const EDGE_INSET: f32 = 16.;
 const BASELINE_END_INSET: f32 = 24.;
 const SEGMENT_GAP: f32 = 2.;
 const FOCUS_WIDTH: f32 = 3.;
+const BASELINE_FOCUS_RADIUS: f32 = 16.;
 const CHECKBOX_SIZE: f32 = 18.;
 
 /// The visual treatment of the list and its rows.
@@ -156,7 +157,6 @@ struct ListPresentation<'a> {
     direction: LayoutDirection,
     interaction: ListInteraction<'a>,
     disabled_foreground: Option<Color>,
-    copy_alignment: Option<TextAlignment>,
 }
 
 impl<'a> ListPresentation<'a> {
@@ -171,7 +171,6 @@ impl<'a> ListPresentation<'a> {
             direction: options.direction,
             interaction,
             disabled_foreground,
-            copy_alignment: None,
         }
     }
 }
@@ -209,15 +208,7 @@ impl Theme {
         items: impl IntoIterator<Item = ListItem<'a, M>>,
         contrast: DisplayContrast,
     ) -> View<M> {
-        let disabled_foreground = match contrast {
-            DisplayContrast::Forced(colors) => colors.disabled_text,
-            _ => None,
-        };
-        let mut presentation = ListPresentation::regular(&options, disabled_foreground);
-        presentation.copy_alignment = Some(match options.direction {
-            LayoutDirection::LeftToRight => TextAlignment::Left,
-            LayoutDirection::RightToLeft => TextAlignment::Right,
-        });
+        let presentation = ListPresentation::regular(&options, list_disabled_foreground(contrast));
         self.list_with(options.id, options.name, presentation, items, |_| None)
     }
 
@@ -250,7 +241,6 @@ impl Theme {
             direction: options.direction,
             interaction: ListInteraction::MultiSelect(options.is_selected),
             disabled_foreground: None,
-            copy_alignment: None,
         };
         self.list_with_colors(
             options.id,
@@ -301,7 +291,6 @@ impl Theme {
                 direction: options.direction,
                 interaction: ListInteraction::MultiSelect(options.is_selected),
                 disabled_foreground: None,
-                copy_alignment: None,
             },
             items,
             |_| None,
@@ -392,6 +381,7 @@ impl Theme {
             view
         } else {
             view.roving_retained(Roving::vertical(false))
+                .with_all_roving_arrows()
         }
     }
 
@@ -447,6 +437,8 @@ impl Theme {
         let selection = options.interaction.checked(item.id);
         let selected = selection == Some(true);
         let baseline = options.style == ListStyle::Baseline;
+        let active_icon_ink =
+            (selected && !disabled && system.is_none()).then_some(self.colors.on_surface);
         let ink = if disabled {
             options
                 .disabled_foreground
@@ -472,9 +464,9 @@ impl Theme {
         } else {
             self.colors.on_surface_variant
         };
-        let regular_background = if selected && disabled && role == Role::Checkbox {
+        let regular_background = if selected && disabled {
             // The selected, disabled Lists container uses OnSurface at 38%.
-            ink
+            disabled_ink(self)
         } else if selected {
             self.colors.secondary_container
         } else if options.style == ListStyle::Segmented {
@@ -526,12 +518,18 @@ impl Theme {
         let mut style = Style::column()
             .width(Length::Percent(1.))
             .justify(row_alignment(item.lines))
-            .padding(if media.is_some() { 0. } else { ROW_PADDING })
+            .padding(if media.is_some() {
+                0.
+            } else {
+                row_padding(options.style, item.lines)
+            })
             .corners(corners)
             .background(background);
         style.min_height = item.lines.min_height();
         if !passive {
-            style = style.state_layer(ink).transition(motion::STATE_CHANGE);
+            style = style
+                .state_layer(active_icon_ink.unwrap_or(ink))
+                .transition(motion::STATE_CHANGE);
         }
         let label = if passive { "" } else { item.headline };
         let mut node = Node::new(role, label)
@@ -550,7 +548,12 @@ impl Theme {
                     }
                 }))
                 .focus_outline_width(FOCUS_WIDTH)
-                .state_layer_alphas(20, 26, 26);
+                .state_layer_alphas(20, 26, 26)
+                .keyboard_focus_only()
+                .mouse_hover_only();
+            if baseline && !selected {
+                node = node.focus_outline_radius(BASELINE_FOCUS_RADIUS);
+            }
             if item.supporting.is_some() {
                 node = node.described_by_text(format!("{}-supporting", item.id));
             }
@@ -585,13 +588,23 @@ impl Theme {
                     } else {
                         None
                     };
-                    list_icon(id, size, contour)
+                    list_icon_with_interaction(id, size, contour, active_icon_ink)
                 }
             })
         });
         let content = match media {
-            Some(layout) => layout.content(options, &item, mark, ink, supporting_ink),
-            None => row_content(options, &item, mark, ink, supporting_ink, indent),
+            Some(layout) => {
+                layout.content(options, &item, mark, ink, supporting_ink, active_icon_ink)
+            }
+            None => row_content(
+                options,
+                &item,
+                mark,
+                ink,
+                supporting_ink,
+                active_icon_ink,
+                indent,
+            ),
         };
         let row = if passive {
             View::new(node)
@@ -683,33 +696,64 @@ fn list_gap(style: ListStyle) -> f32 {
     }
 }
 
+fn list_disabled_foreground(contrast: DisplayContrast) -> Option<Color> {
+    match contrast {
+        DisplayContrast::Forced(colors) => colors.disabled_text,
+        _ => None,
+    }
+}
+
+fn slot_gap(style: ListStyle) -> f32 {
+    if style == ListStyle::Baseline {
+        16.
+    } else {
+        SLOT_GAP
+    }
+}
+
+fn row_padding(style: ListStyle, lines: ListLines) -> f32 {
+    match (style, lines) {
+        (ListStyle::Baseline, ListLines::Three) => 12.,
+        (ListStyle::Baseline, _) => 8.,
+        _ => ROW_PADDING,
+    }
+}
+
 fn row_content<M>(
     options: ListPresentation<'_>,
     item: &ListItem<'_, M>,
     mark: Option<View<M>>,
     ink: Color,
     supporting_ink: Color,
+    active_icon_ink: Option<Color>,
     indent: f32,
 ) -> View<M> {
     let id = |part| format!("{}-{part}", item.id);
     let passive = matches!(options.interaction, ListInteraction::Passive);
     let icon_size = list_icon_size(options.style);
     let align = row_alignment(item.lines);
-    let copy = row_copy(item, ink, supporting_ink, passive, options.copy_alignment);
+    let copy = row_copy(item, ink, supporting_ink, passive, options.direction);
     let leading = item.leading.map(|icon| {
-        list_icon(
+        list_icon_with_interaction(
             id("leading"),
             icon_size,
             icon.contour_dp(icon_size, supporting_ink),
+            active_icon_ink,
         )
     });
-    let trailing = row_trailing(item, supporting_ink, passive, Length::Percent(0.28));
+    let trailing = row_trailing(
+        item,
+        supporting_ink,
+        passive,
+        Length::Percent(0.28),
+        options.direction,
+    );
     let content = View::new(logical_row(
         Style::row()
             .width(Length::Px(0.))
             .grow(1.)
             .align(align)
-            .gap(SLOT_GAP),
+            .gap(slot_gap(options.style)),
         options.direction,
     ))
     .children(
@@ -724,14 +768,15 @@ fn row_content<M>(
     } else {
         EDGE_INSET
     };
+    let padding = row_padding(options.style, item.lines);
     View::new(logical_row(
         Style::row().width(Length::Percent(1.)).align(align),
         options.direction,
     ))
     .children([
-        spacer(EDGE_INSET - ROW_PADDING + indent),
+        spacer(EDGE_INSET - padding + indent),
         content,
-        spacer(end - ROW_PADDING),
+        spacer(end - padding),
     ])
 }
 
@@ -740,6 +785,7 @@ fn row_trailing<M>(
     ink: Color,
     passive: bool,
     max_width: Length,
+    direction: LayoutDirection,
 ) -> Option<View<M>> {
     let label = item.trailing?;
     let mut style = Style::column()
@@ -750,6 +796,7 @@ fn row_trailing<M>(
         Node::new(Role::Text, label)
             .id(format!("{}-trailing", item.id))
             .text(label)
+            .text_alignment(logical_text_alignment(direction))
             .shrink_to_fit_width()
             .styled(style),
     );
@@ -773,16 +820,12 @@ fn row_copy<M>(
     ink: Color,
     supporting_ink: Color,
     passive: bool,
-    alignment: Option<TextAlignment>,
+    direction: LayoutDirection,
 ) -> View<M> {
     let id = item.id;
+    let alignment = logical_text_alignment(direction);
     let copy_view = |part, copy, style, ink| {
-        let node = text_node(format!("{id}-{part}"), copy, style, ink);
-        View::new(if let Some(alignment) = alignment {
-            node.text_alignment(alignment)
-        } else {
-            node
-        })
+        View::new(text_node(format!("{id}-{part}"), copy, style, ink).text_alignment(alignment))
     };
     let caption = |part, copy, typography, ink| {
         let label = copy_view(part, copy, typography, ink);
@@ -801,6 +844,13 @@ fn row_copy<M>(
         .map(|copy| copy_view("supporting", copy, typography::BODY_MEDIUM, supporting_ink));
     View::new(Node::new(Role::Group, "").styled(Style::column().width(Length::Px(0.)).grow(1.)))
         .children(overline.into_iter().chain([headline]).chain(supporting))
+}
+
+fn logical_text_alignment(direction: LayoutDirection) -> TextAlignment {
+    match direction {
+        LayoutDirection::LeftToRight => TextAlignment::Left,
+        LayoutDirection::RightToLeft => TextAlignment::Right,
+    }
 }
 
 fn row_alignment(lines: ListLines) -> Align {
@@ -840,12 +890,28 @@ fn spacer<M>(width: f32) -> View<M> {
 }
 
 fn list_icon<M>(id: String, size: f32, contour: Option<FillContour>) -> View<M> {
+    list_icon_with_interaction(id, size, contour, None)
+}
+
+fn list_icon_with_interaction<M>(
+    id: String,
+    size: f32,
+    contour: Option<FillContour>,
+    active_ink: Option<Color>,
+) -> View<M> {
     let edge = Length::Px(size);
     let node = Node::new(Role::Group, "")
         .id(id)
         .styled(Style::column().width(edge).height(edge));
     let node = if let Some(contour) = contour {
         node.fill_contour(contour)
+    } else {
+        node
+    };
+    let node = if let Some(ink) = active_ink {
+        node.keyboard_focus_only()
+            .mouse_hover_only()
+            .foreground_on_ancestor_interaction(ink)
     } else {
         node
     };

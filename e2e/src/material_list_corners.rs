@@ -163,7 +163,8 @@ fn edge_pixel(image: &Raster, [x, y, w, _]: Rect, right: bool, n: u16) -> Result
 /// Horizontal distance to the outer contour at 2 dp from the top.
 /// At DPR 2 each probe spans one device pixel.
 fn edge(image: &Raster, row: Rect, gutter: Rgb, right: bool) -> Result<u16> {
-    let face = pixel(image, stripe(row, DEPTH))?;
+    // A local ripple can make the opposite end of this row a different color.
+    let face = edge_pixel(image, row, right, 40)?;
     check!(
         distance(face, gutter) >= 9,
         "the current painted state separates its face from its gutter: {face:?}, {gutter:?}"
@@ -335,7 +336,7 @@ async fn mouse_press(env: &Env, tab: &Tab, gutter: Rgb) -> Result<Value> {
     hover_row(tab, D).await?;
     tick(tab, 200).await?;
     let hovering = capture(env, tab, "press-hover-settled").await?;
-    let before = edge(&hovering, row, gutter, false)?;
+    let before = edge(&hovering, row, gutter, true)?;
     expect_radius(before, 12.)?;
     let blank = pixel(&hovering, [row[0] + 0.5, row[1] + 0.5, 0.5, 0.5])?;
     check!(
@@ -356,14 +357,14 @@ async fn mouse_press(env: &Env, tab: &Tab, gutter: Rgb) -> Result<Value> {
     )
     .await?;
     let first = capture(env, tab, "pressed-first").await?;
-    let first = edge(&first, row, gutter, false)?;
+    let first = edge(&first, row, gutter, true)?;
     same_pose(before, first, "mouse press")?;
     tick(tab, 240).await?;
     let middle = capture(env, tab, "pressed-midpoint").await?;
-    let mid = edge(&middle, row, gutter, false)?;
+    let mid = edge(&middle, row, gutter, true)?;
     tick(tab, 400).await?;
     let held = capture(env, tab, "pressed-settled").await?;
-    let held = edge(&held, row, gutter, false)?;
+    let held = edge(&held, row, gutter, true)?;
     expect_radius(held, 16.)?;
     check!(
         first < mid && mid < held,
@@ -383,7 +384,7 @@ async fn mouse_press(env: &Env, tab: &Tab, gutter: Rgb) -> Result<Value> {
     )
     .await?;
     let released = capture(env, tab, "press-selected").await?;
-    let released_edge = edge(&released, row, gutter, false)?;
+    let released_edge = edge(&released, row, gutter, true)?;
     same_pose(held, released_edge, "press to selected")?;
     check_eq!(
         bounds(tab, D).await?,
@@ -542,12 +543,40 @@ async fn keyboard_focus(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     let square_hover = edge(&flat_hover, baseline, gutter, false)?;
     expect_radius(square_hover, 0.)?;
     tab.mouse_down().await?;
-    tick(tab, 160).await?;
+    tick(tab, 320).await?;
     let flat_press = capture(env, tab, "baseline-pressed").await?;
     let square_press = edge(&flat_press, baseline, gutter, false)?;
     expect_radius(square_press, 0.)?;
     tab.mouse_up().await?;
     ready(tab, scene, "d.activations === 1 && d.last === 'lists-c'").await?;
+    leave_rows(tab).await?;
+    focus_projected(tab, BEFORE).await?;
+    tab.press("Tab").await?;
+    tab.settle().await?;
+    tab.press("Home").await?;
+    focused(tab, A).await?;
+    tab.press("ArrowDown").await?;
+    focused(tab, C).await?;
+    tick(tab, 650).await?;
+    let baseline_focus = capture(env, tab, "baseline-keyboard-ring").await?;
+    let [x, y, w, _] = baseline;
+    let corner = pixel(&baseline_focus, [x + 0.5, y + 0.5, 0.5, 0.5])?;
+    let center = pixel(&baseline_focus, [x + w / 2., y + 1., 0.5, 0.5])?;
+    let fill = pixel(&baseline_focus, [x + w / 2., y + 5., 0.5, 0.5])?;
+    check_eq!(
+        center,
+        ink,
+        "the keyboard ring paints the top center of the Baseline row"
+    );
+    check_eq!(
+        corner,
+        fill,
+        "the rounded ring leaves the square inner tint visible at the outer corner"
+    );
+    check!(
+        distance(fill, ink) > 35,
+        "the fill and keyboard ring have distinct inks"
+    );
     Ok(
         json!({"row":row,"edge_px":[rest,first,mid,instant_edge],"focus_ink":ink,"reduced_time_ms":40,
         "focused":C,"baseline":{"row":baseline,"edge_px":[square_hover,square_press]}}),

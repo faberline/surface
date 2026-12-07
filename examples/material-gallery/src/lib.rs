@@ -786,6 +786,7 @@ impl Application for Gallery {
         let list_actions = self.list_actions_demo.viewport_changed(width);
         let list_media = self.list_media_demo.viewport_changed(width, height);
         let list_reorder = self.list_reorder_demo.viewport_changed(width);
+        let lists = self.lists_demo.viewport_changed(width, height);
         let extended_fab = self.extended_fab_demo.viewport_changed(width, height);
         let fab = self.fab_demo.viewport_changed(width, height);
         let fab_menu = self.fab_menu_demo.viewport_changed(width, height);
@@ -842,6 +843,7 @@ impl Application for Gallery {
             || list_actions
             || list_media
             || list_reorder
+            || lists
             || carousel
             || app_bar
             || toolbar
@@ -1582,13 +1584,13 @@ impl Application for Gallery {
             return self.lists_demo.view(&t, self.display_contrast);
         }
         if self.list_actions_demo.visible() {
-            return self.list_actions_demo.view(&t);
+            return self.list_actions_demo.view(&t, self.display_contrast);
         }
         if self.list_expand_demo.visible() {
-            return self.list_expand_demo.view(&t);
+            return self.list_expand_demo.view(&t, self.display_contrast);
         }
         if self.list_reorder_demo.visible() {
-            return self.list_reorder_demo.view(&t);
+            return self.list_reorder_demo.view(&t, self.display_contrast);
         }
         if self.list_media_demo.visible() {
             return self.list_media_demo.view(&t, self.display_contrast);
