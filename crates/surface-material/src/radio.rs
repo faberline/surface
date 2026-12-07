@@ -1,7 +1,7 @@
 //! Material 3 radio buttons with caller-owned selection.
 
 use surface::{
-    Align, Color, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
+    Align, Color, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
     TextMeasurer, TextScaling,
 };
 use surface_app::{
@@ -17,6 +17,7 @@ use crate::{
 
 const TARGET_SIZE: f32 = 48.;
 const LAYER_SIZE: f32 = 40.;
+const LAYER_INSET: f32 = (TARGET_SIZE - LAYER_SIZE) / 2.;
 const RING_SIZE: f32 = 20.;
 const RING_STROKE: f32 = 2.;
 const DOT_SIZE: f32 = 10.;
@@ -66,6 +67,7 @@ pub struct RadioPose {
     /// The fraction of the selected dot diameter currently painted.
     pub dot_fraction: f32,
     pub hovered: bool,
+    /// The keyboard or an assistive action made focus feedback visible.
     pub focused: bool,
     pub pressed: bool,
 }
@@ -80,16 +82,8 @@ impl RadioPose {
         }
     }
 
-    fn layer_alpha(self) -> u8 {
-        if self.pressed {
-            PRESS_ALPHA
-        } else if self.focused {
-            FOCUS_ALPHA
-        } else if self.hovered {
-            HOVER_ALPHA
-        } else {
-            0
-        }
+    fn interacting(self) -> bool {
+        self.hovered || self.focused || self.pressed
     }
 }
 
@@ -135,7 +129,7 @@ impl RadioMotion {
                 .is_some_and(|node| node.role() == Role::Radio && !node.is_disabled());
         if enabled {
             pose.hovered = hovered == Some(options.id);
-            pose.focused = input.focused == Some(options.id);
+            pose.focused = frame.dom.keyboard_focus_visible() && input.focused == Some(options.id);
             pose.pressed = press.is_some_and(|event| {
                 event.id == options.id && event.phase == FramePressPhase::Held
             });
@@ -226,11 +220,54 @@ impl Theme {
             .disabled(options.state.disabled)
             .focus_color(Color::TRANSPARENT)
             .styled(row);
+        let layer_id = format!("{}-state-layer", options.id);
+        if !options.state.disabled {
+            node = node.press_ripple_to(&layer_id);
+            if options.state.selected {
+                node = node.press_ripple_without_activation();
+            }
+        }
         if rtl {
             node = node.reverse_row();
         }
+        let pose = motion.pose(options);
+        let (layer_ink, press_ink) = if options.state.selected {
+            (self.colors.primary, self.colors.on_surface)
+        } else {
+            (self.colors.on_surface, self.colors.primary)
+        };
+        let mut inset = Insets::default();
+        if rtl {
+            inset.right = Length::Px(LAYER_INSET);
+        } else {
+            inset.left = Length::Px(LAYER_INSET);
+        }
+        let layer = View::new(
+            Node::new(Role::Group, "")
+                .id(layer_id)
+                .disabled(options.state.disabled)
+                .styled(
+                    Style::column()
+                        .width(Length::Px(LAYER_SIZE))
+                        .height(Length::Px(LAYER_SIZE))
+                        .absolute(inset)
+                        .corners(shape::FULL)
+                        .state_layer(layer_ink),
+                )
+                .press_state_layer_ink(press_ink)
+                // Use the mouse hover from the frame. Touch press feedback
+                // must return to rest in hosts that dispatch touch directly.
+                .state_layer_alphas(
+                    if pose.hovered { HOVER_ALPHA } else { 0 },
+                    FOCUS_ALPHA,
+                    PRESS_ALPHA,
+                )
+                .keyboard_focus_only(),
+        )
+        .without_interaction(None);
         let view = View::new(node).children([
-            self.radio_art(options, motion.pose(options), selected_item, disabled_text),
+            layer,
+            self.radio_art(options, pose, selected_item, disabled_text),
             self.radio_label(options, rtl, disabled_text),
         ]);
         if options.state.disabled {
@@ -320,7 +357,6 @@ impl Theme {
         let colors = &self.colors;
         let selected = options.state.selected;
         let disabled = options.state.disabled;
-        let layer_alpha = pose.layer_alpha();
         let dot_color = if disabled {
             disabled_text.unwrap_or_else(|| alpha(colors.on_surface, DISABLED_ALPHA))
         } else if selected {
@@ -334,15 +370,10 @@ impl Theme {
             } else {
                 dot_color
             }
-        } else if layer_alpha != 0 {
+        } else if pose.interacting() {
             colors.on_surface
         } else {
             colors.on_surface_variant
-        };
-        let layer_color = if selected != pose.pressed {
-            colors.primary
-        } else {
-            colors.on_surface
         };
         let focus_color = if pose.focused {
             colors.secondary
@@ -378,10 +409,6 @@ impl Theme {
                 }),
         )
         .children([
-            art(
-                "state-layer",
-                circle().background(alpha(layer_color, layer_alpha)),
-            ),
             art("ring", ring),
             art("dot", circle().background(dot_color)),
             art("focus-ring", circle().border(FOCUS_STROKE, focus_color)),
@@ -406,7 +433,7 @@ impl MeasuredGroupLayout for RadioArtwork {
         (width, height): (f32, f32),
         _: &mut dyn TextMeasurer,
     ) -> Vec<Rect> {
-        [LAYER_SIZE, RING_SIZE, self.dot_size, FOCUS_SIZE]
+        [RING_SIZE, self.dot_size, FOCUS_SIZE]
             .map(|size| Rect::new((width - size) / 2., (height - size) / 2., size, size))
             .to_vec()
     }

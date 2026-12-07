@@ -28,7 +28,12 @@ const LOCKED: &str = "radio-demo-locked";
 const WEEKLY: &str = "radio-demo-weekly";
 const MONTHLY: &str = "radio-demo-monthly";
 const IDS: [&str; 4] = [DAILY, LOCKED, WEEKLY, MONTHLY];
-const NAMES: [&str; 4] = ["每天", "即時通知", "每週一通知", "每月"];
+const NAMES: [&str; 4] = [
+    "每天",
+    "即時通知",
+    "使用行動網路時只在每週一發送通知",
+    "每月",
+];
 const STEM: &str = "material-radio";
 pub(super) const CONTRAST_STEPS: [&str; 1] = ["M391"];
 
@@ -417,15 +422,69 @@ async fn contact(tab: &Tab, id: &str, part: &str) -> Result<(f64, f64)> {
     Ok((hit.x, hit.y))
 }
 
-async fn press_receipt(env: &Env, tab: &Tab) -> Result<Value> {
-    let (x, y) = contact(tab, DAILY, "ring").await?;
-    tab.mouse_move(x, y).await?;
+/// Leave the mouse down so the caller can release inside or cancel outside.
+async fn timed_radio_press(
+    env: &Env,
+    tab: &Tab,
+    id: &str,
+    start_ms: u16,
+    selected: bool,
+) -> Result<(Geometry, Raster, Rgb)> {
+    use super::material_list_corners::tick;
+    let (x, y) = contact(tab, id, "ring").await?;
+    tab.mouse_move(x - 8., y).await?;
     tab.mouse_down().await?;
-    pressed(tab, Some(DAILY)).await?;
-    focus(tab, DAILY, "surface").await?;
+    pressed(tab, Some(id)).await?;
+    focus(tab, id, "surface").await?;
     let held = selection(tab, Some(MONTHLY), 8).await?;
-    let layout = geometry(tab, DAILY, false, false).await?;
-    let image = capture(env, tab, "wide-held").await?;
+    let layout = geometry(tab, id, selected, false).await?;
+    let (cx, cy) = center(layout.ring);
+    let background = token(&held, "surface")?;
+    let [r, g, b] = token(&held, if selected { "on_surface" } else { "primary" })?;
+    let expected = material_web_contrast::Blend::ByteSpace.over(background, [r, g, b, 26]);
+    tick(tab, start_ms + 45).await?;
+    let early = capture(env, tab, &format!("{id}-early")).await?;
+    check!(
+        early.sample(cx - 17., cy)? != background && early.sample(cx + 18., cy)? == background,
+        "{id} grows from the physical contact before it reaches the far edge"
+    );
+    tick(tab, start_ms + 300).await?;
+    let image = capture(
+        env,
+        tab,
+        if selected {
+            "wide-selected-held"
+        } else {
+            "wide-held"
+        },
+    )
+    .await?;
+    for (dx, dy) in [(-17., 0.), (18., 0.), (0., -13.5)] {
+        check_eq!(
+            image.sample(cx + dx, cy + dy)?,
+            expected,
+            "settled press covers the circle without a keyboard outline"
+        );
+    }
+    check_eq!(
+        image.sample(cx + 21., cy)?,
+        background,
+        "the 40 dp ripple stays bounded"
+    );
+    Ok((layout, image, expected))
+}
+
+async fn press_receipt(env: &Env, tab: &Tab) -> Result<Value> {
+    use super::material_list_corners::{freeze, reduced_motion, tick};
+    reduced_motion(tab, false).await?;
+    freeze(tab).await?;
+    timed_radio_press(env, tab, MONTHLY, 0, true).await?;
+    tab.mouse_up().await?;
+    pressed(tab, None).await?;
+    selection(tab, Some(MONTHLY), 8).await?;
+    tick(tab, 600).await?;
+    let (layout, image, expected) = timed_radio_press(env, tab, DAILY, 600, false).await?;
+    let held = selection(tab, Some(MONTHLY), 8).await?;
     let (cx, cy) = center(layout.ring);
     let press_layer = image.sample(cx + 17., cy)?;
     let background = image.sample(cx + 23., cy)?;
@@ -441,15 +500,6 @@ async fn press_receipt(env: &Env, tab: &Tab) -> Result<Value> {
         token(&held, "on_surface")?,
         "pressed unselected ring paints On Surface"
     );
-    check_eq!(
-        focus_ring,
-        token(&held, "secondary")?,
-        "the pressed focus ring remains visible"
-    );
-    check!(
-        press_layer != background && press_layer != token(&held, "primary")?,
-        "a translucent pressed state layer appears outside the indicator and focus ring"
-    );
     let [left, top, _, _] = tab.canvas_box().await?;
     tab.cdp(
         "Input.dispatchMouseEvent",
@@ -463,6 +513,17 @@ async fn press_receipt(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     pressed(tab, None).await?;
     let outside = selection(tab, Some(MONTHLY), 8).await?;
+    tick(tab, 1300).await?;
+    let idle = capture(env, tab, "wide-cancel-rest").await?;
+    check!(
+        idle.sample(cx - 17., cy)? == background
+            && idle.sample(cx + 18., cy)? == background
+            && idle.sample(cx, layout.focus_ring[1] + 1.5)? == background,
+        "outside release clears the ripple and leaves pointer focus without a keyboard ring"
+    );
+    tab.eval("delete performance.now").await?;
+    reduced_motion(tab, true).await?;
+    let (x, y) = contact(tab, DAILY, "ring").await?;
 
     tab.cdp(
         "Emulation.setTouchEmulationEnabled",
@@ -476,6 +537,11 @@ async fn press_receipt(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
     pressed(tab, Some(DAILY)).await?;
     selection(tab, Some(MONTHLY), 8).await?;
+    let reduced = capture(env, tab, "wide-reduced-touch").await?;
+    check!(
+        reduced.sample(cx - 17., cy)? == expected && reduced.sample(cx + 18., cy)? == expected,
+        "reduced motion presents the full press layer during touch"
+    );
     tab.cdp(
         "Input.dispatchTouchEvent",
         json!({"type":"touchCancel","touchPoints":[]}),
@@ -500,6 +566,15 @@ async fn pointer(env: &Env, tab: &Tab) -> Result<Value> {
     tab.click(x, y).await?;
     let label = selection(tab, Some(WEEKLY), 7).await?;
     focus(tab, WEEKLY, "surface").await?;
+    tab.mouse_move(2., 46.).await?;
+    let selected = geometry(tab, WEEKLY, true, false).await?;
+    let (cx, cy) = center(selected.ring);
+    let idle = capture(env, tab, "wide-pointer-away").await?;
+    check!(
+        idle.sample(cx, cy - 13.5)? == token(&label, "surface")?
+            && idle.sample(cx + 17., cy)? == token(&label, "surface")?,
+        "clicking the label keeps logical focus without a keyboard ring or hover paint"
+    );
     tab.click(x, y).await?;
     let (ring_x, ring_y) = contact(tab, WEEKLY, "ring").await?;
     tab.click(ring_x, ring_y).await?;

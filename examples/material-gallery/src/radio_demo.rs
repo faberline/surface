@@ -293,7 +293,7 @@ fn options(
     RadioOptions {
         id: IDS[index],
         label: LABELS[index],
-        name: (index == WEEKLY).then_some("每週一通知"),
+        name: None,
         state: ChoiceState {
             selected: selected == Some(index),
             disabled: index == LOCKED,
