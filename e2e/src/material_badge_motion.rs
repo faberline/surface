@@ -134,6 +134,11 @@ async fn normal(env: &Env, tab: &Tab) -> Result<Value> {
     focus_projected(tab, OWNER).await?;
     let owner_before = super::material_time_input::bounds(tab, OWNER).await?;
     let face_before = face_bounds(tab).await?;
+    check!(
+        (face_before[0] - owner_before[0] - 24.).abs() <= 0.5
+            && (face_before[1] + face_before[3] - owner_before[1] - 26.).abs() <= 0.5,
+        "animated count anchors to the centered 24 dp artwork"
+    );
     let canvas = tab.canvas_box().await?;
     let full = capture(env, tab, "light-full").await?;
     tab.press("Enter").await?;

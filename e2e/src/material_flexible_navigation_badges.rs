@@ -198,8 +198,24 @@ async fn capture(
             }
             _ => unreachable!(),
         }
+        let label_paint = if horizontal && matches!(id, INBOX | EXPLORE) {
+            let label_bounds = bounds(tab, &format!("{id}-label")).await?;
+            check!(
+                contains(owner, label_bounds),
+                "the horizontal destination label stays inside {id}"
+            );
+            let overlap = pixels_near(&image, label_bounds, fill)?;
+            check_eq!(
+                overlap,
+                0,
+                "the badge must leave the horizontal label clear in {id} (RTL={rtl}, label={label_bounds:?})"
+            );
+            Some(json!({"bounds":label_bounds,"badge_pixels":overlap}))
+        } else {
+            None
+        };
         paint.push(json!({"id":id,"owner":owner,"error_pixels":error_pixels,
-            "on_error_pixels":on_error_pixels}));
+            "on_error_pixels":on_error_pixels,"horizontal_label":label_paint}));
     }
     Ok(json!({
         "canvas":canvas,
@@ -294,6 +310,11 @@ async fn light(env: &Env, tab: &Tab) -> Result<Value> {
         "disabled pointer target never focuses"
     );
 
+    activate(tab, RTL).await?;
+    until(tab, "s.navigation_badges.rtl").await?;
+    let rtl_image = capture(env, tab, "wide-light-rtl-600", 600., true, true).await?;
+    activate(tab, RTL).await?;
+    until(tab, "!s.navigation_badges.rtl").await?;
     resize(tab, 599, 720).await?;
     until(
         tab,
@@ -305,7 +326,7 @@ async fn light(env: &Env, tab: &Tab) -> Result<Value> {
     let tree = accessibility(tab).await?;
     Ok(
         json!({"layouts":layouts,"focus_order":focus_order,"current_after_resize":HOME,
-        "activations":1,"disabled_pointer":SETTINGS,"accessibility":tree,"image":image}),
+        "activations":1,"disabled_pointer":SETTINGS,"accessibility":tree,"image":image,"rtl_image":rtl_image}),
     )
 }
 

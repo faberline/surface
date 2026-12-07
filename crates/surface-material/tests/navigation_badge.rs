@@ -223,9 +223,20 @@ fn default_text_size_matches_the_existing_vector_destination_geometry() {
             BadgeContent::Count(1234),
         ] {
             opted_in.apply(Message::Badge(content)).unwrap();
-            opted_in.render(320., 400., &mut fonts).unwrap();
+            let display = opted_in.render(320., 400., &mut fonts).unwrap();
             assert_eq!(item_rects(&opted_in), item_rects(&existing));
-            assert_eq!(art(&opted_in, "inbox"), rect(&existing, icon));
+            let artwork = art(&opted_in, "inbox");
+            assert_eq!(artwork, rect(&existing, icon));
+            if matches!(content, BadgeContent::Count(_)) {
+                let face = badge_face(&display, 16.);
+                assert_eq!(face.y + face.height - artwork.y, 14.);
+                let overlap = if direction == LeftToRight {
+                    artwork.x + artwork.width - face.x
+                } else {
+                    face.x + face.width - artwork.x
+                };
+                assert_eq!(overlap, 12.);
+            }
         }
     }
 }
@@ -348,7 +359,8 @@ fn the_badge_preserves_item_geometry_and_stays_clear_of_neighbor_art_at_320_dp()
             assert_eq!((icon.width, icon.height), (24., 24.));
             assert_eq!(icon, icon_when_hidden);
             let badge = badge_face(&display, 16.);
-            assert_eq!(badge.y + badge.height, icon.y + 4.);
+            let vertical_overlap = if scale == 1. { 14. } else { 4. };
+            assert_eq!(badge.y + badge.height, icon.y + vertical_overlap);
             if direction == LeftToRight {
                 assert!(home.x < inbox.x && inbox.x < account.x);
                 assert_eq!(badge.x, icon.x + 12.);

@@ -140,6 +140,24 @@ fn badge_updates_preserve_destination_focus_and_stable_geometry() {
                                 && face.y + face.height <= before.y + before.height,
                             "badge stays within destination: {face:?} vs {before:?}"
                         );
+                        if width >= 600.
+                            && matches!(badge, BadgeContent::Count(_) | BadgeContent::Label(_))
+                        {
+                            let label = display
+                                .ops
+                                .iter()
+                                .find_map(|op| match op {
+                                    PaintOp::StyledText { text, rect, .. } if text == "收件匣" => {
+                                        Some(*rect)
+                                    }
+                                    _ => None,
+                                })
+                                .expect("visible destination label");
+                            assert!(
+                                face.y + face.height <= label.y,
+                                "badge stays above the destination label: {face:?} vs {label:?}"
+                            );
+                        }
                     }
                     if matches!(badge, BadgeContent::Count(_)) {
                         assert!(display.ops.iter().any(
