@@ -385,21 +385,43 @@ async fn contact(tab: &Tab, id: &str) -> Result<(f64, f64)> {
 }
 
 async fn pointer(env: &Env, tab: &Tab, keyboard_layer: Rgb) -> Result<Value> {
+    use super::material_list_corners::{freeze, reduced_motion, tick};
     let label = format!("{NOTES}-label");
     let (x, y) = contact(tab, &label).await?;
     tab.click(x, y).await?;
     let label_state = values(tab, ALL_ON, 3).await?;
     focus(tab, NOTES, "surface").await?;
+    tab.mouse_move(2., 46.).await?;
+    let notes = geometry(tab, NOTES, false).await?;
+    let (nx, ny) = center(notes.art);
+    let after_label = capture(env, tab, "wide-label-click-away").await?;
+    let bare_label = after_label.sample(nx + 27., ny)?;
+    check!(
+        after_label.sample(nx, notes.ring[1] + 1.5)? == bare_label
+            && after_label.sample(nx + 14., ny)? == bare_label,
+        "clicking the label keeps pointer focus without the keyboard ring or focus fill"
+    );
 
     let (x, y) = contact(tab, &format!("{ALL}-box")).await?;
-    tab.mouse_move(x, y).await?;
+    reduced_motion(tab, false).await?;
+    freeze(tab).await?;
+    tab.mouse_move(x - 8., y).await?;
     tab.mouse_down().await?;
     interactions(tab, Some(ALL)).await?;
     focus(tab, ALL, "surface").await?;
     let held = values(tab, ALL_ON, 3).await?;
     let layout = geometry(tab, ALL, false).await?;
-    let image = capture(env, tab, "wide-held").await?;
     let (cx, cy) = center(layout.art);
+    let first = capture(env, tab, "wide-press-start").await?;
+    let far = first.sample(cx + 18., cy)?;
+    tick(tab, 35).await?;
+    let local = capture(env, tab, "wide-press-local").await?;
+    check!(
+        local.sample(cx - 14., cy)? != far && local.sample(cx + 18., cy)? == far,
+        "the early ripple reaches the nearby edge before the far side"
+    );
+    tick(tab, 300).await?;
+    let image = capture(env, tab, "wide-held").await?;
     let press_layer = image.sample(cx + 14., cy)?;
     let bare = image.sample(cx + 27., cy)?;
     let ring = image.sample(cx, layout.ring[1] + 1.5)?;
@@ -407,10 +429,14 @@ async fn pointer(env: &Env, tab: &Tab, keyboard_layer: Rgb) -> Result<Value> {
         press_layer != keyboard_layer && press_layer != bare,
         "physical hold changes the same state layer painted during keyboard focus"
     );
-    check_eq!(
-        ring,
-        token(&held["palette"], "secondary")?,
-        "held focus remains visible"
+    check_eq!(ring, bare, "pointer hold does not paint the keyboard ring");
+    let [r, g, b] = token(&held["palette"], "on_surface")?;
+    let full_layer = material_web_contrast::Blend::ByteSpace.over(bare, [r, g, b, 26]);
+    check!(
+        press_layer == full_layer
+            && image.sample(cx + 18., cy)? == full_layer
+            && image.sample(cx + 21., cy)? == bare,
+        "the settled selected press fills the 40 dp circle with 10 percent On Surface"
     );
 
     let [left, top, _, _] = tab.canvas_box().await?;
@@ -426,6 +452,16 @@ async fn pointer(env: &Env, tab: &Tab, keyboard_layer: Rgb) -> Result<Value> {
     .await?;
     interactions(tab, None).await?;
     let outside = values(tab, ALL_ON, 3).await?;
+    tick(tab, 700).await?;
+    let after_cancel = capture(env, tab, "wide-cancel-rest").await?;
+    check!(
+        after_cancel.sample(cx - 14., cy)? == bare
+            && after_cancel.sample(cx + 18., cy)? == bare
+            && after_cancel.sample(cx, layout.ring[1] + 1.5)? == bare,
+        "outside release clears the wave and leaves the original value and pointer focus"
+    );
+    tab.eval("delete performance.now").await?;
+    reduced_motion(tab, true).await?;
 
     tab.cdp(
         "Emulation.setTouchEmulationEnabled",
@@ -439,6 +475,13 @@ async fn pointer(env: &Env, tab: &Tab, keyboard_layer: Rgb) -> Result<Value> {
     .await?;
     interactions(tab, Some(ALL)).await?;
     values(tab, ALL_ON, 3).await?;
+    let touch_hold = capture(env, tab, "wide-reduced-touch-held").await?;
+    check!(
+        touch_hold.sample(cx - 14., cy)? == full_layer
+            && touch_hold.sample(cx + 18., cy)? == full_layer
+            && touch_hold.sample(cx, layout.ring[1] + 1.5)? == bare,
+        "reduced motion paints the full static press layer without a keyboard ring"
+    );
     tab.cdp(
         "Input.dispatchTouchEvent",
         json!({"type":"touchCancel","touchPoints":[]}),
@@ -886,6 +929,18 @@ async fn error_variant_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -
             hints[index],
             "linked explanation"
         );
+        if rtl && index == 2 {
+            let [x, y, width, height] = bounds(tab, &format!("{}-hint", ids[index])).await?;
+            let lower_half = y + height / 2.;
+            let lower_left = raster.colors([x, lower_half, width / 2., height / 2.])?;
+            let lower_right =
+                raster.colors([x + width / 2., lower_half, width / 2., height / 2.])?;
+            check!(
+                lower_left.get(&error).copied().unwrap_or_default() == 0
+                    && lower_right.get(&error).copied().unwrap_or_default() > 20,
+                "the short final line of the RTL error explanation starts on the right"
+            );
+        }
         let colors = raster.colors(layout.art)?;
         let fill = colors.get(&error).copied().unwrap_or_default();
         let mark = colors.get(&on_error).copied().unwrap_or_default();

@@ -271,11 +271,10 @@ impl CheckboxDemo {
                 .styled(Style::column().width(Length::Percent(1.)).gap(4.)),
         )
         .children((0..=LOCKED).map(render));
-        let error_help = (!self.consent).then(|| {
-            let text = "請勾選後再繼續。";
+        let help = |id: &str, text: &str| {
             View::new(
                 Node::new(Role::Text, text)
-                    .id(ERROR_HINT)
+                    .id(id)
                     .text(text)
                     .text_alignment(if rtl {
                         surface::TextAlignment::Right
@@ -289,7 +288,8 @@ impl CheckboxDemo {
                     )
                     .shrink_to_fit_width(),
             )
-        });
+        };
+        let error_help = (!self.consent).then(|| help(ERROR_HINT, "請勾選後再繼續。"));
 
         let error_show = theme
             .button(
@@ -305,17 +305,7 @@ impl CheckboxDemo {
                 move |value| event(SetError(index, value)),
                 display_contrast,
             );
-            let hint = View::new(
-                Node::new(Role::Text, ERROR_TEXTS[index])
-                    .id(ERROR_HINTS[index])
-                    .text(ERROR_TEXTS[index])
-                    .styled(
-                        Style::default()
-                            .with_text_style(typography::BODY_MEDIUM)
-                            .foreground(theme.colors.error),
-                    )
-                    .shrink_to_fit_width(),
-            );
+            let hint = help(ERROR_HINTS[index], ERROR_TEXTS[index]);
             [checkbox, hint]
         });
         let mut column = Style::column()

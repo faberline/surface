@@ -236,6 +236,7 @@
     {
       "id": "checkbox",
       "spec": "https://m3.material.io/components/checkbox/overview",
+      "stitch_audit": "docs/stitch-md3/checkbox.md",
       "status": "complete",
       "variant_review": "Reviewed the [Material 3 Checkbox specification](https://m3.material.io/components/checkbox/specs) for checked, unchecked, mixed, disabled, and error states. Verification covers the centered 18 dp box, 40 dp state layer, 48 dp minimum target, and the exterior focus ring.",
       "desktop_evidence": "Two exact headless macOS Metal gallery replays check tri-state parent and child controls, keyboard focus, disabled choices, error help, and 320 dp dark RTL at 200% text. Four more profiles check injected Forced Colors, including explicit SelectedItem, Canvas fallback, GrayText, and all three error values. Page.screenshot, CLI and MCP match for 27 PNG groups. Native OS color delivery and spoken screen-reader output were untested. https://github.com/faberline/surface/tree/3b3abbad55f711b814b3bd2845d10060d739cb11/docs/evidence/md3/checkbox-v01112-local",
