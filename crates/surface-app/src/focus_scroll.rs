@@ -14,6 +14,17 @@ fn reveal_room(bounds: Rect, node: &Node) -> Rect {
     )
 }
 
+fn padded_reveal_room(room: Rect, node: &Node, target: Rect) -> Rect {
+    let mut viewport = room.inset(node.style().padding);
+    if node.reveal_bottom_inset() > 0. && target.height > viewport.height {
+        // The overlay can leave room for the target even when it leaves
+        // little space for the usual vertical padding.
+        viewport.y = room.y;
+        viewport.height = room.height;
+    }
+    viewport
+}
+
 fn reveal_offset(target: Rect, viewport: Rect, offset: (f32, f32), max: (f32, f32)) -> (f32, f32) {
     if viewport.width <= 0. || viewport.height <= 0. {
         return offset;
@@ -71,7 +82,7 @@ pub(crate) fn can_reveal(
             .filter(|_| modal.is_none_or(|root| descendant(dom, parent, root)))
             .and_then(|key| limits(parent, key))
         {
-            let viewport = reveal_room(clip, parent_node).inset(style.padding);
+            let viewport = padded_reveal_room(reveal_room(clip, parent_node), parent_node, bounds);
             can_scroll |= viewport.width > 0. && viewport.height > 0. && (max.0 > 0. || max.1 > 0.);
             let next = reveal_offset(bounds, viewport, (style.scroll_x, style.scroll_y), max);
             let dx = style.scroll_x - next.0;
@@ -91,6 +102,22 @@ pub(crate) fn can_reveal(
 }
 
 impl<A: Application> Runtime<A> {
+    pub(crate) fn focused_reveal_inset_grew(&self, next_dom: &MicroDom) -> bool {
+        let Some(focused) = self.focused_node() else {
+            return false;
+        };
+        self.scroll_ancestors(focused)
+            .into_iter()
+            .filter_map(|ancestor| self.dom.get(ancestor).ok())
+            .any(|previous| {
+                previous
+                    .stable_id()
+                    .and_then(|id| next_dom.by_id(id))
+                    .and_then(|id| next_dom.get(id).ok())
+                    .is_some_and(|next| next.reveal_bottom_inset() > previous.reveal_bottom_inset())
+            })
+    }
+
     pub(crate) fn scroll_ancestors(&self, focused: NodeId) -> Vec<NodeId> {
         let mut ancestors = Vec::new();
         let mut current = focused;
@@ -121,7 +148,7 @@ impl<A: Application> Runtime<A> {
         // Reveal within the inner viewport even when an outer scroller hides it.
         // Outer ancestors are adjusted after this layout has been recomputed.
         let room = reveal_room(geometry.bounds, node);
-        let viewport = room.inset(style.padding);
+        let viewport = padded_reveal_room(room, node, target);
         let fits = |bounds: &Rect| bounds.width <= room.width && bounds.height <= room.height;
         let padded_target = target.inset(-style.padding);
         let outlined = self
@@ -172,8 +199,8 @@ impl<A: Application> Runtime<A> {
         target: Rect,
     ) -> Result<bool, AppError> {
         let node = self.dom.get(ancestor)?;
-        let viewport =
-            reveal_room(computed.nodes[ancestor.index()].bounds, node).inset(node.style().padding);
+        let room = reveal_room(computed.nodes[ancestor.index()].bounds, node);
+        let viewport = padded_reveal_room(room, node, target);
         self.apply_reveal_rect(ancestor, computed, target, viewport)
     }
 

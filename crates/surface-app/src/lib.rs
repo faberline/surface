@@ -1119,6 +1119,12 @@ impl<M> View<M> {
         self
     }
 
+    /// Keep newly focused content above a bottom overlay in this scroll area.
+    pub fn scroll_reveal_bottom_inset(mut self, inset: f32) -> Self {
+        self.node = self.node.scroll_reveal_bottom_inset(inset);
+        self
+    }
+
     /// Let a clipped view with a stable ID take part of a vertical wheel or
     /// trackpad scroll. Return `None` to leave the whole delta with the view.
     /// Only the enabled scroll target in the current interaction scope receives
@@ -2356,6 +2362,9 @@ impl<A: Application> Runtime<A> {
             .and_then(|key| self.dom.by_id(key))
             .and_then(|id| self.dom.get(id).ok())
             .map(Node::role);
+        if self.layout_focus.is_some() && self.focused_reveal_inset_grew(&prepared.dom) {
+            self.layout_focus = None;
+        }
         self.dom = prepared.dom;
         self.has_scroll_input_handler = prepared
             .bindings

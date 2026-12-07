@@ -128,7 +128,13 @@ fn message_only_uses_inverse_tokens_and_material_line_heights() {
         assert_eq!(status.role(), Role::Status);
         assert_eq!(status.text_value(), Some("Saved"));
         assert_eq!(status.style().foreground, theme.colors.inverse_on_surface);
-        assert_eq!(status.style().text_style(), typography::BODY_MEDIUM);
+        assert_eq!(
+            status.style().text_style(),
+            surface::TextStyle {
+                letter_spacing: 0.25,
+                ..typography::BODY_MEDIUM
+            }
+        );
         assert!(rt.dom().by_id("notice-action").is_none());
         assert!(rt.dom().by_id("notice-dismiss").is_none());
     }
@@ -319,7 +325,7 @@ fn accessible_presses_are_separate_and_retire_with_their_notice() {
 }
 
 #[test]
-fn pressed_close_paints_its_own_state_and_ignores_cancelled_input() {
+fn focused_and_pressed_close_paint_their_own_state_and_ignore_cancelled_input() {
     let mut rt = Runtime::new(Notice::default()).unwrap();
     rt.render(500., 340., &mut Metrics).unwrap();
     let close = bounds(&rt, "notice-dismiss");
@@ -339,10 +345,16 @@ fn pressed_close_paints_its_own_state_and_ignores_cancelled_input() {
         rt.render(500., 340., &mut Metrics).unwrap(),
         20
     ));
+    rt.dispatch(Event::FocusNext { reverse: true }).unwrap();
+    assert_eq!(rt.focused(), Some("notice-dismiss"));
+    assert!(has_close_layer(
+        rt.render(500., 340., &mut Metrics).unwrap(),
+        26
+    ));
     rt.dispatch(Event::PointerDown { x, y }).unwrap();
     assert!(has_close_layer(
         rt.render(500., 340., &mut Metrics).unwrap(),
-        31
+        26
     ));
     rt.dispatch(Event::Cancel).unwrap();
     rt.dispatch(Event::PointerUp { x, y }).unwrap();
