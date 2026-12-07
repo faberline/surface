@@ -297,6 +297,7 @@
     {
       "id": "radio-button",
       "spec": "https://m3.material.io/components/radio-button/overview",
+      "stitch_audit": "docs/stitch-md3/radio-button.md",
       "status": "complete",
       "variant_review": "Reviewed the [Material 3 Radio button specification](https://m3.material.io/components/radio-button/specs) and DSDB 41.1.12 for checked, unchecked, disabled, interaction colors, artwork, state layer and focus ring. Verified vertical and horizontal groups, empty controlled selection, wrapping labels and compact RTL.",
       "desktop_evidence": "Two exact headless macOS Metal gallery replays check selection, keyboard focus, disabled choices, horizontal layout and 320 dp dark RTL at 200% text. Four more profiles check injected Forced Colors, including an explicit SelectedItem pair, Canvas fallback and GrayText. Page.screenshot, CLI and MCP match for 9 PNG groups. Five separate Metal frames check the spring and Reduce Motion. Native OS palette delivery and spoken screen-reader output were untested. https://github.com/faberline/surface/tree/2dac5367e7c363f6bfda463dfa0b1278d5c68db4/docs/evidence/md3/radio-v01111-local",

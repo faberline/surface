@@ -345,6 +345,7 @@ fn pointer_and_touch_share_the_target_and_cancel_or_checked_repeated_press_is_in
         ..Model::default()
     };
     let mut runtime = Runtime::new(model).unwrap();
+    runtime.set_reduced_motion(true);
     let mut text = TextSystem::default();
     let colors = runtime.app().theme.colors;
     render(&mut runtime, &mut text, 600., 0.);
@@ -367,7 +368,7 @@ fn pointer_and_touch_share_the_target_and_cancel_or_checked_repeated_press_is_in
         alpha(colors.primary, 26),
         20.
     ));
-    assert!(stroke(
+    assert!(!stroke(
         &held,
         bounds(&runtime, "office-focus-ring"),
         colors.secondary,
@@ -389,7 +390,13 @@ fn pointer_and_touch_share_the_target_and_cancel_or_checked_repeated_press_is_in
     assert_eq!(runtime.app().requests, [2]);
     assert_eq!(runtime.app().selected, Some(2));
 
-    render(&mut runtime, &mut text, 600., 700.);
+    let touch_released = render(&mut runtime, &mut text, 600., 700.);
+    assert!(!quad(
+        &touch_released,
+        bounds(&runtime, "office-state-layer"),
+        alpha(colors.primary, 20),
+        20.
+    ));
     runtime.dispatch(down).unwrap();
     let checked_held = render(&mut runtime, &mut text, 600., 710.);
     assert!(quad(
@@ -407,6 +414,62 @@ fn pointer_and_touch_share_the_target_and_cancel_or_checked_repeated_press_is_in
     runtime.dispatch(Event::PointerDown { x, y }).unwrap();
     runtime.dispatch(Event::PointerUp { x, y }).unwrap();
     assert_eq!(runtime.app().requests, [2]);
+}
+
+#[test]
+fn selected_and_unselected_radio_presses_grow_without_a_keyboard_ring() {
+    for selected in [None, Some(0)] {
+        let mut runtime = Runtime::new(Model {
+            selected,
+            ..Model::default()
+        })
+        .unwrap();
+        let mut text = TextSystem::default();
+        render(&mut runtime, &mut text, 600., 0.);
+        runtime.activate("before").unwrap();
+        tab(&mut runtime, false);
+        let key_focus = render(&mut runtime, &mut text, 600., 10.);
+        let colors = runtime.app().theme.colors;
+        let focus = bounds(&runtime, "home-focus-ring");
+        assert!(stroke(&key_focus, focus, colors.secondary, 3.));
+
+        let art = bounds(&runtime, "home-ring");
+        let (_, y) = center(art);
+        runtime
+            .dispatch(Event::PointerDown { x: art.x + 1., y })
+            .unwrap();
+        let start = render(&mut runtime, &mut text, 600., 20.);
+        assert_eq!(runtime.focused(), Some("home"));
+        assert!(!stroke(&start, focus, colors.secondary, 3.));
+
+        let press_ink = if selected.is_some() {
+            colors.on_surface
+        } else {
+            colors.primary
+        };
+        let wave = |list: &ExtendedDisplayList| {
+            list.ops().iter().find_map(|op| match op {
+                ExtendedPaintOp::FillPath(path)
+                    if alpha(press_ink, path.color().3) == path.color() && path.color().3 > 0 =>
+                {
+                    Some(path.rect())
+                }
+                _ => None,
+            })
+        };
+        let early = wave(&render(&mut runtime, &mut text, 600., 65.)).expect("wave at 45 ms");
+        let held = wave(&render(&mut runtime, &mut text, 600., 350.)).expect("fully grown wave");
+        let layer = bounds(&runtime, "home-state-layer");
+        assert!(early.width < held.width);
+        assert_eq!(held, held.intersect(layer));
+        assert!((held.width - layer.width).abs() < 0.1);
+        assert!(runtime.app().requests.is_empty());
+
+        runtime.cancel_pointer().unwrap();
+        let cancelled = render(&mut runtime, &mut text, 600., 360.);
+        assert!(wave(&cancelled).is_none());
+        assert_eq!(runtime.app().selected, selected);
+    }
 }
 
 #[test]
