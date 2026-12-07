@@ -12,7 +12,8 @@ const DAMPING: f32 = 1.;
 // color changes early. Store velocity in continuous channel units.
 const CHANNEL_SCALE: f64 = 255.;
 
-pub(crate) struct ColorSpring {
+/// A retained color transition using the Material 3 Fast Effects spring.
+pub struct ColorSpring {
     target: Color,
     components: [f64; 4],
     springs: [Option<ScalarSpring>; 4],
@@ -20,7 +21,8 @@ pub(crate) struct ColorSpring {
 }
 
 impl ColorSpring {
-    pub(crate) fn new(target: Color) -> Self {
+    /// Start at the exact supplied color.
+    pub fn new(target: Color) -> Self {
         Self {
             target,
             components: to_oklab(target),
@@ -30,12 +32,7 @@ impl ColorSpring {
     }
 
     /// Return the presented sRGB color and whether another frame is needed.
-    pub(crate) fn sample(
-        &mut self,
-        target: Color,
-        now_ms: Option<f64>,
-        snap: bool,
-    ) -> (Color, bool) {
+    pub fn sample(&mut self, target: Color, now_ms: Option<f64>, snap: bool) -> (Color, bool) {
         let Some(now_ms) = now_ms.filter(|time| {
             time.is_finite() && !snap && self.last_time_ms.is_none_or(|last| *time >= last)
         }) else {

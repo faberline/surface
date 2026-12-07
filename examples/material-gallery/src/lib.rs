@@ -796,6 +796,7 @@ impl Application for Gallery {
         let menu = self.menu_demo.viewport_changed(height);
         let tooltip = self.tooltip_demo.viewport_changed(width, height);
         let divider = self.divider_demo.viewport_changed(width, height);
+        let switch = self.switch_demo.viewport_changed(width, height);
         (self.section == wide_navigation_rail_demo::SECTION && (inline || modal))
             || wide_navigation_badges
             || (self.badge_demo.motion_route() && badge_motion_viewport)
@@ -851,6 +852,7 @@ impl Application for Gallery {
             || menu
             || tooltip
             || divider
+            || switch
     }
     fn observes_frame_input(&self) -> bool {
         self.radio_demo.visible()

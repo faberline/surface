@@ -45,6 +45,7 @@ pub use captured_drag::{
     HorizontalDrag, HorizontalDragSession, PointDrag, PointDragLayout, PointDragSession,
     PointDragTarget, VerticalDrag, VerticalDragSession,
 };
+pub use color_spring::ColorSpring as FastEffectsColor;
 pub use context::PointerPoint;
 pub use controls::{FocusNavigation, Roving};
 pub use cursor::CursorStyle;

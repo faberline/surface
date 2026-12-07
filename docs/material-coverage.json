@@ -352,12 +352,13 @@
     },
     {
       "id": "switch",
+      "stitch_audit": "docs/stitch-md3/switch.md",
       "spec": "https://m3.material.io/components/switch/overview",
       "status": "complete",
       "variant_review": "Reviewed the [Material 3 Switch specification](https://m3.material.io/components/switch/specs) and the Google Compose Switch guide. Qualification covers controlled on and off, disabled on and off, no thumb icon, an icon only when selected, and icons in both states.",
       "desktop_evidence": "Two exact headless macOS Metal profiles check named switches, keyboard activation, disabled rejection, focus return, and dark right-to-left layout at 200% text. Four injected Forced Colors profiles check the Canvas fallback, the explicit SelectedItem pair, and GrayText. Page.screenshot, CLI, and MCP match for 17 PNG sets. A separate Metal fixture checks 14 motion frames. https://github.com/faberline/surface/tree/3d56f17ddb0990784f31170e851a17acce2b16d4/docs/evidence/md3/switch-v01113-local",
       "web_evidence": "Headless Chrome WebGPU M274–M277 and M397–M398 check pointer and keyboard input, named AX roles and states, focus, accessible layout, Forced Colors, and emulated touch drag. The exact Material run passed 455 steps and 37,954 checks. https://github.com/faberline/surface/tree/3d56f17ddb0990784f31170e851a17acce2b16d4/docs/evidence/md3/switch-v01113-local",
-      "implemented": "Additive Material 3 builder with no icon, a selected icon, or icons in both states. A controlled checked value, disabled state, one named switch target, logical placement, wrapping labels, a fixed exterior focus ring, and reversible motion with a Reduce Motion endpoint. Opt-in thumb drag previews the value and commits it on release. Native headless and Web verify host color pairs through injection and emulation.",
+      "implemented": "Material 3 builder with no icon, a selected icon, or icons in both states. A controlled checked value, disabled state, one named switch target, logical placement and wrapping labels. The flat thumb uses Standard Fast Spatial for movement and Fast Effects for color. A 40 dp press wave stays by the handle. Keyboard and assistive focus show the exterior ring, including when assistive input focuses the same switch after a pointer click. Reduce Motion settles the appearance. Opt-in thumb drag previews the value and commits it on release. Forced Colors apply GrayText to the label, handle and outline in both disabled positions. The 320 dp RTL Gallery at 200% text exposes the whole settings list to touch scrolling.",
       "unit_evidence": "The exact workspace passed 1,782 Rust tests. Switch tests cover activation, disabled input, layout, state, paint, drag and motion. The stock Metal suite passed 21 cases. https://github.com/faberline/surface/tree/3d56f17ddb0990784f31170e851a17acce2b16d4/docs/evidence/md3/switch-v01113-local"
     },
     {

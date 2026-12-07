@@ -3,8 +3,8 @@ use std::sync::OnceLock;
 use surface::{Align, Length, Node, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, View};
 use surface_material::{
-    shape::LayoutDirection, ButtonKind, ChoiceState, SwitchDragEvent, SwitchDragState, SwitchIcons,
-    SwitchMotion, SwitchOptions, Theme, VectorIcon,
+    adaptive::WindowWidthSizeClass, shape::LayoutDirection, ButtonKind, ChoiceState,
+    SwitchDragEvent, SwitchDragState, SwitchIcons, SwitchMotion, SwitchOptions, Theme, VectorIcon,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -12,6 +12,8 @@ use crate::{scroll_field_demo::control_row, Message};
 pub(crate) const SECTION: usize = 0;
 const SHOW: &str = "switch-demo-show";
 const BACK: &str = "switch-demo-back";
+const SCROLL: &str = "switch-demo-scroll";
+const SHORT_VIEWPORT_HEIGHT: f32 = 400.;
 const IDS: [&str; 5] = [
     "switch-demo-plain",
     "switch-demo-selected-icon",
@@ -42,6 +44,7 @@ pub(crate) struct SwitchDemo {
     visible: bool,
     rtl: bool,
     large_text: bool,
+    scroll_whole_page: bool,
     checked: [bool; IDS.len()],
     changes: usize,
     motions: [SwitchMotion; IDS.len()],
@@ -56,6 +59,7 @@ impl Default for SwitchDemo {
             visible: false,
             rtl: false,
             large_text: false,
+            scroll_whole_page: false,
             checked: [false, true, false, false, true],
             changes: 0,
             motions: std::array::from_fn(|_| SwitchMotion::new()),
@@ -69,6 +73,14 @@ impl Default for SwitchDemo {
 impl SwitchDemo {
     pub(crate) fn visible(&self) -> bool {
         self.visible
+    }
+
+    pub(crate) fn viewport_changed(&mut self, width: f32, height: f32) -> bool {
+        let scroll_whole_page = height < SHORT_VIEWPORT_HEIGHT
+            || WindowWidthSizeClass::from_dp(width) == Some(WindowWidthSizeClass::Compact);
+        let changed = self.scroll_whole_page != scroll_whole_page;
+        self.scroll_whole_page = scroll_whole_page;
+        self.visible && changed
     }
 
     pub(crate) fn leave(&mut self) {
@@ -190,39 +202,38 @@ impl SwitchDemo {
         ]);
         let mut switch_column = Style::column()
             .width(Length::Percent(1.))
-            .height(Length::Px(0.))
-            .grow(1.)
             .padding(8.)
-            .gap(8.)
-            .clip(true);
+            .gap(8.);
         switch_column.max_width = Length::Px(480.);
-        let switches = View::new(
-            Node::new(Role::Group, "裝置設定")
-                .id("switch-demo-scroll")
-                .styled(switch_column),
-        )
-        .accessibility_scroll_pages()
-        .children(self.motions.iter().enumerate().map(|(index, motion)| {
-            let switch_options = options(index, self.checked[index], direction, scale);
-            if index < FIRST_DISABLED {
-                theme.switch_with_options_and_drag_and_display_contrast(
-                    switch_options,
-                    motion,
-                    &self.drags[index],
-                    move |checked| event(Set(index, checked)),
-                    move |drag| event(Drag(index, drag)),
-                    contrast,
-                )
-            } else {
-                theme.switch_with_options_and_display_contrast(
-                    switch_options,
-                    motion,
-                    move |checked| event(Set(index, checked)),
-                    contrast,
-                )
-            }
-        }));
-        View::new(
+        let mut group = Node::new(Role::Group, "裝置設定");
+        if !self.scroll_whole_page {
+            group = group.id(SCROLL);
+            switch_column = switch_column.height(Length::Px(0.)).grow(1.).clip(true);
+        }
+        let switches = View::new(group.styled(switch_column)).children(
+            self.motions.iter().enumerate().map(|(index, motion)| {
+                let switch_options = options(index, self.checked[index], direction, scale);
+                if index < FIRST_DISABLED {
+                    theme.switch_with_options_and_drag_and_display_contrast(
+                        switch_options,
+                        motion,
+                        &self.drags[index],
+                        move |checked| event(Set(index, checked)),
+                        move |drag| event(Drag(index, drag)),
+                        contrast,
+                    )
+                } else {
+                    theme.switch_with_options_and_display_contrast(
+                        switch_options,
+                        motion,
+                        move |checked| event(Set(index, checked)),
+                        contrast,
+                    )
+                }
+            }),
+        );
+        let title = theme.heading("switch-demo-title", "開關");
+        let page = View::new(
             Node::new(Role::Window, "Material gallery")
                 .id("switch-demo")
                 .styled(
@@ -236,12 +247,31 @@ impl SwitchDemo {
                         .foreground(theme.on_background)
                         .clip(true),
                 ),
-        )
-        .children([
-            theme.heading("switch-demo-title", "開關"),
-            controls,
-            switches,
-        ])
+        );
+        if self.scroll_whole_page {
+            let scroll = View::new(
+                Node::new(Role::Group, "開關設定").id(SCROLL).styled(
+                    Style::column()
+                        .width(Length::Percent(1.))
+                        .height(Length::Px(0.))
+                        .grow(1.)
+                        .gap(12.)
+                        .clip(true),
+                ),
+            )
+            .vertical_touch_scroll()
+            .accessibility_scroll_pages()
+            .children([title, controls, switches]);
+            page.children([scroll])
+        } else {
+            page.children([
+                title,
+                controls,
+                switches
+                    .vertical_touch_scroll()
+                    .accessibility_scroll_pages(),
+            ])
+        }
     }
 
     #[cfg(target_arch = "wasm32")]
@@ -290,7 +320,7 @@ fn options(
     SwitchOptions {
         id: IDS[index],
         label: LABELS[index],
-        name: (index == 2).then_some("行動網路同步"),
+        name: None,
         state: ChoiceState {
             selected,
             disabled: index >= FIRST_DISABLED,

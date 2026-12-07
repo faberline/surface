@@ -349,8 +349,10 @@ Opt in to `Application::observes_frame_input`. In
 `animation_frame_with_press_detail`, pass the current options, frame,
 input, press and hover state to `SwitchMotion::advance`. Apply its
 rebuild and next-frame flags as you would for other retained motion.
-Reduce Motion goes directly to the current endpoint. The earlier
-`Theme::switch` API stays available.
+Position and size use Standard Fast Spatial. Handle color uses Fast Effects.
+The focus outline appears for keyboard and assistive focus. Pointer presses
+start a ripple in the 40 dp state layer. Reduce Motion goes directly to the
+current endpoint and uses the steady press tint.
 
 To let the user drag the thumb, retain a `SwitchDragState` per stable switch
 ID and use `switch_with_options_and_drag`. Use
@@ -365,13 +367,14 @@ an accessibility node or keyboard action.
 
 Pass the host's current `DisplayContrast` to
 `switch_with_options_and_display_contrast` when the switch must follow a
-forced system palette. A selected switch uses the optional
+forced system palette. An enabled selected switch uses the optional
 `SelectedItem`/`SelectedItemText` pair. An unselected switch uses the
 host's `Canvas`/`CanvasText` pair. If the selected pair is missing, both
 states use the Canvas pair and the handle position still shows the value.
-Disabled labels and unselected outlines use `GrayText` when the host
-provides it. The original `switch_with_options` method keeps its authored
-theme colors. Forced colors use host colors without color interpolation.
+Disabled switches use `Canvas` and the host's `GrayText` for their label,
+outline and handle. They use `CanvasText` if the host omits `GrayText`.
+The handle position still shows the value of a disabled switch. Forced colors
+use host colors without color interpolation.
 `SwitchMotion` keeps the handle's spatial motion. Returning to normal uses
 the authored color transition again.
 

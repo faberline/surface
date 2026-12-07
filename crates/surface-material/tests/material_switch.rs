@@ -4,8 +4,8 @@ use surface::{
 };
 use surface_app::{
     AccessibilityActivationResult, AnimationFrame, AppError, Application, DisplayContrast, Event,
-    FrameInput, FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers, Runtime,
-    SystemColorPair, SystemContrastColors, View,
+    FastEffectsColor, FrameInput, FramePress, InputAnimationUpdate, Key, KeyPress, Modifiers,
+    Runtime, SystemColorPair, SystemContrastColors, View,
 };
 use surface_material::{
     shape::LayoutDirection, ChoiceState, Elevation, SwitchDragEvent, SwitchDragState, SwitchIcons,
@@ -296,7 +296,7 @@ fn exact_off_on_and_three_icon_configurations_keep_the_same_track() {
                     );
                     assert_eq!(
                         node(&runtime, HANDLE).box_shadow_layers(),
-                        theme.elevation(Elevation::Level1)
+                        theme.elevation(Elevation::Level0)
                     );
                     assert_eq!(
                         track_center(&runtime),
@@ -488,31 +488,17 @@ fn forced_palette_pairs_switch_art_and_keeps_disabled_state_and_legacy_paint() {
             .unwrap()
             .activation_target(disabled_runtime.dom().by_id(ID).unwrap())
             .is_none());
-        if selected_state {
-            assert!(quad(&list, track, selected.background, 16.));
-            assert!(quad(&list, handle, selected.foreground, 12.));
-            assert_eq!(
-                node(&disabled_runtime, TRACK).style().border_color,
-                Color::TRANSPARENT
-            );
-            assert!(list.ops().iter().any(|op| matches!(
-                op,
-                ExtendedPaintOp::FillPath(path)
-                    if path.color() == selected.background && path.rect().intersect(icon) == path.rect()
-            )));
-        } else {
-            assert!(quad(&list, track, canvas.background, 16.));
-            assert!(quad(&list, handle, disabled_ink, 12.));
-            assert_eq!(
-                node(&disabled_runtime, TRACK).style().border_color,
-                disabled_ink
-            );
-            assert!(list.ops().iter().any(|op| matches!(
-                op,
-                ExtendedPaintOp::FillPath(path)
-                    if path.color() == canvas.background && path.rect().intersect(icon) == path.rect()
-            )));
-        }
+        assert!(quad(&list, track, canvas.background, 16.));
+        assert!(quad(&list, handle, disabled_ink, 12.));
+        assert_eq!(
+            node(&disabled_runtime, TRACK).style().border_color,
+            disabled_ink
+        );
+        assert!(list.ops().iter().any(|op| matches!(
+            op,
+            ExtendedPaintOp::FillPath(path)
+                if path.color() == canvas.background && path.rect().intersect(icon) == path.rect()
+        )));
         assert_eq!(
             node(&disabled_runtime, HANDLE).box_shadow_layers(),
             Theme::light().elevation(Elevation::Level0)
@@ -712,12 +698,15 @@ fn pointer_and_touch_press_grow_to_28_without_changing_the_target() {
     assert_eq!(track_center(&runtime), 16.);
     assert_eq!(bounds(&runtime, HANDLE).width, 28.);
     assert_eq!(bounds(&runtime, ID), row);
-    assert!(quad(
-        &press,
-        bounds(&runtime, LAYER),
-        Color(r, g, b, 26),
-        20.
-    ));
+    let layer = bounds(&runtime, LAYER);
+    let press_ink = Color(r, g, b, 26);
+    assert!(!quad(&press, layer, press_ink, 20.));
+    let held = paint(&mut runtime, &mut text, 270.);
+    assert!(held.ops().iter().any(|op| matches!(
+        op,
+        ExtendedPaintOp::FillPath(path)
+            if path.color() == press_ink && path.rect().intersect(layer) == path.rect()
+    )));
     assert_eq!(node(&runtime, ID).is_checked(), Some(false));
     assert!(runtime.app().messages.is_empty());
     runtime.dispatch(Event::PointerUp { x, y }).unwrap();
@@ -749,6 +738,36 @@ fn pointer_and_touch_press_grow_to_28_without_changing_the_target() {
     paint(&mut runtime, &mut text, 1700.);
     assert_eq!(runtime.app().messages, [true, false]);
     assert_eq!(node(&runtime, ID).is_checked(), Some(false));
+}
+
+#[test]
+fn handle_color_follows_fast_effects_and_snaps_with_reduce_motion() {
+    let mut runtime = Runtime::new(Model::default()).unwrap();
+    let mut text = TextSystem::default();
+    paint(&mut runtime, &mut text, 0.);
+    let theme = Theme::light();
+    let from = theme.colors.outline;
+    let hover = theme.colors.on_surface_variant;
+    let handle = bounds(&runtime, HANDLE);
+    let (x, y) = center(handle);
+    runtime.dispatch(Event::PointerMove { x, y }).unwrap();
+    paint(&mut runtime, &mut text, 10.);
+
+    let mut reference = FastEffectsColor::new(from);
+    reference.sample(hover, Some(10.), false);
+    let (expected, moving) = reference.sample(hover, Some(35.), false);
+    assert!(moving && expected != from && expected != hover);
+    let frame = paint(&mut runtime, &mut text, 35.);
+    assert!(quad(&frame, handle, expected, 8.));
+    assert_eq!(bounds(&runtime, HANDLE), handle);
+
+    runtime.set_reduced_motion(true);
+    assert!(quad(
+        &paint(&mut runtime, &mut text, 36.),
+        handle,
+        hover,
+        8.
+    ));
 }
 
 #[test]
