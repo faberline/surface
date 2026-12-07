@@ -6,7 +6,7 @@ use surface_app::{
 };
 
 use crate::{
-    app_bar::search_icon,
+    app_bar::{search_icon, SearchEntryTextLayout},
     motion::STATE_CHANGE,
     search_layout::{plan_search_layout, SearchLayout, SearchPresentation, SearchStyle},
     search_motion::{SearchOverlayMotion, SearchOverlayMotionTarget},
@@ -15,16 +15,16 @@ use crate::{
 };
 
 const TOUCH_TARGET: f32 = 48.;
-const CONTROL_GAP: f32 = 4.;
 const EDITOR_TEXT_INSET: f32 = 4.;
 const MIN_EDITOR_WIDTH: f32 = 24.;
-const MIN_MOTION_BAR_WIDTH: f32 = MIN_EDITOR_WIDTH + 2. * (TOUCH_TARGET + CONTROL_GAP) + 8.;
+const MIN_MOTION_BAR_WIDTH: f32 = MIN_EDITOR_WIDTH + 2. * (TOUCH_TARGET + EDITOR_TEXT_INSET) + 8.;
 
 /// Properties of the collapsed [Theme::search_overlay_opener].
 #[derive(Clone, Copy, Debug)]
 pub struct SearchOpenerOptions<'a> {
     pub id: &'a str,
-    /// Accessible name and visible hint when the query is empty.
+    /// Search label. The opener shows it as a hint when the query is empty
+    /// and includes it with a retained query in the accessible name.
     pub label: &'a str,
     pub query: &'a str,
     /// Width of the resting allocation before the style applies its margins.
@@ -129,7 +129,10 @@ impl Theme {
     ) -> View<M> {
         const HEIGHT: f32 = 56.;
         const ICON_SIDE: f32 = 24.;
-        const FOCUS_OUTSET: f32 = 4.;
+        const PADDING: f32 = 16.;
+        const LABEL_GAP: f32 = 16.;
+        const FOCUS_WIDTH: f32 = 3.;
+        const FOCUS_OUTSET: f32 = FOCUS_WIDTH + 2.;
         let width = if options.allocation_width.is_finite() {
             options.allocation_width.max(1.)
         } else {
@@ -140,44 +143,44 @@ impl Theme {
             .style
             .resting_bar_bounds(allocation)
             .unwrap_or(allocation);
-        let (corners, focus_corners) = match options.style {
-            SearchStyle::Contained => (shape::FULL, shape::FULL),
-            SearchStyle::Divided => (shape::LARGE, Corners::all(16. + FOCUS_OUTSET)),
-        };
-        let normal_ink = self.colors.on_surface_variant;
         let system = forced_colors(contrast).map(|colors| colors.button);
         let fill = system.map_or(self.colors.surface_container_high, |pair| pair.background);
-        let icon_ink = system.map_or(normal_ink, |pair| pair.foreground);
+        let icon_ink = system.map_or(self.colors.on_surface, |pair| pair.foreground);
         let focus_ink = system.map_or(self.colors.secondary, |pair| pair.foreground);
         let shown_text = if options.query.is_empty() {
             options.label
         } else {
             options.query
         };
-        let label_ink = if options.query.is_empty() || system.is_some() {
-            icon_ink
+        let name = if options.query.is_empty() {
+            options.label.to_owned()
         } else {
-            self.colors.on_surface
+            format!("{shown_text} ({})", options.label)
+        };
+        let label_ink = if options.query.is_empty() && system.is_none() {
+            self.colors.on_surface_variant
+        } else {
+            icon_ink
         };
         let mut style = Style::row()
             .width(Length::Px(bounds.width))
             .height(Length::Px(HEIGHT))
-            .corners(corners)
+            .corners(shape::FULL)
             .align(Align::Center)
             .justify(Align::Start)
-            .padding(16.)
-            .gap(8.)
+            .padding(PADDING)
             .background(fill)
             .state_layer(icon_ink)
             .transition(STATE_CHANGE);
         if system.is_some() {
             style = style.border(2., icon_ink);
         }
-        let mut opener = Node::new(Role::Button, options.label)
+        let mut opener = Node::new(Role::Button, name)
             .id(options.id)
             .styled(style)
             .focus_color(Color::TRANSPARENT)
-            .state_layer_alphas(20, 26, 26)
+            .keyboard_focus_only()
+            .state_layer_alphas(20, 20, 26)
             .press_ripple(None);
         if options.direction == LayoutDirection::RightToLeft {
             opener = opener.reverse_row();
@@ -195,18 +198,37 @@ impl Theme {
                         .contour_dp(ICON_SIDE, icon_ink)
                         .expect("valid Search icon"),
                 ),
-        );
-        let label = View::new(
+        )
+        .without_interaction(None);
+        let label_width = (bounds.width - 2. * PADDING - ICON_SIDE - LABEL_GAP).max(0.);
+        let label_x = if options.direction == LayoutDirection::RightToLeft {
+            PADDING
+        } else {
+            PADDING + ICON_SIDE + LABEL_GAP
+        };
+        let label_bounds = Rect::new(label_x, 0., label_width, HEIGHT);
+        let text = View::new(
             Node::new(Role::Text, "")
                 .id(format!("{}-label", options.id))
-                .text(shown_text)
-                .shrink_to_fit_width()
+                .text(shown_text.lines().next().unwrap_or(""))
                 .styled(
-                    Style::default()
+                    Style::column()
                         .with_text_style(typography::BODY_LARGE)
                         .foreground(label_ink),
                 ),
         );
+        let label = View::new(
+            Node::new(Role::Group, "")
+                .text("")
+                .measured_group(SearchEntryTextLayout::leading(options.direction))
+                .styled(
+                    placed(Style::column(), label_bounds, Rect::default())
+                        .with_text_style(typography::BODY_LARGE)
+                        .clip(true),
+                ),
+        )
+        .children([text])
+        .without_interaction(None);
         let focus_bounds = Rect::new(
             -FOCUS_OUTSET,
             -FOCUS_OUTSET,
@@ -215,12 +237,11 @@ impl Theme {
         );
         let focus = View::new(
             Node::new(Role::Group, "")
-                .styled(
-                    placed(Style::column(), focus_bounds, Rect::default()).corners(focus_corners),
-                )
+                .styled(placed(Style::column(), focus_bounds, Rect::default()).corners(shape::FULL))
                 .focus_outline_from_parent()
+                .keyboard_focus_only()
                 .focus_color(focus_ink)
-                .focus_outline_width(3.),
+                .focus_outline_width(FOCUS_WIDTH),
         )
         .without_interaction(None);
         View::new(opener)
@@ -239,7 +260,8 @@ impl Theme {
     /// to retain editing state, focus, and scroll where the new viewport fits.
     /// The modal initially focuses the editor and returns focus on dismissal.
     ///
-    /// Plain Enter in the editor sends `on_submit` after IME composition.
+    /// Plain Enter in the editor sends `on_submit` after IME composition
+    /// and moves focus to the results region while keeping the query visible.
     /// Clear sends `on_clear`. Back, unhandled Escape, and backdrop dismissal
     /// send `on_close`. Render the caller's new model on the next rebuild.
     pub fn search_overlay<M: Clone + 'static>(
@@ -340,24 +362,37 @@ impl Theme {
         } = content;
         let id = |suffix| format!("{}-{suffix}", options.id);
         let input_id = id("input");
+        let dialog_id = id("dialog");
+        let results_id = id("results");
+        let status_id = id("status");
         let panel = Node::new(Role::Dialog, options.title)
-            .id(id("dialog"))
+            .id(&dialog_id)
             .tab_index(-1)
             .focus_color(Color::TRANSPARENT)
             .styled(panel_style(self, layout, options.style, progress, forced));
 
         let results_live = progress == 1. || layout.results_viewport.height >= TOUCH_TARGET;
         let first_result = first_result.filter(|_| results_live);
-
-        let input = search_input(
-            self,
-            options,
-            (layout, forced),
-            &input_id,
-            on_query,
-            on_submit,
-            first_result,
-        );
+        let submit_target = if results_live && layout.results_viewport.height > 0. {
+            results_id.clone()
+        } else {
+            dialog_id
+        };
+        let submit_navigation = FocusNavigation {
+            target: submit_target,
+            message: on_submit,
+        };
+        let editor_result = first_result.clone();
+        let input = search_input(self, options, (layout, forced), &input_id, on_query)
+            .on_text_input_key_navigation(move |press| {
+                if press.text_action() == Some(TextAction::Submit) {
+                    Some(submit_navigation.clone())
+                } else if press.key == Key::ArrowDown {
+                    editor_result.clone()
+                } else {
+                    None
+                }
+            });
         let bar = search_bar(
             self,
             options,
@@ -371,28 +406,33 @@ impl Theme {
         if let Some(divider) = layout.divider {
             children.push(View::new(
                 Node::new(Role::Separator, "").id(id("divider")).styled(
-                    placed(Style::column(), divider, layout.bounds).background(
-                        forced.map_or(self.colors.outline_variant, |c| c.canvas.foreground),
-                    ),
+                    placed(Style::column(), divider, layout.bounds)
+                        .background(forced.map_or(self.colors.outline, |c| c.canvas.foreground)),
                 ),
             ));
         }
 
-        let results_view = View::new(
-            Node::new(Role::Group, options.results_label)
-                .id(id("results"))
-                .styled(
-                    placed(
-                        Style::column(),
-                        layout.results_viewport,
-                        layout.results_surface,
-                    )
-                    .clip(true),
-                ),
-        )
-        .children([results.restore_focus_in_subtree_on_removal(&input_id)])
-        .accessibility_scroll_pages()
-        .vertical_touch_scroll();
+        let results_node = Node::new(Role::Group, options.results_label)
+            .id(results_id)
+            .tab_index(-1)
+            .focus_color(Color::TRANSPARENT)
+            .styled(
+                placed(
+                    Style::column(),
+                    layout.results_viewport,
+                    layout.results_surface,
+                )
+                .clip(true),
+            );
+        let results_view = View::new(results_node)
+            .on_key_focus_navigation(move |press| {
+                (press.modifiers.is_empty() && matches!(press.key, Key::ArrowDown | Key::Tab))
+                    .then(|| first_result.clone())
+                    .flatten()
+            })
+            .children([results.restore_focus_in_subtree_on_removal(&input_id)])
+            .accessibility_scroll_pages()
+            .vertical_touch_scroll();
         let results_view = if results_live {
             results_view
         } else {
@@ -409,13 +449,11 @@ impl Theme {
         if let Some(status) = options.results_status {
             // Keep announcements projected if the results are scrolled away.
             children.push(View::new(
-                Node::new(Role::Status, status)
-                    .id(id("status"))
-                    .styled(placed(
-                        Style::column(),
-                        Rect::new(layout.bounds.x, layout.bounds.y, 1., 1.),
-                        layout.bounds,
-                    )),
+                Node::new(Role::Status, status).id(status_id).styled(placed(
+                    Style::column(),
+                    Rect::new(layout.bounds.x, layout.bounds.y, 1., 1.),
+                    layout.bounds,
+                )),
             ));
         }
 
@@ -446,9 +484,8 @@ impl Theme {
         if let Some(divider) = layout.divider {
             children.push(View::new(
                 Node::new(Role::Group, "").id(id("divider")).styled(
-                    placed(Style::column(), divider, layout.bounds).background(
-                        forced.map_or(self.colors.outline_variant, |c| c.canvas.foreground),
-                    ),
+                    placed(Style::column(), divider, layout.bounds)
+                        .background(forced.map_or(self.colors.outline, |c| c.canvas.foreground)),
                 ),
             ));
         }
@@ -488,9 +525,9 @@ fn panel_style(
 ) -> Style {
     let docked = layout.presentation == SearchPresentation::Docked;
     let color = match (docked, style) {
-        (true, SearchStyle::Divided) => theme.colors.surface_container_high,
+        (_, SearchStyle::Divided) => theme.colors.surface_container_high,
         (true, SearchStyle::Contained) => Color::TRANSPARENT,
-        (false, _) => theme.colors.surface_container_low,
+        (false, SearchStyle::Contained) => theme.colors.surface_container_low,
     };
     let mut panel = placed(Style::column(), layout.bounds, Rect::default()).background(color);
     if let Some(c) = forced.filter(|_| !(docked && style == SearchStyle::Contained)) {
@@ -518,7 +555,7 @@ fn results_style(
         if layout.presentation == SearchPresentation::Docked && style == SearchStyle::Contained {
             results
                 .background(theme.colors.surface_container_high)
-                .corners(shape::SMALL)
+                .corners(shape::MEDIUM)
         } else {
             results
         };
@@ -563,8 +600,6 @@ fn search_input<M: Clone + 'static>(
     presentation: (SearchLayout, Option<SystemContrastColors>),
     input_id: &str,
     on_query: impl Fn(String) -> M + 'static,
-    on_submit: M,
-    first_result: Option<FocusNavigation<M>>,
 ) -> View<M> {
     let (layout, forced) = presentation;
     let ink = forced.map_or(theme.colors.on_surface, |c| {
@@ -594,30 +629,19 @@ fn search_input<M: Clone + 'static>(
         .on_input(on_query)
         .center_single_line_text()
         .inset_single_line_text_horizontally(EDITOR_TEXT_INSET)
-        .on_key(move |press| {
-            (!press.repeat && press.text_action() == Some(TextAction::Submit))
-                .then(|| on_submit.clone())
-        })
         .cursor(CursorStyle::Text);
     let input = if options.direction == LayoutDirection::RightToLeft {
         input.right_align_single_line_text()
     } else {
         input
     };
-    let input = if let Some(hint) = options.placeholder {
+    if let Some(hint) = options.placeholder {
         input.text_input_placeholder(
             hint,
             forced.map_or(theme.colors.on_surface_variant, |c| {
                 c.field.unwrap_or(c.canvas).foreground
             }),
         )
-    } else {
-        input
-    };
-    if let Some(first) = first_result.filter(|_| layout.results_viewport.height > 0.) {
-        input.on_text_input_arrow_navigation(move |press| {
-            (press.key == Key::ArrowDown).then(|| first.clone())
-        })
     } else {
         input
     }
@@ -637,7 +661,9 @@ fn search_bar<M>(
     let id = |suffix| format!("{}-{suffix}", options.id);
     let mut controls = Vec::new();
     let room_for_buttons = layout.controls.width - MIN_EDITOR_WIDTH;
-    if layout.controls.height >= TOUCH_TARGET && room_for_buttons >= TOUCH_TARGET + CONTROL_GAP {
+    if layout.controls.height >= TOUCH_TARGET
+        && room_for_buttons >= TOUCH_TARGET + EDITOR_TEXT_INSET
+    {
         controls.push(search_button(
             theme,
             &id("back"),
@@ -650,7 +676,7 @@ fn search_bar<M>(
     controls.push(input);
     if !options.query.is_empty()
         && layout.controls.height >= TOUCH_TARGET
-        && room_for_buttons >= 2. * (TOUCH_TARGET + CONTROL_GAP)
+        && room_for_buttons >= 2. * (TOUCH_TARGET + EDITOR_TEXT_INSET)
     {
         controls.push(
             search_button(
@@ -665,7 +691,7 @@ fn search_bar<M>(
         );
     }
     let controls_style = placed(
-        Style::row().align(Align::Center).gap(CONTROL_GAP),
+        Style::row().align(Align::Center),
         layout.controls,
         layout.bar,
     );

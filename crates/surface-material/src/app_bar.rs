@@ -732,9 +732,18 @@ impl MeasuredGroupLayout for SearchEntryLayout {
 }
 
 #[derive(Debug)]
-struct SearchEntryTextLayout {
+pub(crate) struct SearchEntryTextLayout {
     alignment: AppBarTitleAlignment,
     direction: LayoutDirection,
+}
+
+impl SearchEntryTextLayout {
+    pub(crate) fn leading(direction: LayoutDirection) -> Self {
+        Self {
+            alignment: AppBarTitleAlignment::Start,
+            direction,
+        }
+    }
 }
 
 impl MeasuredGroupLayout for SearchEntryTextLayout {

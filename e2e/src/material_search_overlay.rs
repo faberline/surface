@@ -123,6 +123,27 @@ async fn geometry(env: &Env, tab: &Tab, url: &str, compact: bool) -> Result<Valu
                 "resting Contained has 24 dp side inset: {opener:?}, {anchor:?}"
             );
         }
+        let trigger_frame = paint(
+            env,
+            tab,
+            if divided {
+                "divided-trigger-shape"
+            } else {
+                "contained-trigger-shape"
+            },
+        )
+        .await?;
+        // Both variants use a pill at rest. Near the upper corner a 16 dp
+        // rounded rectangle would paint into the surrounding canvas.
+        if opener[1] >= 0. && opener[1] + 5. < f64::from(height) {
+            let edge = trigger_frame.sample(opener[0] + 5., opener[1] + 5.)?;
+            let outside = trigger_frame.sample(opener[0] - 2., opener[1] + 5.)?;
+            check_eq!(
+                edge,
+                outside,
+                "the resting Search corner has a full pill contour"
+            );
+        }
         open(tab).await?;
         let dialog = bounds(tab, DIALOG).await?;
         let bar = bounds(tab, BAR).await?;
@@ -185,8 +206,11 @@ async fn geometry(env: &Env, tab: &Tab, url: &str, compact: bool) -> Result<Valu
             let line = bounds(tab, DIVIDER).await?;
             let ink = png.sample(line[0] + line[2] * 0.6, line[1] + 0.5)?;
             let above = png.sample(line[0] + line[2] * 0.6, line[1] - 3.)?;
+            let outline: [u8; 4] = serde_json::from_value(
+                state(tab).await?["display_contrast"]["theme"]["outline"].clone(),
+            )?;
             check!(
-                near(line[3], 1.) && ink != above,
+                near(line[3], 1.) && ink == [outline[0], outline[1], outline[2]] && ink != above,
                 "painted 1 dp divider separates surfaces: {line:?}, {ink:?}, {above:?}"
             );
             json!({"divider":line,"pixel":ink,"above_pixel":above})
@@ -202,12 +226,79 @@ async fn geometry(env: &Env, tab: &Tab, url: &str, compact: bool) -> Result<Valu
                 center != gap,
                 "rounded pill paint and gap have different RGB: {center:?}, {gap:?}"
             );
+            if !compact {
+                let surface = bounds(tab, "search-overlay-demo-results-surface").await?;
+                let rounded_corner = png.sample(surface[0] + 1.5, surface[1] + 1.5)?;
+                let flat_top = png.sample(surface[0] + 12.5, surface[1] + 1.5)?;
+                check!(
+                    rounded_corner != flat_top,
+                    "a docked result surface keeps its 12 dp rounded corner"
+                );
+            }
             json!({"pill_pixel":center,"gap_pixel":gap})
         };
         profiles.push(json!({"style":variant,"dimensions":png.dimensions(),"anchor":anchor,"dialog":dialog,"bar":bar,"results":results,"input":input,"back":back,"outside_before":behind,"outside_after":overlay_pixel,"detail":detail}));
         close(tab).await?;
     }
     Ok(json!({"profiles":profiles,"errors":tab.errors()}))
+}
+
+async fn compact_query(env: &Env, tab: &Tab, url: &str) -> Result<()> {
+    route(tab, url).await?;
+    for setting in ["theme", "rtl", "large-text"] {
+        activate(tab, &format!("search-overlay-demo-{setting}")).await?;
+    }
+    resize(tab, 320, 820).await?;
+    let query = "很長的搜尋文字".repeat(8);
+    for style in ["contained", "divided"] {
+        if style == "divided" {
+            activate(tab, "search-overlay-demo-style").await?;
+        }
+        open(tab).await?;
+        set_query(tab, "").await?;
+        close(tab).await?;
+        let [x, y, w, h] = bounds(tab, OPENER).await?;
+        let blank = paint(env, tab, &format!("{style}-compact-query-empty")).await?;
+        open(tab).await?;
+        set_query(tab, &query).await?;
+        close(tab).await?;
+        let tree = ax_tree(tab).await?;
+        let name = tab
+            .eval_str(&format!(
+                "{}?.getAttribute('aria-label')",
+                projected(OPENER)
+            ))
+            .await?;
+        check!(
+            name.contains(&query),
+            "the collapsed Search button exposes the full retained query"
+        );
+        ax(&tree, "button", &name)?;
+        let frame = paint(env, tab, &format!("{style}-compact-query-retained")).await?;
+        // The query must never cover the route's controls above or below the opener.
+        let mut different = 0;
+        for dy in 8..60 {
+            for column in 4..w as usize - 4 {
+                let px = x + column as f64;
+                for py in [y - f64::from(dy), y + h + f64::from(dy)] {
+                    different += usize::from(frame.sample(px, py)? != blank.sample(px, py)?);
+                }
+            }
+        }
+        check_eq!(
+            different,
+            0,
+            "retained query ink stays inside the Search opener in {style}"
+        );
+        open(tab).await?;
+        check_eq!(
+            tab.eval_str(&format!("{EDITOR}.value")).await?,
+            query,
+            "reopening Search retains every character"
+        );
+        close(tab).await?;
+    }
+    Ok(())
 }
 
 async fn editing(tab: &Tab) -> Result<Value> {
@@ -359,6 +450,13 @@ async fn adaptive(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         "s.search_overlay.submissions === 1 && s.search_overlay.open",
     )
     .await?;
+    until(tab, "s.focused === 'search-overlay-demo-results' && s.search_overlay.query === '設定' && s.search_overlay.result_ids.length === 0").await?;
+    tab.wait_for(&format!("document.activeElement !== {EDITOR}"))
+        .await?;
+    check!(
+        state(tab).await?["search_overlay"]["selected"].is_null(),
+        "submitting with no matches leaves the selection empty"
+    );
     let web_trace = tab.eval("window.__searchEditTrace").await?;
     close(tab).await?;
     Ok(
@@ -470,6 +568,21 @@ async fn interaction(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     click(tab, BACK).await?;
     until(tab, "!s.search_overlay.open").await?;
     until(tab, &format!("s.focused === {}", js(OPENER))).await?;
+    for key in ["ArrowDown", "Tab"] {
+        open(tab).await?;
+        set_query(tab, "設計").await?;
+        tab.press("Enter").await?;
+        until(
+            tab,
+            "s.focused === 'search-overlay-demo-results' && s.search_overlay.query === '設計'",
+        )
+        .await?;
+        tab.wait_for(&format!("document.activeElement !== {EDITOR}"))
+            .await?;
+        tab.press(key).await?;
+        focused(tab, DESIGN).await?;
+        close(tab).await?;
+    }
     Ok(
         json!({"dialog":modal,"textbox":editor,"disabled":disabled,"stable_result":"search-doc-review","empty_status":"找不到相符文件"}),
     )
@@ -573,6 +686,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         result["adapter"] = adapter;
         step("M249","320 dp Dark RTL 200% Full-screen Contained and Divided preserve the 48 dp input/navigation controls");
         result["compact"] = geometry(env,&tab,url,true).await.context("M249")?;
+        compact_query(env,&tab,url).await.context("M249 retained query")?;
         step("M250","real wheel, native selection and synthetic preedit survive the 599→600 dp breakpoint");
         result["adaptive"] = adaptive(env,&tab,url).await.context("M250")?;
         step("M251","Chrome AX, trusted Tab, real disabled pointer, result ID and scrim dismissal");

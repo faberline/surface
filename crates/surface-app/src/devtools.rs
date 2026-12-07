@@ -426,7 +426,9 @@ impl<A: Application> Runtime<A> {
                         && self
                             .focused_node()
                             .and_then(|id| self.bindings.get(&id))
-                            .is_some_and(|binding| binding.key_focus_from_editor)
+                            .is_some_and(|binding| {
+                                binding.key_focus_input != super::KeyFocusInput::Control
+                            })
                 }) {
                     if self.key(&KeyPress::new(arrow, Modifiers::default()))? {
                         return Ok(json!({"changed":true,"focused":self.focused}));

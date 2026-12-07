@@ -56,9 +56,9 @@ impl SearchOverlayMotion {
             target.open,
         ) {
             (SearchStyle::Contained, Some(SearchPresentation::Docked), true) => {
-                ToggleSpring::StandardDefaultSpatial
+                ToggleSpring::ExpressiveDefaultSpatial
             }
-            (SearchStyle::Contained, _, _) => ToggleSpring::StandardFastSpatial,
+            (SearchStyle::Contained, _, _) => ToggleSpring::ExpressiveFastSpatial,
             (SearchStyle::Divided, _, true) => ToggleSpring::StandardSlowSpatial,
             (SearchStyle::Divided, _, false) => ToggleSpring::StandardDefaultSpatial,
         };

@@ -5,11 +5,11 @@ use serde_json::{json, Value};
 
 use super::material_list_corners::{freeze, tick};
 use super::material_time_input::{
-    activate, ax, ax_property, ax_tree, bounds, focused, projected, resize,
+    activate, ax, ax_property, ax_tree, bounds, focused, near, projected, resize,
 };
 use super::material_web_contrast::{contrast, media, media_scheme, palette_with_disabled};
 use super::material_web_contrast_png::{CanvasPng, Rect, Rgb};
-use super::{point, state, until};
+use super::{click, point, state, until};
 use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
 use crate::{check, check_eq, Env};
@@ -167,15 +167,16 @@ async fn trusted_tap(tab: &Tab, id: &str, results: Rect) -> Result<()> {
 async fn trusted_scroll(tab: &Tab, results: Rect, start: Rect) -> Result<()> {
     let view = tab.canvas_box().await?;
     let x = view[0] + start[0] + start[2] / 2.;
-    let start_y = view[1] + start[1] + start[3] / 2.;
     let results_top = view[1] + results[1];
     let results_bottom = results_top + results[3];
+    let visible_top = (view[1] + start[1]).max(results_top);
+    let visible_bottom = (view[1] + start[1] + start[3]).min(results_bottom);
+    let start_y = (visible_top + visible_bottom) / 2.;
     check!(
         x >= view[0] + results[0]
             && x <= view[0] + results[0] + results[2]
-            && start_y > results_top
-            && start_y < results_bottom,
-        "touch drag begins at the visible result center: {start:?} in {results:?}"
+            && visible_bottom > visible_top,
+        "touch drag begins inside the visible portion of the result: {start:?} in {results:?}"
     );
     let end_y = (results_top + 12.).max(start_y - 112.);
     check!(
@@ -262,6 +263,15 @@ async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Resul
             "the Search icon sits at the LTR logical start before the label"
         );
     }
+    let gap = if rtl {
+        icon[0] - label[0] - label[2]
+    } else {
+        label[0] - icon[0] - icon[2]
+    };
+    check!(
+        near(gap, 16.),
+        "resting Search leaves 16 dp from the vector to the text: {gap}"
+    );
     let opener_node = node(tab, OPENER).await?;
     let icon_ink = rgb(
         &opener_node["style"]["state_layer"],
@@ -269,8 +279,14 @@ async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Resul
     )?;
     check_eq!(
         opener_node["state_layer_alphas"],
-        json!([20, 26, 26]),
+        json!([20, 20, 26]),
         "Search opener uses the specified hover, focus, and press layer alphas"
+    );
+    let colors = &state(tab).await?["display_contrast"]["theme"];
+    check_eq!(
+        icon_ink,
+        rgb(&colors["on_surface"], "OnSurface")?,
+        "the leading Search icon and its state layer use OnSurface"
     );
     let rest = CanvasPng::capture(env, tab, &format!("search-opener-{profile}-rest")).await?;
     let icon_pixels = rest.count_color(icon, icon_ink)?;
@@ -324,17 +340,27 @@ async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Resul
         "Tab moves keyboard focus to Search opener"
     );
     let focus_pixel = focused_png.sample(layer_sample[0], layer_sample[1])?;
-    let expected_focus = blend(background, state_layer, 26);
+    let expected_focus = blend(background, state_layer, 20);
     check!(
         color_distance(focus_pixel, expected_focus) <= 5,
-        "keyboard focus paints the 10 percent state layer: got {focus_pixel:?}, expected {expected_focus:?}"
+        "keyboard focus paints the 8 percent state layer: got {focus_pixel:?}, expected {expected_focus:?}"
     );
-    let focus_edge = focused_png.sample(opener[0] + opener[2] * 0.5, opener[1] - 2.)?;
-    let normal_edge = rest.sample(opener[0] + opener[2] * 0.5, opener[1] - 2.)?;
-    check!(
-        focus_edge != normal_edge,
-        "the keyboard-focused opener paints its visible exterior outline"
-    );
+    let mid_x = opener[0] + opener[2] * 0.5;
+    let focus_edge = rgb(&colors["focus"], "focus indicator")?;
+    for offset in [2.5, 3.5, 4.5] {
+        check_eq!(
+            focused_png.sample(mid_x, opener[1] - offset)?,
+            focus_edge,
+            "the three exterior dp paint the keyboard focus stroke"
+        );
+    }
+    for offset in [0.5, 1.5, 5.5] {
+        check_eq!(
+            focused_png.sample(mid_x, opener[1] - offset)?,
+            rest.sample(mid_x, opener[1] - offset)?,
+            "the keyboard stroke keeps two clear dp next to the face"
+        );
+    }
 
     let press_at = [opener[0] + opener[2] * 0.30, opener[1] + 10.];
     let far = [opener[0] + opener[2] * 0.80, press_at[1]];
@@ -375,6 +401,30 @@ async fn opener_profile(env: &Env, tab: &Tab, profile: &str, rtl: bool) -> Resul
     until(
         tab,
         "s.search_overlay.open && s.search_overlay.motion.progress === 1 && !s.search_overlay.motion.moving",
+    )
+    .await?;
+    edit_focus(tab).await?;
+
+    click(tab, BACK).await?;
+    until(tab, "s.focused === 'search-overlay-demo-opener' && !s.search_overlay.open && !s.search_overlay.motion.moving").await?;
+    tab.mouse_move(canvas[0] + 2., canvas[1] + 2.).await?;
+    wait_ms(tab, 220).await?;
+    let returned =
+        CanvasPng::capture(env, tab, &format!("search-opener-{profile}-pointer-return")).await?;
+    check_eq!(
+        returned.sample(mid_x, opener[1] - 3.5)?,
+        rest.sample(mid_x, opener[1] - 3.5)?,
+        "a pointer dismissal restores logical opener focus without an exterior stroke"
+    );
+    check_eq!(
+        returned.sample(layer_sample[0], layer_sample[1])?,
+        normal_pixel,
+        "after the pointer leaves, the opener rests without the keyboard tint"
+    );
+    activate(tab, OPENER).await?;
+    until(
+        tab,
+        "s.search_overlay.open && s.search_overlay.motion.progress === 1",
     )
     .await?;
     edit_focus(tab).await?;
