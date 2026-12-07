@@ -2590,6 +2590,7 @@ impl<A: Application> Runtime<A> {
         let start = self.trace_now();
         let focused = self.focused.as_ref().and_then(|id| self.dom.by_id(id));
         display_dom.set_keyboard_focus_visible(self.keyboard_focus_visible);
+        display_dom.set_mouse_hover_visible(self.pointer_position.is_some());
         let interaction = surface::InteractionState {
             hovered: self.hovered.as_ref().and_then(|id| self.dom.by_id(id)),
             pressed: self.pressed.as_ref().and_then(|id| self.dom.by_id(id)),

@@ -1,5 +1,5 @@
 //! Opt-in Input chip reorder state.
-use crate::{shape::LayoutDirection, ChipContent, ChipOptions, Theme};
+use crate::{chip::ChipPresentation, shape::LayoutDirection, ChipContent, ChipOptions, Theme};
 use std::{collections::HashSet, rc::Rc};
 use surface::{Insets, Length, Node, Rect, Role, Style};
 use surface_app::{
@@ -350,6 +350,46 @@ impl Theme {
         contrast: DisplayContrast,
         on_input: impl Fn(ChipReorderInput) -> M + 'static,
     ) -> Option<View<M>> {
+        self.reorderable_chip(
+            options,
+            content,
+            state,
+            binding,
+            (contrast, ChipPresentation::BASELINE_GRID),
+            on_input,
+        )
+    }
+
+    /// Paint an Expressive Input chip in the same reorder field. The model
+    /// keeps ownership of each field, order, selection, and remove action.
+    pub fn expressive_reorderable_input_chip_with_display_contrast<M: Clone + 'static>(
+        &self,
+        options: ChipOptions<'_>,
+        content: ChipContent<'_, M>,
+        state: &ChipReorderState,
+        binding: ChipReorderBinding<'_>,
+        contrast: DisplayContrast,
+        on_input: impl Fn(ChipReorderInput) -> M + 'static,
+    ) -> Option<View<M>> {
+        self.reorderable_chip(
+            options,
+            content,
+            state,
+            binding,
+            (contrast, ChipPresentation::EXPRESSIVE_GRID),
+            on_input,
+        )
+    }
+
+    fn reorderable_chip<M: Clone + 'static>(
+        &self,
+        options: ChipOptions<'_>,
+        content: ChipContent<'_, M>,
+        state: &ChipReorderState,
+        binding: ChipReorderBinding<'_>,
+        (contrast, presentation): (DisplayContrast, ChipPresentation),
+        on_input: impl Fn(ChipReorderInput) -> M + 'static,
+    ) -> Option<View<M>> {
         if options.disabled || !matches!(&content, ChipContent::Input { body: Some(_), .. }) {
             return None;
         }
@@ -382,9 +422,9 @@ impl Theme {
                     (colors.button.background, colors.button.foreground),
                     self.is_dark,
                 );
-                theme.build_chip(options, content, true, Some(colors), Some(drag))
+                theme.build_chip(options, content, presentation, Some(colors), Some(drag))
             }
-            _ => self.build_chip(options, content, true, None, Some(drag)),
+            _ => self.build_chip(options, content, presentation, None, Some(drag)),
         }
     }
     /// Add the passive insertion marker to the field wrapper with this ID.

@@ -225,6 +225,7 @@ impl<A: Application> Runtime<A> {
 
     pub(crate) fn dispatch_observed_event(&mut self, event: Event) -> Result<bool, AppError> {
         let mut cancelled = false;
+        let had_mouse = self.pointer_position.is_some();
         let pointer_changed = match event {
             Event::PointerDown { x, y }
             | Event::PointerMove { x, y }
@@ -240,7 +241,11 @@ impl<A: Application> Runtime<A> {
             _ => false,
         };
         let changed = self.dispatch_event(event, PointerPolicy::Normal)?;
-        Ok(changed || cancelled || (pointer_changed && self.app.observes_frame_input()))
+        let hover_changed = had_mouse != self.pointer_position.is_some() && self.hovered.is_some();
+        Ok(changed
+            || cancelled
+            || hover_changed
+            || (pointer_changed && self.app.observes_frame_input()))
     }
 
     fn dispatch_contact_event(&mut self, event: Event) -> Result<bool, AppError> {

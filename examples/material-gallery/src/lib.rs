@@ -139,10 +139,10 @@ use surface_app::{
     InputAnimationUpdate, Key, Modifiers, Queue, SystemColorPair, View,
 };
 use surface_material::{
-    ButtonKind, CardKind, CheckValue, ChipKind, ChoiceState, DividerKind, FabColor, FabSize,
-    IconButtonKind, NavigationBarMotion, NavigationDrawerItem, NavigationRailItem,
-    StandardNavigationDrawerOptions, StandardSliderMode, StandardSliderOptions, StandardSliderSize,
-    Theme,
+    ButtonKind, CardKind, CheckValue, ChipContent, ChipOptions, ChipRemove, ChipStyle, ChoiceState,
+    DividerKind, FabColor, FabSize, IconButtonKind, NavigationBarMotion, NavigationDrawerItem,
+    NavigationRailItem, StandardNavigationDrawerOptions, StandardSliderMode, StandardSliderOptions,
+    StandardSliderSize, Theme,
 };
 use switch_demo::{SwitchDemo, SwitchDemoEvent};
 use tabs_demo::{TabsDemo, TabsDemoEvent};
@@ -1890,6 +1890,22 @@ impl Application for Gallery {
                 ]));
                 let nav_bar =
                     FlexibleNavigationBarDemo::baseline_summary(&t, self.nav, system_colors);
+                let chip = |id, label, content| {
+                    t.chip_with_options_and_display_contrast(
+                        ChipOptions {
+                            id,
+                            label,
+                            accessible_name: None,
+                            direction: surface_material::shape::LayoutDirection::LeftToRight,
+                            text_scale: self.text_scale(),
+                            max_width: 320.,
+                            disabled: false,
+                        },
+                        content,
+                        self.display_contrast,
+                    )
+                    .expect("valid Gallery chip")
+                };
                 children.push(
                     t.card(
                         "action-card",
@@ -1934,29 +1950,35 @@ impl Application for Gallery {
                                 ProgressDemo::show_button(&t),
                             ]),
                             t.row([
-                                t.chip(
+                                chip(
                                     "assist",
                                     "協助",
-                                    ChipKind::Assist,
-                                    choice(false),
-                                    Message::Click,
-                                    None,
+                                    ChipContent::Assist {
+                                        style: ChipStyle::Flat,
+                                        leading: None,
+                                        message: Message::Click,
+                                    },
                                 ),
-                                t.chip(
+                                chip(
                                     "suggestion",
                                     "建議",
-                                    ChipKind::Suggestion,
-                                    choice(false),
-                                    Message::Click,
-                                    None,
+                                    ChipContent::Suggestion {
+                                        style: ChipStyle::Flat,
+                                        leading: None,
+                                        message: Message::Click,
+                                    },
                                 ),
-                                t.chip(
+                                chip(
                                     "filter",
-                                    "已選取",
-                                    ChipKind::Filter,
-                                    choice(self.filter),
-                                    Message::Filter,
-                                    None,
+                                    "篩選",
+                                    ChipContent::Filter {
+                                        style: ChipStyle::Flat,
+                                        leading: None,
+                                        selected: self.filter,
+                                        show_checkmark: true,
+                                        message: Message::Filter,
+                                        trailing: None,
+                                    },
                                 ),
                             ]),
                             self.segmented_demo
@@ -2084,13 +2106,18 @@ impl Application for Gallery {
                     ),
                 );
                 if self.input_chip {
-                    children.push(t.chip(
+                    children.push(chip(
                         "input-chip",
                         "計畫 A",
-                        ChipKind::Input,
-                        choice(false),
-                        Message::Click,
-                        Some(Message::RemoveChip),
+                        ChipContent::Input {
+                            leading: None,
+                            selected: false,
+                            body: Some(Message::Click),
+                            remove: ChipRemove {
+                                accessible_name: "移除計畫 A",
+                                message: Message::RemoveChip,
+                            },
+                        },
                     ));
                 }
                 children.push(t.outlined_card(
