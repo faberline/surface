@@ -20,6 +20,7 @@ const LAYER_SIZE: f32 = 40.;
 const FOCUS_STROKE: f32 = 3.;
 const FOCUS_GAP: f32 = 2.;
 const VISUAL_SIZE: f32 = LAYER_SIZE + 2. * (FOCUS_STROKE + FOCUS_GAP);
+const LAYER_INSET: f32 = (VISUAL_SIZE - LAYER_SIZE) / 2.;
 const MIN_TARGET: f32 = 48.;
 const DISABLED_ALPHA: u8 = 97;
 const HOVER_ALPHA: u8 = 20;
@@ -58,6 +59,7 @@ pub struct CheckboxPose {
     /// 0 is a tick, 1 is a dash. Intermediate values move the elbow.
     pub mixed_fraction: f32,
     pub hovered: bool,
+    /// The keyboard or an assistive action made focus feedback visible.
     pub focused: bool,
     pub pressed: bool,
 }
@@ -77,16 +79,8 @@ impl CheckboxPose {
         }
     }
 
-    fn layer_alpha(self) -> u8 {
-        if self.pressed {
-            PRESS_ALPHA
-        } else if self.focused {
-            FOCUS_ALPHA
-        } else if self.hovered {
-            HOVER_ALPHA
-        } else {
-            0
-        }
+    fn interacting(self) -> bool {
+        self.hovered || self.focused || self.pressed
     }
 }
 
@@ -133,7 +127,7 @@ impl CheckboxMotion {
             });
         if enabled {
             pose.hovered = hovered == Some(options.id);
-            pose.focused = input.focused == Some(options.id);
+            pose.focused = frame.dom.keyboard_focus_visible() && input.focused == Some(options.id);
             pose.pressed = press.is_some_and(|event| {
                 event.id == options.id && event.phase == FramePressPhase::Held
             });
@@ -253,6 +247,10 @@ impl Theme {
             .invalid(options.error)
             .focus_color(Color::TRANSPARENT)
             .styled(row);
+        let layer_id = format!("{}-state-layer", options.id);
+        if !options.disabled {
+            root = root.press_ripple_to(&layer_id);
+        }
         if let Some(id) = options
             .error_description
             .filter(|id| options.error && !id.trim().is_empty())
@@ -295,10 +293,41 @@ impl Theme {
                 .shrink_to_fit_width(),
         )
         .without_interaction(None);
-        let view = View::new(root).children([
-            self.checkbox_art(options, motion.pose(options), selected_item, disabled_text),
-            label,
-        ]);
+        let pose = motion.pose(options);
+        let colors = self.checkbox_colors(options, pose, selected_item, disabled_text);
+        // A passive direct child supplies the ripple's 40 dp circle. Its
+        // inline inset follows the artwork while the row centers it beside
+        // a label of any height.
+        let mut inset = Insets::default();
+        if rtl {
+            inset.right = Length::Px(LAYER_INSET);
+        } else {
+            inset.left = Length::Px(LAYER_INSET);
+        }
+        let layer = View::new(
+            Node::new(Role::Group, "")
+                .id(layer_id)
+                .styled(
+                    Style::column()
+                        .width(Length::Px(LAYER_SIZE))
+                        .height(Length::Px(LAYER_SIZE))
+                        .absolute(inset)
+                        .corners(shape::FULL)
+                        .state_layer(colors.layer),
+                )
+                .press_state_layer_ink(colors.press_layer)
+                // The frame's hover comes from the mouse. Touch dispatch also
+                // sets a paint hover during contact and may retain it on release.
+                .state_layer_alphas(
+                    if pose.hovered { HOVER_ALPHA } else { 0 },
+                    FOCUS_ALPHA,
+                    PRESS_ALPHA,
+                )
+                .keyboard_focus_only(),
+        )
+        .without_interaction(None);
+        let view =
+            View::new(root).children([layer, self.checkbox_art(options, pose, colors), label]);
         if options.disabled {
             view
         } else {
@@ -318,19 +347,8 @@ impl Theme {
         &self,
         options: CheckboxOptions<'_>,
         pose: CheckboxPose,
-        selected_item: Option<SystemColorPair>,
-        disabled_text: Option<Color>,
+        colors: CheckboxColors,
     ) -> View<M> {
-        let colors = self.checkbox_colors(options, pose, selected_item, disabled_text);
-        let layer = View::new(
-            Node::new(Role::Group, "")
-                .id(format!("{}-state-layer", options.id))
-                .styled(
-                    centered_art(LAYER_SIZE)
-                        .corners(shape::FULL)
-                        .background(alpha(colors.layer, pose.layer_alpha())),
-                ),
-        );
         let mut box_style = centered_art(BOX_SIZE)
             .corners(Corners::all(BOX_RADIUS))
             .background(colors.fill)
@@ -371,7 +389,7 @@ impl Theme {
                     .height(Length::Px(VISUAL_SIZE)),
             ),
         )
-        .children([layer, container, View::new(mark), ring])
+        .children([container, View::new(mark), ring])
         .without_interaction(None)
     }
 
@@ -383,28 +401,40 @@ impl Theme {
         disabled_text: Option<Color>,
     ) -> CheckboxColors {
         let colors = &self.colors;
-        let (accent, unselected, mark, layer) = if options.disabled {
+        let (accent, unselected, mark, layer, press_layer) = if options.disabled {
             let dim = disabled_text.unwrap_or_else(|| alpha(colors.on_surface, DISABLED_ALPHA));
-            (dim, dim, colors.surface, Color::TRANSPARENT)
+            (
+                dim,
+                dim,
+                colors.surface,
+                Color::TRANSPARENT,
+                Color::TRANSPARENT,
+            )
         } else if options.error {
-            (colors.error, colors.error, colors.on_error, colors.error)
+            (
+                colors.error,
+                colors.error,
+                colors.on_error,
+                colors.error,
+                colors.error,
+            )
         } else {
-            let layer = if options.selected() != pose.pressed {
-                colors.primary
+            let (layer, press_layer) = if options.selected() {
+                (colors.primary, colors.on_surface)
             } else {
-                colors.on_surface
+                (colors.on_surface, colors.primary)
             };
-            let unselected = if pose.layer_alpha() == 0 {
-                colors.on_surface_variant
-            } else {
+            let unselected = if pose.interacting() {
                 colors.on_surface
+            } else {
+                colors.on_surface_variant
             };
             let (accent, mark) = selected_item
                 .filter(|_| options.selected())
                 .map_or((colors.primary, colors.on_primary), |pair| {
                     (pair.background, pair.foreground)
                 });
-            (accent, unselected, mark, layer)
+            (accent, unselected, mark, layer, press_layer)
         };
         if options.selected() {
             CheckboxColors {
@@ -412,6 +442,7 @@ impl Theme {
                 outline: Color::TRANSPARENT,
                 mark,
                 layer,
+                press_layer,
             }
         } else {
             let departing_mark = if pose.mark_progress > 0. {
@@ -424,6 +455,7 @@ impl Theme {
                 outline: unselected,
                 mark: departing_mark,
                 layer,
+                press_layer,
             }
         }
     }
@@ -434,6 +466,7 @@ struct CheckboxColors {
     outline: Color,
     mark: Color,
     layer: Color,
+    press_layer: Color,
 }
 
 fn centered_art(size: f32) -> Style {

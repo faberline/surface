@@ -304,6 +304,7 @@ fn controlled_mixed_requests_checked_once_without_key_repeat_and_keeps_focus() {
 #[test]
 fn label_mouse_and_art_touch_share_one_target_and_cancellation_preserves_value() {
     let mut runtime = Runtime::new(Model::default()).unwrap();
+    runtime.set_reduced_motion(true);
     let mut text = TextSystem::default();
     paint(&mut runtime, &mut text, 0.);
     let (x, y) = center(bounds(&runtime, LABEL));
@@ -360,6 +361,61 @@ fn label_mouse_and_art_touch_share_one_target_and_cancellation_preserves_value()
         runtime.app().changes,
         [CheckValue::Checked, CheckValue::Unchecked]
     );
+    let released = paint(&mut runtime, &mut text, 430.);
+    assert!(!quad(
+        &released,
+        bounds(&runtime, LAYER),
+        with_alpha(on_surface, 20),
+        20.
+    ));
+}
+
+#[test]
+fn a_pointer_press_grows_inside_the_checkbox_layer_without_a_keyboard_ring() {
+    let mut runtime = Runtime::new(Model::default()).unwrap();
+    let mut text = TextSystem::default();
+    paint(&mut runtime, &mut text, 0.);
+    runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    let keyboard = paint(&mut runtime, &mut text, 10.);
+    let focus = runtime.app().theme.colors.secondary;
+    assert!(stroke(&keyboard, bounds(&runtime, RING), focus, 3.));
+
+    let art = bounds(&runtime, BOX);
+    let (_, y) = center(art);
+    runtime
+        .dispatch(Event::PointerDown { x: art.x + 1., y })
+        .unwrap();
+    let start = paint(&mut runtime, &mut text, 20.);
+    let ring = bounds(&runtime, RING);
+    assert_eq!(runtime.focused(), Some(ID));
+    assert!(!stroke(&start, ring, focus, 3.));
+    let layer = bounds(&runtime, LAYER);
+    let ink = with_alpha(runtime.app().theme.colors.primary, 26);
+    assert!(!quad(&start, layer, ink, 20.));
+
+    let wave = |list: &ExtendedDisplayList| {
+        list.ops().iter().find_map(|op| match op {
+            ExtendedPaintOp::FillPath(path)
+                if with_alpha(ink, path.color().3) == path.color() && path.color().3 > 0 =>
+            {
+                Some(path.rect())
+            }
+            _ => None,
+        })
+    };
+    let early = wave(&paint(&mut runtime, &mut text, 65.)).expect("wave at 45 ms");
+    let held = wave(&paint(&mut runtime, &mut text, 350.)).expect("fully grown wave");
+    assert!(early.width < held.width);
+    assert_eq!(held.intersect(layer), held);
+    assert!((held.width - layer.width).abs() < 0.1);
+
+    runtime.cancel_pointer().unwrap();
+    let after_cancel = paint(&mut runtime, &mut text, 360.);
+    assert!(wave(&after_cancel).is_none());
+    assert!(!stroke(&after_cancel, ring, focus, 3.));
+    assert!(runtime.app().changes.is_empty());
 }
 
 #[test]
