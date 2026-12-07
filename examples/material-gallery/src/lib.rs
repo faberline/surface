@@ -985,7 +985,6 @@ impl Application for Gallery {
         let badge_motion = self.badge_demo.frame(&frame);
         let tabs = self.tabs_demo.frame(&frame, self.queue.as_ref());
         let chips = self.chip_demo.frame(&frame);
-        self.card_demo.frame(&frame);
         let classic_rail = if frame.dom.by_id("nav-rail").is_some() {
             self.rail_motion
                 .advance(&frame, RAIL_IDS.get(self.rail).copied())
@@ -1576,7 +1575,7 @@ impl Application for Gallery {
             return self.list_media_demo.view(&t, self.display_contrast);
         }
         if self.card_demo.visible() {
-            return self.card_demo.view(&t, self.dark);
+            return self.card_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.carousel_demo.visible() {
             return self.carousel_demo.view(&t, self.dark);

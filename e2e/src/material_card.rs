@@ -27,7 +27,7 @@ const SCROLL: &str = "card-demo-scroll";
 const PRIMARY_MEDIA: &str = "card-primary-media";
 const PRIMARY_TITLE: &str = "card-primary-title";
 const PASSIVE_TITLE: &str = "card-secondary-title";
-const PRIMARY_NAME: &str = "山徑週末";
+const PRIMARY_NAME: &str = "山徑週末，兩天健行安排";
 const PASSIVE_NAME: &str = "行程草稿";
 const DISABLED_NAME: &str = "封存行程";
 
@@ -155,6 +155,21 @@ impl Image {
         let offset = y * self.frame.line_size + x * self.channels;
         Ok(self.pixels[offset..offset + 3].try_into()?)
     }
+}
+
+fn ink_extent(image: &Image, area: Rect, ink: [u8; 3]) -> Result<(u32, u32)> {
+    let [x, y, width, height] = area;
+    let mut extent = None;
+    for dx in 0..width.floor() as u32 {
+        for dy in 0..height.floor() as u32 {
+            if distance(image.pixel(x + f64::from(dx), y + f64::from(dy))?, ink) <= 8 {
+                let (start, _) = extent.unwrap_or((dx, dx));
+                extent = Some((start, dx));
+                break;
+            }
+        }
+    }
+    extent.context("visible text in the measured card area")
 }
 
 fn rgb(value: &Value) -> Result<[u8; 3]> {
@@ -306,6 +321,9 @@ async fn whole_card(env: &Env, tab: &Tab) -> Result<Value> {
         "M79",
         "whole card activates once through pointer and keyboard and exposes its toggle to Chrome",
     );
+    // Isolate steady focus feedback from a fading release ripple. The ripple
+    // tests below exercise its normal-motion frames with a controlled clock.
+    super::material_list_corners::reduced_motion(tab, true).await?;
     let before = cards(tab).await?["activations"]
         .as_u64()
         .context("activation count")?;
@@ -315,7 +333,64 @@ async fn whole_card(env: &Env, tab: &Tab) -> Result<Value> {
         &format!("d.activations === {} && !d.selected", before + 1),
     )
     .await?;
+    let [x, y, w, h] = bounds(tab, PRIMARY).await?;
+    let appearance = &state(tab).await?["display_contrast"]["theme"];
+    let focus_ink = rgb(&appearance["focus"])?;
+    let layer_ink = rgb(&appearance["on_surface"])?;
+    let ring = [
+        [x - 3.5, y + h / 2.],
+        [x + w + 3.5, y + h / 2.],
+        [x + w / 2., y - 3.5],
+        [x + w / 2., y + h + 3.5],
+    ];
+    tab.mouse_move(1., 1.).await?;
+    let pointer = Image::capture(env, tab, "pointer-focus-away").await?;
+    check_eq!(
+        state(tab).await?["focused"],
+        json!(PRIMARY),
+        "pointer retains logical focus"
+    );
+    let rest = pointer.pixel(x + 8., y + h / 2.)?;
+    let surface = rgb(&find_node(&dom(tab).await?, PRIMARY)?["style"]["background"])?;
+    check!(
+        distance(rest, surface) <= 4,
+        "pointer release restores the resting card fill"
+    );
+    check!(
+        distance(pointer.pixel(x + 0.5, y + h / 2.)?, surface) <= 4,
+        "pointer focus leaves the Elevated card's inside edge clear"
+    );
+    for [x, y] in ring {
+        check!(
+            distance(pointer.pixel(x, y)?, focus_ink) > 25,
+            "pointer leaves no exterior focus ring"
+        );
+    }
     focus(tab, PRIMARY).await?;
+    tab.press("Shift+Tab").await?;
+    tab.press("Tab").await?;
+    until(tab, &format!("s.focused === {}", js(PRIMARY))).await?;
+    let keyboard = Image::capture(env, tab, "keyboard-focus").await?;
+    for [x, y] in ring {
+        check!(
+            distance(keyboard.pixel(x, y)?, focus_ink) <= 4,
+            "keyboard outlines all four sides"
+        );
+    }
+    for offset in [0.5, 1.5, 2.5, 3.5, 4.5, 5.5] {
+        let matches = distance(keyboard.pixel(x - offset, y + h / 2.)?, focus_ink) <= 4;
+        check_eq!(
+            matches,
+            (2. ..5.).contains(&offset),
+            "3 dp outside focus ring and 2 dp gap"
+        );
+    }
+    let focused_fill = super::material_web_contrast::Blend::ByteSpace
+        .over(surface, [layer_ink[0], layer_ink[1], layer_ink[2], 26]);
+    check!(
+        distance(keyboard.pixel(x + 8., y + h / 2.)?, focused_fill) <= 4,
+        "keyboard focus uses the 10% OnSurface layer"
+    );
     tab.press("Enter").await?;
     ready(
         tab,
@@ -377,6 +452,21 @@ async fn whole_card(env: &Env, tab: &Tab) -> Result<Value> {
         "disabled cards ignore pointer activation"
     );
     Image::capture(env, tab, "disabled").await?;
+    for scheme in ["light", "dark"] {
+        super::material_web_contrast::media_scheme(tab, true, false, Some(scheme)).await?;
+        let appearance = super::material_web_contrast::contrast(tab, "forced").await?;
+        let css = super::material_web_contrast::palette_with_disabled(tab, &appearance).await?;
+        let gray = rgb(&css["disabled_text"]["rgba"])?;
+        let title = reveal(tab, "card-disabled-title").await?;
+        let image = Image::capture(env, tab, &format!("forced-{scheme}-disabled")).await?;
+        let (first, last) = ink_extent(&image, title, gray)?;
+        check!(
+            last - first > 24,
+            "disabled lettering paints the host GrayText in {scheme}"
+        );
+    }
+    super::material_web_contrast::media(tab, false, false).await?;
+    super::material_web_contrast::contrast(tab, "normal").await?;
     select(tab, "card-disable", "!d.disabled").await?;
     select(tab, "card-toggle-mode", "!d.toggle_mode").await?;
     Ok(
@@ -734,6 +824,16 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
             media_wheel = scroll_over_media(tab, text).await?;
         }
     }
+    let supporting_id = "card-primary-supporting";
+    let [x, y, w, h] = reveal(tab, supporting_id).await?;
+    let appearance = dom(tab).await?;
+    let label_ink = rgb(&find_node(&appearance, supporting_id)?["style"]["foreground"])?;
+    let text_image = Image::capture(env, tab, "compact-rtl-supporting").await?;
+    let (first, last) = ink_extent(&text_image, [x, y + h / 2., w, h / 2.], label_ink)?;
+    check!(
+        f64::from(first) > w / 2. && w - f64::from(last) < 16.,
+        "short final RTL line paints at the right edge of the paragraph"
+    );
     let seen = reveal(tab, NESTED).await?;
     check!(
         contains(bounds(tab, PASSIVE).await?, seen),
@@ -871,6 +971,13 @@ async fn card_ripple_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Valu
     check!(
         distance(early_pixels[2], before[2]) <= 4 && distance(held_pixels[2], before[2]) <= 4,
         "ripple stays inside the rounded corner"
+    );
+    let ink = rgb(&state(tab).await?["display_contrast"]["theme"]["on_surface"])?;
+    let held_fill = super::material_web_contrast::Blend::ByteSpace
+        .over(before[1], [ink[0], ink[1], ink[2], 26]);
+    check!(
+        distance(held_pixels[1], held_fill) <= 4,
+        "the settled ripple covers the far area with 10% OnSurface"
     );
     if compact {
         check!(

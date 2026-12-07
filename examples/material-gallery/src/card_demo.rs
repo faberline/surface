@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
-use surface::{Align, Insets, Length, Node, RasterImage, Role, Style};
-use surface_app::{AnimationFrame, VerticalDrag, VerticalDragSession, View};
+use surface::{Align, Insets, Length, Node, RasterImage, Role, Style, TextAlignment};
+use surface_app::{DisplayContrast, VerticalDrag, VerticalDragSession, View};
 use surface_material::{
     shape::{self, LayoutDirection},
     typography, ButtonKind, CardAction, CardContent, CardInteraction, CardKind, ChipKind,
@@ -31,6 +31,7 @@ const ELEVATED_ARTWORK: &str = "card-artwork-elevated";
 const OUTLINED_ARTWORK: &str = "card-artwork-outlined";
 const MOVE_THRESHOLD: f32 = 64.;
 const PREVIEW_LIMIT: f32 = 104.;
+const CARD_GAP: f32 = 8.;
 const KINDS: [(CardKind, &str, &str); 3] = [
     (CardKind::Elevated, "elevated", "浮起"),
     (CardKind::Filled, "filled", "填色"),
@@ -120,7 +121,6 @@ pub(crate) struct CardDemo {
     moves: usize,
     position: usize,
     drag_offset: Option<f32>,
-    height: Option<f32>,
     session: VerticalDragSession,
 }
 
@@ -143,7 +143,6 @@ impl Default for CardDemo {
             moves: 0,
             position: 0,
             drag_offset: None,
-            height: None,
             session: VerticalDragSession::new(),
         }
     }
@@ -158,7 +157,6 @@ impl CardDemo {
         self.open = false;
         self.artwork_open = false;
         self.drag_offset = None;
-        self.height = None;
         self.session = VerticalDragSession::new();
     }
 
@@ -167,15 +165,6 @@ impl CardDemo {
             2.
         } else {
             1.
-        }
-    }
-
-    pub(crate) fn frame(&mut self, frame: &AnimationFrame<'_>) {
-        if self.open && self.drag_offset.is_none() {
-            self.height = frame.dom.by_id(SECONDARY).and_then(|id| {
-                let height = frame.layout?.nodes.get(id.index())?.bounds.height;
-                (height > 0.).then_some(height)
-            });
         }
     }
 
@@ -286,22 +275,27 @@ impl CardDemo {
         }
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         if self.artwork_open {
-            return self.artwork_view(theme, dark);
+            return self.artwork_view(theme, dark, contrast);
         }
-        let primary = self.primary(theme);
-        let secondary = self.secondary(theme);
+        let primary = self.primary(theme, contrast);
+        let secondary = self.secondary(theme, contrast);
         let mut cards = if self.position == 0 {
             vec![secondary, primary]
         } else {
             vec![primary, secondary]
         };
-        cards.push(self.disabled_card(theme));
+        cards.push(self.disabled_card(theme, contrast));
         let mut column = Style::column()
             .width(Length::Percent(1.))
             .padding(16.)
-            .gap(16.);
+            .gap(CARD_GAP);
         column.max_width = Length::Px(576.);
         let panel = View::new(
             Node::new(Role::Group, "行程卡片")
@@ -330,7 +324,7 @@ impl CardDemo {
         .children([self.settings(theme, dark), scroll])
     }
 
-    fn artwork_view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    fn artwork_view(&self, theme: &Theme, dark: bool, contrast: DisplayContrast) -> View<Message> {
         let back = theme
             .tonal_button(ARTWORK_BACK, "返回卡片", app(CardEvent::ArtworkBack))
             .restore_focus_on_removal(ARTWORK_FIXTURE)
@@ -366,7 +360,7 @@ impl CardDemo {
         let card_style = Style::row()
             .width(Length::Percent(1.))
             .wrap(true)
-            .gap(12.)
+            .gap(CARD_GAP)
             .justify(Align::Center)
             .align(Align::Start)
             .padding(12.);
@@ -377,9 +371,9 @@ impl CardDemo {
             card_node = card_node.reverse_row();
         }
         let cards = View::new(card_node).children([
-            artwork_slot(self.filled_artwork_card(theme)),
-            artwork_slot(self.elevated_artwork_card(theme)),
-            artwork_slot(self.outlined_artwork_card(theme)),
+            artwork_slot(self.filled_artwork_card(theme, contrast)),
+            artwork_slot(self.elevated_artwork_card(theme, contrast)),
+            artwork_slot(self.outlined_artwork_card(theme, contrast)),
         ]);
         let scroll = View::new(
             Node::new(Role::Group, "卡片影像範例捲動區")
@@ -429,8 +423,8 @@ impl CardDemo {
         }
     }
 
-    fn filled_artwork_card(&self, theme: &Theme) -> View<Message> {
-        theme.material_card(
+    fn filled_artwork_card(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
+        theme.material_card_with_display_contrast(
             self.artwork_options(FILLED_ARTWORK, "色彩測試，包含查看操作", CardKind::Filled),
             CardContent {
                 title: None,
@@ -443,6 +437,7 @@ impl CardDemo {
                     "卡片本身不會啟動。",
                     CardArtworkAsset::Probe,
                     theme,
+                    self.rtl,
                     Some(
                         theme
                             .tonal_button(
@@ -459,11 +454,12 @@ impl CardDemo {
                 )),
             },
             [],
+            contrast,
         )
     }
 
-    fn elevated_artwork_card(&self, theme: &Theme) -> View<Message> {
-        theme.material_action_card(
+    fn elevated_artwork_card(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
+        theme.material_action_card_with_display_contrast(
             self.artwork_options(
                 ELEVATED_ARTWORK,
                 "紐西蘭上空，開啟地球影像",
@@ -484,15 +480,17 @@ impl CardDemo {
                     },
                     CardArtworkAsset::Poster,
                     theme,
+                    self.rtl,
                     None,
                 )),
             },
             CardAction::Press(app(CardEvent::ElevatedArtworkAction)),
+            contrast,
         )
     }
 
-    fn outlined_artwork_card(&self, theme: &Theme) -> View<Message> {
-        theme.material_action_card(
+    fn outlined_artwork_card(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
+        theme.material_action_card_with_display_contrast(
             self.artwork_options(OUTLINED_ARTWORK, "藍色彈珠，選取卡片", CardKind::Outlined),
             CardContent {
                 title: None,
@@ -509,6 +507,7 @@ impl CardDemo {
                     },
                     CardArtworkAsset::Earth,
                     theme,
+                    self.rtl,
                     None,
                 )),
             },
@@ -516,6 +515,7 @@ impl CardDemo {
                 checked: self.outlined_artwork_selected,
                 on_toggle: app(CardEvent::OutlinedArtworkToggle),
             },
+            contrast,
         )
     }
 
@@ -583,7 +583,7 @@ impl CardDemo {
         View::new(row)
     }
 
-    fn primary(&self, theme: &Theme) -> View<Message> {
+    fn primary(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
         let action = if self.toggle_mode {
             CardAction::Toggle {
                 checked: self.selected,
@@ -606,18 +606,19 @@ impl CardDemo {
             media: Some(landscape(theme, self.rtl)),
             body: None,
         };
-        theme.material_action_card(
+        theme.material_action_card_with_display_contrast(
             MaterialCardOptions {
                 disabled: self.disabled,
-                ..self.options(PRIMARY, "山徑週末")
+                ..self.options(PRIMARY, "山徑週末，兩天健行安排")
             },
             content,
             action,
+            contrast,
         )
     }
 
-    fn secondary(&self, theme: &Theme) -> View<Message> {
-        let card = theme.material_card(
+    fn secondary(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
+        let card = theme.material_card_with_display_contrast(
             MaterialCardOptions {
                 interaction: if self.drag_offset.is_some() {
                     CardInteraction::Dragged
@@ -652,25 +653,21 @@ impl CardDemo {
                     .accessible_activation()
                     .on_vertical_drag(self.session.clone(), |drag| app(CardEvent::Drag(drag))),
             ],
+            contrast,
         );
         let mut slot = Style::column().width(Length::Percent(1.));
-        let content = if let Some((offset, height)) = self.drag_offset.zip(self.height) {
-            slot = slot.height(Length::Px(height));
+        let mut position = Style::column().width(Length::Percent(1.));
+        if let Some(offset) = self.drag_offset {
+            // Offset the measured card without replacing its flow size.
             slot.z_index = 3;
-            let position = Style::column().width(Length::Percent(1.)).absolute(Insets {
-                left: Length::Px(0.),
-                top: Length::Px(offset),
-                ..Insets::default()
-            });
-            View::new(Node::new(Role::Group, "").styled(position)).children([card])
-        } else {
-            View::new(Node::new(Role::Group, "")).children([card])
-        };
+            position.inset.top = Length::Px(offset);
+        }
+        let content = View::new(Node::new(Role::Group, "").styled(position)).children([card]);
         View::new(Node::new(Role::Group, "").id("card-drag-slot").styled(slot)).children([content])
     }
 
-    fn disabled_card(&self, theme: &Theme) -> View<Message> {
-        theme.material_action_card(
+    fn disabled_card(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
+        theme.material_action_card_with_display_contrast(
             MaterialCardOptions {
                 disabled: true,
                 ..self.options(DISABLED, "封存行程")
@@ -683,6 +680,7 @@ impl CardDemo {
                 body: None,
             },
             CardAction::Press(app(CardEvent::Activate)),
+            contrast,
         )
     }
 
@@ -745,8 +743,14 @@ fn overflow_artwork_body(
     description: &str,
     asset: CardArtworkAsset,
     theme: &Theme,
+    rtl: bool,
     action: Option<View<Message>>,
 ) -> View<Message> {
+    let alignment = if rtl {
+        TextAlignment::Right
+    } else {
+        TextAlignment::Left
+    };
     let media = View::new(
         Node::new(Role::Group, "")
             .id(format!("{card_id}-media"))
@@ -771,6 +775,7 @@ fn overflow_artwork_body(
         Node::new(Role::Heading, title)
             .id(format!("{card_id}-title"))
             .text(title)
+            .text_alignment(alignment)
             .styled(
                 Style::column()
                     .width(Length::Percent(1.))
@@ -782,6 +787,7 @@ fn overflow_artwork_body(
         Node::new(Role::Text, description)
             .id(format!("{card_id}-description"))
             .text(description)
+            .text_alignment(alignment)
             .styled(
                 Style::column()
                     .width(Length::Percent(1.))
@@ -791,7 +797,12 @@ fn overflow_artwork_body(
     View::new(
         Node::new(Role::Group, "")
             .id(format!("{card_id}-artwork-body"))
-            .styled(Style::column().width(Length::Percent(1.)).gap(8.)),
+            .styled(
+                Style::column()
+                    .width(Length::Percent(1.))
+                    .gap(8.)
+                    .align(if rtl { Align::End } else { Align::Start }),
+            ),
     )
     .children(
         [media, image_space, title, description]
@@ -853,4 +864,59 @@ fn chip(theme: &Theme, id: &str, label: &str, selected: bool, message: Message) 
             None,
         )
         .accessible_activation()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Gallery;
+    use surface::Rect;
+    use surface_app::{Event, Runtime};
+    use surface_wgpu::TextSystem;
+
+    fn bounds(runtime: &Runtime<Gallery>, id: &str) -> Rect {
+        let id = runtime.dom().by_id(id).unwrap();
+        runtime.computed().unwrap().nodes[id.index()].bounds
+    }
+
+    #[test]
+    fn dragging_immediately_after_a_resize_preserves_the_current_card_slot() {
+        for touch in [false, true] {
+            let mut runtime = Runtime::new(Gallery::default()).unwrap();
+            let mut fonts = TextSystem::default();
+            runtime.set_time(100.);
+            runtime.render_extended(960., 960., &mut fonts).unwrap();
+            for id in ["section-3", SHOW, "card-large-text"] {
+                assert!(runtime.activate(id).unwrap(), "{id}");
+                runtime.render_extended(960., 960., &mut fonts).unwrap();
+            }
+            runtime.render_extended(960., 960., &mut fonts).unwrap();
+            let previous = bounds(&runtime, "card-drag-slot");
+            runtime.render_extended(320., 960., &mut fonts).unwrap();
+            let slot = bounds(&runtime, "card-drag-slot");
+            let next = bounds(&runtime, PRIMARY);
+            assert!(slot.height > previous.height);
+
+            let handle = bounds(&runtime, MOVE);
+            let (x, y) = (handle.x + 24., handle.y + 24.);
+            let send = |runtime: &mut Runtime<Gallery>, event| {
+                if touch {
+                    runtime.dispatch_touch(event).unwrap()
+                } else {
+                    runtime.dispatch(event).unwrap()
+                }
+            };
+            send(&mut runtime, Event::PointerDown { x, y });
+            send(&mut runtime, Event::PointerMove { x, y: y + 35. });
+            runtime.render_extended(320., 960., &mut fonts).unwrap();
+
+            assert_eq!(bounds(&runtime, "card-drag-slot"), slot);
+            assert_eq!(bounds(&runtime, SECONDARY).y, slot.y + 35.);
+            assert_eq!(bounds(&runtime, PRIMARY), next);
+            assert!(runtime.cancel_pointer().unwrap());
+            runtime.render_extended(320., 960., &mut fonts).unwrap();
+            assert_eq!(bounds(&runtime, SECONDARY), slot);
+            assert_eq!(bounds(&runtime, PRIMARY), next);
+        }
+    }
 }

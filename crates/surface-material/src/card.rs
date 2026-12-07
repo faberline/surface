@@ -1,7 +1,9 @@
 //! Material 3 card surfaces and structured content.
 
-use surface::{Align, Color, FillContour, Insets, Length, Node, Role, Style, TextStyle};
-use surface_app::{CursorStyle, View};
+use surface::{
+    Align, Color, Corners, FillContour, Insets, Length, Node, Role, Style, TextAlignment, TextStyle,
+};
+use surface_app::{CursorStyle, DisplayContrast, SystemContrastColors, View};
 
 use crate::{
     motion::STATE_CHANGE, shape, shape::LayoutDirection, tokens::blend, typography, CardKind,
@@ -13,6 +15,12 @@ const CONTENT_GAP: f32 = 8.;
 const MIN_TOUCH_SIZE: f32 = 48.;
 const SELECTION_SIZE: f32 = 24.;
 const DISABLED_INK: f32 = 0.38;
+const FOCUS_WIDTH: f32 = 3.;
+const FOCUS_GAP: f32 = 2.;
+const FOCUS_OUTSET: f32 = FOCUS_WIDTH + FOCUS_GAP;
+const HOVER_ALPHA: u8 = 20;
+const ACTIVE_ALPHA: u8 = 26;
+const DRAG_ALPHA: u8 = 41;
 
 /// An application-controlled card state.
 ///
@@ -79,7 +87,27 @@ impl Theme {
         content: CardContent<'_, M>,
         actions: impl IntoIterator<Item = View<M>>,
     ) -> View<M> {
-        self.material_card_view(options, content, actions.into_iter().collect(), None)
+        self.material_card_with_display_contrast(options, content, actions, DisplayContrast::Normal)
+    }
+
+    /// Build a card with separate actions and the host's resolved colors.
+    ///
+    /// Build caller-supplied media, body and actions with the same host
+    /// palette when they need a color adjustment.
+    pub fn material_card_with_display_contrast<M>(
+        &self,
+        options: MaterialCardOptions<'_>,
+        content: CardContent<'_, M>,
+        actions: impl IntoIterator<Item = View<M>>,
+        contrast: DisplayContrast,
+    ) -> View<M> {
+        self.material_card_view(
+            options,
+            content,
+            actions.into_iter().collect(),
+            None,
+            contrast,
+        )
     }
 
     /// Build one actionable surface. The authored content remains visible
@@ -91,7 +119,24 @@ impl Theme {
         content: CardContent<'_, M>,
         action: CardAction<M>,
     ) -> View<M> {
-        self.material_card_view(options, content, Vec::new(), Some(action))
+        self.material_action_card_with_display_contrast(
+            options,
+            content,
+            action,
+            DisplayContrast::Normal,
+        )
+    }
+
+    /// Build an actionable card with a visible edge and the host's
+    /// disabled, focus and selection colors when forced colors are active.
+    pub fn material_action_card_with_display_contrast<M>(
+        &self,
+        options: MaterialCardOptions<'_>,
+        content: CardContent<'_, M>,
+        action: CardAction<M>,
+        contrast: DisplayContrast,
+    ) -> View<M> {
+        self.material_card_view(options, content, Vec::new(), Some(action), contrast)
     }
 
     fn material_card_view<M>(
@@ -100,6 +145,7 @@ impl Theme {
         content: CardContent<'_, M>,
         actions: Vec<View<M>>,
         action: Option<CardAction<M>>,
+        contrast: DisplayContrast,
     ) -> View<M> {
         let id = options.id;
         let actionable = action.is_some();
@@ -114,7 +160,10 @@ impl Theme {
         } else {
             CardInteraction::Rest
         };
-        let palette = CardPalette::new(self, options);
+        let (palette, shadows) = match contrast {
+            DisplayContrast::Forced(colors) => (CardPalette::forced(options, colors), false),
+            _ => (CardPalette::new(self, options), true),
+        };
         let mut style = Style::column()
             .width(Length::Percent(1.))
             .padding(CONTENT_PADDING)
@@ -132,16 +181,19 @@ impl Theme {
             .styled(style)
             .disabled(options.disabled)
             .focus_color(Color::TRANSPARENT)
-            .box_shadows(self.elevation(card_elevation(options.kind, state)))
             .clip_rounded_descendant_paint(shape::MEDIUM.top_left, Some(&format!("{id}-state")));
+        if shadows {
+            node = node.box_shadows(self.elevation(card_elevation(options.kind, state)));
+        }
         if actionable && !options.disabled && state == CardInteraction::Rest {
-            node = node
-                .press_ripple_to(format!("{id}-state"))
-                .interaction_box_shadows(
+            node = node.press_ripple_to(format!("{id}-state"));
+            if shadows {
+                node = node.interaction_box_shadows(
                     Some(self.elevation(card_elevation(options.kind, CardInteraction::Hovered))),
                     None,
                     None,
                 );
+            }
         }
         if let Some(value) = selected {
             node = node.checked(value);
@@ -176,7 +228,7 @@ impl Theme {
         });
         let supporting = supporting.map(|text| {
             let view = card_text(
-                id,
+                options,
                 "supporting",
                 Role::Text,
                 text,
@@ -255,6 +307,7 @@ struct CardPalette {
     primary: Color,
     secondary: Color,
     outline: Color,
+    focused_outline: Color,
     focus: Color,
     layer: Color,
     checked: Color,
@@ -267,8 +320,8 @@ impl CardPalette {
         let container = match (options.kind, options.disabled) {
             (CardKind::Filled, true) => blend(
                 colors.surface_container_highest,
-                colors.surface_variant,
-                0.38,
+                colors.on_surface,
+                DISABLED_INK,
             ),
             (CardKind::Elevated, true) | (CardKind::Outlined, _) => colors.surface,
             (CardKind::Elevated, false) => colors.surface_container_low,
@@ -279,10 +332,10 @@ impl CardPalette {
             (CardKind::Outlined, false) => colors.outline_variant,
             _ => Color::TRANSPARENT,
         };
-        let focus = if options.kind == CardKind::Outlined {
+        let focused_outline = if options.kind == CardKind::Outlined {
             colors.on_surface
         } else {
-            colors.secondary
+            Color::TRANSPARENT
         };
         let ink = |color| {
             if options.disabled {
@@ -306,14 +359,46 @@ impl CardPalette {
                 colors.on_primary
             },
             outline,
-            focus,
-            layer: colors.on_surface_variant,
+            focused_outline,
+            focus: colors.secondary,
+            layer: colors.on_surface,
+        }
+    }
+
+    fn forced(options: MaterialCardOptions<'_>, colors: SystemContrastColors) -> Self {
+        let ink = if options.disabled {
+            colors.disabled_text.unwrap_or(colors.canvas.foreground)
+        } else {
+            colors.canvas.foreground
+        };
+        Self {
+            container: colors.canvas.background,
+            primary: ink,
+            secondary: ink,
+            outline: ink,
+            focused_outline: if options.kind == CardKind::Outlined {
+                ink
+            } else {
+                Color::TRANSPARENT
+            },
+            focus: colors.canvas.foreground,
+            layer: colors.canvas.foreground,
+            checked: if options.disabled {
+                ink
+            } else {
+                colors.highlight.background
+            },
+            check_ink: if options.disabled {
+                colors.canvas.background
+            } else {
+                colors.highlight.foreground
+            },
         }
     }
 }
 
 fn card_text<M>(
-    id: &str,
+    options: MaterialCardOptions<'_>,
     suffix: &str,
     role: Role,
     text: &str,
@@ -324,8 +409,12 @@ fn card_text<M>(
     style.max_width = Length::Percent(1.);
     View::new(
         Node::new(role, text)
-            .id(format!("{id}-{suffix}"))
+            .id(format!("{}-{suffix}", options.id))
             .text(text)
+            .text_alignment(match options.direction {
+                LayoutDirection::LeftToRight => TextAlignment::Left,
+                LayoutDirection::RightToLeft => TextAlignment::Right,
+            })
             .styled(style),
     )
 }
@@ -343,7 +432,7 @@ fn card_heading<M>(
     let id = options.id;
     let title = title.map(|text| {
         card_text(
-            id,
+            options,
             "title",
             Role::Heading,
             text,
@@ -353,7 +442,7 @@ fn card_heading<M>(
     });
     let subtitle = subtitle.map(|text| {
         card_text(
-            id,
+            options,
             "subtitle",
             Role::Text,
             text,
@@ -418,30 +507,61 @@ fn card_state_layer<M>(
     actionable: bool,
 ) -> View<M> {
     let alpha = match state {
-        CardInteraction::Rest => 0.,
-        CardInteraction::Hovered => 0.08,
-        CardInteraction::Focused | CardInteraction::Pressed => 0.12,
-        CardInteraction::Dragged => 0.16,
+        CardInteraction::Rest => 0,
+        CardInteraction::Hovered => HOVER_ALPHA,
+        CardInteraction::Focused | CardInteraction::Pressed => ACTIVE_ALPHA,
+        CardInteraction::Dragged => DRAG_ALPHA,
+    };
+    let outline = if state == CardInteraction::Focused && palette.focused_outline.3 > 0 {
+        palette.focused_outline
+    } else {
+        palette.outline
     };
     let mut style = Style::column()
         .absolute(Insets::all(0.))
         .corners(shape::MEDIUM)
-        .background(opacity(palette.layer, alpha))
+        .background(opacity(palette.layer, f32::from(alpha) / 255.))
         .transition(STATE_CHANGE);
-    if state == CardInteraction::Focused {
-        style = style.border(2., palette.focus);
-    } else if palette.outline.3 > 0 {
-        style = style.border(1., palette.outline);
+    if outline.3 > 0 {
+        style = style.border(1., outline);
     }
     let mut node = Node::new(Role::Group, "").id(format!("{}-state", options.id));
-    if actionable && !options.disabled {
-        if state == CardInteraction::Rest {
-            style = style.state_layer(palette.layer);
+    let enabled_action = actionable && !options.disabled;
+    if enabled_action && state == CardInteraction::Rest {
+        style = style.state_layer(palette.layer);
+        node = node
+            .state_layer_alphas(HOVER_ALPHA, ACTIVE_ALPHA, ACTIVE_ALPHA)
+            .keyboard_focus_only();
+        if palette.focused_outline.3 > 0 {
+            node = node
+                .focus_color(palette.focused_outline)
+                .focus_outline_width(1.)
+                .focus_outline_from_parent();
         }
-        node = node.focus_color(palette.focus).focus_outline_from_parent();
     }
     // The final layer covers authored media and carries its owner's feedback.
-    View::new(node.styled(style)).without_interaction(None)
+    // Its child can draw beyond the card's content clip.
+    let focus = enabled_action.then(|| card_focus(options.id, palette.focus, state));
+    View::new(node.styled(style))
+        .children(focus)
+        .without_interaction(None)
+}
+
+fn card_focus<M>(id: &str, color: Color, state: CardInteraction) -> View<M> {
+    let mut style = Style::column()
+        .absolute(Insets::all(-FOCUS_OUTSET))
+        .corners(Corners::all(shape::MEDIUM.top_left + FOCUS_OUTSET));
+    let mut node = Node::new(Role::Group, "");
+    if state == CardInteraction::Focused {
+        style = style.border(FOCUS_WIDTH, color);
+    } else if state == CardInteraction::Rest {
+        node = node
+            .focus_outline_from_ancestor(id)
+            .keyboard_focus_only()
+            .focus_color(color)
+            .focus_outline_width(FOCUS_WIDTH);
+    }
+    View::new(node.styled(style))
 }
 
 fn directed_row(node: Node, direction: LayoutDirection) -> Node {

@@ -2436,6 +2436,7 @@ impl Theme {
         )
         .children(children)
         .on_press(message)
+        .accessible_activation()
     }
     fn card_style(&self, kind: CardKind, disabled: bool) -> Style {
         let style = Style::column()
