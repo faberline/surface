@@ -103,6 +103,13 @@ enum PlaceholderPresentation {
 
 pub use editor_paint::TextInputPaintState;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum KeyFocusInput {
+    Control,
+    EditorArrows,
+    Editor,
+}
+
 enum ModalInitialFocus {
     Target(String),
     FirstIn(String),
@@ -145,7 +152,7 @@ pub struct View<M> {
     key: Option<KeyHandler<M>>,
     focus_shortcuts: Vec<Shortcut<String>>,
     key_focus_navigation: Option<KeyFocusNavigationHandler<M>>,
-    key_focus_from_editor: bool,
+    key_focus_input: KeyFocusInput,
     focus_navigation: Option<controls::FocusNavigationHandler<M>>,
     context: Option<context::ContextHandler<M>>,
     stick: bool,
@@ -250,7 +257,7 @@ impl<M> View<M> {
             key: None,
             focus_shortcuts: Vec::new(),
             key_focus_navigation: None,
-            key_focus_from_editor: false,
+            key_focus_input: KeyFocusInput::Control,
             focus_navigation: None,
             context: None,
             stick: false,
@@ -1031,7 +1038,7 @@ impl<M> View<M> {
         handler: impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static,
     ) -> Self {
         self.key_focus_navigation = Some(Rc::new(handler));
-        self.key_focus_from_editor = false;
+        self.key_focus_input = KeyFocusInput::Control;
         self
     }
 
@@ -1044,7 +1051,19 @@ impl<M> View<M> {
         handler: impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static,
     ) -> Self {
         self.key_focus_navigation = Some(Rc::new(handler));
-        self.key_focus_from_editor = true;
+        self.key_focus_input = KeyFocusInput::EditorArrows;
+        self
+    }
+
+    /// Move focus from a text input on unmodified Up or Down, or on Submit
+    /// in a single-line editor. The message runs before the focus moves.
+    /// Other editing keys and active IME composition keep their behavior.
+    pub fn on_text_input_key_navigation(
+        mut self,
+        handler: impl Fn(&KeyPress) -> Option<FocusNavigation<M>> + 'static,
+    ) -> Self {
+        self.key_focus_navigation = Some(Rc::new(handler));
+        self.key_focus_input = KeyFocusInput::Editor;
         self
     }
 
@@ -1660,7 +1679,7 @@ struct Binding<M> {
     key: Option<KeyHandler<M>>,
     focus_shortcuts: Vec<Shortcut<String>>,
     key_focus_navigation: Option<KeyFocusNavigationHandler<M>>,
-    key_focus_from_editor: bool,
+    key_focus_input: KeyFocusInput,
     focus_navigation: Option<controls::FocusNavigationHandler<M>>,
     context: Option<context::ContextHandler<M>>,
     stick: bool,
@@ -2249,7 +2268,7 @@ impl<A: Application> Runtime<A> {
                     key: view.key,
                     focus_shortcuts: view.focus_shortcuts,
                     key_focus_navigation: view.key_focus_navigation,
-                    key_focus_from_editor: view.key_focus_from_editor,
+                    key_focus_input: view.key_focus_input,
                     focus_navigation: view.focus_navigation,
                     context: view.context,
                     stick: view.stick,
@@ -2709,15 +2728,18 @@ impl<A: Application> Runtime<A> {
         let Some(handler) = binding.key_focus_navigation.as_ref() else {
             return Ok(false);
         };
+        let from_editor = binding.key_focus_input != KeyFocusInput::Control;
+        let editor_arrow =
+            matches!(press.key, Key::ArrowUp | Key::ArrowDown) && press.modifiers.is_empty();
+        let editor_submit = binding.key_focus_input == KeyFocusInput::Editor
+            && !binding.text_options.multiline
+            && press.text_action() == Some(TextAction::Submit);
         if self.has_pending_composition()
             || !self.in_scope(id)
             || !self.dom.get(id).is_ok_and(|node| {
-                node.is_focusable()
-                    && (node.role() == Role::TextInput) == binding.key_focus_from_editor
+                node.is_focusable() && (node.role() == Role::TextInput) == from_editor
             })
-            || (binding.key_focus_from_editor
-                && (!matches!(press.key, Key::ArrowUp | Key::ArrowDown)
-                    || !press.modifiers.is_empty()))
+            || (from_editor && !editor_arrow && !editor_submit)
         {
             return Ok(false);
         }

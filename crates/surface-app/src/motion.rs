@@ -631,7 +631,7 @@ impl ScalarSpring {
 
 const STANDARD_FAST_SPATIAL: (f32, f32) = (1400., 0.9);
 
-/// Presets from the Material 3 Standard motion scheme.
+/// Presets from the Material 3 motion schemes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ToggleSpring {
@@ -640,6 +640,8 @@ pub enum ToggleSpring {
     StandardSlowSpatial,
     StandardDefaultEffects,
     StandardFastEffects,
+    ExpressiveDefaultSpatial,
+    ExpressiveFastSpatial,
 }
 
 impl ToggleSpring {
@@ -650,6 +652,8 @@ impl ToggleSpring {
             Self::StandardSlowSpatial => (300., 0.9),
             Self::StandardDefaultEffects => (1600., 1.),
             Self::StandardFastEffects => (3800., 1.),
+            Self::ExpressiveDefaultSpatial => (380., 0.8),
+            Self::ExpressiveFastSpatial => (800., 0.6),
         }
     }
 }

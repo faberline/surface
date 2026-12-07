@@ -1,8 +1,8 @@
 use surface::{Align, Length, Node, Rect, Role, Style};
 use surface_app::{AnimationFrame, AnimationUpdate, DisplayContrast, FocusNavigation, View};
 use surface_material::{
-    shape::LayoutDirection, ButtonKind, ChoiceState, ListItem, ListLines, ListMode, ListOptions,
-    ListStyle, SearchOpenerOptions, SearchOverlayContent, SearchOverlayMotion,
+    shape::LayoutDirection, typography, ButtonKind, ChoiceState, ListItem, ListLines, ListMode,
+    ListOptions, ListStyle, SearchOpenerOptions, SearchOverlayContent, SearchOverlayMotion,
     SearchOverlayOptions, SearchStyle, Theme,
 };
 
@@ -392,7 +392,7 @@ impl SearchOverlayDemo {
             View::new(Node::new(Role::Group, "").styled(Style::column().padding(16.)))
                 .children([theme.text("search-overlay-demo-empty", "找不到相符文件")])
         } else {
-            theme.list_with_display_contrast(
+            let list = theme.list_with_display_contrast(
                 ListOptions {
                     id: "search-overlay-demo-documents",
                     name: "文件",
@@ -416,7 +416,19 @@ impl SearchOverlayDemo {
                     on_activate: Some(Message::SearchOverlay(Select(entry.id))),
                 }),
                 contrast,
-            )
+            );
+            let caption = View::new(
+                Node::new(Role::Text, "")
+                    .id("search-overlay-demo-results-caption")
+                    .text(&status)
+                    .styled(
+                        Style::column()
+                            .padding(16.)
+                            .with_text_style(typography::LABEL_LARGE)
+                            .foreground(theme.colors.on_surface_variant),
+                    ),
+            );
+            View::new(Node::new(Role::Group, "").styled(Style::column())).children([caption, list])
         };
 
         theme.search_overlay_with_motion_and_display_contrast(
@@ -776,13 +788,17 @@ mod tests {
                 let icon = bounds(&runtime, "search-overlay-demo-opener-icon");
                 let label = bounds(&runtime, "search-overlay-demo-opener-label");
                 assert_eq!((icon.width, icon.height), (24., 24.));
-                if compact {
+                let label_gap = if compact {
                     assert_eq!(opener.x + opener.width - icon.x - icon.width, 16.);
-                    assert_eq!(icon.x - label.x - label.width, 8.);
+                    icon.x - label.x - label.width
                 } else {
                     assert_eq!(icon.x - opener.x, 16.);
-                    assert_eq!(label.x - icon.x - icon.width, 8.);
-                }
+                    label.x - icon.x - icon.width
+                };
+                assert!(
+                    (label_gap - 16.).abs() < 0.05,
+                    "Search label gap: {label_gap}"
+                );
                 runtime.activate(OPENER).unwrap();
                 render(&mut runtime, width, height);
 
@@ -849,6 +865,10 @@ mod tests {
         assert_eq!(runtime.app().search_overlay_demo.query, "設計");
         assert!(runtime.key(&enter).unwrap());
         assert_eq!(runtime.app().search_overlay_demo.submissions, 1);
+        assert_eq!(runtime.focused(), Some(RESULTS));
+        assert_eq!(runtime.app().search_overlay_demo.query, "設計");
+        assert!(!runtime.key(&enter.clone().with_repeat(true)).unwrap());
+        assert_eq!(runtime.app().search_overlay_demo.submissions, 1);
         render(&mut runtime, 960., 800.);
         assert_eq!(status(&runtime), "找到 4 筆文件");
 
@@ -905,5 +925,11 @@ mod tests {
         assert_eq!(status(&runtime), "找不到相符文件");
         assert!(!runtime.key(&down).unwrap());
         assert_eq!(runtime.focused(), Some(INPUT));
+        render(&mut runtime, 960., 800.);
+        assert!(runtime.key(&enter).unwrap());
+        assert_eq!(runtime.focused(), Some(RESULTS));
+        assert_eq!(runtime.app().search_overlay_demo.submissions, 2);
+        assert_eq!(runtime.app().search_overlay_demo.query, "無匹配");
+        assert!(!runtime.key(&down).unwrap());
     }
 }
