@@ -2,7 +2,10 @@ use surface::{
     Color, DisplayList, ExtendedPaintOp, Length, MicroDom, Node, NodeId, PaintOp, Rect, Role,
     Style, TextMeasurer,
 };
-use surface_app::{AccessibilityActivationResult, Application, Event, Runtime, View};
+use surface_app::{
+    AccessibilityActivationResult, Application, DisplayContrast, Event, Runtime, SystemColorPair,
+    SystemContrastColors, View,
+};
 use surface_material::{
     shape, CardAction, CardContent, CardInteraction, CardKind, Elevation, MaterialCardOptions,
     Theme,
@@ -165,6 +168,19 @@ fn action_card_is_a_button_and_sends_the_message() {
     })
     .unwrap();
     assert_eq!(r.app().count, 2);
+
+    r.render(400., 300., &mut Metrics).unwrap();
+    let card = by_id(r.dom(), "c");
+    let target = r
+        .accessibility_frame()
+        .unwrap()
+        .activation_target(card)
+        .unwrap();
+    assert_eq!(
+        r.accessibility_activate(&target).unwrap(),
+        AccessibilityActivationResult::Activated
+    );
+    assert_eq!(r.app().count, 3);
 }
 
 #[test]
@@ -253,6 +269,29 @@ fn bounds<A: Application>(runtime: &Runtime<A>, id: &str) -> Rect {
     runtime.computed().unwrap().nodes[by_id(runtime.dom(), id).index()].bounds
 }
 
+fn card_focus_geometry<A: Application>(runtime: &Runtime<A>) -> (&Node, Rect) {
+    let state = by_id(runtime.dom(), "material-state");
+    let focus = runtime.dom().children(state).next().unwrap();
+    let rect = runtime.computed().unwrap().nodes[focus.index()].bounds;
+    (runtime.dom().get(focus).unwrap(), rect)
+}
+
+#[test]
+fn card_focus_does_not_reserve_a_new_stable_id() {
+    let mut r = runtime(false, |theme| {
+        theme.page([
+            theme.material_action_card(
+                material_options(CardKind::Filled),
+                content(),
+                CardAction::Press(()),
+            ),
+            View::new(Node::new(Role::Group, "Caller label").id("material-focus")),
+        ])
+    });
+    r.render(400., 550., &mut Metrics).unwrap();
+    assert_eq!(node(r.dom(), "material-focus").name(), "Caller label");
+}
+
 #[test]
 fn material_card_states_use_distinct_levels_and_layers_in_both_palettes() {
     use CardInteraction::{Dragged, Focused, Hovered, Pressed, Rest};
@@ -279,8 +318,8 @@ fn material_card_states_use_distinct_levels_and_layers_in_both_palettes() {
             for ((interaction, alpha), level) in [
                 (Rest, 0),
                 (Hovered, 20),
-                (Focused, 31),
-                (Pressed, 31),
+                (Focused, 26),
+                (Pressed, 26),
                 (Dragged, 41),
             ]
             .into_iter()
@@ -302,18 +341,36 @@ fn material_card_states_use_distinct_levels_and_layers_in_both_palettes() {
                 assert_eq!(card.style().corners, Some(shape::MEDIUM));
                 assert_eq!(card.style().background, background);
                 assert_eq!(card.box_shadow_layers(), theme.elevation(level));
-                assert_eq!(layer.style().background.3, alpha);
-                if interaction == Focused {
-                    let indicator = if kind == CardKind::Outlined {
-                        theme.colors.on_surface
-                    } else {
-                        theme.colors.secondary
-                    };
-                    assert_eq!(layer.style().border_width, 2.);
-                    assert_eq!(layer.style().border_color, indicator);
-                } else if kind == CardKind::Outlined {
+                if alpha == 0 {
+                    assert_eq!(layer.style().background, Color::TRANSPARENT);
+                } else {
+                    let Color(r, g, b, _) = theme.colors.on_surface;
+                    assert_eq!(layer.style().background, Color(r, g, b, alpha));
+                }
+                if kind == CardKind::Outlined {
                     assert_eq!(layer.style().border_width, 1.);
-                    assert_eq!(layer.style().border_color, theme.colors.outline_variant);
+                    assert_eq!(
+                        layer.style().border_color,
+                        if interaction == Focused {
+                            theme.colors.on_surface
+                        } else {
+                            theme.colors.outline_variant
+                        }
+                    );
+                } else {
+                    assert_eq!(layer.style().border_width, 0.);
+                }
+                if interaction == Focused {
+                    let Rect {
+                        x,
+                        y,
+                        width,
+                        height,
+                    } = bounds(&r, "material");
+                    let (focus, ring) = card_focus_geometry(&r);
+                    assert_eq!(focus.style().border_width, 3.);
+                    assert_eq!(focus.style().border_color, theme.colors.secondary);
+                    assert_eq!(ring, Rect::new(x - 5., y - 5., width + 10., height + 10.));
                 }
             }
 
@@ -336,12 +393,88 @@ fn material_card_states_use_distinct_levels_and_layers_in_both_palettes() {
             assert_eq!(node(r.dom(), "material-title").style().foreground.3, 97);
             match kind {
                 CardKind::Elevated => assert_eq!(card.style().background, theme.colors.surface),
-                CardKind::Filled => assert_ne!(card.style().background, background),
+                CardKind::Filled => {
+                    let ink = theme.colors.on_surface;
+                    let mix = |base: u8, ink: u8| {
+                        (f32::from(base) * 0.62 + f32::from(ink) * 0.38).round() as u8
+                    };
+                    assert_eq!(
+                        card.style().background,
+                        Color::rgb(
+                            mix(background.0, ink.0),
+                            mix(background.1, ink.1),
+                            mix(background.2, ink.2)
+                        )
+                    );
+                }
                 CardKind::Outlined => {
                     let Color(r, g, b, _) = theme.colors.outline;
                     assert_eq!(layer.style().border_color, Color(r, g, b, 31));
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn forced_card_uses_the_host_border_disabled_ink_and_selected_pair() {
+    let canvas = SystemColorPair {
+        background: Color::rgb(0, 10, 20),
+        foreground: Color::rgb(240, 250, 255),
+    };
+    let highlight = SystemColorPair {
+        background: Color::rgb(170, 216, 240),
+        foreground: Color::rgb(15, 25, 39),
+    };
+    let gray_text = Color::rgb(63, 242, 63);
+    let colors = SystemContrastColors::new(canvas, canvas, highlight).with_disabled_text(gray_text);
+    for kind in KINDS {
+        for disabled in [false, true] {
+            let mut r = runtime(true, move |theme| {
+                theme.page([theme.material_action_card_with_display_contrast(
+                    MaterialCardOptions {
+                        disabled,
+                        ..material_options(kind)
+                    },
+                    content(),
+                    CardAction::Toggle {
+                        checked: true,
+                        on_toggle: (),
+                    },
+                    DisplayContrast::Forced(colors),
+                )])
+            });
+            let paint = r.render_extended(400., 550., &mut Metrics).unwrap();
+            let ink = if disabled {
+                gray_text
+            } else {
+                canvas.foreground
+            };
+            let fill = if disabled {
+                gray_text
+            } else {
+                highlight.background
+            };
+            let check = if disabled {
+                canvas.background
+            } else {
+                highlight.foreground
+            };
+            let card = node(r.dom(), "material");
+            assert_eq!(card.style().background, canvas.background);
+            assert_eq!(
+                card.box_shadow_layers(),
+                Theme::dark().elevation(Elevation::Level0)
+            );
+            assert_eq!(node(r.dom(), "material-title").style().foreground, ink);
+            let edge = node(r.dom(), "material-state").style();
+            assert_eq!((edge.border_width, edge.border_color), (1., ink));
+            let marker = node(r.dom(), "material-selection");
+            assert_eq!(marker.style().background, fill);
+            assert!(paint.ops().iter().any(|op| matches!(
+                op,
+                ExtendedPaintOp::FillPath(path) if path.color() == check
+            )));
         }
     }
 }
@@ -381,7 +514,7 @@ fn actionable_rest_cards_route_a_bounded_ripple_to_their_own_state_layer() {
                             && path.color().1 == ink.1
                             && path.color().2 == ink.2
                             && path.color().3 > 0
-                            && path.color().3 <= 31 =>
+                            && path.color().3 <= 26 =>
                     {
                         Some(path)
                     }
@@ -430,9 +563,9 @@ fn actionable_rest_cards_route_a_bounded_ripple_to_their_own_state_layer() {
             let reduced = r.render_extended(400., 550., &mut Metrics).unwrap();
             assert!(reduced.ops().iter().any(|op| matches!(op,
                 ExtendedPaintOp::Legacy(PaintOp::Shape { rect, color, .. } | PaintOp::Quad { rect, color, .. })
-                if *rect == area && color.0 == ink.0 && color.1 == ink.1 && color.2 == ink.2 && color.3 == 31)));
+                if *rect == area && color.0 == ink.0 && color.1 == ink.1 && color.2 == ink.2 && color.3 == 26)));
             assert!(!reduced.ops().iter().any(|op| matches!(op, ExtendedPaintOp::FillPath(path)
-                if path.color().0 == ink.0 && path.color().1 == ink.1 && path.color().2 == ink.2 && path.color().3 > 0 && path.color().3 <= 31)));
+                if path.color().0 == ink.0 && path.color().1 == ink.1 && path.color().2 == ink.2 && path.color().3 > 0 && path.color().3 <= 26)));
         }
     }
 }
@@ -580,6 +713,7 @@ fn material_toggle_has_one_accessible_action_and_keeps_live_feedback_above_conte
     );
     assert!(r.app().selected);
 
+    r.dispatch(Event::Blur).unwrap();
     let idle = r.render(320., 700., &mut WrappingMetrics).unwrap();
     let card = bounds(&r, "material");
     let state = bounds(&r, "material-state");
@@ -607,18 +741,29 @@ fn material_toggle_has_one_accessible_action_and_keeps_live_feedback_above_conte
     );
     r.dispatch(Event::PointerDown { x, y }).unwrap();
     let pressed = r.render(320., 700., &mut WrappingMetrics).unwrap();
-    assert!(layer_index(&pressed, 31) > media_index(&pressed));
+    assert!(layer_index(&pressed, 26) > media_index(&pressed));
     r.dispatch(Event::PointerUp { x, y }).unwrap();
     assert!(!r.app().selected);
     assert_eq!(r.app().child_hits, 0);
 
     r.dispatch(Event::PointerLeave).unwrap();
     assert_eq!(r.focused(), Some("material"));
+    let pointer_focus = r.render(320., 700., &mut WrappingMetrics).unwrap();
+    let (_, outer) = card_focus_geometry(&r);
+    let focus_ring = |display: &DisplayList| {
+        display.ops.iter().rposition(|op| {
+            matches!(op, PaintOp::Stroke { rect, color, width, .. }
+                if *rect == outer && *width == 3. && *color == Theme::light().colors.secondary)
+        })
+    };
+    assert_eq!(focus_ring(&pointer_focus), None);
+
+    r.dispatch(Event::FocusNext { reverse: true }).unwrap();
+    r.dispatch(Event::FocusNext { reverse: false }).unwrap();
+    assert_eq!(r.focused(), Some("material"));
     let focused = r.render(320., 700., &mut WrappingMetrics).unwrap();
-    let focus_ring = focused.ops.iter().rposition(|op| {
-        matches!(op, PaintOp::Stroke { rect, color, width, .. } if *rect == state && *width == 2. && *color == Theme::light().colors.secondary)
-    }).unwrap();
-    assert!(focus_ring > media_index(&focused));
+    assert!(focus_ring(&focused).unwrap() > media_index(&focused));
+    assert!(layer_index(&focused, 26) > media_index(&focused));
     r.dispatch(Event::Activate).unwrap();
     assert!(r.app().selected);
     r.apply(CardMessage::Disable).unwrap();

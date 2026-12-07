@@ -214,6 +214,7 @@
     {
       "id": "cards",
       "spec": "https://m3.material.io/components/cards/overview",
+      "stitch_audit": "docs/stitch-md3/cards.md",
       "status": "complete",
       "variant_review": "Reviewed the Android Developers Card guide: Basic is the default content container, with Filled, Elevated and Outlined examples; the three visual variants match Surface's appearances. https://developer.android.com/develop/ui/compose/quick-guides/content/create-card-as-container",
       "desktop_evidence": "Actual headless Metal covers light and dark, 320 dp RTL at 200% text, the three appearances, focus and disabled behavior, and clipping of structured artwork. Two profile replays agree through Page.screenshot, CLI and MCP. A separate timed runtime checks the ripple's origin, extent and reduced motion. Tested source 875db56a767a8671150f932ae738d5aff75a027e. https://github.com/faberline/surface/tree/28e7910be4fac2a1342351c0821fffeb0e4e2276/docs/evidence/md3/cards-v01101-actual-main-local",

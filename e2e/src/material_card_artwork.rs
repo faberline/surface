@@ -238,6 +238,19 @@ async fn keyboard(env: &Env, tab: &Tab, label: &str, clip: Rect) -> Result<Value
         ax_boolean(&focused_ax, "focused", true),
         "Chrome AX reports card focus"
     );
+    let appearance = &state(tab).await?["display_contrast"]["theme"];
+    let ring = rgb(&appearance["focus"])?;
+    let stroke = rgb(&appearance["on_surface"])?;
+    check!(
+        distance(on.pixel(x + w / 2., y - 3.5)?, ring) <= 4
+            && distance(on.pixel(x + w / 2., y - 1.)?, ring) > 25,
+        "an exterior Secondary focus ring stays separate from the artwork"
+    );
+    check!(
+        distance(on.pixel(x + w / 2., y + 0.5)?, stroke) <= 4
+            && distance(rest.pixel(x + w / 2., y + 0.5)?, stroke) > 20,
+        "keyboard focus also paints the Outlined card's own OnSurface stroke"
+    );
     let before = capture_samples(&rest, &points)?;
     let after = capture_samples(&on, &points)?;
     check!(
