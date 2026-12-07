@@ -88,6 +88,7 @@ impl Theme {
     ) -> View<M> {
         let forced = forced_colors(contrast);
         let menu = options.menu;
+        let trigger = super::menu_trigger(trigger);
         let scope = command_menu_scope(menu.id);
         let Some(anchor) = measurement.anchor().filter(|_| menu.open) else {
             return scope.children([trigger.menu_expanded(false)]);
@@ -229,17 +230,22 @@ impl Theme {
     }
 }
 
-pub(super) fn chevron<M>(id: &str, direction: LayoutDirection, ink: Color) -> View<M> {
+pub(super) fn chevron<M>(
+    id: &str,
+    direction: LayoutDirection,
+    ink: Color,
+    active_ink: Option<Color>,
+) -> View<M> {
     let angle = match direction {
         LayoutDirection::LeftToRight => -90.,
         LayoutDirection::RightToLeft => 90.,
     };
     let size = Length::Px(ICON_SIZE);
-    View::new(
+    super::menu_icon(
         Node::new(Role::Group, "")
             .id(format!("{id}-trailing"))
             .styled(Style::column().width(size).height(size))
             .fill_contour(chevron_contour(ICON_SIZE, angle, ink).expect("valid chevron")),
+        active_ink,
     )
-    .without_interaction(None)
 }

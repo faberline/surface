@@ -150,9 +150,11 @@ fn rounded_spans(
             if child.is_some() && n.clips_descendants_to_presented_corners() {
                 let geometry = &computed.nodes[owner.index()];
                 let style = n.style();
+                let menu_corners =
+                    n.inactive_menu_paint_corners(dom, owner, focused, interaction.hovered);
                 let focused = n.painted_focus(dom, focused);
-                let corners = n
-                    .presented_interaction_corners(owner, focused, interaction)
+                let corners = menu_corners
+                    .or_else(|| n.presented_interaction_corners(owner, focused, interaction))
                     .or(style.corners)
                     .unwrap_or(Corners::all(style.radius));
                 for scope in corner_scopes(geometry.bounds, geometry.clip, corners) {

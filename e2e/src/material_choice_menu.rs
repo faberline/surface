@@ -466,6 +466,17 @@ async fn standard(env: &Env, tab: &Tab) -> Result<Value> {
     let original_name_corners = radii(tab, NAME).await?;
     let reselect = held_space(tab, INITIAL).await?;
     focused(tab, RECENT).await?;
+    for event in ["keyDown", "keyUp"] {
+        tab.cdp(
+            "Input.dispatchKeyEvent",
+            json!({"type":event,"key":"名","text":"名"}),
+        )
+        .await?;
+    }
+    focused(tab, NAME).await?;
+    expect(tab, INITIAL, true).await?;
+    tab.press("Home").await?;
+    focused(tab, RECENT).await?;
     tab.press("ArrowDown").await?;
     focused(tab, NAME).await?;
     tab.press("ArrowDown").await?;
@@ -587,6 +598,18 @@ async fn vibrant(env: &Env, tab: &Tab) -> Result<Value> {
     let cancelled = expect(tab, KIND_OFF, true).await?;
     touch(tab, KIND, "touchEnd").await?;
     let tapped = expect(tab, KIND_BACK, true).await?;
+    let rect = bounds(tab, KIND).await?;
+    let edge = [rect[0] + rect[2] * 0.65, rect[1] + 1.];
+    let group = rgb(&state(tab).await?["menu_demo"]["palette"][0])?;
+    let touch_path = env.artifact("material-choice-menu-after-touch.png");
+    tab.screenshot(&touch_path).await?;
+    check_eq!(
+        Raster::read(tab, touch_path)
+            .await?
+            .sample(edge[0], edge[1])?,
+        group,
+        "touch keeps the checkbox focused without painting its keyboard outline"
+    );
     let touch_events = tab.eval("window.choiceMenuTouches").await?;
     check_eq!(
         touch_events,
@@ -605,6 +628,18 @@ async fn vibrant(env: &Env, tab: &Tab) -> Result<Value> {
     .await?;
 
     focus_projected(tab, KIND).await?;
+    tab.press("ArrowDown").await?;
+    tab.press("ArrowUp").await?;
+    focused(tab, KIND).await?;
+    let key_path = env.artifact("material-choice-menu-keyboard-outline.png");
+    tab.screenshot(&key_path).await?;
+    check!(
+        Raster::read(tab, key_path)
+            .await?
+            .sample(edge[0], edge[1])?
+            != group,
+        "returning by arrow key visibly outlines the selected checkbox"
+    );
     let roles = semantics(tab, KIND_BACK).await?;
     let pixels = paint(env, tab, "vibrant", SIZE, Some(COMFORTABLE), false).await?;
     check!(

@@ -552,6 +552,38 @@ fn natural_content_size_responds_to_wrapping_and_constraints_without_losing_focu
 }
 
 #[test]
+fn short_baseline_menu_pans_on_touch_without_running_a_command() {
+    let viewport = (320., 240.);
+    let mut app = Runtime::new(Demo {
+        rtl: true,
+        scale: 2.,
+        wrapped: true,
+        ..Demo::default()
+    })
+    .unwrap();
+    open(&mut app, viewport);
+    let panel = bounds(&app, "commands");
+    let first = bounds(&app, "first");
+    let x = panel.x + panel.width / 2.;
+    let bottom = panel.y + panel.height - 5.;
+    let top = panel.y + 5.;
+    let last = bounds(&app, "last");
+    assert!(last.y + last.height > panel.y + panel.height);
+
+    app.dispatch_touch(Event::PointerDown { x, y: bottom })
+        .unwrap();
+    app.dispatch_touch(Event::PointerMove { x, y: top })
+        .unwrap();
+    app.dispatch_touch(Event::PointerUp { x, y: top }).unwrap();
+    settle(&mut app, viewport);
+
+    assert!(app.app().open);
+    assert_eq!(app.app().choices, 0);
+    assert!(bounds(&app, "first").y < first.y);
+    assert!(bounds(&app, "last").y < last.y);
+}
+
+#[test]
 fn popup_uses_the_anchored_rectangles_instead_of_the_wide_layout_wrapper() {
     for width in [Length::Px(100.), Length::Percent(0.5)] {
         let viewport = (640., 600.);

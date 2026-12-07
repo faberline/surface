@@ -793,6 +793,7 @@ impl Application for Gallery {
         let carousel = self.carousel_demo.viewport_changed(width, height);
         let app_bar = self.app_bar_demo.viewport_changed(width, height);
         let toolbar = self.toolbar_demo.viewport_changed(width, height);
+        let menu = self.menu_demo.viewport_changed(height);
         let tooltip = self.tooltip_demo.viewport_changed(width, height);
         let divider = self.divider_demo.viewport_changed(width, height);
         (self.section == wide_navigation_rail_demo::SECTION && (inline || modal))
@@ -847,6 +848,7 @@ impl Application for Gallery {
             || carousel
             || app_bar
             || toolbar
+            || menu
             || tooltip
             || divider
     }

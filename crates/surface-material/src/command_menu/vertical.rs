@@ -14,21 +14,22 @@ use surface_app::{
 };
 
 use super::{
-    bind_command_item, content_id, icon_view, CommandMenuItem, CommandMenuMeasurement,
-    CommandMenuOptions, MenuPopupMotion,
+    bind_command_item, content_id, icon_view, menu_trigger, CommandMenuItem,
+    CommandMenuMeasurement, CommandMenuOptions, MenuPopupMotion,
 };
 use crate::{
-    menu_layout::{
-        place_menu, place_submenu, MenuAnchor, MenuLayout, MenuPlacement, MIN_ITEM_HEIGHT,
-    },
+    menu_layout::{place_menu, place_submenu, MenuLayout, MenuPlacement, MIN_ITEM_HEIGHT},
     shape::{self, LayoutDirection},
     typography, Elevation, Theme, VectorIcon,
 };
 
 const GROUP_GAP: f32 = 2.;
-const GROUP_PADDING: f32 = 4.;
+const GROUP_BLOCK_INSET: f32 = 2.;
+const GROUP_INLINE_INSET: f32 = 4.;
+const GROUP_DIVIDER: f32 = 1.;
 const FACE_HEIGHT: f32 = 44.;
 const FACE_PADDING: f32 = 8.;
+const FACE_INLINE_INSET: f32 = 12.;
 const SLOT_GAP: f32 = 12.;
 const ICON_SIZE: f32 = 20.;
 const HEADER_MIN: f32 = 28.;
@@ -203,7 +204,7 @@ impl VerticalMenuSelection<'_> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct VerticalMenuGeometry {
     width: f32,
-    height_without_gaps: f32,
+    intrinsic_height: f32,
     offset_y: f32,
     groups: usize,
 }
@@ -216,18 +217,27 @@ impl VerticalMenuGeometry {
             .bounds;
         let content = dom.by_id(&content_id(menu_id))?;
         let bounds = layout.nodes.get(content.index())?.bounds;
-        let groups = dom.children(content).count();
+        let mut groups: usize = 0;
+        let mut divider_height = 0.;
+        for group in dom.children(content) {
+            groups += 1;
+            divider_height += dom
+                .children(group)
+                .filter(|&id| dom.get(id).is_ok_and(|node| node.role() == Role::Separator))
+                .map(|id| layout.nodes[id.index()].bounds.height)
+                .sum::<f32>();
+        }
         let gaps = dom.get(content).ok()?.style().gap * groups.saturating_sub(1) as f32;
         let result = Self {
             width: viewport.width,
-            height_without_gaps: bounds.height - gaps,
+            intrinsic_height: bounds.height - gaps - divider_height,
             offset_y: (viewport.y - bounds.y).max(0.),
             groups,
         };
         (result.width.is_finite()
             && result.width > 0.
-            && result.height_without_gaps.is_finite()
-            && result.height_without_gaps > 0.
+            && result.intrinsic_height.is_finite()
+            && result.intrinsic_height > 0.
             && result.offset_y.is_finite())
         .then_some(result)
     }
@@ -238,6 +248,7 @@ struct MenuColors {
     surface: Color,
     label: Color,
     icon: Color,
+    active_icon: Option<Color>,
     layer: Color,
     thumb: Color,
     selected: (Color, Color),
@@ -423,6 +434,7 @@ impl Theme {
             mut submenus,
             motion,
         } = options;
+        let trigger = menu_trigger(trigger);
         let scope = super::command_menu_scope(menu.id);
         let mounted = motion.map_or(menu.open, |track| track.should_mount(menu.open));
         let Some(anchor) = measurement.anchor().filter(|_| mounted) else {
@@ -437,10 +449,10 @@ impl Theme {
             return scope.children([trigger.menu_expanded(false)]);
         }
         let colors = self.vertical_detail_colors(appearance);
-        let minimum = detail_minimum(&groups, appearance.boundary);
-        let Some(mut parent_placement) = placement(
-            anchor,
-            &menu,
+        let minimum = detail_minimum(&groups);
+        let Some(parent_placement) = placement(
+            |height| place_menu(anchor, (menu.preferred_width, height), menu.direction),
+            menu.direction,
             minimum,
             groups.len(),
             measurement.vertical,
@@ -448,9 +460,6 @@ impl Theme {
         ) else {
             return scope.children([trigger.menu_expanded(false)]);
         };
-        if appearance.boundary == VerticalMenuGroupBoundary::Divider {
-            parent_placement.separated = false;
-        }
         let first = groups[0].items[0].item.id.to_owned();
         let mut child_panel = None;
         let mut escape = None;
@@ -477,24 +486,29 @@ impl Theme {
                     .first()
                     .and_then(|g| g.items.first())
                     .map(|item| item.item.id);
-                let gap_height = if appearance.boundary == VerticalMenuGroupBoundary::Gap {
-                    GROUP_GAP * valid_groups.len().saturating_sub(1) as f32
-                } else {
-                    0.
-                };
-                let height = submenu
-                    .measurement
-                    .content_height()
-                    .unwrap_or(0.)
-                    .max(detail_minimum(&valid_groups, appearance.boundary) + gap_height);
-                let placement = submenu.measurement.anchor().and_then(|anchor| {
+                let child_placement = submenu.measurement.anchor().and_then(|anchor| {
                     if !(1..=3).contains(&valid_groups.len()) {
                         return None;
                     }
-                    place_submenu(anchor, (submenu.preferred_width, height), menu.direction)
-                        .map(|bounds| (anchor, bounds))
+                    placement(
+                        |height| {
+                            place_submenu(anchor, (submenu.preferred_width, height), menu.direction)
+                                .map(|bounds| MenuLayout {
+                                    bounds,
+                                    placement: MenuPlacement::Trailing,
+                                })
+                        },
+                        menu.direction,
+                        detail_minimum(&valid_groups),
+                        valid_groups.len(),
+                        submenu.measurement.vertical,
+                        appearance.boundary == VerticalMenuGroupBoundary::Gap,
+                    )
+                    .map(|layout| (anchor, layout))
                 });
-                let available = target.zip(placement).filter(|_| !detail.item.disabled);
+                let available = target
+                    .zip(child_placement)
+                    .filter(|_| !detail.item.disabled);
                 let open = menu.open
                     && active_submenu == Some(id)
                     && available.is_some()
@@ -514,7 +528,8 @@ impl Theme {
                     menu.direction,
                     colors,
                 );
-                if let Some((target, (child_anchor, bounds))) = available {
+                if let Some((target, (child_anchor, child_placement))) = available {
+                    let bounds = child_placement.menu.bounds;
                     let (open_key, close_key) = match menu.direction {
                         LayoutDirection::LeftToRight => (EditKey::Right, EditKey::Left),
                         LayoutDirection::RightToLeft => (EditKey::Left, EditKey::Right),
@@ -578,16 +593,6 @@ impl Theme {
                                 items: child_items,
                             });
                         }
-                        let child_placement = VerticalPlacement {
-                            menu: MenuLayout {
-                                bounds,
-                                placement: MenuPlacement::Trailing,
-                            },
-                            separated: false,
-                            thumb: submenu.measurement.vertical.and_then(|geometry| {
-                                scroll_thumb(bounds, height, geometry.offset_y, menu.direction)
-                            }),
-                        };
                         let panel = self
                             .vertical_menu_panel(
                                 &child_options,
@@ -595,7 +600,6 @@ impl Theme {
                                 child_groups,
                                 colors,
                                 appearance.boundary,
-                                true,
                             )
                             .restore_focus_in_subtree_on_removal(id);
                         let panel = if let Some(track) = submenu.motion {
@@ -642,7 +646,6 @@ impl Theme {
             rendered_groups,
             colors,
             appearance.boundary,
-            true,
         );
         let panel = if let Some(track) = motion {
             panel.paint_subtree_transform(track.painter(
@@ -694,6 +697,7 @@ impl Theme {
             detail: allow_unnamed_choices,
             boundary,
         } = presentation;
+        let trigger = menu_trigger(trigger);
         let scope = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{}-scope", options.id))
@@ -719,38 +723,23 @@ impl Theme {
         let minimum = groups
             .iter()
             .map(|group| {
-                2. * GROUP_PADDING
+                2. * GROUP_BLOCK_INSET
                     + group.items.len() as f32 * MIN_ITEM_HEIGHT
                     + group_label(group.label).map_or(0., |_| HEADER_MIN)
             })
-            .sum::<f32>()
-            + if boundary == VerticalMenuGroupBoundary::Divider {
-                groups.len().saturating_sub(1) as f32
-            } else {
-                0.
-            };
-        let Some(mut placement) = placement(
-            anchor,
-            &options,
+            .sum::<f32>();
+        let Some(placement) = placement(
+            |height| place_menu(anchor, (options.preferred_width, height), options.direction),
+            options.direction,
             minimum,
             groups.len(),
             measurement.vertical,
-            allow_unnamed_choices && boundary == VerticalMenuGroupBoundary::Gap,
+            boundary == VerticalMenuGroupBoundary::Gap,
         ) else {
             return scope.children([trigger.menu_expanded(false)]);
         };
-        if boundary == VerticalMenuGroupBoundary::Divider {
-            placement.separated = false;
-        }
         let first = groups[0].items[0].id().to_owned();
-        let panel = self.vertical_menu_panel(
-            &options,
-            placement,
-            groups,
-            colors,
-            boundary,
-            allow_unnamed_choices,
-        );
+        let panel = self.vertical_menu_panel(&options, placement, groups, colors, boundary);
         scope
             .children([trigger.menu_expanded(true), panel])
             .modal_overlay_descendants(on_dismiss)
@@ -766,6 +755,7 @@ impl Theme {
                 surface: system.canvas.background,
                 label: system.button.foreground,
                 icon: system.button.foreground,
+                active_icon: None,
                 layer: system.button.foreground,
                 thumb: system.canvas.foreground,
                 selected: (selected.background, selected.foreground),
@@ -786,6 +776,7 @@ impl Theme {
                 surface: self.colors.surface_container_low,
                 label: self.colors.on_surface,
                 icon: self.colors.on_surface_variant,
+                active_icon: None,
                 layer: self.colors.on_surface,
                 thumb: self.colors.outline,
                 selected: (
@@ -802,6 +793,7 @@ impl Theme {
                 surface: self.colors.tertiary_container,
                 label: self.colors.on_tertiary_container,
                 icon: self.colors.on_tertiary_container,
+                active_icon: Some(self.colors.tertiary),
                 layer: self.colors.on_tertiary_container,
                 thumb: self.colors.on_tertiary_container,
                 selected: (self.colors.tertiary, self.colors.on_tertiary),
@@ -820,16 +812,9 @@ impl Theme {
         groups: Vec<MenuGroup<'_, M>>,
         colors: MenuColors,
         boundary: VerticalMenuGroupBoundary,
-        explicit_boundaries: bool,
     ) -> View<M> {
         let count = groups.len();
-        let gap = if placement.separated
-            || (explicit_boundaries && boundary == VerticalMenuGroupBoundary::Gap)
-        {
-            GROUP_GAP
-        } else {
-            0.
-        };
+        let gap = if placement.separated { GROUP_GAP } else { 0. };
         let content = View::new(
             Node::new(Role::Group, "")
                 .id(content_id(options.id))
@@ -856,6 +841,7 @@ impl Theme {
                 ),
         )
         .children([content])
+        .vertical_touch_scroll()
         .accessibility_scroll_pages()
         .observe_scroll_geometry();
         let bounds = placement.menu.bounds;
@@ -877,7 +863,9 @@ impl Theme {
             .id(options.id)
             .styled(style);
         if !placement.separated {
-            panel = panel.box_shadows(self.elevation(Elevation::Level2));
+            panel = panel
+                .box_shadows(self.elevation(Elevation::Level2))
+                .inactive_menu_corners(shape::SMALL);
         }
         let thumb = placement.thumb.map(|rect| {
             View::new(
@@ -901,6 +889,7 @@ impl Theme {
         View::new(panel)
             .children(std::iter::once(scroller).chain(thumb))
             .roving(Roving::vertical(false))
+            .menu_keyboard_navigation()
     }
 
     fn vertical_menu_group<M>(
@@ -914,7 +903,7 @@ impl Theme {
     ) -> View<M> {
         let (index, count) = position;
         let label = group_label(group.label);
-        let mut style = Style::column().padding(GROUP_PADDING);
+        let mut style = Style::column().padding(GROUP_BLOCK_INSET);
         if separated {
             style = style
                 .background(colors.surface)
@@ -937,7 +926,7 @@ impl Theme {
                     .text_alignment(text_alignment(direction))
                     .styled(
                         Style::column()
-                            .padding(GROUP_PADDING)
+                            .padding(GROUP_INLINE_INSET)
                             .with_text_style(typography::BODY_MEDIUM)
                             .foreground(
                                 colors
@@ -950,37 +939,50 @@ impl Theme {
         });
         let length = group.items.len();
         let mode = group.mode;
-        let divider = (index > 0 && boundary == VerticalMenuGroupBoundary::Divider).then(|| {
-            View::new(
-                Node::new(Role::Separator, "")
-                    .id(format!("{}-separator", group.id))
-                    .styled(Style::column().height(Length::Px(1.)).background(
-                        colors.forced.map_or(self.colors.outline_variant, |system| {
-                            system.canvas.foreground
-                        }),
-                    )),
-            )
+        let divider = (index > 0 && !separated).then(|| {
+            let ink = colors.forced.map_or(self.colors.outline_variant, |system| {
+                system.canvas.foreground
+            });
+            let node = Node::new(Role::Separator, "").styled(
+                Style::column()
+                    .height(Length::Px(GROUP_DIVIDER))
+                    .background(ink),
+            );
+            let node = if boundary == VerticalMenuGroupBoundary::Divider {
+                node.id(format!("{}-separator", group.id))
+            } else {
+                node
+            };
+            View::new(node)
         });
-        View::new(owner).children(
-            divider
-                .into_iter()
-                .chain(heading)
-                .chain(
-                    group
-                        .items
-                        .into_iter()
-                        .enumerate()
-                        .map(|(position, item)| match item {
-                            MenuItem::Detail(item) => {
-                                let row = mode.row(item.item.id);
-                                self.vertical_menu_item(
-                                    item, row, position, length, direction, colors,
-                                )
-                            }
-                            MenuItem::Rendered { view, .. } => *view,
-                        }),
-                ),
+        let items = group
+            .items
+            .into_iter()
+            .enumerate()
+            .map(|(position, item)| match item {
+                MenuItem::Detail(item) => {
+                    let row = mode.row(item.item.id);
+                    self.vertical_menu_item(item, row, position, length, direction, colors)
+                }
+                MenuItem::Rendered { view, .. } => *view,
+            });
+        let content = View::new(
+            Node::new(Role::Group, "").styled(Style::column().width(Length::Px(0.)).grow(1.)),
         )
+        .children(heading.into_iter().chain(items));
+        let inline_inset =
+            || {
+                View::new(Node::new(Role::Group, "").styled(
+                    Style::column().width(Length::Px(GROUP_INLINE_INSET - GROUP_BLOCK_INSET)),
+                ))
+                .without_interaction(None)
+            };
+        let row = View::new(Node::new(Role::Group, "").styled(Style::row())).children([
+            inline_inset(),
+            content,
+            inline_inset(),
+        ]);
+        View::new(owner).children(divider.into_iter().chain([row]))
     }
 
     fn vertical_menu_item<M>(
@@ -1000,6 +1002,7 @@ impl Theme {
         let checkable = matches!(mode, RowMode::Radio(_) | RowMode::Checkbox(_));
         let checked = matches!(mode, RowMode::Radio(true) | RowMode::Checkbox(true));
         let active = matches!(mode, RowMode::Submenu(true));
+        let active_icon_ink = colors.active_icon.filter(|_| !checked && !item.disabled);
         let corners = if checked {
             shape::MEDIUM
         } else if count == 1 {
@@ -1007,7 +1010,7 @@ impl Theme {
         } else {
             position_corners(position, count, 12., 4.)
         };
-        let selected_colors = if (checked || active) && !item.disabled {
+        let selected_colors = if checked && !item.disabled {
             Some(colors.selected)
         } else if checked {
             colors.disabled_selected
@@ -1040,11 +1043,7 @@ impl Theme {
                 .styled(
                     Style::column()
                         .grow(1.)
-                        .with_text_style(if checkable {
-                            typography::LABEL_LARGE
-                        } else {
-                            typography::BODY_LARGE
-                        })
+                        .with_text_style(typography::LABEL_LARGE)
                         .foreground(label_ink),
                 ),
         )
@@ -1056,16 +1055,29 @@ impl Theme {
                 item.leading_icon,
                 checked,
                 icon_ink,
+                active_icon_ink,
             ))
         } else {
             item.leading_icon
-                .map(|icon| icon_view(leading_id(), &icon, icon_ink, ICON_SIZE))
+                .map(|icon| icon_view(leading_id(), &icon, icon_ink, ICON_SIZE, active_icon_ink))
         };
         let trailing = if matches!(mode, RowMode::Submenu(_)) {
-            Some(super::submenu::chevron(item.id, direction, icon_ink))
+            Some(super::submenu::chevron(
+                item.id,
+                direction,
+                icon_ink,
+                active_icon_ink,
+            ))
         } else {
-            item.trailing_icon
-                .map(|icon| icon_view(format!("{}-trailing", item.id), &icon, icon_ink, ICON_SIZE))
+            item.trailing_icon.map(|icon| {
+                icon_view(
+                    format!("{}-trailing", item.id),
+                    &icon,
+                    icon_ink,
+                    ICON_SIZE,
+                    active_icon_ink,
+                )
+            })
         };
         let mut row = Node::new(Role::Group, "").styled(
             Style::row()
@@ -1088,7 +1100,7 @@ impl Theme {
                     .shrink_to_fit_width()
                     .styled(
                         Style::column()
-                            .with_text_style(typography::BODY_MEDIUM)
+                            .with_text_style(typography::BODY_SMALL)
                             .foreground(icon_ink),
                     ),
             )
@@ -1155,11 +1167,11 @@ impl Theme {
             .corners(corners)
             .state_layer(colors.layer);
         face.min_height = FACE_HEIGHT;
-        // The extra horizontal spacer makes 16 dp outer spacing on each side
-        // while keeping the inside vertical padding at 8 dp.
+        // Keep the 12 dp inline spacing independent of the vertical padding.
         let side = || {
             View::new(
-                Node::new(Role::Group, "").styled(Style::row().width(Length::Px(FACE_PADDING))),
+                Node::new(Role::Group, "")
+                    .styled(Style::row().width(Length::Px(FACE_INLINE_INSET - FACE_PADDING))),
             )
         };
         if let Some((surface, ink)) = selected_colors {
@@ -1173,12 +1185,21 @@ impl Theme {
                     .state_layer(system.button.foreground);
             }
         }
-        let mut face = Node::new(Role::Group, "")
-            .id(format!("{}-face", item.id))
-            .styled(face);
-        if checked {
-            face = face.state_layer_alphas(20, 26, 26);
+        if active && !item.disabled {
+            let (backing, tint) = colors
+                .forced
+                .map_or((colors.surface, colors.layer), |system| {
+                    (system.button.background, system.button.foreground)
+                });
+            face = face.background(crate::tokens::blend(backing, tint, 0.08));
         }
+        let face = Node::new(Role::Group, "")
+            .id(format!("{}-face", item.id))
+            .disabled(item.disabled)
+            .state_layer_alphas(20, 26, 26)
+            .keyboard_focus_only()
+            .mouse_hover_only()
+            .styled(face);
         let face = View::new(face).children([side(), interior, side()]);
         let face = if has_details {
             face
@@ -1196,7 +1217,15 @@ impl Theme {
                     .map_or(self.colors.secondary, |system| system.canvas.foreground),
             )
             .focus_outline_width(3.)
+            .keyboard_focus_only()
+            .mouse_hover_only()
             .styled(owner);
+        let node = if item.disabled {
+            node
+        } else {
+            node.press_ripple_to_first_child()
+                .press_ripple_without_activation()
+        };
         let node = if has_description {
             node.described_by_text(format!("{}-description", item.id))
         } else {
@@ -1219,29 +1248,28 @@ impl Theme {
     }
 }
 
-fn detail_minimum<M>(
-    groups: &[VerticalMenuDetailGroup<'_, M>],
-    boundary: VerticalMenuGroupBoundary,
-) -> f32 {
+fn detail_minimum<M>(groups: &[VerticalMenuDetailGroup<'_, M>]) -> f32 {
     groups
         .iter()
         .map(|group| {
-            2. * GROUP_PADDING
+            2. * GROUP_BLOCK_INSET
                 + group.items.len() as f32 * MIN_ITEM_HEIGHT
                 + group_label(group.label).map_or(0., |_| HEADER_MIN)
         })
         .sum::<f32>()
-        + match boundary {
-            VerticalMenuGroupBoundary::Divider => groups.len().saturating_sub(1) as f32,
-            VerticalMenuGroupBoundary::Gap => 0.,
-        }
 }
 
 fn disabled_color(Color(r, g, b, _): Color) -> Color {
     Color(r, g, b, 97)
 }
 
-fn choice_leading<M>(id: String, icon: Option<VectorIcon>, checked: bool, ink: Color) -> View<M> {
+fn choice_leading<M>(
+    id: String,
+    icon: Option<VectorIcon>,
+    checked: bool,
+    ink: Color,
+    active_ink: Option<Color>,
+) -> View<M> {
     let artwork = if checked {
         VectorIcon::new([
             [9., 16.2],
@@ -1255,7 +1283,7 @@ fn choice_leading<M>(id: String, icon: Option<VectorIcon>, checked: bool, ink: C
         icon
     };
     if let Some(artwork) = artwork {
-        return icon_view(id, &artwork, ink, ICON_SIZE);
+        return icon_view(id, &artwork, ink, ICON_SIZE, active_ink);
     }
     let edge = Length::Px(ICON_SIZE);
     View::new(
@@ -1288,26 +1316,23 @@ fn viewport_id(menu_id: &str) -> String {
 }
 
 fn placement(
-    anchor: MenuAnchor,
-    options: &CommandMenuOptions<'_>,
+    plan: impl Fn(f32) -> Option<MenuLayout>,
+    direction: LayoutDirection,
     minimum: f32,
     count: usize,
     geometry: Option<VerticalMenuGeometry>,
-    force_gaps: bool,
+    separate_groups: bool,
 ) -> Option<VerticalPlacement> {
-    let plan = |height| place_menu(anchor, (options.preferred_width, height), options.direction);
     let minimum_layout = plan(minimum)?;
     let geometry = geometry.filter(|geometry| {
         geometry.groups == count && (geometry.width - minimum_layout.bounds.width).abs() <= 0.5
     });
-    let continuous = geometry.map_or(minimum, |geometry| {
-        geometry.height_without_gaps.max(minimum)
-    });
-    let gap_height = GROUP_GAP * count.saturating_sub(1) as f32;
+    let intrinsic = geometry.map_or(minimum, |geometry| geometry.intrinsic_height.max(minimum));
+    let boundaries = count.saturating_sub(1) as f32;
     // Keep the viewport clipped until Runtime clears an old scroll offset.
     // The separated layout can then let the group shadows escape the viewport.
-    if geometry.is_some_and(|geometry| geometry.offset_y == 0.) && count > 1 {
-        let gapped = continuous + gap_height;
+    if separate_groups && geometry.is_some_and(|geometry| geometry.offset_y == 0.) && count > 1 {
+        let gapped = intrinsic + GROUP_GAP * boundaries;
         if let Some(menu) = plan(gapped).filter(|layout| layout.bounds.height >= gapped) {
             return Some(VerticalPlacement {
                 menu,
@@ -1316,16 +1341,10 @@ fn placement(
             });
         }
     }
-    let content_height = continuous + if force_gaps { gap_height } else { 0. };
-    let menu = plan(content_height)?;
-    let thumb = geometry.and_then(|geometry| {
-        scroll_thumb(
-            menu.bounds,
-            content_height,
-            geometry.offset_y,
-            options.direction,
-        )
-    });
+    let continuous = intrinsic + GROUP_DIVIDER * boundaries;
+    let menu = plan(continuous)?;
+    let thumb = geometry
+        .and_then(|geometry| scroll_thumb(menu.bounds, continuous, geometry.offset_y, direction));
     Some(VerticalPlacement {
         menu,
         separated: false,

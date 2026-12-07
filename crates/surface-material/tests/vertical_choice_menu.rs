@@ -405,7 +405,7 @@ fn both_palettes_paint_a_stable_logical_leading_check() {
             } else {
                 mark.x - face.x
             },
-            16.
+            12.
         );
         assert!(row.height >= 48. && face.height >= 44.);
         if rtl {

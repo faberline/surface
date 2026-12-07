@@ -194,7 +194,7 @@ async fn command_state_layer(env: &Env, tab: &Tab, css: &Value) -> Result<Value>
     let hover_alpha = estimates(hover)?;
     let press_alpha = estimates(pressed)?;
     let expected_hover = 20. / 255.;
-    let expected_press = 31. / 255.;
+    let expected_press = 26. / 255.;
     let close = |values: [f64; 2], target: f64| {
         values
             .into_iter()
@@ -209,13 +209,13 @@ async fn command_state_layer(env: &Env, tab: &Tab, css: &Value) -> Result<Value>
     );
     check!(
         press_error < 0.04,
-        "the real pressed row pixel matches the measured ButtonFace/ButtonText 31/255 state layer: pixel {pressed:?}, estimate {press_alpha:?}"
+        "the real pressed row pixel matches the measured ButtonFace/ButtonText 26/255 state layer: pixel {pressed:?}, estimate {press_alpha:?}"
     );
     check!(
         press_alpha
             .into_iter()
             .zip(hover_alpha)
-            .any(|(press, hover)| press > hover + 0.02),
+            .any(|(press, hover)| press > hover + 0.012),
         "the pressed pixel moves farther toward ButtonText than the hovered pixel"
     );
     let after = state(tab).await?;

@@ -154,6 +154,7 @@ impl Theme {
         M: 'a,
     {
         let forced = forced_colors(contrast);
+        let trigger = menu_trigger(trigger);
         let scope = command_menu_scope(options.id);
         let Some(anchor) = measurement.anchor.filter(|_| options.open) else {
             return scope.children([trigger.menu_expanded(false)]);
@@ -222,6 +223,8 @@ impl Theme {
         )
         .children([contents])
         .roving(Roving::vertical(false))
+        .menu_keyboard_navigation()
+        .vertical_touch_scroll()
         .accessibility_scroll_pages()
     }
 
@@ -278,7 +281,17 @@ impl Theme {
             .id(item.id)
             .disabled(item.disabled)
             .focus_color(forced.map_or(self.colors.secondary, |c| c.canvas.foreground))
+            .focus_outline_width(3.)
+            .focus_outline_radius(12.)
+            .state_layer_alphas(20, 26, 26)
+            .keyboard_focus_only()
+            .mouse_hover_only()
             .styled(style);
+        let control = if item.disabled {
+            control
+        } else {
+            control.press_ripple(None)
+        };
         let control = if let Some(expanded) = submenu_expanded {
             control.submenu_expanded(expanded)
         } else {
@@ -302,16 +315,27 @@ impl Theme {
                 ),
         )
         .without_interaction(None);
-        let leading = item
-            .leading_icon
-            .as_ref()
-            .map(|icon| icon_view(format!("{}-leading", item.id), icon, icon_ink, ICON_SIZE));
+        let leading = item.leading_icon.as_ref().map(|icon| {
+            icon_view(
+                format!("{}-leading", item.id),
+                icon,
+                icon_ink,
+                ICON_SIZE,
+                None,
+            )
+        });
         let trailing = if submenu_expanded.is_some() {
-            Some(submenu::chevron(item.id, direction, icon_ink))
+            Some(submenu::chevron(item.id, direction, icon_ink, None))
         } else {
-            item.trailing_icon
-                .as_ref()
-                .map(|icon| icon_view(format!("{}-trailing", item.id), icon, icon_ink, ICON_SIZE))
+            item.trailing_icon.as_ref().map(|icon| {
+                icon_view(
+                    format!("{}-trailing", item.id),
+                    icon,
+                    icon_ink,
+                    ICON_SIZE,
+                    None,
+                )
+            })
         };
         View::new(control)
             .children(leading.into_iter().chain([text]).chain(trailing))
@@ -347,10 +371,17 @@ fn forced_colors(contrast: DisplayContrast) -> Option<SystemContrastColors> {
     }
 }
 
+fn menu_trigger<M>(trigger: View<M>) -> View<M> {
+    trigger
+        .menu_keyboard_navigation()
+        .press_layer_while_menu_open()
+}
+
 fn command_menu_scope<M>(menu_id: &str) -> View<M> {
     View::new(
         Node::new(Role::Group, "")
             .id(format!("{menu_id}-scope"))
+            .menu_panel_corner_scope()
             .styled(Style::column()),
     )
 }
@@ -393,8 +424,14 @@ fn spacer<M>(height: f32) -> View<M> {
     View::new(Node::new(Role::Group, "").styled(Style::column().height(Length::Px(height))))
 }
 
-fn icon_view<M>(id: String, icon: &VectorIcon, ink: Color, size: f32) -> View<M> {
-    View::new(
+fn icon_view<M>(
+    id: String,
+    icon: &VectorIcon,
+    ink: Color,
+    size: f32,
+    active_ink: Option<Color>,
+) -> View<M> {
+    menu_icon(
         Node::new(Role::Group, "")
             .id(id)
             .styled(
@@ -403,6 +440,17 @@ fn icon_view<M>(id: String, icon: &VectorIcon, ink: Color, size: f32) -> View<M>
                     .height(Length::Px(size)),
             )
             .fill_contour(icon.contour_dp(size, ink).expect("validated icon contour")),
+        active_ink,
     )
-    .without_interaction(None)
+}
+
+fn menu_icon<M>(node: Node, active_ink: Option<Color>) -> View<M> {
+    let node = if let Some(ink) = active_ink {
+        node.keyboard_focus_only()
+            .mouse_hover_only()
+            .foreground_on_ancestor_interaction(ink)
+    } else {
+        node
+    };
+    View::new(node).without_interaction(None)
 }

@@ -240,8 +240,9 @@ fn grouped_commands_use_two_token_palettes_and_one_keyboard_scope() {
         } else {
             (leading, trailing)
         };
-        assert_eq!(left.x - face.x, 16.);
-        assert_eq!(right(face) - right(right_icon), 16.);
+        assert_eq!(face.x - bounds(&runtime, "documents").x, 4.);
+        assert_eq!(left.x - face.x, 12.);
+        assert_eq!(right(face) - right(right_icon), 12.);
         let mut fonts = TextSystem::default();
         let paint = runtime.render_extended(720., 640., &mut fonts).unwrap();
         assert!(paint
