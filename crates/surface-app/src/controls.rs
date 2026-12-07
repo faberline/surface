@@ -846,17 +846,38 @@ impl<A: Application> Runtime<A> {
         &mut self,
         key: EditKey,
         extend: bool,
+        by_word: bool,
     ) -> Result<bool, AppError> {
         let Some(id) = self.focused_node() else {
             return Ok(false);
         };
         let node = self.dom.get(id)?;
         if let Some(range) = node.range_value().filter(|_| node.role() == Role::Slider) {
-            if let Some(input) = self
+            let input = self
                 .bindings
                 .get(&id)
-                .and_then(|binding| binding.slider_input)
+                .and_then(|binding| binding.slider_input);
+            let key = if !extend
+                && !by_word
+                && self
+                    .slider_space_owner
+                    .as_deref()
+                    .is_some_and(|owner| node.stable_id() == Some(owner))
             {
+                let reverse = input.is_some_and(|input| input.reverse_horizontal);
+                match (key, reverse) {
+                    (EditKey::Up, _) | (EditKey::Right, false) | (EditKey::Left, true) => {
+                        EditKey::PageUp
+                    }
+                    (EditKey::Down, _) | (EditKey::Left, false) | (EditKey::Right, true) => {
+                        EditKey::PageDown
+                    }
+                    _ => key,
+                }
+            } else {
+                key
+            };
+            if let Some(input) = input {
                 let Some(value) = input.key_value(range, key) else {
                     return Ok(false);
                 };

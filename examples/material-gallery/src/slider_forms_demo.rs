@@ -677,9 +677,10 @@ mod tests {
         let caption = bounds(&runtime, &format!("{id}-caption"));
         let label = bounds(&runtime, &format!("{id}-label"));
         assert_eq!(handle.width, 2.);
+        assert_eq!((focus.width, focus.height), (20., 64.));
         assert!((handle.x + 1. - (rail.x + rail.width * 0.75)).abs() < 0.001);
         assert!(label.y >= caption.y + caption.height - 0.001);
-        assert!(label.y + label.height + 4. <= focus.y + 0.001);
+        assert!((label.y + label.height + 4. - handle.y).abs() < 0.001);
         assert!(contains(bounds(&runtime, SCROLL), label));
         assert!(key(&mut runtime, EditKey::Left));
         draw(&mut runtime, viewport);
@@ -702,7 +703,7 @@ mod tests {
         let label = bounds(&runtime, &format!("{id}-label"));
         let handle = bounds(&runtime, &format!("{id}-handle"));
         let scroll = bounds(&runtime, SCROLL);
-        assert!(label.x + label.width + 4. <= focus.x + 0.001);
+        assert!((label.x + label.width + 4. - handle.x).abs() < 0.001);
         assert_eq!(handle.height, 2.);
         for part in [root, focus, label] {
             assert!(contains(scroll, part));

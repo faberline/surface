@@ -357,7 +357,7 @@ fn equality_has_no_active_fill_and_both_real_targets_stay_at_the_endpoints() {
 }
 
 #[test]
-fn enlarged_rtl_label_clamps_at_the_owner_edge_and_clears_the_focus_outline() {
+fn enlarged_rtl_label_clamps_at_the_owner_edge_and_clears_the_handle() {
     let mut runtime = runtime(
         RangeSliderOptions {
             direction: LayoutDirection::RightToLeft,
@@ -382,10 +382,10 @@ fn enlarged_rtl_label_clamps_at_the_owner_edge_and_clears_the_focus_outline() {
     assert_eq!(right(label), right(owner));
     assert!(label.height > 44. && label.y > 0.);
     assert!(label_text.x >= label.x && right(label_text) <= right(label));
-    assert_eq!(ring.x, handle.x - 5.);
-    assert_eq!(ring.width, 12.);
-    assert_eq!(ring.height, 54.);
-    assert_eq!(bottom(label) + 4., ring.y);
+    assert_eq!(ring.x, handle.x - 9.);
+    assert_eq!(ring.width, 20.);
+    assert_eq!(ring.height, 64.);
+    assert_eq!(bottom(label) + 4., handle.y);
     assert!(has_fill(
         &list,
         label,
@@ -395,7 +395,7 @@ fn enlarged_rtl_label_clamps_at_the_owner_edge_and_clears_the_focus_outline() {
     assert!(runtime.dom().by_id("distance-upper-label").is_none());
     assert!(list.ops.iter().any(|op| matches!(op,
         PaintOp::Stroke { rect, color, width, .. }
-        if *rect == ring && *color == colors.secondary && *width == 3.
+        if *rect == ring && *color == colors.secondary && *width == 4.
     )));
 }
 

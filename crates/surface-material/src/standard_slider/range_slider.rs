@@ -1,14 +1,13 @@
 use std::rc::Rc;
 
 use super::{
-    range, ticks, Color, Corners, CursorStyle, Elevation, LayoutDirection, Length,
-    MeasuredGroupLayout, Node, Palette, RangeValue, Rect, Role, SizeTokens, Span,
-    StandardSliderMode, StandardSliderOptions, StandardSliderSize, Style, TextMeasurer, Theme,
-    Tick, View, FOCUS_OUTSET, FOCUS_STROKE, HANDLE_GAP, INNER_RADIUS, LABEL_BLOCK_PADDING,
+    handle_focus_bounds, range, ticks, value_indicator_text_style, Color, Corners, CursorStyle,
+    LayoutDirection, Length, MeasuredGroupLayout, Node, Palette, RangeValue, Rect, Role,
+    SizeTokens, Span, StandardSliderMode, StandardSliderOptions, StandardSliderSize, Style,
+    TextMeasurer, Theme, Tick, View, FOCUS_STROKE, HANDLE_GAP, INNER_RADIUS, LABEL_BLOCK_PADDING,
     LABEL_GAP, LABEL_INLINE_PADDING, LABEL_MIN_HEIGHT, LABEL_MIN_WIDTH, MIN_TARGET, STOP_INSET,
     STOP_SIZE, TICK_SPACING,
 };
-use crate::typography;
 
 /// One endpoint of a horizontal Range slider.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,11 +51,11 @@ pub struct RangeSliderOptions<'a> {
     pub size: StandardSliderSize,
     pub direction: LayoutDirection,
     pub disabled: bool,
-    /// The caller marks the currently focused or held end.
+    /// The caller marks the end with visible keyboard focus or an active press.
     pub engaged: Option<RangeSliderThumb>,
     /// Localized current values for accessibility and the visible indicator.
     ///
-    /// The indicated end needs at least 53 dp of clear space above its
+    /// The indicated end needs at least 48 dp of clear space above its
     /// handle. Allow extra space for enlarged or wrapped text.
     pub lower_label: Option<&'a str>,
     pub upper_label: Option<&'a str>,
@@ -193,7 +192,6 @@ impl Theme {
         let front = engaged.unwrap_or(RangeSliderThumb::Upper);
         let draw_handle = |thumb| !coincident || thumb == front;
         let mut lower_view = thumb(
-            self,
             &options,
             RangeSliderThumb::Lower,
             lower,
@@ -203,7 +201,6 @@ impl Theme {
         )
         .with_slider_input(input);
         let mut upper_view = thumb(
-            self,
             &options,
             RangeSliderThumb::Upper,
             upper,
@@ -242,12 +239,12 @@ impl Theme {
         if let (Some(thumb), Some(label)) = (label_thumb, label) {
             let label_id = format!("{}-{}-label", options.id, thumb.suffix());
             let mut label_style = pill(palette.label_background);
-            label_style.z_index = 2;
+            label_style.z_index = 1;
             parts.push(passive(label_id.clone(), label_style));
             let mut text_style = Style::default()
-                .with_text_style(typography::LABEL_LARGE)
+                .with_text_style(value_indicator_text_style())
                 .foreground(palette.label_foreground);
-            text_style.z_index = 2;
+            text_style.z_index = 1;
             parts.push(
                 View::new(
                     Node::new(Role::Text, "")
@@ -310,7 +307,6 @@ fn passive<M>(id: String, style: Style) -> View<M> {
 }
 
 fn thumb<M>(
-    theme: &Theme,
     options: &RangeSliderOptions<'_>,
     thumb: RangeSliderThumb,
     range: RangeValue,
@@ -324,37 +320,27 @@ fn thumb<M>(
         RangeSliderThumb::Upper => (options.upper_name, options.upper_label),
     };
     let suffix = |suffix| format!("{id}-{suffix}");
-    let shadow = if draw_handle && !options.disabled {
-        Elevation::Level1
-    } else {
-        Elevation::Level0
-    };
     // When both handles meet their targets remain separate. Paint only the
-    // front one at that position so its width and shadow stay exact.
+    // front one at that position so its width stays exact.
     let ink = if draw_handle {
         palette.active
     } else {
         Color::TRANSPARENT
     };
-    let handle = View::new(
-        Node::new(Role::Group, "")
-            .id(suffix("handle"))
-            .styled(pill(ink))
-            .box_shadows(theme.elevation(shadow)),
-    )
-    .without_interaction(None);
+    let handle = passive(suffix("handle"), pill(ink));
     let focus = View::new(
         Node::new(Role::Group, "")
             .id(suffix("focus"))
             .styled(Style::default().corners(Corners::full()))
             .focus_outline_from_parent()
+            .keyboard_focus_only()
             .focus_outline_width(FOCUS_STROKE)
             .focus_color(palette.focus),
     )
     .without_interaction(None);
     // The paint ordering does not change authored lower/upper focus order.
     let style = Style {
-        z_index: i32::from(engaged),
+        z_index: if engaged { 2 } else { 0 },
         ..Style::default()
     };
     let mut node = Node::new(Role::Slider, name)
@@ -393,12 +379,7 @@ impl MeasuredGroupLayout for ThumbArtwork {
         let y = (height - self.height) / 2.;
         vec![
             Rect::new(x, y, self.width, self.height),
-            Rect::new(
-                x - FOCUS_OUTSET,
-                y - FOCUS_OUTSET,
-                self.width + 2. * FOCUS_OUTSET,
-                self.height + 2. * FOCUS_OUTSET,
-            ),
+            handle_focus_bounds(Rect::new(x, y, self.width, self.height)),
         ]
     }
 }
@@ -552,7 +533,7 @@ fn label_rects(
     let text_height = measured_height.max(style.line_height_px());
     let label_height = (text_height + 2. * LABEL_BLOCK_PADDING).max(LABEL_MIN_HEIGHT);
     let x = (center - label_width / 2.).clamp(0., width - label_width);
-    let y = (height - handle_height) / 2. - FOCUS_OUTSET - LABEL_GAP - label_height;
+    let y = (height - handle_height) / 2. - LABEL_GAP - label_height;
     [
         Rect::new(x, y, label_width, label_height),
         Rect::new(

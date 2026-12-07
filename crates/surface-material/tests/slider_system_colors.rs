@@ -197,7 +197,7 @@ fn system_roles_apply_to_all_forms_without_geometry_change() {
             .dispatch(Event::FocusNext { reverse: false })
             .unwrap();
         let paint = forced.render_extended(600., 600., &mut Metrics).unwrap();
-        assert!(paint.ops().iter().any(|op| matches!(op,ExtendedPaintOp::Legacy(surface::PaintOp::Stroke { color, width, .. } | surface::PaintOp::ShapeStroke { color, width, .. }) if *color == c.canvas.foreground && *width == 3.)));
+        assert!(paint.ops().iter().any(|op| matches!(op,ExtendedPaintOp::Legacy(surface::PaintOp::Stroke { color, width, .. } | surface::PaintOp::ShapeStroke { color, width, .. }) if *color == c.canvas.foreground && *width == 4.)));
     }
 }
 

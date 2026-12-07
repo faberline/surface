@@ -281,13 +281,14 @@ async fn paint(
 ) -> Result<Value> {
     let label = part(tab, id, "label").await?;
     let ring = part(tab, id, "focus").await?;
+    let handle = part(tab, id, "handle").await?;
     check!(
         if rtl {
-            label[0] + label[2] < ring[0]
+            near(handle[0] - label[0] - label[2], 4.)
         } else {
-            label[0] > ring[0] + ring[2]
+            near(label[0] - handle[0] - handle[2], 4.)
         },
-        "the upright label stands beside the trailing side of the focus ring"
+        "the upright label stands 4dp beyond the trailing end of the handle"
     );
     let image = photo(tab, env, capture).await?;
     let text = ink(&image, label, color(palette, "inverse_on_surface")?)?;
@@ -401,8 +402,22 @@ async fn compact(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
         "d.samples[3].value === 25 && d.samples[3].requests === 4",
     )
     .await?;
-    focus_projected(tab, IDS[3]).await?;
-    let model = ready(tab, "d.samples[3].engaged").await?;
+    ready(tab, "!d.samples[3].engaged").await?;
+    tab.press("Shift+Tab").await?;
+    ready(
+        tab,
+        &format!("d.samples[2].engaged && s.focused === '{}'", IDS[2]),
+    )
+    .await?;
+    tab.press("Tab").await?;
+    let model = ready(
+        tab,
+        &format!("d.samples[3].engaged && s.focused === '{}'", IDS[3]),
+    )
+    .await?;
+    let browser_focus = tab
+        .eval("document.activeElement.dataset.surfaceId || document.activeElement.id")
+        .await?;
     let g = shape(tab, IDS[3]).await?;
     measured(&g, 25.)?;
     let paint = paint(tab, env, IDS[3], COMPACT_PNG, &model["palette"], true).await?;
@@ -423,7 +438,7 @@ async fn compact(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
     Ok(
         json!({"viewport":COMPACT,"rtl":model["rtl"],"dark":model["dark"],
         "text_scale":model["text_scale"],"palette":model["palette"],"geometry":g,"paint":paint,
-        "values":model["samples"],"aria":aria,"back_focus":SHOW,"capture":COMPACT_PNG}),
+        "values":model["samples"],"aria":aria,"browser_focus_after_touch_and_tab":browser_focus,"back_focus":SHOW,"capture":COMPACT_PNG}),
     )
 }
 

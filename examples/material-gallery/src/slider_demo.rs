@@ -457,7 +457,7 @@ mod tests {
     }
 
     #[test]
-    fn compact_dark_rtl_keeps_an_enlarged_value_clear_of_caption_and_focus() {
+    fn compact_dark_rtl_keeps_an_enlarged_value_clear_of_the_caption_and_handle() {
         let mut runtime = route();
         for id in [THEME, RTL, LARGE_TEXT] {
             runtime.activate(id).unwrap();
@@ -494,7 +494,7 @@ mod tests {
         let label = bounds(&runtime, &format!("{id}-label"));
         let text = bounds(&runtime, &format!("{id}-label-text"));
         assert!(label.y >= caption.y + caption.height - 0.01);
-        assert!(label.y + label.height + 4. <= focus.y + 0.01);
+        assert!((label.y + label.height + 4. - handle.y).abs() < 0.01);
         assert!(label.height >= 64.);
         assert_eq!(label.intersect(text), text);
         let scroll = bounds(&runtime, SCROLL);

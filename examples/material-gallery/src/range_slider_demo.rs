@@ -616,10 +616,10 @@ mod tests {
         let caption = bounds(&runtime, "range-slider-demo-continuous-caption");
         assert_eq!((lower.width, upper.width), (2., 4.));
         assert!(lower.x > upper.x);
-        assert_eq!(ring.width, 12.);
+        assert_eq!((ring.width, ring.height), (20., 64.));
         assert!(label.height >= 64.);
         assert!(caption.y + caption.height <= label.y);
-        assert!((label.y + label.height + 4. - ring.y).abs() < 0.001);
+        assert!((label.y + label.height + 4. - lower.y).abs() < 0.001);
         assert!(runtime
             .dom()
             .by_id("range-slider-demo-continuous-upper-label")
