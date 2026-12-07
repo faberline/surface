@@ -75,6 +75,7 @@ pub(crate) struct AppBarDemo {
     center_title: bool,
     long_title: bool,
     search_open: bool,
+    search_request: Option<bool>,
     search_anchor: Option<Rect>,
     search_motion: AppBarSearchMotion,
     query: String,
@@ -106,6 +107,7 @@ impl Default for AppBarDemo {
             center_title: false,
             long_title: false,
             search_open: false,
+            search_request: None,
             search_anchor: None,
             search_motion: AppBarSearchMotion::new(false),
             query: String::new(),
@@ -125,6 +127,7 @@ impl AppBarDemo {
     pub(crate) fn leave(&mut self) {
         self.visible = false;
         self.search_open = false;
+        self.search_request = None;
         self.search_anchor = None;
         self.search_motion = AppBarSearchMotion::new(false);
         self.hide_on_scroll = false;
@@ -241,21 +244,51 @@ impl AppBarDemo {
                 self.touch_settle = None;
             }
         }
-        if !self.search_open && self.search_motion.progress() == 0. && frame.layout.is_some() {
-            self.search_anchor = if self.kind == AppBarKind::Search {
-                AppBarSearchMotion::measured_anchor(frame, ENTRY)
-            } else {
-                None
-            };
-        }
-        let viewport = self.viewport();
-        let search =
-            self.search_motion
-                .advance(frame, self.search_open, self.search_anchor, viewport);
+        let search = self.advance_search(frame);
         AnimationUpdate {
             rebuild: rebuild || visibility.rebuild || search.rebuild,
             request_next: settling || visibility.request_next || search.request_next,
         }
+    }
+
+    fn close_search(&mut self) {
+        if self.search_open {
+            self.search_open = false;
+            self.search_request = Some(false);
+        } else if self.search_request == Some(true) {
+            self.search_request = None;
+        }
+    }
+
+    fn advance_search(&mut self, frame: &AnimationFrame<'_>) -> AnimationUpdate {
+        let viewport = self.viewport();
+        let mut changed = false;
+        if let Some(open) = self.search_request {
+            // Activation or resize may rebuild the tree before layout. Use
+            // the newly drawn entry once the current viewport has a layout.
+            let laid_out = frame
+                .layout
+                .is_some_and(|layout| layout.viewport == viewport);
+            if !laid_out && !frame.reduced_motion && frame.now_ms.is_some() {
+                return AnimationUpdate {
+                    rebuild: false,
+                    request_next: true,
+                };
+            }
+            self.search_anchor = if laid_out {
+                AppBarSearchMotion::measured_anchor(frame, ENTRY)
+            } else {
+                None
+            };
+            self.search_request = None;
+            self.search_open = open;
+            changed = true;
+        }
+        let mut update =
+            self.search_motion
+                .advance(frame, self.search_open, self.search_anchor, viewport);
+        update.rebuild |= changed;
+        update
     }
 
     pub(crate) fn update(&mut self, event: AppBarEvent) {
@@ -263,6 +296,7 @@ impl AppBarDemo {
             AppBarEvent::Show => self.visible = true,
             AppBarEvent::Back => self.leave(),
             AppBarEvent::Kind(kind) => {
+                self.close_search();
                 self.kind = kind;
                 self.hide_on_scroll = false;
                 self.visibility = AppBarVisibilityMeasurement::default();
@@ -308,15 +342,19 @@ impl AppBarDemo {
                 self.body_offset = update.content_offset;
             }
             AppBarEvent::Touch(event) => self.update_touch(event),
-            AppBarEvent::OpenSearch => self.search_open = true,
-            AppBarEvent::CloseSearch => self.search_open = false,
+            AppBarEvent::OpenSearch if !self.search_open => self.search_request = Some(true),
+            AppBarEvent::OpenSearch => {}
+            AppBarEvent::CloseSearch => self.close_search(),
             AppBarEvent::Query(query) => self.query = query,
             AppBarEvent::Select(label) => {
                 self.selected = Some(label);
-                self.search_open = false;
+                self.close_search();
                 self.search_selections += 1;
             }
             AppBarEvent::SelectContext(selected) => {
+                if selected {
+                    self.close_search();
+                }
                 self.contextual = selected;
                 self.reset_touch();
             }
@@ -381,6 +419,11 @@ impl AppBarDemo {
                 ),
         )
         .children(children);
+        let page = if self.search_request == Some(true) {
+            page.on_cancel_within(app(AppBarEvent::CloseSearch))
+        } else {
+            page
+        };
         if let Some(height) = self.visibility.height().filter(|_| self.hiding()) {
             page.on_nested_vertical_touch_with_order(
                 self.touch_session.clone(),
@@ -776,6 +819,15 @@ impl AppBarDemo {
         if !self.search_open && self.search_motion.progress() == 0. {
             return None;
         }
+        let viewport = self.viewport();
+        let mut anchor = self.search_anchor;
+        if self.search_request == Some(false) {
+            // Keep painting the inert view while a resize invalidates its
+            // previous entry. The next layout supplies the real exit target.
+            anchor = anchor
+                .filter(|bounds| bounds.intersect(viewport) == *bounds)
+                .or(Some(viewport));
+        }
         let matches: Vec<_> = RESULTS
             .into_iter()
             .filter(|(_, label)| label.contains(self.query.trim()))
@@ -811,8 +863,8 @@ impl AppBarDemo {
             |query| app(AppBarEvent::Query(query)),
             AppBarSearchTransition {
                 open: self.search_open,
-                anchor: self.search_anchor,
-                viewport: self.viewport(),
+                anchor,
+                viewport,
                 motion: &self.search_motion,
                 restore_focus_to: Some(BACK),
             },
@@ -859,4 +911,173 @@ fn choice(selected: bool) -> ChoiceState {
 
 fn app(event: AppBarEvent) -> Message {
     Message::AppBar(event)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Gallery;
+    use surface_app::{Event, Runtime};
+    use surface_wgpu::TextSystem;
+
+    const VIEW: &str = "app-bar-demo-search-view";
+    const INPUT: &str = "app-bar-demo-search-input";
+    const HEIGHT: f32 = 760.;
+
+    fn draw(runtime: &mut Runtime<Gallery>, fonts: &mut TextSystem, width: f32) {
+        runtime.render_extended(width, HEIGHT, fonts).unwrap();
+    }
+
+    fn bounds(runtime: &Runtime<Gallery>, id: &str) -> Rect {
+        let id = runtime.dom().by_id(id).unwrap();
+        runtime.computed().unwrap().nodes[id.index()].bounds
+    }
+
+    fn search_bar(runtime: &mut Runtime<Gallery>, fonts: &mut TextSystem, width: f32) {
+        draw(runtime, fonts, width);
+        for id in ["section-1", SHOW, "app-bar-demo-search"] {
+            assert!(runtime.activate(id).unwrap(), "{id}");
+            draw(runtime, fonts, width);
+        }
+        draw(runtime, fonts, width);
+    }
+
+    fn draw_transition(runtime: &mut Runtime<Gallery>, fonts: &mut TextSystem, width: f32) {
+        draw(runtime, fonts, width);
+        if runtime.focused() != Some(INPUT) {
+            assert!(runtime.needs_frame());
+            draw(runtime, fonts, width);
+        }
+        assert_eq!(runtime.focused(), Some(INPUT));
+    }
+
+    #[test]
+    fn search_opens_from_the_current_entry_after_consecutive_resizes() {
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        let mut fonts = TextSystem::default();
+        runtime.set_time(100.);
+        search_bar(&mut runtime, &mut fonts, 420.);
+        let narrow_entry = bounds(&runtime, ENTRY);
+
+        draw(&mut runtime, &mut fonts, 700.);
+        draw(&mut runtime, &mut fonts, 960.);
+        let current_entry = bounds(&runtime, ENTRY);
+        assert_ne!(current_entry, narrow_entry);
+
+        assert!(runtime.activate(ENTRY).unwrap());
+        draw_transition(&mut runtime, &mut fonts, 960.);
+        assert_eq!(bounds(&runtime, VIEW), current_entry);
+    }
+
+    #[test]
+    fn search_closes_toward_the_entry_in_the_resized_viewport() {
+        for (before, after) in [(420., 960.), (960., 420.)] {
+            let mut runtime = Runtime::new(Gallery::default()).unwrap();
+            let mut fonts = TextSystem::default();
+            runtime.set_time(100.);
+            search_bar(&mut runtime, &mut fonts, before);
+            assert!(runtime.activate(ENTRY).unwrap());
+            draw_transition(&mut runtime, &mut fonts, before);
+            runtime.set_time(1100.);
+            draw(&mut runtime, &mut fonts, before);
+
+            draw(&mut runtime, &mut fonts, after);
+            let current_entry = bounds(&runtime, ENTRY);
+            assert!(runtime.dispatch(Event::Cancel).unwrap());
+            assert_eq!(runtime.focused(), Some(ENTRY));
+            for _ in 0..2 {
+                draw(&mut runtime, &mut fonts, after);
+                assert_eq!(bounds(&runtime, VIEW), Rect::new(0., 0., after, HEIGHT));
+            }
+            assert_eq!(runtime.focused(), Some(ENTRY));
+
+            runtime.set_time(1164.);
+            draw(&mut runtime, &mut fonts, after);
+            let closing = bounds(&runtime, VIEW);
+            assert!(closing.y > 0. && closing.height < HEIGHT);
+            let position_fraction = closing.x / current_entry.x;
+            let expected_width = after + (current_entry.width - after) * position_fraction;
+            assert!(
+                (closing.width - expected_width).abs() <= 2.,
+                "closing from {closing:?} toward {current_entry:?}"
+            );
+            runtime.set_time(2100.);
+            draw(&mut runtime, &mut fonts, after);
+            assert!(runtime.dom().by_id(VIEW).is_none());
+            assert_eq!(runtime.focused(), Some(ENTRY));
+        }
+    }
+
+    #[test]
+    fn escape_cancels_search_during_layout() {
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        let mut fonts = TextSystem::default();
+        runtime.set_time(100.);
+        search_bar(&mut runtime, &mut fonts, 420.);
+
+        draw(&mut runtime, &mut fonts, 960.);
+        assert!(runtime.activate(ENTRY).unwrap());
+        draw(&mut runtime, &mut fonts, 960.);
+        assert!(runtime.dom().by_id(VIEW).is_none());
+        assert!(runtime.needs_frame());
+        assert!(runtime
+            .dispatch(Event::FocusNext { reverse: false })
+            .unwrap());
+        let focused = runtime.focused().unwrap().to_owned();
+        assert_ne!(focused, ENTRY);
+        assert!(runtime.dispatch(Event::Cancel).unwrap());
+        draw(&mut runtime, &mut fonts, 960.);
+        draw(&mut runtime, &mut fonts, 960.);
+        assert!(runtime.dom().by_id(VIEW).is_none());
+        assert_eq!(runtime.focused(), Some(focused.as_str()));
+    }
+
+    #[test]
+    fn selecting_a_result_disables_the_search_view_while_waiting_for_layout() {
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        let mut fonts = TextSystem::default();
+        runtime.set_time(100.);
+        search_bar(&mut runtime, &mut fonts, 420.);
+        assert!(runtime.activate(ENTRY).unwrap());
+        draw_transition(&mut runtime, &mut fonts, 420.);
+        runtime.set_time(1100.);
+        draw(&mut runtime, &mut fonts, 420.);
+
+        let result = RESULTS[0].0;
+        assert!(runtime.activate(result).unwrap());
+        assert!(runtime.activate(result).is_err());
+        assert_eq!(runtime.app().app_bar_demo.search_selections, 1);
+        assert_eq!(runtime.focused(), Some(ENTRY));
+    }
+
+    #[test]
+    fn contextual_selection_cancels_search_during_layout() {
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        let mut fonts = TextSystem::default();
+        runtime.set_time(100.);
+        search_bar(&mut runtime, &mut fonts, 420.);
+        assert!(runtime.activate(ENTRY).unwrap());
+        draw(&mut runtime, &mut fonts, 420.);
+
+        assert!(runtime.activate(CONTEXT).unwrap());
+        draw(&mut runtime, &mut fonts, 420.);
+        draw(&mut runtime, &mut fonts, 420.);
+        assert!(runtime.dom().by_id(VIEW).is_none());
+        assert!(runtime.app().app_bar_demo.contextual);
+    }
+
+    #[test]
+    fn search_with_reduced_motion_uses_the_resized_viewport_on_the_first_frame() {
+        let mut runtime = Runtime::new(Gallery::default()).unwrap();
+        let mut fonts = TextSystem::default();
+        runtime.set_time(100.);
+        search_bar(&mut runtime, &mut fonts, 420.);
+        runtime.set_reduced_motion(true);
+
+        draw(&mut runtime, &mut fonts, 960.);
+        assert!(runtime.activate(ENTRY).unwrap());
+        draw(&mut runtime, &mut fonts, 960.);
+        assert_eq!(runtime.focused(), Some(INPUT));
+        assert_eq!(bounds(&runtime, VIEW), Rect::new(0., 0., 960., HEIGHT));
+    }
 }
