@@ -4,9 +4,9 @@ use surface::{
     Align, Color, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
     TextMeasurer, TextScaling,
 };
-use surface_app::{CursorStyle, DisplayContrast, ModalDismissal, SystemContrastColors, View};
+use surface_app::{DisplayContrast, ModalDismissal, SystemContrastColors, View};
 
-use crate::{shape, shape::LayoutDirection, typography, Elevation, Theme};
+use crate::{date_picker::button, shape, shape::LayoutDirection, typography, Elevation, Theme};
 
 mod motion;
 pub use motion::BasicDialogMotion;
@@ -19,6 +19,12 @@ const ACTION_GAP: f32 = 8.;
 const ACTION_SIDE_INSET: f32 = 12.;
 const ACTION_VERTICAL_INSET: f32 = 4.;
 const TOUCH_TARGET: f32 = 48.;
+const ACTION_FACE: f32 = 40.;
+const ACTION_FACE_INSET: f32 = (TOUCH_TARGET - ACTION_FACE) / 2.;
+const FOCUS_GAP: f32 = 2.;
+const FOCUS_STROKE: f32 = 3.;
+const HOVER: u8 = 20;
+const ACTIVE: u8 = 26;
 
 /// Names, presentation and focus for a Basic dialog.
 #[derive(Clone, Copy, Debug)]
@@ -143,6 +149,7 @@ impl Theme {
         let margin_y = CONTENT_INSET.min((window_height / 8.).floor());
         let max_height = window_height - 2. * margin_y;
         let inset = CONTENT_INSET.min(width / 4.).min(max_height / 8.);
+        let content_width = Length::Px(width - 2. * inset);
         let id = |suffix| format!("{}-{suffix}", options.id);
         let start = if options.direction == LayoutDirection::RightToLeft {
             TextAlignment::Right
@@ -174,11 +181,10 @@ impl Theme {
             }
         }
         if let Some(heading) = options.heading {
-            let mut style = Style::column()
-                .width(Length::Percent(1.))
+            let style = Style::column()
+                .width(content_width)
                 .with_text_style(typography::HEADLINE_SMALL)
                 .foreground(forced.map_or(self.colors.on_surface, |c| c.canvas.foreground));
-            style.max_width = Length::Percent(1.);
             children.push(View::new(
                 Node::new(Role::Heading, heading)
                     .id(id("heading"))
@@ -205,7 +211,7 @@ impl Theme {
                         .text_alignment(start)
                         .styled(
                             Style::column()
-                                .width(Length::Percent(1.))
+                                .width(content_width)
                                 .with_text_style(typography::BODY_MEDIUM)
                                 .foreground(forced.map_or(self.colors.on_surface_variant, |c| {
                                     c.canvas.foreground
@@ -220,17 +226,18 @@ impl Theme {
                         .shrink_to_fit_height()
                         .styled(
                             Style::column()
-                                .width(Length::Percent(1.))
+                                .width(content_width)
                                 .gap(SECTION_GAP)
                                 .clip(true),
                         ),
                 )
                 .children(supporting.into_iter().chain(content.extra))
+                .vertical_touch_scroll()
                 .accessibility_scroll_pages(),
             );
         }
         if !children.is_empty() {
-            children.push(gap(CONTENT_INSET));
+            children.push(gap(CONTENT_INSET - ACTION_FACE_INSET));
         }
         let actions = content
             .cancel
@@ -246,7 +253,7 @@ impl Theme {
             View::new(
                 Node::new(Role::Group, "")
                     .id(id("actions"))
-                    .styled(Style::column().width(Length::Percent(1.)))
+                    .styled(Style::column().width(content_width))
                     .measured_group(ActionLayout {
                         rtl: options.direction == LayoutDirection::RightToLeft,
                     }),
@@ -264,9 +271,11 @@ impl Theme {
             style = style.border(2., colors.canvas.foreground);
         }
         style.max_height = Length::Px(max_height);
-        if options.icon.is_some() {
-            style.align = Align::Center;
-        }
+        let content_alignment = if options.icon.is_some() {
+            Align::Center
+        } else {
+            Align::Stretch
+        };
         let mut panel = Node::new(Role::Dialog, options.label)
             .id(options.id)
             .tab_index(-1)
@@ -282,8 +291,18 @@ impl Theme {
         if status_text.is_some() {
             panel = panel.described_by_text(id("supporting"));
         }
+        // Measure the content as one column so the panel follows its final
+        // height and keeps the space below the actions on short dialogs.
+        let content_view = View::new(
+            Node::new(Role::Group, "").shrink_to_fit_height().styled(
+                Style::column()
+                    .width(content_width)
+                    .align(content_alignment),
+            ),
+        )
+        .children(children);
         let mut panel = View::new(panel)
-            .children(children)
+            .children([content_view])
             .modal_dismissal(options.dismissal)
             .block_application_shortcuts();
         if let Some(target) = options.initial_focus {
@@ -325,29 +344,8 @@ impl Theme {
         forced: Option<SystemContrastColors>,
     ) -> [View<M>; 2] {
         let ink = forced.map_or(self.colors.primary, |c| c.button.foreground);
-        let mut target = Node::new(Role::Button, label).id(id);
-        let mut style = Style::column()
-            .corners(shape::FULL)
-            .foreground(ink)
-            .state_layer(ink);
-        if let Some(colors) = forced {
-            target = target
-                .focus_color(Color::TRANSPARENT)
-                .measured_group(DialogFocusLayout);
-            style = style
-                .background(colors.button.background)
-                .border(2., colors.button.foreground);
-        }
-        let mut button = View::new(target.styled(style));
-        if let Some(colors) = forced {
-            button = button.children([dialog_focus_outline(colors.canvas.foreground)]);
-        }
         [
-            button
-                .on_press(action)
-                .accessible_activation()
-                .protect_composition_on_press()
-                .cursor(CursorStyle::Pointer),
+            self.dialog_action(id, label, Some(action), ink, forced, false),
             View::new(
                 Node::new(Role::Group, "").text(label).styled(
                     Style::column()
@@ -357,6 +355,51 @@ impl Theme {
             )
             .without_interaction(None),
         ]
+    }
+
+    pub(crate) fn dialog_action<M>(
+        &self,
+        id: &str,
+        name: &str,
+        message: Option<M>,
+        ink: Color,
+        forced: Option<SystemContrastColors>,
+        icon_only: bool,
+    ) -> View<M> {
+        let mut face = Style::column().corners(shape::FULL).state_layer(ink);
+        if let Some(colors) = forced {
+            face = face
+                .background(colors.button.background)
+                .border(2., colors.button.foreground);
+        }
+        let face = View::new(
+            Node::new(Role::Group, "")
+                .disabled(message.is_none())
+                .styled(face)
+                .state_layer_alphas(HOVER, ACTIVE, ACTIVE)
+                .state_layer_from_parent()
+                .keyboard_focus_only()
+                .mouse_hover_only(),
+        )
+        .without_interaction(None);
+        let focus = View::new(
+            Node::new(Role::Group, "")
+                .styled(Style::column().corners(shape::FULL))
+                .focus_outline_from_parent()
+                .focus_color(forced.map_or(self.colors.secondary, |c| c.canvas.foreground))
+                .focus_outline_width(FOCUS_STROKE)
+                .keyboard_focus_only(),
+        )
+        .without_interaction(None);
+        let target = Node::new(Role::Button, name)
+            .id(id)
+            .focus_color(Color::TRANSPARENT)
+            .measured_group(DialogActionLayout { icon_only })
+            .press_ripple_to_first_child();
+        button(target, message)
+            .children([face, focus])
+            .suppress_repeated_activation()
+            .protect_composition_on_press()
     }
 }
 
@@ -382,7 +425,9 @@ impl MeasuredGroupLayout for ActionLayout {
     ) -> (f32, f32) {
         let width = available_width.unwrap_or(MAX_WIDTH - 2. * CONTENT_INSET);
         let (_, height) = self.arrange(children, width, fonts);
-        (width, height)
+        // The hit target reaches 4 dp into the bottom padding. The face
+        // ends at the measured edge of the action area.
+        (width, height - ACTION_FACE_INSET)
     }
 
     fn place(
@@ -414,7 +459,8 @@ impl ActionLayout {
                 let line_width = (button_width - 2. * side).max(0.);
                 let (label_width, label_height) =
                     fonts.measure_text(text, &style, Some(line_width));
-                let height = (label_height + 2. * ACTION_VERTICAL_INSET).max(TOUCH_TARGET);
+                let height = (label_height + 2. * (ACTION_VERTICAL_INSET + ACTION_FACE_INSET))
+                    .max(TOUCH_TARGET);
                 (
                     button_width,
                     height,
@@ -428,7 +474,7 @@ impl ActionLayout {
         let row_height = metrics.iter().map(|item| item.1).fold(0., f32::max);
         let stacked = row_width > width;
         let height = if stacked {
-            metrics.iter().map(|item| item.1).sum::<f32>() + ACTION_GAP
+            metrics.iter().map(|item| item.1).sum::<f32>()
         } else {
             row_height
         };
@@ -443,7 +489,7 @@ impl ActionLayout {
                 next_x
             };
             let y = if stacked && index == 0 {
-                metrics[1].1 + ACTION_GAP
+                metrics[1].1
             } else if stacked {
                 0.
             } else {
@@ -474,11 +520,12 @@ fn forced_colors(contrast: DisplayContrast) -> Option<SystemContrastColors> {
     }
 }
 
-/// Places a passive focus outline outside a measured dialog action.
 #[derive(Debug)]
-pub(crate) struct DialogFocusLayout;
+struct DialogActionLayout {
+    icon_only: bool,
+}
 
-impl MeasuredGroupLayout for DialogFocusLayout {
+impl MeasuredGroupLayout for DialogActionLayout {
     fn measure(
         &self,
         _: &[&Node],
@@ -494,17 +541,22 @@ impl MeasuredGroupLayout for DialogFocusLayout {
         (width, height): (f32, f32),
         _: &mut dyn TextMeasurer,
     ) -> Vec<Rect> {
-        vec![Rect::new(-4., -4., width + 8., height + 8.)]
+        let horizontal = if self.icon_only {
+            ACTION_FACE_INSET
+        } else {
+            0.
+        };
+        let outset = FOCUS_GAP + FOCUS_STROKE;
+        let face_width = (width - 2. * horizontal).max(0.);
+        let face_height = (height - 2. * ACTION_FACE_INSET).max(0.);
+        vec![
+            Rect::new(horizontal, ACTION_FACE_INSET, face_width, face_height),
+            Rect::new(
+                horizontal - outset,
+                ACTION_FACE_INSET - outset,
+                face_width + 2. * outset,
+                face_height + 2. * outset,
+            ),
+        ]
     }
-}
-
-pub(crate) fn dialog_focus_outline<M>(color: Color) -> View<M> {
-    View::new(
-        Node::new(Role::Group, "")
-            .styled(Style::column().corners(shape::FULL))
-            .focus_outline_from_parent()
-            .focus_color(color)
-            .focus_outline_width(2.),
-    )
-    .without_interaction(None)
 }

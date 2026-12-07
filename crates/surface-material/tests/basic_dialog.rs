@@ -1,4 +1,4 @@
-use surface::{Color, Length, Node, Rect, Role, Style, TextMeasurer};
+use surface::{Color, Length, Node, PaintOp, Rect, Role, Style, TextMeasurer};
 use surface_app::{
     AccessibilityScrollDirection, Application, DisplayContrast, Event, ImeEvent, Key, KeyPress,
     ModalDismissal, Modifiers, Runtime, Shortcut, SystemColorPair, SystemContrastColors, View,
@@ -196,6 +196,11 @@ fn rect(runtime: &Runtime<App>, id: &str) -> Rect {
     runtime.computed().unwrap().nodes[node.index()].bounds
 }
 
+fn action_decoration(runtime: &Runtime<App>, action: &str, index: usize) -> surface::NodeId {
+    let action = runtime.dom().by_id(action).unwrap();
+    runtime.dom().children(action).nth(index).unwrap()
+}
+
 fn click(runtime: &mut Runtime<App>, x: f32, y: f32) {
     runtime.dispatch(Event::PointerDown { x, y }).unwrap();
     runtime.dispatch(Event::PointerUp { x, y }).unwrap();
@@ -212,6 +217,8 @@ fn basic_dialog_uses_tokens_and_logical_inline_actions() {
         let actions = rect(&runtime, "d-actions");
         let confirm = rect(&runtime, "d-confirm");
         let cancel = rect(&runtime, "d-cancel");
+        let face = action_decoration(&runtime, "d-confirm", 0);
+        let face = runtime.computed().unwrap().nodes[face.index()].bounds;
         let node = runtime
             .dom()
             .get(runtime.dom().by_id("d").unwrap())
@@ -224,7 +231,14 @@ fn basic_dialog_uses_tokens_and_logical_inline_actions() {
         assert_eq!((panel.width, panel.x), (360., 300.));
         assert_eq!(body.x - panel.x, 24.);
         assert_eq!(body.y - heading.y - heading.height, 16.);
-        assert_eq!(actions.y - body.y - body.height, 24.);
+        assert_eq!(face.y - body.y - body.height, 24.);
+        assert_eq!(
+            panel.y + panel.height - face.y - face.height,
+            24.,
+            "{panel:?} {body:?} {actions:?} {confirm:?} {face:?}"
+        );
+        assert_eq!(face.height, 40.);
+        assert_eq!(face.y - confirm.y, 4.);
         assert_eq!(confirm.height, 48.);
         assert_eq!(cancel.height, 48.);
         if rtl {
@@ -242,6 +256,60 @@ fn basic_dialog_uses_tokens_and_logical_inline_actions() {
         assert!(runtime.activate("background").is_err());
         assert!(!runtime.app().actions.contains(&Message::Background));
     }
+}
+
+#[test]
+fn action_feedback_stays_on_its_face_and_keyboard_ring() {
+    let mut runtime = runtime(ModalDismissal::ActionOnly, false, false, false, false);
+    let size = (960., 800.);
+    open(&mut runtime, size);
+    let panel = rect(&runtime, "d");
+    let decoration = |action, index| {
+        let node = action_decoration(&runtime, action, index);
+        runtime.computed().unwrap().nodes[node.index()].bounds
+    };
+    let face = decoration("d-cancel", 0);
+    let ring = decoration("d-cancel", 1);
+    let other_face = decoration("d-confirm", 0);
+    let colors = Theme::light().colors;
+    let Color(red, green, blue, _) = colors.primary;
+    let (hover, active) = (Color(red, green, blue, 20), Color(red, green, blue, 26));
+    let has_ink = |runtime: &mut Runtime<App>, area: Rect, ink: Color| {
+        runtime
+            .render(size.0, size.1, &mut Metrics)
+            .unwrap()
+            .ops
+            .iter()
+            .any(|op| matches!(op, PaintOp::Shape { rect, color, .. } | PaintOp::Quad { rect, color, .. } if *rect == area && *color == ink))
+    };
+    let has_ring = |runtime: &mut Runtime<App>| {
+        runtime
+            .render(size.0, size.1, &mut Metrics)
+            .unwrap()
+            .ops
+            .iter()
+            .any(|op| matches!(op, PaintOp::ShapeStroke { rect, color, width, .. } | PaintOp::Stroke { rect, color, width, .. }
+                if *rect == ring && *color == colors.secondary && *width == 3.))
+    };
+    assert_eq!(face.x - ring.x, 5.);
+    assert_eq!(face.y - ring.y, 5.);
+    assert!(has_ring(&mut runtime));
+    assert!(has_ink(&mut runtime, face, active));
+
+    let x = face.x + face.width / 2.;
+    let y = face.y + face.height / 2.;
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    assert!(has_ink(&mut runtime, face, active));
+    assert!(!has_ring(&mut runtime));
+    let x = panel.x + panel.width / 2.;
+    let y = panel.y + 10.;
+    runtime.dispatch(Event::PointerMove { x, y }).unwrap();
+    runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+    assert!(!has_ink(&mut runtime, face, hover));
+    assert!(!has_ink(&mut runtime, face, active));
+    assert!(!has_ink(&mut runtime, other_face, hover));
+    assert!(!has_ring(&mut runtime));
+    assert_eq!(runtime.app().actions, [Message::Open]);
 }
 
 #[test]
@@ -430,7 +498,7 @@ fn forced_dialog_uses_host_panel_and_action_colors() {
     assert_eq!(panel.border_color, canvas.foreground);
     let action = rt
         .dom()
-        .get(rt.dom().by_id("d-confirm").unwrap())
+        .get(action_decoration(&rt, "d-confirm", 0))
         .unwrap()
         .style();
     assert_eq!(action.background, button.background);
