@@ -25,7 +25,13 @@ const BOTH: &str = "switch-demo-both-icons";
 const DISABLED_OFF: &str = "switch-demo-disabled-off";
 const DISABLED_ON: &str = "switch-demo-disabled-on";
 const IDS: [&str; 5] = [PLAIN, SELECTED, BOTH, DISABLED_OFF, DISABLED_ON];
-const NAMES: [&str; 5] = ["通知", "相機", "行動網路同步", "位置存取", "自動備份"];
+const NAMES: [&str; 5] = [
+    "通知",
+    "相機",
+    "在行動網路上同步專案資料與附件",
+    "位置存取",
+    "自動備份",
+];
 const INITIAL: [bool; 5] = [false, true, false, false, true];
 const AFTER_SPACE: [bool; 5] = [true, true, false, false, true];
 const AFTER_CLICK: [bool; 5] = [true, false, false, false, true];
@@ -337,6 +343,11 @@ async fn semantics(env: &Env, tab: &Tab) -> Result<Value> {
         token(ink, "outline")?,
         "plain off handle paint"
     );
+    check_eq!(
+        frame.sample(plain_x, plain.handle[1] + plain.handle[3] + 1.5)?,
+        token(ink, "surface_container_highest")?,
+        "the enabled thumb casts no shadow onto the track"
+    );
     let (track_x, track_y) = (selected.track[0] + 10., center(selected.track).1);
     check_eq!(
         frame.sample(track_x, track_y)?,
@@ -392,17 +403,39 @@ async fn contact(tab: &Tab, id: &str) -> Result<(f64, f64)> {
     Ok((target.x, target.y))
 }
 
-async fn activation(tab: &Tab) -> Result<Value> {
+async fn activation(env: &Env, tab: &Tab) -> Result<Value> {
     focus_projected(tab, PLAIN).await?;
     tab.press("Space").await?;
     let space = values(tab, AFTER_SPACE, 1).await?;
     focused(tab, PLAIN).await?;
     let enabled_on = geometry(tab, PLAIN, true, 24., false, false).await?;
 
+    let key_frame = capture(env, tab, "keyboard-selected").await?;
+    check_eq!(
+        key_frame.sample(center(enabled_on.track).0, enabled_on.track[1] - 4.)?,
+        token(&space["palette"], "secondary")?,
+        "keyboard focus paints the outer switch outline"
+    );
     let (x, y) = contact(tab, &format!("{SELECTED}-track")).await?;
     tab.click(x, y).await?;
     let click = values(tab, AFTER_CLICK, 2).await?;
     let enabled_off = geometry(tab, SELECTED, false, 16., false, false).await?;
+    tab.mouse_move(3., tab.canvas_box().await?[1] + 3.).await?;
+    until(tab, &format!("s.focused === {SELECTED:?}")).await?;
+    let mouse_frame = capture(env, tab, "pointer-away").await?;
+    check_eq!(
+        mouse_frame.sample(center(enabled_off.track).0, enabled_off.track[1] - 4.)?,
+        token(&click["palette"], "surface")?,
+        "the logical pointer focus does not paint a keyboard outline"
+    );
+    focus_projected(tab, SELECTED).await?;
+    let assistive_frame = capture(env, tab, "assistive-focus").await?;
+    check_eq!(
+        assistive_frame.sample(center(enabled_off.track).0, enabled_off.track[1] - 4.)?,
+        token(&click["palette"], "secondary")?,
+        "explicit assistive focus paints the outline on the already-focused switch"
+    );
+    values(tab, AFTER_CLICK, 2).await?;
     for id in [DISABLED_OFF, DISABLED_ON] {
         let (x, y) = contact(tab, &format!("{id}-track")).await?;
         tab.click(x, y).await?;
@@ -497,6 +530,81 @@ async fn press_geometry(env: &Env, tab: &Tab) -> Result<Value> {
     }))
 }
 
+async fn thumb_wave(env: &Env, chrome: &Chrome, url: &str) -> Result<Value> {
+    use super::material_time_scroll::{advance, freeze};
+
+    let tab = chrome.page(960, 1844, 2.).await?;
+    route(&tab, url).await?;
+    freeze(&tab).await?;
+    let (cx, cy) = handle_center(&tab, PLAIN).await?;
+    let canvas = tab.canvas_box().await?;
+    let rest = capture(env, &tab, "ripple-rest").await?;
+    let background = rest.sample(cx, cy - 18.)?;
+    check_eq!(
+        rest.sample(cx, cy + 18.)?,
+        background,
+        "both halo samples are clear at rest"
+    );
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":true,"maxTouchPoints":1}),
+    )
+    .await?;
+    touch_input(
+        &tab,
+        "touchStart",
+        Some((canvas[0] + cx, canvas[1] + cy - 13.)),
+    )
+    .await?;
+    interaction(&tab, "pressed", Some(PLAIN)).await?;
+    // Draw the first pressed frame while the test clock is still at zero.
+    tab.settle().await?;
+    advance(&tab, 30).await?;
+    let early = capture(env, &tab, "ripple-early").await?;
+    let near = early.sample(cx, cy - 18.)?;
+    check!(
+        near != background,
+        "the wave reaches the contact side first"
+    );
+    check_eq!(
+        early.sample(cx, cy + 18.)?,
+        background,
+        "the far edge has no early ripple"
+    );
+    advance(&tab, 300).await?;
+    let held = capture(env, &tab, "ripple-full").await?;
+    let full = held.sample(cx, cy - 18.)?;
+    check!(
+        full != background && full != near,
+        "the held ripple reaches full opacity"
+    );
+    check_eq!(
+        held.sample(cx, cy + 18.)?,
+        full,
+        "both ends of the 40 dp halo fill"
+    );
+    check_eq!(
+        held.sample(cx, cy - 22.)?,
+        background,
+        "the ripple stays within its circle"
+    );
+    touch_input(&tab, "touchCancel", None).await?;
+    advance(&tab, 900).await?;
+    let canceled = capture(env, &tab, "ripple-canceled").await?;
+    check_eq!(
+        canceled.sample(cx, cy - 18.)?,
+        background,
+        "cancel clears the contact side"
+    );
+    check_eq!(
+        canceled.sample(cx, cy + 18.)?,
+        background,
+        "cancel clears the far side"
+    );
+    values(&tab, INITIAL, 0).await?;
+    Ok(json!({"contact":[cx,cy-13.],"near_at_30":near,"full_at_300":full,"rest":background}))
+}
+
 async fn compact(env: &Env, tab: &Tab, wide_label_height: f64) -> Result<Value> {
     for setting in [THEME, RTL, LARGE] {
         activate(tab, setting).await?;
@@ -553,6 +661,50 @@ async fn compact(env: &Env, tab: &Tab, wide_label_height: f64) -> Result<Value> 
         icon_pixels > 16,
         "the checked icon still paints at compact RTL"
     );
+    focus_projected(tab, BACK).await?;
+    resize(tab, 320, 240).await?;
+    let scroll = bounds(tab, SCROLL).await?;
+    let before_swipe = bounds(tab, DISABLED_ON).await?;
+    check!(
+        !contains(scroll, before_swipe),
+        "the final disabled switch starts outside the short viewport"
+    );
+    let [ox, oy, _, _] = tab.canvas_box().await?;
+    let x = ox + scroll[0] + scroll[2] / 2.;
+    let bottom = oy + scroll[1] + scroll[3] - 8.;
+    let top = oy + scroll[1] + 8.;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":true,"maxTouchPoints":1}),
+    )
+    .await?;
+    for _ in 0..8 {
+        if contains(scroll, bounds(tab, DISABLED_ON).await?) {
+            break;
+        }
+        touch_input(tab, "touchStart", Some((x, bottom))).await?;
+        for i in 1..=6 {
+            touch_input(
+                tab,
+                "touchMove",
+                Some((x, bottom + (top - bottom) * f64::from(i) / 6.)),
+            )
+            .await?;
+        }
+        touch_input(tab, "touchEnd", None).await?;
+        tab.settle().await?;
+    }
+    let after_swipe = bounds(tab, DISABLED_ON).await?;
+    check!(
+        contains(scroll, after_swipe),
+        "real touch reveals the entire final switch in the 320 by 240 viewport"
+    );
+    values(tab, AFTER_LABEL, 3).await?;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":false}),
+    )
+    .await?;
     // The returning launcher is inside the main gallery scroll view.
     resize(tab, 960, 1800).await?;
     activate(tab, BACK).await?;
@@ -588,9 +740,10 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
             .as_f64()
             .context("wide both-icon label height")?;
         step("M275", "Space and actual pointer input each request one controlled switch update");
-        report["activation"] = activation(&tab).await.context("M275")?;
+        report["activation"] = activation(env, &tab).await.context("M275")?;
         step("M276", "hover, held handle enlargement, outside release and touch cancellation");
         report["press_geometry"] = press_geometry(env, &tab).await.context("M276")?;
+        report["ripple"] = thumb_wave(env, chrome, url).await.context("M276 thumb ripple")?;
         step("M277", "dark compact RTL at 200% wraps text and accepts a click within the full label");
         report["compact"] = compact(env, &tab, wide_label_height).await.context("M277")?;
         check!(tab.errors().is_empty(), "no page errors: {:?}", tab.errors());
@@ -831,6 +984,9 @@ pub(super) async fn run_thumb_drag(env: &Env, chrome: &Chrome, url: &str) -> Res
         until(&tab, &format!("s.focused === {BOTH:?}")).await?;
         let focus_host = tab.eval("document.activeElement?.id ?? null").await?;
         let frame = capture(env, &tab, "thumb-drag-compact-dark-rtl-200").await?;
+        check_eq!(frame.sample(center(rtl_selected.track).0, rtl_selected.track[1]-4.)?,
+                  token(&rtl_state["palette"], "surface")?,
+                  "after the committed touch drag the logical focus keeps the ordinary surface outside its track");
         let label_colors = frame.colors(rtl_selected.label)?;
         let background = label_colors
             .iter()
@@ -997,10 +1153,10 @@ async fn forced_colors(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         (DISABLED_OFF, &disabled_off, false, true),
         (DISABLED_ON, &disabled_on, true, true),
     ] {
-        let (face, handle) = if checked && selected.is_object() {
-            (selected_bg, selected_fg)
-        } else if disabled {
+        let (face, handle) = if disabled {
             (canvas_bg, disabled_ink)
+        } else if checked && selected.is_object() {
+            (selected_bg, selected_fg)
         } else {
             (canvas_bg, canvas_fg)
         };
@@ -1027,7 +1183,7 @@ async fn forced_colors(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         } else {
             None
         };
-        if disabled && (!checked || !selected.is_object()) {
+        if disabled {
             let outline = frame.sample(center(layout.track).0, layout.track[1] + 0.75)?;
             check_eq!(
                 outline,

@@ -1,27 +1,30 @@
 //! Material 3 switches with independently controlled state and retained motion.
 
-use std::{cell::Cell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 
 use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style, TextAlignment, TextScaling};
 use surface_app::{
-    AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, FrameInput, FramePress,
-    FramePressPhase, HorizontalDrag, HorizontalDragSession, SpatialMotion, SystemContrastColors,
-    View,
+    AnimationFrame, AnimationUpdate, CursorStyle, DisplayContrast, FastEffectsColor, FrameInput,
+    FramePress, FramePressPhase, HorizontalDrag, HorizontalDragSession, SpatialMotion,
+    SystemContrastColors, View,
 };
 
 use crate::{
     motion::STATE_CHANGE,
     shape::{self, LayoutDirection},
-    typography, ChoiceState, Elevation, Theme, VectorIcon,
+    typography, ChoiceState, Theme, VectorIcon,
 };
 
-const TRACK_WIDTH: f32 = 52.;
-const TRACK_HEIGHT: f32 = 32.;
-const OUTLINE: f32 = 2.;
+pub(crate) const TRACK_WIDTH: f32 = 52.;
+pub(crate) const TRACK_HEIGHT: f32 = 32.;
+pub(crate) const OUTLINE: f32 = 2.;
 const OFF_CENTER: f32 = 16.;
 const ON_CENTER: f32 = TRACK_WIDTH - OFF_CENTER;
-const OFF_DIAMETER: f32 = 16.;
-const ON_DIAMETER: f32 = 24.;
+pub(crate) const OFF_DIAMETER: f32 = 16.;
+pub(crate) const ON_DIAMETER: f32 = 24.;
 const PRESSED_DIAMETER: f32 = 28.;
 const ICON_SIZE: f32 = 16.;
 const STATE_LAYER: f32 = 40.;
@@ -32,6 +35,9 @@ const VISUAL_WIDTH: f32 = TRACK_WIDTH + 2. * FOCUS_INSET;
 const VISUAL_HEIGHT: f32 = TRACK_HEIGHT + 2. * FOCUS_INSET;
 const DISABLED_TRACK_ALPHA: u8 = 31;
 const DISABLED_MARK_ALPHA: u8 = 97;
+const HOVER_ALPHA: u8 = 20;
+const FOCUS_ALPHA: u8 = 26;
+const PRESS_ALPHA: u8 = 26;
 
 /// Optional decorative artwork for the switch handle.
 #[derive(Clone, Copy, Debug, Default)]
@@ -77,6 +83,7 @@ pub struct SwitchPose {
     pub center: f32,
     pub diameter: f32,
     pub hovered: bool,
+    /// Focus feedback is visible for keyboard and assistive input.
     pub focused: bool,
     pub pressed: bool,
 }
@@ -145,12 +152,48 @@ impl SwitchPose {
             pressed: false,
         }
     }
+
+    fn interacting(self) -> bool {
+        self.hovered || self.focused || self.pressed
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+struct SwitchHandlePalette {
+    idle: [Color; 2],
+    interacting: [Color; 2],
+}
+
+impl SwitchHandlePalette {
+    fn new(theme: &Theme) -> Self {
+        let colors = &theme.colors;
+        Self {
+            idle: [colors.outline, colors.on_primary],
+            interacting: [colors.on_surface_variant, colors.primary_container],
+        }
+    }
+
+    fn color(self, selected: bool, interacting: bool) -> Color {
+        let colors = if interacting {
+            self.interacting
+        } else {
+            self.idle
+        };
+        colors[usize::from(selected)]
+    }
+}
+
+struct SwitchHandleMotion {
+    palette: SwitchHandlePalette,
+    spring: FastEffectsColor,
+    presented: Color,
 }
 
 /// Retain one instance per stable switch ID. The application owns the checked value.
 #[derive(Default)]
 pub struct SwitchMotion {
     tracks: Option<(SpatialMotion, SpatialMotion)>,
+    handle: RefCell<Option<Box<SwitchHandleMotion>>>,
     shown: Option<SwitchPose>,
     last_time: Option<f64>,
 }
@@ -167,6 +210,20 @@ impl SwitchMotion {
         } else {
             shown
         }
+    }
+
+    fn handle_color(&self, palette: SwitchHandlePalette, target: Color) -> Color {
+        let mut handle = self.handle.borrow_mut();
+        if handle.as_ref().is_none_or(|motion| {
+            motion.palette != palette || (self.shown.is_none() && motion.presented != target)
+        }) {
+            *handle = Some(Box::new(SwitchHandleMotion {
+                palette,
+                spring: FastEffectsColor::new(target),
+                presented: target,
+            }));
+        }
+        handle.as_ref().map_or(target, |motion| motion.presented)
     }
 
     /// Advance in `Application::animation_frame_with_press_detail` when the
@@ -191,7 +248,8 @@ impl SwitchMotion {
             });
         if enabled {
             target.hovered = hovered == Some(options.id);
-            target.focused = input.focused == Some(options.id);
+            target.focused =
+                frame.dom.keyboard_focus_visible() && input.focused == Some(options.id);
             target.pressed = press.is_some_and(|event| {
                 event.id == options.id && event.phase == FramePressPhase::Held
             });
@@ -225,10 +283,20 @@ impl SwitchMotion {
         } else {
             self.tracks = None;
         }
+        let mut ink_changed = false;
+        if let Some(handle) = self.handle.get_mut() {
+            let ink = handle
+                .palette
+                .color(options.state.selected, target.interacting());
+            let (shown, moving) = handle.spring.sample(ink, clock, false);
+            ink_changed = shown != handle.presented;
+            handle.presented = shown;
+            active |= moving;
+        }
         self.shown = Some(target);
         self.last_time = clock;
         AnimationUpdate {
-            rebuild: target != previous,
+            rebuild: target != previous || ink_changed,
             request_next: active,
         }
     }
@@ -252,10 +320,10 @@ impl Theme {
 
     /// Build a switch that uses the host's resolved colors in Forced Colors mode.
     ///
-    /// Selected switches use the optional SelectedItem pair. Unselected switches
-    /// use the Canvas pair. If SelectedItem is unavailable, Canvas remains the
-    /// fallback and handle position continues to show the checked state. Disabled
-    /// labels and unselected outlines use GrayText when the host supplies it.
+    /// Enabled selected switches use the optional SelectedItem pair. The Canvas
+    /// pair is the fallback. Disabled switches use GrayText for the label,
+    /// outline and handle when the host supplies it. Handle position always
+    /// shows the checked state.
     /// The original builder keeps its authored colors.
     pub fn switch_with_options_and_display_contrast<M>(
         &self,
@@ -426,9 +494,14 @@ impl Theme {
             .checked(options.state.selected)
             .disabled(options.state.disabled)
             .focus_color(Color::TRANSPARENT)
+            .keyboard_focus_only()
             .styled(row);
         if rtl {
             root = root.reverse_row();
+        }
+        let layer_id = format!("{}-state-layer", options.id);
+        if !options.state.disabled && forced.is_none() {
+            root = root.press_ripple_to(&layer_id);
         }
 
         let scale = if options.text_scale > 0. && (options.text_scale * 24.).is_finite() {
@@ -470,12 +543,21 @@ impl Theme {
         )
         .without_interaction(None);
         let mut pose = motion.pose(options);
-        if let Some(center) = drag.as_ref().and_then(|binding| binding.preview_center) {
+        let preview = drag.as_ref().and_then(|binding| binding.preview_center);
+        if let Some(center) = preview {
             pose.center = center;
             pose.diameter = PRESSED_DIAMETER;
             pose.pressed = true;
         }
-        let view = View::new(root).children([label, self.switch_art(options, pose, forced, drag)]);
+        let mut colors = self.switch_colors(options.state, pose.interacting(), forced);
+        if options.state.disabled || forced.is_some() {
+            motion.handle.borrow_mut().take();
+        } else if preview.is_none() {
+            colors.handle = motion.handle_color(SwitchHandlePalette::new(self), colors.handle);
+        }
+        let [track, state_layer, artwork] =
+            self.switch_art(options, pose, colors, layer_id, forced, drag);
+        let view = View::new(root).children([track, state_layer, label, artwork]);
         if options.state.disabled {
             view
         } else {
@@ -490,20 +572,22 @@ impl Theme {
         &self,
         options: SwitchOptions<'_>,
         pose: SwitchPose,
+        colors: SwitchColors,
+        layer_id: String,
         forced: Option<SystemContrastColors>,
         drag: Option<SwitchDragBinding<M>>,
-    ) -> View<M> {
+    ) -> [View<M>; 3] {
         let draggable = drag.is_some();
-        let colors = self.switch_colors(options.state, pose, forced);
-        let center = if options.direction == LayoutDirection::RightToLeft {
+        let rtl = options.direction == LayoutDirection::RightToLeft;
+        let center = if rtl {
             TRACK_WIDTH - pose.center
         } else {
             pose.center
         };
-        let mut track_style = art_at(FOCUS_INSET, FOCUS_INSET, TRACK_WIDTH, TRACK_HEIGHT)
+        let mut track_style = row_art(rtl, FOCUS_INSET, TRACK_WIDTH, TRACK_HEIGHT)
             .background(colors.track)
             .border(OUTLINE, colors.outline);
-        if forced.is_none() {
+        if forced.is_none() && !options.state.disabled {
             track_style = track_style.transition(STATE_CHANGE);
         }
         let track = View::new(
@@ -512,28 +596,30 @@ impl Theme {
                 .styled(track_style),
         )
         .without_interaction(None);
+        let layer_start = center + FOCUS_INSET - STATE_LAYER / 2.;
+        let layer_inset = if rtl {
+            layer_start
+        } else {
+            VISUAL_WIDTH - layer_start - STATE_LAYER
+        };
         let state_layer = View::new(
             Node::new(Role::Group, "")
-                .id(format!("{}-state-layer", options.id))
-                .styled(centered_art(center, STATE_LAYER).state_layer(colors.layer))
-                .state_layer_alphas(20, 26, 26),
+                .id(layer_id)
+                .styled(
+                    row_art(rtl, layer_inset, STATE_LAYER, STATE_LAYER).state_layer(colors.layer),
+                )
+                .state_layer_alphas(
+                    if pose.hovered { HOVER_ALPHA } else { 0 },
+                    FOCUS_ALPHA,
+                    PRESS_ALPHA,
+                )
+                .keyboard_focus_only(),
         )
         .without_interaction(None);
-        let mut handle_style = centered_art(center, pose.diameter).background(colors.handle);
-        if forced.is_none() {
-            handle_style = handle_style.transition(STATE_CHANGE);
-        }
         let handle = View::new(
             Node::new(Role::Group, "")
                 .id(format!("{}-handle", options.id))
-                .styled(handle_style)
-                .box_shadows(
-                    self.elevation(if options.state.disabled || forced.is_some() {
-                        Elevation::Level0
-                    } else {
-                        Elevation::Level1
-                    }),
-                ),
+                .styled(centered_art(center, pose.diameter).background(colors.handle)),
         );
         let handle = if let Some(drag) = drag {
             (drag.bind_thumb)(handle)
@@ -574,30 +660,25 @@ impl Theme {
                     .height(Length::Px(VISUAL_HEIGHT)),
             ),
         )
-        .children(
-            [track, state_layer, handle]
-                .into_iter()
-                .chain(icon)
-                .chain([focus_ring]),
-        );
-        if draggable {
+        .children([handle].into_iter().chain(icon).chain([focus_ring]));
+        let artwork = if draggable {
             artwork
         } else {
             artwork.without_interaction(None)
-        }
+        };
+        [track, state_layer, artwork]
     }
 
-    fn switch_colors(
+    pub(crate) fn switch_colors(
         &self,
         state: ChoiceState,
-        pose: SwitchPose,
+        interacting: bool,
         forced: Option<SystemContrastColors>,
     ) -> SwitchColors {
         let colors = &self.colors;
         if let Some(host) = forced {
             let canvas = host.canvas;
-            let gray = host.disabled_text.unwrap_or(canvas.foreground);
-            if state.selected {
+            if state.selected && !state.disabled {
                 if let Some(selected) = host.selected_item {
                     return SwitchColors {
                         track: selected.background,
@@ -608,19 +689,15 @@ impl Theme {
                     };
                 }
             }
-            if state.disabled {
-                return SwitchColors {
-                    track: canvas.background,
-                    outline: gray,
-                    handle: gray,
-                    icon: canvas.background,
-                    layer: Color::TRANSPARENT,
-                };
-            }
+            let ink = if state.disabled {
+                host.disabled_text.unwrap_or(canvas.foreground)
+            } else {
+                canvas.foreground
+            };
             return SwitchColors {
                 track: canvas.background,
-                outline: canvas.foreground,
-                handle: canvas.foreground,
+                outline: ink,
+                handle: ink,
                 icon: canvas.background,
                 layer: Color::TRANSPARENT,
             };
@@ -641,16 +718,12 @@ impl Theme {
                 layer: Color::TRANSPARENT,
             },
             (false, selected) => {
-                let interacting = pose.hovered || pose.focused || pose.pressed;
+                let handle = SwitchHandlePalette::new(self).color(selected, interacting);
                 if selected {
                     SwitchColors {
                         track: colors.primary,
                         outline: Color::TRANSPARENT,
-                        handle: if interacting {
-                            colors.primary_container
-                        } else {
-                            colors.on_primary
-                        },
+                        handle,
                         icon: colors.primary,
                         layer: colors.primary,
                     }
@@ -658,11 +731,7 @@ impl Theme {
                     SwitchColors {
                         track: colors.surface_container_highest,
                         outline: colors.outline,
-                        handle: if interacting {
-                            colors.on_surface_variant
-                        } else {
-                            colors.outline
-                        },
+                        handle,
                         icon: colors.surface_container_highest,
                         layer: colors.on_surface,
                     }
@@ -672,10 +741,10 @@ impl Theme {
     }
 }
 
-struct SwitchColors {
-    track: Color,
-    outline: Color,
-    handle: Color,
+pub(crate) struct SwitchColors {
+    pub(crate) track: Color,
+    pub(crate) outline: Color,
+    pub(crate) handle: Color,
     icon: Color,
     layer: Color,
 }
@@ -687,6 +756,20 @@ fn centered_art(center: f32, size: f32) -> Style {
         size,
         size,
     )
+}
+
+fn row_art(rtl: bool, inset: f32, width: f32, height: f32) -> Style {
+    let mut position = Insets::default();
+    if rtl {
+        position.left = Length::Px(inset);
+    } else {
+        position.right = Length::Px(inset);
+    }
+    Style::column()
+        .width(Length::Px(width))
+        .height(Length::Px(height))
+        .absolute(position)
+        .corners(shape::FULL)
 }
 
 fn art_at(x: f32, y: f32, width: f32, height: f32) -> Style {

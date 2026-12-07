@@ -771,15 +771,26 @@ impl Theme {
         .roving(Roving::vertical(true))
     }
     pub fn switch<M>(&self, id: &str, text: &str, state: ChoiceState, message: M) -> View<M> {
-        let color = if state.disabled {
-            self.outline
+        use crate::switch::{OFF_DIAMETER, ON_DIAMETER, OUTLINE, TRACK_HEIGHT, TRACK_WIDTH};
+
+        let mut colors = self.switch_colors(state, false, None);
+        // This convenience builder also honors Theme's top-level overrides.
+        if !state.disabled {
+            (colors.track, colors.outline, colors.handle) = if state.selected {
+                (self.primary, Color::TRANSPARENT, self.on_primary)
+            } else {
+                (self.input_container, self.outline, self.outline)
+            };
+        }
+        let diameter = if state.selected {
+            ON_DIAMETER
         } else {
-            self.primary
+            OFF_DIAMETER
         };
         let track = Style::row()
-            .width(Length::Px(52.))
-            .height(Length::Px(32.))
-            .padding(4.)
+            .width(Length::Px(TRACK_WIDTH))
+            .height(Length::Px(TRACK_HEIGHT))
+            .padding((TRACK_HEIGHT - diameter) * 0.5)
             .align(Align::Center)
             .justify(if state.selected {
                 Align::End
@@ -787,12 +798,8 @@ impl Theme {
                 Align::Start
             })
             .corners(shape::FULL)
-            .border(2., color)
-            .background(if state.selected {
-                color
-            } else {
-                self.input_container
-            })
+            .border(OUTLINE, colors.outline)
+            .background(colors.track)
             .transition(STATE_CHANGE);
         View::new(
             Node::new(Role::Switch, text)
@@ -804,14 +811,10 @@ impl Theme {
         .children([
             box_view(track).children([box_view(
                 Style::default()
-                    .width(Length::Px(24.))
-                    .height(Length::Px(24.))
+                    .width(Length::Px(diameter))
+                    .height(Length::Px(diameter))
                     .corners(shape::FULL)
-                    .background(if state.selected {
-                        self.on_primary
-                    } else {
-                        self.outline
-                    })
+                    .background(colors.handle)
                     .transition(STATE_CHANGE),
             )]),
             label(text, self.on_container, 16.),
