@@ -105,6 +105,26 @@ Google recommends the Flexible forms for new pages.
   on an ARM64 thread with a 2,032 KiB stack. Physical touch
   hardware and spoken screen reader output did not run.
 
+## Search after a viewport resize
+
+The Search demo now starts each transition from the entry
+measured in the current viewport. Previously, opening
+immediately after resizing could start from an earlier
+layout. Closing could also use that earlier position.
+
+Closing returns focus to the entry immediately. The retiring
+view remains visible without accepting input while the
+current position is measured. Escape can cancel a pending
+opening after focus has moved within the page. Reduce Motion
+continues to open the full viewport on the first frame.
+
+The Gallery regression tests use the real Runtime and text
+layout. They cover immediate opening after 420, 700 and
+960 dp, closing after both growth and shrinkage, Escape while
+waiting for layout, contextual selection, single result
+activation and Reduce Motion.
+[Google Search transition example](https://m3.material.io/components/app-bars/guidelines#f584a582-a06b-4792-b9ea-49146fca8345)
+
 ## Stitch readback
 
 The original variants detail let its content extend past a
