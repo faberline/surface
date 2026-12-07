@@ -2,17 +2,20 @@
 
 use std::rc::Rc;
 
-use surface::{Align, Color, Insets, Length, Node, Rect, Role, Style};
+use surface::{Align, Color, Corners, Insets, Length, Node, Rect, Role, Style};
 use surface_app::{
-    CursorStyle, EditKey, FocusNavigation, HorizontalScrollResponse, VerticalScrollResponse, View,
+    CursorStyle, DisplayContrast, EditKey, FocusNavigation, HorizontalScrollResponse, Key, View,
 };
 
 use crate::{
     shape, shape::LayoutDirection, ButtonKind, CarouselInput, CarouselLayout, CarouselSlot,
-    CarouselState, Theme,
+    CarouselState, Elevation, Theme,
 };
 
 const MIN_ACTION_SIZE: f32 = 48.;
+const FOCUS_WIDTH: f32 = 3.;
+const FOCUS_OUTSET: f32 = FOCUS_WIDTH + 2.;
+const PRESS_CORNER_REDUCTION: f32 = 4.;
 
 /// A Material 3 carousel arrangement.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -97,6 +100,22 @@ pub struct CarouselPaginationOptions<'a> {
     pub label: &'a str,
 }
 
+/// Hero controls, horizontal keyboard exits, and host color preference.
+pub struct CarouselNavigationOptions<'a, M> {
+    pub controls: Option<CarouselControlOptions<'a>>,
+    /// Focus this control on Up in a horizontal carousel.
+    pub focus_above: Option<FocusNavigation<M>>,
+    /// Focus this control on Down in a horizontal carousel.
+    pub focus_below: Option<FocusNavigation<M>>,
+    pub contrast: DisplayContrast,
+}
+
+struct CarouselPresentation<'a, F> {
+    controls: Option<CarouselControlOptions<'a>>,
+    exit: F,
+    contrast: DisplayContrast,
+}
+
 impl Theme {
     /// Build optional direct navigation dots for Hero and Full-screen carousels.
     ///
@@ -110,6 +129,26 @@ impl Theme {
         state: &CarouselState,
         items: &[CarouselItem<M>],
         options: CarouselPaginationOptions<'_>,
+        on_input: impl Fn(CarouselInput) -> M,
+    ) -> Option<View<M>> {
+        self.carousel_pagination_with_display_contrast(
+            layout,
+            state,
+            items,
+            options,
+            DisplayContrast::Normal,
+            on_input,
+        )
+    }
+
+    /// Build optional carousel pagination with the host's contrast colors.
+    pub fn carousel_pagination_with_display_contrast<M>(
+        &self,
+        layout: &CarouselLayout,
+        state: &CarouselState,
+        items: &[CarouselItem<M>],
+        options: CarouselPaginationOptions<'_>,
+        contrast: DisplayContrast,
         on_input: impl Fn(CarouselInput) -> M,
     ) -> Option<View<M>> {
         if !matches!(
@@ -130,21 +169,38 @@ impl Theme {
             .align(Align::Center)
             .justify(Align::Center)
             .gap(0.);
+        let (active_ink, outline, disabled_ink, layer, focus) = match contrast {
+            DisplayContrast::Forced(colors) => (
+                colors.highlight.background,
+                colors.canvas.foreground,
+                colors.disabled_text.unwrap_or(colors.canvas.foreground),
+                colors.canvas.foreground,
+                colors.canvas.foreground,
+            ),
+            _ => (
+                self.colors.primary,
+                self.colors.outline,
+                self.disabled,
+                self.colors.on_surface,
+                self.colors.primary,
+            ),
+        };
 
         let dots = items.iter().take(count).enumerate().map(|(index, item)| {
             let selected = active == Some(index);
             let color = if item.disabled {
-                self.disabled
+                disabled_ink
             } else {
-                self.colors.primary
+                active_ink
             };
             let mut target = View::new(
                 Node::new(Role::Button, item.label.clone())
                     .id(format!("{}-dot-{}", options.id, item.id))
                     .disabled(item.disabled)
                     .current_page(selected)
-                    .focus_color(self.colors.primary)
-                    .focus_outline_width(3.)
+                    .focus_color(focus)
+                    .focus_outline_width(FOCUS_WIDTH)
+                    .keyboard_focus_only()
                     .styled(
                         Style::row()
                             .width(Length::Px(MIN_ACTION_SIZE))
@@ -153,7 +209,7 @@ impl Theme {
                             .justify(Align::Center)
                             .corners(shape::FULL)
                             .background(Color::TRANSPARENT)
-                            .state_layer(self.colors.on_surface),
+                            .state_layer(layer),
                     ),
             );
             let dot_style = if selected {
@@ -167,14 +223,7 @@ impl Theme {
                     .width(Length::Px(8.))
                     .height(Length::Px(8.))
                     .corners(shape::FULL)
-                    .border(
-                        2.,
-                        if item.disabled {
-                            color
-                        } else {
-                            self.colors.outline
-                        },
-                    )
+                    .border(2., if item.disabled { color } else { outline })
             };
             let indicator = View::new(
                 Node::new(Role::Group, "")
@@ -219,6 +268,32 @@ impl Theme {
         items: Vec<CarouselItem<M>>,
         on_input: impl Fn(CarouselInput) -> M + 'static,
     ) -> View<M> {
+        self.carousel_track(
+            options,
+            layout,
+            state,
+            items,
+            CarouselPresentation {
+                controls: None,
+                exit: |_| None,
+                contrast: DisplayContrast::Normal,
+            },
+            on_input,
+        )
+    }
+
+    fn carousel_track<M>(
+        &self,
+        options: CarouselOptions<'_>,
+        layout: &CarouselLayout,
+        state: &CarouselState,
+        items: Vec<CarouselItem<M>>,
+        presentation: CarouselPresentation<
+            '_,
+            impl Fn(EditKey) -> Option<FocusNavigation<M>> + 'static,
+        >,
+        on_input: impl Fn(CarouselInput) -> M + 'static,
+    ) -> View<M> {
         let (width, height) = layout.viewport();
         let viewport = Style::column()
             .width(Length::Px(width))
@@ -229,7 +304,7 @@ impl Theme {
                 .id(options.id)
                 .styled(viewport),
         );
-        let slots = layout.slots(state.offset());
+        let slots = layout.slots_for_view(state.offset());
         let keys: Rc<Vec<_>> = Rc::new(
             items
                 .iter()
@@ -244,7 +319,7 @@ impl Theme {
             .find_map(|index| {
                 slots
                     .get(index)
-                    .filter(|slot| eligible(**slot))
+                    .filter(|(_, interactive)| *interactive)
                     .and_then(|_| keys.get(index)?.as_deref())
             });
         let callback = Rc::new(on_input);
@@ -252,27 +327,62 @@ impl Theme {
         let orientation = layout.orientation;
         let sign = layout.physical_sign();
         let page = layout.page_size();
-        let children = items
-            .into_iter()
-            .zip(slots)
-            .enumerate()
-            .map(|(index, (item, slot))| {
-                let enabled = eligible(slot);
-                let card = self.carousel_item(item, slot, layout.kind);
-                if enabled {
-                    let callback = on_key.clone();
-                    let keys = keys.clone();
-                    card.on_focus_navigation(move |key| {
-                        let target = navigation_target(key, index, &keys, orientation, sign, page)?;
-                        Some(FocusNavigation {
-                            target: keys[target].as_ref()?.clone(),
-                            message: callback(CarouselInput::Focus(target)),
+        let exit = Rc::new(presentation.exit);
+        let children =
+            items
+                .into_iter()
+                .zip(slots)
+                .enumerate()
+                .map(|(index, (item, (slot, interactive)))| {
+                    let card = self.carousel_item(
+                        item,
+                        slot,
+                        layout.kind,
+                        options.reduced_motion,
+                        presentation.contrast,
+                    );
+                    if interactive {
+                        let callback = on_key.clone();
+                        let keys = keys.clone();
+                        let tab_callback = callback.clone();
+                        let tab_keys = keys.clone();
+                        let exit = exit.clone();
+                        card.on_key_focus_navigation(move |press| {
+                            let modifiers = press.modifiers;
+                            if press.key != Key::Tab
+                                || modifiers.alt
+                                || modifiers.meta
+                                || modifiers.control
+                            {
+                                return None;
+                            }
+                            let target = if modifiers.shift {
+                                (0..index).rev().find(|&i| tab_keys[i].is_some())
+                            } else {
+                                (index + 1..tab_keys.len()).find(|&i| tab_keys[i].is_some())
+                            }?;
+                            Some(FocusNavigation {
+                                target: tab_keys[target].as_ref()?.clone(),
+                                message: tab_callback(CarouselInput::Focus(target)),
+                            })
                         })
-                    })
-                } else {
-                    card.without_interaction(landing)
-                }
-            });
+                        .on_focus_navigation(move |key| {
+                            if orientation == CarouselOrientation::Horizontal
+                                && matches!(key, EditKey::Up | EditKey::Down)
+                            {
+                                return exit(key);
+                            }
+                            let target =
+                                navigation_target(key, index, &keys, orientation, sign, page)?;
+                            Some(FocusNavigation {
+                                target: keys[target].as_ref()?.clone(),
+                                message: callback(CarouselInput::Focus(target)),
+                            })
+                        })
+                    } else {
+                        card.without_interaction(landing)
+                    }
+                });
         let view = view.children(children);
         if layout.item_count() < 2 {
             return view;
@@ -280,8 +390,19 @@ impl Theme {
         match layout.orientation {
             CarouselOrientation::Horizontal => {
                 let wheel = callback.clone();
+                let shifted_wheel = callback.clone();
                 view.on_horizontal_drag(state.horizontal_session(), move |drag| {
                     callback(CarouselInput::HorizontalDrag(drag))
+                })
+                .on_scroll_input(move |input| {
+                    let m = input.modifiers;
+                    (m.shift
+                        && !m.control
+                        && !m.alt
+                        && !m.meta
+                        && input.delta.0 == 0.
+                        && input.delta.1 != 0.)
+                        .then(|| shifted_wheel(CarouselInput::Wheel(input.delta.1)))
                 })
                 .on_horizontal_scroll(move |scroll, _focus| {
                     Some(HorizontalScrollResponse {
@@ -292,14 +413,15 @@ impl Theme {
             }
             CarouselOrientation::Vertical => {
                 let wheel = callback.clone();
+                let offset = layout.clamp(state.offset());
+                let end = layout.max_offset();
                 view.on_vertical_drag(state.vertical_session(), move |drag| {
                     callback(CarouselInput::VerticalDrag(drag))
                 })
-                .on_vertical_scroll(move |scroll| {
-                    Some(VerticalScrollResponse {
-                        consumed: scroll.delta,
-                        message: wheel(CarouselInput::Wheel(scroll.delta)),
-                    })
+                .on_scroll_input(move |input| {
+                    let delta = input.delta.1;
+                    ((delta > 0. && offset < end) || (delta < 0. && offset > 0.))
+                        .then(|| wheel(CarouselInput::Wheel(delta)))
                 })
             }
         }
@@ -324,12 +446,69 @@ impl Theme {
         controls: CarouselControlOptions<'_>,
         on_input: impl Fn(CarouselInput) -> M + 'static,
     ) -> View<M> {
-        if !matches!(
-            layout.kind,
-            CarouselKind::HeroStart | CarouselKind::HeroCenter
-        ) {
-            return self.carousel(options, layout, state, items, on_input);
-        }
+        self.carousel_presented(
+            options,
+            layout,
+            state,
+            items,
+            CarouselPresentation {
+                controls: Some(controls),
+                exit: |_| None,
+                contrast: DisplayContrast::Normal,
+            },
+            on_input,
+        )
+    }
+
+    /// Build a carousel with optional Hero buttons and keyboard exits.
+    /// Tab and Shift+Tab visit enabled items in reading order.
+    pub fn carousel_with_navigation<M: Clone + 'static>(
+        &self,
+        options: CarouselOptions<'_>,
+        layout: &CarouselLayout,
+        state: &CarouselState,
+        items: Vec<CarouselItem<M>>,
+        navigation: CarouselNavigationOptions<'_, M>,
+        on_input: impl Fn(CarouselInput) -> M + 'static,
+    ) -> View<M> {
+        self.carousel_presented(
+            options,
+            layout,
+            state,
+            items,
+            CarouselPresentation {
+                controls: navigation.controls,
+                exit: move |key| match key {
+                    EditKey::Up => navigation.focus_above.clone(),
+                    EditKey::Down => navigation.focus_below.clone(),
+                    _ => None,
+                },
+                contrast: navigation.contrast,
+            },
+            on_input,
+        )
+    }
+
+    fn carousel_presented<M>(
+        &self,
+        options: CarouselOptions<'_>,
+        layout: &CarouselLayout,
+        state: &CarouselState,
+        items: Vec<CarouselItem<M>>,
+        presentation: CarouselPresentation<
+            '_,
+            impl Fn(EditKey) -> Option<FocusNavigation<M>> + 'static,
+        >,
+        on_input: impl Fn(CarouselInput) -> M + 'static,
+    ) -> View<M> {
+        let Some(controls) = presentation.controls.filter(|_| {
+            matches!(
+                layout.kind,
+                CarouselKind::HeroStart | CarouselKind::HeroCenter
+            )
+        }) else {
+            return self.carousel_track(options, layout, state, items, presentation, on_input);
+        };
         let count = layout.item_count();
         let mut enabled = items
             .iter()
@@ -345,9 +524,10 @@ impl Theme {
             name: "",
             ..options
         };
-        let carousel = self.carousel(track, layout, state, items, move |input| {
-            track_callback(input)
-        });
+        let carousel =
+            self.carousel_track(track, layout, state, items, presentation, move |input| {
+                track_callback(input)
+            });
         let previous_message = previous.map(|index| callback(CarouselInput::GoTo(index)));
         let next_message = next.map(|index| callback(CarouselInput::GoTo(index)));
 
@@ -403,6 +583,8 @@ impl Theme {
         item: CarouselItem<M>,
         slot: CarouselSlot,
         kind: CarouselKind,
+        reduced_motion: bool,
+        contrast: DisplayContrast,
     ) -> View<M> {
         let visible = slot.bounds.width > 0. && slot.bounds.height > 0.;
         let bounds = if visible {
@@ -411,25 +593,25 @@ impl Theme {
             Rect::default()
         };
         let rounded = kind != CarouselKind::FullScreen;
-        let contour_style = |rect| {
-            let style = rect_style(rect);
-            if rounded {
-                style.corners(shape::EXTRA_LARGE)
-            } else {
-                style
-            }
+        let radius = if rounded {
+            shape::EXTRA_LARGE.top_left
+        } else {
+            0.
         };
-        let card = View::new(
-            Node::new(Role::Button, item.label)
-                .id(item.id)
-                .disabled(item.disabled)
-                .styled(contour_style(bounds))
-                .focus_color(Color::TRANSPARENT),
-        );
+        let contour_style = |rect| rect_style(rect).corners(Corners::all(radius));
+        let mut action = Node::new(Role::Button, item.label)
+            .id(item.id)
+            .disabled(item.disabled)
+            .styled(contour_style(bounds))
+            .focus_color(Color::TRANSPARENT)
+            .keyboard_focus_only();
+        if visible && !item.disabled {
+            action = action.press_ripple_to_first_child();
+        }
+        let card = View::new(action);
         let card = if visible {
-            // An uncontained card keeps its full contour. The track crops
-            // the visible portion at the viewport edge.
-            let contour = if kind.contained() {
+            // Fixed-size artwork keeps its contour through the viewport edge.
+            let contour = if kind.contained() && !reduced_motion {
                 bounds
             } else {
                 slot.artwork
@@ -446,35 +628,99 @@ impl Theme {
                 slot.artwork.width,
                 slot.artwork.height,
             );
-            let contour_style = contour_style(frame);
-            let face = View::new(
-                Node::new(Role::Group, "").styled(
-                    contour_style
-                        .clone()
-                        .background(self.colors.surface_container),
+            let (surface, layer, focus, contrast_edge) = match contrast {
+                DisplayContrast::Forced(colors) => (
+                    colors.canvas.background,
+                    colors.canvas.foreground,
+                    colors.canvas.foreground,
+                    Some(if item.disabled {
+                        colors.disabled_text.unwrap_or(colors.canvas.foreground)
+                    } else {
+                        colors.canvas.foreground
+                    }),
                 ),
-            )
-            .without_interaction(None);
+                _ => (
+                    self.colors.surface,
+                    self.colors.on_surface,
+                    self.colors.secondary,
+                    None,
+                ),
+            };
+            let morph = |node: Node, outset: f32| {
+                if rounded && !reduced_motion && !item.disabled {
+                    node.interaction_corners(
+                        None,
+                        Some(Corners::all(radius - PRESS_CORNER_REDUCTION + outset)),
+                        None,
+                    )
+                    .interaction_corners_from_parent()
+                } else {
+                    node
+                }
+            };
+            let mut face = morph(
+                Node::new(Role::Group, "").styled(contour_style(frame).background(surface)),
+                0.,
+            );
+            if !item.disabled && contrast_edge.is_none() {
+                face = face
+                    .interaction_box_shadows(Some(self.elevation(Elevation::Level1)), None, None)
+                    .interaction_box_shadows_from_parent();
+            }
+            let face = View::new(face).without_interaction(None);
             let art = View::new(
                 Node::new(Role::Group, "").styled(rect_style(artwork).align(Align::Stretch)),
             )
             .children([item.content])
             .without_interaction(None);
-            let mut mask = Node::new(Role::Group, "").styled(rect_style(frame).clip(true));
+            let mut mask = morph(
+                Node::new(Role::Group, "").styled(contour_style(frame).clip(true)),
+                0.,
+            );
             if rounded {
-                mask = mask.clip_rounded_paint(shape::EXTRA_LARGE.top_left);
+                mask = mask.clip_descendants_to_presented_corners();
             }
             let mask = View::new(mask).children([art]).without_interaction(None);
-            let mut feedback = Node::new(Role::Group, "")
-                .disabled(item.disabled)
-                .styled(contour_style.state_layer(self.colors.on_surface));
-            if !item.disabled {
-                feedback = feedback
-                    .focus_outline_from_parent()
-                    .focus_color(self.colors.primary);
+            let mut feedback_style = contour_style(frame).state_layer(layer);
+            feedback_style.z_index = 1;
+            if item.disabled {
+                // Leave 38% of the original artwork over the resting surface.
+                let Color(r, g, b, _) = surface;
+                feedback_style = feedback_style.background(Color(r, g, b, 158));
             }
+            if let Some(edge) = contrast_edge {
+                feedback_style = feedback_style.border(1., edge);
+            }
+            let feedback = morph(
+                Node::new(Role::Group, "")
+                    .disabled(item.disabled)
+                    .styled(feedback_style),
+                0.,
+            )
+            .state_layer_alphas(20, 26, 26)
+            .keyboard_focus_only();
             let feedback = View::new(feedback).without_interaction(None);
-            card.children([face, mask, feedback])
+            let ring = (!item.disabled).then(|| {
+                // Full-screen artwork meets the viewport edges. Draw its
+                // indicator inside those edges to keep the stroke visible.
+                let outset = if rounded { FOCUS_OUTSET } else { -2. };
+                let outline = Rect::new(
+                    frame.x - outset,
+                    frame.y - outset,
+                    (frame.width + 2. * outset).max(0.),
+                    (frame.height + 2. * outset).max(0.),
+                );
+                let mut style =
+                    rect_style(outline).corners(Corners::all((radius + outset).max(0.)));
+                style.z_index = 2;
+                let ring = morph(Node::new(Role::Group, "").styled(style), outset)
+                    .focus_outline_from_parent()
+                    .focus_color(focus)
+                    .focus_outline_width(FOCUS_WIDTH)
+                    .keyboard_focus_only();
+                View::new(ring).without_interaction(None)
+            });
+            card.children([feedback, face, mask].into_iter().chain(ring))
         } else {
             card
         };
@@ -498,14 +744,6 @@ fn rect_style(rect: Rect) -> Style {
             top: Length::Px(rect.y),
             ..Insets::default()
         })
-}
-
-fn eligible(slot: CarouselSlot) -> bool {
-    let bounds = slot.bounds;
-    bounds.width > 0.
-        && bounds.height > 0.
-        && bounds.width + 0.01 >= MIN_ACTION_SIZE.min(slot.artwork.width)
-        && bounds.height + 0.01 >= MIN_ACTION_SIZE.min(slot.artwork.height)
 }
 
 fn navigation_target(

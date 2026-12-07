@@ -1,5 +1,5 @@
-//! The DOM hosts IME/clipboard input only. Rust owns the value and painted UI.
-use crate::key_route;
+//! The DOM delivers text and wheel input. Rust owns the value and painted UI.
+use crate::{key_route, UserEvent};
 use std::{
     borrow::Cow,
     cell::{Cell, RefCell},
@@ -8,20 +8,44 @@ use std::{
 };
 use surface_app::{
     utf16_to_utf8, utf8_to_utf16, Application, EditKey, Event, ImeEvent, InputSnapshot, Modifiers,
-    Runtime,
+    Runtime, ScrollInput,
 };
 use wasm_bindgen::{closure::Closure, prelude::wasm_bindgen, JsCast};
-use web_sys::{EventTarget, HtmlTextAreaElement, PointerEvent};
-use winit::{platform::web::WindowExtWebSys, window::Window};
+use web_sys::{EventTarget, HtmlTextAreaElement, PointerEvent, WheelEvent};
+use winit::{event_loop::EventLoopProxy, platform::web::WindowExtWebSys, window::Window};
 
 // Use the same fractional CSS offsets as winit's web pointer backend.
 #[wasm_bindgen]
 extern "C" {
-    type PointerOffsets;
+    type CssOffsets;
     #[wasm_bindgen(method, getter, js_name = offsetX)]
-    fn offset_x(this: &PointerOffsets) -> f64;
+    fn offset_x(this: &CssOffsets) -> f64;
     #[wasm_bindgen(method, getter, js_name = offsetY)]
-    fn offset_y(this: &PointerOffsets) -> f64;
+    fn offset_y(this: &CssOffsets) -> f64;
+}
+
+fn scroll_input(event: &WheelEvent) -> Option<ScrollInput> {
+    // Match winit's web conversion. Both canvas offsets and pixel deltas
+    // already use CSS pixels. Winit ignores page deltas on the web.
+    let unit = match event.delta_mode() {
+        WheelEvent::DOM_DELTA_PIXEL => 1.,
+        WheelEvent::DOM_DELTA_LINE => 32.,
+        _ => return None,
+    };
+    let offsets: &CssOffsets = event.unchecked_ref();
+    Some(ScrollInput {
+        position: (offsets.offset_x() as f32, offsets.offset_y() as f32),
+        delta: (
+            (event.delta_x() * unit) as f32,
+            (event.delta_y() * unit) as f32,
+        ),
+        modifiers: Modifiers {
+            shift: event.shift_key(),
+            control: event.ctrl_key(),
+            alt: event.alt_key(),
+            meta: event.meta_key(),
+        },
+    })
 }
 
 struct Listener {
@@ -219,6 +243,7 @@ impl<A: Application> WebInput<A> {
     pub fn new(
         runtime: Rc<RefCell<Runtime<A>>>,
         window: Arc<Window>,
+        proxy: EventLoopProxy<UserEvent>,
     ) -> Result<Self, wasm_bindgen::JsValue> {
         let document = web_sys::window().unwrap().document().unwrap();
         let textarea = document
@@ -254,6 +279,15 @@ impl<A: Application> WebInput<A> {
         };
         let target: EventTarget = textarea.clone().unchecked_into();
         if let Some(canvas) = window.canvas() {
+            let canvas: EventTarget = canvas.unchecked_into();
+            // Winit still prevents the canvas's default scroll. Deliver the
+            // DOM event once through the host so each scroll keeps its own
+            // modifiers even while the DOM accessibility control has focus.
+            bridge.listen(canvas.clone(), "wheel", move |event| {
+                if let Some(input) = event.dyn_ref::<WheelEvent>().and_then(scroll_input) {
+                    let _ = proxy.send_event(UserEvent::WebScroll(input));
+                }
+            })?;
             let runtime = runtime.clone();
             let window = window.clone();
             let composing = composing.clone();
@@ -261,39 +295,34 @@ impl<A: Application> WebInput<A> {
             let ignore_input = ignore_input.clone();
             let press = press.clone();
             let mirror = mirror.clone();
-            bridge.listen_with_capture(
-                canvas.unchecked_into(),
-                "pointerdown",
-                true,
-                move |event| {
-                    press.borrow_mut().press();
-                    if let Some(pointer) = event.dyn_ref::<PointerEvent>() {
-                        let offsets: &PointerOffsets = pointer.unchecked_ref();
-                        if pointer.button() == 0
-                            && runtime.borrow().pointer_preserves_composition(
-                                offsets.offset_x() as f32,
-                                offsets.offset_y() as f32,
-                            )
-                        {
-                            // Runtime rejects this down. Block the browser's
-                            // focus default and winit's explicit canvas.focus().
-                            event.prevent_default();
-                            event.stop_immediate_propagation();
-                            return;
-                        }
+            bridge.listen_with_capture(canvas, "pointerdown", true, move |event| {
+                press.borrow_mut().press();
+                if let Some(pointer) = event.dyn_ref::<PointerEvent>() {
+                    let offsets: &CssOffsets = pointer.unchecked_ref();
+                    if pointer.button() == 0
+                        && runtime.borrow().pointer_preserves_composition(
+                            offsets.offset_x() as f32,
+                            offsets.offset_y() as f32,
+                        )
+                    {
+                        // Runtime rejects this down. Block the browser's
+                        // focus default and winit's explicit canvas.focus().
+                        event.prevent_default();
+                        event.stop_immediate_propagation();
+                        return;
                     }
-                    // A canvas press gives Surface authority over its caret,
-                    // even when it places the caret at the previous offset.
-                    mirror.borrow_mut().state = None;
-                    if composing.replace(false) {
-                        // Browser focus defaults can commit before winit delivers
-                        // the Rust pointer event. Cancel before that default runs.
-                        let id = owner.borrow_mut().take();
-                        dispatch_ime(&runtime, &window, id, ImeEvent::Cancel);
-                        ignore_input.set(true);
-                    }
-                },
-            )?;
+                }
+                // A canvas press gives Surface authority over its caret,
+                // even when it places the caret at the previous offset.
+                mirror.borrow_mut().state = None;
+                if composing.replace(false) {
+                    // Browser focus defaults can commit before winit delivers
+                    // the Rust pointer event. Cancel before that default runs.
+                    let id = owner.borrow_mut().take();
+                    dispatch_ime(&runtime, &window, id, ImeEvent::Cancel);
+                    ignore_input.set(true);
+                }
+            })?;
         }
         {
             let runtime = runtime.clone();

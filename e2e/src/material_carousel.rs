@@ -308,6 +308,11 @@ async fn layouts(env: &Env, tab: &Tab) -> Result<Value> {
                 }
             }
             "full-screen" => {
+                let preview = bounds(tab, "carousel-portrait-preview").await?;
+                check!(
+                    track[2] < track[3] && near(center(track, 0), center(preview, 0)),
+                    "the complete vertical page fills a centered portrait preview"
+                );
                 check!(
                     near(primary[2], track[2]) && near(primary[3], track[3]),
                     "full-screen fits one complete card on its vertical page"
@@ -445,7 +450,7 @@ async fn wheel_journey(env: &Env, tab: &Tab) -> Result<Value> {
         window.carouselWheelEvents = [];
         document.addEventListener('wheel', e => {
             if (e.target?.id === 'surface') {
-                window.carouselWheelEvents.push({x:e.deltaX,y:e.deltaY,trusted:e.isTrusted});
+                window.carouselWheelEvents.push({x:e.deltaX,y:e.deltaY,shift:e.shiftKey,trusted:e.isTrusted});
             }
         }, {capture:true,passive:true});
     })()",
@@ -477,6 +482,23 @@ async fn wheel_journey(env: &Env, tab: &Tab) -> Result<Value> {
         "uncontained keeps its free-wheel position after idle"
     );
     Image::capture(env, tab, "uncontained-wheel").await?;
+    let shift = crate::keys::key("Shift")?;
+    tab.key_down(&shift).await?;
+    wheel(tab, 0, 0., 35.).await?;
+    tab.key_up(&shift).await?;
+    ready(
+        tab,
+        &format!("Math.abs(d.offset - {}) <= 0.75", base + sum + 35.),
+    )
+    .await?;
+    check!(
+        tab.eval(
+            "window.carouselWheelEvents.some(e => e.trusted && e.shift && e.x === 0 && e.y > 0)"
+        )
+        .await?
+            == true,
+        "Shift and a trusted vertical wheel delta move the horizontal track"
+    );
     wheel(tab, 0, -900., 0.).await?;
     ready(tab, &format!("Math.abs(d.offset - {base}) <= 0.75")).await?;
     wheel(tab, 0, 9000., 0.).await?;
@@ -534,6 +556,18 @@ async fn wheel_journey(env: &Env, tab: &Tab) -> Result<Value> {
         vertical_end > vertical_start + 2.,
         "full-screen follows vertical wheel only"
     );
+    resize(tab, 320, 580).await?;
+    focus(tab, &card(1)).await?;
+    tab.press("End").await?;
+    selected(tab, COUNT - 1).await?;
+    let y_before = bounds(tab, TRACK).await?[1];
+    wheel(tab, COUNT - 1, 0., 150.).await?;
+    selected(tab, COUNT - 1).await?;
+    check!(
+        bounds(tab, TRACK).await?[1] < y_before - 1.,
+        "outward wheel at the final vertical item scrolls the surrounding page"
+    );
+    resize(tab, 960, 760).await?;
     let events = tab.eval("window.carouselWheelEvents").await?;
     let recorded = events.as_array().context("Chrome wheel events")?;
     check!(
@@ -582,7 +616,38 @@ async fn keyboard(env: &Env, tab: &Tab) -> Result<Value> {
     selected(tab, 0).await?;
     focused(tab, &card(0)).await?;
 
-    focus(tab, SHOW_ALL).await?;
+    tab.press("ArrowUp").await?;
+    focused(tab, "carousel-large-text").await?;
+    tab.press("Tab").await?;
+    focused(tab, &card(0)).await?;
+    resize(tab, 320, 580).await?;
+    for index in 1..COUNT {
+        tab.press("Tab").await?;
+        focused(tab, &card(index)).await?;
+        selected(tab, index).await?;
+        visible_card(tab, index).await?;
+    }
+    tab.press("Tab").await?;
+    focused(tab, PREV).await?;
+    tab.press("Shift+Tab").await?;
+    focused(tab, &card(COUNT - 1)).await?;
+    for index in (0..COUNT - 1).rev() {
+        tab.press("Shift+Tab").await?;
+        focused(tab, &card(index)).await?;
+        selected(tab, index).await?;
+    }
+    tab.press("Shift+Tab").await?;
+    focused(tab, "carousel-large-text").await?;
+    tab.press("Tab").await?;
+    focused(tab, &card(0)).await?;
+    tab.press("ArrowDown").await?;
+    focused(tab, SHOW_ALL).await?;
+    check_eq!(
+        changes(tab).await?,
+        before + 1,
+        "traversal and carousel exits do not activate items"
+    );
+    resize(tab, 960, 760).await?;
     tab.press("Enter").await?;
     ready(tab, "d.show_all").await?;
     focused(tab, LIST_BACK).await?;
@@ -945,24 +1010,10 @@ async fn hero_actions(tab: &Tab) -> Result<[bool; 2]> {
 }
 
 async fn focus_next_hero_action(tab: &Tab) -> Result<()> {
-    let mut trace = Vec::new();
-    for _ in 0..COUNT + 8 {
-        tab.press("Tab").await?;
-        tab.settle().await?;
-        let runtime = state(tab).await?["focused"].clone();
-        let projected_id = tab
-            .eval("document.activeElement?.dataset?.surfaceId ?? document.activeElement?.id ?? ''")
-            .await?;
-        check!(
-            runtime != PREV && projected_id != PREV,
-            "Tab skips disabled Previous"
-        );
-        if runtime == NEXT {
-            return focused(tab, NEXT).await;
-        }
-        trace.push([runtime, projected_id]);
-    }
-    bail!("Tab did not reach the Hero Next action: {trace:?}")
+    tab.press("ArrowDown").await?;
+    focused(tab, SHOW_ALL).await?;
+    tab.press("Shift+Tab").await?;
+    focused(tab, NEXT).await
 }
 
 async fn hero_focus_paint(env: &Env, tab: &Tab, label: &str) -> Result<Value> {
@@ -1394,9 +1445,22 @@ async fn pagination_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Value
     } else {
         "wide-light-hero"
     };
-    let width = if compact { 320. } else { 960. };
+    let track = bounds(tab, TRACK).await?;
+    let width = track[2];
+    if compact {
+        check!(
+            near(width, 290.) && width < track[3],
+            "pagination follows the portrait preview at 320 by 680"
+        );
+    } else {
+        check!(near(width, 960.), "desktop Hero pagination spans its track");
+    }
     let row_size = if compact { 6 } else { PAGINATION_COUNT };
     let (group, dots) = dot_row(tab, width, row_size, compact).await?;
+    check!(
+        near(group[0], track[0]) && near(group[0] + group[2], track[0] + track[2]),
+        "both pagination edges align with their own track"
+    );
     let last_index = PAGINATION_COUNT - 1;
     let last = dot(last_index);
     let start = Image::capture(env, tab, &format!("pagination-{name}-initial")).await?;
@@ -1502,6 +1566,17 @@ async fn pagination_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Value
         initial_activations + 1,
         "the card keeps its own action"
     );
+    tab.press("Shift+Tab").await?;
+    focused(tab, &card(2)).await?;
+    selected(tab, 2).await?;
+    tab.press("Tab").await?;
+    focused(tab, &card(4)).await?;
+    selected(tab, 4).await?;
+    check_eq!(
+        changes(tab).await?,
+        initial_activations + 1,
+        "both directions of Tab skip the disabled fourth card without activation"
+    );
 
     Ok(json!({
         "profile": name, "width": width, "group": group, "dots": dots,
@@ -1555,8 +1630,9 @@ fn changed_samples(a: &Value, b: &Value) -> Result<usize> {
 }
 
 fn focus_points([x, y, w, _]: Rect) -> Vec<[f64; 2]> {
-    (1..=7)
-        .flat_map(|dy| (1..=7).map(move |i| [x + w * f64::from(i) / 8., y + f64::from(dy)]))
+    [2.5, 3.5, 4.5, 0.5, 1.5, 5.5]
+        .into_iter()
+        .flat_map(|dy| (2..=6).map(move |i| [x + w * f64::from(i) / 8., y - dy]))
         .collect()
 }
 
@@ -1655,9 +1731,25 @@ async fn artwork_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
     .await?;
     focus(tab, &id).await?;
     let after = artwork_frame(env, tab, &format!("{profile}-focus"), &id, focus_points).await?;
+    let export = dom(tab).await?;
+    let nodes = export["dom"]["nodes"].as_array().context("carousel DOM")?;
+    let owner = nodes
+        .iter()
+        .position(|node| node["stable_id"] == id)
+        .context("photo owner")?;
+    let ring = nodes
+        .iter()
+        .find(|node| node["parent"] == owner && node["focus_outline_width"] == 3.)
+        .context("3 dp outer focus decoration")?;
+    let ink = ring["focus_color"].as_array().context("focus ink")?;
+    let ink = json!(&ink[..3]);
+    let points = after["samples"].as_array().context("photo ring samples")?;
     check!(
-        before["bounds"] == after["bounds"] && changed_samples(&before, &after)? >= 3,
-        "focus outline paints over the actual photo"
+        before["bounds"] == after["bounds"]
+            && changed_samples(&before, &after)? >= 15
+            && points[..15].iter().all(|point| point["rgb"] == ink)
+            && points[15..].iter().all(|point| point["rgb"] != ink),
+        "photo focus paints three full dp beyond the two dp clear gap"
     );
     let mut interaction = Value::Null;
     if !compact {
@@ -1678,6 +1770,17 @@ async fn artwork_profile(env: &Env, tab: &Tab, compact: bool) -> Result<Value> {
         );
         tab.mouse_up().await?;
         ready(tab, &format!("d.activations === {}", actions + 1)).await?;
+        tab.mouse_move(8., 52.).await?;
+        until(tab, &format!("s.focused === {}", js(&id))).await?;
+        let pointer = artwork_frame(env, tab, "artwork-pointer-away", &id, focus_points).await?;
+        check!(
+            pointer["samples"]
+                .as_array()
+                .context("pointer focus samples")?
+                .iter()
+                .all(|point| point["rgb"] != ink),
+            "pointer activation keeps logical focus without the keyboard ring"
+        );
         interaction = json!({"rest":rest,"hover":hover,"press":press,"actions_before":actions,"actions_after":changes(tab).await?});
     }
     let mut full = Value::Null;

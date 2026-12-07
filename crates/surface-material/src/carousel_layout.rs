@@ -12,6 +12,7 @@ const GAP: f32 = 8.;
 const FULL_SCREEN_GAP: f32 = 16.;
 const SMALL_MIN: f32 = 40.;
 const SMALL_MAX: f32 = 56.;
+const MIN_VISIBLE_ACTION: f32 = 48.;
 
 /// The visible card and the full-size artwork behind its mask.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -214,16 +215,21 @@ impl CarouselLayout {
                 options.kind,
             )
         });
-        let band_outer = if contained && !full_screen { outer } else { 0. };
-        let (band_start, band_end) = if options.kind == CarouselKind::HeroCenter {
-            layout_keylines
-                .as_ref()
-                .map_or((band_outer, main - band_outer), |lines| {
-                    (lines.outer, (lines.last_edge - GAP).min(main - band_outer))
-                })
+        let band_outer = if contained && !full_screen && !options.reduced_motion {
+            outer
         } else {
-            (band_outer, main - band_outer)
+            0.
         };
+        let (band_start, band_end) =
+            if options.kind == CarouselKind::HeroCenter && !options.reduced_motion {
+                layout_keylines
+                    .as_ref()
+                    .map_or((band_outer, main - band_outer), |lines| {
+                        (lines.outer, (lines.last_edge - GAP).min(main - band_outer))
+                    })
+            } else {
+                (band_outer, main - band_outer)
+            };
         let clip = axis_rect(
             options.orientation,
             band_start,
@@ -275,7 +281,8 @@ impl CarouselLayout {
             {
                 last_anchor
             } else {
-                (cursor - gap + band_outer - main).max(0.)
+                let trailing = if contained && !full_screen { outer } else { 0. };
+                (cursor - gap + trailing - main).max(0.)
             };
             anchors
                 .iter_mut()
@@ -333,6 +340,13 @@ impl CarouselLayout {
     /// Painted surfaces for the given logical offset. A hidden item has a
     /// zero-area mask. Right-to-left reverses physical positions only.
     pub fn slots(&self, offset: f32) -> Vec<CarouselSlot> {
+        self.slots_for_view(offset)
+            .into_iter()
+            .map(|(slot, _)| slot)
+            .collect()
+    }
+
+    pub(crate) fn slots_for_view(&self, offset: f32) -> Vec<(CarouselSlot, bool)> {
         let offset = self.clamp(offset);
         if let Some(lines) = &self.keylines {
             let index = offset / (lines.large + GAP);
@@ -360,7 +374,7 @@ impl CarouselLayout {
             .collect()
     }
 
-    fn slot(&self, start: f32, width: f32, art_start: f32, art_width: f32) -> CarouselSlot {
+    fn slot(&self, start: f32, width: f32, art_start: f32, art_width: f32) -> (CarouselSlot, bool) {
         let horizontal = self.orientation == CarouselOrientation::Horizontal;
         let mirror = |start, length| {
             if horizontal && self.direction == LayoutDirection::RightToLeft {
@@ -374,14 +388,14 @@ impl CarouselLayout {
         } else {
             self.clip.width
         };
-        let bounds = axis_rect(
+        let contour = axis_rect(
             self.orientation,
             mirror(start, width),
             self.cross,
             width,
             cross,
-        )
-        .intersect(self.clip);
+        );
+        let bounds = contour.intersect(self.clip);
         let artwork = axis_rect(
             self.orientation,
             mirror(art_start, art_width),
@@ -389,7 +403,13 @@ impl CarouselLayout {
             art_width,
             cross,
         );
-        CarouselSlot { bounds, artwork }
+        // A full small keyline is a real item even when the artwork behind
+        // its mask is much wider. A clipped sliver stays out of hit testing.
+        let interactive = bounds.width > 0.
+            && bounds.height > 0.
+            && bounds.width + 0.01 >= MIN_VISIBLE_ACTION.min(contour.width)
+            && bounds.height + 0.01 >= MIN_VISIBLE_ACTION.min(contour.height);
+        (CarouselSlot { bounds, artwork }, interactive)
     }
 
     pub(crate) fn clamp(&self, offset: f32) -> f32 {
@@ -448,5 +468,35 @@ fn finite_extent(value: f32) -> f32 {
         value.clamp(0., 1_000_000.)
     } else {
         0.
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_complete_small_keyline_can_activate_but_a_cropped_sliver_cannot() {
+        let mut options = CarouselOptions {
+            id: "carousel",
+            name: "Projects",
+            kind: CarouselKind::MultiBrowse,
+            orientation: CarouselOrientation::Horizontal,
+            direction: LayoutDirection::LeftToRight,
+            viewport: (320., 184.),
+            preferred_item_extent: 120.,
+            reduced_motion: false,
+        };
+        let layout = CarouselLayout::new(options, &[1.; 6]);
+        let (small, interactive) = layout.slots_for_view(0.)[2];
+        assert_eq!(small.bounds.width, 40.);
+        assert!(small.artwork.width > MIN_VISIBLE_ACTION);
+        assert!(interactive);
+
+        options.kind = CarouselKind::Uncontained;
+        let layout = CarouselLayout::new(options, &[1.; 6]);
+        let (sliver, interactive) = layout.slots_for_view(106.)[0];
+        assert_eq!(sliver.bounds.width, 30.);
+        assert!(!interactive);
     }
 }

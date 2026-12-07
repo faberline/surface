@@ -225,6 +225,7 @@
     {
       "id": "carousel",
       "spec": "https://m3.material.io/components/carousel/overview",
+      "stitch_audit": "docs/stitch-md3/carousel.md",
       "status": "complete",
       "variant_review": "Google Material 3 covers Multi-browse, Uncontained, mixed aspect ratios, start and centered Hero, and Full Screen. The Material desktop guide describes Hero Previous and Next controls and optional pagination for Hero and Full Screen. https://m3.material.io/components/carousel/overview https://m3.material.io/foundations/desktop/components",
       "desktop_evidence": "Stock native Gallery checked six layouts in light wide and dark compact RTL 200%. Two captures per case matched across Page.screenshot, CLI and MCP. Direct Metal captures checked both Full Screen axes, keyboard focus and snap endpoints. Physical touch hardware and live screen-reader speech did not run. Tested source a92bb9b57362035ea47f9a21fe9c129b3ae70040. https://github.com/faberline/surface/tree/90d10c2c8dbf92bbdc1b8c0da0992da2d03c242e/docs/evidence/md3/carousel-v01104-local",

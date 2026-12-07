@@ -58,11 +58,13 @@ use surface_wgpu::Renderer;
 pub use wake::WakeHandle;
 #[cfg(target_arch = "wasm32")]
 use winit::event::MouseButton;
+#[cfg(not(target_arch = "wasm32"))]
+use winit::event::MouseScrollDelta;
 use winit::event_loop::EventLoopProxy;
 use winit::{
     application::ApplicationHandler,
     dpi::LogicalSize,
-    event::{ElementState, MouseScrollDelta, WindowEvent},
+    event::{ElementState, WindowEvent},
     event_loop::{ActiveEventLoop, EventLoop},
     window::{Window, WindowId},
 };
@@ -262,6 +264,8 @@ enum UserEvent {
     WebAccessibility(web_accessibility::Action),
     #[cfg(target_arch = "wasm32")]
     WebPointerCaptureLost,
+    #[cfg(target_arch = "wasm32")]
+    WebScroll(ScrollInput),
 }
 #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
 impl From<accesskit_winit::Event> for UserEvent {
@@ -1082,7 +1086,7 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             window.set_visible(true);
         }
         #[cfg(target_arch = "wasm32")]
-        match web_input::WebInput::new(self.runtime.clone(), window.clone()) {
+        match web_input::WebInput::new(self.runtime.clone(), window.clone(), self.proxy.clone()) {
             Ok(input) => self.web_input = Some(input),
             Err(error) => {
                 self.fail(event_loop, format!("browser input bridge: {error:?}"));
@@ -1205,6 +1209,10 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
             #[cfg(target_arch = "wasm32")]
             UserEvent::WebDisplayContrast => self.refresh_web_display_contrast(),
+            #[cfg(target_arch = "wasm32")]
+            UserEvent::WebScroll(scroll) => {
+                self.dispatch_input(event_loop, |runtime| runtime.dispatch_scroll_input(scroll));
+            }
             #[cfg(target_os = "macos")]
             UserEvent::MacDisplayOptionsChanged => {
                 let changed = !self.closing
@@ -1391,6 +1399,7 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                     touch_route::TouchStep::Ignore => {}
                 }
             }
+            #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::MouseWheel { delta, .. } => {
                 let (dx, dy) = match delta {
                     MouseScrollDelta::LineDelta(x, y) => (-x * 32., -y * 32.),
