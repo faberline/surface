@@ -276,7 +276,12 @@ impl ScrollFieldDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: surface_app::DisplayContrast,
+    ) -> View<Message> {
         let scene = scene(self.state.looping());
         let choice = |selected| ChoiceState {
             selected,
@@ -350,9 +355,12 @@ impl ScrollFieldDemo {
                 ])
                 .collect(),
         );
-        let field = theme.scroll_field(self.options(), &self.state, |event| {
-            Message::ScrollField(ScrollFieldDemoEvent::Field(event))
-        });
+        let field = theme.scroll_field_with_display_contrast(
+            self.options(),
+            &self.state,
+            |event| Message::ScrollField(ScrollFieldDemoEvent::Field(event)),
+            contrast,
+        );
         scene.view(
             theme,
             self.rtl,

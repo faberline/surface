@@ -1,7 +1,7 @@
 //! One inline group for a quantity and its independently selected unit.
 
 use surface::{Align, Length, Node, Role, Style};
-use surface_app::View;
+use surface_app::{DisplayContrast, View};
 
 use crate::{shape::LayoutDirection, ScrollChoiceEvent, ScrollChoiceState, Theme};
 
@@ -67,6 +67,26 @@ impl Theme {
         on_quantity: impl Fn(ScrollFieldEvent) -> M + 'static,
         on_unit: impl Fn(ScrollChoiceEvent) -> M + 'static,
     ) -> View<M> {
+        self.scroll_field_pair_with_display_contrast(
+            options,
+            quantity,
+            unit,
+            on_quantity,
+            on_unit,
+            DisplayContrast::Normal,
+        )
+    }
+
+    /// Apply the host's disabled text ink to either disabled field.
+    pub fn scroll_field_pair_with_display_contrast<M: Clone + 'static>(
+        &self,
+        options: ScrollFieldPairOptions<'_>,
+        quantity: &ScrollFieldState,
+        unit: &ScrollChoiceState,
+        on_quantity: impl Fn(ScrollFieldEvent) -> M + 'static,
+        on_unit: impl Fn(ScrollChoiceEvent) -> M + 'static,
+        contrast: DisplayContrast,
+    ) -> View<M> {
         let plan = plan(options, quantity, unit);
         let rtl = options.direction == LayoutDirection::RightToLeft;
         let style = if plan.layout.stacked {
@@ -85,8 +105,8 @@ impl Theme {
             node
         };
         View::new(node).children([
-            self.scroll_field(plan.quantity, quantity, on_quantity),
-            self.scroll_choice_field(plan.unit, unit, on_unit),
+            self.scroll_field_with_display_contrast(plan.quantity, quantity, on_quantity, contrast),
+            self.scroll_choice_field_with_display_contrast(plan.unit, unit, on_unit, contrast),
         ])
     }
 }

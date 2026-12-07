@@ -175,6 +175,51 @@ async fn editor_focus(tab: &Tab) -> Result<()> {
     tab.settle().await
 }
 
+/// The textarea follows the painted caret. Home and End bracket the full
+/// text advance, independently of the font's first and last glyph bearings.
+pub(super) async fn centered_editor(env: &Env, tab: &Tab, base: &str, stage: &str) -> Result<()> {
+    let editor = format!("{base}-editor");
+    let [x, y, width, height] = bounds(tab, &editor).await?;
+    let [canvas_x, _, _, _] = tab.canvas_box().await?;
+    let mut carets = Vec::new();
+    for (key, endpoint) in [("Home", "0"), ("End", "e.value.length")] {
+        tab.press(key).await?;
+        tab.wait_for(&format!("(() => {{const e={TEXTAREA};return document.activeElement===e && e.value.length>0 && e.selectionStart==={endpoint} && e.selectionEnd==={endpoint}}})()"))
+            .await?;
+        tab.settle().await?;
+        let left = tab
+            .eval(&format!("{TEXTAREA}.getBoundingClientRect().left"))
+            .await?;
+        carets.push(left.as_f64().context("projected caret left")? - canvas_x);
+    }
+    let mid = x + width / 2.;
+    check!(
+        carets[0] < carets[1] && ((carets[0] + carets[1]) / 2. - mid).abs() <= 2.,
+        "{stage} Home and End must bracket the centered text, got {carets:?} in {x}..{}",
+        x + width
+    );
+    let image = capture(env, tab, stage).await?;
+    let ink = node_ink(tab, &editor).await?;
+    let mut left = f64::INFINITY;
+    let mut right = f64::NEG_INFINITY;
+    // Exclude the face outline and sample through the body of the glyphs.
+    for column in 4..width as u32 - 4 {
+        let sx = x + f64::from(column) + 0.5;
+        for row in height as u32 / 4..3 * height as u32 / 4 {
+            if image.sample(sx, y + f64::from(row) + 0.5)? == ink {
+                left = left.min(sx);
+                right = right.max(sx);
+                break;
+            }
+        }
+    }
+    check!(
+        left < right && ((left + right) / 2. - mid).abs() <= 4.,
+        "{stage} glyph ink {left}..{right} must be centered around {mid}"
+    );
+    Ok(())
+}
+
 fn composing() -> String {
     format!(
         "JSON.parse(window.gallery.export_dom()).text_inputs[{}]?.composing === true",
@@ -370,10 +415,27 @@ async fn taps(env: &Env, tab: &Tab) -> Result<Value> {
     let [x, y] = screen(tab, upper).await?;
     tab.click(x, y).await?;
     settled(tab, 16, 1).await?;
+    leave_rows(tab).await?;
+    let pointer_idle = capture(env, tab, "wheel-pointer-idle").await?;
+    check_eq!(
+        pointer_idle.sample(face[0] + face[2] / 2., face[1] - 3.5)?,
+        color(tab, "surface").await?,
+        "mouse selection keeps logical focus without painting the keyboard ring"
+    );
+    check_eq!(
+        pointer_idle.sample(face[0] + 10., face[1] + face[3] / 2.)?,
+        color(tab, "face").await?,
+        "moving the mouse away clears the wheel state layer"
+    );
     touch(tab, "touchStart", Some(screen(tab, lower).await?)).await?;
     touch(tab, "touchEnd", None).await?;
     settled(tab, 14, 2).await?;
-    capture(env, tab, "cropped-zones").await?;
+    let touch_idle = capture(env, tab, "cropped-zones").await?;
+    check_eq!(
+        touch_idle.sample(face[0] + face[2] / 2., face[1] - 3.5)?,
+        color(tab, "surface").await?,
+        "touch selection does not paint keyboard focus"
+    );
     click(tab, ADJUSTABLE).await?;
     editor_focus(tab).await?;
     ready(
@@ -488,6 +550,7 @@ async fn keyboard(env: &Env, tab: &Tab) -> Result<Value> {
         editing_notice.as_str().is_some_and(|id| !id.is_empty()),
         "the direct editor has its own range/step helper"
     );
+    centered_editor(env, tab, "scroll-field-demo-value", "editor-centered-wide").await?;
     let mut errors = Vec::new();
     for raw in ["15", "999", "abc"] {
         replace(tab, raw).await?;
@@ -544,6 +607,31 @@ async fn keyboard(env: &Env, tab: &Tab) -> Result<Value> {
     settled(tab, 22, 3).await?;
     focused(tab, ADJUSTABLE).await?;
     let final_ax = spin(tab, 22, 0, 30).await?;
+    tab.press("Enter").await?;
+    editor_focus(tab).await?;
+    let [x, y, width, height] = bounds(tab, FACE).await?;
+    focus_projected(tab, "scroll-field-demo-back").await?;
+    leave_rows(tab).await?;
+    let rest = capture(env, tab, "editor-rest").await?;
+    let [px, py] = screen(tab, [x + width / 2., y + 8.]).await?;
+    tab.mouse_move(px, py).await?;
+    let hover = capture(env, tab, "editor-edge-hover").await?;
+    let [r, g, b] = color(tab, "center").await?;
+    let fill = color(tab, "face").await?;
+    let expected = super::material_web_contrast::Blend::ByteSpace.over(fill, [r, g, b, 20]);
+    let actual = hover.sample(x + 10., y + height / 2.)?;
+    check!(
+        rest.sample(x + 10., y + height / 2.)? == fill && distance(actual, expected) <= 1,
+        "hover at the upper edge tints the whole editor interior at 8 percent: {actual:?}/{expected:?}"
+    );
+    check_eq!(
+        hover.sample(x + width / 2., y + 1.)?,
+        color(tab, "editing").await?,
+        "hover preserves the active Primary outline"
+    );
+    tab.click(px, py).await?;
+    editor_focus(tab).await?;
+
     Ok(
         json!({"values":[14,16,14,22],"commits":3,"ax":[before,up,final_ax],"errors":errors,
         "escape_restored":14,"editor_focus_restored":true,"aria_invalid_cleared_on_edit":true,
@@ -975,7 +1063,46 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
         contains([0., 0., 320., 820.], compact_scroll) && compact_scroll[3] >= 224.,
         "the normal numeric range grows to contain actual 200 percent text at 320 dp"
     );
-    capture(env, tab, "compact-regular").await?;
+    let [fx, fy, fw, fh] = compact_scroll;
+    let pitch = read(tab).await?["row_height"]
+        .as_f64()
+        .context("large text wheel pitch")?;
+    let neighbor = color(tab, "neighbor").await?;
+    for (direction, value, frame) in [
+        (-1., 16, "compact-regular"),
+        (1., 14, "compact-incremented"),
+    ] {
+        let compact_image = capture(env, tab, frame).await?;
+        // At 200 percent, neighboring glyphs extend beyond their original 48 dp hit bands.
+        let mut found = None;
+        for delta in (0.60 * pitch) as i32..=(0.75 * pitch) as i32 {
+            let y = fy + fh / 2. + direction * f64::from(delta);
+            for column in 4..fw as i32 - 4 {
+                let x = fx + f64::from(column);
+                if compact_image.sample(x, y)? == neighbor
+                    && compact_image.sample(x + 1., y)? == neighbor
+                {
+                    found = Some([x, y]);
+                    break;
+                }
+            }
+            if found.is_some() {
+                break;
+            }
+        }
+        let position = screen(tab, found.context("visible large neighbor glyph")?).await?;
+        if direction < 0. {
+            tab.click(position[0], position[1]).await?;
+        } else {
+            touch(tab, "touchStart", Some(position)).await?;
+            touch(tab, "touchEnd", None).await?;
+        }
+        ready(
+            tab,
+            &format!("d.mode === 'scroll' && d.committed === {value} && !d.requests_frame"),
+        )
+        .await?;
+    }
     choose(tab, "wide-range").await?;
     ready(
         tab,
@@ -990,6 +1117,13 @@ async fn compact(env: &Env, tab: &Tab) -> Result<Value> {
         "the fallback direct editor remains fully visible and usable at its true text scale"
     );
     capture(env, tab, "compact-dark-rtl").await?;
+    centered_editor(
+        env,
+        tab,
+        "scroll-field-demo-value",
+        "editor-centered-compact",
+    )
+    .await?;
     tab.shortcut("a").await?;
     tab.ime_compose("1300", 4, 4).await?;
     let composing = composing();

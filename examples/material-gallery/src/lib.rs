@@ -1545,13 +1545,19 @@ impl Application for Gallery {
             return self.time_scroll_demo.view(&t, system_colors);
         }
         if self.scroll_field_demo.visible() {
-            return self.scroll_field_demo.view(&t, self.dark);
+            return self
+                .scroll_field_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.scroll_choice_demo.visible() {
-            return self.scroll_choice_demo.view(&t, self.dark);
+            return self
+                .scroll_choice_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.scroll_pair_demo.visible() {
-            return self.scroll_pair_demo.view(&t, self.dark);
+            return self
+                .scroll_pair_demo
+                .view(&t, self.dark, self.display_contrast);
         }
         if self.scroll_popup_demo.visible() {
             return self.scroll_popup_demo.view(&t, self.dark);

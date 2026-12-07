@@ -300,7 +300,12 @@ impl ScrollChoiceDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: surface_app::DisplayContrast,
+    ) -> View<Message> {
         use ScrollChoiceDemoEvent::*;
         let scene = scene(self.state.looping());
         let choice = |selected| ChoiceState {
@@ -354,9 +359,12 @@ impl ScrollChoiceDemo {
                 Relabel,
             ),
         ]);
-        let field = theme.scroll_choice_field(self.options(), &self.state, |event| {
-            Message::ScrollChoice(Field(event))
-        });
+        let field = theme.scroll_choice_field_with_display_contrast(
+            self.options(),
+            &self.state,
+            |event| Message::ScrollChoice(Field(event)),
+            contrast,
+        );
         let chosen = self.state.choice();
         scene.view(
             theme,

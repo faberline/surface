@@ -6,11 +6,11 @@ use crate::{
     shape::LayoutDirection, ScrollChoice, ScrollChoiceEvent, ScrollChoiceQueryError,
     ScrollChoiceState, Theme,
 };
-use surface_app::View;
+use surface_app::{DisplayContrast, View};
 
 use super::{
-    field_layout, scale, width_for_ems, FieldCopy, FieldOptions, ScrollField, ScrollFieldEvent,
-    ScrollFieldLayout, ScrollFieldSize,
+    field_layout, scale, system_disabled_ink, width_for_ems, FieldCopy, FieldOptions, ScrollField,
+    ScrollFieldEvent, ScrollFieldLayout, ScrollFieldSize,
 };
 
 /// Allocation and localized copy for one inline text-choice Scroll Field.
@@ -88,6 +88,22 @@ impl Theme {
         state: &ScrollChoiceState,
         on_event: impl Fn(ScrollChoiceEvent) -> M + 'static,
     ) -> View<M> {
+        self.scroll_choice_field_with_display_contrast(
+            options,
+            state,
+            on_event,
+            DisplayContrast::Normal,
+        )
+    }
+
+    /// Use the host's disabled text ink when Forced Colors provides it.
+    pub fn scroll_choice_field_with_display_contrast<M: Clone + 'static>(
+        &self,
+        options: ScrollChoiceFieldOptions<'_>,
+        state: &ScrollChoiceState,
+        on_event: impl Fn(ScrollChoiceEvent) -> M + 'static,
+        contrast: DisplayContrast,
+    ) -> View<M> {
         let copy = ChoiceCopy::new(options, state);
         let preferred_width = copy.preferred_width(options);
         // The value route must refer to the published catalog. It cannot
@@ -119,6 +135,7 @@ impl Theme {
         };
         ScrollField {
             theme: self,
+            system_disabled_ink: system_disabled_ink(contrast),
             options: options.into(),
             wheel: state.wheel(),
             copy: FieldCopy::Choice(copy),

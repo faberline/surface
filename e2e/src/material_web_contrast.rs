@@ -739,7 +739,7 @@ async fn wheel_boundary(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
     pointer_away(tab).await?;
     media(tab, true, false).await?;
     let forced = contrast(tab, "forced").await?;
-    let css = palette(tab, &forced).await?;
+    let css = palette_with_disabled(tab, &forced).await?;
     focused(tab, "scroll-field-demo-medium").await?;
     let face = bounds(tab, WHEEL_FACE).await?;
     let [x, y, _, height] = face;
@@ -816,10 +816,35 @@ async fn wheel_boundary(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         bounds(tab, WHEEL_CENTER).await?,
     );
     let disabled = CanvasPng::capture(env, tab, "wheel-disabled").await?;
-    let disabled_exact_ink = disabled.count_color(center, ink)?;
+    let gray = opaque(&css["disabled_text"]["rgba"], "GrayText")?;
+    let disabled_exact_ink = disabled.count_color(center, gray)?;
     check!(
-        disabled_exact_ink < enabled_center_ink,
-        "disabled wheel paint attenuates the resting CanvasText glyphs"
+        enabled_center_ink > 0 && disabled_exact_ink > 0,
+        "the disabled wheel paints the value in the browser's GrayText: {gray:?}"
+    );
+    activate(tab, WHEEL_DISABLED).await?;
+    focus_projected(tab, WHEEL).await?;
+    tab.press("Enter").await?;
+    until(
+        tab,
+        "s.scroll_field.mode === 'input' && s.focused === 'scroll-field-demo-value-editor'",
+    )
+    .await?;
+    tab.wait_for(&format!("document.activeElement === {TEXTAREA}"))
+        .await?;
+    click(tab, WHEEL_DISABLED).await?;
+    until(
+        tab,
+        "s.scroll_field.disabled && s.scroll_field.mode === 'input'",
+    )
+    .await?;
+    pointer_away(tab).await?;
+    let [x, y, w, h] = bounds(tab, "scroll-field-demo-value-editor").await?;
+    let image = CanvasPng::capture(env, tab, "editor-disabled").await?;
+    let editor_ink = image.count_color([x + 4., y + 4., w - 8., h - 8.], gray)?;
+    check!(
+        editor_ink > 0 && image.sample(x + w / 2., y + 1.)? == gray,
+        "the disabled editor uses GrayText for text and its outline"
     );
     media(tab, false, false).await?;
     contrast(tab, "normal").await?;
@@ -832,7 +857,7 @@ async fn wheel_boundary(env: &Env, tab: &Tab, url: &str) -> Result<Value> {
         json!({"outline":outline,"labels":labels,"focus":{"ring":ring,"top":focus_top,"bottom":focus_bottom},
         "disabled_aria":true,"accepted":committed,
         "disabled_ink_sample":{"enabled_exact_pixels":enabled_center_ink,
-            "disabled_exact_pixels":disabled_exact_ink,"gray_text_claimed":false}}),
+            "gray_text":gray,"disabled_exact_pixels":disabled_exact_ink,"editor_exact_pixels":editor_ink}}),
     )
 }
 
