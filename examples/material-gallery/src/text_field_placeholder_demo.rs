@@ -219,6 +219,8 @@ impl TextFieldPlaceholderDemo {
                         .clip(true),
                 ),
         )
+        .vertical_touch_scroll()
+        .accessibility_scroll_pages()
         .children([
             theme.heading("text-field-placeholder-demo-title", TITLE),
             view,

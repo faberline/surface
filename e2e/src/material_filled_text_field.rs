@@ -476,9 +476,9 @@ async fn composition(tab: &Tab, env: &Env) -> Result<Value> {
 async fn validation_and_locked(tab: &Tab, env: &Env) -> Result<Value> {
     tab.eval(
         "(() => {
-            const regions = document.querySelectorAll('#surface-accessibility [aria-live=assertive]');
+            const regions = document.querySelectorAll('#surface-accessibility [role=alert]');
             const region = regions[0];
-            if (regions.length !== 1 || region.getAttribute('aria-atomic') !== 'true' || region.textContent)
+            if (regions.length !== 1 || region.hasAttribute('aria-live') || region.getAttribute('aria-atomic') !== 'true' || region.textContent)
                 throw new Error('expected one primed and blank assertive validation region');
             const messages = [];
             const observer = new MutationObserver(() => {
@@ -496,6 +496,7 @@ async fn validation_and_locked(tab: &Tab, env: &Env) -> Result<Value> {
         js(ERROR_TEXT)
     ))
     .await?;
+    super::material_outlined_text_field::validation_alert(tab, ERROR_TEXT).await?;
     let authored = projected(&format!("{EDITABLE}-validation-status"));
     tab.wait_for(&format!("{authored}?.getAttribute('aria-live') === 'off'"))
         .await?;
@@ -600,7 +601,7 @@ async fn validation_and_locked(tab: &Tab, env: &Env) -> Result<Value> {
     );
     check_eq!(
         tab.eval(&format!(
-            "{LIVE_TRACE}.region === document.querySelector('#surface-accessibility [aria-live=assertive]')"
+            "{LIVE_TRACE}.region === document.querySelector('#surface-accessibility [role=alert]')"
         ))
         .await?,
         json!(true),

@@ -20,6 +20,16 @@ const DISABLED: &str = "outlined-text-field-demo-disabled";
 const LONG_LABEL: &str = "outlined-text-field-demo-long-label";
 const TITLE: &str = "外框文字欄位";
 
+pub(crate) fn text_field_scroll(node: Node, enabled: bool) -> View<Message> {
+    if enabled {
+        View::new(node)
+            .vertical_touch_scroll()
+            .accessibility_scroll_pages()
+    } else {
+        View::new(node)
+    }
+}
+
 #[derive(Clone)]
 pub enum OutlinedTextFieldDemoEvent {
     Show,
@@ -149,6 +159,7 @@ impl OutlinedTextFieldDemo {
         theme: &Theme,
         fields: TextFieldTheme<'_>,
         dark: bool,
+        short_viewport: bool,
     ) -> View<Message> {
         use OutlinedTextFieldDemoEvent::*;
         let demo = Message::OutlinedTextFieldDemo;
@@ -249,22 +260,22 @@ impl OutlinedTextFieldDemo {
         );
         let mut scroll_style = Style::column()
             .width(Length::Percent(1.))
-            .height(Length::Px(0.))
-            .grow(1.)
             .padding(8.)
-            .gap(20.)
-            .clip(true);
+            .gap(20.);
         scroll_style.max_width = Length::Px(520.);
+        if !short_viewport {
+            scroll_style = scroll_style.height(Length::Px(0.)).grow(1.).clip(true);
+        }
 
-        let scroll = View::new(
+        let scroll = text_field_scroll(
             Node::new(Role::Group, "文字欄位範例")
                 .id("outlined-text-field-demo-scroll")
                 .styled(scroll_style),
+            !short_viewport,
         )
-        .accessibility_scroll_pages()
         .children([editable, read_only, disabled, long_label, status]);
 
-        View::new(
+        text_field_scroll(
             Node::new(Role::Window, TITLE)
                 .id("outlined-text-field-demo-route")
                 .styled(
@@ -278,6 +289,7 @@ impl OutlinedTextFieldDemo {
                         .foreground(theme.on_background)
                         .clip(true),
                 ),
+            short_viewport,
         )
         .children([
             theme.heading("outlined-text-field-demo-title", TITLE),

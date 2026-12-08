@@ -8,7 +8,10 @@ use surface_material::{
     TextFieldEditability, TextFieldOptions, TextFieldTheme, TextFieldTrailingAction, Theme,
 };
 
-use crate::{scroll_field_demo::control_row, text_field_counter_demo::clear_icon, Message};
+use crate::{
+    outlined_text_field_demo::text_field_scroll, scroll_field_demo::control_row,
+    text_field_counter_demo::clear_icon, Message,
+};
 
 pub(crate) const SECTION: usize = 0;
 const TITLE: &str = "多行文字欄位";
@@ -265,6 +268,7 @@ impl MultilineTextFieldDemo {
         theme: &Theme,
         fields: TextFieldTheme<'_>,
         dark: bool,
+        short_viewport: bool,
     ) -> View<Message> {
         use MultilineTextFieldDemoEvent::*;
         let demo = Message::MultilineTextFieldDemo;
@@ -319,20 +323,20 @@ impl MultilineTextFieldDemo {
         );
         let mut scroll_style = Style::column()
             .width(Length::Percent(1.))
-            .height(Length::Px(0.))
-            .grow(1.)
             .align(Align::Start)
             .padding(8.)
-            .gap(16.)
-            .clip(true);
+            .gap(16.);
         scroll_style.max_width = Length::Px(520.);
-        scroll_style.max_height = Length::Px(480.);
-        let scroll = View::new(
+        if !short_viewport {
+            scroll_style = scroll_style.height(Length::Px(0.)).grow(1.).clip(true);
+            scroll_style.max_height = Length::Px(480.);
+        }
+        let scroll = text_field_scroll(
             Node::new(Role::Group, "多行欄位範例")
                 .id(SCROLL)
                 .styled(scroll_style),
+            !short_viewport,
         )
-        .accessibility_scroll_pages()
         .children([
             self.field(fields, Sample::Grow),
             self.field(fields, Sample::Fixed),
@@ -341,7 +345,7 @@ impl MultilineTextFieldDemo {
             self.field(fields, Sample::ReadOnly),
             self.field(fields, Sample::Disabled),
         ]);
-        View::new(
+        text_field_scroll(
             Node::new(Role::Window, TITLE)
                 .id("multiline-text-field-demo-route")
                 .styled(
@@ -355,6 +359,7 @@ impl MultilineTextFieldDemo {
                         .foreground(theme.on_background)
                         .clip(true),
                 ),
+            short_viewport,
         )
         .children([
             theme.heading("multiline-text-field-demo-title", TITLE),

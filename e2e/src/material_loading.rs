@@ -396,7 +396,7 @@ const TRACK_AX: &str = r#"
         const root=document.getElementById('surface-accessibility');
         const ids=['loading-default','loading-contained'];
         const nodes=ids.map(id=>root.querySelector('[data-surface-id="'+id+'"]'));
-        const liveRegions=[...document.querySelectorAll('[aria-live="polite"],[aria-live="assertive"]')];
+        const liveRegions=[...document.querySelectorAll('[aria-live="polite"],[role="alert"]')];
         const announcements=liveRegions.map(region=>region.textContent);
         const changes={indicator:0,live:0,focus:0};
         const observer=new MutationObserver(records => {

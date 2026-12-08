@@ -168,7 +168,7 @@ async fn describe(tab: &Tab, count: usize, help: &str, invalid: bool) -> Result<
             return {{names:items.map(item => item?.textContent), unique:new Set(ids).size === ids.length,
                 invalid:field?.getAttribute('aria-invalid'),
                 passive:!!counter && counter.tabIndex < 0 &&
-                    !counter.closest('[aria-live]:not([aria-live="off"])')}};
+                    !counter.closest('[role=alert],[aria-live]:not([aria-live="off"])')}};
         }})()"#, js(&count_id)
     )).await?;
     check_eq!(
@@ -207,9 +207,9 @@ async fn describe(tab: &Tab, count: usize, help: &str, invalid: bool) -> Result<
 
 async fn start_live_trace(tab: &Tab) -> Result<()> {
     tab.eval(&format!(r#"(() => {{
-        const regions = document.querySelectorAll('#surface-accessibility [aria-live=assertive]');
+        const regions = document.querySelectorAll('#surface-accessibility [role=alert]');
         const region = regions[0];
-        if (regions.length !== 1 || region.getAttribute('aria-atomic') !== 'true' || region.textContent)
+        if (regions.length !== 1 || region.hasAttribute('aria-live') || region.getAttribute('aria-atomic') !== 'true' || region.textContent)
             throw new Error('expected one primed blank validation region');
         const messages = [];
         const observer = new MutationObserver(() => {{
@@ -230,7 +230,11 @@ async fn live(tab: &Tab, messages: &[&str]) -> Result<Value> {
         "only each new validation message writes to the live region"
     );
     check!(
-        tab.eval(&format!("{LIVE}.region === document.querySelector('#surface-accessibility [aria-live=assertive]')")).await? == true,
+        tab.eval(&format!(
+            "{LIVE}.region === document.querySelector('#surface-accessibility [role=alert]')"
+        ))
+        .await?
+            == true,
         "the same assertive region receives those writes"
     );
     Ok(actual)
@@ -410,6 +414,7 @@ async fn limits(tab: &Tab, env: &Env) -> Result<Value> {
     raw(tab, OVER_LIMIT).await?;
     let description = describe(tab, 6, OVERFLOW, true).await?;
     let overflow_live = live(tab, &[OVERFLOW]).await?;
+    super::material_outlined_text_field::validation_alert(tab, OVERFLOW).await?;
     let overflow_paint = capture(tab, env, WIDE_OVERFLOW, &over, WIDE, false, true).await?;
 
     tab.insert_text("字").await?;
