@@ -52,7 +52,13 @@ impl LiveStatus {
         assertive: bool,
     ) -> Result<Self, JsValue> {
         let element = document.create_element("div")?;
-        element.set_attribute("aria-live", if assertive { "assertive" } else { "polite" })?;
+        if assertive {
+            // Alert already supplies assertive urgency. A second aria-live
+            // can announce the same update twice in VoiceOver on iOS.
+            element.set_attribute("role", "alert")?;
+        } else {
+            element.set_attribute("aria-live", "polite")?;
+        }
         element.set_attribute("aria-atomic", "true")?;
         element.set_attribute("aria-relevant", "additions text")?;
         let pending = Rc::new(RefCell::new(Messages::new()));

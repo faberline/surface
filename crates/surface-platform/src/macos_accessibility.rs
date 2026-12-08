@@ -134,11 +134,12 @@ impl Tree {
                     .copied()
                     .filter(|_| same_status_scope)
                     .unwrap_or_else(|| self.allocate());
-                node.set_live(if source.node.is_assertive_live_status() {
-                    Live::Assertive
+                if source.node.is_assertive_live_status() {
+                    node.set_role(Role::Alert);
+                    node.set_live(Live::Assertive);
                 } else {
-                    Live::Polite
-                });
+                    node.set_live(Live::Polite);
+                }
                 status_ids.insert(key.to_owned(), native_id);
                 native_id
             } else if same_generation
@@ -2746,7 +2747,7 @@ mod tests {
         let (id, status) = initial
             .nodes
             .iter()
-            .find(|(_, node)| node.role() == Role::Status)
+            .find(|(_, node)| node.role() == Role::Alert)
             .expect("the blank live status has a stable identity");
         let id = *id;
         assert_eq!(status.live(), Some(Live::Assertive));
@@ -2763,6 +2764,7 @@ mod tests {
             let first = update(&mut runtime, &mut tree);
             let (changed_id, changed) = named(&first, notice);
             assert_eq!(changed_id, id);
+            assert_eq!(changed.role(), Role::Alert);
             assert_eq!(changed.live(), Some(Live::Assertive));
             runtime.apply(show).unwrap();
             let rebuilt = update(&mut runtime, &mut tree);

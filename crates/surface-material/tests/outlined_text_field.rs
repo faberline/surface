@@ -54,6 +54,7 @@ struct Form {
     field_contrast: Option<DisplayContrast>,
     trailing_disabled: bool,
     error_indicator: bool,
+    error_indicator_only: bool,
     builds: Cell<usize>,
 }
 
@@ -77,6 +78,7 @@ impl Default for Form {
             field_contrast: None,
             trailing_disabled: false,
             error_indicator: false,
+            error_indicator_only: false,
             builds: Cell::new(0),
         }
     }
@@ -137,22 +139,26 @@ impl Application for Form {
         let on_submit = || Some(Message::Submit);
         let field = if let Some(appearance) = self.adorned {
             let icon = VectorIcon::new([[4., 4.], [20., 4.], [12., 20.]]).unwrap();
-            let adornments = TextFieldAdornments {
-                leading_icon: Some(&icon),
-                trailing_action: Some(TextFieldTrailingAction {
-                    icon: &icon,
-                    name: "套用金額",
-                    disabled: self.trailing_disabled,
-                    on_press: Message::Action,
-                }),
-                prefix: Some(TextFieldAffix {
-                    visual: "€",
-                    spoken_name: "歐元",
-                }),
-                suffix: Some(TextFieldAffix {
-                    visual: "/月",
-                    spoken_name: "每月",
-                }),
+            let adornments = if self.error_indicator_only {
+                TextFieldAdornments::default()
+            } else {
+                TextFieldAdornments {
+                    leading_icon: Some(&icon),
+                    trailing_action: Some(TextFieldTrailingAction {
+                        icon: &icon,
+                        name: "套用金額",
+                        disabled: self.trailing_disabled,
+                        on_press: Message::Action,
+                    }),
+                    prefix: Some(TextFieldAffix {
+                        visual: "€",
+                        spoken_name: "歐元",
+                    }),
+                    suffix: Some(TextFieldAffix {
+                        visual: "/月",
+                        spoken_name: "每月",
+                    }),
+                }
             };
             let counter = self
                 .character_limit
@@ -289,6 +295,38 @@ fn opt_in_error_indicator_preserves_action_semantics_and_moves_when_narrow() {
             assert_eq!(icon.y, support.y);
             assert!(icon.x + icon.width <= support.x || support.x + support.width <= icon.x);
             assert!(action.width >= 48. && action.height >= 48.);
+        }
+    }
+}
+
+#[test]
+fn standalone_error_indicator_uses_trailing_icon_insets() {
+    let mut fonts = TextSystem::default();
+    for appearance in [TextFieldAppearance::Outlined, TextFieldAppearance::Filled] {
+        for rtl in [false, true] {
+            let mut runtime = Runtime::new(Form {
+                adorned: Some(appearance),
+                error_indicator: true,
+                error_indicator_only: true,
+                invalid: true,
+                rtl,
+                ..Form::default()
+            })
+            .unwrap();
+            render(&mut runtime, 420., &mut fonts);
+            let face = bounds(&runtime, ID);
+            let value = bounds(&runtime, BODY);
+            let icon = bounds(&runtime, "project-name-error-indicator");
+            assert_eq!((icon.width, icon.height), (24., 24.));
+            let (edge_gap, text_gap) = if rtl {
+                (icon.x - face.x, value.x - icon.x - icon.width)
+            } else {
+                (
+                    face.x + face.width - icon.x - icon.width,
+                    icon.x - value.x - value.width,
+                )
+            };
+            assert_eq!((edge_gap, text_gap), (12., 16.));
         }
     }
 }

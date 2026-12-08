@@ -14,7 +14,9 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use crate::{
     shape::{self, LayoutDirection},
-    text_field_adornments::{physical, AffixText, FieldAdornments, ACTION_SIZE, ICON_SIZE, SIDE},
+    text_field_adornments::{
+        physical, AffixText, FieldAdornments, ACTION_SIZE, ERROR_ACTION_GAP, ICON_SIZE, SIDE,
+    },
     text_field_counter::supporting_row,
     text_field_label_notch::{caption_backing, outline_contour, LabelNotch},
     typography, TextFieldAdornments, TextFieldAppearance, TextFieldCounterOptions,
@@ -746,16 +748,7 @@ impl<'a> TextFieldTheme<'a> {
             );
         }
         if let Some(name) = indicator_name {
-            let canvas = self.error_canvas;
-            let ink = canvas.map_or(rgba.error, |pair| pair.foreground);
-            let backing = canvas.map_or(Color::TRANSPARENT, |pair| pair.background);
-            let contour = error_indicator_icon()?.contour_dp(ICON_SIZE, ink)?;
-            slots.push(View::new(
-                Node::new(Role::Group, name)
-                    .id(format!("{id}-error-indicator"))
-                    .styled(Style::default().foreground(ink).background(backing))
-                    .fill_contour(contour),
-            ));
+            self.push_error_indicator(&mut slots, id, name)?;
         }
         let affix_ink = if disabled {
             tokens.disabled_text
@@ -867,6 +860,43 @@ impl<'a> TextFieldTheme<'a> {
                     .chain(slots),
             ),
         )
+    }
+
+    fn push_error_indicator<M>(
+        &self,
+        slots: &mut Vec<View<M>>,
+        id: &str,
+        name: &str,
+    ) -> Option<()> {
+        let canvas = self.error_canvas;
+        let colors = &self.theme.colors;
+        let ink = canvas.map_or(colors.error, |pair| pair.foreground);
+        let hover_ink = canvas.map_or(colors.on_error_container, |pair| pair.foreground);
+        let backing = canvas.map_or(Color::TRANSPARENT, |pair| pair.background);
+        let icon = error_indicator_icon()?;
+        let rest = icon.contour_dp(ICON_SIZE, ink)?;
+        let hovered = icon.contour_dp(ICON_SIZE, hover_ink)?;
+        slots.push(View::new(
+            Node::new(Role::Group, name)
+                .id(format!("{id}-error-indicator"))
+                .styled(Style::default().foreground(ink).background(backing)),
+        ));
+        // The paint binding is passive. Keep the named graphic available
+        // in the accessibility tree through its separate semantic node.
+        slots.push(
+            View::new(Node::new(Role::Group, "")).paint_text_input_contour(
+                id,
+                None,
+                move |state, _| {
+                    Some(if state.is_hovered && !state.is_focused {
+                        hovered.clone()
+                    } else {
+                        rest.clone()
+                    })
+                },
+            ),
+        );
+        Some(())
     }
 }
 
@@ -1186,8 +1216,13 @@ impl FieldLayout {
         }
         if self.adornments.error_indicator {
             let indicator = if slots.error_inline {
+                let x = if slots.trailing_inline {
+                    slots.body_end + ERROR_ACTION_GAP
+                } else {
+                    width - icon_inset - ICON_SIZE
+                };
                 Rect::new(
-                    slots.body_end + 8.,
+                    x,
                     top + (first_face_height - ICON_SIZE) / 2.,
                     ICON_SIZE,
                     ICON_SIZE,
@@ -1195,7 +1230,7 @@ impl FieldLayout {
             } else {
                 Rect::new(SIDE, support_y, ICON_SIZE, ICON_SIZE)
             };
-            rects.push(physical(indicator));
+            rects.extend([physical(indicator); 2]);
             below = below.max(support_y + ICON_SIZE + DESCRIPTION_GAP);
         }
         for (affix, left, width) in [

@@ -8,7 +8,7 @@ use surface_material::{
     TextFieldTrailingAction, Theme, VectorIcon,
 };
 
-use crate::{scroll_field_demo::control_row, Message};
+use crate::{outlined_text_field_demo::text_field_scroll, scroll_field_demo::control_row, Message};
 
 pub(crate) const SECTION: usize = 0;
 const TITLE: &str = "文字欄位配件";
@@ -300,6 +300,7 @@ impl TextFieldAdornmentsDemo {
         theme: &Theme,
         fields: TextFieldTheme<'_>,
         dark: bool,
+        short_viewport: bool,
     ) -> View<Message> {
         let fields = if self.show_error_indicator {
             fields.with_error_indicator("錯誤")
@@ -358,26 +359,26 @@ impl TextFieldAdornmentsDemo {
         );
         let mut scroll_style = Style::column()
             .width(Length::Percent(1.))
-            .height(Length::Px(0.))
-            .grow(1.)
             .align(Align::Start)
             .padding(8.)
-            .gap(20.)
-            .clip(true);
+            .gap(20.);
         scroll_style.max_width = Length::Px(520.);
-        let scroll = View::new(
+        if !short_viewport {
+            scroll_style = scroll_style.height(Length::Px(0.)).grow(1.).clip(true);
+        }
+        let scroll = text_field_scroll(
             Node::new(Role::Group, "附配件的欄位範例")
                 .id("text-field-adornments-demo-scroll")
                 .styled(scroll_style),
+            !short_viewport,
         )
-        .accessibility_scroll_pages()
         .children([
             self.field(fields, Sample::Editable),
             self.field(fields, Sample::ReadOnly),
             self.field(fields, Sample::Disabled),
             feedback,
         ]);
-        View::new(
+        text_field_scroll(
             Node::new(Role::Window, TITLE)
                 .id("text-field-adornments-demo-route")
                 .styled(
@@ -391,6 +392,7 @@ impl TextFieldAdornmentsDemo {
                         .foreground(theme.on_background)
                         .clip(true),
                 ),
+            short_viewport,
         )
         .children([
             theme.heading("text-field-adornments-demo-title", TITLE),

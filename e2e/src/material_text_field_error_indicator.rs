@@ -137,6 +137,8 @@ async fn indicator(tab: &Tab, env: &Env, field: &str, screenshot: &str, ink: Rgb
         json!({"role":"group","name":ERROR_NAME,"tab_index":-1,"interactive":false}),
         "projected indicator is a named, noninteractive ARIA group"
     );
+    let canvas = tab.canvas_box().await?;
+    tab.mouse_move(canvas[0] + 3., canvas[1] + 3.).await?;
     let image = capture(tab, env, screenshot).await?;
     let pigment = color_count(&image, rect, ink)?;
     check!(
@@ -192,6 +194,34 @@ async fn described_error(tab: &Tab, message: &str) -> Result<Value> {
     Ok(described)
 }
 
+async fn hover_error_icon(tab: &Tab, env: &Env, appearance: &str, palette: &Value) -> Result<()> {
+    let [x, y, w, h] = bounds(tab, &format!("{ADORNMENTS_FIELD}-value-box")).await?;
+    let canvas = tab.canvas_box().await?;
+    let rect = bounds(tab, &part(ADORNMENTS_FIELD)).await?;
+    let idle = rgb(&palette["error"], "resting error icon")?;
+    let hover = rgb(&palette["on_error_container"], "hovered error icon")?;
+    tab.mouse_move(canvas[0] + x + w / 2., canvas[1] + y + h / 2.)
+        .await?;
+    check!(
+        state(tab).await?["focused"] != ADORNMENTS_FIELD,
+        "hover preserves the prior focus"
+    );
+    let file = format!("material-text-field-error-indicator-{appearance}-hover.png");
+    let frame = capture(tab, env, &file).await?;
+    check!(
+        color_count(&frame, rect, hover)? > 8 && color_count(&frame, rect, idle)? == 0,
+        "{appearance} switches the passive error icon to OnErrorContainer on field hover"
+    );
+    tab.mouse_move(canvas[0] + 3., canvas[1] + 3.).await?;
+    let file = format!("material-text-field-error-indicator-{appearance}-restored.png");
+    let frame = capture(tab, env, &file).await?;
+    check!(
+        color_count(&frame, rect, idle)? > 8 && color_count(&frame, rect, hover)? == 0,
+        "{appearance} restores Error when the pointer leaves"
+    );
+    Ok(())
+}
+
 async fn m485(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
     open(tab, url, ADORNMENTS_SHOW, "text_field_adornments_demo").await?;
     model(
@@ -220,6 +250,7 @@ async fn m485(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
         rgb(&data["palette"]["error"], "Outlined error")?,
     )
     .await?;
+    hover_error_icon(tab, env, "outlined", &data["palette"]).await?;
     focus_editor(tab, ADORNMENTS_FIELD).await?;
     let outlined_description = described_error(tab, "大於零").await?;
 
@@ -280,6 +311,7 @@ async fn m485(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
         rgb(&data["palette"]["error"], "Filled error")?,
     )
     .await?;
+    hover_error_icon(tab, env, "filled", &data["palette"]).await?;
     focus_editor(tab, ADORNMENTS_FIELD).await?;
     let filled_description = described_error(tab, "大於零").await?;
     activate(tab, ADORNMENTS_ERROR).await?;

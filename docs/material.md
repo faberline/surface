@@ -1689,10 +1689,14 @@ In Material Gallery, choose 動作 and 文字欄位配件 to try both appearance
 
 Call `TextFieldTheme::with_error_indicator` with a localized name to
 show an icon when the field has an error. The icon carries the name
-and adds no keyboard stop. It moves beside the error text when the
-row is narrow. The trailing button keeps its own action and target.
-The icon also follows an error from the character counter. In Material
-Gallery, choose 動作, then 文字欄位錯誤圖示 or 計數錯誤圖示.
+and adds no keyboard stop. An inline icon on its own sits 12 dp from the
+edge, with 16 dp by the input text. It can move beside the error text in a
+narrow field. A separate trailing button has its own action and target.
+The icon uses Error at rest and on focus, and On Error Container when the
+unfocused field is hovered. An error from the character counter uses the
+same icon. The validation region exposes an alert in Web and macOS
+accessibility. In Material Gallery, choose 動作, then 文字欄位錯誤圖示 or
+計數錯誤圖示.
 [Screenshots and reproduction steps](https://github.com/faberline/surface/tree/d0ae91b904a4c06e1d76101637cb6bc9fcd17654/docs/evidence/md3/text-fields-v01125-local).
 
 ### Character counter

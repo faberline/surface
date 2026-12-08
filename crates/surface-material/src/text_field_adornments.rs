@@ -49,6 +49,7 @@ impl<M> Default for TextFieldAdornments<'_, M> {
 pub(super) const ICON_SIZE: f32 = 24.;
 pub(super) const ACTION_SIZE: f32 = 48.;
 pub(super) const SIDE: f32 = 16.;
+pub(super) const ERROR_ACTION_GAP: f32 = 8.;
 const ICON_INSET: f32 = 52.;
 const AFFIX_GAP: f32 = 2.;
 const MIN_VALUE_WIDTH: f32 = 48.;
@@ -124,11 +125,16 @@ impl FieldAdornments {
             trailing_inline = false;
             body_end = width - SIDE;
         }
+        let error_space = if self.trailing {
+            ICON_SIZE + ERROR_ACTION_GAP
+        } else {
+            ICON_INSET - SIDE
+        };
         let error_inline = self.error_indicator
             && (!self.trailing || trailing_inline)
-            && body_end - body_start >= MIN_VALUE_WIDTH + ICON_SIZE + 8.;
+            && body_end - body_start >= MIN_VALUE_WIDTH + error_space;
         if error_inline {
-            body_end -= ICON_SIZE + 8.;
+            body_end -= error_space;
             affixes_inline = prefix.zip(suffix).is_some_and(|(prefix, suffix)| {
                 let gaps = if prefix > 0. { AFFIX_GAP } else { 0. }
                     + if suffix > 0. { AFFIX_GAP } else { 0. };

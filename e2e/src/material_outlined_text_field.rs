@@ -339,11 +339,40 @@ async fn composition(tab: &Tab, env: &Env) -> Result<Value> {
     )
 }
 
+pub(super) async fn validation_alert(tab: &Tab, message: &str) -> Result<()> {
+    let tree = ax_tree(tab).await?;
+    let mut alerts = tree
+        .iter()
+        .filter(|n| n["ignored"] == false && n["role"]["value"] == "alert");
+    let alert = alerts
+        .next()
+        .context("Chrome AX has one validation alert")?;
+    check!(
+        alerts.next().is_none(),
+        "only one validation alert is exposed"
+    );
+    check_eq!(
+        ax_property(alert, "live"),
+        Some(&json!("assertive")),
+        "the alert has implicit assertive urgency"
+    );
+    let children = alert["childIds"]
+        .as_array()
+        .context("validation alert children")?;
+    check!(
+        tree.iter()
+            .any(|n| children.contains(&n["nodeId"]) && n["name"]["value"] == message),
+        "the alert contains the localized validation text"
+    );
+    Ok(())
+}
+
 async fn validation_and_locked(tab: &Tab, env: &Env) -> Result<Value> {
     tab.eval(
         "(() => {
-            const region = document.querySelector('#surface-accessibility [aria-live=assertive]');
-            if (!region || region.getAttribute('aria-atomic') !== 'true' || region.textContent)
+            const regions = document.querySelectorAll('#surface-accessibility [role=alert]');
+            const region = regions[0];
+            if (regions.length !== 1 || region.hasAttribute('aria-live') || region.getAttribute('aria-atomic') !== 'true' || region.textContent)
                 throw new Error('expected one primed and blank assertive validation region');
             const messages = [];
             const observer = new MutationObserver(() => {
@@ -361,6 +390,7 @@ async fn validation_and_locked(tab: &Tab, env: &Env) -> Result<Value> {
         js(ERROR_TEXT)
     ))
     .await?;
+    validation_alert(tab, ERROR_TEXT).await?;
     let authored = projected(&format!("{EDITABLE}-validation-status"));
     tab.wait_for(&format!("{authored}?.getAttribute('aria-live') === 'off'"))
         .await?;
@@ -461,7 +491,7 @@ async fn validation_and_locked(tab: &Tab, env: &Env) -> Result<Value> {
     );
     check_eq!(
         tab.eval(&format!(
-            "{LIVE_TRACE}.region === document.querySelector('#surface-accessibility [aria-live=assertive]')"
+            "{LIVE_TRACE}.region === document.querySelector('#surface-accessibility [role=alert]')"
         ))
         .await?,
         json!(true),
@@ -531,6 +561,72 @@ async fn compact(tab: &Tab, env: &Env, url: &str) -> Result<Value> {
     )
 }
 
+async fn touch_reach(tab: &Tab, url: &str, height: u32) -> Result<Value> {
+    route(tab, url).await?;
+    for setting in [THEME, RTL, TEXT] {
+        activate(tab, setting).await?;
+    }
+    resize(tab, 320, height).await?;
+    let scroll = "outlined-text-field-demo-scroll";
+    let view = [0., 0., 320., f64::from(height)];
+    let before = bounds(tab, LONG).await?;
+    check!(
+        !contains(view, before),
+        "the long field starts below the short viewport"
+    );
+    let canvas = tab.canvas_box().await?;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":true,"maxTouchPoints":1}),
+    )
+    .await?;
+    for _ in 0..12 {
+        let pane = bounds(tab, scroll).await?;
+        let field = bounds(tab, LONG).await?;
+        if contains(view, field) && contains(pane, field) {
+            break;
+        }
+        // Drag the empty gutter so a text-selection gesture cannot move the caret.
+        let x = canvas[0] + pane[0] + 6.;
+        let bottom = f64::from(height).min(pane[1] + pane[3]) - 8.;
+        let start = bottom.max(16.);
+        let delta = (field[1] + field[3] - bottom + 12.).clamp(32., 120.);
+        for index in 0..=6 {
+            let kind = if index == 0 {
+                "touchStart"
+            } else {
+                "touchMove"
+            };
+            let y = canvas[1] + (start - delta * f64::from(index) / 6.).max(2.);
+            tab.cdp(
+                "Input.dispatchTouchEvent",
+                json!({"type":kind,"touchPoints":[{"x":x,"y":y,"id":1}]}),
+            )
+            .await?;
+            tab.settle().await?;
+        }
+        tab.cdp(
+            "Input.dispatchTouchEvent",
+            json!({"type":"touchEnd","touchPoints":[]}),
+        )
+        .await?;
+        tab.settle().await?;
+    }
+    let after = bounds(tab, LONG).await?;
+    let pane = bounds(tab, scroll).await?;
+    check!(after[1] < before[1] && contains(view, after) && contains(pane, after),
+           "at 320×{height}, touch exposes the entire long editor: {before:?} -> {after:?} in {pane:?}");
+    let preserved = model(tab, "d.rtl && d.text_scale === 2 && d.edits === 0 && d.long_edits === 0 && d.locked_edit_requests === 0").await?;
+    tab.cdp(
+        "Emulation.setTouchEmulationEnabled",
+        json!({"enabled":false}),
+    )
+    .await?;
+    click(tab, LONG).await?;
+    editor(tab, LONG).await?;
+    Ok(json!({"height":height,"before":before,"after":after,"pane":pane,"model":preserved}))
+}
+
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 864, 2.).await?;
     let mut report = json!({"browser":chrome.version});
@@ -544,6 +640,7 @@ pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
         report["states"] = validation_and_locked(&tab, env).await?;
         step(STEPS[3], "dark RTL at 200 percent keeps a short notch and a readable long label above its outline");
         report["compact"] = compact(&tab, env, url).await?;
+        report["compact_touch"] = json!([touch_reach(&tab, url, 240).await?, touch_reach(&tab, url, 500).await?]);
         check!(tab.errors().is_empty(), "no outlined text field page errors");
         Ok(())
     }

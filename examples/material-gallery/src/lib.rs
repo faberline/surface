@@ -207,6 +207,7 @@ pub struct Gallery {
     text_field_counter_demo: TextFieldCounterDemo,
     text_field_placeholder_demo: TextFieldPlaceholderDemo,
     multiline_text_field_demo: MultilineTextFieldDemo,
+    text_fields_short_viewport: bool,
     segmented_demo: SegmentedDemo,
     slider_demo: SliderDemo,
     slider_forms_demo: SliderFormsDemo,
@@ -306,6 +307,7 @@ impl Default for Gallery {
             text_field_counter_demo: TextFieldCounterDemo::default(),
             text_field_placeholder_demo: TextFieldPlaceholderDemo::default(),
             multiline_text_field_demo: MultilineTextFieldDemo::default(),
+            text_fields_short_viewport: false,
             segmented_demo: SegmentedDemo::default(),
             slider_demo: SliderDemo::default(),
             slider_forms_demo: SliderFormsDemo::default(),
@@ -739,6 +741,14 @@ impl Application for Gallery {
         let text_field_adornments = self.text_field_adornments_demo.viewport_changed(width);
         let text_field_counter = self.text_field_counter_demo.viewport_changed(width);
         let multiline_text_field = self.multiline_text_field_demo.viewport_changed(width);
+        let short_viewport = height < 400.;
+        let text_fields_page = self.text_fields_short_viewport != short_viewport
+            && (self.filled_text_field_demo.visible()
+                || self.outlined_text_field_demo.visible()
+                || self.text_field_adornments_demo.visible()
+                || self.text_field_counter_demo.visible()
+                || self.multiline_text_field_demo.visible());
+        self.text_fields_short_viewport = short_viewport;
         let segmented = self
             .segmented_demo
             .viewport_changed(width, self.section <= 1);
@@ -836,6 +846,7 @@ impl Application for Gallery {
             || text_field_adornments
             || text_field_counter
             || multiline_text_field
+            || text_fields_page
             || segmented
             || sliders
             || slider_forms
@@ -1695,6 +1706,7 @@ impl Application for Gallery {
                 &t,
                 t.text_fields_for(self.display_contrast),
                 self.dark,
+                self.text_fields_short_viewport,
             );
         }
         if self.outlined_text_field_demo.visible() {
@@ -1702,6 +1714,7 @@ impl Application for Gallery {
                 &t,
                 t.text_fields_for(self.display_contrast),
                 self.dark,
+                self.text_fields_short_viewport,
             );
         }
         if self.text_field_adornments_demo.visible() {
@@ -1709,6 +1722,7 @@ impl Application for Gallery {
                 &t,
                 t.text_fields_for(self.display_contrast),
                 self.dark,
+                self.text_fields_short_viewport,
             );
         }
         if self.text_field_counter_demo.visible() {
@@ -1716,6 +1730,7 @@ impl Application for Gallery {
                 &t,
                 t.text_fields_for(self.display_contrast),
                 self.dark,
+                self.text_fields_short_viewport,
             );
         }
         if self.text_field_placeholder_demo.visible() {
@@ -1730,6 +1745,7 @@ impl Application for Gallery {
                 &t,
                 t.text_fields_for(self.display_contrast),
                 self.dark,
+                self.text_fields_short_viewport,
             );
         }
         if self.segmented_demo.visible() {

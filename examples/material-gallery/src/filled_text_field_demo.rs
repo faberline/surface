@@ -5,7 +5,7 @@ use surface_material::{
     TextFieldAppearance, TextFieldEditability, TextFieldOptions, TextFieldTheme, Theme,
 };
 
-use crate::{scroll_field_demo::control_row, Message};
+use crate::{outlined_text_field_demo::text_field_scroll, scroll_field_demo::control_row, Message};
 
 pub(crate) const SECTION: usize = 0;
 const SHOW: &str = "filled-text-field-demo-show";
@@ -144,6 +144,7 @@ impl FilledTextFieldDemo {
         theme: &Theme,
         fields: TextFieldTheme<'_>,
         dark: bool,
+        short_viewport: bool,
     ) -> View<Message> {
         use FilledTextFieldDemoEvent::*;
         let demo = Message::FilledTextFieldDemo;
@@ -244,22 +245,22 @@ impl FilledTextFieldDemo {
         );
         let mut scroll_style = Style::column()
             .width(Length::Percent(1.))
-            .height(Length::Px(0.))
-            .grow(1.)
             .padding(8.)
-            .gap(20.)
-            .clip(true);
+            .gap(20.);
         scroll_style.max_width = Length::Px(520.);
+        if !short_viewport {
+            scroll_style = scroll_style.height(Length::Px(0.)).grow(1.).clip(true);
+        }
 
-        let scroll = View::new(
+        let scroll = text_field_scroll(
             Node::new(Role::Group, "文字欄位範例")
                 .id("filled-text-field-demo-scroll")
                 .styled(scroll_style),
+            !short_viewport,
         )
-        .accessibility_scroll_pages()
         .children([editable, read_only, disabled, long_label, status]);
 
-        View::new(
+        text_field_scroll(
             Node::new(Role::Window, TITLE)
                 .id("filled-text-field-demo-route")
                 .styled(
@@ -273,6 +274,7 @@ impl FilledTextFieldDemo {
                         .foreground(theme.on_background)
                         .clip(true),
                 ),
+            short_viewport,
         )
         .children([
             theme.heading("filled-text-field-demo-title", TITLE),
