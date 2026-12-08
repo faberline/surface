@@ -1,5 +1,8 @@
 use surface::{Align, Color, Insets, Node, Rect, Role, Style, TextMeasurer, TextScaling};
-use surface_app::{Application, EditKey, Event, Runtime, View};
+use surface_app::{
+    Application, DisplayContrast, EditKey, Event, Runtime, SystemColorPair, SystemContrastColors,
+    View,
+};
 use surface_material::{
     shape::{self, LayoutDirection},
     Elevation, FabColor, FabSize, Theme, ToolbarButtonOptions, ToolbarContent, ToolbarKind,
@@ -17,6 +20,7 @@ struct Demo {
     kind: ToolbarKind,
     theme: Theme,
     palette: ToolbarPalette,
+    contrast: DisplayContrast,
     direction: LayoutDirection,
     visibility: ToolbarVisibility,
     fab: bool,
@@ -33,6 +37,7 @@ impl Demo {
             kind,
             theme: Theme::light(),
             palette: ToolbarPalette::Standard,
+            contrast: DisplayContrast::Normal,
             direction: LayoutDirection::LeftToRight,
             visibility: ToolbarVisibility::Expanded,
             fab: false,
@@ -62,7 +67,7 @@ impl Application for Demo {
 
     fn view(&self) -> View<Self::Message> {
         let button = |id, label, icon, selected, disabled, message| {
-            self.theme.toolbar_button(
+            self.theme.toolbar_button_with_display_contrast(
                 ToolbarButtonOptions {
                     id,
                     label,
@@ -72,6 +77,7 @@ impl Application for Demo {
                     disabled,
                 },
                 message,
+                self.contrast,
             )
         };
         let regular = |id, label| button(id, label, "⋯", None, false, Message::Press);
@@ -168,6 +174,17 @@ fn node<'a>(runtime: &'a Runtime<Demo>, id: &str) -> &'a Node {
     runtime.dom().get(runtime.dom().by_id(id).unwrap()).unwrap()
 }
 
+fn glyph_styles(runtime: &Runtime<Demo>, id: &str) -> (Color, Color) {
+    let dom = runtime.dom();
+    let face = dom.children(dom.by_id(id).unwrap()).next().unwrap();
+    let glyph = dom.children(face).next().unwrap();
+    let visual = dom.get(face).unwrap();
+    let symbol = dom.get(glyph).unwrap();
+    assert_eq!(symbol.text_scaling_mode(), TextScaling::Fixed);
+    assert_eq!(symbol.style().font_size, 24.);
+    (visual.style().background, symbol.style().foreground)
+}
+
 fn tab(runtime: &mut Runtime<Demo>) {
     runtime
         .dispatch(Event::FocusNext { reverse: false })
@@ -243,16 +260,6 @@ fn button_keeps_a_fixed_glyph_and_touch_target_with_palette_and_toggle_state() {
             app.scale = 2.;
             let mut runtime = Runtime::new(app).unwrap();
             render(&mut runtime, 320.);
-            let glyph_styles = |runtime: &Runtime<Demo>, id| {
-                let dom = runtime.dom();
-                let face = dom.children(dom.by_id(id).unwrap()).next().unwrap();
-                let glyph = dom.children(face).next().unwrap();
-                let vis = dom.get(face).unwrap();
-                let symbol = dom.get(glyph).unwrap();
-                assert_eq!(symbol.text_scaling_mode(), TextScaling::Fixed);
-                assert_eq!(symbol.style().font_size, 24.);
-                (vis.style().background, symbol.style().foreground)
-            };
             let unselected = if palette == ToolbarPalette::Standard {
                 (
                     theme.colors.surface_container,
@@ -311,6 +318,63 @@ fn button_keeps_a_fixed_glyph_and_touch_target_with_palette_and_toggle_state() {
 }
 
 #[test]
+fn forced_colors_keep_selected_and_disabled_actions_distinct() {
+    let canvas = SystemColorPair {
+        background: Color::rgb(255, 250, 253),
+        foreground: Color::rgb(15, 10, 13),
+    };
+    let button = SystemColorPair {
+        background: Color::rgb(244, 246, 254),
+        foreground: Color::rgb(3, 25, 63),
+    };
+    let highlight = SystemColorPair {
+        background: Color::rgb(0, 38, 76),
+        foreground: Color::rgb(255, 250, 253),
+    };
+    let selected = SystemColorPair {
+        background: Color::rgb(73, 35, 0),
+        foreground: Color::rgb(255, 246, 238),
+    };
+    let disabled = Color::rgb(96, 0, 0);
+    let colors = SystemContrastColors::new(canvas, button, highlight);
+    for (colors, selection, disabled) in [
+        (colors, highlight, canvas.foreground),
+        (
+            colors
+                .with_selected_item(selected)
+                .with_disabled_text(disabled),
+            selected,
+            disabled,
+        ),
+    ] {
+        for (palette, base) in [
+            (ToolbarPalette::Standard, canvas),
+            (ToolbarPalette::Vibrant, button),
+        ] {
+            let mut app = Demo::new(ToolbarKind::FloatingHorizontal);
+            app.contrast = DisplayContrast::Forced(colors);
+            app.palette = palette;
+            app.selected = true;
+            let mut runtime = Runtime::new(app).unwrap();
+            render(&mut runtime, 320.);
+            assert_eq!(
+                glyph_styles(&runtime, "cut"),
+                (base.background, base.foreground)
+            );
+            assert_eq!(
+                glyph_styles(&runtime, "toggle"),
+                (selection.background, selection.foreground)
+            );
+            assert_eq!(
+                glyph_styles(&runtime, "disabled"),
+                (base.background, disabled)
+            );
+            assert!(node(&runtime, "disabled").is_disabled());
+        }
+    }
+}
+
+#[test]
 fn arrows_move_in_physical_direction_and_never_press_actions() {
     for direction in [LayoutDirection::LeftToRight, LayoutDirection::RightToLeft] {
         for kind in [
@@ -326,11 +390,17 @@ fn arrows_move_in_physical_direction_and_never_press_actions() {
             assert_eq!(runtime.focused(), Some("body"));
             tab(&mut runtime);
             assert_eq!(runtime.focused(), Some("cut"));
+            tab(&mut runtime);
+            assert_eq!(runtime.focused(), Some("toggle"));
+            tab(&mut runtime);
+            assert_eq!(runtime.focused(), Some("more"));
             let forward = match (kind, direction) {
                 (ToolbarKind::FloatingVertical, _) => EditKey::Down,
                 (_, LayoutDirection::LeftToRight) => EditKey::Right,
                 (_, LayoutDirection::RightToLeft) => EditKey::Left,
             };
+            key(&mut runtime, forward);
+            assert_eq!(runtime.focused(), Some("cut"));
             key(&mut runtime, forward);
             assert_eq!(runtime.focused(), Some("toggle"));
             assert!(!runtime.app().selected);
@@ -375,10 +445,10 @@ fn collapse_keeps_core_or_fab_and_restores_focus_when_controls_disappear() {
     let toolbar = bounds(&paired, "tools");
     let fab = bounds(&paired, "fab");
     assert_eq!(fab.x - (toolbar.x + toolbar.width), 8.);
-    tab(&mut paired);
-    tab(&mut paired);
-    tab(&mut paired);
-    assert_eq!(paired.focused(), Some("fab"));
+    for id in ["body", "cut", "toggle", "more", "fab"] {
+        tab(&mut paired);
+        assert_eq!(paired.focused(), Some(id));
+    }
     paired.apply(collapse()).unwrap();
     assert!(paired.dom().by_id("tools").is_none());
     assert_eq!(paired.focused(), Some("fab"));

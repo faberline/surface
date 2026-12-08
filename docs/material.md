@@ -2281,17 +2281,19 @@ top and bottom, with and without the caret.
 ## Toolbars
 
 Use `Theme::toolbar` with `ToolbarOptions` and `ToolbarContent`.
-Place a Docked toolbar at the top or bottom of your layout. Give a
-FloatingHorizontal or FloatingVertical toolbar at least 16 dp of
-viewport clearance. Supply its leading, core and trailing actions in
-logical order. A floating toolbar can pair with a separate FAB.
+Place a Docked toolbar along the full bottom edge. Give a
+FloatingHorizontal toolbar at least 16 dp of viewport clearance.
+Give a FloatingVertical toolbar at least 24 dp. Supply actions in
+logical order. Move actions that cannot fit into a trailing menu.
+A floating toolbar can pair with a separate FAB.
 
 Use `Theme::toolbar_button` for the Standard or Vibrant palette,
 including disabled and controlled toggle states. Each button has a
-named 48 dp target and a fixed 24 dp icon. The toolbar exposes a named
-action group. Tab enters the group. The axis arrows move focus without
-activating actions. Horizontal arrows follow the mirrored layout in
-RTL. An overflow button can open a caller-controlled menu.
+named 48 dp target and a fixed 24 dp icon. The toolbar exposes its
+name and orientation. Tab reaches each enabled action. Axis arrows
+move focus without activating actions. Horizontal arrows follow the
+mirrored layout in RTL. An overflow button can open a caller-controlled
+menu.
 
 The application owns Expanded, Collapsed and Hidden. A collapsed
 floating toolbar displays its core actions or its paired FAB. A focused
@@ -2317,6 +2319,7 @@ In Material Gallery, choose 動作, then 工具列 to try both palettes,
 keyboard focus, overflow, a paired FAB and automatic visibility.
 
 [Material 3 Toolbars](https://m3.material.io/components/toolbars/overview) ·
+[Toolbars Stitch audit](stitch-md3/toolbars.md) ·
 [MDC 1.14.0 Toolbar guide](https://github.com/material-components/material-components-android/blob/66c334b7946dabf33adfe1a2b7cad6bcaa4ea3ad/docs/components/DockedFloatingToolbars.md) ·
 [Pinned Compose Toolbar layout](https://android.googlesource.com/platform/frameworks/support/+/ffbddbd1295b99a57b395a5dcfb86af31f451492/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/FloatingToolbar.kt)
 

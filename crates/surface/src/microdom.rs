@@ -176,6 +176,8 @@ pub struct Node {
     current_page: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     grid_role: Option<GridRole>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    toolbar_vertical: Option<bool>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     web_listbox: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -334,6 +336,7 @@ impl Node {
             raster: None,
             current_page: None,
             grid_role: None,
+            toolbar_vertical: None,
             web_listbox: false,
             web_multiselect_listbox: false,
             grid_multiselectable: false,
@@ -1220,6 +1223,15 @@ impl Node {
     }
     pub fn accessibility_grid_role(&self) -> Option<GridRole> {
         self.grid_role.filter(|role| role.applies_to(self.role))
+    }
+    /// Present this group as a toolbar, with the given orientation, to accessibility clients.
+    pub fn toolbar_semantics(mut self, vertical: bool) -> Self {
+        self.toolbar_vertical = (self.role == Role::Group).then_some(vertical);
+        self
+    }
+    /// Return the orientation of a group marked as a toolbar.
+    pub fn toolbar_is_vertical(&self) -> Option<bool> {
+        self.toolbar_vertical.filter(|_| self.role == Role::Group)
     }
     /// Expose a RadioGroup as a listbox or a Radio as an option on Web.
     /// A Radio's checked value supplies the option's selected state.

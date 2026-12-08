@@ -965,6 +965,7 @@ impl Application for Gallery {
         hovered: Option<&str>,
     ) -> InputAnimationUpdate {
         let fab = self.fab_demo.frame(&frame, &input, pressed, press, hovered);
+        let toolbar_fab = self.toolbar_demo.fab_frame(&frame, &input, press, hovered);
         let menu = self.fab_menu_demo.frame(&frame, &input, press, hovered);
         let switch = self.switch_demo.frame(&frame, &input, press, hovered);
         let checkbox = self.checkbox_demo.frame(&frame, &input, press, hovered);
@@ -989,6 +990,7 @@ impl Application for Gallery {
             .observe_interaction(&frame, input, pressed, hovered);
         let mut update = self.animation_frame_with_press(frame, input, pressed);
         update.animation.rebuild |= fab.animation.rebuild
+            || toolbar_fab.rebuild
             || menu.rebuild
             || switch.rebuild
             || checkbox.rebuild
@@ -1002,6 +1004,7 @@ impl Application for Gallery {
             || vertical_centered
             || slider_inset;
         update.animation.request_next |= fab.animation.request_next
+            || toolbar_fab.request_next
             || menu.request_next
             || switch.request_next
             || checkbox.request_next
@@ -1668,7 +1671,7 @@ impl Application for Gallery {
             return self.typography_family_demo.view(&t, self.dark);
         }
         if self.toolbar_demo.visible() {
-            return self.toolbar_demo.view(&t, self.dark);
+            return self.toolbar_demo.view(&t, self.dark, self.display_contrast);
         }
         if self.tooltip_demo.visible() {
             return self.tooltip_demo.view(&t, self.dark);

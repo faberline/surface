@@ -1,8 +1,9 @@
 //! Material 3 docked and floating toolbars for page actions.
 
-use surface::{Align, Color, Insets, Length, Node, Role, Style, TextScaling};
-use surface_app::{CursorStyle, Roving, View};
+use surface::{Align, Color, Corners, Insets, Length, Node, Role, Style, TextScaling};
+use surface_app::{CursorStyle, DisplayContrast, Roving, View};
 
+use crate::fab::{FOCUS_GAP, FOCUS_WIDTH};
 use crate::{motion::STATE_CHANGE, shape, shape::LayoutDirection, Elevation, Theme};
 
 const CONTAINER_SIZE: f32 = 64.;
@@ -84,11 +85,12 @@ pub struct ToolbarButtonOptions<'a> {
 impl Theme {
     /// Lay out Material 3 toolbar actions.
     ///
-    /// A floating toolbar stays in the supplied layout. Place it with room
-    /// for its shadow and at least 16 dp from the relevant viewport edges.
+    /// Place a docked toolbar at the bottom. Reserve at least 16 dp from the
+    /// viewport edges for a horizontal floating toolbar and 24 dp for a
+    /// vertical one, including room for the shadow.
     /// Keep action IDs stable across visibility and palette changes.
-    /// Tab reaches one action in the group. Arrow keys move focus without
-    /// activating a control. Tab also reaches the optional adjacent FAB.
+    /// Tab reaches each enabled action and the optional adjacent FAB. Arrow
+    /// keys move focus inside the bar without activating a control.
     ///
     /// The toolbar uses `{id}` for the named action group and `{id}-layout`
     /// for the outer layout. Put the action that opens an overflow menu into
@@ -326,16 +328,18 @@ impl Theme {
     /// Create a toolbar action with a 48 dp hit target and the matching
     /// Material colors for a plain, toggled or disabled control.
     pub fn toolbar_button<M>(&self, options: ToolbarButtonOptions<'_>, on_press: M) -> View<M> {
-        let tone = toolbar_colors(self, options.palette, options.selected == Some(true));
-        let (background, ink) = if options.disabled {
-            let Color(r, g, b, a) = self.colors.on_surface;
-            (
-                toolbar_colors(self, options.palette, false).0,
-                Color(r, g, b, ((u16::from(a) * 38 + 50) / 100) as u8),
-            )
-        } else {
-            tone
-        };
+        self.toolbar_button_with_display_contrast(options, on_press, DisplayContrast::Normal)
+    }
+
+    /// Use the host palette when the host forces system colors. Apply the
+    /// same preference to the surrounding toolbar's theme.
+    pub fn toolbar_button_with_display_contrast<M>(
+        &self,
+        options: ToolbarButtonOptions<'_>,
+        on_press: M,
+        contrast: DisplayContrast,
+    ) -> View<M> {
+        let (background, ink) = toolbar_button_colors(self, options, contrast);
         let touch_size = Length::Px(TARGET_SIZE);
         let visual_size = Length::Px(BUTTON_SIZE);
         let mut node = Node::new(Role::Button, options.label)
@@ -349,7 +353,9 @@ impl Theme {
                     .justify(Align::Center)
                     .corners(shape::FULL),
             )
-            .focus_color(toolbar_colors(self, options.palette, false).1);
+            .focus_color(Color::TRANSPARENT)
+            .keyboard_focus_only()
+            .press_ripple_to_first_child();
         if let Some(checked) = options.selected {
             node = node.checked(checked);
         }
@@ -360,31 +366,62 @@ impl Theme {
                 .styled(Style::default().font_size(24.).foreground(ink)),
         );
         let visual = View::new(
-            Node::new(Role::Group, "").styled(
-                Style::row()
-                    .width(visual_size)
-                    .height(visual_size)
-                    .align(Align::Center)
-                    .justify(Align::Center)
-                    .corners(shape::FULL)
-                    .background(background)
-                    .transition(STATE_CHANGE)
-                    .state_layer(if options.disabled {
-                        Color::TRANSPARENT
-                    } else {
-                        ink
-                    }),
-            ),
+            Node::new(Role::Group, "")
+                .styled(
+                    Style::row()
+                        .width(visual_size)
+                        .height(visual_size)
+                        .align(Align::Center)
+                        .justify(Align::Center)
+                        .corners(shape::FULL)
+                        .background(background)
+                        .transition(STATE_CHANGE)
+                        .state_layer(if options.disabled {
+                            Color::TRANSPARENT
+                        } else {
+                            ink
+                        }),
+                )
+                .keyboard_focus_only()
+                .mouse_hover_only()
+                .state_layer_alphas(20, 26, 26),
         )
         .children([icon]);
-        let button = View::new(node).children([visual]);
+        let outset = FOCUS_GAP + FOCUS_WIDTH;
+        let ring_size = Length::Px(BUTTON_SIZE + 2. * outset);
+        let focus_ink = match contrast {
+            DisplayContrast::Forced(colors) => colors.canvas.foreground,
+            _ => self.colors.secondary,
+        };
+        let focus = View::new(
+            Node::new(Role::Group, "")
+                .styled(
+                    Style::row()
+                        .width(ring_size)
+                        .height(ring_size)
+                        .corners(Corners::all(BUTTON_SIZE / 2. + outset))
+                        .absolute(Insets {
+                            left: Length::Px((TARGET_SIZE - BUTTON_SIZE) / 2. - outset),
+                            top: Length::Px((TARGET_SIZE - BUTTON_SIZE) / 2. - outset),
+                            ..Insets::default()
+                        }),
+                )
+                .keyboard_focus_only()
+                .focus_outline_from_parent()
+                .focus_color(focus_ink)
+                .focus_outline_width(FOCUS_WIDTH),
+        )
+        .without_interaction(None);
+        let button = View::new(node).children([visual, focus]);
         if options.disabled {
             button
         } else {
             button
                 .on_press(on_press)
                 .accessible_activation()
+                .focus_on_pointer_release()
                 .protect_composition_on_press()
+                .suppress_repeated_activation()
                 .cursor(CursorStyle::Pointer)
         }
     }
@@ -439,6 +476,7 @@ impl Theme {
         View::new(toolbar_direction(
             Node::new(Role::Group, options.name)
                 .id(options.id)
+                .toolbar_semantics(vertical)
                 .shrink_to_fit_width()
                 .styled(style)
                 .box_shadows(self.elevation(elevation)),
@@ -450,6 +488,7 @@ impl Theme {
         } else {
             Roving::horizontal(false)
         })
+        .tab_through_roving_members()
     }
 }
 
@@ -478,4 +517,36 @@ fn toolbar_colors(theme: &Theme, palette: ToolbarPalette, selected: bool) -> (Co
         (ToolbarPalette::Vibrant, false) => (colors.primary_container, colors.on_primary_container),
         (ToolbarPalette::Vibrant, true) => (colors.surface_container, colors.on_surface),
     }
+}
+
+fn toolbar_button_colors(
+    theme: &Theme,
+    options: ToolbarButtonOptions<'_>,
+    contrast: DisplayContrast,
+) -> (Color, Color) {
+    if let DisplayContrast::Forced(colors) = contrast {
+        let regular = match options.palette {
+            ToolbarPalette::Standard => colors.canvas,
+            ToolbarPalette::Vibrant => colors.button,
+        };
+        if options.disabled {
+            return (
+                regular.background,
+                colors.disabled_text.unwrap_or(colors.canvas.foreground),
+            );
+        }
+        let pair = if options.selected == Some(true) {
+            colors.selected_item.unwrap_or(colors.highlight)
+        } else {
+            regular
+        };
+        return (pair.background, pair.foreground);
+    }
+    if options.disabled {
+        return (
+            toolbar_colors(theme, options.palette, false).0,
+            crate::fab::disabled_ink(theme.colors.on_surface),
+        );
+    }
+    toolbar_colors(theme, options.palette, options.selected == Some(true))
 }

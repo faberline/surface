@@ -1,10 +1,11 @@
 use surface::{Align, Insets, Length, Node, Rect, Role, Style};
 use surface_app::{
-    AnimationFrame, AnimationUpdate, NestedSheetBounds, NestedSheetEvent, NestedTouchOrder,
-    NestedTouchSession, VerticalScroll, View,
+    AnimationFrame, AnimationUpdate, DisplayContrast, FrameInput, FramePress, NestedSheetBounds,
+    NestedSheetEvent, NestedTouchOrder, NestedTouchSession, VerticalScroll, View,
 };
 use surface_material::{
-    shape::LayoutDirection, ButtonKind, ChoiceState, FabColor, FabSize, Theme,
+    shape::LayoutDirection, ButtonKind, ChoiceState, ExpressiveFabAppearance, ExpressiveFabContent,
+    ExpressiveFabElevation, ExpressiveFabMotion, ExpressiveFabOptions, ExpressiveFabSize, Theme,
     ToolbarButtonOptions, ToolbarContent, ToolbarKind, ToolbarOptions, ToolbarPalette,
     ToolbarScroll, ToolbarScrollBehavior, ToolbarSlideEdge, ToolbarVisibility,
     ToolbarVisibilityMeasurement, ToolbarVisibilityMotion,
@@ -22,6 +23,13 @@ const OVERFLOW: &str = "toolbar-demo-overflow";
 const MENU: &str = "toolbar-demo-overflow-menu";
 const MENU_ACTION: &str = "toolbar-demo-overflow-action";
 const FAB: &str = "toolbar-demo-action-fab";
+const WORKSPACE: &str = "toolbar-demo-workspace";
+const HORIZONTAL_MARGIN: f32 = 16.;
+const VERTICAL_MARGIN: f32 = 24.;
+const TARGET: f32 = 48.;
+const ACTION_GAP: f32 = 4.;
+const FAB_LANE: f32 = 56. + 8.;
+const FLOATING_PADDING: f32 = 16.;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum ToolbarEdge {
@@ -62,10 +70,12 @@ pub(crate) struct ToolbarDemo {
     scroll: ToolbarScroll,
     slide: ToolbarVisibilityMotion,
     measurement: ToolbarVisibilityMeasurement,
+    fab_motion: ExpressiveFabMotion,
     touch_session: NestedTouchSession,
     touch_origin: Option<ToolbarScroll>,
     offset: f32,
     viewport: [f32; 2],
+    workspace_height: Option<f32>,
     rtl: bool,
     large_text: bool,
     fab: bool,
@@ -88,10 +98,12 @@ impl Default for ToolbarDemo {
             scroll: ToolbarScroll::default(),
             slide: ToolbarVisibilityMotion::new(ToolbarVisibility::Expanded),
             measurement: ToolbarVisibilityMeasurement::default(),
+            fab_motion: ExpressiveFabMotion::new(),
             touch_session: NestedTouchSession::new(),
             touch_origin: None,
             offset: 0.,
             viewport: [960., 800.],
+            workspace_height: None,
             rtl: false,
             large_text: false,
             fab: false,
@@ -116,6 +128,8 @@ impl ToolbarDemo {
         self.scroll = ToolbarScroll::default();
         self.slide = ToolbarVisibilityMotion::new(ToolbarVisibility::Expanded);
         self.measurement = ToolbarVisibilityMeasurement::default();
+        self.fab_motion = ExpressiveFabMotion::new();
+        self.workspace_height = None;
         self.offset = 0.;
         self.reset_touch();
     }
@@ -132,6 +146,9 @@ impl ToolbarDemo {
         let next = [width, height];
         let changed = next != self.viewport;
         self.viewport = next;
+        if changed {
+            self.workspace_height = None;
+        }
         changed && self.visible
     }
 
@@ -153,16 +170,43 @@ impl ToolbarDemo {
                 .get(id.index())
                 .map(|geometry| geometry.bounds)
         });
-        let rebuild = next.is_some_and(|bounds| {
+        let mut rebuild = next.is_some_and(|bounds| {
             let changed = self.overflow_bounds.replace(bounds) != Some(bounds);
             changed && self.overflow_open
         });
+        if let Some(height) = frame.dom.by_id(WORKSPACE).and_then(|id| {
+            frame
+                .layout?
+                .nodes
+                .get(id.index())
+                .map(|row| row.bounds.height)
+        }) {
+            let before = self.placement();
+            let previous_count = self.action_capacity(before.0);
+            self.workspace_height = Some(height);
+            let after = self.placement();
+            rebuild |= before != after || previous_count != self.action_capacity(after.0);
+        }
         let slide = self.slide.advance(frame, self.scroll.visibility());
         let measure = self.measurement.advance(BAR, frame);
         AnimationUpdate {
             rebuild: rebuild || slide.rebuild || measure.rebuild,
             request_next: slide.request_next || measure.request_next,
         }
+    }
+
+    pub(crate) fn fab_frame(
+        &mut self,
+        frame: &AnimationFrame<'_>,
+        input: &FrameInput<'_>,
+        press: Option<FramePress<'_>>,
+        hovered: Option<&str>,
+    ) -> AnimationUpdate {
+        if !self.visible || !self.has_fab() {
+            return AnimationUpdate::default();
+        }
+        self.fab_motion
+            .advance(FAB, frame, input, press, hovered, true)
     }
 
     pub(crate) fn update(&mut self, event: ToolbarEvent) {
@@ -185,6 +229,7 @@ impl ToolbarDemo {
             ToolbarEvent::Kind(kind) => {
                 self.kind = kind;
                 self.edge = match (kind, self.edge) {
+                    (ToolbarKind::Docked, _) => ToolbarEdge::Bottom,
                     (ToolbarKind::FloatingVertical, ToolbarEdge::Start) => ToolbarEdge::Start,
                     (ToolbarKind::FloatingVertical, _) => ToolbarEdge::End,
                     (_, ToolbarEdge::Top) => ToolbarEdge::Top,
@@ -198,7 +243,8 @@ impl ToolbarDemo {
                 self.scroll = ToolbarScroll::default();
             }
             ToolbarEvent::Palette(palette) => self.palette = palette,
-            ToolbarEvent::Edge(edge) => self.edge = edge,
+            ToolbarEvent::Edge(edge) if self.kind != ToolbarKind::Docked => self.edge = edge,
+            ToolbarEvent::Edge(_) => {}
             ToolbarEvent::Behavior(behavior) => {
                 self.behavior = behavior;
                 self.scroll = ToolbarScroll::default();
@@ -280,6 +326,29 @@ impl ToolbarDemo {
         self.kind != ToolbarKind::Docked && self.fab
     }
 
+    fn placement(&self) -> (ToolbarKind, ToolbarEdge) {
+        if self.kind == ToolbarKind::FloatingVertical && self.action_capacity(self.kind) < 2 {
+            (ToolbarKind::FloatingHorizontal, ToolbarEdge::Bottom)
+        } else {
+            (self.kind, self.edge)
+        }
+    }
+
+    fn action_capacity(&self, kind: ToolbarKind) -> usize {
+        let (extent, reserved) = match kind {
+            ToolbarKind::Docked => (self.viewport[0], 2. * HORIZONTAL_MARGIN),
+            ToolbarKind::FloatingHorizontal => {
+                (self.viewport[0], 2. * HORIZONTAL_MARGIN + FLOATING_PADDING)
+            }
+            ToolbarKind::FloatingVertical => (
+                self.workspace_height.unwrap_or(self.viewport[1]),
+                2. * VERTICAL_MARGIN + FLOATING_PADDING,
+            ),
+        };
+        let fab = if self.has_fab() { FAB_LANE } else { 0. };
+        (((extent - reserved - fab + ACTION_GAP) / (TARGET + ACTION_GAP)) as usize).min(5)
+    }
+
     pub(crate) fn show_button(theme: &Theme) -> View<Message> {
         theme
             .button_with(
@@ -293,7 +362,12 @@ impl ToolbarDemo {
             .accessible_activation()
     }
 
-    pub(crate) fn view(&self, theme: &Theme, dark: bool) -> View<Message> {
+    pub(crate) fn view(
+        &self,
+        theme: &Theme,
+        dark: bool,
+        contrast: DisplayContrast,
+    ) -> View<Message> {
         let mut children = Vec::new();
         let settings = self.settings(theme, dark);
         let controls = if self.viewport[0] < 560. {
@@ -303,16 +377,15 @@ impl ToolbarDemo {
             None
         };
         let body = self.body(theme, controls);
-        let bar = self.bar(theme);
-        let workspace = match (self.kind, self.edge) {
-            (ToolbarKind::Docked, ToolbarEdge::Top) => vec![bar, body],
-            (ToolbarKind::Docked, _) => vec![body, bar],
+        let bar = self.bar(theme, contrast);
+        let workspace = match self.placement().0 {
+            ToolbarKind::Docked => vec![body, bar],
             _ => vec![body, self.floating(bar)],
         };
         children.push(
             View::new(
                 Node::new(Role::Group, "")
-                    .id("toolbar-demo-workspace")
+                    .id(WORKSPACE)
                     .styled(Style::column().height(Length::Px(0.)).grow(1.)),
             )
             .children(workspace),
@@ -351,7 +424,8 @@ impl ToolbarDemo {
     }
 
     fn floating(&self, bar: View<Message>) -> View<Message> {
-        let (align, justify) = match self.edge {
+        let (kind, edge) = self.placement();
+        let (align, justify) = match edge {
             ToolbarEdge::Top => (Align::Center, Align::Start),
             ToolbarEdge::Bottom => (Align::Center, Align::End),
             ToolbarEdge::Start | ToolbarEdge::End if self.floating_on_left() => {
@@ -359,8 +433,13 @@ impl ToolbarDemo {
             }
             ToolbarEdge::Start | ToolbarEdge::End => (Align::End, Align::Center),
         };
+        let margin = if kind == ToolbarKind::FloatingVertical {
+            VERTICAL_MARGIN
+        } else {
+            HORIZONTAL_MARGIN
+        };
         let mut style = Style::column()
-            .absolute(Insets::all(16.))
+            .absolute(Insets::all(margin))
             .align(align)
             .justify(justify);
         style.z_index = 10;
@@ -378,7 +457,7 @@ impl ToolbarDemo {
     }
 
     fn slide_edge(&self) -> ToolbarSlideEdge {
-        match self.edge {
+        match self.placement().1 {
             ToolbarEdge::Top => ToolbarSlideEdge::Top,
             ToolbarEdge::Bottom => ToolbarSlideEdge::Bottom,
             ToolbarEdge::Start | ToolbarEdge::End if self.floating_on_left() => {
@@ -390,22 +469,23 @@ impl ToolbarDemo {
 
     fn body_style(&self) -> Style {
         let style = Style::column().clip(true);
-        if self.viewport[0] >= 560.
-            || self.kind == ToolbarKind::Docked
-            || self.slide.progress() == 0.
-        {
+        let (kind, edge) = self.placement();
+        if self.viewport[0] >= 560. || kind == ToolbarKind::Docked || self.slide.progress() == 0. {
             return style.height(Length::Px(0.)).grow(1.);
         }
         let mut insets = Insets::all(0.);
-        // Reserve the margin and bar height. The floating pair can wrap,
-        // so leave space for a second row while its actions are visible.
-        let wrap = if self.kind == ToolbarKind::FloatingHorizontal && self.has_fab() {
-            64. * self.slide.expansion()
+        let margin = if kind == ToolbarKind::FloatingVertical {
+            VERTICAL_MARGIN
         } else {
-            0.
+            HORIZONTAL_MARGIN
         };
-        let gap = Length::Px((88. + wrap) * self.slide.progress());
-        match self.edge {
+        let bar = if self.has_fab() {
+            56. + 8. * self.slide.expansion()
+        } else {
+            64.
+        };
+        let gap = Length::Px((margin + bar + 8.) * self.slide.progress());
+        match edge {
             ToolbarEdge::Top => insets.top = gap,
             ToolbarEdge::Bottom => insets.bottom = gap,
             ToolbarEdge::Start | ToolbarEdge::End if self.floating_on_left() => insets.left = gap,
@@ -414,9 +494,16 @@ impl ToolbarDemo {
         style.absolute(insets)
     }
 
-    fn bar(&self, theme: &Theme) -> View<Message> {
+    fn bar(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
+        let (kind, _) = self.placement();
+        let capacity = self.action_capacity(kind);
+        let direction = if self.rtl {
+            LayoutDirection::RightToLeft
+        } else {
+            LayoutDirection::LeftToRight
+        };
         let button = |id, label, icon, selected, disabled, event| {
-            theme.toolbar_button(
+            theme.toolbar_button_with_display_contrast(
                 ToolbarButtonOptions {
                     id,
                     label,
@@ -426,16 +513,20 @@ impl ToolbarDemo {
                     disabled,
                 },
                 app(event),
+                contrast,
             )
         };
-        let leading = button(
-            "toolbar-demo-lead",
-            "返回",
-            if self.rtl { "→" } else { "←" },
-            None,
-            false,
-            ToolbarEvent::Action,
-        );
+        let leading = (capacity >= 3).then(|| {
+            button(
+                "toolbar-demo-lead",
+                "返回",
+                if self.rtl { "→" } else { "←" },
+                None,
+                false,
+                ToolbarEvent::Action,
+            )
+            .restore_focus_on_removal(OVERFLOW)
+        });
         let core = button(
             "toolbar-demo-core",
             "釘選",
@@ -444,22 +535,27 @@ impl ToolbarDemo {
             false,
             ToolbarEvent::Toggle,
         );
-        let inactive = button(
-            "toolbar-demo-disabled",
-            "尚未開放",
-            "×",
-            None,
-            true,
-            ToolbarEvent::Action,
-        );
-        let extra = button(
-            "toolbar-demo-extra",
-            "分享",
-            "↑",
-            None,
-            false,
-            ToolbarEvent::Action,
-        );
+        let inactive = (capacity >= 4).then(|| {
+            button(
+                "toolbar-demo-disabled",
+                "尚未開放",
+                "×",
+                None,
+                true,
+                ToolbarEvent::Action,
+            )
+        });
+        let extra = (capacity >= 5).then(|| {
+            button(
+                "toolbar-demo-extra",
+                "分享",
+                "↑",
+                None,
+                false,
+                ToolbarEvent::Action,
+            )
+            .restore_focus_on_removal(OVERFLOW)
+        });
         let menu = button(
             OVERFLOW,
             "更多動作",
@@ -468,46 +564,87 @@ impl ToolbarDemo {
             false,
             ToolbarEvent::Overflow(true),
         )
-        .disclosure_expanded(self.overflow_open);
-        let fab = self.has_fab().then(|| {
-            theme
-                .fab(
-                    FAB,
-                    "新增",
-                    "+",
-                    FabSize::Regular,
-                    FabColor::Primary,
-                    false,
-                    app(ToolbarEvent::Action),
-                )
-                .accessible_activation()
-        });
+        .menu_expanded(self.overflow_open);
+        let trailing = inactive.into_iter().chain(extra).chain([menu]);
+        let content = if kind == ToolbarKind::Docked {
+            ToolbarContent {
+                leading: vec![],
+                core: vec![self.docked_actions(leading.into_iter().chain([core]).chain(trailing))],
+                trailing: vec![],
+                fab: None,
+            }
+        } else {
+            ToolbarContent {
+                leading: leading.into_iter().collect(),
+                core: vec![core],
+                trailing: trailing.collect(),
+                fab: self.has_fab().then(|| self.paired_fab(theme, contrast)),
+            }
+        };
         theme.toolbar_with_visibility_motion(
             ToolbarOptions {
                 id: BAR,
                 name: "編輯工具列",
-                kind: self.kind,
+                kind,
                 palette: self.palette,
-                direction: if self.rtl {
-                    LayoutDirection::RightToLeft
-                } else {
-                    LayoutDirection::LeftToRight
-                },
+                direction,
                 visibility: self.scroll.visibility(),
                 restore_focus_to: BODY_ACTION,
             },
-            ToolbarContent {
-                leading: vec![leading],
-                core: vec![core, inactive],
-                trailing: vec![extra, menu],
-                fab,
-            },
+            content,
             self.slide_edge(),
             &self.slide,
             &self.measurement,
         )
     }
 
+    fn docked_actions(&self, actions: impl Iterator<Item = View<Message>>) -> View<Message> {
+        let compact = self.viewport[0] < 600.;
+        let style = Style::row()
+            .width(Length::Percent(1.))
+            .align(Align::Center)
+            .justify(Align::Center)
+            .gap(if compact { ACTION_GAP } else { 32. });
+        let mut row = Node::new(Role::Group, "").styled(style);
+        if self.rtl {
+            row = row.reverse_row();
+        }
+        View::new(row).children(actions.map(|action| {
+            if compact {
+                let slot = Style::row()
+                    .width(Length::Px(0.))
+                    .grow(1.)
+                    .justify(Align::Center);
+                View::new(Node::new(Role::Group, "").styled(slot)).children([action])
+            } else {
+                action
+            }
+        }))
+    }
+
+    fn paired_fab(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
+        theme.expressive_fab_with_display_contrast(
+            ExpressiveFabOptions {
+                id: FAB,
+                name: "新增",
+                size: ExpressiveFabSize::Regular,
+                appearance: match self.palette {
+                    ToolbarPalette::Standard => ExpressiveFabAppearance::TonalSecondary,
+                    ToolbarPalette::Vibrant => ExpressiveFabAppearance::TonalTertiary,
+                },
+                elevation: ExpressiveFabElevation::Lowered,
+                visible: true,
+                disabled: false,
+                restore_focus_to: None,
+            },
+            ExpressiveFabContent {
+                icon: crate::fab_demo::add_icon(),
+                on_press: app(ToolbarEvent::Action),
+            },
+            &self.fab_motion,
+            contrast,
+        )
+    }
     fn settings(&self, theme: &Theme, dark: bool) -> View<Message> {
         use ToolbarEdge::{Bottom, End, Start, Top};
         use ToolbarKind::{Docked, FloatingHorizontal, FloatingVertical};
@@ -546,16 +683,16 @@ impl ToolbarDemo {
             (Standard, "toolbar-demo-standard", "標準"),
             (Vibrant, "toolbar-demo-vibrant", "鮮明"),
         ];
-        let edges = if self.kind == FloatingVertical {
-            [
+        let edges: &[_] = match self.kind {
+            FloatingVertical => &[
                 (Start, "toolbar-demo-start", "起側"),
                 (End, "toolbar-demo-end", "末側"),
-            ]
-        } else {
-            [
+            ],
+            FloatingHorizontal => &[
                 (Top, "toolbar-demo-top", "頂端"),
                 (Bottom, "toolbar-demo-bottom", "底端"),
-            ]
+            ],
+            Docked => &[(Bottom, "toolbar-demo-bottom", "底端")],
         };
         let mut modes = vec![
             (Pinned, "toolbar-demo-pinned", "固定"),
@@ -604,7 +741,7 @@ impl ToolbarDemo {
                 theme.row(colors.map(|(c, id, label)| {
                     choose(id, label, self.palette == c, ToolbarEvent::Palette(c))
                 })),
-                theme.row(edges.map(|(edge, id, label)| {
+                theme.row(edges.iter().map(|&(edge, id, label)| {
                     choose(id, label, self.edge == edge, ToolbarEvent::Edge(edge))
                 })),
                 theme.row(modes.into_iter().map(|(mode, id, label)| {
@@ -674,34 +811,46 @@ impl ToolbarDemo {
             height: 48.,
         });
         let [width, height] = self.viewport;
+        let capacity = self.action_capacity(self.placement().0);
+        let main = theme
+            .menu_item(
+                MENU_ACTION,
+                "重新整理",
+                false,
+                app(ToolbarEvent::MenuAction),
+            )
+            .accessible_activation();
+        let moved = |id, label| {
+            theme
+                .menu_item(id, label, false, app(ToolbarEvent::MenuAction))
+                .accessible_activation()
+        };
+        let disabled = theme.menu_item(
+            "toolbar-demo-overflow-disabled",
+            "尚未開放",
+            true,
+            app(ToolbarEvent::MenuAction),
+        );
+        let items: Vec<_> = [main]
+            .into_iter()
+            .chain((capacity < 3).then(|| moved("toolbar-demo-overflow-back", "返回")))
+            .chain((capacity < 5).then(|| moved("toolbar-demo-overflow-share", "分享")))
+            .chain([disabled])
+            .collect();
+        let menu_height = 16. + TARGET * items.len() as f32;
         let right = bounds.x + bounds.width;
         let x = (if self.rtl { bounds.x } else { right - 240. }).clamp(0., (width - 240.).max(0.));
         let below = bounds.y + bounds.height + 8.;
-        let y = if below + 112. <= height {
+        let y = if below + menu_height <= height {
             below
         } else {
-            (bounds.y - 120.).max(0.)
+            (bounds.y - 8. - menu_height).max(0.)
         };
         theme.menu_at(
             MENU,
             "其他動作",
             (x, y),
-            [
-                theme
-                    .menu_item(
-                        MENU_ACTION,
-                        "重新整理",
-                        false,
-                        app(ToolbarEvent::MenuAction),
-                    )
-                    .accessible_activation(),
-                theme.menu_item(
-                    "toolbar-demo-overflow-disabled",
-                    "尚未開放",
-                    true,
-                    app(ToolbarEvent::MenuAction),
-                ),
-            ],
+            items,
             app(ToolbarEvent::Overflow(false)),
         )
     }
@@ -721,7 +870,7 @@ impl ToolbarDemo {
             ),
         };
         serde_json::json!({
-            "kind": match self.kind {
+            "kind": match self.placement().0 {
                 ToolbarKind::Docked => "docked",
                 ToolbarKind::FloatingHorizontal => "horizontal",
                 ToolbarKind::FloatingVertical => "vertical",
@@ -732,7 +881,7 @@ impl ToolbarDemo {
                 ToolbarVisibility::Collapsed => "collapsed",
                 ToolbarVisibility::Hidden => "hidden",
             },
-            "edge": match self.edge {
+            "edge": match self.placement().1 {
                 ToolbarEdge::Top => "top", ToolbarEdge::Bottom => "bottom",
                 ToolbarEdge::Start => "start", ToolbarEdge::End => "end",
             },
