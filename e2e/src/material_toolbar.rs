@@ -1,5 +1,8 @@
 //! Material toolbars through Chrome WebGPU and trusted keyboard, pointer, wheel and touch input.
 
+use super::material_list_corners::{freeze, reduced_motion, tick};
+use super::material_time_input::{ax, ax_tree};
+use super::material_web_contrast::{contrast, media_scheme, CSS_WITNESS};
 use super::{click, point, state, until};
 use crate::browser::{js, Chrome, Tab};
 use crate::check::step;
@@ -210,12 +213,10 @@ async fn surface_bounds(tab: &Tab, kind: &str) -> Result<Rect> {
             near(bar[0], x) && near(bar[2], w),
             "docked toolbar spans the workspace"
         );
-        let edges_align = if preferences["edge"] == "top" {
-            near(bar[1], y)
-        } else {
-            near(bar[1] + bar[3], y + h)
-        };
-        check!(edges_align, "docked bar touches the chosen workspace edge");
+        check!(
+            preferences["edge"] == "bottom" && near(bar[1] + bar[3], y + h),
+            "docked toolbar is attached to the bottom edge"
+        );
     } else if kind == "horizontal" {
         check!(
             bar[3] >= 64. && near(bar[0] + bar[2] / 2., x + w / 2.),
@@ -240,8 +241,8 @@ async fn surface_bounds(tab: &Tab, kind: &str) -> Result<Rect> {
             bar[0] - x
         };
         check!(
-            near(inset, 16.),
-            "logical edge maps to a 16 dp inset, got {inset}"
+            near(inset, 24.),
+            "logical edge maps to a 24 dp inset, got {inset}"
         );
     }
     Ok(bar)
@@ -249,7 +250,9 @@ async fn surface_bounds(tab: &Tab, kind: &str) -> Result<Rect> {
 
 async fn targets(tab: &Tab, bar: Rect, vertical: bool) -> Result<()> {
     let axis = usize::from(vertical);
-    let rtl = toolbar(tab).await?["rtl"] == true;
+    let model = toolbar(tab).await?;
+    let rtl = model["rtl"] == true;
+    let docked = model["kind"] == "docked";
     let mut previous: Option<Rect> = None;
     for id in [LEAD, CORE, DISABLED, EXTRA, OVERFLOW] {
         let target = bounds(tab, id).await?;
@@ -263,7 +266,11 @@ async fn targets(tab: &Tab, bar: Rect, vertical: bool) -> Result<()> {
             } else {
                 target[axis] - before[axis] - before[axis + 2]
             };
-            check!(near(gap, 4.), "{id} is 4 dp from its neighbor, got {gap}");
+            let expected = if docked { 32. } else { 4. };
+            check!(
+                near(gap, expected),
+                "{id} is {expected} dp from its neighbor, got {gap}"
+            );
         }
         previous = Some(target);
     }
@@ -302,6 +309,23 @@ async fn variants(env: &Env, tab: &Tab) -> Result<Value> {
             !similar(colors[0], colors[1]),
             "{kind} paints distinct toolbar palettes"
         );
+        let tree = ax_tree(tab).await?;
+        ax(&tree, "toolbar", "編輯工具列")?;
+        if kind == "vertical" {
+            check_eq!(
+                tab.eval(&format!(
+                    "{}?.getAttribute('aria-orientation')",
+                    projected(BAR)
+                ))
+                .await?,
+                json!("vertical"),
+                "vertical toolbar exposes its axis"
+            );
+        }
+        if kind == "docked" {
+            absent(tab, "toolbar-demo-top").await?;
+            continue;
+        }
         let first_body = bounds(tab, SCROLL).await?;
         choice(
             tab,
@@ -318,6 +342,141 @@ async fn variants(env: &Env, tab: &Tab) -> Result<Value> {
         }
     }
     Ok(json!(result))
+}
+
+async fn press_feedback(env: &Env, tab: &Tab) -> Result<()> {
+    let [x, y, _, _] = bounds(tab, LEAD).await?;
+    let [cx, cy, _, _] = tab.canvas_box().await?;
+    focus(tab, EXTRA).await?;
+    tab.mouse_move(cx + 3., cy + 3.).await?;
+    reduced_motion(tab, false).await?;
+    freeze(tab).await?;
+    let rest = Image::capture(env, tab, "action-rest").await?;
+    let background = rest.pixel(x + 12., y + 31.)?;
+    let actions = toolbar(tab).await?["actions"].clone();
+    tab.cdp(
+        "Input.dispatchMouseEvent",
+        json!({"type":"mousePressed","button":"left","buttons":1,"clickCount":1,
+               "x":cx+x+12.,"y":cy+y+31.}),
+    )
+    .await?;
+    tab.settle().await?;
+    tick(tab, 45).await?;
+    let early = Image::capture(env, tab, "action-pressed-45").await?;
+    check!(
+        early.pixel(x + 12., y + 31.)? != background,
+        "the contact point darkens in the first 45 ms"
+    );
+    check_eq!(
+        early.pixel(x + 35., y + 31.)?,
+        background,
+        "the far side is still clear during early growth"
+    );
+    tick(tab, 320).await?;
+    let held = Image::capture(env, tab, "action-pressed-320").await?;
+    let pressed = held.pixel(x + 12., y + 31.)?;
+    check!(
+        pressed != background && held.pixel(x + 35., y + 31.)? == pressed,
+        "the held wave now covers both sides of the face"
+    );
+    check_eq!(
+        held.pixel(x + 0.5, y + 24.)?,
+        background,
+        "pressing the action leaves its exterior clear"
+    );
+    tab.cdp(
+        "Input.dispatchMouseEvent",
+        json!({"type":"mouseMoved","buttons":1,"x":cx+3.,"y":cy+3.}),
+    )
+    .await?;
+    tab.cdp(
+        "Input.dispatchMouseEvent",
+        json!({"type":"mouseReleased","button":"left","buttons":0,
+               "clickCount":1,"x":cx+3.,"y":cy+3.}),
+    )
+    .await?;
+    tick(tab, 780).await?;
+    check_eq!(
+        toolbar(tab).await?["actions"],
+        actions,
+        "dragging off cancels activation"
+    );
+    let after = Image::capture(env, tab, "action-cancelled").await?;
+    check_eq!(
+        after.pixel(x + 12., y + 31.)?,
+        background,
+        "cancel restores the face"
+    );
+
+    click(tab, LEAD).await?;
+    model_focus(tab, LEAD).await?;
+    tab.mouse_move(cx + 3., cy + 3.).await?;
+    tick(tab, 1180).await?;
+    let pointer = Image::capture(env, tab, "action-pointer-away").await?;
+    check_eq!(
+        pointer.pixel(x + 0.5, y + 24.)?,
+        background,
+        "a pointer-focused toolbar action has no keyboard ring"
+    );
+    focus(tab, LEAD).await?;
+    tick(tab, 1540).await?;
+    let key = Image::capture(env, tab, "action-accessible-focus").await?;
+    let outline = key.pixel(x - 0.5, y + 24.)?;
+    check!(
+        outline != background && outline == key.pixel(x + 1.5, y + 24.)?,
+        "the accessible focus ring spans the outer 3 dp"
+    );
+    check!(
+        key.pixel(x + 2.5, y + 24.)? == background
+            && key.pixel(x + 3.5, y + 24.)? == background
+            && key.pixel(x + 5.5, y + 24.)? == pressed,
+        "a 2 dp gap separates the focus ring from the 10 percent focus layer"
+    );
+    Ok(())
+}
+
+async fn forced_actions(env: &Env, tab: &Tab) -> Result<()> {
+    for scheme in ["light", "dark"] {
+        media_scheme(tab, true, false, Some(scheme)).await?;
+        contrast(tab, "forced").await?;
+        until(
+            tab,
+            &format!("s.display_contrast.theme.is_dark === {}", scheme == "dark"),
+        )
+        .await?;
+        let css = tab.eval(CSS_WITNESS).await?;
+        let disabled = color(&css["disabled_text"]["rgba"])?;
+        let selected = color(&css["selected_item"]["background"])?;
+        for palette in ["standard", "vibrant"] {
+            choice(tab, "palette", palette).await?;
+            if toolbar(tab).await?["selected"] == false {
+                focus(tab, CORE).await?;
+                tab.press("Enter").await?;
+                ready(tab, "d.selected").await?;
+            }
+            focus(tab, EXTRA).await?;
+            let image = Image::capture(env, tab, &format!("forced-{scheme}-{palette}")).await?;
+            let [x, y, w, h] = bounds(tab, DISABLED).await?;
+            let mut exact = 0;
+            for dx in -12..12 {
+                for dy in -12..12 {
+                    let pixel =
+                        image.pixel(x + w / 2. + f64::from(dx), y + h / 2. + f64::from(dy))?;
+                    if pixel == disabled {
+                        exact += 1;
+                    }
+                }
+            }
+            check!(exact >= 8, "{scheme} {palette} disabled glyph uses host GrayText {disabled:?} ({exact} samples)");
+            let [x, y, w, h] = bounds(tab, CORE).await?;
+            check_eq!(
+                image.pixel(x + w / 2., y + h / 2. + 14.)?,
+                selected,
+                "the checked toolbar action uses the host SelectedItem background"
+            );
+        }
+    }
+    Ok(())
 }
 
 async fn navigation(env: &Env, tab: &Tab) -> Result<Value> {
@@ -389,6 +548,7 @@ async fn navigation(env: &Env, tab: &Tab) -> Result<Value> {
         ready(tab, "d.selected").await?;
     }
     let [x, y, w, h] = bounds(tab, CORE).await?;
+    focus(tab, EXTRA).await?;
     let image = Image::capture(env, tab, "selected").await?;
     let pixel = image.pixel(x + w / 2., y + h / 2. + 14.)?;
     let selected = color(&toolbar(tab).await?["selected_container"])?;
@@ -396,6 +556,7 @@ async fn navigation(env: &Env, tab: &Tab) -> Result<Value> {
         similar(pixel, selected),
         "selected button paints its token: {pixel:?}, expected {selected:?}"
     );
+    focus(tab, CORE).await?;
     tab.press("Space").await?;
     ready(tab, "!d.selected").await?;
     tab.wait_for(&format!(
@@ -460,8 +621,15 @@ async fn paired(env: &Env, tab: &Tab) -> Result<Value> {
         "FAB attaches to the trailing side with an 8 dp gap"
     );
     focus(tab, LEAD).await?;
-    tab.press("Tab").await?;
-    focused(tab, FAB).await?;
+    for id in [CORE, EXTRA, OVERFLOW, FAB] {
+        tab.press("Tab").await?;
+        focused(tab, id).await?;
+    }
+    for id in [OVERFLOW, EXTRA, CORE, LEAD] {
+        tab.press("Shift+Tab").await?;
+        focused(tab, id).await?;
+    }
+    focus(tab, FAB).await?;
     tab.press("Enter").await?;
     ready(tab, &format!("d.actions === {}", before + 2)).await?;
     Image::capture(env, tab, "fab-expanded").await?;
@@ -561,6 +729,7 @@ async fn visibility(env: &Env, tab: &Tab) -> Result<Value> {
     expect_offset(tab, start, 39.).await?;
     ready(tab, "d.visibility === 'expanded'").await?;
     bounds(tab, BAR).await?;
+    Image::capture(env, tab, "wheel-restored").await?;
 
     wheel(tab, -900.).await?;
     choice(tab, "behavior", "collapse-on-scroll").await?;
@@ -568,14 +737,13 @@ async fn visibility(env: &Env, tab: &Tab) -> Result<Value> {
     wheel(tab, 48.).await?;
     expect_offset(tab, start, 48.).await?;
     ready(tab, "d.visibility === 'collapsed'").await?;
-    for id in [LEAD, EXTRA, OVERFLOW] {
+    for id in [LEAD, DISABLED, EXTRA, OVERFLOW] {
         absent(tab, id).await?;
     }
     let collapsed = bounds(tab, BAR).await?;
     check!(
-        contains(collapsed, bounds(tab, CORE).await?)
-            && contains(collapsed, bounds(tab, DISABLED).await?),
-        "unpaired collapse retains core and disabled actions"
+        contains(collapsed, bounds(tab, CORE).await?),
+        "the unpaired collapsed toolbar keeps its core action"
     );
     Image::capture(env, tab, "wheel-collapsed").await?;
     wheel(tab, -1.).await?;
@@ -689,18 +857,37 @@ async fn compact_pair(env: &Env, tab: &Tab) -> Result<Value> {
         "compact floating layout contains a full 56 dp FAB"
     );
     let inline_gap = (bar[0] - fab[0] - fab[2]).max(fab[0] - bar[0] - bar[2]);
-    let wrapped_gap = (bar[1] - fab[1] - fab[3]).max(fab[1] - bar[1] - bar[3]);
     check!(
-        near(inline_gap, 8.) || near(wrapped_gap, 8.),
-        "compact toolbar stays 8 dp away from the paired FAB"
+        near(inline_gap, 8.) && near(bar[1] + bar[3] / 2., fab[1] + fab[3] / 2.),
+        "compact toolbar and its paired FAB share a row with an 8 dp gap"
     );
-    for id in [LEAD, CORE, DISABLED, EXTRA, OVERFLOW] {
+    check!(near(bar[3], 64.), "the compact toolbar keeps a single row");
+    for id in [LEAD, CORE, DISABLED, OVERFLOW] {
         let target = bounds(tab, id).await?;
         check!(
-            contains(bar, target) && target[2] >= 48. && target[3] >= 48.,
-            "{id} has its full target after adapting the compact toolbar"
+            contains(bar, target)
+                && near(target[1] + target[3] / 2., bar[1] + bar[3] / 2.)
+                && target[2] >= 48.
+                && target[3] >= 48.,
+            "{id} has a complete target in the compact row"
         );
     }
+    absent(tab, EXTRA).await?;
+    focus(tab, OVERFLOW).await?;
+    tab.press("Enter").await?;
+    ready(tab, "d.overflow_open").await?;
+    let moved = "toolbar-demo-overflow-share";
+    focus(tab, moved).await?;
+    let actions = toolbar(tab).await?["actions"]
+        .as_u64()
+        .context("compact share count")?;
+    tab.press("Enter").await?;
+    ready(
+        tab,
+        &format!("!d.overflow_open && d.actions === {}", actions + 1),
+    )
+    .await?;
+    focused(tab, OVERFLOW).await?;
     let body = bounds(tab, SCROLL).await?;
     check!(
         body[1] + body[3] <= layout[1] - 7.25,
@@ -713,6 +900,32 @@ async fn compact_pair(env: &Env, tab: &Tab) -> Result<Value> {
     tab.press("Enter").await?;
     ready(tab, &format!("d.actions === {}", before + 1)).await?;
     Image::capture(env, tab, "compact-dark-horizontal-fab").await?;
+    reveal_body_control(tab, "toolbar-demo-vertical").await?;
+    choice(tab, "kind", "vertical").await?;
+    resize(tab, 320, 240).await?;
+    for id in [CORE, OVERFLOW, FAB] {
+        let target = bounds(tab, id).await?;
+        check!(
+            contains([0., 0., 320., 240.], target) && target[2] >= 48. && target[3] >= 48.,
+            "{id} is fully visible in the short vertical layout"
+        );
+    }
+    for id in [LEAD, EXTRA, DISABLED] {
+        absent(tab, id).await?;
+    }
+    open_menu(tab).await?;
+    for id in [
+        "toolbar-demo-overflow-back",
+        "toolbar-demo-overflow-share",
+        "toolbar-demo-overflow-disabled",
+    ] {
+        check!(
+            contains([0., 0., 320., 240.], bounds(tab, id).await?),
+            "{id} is reachable inside short-screen overflow"
+        );
+    }
+    tab.press("Escape").await?;
+    focused(tab, OVERFLOW).await?;
     Ok(json!({"bar":bar,"fab":fab,"layout":layout,"body_viewport":body}))
 }
 
@@ -944,7 +1157,7 @@ async fn compact_reduced_motion(env: &Env, chrome: &Chrome, url: &str) -> Result
     let workspace = bounds(tab, WORKSPACE).await?;
     let bar = surface_bounds(tab, "vertical").await?;
     check!(
-        near(bar[0], workspace[0] + 16.),
+        near(bar[0], workspace[0] + 24.),
         "RTL maps the end toolbar to the physical left edge in the compact viewport"
     );
     targets(tab, bar, true).await?;
@@ -1154,7 +1367,7 @@ async fn open_wide_toolbar(tab: &Tab) -> Result<()> {
     tab.settle().await
 }
 
-async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
+async fn journey(env: &Env, chrome: &Chrome, tab: &Tab, url: &str) -> Result<()> {
     open_wide_toolbar(tab).await?;
     let variants = variants(env, tab).await?;
     let navigation = navigation(env, tab).await?;
@@ -1162,6 +1375,19 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
     let visibility = visibility(env, tab).await?;
     let compact = compact(env, tab).await?;
     let compact_pair = compact_pair(env, tab).await?;
+
+    // Finish animation checks before a new page backgrounds the main tab.
+    {
+        let feedback = chrome.page(960, 804, 2.).await?;
+        feedback.goto(url).await?;
+        open_wide_toolbar(&feedback).await?;
+        choice(&feedback, "kind", "horizontal").await?;
+        press_feedback(env, &feedback).await?;
+    }
+    let colors = chrome.page(960, 804, 2.).await?;
+    colors.goto(url).await?;
+    open_wide_toolbar(&colors).await?;
+    forced_actions(env, &colors).await?;
     let errors = tab.errors();
     check!(errors.is_empty(), "toolbar page errors: {errors:?}");
     env.write_json(
@@ -1177,7 +1403,7 @@ async fn journey(env: &Env, chrome: &Chrome, tab: &Tab) -> Result<()> {
 pub(super) async fn run(env: &Env, chrome: &Chrome, url: &str) -> Result<()> {
     let tab = chrome.page(960, 804, 2.).await?;
     tab.goto(url).await?;
-    let result = journey(env, chrome, &tab).await;
+    let result = journey(env, chrome, &tab, url).await;
     if let Err(error) = &result {
         let dump = json!({"error":format!("{error:#}"),"state":state(&tab).await.ok(),
             "dom":dom(&tab).await.ok(),"active":tab.eval("document.activeElement?.outerHTML").await.ok(),

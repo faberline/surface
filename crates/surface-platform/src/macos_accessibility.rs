@@ -408,6 +408,7 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>) -
         Some(GridRole::GridCell) => Role::GridCell,
         None => match authored.role() {
             SurfaceRole::Group if authored.accessibility_adjustable().is_some() => Role::SpinButton,
+            SurfaceRole::Group if authored.toolbar_is_vertical().is_some() => Role::Toolbar,
             SurfaceRole::Group if authored.name().is_empty() => Role::GenericContainer,
             SurfaceRole::Group => Role::Group,
             SurfaceRole::Window => Role::Window,
@@ -442,6 +443,13 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>) -
         },
     };
     let mut node = Node::new(role);
+    if role == Role::Toolbar {
+        node.set_orientation(if authored.toolbar_is_vertical() == Some(true) {
+            Orientation::Vertical
+        } else {
+            Orientation::Horizontal
+        });
+    }
     if role == Role::Slider && authored.is_vertical_slider() {
         node.set_orientation(Orientation::Vertical);
     }
@@ -2058,6 +2066,51 @@ mod tests {
         assert!(tree.action(&mut runtime, set(-90.)).unwrap());
         assert_eq!(runtime.app().ordinal, 1.);
         assert_eq!(runtime.app().steps, [true, false]);
+    }
+
+    #[test]
+    fn accesskit_toolbars_preserve_names_children_and_orientation() {
+        struct Toolbars;
+        impl Application for Toolbars {
+            type Message = ();
+
+            fn update(&mut self, _: ()) {}
+
+            fn view(&self) -> View<()> {
+                let toolbar = |name, vertical, action| {
+                    View::new(
+                        SurfaceNode::new(SurfaceRole::Group, name).toolbar_semantics(vertical),
+                    )
+                    .children([View::new(
+                        SurfaceNode::new(SurfaceRole::Button, action)
+                            .id(action)
+                            .styled(Style::row().height(Length::Px(48.))),
+                    )])
+                };
+                View::new(SurfaceNode::new(SurfaceRole::Window, "Desktop").styled(Style::column()))
+                    .children([
+                        toolbar("Formatting", false, "Bold"),
+                        toolbar("Drawing", true, "Brush"),
+                        View::new(
+                            SurfaceNode::new(SurfaceRole::Group, "Other")
+                                .styled(Style::row().height(Length::Px(48.))),
+                        ),
+                    ])
+            }
+        }
+        let mut runtime = Runtime::new(Toolbars).unwrap();
+        let update = update(&mut runtime, &mut Tree::default());
+        for (name, orientation, action) in [
+            ("Formatting", Orientation::Horizontal, "Bold"),
+            ("Drawing", Orientation::Vertical, "Brush"),
+        ] {
+            let toolbar = named(&update, name).1;
+            assert_eq!(toolbar.role(), Role::Toolbar);
+            assert_eq!(toolbar.orientation(), Some(orientation));
+            assert_eq!(toolbar.children(), [named(&update, action).0]);
+        }
+        assert_eq!(named(&update, "Other").1.role(), Role::Group);
+        assert_eq!(named(&update, "Other").1.orientation(), None);
     }
 
     struct Calendar(bool);

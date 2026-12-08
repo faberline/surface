@@ -26,6 +26,14 @@ pub(super) fn element(
     if let Some(role) = role {
         element.set_attribute("role", role)?;
     }
+    if role == Some("toolbar") {
+        let orientation = if node.toolbar_is_vertical() == Some(true) {
+            "vertical"
+        } else {
+            "horizontal"
+        };
+        element.set_attribute("aria-orientation", orientation)?;
+    }
     if role == Some("slider") && node.is_vertical_slider() {
         element.set_attribute("aria-orientation", "vertical")?;
     }
@@ -184,6 +192,7 @@ fn aria_role(node: &Node) -> Option<&'static str> {
     }
     Some(match node.role() {
         Role::Group if node.uses_web_multiselect_listbox_semantics() => "listbox",
+        Role::Group if node.toolbar_is_vertical().is_some() => "toolbar",
         Role::Group if node.name().trim().is_empty() && !node.is_focusable() => return None,
         Role::Group | Role::Window => "group",
         Role::Heading => "heading",

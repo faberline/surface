@@ -385,13 +385,14 @@
     },
     {
       "id": "toolbars",
+      "stitch_audit": "docs/stitch-md3/toolbars.md",
       "spec": "https://m3.material.io/components/toolbars/overview",
       "status": "complete",
-      "variant_review": "Reviewed top and bottom Docked placement, horizontal and vertical Floating forms, Standard and Vibrant palettes, optional paired FAB, and the three visibility states. Checked keyboard, focus, wheel and direct touch in the current Material catalog scope.",
-      "desktop_evidence": "The sealed build passed 1,845 Rust tests. Nine headless native scenes match across Page.screenshot, CLI and MCP. They cover Docked and Floating layouts in both palettes, wide light and 320 dp dark RTL at 200% text, keyboard and focus. All 21 offscreen Metal tests passed. https://github.com/faberline/surface/tree/983974f611db24b73481f044c0b521603d13d96e/docs/evidence/md3/toolbars-v01122-local",
-      "web_evidence": "Headless Chrome WebGPU passed 472 Material cases and 40,690 checks. M478–M480 exercise direct touch routing and cancel, focus and host touch exploration protection, measured visibility motion, and the compact RTL paired FAB. https://github.com/faberline/surface/tree/983974f611db24b73481f044c0b521603d13d96e/docs/evidence/md3/toolbars-v01122-local",
-      "implemented": "Docked and Floating toolbars keep stable named actions, independent paired FABs, and caller-owned overflow. Pinned, HideOnScroll and CollapseOnScroll policies follow actual content travel. Focus or a host touch exploration flag keeps controls expanded. The visibility motion clips and moves along the selected edge. A canceled touch restores content and toolbar state. Reduce Motion settles immediately.",
-      "unit_evidence": "Focused tests cover threshold and scroll reversal, keyboard focus protection, compact RTL placement, touch cancellation, and animated visibility. The workspace also passed native and WASM checks. https://github.com/faberline/surface/tree/983974f611db24b73481f044c0b521603d13d96e/docs/evidence/md3/toolbars-v01122-local"
+      "variant_review": "Reviewed the bottom Docked toolbar, horizontal and vertical Floating toolbars, Standard and Vibrant palettes, the optional paired FAB and all three visibility states. Checked keyboard, focus, wheel, direct touch and compact overflow.",
+      "desktop_evidence": "The M1 Max Metal Gallery recorded 49 frames and 72 direct runtime observations. All 21 offscreen Metal tests passed. Prior headless native scene parity across Page.screenshot, CLI and MCP: https://github.com/faberline/surface/tree/983974f611db24b73481f044c0b521603d13d96e/docs/evidence/md3/toolbars-v01122-local",
+      "web_evidence": "Chrome WebGPU passed nine Toolbar cases and 896 checks. They cover both palettes, orientations, 320 dp RTL overflow, input feedback, Forced Colors, direct touch routing and cancel, host touch exploration and measured visibility motion.",
+      "implemented": "Toolbars expose their name and orientation. Tab visits enabled actions, and arrows move focus within the bar. Pointer and touch presses ripple within the face. The Gallery docks at the bottom, brings extra actions into overflow and uses palette-specific paired FABs. Pinned, HideOnScroll and CollapseOnScroll follow actual content travel. Focus or host touch exploration keeps controls expanded. Cancel restores content and toolbar state. Reduce Motion settles immediately.",
+      "unit_evidence": "The workspace passed 2,008 Rust tests and three WebAssembly checks. Focused tests cover keyboard traversal, forced-color fallbacks, toolbar semantics, overflow geometry and animated visibility."
     },
     {
       "id": "tooltips",
