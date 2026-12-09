@@ -211,8 +211,8 @@ fn a_focus_request_outside_the_modal_scope_is_dropped() {
     assert_eq!(runtime.focused(), Some("close"));
 }
 
-#[test]
-fn a_focus_request_cancels_a_pending_composition() {
+/// Focus `draft` and start an IME composition in it.
+fn composing_in_draft() -> Runtime<App> {
     let mut runtime = Runtime::new(App::default()).unwrap();
     runtime.render(300., 400., &mut Metrics).unwrap();
     runtime.apply(Message::Focus("draft")).unwrap();
@@ -223,12 +223,99 @@ fn a_focus_request_cancels_a_pending_composition() {
             selection: None,
         }))
         .unwrap();
-    assert!(runtime.editor("draft").unwrap().is_composing());
+    assert_eq!(
+        runtime.editor("draft").unwrap().composition().unwrap().text,
+        "ka"
+    );
+    runtime
+}
 
+#[test]
+fn a_focus_request_waits_for_a_pending_composition_to_be_committed() {
+    let mut runtime = composing_in_draft();
+    let takes = runtime.app().focus_takes;
+
+    // The rebuild does not take the request, so the composition stays.
     runtime.apply(Message::Focus("first")).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+    assert_eq!(
+        runtime.editor("draft").unwrap().composition().unwrap().text,
+        "ka"
+    );
+    assert_eq!(runtime.app().focus_takes, takes);
+    assert_eq!(runtime.app().focus.as_deref(), Some("first"));
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+
+    // The commit reaches the application first. Its rebuild moves focus.
+    runtime
+        .dispatch(Event::Ime(ImeEvent::Commit("\u{304b}".into())))
+        .unwrap();
+    assert_eq!(runtime.app().text, "\u{304b}");
     assert_eq!(runtime.focused(), Some("first"));
-    assert!(!runtime.editor("draft").unwrap().is_composing());
+    assert_eq!(runtime.app().focus_takes, takes + 1);
+    assert!(runtime.app().focus.is_none());
+}
+
+#[test]
+fn a_focus_request_is_taken_when_the_user_cancels_the_composition() {
+    let mut runtime = composing_in_draft();
+    let takes = runtime.app().focus_takes;
+    runtime.apply(Message::Focus("first")).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+
+    // A cancelled composition sends no message, so nothing rebuilds. The
+    // runtime takes the request right after the event.
+    assert!(runtime.dispatch(Event::Ime(ImeEvent::Cancel)).unwrap());
+    assert!(runtime.editor("draft").unwrap().composition().is_none());
     assert_eq!(runtime.app().text, "");
+    assert_eq!(runtime.focused(), Some("first"));
+    assert_eq!(runtime.app().focus_takes, takes + 1);
+
+    // Nothing is left to take after later events.
+    runtime.dispatch(Event::Blur).unwrap();
+    assert_eq!(runtime.app().focus_takes, takes + 1);
+}
+
+#[test]
+fn an_event_during_a_composition_does_not_take_the_focus_request() {
+    let mut runtime = composing_in_draft();
+    let takes = runtime.app().focus_takes;
+    runtime.apply(Message::Focus("first")).unwrap();
+
+    runtime
+        .dispatch(Event::Ime(ImeEvent::Preedit {
+            text: "kan".into(),
+            selection: None,
+        }))
+        .unwrap();
+    runtime.dispatch(Event::PointerLeave).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+    assert_eq!(
+        runtime.editor("draft").unwrap().composition().unwrap().text,
+        "kan"
+    );
+    assert_eq!(runtime.app().focus_takes, takes);
+    assert_eq!(runtime.app().focus.as_deref(), Some("first"));
+}
+
+#[test]
+fn a_focus_request_for_the_composing_input_keeps_its_composition() {
+    let mut runtime = composing_in_draft();
+    runtime.apply(Message::Focus("draft")).unwrap();
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+    assert_eq!(
+        runtime.editor("draft").unwrap().composition().unwrap().text,
+        "ka"
+    );
+
+    runtime
+        .dispatch(Event::Ime(ImeEvent::Commit("\u{304b}".into())))
+        .unwrap();
+    assert_eq!(runtime.app().text, "\u{304b}");
+    assert_eq!(runtime.focused(), Some("draft"));
+    assert!(runtime.app().focus.is_none());
 }
 
 #[test]

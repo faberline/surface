@@ -1510,8 +1510,13 @@ pub trait Application: 'static {
     /// once after each successful view rebuild, so return the ID once and
     /// then `None`. The target must be focusable and inside the active modal
     /// scope of the rebuilt view; any other request is dropped. An accepted
-    /// request cancels a pending composition and reveals the target on the
-    /// next frame. The default asks for nothing.
+    /// request reveals the target on the next frame.
+    ///
+    /// A request never ends a text composition. While an IME composition is
+    /// pending, the runtime does not call this method, so keep the request
+    /// until it is taken. The runtime takes it when the composition ends:
+    /// after the rebuild that a commit causes, or right after the input
+    /// event that cancels the composition. The default asks for nothing.
     fn take_focus_request(&mut self) -> Option<String> {
         None
     }
@@ -1823,6 +1828,9 @@ pub struct Runtime<A: Application> {
     keyboard_focus_visible: bool,
     slider_space_owner: Option<String>,
     pending_roving_focus: Option<controls::PendingRovingFocus>,
+    /// A rebuild skipped `take_focus_request` because a composition was
+    /// pending. The request is still with the application.
+    focus_request_deferred: bool,
     pressed: Option<String>,
     hovered: Option<String>,
     pointer_position: Option<(f32, f32)>,
@@ -1879,6 +1887,7 @@ impl<A: Application> Runtime<A> {
             keyboard_focus_visible: true,
             slider_space_owner: None,
             pending_roving_focus: None,
+            focus_request_deferred: false,
             pressed: None,
             hovered: None,
             pointer_position: None,
@@ -2454,27 +2463,40 @@ impl<A: Application> Runtime<A> {
     }
 
     /// Move focus to the ID the application asked for, if the new view
-    /// allows it. The request is consumed either way.
-    fn apply_focus_request(&mut self) {
+    /// allows it. A taken request is consumed either way. Returns whether
+    /// focus moved.
+    fn apply_focus_request(&mut self) -> bool {
+        // A focus move would end a pending composition and lose its text.
+        // Leave the request with the application until the composition ends.
+        self.focus_request_deferred = self.has_pending_composition();
+        if self.focus_request_deferred {
+            return false;
+        }
         let Some(target) = self.app.take_focus_request() else {
-            return;
+            return false;
         };
         let valid = self
             .dom
             .by_id(&target)
             .is_some_and(|id| self.in_scope(id) && self.dom.get(id).is_ok_and(Node::is_focusable));
         if !valid || self.focused.as_deref() == Some(target.as_str()) {
-            return;
+            return false;
         }
         self.pending_roving_focus = None;
         self.slider_space_owner = None;
-        self.cancel_composition();
         self.focused = Some(target);
         // The previous frame may have revealed this same ID before another
         // control took focus. Reveal it again after this rebuild.
         self.layout_focus = None;
         self.ime_area = None;
         self.text_drag = None;
+        true
+    }
+
+    /// Take the focus request that a rebuild left with the application
+    /// because a composition was pending, once that composition has ended.
+    fn apply_deferred_focus_request(&mut self) -> bool {
+        self.focus_request_deferred && self.apply_focus_request()
     }
 
     pub fn render(
@@ -3045,7 +3067,10 @@ impl<A: Application> Runtime<A> {
             Event::FocusNext { .. } | Event::Activate | Event::Edit { .. } => Some(true),
             _ => None,
         };
-        let result = dispatch(self, event);
+        let result = dispatch(self, event).map(|changed| {
+            // No short circuit: the request is taken whatever the event did.
+            self.apply_deferred_focus_request() | changed
+        });
         self.retain_slider_space_focus();
         if let (Some(visible), Ok(true)) = (keyboard, &result) {
             self.keyboard_focus_visible = visible;
