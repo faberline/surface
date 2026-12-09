@@ -2,11 +2,11 @@ use std::{
     cell::{Cell, RefCell},
     rc::Rc,
 };
-use surface::{Length, Node, Role, Style, TextMeasurer};
+use surface::{AdjustableValue, Length, Node, Role, Style, TextMeasurer};
 use surface_app::{
-    AccessibilityActivationResult, AccessibilityScrollDirection, AccessibilityScrollResult,
-    AnimationFrame, AnimationUpdate, AppError, Application, EditKey, Event, KeyboardScrollSession,
-    Queue, Runtime, ScrollPage, View,
+    AccessibilityActivationResult, AccessibilityAdjustment, AccessibilityAdjustmentResult,
+    AccessibilityScrollDirection, AccessibilityScrollResult, AnimationFrame, AnimationUpdate,
+    AppError, Application, EditKey, Event, KeyboardScrollSession, Queue, Runtime, ScrollPage, View,
 };
 
 const LOG: &str = "log";
@@ -14,6 +14,7 @@ const PANEL: &str = "panel";
 const DRAFT: &str = "draft";
 const MORE: &str = "more";
 const OUTER: &str = "outer";
+const LEVEL: &str = "level";
 
 #[derive(Clone)]
 enum Message {
@@ -22,6 +23,7 @@ enum Message {
     NewSession,
     Rows(usize),
     Poke,
+    Level(f64),
     SetOwner(Owner),
     Modal(bool),
     Break(bool),
@@ -47,6 +49,7 @@ struct App {
     identified: bool,
     text: String,
     poke: u32,
+    level: f64,
     /// Show a modal dialog over the app.
     modal: bool,
     /// Give two nodes the same ID, so that the view cannot be built.
@@ -55,7 +58,8 @@ struct App {
     animate: bool,
     /// Put the app in an outer keyboard scroller that is 120 px high.
     outer: bool,
-    /// Offer page scrolling and a button to assistive technology.
+    /// Offer page scrolling, a button and an adjustable value to assistive
+    /// technology.
     assistive: bool,
     views: Cell<u32>,
     queue: Rc<RefCell<Option<Queue<Message>>>>,
@@ -71,6 +75,7 @@ impl App {
             identified: true,
             text: "Draft".into(),
             poke: 0,
+            level: 5.,
             modal: false,
             broken: false,
             animate: false,
@@ -119,6 +124,7 @@ impl Application for App {
             Message::NewSession => self.session = Some(KeyboardScrollSession::new()),
             Message::Rows(rows) => self.rows = rows,
             Message::Poke => self.poke += 1,
+            Message::Level(level) => self.level = level,
             Message::SetOwner(owner) => self.owner = owner,
             Message::Modal(open) => self.modal = open,
             Message::Break(broken) => self.broken = broken,
@@ -190,6 +196,21 @@ impl Application for App {
             .on_press(Message::Poke)
             .accessible_activation()
         });
+        let level = self.assistive.then(|| {
+            View::new(
+                Node::new(Role::Group, "Level")
+                    .id(LEVEL)
+                    .adjustable(AdjustableValue {
+                        min: 0.,
+                        max: 10.,
+                        step: 1.,
+                        value: Some(self.level),
+                        value_text: None,
+                    })
+                    .styled(Style::column().height(Length::Px(20.))),
+            )
+            .on_value(Message::Level)
+        });
         let twin = self
             .broken
             .then(|| View::new(Node::new(Role::Group, "Twin").id(DRAFT)));
@@ -201,7 +222,11 @@ impl Application for App {
             )
             .modal(Message::Modal(false))
         });
-        let content = [draft, panel].into_iter().chain(more).chain(twin);
+        let content = [draft, panel]
+            .into_iter()
+            .chain(more)
+            .chain(level)
+            .chain(twin);
         let root = View::new(
             Node::new(Role::Window, "App")
                 .id("root")
@@ -647,6 +672,30 @@ fn a_pending_key_does_not_reject_assistive_actions() {
         AccessibilityActivationResult::Activated
     );
     assert_eq!(runtime.app().poke, 1);
+    // The activation moved focus to the button. That drops the key.
+    assert_eq!(runtime.focused(), Some(MORE));
+    render(&mut runtime);
+    assert_eq!(offset(&runtime, LOG), 200.);
+
+    focus(&mut runtime, LOG);
+    let level = runtime.dom().by_id(LEVEL).unwrap();
+    let value = runtime
+        .accessibility_frame()
+        .unwrap()
+        .adjustment_target(level)
+        .unwrap();
+    assert!(key(&mut runtime, EditKey::PageDown));
+    assert_eq!(
+        runtime
+            .accessibility_adjust(&value, AccessibilityAdjustment::Increment)
+            .unwrap(),
+        AccessibilityAdjustmentResult::Adjusted
+    );
+    assert_eq!(runtime.app().level, 6.);
+    // The adjustment keeps focus, so the key still scrolls.
+    assert_eq!(runtime.focused(), Some(LOG));
+    render(&mut runtime);
+    assert_eq!(offset(&runtime, LOG), 300.);
 }
 
 #[test]
