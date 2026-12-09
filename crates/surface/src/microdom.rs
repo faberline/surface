@@ -209,13 +209,15 @@ pub struct Node {
     #[serde(skip)]
     measured_group: Option<crate::layout::MeasuredGroup>,
     #[serde(skip)]
-    absolute_overlay_fit: Option<AbsoluteOverlayFit>,
+    absolute_overlay_fit: Option<Box<AbsoluteOverlayFit>>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     shrink_to_fit_width: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     shrink_to_fit_height: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     reverse_row: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    aspect_ratio: Option<f32>,
     #[serde(default, skip_serializing_if = "TextScaling::is_default")]
     text_scaling: TextScaling,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -356,6 +358,7 @@ impl Node {
             shrink_to_fit_width: false,
             shrink_to_fit_height: false,
             reverse_row: false,
+            aspect_ratio: None,
             text_scaling: TextScaling::default(),
             text_alignment: None,
             focus_color: None,
@@ -1065,16 +1068,16 @@ impl Node {
         edge: OverlayHorizontalEdge,
         boundary: OverlayBoundary,
     ) -> Self {
-        self.absolute_overlay_fit = Some(AbsoluteOverlayFit {
+        self.absolute_overlay_fit = Some(Box::new(AbsoluteOverlayFit {
             owner_id: owner_id.into(),
             edge,
             boundary,
-        });
+        }));
         self
     }
     pub(crate) fn absolute_overlay_fit(&self) -> Option<&AbsoluteOverlayFit> {
         self.absolute_overlay_fit
-            .as_ref()
+            .as_deref()
             .filter(|_| self.style.position == crate::Position::Absolute)
     }
     /// Let this child give up width in a flex row when space runs out.
@@ -1095,6 +1098,33 @@ impl Node {
     }
     pub fn can_shrink_height(&self) -> bool {
         self.shrink_to_fit_height
+    }
+    /// Give the size that the style leaves `Auto` from the other size:
+    /// `ratio` is the width divided by the height.
+    ///
+    /// With a set width the height is `width / ratio`. With a set height
+    /// the width is `height * ratio`. A node with both sizes set, or with
+    /// neither, is laid out as it is without a ratio.
+    ///
+    /// - A maximum size clamps its axis and the other axis follows, so
+    ///   the ratio holds. A minimum size raises its own axis only.
+    /// - A parent with `Align::Stretch`, the default, still stretches the
+    ///   cross size. A set height in a column, or a set width in a row,
+    ///   then gives no ratio. Align the parent to keep it.
+    /// - `Style::grow` and the shrink flags change the main size only.
+    /// - The content does not change the size. It can overflow.
+    /// - A child that a measured group places takes the rectangle that
+    ///   the group gives it.
+    ///
+    /// The ratio must be positive and finite. Layout reports any other
+    /// value as `LayoutError::InvalidStyle`.
+    pub fn aspect_ratio(mut self, ratio: f32) -> Self {
+        self.aspect_ratio = Some(ratio);
+        self
+    }
+    /// The ratio set with [`Node::aspect_ratio`].
+    pub fn aspect_ratio_value(&self) -> Option<f32> {
+        self.aspect_ratio
     }
     pub fn text_scaling(mut self, scaling: TextScaling) -> Self {
         self.text_scaling = scaling;

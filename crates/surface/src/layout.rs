@@ -160,6 +160,7 @@ pub enum LayoutError {
 struct Input {
     text: Option<String>,
     style: Style,
+    aspect_ratio: Option<f32>,
     shrink: bool,
     reverse_row: bool,
     children: Vec<NodeId>,
@@ -168,7 +169,12 @@ struct Input {
 
 impl Input {
     fn taffy_style(&self) -> t::Style {
-        style(&self.style, self.shrink, self.reverse_row)
+        style(
+            &self.style,
+            self.aspect_ratio,
+            self.shrink,
+            self.reverse_row,
+        )
     }
 }
 enum MeasureContext {
@@ -359,7 +365,7 @@ fn valid(s: &Style) -> bool {
                 Length::Px(v) | Length::Percent(v) => v.is_finite(),
             })
 }
-fn style(s: &Style, shrink: bool, reverse_row: bool) -> t::Style {
+fn style(s: &Style, aspect_ratio: Option<f32>, shrink: bool, reverse_row: bool) -> t::Style {
     let offset = |v| match v {
         Length::Auto => t::LengthPercentageAuto::Auto,
         Length::Px(v) => t::LengthPercentageAuto::Length(v),
@@ -367,6 +373,7 @@ fn style(s: &Style, shrink: bool, reverse_row: bool) -> t::Style {
     };
     t::Style {
         display: t::Display::Flex,
+        aspect_ratio,
         position: match s.position {
             Position::Flow => t::Position::Relative,
             Position::Absolute | Position::Fixed => t::Position::Absolute,
@@ -436,6 +443,7 @@ impl LayoutEngine {
             .map(|(id, n)| Input {
                 text: n.text_value().map(str::to_owned),
                 style: n.style().clone(),
+                aspect_ratio: n.aspect_ratio_value(),
                 reverse_row: n.is_row_reversed(),
                 shrink: n.parent().and_then(|id| dom.get(id).ok()).is_some_and(
                     |parent| match parent.style().direction {
@@ -453,7 +461,7 @@ impl LayoutEngine {
             let i = id.index();
             has_measured_groups |= n.measured;
             has_overlay_fits |= node.absolute_overlay_fit().is_some();
-            if !valid(&n.style) {
+            if !valid(&n.style) || n.aspect_ratio.is_some_and(|r| !r.is_finite() || r <= 0.) {
                 return Err(LayoutError::InvalidStyle(i));
             }
             if let Some(group) = node.measured_group_layout() {
