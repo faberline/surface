@@ -141,11 +141,22 @@ impl<A: Application> Runtime<A> {
     }
     pub(crate) fn reconcile_editors(&mut self) {
         self.editors.retain(|id, _| {
-            self.dom
-                .by_id(id)
-                .and_then(|id| self.dom.get(id).ok())
-                .is_some_and(|n| n.role() == Role::TextInput && !n.is_disabled())
+            self.parked_editors.contains(id)
+                || self
+                    .dom
+                    .by_id(id)
+                    .and_then(|id| self.dom.get(id).ok())
+                    .is_some_and(|n| n.role() == Role::TextInput && !n.is_disabled())
         });
+        // A parked input cannot receive the rest of its composition.
+        for id in &self.parked_editors {
+            if let Some(editor) = self.editors.get_mut(id).filter(|e| e.is_composing()) {
+                editor.ime(ImeEvent::Cancel, &Default::default());
+                if self.focused.as_deref() == Some(id.as_str()) {
+                    self.ime_area = None;
+                }
+            }
+        }
         self.text_geometry
             .retain(|id, geometry| !geometry.multiline || self.editors.contains_key(id));
         for (node_id, node) in self
