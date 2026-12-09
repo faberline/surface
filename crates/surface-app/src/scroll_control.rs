@@ -17,6 +17,10 @@ const KEYBOARD_LINE: f32 = 40.;
 /// new session when the owner or the target is replaced, even if the stable
 /// IDs stay. A pending scroll key or `Queue::scroll_page` request applies
 /// only while its session is in the view.
+///
+/// A keyboard scroller without a session uses its stable IDs as its
+/// identity. A pending scroll key then applies while the owner keeps
+/// keyboard focus and the IDs stay in the view.
 #[derive(Clone, Debug)]
 pub struct KeyboardScrollSession(Rc<()>);
 
@@ -149,6 +153,13 @@ pub(crate) struct ScrollRequests {
 impl ScrollRequests {
     pub(crate) fn is_empty(&self) -> bool {
         self.positions.is_empty() && self.steps.is_empty()
+    }
+
+    /// Whether a `scroll_to` request waits. It sets an absolute offset at
+    /// the next layout, so the offsets of this frame are about to change. A
+    /// key step is relative and does not count.
+    pub(crate) fn has_positions(&self) -> bool {
+        !self.positions.is_empty()
     }
 }
 
@@ -776,6 +787,55 @@ impl<A: Application> Runtime<A> {
                 .is_some_and(|extent| extent.1 > computed.nodes[target.index()].bounds.height)
     }
 
+    /// The owner of a key without a session is still a keyboard scroller
+    /// for the same target. Its stable IDs are its identity.
+    fn matching_plain_scroller(&self, owner: &str, target: &str) -> bool {
+        let Some(owner_id) = self.dom.by_id(owner) else {
+            return false;
+        };
+        let (Ok(node), Some(binding)) = (self.dom.get(owner_id), self.bindings.get(&owner_id))
+        else {
+            return false;
+        };
+        if binding.keyboard_scroll_session.is_some()
+            || !matches!(node.role(), Role::Group | Role::List)
+            || !node.is_focusable()
+            || !self.in_scope(owner_id)
+        {
+            return false;
+        }
+        if binding.keyboard_scroll_target.is_some() {
+            self.keyboard_scroll_descendant(owner_id)
+                .and_then(|id| self.stable(id))
+                .as_deref()
+                == Some(target)
+        } else {
+            binding.keyboard_scroll && node.style().clip && owner == target
+        }
+    }
+
+    /// Whether a step still names a keyboard scroller of the current view.
+    fn matching_scroller(&self, step: &ScrollStep) -> bool {
+        match &step.session {
+            Some(session) => self
+                .matching_scroll_session(&step.owner, &step.target, session)
+                .is_some(),
+            None => self.matching_plain_scroller(&step.owner, &step.target),
+        }
+    }
+
+    /// Whether a scroller without a session can scroll vertically. A rebuild
+    /// discards the layout. Then the metrics of the last rendered frame
+    /// answer, and the next layout supplies the geometry of the scroll.
+    fn plain_scroll_available(&self, owner: NodeId, target: NodeId) -> bool {
+        if let Some(computed) = &self.computed {
+            return self.scrollable_scroll_region(computed, owner, target);
+        }
+        self.stable(target)
+            .and_then(|key| self.scroll_state.metrics.get(&key))
+            .is_some_and(|metrics| metrics.content.1 > metrics.viewport.1)
+    }
+
     fn matching_scroll_session(
         &self,
         owner: &str,
@@ -835,21 +895,17 @@ impl<A: Application> Runtime<A> {
         }
     }
 
-    /// Take the pending steps before a rebuild. Keep the ones whose session
-    /// is in the old view. A step without a session ends at any rebuild.
+    /// Take the pending steps before a rebuild. Keep the ones whose scroller
+    /// is in the old view.
     pub(crate) fn take_keyboard_scroll_rebuild(&mut self) -> KeyboardScrollRebuild {
         let mut steps = std::mem::take(&mut self.queue.2.borrow_mut().steps);
         let modal = self.active_scope_root().is_some();
         // An input can move focus before the rebuild, and the app can move it
         // back inside the rebuild. Check the focus on both sides.
         steps.retain(|step| {
-            step.session.as_ref().is_some_and(|session| {
-                (!step.requires_focus
-                    || (!modal && self.focused.as_deref() == Some(step.owner.as_str())))
-                    && self
-                        .matching_scroll_session(&step.owner, &step.target, session)
-                        .is_some()
-            })
+            (!step.requires_focus
+                || (!modal && self.focused.as_deref() == Some(step.owner.as_str())))
+                && self.matching_scroller(step)
         });
         let scope = if steps.iter().any(|step| !step.requires_focus) {
             self.keyboard_scroll_scope().map(str::to_owned)
@@ -865,7 +921,7 @@ impl<A: Application> Runtime<A> {
         }
     }
 
-    /// Put back the steps whose session is also in the new view.
+    /// Put back the steps whose scroller is also in the new view.
     pub(crate) fn restore_keyboard_scroll_after_rebuild(&mut self, mut old: KeyboardScrollRebuild) {
         let modal = self.active_scope_root().is_some();
         let same_scope = self.keyboard_scroll_scope() == old.scope.as_deref();
@@ -875,11 +931,7 @@ impl<A: Application> Runtime<A> {
             } else {
                 same_scope
             };
-            relevant
-                && step.session.as_ref().is_some_and(|session| {
-                    self.matching_scroll_session(&step.owner, &step.target, session)
-                        .is_some()
-                })
+            relevant && self.matching_scroller(step)
         });
         // A request made while the view was built had no checked old view.
         // Keep only the steps that passed the check on both sides.
@@ -981,16 +1033,18 @@ impl<A: Application> Runtime<A> {
             });
             (target_key, Some(session))
         } else if binding.keyboard_scroll_target.is_some() {
-            let scrollable = self.keyboard_scroll_descendant(id).filter(|target| {
-                self.computed
-                    .as_ref()
-                    .is_some_and(|computed| self.scrollable_scroll_region(computed, id, *target))
-            });
+            let scrollable = self
+                .keyboard_scroll_descendant(id)
+                .filter(|target| self.plain_scroll_available(id, *target));
             let Some(target_key) = scrollable.and_then(|target| self.stable(target)) else {
                 return Ok(false);
             };
             (target_key, None)
         } else if binding.keyboard_scroll && node.style().clip {
+            // Content that fits leaves the keys to focus navigation.
+            if !self.plain_scroll_available(id, id) {
+                return Ok(false);
+            }
             (owner.clone(), None)
         } else {
             return Ok(false);
