@@ -409,16 +409,21 @@ impl Theme {
         )
     }
     pub fn text<M>(&self, id: &str, text: impl Into<String>) -> View<M> {
-        let text = text.into();
+        self.body_text(Role::Text, id, text.into())
+    }
+    /// Show a passive message with status semantics. It looks like
+    /// [`Self::text`]. Keep the ID while the message changes, so assistive
+    /// technology can follow the changes.
+    pub fn status<M>(&self, id: &str, text: impl Into<String>) -> View<M> {
+        self.body_text(Role::Status, id, text.into())
+    }
+    fn body_text<M>(&self, role: Role, id: &str, text: String) -> View<M> {
         View::new(
-            Node::new(Role::Text, text.clone())
-                .id(id)
-                .text(text)
-                .styled(
-                    Style::default()
-                        .with_text_style(typography::BODY_LARGE)
-                        .foreground(self.on_background),
-                ),
+            Node::new(role, text.clone()).id(id).text(text).styled(
+                Style::default()
+                    .with_text_style(typography::BODY_LARGE)
+                    .foreground(self.on_background),
+            ),
         )
     }
     pub fn card<M>(&self, id: &str, children: impl IntoIterator<Item = View<M>>) -> View<M> {
