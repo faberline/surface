@@ -1,0 +1,34 @@
+# Check only. This branch is never merged. It measures the least test thread
+# stack that a Material gallery test needs on Linux, for several refs.
+name: Stack probe
+on:
+  push:
+    branches: [claude/surface-365-stack-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref:
+          - main
+          - claude/surface-365-view-cold
+          - claude/surface-365-combined-check
+          - claude/surface-365-combined-check-10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/checkout@v4
+        with:
+          path: probe
+      - uses: dtolnay/rust-toolchain@1.96.1
+      - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev
+      - name: Build the tests as the Rust workflow does
+        run: cargo test --locked --workspace --all-features --no-run 2>&1 | tee build.log
+      - name: Find the least stack
+        env:
+          PROBE_REF: ${{ matrix.ref }}
+        run: sh probe/.github/stack-probe.sh
