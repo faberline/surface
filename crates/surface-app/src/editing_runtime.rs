@@ -150,7 +150,11 @@ impl<A: Application> Runtime<A> {
         });
         // A parked input cannot receive the rest of its composition.
         for id in &self.parked_editors {
-            if let Some(editor) = self.editors.get_mut(id).filter(|e| e.is_composing()) {
+            if let Some(editor) = self
+                .editors
+                .get_mut(id)
+                .filter(|e| e.composition().is_some())
+            {
                 editor.ime(ImeEvent::Cancel, &Default::default());
                 if self.focused.as_deref() == Some(id.as_str()) {
                     self.ime_area = None;

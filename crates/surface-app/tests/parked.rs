@@ -180,3 +180,146 @@ fn duplicate_parked_and_visible_ids_are_rejected() {
         )))
     ));
 }
+#[test]
+fn emptied_composition_is_canceled_when_its_editor_is_parked() {
+    use surface_app::AccessibilityActivationResult as Outcome;
+    let mut runtime = Runtime::new(AxApp::default()).unwrap();
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    runtime.activate("input").unwrap();
+    runtime.dispatch(Event::Text("ab".into())).unwrap();
+    runtime.dispatch(Event::Ime(ImeEvent::Begin)).unwrap();
+    for text in ["ㄓ", ""] {
+        runtime
+            .dispatch(Event::Ime(ImeEvent::Preedit {
+                text: text.into(),
+                selection: None,
+            }))
+            .unwrap();
+    }
+    runtime.apply(Msg::Hide(true)).unwrap();
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    let id = runtime.dom().by_id("toggle").unwrap();
+    let target = runtime
+        .accessibility_frame()
+        .unwrap()
+        .activation_target(id)
+        .unwrap();
+    assert_eq!(
+        runtime.accessibility_activate(&target).unwrap(),
+        Outcome::Activated
+    );
+    assert!(runtime.editor("input").unwrap().composition().is_none());
+}
+#[derive(Default)]
+struct AxApp {
+    hidden: bool,
+    text: String,
+}
+impl Application for AxApp {
+    type Message = Msg;
+    fn update(&mut self, msg: Msg) {
+        match msg {
+            Msg::Edited(text) => self.text = text,
+            Msg::Hide(hidden) => self.hidden = hidden,
+            _ => {}
+        }
+    }
+    fn view(&self) -> View<Msg> {
+        let input = View::new(
+            Node::new(Role::TextInput, "Input")
+                .id("input")
+                .text(&self.text),
+        )
+        .on_input(Msg::Edited);
+        let input = if self.hidden { input.parked() } else { input };
+        View::new(Node::new(Role::Window, "Window").styled(Style::column())).children([
+            View::new(
+                Node::new(Role::Button, "Toggle")
+                    .id("toggle")
+                    .styled(Style::default().height(surface::Length::Px(40.))),
+            )
+            .on_press(Msg::Hide(!self.hidden))
+            .accessible_activation(),
+            input,
+        ])
+    }
+}
+struct Nested {
+    hidden: bool,
+    mode: u8,
+    text: String,
+}
+impl Application for Nested {
+    type Message = Msg;
+    fn update(&mut self, msg: Msg) {
+        match msg {
+            Msg::Hide(hidden) => self.hidden = hidden,
+            Msg::Edited(text) => self.text = text,
+            _ => {}
+        }
+    }
+    fn view(&self) -> View<Msg> {
+        let input = |id: &str| {
+            View::new(Node::new(Role::TextInput, "Input").id(id).text(&self.text))
+                .on_input(Msg::Edited)
+        };
+        let pane = View::new(Node::new(Role::Group, "Pane").id("pane")).children(match self.mode {
+            0 => vec![View::new(Node::new(Role::Group, "Inner")).children([input("deep")])],
+            1 => vec![View::new(Node::new(Role::TextInput, "No id")).on_input(Msg::Edited)],
+            _ => vec![input("same"), input("same")],
+        });
+        let pane = if self.hidden { pane.parked() } else { pane };
+        View::new(Node::new(Role::Window, "Window").styled(Style::column())).children([pane])
+    }
+}
+#[test]
+fn input_inside_a_parked_ancestor_keeps_its_editor() {
+    let mut runtime = Runtime::new(Nested {
+        hidden: false,
+        mode: 0,
+        text: String::new(),
+    })
+    .unwrap();
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    runtime.activate("deep").unwrap();
+    runtime.dispatch(Event::Text("kept".into())).unwrap();
+    runtime.dispatch(Event::Ime(ImeEvent::Begin)).unwrap();
+    runtime
+        .dispatch(Event::Ime(ImeEvent::Preedit {
+            text: "ㄓ".into(),
+            selection: None,
+        }))
+        .unwrap();
+    runtime.apply(Msg::Hide(true)).unwrap();
+    assert!(runtime.dom().by_id("deep").is_none());
+    assert!(runtime.dom().by_id("pane").is_none());
+    assert_ne!(runtime.focused(), Some("deep"));
+    let editor = runtime.editor("deep").unwrap();
+    assert_eq!(editor.value(), "kept");
+    assert!(editor.composition().is_none());
+    runtime.apply(Msg::Hide(false)).unwrap();
+    assert_eq!(runtime.editor("deep").unwrap().value(), "kept");
+}
+#[test]
+fn parked_input_without_id_is_rejected_with_missing_id() {
+    let result = Runtime::new(Nested {
+        hidden: true,
+        mode: 1,
+        text: String::new(),
+    });
+    assert!(matches!(result, Err(surface_app::AppError::MissingId(_))));
+}
+#[test]
+fn two_parked_inputs_with_the_same_id_are_rejected() {
+    let result = Runtime::new(Nested {
+        hidden: true,
+        mode: 2,
+        text: String::new(),
+    });
+    assert!(matches!(
+        result,
+        Err(surface_app::AppError::Dom(surface::DomError::DuplicateId(
+            _
+        )))
+    ));
+}
