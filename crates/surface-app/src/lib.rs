@@ -1180,6 +1180,13 @@ impl<M> View<M> {
     /// also at the top and at the bottom. It does not pass them to an outer
     /// scroller. Content that fits leaves the keys to focus navigation.
     ///
+    /// The sizes of the last rendered frame decide this. Between a view
+    /// rebuild and the next layout they can be one frame old. So when a
+    /// rebuild has just made the content fit, the container still takes a
+    /// key before the next layout, and that key does not scroll. When a
+    /// rebuild has just made the content taller than the container, a key
+    /// before the next layout still goes to focus navigation.
+    ///
     /// A key scrolls at the next layout. It survives a view rebuild while
     /// the container keeps keyboard focus and its stable ID. A failed
     /// rebuild, a focus change or a modal drops it.
