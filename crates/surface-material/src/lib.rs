@@ -412,8 +412,15 @@ impl Theme {
         self.body_text(Role::Text, id, text.into())
     }
     /// Show a passive message with status semantics. It looks like
-    /// [`Self::text`]. Keep the ID while the message changes, so assistive
-    /// technology can follow the changes.
+    /// [`Self::text`]. The platform accessibility adapters announce the
+    /// message politely when the status first appears and again each time
+    /// its text changes while it stays in the tree.
+    ///
+    /// Keep a non-empty ID while the message changes. An adapter tracks the
+    /// live region by that ID. An empty ID turns tracking off, so nothing is
+    /// announced. A new ID, or a status that leaves the tree and returns, is
+    /// a new region and is announced as an insertion. A status that is
+    /// hidden, has no size or lies outside an open modal is not announced.
     pub fn status<M>(&self, id: &str, text: impl Into<String>) -> View<M> {
         self.body_text(Role::Status, id, text.into())
     }
