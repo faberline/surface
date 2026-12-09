@@ -43,7 +43,8 @@ impl<M> Queue<M> {
     /// for the next input or `render`.
     ///
     /// The target must be focusable and inside the active modal scope of
-    /// the rebuilt view. Any other request is dropped. A failed rebuild also
+    /// the rebuilt view. Any other request is dropped. The runtime does not
+    /// keep it for a target that a later rebuild adds. A failed rebuild also
     /// drops it. The latest request replaces an earlier one that still
     /// waits.
     ///
@@ -67,13 +68,17 @@ impl<M> Queue<M> {
     /// has `clip(true)`, a stable ID and content larger than itself. A
     /// clipped ancestor whose content fits cannot scroll and is skipped.
     ///
-    /// A target that is missing or outside the active modal scope is
-    /// dropped. A failed rebuild also drops the request. The search stops at
+    /// A target that is missing or outside the active modal scope at that
+    /// layout is dropped. The runtime does not keep the request for a later
+    /// frame. A failed rebuild also drops the request. The search stops at
     /// the edge of the modal scope and at a fixed layer.
     ///
     /// A reveal runs after the reveal of a new keyboard focus, and before
     /// the `scroll_to` requests, the page requests and the scroll keys of
-    /// the same frame.
+    /// the same frame. So a `scroll_to` of the same frame sets the final
+    /// position of its scroller, and a page or a key starts from the
+    /// revealed position. A focus request and a reveal request of the same
+    /// frame both run, also for the same target.
     pub fn reveal(&self, id: &str) {
         self.push_reveal(id, false);
     }
