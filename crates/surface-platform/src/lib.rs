@@ -288,6 +288,9 @@ struct Host<A: Application> {
     )]
     proxy: EventLoopProxy<UserEvent>,
     wake: WakeHandle,
+    wake_delivery: wake::WakeDelivery,
+    /// The last occlusion state the window reported.
+    occluded: bool,
     /// Set once the loop began to exit; later close requests are ignored.
     closing: bool,
     #[cfg(feature = "devtools")]
@@ -549,18 +552,73 @@ impl<A: Application> Host<A> {
         }
         reply.send(response);
     }
-    /// One coalesced wake: run the app hook, rebuild, redraw once.
-    fn wake_app(&mut self, event_loop: &ActiveEventLoop) {
-        // Clear first: a wake that arrives while the app runs asks again.
-        self.wake.acknowledge();
-        let result = self.runtime.borrow_mut().wake();
-        if let Err(error) = result {
-            self.fail(event_loop, error);
-        } else if let Some(window) = &self.window {
-            window.request_redraw();
+    /// True when a requested frame will be drawn soon, so a held wake does
+    /// not wait on a window that draws nothing.
+    fn can_wake_on_redraw(&self) -> bool {
+        #[cfg(target_arch = "wasm32")]
+        if web_sys::window()
+            .and_then(|window| window.document())
+            .is_some_and(|document| document.hidden())
+        {
+            return false;
         }
-        // The app may have changed the focused field, as after an input.
-        self.sync_text_input();
+        self.gpu.is_some()
+            && !self.occluded
+            && self.window.as_ref().is_some_and(|window| {
+                let (size, _) = drawable_size(window);
+                size.width > 0
+                    && size.height > 0
+                    && window.is_visible() != Some(false)
+                    && window.is_minimized() != Some(true)
+            })
+    }
+    /// One coalesced wake: run the app hook, rebuild, redraw once. An app
+    /// that sets `wake_on_redraw` has the run held until the next frame.
+    fn wake_app(&mut self, event_loop: &ActiveEventLoop) {
+        // Clear first: a wake that arrives while the app runs, or while an
+        // earlier wake is held, asks again. An urgent one is then seen.
+        self.wake.acknowledge();
+        let hold = {
+            let runtime = self.runtime.borrow();
+            runtime.app().wake_on_redraw() && !runtime.app().wake_is_urgent()
+        };
+        let hold = hold && self.can_wake_on_redraw();
+        match self.wake_delivery.receive(hold) {
+            wake::WakeStep::RequestRedraw => {
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+            }
+            wake::WakeStep::AwaitRedraw => {}
+            wake::WakeStep::RunNow => {
+                if self.run_app_wake(event_loop) {
+                    if let Some(window) = &self.window {
+                        window.request_redraw();
+                    }
+                }
+                // The app may have changed the focused field, as after an input.
+                self.sync_text_input();
+            }
+        }
+    }
+    /// Run the app's wake hook and rebuild. False after a failure.
+    fn run_app_wake(&mut self, event_loop: &ActiveEventLoop) -> bool {
+        let result = self.runtime.borrow_mut().wake();
+        match result {
+            Ok(()) => true,
+            Err(error) => {
+                self.fail(event_loop, error);
+                false
+            }
+        }
+    }
+    /// Draw one frame. A held wake runs first, so no input event can fall
+    /// between its rebuild and the layout of this frame.
+    fn redraw_requested(&mut self, event_loop: &ActiveEventLoop) {
+        if self.wake_delivery.take() && !self.run_app_wake(event_loop) {
+            return;
+        }
+        self.draw(event_loop);
     }
     /// The user asked to close the window. The app may veto. On allow the
     /// loop exits; `run_with_wake` then drops the host and the app state.
@@ -1261,6 +1319,12 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         #[cfg(target_arch = "wasm32")]
         self.flush_held_key(event_loop);
+        // The window stopped drawing while a wake was held for its next
+        // frame. Run the wake now so the app does not stall.
+        if self.wake_delivery.pending() && !self.can_wake_on_redraw() && self.wake_delivery.take() {
+            self.run_app_wake(event_loop);
+            self.sync_text_input();
+        }
         #[cfg(not(target_arch = "wasm32"))]
         self.exit_if_app_closed(event_loop);
     }
@@ -1287,7 +1351,13 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         }
         match event {
             WindowEvent::CloseRequested => self.close_requested(event_loop),
-            WindowEvent::RedrawRequested => self.draw(event_loop),
+            WindowEvent::RedrawRequested => self.redraw_requested(event_loop),
+            WindowEvent::Occluded(occluded) => {
+                self.occluded = occluded;
+                if let Some(window) = self.window.as_ref().filter(|_| !occluded) {
+                    window.request_redraw();
+                }
+            }
             WindowEvent::Resized(size) => {
                 self.reset_pointer_route();
                 self.dispatch_input(event_loop, Runtime::pointer_geometry_changed);
@@ -1588,6 +1658,8 @@ pub fn run_with_host_config<A: Application>(
         window: None,
         proxy: event_loop.create_proxy(),
         wake,
+        wake_delivery: wake::WakeDelivery::default(),
+        occluded: false,
         closing: false,
         #[cfg(feature = "devtools")]
         bridge: None,
