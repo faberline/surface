@@ -975,7 +975,7 @@ impl<A: Application> Runtime<A> {
         if !self.matches_accessibility_scroll(&target.frame, target.focus)
             || self.has_pending_composition()
             || self.accessibility_pointer_active()
-            || !self.queue.2.borrow().is_empty()
+            || self.queue.2.borrow().has_positions()
             || !self
                 .accessibility_frame()
                 .is_some_and(|frame| frame.scroll_available(target.id))
@@ -1028,7 +1028,7 @@ impl<A: Application> Runtime<A> {
             self.flush()?;
             return Ok(Outcome::Rebuilt);
         }
-        if !self.queue.2.borrow().is_empty()
+        if self.queue.2.borrow().has_positions()
             || !self
                 .accessibility_frame()
                 .is_some_and(|frame| match &request {
@@ -1053,7 +1053,7 @@ impl<A: Application> Runtime<A> {
         if !self.matches_accessibility_scroll(&target.frame, target.focus)
             || self.has_pending_composition()
             || self.accessibility_pointer_active()
-            || !self.queue.2.borrow().is_empty()
+            || self.queue.2.borrow().has_positions()
         {
             return Ok(false);
         }
@@ -1332,7 +1332,7 @@ impl<A: Application> Runtime<A> {
             self.flush()?;
             return Ok(Some(Outcome::Rebuilt));
         }
-        if !self.queue.2.borrow().is_empty() {
+        if self.queue.2.borrow().has_positions() {
             return Ok(Some(Outcome::Rejected));
         }
         let offered = self
@@ -1372,7 +1372,7 @@ impl<A: Application> Runtime<A> {
             self.flush()?;
             return Ok(Some(Outcome::Rebuilt));
         }
-        if !self.queue.2.borrow().is_empty() {
+        if self.queue.2.borrow().has_positions() {
             return Ok(Some(Outcome::Rejected));
         }
         let offered = self.accessibility_frame().is_some_and(|frame| {

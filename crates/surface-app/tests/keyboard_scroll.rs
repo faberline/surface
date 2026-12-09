@@ -1,12 +1,19 @@
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 use surface::{Length, Node, Role, Style, TextMeasurer};
 use surface_app::{
-    AppError, Application, EditKey, Event, KeyboardScrollSession, Queue, Runtime, ScrollPage, View,
+    AccessibilityActivationResult, AccessibilityScrollDirection, AccessibilityScrollResult,
+    AnimationFrame, AnimationUpdate, AppError, Application, EditKey, Event, KeyboardScrollSession,
+    Queue, Runtime, ScrollPage, View,
 };
 
 const LOG: &str = "log";
 const PANEL: &str = "panel";
 const DRAFT: &str = "draft";
+const MORE: &str = "more";
+const OUTER: &str = "outer";
 
 #[derive(Clone)]
 enum Message {
@@ -15,10 +22,13 @@ enum Message {
     NewSession,
     Rows(usize),
     Poke,
+    SetOwner(Owner),
+    Modal(bool),
+    Break(bool),
 }
 
 /// Which view takes the scroll keys.
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum Owner {
     /// The log scrolls itself with `keyboard_scroll`.
     Log,
@@ -37,6 +47,17 @@ struct App {
     identified: bool,
     text: String,
     poke: u32,
+    /// Show a modal dialog over the app.
+    modal: bool,
+    /// Give two nodes the same ID, so that the view cannot be built.
+    broken: bool,
+    /// Rebuild the view in every animation frame, as a streaming app does.
+    animate: bool,
+    /// Put the app in an outer keyboard scroller that is 120 px high.
+    outer: bool,
+    /// Offer page scrolling and a button to assistive technology.
+    assistive: bool,
+    views: Cell<u32>,
     queue: Rc<RefCell<Option<Queue<Message>>>>,
 }
 
@@ -50,6 +71,12 @@ impl App {
             identified: true,
             text: "Draft".into(),
             poke: 0,
+            modal: false,
+            broken: false,
+            animate: false,
+            outer: false,
+            assistive: false,
+            views: Cell::new(0),
             queue: Rc::default(),
         }
     }
@@ -92,10 +119,21 @@ impl Application for App {
             Message::NewSession => self.session = Some(KeyboardScrollSession::new()),
             Message::Rows(rows) => self.rows = rows,
             Message::Poke => self.poke += 1,
+            Message::SetOwner(owner) => self.owner = owner,
+            Message::Modal(open) => self.modal = open,
+            Message::Break(broken) => self.broken = broken,
+        }
+    }
+
+    fn animation_frame(&mut self, _: AnimationFrame<'_>) -> AnimationUpdate {
+        AnimationUpdate {
+            rebuild: self.animate,
+            request_next: self.animate,
         }
     }
 
     fn view(&self) -> View<Message> {
+        self.views.set(self.views.get() + 1);
         let mut log = Node::new(Role::List, "Log").styled(
             Style::column()
                 .width(Length::Px(100.))
@@ -113,6 +151,9 @@ impl Application for App {
             .children((0..self.rows).map(|_| block(20.)));
         if self.owner == Owner::Log {
             log = log.keyboard_scroll(true);
+        }
+        if self.assistive {
+            log = log.accessibility_scroll_pages();
         }
         if let Some(session) = &self.session {
             log = log.keyboard_scroll_session(session.clone());
@@ -140,12 +181,45 @@ impl Application for App {
                 .styled(Style::column().height(Length::Px(30.))),
         )
         .on_input(Message::Text);
-        View::new(
+        let more = self.assistive.then(|| {
+            View::new(
+                Node::new(Role::Button, "More")
+                    .id(MORE)
+                    .styled(Style::column().height(Length::Px(20.))),
+            )
+            .on_press(Message::Poke)
+            .accessible_activation()
+        });
+        let twin = self
+            .broken
+            .then(|| View::new(Node::new(Role::Group, "Twin").id(DRAFT)));
+        let modal = self.modal.then(|| {
+            View::new(
+                Node::new(Role::Dialog, "Modal")
+                    .id("modal")
+                    .styled(Style::default().fixed(Default::default())),
+            )
+            .modal(Message::Modal(false))
+        });
+        let content = [draft, panel].into_iter().chain(more).chain(twin);
+        let root = View::new(
             Node::new(Role::Window, "App")
                 .id("root")
                 .styled(Style::column()),
-        )
-        .children([draft, panel])
+        );
+        if self.outer {
+            let outer = View::new(
+                Node::new(Role::Group, "Outer")
+                    .id(OUTER)
+                    .tab_index(0)
+                    .styled(Style::column().height(Length::Px(120.)).clip(true)),
+            )
+            .keyboard_scroll(true)
+            .children(content);
+            root.children(std::iter::once(outer).chain(modal))
+        } else {
+            root.children(content.chain(modal))
+        }
     }
 }
 
@@ -350,14 +424,229 @@ fn a_session_keeps_pending_keys_across_a_rebuild() {
 }
 
 #[test]
-fn a_key_without_a_session_ends_at_a_rebuild() {
+fn a_key_without_a_session_survives_a_rebuild() {
+    for owner in [Owner::Log, Owner::Panel] {
+        let mut runtime = start(App::new(owner));
+        let id = runtime.app().owner_id();
+        focus(&mut runtime, id);
+        assert!(key(&mut runtime, EditKey::PageDown));
+        runtime.apply(Message::Poke).unwrap();
+        // The rebuild discarded the layout. The last rendered frame shows
+        // that the log can scroll, so the scroller still takes the key.
+        assert!(key(&mut runtime, EditKey::PageDown), "{owner:?}");
+        runtime.apply(Message::Poke).unwrap();
+        render(&mut runtime);
+        assert_eq!(offset(&runtime, LOG), 200., "{owner:?}");
+    }
+}
+
+#[test]
+fn a_key_scrolls_while_every_animation_frame_rebuilds() {
+    for session in [false, true] {
+        let mut app = App::new(Owner::Log);
+        app.animate = true;
+        if session {
+            app.session = Some(KeyboardScrollSession::new());
+        }
+        let mut runtime = start(app);
+        focus(&mut runtime, LOG);
+        for expected in [100., 200., 300.] {
+            let views = runtime.app().views.get();
+            assert!(key(&mut runtime, EditKey::PageDown));
+            render(&mut runtime);
+            assert!(
+                runtime.app().views.get() > views,
+                "the frame rebuilt the view"
+            );
+            assert_eq!(offset(&runtime, LOG), expected, "session: {session}");
+        }
+    }
+}
+
+#[test]
+fn a_key_without_a_session_ends_when_its_scroller_leaves_the_view() {
     let mut runtime = start(App::new(Owner::Log));
     focus(&mut runtime, LOG);
     assert!(key(&mut runtime, EditKey::PageDown));
-    runtime.apply(Message::Poke).unwrap();
+    runtime.apply(Message::SetOwner(Owner::None)).unwrap();
+    runtime.apply(Message::SetOwner(Owner::Log)).unwrap();
     render(&mut runtime);
     assert_eq!(offset(&runtime, LOG), 0.);
     assert_eq!(press(&mut runtime, EditKey::PageDown), 100.);
+}
+
+#[test]
+fn a_modal_drops_a_pending_key() {
+    for session in [false, true] {
+        let mut app = App::new(Owner::Log);
+        if session {
+            app.session = Some(KeyboardScrollSession::new());
+        }
+        let mut runtime = start(app);
+        focus(&mut runtime, LOG);
+        assert!(key(&mut runtime, EditKey::PageDown));
+        runtime.apply(Message::Modal(true)).unwrap();
+        render(&mut runtime);
+        assert_eq!(offset(&runtime, LOG), 0., "session: {session}");
+        // The key does not come back when the modal closes.
+        runtime.apply(Message::Modal(false)).unwrap();
+        render(&mut runtime);
+        assert_eq!(offset(&runtime, LOG), 0., "session: {session}");
+    }
+}
+
+#[test]
+fn a_failed_rebuild_drops_a_pending_key() {
+    for session in [false, true] {
+        let mut app = App::new(Owner::Log);
+        if session {
+            app.session = Some(KeyboardScrollSession::new());
+        }
+        let mut runtime = start(app);
+        focus(&mut runtime, LOG);
+        assert!(key(&mut runtime, EditKey::PageDown));
+        assert!(runtime.apply(Message::Break(true)).is_err());
+        runtime.apply(Message::Break(false)).unwrap();
+        render(&mut runtime);
+        assert_eq!(offset(&runtime, LOG), 0., "session: {session}");
+        assert_eq!(runtime.focused(), Some(LOG));
+        assert_eq!(press(&mut runtime, EditKey::PageDown), 100.);
+    }
+}
+
+#[test]
+fn content_that_fits_leaves_the_keys_alone() {
+    for session in [false, true] {
+        let mut app = App::new(Owner::Log);
+        app.rows = 3;
+        if session {
+            app.session = Some(KeyboardScrollSession::new());
+        }
+        let mut runtime = start(app);
+        focus(&mut runtime, LOG);
+        for edit in [
+            EditKey::Up,
+            EditKey::Down,
+            EditKey::PageUp,
+            EditKey::PageDown,
+            EditKey::Home,
+            EditKey::End,
+        ] {
+            assert!(!key(&mut runtime, edit), "session: {session}");
+        }
+        // The same holds after a rebuild, before the next layout.
+        runtime.apply(Message::Poke).unwrap();
+        assert!(!key(&mut runtime, EditKey::PageDown), "session: {session}");
+        render(&mut runtime);
+        assert_eq!(offset(&runtime, LOG), 0.);
+    }
+}
+
+#[test]
+fn a_scroller_at_its_end_still_takes_the_keys() {
+    for (owner, session) in [
+        (Owner::Log, false),
+        (Owner::Log, true),
+        (Owner::Panel, false),
+        (Owner::Panel, true),
+    ] {
+        let mut app = App::new(owner);
+        if session {
+            app.session = Some(KeyboardScrollSession::new());
+        }
+        let mut runtime = start(app);
+        let id = runtime.app().owner_id();
+        focus(&mut runtime, id);
+        assert_eq!(
+            press(&mut runtime, EditKey::PageUp),
+            0.,
+            "{owner:?} {session}"
+        );
+        assert_eq!(press(&mut runtime, EditKey::End), 500.);
+        assert_eq!(
+            press(&mut runtime, EditKey::PageDown),
+            500.,
+            "{owner:?} {session}"
+        );
+        assert_eq!(
+            press(&mut runtime, EditKey::Down),
+            500.,
+            "{owner:?} {session}"
+        );
+        assert_eq!(runtime.focused(), Some(id));
+    }
+}
+
+#[test]
+fn a_nested_scroller_does_not_pass_its_keys_to_the_outer_one() {
+    let mut app = App::new(Owner::Log);
+    app.outer = true;
+    let mut runtime = start(app);
+    // The outer scroller works by itself.
+    focus(&mut runtime, OUTER);
+    assert!(key(&mut runtime, EditKey::PageDown));
+    render(&mut runtime);
+    assert!(offset(&runtime, OUTER) > 0.);
+    assert!(key(&mut runtime, EditKey::Home));
+    render(&mut runtime);
+    assert_eq!(offset(&runtime, OUTER), 0.);
+
+    // The focused inner scroller takes the keys, also at its end.
+    focus(&mut runtime, LOG);
+    let outer = offset(&runtime, OUTER);
+    assert_eq!(press(&mut runtime, EditKey::End), 500.);
+    assert_eq!(press(&mut runtime, EditKey::PageDown), 500.);
+    assert_eq!(offset(&runtime, OUTER), outer);
+    assert_eq!(runtime.focused(), Some(LOG));
+}
+
+#[test]
+fn a_nested_scroller_that_fits_does_not_scroll_the_outer_one() {
+    let mut app = App::new(Owner::Log);
+    app.outer = true;
+    app.rows = 3;
+    let mut runtime = start(app);
+    focus(&mut runtime, LOG);
+    let outer = offset(&runtime, OUTER);
+    assert!(!key(&mut runtime, EditKey::PageDown));
+    render(&mut runtime);
+    assert_eq!(offset(&runtime, LOG), 0.);
+    assert_eq!(offset(&runtime, OUTER), outer);
+}
+
+#[test]
+fn a_pending_key_does_not_reject_assistive_actions() {
+    let mut app = App::new(Owner::Log);
+    app.assistive = true;
+    let mut runtime = start(app);
+    focus(&mut runtime, LOG);
+    let log = runtime.dom().by_id(LOG).unwrap();
+    let page = runtime
+        .accessibility_frame()
+        .unwrap()
+        .scroll_page_target(log, AccessibilityScrollDirection::Down)
+        .unwrap();
+    assert!(key(&mut runtime, EditKey::PageDown));
+    assert_eq!(
+        runtime.accessibility_scroll_page(&page).unwrap(),
+        AccessibilityScrollResult::Scheduled
+    );
+    render(&mut runtime);
+    // The page of the assistive technology and the key both ran.
+    assert_eq!(offset(&runtime, LOG), 200.);
+
+    let more = runtime.dom().by_id(MORE).unwrap();
+    let button = runtime
+        .accessibility_frame()
+        .unwrap()
+        .activation_target(more)
+        .unwrap();
+    assert!(key(&mut runtime, EditKey::PageDown));
+    assert_eq!(
+        runtime.accessibility_activate(&button).unwrap(),
+        AccessibilityActivationResult::Activated
+    );
+    assert_eq!(runtime.app().poke, 1);
 }
 
 #[test]

@@ -117,8 +117,8 @@ enum ModalInitialFocus {
     Target(String),
     FirstIn(String),
 }
-/// The keyboard scrolling settings of one view. `View` holds them in a box:
-/// few views set them, and view builders move a `View` by value.
+/// The keyboard scrolling settings of one view. Few views set them, so they
+/// are in the rare part of `View`.
 #[derive(Default)]
 struct KeyboardScroll {
     on: bool,
@@ -168,7 +168,6 @@ pub struct View<M> {
     focus_navigation: Option<controls::FocusNavigationHandler<M>>,
     context: Option<context::ContextHandler<M>>,
     stick: bool,
-    keyboard_scroll: Option<Box<KeyboardScroll>>,
     observe_scroll_geometry: bool,
     horizontal_touch_scroll: bool,
     vertical_touch_scroll: bool,
@@ -207,6 +206,7 @@ struct Rare<M> {
     nested_touch: Option<nested_touch_route::Binding<M>>,
     gestures: gesture_input::Bindings<M>,
     drag_bindings: captured_drag::Bindings<M>,
+    keyboard_scroll: KeyboardScroll,
 }
 impl<M> Default for Rare<M> {
     fn default() -> Self {
@@ -222,6 +222,7 @@ impl<M> Default for Rare<M> {
             nested_touch: None,
             gestures: gesture_input::Bindings::default(),
             drag_bindings: captured_drag::Bindings::default(),
+            keyboard_scroll: KeyboardScroll::default(),
         }
     }
 }
@@ -303,7 +304,6 @@ impl<M> View<M> {
             focus_navigation: None,
             context: None,
             stick: false,
-            keyboard_scroll: None,
             observe_scroll_geometry: false,
             horizontal_touch_scroll: false,
             vertical_touch_scroll: false,
@@ -1195,8 +1195,16 @@ impl<M> View<M> {
     /// vertically while it has keyboard focus. The node must be a group or a
     /// list with `clip(true)`, a stable ID and a tab index. A page is the
     /// visible height of the container. Other roles ignore the flag.
+    ///
+    /// The container takes the keys while its content is taller than it,
+    /// also at the top and at the bottom. It does not pass them to an outer
+    /// scroller. Content that fits leaves the keys to focus navigation.
+    ///
+    /// A key scrolls at the next layout. It survives a view rebuild while
+    /// the container keeps keyboard focus and its stable ID. A failed
+    /// rebuild, a focus change or a modal drops it.
     pub fn keyboard_scroll(mut self, on: bool) -> Self {
-        self.keyboard_scroll.get_or_insert_with(Box::default).on = on;
+        self.rare_mut().keyboard_scroll.on = on;
         self
     }
 
@@ -1206,22 +1214,25 @@ impl<M> View<M> {
     /// be taller than its viewport. The target takes precedence over
     /// `keyboard_scroll` if both are set.
     pub fn keyboard_scroll_target(mut self, target: impl Into<String>) -> Self {
-        self.keyboard_scroll.get_or_insert_with(Box::default).target = Some(target.into());
+        self.rare_mut().keyboard_scroll.target = Some(target.into());
         self
     }
 
-    /// Keep scroll keys that are not yet rendered across view rebuilds for
-    /// one logical scroller. First set `keyboard_scroll` or
+    /// Name one logical scroller. First set `keyboard_scroll` or
     /// `keyboard_scroll_target`. For a descendant target, put the same
     /// session on the focused owner and on the target.
+    ///
+    /// Without a session the stable IDs are the identity of the scroller: a
+    /// scroll key that is not yet rendered survives a view rebuild if the
+    /// IDs stay. With a session the key survives only while the same session
+    /// is in the view. Use one when the IDs can stay while the content
+    /// behind them is replaced, and for `Queue::scroll_page`.
     ///
     /// The app owns the session. Replace it when either node is replaced,
     /// even if the stable ID stays. The keys still use the geometry of the
     /// next layout. A failed rebuild, a focus change or a modal drops them.
     pub fn keyboard_scroll_session(mut self, session: KeyboardScrollSession) -> Self {
-        self.keyboard_scroll
-            .get_or_insert_with(Box::default)
-            .session = Some(session);
+        self.rare_mut().keyboard_scroll.session = Some(session);
         self
     }
 
@@ -2387,10 +2398,7 @@ impl<A: Application> Runtime<A> {
                 || view.dismiss.is_some()
                 || view.modal_layer.is_some_and(ModalLayer::is_retiring)
                 || view.stick
-                || view
-                    .keyboard_scroll
-                    .as_deref()
-                    .is_some_and(KeyboardScroll::is_set)
+                || rare.keyboard_scroll.is_set()
                 || view.observe_scroll_geometry
                 || view.horizontal_touch_scroll
                 || view.vertical_touch_scroll
@@ -2443,10 +2451,7 @@ impl<A: Application> Runtime<A> {
             if let Some(paint) = rare.text_input_paint {
                 paint_bindings.text_inputs.push((id, paint));
             }
-            let keyboard_scroll = view
-                .keyboard_scroll
-                .map(|scroll| *scroll)
-                .unwrap_or_default();
+            let keyboard_scroll = rare.keyboard_scroll;
             bindings.insert(
                 id,
                 Binding {
