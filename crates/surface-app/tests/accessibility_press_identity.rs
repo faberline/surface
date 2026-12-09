@@ -273,7 +273,7 @@ fn the_last_press_binding_decides_whether_the_press_is_leased() {
 }
 
 #[test]
-fn an_ordinary_accessible_press_has_no_press_identityentity() {
+fn an_ordinary_accessible_press_has_no_press_identity() {
     let mut runtime = make();
     runtime.apply(Message::Change(Shape::Ordinary)).unwrap();
     render(&mut runtime);
