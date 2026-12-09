@@ -1,5 +1,6 @@
 //! Platform-independent Rust application state and input routing.
 mod accessibility;
+mod app_requests;
 mod appearance;
 #[cfg(feature = "bridge")]
 mod bridge;
@@ -1670,6 +1671,11 @@ pub trait Application: 'static {
     fn viewport_changed(&mut self, _width: f32, _height: f32) -> bool {
         false
     }
+    /// Report the stable ID that has keyboard focus, immediately before each
+    /// [`Self::viewport_changed`] call. An adaptive layout can use it to keep
+    /// the pane that owns focus when it collapses to fewer panes. The
+    /// default does nothing.
+    fn viewport_focus(&mut self, _focused: Option<&str>) {}
     /// Report a host display-contrast preference. Store the presentation
     /// preference and return true if the view must be rebuilt. Keep stable
     /// control IDs and authored editor values across appearance changes to
@@ -1938,10 +1944,16 @@ pub struct Queue<M>(
     Rc<RefCell<VecDeque<M>>>,
     Rc<Cell<bool>>,
     scroll_control::Pending,
+    app_requests::Pending,
 );
 impl<M> Clone for Queue<M> {
     fn clone(&self) -> Self {
-        Self(self.0.clone(), self.1.clone(), self.2.clone())
+        Self(
+            self.0.clone(),
+            self.1.clone(),
+            self.2.clone(),
+            self.3.clone(),
+        )
     }
 }
 impl<M> Queue<M> {
@@ -1980,6 +1992,10 @@ pub struct Runtime<A: Application> {
     keyboard_focus_visible: bool,
     slider_space_owner: Option<String>,
     pending_roving_focus: Option<controls::PendingRovingFocus>,
+    /// The focus request that waits for a text composition to end.
+    deferred_focus: Option<app_requests::DeferredFocus>,
+    /// How many focus requests of the app moved focus or found it in place.
+    focus_requests_accepted: u64,
     pressed: Option<String>,
     hovered: Option<String>,
     pointer_position: Option<(f32, f32)>,
@@ -2031,7 +2047,7 @@ pub struct Runtime<A: Application> {
 impl<A: Application> Runtime<A> {
     pub fn new(app: A) -> Result<Self, AppError> {
         let mut runtime = Self {
-            queue: Queue(Rc::default(), Rc::default(), Rc::default()),
+            queue: Queue(Rc::default(), Rc::default(), Rc::default(), Rc::default()),
             app,
             dom: MicroDom::new(Node::new(Role::Window, "Surface")),
             bindings: BTreeMap::new(),
@@ -2042,6 +2058,8 @@ impl<A: Application> Runtime<A> {
             keyboard_focus_visible: true,
             slider_space_owner: None,
             pending_roving_focus: None,
+            deferred_focus: None,
+            focus_requests_accepted: 0,
             pressed: None,
             hovered: None,
             pointer_position: None,
@@ -2118,6 +2136,7 @@ impl<A: Application> Runtime<A> {
         let mut changed = false;
         if self.app_viewport != Some((width, height)) {
             changed = self.pointer_geometry_changed()?;
+            self.app.viewport_focus(self.focused.as_deref());
             self.viewport_rebuild_pending |= self.app.viewport_changed(width, height);
             self.app_viewport = Some((width, height));
         }
@@ -2390,6 +2409,7 @@ impl<A: Application> Runtime<A> {
             self.restore_keyboard_scroll_after_rebuild(keyboard_scroll);
         } else {
             self.discard_keyboard_scroll_steps();
+            self.discard_app_requests();
             self.retained_presses.clear();
             self.cancel_press_ripple();
             self.discard_drag();
@@ -2681,6 +2701,7 @@ impl<A: Application> Runtime<A> {
         }) {
             self.focused = None;
         }
+        self.settle_focus_request(false);
         self.retain_slider_space_focus();
         self.hovered = self.hovered.take().filter(|key| {
             self.dom
@@ -2757,6 +2778,10 @@ impl<A: Application> Runtime<A> {
             self.replay_magnify_burst(width, height, measurer)?;
             self.animate_application()?;
         }
+        // A frame ends the wait for a commit after an empty preedit.
+        let scroll_focus = self.keyboard_scroll_focus();
+        self.settle_focus_request(true);
+        self.end_keyboard_scroll_focus(scroll_focus);
         let text_scale = self.app.text_scale();
         let text_scale = if text_scale.is_finite() && text_scale > 0. {
             text_scale
@@ -2821,6 +2846,32 @@ impl<A: Application> Runtime<A> {
                         (display_dom, decorations, computed) =
                             self.layout_editing(width, height, text_scale, measurer)?;
                     }
+                }
+            }
+        }
+        for reveal in self.take_reveal_requests() {
+            let Some(id) = self
+                .dom
+                .by_id(&reveal.target)
+                .filter(|id| self.in_scope(*id))
+            else {
+                continue;
+            };
+            for ancestor in self.scroll_ancestors(id) {
+                if !self.in_scope(ancestor) {
+                    break;
+                }
+                if reveal.every_ancestor {
+                    if self.reveal_in(id, ancestor, &computed)? {
+                        (display_dom, decorations, computed) =
+                            self.layout_editing(width, height, text_scale, measurer)?;
+                    }
+                } else if self.can_scroll(&computed, ancestor) {
+                    if self.reveal_in(id, ancestor, &computed)? {
+                        (display_dom, decorations, computed) =
+                            self.layout_editing(width, height, text_scale, measurer)?;
+                    }
+                    break;
                 }
             }
         }
@@ -3259,8 +3310,18 @@ impl<A: Application> Runtime<A> {
             _ => None,
         };
         let scroll_focus = self.keyboard_scroll_focus();
+        // An input that is not an IME event ends the wait for a commit after
+        // an empty preedit. Move focus first, so the input goes to the target.
+        let text_input = matches!(
+            event,
+            Event::Ime(_) | Event::ImeFor { .. } | Event::InputValue { .. }
+        );
+        let settled = !text_input && self.settle_focus_request(true);
         let result = dispatch(self, event);
+        // No short circuit: the request is settled whatever the event did.
+        let settled = self.settle_focus_request(false) | settled;
         self.end_keyboard_scroll_focus(scroll_focus);
+        let result = result.map(|changed| changed | settled);
         self.retain_slider_space_focus();
         if let (Some(visible), Ok(true)) = (keyboard, &result) {
             self.keyboard_focus_visible = visible;
