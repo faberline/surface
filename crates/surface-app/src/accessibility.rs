@@ -1319,6 +1319,7 @@ impl<A: Application> Runtime<A> {
             return Ok(Outcome::Rebuilt);
         }
         self.slider_space_owner = None;
+        self.drop_focus_request();
         self.focused = Some(stable_id);
         self.layout_focus = None;
         self.ime_area = None;
@@ -1416,6 +1417,7 @@ impl<A: Application> Runtime<A> {
         }
         #[cfg(feature = "devtools")]
         self.trace_source(&stable_id, crate::trace::Handler::Press);
+        self.drop_focus_request();
         self.focused = Some(stable_id);
         self.retain_slider_space_focus();
         self.keyboard_focus_visible = true;

@@ -7,7 +7,7 @@ use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
 use surface::{scroll_extent, ComputedDom, NodeId, Role, TextMeasurer};
 
 /// Distance from the bottom, in pixels, that still counts as "at bottom".
-const BOTTOM_TOLERANCE: f32 = 0.5;
+pub(crate) const BOTTOM_TOLERANCE: f32 = 0.5;
 const PENDING_WHEEL_LIMIT: usize = 32;
 /// Distance of one Up or Down key in a keyboard scroller, in logical pixels.
 const KEYBOARD_LINE: f32 = 40.;
