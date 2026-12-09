@@ -308,3 +308,254 @@ fn a_node_without_a_ratio_serializes_as_before_and_a_snapshot_keeps_a_ratio() {
     assert_eq!(a.nodes, b.nodes);
     assert_eq!(a.nodes[with.index()].bounds, Rect::new(0., 0., 200., 100.));
 }
+
+/// Lay out `node` as the only child of a 300 by 200 box at the top left of
+/// the viewport, and return its bounds.
+fn positioned(node: Node) -> Rect {
+    let mut dom = MicroDom::new(Node::new(Role::Window, "root").styled(start_column()));
+    let parent = dom
+        .append(dom.root(), plain(width(300.).height(px(200.))))
+        .unwrap();
+    let id = dom.append(parent, node).unwrap();
+    let layout = LayoutEngine::default()
+        .compute(&dom, 600., 800., &mut Metrics)
+        .unwrap();
+    layout.nodes[id.index()].bounds
+}
+fn insets(left: Option<f32>, top: Option<f32>, right: Option<f32>, bottom: Option<f32>) -> Insets {
+    let length = |value: Option<f32>| value.map_or(Length::Auto, Length::Px);
+    Insets {
+        left: length(left),
+        top: length(top),
+        right: length(right),
+        bottom: length(bottom),
+    }
+}
+
+#[test]
+fn opposite_insets_of_an_absolute_or_fixed_node_count_as_a_set_size() {
+    let sides = insets(Some(10.), None, Some(20.), None);
+    let ends = insets(None, Some(0.), None, Some(0.));
+    let all = Insets::all(10.);
+    let absolute = |inset: Insets| Style::default().absolute(inset);
+    let fixed = |inset: Insets| Style::default().fixed(inset);
+    // Left and right give the width, and the ratio gives the height.
+    assert_eq!(
+        positioned(item(absolute(sides), 2.)),
+        Rect::new(10., 0., 270., 135.)
+    );
+    assert_eq!(
+        positioned(plain(absolute(sides))),
+        Rect::new(10., 0., 270., 0.)
+    );
+    // Top and bottom alone give the height, and the ratio gives the width.
+    assert_eq!(
+        positioned(item(absolute(ends), 2.)),
+        Rect::new(0., 0., 400., 200.)
+    );
+    assert_eq!(
+        positioned(plain(absolute(ends))),
+        Rect::new(0., 0., 0., 200.)
+    );
+    // With all four, the width wins. The bottom inset is not used.
+    assert_eq!(
+        positioned(item(absolute(all), 2.)),
+        Rect::new(10., 10., 280., 140.)
+    );
+    assert_eq!(
+        positioned(plain(absolute(all))),
+        Rect::new(10., 10., 280., 180.)
+    );
+    // A size that the style sets wins over the insets of the other axis.
+    // The ratio gives the other size, and the far inset is not used.
+    assert_eq!(
+        positioned(item(absolute(sides).height(px(50.)), 2.)),
+        Rect::new(10., 0., 100., 50.)
+    );
+    assert_eq!(
+        positioned(item(absolute(ends).width(px(100.)), 2.)),
+        Rect::new(0., 0., 100., 50.)
+    );
+    assert_eq!(
+        positioned(item(absolute(all).width(px(100.)), 2.)),
+        Rect::new(10., 10., 100., 50.)
+    );
+    // A fixed node measures its insets from the viewport.
+    assert_eq!(
+        positioned(item(fixed(sides), 2.)),
+        Rect::new(10., 0., 570., 285.)
+    );
+    assert_eq!(
+        positioned(item(fixed(ends), 2.)),
+        Rect::new(0., 0., 1600., 800.)
+    );
+    assert_eq!(
+        positioned(item(fixed(all), 2.)),
+        Rect::new(10., 10., 580., 290.)
+    );
+}
+
+#[test]
+fn an_absolute_or_fixed_leaf_without_a_size_can_get_its_height_from_its_measured_width() {
+    let text = |style: Style| Node::new(Role::Text, "text").text("hello").styled(style);
+    let styles = || {
+        [
+            Style::default().absolute(Insets::default()),
+            Style::default().fixed(Insets::default()),
+        ]
+    };
+    for style in styles() {
+        // The measured text is 50 by 20. The height is the larger of the
+        // measured height and the width divided by the ratio.
+        assert_eq!(positioned(text(style.clone())), Rect::new(0., 0., 50., 20.));
+        assert_eq!(
+            positioned(text(style.clone()).aspect_ratio(2.)),
+            Rect::new(0., 0., 50., 25.)
+        );
+        assert_eq!(
+            positioned(text(style.clone()).aspect_ratio(0.5)),
+            Rect::new(0., 0., 50., 100.)
+        );
+        assert_eq!(
+            positioned(text(style.clone()).aspect_ratio(5.)),
+            Rect::new(0., 0., 50., 20.)
+        );
+        // A measured group is 80 by 48.
+        let group = |ratio: f32| {
+            let mut dom = MicroDom::new(Node::new(Role::Window, "root"));
+            let node = plain(style.clone()).measured_group(Fixed);
+            let group = dom.append(dom.root(), node.aspect_ratio(ratio)).unwrap();
+            dom.append(group, plain(Style::default())).unwrap();
+            let layout = LayoutEngine::default()
+                .compute(&dom, 600., 800., &mut Metrics)
+                .unwrap();
+            layout.nodes[group.index()].bounds
+        };
+        assert_eq!(group(1.), Rect::new(0., 0., 80., 80.));
+        assert_eq!(group(4.), Rect::new(0., 0., 80., 48.));
+        // A node with no content has no width to start from.
+        assert_eq!(positioned(item(style, 2.)), Rect::new(0., 0., 0., 0.));
+    }
+    // A node with children keeps the size of its content.
+    for style in styles() {
+        let mut dom = MicroDom::new(Node::new(Role::Window, "root").styled(start_column()));
+        let outer = dom.append(dom.root(), item(style, 2.)).unwrap();
+        dom.append(outer, plain(width(100.).height(px(30.))))
+            .unwrap();
+        let layout = LayoutEngine::default()
+            .compute(&dom, 600., 800., &mut Metrics)
+            .unwrap();
+        assert_eq!(
+            layout.nodes[outer.index()].bounds,
+            Rect::new(0., 0., 100., 30.)
+        );
+    }
+}
+
+#[test]
+fn a_node_in_the_flow_without_a_set_size_adds_nothing_to_a_container_that_fits_its_content() {
+    // Each container takes its size from its content on one axis or on both.
+    let containers = [
+        column(),
+        start_column(),
+        Style::row(),
+        start_row(),
+        column().width(px(300.)),
+        start_column().width(px(300.)).gap(8.),
+        Style::row().height(px(100.)),
+        start_row().height(px(100.)).gap(8.),
+    ];
+    let roots = [column(), start_column(), Style::row(), start_row()];
+    let leaves: [fn() -> Node; 2] = [
+        || Node::new(Role::Group, "item"),
+        || Node::new(Role::Text, "text").text("hello"),
+    ];
+    let flags = [(false, false), (true, false), (false, true), (true, true)];
+    let mut cases = 0;
+    for root in &roots {
+        for container in &containers {
+            for leaf in leaves {
+                for grow in [0., 1.] {
+                    for (shrink_width, shrink_height) in flags {
+                        let scene = |ratio: Option<f32>| {
+                            let mut node = leaf().styled(Style::default().grow(grow));
+                            if shrink_width {
+                                node = node.shrink_to_fit_width();
+                            }
+                            if shrink_height {
+                                node = node.shrink_to_fit_height();
+                            }
+                            if let Some(ratio) = ratio {
+                                node = node.aspect_ratio(ratio);
+                            }
+                            let mut dom =
+                                MicroDom::new(Node::new(Role::Window, "root").styled(root.clone()));
+                            let outer = dom.append(dom.root(), plain(container.clone())).unwrap();
+                            dom.append(outer, plain(width(40.).height(px(30.))))
+                                .unwrap();
+                            dom.append(outer, node).unwrap();
+                            LayoutEngine::default()
+                                .compute(&dom, 600., 800., &mut Metrics)
+                                .unwrap()
+                                .nodes
+                        };
+                        for ratio in [0.5, 2.] {
+                            assert_eq!(
+                                scene(Some(ratio)),
+                                scene(None),
+                                "root {root:?}, container {container:?}, grow {grow}, \
+                                 shrink {shrink_width} {shrink_height}, ratio {ratio}"
+                            );
+                        }
+                        cases += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 512);
+}
+
+#[test]
+fn a_ratio_holds_inside_a_scroll_container() {
+    let scene = |scroll_y: f32| {
+        let mut scroller = column().clip(true).width(px(300.)).height(px(100.));
+        scroller.scroll_y = scroll_y;
+        let mut dom = MicroDom::new(Node::new(Role::Window, "root").styled(start_column()));
+        let outer = dom.append(dom.root(), plain(scroller)).unwrap();
+        let square = dom.append(outer, item(width(200.), 1.)).unwrap();
+        let wide = dom
+            .append(outer, item(Style::default().width(Length::Percent(1.)), 2.))
+            .unwrap();
+        let layout = LayoutEngine::default()
+            .compute(&dom, 600., 800., &mut Metrics)
+            .unwrap();
+        (
+            layout.nodes[outer.index()].bounds,
+            layout.nodes[square.index()].bounds,
+            layout.nodes[wide.index()].bounds,
+            scroll_extent(&dom, &layout, outer),
+        )
+    };
+    // The children are taller than the container. They keep their ratio
+    // and overflow, and the scroll extent counts them.
+    assert_eq!(
+        scene(0.),
+        (
+            Rect::new(0., 0., 300., 100.),
+            Rect::new(0., 0., 200., 200.),
+            Rect::new(0., 200., 300., 150.),
+            Some((300., 350.)),
+        )
+    );
+    // The scroll offset moves them. It does not change a size.
+    assert_eq!(
+        scene(120.),
+        (
+            Rect::new(0., 0., 300., 100.),
+            Rect::new(0., -120., 200., 200.),
+            Rect::new(0., 80., 300., 150.),
+            Some((300., 350.)),
+        )
+    );
+}

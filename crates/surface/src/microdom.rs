@@ -1103,8 +1103,10 @@ impl Node {
     /// `ratio` is the width divided by the height.
     ///
     /// With a set width the height is `width / ratio`. With a set height
-    /// the width is `height * ratio`. A node with both sizes set, or with
-    /// neither, is laid out as it is without a ratio.
+    /// the width is `height * ratio`. A node with both sizes set is laid
+    /// out as it is without a ratio. So is a node in the flow with neither
+    /// size set, also when it grows or shrinks. Such a node adds nothing to
+    /// a container that takes its size from its content.
     ///
     /// - A maximum size clamps its axis and the other axis follows, so
     ///   the ratio holds. A minimum size raises its own axis only.
@@ -1112,9 +1114,26 @@ impl Node {
     ///   cross size. A set height in a column, or a set width in a row,
     ///   then gives no ratio. Align the parent to keep it.
     /// - `Style::grow` and the shrink flags change the main size only.
-    /// - The content does not change the size. It can overflow.
+    /// - The content does not change the size. It can overflow, and a
+    ///   scroll container counts the overflow.
     /// - A child that a measured group places takes the rectangle that
     ///   the group gives it.
+    ///
+    /// A `Position::Absolute` or `Position::Fixed` node follows the CSS
+    /// rules for a positioned box. Its insets can stand in for a size:
+    ///
+    /// - With no set size, a left and a right inset give the width, and
+    ///   the height is `width / ratio`. The bottom inset is then not used.
+    /// - With no set size and no such pair, a top and a bottom inset give
+    ///   the height, and the width is `height * ratio`.
+    /// - A size that the style sets wins over the insets. With a set
+    ///   height the width is `height * ratio`, and the right inset is not
+    ///   used. With a set width the height is `width / ratio`, and the
+    ///   bottom inset is not used.
+    /// - With no set size and no pair of insets, a text node or a measured
+    ///   group keeps its measured width. Its height is the larger of the
+    ///   measured height and `width / ratio`. A node with children keeps
+    ///   the size of its content.
     ///
     /// The ratio must be positive and finite. Layout reports any other
     /// value as `LayoutError::InvalidStyle`.
