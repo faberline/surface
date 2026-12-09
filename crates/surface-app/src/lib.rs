@@ -115,6 +115,20 @@ enum ModalInitialFocus {
     Target(String),
     FirstIn(String),
 }
+/// The keyboard scrolling settings of one view. `View` holds them in a box:
+/// few views set them, and view builders move a `View` by value.
+#[derive(Default)]
+struct KeyboardScroll {
+    on: bool,
+    target: Option<String>,
+    session: Option<KeyboardScrollSession>,
+}
+
+impl KeyboardScroll {
+    fn is_set(&self) -> bool {
+        self.on || self.target.is_some() || self.session.is_some()
+    }
+}
 
 /// One view of application state. Messages return through `Application::update`.
 pub struct View<M> {
@@ -158,9 +172,7 @@ pub struct View<M> {
     focus_navigation: Option<controls::FocusNavigationHandler<M>>,
     context: Option<context::ContextHandler<M>>,
     stick: bool,
-    keyboard_scroll: bool,
-    keyboard_scroll_target: Option<String>,
-    keyboard_scroll_session: Option<KeyboardScrollSession>,
+    keyboard_scroll: Option<Box<KeyboardScroll>>,
     observe_scroll_geometry: bool,
     horizontal_touch_scroll: bool,
     vertical_touch_scroll: bool,
@@ -267,9 +279,7 @@ impl<M> View<M> {
             focus_navigation: None,
             context: None,
             stick: false,
-            keyboard_scroll: false,
-            keyboard_scroll_target: None,
-            keyboard_scroll_session: None,
+            keyboard_scroll: None,
             observe_scroll_geometry: false,
             horizontal_touch_scroll: false,
             vertical_touch_scroll: false,
@@ -1144,7 +1154,7 @@ impl<M> View<M> {
     /// list with `clip(true)`, a stable ID and a tab index. A page is the
     /// visible height of the container. Other roles ignore the flag.
     pub fn keyboard_scroll(mut self, on: bool) -> Self {
-        self.keyboard_scroll = on;
+        self.keyboard_scroll.get_or_insert_with(Box::default).on = on;
         self
     }
 
@@ -1154,7 +1164,7 @@ impl<M> View<M> {
     /// be taller than its viewport. The target takes precedence over
     /// `keyboard_scroll` if both are set.
     pub fn keyboard_scroll_target(mut self, target: impl Into<String>) -> Self {
-        self.keyboard_scroll_target = Some(target.into());
+        self.keyboard_scroll.get_or_insert_with(Box::default).target = Some(target.into());
         self
     }
 
@@ -1167,7 +1177,9 @@ impl<M> View<M> {
     /// even if the stable ID stays. The keys still use the geometry of the
     /// next layout. A failed rebuild, a focus change or a modal drops them.
     pub fn keyboard_scroll_session(mut self, session: KeyboardScrollSession) -> Self {
-        self.keyboard_scroll_session = Some(session);
+        self.keyboard_scroll
+            .get_or_insert_with(Box::default)
+            .session = Some(session);
         self
     }
 
@@ -2257,9 +2269,10 @@ impl<A: Application> Runtime<A> {
                 || view.dismiss.is_some()
                 || view.modal_layer.is_some_and(ModalLayer::is_retiring)
                 || view.stick
-                || view.keyboard_scroll
-                || view.keyboard_scroll_target.is_some()
-                || view.keyboard_scroll_session.is_some()
+                || view
+                    .keyboard_scroll
+                    .as_deref()
+                    .is_some_and(KeyboardScroll::is_set)
                 || view.observe_scroll_geometry
                 || view.horizontal_touch_scroll
                 || view.vertical_touch_scroll
@@ -2312,6 +2325,10 @@ impl<A: Application> Runtime<A> {
             if let Some(paint) = view.text_input_paint {
                 paint_bindings.text_inputs.push((id, paint));
             }
+            let keyboard_scroll = view
+                .keyboard_scroll
+                .map(|scroll| *scroll)
+                .unwrap_or_default();
             bindings.insert(
                 id,
                 Binding {
@@ -2352,9 +2369,9 @@ impl<A: Application> Runtime<A> {
                     focus_navigation: view.focus_navigation,
                     context: view.context,
                     stick: view.stick,
-                    keyboard_scroll: view.keyboard_scroll,
-                    keyboard_scroll_target: view.keyboard_scroll_target,
-                    keyboard_scroll_session: view.keyboard_scroll_session,
+                    keyboard_scroll: keyboard_scroll.on,
+                    keyboard_scroll_target: keyboard_scroll.target,
+                    keyboard_scroll_session: keyboard_scroll.session,
                     observe_scroll_geometry: view.observe_scroll_geometry,
                     horizontal_touch_scroll: view.horizontal_touch_scroll,
                     vertical_touch_scroll: view.vertical_touch_scroll,
