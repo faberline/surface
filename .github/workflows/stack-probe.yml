@@ -13,10 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         ref:
-          - main
-          - claude/surface-365-view-cold
-          - claude/surface-365-combined-check
-          - claude/surface-365-combined-check-10
+          - claude/surface-365-combined-check-11
     steps:
       - uses: actions/checkout@v4
         with:
