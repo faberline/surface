@@ -1501,6 +1501,33 @@ pub trait Application: 'static {
     fn viewport_changed(&mut self, _width: f32, _height: f32) -> bool {
         false
     }
+    /// Report the stable ID that has keyboard focus, immediately before each
+    /// [`Self::viewport_changed`] call. An adaptive layout can use it to keep
+    /// the pane that owns focus when it collapses to fewer panes. The
+    /// default does nothing.
+    fn viewport_focus(&mut self, _focused: Option<&str>) {}
+    /// Ask for keyboard focus on a stable ID. The runtime takes the request
+    /// once after each successful view rebuild, so return the ID once and
+    /// then `None`. The target must be focusable and inside the active modal
+    /// scope of the rebuilt view; any other request is dropped. An accepted
+    /// request cancels a pending composition and reveals the target on the
+    /// next frame. The default asks for nothing.
+    fn take_focus_request(&mut self) -> Option<String> {
+        None
+    }
+    /// Ask to scroll a node into view without moving focus. The runtime
+    /// takes the request once per frame, after layout. It scrolls the nearest
+    /// clipped ancestor that has a stable ID. A target that is missing or
+    /// outside the active modal scope is dropped. The default asks for
+    /// nothing.
+    fn take_reveal_request(&mut self) -> Option<String> {
+        None
+    }
+    /// Return true to reveal a [`Self::take_reveal_request`] target in every
+    /// scroll ancestor inside the active modal scope, not only the nearest.
+    fn reveal_all_scroll_ancestors(&self, _target: &str) -> bool {
+        false
+    }
     /// Report a host display-contrast preference. Store the presentation
     /// preference and return true if the view must be rebuilt. Keep stable
     /// control IDs and authored editor values across appearance changes to
@@ -1924,6 +1951,7 @@ impl<A: Application> Runtime<A> {
         let mut changed = false;
         if self.app_viewport != Some((width, height)) {
             changed = self.pointer_geometry_changed()?;
+            self.app.viewport_focus(self.focused.as_deref());
             self.viewport_rebuild_pending |= self.app.viewport_changed(width, height);
             self.app_viewport = Some((width, height));
         }
@@ -2407,6 +2435,7 @@ impl<A: Application> Runtime<A> {
         }) {
             self.focused = None;
         }
+        self.apply_focus_request();
         self.retain_slider_space_focus();
         self.hovered = self.hovered.take().filter(|key| {
             self.dom
@@ -2422,6 +2451,30 @@ impl<A: Application> Runtime<A> {
                         .is_ok_and(|node| node.is_focusable() && Some(node.role()) == pressed_role)
             })
         });
+    }
+
+    /// Move focus to the ID the application asked for, if the new view
+    /// allows it. The request is consumed either way.
+    fn apply_focus_request(&mut self) {
+        let Some(target) = self.app.take_focus_request() else {
+            return;
+        };
+        let valid = self
+            .dom
+            .by_id(&target)
+            .is_some_and(|id| self.in_scope(id) && self.dom.get(id).is_ok_and(Node::is_focusable));
+        if !valid || self.focused.as_deref() == Some(target.as_str()) {
+            return;
+        }
+        self.pending_roving_focus = None;
+        self.slider_space_owner = None;
+        self.cancel_composition();
+        self.focused = Some(target);
+        // The previous frame may have revealed this same ID before another
+        // control took focus. Reveal it again after this rebuild.
+        self.layout_focus = None;
+        self.ime_area = None;
+        self.text_drag = None;
     }
 
     pub fn render(
@@ -2541,6 +2594,23 @@ impl<A: Application> Runtime<A> {
                     if self.reveal_rect_in(ancestor, &computed, caret)? {
                         (display_dom, decorations, computed) =
                             self.layout_editing(width, height, text_scale, measurer)?;
+                    }
+                }
+            }
+        }
+        if let Some(target) = self.app.take_reveal_request() {
+            if let Some(id) = self.dom.by_id(&target).filter(|id| self.in_scope(*id)) {
+                let every_ancestor = self.app.reveal_all_scroll_ancestors(&target);
+                for ancestor in self.scroll_ancestors(id) {
+                    if !self.in_scope(ancestor) {
+                        break;
+                    }
+                    if self.reveal_in(id, ancestor, &computed)? {
+                        (display_dom, decorations, computed) =
+                            self.layout_editing(width, height, text_scale, measurer)?;
+                    }
+                    if !every_ancestor {
+                        break;
                     }
                 }
             }
