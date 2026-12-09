@@ -1,7 +1,7 @@
 //! Focus and reveal requests that an application makes through its `Queue`.
 use super::{Application, Queue, Runtime};
 use std::{cell::RefCell, rc::Rc};
-use surface::{scroll_extent, ComputedDom, Node, NodeId};
+use surface::Node;
 
 /// The requests that wait for the runtime.
 #[derive(Default)]
@@ -40,7 +40,9 @@ impl<M> Queue<M> {
     /// Ask for keyboard focus on a stable ID. Call it from `update`. The
     /// runtime moves focus after the view rebuild that follows, and reveals
     /// the target on the next frame. Outside an update, the request waits
-    /// for the next input or `render`.
+    /// for the next input or `render`. The runtime moves focus before it
+    /// handles that input. So a key press, a shortcut or an activation does
+    /// not reach the handler of the old focus.
     ///
     /// The target must be focusable and inside the active modal scope of
     /// the rebuilt view. Any other request is dropped. The runtime does not
@@ -56,7 +58,9 @@ impl<M> Queue<M> {
     /// pending, the request waits. The runtime applies it when the
     /// composition ends: after the rebuild that a commit causes, or after
     /// the input that cancels the composition. If the user moves focus
-    /// while the request waits, the request is dropped.
+    /// while the request waits, the request is dropped. A rebuild that
+    /// removes or disables the focused control is not the user: the request
+    /// stays and applies.
     pub fn focus(&self, id: &str) {
         let mut requests = self.3.borrow_mut();
         requests.made = requests.made.wrapping_add(1);
@@ -65,13 +69,18 @@ impl<M> Queue<M> {
 
     /// Ask to scroll a node into view without moving focus. The runtime
     /// scrolls after the next layout. It scrolls the nearest ancestor that
-    /// has `clip(true)`, a stable ID and content larger than itself. A
-    /// clipped ancestor whose content fits cannot scroll and is skipped.
+    /// has `clip(true)` and a stable ID, and that can scroll towards the
+    /// node on an axis on which the node is not fully visible. Other
+    /// ancestors are skipped: a clipped card whose content fits, and a
+    /// horizontal row that already shows the node inside a vertical page.
+    /// An ancestor that the reveal would move by half a logical pixel or
+    /// less is also skipped.
     ///
     /// A target that is missing or outside the active modal scope at that
     /// layout is dropped. The runtime does not keep the request for a later
-    /// frame. A failed rebuild also drops the request. The search stops at
-    /// the edge of the modal scope and at a fixed layer.
+    /// frame. A failed rebuild and a frame that fails also drop the
+    /// request. The search stops at the edge of the modal scope and at a
+    /// fixed layer.
     ///
     /// A reveal runs after the reveal of a new keyboard focus, and before
     /// the `scroll_to` requests, the page requests and the scroll keys of
@@ -193,10 +202,24 @@ impl<A: Application> Runtime<A> {
         self.deferred_focus = None;
     }
 
-    /// Whether the content of a clipped node is larger than the node.
-    pub(crate) fn can_scroll(&self, computed: &ComputedDom, id: NodeId) -> bool {
-        let bounds = computed.nodes[id.index()].bounds;
-        scroll_extent(&self.dom, computed, id)
-            .is_some_and(|(width, height)| width > bounds.width || height > bounds.height)
+    /// The user moved focus by a path that does not settle the request
+    /// first. The user wins over a request that still waits.
+    pub(crate) fn drop_focus_request(&mut self) {
+        self.queue.3.borrow_mut().focus = None;
+        self.deferred_focus = None;
+    }
+
+    /// A rebuild moved focus: the application removed or disabled the
+    /// focused control. The user did not move it, so a request that waits
+    /// for a composition still applies.
+    pub(crate) fn follow_rebuild_focus(&mut self, before: &Option<String>) {
+        if self.focused == *before {
+            return;
+        }
+        if let Some(deferred) = &mut self.deferred_focus {
+            if deferred.from == *before {
+                deferred.from.clone_from(&self.focused);
+            }
+        }
     }
 }

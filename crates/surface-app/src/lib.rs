@@ -2515,6 +2515,7 @@ impl<A: Application> Runtime<A> {
             .any(|binding| binding.gestures.scroll.is_some());
         self.bindings = prepared.bindings;
         self.paint_bindings = prepared.paint_bindings;
+        let focus_before = self.focused.clone();
         self.reconcile_editors();
         self.computed = None;
         self.reconcile_controls(focus_after_removal, retained_roving_focus);
@@ -2525,6 +2526,7 @@ impl<A: Application> Runtime<A> {
         }) {
             self.focused = None;
         }
+        self.follow_rebuild_focus(&focus_before);
         self.settle_focus_request(false);
         self.retain_slider_space_focus();
         self.hovered = self.hovered.take().filter(|key| {
@@ -2579,6 +2581,8 @@ impl<A: Application> Runtime<A> {
             self.computed = None;
             self.ime_area = None;
             self.pending_accessibility_scroll = None;
+            // A reveal request belongs to this frame. A later one must not run it.
+            drop(self.take_reveal_requests());
         }
         self.keyboard_scroll_rendered(result.is_ok());
         self.accessibility_rendered(result.is_ok());
@@ -2686,7 +2690,7 @@ impl<A: Application> Runtime<A> {
                         (display_dom, decorations, computed) =
                             self.layout_editing(width, height, text_scale, measurer)?;
                     }
-                } else if self.can_scroll(&computed, ancestor) {
+                } else if self.reveal_moves(id, ancestor, &computed)? {
                     if self.reveal_in(id, ancestor, &computed)? {
                         (display_dom, decorations, computed) =
                             self.layout_editing(width, height, text_scale, measurer)?;
@@ -2853,6 +2857,9 @@ impl<A: Application> Runtime<A> {
         #[cfg(feature = "devtools")]
         let span = self.trace_input("Key", None, None, None);
         let scroll_focus = self.keyboard_scroll_focus();
+        // A focus request that waits moves focus first. Then the handler of
+        // the old focus does not run, and the key goes to the target.
+        self.settle_focus_request(true);
         let result = self.key_press(press);
         self.end_keyboard_scroll_focus(scroll_focus);
         self.retain_slider_space_focus();
@@ -3044,6 +3051,9 @@ impl<A: Application> Runtime<A> {
     /// or Command, and Cmd/Ctrl with A, C, X, V, Z or Y. A repeated press
     /// that matches is consumed and sends nothing.
     pub fn shortcut(&mut self, press: &KeyPress) -> Result<bool, AppError> {
+        let scroll_focus = self.keyboard_scroll_focus();
+        self.settle_focus_request(true);
+        self.end_keyboard_scroll_focus(scroll_focus);
         if self.editors.values().any(|editor| editor.is_composing()) {
             return Ok(false);
         }
@@ -3063,6 +3073,9 @@ impl<A: Application> Runtime<A> {
         #[cfg(feature = "devtools")]
         let span = self.trace_input("ActivateId", Some(stable_id), None, None);
         let scroll_focus = self.keyboard_scroll_focus();
+        // A focus request that waits is older than this activation. Apply
+        // it first, so a later rebuild cannot pull focus back to it.
+        self.settle_focus_request(true);
         let result = self.activate_id(stable_id);
         self.end_keyboard_scroll_focus(scroll_focus);
         #[cfg(feature = "devtools")]

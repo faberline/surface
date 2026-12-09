@@ -1,6 +1,7 @@
 use crate::{
     accessibility::{invalid_editor_description, static_description_text},
     controls::descendant,
+    scroll_control::BOTTOM_TOLERANCE,
     AppError, Application, Runtime,
 };
 use surface::{scroll_extent, ComputedDom, MicroDom, Node, NodeId, Position, Rect};
@@ -141,6 +142,32 @@ impl<A: Application> Runtime<A> {
         ancestor: NodeId,
         computed: &ComputedDom,
     ) -> Result<bool, AppError> {
+        let (target, viewport) = self.reveal_rects(focused, ancestor, computed)?;
+        self.apply_reveal_rect(ancestor, computed, target, viewport)
+    }
+
+    /// Whether a reveal of this node scrolls the ancestor by more than the
+    /// scroll tolerance. Then the node is not fully visible on an axis, and
+    /// the ancestor can scroll towards it on that axis.
+    pub(crate) fn reveal_moves(
+        &self,
+        focused: NodeId,
+        ancestor: NodeId,
+        computed: &ComputedDom,
+    ) -> Result<bool, AppError> {
+        let (target, viewport) = self.reveal_rects(focused, ancestor, computed)?;
+        let (from, to) = self.reveal_offsets(ancestor, computed, target, viewport)?;
+        let moved = (to.0 - from.0).abs().max((to.1 - from.1).abs());
+        Ok(moved > BOTTOM_TOLERANCE)
+    }
+
+    /// The rectangle to show and the room that the ancestor has for it.
+    fn reveal_rects(
+        &self,
+        focused: NodeId,
+        ancestor: NodeId,
+        computed: &ComputedDom,
+    ) -> Result<(Rect, Rect), AppError> {
         let geometry = &computed.nodes[ancestor.index()];
         let target = computed.nodes[focused.index()].bounds;
         let node = self.dom.get(ancestor)?;
@@ -166,10 +193,9 @@ impl<A: Application> Runtime<A> {
                 )
             })
             .filter(fits);
-        let (target, viewport) = with_validation
+        Ok(with_validation
             .or(outlined)
-            .map_or((target, viewport), |bounds| (bounds, room));
-        self.apply_reveal_rect(ancestor, computed, target, viewport)
+            .map_or((target, viewport), |bounds| (bounds, room)))
     }
 
     fn focus_outline_bounds(&self, focused: NodeId, computed: &ComputedDom) -> Option<Rect> {
@@ -204,6 +230,27 @@ impl<A: Application> Runtime<A> {
         self.apply_reveal_rect(ancestor, computed, target, viewport)
     }
 
+    /// The scroll offset of the ancestor now, and the one that shows the
+    /// rectangle in the room.
+    fn reveal_offsets(
+        &self,
+        ancestor: NodeId,
+        computed: &ComputedDom,
+        target: Rect,
+        viewport: Rect,
+    ) -> Result<((f32, f32), (f32, f32)), AppError> {
+        let geometry = &computed.nodes[ancestor.index()];
+        let style = self.dom.get(ancestor)?.style();
+        let extent = scroll_extent(&self.dom, computed, ancestor)
+            .unwrap_or((geometry.bounds.width, geometry.bounds.height));
+        let max = (
+            (extent.0 - geometry.bounds.width).max(0.),
+            (extent.1 - geometry.bounds.height).max(0.),
+        );
+        let from = (style.scroll_x, style.scroll_y);
+        Ok((from, reveal_offset(target, viewport, from, max)))
+    }
+
     fn apply_reveal_rect(
         &mut self,
         ancestor: NodeId,
@@ -211,19 +258,12 @@ impl<A: Application> Runtime<A> {
         target: Rect,
         viewport: Rect,
     ) -> Result<bool, AppError> {
-        let geometry = &computed.nodes[ancestor.index()];
-        let node = self.dom.get(ancestor)?;
-        let style = node.style();
-        let extent = scroll_extent(&self.dom, computed, ancestor)
-            .unwrap_or((geometry.bounds.width, geometry.bounds.height));
-        let max = (
-            (extent.0 - geometry.bounds.width).max(0.),
-            (extent.1 - geometry.bounds.height).max(0.),
-        );
-        let offset = reveal_offset(target, viewport, (style.scroll_x, style.scroll_y), max);
-        if offset == (style.scroll_x, style.scroll_y) {
+        let (from, offset) = self.reveal_offsets(ancestor, computed, target, viewport)?;
+        if offset == from {
             return Ok(false);
         }
+        let node = self.dom.get(ancestor)?;
+        let style = node.style();
         let key = node
             .stable_id()
             .expect("scroll ancestor has an ID")

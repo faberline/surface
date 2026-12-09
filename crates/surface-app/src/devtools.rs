@@ -339,6 +339,7 @@ impl<A: Application> Runtime<A> {
                     ));
                 }
                 // Validate before changing focus. Do not activate an optional press handler.
+                self.drop_focus_request();
                 self.focused = Some(id);
                 let end = value.len();
                 self.dispatch(Event::InputValue {

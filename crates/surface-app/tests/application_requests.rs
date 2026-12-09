@@ -2,7 +2,8 @@
 use std::{cell::RefCell, rc::Rc};
 use surface::{Insets, Length, Node, Role, Style, TextMeasurer};
 use surface_app::{
-    Application, EditKey, Event, FocusNavigation, ImeEvent, KeyboardScrollSession, Queue, Runtime,
+    AccessibilityActivationResult, AccessibilityFocusResult, Application, EditKey, Event,
+    FocusNavigation, ImeEvent, Key, KeyPress, KeyboardScrollSession, Modifiers, Queue, Runtime,
     ScrollPage, ScrollTarget, View,
 };
 
@@ -17,7 +18,29 @@ enum Message {
     Modal(bool),
     Break(bool),
     Late(bool),
+    /// Add the button `late` and ask for focus on it.
+    LateAndFocus,
+    /// The key handler of this control ran.
+    Key(&'static str),
+    Draft(Draft),
+    /// Make these requests in the next call of the hook.
+    OnWake(Request),
+    OnViewport(Request),
     Nothing,
+}
+
+#[derive(Clone, Copy, Default, PartialEq)]
+enum Draft {
+    #[default]
+    Shown,
+    Disabled,
+    Removed,
+}
+
+#[derive(Clone, Copy)]
+enum Request {
+    Focus(&'static str),
+    Reveal(&'static str),
 }
 
 #[derive(Default)]
@@ -33,6 +56,14 @@ struct App {
     broken: bool,
     /// The view has the button `late`.
     late: bool,
+    draft: Draft,
+    /// The message of the button `off`.
+    off: Option<Message>,
+    /// The view has a row that overflows sideways only.
+    row: bool,
+    on_wake: Option<Request>,
+    on_viewport: Option<Request>,
+    keys: Vec<&'static str>,
     text: String,
     viewport_log: Vec<String>,
 }
@@ -40,6 +71,13 @@ struct App {
 impl App {
     fn queue(&self) -> Queue<Message> {
         self.queue.borrow().clone().expect("queue")
+    }
+
+    fn request(&self, request: Request) {
+        match request {
+            Request::Focus(id) => self.queue().focus(id),
+            Request::Reveal(id) => self.queue().reveal(id),
+        }
     }
 }
 
@@ -65,7 +103,21 @@ impl Application for App {
             Message::Modal(open) => self.modal = open,
             Message::Break(broken) => self.broken = broken,
             Message::Late(late) => self.late = late,
+            Message::LateAndFocus => {
+                self.late = true;
+                self.queue().focus("late");
+            }
+            Message::Key(id) => self.keys.push(id),
+            Message::Draft(draft) => self.draft = draft,
+            Message::OnWake(request) => self.on_wake = Some(request),
+            Message::OnViewport(request) => self.on_viewport = Some(request),
             Message::Nothing => {}
+        }
+    }
+
+    fn wake(&mut self) {
+        if let Some(request) = self.on_wake.take() {
+            self.request(request);
         }
     }
 
@@ -76,6 +128,9 @@ impl Application for App {
 
     fn viewport_changed(&mut self, width: f32, _height: f32) -> bool {
         self.viewport_log.push(format!("viewport:{width}"));
+        if let Some(request) = self.on_viewport.take() {
+            self.request(request);
+        }
         false
     }
 
@@ -125,14 +180,27 @@ impl Application for App {
                     })
                 })
         };
+        // Enter reports the key. Escape and Tab make a focus request.
+        let draft = View::new(
+            Node::new(Role::TextInput, "Draft")
+                .id("draft")
+                .text(&self.text)
+                .disabled(self.draft == Draft::Disabled)
+                .styled(Style::default().height(Length::Px(40.))),
+        )
+        .on_input(Message::Edited)
+        .on_key(|press| match press.key {
+            Key::Enter => Some(Message::Key("draft")),
+            Key::Escape => Some(Message::LateAndFocus),
+            Key::Tab => Some(Message::Focus("late")),
+            _ => None,
+        });
         let mut children = vec![
-            View::new(
-                Node::new(Role::TextInput, "Draft")
-                    .id("draft")
-                    .text(&self.text)
-                    .styled(Style::default().height(Length::Px(40.))),
-            )
-            .on_input(Message::Edited),
+            if self.draft == Draft::Removed {
+                spacer(40.)
+            } else {
+                draft
+            },
             spacer(120.),
             inner,
             View::new(
@@ -142,7 +210,9 @@ impl Application for App {
                     .disabled(self.disabled)
                     .styled(Style::default().height(Length::Px(40.))),
             )
-            .on_press(Message::Modal(false)),
+            .on_press(self.off.clone().unwrap_or(Message::Modal(false)))
+            .accessible_activation()
+            .on_key(|press| (press.key == Key::Escape).then_some(Message::Key("off"))),
             View::new(
                 Node::new(Role::Text, "Label")
                     .id("label")
@@ -160,6 +230,25 @@ impl Application for App {
             )
             .children([button("carded")]),
         ];
+        if self.row {
+            let wide = |id: &'static str| {
+                View::new(
+                    node(id).styled(
+                        Style::default()
+                            .width(Length::Px(250.))
+                            .height(Length::Px(40.)),
+                    ),
+                )
+            };
+            children.push(
+                View::new(
+                    Node::new(Role::Group, "Row")
+                        .id("row")
+                        .styled(Style::row().clip(true)),
+                )
+                .children([wide("row-first"), wide("row-mid"), wide("row-last")]),
+            );
+        }
         if self.late {
             children.push(button("late"));
         }
@@ -207,6 +296,24 @@ fn start(app: App) -> Runtime<App> {
 fn scroll_y(runtime: &Runtime<App>, id: &str) -> f32 {
     let node = runtime.dom().by_id(id).unwrap();
     runtime.dom().get(node).unwrap().style().scroll_y
+}
+
+fn scroll_x(runtime: &Runtime<App>, id: &str) -> f32 {
+    let node = runtime.dom().by_id(id).unwrap();
+    runtime.dom().get(node).unwrap().style().scroll_x
+}
+
+/// Press and release the pointer on the middle of a node.
+fn click(runtime: &mut Runtime<App>, id: &str) {
+    let node = runtime.dom().by_id(id).unwrap();
+    let bounds = runtime.computed().unwrap().nodes[node.index()].bounds;
+    let (x, y) = (bounds.x + bounds.width / 2., bounds.y + bounds.height / 2.);
+    runtime.dispatch(Event::PointerDown { x, y }).unwrap();
+    runtime.dispatch(Event::PointerUp { x, y }).unwrap();
+}
+
+fn press(key: Key) -> KeyPress {
+    KeyPress::new(key, Modifiers::default())
 }
 
 fn fully_inside(runtime: &Runtime<App>, id: &str, ancestor: &str) -> bool {
@@ -521,6 +628,272 @@ fn the_user_moving_focus_drops_a_waiting_focus_request() {
 }
 
 #[test]
+fn a_pointer_press_drops_a_waiting_focus_request() {
+    let mut runtime = composing_in_draft();
+    runtime.apply(Message::Focus("last")).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    click(&mut runtime, "off");
+    assert_eq!(runtime.focused(), Some("off"));
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.apply(Message::Nothing).unwrap();
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("off"));
+}
+
+#[test]
+fn a_blur_drops_a_waiting_focus_request() {
+    let mut runtime = composing_in_draft();
+    runtime.apply(Message::Focus("last")).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+
+    // The window loses input focus. The request does not come back later.
+    runtime.dispatch(Event::Blur).unwrap();
+    assert_eq!(runtime.focused(), None);
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.apply(Message::Nothing).unwrap();
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), None);
+}
+
+#[test]
+fn a_rebuild_that_takes_the_composing_input_away_keeps_the_waiting_request() {
+    for draft in [Draft::Removed, Draft::Disabled] {
+        let mut runtime = composing_in_draft();
+        runtime.apply(Message::Focus("last")).unwrap();
+        assert_eq!(runtime.focused(), Some("draft"));
+
+        // The application takes the input away. The user did not move
+        // focus, so the request applies.
+        runtime.apply(Message::Draft(draft)).unwrap();
+        assert_eq!(runtime.focused(), Some("last"));
+        runtime.render(300., 400., &mut Metrics).unwrap();
+        assert_eq!(runtime.focused(), Some("last"));
+    }
+}
+
+#[test]
+fn an_activation_drops_a_waiting_focus_request() {
+    let mut runtime = composing_in_draft();
+    runtime.apply(Message::Focus("last")).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+
+    assert!(runtime.activate("off").unwrap());
+    assert_eq!(runtime.focused(), Some("off"));
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.apply(Message::Nothing).unwrap();
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("off"));
+}
+
+#[test]
+fn a_key_press_after_an_empty_preedit_goes_to_the_requested_focus() {
+    let mut runtime = composing_in_draft();
+    preedit(&mut runtime, "");
+    runtime.apply(Message::Focus("off")).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+
+    // The host calls `key` before it dispatches text. The handler of the
+    // old focus does not run.
+    runtime.key(&press(Key::Enter)).unwrap();
+    assert_eq!(runtime.focused(), Some("off"));
+    assert!(runtime.app().keys.is_empty());
+    assert!(runtime.editor("draft").unwrap().composition().is_none());
+    // A key goes to the handler of the new focus.
+    assert!(runtime.key(&press(Key::Escape)).unwrap());
+    assert_eq!(runtime.app().keys, ["off"]);
+}
+
+#[test]
+fn a_key_press_goes_to_the_focus_that_was_requested_outside_an_update() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.apply(Message::Focus("draft")).unwrap();
+    runtime.render(300., 400., &mut Metrics).unwrap();
+
+    // The request waits: no rebuild and no frame ran since.
+    runtime.queue().focus("off");
+    runtime.key(&press(Key::Enter)).unwrap();
+    assert_eq!(runtime.focused(), Some("off"));
+    assert!(runtime.app().keys.is_empty());
+    assert!(runtime.key(&press(Key::Escape)).unwrap());
+    assert_eq!(runtime.app().keys, ["off"]);
+}
+
+#[test]
+fn a_key_press_during_a_composition_keeps_the_request_waiting() {
+    let mut runtime = composing_in_draft();
+    runtime.apply(Message::Focus("off")).unwrap();
+    assert!(!runtime.key(&press(Key::Enter)).unwrap());
+    assert_eq!(runtime.focused(), Some("draft"));
+    assert!(runtime.app().keys.is_empty());
+    assert_eq!(
+        runtime.editor("draft").unwrap().composition().unwrap().text,
+        "ka"
+    );
+}
+
+#[test]
+fn a_shortcut_check_settles_a_waiting_focus_request_first() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.queue().focus("first");
+    assert!(!runtime.shortcut(&press(Key::Enter)).unwrap());
+    assert_eq!(runtime.focused(), Some("first"));
+}
+
+#[test]
+fn an_activation_wins_over_a_focus_request_that_waits() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    // The request is older than the activation. The rebuild that the
+    // activation causes must not move focus to it.
+    runtime.queue().focus("last");
+    assert!(runtime.activate("off").unwrap());
+    assert_eq!(runtime.focused(), Some("off"));
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.apply(Message::Nothing).unwrap();
+    assert_eq!(runtime.focused(), Some("off"));
+}
+
+#[test]
+fn an_accessibility_action_wins_over_a_focus_request_that_waits() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    let off = runtime.dom().by_id("off").unwrap();
+
+    runtime.queue().focus("last");
+    let target = runtime
+        .accessibility_frame()
+        .unwrap()
+        .activation_target(off)
+        .unwrap();
+    assert_eq!(
+        runtime.accessibility_activate(&target).unwrap(),
+        AccessibilityActivationResult::Activated
+    );
+    assert_eq!(runtime.focused(), Some("off"));
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("off"));
+
+    runtime.queue().focus("last");
+    let first = runtime.dom().by_id("first").unwrap();
+    let target = runtime
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(first)
+        .unwrap();
+    assert_eq!(
+        runtime.accessibility_focus(&target).unwrap(),
+        AccessibilityFocusResult::Moved
+    );
+    assert_eq!(runtime.focused(), Some("first"));
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.apply(Message::Nothing).unwrap();
+    assert_eq!(runtime.focused(), Some("first"));
+}
+
+#[test]
+fn a_request_of_a_key_or_an_activation_names_a_control_of_its_own_rebuild() {
+    // The update adds `late` and asks for focus on it.
+    let mut runtime = start(App {
+        off: Some(Message::LateAndFocus),
+        ..App::default()
+    });
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert!(runtime.activate("off").unwrap());
+    assert_eq!(runtime.focused(), Some("late"));
+
+    let mut runtime = start(App::default());
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.apply(Message::Focus("draft")).unwrap();
+    assert!(runtime.key(&press(Key::Escape)).unwrap());
+    assert_eq!(runtime.focused(), Some("late"));
+}
+
+#[test]
+fn a_request_of_a_key_or_an_activation_for_a_missing_target_is_not_kept() {
+    // By key: `late` is not in the rebuilt view.
+    let mut runtime = start(App::default());
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.apply(Message::Focus("draft")).unwrap();
+    assert!(runtime.key(&press(Key::Tab)).unwrap());
+    assert_eq!(runtime.focused(), Some("draft"));
+    runtime.apply(Message::Late(true)).unwrap();
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("draft"));
+
+    // By activation.
+    let mut runtime = start(App {
+        off: Some(Message::Focus("late")),
+        ..App::default()
+    });
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert!(runtime.activate("off").unwrap());
+    assert_eq!(runtime.focused(), Some("off"));
+    runtime.apply(Message::Late(true)).unwrap();
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("off"));
+
+    // A request that waits when the key arrives is settled by that key.
+    let mut runtime = start(App::default());
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.queue().focus("late");
+    assert!(!runtime.key(&press(Key::Home)).unwrap());
+    runtime.apply(Message::Late(true)).unwrap();
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), None);
+}
+
+#[test]
+fn a_request_from_the_wake_hook_is_applied_by_the_rebuild_of_that_wake() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    runtime
+        .apply(Message::OnWake(Request::Focus("first")))
+        .unwrap();
+    assert_eq!(runtime.focused(), None);
+    runtime.wake().unwrap();
+    assert_eq!(runtime.focused(), Some("first"));
+
+    // A reveal request of the hook runs in the next frame.
+    runtime
+        .apply(Message::OnWake(Request::Reveal("last")))
+        .unwrap();
+    runtime.wake().unwrap();
+    assert_eq!(scroll_y(&runtime, "inner"), 0.);
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert!(fully_inside(&runtime, "last", "inner"));
+    assert_eq!(runtime.focused(), Some("first"));
+}
+
+#[test]
+fn a_request_from_the_viewport_hook_runs_in_the_frame_of_that_change() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    runtime
+        .apply(Message::OnViewport(Request::Focus("last")))
+        .unwrap();
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), None);
+    // The hook does not ask for a rebuild. The frame applies the request.
+    runtime.render(320., 200., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("last"));
+    assert!(fully_inside(&runtime, "last", "inner"));
+
+    let mut runtime = start(App::default());
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    runtime
+        .apply(Message::OnViewport(Request::Reveal("last")))
+        .unwrap();
+    runtime.render(320., 200., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), None);
+    assert!(fully_inside(&runtime, "last", "inner"));
+    assert_eq!(scroll_y(&runtime, "root"), 0.);
+}
+
+#[test]
 fn a_focus_request_for_the_composing_input_keeps_its_composition() {
     let mut runtime = composing_in_draft();
     runtime.apply(Message::Focus("draft")).unwrap();
@@ -585,6 +958,68 @@ fn a_reveal_request_skips_a_clipped_ancestor_that_cannot_scroll() {
     assert_eq!(scroll_y(&runtime, "card"), 0.);
     assert!(scroll_y(&runtime, "root") > 0.);
     assert!(fully_inside(&runtime, "carded", "root"));
+}
+
+#[test]
+fn a_reveal_request_skips_an_ancestor_that_cannot_scroll_towards_the_target() {
+    let mut runtime = start(App {
+        row: true,
+        ..App::default()
+    });
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert!(!fully_inside(&runtime, "row-first", "root"));
+
+    // The row overflows sideways only, and it shows `row-first`. The page
+    // scrolls down to the row.
+    runtime.apply(Message::Reveal("row-first")).unwrap();
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert_eq!(scroll_x(&runtime, "row"), 0.);
+    assert!(scroll_y(&runtime, "root") > 0.);
+    assert!(fully_inside(&runtime, "row-first", "root"));
+
+    // `row-last` is out of view sideways. The row is the nearest ancestor
+    // that can scroll towards it, and the search stops there.
+    let mut runtime = start(App {
+        row: true,
+        ..App::default()
+    });
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    runtime.apply(Message::Reveal("row-last")).unwrap();
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert!(scroll_x(&runtime, "row") > 0.);
+    assert_eq!(scroll_y(&runtime, "root"), 0.);
+}
+
+#[test]
+fn a_reveal_request_skips_an_ancestor_that_it_would_move_by_less_than_the_tolerance() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    // `inner` hides a quarter of a pixel of `mid`. The fold of the root
+    // hides `mid` too.
+    runtime
+        .queue()
+        .scroll_to("inner", ScrollTarget::Offset { x: 0., y: 79.75 });
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert_eq!(scroll_y(&runtime, "inner"), 79.75);
+    assert!(!fully_inside(&runtime, "mid", "root"));
+
+    // The layout rounds sizes, so `inner` cannot come closer. The root can.
+    runtime.apply(Message::Reveal("mid")).unwrap();
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert_eq!(scroll_y(&runtime, "inner"), 79.75);
+    assert!(scroll_y(&runtime, "root") > 0.);
+    assert!(fully_inside(&runtime, "mid", "root"));
+}
+
+#[test]
+fn a_frame_that_fails_drops_the_reveal_requests() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    runtime.apply(Message::Reveal("last")).unwrap();
+    assert!(runtime.render(300., 0., &mut Metrics).is_err());
+
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert_eq!(scroll_y(&runtime, "inner"), 0.);
 }
 
 #[test]
