@@ -1,0 +1,197 @@
+//! Focus and reveal requests that an application makes through its `Queue`.
+use super::{Application, Queue, Runtime};
+use std::{cell::RefCell, rc::Rc};
+use surface::{scroll_extent, ComputedDom, Node, NodeId};
+
+/// The requests that wait for the runtime.
+#[derive(Default)]
+pub(crate) struct Requests {
+    /// The latest focus request, with its number.
+    focus: Option<(u64, String)>,
+    /// How many focus requests the app has made.
+    made: u64,
+    reveals: Vec<Reveal>,
+}
+
+pub(crate) type Pending = Rc<RefCell<Requests>>;
+
+/// One request to scroll a node into view.
+pub(crate) struct Reveal {
+    pub(crate) target: String,
+    pub(crate) every_ancestor: bool,
+}
+
+/// A focus request that waits for a text composition to end.
+pub(crate) struct DeferredFocus {
+    request: u64,
+    /// The focus when the request began to wait.
+    from: Option<String>,
+}
+
+/// The focus requests seen so far. `Runtime::focus_requested_since` compares
+/// two of these.
+#[derive(Clone, Copy)]
+pub(crate) struct FocusRequestMark {
+    made: u64,
+    accepted: u64,
+}
+
+impl<M> Queue<M> {
+    /// Ask for keyboard focus on a stable ID. Call it from `update`. The
+    /// runtime moves focus after the view rebuild that follows, and reveals
+    /// the target on the next frame. Outside an update, the request waits
+    /// for the next input or `render`.
+    ///
+    /// The target must be focusable and inside the active modal scope of
+    /// the rebuilt view. Any other request is dropped. A failed rebuild also
+    /// drops it. The latest request replaces an earlier one that still
+    /// waits.
+    ///
+    /// The request wins over the target of `on_press_then_focus` and over
+    /// the target of a focus navigation key, if the message of that press
+    /// or key made the request.
+    ///
+    /// A request never ends a text composition. While an IME composition is
+    /// pending, the request waits. The runtime applies it when the
+    /// composition ends: after the rebuild that a commit causes, or after
+    /// the input that cancels the composition. If the user moves focus
+    /// while the request waits, the request is dropped.
+    pub fn focus(&self, id: &str) {
+        let mut requests = self.3.borrow_mut();
+        requests.made = requests.made.wrapping_add(1);
+        requests.focus = Some((requests.made, id.to_owned()));
+    }
+
+    /// Ask to scroll a node into view without moving focus. The runtime
+    /// scrolls after the next layout. It scrolls the nearest ancestor that
+    /// has `clip(true)`, a stable ID and content larger than itself. A
+    /// clipped ancestor whose content fits cannot scroll and is skipped.
+    ///
+    /// A target that is missing or outside the active modal scope is
+    /// dropped. A failed rebuild also drops the request. The search stops at
+    /// the edge of the modal scope and at a fixed layer.
+    ///
+    /// A reveal runs after the reveal of a new keyboard focus, and before
+    /// the `scroll_to` requests, the page requests and the scroll keys of
+    /// the same frame.
+    pub fn reveal(&self, id: &str) {
+        self.push_reveal(id, false);
+    }
+
+    /// Like [`Self::reveal`], but scroll every scroll ancestor inside the
+    /// active modal scope, from the nearest outwards. Use it when an outer
+    /// scroller can hide the inner one.
+    pub fn reveal_in_all_scroll_ancestors(&self, id: &str) {
+        self.push_reveal(id, true);
+    }
+
+    fn push_reveal(&self, id: &str, every_ancestor: bool) {
+        self.3.borrow_mut().reveals.push(Reveal {
+            target: id.to_owned(),
+            every_ancestor,
+        });
+    }
+}
+
+impl<A: Application> Runtime<A> {
+    /// Move focus to the ID the application asked for, if the view allows
+    /// it. Returns whether focus moved.
+    ///
+    /// An empty preedit leaves a replacement range for the commit that the
+    /// host sends right after it. Only the next input that is not an IME
+    /// event, or the next frame, proves that no commit follows. Pass
+    /// `commit_cannot_follow` there, so that a composition the user
+    /// cancelled does not hold the request any longer.
+    pub(crate) fn settle_focus_request(&mut self, commit_cannot_follow: bool) -> bool {
+        let Some((request, target)) = self.queue.3.borrow().focus.clone() else {
+            self.deferred_focus = None;
+            return false;
+        };
+        if self.focused.as_deref() == Some(target.as_str()) {
+            // Nothing moves, so a composition in the target can go on.
+            self.queue.3.borrow_mut().focus = None;
+            self.deferred_focus = None;
+            self.focus_requests_accepted = self.focus_requests_accepted.wrapping_add(1);
+            return false;
+        }
+        let waited = self
+            .deferred_focus
+            .as_ref()
+            .filter(|deferred| deferred.request == request)
+            .map(|deferred| deferred.from != self.focused);
+        if waited == Some(true) {
+            // The user moved focus after the request. The user wins.
+            self.queue.3.borrow_mut().focus = None;
+            self.deferred_focus = None;
+            return false;
+        }
+        if self.has_pending_composition() {
+            let composing = self.editors.values().any(|editor| editor.is_composing());
+            if composing || !commit_cannot_follow {
+                // A focus move would end the composition and lose its text.
+                if waited.is_none() {
+                    self.deferred_focus = Some(DeferredFocus {
+                        request,
+                        from: self.focused.clone(),
+                    });
+                }
+                return false;
+            }
+            self.cancel_composition();
+        }
+        self.queue.3.borrow_mut().focus = None;
+        self.deferred_focus = None;
+        let valid = self
+            .dom
+            .by_id(&target)
+            .is_some_and(|id| self.in_scope(id) && self.dom.get(id).is_ok_and(Node::is_focusable));
+        if !valid {
+            return false;
+        }
+        self.focus_requests_accepted = self.focus_requests_accepted.wrapping_add(1);
+        self.pending_roving_focus = None;
+        self.slider_space_owner = None;
+        self.focused = Some(target);
+        // The previous frame may have revealed this same ID before another
+        // control took focus. Reveal it again.
+        self.layout_focus = None;
+        self.computed = None;
+        self.ime_area = None;
+        self.text_drag = None;
+        true
+    }
+
+    pub(crate) fn focus_request_mark(&self) -> FocusRequestMark {
+        FocusRequestMark {
+            made: self.queue.3.borrow().made,
+            accepted: self.focus_requests_accepted,
+        }
+    }
+
+    /// Whether the app made a focus request after `mark` that the runtime
+    /// applied or still holds. A dropped request does not count.
+    pub(crate) fn focus_requested_since(&self, mark: FocusRequestMark) -> bool {
+        let requests = self.queue.3.borrow();
+        requests.made != mark.made
+            && (self.focus_requests_accepted != mark.accepted || requests.focus.is_some())
+    }
+
+    pub(crate) fn take_reveal_requests(&mut self) -> Vec<Reveal> {
+        std::mem::take(&mut self.queue.3.borrow_mut().reveals)
+    }
+
+    /// A failed rebuild keeps the old view. The requests were for the new one.
+    pub(crate) fn discard_app_requests(&mut self) {
+        let mut requests = self.queue.3.borrow_mut();
+        requests.focus = None;
+        requests.reveals.clear();
+        self.deferred_focus = None;
+    }
+
+    /// Whether the content of a clipped node is larger than the node.
+    pub(crate) fn can_scroll(&self, computed: &ComputedDom, id: NodeId) -> bool {
+        let bounds = computed.nodes[id.index()].bounds;
+        scroll_extent(&self.dom, computed, id)
+            .is_some_and(|(width, height)| width > bounds.width || height > bounds.height)
+    }
+}

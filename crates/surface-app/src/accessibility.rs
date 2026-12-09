@@ -256,14 +256,42 @@ pub struct AccessibilityNode<'a> {
     pub text_options: Option<&'a TextOptions>,
 }
 
-struct ScrollPageGeometry {
-    offset: (f32, f32),
+/// The visible page and scroll range of one viewport.
+pub(crate) struct ScrollPageGeometry {
+    pub(crate) offset: (f32, f32),
     max: (f32, f32),
     page: Rect,
 }
 
 impl ScrollPageGeometry {
-    fn next_offset(&self, direction: AccessibilityScrollDirection) -> Option<(f32, f32)> {
+    /// Measure a clipped viewport. `None` if no part of it is visible or its
+    /// content fits on both axes.
+    pub(crate) fn measure(dom: &MicroDom, computed: &ComputedDom, id: NodeId) -> Option<Self> {
+        let style = dom.get(id).ok()?.style();
+        let geometry = computed.nodes.get(id.index())?;
+        let page = geometry.bounds.intersect(geometry.clip);
+        if page.width <= 0. || page.height <= 0. {
+            return None;
+        }
+        let (width, height) = scroll_extent(dom, computed, id)?;
+        let max = (
+            width - geometry.bounds.width,
+            height - geometry.bounds.height,
+        );
+        if max.0 <= 0. && max.1 <= 0. {
+            return None;
+        }
+        Some(Self {
+            offset: (style.scroll_x, style.scroll_y),
+            max,
+            page,
+        })
+    }
+
+    pub(crate) fn next_offset(
+        &self,
+        direction: AccessibilityScrollDirection,
+    ) -> Option<(f32, f32)> {
         use AccessibilityScrollDirection::{Down, Left, Right, Up};
         let (x, y) = self.offset;
         let (max_x, max_y) = self.max;
@@ -735,24 +763,7 @@ impl<M> AccessibilityFrame<'_, M> {
         {
             return None;
         }
-        let geometry = computed.nodes.get(id.index())?;
-        let page = geometry.bounds.intersect(geometry.clip);
-        if page.width <= 0. || page.height <= 0. {
-            return None;
-        }
-        let (width, height) = scroll_extent(self.dom, computed, id)?;
-        let max = (
-            width - geometry.bounds.width,
-            height - geometry.bounds.height,
-        );
-        if max.0 <= 0. && max.1 <= 0. {
-            return None;
-        }
-        Some(ScrollPageGeometry {
-            offset: (style.scroll_x, style.scroll_y),
-            max,
-            page,
-        })
+        ScrollPageGeometry::measure(self.dom, computed, id)
     }
 
     /// Offer a press action for a visible, enabled control in this scope.
@@ -964,7 +975,7 @@ impl<A: Application> Runtime<A> {
         if !self.matches_accessibility_scroll(&target.frame, target.focus)
             || self.has_pending_composition()
             || self.accessibility_pointer_active()
-            || !self.queue.2.borrow().is_empty()
+            || self.queue.2.borrow().has_positions()
             || !self
                 .accessibility_frame()
                 .is_some_and(|frame| frame.scroll_available(target.id))
@@ -1017,7 +1028,7 @@ impl<A: Application> Runtime<A> {
             self.flush()?;
             return Ok(Outcome::Rebuilt);
         }
-        if !self.queue.2.borrow().is_empty()
+        if self.queue.2.borrow().has_positions()
             || !self
                 .accessibility_frame()
                 .is_some_and(|frame| match &request {
@@ -1042,7 +1053,7 @@ impl<A: Application> Runtime<A> {
         if !self.matches_accessibility_scroll(&target.frame, target.focus)
             || self.has_pending_composition()
             || self.accessibility_pointer_active()
-            || !self.queue.2.borrow().is_empty()
+            || self.queue.2.borrow().has_positions()
         {
             return Ok(false);
         }
@@ -1163,6 +1174,7 @@ impl<A: Application> Runtime<A> {
         self.layout_focus = None;
         self.ime_area = None;
         self.text_drag = None;
+        self.clear_keyboard_scroll_context();
         Ok(Outcome::Moved)
     }
 
@@ -1320,7 +1332,7 @@ impl<A: Application> Runtime<A> {
             self.flush()?;
             return Ok(Some(Outcome::Rebuilt));
         }
-        if !self.queue.2.borrow().is_empty() {
+        if self.queue.2.borrow().has_positions() {
             return Ok(Some(Outcome::Rejected));
         }
         let offered = self
@@ -1360,7 +1372,7 @@ impl<A: Application> Runtime<A> {
             self.flush()?;
             return Ok(Some(Outcome::Rebuilt));
         }
-        if !self.queue.2.borrow().is_empty() {
+        if self.queue.2.borrow().has_positions() {
             return Ok(Some(Outcome::Rejected));
         }
         let offered = self.accessibility_frame().is_some_and(|frame| {
