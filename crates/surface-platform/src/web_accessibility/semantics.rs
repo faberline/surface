@@ -1,31 +1,28 @@
 //! Project a rendered Surface node without adding browser-native actions.
 
+use super::image::ImageText;
 use surface::{GridRole, Node, Role};
 use surface_app::AccessibilityNode;
 use wasm_bindgen::JsValue;
 use web_sys::{Document, Element};
 
-pub(super) fn element(
+/// Build the element of one node. The second value is the image description
+/// of a container. The caller adds it to the element's description.
+pub(super) fn element<'a>(
     document: &Document,
-    source: &AccessibilityNode<'_>,
+    source: &AccessibilityNode<'a>,
     modal: bool,
     leaf: bool,
     slider_limits: Option<(f64, f64)>,
-) -> Result<Element, JsValue> {
+) -> Result<(Element, Option<&'a str>), JsValue> {
     let node = source.node;
     let role = if modal && node.is_alert_dialog() {
         Some("alertdialog")
     } else {
         aria_role(node)
     };
-    let image_description = image_description(node);
-    let image = leaf && image_description.is_some() && matches!(role, None | Some("group"));
-    let role = match role {
-        _ if image => Some("img"),
-        // A described container needs a role to carry its description.
-        None if image_description.is_some() => Some("group"),
-        role => role,
-    };
+    let image = ImageText::of(node, role, leaf);
+    let role = ImageText::role(image, role);
     let element = document.create_element(if node.role() == Role::Text {
         "span"
     } else {
@@ -53,11 +50,7 @@ pub(super) fn element(
         element.set_attribute("aria-level", "2")?;
     }
 
-    let label = if image {
-        image_description.unwrap_or(node.name())
-    } else {
-        node.name()
-    };
+    let label = ImageText::label(image).unwrap_or(node.name());
     let reads_content = matches!(
         node.role(),
         Role::Text | Role::Heading | Role::Status | Role::Tooltip
@@ -67,9 +60,6 @@ pub(super) fn element(
         element.set_text_content(text);
     } else if role.is_some() && !label.trim().is_empty() {
         element.set_attribute("aria-label", label)?;
-    }
-    if let Some(text) = image_description.filter(|_| !image) {
-        element.set_attribute("aria-description", text)?;
     }
     if node.is_disabled() {
         element.set_attribute("aria-disabled", "true")?;
@@ -190,14 +180,7 @@ pub(super) fn element(
         }
         _ => {}
     }
-    Ok(element)
-}
-
-/// The text alternative of a group that shows image pixels. A snapshot
-/// keeps the description without the pixels, so both are required.
-fn image_description(node: &Node) -> Option<&str> {
-    node.image_description_text()
-        .filter(|_| node.role() == Role::Group && node.has_raster_image())
+    Ok((element, ImageText::description(image)))
 }
 
 fn aria_role(node: &Node) -> Option<&'static str> {
