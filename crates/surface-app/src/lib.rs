@@ -1193,6 +1193,10 @@ impl<M> View<M> {
     /// be enabled, visible and in the same modal scope, and its content must
     /// be taller than its viewport. The target takes precedence over
     /// `keyboard_scroll` if both are set.
+    ///
+    /// The same rule holds as for `keyboard_scroll`: the owner takes the
+    /// keys also when the target is at its top or at its bottom, and does
+    /// not pass them to an outer scroller.
     pub fn keyboard_scroll_target(mut self, target: impl Into<String>) -> Self {
         self.rare_mut().keyboard_scroll.target = Some(target.into());
         self
