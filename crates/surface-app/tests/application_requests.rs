@@ -16,6 +16,7 @@ enum Message {
     Edited(String),
     Modal(bool),
     Break(bool),
+    Late(bool),
     Nothing,
 }
 
@@ -30,6 +31,8 @@ struct App {
     session: Option<KeyboardScrollSession>,
     disabled: bool,
     broken: bool,
+    /// The view has the button `late`.
+    late: bool,
     text: String,
     viewport_log: Vec<String>,
 }
@@ -61,6 +64,7 @@ impl Application for App {
             Message::Edited(text) => self.text = text,
             Message::Modal(open) => self.modal = open,
             Message::Break(broken) => self.broken = broken,
+            Message::Late(late) => self.late = late,
             Message::Nothing => {}
         }
     }
@@ -156,6 +160,9 @@ impl Application for App {
             )
             .children([button("carded")]),
         ];
+        if self.late {
+            children.push(button("late"));
+        }
         if self.broken {
             children.push(View::new(Node::new(Role::Group, "Twin").id("draft")));
         }
@@ -330,6 +337,25 @@ fn an_invalid_focus_request_is_dropped_and_keeps_focus() {
         runtime.apply(Message::Focus(target)).unwrap();
         assert_eq!(runtime.focused(), Some("first"), "{target}");
     }
+}
+
+#[test]
+fn a_focus_request_does_not_wait_for_its_target_to_appear() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    runtime.apply(Message::Focus("first")).unwrap();
+    runtime.apply(Message::Focus("late")).unwrap();
+    assert_eq!(runtime.focused(), Some("first"));
+
+    // The target appears in a later rebuild. The old request is gone.
+    runtime.apply(Message::Late(true)).unwrap();
+    assert_eq!(runtime.focused(), Some("first"));
+    runtime.render(300., 400., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("first"));
+
+    // A request that is made when the target is there moves focus.
+    runtime.apply(Message::Focus("late")).unwrap();
+    assert_eq!(runtime.focused(), Some("late"));
 }
 
 #[test]
@@ -620,6 +646,55 @@ fn a_reveal_request_runs_after_the_reveal_of_a_requested_focus() {
     // the reveal request.
     runtime.render(300., 200., &mut Metrics).unwrap();
     assert!(fully_inside(&runtime, "last", "inner"));
+}
+
+#[test]
+fn a_focus_request_and_a_reveal_request_for_the_same_target_both_run() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert!(!fully_inside(&runtime, "last", "inner"));
+    runtime
+        .apply(Message::FocusAndReveal("last", "last"))
+        .unwrap();
+    assert_eq!(runtime.focused(), Some("last"));
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("last"));
+    assert!(fully_inside(&runtime, "last", "inner"));
+    assert!(fully_inside(&runtime, "last", "root"));
+}
+
+#[test]
+fn a_scroll_to_of_the_same_frame_sets_the_final_position() {
+    // The reveal runs first. The order of the two calls does not matter.
+    for reveal_first in [true, false] {
+        let mut runtime = start(App::default());
+        runtime.render(300., 200., &mut Metrics).unwrap();
+        if reveal_first {
+            runtime.apply(Message::Reveal("last")).unwrap();
+        }
+        runtime.queue().scroll_to("inner", ScrollTarget::Top);
+        if !reveal_first {
+            runtime.apply(Message::Reveal("last")).unwrap();
+        }
+        runtime.render(300., 200., &mut Metrics).unwrap();
+        assert_eq!(scroll_y(&runtime, "inner"), 0., "{reveal_first}");
+        assert!(!fully_inside(&runtime, "last", "inner"));
+
+        // The reveal request did not wait for a later frame.
+        runtime.render(300., 200., &mut Metrics).unwrap();
+        assert_eq!(scroll_y(&runtime, "inner"), 0., "{reveal_first}");
+    }
+}
+
+#[test]
+fn a_reveal_request_and_a_scroll_to_for_another_scroller_both_run() {
+    let mut runtime = start(App::default());
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    runtime.apply(Message::Reveal("last")).unwrap();
+    runtime.queue().scroll_to("root", ScrollTarget::Bottom);
+    runtime.render(300., 200., &mut Metrics).unwrap();
+    assert!(fully_inside(&runtime, "last", "inner"));
+    assert!(scroll_y(&runtime, "root") > 0.);
 }
 
 /// `inner` scrolls with the keyboard and has focus.
