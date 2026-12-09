@@ -754,7 +754,7 @@ impl<M> View<M> {
     ///
     /// While each new view binds the same handle to the same stable ID and
     /// role, and the control stays enabled and visible outside a modal
-    /// scope, its [`AccessibilityActivationTarget::publication_id`] stays
+    /// scope, its [`AccessibilityActivationTarget::press_identity`] stays
     /// the same. A host can then keep one native control for it, for
     /// example a Stop button beside text that changes many times a second.
     ///

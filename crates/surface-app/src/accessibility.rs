@@ -93,7 +93,7 @@ pub struct AccessibilityActivationTarget {
     frame: AccessibilityFrameId,
     id: NodeId,
     web_clipped_tab: bool,
-    publication_id: Option<AccessibilityPressIdentity>,
+    press_identity: Option<AccessibilityPressIdentity>,
 }
 
 impl AccessibilityActivationTarget {
@@ -102,8 +102,8 @@ impl AccessibilityActivationTarget {
     /// stays the same. It must still replace the stored target after each
     /// frame: a press is accepted only with a target from the current one.
     /// `None` for a press bound in any other way.
-    pub fn publication_id(&self) -> Option<&AccessibilityPressIdentity> {
-        self.publication_id.as_ref()
+    pub fn press_identity(&self) -> Option<&AccessibilityPressIdentity> {
+        self.press_identity.as_ref()
     }
 }
 
@@ -752,7 +752,7 @@ impl<M> AccessibilityFrame<'_, M> {
             frame: self.generation(),
             id,
             web_clipped_tab: true,
-            publication_id: None,
+            press_identity: None,
         })
     }
 
@@ -848,7 +848,7 @@ impl<M> AccessibilityFrame<'_, M> {
             frame: self.generation(),
             id,
             web_clipped_tab: false,
-            publication_id: node
+            press_identity: node
                 .node
                 .stable_id()
                 .and_then(|key| self.retained_presses.get(key))
