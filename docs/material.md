@@ -116,7 +116,7 @@ technology announces it politely when it first appears and each time its
 text changes. Keep a non-empty ID while the message changes. An empty ID
 turns the announcements off. A new ID, or a status that leaves the tree and
 returns, is announced as a new message. A hidden status, one with no size and
-one outside an open modal are not announced. Speech output was not tested.
+one outside an open modal are not announced.
 
 Surface bundles Noto Sans CJK TC Regular (400), Medium (500) and Bold (700).
 The native renderer uses the full fonts. The browser uses subsets with the
