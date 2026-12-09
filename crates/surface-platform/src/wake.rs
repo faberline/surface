@@ -72,14 +72,27 @@ impl WakeDelivery {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn pending(&self) -> bool {
         self.pending
+    }
+
+    /// True once when a wake is held but the window cannot draw, so the
+    /// host must run it now instead of waiting for a frame.
+    pub(crate) fn take_if_undrawable(&mut self, can_draw: bool) -> bool {
+        self.pending && !can_draw && self.take()
     }
 
     /// True once when a held wake is due.
     pub(crate) fn take(&mut self) -> bool {
         std::mem::take(&mut self.pending)
     }
+}
+
+/// True when this wake is held for the next frame: the app asks for it,
+/// the wake is not urgent and the window can draw.
+pub(crate) fn holds_wake<A: surface_app::Application>(app: &A, can_draw: bool) -> bool {
+    can_draw && app.wake_on_redraw() && !app.wake_is_urgent()
 }
 
 #[cfg(test)]
@@ -340,5 +353,58 @@ mod tests {
             assert_eq!(delivery.receive(false), WakeStep::RunNow);
             assert!(!delivery.pending());
         }
+    }
+
+    struct Hooks {
+        on_redraw: bool,
+        urgent: bool,
+    }
+
+    impl Application for Hooks {
+        type Message = ();
+        fn update(&mut self, _: ()) {}
+        fn wake_on_redraw(&self) -> bool {
+            self.on_redraw
+        }
+        fn wake_is_urgent(&self) -> bool {
+            self.urgent
+        }
+        fn view(&self) -> View<()> {
+            View::new(Node::new(Role::Window, "Hooks"))
+        }
+    }
+
+    #[test]
+    fn the_host_holds_a_wake_only_for_an_app_that_asks_and_a_window_that_draws() {
+        let hold = |on_redraw, urgent, can_draw| holds_wake(&Hooks { on_redraw, urgent }, can_draw);
+        assert!(hold(true, false, true));
+        assert!(!hold(true, true, true), "an urgent wake runs at once");
+        assert!(!hold(true, false, false), "a window that cannot draw");
+        assert!(!hold(false, false, true), "the app did not ask");
+        assert!(!hold(false, true, true));
+    }
+
+    #[test]
+    fn a_held_wake_is_flushed_only_when_the_window_cannot_draw() {
+        let mut delivery = WakeDelivery::default();
+        assert!(!delivery.take_if_undrawable(false), "nothing is held");
+
+        assert_eq!(delivery.receive(true), WakeStep::RequestRedraw);
+        assert!(!delivery.take_if_undrawable(true), "a frame will come");
+        assert!(delivery.pending());
+        assert!(delivery.take_if_undrawable(false));
+        assert!(!delivery.pending());
+        assert!(!delivery.take_if_undrawable(false), "it runs once");
+        assert!(!delivery.take(), "the next redraw has nothing to run");
+    }
+
+    #[test]
+    fn a_redraw_takes_the_held_wake_once_before_it_draws() {
+        let mut delivery = WakeDelivery::default();
+        assert!(!delivery.take(), "a redraw with no held wake only draws");
+        delivery.receive(true);
+        delivery.receive(true);
+        assert!(delivery.take(), "the wake runs before the draw");
+        assert!(!delivery.take(), "a second redraw only draws");
     }
 }

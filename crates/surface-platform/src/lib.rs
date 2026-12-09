@@ -578,11 +578,8 @@ impl<A: Application> Host<A> {
         // Clear first: a wake that arrives while the app runs, or while an
         // earlier wake is held, asks again. An urgent one is then seen.
         self.wake.acknowledge();
-        let hold = {
-            let runtime = self.runtime.borrow();
-            runtime.app().wake_on_redraw() && !runtime.app().wake_is_urgent()
-        };
-        let hold = hold && self.can_wake_on_redraw();
+        let can_draw = self.can_wake_on_redraw();
+        let hold = wake::holds_wake(self.runtime.borrow().app(), can_draw);
         match self.wake_delivery.receive(hold) {
             wake::WakeStep::RequestRedraw => {
                 if let Some(window) = &self.window {
@@ -1321,7 +1318,10 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         self.flush_held_key(event_loop);
         // The window stopped drawing while a wake was held for its next
         // frame. Run the wake now so the app does not stall.
-        if self.wake_delivery.pending() && !self.can_wake_on_redraw() && self.wake_delivery.take() {
+        if self
+            .wake_delivery
+            .take_if_undrawable(self.can_wake_on_redraw())
+        {
             self.run_app_wake(event_loop);
             self.sync_text_input();
         }
