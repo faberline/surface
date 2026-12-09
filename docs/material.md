@@ -2180,6 +2180,9 @@ top-to-bottom row order. `RasterImage::new` takes the pixel dimensions and
 tightly packed bytes. The extended renderer crops the image around its
 center and clips it to its own corners and the scroll area. For standalone
 art, use `Node::raster_image` and size that node through its style.
+Give standalone art that carries meaning a text alternative with
+`Node::image_description`. On a `Role::Group` without children, assistive
+technology then reads the node as an image with that text.
 
 | Profile | Preferred media frame |
 | --- | --- |

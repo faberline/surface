@@ -41,8 +41,8 @@ pub use layout::{
     ComputedDom, ComputedNode, LayoutEngine, LayoutError, MeasuredGroupLayout, TextMeasurer,
 };
 pub use microdom::{
-    DomError, DomSnapshot, GridRole, MicroDom, Node, NodeId, OverlayBoundary,
-    OverlayHorizontalEdge, RangeValue, Role,
+    DomError, DomSnapshot, GridRole, InvalidImageDescription, MicroDom, Node, NodeId,
+    OverlayBoundary, OverlayHorizontalEdge, RangeValue, Role,
 };
 pub use motion::{Easing, Transition};
 #[doc(hidden)]

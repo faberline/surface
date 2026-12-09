@@ -96,7 +96,11 @@ impl Tree {
                 continue;
             }
 
-            let mut node = describe(&source, frame.slider_adjustment_bounds(id));
+            let mut node = describe(
+                &source,
+                frame.slider_adjustment_bounds(id),
+                children.is_empty(),
+            );
             let focus = frame.focus_target(id);
             let press = frame.activation_target(id);
             let adjustment = frame.adjustment_target(id);
@@ -282,7 +286,14 @@ impl Tree {
             // The adapter reads AXHelp directly, with no text computed from
             // the ID references. Keep the authored order here too.
             if !help.is_empty() {
-                anchor.set_description(help.join(" "));
+                // An image description set by `describe` stays first.
+                let help = anchor
+                    .description()
+                    .into_iter()
+                    .chain(help)
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                anchor.set_description(help);
             }
         }
         if modal.is_some() {
@@ -399,8 +410,13 @@ fn bounds(rect: surface::Rect, scale: f32) -> Option<Rect> {
     ))
 }
 
-fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>) -> Node {
+fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>, leaf: bool) -> Node {
     let authored = source.node;
+    // A snapshot keeps the description without the pixels. Only a group
+    // that shows pixels is an image.
+    let image_description = authored
+        .image_description_text()
+        .filter(|_| authored.role() == SurfaceRole::Group && authored.has_raster_image());
     let role = match authored.accessibility_grid_role() {
         Some(GridRole::Grid) => Role::Grid,
         Some(GridRole::Row) => Role::Row,
@@ -409,6 +425,8 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>) -
         None => match authored.role() {
             SurfaceRole::Group if authored.accessibility_adjustable().is_some() => Role::SpinButton,
             SurfaceRole::Group if authored.toolbar_is_vertical().is_some() => Role::Toolbar,
+            SurfaceRole::Group if image_description.is_some() && leaf => Role::Image,
+            SurfaceRole::Group if image_description.is_some() => Role::Group,
             SurfaceRole::Group if authored.name().is_empty() => Role::GenericContainer,
             SurfaceRole::Group => Role::Group,
             SurfaceRole::Window => Role::Window,
@@ -457,10 +475,15 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>) -
         SurfaceRole::Text | SurfaceRole::Heading | SurfaceRole::Status | SurfaceRole::Tooltip => {
             authored.text_value().unwrap_or(authored.name())
         }
+        _ if role == Role::Image => image_description.unwrap_or(authored.name()),
         _ => authored.name(),
     };
     if !label.is_empty() && (!authored.is_assertive_live_status() || !label.trim().is_empty()) {
         node.set_label(label);
+    }
+    if let Some(text) = image_description.filter(|_| role != Role::Image) {
+        // The adapter exposes the description as AXHelp.
+        node.set_description(text);
     }
     if authored.role() == SurfaceRole::TextInput {
         if let Some(text) = authored.text_value() {
@@ -2111,6 +2134,89 @@ mod tests {
         }
         assert_eq!(named(&update, "Other").1.role(), Role::Group);
         assert_eq!(named(&update, "Other").1.orientation(), None);
+    }
+
+    #[test]
+    fn a_described_image_is_an_image_and_a_described_container_keeps_its_children() {
+        struct Images;
+        impl Application for Images {
+            type Message = ();
+
+            fn update(&mut self, _: ()) {}
+
+            fn view(&self) -> View<()> {
+                let pixels = || surface::RasterImage::new(1, 1, vec![0, 0, 0, 255]).unwrap();
+                let image = |name, id| {
+                    SurfaceNode::new(SurfaceRole::Group, name)
+                        .id(id)
+                        .styled(Style::row().height(Length::Px(48.)))
+                };
+                View::new(SurfaceNode::new(SurfaceRole::Window, "Desktop").styled(Style::column()))
+                    .children([
+                        View::new(
+                            image("Preview", "leaf")
+                                .raster_image(pixels())
+                                .image_description("A dog waiting by a door")
+                                .unwrap(),
+                        ),
+                        View::new(
+                            image("Card", "card")
+                                .raster_image(pixels())
+                                .image_description("A map of the harbour")
+                                .unwrap(),
+                        )
+                        .children([View::new(
+                            SurfaceNode::new(SurfaceRole::Button, "Open")
+                                .id("open")
+                                .styled(
+                                    Style::row().width(Length::Px(80.)).height(Length::Px(24.)),
+                                ),
+                        )]),
+                        View::new(image("Plain", "plain").raster_image(pixels())),
+                        View::new(
+                            image("No pixels", "empty")
+                                .image_description("Nothing is drawn")
+                                .unwrap(),
+                        ),
+                        View::new(
+                            SurfaceNode::new(SurfaceRole::Button, "Avatar")
+                                .id("avatar")
+                                .styled(Style::row().height(Length::Px(24.)))
+                                .raster_image(pixels())
+                                .image_description("A portrait")
+                                .unwrap(),
+                        ),
+                    ])
+            }
+        }
+        let mut runtime = Runtime::new(Images).unwrap();
+        let update = update(&mut runtime, &mut Tree::default());
+
+        // The description is the label of a leaf image. Its name is not read.
+        let leaf = named(&update, "A dog waiting by a door").1;
+        assert_eq!(leaf.role(), Role::Image);
+        assert_eq!(leaf.description(), None);
+        assert!(update
+            .nodes
+            .iter()
+            .all(|(_, node)| node.label() != Some("Preview")));
+
+        let card = named(&update, "Card").1;
+        assert_eq!(card.role(), Role::Group);
+        assert_eq!(card.description(), Some("A map of the harbour"));
+        assert_eq!(card.children(), [named(&update, "Open").0]);
+
+        // Pixels without a description, and a description without pixels,
+        // stay as they were.
+        for name in ["Plain", "No pixels"] {
+            let node = named(&update, name).1;
+            assert_eq!(node.role(), Role::Group, "{name}");
+            assert_eq!(node.description(), None, "{name}");
+        }
+        // Only a group is read as an image.
+        let avatar = named(&update, "Avatar").1;
+        assert_eq!(avatar.role(), Role::Button);
+        assert_eq!(avatar.description(), None);
     }
 
     struct Calendar(bool);

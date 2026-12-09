@@ -57,6 +57,31 @@ impl GridRole {
     }
 }
 
+/// A blank image description was rejected.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+#[error("image description must not be blank")]
+pub struct InvalidImageDescription;
+
+/// The text alternative of a node's raster image. It is never blank.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(transparent)]
+struct ImageDescription(String);
+
+impl ImageDescription {
+    fn new(text: String) -> Result<Self, InvalidImageDescription> {
+        if text.trim().is_empty() {
+            return Err(InvalidImageDescription);
+        }
+        Ok(Self(text))
+    }
+}
+
+impl<'de> Deserialize<'de> for ImageDescription {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Self::new(String::deserialize(deserializer)?).map_err(serde::de::Error::custom)
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RangeValue {
     pub min: f64,
@@ -172,6 +197,8 @@ pub struct Node {
     pub(crate) fill_contour: Option<crate::FillContour>,
     #[serde(skip)]
     pub(crate) raster: Option<crate::RasterImage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    image_description: Option<Box<ImageDescription>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     current_page: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -334,6 +361,7 @@ impl Node {
             press_ripple: None,
             fill_contour: None,
             raster: None,
+            image_description: None,
             current_page: None,
             grid_role: None,
             toolbar_vertical: None,
@@ -812,6 +840,35 @@ impl Node {
     pub fn raster_image(mut self, image: crate::RasterImage) -> Self {
         self.raster = Some(image);
         self
+    }
+
+    /// Whether image pixels are attached to this node. A node restored from
+    /// a serialized snapshot has none.
+    pub fn has_raster_image(&self) -> bool {
+        self.raster.is_some()
+    }
+
+    /// Give the raster image of this node a text alternative. The text is
+    /// used as given; a blank text is rejected.
+    ///
+    /// Accessibility adapters use it only on a plain `Role::Group` that has
+    /// image pixels. A node without children is exposed as an image whose
+    /// label is this text. A node with children keeps its role and name, and
+    /// the text is its description. Nothing checks that the text matches the
+    /// pixels.
+    pub fn image_description(
+        mut self,
+        text: impl Into<String>,
+    ) -> Result<Self, InvalidImageDescription> {
+        self.image_description = Some(Box::new(ImageDescription::new(text.into())?));
+        Ok(self)
+    }
+
+    /// The text alternative given by [`Node::image_description`].
+    pub fn image_description_text(&self) -> Option<&str> {
+        self.image_description
+            .as_deref()
+            .map(|description| description.0.as_str())
     }
 
     /// Clip this node and its descendant paint to its rounded bounds in the
