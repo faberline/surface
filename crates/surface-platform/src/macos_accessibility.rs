@@ -161,7 +161,7 @@ impl Tree {
                 native_id
             } else if let Some(identity) = press
                 .as_ref()
-                .and_then(AccessibilityActivationTarget::publication_id)
+                .and_then(AccessibilityActivationTarget::press_identity)
             {
                 // A leased press keeps its native control across rebuilds
                 // while its role and actions match. A reveal target belongs

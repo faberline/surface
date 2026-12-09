@@ -143,8 +143,8 @@ fn host_can_keep_a_leased_identity_but_must_refresh_its_frame_target() {
     runtime.wake().unwrap();
     render(&mut runtime);
     let current = target(&runtime);
-    assert!(current.publication_id().is_some());
-    assert_eq!(before.publication_id(), current.publication_id());
+    assert!(current.press_identity().is_some());
+    assert_eq!(before.press_identity(), current.press_identity());
     assert_eq!(
         runtime.accessibility_activate(&before).unwrap(),
         AccessibilityActivationResult::Rejected
@@ -170,7 +170,7 @@ fn removal_scope_change_disabling_or_role_change_retires_identity_even_without_a
         runtime.apply(Message::Change(Shape::Button)).unwrap();
         render(&mut runtime);
         let restored = target(&runtime);
-        assert_ne!(before.publication_id(), restored.publication_id());
+        assert_ne!(before.press_identity(), restored.press_identity());
         assert_eq!(
             runtime.accessibility_activate(&before).unwrap(),
             AccessibilityActivationResult::Rejected
@@ -186,7 +186,7 @@ fn replacement_failed_frames_and_clipping_retire_the_offered_identity() {
     runtime.apply(Message::Replace).unwrap();
     render(&mut runtime);
     let second = target(&runtime);
-    assert_ne!(first.publication_id(), second.publication_id());
+    assert_ne!(first.press_identity(), second.press_identity());
     assert_eq!(
         runtime.accessibility_activate(&first).unwrap(),
         AccessibilityActivationResult::Rejected
@@ -196,11 +196,11 @@ fn replacement_failed_frames_and_clipping_retire_the_offered_identity() {
     runtime.apply(Message::Change(Shape::Button)).unwrap();
     render(&mut runtime);
     let recovered = target(&runtime);
-    assert_ne!(second.publication_id(), recovered.publication_id());
+    assert_ne!(second.press_identity(), recovered.press_identity());
     assert!(runtime.render(f32::NAN, 120., &mut Metrics).is_err());
     render(&mut runtime);
     let after_failure = target(&runtime);
-    assert_ne!(recovered.publication_id(), after_failure.publication_id());
+    assert_ne!(recovered.press_identity(), after_failure.press_identity());
 
     runtime.apply(Message::Change(Shape::Clipped)).unwrap();
     render(&mut runtime);
@@ -214,7 +214,7 @@ fn replacement_failed_frames_and_clipping_retire_the_offered_identity() {
     runtime.apply(Message::Change(Shape::Button)).unwrap();
     render(&mut runtime);
     let after_clip = target(&runtime);
-    assert_ne!(after_failure.publication_id(), after_clip.publication_id());
+    assert_ne!(after_failure.press_identity(), after_clip.press_identity());
     assert_eq!(
         runtime.accessibility_activate(&after_clip).unwrap(),
         AccessibilityActivationResult::Activated
@@ -246,13 +246,13 @@ fn held_pointer_cannot_press_a_replacement_lease_at_the_same_location() {
 #[test]
 fn the_last_press_binding_decides_whether_the_press_is_leased() {
     let mut runtime = make();
-    assert!(target(&runtime).publication_id().is_some());
+    assert!(target(&runtime).press_identity().is_some());
 
     // An ordinary press replaces the handle. The press is still offered.
     runtime.apply(Message::Change(Shape::Overridden)).unwrap();
     render(&mut runtime);
     let overridden = target(&runtime);
-    assert_eq!(overridden.publication_id(), None);
+    assert_eq!(overridden.press_identity(), None);
     assert_eq!(
         runtime.accessibility_activate(&overridden).unwrap(),
         AccessibilityActivationResult::Activated
@@ -263,7 +263,7 @@ fn the_last_press_binding_decides_whether_the_press_is_leased() {
     runtime.apply(Message::Change(Shape::Leased)).unwrap();
     render(&mut runtime);
     let leased = target(&runtime);
-    assert!(leased.publication_id().is_some());
+    assert!(leased.press_identity().is_some());
     assert_eq!(
         runtime.accessibility_activate(&leased).unwrap(),
         AccessibilityActivationResult::Activated
@@ -273,15 +273,15 @@ fn the_last_press_binding_decides_whether_the_press_is_leased() {
 }
 
 #[test]
-fn an_ordinary_accessible_press_has_no_publication_identity() {
+fn an_ordinary_accessible_press_has_no_press_identityentity() {
     let mut runtime = make();
     runtime.apply(Message::Change(Shape::Ordinary)).unwrap();
     render(&mut runtime);
     let ordinary = target(&runtime);
-    assert_eq!(ordinary.publication_id(), None);
+    assert_eq!(ordinary.press_identity(), None);
     runtime.wake().unwrap();
     render(&mut runtime);
-    assert_eq!(target(&runtime).publication_id(), None);
+    assert_eq!(target(&runtime).press_identity(), None);
     assert_eq!(
         runtime.accessibility_activate(&target(&runtime)).unwrap(),
         AccessibilityActivationResult::Activated
