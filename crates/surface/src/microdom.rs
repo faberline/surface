@@ -57,28 +57,23 @@ impl GridRole {
     }
 }
 
-/// A blank image description was rejected.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
-#[error("image description must not be blank")]
-pub struct InvalidImageDescription;
-
 /// The text alternative of a node's raster image. It is never blank.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(transparent)]
 struct ImageDescription(String);
 
 impl ImageDescription {
-    fn new(text: String) -> Result<Self, InvalidImageDescription> {
-        if text.trim().is_empty() {
-            return Err(InvalidImageDescription);
-        }
-        Ok(Self(text))
+    /// A blank text is no text alternative.
+    fn new(text: String) -> Option<Box<Self>> {
+        (!text.trim().is_empty()).then(|| Box::new(Self(text)))
     }
-}
 
-impl<'de> Deserialize<'de> for ImageDescription {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        Self::new(String::deserialize(deserializer)?).map_err(serde::de::Error::custom)
+    /// Read a snapshot field. A blank text is read as none, like a blank
+    /// text given to [`Node::image_description`].
+    fn deserialize_non_blank<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Box<Self>>, D::Error> {
+        Ok(Option::<String>::deserialize(deserializer)?.and_then(Self::new))
     }
 }
 
@@ -197,7 +192,11 @@ pub struct Node {
     pub(crate) fill_contour: Option<crate::FillContour>,
     #[serde(skip)]
     pub(crate) raster: Option<crate::RasterImage>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "ImageDescription::deserialize_non_blank"
+    )]
     image_description: Option<Box<ImageDescription>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     current_page: Option<bool>,
@@ -848,23 +847,35 @@ impl Node {
         self.raster.is_some()
     }
 
-    /// Give the raster image of this node a text alternative. The text is
-    /// used as given; a blank text is rejected.
+    /// Give the raster image of this node a text alternative. A text that
+    /// is not blank is stored as given. This call replaces an earlier one.
     ///
-    /// Accessibility adapters use it only on a plain `Role::Group` that has
-    /// image pixels. A node without children is exposed as an image whose
-    /// label is this text. A node with children keeps its role and name, and
-    /// the text is its description. Nothing checks that the text matches the
-    /// pixels.
-    pub fn image_description(
-        mut self,
-        text: impl Into<String>,
-    ) -> Result<Self, InvalidImageDescription> {
-        self.image_description = Some(Box::new(ImageDescription::new(text.into())?));
-        Ok(self)
+    /// A blank text (empty, or only whitespace) sets no text alternative.
+    /// The image is then decorative, like `alt=""` on the web. An image
+    /// without a description is decorative in the same way: accessibility
+    /// adapters do not expose the node as an image. There is no separate
+    /// marker for a decorative image.
+    ///
+    /// Accessibility adapters use the text only on a `Role::Group` that has
+    /// image pixels.
+    /// - A group without children is exposed as an image. This text is its
+    ///   label, and its name is not read.
+    /// - A group with children keeps its role and name. This text is read
+    ///   first in its description, before the texts named by
+    ///   [`Node::described_by_texts`] and [`Node::described_by_text`].
+    /// - A group with other semantics, such as a toolbar or a grid cell,
+    ///   keeps them. This text is read in its description in the same way.
+    ///
+    /// A node with another role, for example `Role::Button`, ignores this
+    /// text: give the control a label. Nothing checks that the text matches
+    /// the pixels.
+    pub fn image_description(mut self, text: impl Into<String>) -> Self {
+        self.image_description = ImageDescription::new(text.into());
+        self
     }
 
-    /// The text alternative given by [`Node::image_description`].
+    /// The text alternative given by [`Node::image_description`]. It is
+    /// never blank.
     pub fn image_description_text(&self) -> Option<&str> {
         self.image_description
             .as_deref()

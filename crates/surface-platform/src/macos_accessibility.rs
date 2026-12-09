@@ -2136,6 +2136,17 @@ mod tests {
         assert_eq!(named(&update, "Other").1.orientation(), None);
     }
 
+    fn image_pixels() -> surface::RasterImage {
+        surface::RasterImage::new(1, 1, vec![0, 0, 0, 255]).unwrap()
+    }
+
+    fn image_node(role: SurfaceRole, name: &str, id: &str) -> SurfaceNode {
+        SurfaceNode::new(role, name)
+            .id(id)
+            .styled(Style::row().height(Length::Px(24.)))
+            .raster_image(image_pixels())
+    }
+
     #[test]
     fn a_described_image_is_an_image_and_a_described_container_keeps_its_children() {
         struct Images;
@@ -2145,46 +2156,32 @@ mod tests {
             fn update(&mut self, _: ()) {}
 
             fn view(&self) -> View<()> {
-                let pixels = || surface::RasterImage::new(1, 1, vec![0, 0, 0, 255]).unwrap();
-                let image = |name, id| {
-                    SurfaceNode::new(SurfaceRole::Group, name)
-                        .id(id)
-                        .styled(Style::row().height(Length::Px(48.)))
-                };
+                let image = |name, id| image_node(SurfaceRole::Group, name, id);
                 View::new(SurfaceNode::new(SurfaceRole::Window, "Desktop").styled(Style::column()))
                     .children([
                         View::new(
-                            image("Preview", "leaf")
-                                .raster_image(pixels())
-                                .image_description("A dog waiting by a door")
-                                .unwrap(),
+                            image("Preview", "leaf").image_description("A dog waiting by a door"),
                         ),
+                        View::new(image("Card", "card").image_description("A map of the harbour"))
+                            .children([View::new(
+                                SurfaceNode::new(SurfaceRole::Button, "Open")
+                                    .id("open")
+                                    .styled(
+                                        Style::row().width(Length::Px(80.)).height(Length::Px(24.)),
+                                    ),
+                            )]),
+                        View::new(image("Plain", "plain")),
+                        View::new(image("", "unnamed")),
+                        View::new(image("Blank", "blank").image_description(" \t\n")),
                         View::new(
-                            image("Card", "card")
-                                .raster_image(pixels())
-                                .image_description("A map of the harbour")
-                                .unwrap(),
-                        )
-                        .children([View::new(
-                            SurfaceNode::new(SurfaceRole::Button, "Open")
-                                .id("open")
-                                .styled(
-                                    Style::row().width(Length::Px(80.)).height(Length::Px(24.)),
-                                ),
-                        )]),
-                        View::new(image("Plain", "plain").raster_image(pixels())),
-                        View::new(
-                            image("No pixels", "empty")
-                                .image_description("Nothing is drawn")
-                                .unwrap(),
-                        ),
-                        View::new(
-                            SurfaceNode::new(SurfaceRole::Button, "Avatar")
-                                .id("avatar")
+                            SurfaceNode::new(SurfaceRole::Group, "No pixels")
+                                .id("empty")
                                 .styled(Style::row().height(Length::Px(24.)))
-                                .raster_image(pixels())
-                                .image_description("A portrait")
-                                .unwrap(),
+                                .image_description("Nothing is drawn"),
+                        ),
+                        View::new(
+                            image_node(SurfaceRole::Button, "Avatar", "avatar")
+                                .image_description("A portrait"),
                         ),
                     ])
             }
@@ -2206,17 +2203,102 @@ mod tests {
         assert_eq!(card.description(), Some("A map of the harbour"));
         assert_eq!(card.children(), [named(&update, "Open").0]);
 
-        // Pixels without a description, and a description without pixels,
-        // stay as they were.
-        for name in ["Plain", "No pixels"] {
+        // An image without a description is decorative. Pixels alone, a
+        // blank description, and a description without pixels are not
+        // exposed as an image and add no description.
+        for name in ["Plain", "Blank", "No pixels"] {
             let node = named(&update, name).1;
             assert_eq!(node.role(), Role::Group, "{name}");
             assert_eq!(node.description(), None, "{name}");
         }
-        // Only a group is read as an image.
+        // A control ignores the image description. Its own label names it.
         let avatar = named(&update, "Avatar").1;
         assert_eq!(avatar.role(), Role::Button);
         assert_eq!(avatar.description(), None);
+        // The described leaf is the only image. The group with pixels and
+        // no name stays a generic container.
+        let images = update
+            .nodes
+            .iter()
+            .filter(|(_, node)| node.role() == Role::Image);
+        assert_eq!(images.count(), 1);
+        let unnamed = update
+            .nodes
+            .iter()
+            .filter(|(_, node)| node.role() == Role::GenericContainer);
+        assert_eq!(unnamed.count(), 1);
+    }
+
+    #[test]
+    fn a_container_reads_the_image_description_before_its_own_description() {
+        const ALT: &str = "A map of the harbour";
+        const CAPTION: &str = "Drawn in 1890.";
+        const CREDIT: &str = "City archive.";
+
+        struct Gallery;
+        impl Application for Gallery {
+            type Message = ();
+
+            fn update(&mut self, _: ()) {}
+
+            fn view(&self) -> View<()> {
+                let image = |name, id| image_node(SurfaceRole::Group, name, id);
+                let text = |id, content| {
+                    View::new(SurfaceNode::new(SurfaceRole::Text, "").id(id).text(content))
+                };
+                let open = |id| {
+                    View::new(
+                        SurfaceNode::new(SurfaceRole::Button, "Open")
+                            .id(id)
+                            .styled(Style::row().width(Length::Px(80.)).height(Length::Px(24.))),
+                    )
+                };
+                View::new(SurfaceNode::new(SurfaceRole::Window, "Gallery").styled(Style::column()))
+                    .children([
+                        View::new(
+                            image("Card", "card")
+                                .image_description(ALT)
+                                .described_by_texts(["caption", "credit"]),
+                        )
+                        .children([open("open-card")]),
+                        View::new(
+                            image("Preview", "leaf")
+                                .image_description("A dog waiting by a door")
+                                .described_by_texts(["caption"]),
+                        ),
+                        View::new(image("Plain card", "plain").described_by_texts(["credit"]))
+                            .children([open("open-plain")]),
+                        text("caption", CAPTION),
+                        text("credit", CREDIT),
+                    ])
+            }
+        }
+        let mut runtime = Runtime::new(Gallery).unwrap();
+        let update = update(&mut runtime, &mut Tree::default());
+        let caption = named(&update, CAPTION).0;
+        let credit = named(&update, CREDIT).0;
+
+        // One description holds both texts: the image first, then the
+        // authored texts in their order. The web adapter uses this order.
+        let card = named(&update, "Card").1;
+        assert_eq!(card.role(), Role::Group);
+        assert_eq!(card.described_by(), [caption, credit]);
+        assert_eq!(
+            card.description(),
+            Some(format!("{ALT} {CAPTION} {CREDIT}").as_str())
+        );
+
+        // An image has the text as its label. Only the authored text
+        // describes it.
+        let leaf = named(&update, "A dog waiting by a door").1;
+        assert_eq!(leaf.role(), Role::Image);
+        assert_eq!(leaf.described_by(), [caption]);
+        assert_eq!(leaf.description(), Some(CAPTION));
+
+        // Without an image description nothing is added.
+        let plain = named(&update, "Plain card").1;
+        assert_eq!(plain.described_by(), [credit]);
+        assert_eq!(plain.description(), Some(CREDIT));
     }
 
     struct Calendar(bool);
