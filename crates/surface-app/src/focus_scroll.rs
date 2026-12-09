@@ -6,6 +6,9 @@ use crate::{
 };
 use surface::{scroll_extent, ComputedDom, MicroDom, Node, NodeId, Position, Rect};
 
+/// A scroll offset: x, then y.
+type Offset = (f32, f32);
+
 fn reveal_room(bounds: Rect, node: &Node) -> Rect {
     Rect::new(
         bounds.x,
@@ -238,7 +241,7 @@ impl<A: Application> Runtime<A> {
         computed: &ComputedDom,
         target: Rect,
         viewport: Rect,
-    ) -> Result<((f32, f32), (f32, f32)), AppError> {
+    ) -> Result<(Offset, Offset), AppError> {
         let geometry = &computed.nodes[ancestor.index()];
         let style = self.dom.get(ancestor)?.style();
         let extent = scroll_extent(&self.dom, computed, ancestor)

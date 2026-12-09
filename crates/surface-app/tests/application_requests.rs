@@ -1003,7 +1003,8 @@ fn a_reveal_request_skips_an_ancestor_that_it_would_move_by_less_than_the_tolera
     assert_eq!(scroll_y(&runtime, "inner"), 79.75);
     assert!(!fully_inside(&runtime, "mid", "root"));
 
-    // The layout rounds sizes, so `inner` cannot come closer. The root can.
+    // The reveal would move `inner` by a quarter of a pixel. That is inside
+    // the tolerance, so `inner` is skipped and the root scrolls.
     runtime.apply(Message::Reveal("mid")).unwrap();
     runtime.render(300., 200., &mut Metrics).unwrap();
     assert_eq!(scroll_y(&runtime, "inner"), 79.75);
