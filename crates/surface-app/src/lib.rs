@@ -176,7 +176,6 @@ pub struct View<M> {
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
     cursor: Option<CursorStyle>,
     accessible_activation: bool,
-    press_lease: Option<AccessibilityPress<M>>,
     description: Option<String>,
     focus_after_removal: Vec<String>,
     protect_composition_on_press: bool,
@@ -208,6 +207,7 @@ struct Rare<M> {
     gestures: gesture_input::Bindings<M>,
     drag_bindings: captured_drag::Bindings<M>,
     keyboard_scroll: KeyboardScroll,
+    press_lease: Option<AccessibilityPress<M>>,
 }
 impl<M> Default for Rare<M> {
     fn default() -> Self {
@@ -224,6 +224,7 @@ impl<M> Default for Rare<M> {
             gestures: gesture_input::Bindings::default(),
             drag_bindings: captured_drag::Bindings::default(),
             keyboard_scroll: KeyboardScroll::default(),
+            press_lease: None,
         }
     }
 }
@@ -267,6 +268,14 @@ type KeyFocusNavigationHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<FocusNavigati
 impl<M> View<M> {
     fn rare_mut(&mut self) -> &mut Rare<M> {
         self.rare.get_or_insert_with(Box::default)
+    }
+
+    /// An ordinary press ends an earlier lease. A view without the rare
+    /// part has none, so this does not allocate it.
+    fn clear_press_lease(&mut self) {
+        if let Some(rare) = self.rare.as_mut() {
+            rare.press_lease = None;
+        }
     }
 
     pub fn new(node: Node) -> Self {
@@ -313,7 +322,6 @@ impl<M> View<M> {
             horizontal_scroll: None,
             cursor: None,
             accessible_activation: false,
-            press_lease: None,
             description: None,
             focus_after_removal: Vec::new(),
             protect_composition_on_press: false,
@@ -549,7 +557,7 @@ impl<M> View<M> {
     }
     pub fn on_press(mut self, message: M) -> Self {
         self.activate = Some(message);
-        self.press_lease = None;
+        self.clear_press_lease();
         self
     }
     /// Send a message when this control is activated, then focus `target` if
@@ -558,7 +566,7 @@ impl<M> View<M> {
     /// activate. This method also preserves active text composition.
     pub fn on_press_then_focus(mut self, message: M, target: impl Into<String>) -> Self {
         self.activate = Some(message);
-        self.press_lease = None;
+        self.clear_press_lease();
         self.focus_after_activation = Some(target.into());
         self.protect_composition_on_press = true;
         self
@@ -760,7 +768,7 @@ impl<M> View<M> {
         M: Clone,
     {
         self.activate = Some(press.message().clone());
-        self.press_lease = Some(press);
+        self.rare_mut().press_lease = Some(press);
         self.accessible_activation = true;
         self
     }
@@ -2571,7 +2579,7 @@ impl<A: Application> Runtime<A> {
                     cursor: view.cursor,
                     drag_bindings: rare.drag_bindings,
                     accessible_activation: view.accessible_activation,
-                    press_lease: view.press_lease,
+                    press_lease: rare.press_lease,
                     description: view.description,
                     focus_after_removal: view.focus_after_removal,
                     protect_composition_on_press: view.protect_composition_on_press,
