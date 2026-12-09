@@ -2691,7 +2691,8 @@ impl<A: Application> Runtime<A> {
         self.bindings = prepared.bindings;
         self.paint_bindings = prepared.paint_bindings;
         self.parked_editors = prepared.parked_editors;
-        let focus_before = self.focused.clone();
+        // Only a request that waits for a composition needs the old focus.
+        let focus_before = self.deferred_focus.is_some().then(|| self.focused.clone());
         self.reconcile_editors();
         self.computed = None;
         self.reconcile_controls(focus_after_removal, retained_roving_focus);
@@ -2702,7 +2703,9 @@ impl<A: Application> Runtime<A> {
         }) {
             self.focused = None;
         }
-        self.follow_rebuild_focus(&focus_before);
+        if let Some(before) = focus_before {
+            self.follow_rebuild_focus(&before);
+        }
         self.settle_focus_request(false);
         self.retain_slider_space_focus();
         self.hovered = self.hovered.take().filter(|key| {
