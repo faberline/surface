@@ -68,6 +68,31 @@ fn the_default_hook_ignores_the_appearance() {
     let mut runtime = Runtime::new(Plain).unwrap();
     assert!(!runtime.appearance_changed(Appearance::Dark).unwrap());
     assert!(!runtime.appearance_changed(Appearance::Light).unwrap());
+    assert_eq!(runtime.appearance(), Some(Appearance::Light));
+}
+
+#[test]
+fn the_appearance_is_unknown_until_the_host_reports_it() {
+    let runtime = Runtime::new(App::default()).unwrap();
+    assert_eq!(runtime.appearance(), None);
+}
+
+#[test]
+fn a_repeated_appearance_does_no_work() {
+    let mut runtime = Runtime::new(App::default()).unwrap();
+    runtime.render(200., 200., &mut Metrics).unwrap();
+    for appearance in [Appearance::Light, Appearance::Dark] {
+        let views = runtime.app().views.get();
+        runtime.appearance_changed(appearance).unwrap();
+        assert_eq!(runtime.appearance(), Some(appearance));
+        let seen = runtime.app().seen.len();
+        let views_after = runtime.app().views.get();
+        assert!(views_after >= views);
+        assert!(!runtime.appearance_changed(appearance).unwrap());
+        assert_eq!(runtime.app().seen.len(), seen);
+        assert_eq!(runtime.app().views.get(), views_after);
+        assert_eq!(runtime.appearance(), Some(appearance));
+    }
 }
 
 #[test]
@@ -87,13 +112,10 @@ fn the_view_is_rebuilt_only_when_the_app_asks() {
     assert_eq!(root_name(&runtime), "Dark");
     assert_eq!(runtime.focused(), Some("keep"));
 
-    // The same value again reaches the app, which keeps its view.
+    // The same value again does not reach the app.
     assert!(!runtime.appearance_changed(Appearance::Dark).unwrap());
     assert_eq!(runtime.app().views.get(), views + 1);
-    assert_eq!(
-        runtime.app().seen,
-        [Appearance::Light, Appearance::Dark, Appearance::Dark]
-    );
+    assert_eq!(runtime.app().seen, [Appearance::Light, Appearance::Dark]);
 }
 
 #[test]
@@ -104,6 +126,7 @@ fn a_failed_rebuild_keeps_the_view_and_is_tried_again() {
     let failed = runtime.appearance_changed(Appearance::Dark);
     assert!(matches!(failed, Err(AppError::Dom(DomError::DuplicateId(id))) if id == "keep"));
     assert_eq!(root_name(&runtime), "Light");
+    assert_eq!(runtime.appearance(), Some(Appearance::Dark));
 
     // The app already holds the dark state and reports no change, but the
     // rebuild it asked for is still owed.

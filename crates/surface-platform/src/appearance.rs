@@ -50,9 +50,6 @@ mod tests {
         assert!(deliver(&mut runtime, Some(Theme::Dark)).unwrap());
         assert!(!deliver(&mut runtime, Some(Theme::Dark)).unwrap());
         assert!(deliver(&mut runtime, Some(Theme::Light)).unwrap());
-        assert_eq!(
-            runtime.app().0,
-            [Appearance::Dark, Appearance::Dark, Appearance::Light]
-        );
+        assert_eq!(runtime.app().0, [Appearance::Dark, Appearance::Light]);
     }
 }
