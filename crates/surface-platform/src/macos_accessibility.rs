@@ -3111,6 +3111,176 @@ mod tests {
         assert_eq!(runtime.app().stopped, 1);
     }
 
+    /// A leased Stop button at the top of a clipped list. The End button
+    /// below it starts outside the list's viewport.
+    struct Scroller {
+        reply: usize,
+        reveal: bool,
+        stop: surface_app::AccessibilityPress<ScrollerMsg>,
+        stopped: usize,
+    }
+
+    #[derive(Clone)]
+    enum ScrollerMsg {
+        Tick,
+        Reveal(bool),
+        Stop,
+    }
+
+    impl Scroller {
+        fn start(reveal: bool) -> Runtime<Self> {
+            Runtime::new(Self {
+                reply: 0,
+                reveal,
+                stop: surface_app::AccessibilityPress::new(ScrollerMsg::Stop),
+                stopped: 0,
+            })
+            .unwrap()
+        }
+    }
+
+    impl Application for Scroller {
+        type Message = ScrollerMsg;
+
+        fn update(&mut self, message: ScrollerMsg) {
+            match message {
+                ScrollerMsg::Tick => self.reply += 1,
+                ScrollerMsg::Reveal(reveal) => self.reveal = reveal,
+                ScrollerMsg::Stop => self.stopped += 1,
+            }
+        }
+
+        fn view(&self) -> View<ScrollerMsg> {
+            let row = |height| Style::column().height(Length::Px(height));
+            let button = |key, name| {
+                View::new(
+                    SurfaceNode::new(SurfaceRole::Button, name)
+                        .id(key)
+                        .styled(row(20.)),
+                )
+            };
+            let stop = button("stop", "Stop").on_accessible_press(self.stop.clone());
+            let stop = if self.reveal {
+                stop.accessibility_scroll_into_view()
+            } else {
+                stop
+            };
+            let list = View::new(
+                SurfaceNode::new(SurfaceRole::Group, "Replies")
+                    .id("replies")
+                    .styled(row(40.).clip(true)),
+            )
+            .children([
+                stop,
+                View::new(SurfaceNode::new(SurfaceRole::Group, "").styled(row(100.))),
+                button("end", "End").accessibility_scroll_into_view(),
+            ]);
+            View::new(SurfaceNode::new(SurfaceRole::Window, "Chat").styled(Style::column()))
+                .children([list])
+        }
+    }
+
+    fn request(action: Action, target_node: NodeId) -> ActionRequest {
+        ActionRequest {
+            action,
+            target_tree: TreeId::ROOT,
+            target_node,
+            data: None,
+        }
+    }
+
+    #[test]
+    fn a_leased_press_with_a_reveal_action_keeps_its_native_control_for_one_frame_only() {
+        let mut runtime = Scroller::start(true);
+        let mut tree = Tree::default();
+        let first = update(&mut runtime, &mut tree);
+        let (stop, node) = named(&first, "Stop");
+        assert!(node.supports_action(Action::Click));
+        assert!(node.supports_action(Action::ScrollIntoView));
+        let mut seen = vec![stop];
+
+        // A render of the same frame keeps the control.
+        let again = update(&mut runtime, &mut tree);
+        assert_eq!(named(&again, "Stop").0, stop);
+
+        // A rebuild replaces it, because the reveal target belongs to the
+        // frame that issued it. The old control takes no action.
+        runtime.apply(ScrollerMsg::Tick).unwrap();
+        let rebuilt = update(&mut runtime, &mut tree);
+        let with_reveal = named(&rebuilt, "Stop").0;
+        assert!(!seen.contains(&with_reveal));
+        seen.push(with_reveal);
+        assert!(!tree
+            .action(&mut runtime, request(Action::Click, stop))
+            .unwrap());
+        assert!(!tree
+            .action(&mut runtime, request(Action::ScrollIntoView, stop))
+            .unwrap());
+        assert_eq!(runtime.app().stopped, 0);
+
+        // Without the reveal action the control has another shape. It gets
+        // a new control, which then survives rebuilds.
+        runtime.apply(ScrollerMsg::Reveal(false)).unwrap();
+        let plain = update(&mut runtime, &mut tree);
+        let (without_reveal, node) = named(&plain, "Stop");
+        assert!(!node.supports_action(Action::ScrollIntoView));
+        assert!(!seen.contains(&without_reveal));
+        seen.push(without_reveal);
+        runtime.apply(ScrollerMsg::Tick).unwrap();
+        let kept = update(&mut runtime, &mut tree);
+        assert_eq!(named(&kept, "Stop").0, without_reveal);
+
+        // The reveal action returns with a new control.
+        runtime.apply(ScrollerMsg::Reveal(true)).unwrap();
+        let restored = update(&mut runtime, &mut tree);
+        let (restored, node) = named(&restored, "Stop");
+        assert!(node.supports_action(Action::ScrollIntoView));
+        assert!(!seen.contains(&restored));
+        assert!(tree
+            .action(&mut runtime, request(Action::Click, restored))
+            .unwrap());
+        assert_eq!(runtime.app().stopped, 1);
+    }
+
+    #[test]
+    fn a_leased_press_that_scrolls_out_of_view_retires_its_native_control() {
+        let mut runtime = Scroller::start(true);
+        let mut tree = Tree::default();
+        let first = update(&mut runtime, &mut tree);
+        let leased = named(&first, "Stop").0;
+        let end = named(&first, "End").0;
+
+        // Scroll the list to its end. No rebuild happens. The Stop button
+        // is clipped, so it offers reveal and no press.
+        assert!(tree
+            .action(&mut runtime, request(Action::ScrollIntoView, end))
+            .unwrap());
+        let scrolled = update(&mut runtime, &mut tree);
+        assert_eq!(runtime.app().reply, 0);
+        let (clipped, node) = named(&scrolled, "Stop");
+        assert!(!node.supports_action(Action::Click));
+        assert!(node.supports_action(Action::ScrollIntoView));
+        // The control without the lease does not take the leased ID.
+        assert_ne!(clipped, leased);
+        assert!(!tree
+            .action(&mut runtime, request(Action::Click, leased))
+            .unwrap());
+        assert_eq!(runtime.app().stopped, 0);
+
+        // The press returns with a new identity and a new control.
+        assert!(tree
+            .action(&mut runtime, request(Action::ScrollIntoView, clipped))
+            .unwrap());
+        let returned = update(&mut runtime, &mut tree);
+        let (returned, node) = named(&returned, "Stop");
+        assert!(node.supports_action(Action::Click));
+        assert!(returned != leased && returned != clipped);
+        assert!(tree
+            .action(&mut runtime, request(Action::Click, returned))
+            .unwrap());
+        assert_eq!(runtime.app().stopped, 1);
+    }
+
     #[test]
     fn assertive_status_keeps_the_blank_region_and_only_updates_current_scope() {
         let blank = App {
