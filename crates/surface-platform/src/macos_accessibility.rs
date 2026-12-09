@@ -87,6 +87,12 @@ impl Tree {
         let mut press_ids = HashMap::new();
         // An ID that was published for a leased press is never reused for
         // a control without that lease.
+        //
+        // The filter that reads this set is a guard only. No frame can
+        // reach it now. A node gives its old ID back only in the same
+        // generation, and a node that loses its press target retires the
+        // generation: a rebuild does, and so does an issued target that
+        // is no longer visible. The guard keeps the rule if that changes.
         let leased_ids: BTreeSet<_> = self.press_ids.values().map(|press| press.id).collect();
         let mut targets = BTreeMap::new();
         let mut nodes = Vec::new();
