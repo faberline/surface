@@ -153,7 +153,7 @@ impl<A: Application> Runtime<A> {
             if let Some(editor) = self
                 .editors
                 .get_mut(id)
-                .filter(|e| e.composition().is_some())
+                .filter(|e| e.has_pending_composition())
             {
                 editor.ime(ImeEvent::Cancel, &Default::default());
                 if self.focused.as_deref() == Some(id.as_str()) {

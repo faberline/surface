@@ -2081,7 +2081,7 @@ impl<A: Application> Runtime<A> {
     fn has_pending_composition(&self) -> bool {
         self.editors
             .values()
-            .any(|editor| editor.composition().is_some())
+            .any(TextEditor::has_pending_composition)
     }
     /// Whether a press at these logical coordinates is guarded while an
     /// IME replacement is pending. Hosts can consult this before a native
