@@ -550,7 +550,6 @@ impl<A: Application> Host<A> {
         }
         reply.send(response);
     }
-    /// One coalesced wake: run the app hook, rebuild, redraw once.
     /// The window reported its light or dark theme, at creation or on a
     /// change. Redraw only when the app rebuilt its view.
     fn appearance_changed(&mut self, event_loop: &ActiveEventLoop, theme: winit::window::Theme) {
@@ -566,6 +565,7 @@ impl<A: Application> Host<A> {
             Err(error) => self.fail(event_loop, error),
         }
     }
+    /// One coalesced wake: run the app hook, rebuild, redraw once.
     fn wake_app(&mut self, event_loop: &ActiveEventLoop) {
         // Clear first: a wake that arrives while the app runs asks again.
         self.wake.acknowledge();
