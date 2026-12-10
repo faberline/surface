@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         ref:
-          - claude/surface-365-combined-check-11
+          - claude/surface-365-combined-check-13
     steps:
       - uses: actions/checkout@v4
         with:
