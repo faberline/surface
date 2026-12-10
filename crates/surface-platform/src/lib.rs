@@ -1,4 +1,5 @@
 //! Thin desktop/browser window host. The application never sees platform events.
+mod appearance;
 mod clipboard;
 mod close;
 #[cfg(not(target_arch = "wasm32"))]
@@ -549,6 +550,21 @@ impl<A: Application> Host<A> {
         }
         reply.send(response);
     }
+    /// The window reported its light or dark theme, at creation or on a
+    /// change. Redraw only when the app rebuilt its view.
+    fn appearance_changed(&mut self, event_loop: &ActiveEventLoop, theme: winit::window::Theme) {
+        let result = appearance::deliver(&mut self.runtime.borrow_mut(), Some(theme));
+        match result {
+            Ok(true) => {
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+                self.sync_text_input();
+            }
+            Ok(false) => {}
+            Err(error) => self.fail(event_loop, error),
+        }
+    }
     /// One coalesced wake: run the app hook, rebuild, redraw once.
     fn wake_app(&mut self, event_loop: &ActiveEventLoop) {
         // Clear first: a wake that arrives while the app runs asks again.
@@ -1089,6 +1105,14 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             ));
             window.set_visible(true);
         }
+        // Report the initial appearance before the first frame, so the first
+        // draw already uses the matching colors.
+        if let Some(theme) = window.theme() {
+            self.appearance_changed(event_loop, theme);
+            if self.error.is_some() {
+                return;
+            }
+        }
         #[cfg(target_arch = "wasm32")]
         match web_input::WebInput::new(self.runtime.clone(), window.clone(), self.proxy.clone()) {
             Ok(input) => self.web_input = Some(input),
@@ -1288,6 +1312,7 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         match event {
             WindowEvent::CloseRequested => self.close_requested(event_loop),
             WindowEvent::RedrawRequested => self.draw(event_loop),
+            WindowEvent::ThemeChanged(theme) => self.appearance_changed(event_loop, theme),
             WindowEvent::Resized(size) => {
                 self.reset_pointer_route();
                 self.dispatch_input(event_loop, Runtime::pointer_geometry_changed);
