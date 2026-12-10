@@ -2185,6 +2185,22 @@ tightly packed bytes. The extended renderer crops the image around its
 center and clips it to its own corners and the scroll area. For standalone
 art, use `Node::raster_image` and size that node through its style.
 
+Give standalone art that carries meaning a text alternative with
+`Node::image_description`. The call returns the node, so a text that is
+only known at run time fits in the builder chain.
+
+- On a `Role::Group` without children, assistive technology reads the node
+  as an image. The text is its label.
+- On a `Role::Group` with children, the node keeps its role and name. The
+  text is read first in its description, before the texts of
+  `Node::described_by_texts`. The web and macOS adapters use the same order.
+- An image without a description is decorative. It is not exposed as an
+  image. A blank text (empty, or only whitespace) is the same as no
+  description, like `alt=""` on the web. There is no separate marker for a
+  decorative image.
+- A control with image pixels, for example a `Role::Button`, ignores the
+  image description. Give the control a label.
+
 | Profile | Preferred media frame |
 | --- | --- |
 | `Thumbnail` | 56 × 56 dp |

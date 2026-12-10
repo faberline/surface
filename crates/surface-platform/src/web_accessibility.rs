@@ -1,5 +1,6 @@
 //! Publish the canvas's current semantic tree to the browser.
 mod descriptions;
+mod image;
 mod live_status;
 mod semantics;
 mod tabs;
@@ -420,7 +421,7 @@ fn project<M>(
         .children(id)
         .filter(|id| visible.contains(id))
         .collect();
-    let element = semantics::element(
+    let (element, image_description) = semantics::element(
         document,
         &source,
         frame.modal_root() == Some(id),
@@ -464,23 +465,31 @@ fn project<M>(
             element.set_attribute("aria-label", &panel.fallback_label)?;
         }
     }
-    let authored_description = relations.descriptions.described_by(id);
-    let description = if let Some(text) = source.node.web_adjustable_description_text() {
-        // The referenced text stays hidden as a standalone item. Project it
-        // first so the selected value precedes any authored hint.
-        let value_id = format!("surface-accessibility-value-{}", id.index());
-        let value = document.create_element("span")?;
-        value.set_id(&value_id);
-        value.set_attribute("hidden", "")?;
-        value.set_text_content(Some(text));
-        element.append_child(&value)?;
-        Some(match authored_description {
-            Some(hint) => format!("{value_id} {hint}"),
-            None => value_id,
-        })
-    } else {
-        authored_description
+    // The referenced text stays hidden as a standalone item. Project the
+    // selected value first so it precedes any authored hint.
+    let hidden_text = |dom_id: String, text: &str| {
+        let hidden = document.create_element("span")?;
+        hidden.set_id(&dom_id);
+        hidden.set_attribute("hidden", "")?;
+        hidden.set_text_content(Some(text));
+        element.append_child(&hidden)?;
+        Ok::<_, JsValue>(dom_id)
     };
+    let value = source
+        .node
+        .web_adjustable_description_text()
+        .map(|text| hidden_text(format!("surface-accessibility-value-{}", id.index()), text))
+        .transpose()?;
+    // A container's image description is a referenced element too. A
+    // browser ignores `aria-description` next to `aria-describedby`.
+    let image = image_description
+        .map(|text| hidden_text(image::description_id(id), text))
+        .transpose()?;
+    let description = image::described_by(
+        value.as_deref(),
+        image.as_deref(),
+        relations.descriptions.described_by(id).as_deref(),
+    );
     if let Some(description) = description {
         element.set_attribute("aria-describedby", &description)?;
     }
