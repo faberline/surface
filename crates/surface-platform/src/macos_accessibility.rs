@@ -3380,4 +3380,91 @@ mod tests {
         let after_modal = named(&update(&mut runtime, &mut tree), "Saved").0;
         assert_ne!(after_modal, restored);
     }
+
+    #[derive(Clone, Copy)]
+    struct Themed {
+        status: Option<&'static str>,
+        id: &'static str,
+    }
+
+    impl Application for Themed {
+        type Message = Self;
+
+        fn update(&mut self, state: Self) {
+            *self = state;
+        }
+
+        fn view(&self) -> View<Self> {
+            let theme = surface_material::Theme::light();
+            let mut children = vec![theme.text("body", "Draft")];
+            if let Some(text) = self.status {
+                children.push(theme.status(self.id, text));
+            }
+            theme.page(children)
+        }
+    }
+
+    #[test]
+    fn theme_status_is_a_live_region_on_insertion_and_on_each_message_change() {
+        let none = Themed {
+            status: None,
+            id: "save-status",
+        };
+        let mut runtime = Runtime::new(none).unwrap();
+        let mut tree = Tree::default();
+        let before = update(&mut runtime, &mut tree);
+        assert!(before.nodes.iter().all(|(_, node)| node.live().is_none()));
+
+        // Insertion: the first update that holds the status marks it live.
+        runtime
+            .apply(Themed {
+                status: Some("Saved 0 times"),
+                ..none
+            })
+            .unwrap();
+        let inserted = update(&mut runtime, &mut tree);
+        let (status_id, status) = named(&inserted, "Saved 0 times");
+        assert_eq!(status.role(), Role::Status);
+        assert_eq!(status.live(), Some(Live::Polite));
+
+        // Change: the same native node gets a new label.
+        runtime
+            .apply(Themed {
+                status: Some("Saved 1 times"),
+                ..none
+            })
+            .unwrap();
+        let changed = update(&mut runtime, &mut tree);
+        let (changed_id, changed_status) = named(&changed, "Saved 1 times");
+        assert_eq!(changed_id, status_id);
+        assert_eq!(changed_status.live(), Some(Live::Polite));
+        assert!(changed
+            .nodes
+            .iter()
+            .all(|(_, node)| node.label() != Some("Saved 0 times")));
+    }
+
+    #[test]
+    fn theme_status_with_an_empty_id_is_not_a_live_region() {
+        let empty = Themed {
+            status: Some("Saved 0 times"),
+            id: "",
+        };
+        let mut runtime = Runtime::new(empty).unwrap();
+        let mut tree = Tree::default();
+        let first = update(&mut runtime, &mut tree);
+        let (_, status) = named(&first, "Saved 0 times");
+        assert_eq!(status.role(), Role::Status);
+        assert_eq!(status.live(), None);
+        assert!(first.nodes.iter().all(|(_, node)| node.live().is_none()));
+
+        runtime
+            .apply(Themed {
+                status: Some("Saved 1 times"),
+                ..empty
+            })
+            .unwrap();
+        let changed = update(&mut runtime, &mut tree);
+        assert_eq!(named(&changed, "Saved 1 times").1.live(), None);
+    }
 }
