@@ -77,7 +77,7 @@ pub use slider::{SliderInputOptions, SliderScale};
 pub use snapshot::{DomExport, EditingSnapshot, InteractionSnapshot};
 use std::{
     cell::{Cell, RefCell},
-    collections::{BTreeMap, VecDeque},
+    collections::{BTreeMap, BTreeSet, VecDeque},
     rc::Rc,
     sync::Arc,
 };
@@ -135,6 +135,7 @@ impl KeyboardScroll {
 pub struct View<M> {
     node: Node,
     children: Vec<Self>,
+    parked: bool,
     paint_contour: Option<ContourPainter>,
     activate: Option<M>,
     focus_after_activation: Option<String>,
@@ -270,6 +271,7 @@ impl<M> View<M> {
         Self {
             node,
             children: Vec::new(),
+            parked: false,
             paint_contour: None,
             activate: None,
             focus_after_activation: None,
@@ -523,6 +525,23 @@ impl<M> View<M> {
 
     pub fn children(mut self, children: impl IntoIterator<Item = Self>) -> Self {
         self.children = children.into_iter().collect();
+        self
+    }
+    /// Keep this subtree out of the DOM while its text editors keep their
+    /// state. A parked subtree is not laid out, painted, hit, focused or
+    /// exposed to accessibility. Each enabled text input in it keeps its
+    /// editor (text, selection and undo history) under its stable ID, so the
+    /// state is still there when the same input is mounted again. Use it
+    /// for a pane that is hidden for a while, such as an inactive tab.
+    ///
+    /// A focused input that is parked loses focus, and its pending
+    /// composition is canceled. An enabled parked text input needs a stable
+    /// ID, and that ID must be unique among parked and mounted nodes. A
+    /// disabled input, or one that the next view no longer contains,
+    /// releases its editor. The application root cannot be parked: the view
+    /// is then rejected with `DomError::InvalidTree`.
+    pub fn parked(mut self) -> Self {
+        self.parked = true;
         self
     }
     pub fn on_press(mut self, message: M) -> Self {
@@ -1890,6 +1909,7 @@ struct PreparedView<M> {
     dom: MicroDom,
     bindings: BTreeMap<NodeId, Binding<M>>,
     paint_bindings: editor_paint::PaintBindings,
+    parked_editors: BTreeSet<String>,
 }
 
 pub struct Runtime<A: Application> {
@@ -1921,6 +1941,8 @@ pub struct Runtime<A: Application> {
     has_scroll_input_handler: bool,
     magnify_burst: Option<gesture_input::MagnifyBurst>,
     editors: BTreeMap<String, TextEditor>,
+    /// Stable IDs of the enabled text inputs in parked subtrees.
+    parked_editors: BTreeSet<String>,
     text_geometry: BTreeMap<String, editing_runtime::EditingGeometry>,
     editor_motion: editor_paint::EditorMotions,
     pending_multiline_caret_reveal: Option<String>,
@@ -1979,6 +2001,7 @@ impl<A: Application> Runtime<A> {
             has_scroll_input_handler: false,
             magnify_burst: None,
             editors: BTreeMap::new(),
+            parked_editors: BTreeSet::new(),
             text_geometry: BTreeMap::new(),
             editor_motion: editor_paint::EditorMotions::default(),
             pending_multiline_caret_reveal: None,
@@ -2173,7 +2196,7 @@ impl<A: Application> Runtime<A> {
     fn has_pending_composition(&self) -> bool {
         self.editors
             .values()
-            .any(|editor| editor.composition().is_some())
+            .any(TextEditor::has_pending_composition)
     }
     /// Whether a press at these logical coordinates is guarded while an
     /// IME replacement is pending. Hosts can consult this before a native
@@ -2311,6 +2334,29 @@ impl<A: Application> Runtime<A> {
         self.reconcile_drag_binding()
     }
     fn prepare_view(&self) -> Result<PreparedView<A::Message>, AppError> {
+        /// Record the enabled text inputs of each parked subtree. They need
+        /// stable IDs, because their editors are kept by ID.
+        fn parked_editors_of<M>(
+            view: &View<M>,
+            editors: &mut BTreeSet<String>,
+            parked: bool,
+            disabled: bool,
+        ) -> Result<(), AppError> {
+            let parked = parked || view.parked;
+            let disabled = disabled || view.node.is_disabled();
+            if parked && !disabled && view.node.role() == Role::TextInput {
+                let id = view
+                    .node
+                    .stable_id()
+                    .ok_or_else(|| AppError::MissingId(view.node.name().to_owned()))?;
+                if !editors.insert(id.to_owned()) {
+                    return Err(DomError::DuplicateId(id.to_owned()).into());
+                }
+            }
+            view.children
+                .iter()
+                .try_for_each(|child| parked_editors_of(child, editors, parked, disabled))
+        }
         fn add<M>(
             view: View<M>,
             dom: &mut MicroDom,
@@ -2320,6 +2366,10 @@ impl<A: Application> Runtime<A> {
             disabled: bool,
             inherited_suppression: Option<&Rc<InteractionSuppression>>,
         ) -> Result<(), AppError> {
+            // `parked_editors` has recorded what a parked subtree keeps.
+            if view.parked {
+                return Ok(());
+            }
             let disabled_menu_tab_stop =
                 (!disabled && view.node.is_disabled() && view.permits_disabled_menu_focus())
                     .then(|| view.node.clone().disabled(false).is_tab_stop());
@@ -2470,9 +2520,14 @@ impl<A: Application> Runtime<A> {
             Ok(())
         }
         let view = self.app.view();
+        if view.parked {
+            return Err(DomError::InvalidTree(0).into());
+        }
         let mut dom = MicroDom::new(view.node.clone());
         let mut bindings = BTreeMap::new();
         let mut paint_bindings = editor_paint::PaintBindings::default();
+        let mut parked_editors = BTreeSet::new();
+        parked_editors_of(&view, &mut parked_editors, false, false)?;
         add(
             view,
             &mut dom,
@@ -2482,6 +2537,9 @@ impl<A: Application> Runtime<A> {
             false,
             None,
         )?;
+        if let Some(id) = parked_editors.iter().find(|id| dom.by_id(id).is_some()) {
+            return Err(DomError::DuplicateId(id.clone()).into());
+        }
         slider_pair::bind_limits(&dom, &mut bindings)?;
         for (key, (x, y)) in &self.scroll {
             if let Some(id) = dom.by_id(key) {
@@ -2495,6 +2553,7 @@ impl<A: Application> Runtime<A> {
             dom,
             bindings,
             paint_bindings,
+            parked_editors,
         })
     }
 
@@ -2522,6 +2581,7 @@ impl<A: Application> Runtime<A> {
             .any(|binding| binding.gestures.scroll.is_some());
         self.bindings = prepared.bindings;
         self.paint_bindings = prepared.paint_bindings;
+        self.parked_editors = prepared.parked_editors;
         // Only a request that waits for a composition needs the old focus.
         let focus_before = self.deferred_focus.is_some().then(|| self.focused.clone());
         self.reconcile_editors();
