@@ -8,6 +8,7 @@ use crate::{
 use std::{
     cell::{OnceCell, RefCell},
     collections::{BTreeMap, BTreeSet},
+    hash::{Hash, Hasher},
     rc::Rc,
     sync::LazyLock,
 };
@@ -92,6 +93,76 @@ pub struct AccessibilityActivationTarget {
     frame: AccessibilityFrameId,
     id: NodeId,
     web_clipped_tab: bool,
+    press_identity: Option<AccessibilityPressIdentity>,
+}
+
+impl AccessibilityActivationTarget {
+    /// The identity of a press bound with `View::on_accessible_press`.
+    /// A host may keep its native control for this press while the identity
+    /// stays the same. It must still replace the stored target after each
+    /// frame: a press is accepted only with a target from the current one.
+    /// `None` for a press bound in any other way.
+    pub fn press_identity(&self) -> Option<&AccessibilityPressIdentity> {
+        self.press_identity.as_ref()
+    }
+}
+
+/// A press binding with an identity that can survive view rebuilds. Keep
+/// the handle in application state and pass a clone to
+/// `View::on_accessible_press` in each view. Create a new handle when the
+/// operation or its permission changes.
+pub struct AccessibilityPress<M>(Rc<M>);
+
+impl<M> AccessibilityPress<M> {
+    pub fn new(message: M) -> Self {
+        Self(Rc::new(message))
+    }
+
+    pub(crate) fn message(&self) -> &M {
+        &self.0
+    }
+
+    /// True when both sides hold the same handle, or neither holds one.
+    pub(crate) fn same(previous: Option<&Self>, next: Option<&Self>) -> bool {
+        match (previous, next) {
+            (Some(previous), Some(next)) => Rc::ptr_eq(&previous.0, &next.0),
+            (None, None) => true,
+            _ => false,
+        }
+    }
+}
+
+impl<M> Clone for AccessibilityPress<M> {
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
+
+/// The published lifetime of one leased press. It lasts while the control
+/// keeps its handle, stable ID and role and stays enabled and visible
+/// outside a modal scope. Two identities are equal only when they are the
+/// same publication.
+#[derive(Clone, Debug)]
+pub struct AccessibilityPressIdentity(Rc<()>);
+
+impl PartialEq for AccessibilityPressIdentity {
+    fn eq(&self, other: &Self) -> bool {
+        Rc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl Eq for AccessibilityPressIdentity {}
+
+impl Hash for AccessibilityPressIdentity {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        Rc::as_ptr(&self.0).hash(state);
+    }
+}
+
+pub(crate) struct RetainedPress<M> {
+    lease: AccessibilityPress<M>,
+    role: Role,
+    identity: AccessibilityPressIdentity,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -245,6 +316,7 @@ pub struct AccessibilityFrame<'a, M> {
     dom: &'a MicroDom,
     layout: &'a ComputedDom,
     bindings: &'a BTreeMap<NodeId, Binding<M>>,
+    retained_presses: &'a BTreeMap<String, RetainedPress<M>>,
     scroll_metrics: &'a BTreeMap<String, ScrollMetrics>,
     modal: Option<NodeId>,
     focused: Option<NodeId>,
@@ -680,6 +752,7 @@ impl<M> AccessibilityFrame<'_, M> {
             frame: self.generation(),
             id,
             web_clipped_tab: true,
+            press_identity: None,
         })
     }
 
@@ -769,12 +842,17 @@ impl<M> AccessibilityFrame<'_, M> {
     /// Offer a press action for a visible, enabled control in this scope.
     /// The app must opt in through `View::accessible_activation`.
     pub fn activation_target(&self, id: NodeId) -> Option<AccessibilityActivationTarget> {
-        self.press_binding(id)?;
+        let (node, _) = self.press_binding(id)?;
         self.revision.issued_targets.borrow_mut().insert(id);
         Some(AccessibilityActivationTarget {
             frame: self.generation(),
             id,
             web_clipped_tab: false,
+            press_identity: node
+                .node
+                .stable_id()
+                .and_then(|key| self.retained_presses.get(key))
+                .map(|press| press.identity.clone()),
         })
     }
 
@@ -910,13 +988,84 @@ impl<A: Application> Runtime<A> {
             dom: &self.dom,
             layout: self.computed.as_ref()?,
             bindings: &self.bindings,
+            retained_presses: &self.retained_presses,
             scroll_metrics: &self.scroll_state.metrics,
             modal: self.active_scope_root(),
             focused: self.focused_node(),
         })
     }
 
+    /// The handle bound to the control that holds a pointer press.
+    pub(crate) fn pressed_lease(&self) -> Option<AccessibilityPress<A::Message>> {
+        let id = self.dom.by_id(self.pressed.as_deref()?)?;
+        self.bindings.get(&id)?.press_lease.clone()
+    }
+
+    /// Drop the identity of each leased press that the current view no
+    /// longer offers in the same way. After a successful render, also drop
+    /// those that are not visible and start an identity for each new one.
+    pub(crate) fn retain_accessibility_presses(&mut self, rendered: bool) {
+        // The frame below borrows the runtime, so edit a local map.
+        let mut retained = std::mem::take(&mut self.retained_presses);
+        if self.active_scope_root().is_some() {
+            // Every identity ends while a modal scope is active.
+            return;
+        }
+        let dom = &self.dom;
+        let bindings = &self.bindings;
+        // Only a rendered frame can confirm visibility or offer a press.
+        let frame = if rendered {
+            self.accessibility_frame_raw()
+        } else {
+            None
+        };
+        let eligible = |id: NodeId| {
+            let node = dom.get(id).ok()?;
+            let role = node.role();
+            if !node.is_focusable() || !offers_press(role) {
+                return None;
+            }
+            let binding = bindings
+                .get(&id)
+                .filter(|b| b.accepts_interaction() && b.accessible_activation)?;
+            let lease = binding.press_lease.as_ref()?;
+            if let Some(frame) = &frame {
+                frame.press_binding(id)?;
+            }
+            Some((node.stable_id()?, role, lease))
+        };
+        retained.retain(|key, press| {
+            dom.by_id(key)
+                .and_then(eligible)
+                .is_some_and(|(_, role, lease)| {
+                    press.role == role && AccessibilityPress::same(Some(&press.lease), Some(lease))
+                })
+        });
+        if frame.is_some() {
+            for (id, _) in bindings
+                .iter()
+                .filter(|(_, binding)| binding.press_lease.is_some())
+            {
+                if let Some((key, role, lease)) = eligible(*id) {
+                    retained
+                        .entry(key.to_owned())
+                        .or_insert_with(|| RetainedPress {
+                            lease: lease.clone(),
+                            role,
+                            identity: AccessibilityPressIdentity(Rc::new(())),
+                        });
+                }
+            }
+        }
+        self.retained_presses = retained;
+    }
+
     pub(crate) fn accessibility_rendered(&mut self, success: bool) {
+        if success {
+            self.retain_accessibility_presses(true);
+        } else {
+            self.retained_presses.clear();
+        }
         let visibility_lost = self.accessibility_frame_raw().is_some_and(|frame| {
             frame
                 .revision
