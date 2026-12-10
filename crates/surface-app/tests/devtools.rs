@@ -334,6 +334,20 @@ fn action_fill_sets_the_value_and_focus_without_pressing() {
     assert_eq!(snapshot["text_inputs"]["name"]["value"], "中文🦀");
 }
 #[test]
+fn action_fill_wins_over_a_focus_request_that_waits() {
+    let mut runtime = runtime();
+    // The application asked for focus outside an update. The fill is newer.
+    runtime.queue().focus("open");
+    let result = ok(
+        &mut runtime,
+        "Action.fill",
+        json!({"id":"name","value":"x"}),
+    );
+    assert_eq!(result, json!({"changed":true,"focused":"name"}));
+    runtime.render(320., 240., &mut Metrics).unwrap();
+    assert_eq!(runtime.focused(), Some("name"));
+}
+#[test]
 fn action_fill_rejects_read_only_wrong_role_and_composition() {
     let mut runtime = runtime();
     let (code, message) = rejected(

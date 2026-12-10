@@ -170,11 +170,14 @@ impl<A: Application> Runtime<A> {
         &mut self,
         navigation: FocusNavigation<A::Message>,
     ) -> Result<bool, AppError> {
+        let mark = self.focus_request_mark();
         self.apply(navigation.message)?;
-        if self
-            .dom
-            .by_id(&navigation.target)
-            .is_some_and(|target| self.in_scope(target) && self.focus_eligible(target))
+        // A focus request that the message made wins over the target.
+        if !self.focus_requested_since(mark)
+            && self
+                .dom
+                .by_id(&navigation.target)
+                .is_some_and(|target| self.in_scope(target) && self.focus_eligible(target))
         {
             self.focused = Some(navigation.target);
             self.layout_focus = None;
