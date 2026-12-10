@@ -121,7 +121,6 @@ pub struct View<M> {
     node: Node,
     children: Vec<Self>,
     paint_contour: Option<ContourPainter>,
-    text_input_paint: Option<editor_paint::Binding>,
     activate: Option<M>,
     focus_after_activation: Option<String>,
     suppress_repeated_activation: bool,
@@ -132,15 +131,11 @@ pub struct View<M> {
     single_line_vertical_placement: SingleLineVerticalPlacement,
     single_line_text_alignment: TextAlignment,
     single_line_text_horizontal_inset: f32,
-    single_line_text_horizontal_bounds: Option<String>,
-    multiline_text_viewport: Option<(String, TextAlignment)>,
-    text_input_hover_action: Option<String>,
     text_input_placeholder: Option<Arc<(String, Color)>>,
     placeholder_presentation: PlaceholderPresentation,
     value: Option<Rc<dyn Fn(f64) -> M>>,
     accessible_slider_adjustment: bool,
     slider_input: Option<SliderInputOptions>,
-    slider_pair: Option<slider_pair::HorizontalPair>,
     accessible_step: Option<Rc<dyn Fn(bool) -> M>>,
     roving: Option<controls::RovingGroup>,
     dismiss: Option<M>,
@@ -148,8 +143,6 @@ pub struct View<M> {
     modal_dismissal: ModalDismissal,
     block_application_shortcuts: bool,
     dismiss_on_tab: bool,
-    modal_focus_fallback: Option<String>,
-    modal_initial_focus: Option<ModalInitialFocus>,
     cancel_within: Option<M>,
     key: Option<KeyHandler<M>>,
     focus_shortcuts: Vec<Shortcut<String>>,
@@ -161,14 +154,10 @@ pub struct View<M> {
     observe_scroll_geometry: bool,
     horizontal_touch_scroll: bool,
     vertical_touch_scroll: bool,
-    drag_vertical_touch: Option<(HorizontalDragSession, String)>,
-    nested_touch: Option<nested_touch_route::Binding<M>>,
     nested_touch_layout_passthrough: bool,
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
-    gestures: gesture_input::Bindings<M>,
     cursor: Option<CursorStyle>,
-    drag_bindings: captured_drag::Bindings<M>,
     accessible_activation: bool,
     description: Option<String>,
     focus_after_removal: Vec<String>,
@@ -183,6 +172,40 @@ pub struct View<M> {
     modal_panel_opacity: Option<Box<dyn Fn() -> f32>>,
     modal_panel_transform: Option<PaintTransformPainter>,
     subtree_transform: Option<PaintTransformPainter>,
+    rare: Option<Box<Rare<M>>>,
+}
+/// The fields that few views set. A view allocates them on first use, so
+/// they cost one pointer in a view that sets none of them. This keeps
+/// `View` small: an application builds many views on the stack.
+struct Rare<M> {
+    text_input_paint: Option<editor_paint::Binding>,
+    single_line_text_horizontal_bounds: Option<String>,
+    multiline_text_viewport: Option<(String, TextAlignment)>,
+    text_input_hover_action: Option<String>,
+    slider_pair: Option<slider_pair::HorizontalPair>,
+    modal_focus_fallback: Option<String>,
+    modal_initial_focus: Option<ModalInitialFocus>,
+    drag_vertical_touch: Option<(HorizontalDragSession, String)>,
+    nested_touch: Option<nested_touch_route::Binding<M>>,
+    gestures: gesture_input::Bindings<M>,
+    drag_bindings: captured_drag::Bindings<M>,
+}
+impl<M> Default for Rare<M> {
+    fn default() -> Self {
+        Self {
+            text_input_paint: None,
+            single_line_text_horizontal_bounds: None,
+            multiline_text_viewport: None,
+            text_input_hover_action: None,
+            slider_pair: None,
+            modal_focus_fallback: None,
+            modal_initial_focus: None,
+            drag_vertical_touch: None,
+            nested_touch: None,
+            gestures: gesture_input::Bindings::default(),
+            drag_bindings: captured_drag::Bindings::default(),
+        }
+    }
 }
 struct InteractionSuppression {
     focus_fallback: Option<String>,
@@ -222,12 +245,15 @@ pub enum ModalDismissal {
 type KeyHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<M>>;
 type KeyFocusNavigationHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<FocusNavigation<M>>>;
 impl<M> View<M> {
+    fn rare_mut(&mut self) -> &mut Rare<M> {
+        self.rare.get_or_insert_with(Box::default)
+    }
+
     pub fn new(node: Node) -> Self {
         Self {
             node,
             children: Vec::new(),
             paint_contour: None,
-            text_input_paint: None,
             activate: None,
             focus_after_activation: None,
             suppress_repeated_activation: false,
@@ -238,15 +264,11 @@ impl<M> View<M> {
             single_line_vertical_placement: SingleLineVerticalPlacement::Top,
             single_line_text_alignment: TextAlignment::Left,
             single_line_text_horizontal_inset: 0.,
-            single_line_text_horizontal_bounds: None,
-            multiline_text_viewport: None,
-            text_input_hover_action: None,
             text_input_placeholder: None,
             placeholder_presentation: PlaceholderPresentation::Always,
             value: None,
             accessible_slider_adjustment: false,
             slider_input: None,
-            slider_pair: None,
             accessible_step: None,
             roving: None,
             dismiss: None,
@@ -254,8 +276,6 @@ impl<M> View<M> {
             modal_dismissal: ModalDismissal::default(),
             block_application_shortcuts: false,
             dismiss_on_tab: false,
-            modal_focus_fallback: None,
-            modal_initial_focus: None,
             cancel_within: None,
             key: None,
             focus_shortcuts: Vec::new(),
@@ -267,14 +287,10 @@ impl<M> View<M> {
             observe_scroll_geometry: false,
             horizontal_touch_scroll: false,
             vertical_touch_scroll: false,
-            drag_vertical_touch: None,
-            nested_touch: None,
             nested_touch_layout_passthrough: false,
             vertical_scroll: None,
             horizontal_scroll: None,
-            gestures: gesture_input::Bindings::default(),
             cursor: None,
-            drag_bindings: captured_drag::Bindings::default(),
             accessible_activation: false,
             description: None,
             focus_after_removal: Vec::new(),
@@ -289,6 +305,7 @@ impl<M> View<M> {
             modal_panel_opacity: None,
             modal_panel_transform: None,
             subtree_transform: None,
+            rare: None,
         }
     }
     /// Paint a node-local contour from retained state on each rendered frame.
@@ -476,7 +493,7 @@ impl<M> View<M> {
         editor_id: impl Into<String>,
         effect: editor_paint::Effect,
     ) -> Self {
-        self.text_input_paint = Some(editor_paint::Binding {
+        self.rare_mut().text_input_paint = Some(editor_paint::Binding {
             editor: editor_id.into(),
             effect,
         });
@@ -584,7 +601,9 @@ impl<M> View<M> {
         session: HorizontalDragSession,
         update: impl Fn(HorizontalDrag, Rect) -> M + 'static,
     ) -> Self {
-        self.drag_bindings.set_horizontal(session, update);
+        self.rare_mut()
+            .drag_bindings
+            .set_horizontal(session, update);
         self
     }
 
@@ -607,7 +626,7 @@ impl<M> View<M> {
         session: VerticalDragSession,
         update: impl Fn(VerticalDrag, Rect) -> M + 'static,
     ) -> Self {
-        self.drag_bindings.set_vertical(session, update);
+        self.rare_mut().drag_bindings.set_vertical(session, update);
         self
     }
 
@@ -622,7 +641,8 @@ impl<M> View<M> {
         session: PointDragSession,
         update: impl Fn(PointDrag, Rect) -> Option<M> + 'static,
     ) -> Self {
-        self.drag_bindings
+        self.rare_mut()
+            .drag_bindings
             .set_point(session, None, move |event, bounds, _| update(event, bounds));
         self
     }
@@ -638,10 +658,11 @@ impl<M> View<M> {
         ids: Rc<[String]>,
         update: impl Fn(PointDrag, Rect, &PointDragLayout) -> Option<M> + 'static,
     ) -> Self {
-        self.drag_bindings
-            .set_point(session, Some(ids), move |event, bounds, layout| {
-                update(event, bounds, layout?)
-            });
+        self.rare_mut().drag_bindings.set_point(
+            session,
+            Some(ids),
+            move |event, bounds, layout| update(event, bounds, layout?),
+        );
         self
     }
 
@@ -767,7 +788,7 @@ impl<M> View<M> {
         mut self,
         sibling_id: impl Into<String>,
     ) -> Self {
-        self.single_line_text_horizontal_bounds = Some(sibling_id.into());
+        self.rare_mut().single_line_text_horizontal_bounds = Some(sibling_id.into());
         self
     }
 
@@ -780,7 +801,7 @@ impl<M> View<M> {
         sibling_id: impl Into<String>,
         alignment: TextAlignment,
     ) -> Self {
-        self.multiline_text_viewport = Some((sibling_id.into(), alignment));
+        self.rare_mut().multiline_text_viewport = Some((sibling_id.into(), alignment));
         self
     }
 
@@ -788,7 +809,7 @@ impl<M> View<M> {
     /// the button fits within the editor's vertical span. The action keeps
     /// its own focus, hit target, and activation behavior.
     pub fn text_input_hover_with_action(mut self, action_id: impl Into<String>) -> Self {
-        self.text_input_hover_action = Some(action_id.into());
+        self.rare_mut().text_input_hover_action = Some(action_id.into());
         self
     }
 
@@ -873,7 +894,7 @@ impl<M> View<M> {
         lower_id: impl Into<String>,
         upper_id: impl Into<String>,
     ) -> Self {
-        self.slider_pair = Some(slider_pair::HorizontalPair {
+        self.rare_mut().slider_pair = Some(slider_pair::HorizontalPair {
             rail: rail_id.into(),
             lower: lower_id.into(),
             upper: upper_id.into(),
@@ -1187,13 +1208,13 @@ impl<M> View<M> {
     }
     /// Handle trackpad magnify input over this node. The node needs a stable ID.
     pub fn on_magnify(mut self, handler: impl Fn(MagnifyInput) -> Option<M> + 'static) -> Self {
-        self.gestures.magnify = Some(Rc::new(handler));
+        self.rare_mut().gestures.magnify = Some(Rc::new(handler));
         self
     }
     /// Handle wheel input over this node, including modifier keys. Return
     /// `None` to use the ordinary scroll route. The node needs a stable ID.
     pub fn on_scroll_input(mut self, handler: impl Fn(ScrollInput) -> Option<M> + 'static) -> Self {
-        self.gestures.scroll = Some(Rc::new(handler));
+        self.rare_mut().gestures.scroll = Some(Rc::new(handler));
         self
     }
     /// Opt in to sharing a vertical touch with one descendant scroll region.
@@ -1253,7 +1274,7 @@ impl<M> View<M> {
         order: NestedTouchOrder,
         update: impl Fn(NestedSheetEvent, Option<VerticalScroll>, Option<&str>) -> M + 'static,
     ) -> Self {
-        self.nested_touch = Some(nested_touch_route::Binding {
+        self.rare_mut().nested_touch = Some(nested_touch_route::Binding {
             session,
             child: child_id.into(),
             bounds,
@@ -1298,7 +1319,7 @@ impl<M> View<M> {
         session: HorizontalDragSession,
         child_id: impl Into<String>,
     ) -> Self {
-        self.drag_vertical_touch = Some((session, child_id.into()));
+        self.rare_mut().drag_vertical_touch = Some((session, child_id.into()));
         self
     }
 
@@ -1424,20 +1445,20 @@ impl<M> View<M> {
     /// try the previously focused control if it still exists in the scope
     /// below the modal, then try the given stable ID in that scope.
     pub fn modal_focus_fallback(mut self, target: impl Into<String>) -> Self {
-        self.modal_focus_fallback = Some(target.into());
+        self.rare_mut().modal_focus_fallback = Some(target.into());
         self
     }
     /// Prefer a focusable descendant with this stable ID on modal entry.
     /// If it is unavailable, use the first reachable control.
     pub fn modal_initial_focus(mut self, target: impl Into<String>) -> Self {
-        self.modal_initial_focus = Some(ModalInitialFocus::Target(target.into()));
+        self.rare_mut().modal_initial_focus = Some(ModalInitialFocus::Target(target.into()));
         self
     }
     /// Start at the first enabled Tab stop within this named group on modal
     /// entry. If the group has no available control, use the modal's first
     /// reachable control.
     pub fn modal_initial_focus_in(mut self, group: impl Into<String>) -> Self {
-        self.modal_initial_focus = Some(ModalInitialFocus::FirstIn(group.into()));
+        self.rare_mut().modal_initial_focus = Some(ModalInitialFocus::FirstIn(group.into()));
         self
     }
     /// Wrap this modal panel in its backdrop. Keep owned popups inside the
@@ -2206,6 +2227,7 @@ impl<A: Application> Runtime<A> {
                     .then(|| view.node.clone().disabled(false).is_tab_stop());
             let disabled = disabled || view.node.is_disabled();
             let suppression = inherited_suppression.or(view.interaction_suppression.as_ref());
+            let rare = view.rare.map(|rare| *rare).unwrap_or_default();
             let node = view.node.disabled(disabled);
             if (node.is_focusable()
                 || disabled_menu_tab_stop.is_some()
@@ -2216,15 +2238,15 @@ impl<A: Application> Runtime<A> {
                 || view.observe_scroll_geometry
                 || view.horizontal_touch_scroll
                 || view.vertical_touch_scroll
-                || view.drag_vertical_touch.is_some()
-                || view.nested_touch.is_some()
+                || rare.drag_vertical_touch.is_some()
+                || rare.nested_touch.is_some()
                 || view.vertical_scroll.is_some()
                 || view.horizontal_scroll.is_some()
-                || !view.gestures.is_empty()
-                || view.slider_pair.is_some()
+                || !rare.gestures.is_empty()
+                || rare.slider_pair.is_some()
                 || view.accessible_scroll
                 || view.accessible_scroll_pages
-                || !view.drag_bindings.is_empty())
+                || !rare.drag_bindings.is_empty())
                 && node.stable_id().is_none()
             {
                 return Err(AppError::MissingId(node.name().to_owned()));
@@ -2262,7 +2284,7 @@ impl<A: Application> Runtime<A> {
             if let Some(transform) = view.subtree_transform {
                 paint_bindings.subtree_transforms.push((id, transform));
             }
-            if let Some(paint) = view.text_input_paint {
+            if let Some(paint) = rare.text_input_paint {
                 paint_bindings.text_inputs.push((id, paint));
             }
             bindings.insert(
@@ -2278,15 +2300,15 @@ impl<A: Application> Runtime<A> {
                     single_line_vertical_placement: view.single_line_vertical_placement,
                     single_line_text_alignment: view.single_line_text_alignment,
                     single_line_text_horizontal_inset: view.single_line_text_horizontal_inset,
-                    single_line_text_horizontal_bounds: view.single_line_text_horizontal_bounds,
-                    multiline_text_viewport: view.multiline_text_viewport,
-                    text_input_hover_action: view.text_input_hover_action,
+                    single_line_text_horizontal_bounds: rare.single_line_text_horizontal_bounds,
+                    multiline_text_viewport: rare.multiline_text_viewport,
+                    text_input_hover_action: rare.text_input_hover_action,
                     text_input_placeholder: view.text_input_placeholder,
                     placeholder_presentation: view.placeholder_presentation,
                     value: view.value,
                     accessible_slider_adjustment: view.accessible_slider_adjustment,
                     slider_input: view.slider_input,
-                    slider_pair: view.slider_pair,
+                    slider_pair: rare.slider_pair,
                     slider_limits: None,
                     accessible_step: view.accessible_step,
                     roving: view.roving,
@@ -2295,8 +2317,8 @@ impl<A: Application> Runtime<A> {
                     modal_dismissal: view.modal_dismissal,
                     block_application_shortcuts: view.block_application_shortcuts,
                     dismiss_on_tab: view.dismiss_on_tab,
-                    modal_focus_fallback: view.modal_focus_fallback,
-                    modal_initial_focus: view.modal_initial_focus,
+                    modal_focus_fallback: rare.modal_focus_fallback,
+                    modal_initial_focus: rare.modal_initial_focus,
                     cancel_within: view.cancel_within,
                     key: view.key,
                     focus_shortcuts: view.focus_shortcuts,
@@ -2308,14 +2330,14 @@ impl<A: Application> Runtime<A> {
                     observe_scroll_geometry: view.observe_scroll_geometry,
                     horizontal_touch_scroll: view.horizontal_touch_scroll,
                     vertical_touch_scroll: view.vertical_touch_scroll,
-                    drag_vertical_touch: view.drag_vertical_touch,
-                    nested_touch: view.nested_touch,
+                    drag_vertical_touch: rare.drag_vertical_touch,
+                    nested_touch: rare.nested_touch,
                     nested_touch_layout_passthrough: view.nested_touch_layout_passthrough,
                     vertical_scroll: view.vertical_scroll,
                     horizontal_scroll: view.horizontal_scroll,
-                    gestures: view.gestures,
+                    gestures: rare.gestures,
                     cursor: view.cursor,
-                    drag_bindings: view.drag_bindings,
+                    drag_bindings: rare.drag_bindings,
                     accessible_activation: view.accessible_activation,
                     description: view.description,
                     focus_after_removal: view.focus_after_removal,
