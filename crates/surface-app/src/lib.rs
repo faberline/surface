@@ -1599,6 +1599,23 @@ pub trait Application: 'static {
     /// nothing. Many wakes can coalesce into one call, so drain everything
     /// that is ready. The runtime rebuilds the view after this returns.
     fn wake(&mut self) {}
+    /// Return true to let the window host hold a wake until the next frame
+    /// and run it just before that frame is drawn. Wakes that arrive in
+    /// between share that one run. Use this for frequent updates, such as
+    /// streamed text: input that arrives before the frame still uses the
+    /// layout that is on screen. The host runs the wake at once while it
+    /// cannot draw, for example for a hidden or minimized window. Direct
+    /// calls to [`Runtime::wake`] are not held. The default is false.
+    fn wake_on_redraw(&self) -> bool {
+        false
+    }
+    /// Return true to run the pending wake now even though
+    /// [`Self::wake_on_redraw`] is true, for example for a shutdown signal.
+    /// The host reads this on the event loop when a wake notification
+    /// arrives, before it calls [`Self::wake`]. The default is false.
+    fn wake_is_urgent(&self) -> bool {
+        false
+    }
     /// Called once when the user asks to close the window. Return
     /// `CloseDecision::Cancel` to keep the window, for example while a dialog
     /// is open or after a failed save. The default allows the close.
