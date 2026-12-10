@@ -1,23 +1,28 @@
 //! Project a rendered Surface node without adding browser-native actions.
 
+use super::image::ImageText;
 use surface::{GridRole, Node, Role};
 use surface_app::AccessibilityNode;
 use wasm_bindgen::JsValue;
 use web_sys::{Document, Element};
 
-pub(super) fn element(
+/// Build the element of one node. The second value is the image description
+/// of a container. The caller adds it to the element's description.
+pub(super) fn element<'a>(
     document: &Document,
-    source: &AccessibilityNode<'_>,
+    source: &AccessibilityNode<'a>,
     modal: bool,
     leaf: bool,
     slider_limits: Option<(f64, f64)>,
-) -> Result<Element, JsValue> {
+) -> Result<(Element, Option<&'a str>), JsValue> {
     let node = source.node;
     let role = if modal && node.is_alert_dialog() {
         Some("alertdialog")
     } else {
         aria_role(node)
     };
+    let image = ImageText::of(node, role, leaf);
+    let role = ImageText::role(image, role);
     let element = document.create_element(if node.role() == Role::Text {
         "span"
     } else {
@@ -45,7 +50,7 @@ pub(super) fn element(
         element.set_attribute("aria-level", "2")?;
     }
 
-    let label = node.name();
+    let label = ImageText::label(image).unwrap_or(node.name());
     let reads_content = matches!(
         node.role(),
         Role::Text | Role::Heading | Role::Status | Role::Tooltip
@@ -175,7 +180,7 @@ pub(super) fn element(
         }
         _ => {}
     }
-    Ok(element)
+    Ok((element, ImageText::description(image)))
 }
 
 fn aria_role(node: &Node) -> Option<&'static str> {

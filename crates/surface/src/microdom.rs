@@ -57,6 +57,26 @@ impl GridRole {
     }
 }
 
+/// The text alternative of a node's raster image. It is never blank.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(transparent)]
+struct ImageDescription(String);
+
+impl ImageDescription {
+    /// A blank text is no text alternative.
+    fn new(text: String) -> Option<Box<Self>> {
+        (!text.trim().is_empty()).then(|| Box::new(Self(text)))
+    }
+
+    /// Read a snapshot field. A blank text is read as none, like a blank
+    /// text given to [`Node::image_description`].
+    fn deserialize_non_blank<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Option<Box<Self>>, D::Error> {
+        Ok(Option::<String>::deserialize(deserializer)?.and_then(Self::new))
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RangeValue {
     pub min: f64,
@@ -172,6 +192,12 @@ pub struct Node {
     pub(crate) fill_contour: Option<crate::FillContour>,
     #[serde(skip)]
     pub(crate) raster: Option<crate::RasterImage>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "ImageDescription::deserialize_non_blank"
+    )]
+    image_description: Option<Box<ImageDescription>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     current_page: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -336,6 +362,7 @@ impl Node {
             press_ripple: None,
             fill_contour: None,
             raster: None,
+            image_description: None,
             current_page: None,
             grid_role: None,
             toolbar_vertical: None,
@@ -815,6 +842,47 @@ impl Node {
     pub fn raster_image(mut self, image: crate::RasterImage) -> Self {
         self.raster = Some(image);
         self
+    }
+
+    /// Whether image pixels are attached to this node. A node restored from
+    /// a serialized snapshot has none.
+    pub fn has_raster_image(&self) -> bool {
+        self.raster.is_some()
+    }
+
+    /// Give the raster image of this node a text alternative. A text that
+    /// is not blank is stored as given. This call replaces an earlier one.
+    ///
+    /// A blank text (empty, or only whitespace) sets no text alternative.
+    /// The image is then decorative, like `alt=""` on the web. An image
+    /// without a description is decorative in the same way: accessibility
+    /// adapters do not expose the node as an image. There is no separate
+    /// marker for a decorative image.
+    ///
+    /// Accessibility adapters use the text only on a `Role::Group` that has
+    /// image pixels.
+    /// - A group without children is exposed as an image. This text is its
+    ///   label, and its name is not read.
+    /// - A group with children keeps its role and name. This text is read
+    ///   first in its description, before the texts named by
+    ///   [`Node::described_by_texts`] and [`Node::described_by_text`].
+    /// - A group with other semantics, such as a toolbar or a grid cell,
+    ///   keeps them. This text is read in its description in the same way.
+    ///
+    /// A node with another role, for example `Role::Button`, ignores this
+    /// text: give the control a label. Nothing checks that the text matches
+    /// the pixels.
+    pub fn image_description(mut self, text: impl Into<String>) -> Self {
+        self.image_description = ImageDescription::new(text.into());
+        self
+    }
+
+    /// The text alternative given by [`Node::image_description`]. It is
+    /// never blank.
+    pub fn image_description_text(&self) -> Option<&str> {
+        self.image_description
+            .as_deref()
+            .map(|description| description.0.as_str())
     }
 
     /// Clip this node and its descendant paint to its rounded bounds in the
