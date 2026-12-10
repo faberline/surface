@@ -104,6 +104,12 @@ impl TextEditor {
     pub fn is_composing(&self) -> bool {
         self.composing
     }
+    /// Whether a composition is pending. This stays true after an empty
+    /// preedit. A host sends one right before a commit, and also when the
+    /// user cancels inside the IME.
+    pub(crate) fn has_pending_composition(&self) -> bool {
+        self.composition.is_some()
+    }
     pub fn sync(&mut self, value: &str) {
         if self.value != value {
             self.value = value.to_owned();
