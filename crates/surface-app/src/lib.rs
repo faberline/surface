@@ -1,6 +1,7 @@
 //! Platform-independent Rust application state and input routing.
 mod accessibility;
 mod app_requests;
+mod appearance;
 #[cfg(feature = "bridge")]
 mod bridge;
 mod captured_drag;
@@ -42,6 +43,7 @@ pub use accessibility::{
     AccessibilityPress, AccessibilityPressIdentity, AccessibilityScrollDirection,
     AccessibilityScrollPageTarget, AccessibilityScrollResult, AccessibilityScrollTarget,
 };
+pub use appearance::Appearance;
 pub use captured_drag::{
     HorizontalDrag, HorizontalDragSession, PointDrag, PointDragLayout, PointDragSession,
     PointDragTarget, VerticalDrag, VerticalDragSession,
@@ -1668,6 +1670,16 @@ pub trait Application: 'static {
     fn display_contrast_changed(&mut self, _contrast: DisplayContrast) -> bool {
         false
     }
+    /// Receive the window's light or dark appearance. The host reports it
+    /// once when it first knows the value and again on each change. A host
+    /// that cannot determine the appearance never calls this hook.
+    ///
+    /// Return true only when the current view must be rebuilt. The default
+    /// ignores the appearance. The runtime does not call the hook again for
+    /// a value it already reported. It does not drain the application message queue.
+    fn appearance_changed(&mut self, _appearance: Appearance) -> bool {
+        false
+    }
     /// Advance frame-driven application motion.
     fn animation_frame(&mut self, _frame: AnimationFrame<'_>) -> AnimationUpdate {
         AnimationUpdate::default()
@@ -1998,6 +2010,8 @@ pub struct Runtime<A: Application> {
     pending_accessibility_scroll: Option<accessibility::PendingScroll>,
     app_viewport: Option<(f32, f32)>,
     viewport_rebuild_pending: bool,
+    appearance: Option<Appearance>,
+    appearance_rebuild_pending: bool,
     display_contrast: DisplayContrast,
     animation_rebuild_pending: bool,
     animation_request_next: bool,
@@ -2058,6 +2072,8 @@ impl<A: Application> Runtime<A> {
             pending_accessibility_scroll: None,
             app_viewport: None,
             viewport_rebuild_pending: false,
+            appearance: None,
+            appearance_rebuild_pending: false,
             display_contrast: DisplayContrast::Normal,
             animation_rebuild_pending: false,
             animation_request_next: false,
@@ -2113,6 +2129,36 @@ impl<A: Application> Runtime<A> {
             changed = true;
         }
         Ok(changed)
+    }
+
+    /// The most recently reported appearance, or `None` until the host has
+    /// reported one. A host that cannot determine the appearance leaves it
+    /// `None`.
+    pub fn appearance(&self) -> Option<Appearance> {
+        self.appearance
+    }
+
+    /// Report the window's light or dark appearance and rebuild only if the
+    /// app asks for it. Return true when the view was rebuilt and a new
+    /// frame is needed. Repeating the reported value does no work. A host
+    /// must not invent a value when the platform cannot report one.
+    ///
+    /// If the new view fails validation, the previous view stays and the
+    /// rebuild is tried again on the next call, even with the same value.
+    pub fn appearance_changed(&mut self, appearance: Appearance) -> Result<bool, AppError> {
+        if self.appearance == Some(appearance) && !self.appearance_rebuild_pending {
+            return Ok(false);
+        }
+        if self.appearance != Some(appearance) {
+            self.appearance = Some(appearance);
+            self.appearance_rebuild_pending |= self.app.appearance_changed(appearance);
+        }
+        if !self.appearance_rebuild_pending {
+            return Ok(false);
+        }
+        self.rebuild()?;
+        self.appearance_rebuild_pending = false;
+        Ok(true)
     }
 
     /// The most recently accepted host preference, even for an app that
