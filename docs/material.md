@@ -2175,6 +2175,10 @@ Wrap a `ListItem` and give it optional `ListMedia`. A supplied image fills
 the leading slot. Text-only rows can keep their leading icon. Retain the
 image and pass a reference to it on each build.
 
+To keep the shape of standalone art at any width, set one size in the
+style and call `Node::aspect_ratio(width / height)`. The ratio gives the
+other size. See the method's documentation for what wins over it.
+
 Create a `surface::RasterImage` from straight-alpha sRGB RGBA8 pixels in
 top-to-bottom row order. `RasterImage::new` takes the pixel dimensions and
 tightly packed bytes. The extended renderer crops the image around its
