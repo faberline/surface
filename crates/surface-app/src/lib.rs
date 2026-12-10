@@ -39,8 +39,8 @@ pub use accessibility::{
     AccessibilityActivationResult, AccessibilityActivationTarget, AccessibilityAdjustment,
     AccessibilityAdjustmentResult, AccessibilityAdjustmentTarget, AccessibilityFocusResult,
     AccessibilityFocusTarget, AccessibilityFrame, AccessibilityFrameId, AccessibilityNode,
-    AccessibilityScrollDirection, AccessibilityScrollPageTarget, AccessibilityScrollResult,
-    AccessibilityScrollTarget,
+    AccessibilityPress, AccessibilityPressIdentity, AccessibilityScrollDirection,
+    AccessibilityScrollPageTarget, AccessibilityScrollResult, AccessibilityScrollTarget,
 };
 pub use captured_drag::{
     HorizontalDrag, HorizontalDragSession, PointDrag, PointDragLayout, PointDragSession,
@@ -206,6 +206,7 @@ struct Rare<M> {
     gestures: gesture_input::Bindings<M>,
     drag_bindings: captured_drag::Bindings<M>,
     keyboard_scroll: KeyboardScroll,
+    press_lease: Option<AccessibilityPress<M>>,
 }
 impl<M> Default for Rare<M> {
     fn default() -> Self {
@@ -222,6 +223,7 @@ impl<M> Default for Rare<M> {
             gestures: gesture_input::Bindings::default(),
             drag_bindings: captured_drag::Bindings::default(),
             keyboard_scroll: KeyboardScroll::default(),
+            press_lease: None,
         }
     }
 }
@@ -265,6 +267,14 @@ type KeyFocusNavigationHandler<M> = Rc<dyn Fn(&KeyPress) -> Option<FocusNavigati
 impl<M> View<M> {
     fn rare_mut(&mut self) -> &mut Rare<M> {
         self.rare.get_or_insert_with(Box::default)
+    }
+
+    /// An ordinary press ends an earlier lease. A view without the rare
+    /// part has none, so this does not allocate it.
+    fn clear_press_lease(&mut self) {
+        if let Some(rare) = self.rare.as_mut() {
+            rare.press_lease = None;
+        }
     }
 
     pub fn new(node: Node) -> Self {
@@ -546,6 +556,7 @@ impl<M> View<M> {
     }
     pub fn on_press(mut self, message: M) -> Self {
         self.activate = Some(message);
+        self.clear_press_lease();
         self
     }
     /// Send a message when this control is activated, then focus `target` if
@@ -554,6 +565,7 @@ impl<M> View<M> {
     /// activate. This method also preserves active text composition.
     pub fn on_press_then_focus(mut self, message: M, target: impl Into<String>) -> Self {
         self.activate = Some(message);
+        self.clear_press_lease();
         self.focus_after_activation = Some(target.into());
         self.protect_composition_on_press = true;
         self
@@ -730,6 +742,32 @@ impl<M> View<M> {
     }
     /// Let a platform accessibility action invoke this view's press binding.
     pub fn accessible_activation(mut self) -> Self {
+        self.accessible_activation = true;
+        self
+    }
+    /// Bind a press that a platform accessibility host can keep across
+    /// rebuilds. The control sends the handle's message like
+    /// [`Self::on_press`] and offers the press to accessibility clients
+    /// like [`Self::accessible_activation`]. This replaces an earlier
+    /// `on_press`.
+    ///
+    /// While each new view binds the same handle to the same stable ID and
+    /// role, and the control stays enabled and visible outside a modal
+    /// scope, its [`AccessibilityActivationTarget::press_identity`] stays
+    /// the same. A host can then keep one native control for it, for
+    /// example a Stop button beside text that changes many times a second.
+    ///
+    /// Create a new handle when the operation or its permission changes.
+    /// A pointer press that is held while a rebuild binds another handle
+    /// is dropped, so its release cannot run the new operation. The
+    /// application must still check that the operation is current when the
+    /// message arrives.
+    pub fn on_accessible_press(mut self, press: AccessibilityPress<M>) -> Self
+    where
+        M: Clone,
+    {
+        self.activate = Some(press.message().clone());
+        self.rare_mut().press_lease = Some(press);
         self.accessible_activation = true;
         self
     }
@@ -1846,6 +1884,7 @@ struct Binding<M> {
     cursor: Option<CursorStyle>,
     drag_bindings: captured_drag::Bindings<M>,
     accessible_activation: bool,
+    press_lease: Option<AccessibilityPress<M>>,
     description: Option<String>,
     focus_after_removal: Vec<String>,
     protect_composition_on_press: bool,
@@ -1954,6 +1993,8 @@ pub struct Runtime<A: Application> {
     pointer_geometry_current: bool,
     modal_layers: Vec<(Option<NodeId>, NodeId)>,
     accessibility: Option<accessibility::Revision>,
+    /// Published identities of leased presses, by stable ID.
+    retained_presses: BTreeMap<String, accessibility::RetainedPress<A::Message>>,
     pending_accessibility_scroll: Option<accessibility::PendingScroll>,
     app_viewport: Option<(f32, f32)>,
     viewport_rebuild_pending: bool,
@@ -2013,6 +2054,7 @@ impl<A: Application> Runtime<A> {
             pointer_geometry_current: false,
             modal_layers: Vec::new(),
             accessibility: None,
+            retained_presses: BTreeMap::new(),
             pending_accessibility_scroll: None,
             app_viewport: None,
             viewport_rebuild_pending: false,
@@ -2297,6 +2339,7 @@ impl<A: Application> Runtime<A> {
             .map_or_else(|| self.prepare_view(), Ok)
             .map(|view| self.install_view(view));
         if result.is_ok() {
+            self.retain_accessibility_presses(false);
             self.accessibility = Some(accessibility::Revision::default());
             self.animation_rebuild_pending = false;
             self.reconcile_press_ripple();
@@ -2304,6 +2347,7 @@ impl<A: Application> Runtime<A> {
         } else {
             self.discard_keyboard_scroll_steps();
             self.discard_app_requests();
+            self.retained_presses.clear();
             self.cancel_press_ripple();
             self.discard_drag();
             if let Some(route) = self.touch.as_mut().and_then(|touch| touch.nested.take()) {
@@ -2492,6 +2536,7 @@ impl<A: Application> Runtime<A> {
                     cursor: view.cursor,
                     drag_bindings: rare.drag_bindings,
                     accessible_activation: view.accessible_activation,
+                    press_lease: rare.press_lease,
                     description: view.description,
                     focus_after_removal: view.focus_after_removal,
                     protect_composition_on_press: view.protect_composition_on_press,
@@ -2571,6 +2616,7 @@ impl<A: Application> Runtime<A> {
             .and_then(|key| self.dom.by_id(key))
             .and_then(|id| self.dom.get(id).ok())
             .map(Node::role);
+        let pressed_lease = self.pressed_lease();
         if self.layout_focus.is_some() && self.focused_reveal_inset_grew(&prepared.dom) {
             self.layout_focus = None;
         }
@@ -2613,6 +2659,10 @@ impl<A: Application> Runtime<A> {
                         .is_ok_and(|node| node.is_focusable() && Some(node.role()) == pressed_role)
             })
         });
+        // A held press belongs to the operation that was bound when it began.
+        if !AccessibilityPress::same(pressed_lease.as_ref(), self.pressed_lease().as_ref()) {
+            self.pressed = None;
+        }
     }
 
     pub fn render(
