@@ -51,7 +51,7 @@ mod web_input;
 mod web_pointer_capture;
 pub use clipboard::{Clipboard, ClipboardError};
 #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
-pub use headless::run_headless_runtime;
+pub use headless::{run_headless_runtime, run_headless_runtime_with_fonts};
 #[cfg(target_os = "macos")]
 pub use host_config::{FileOpenRequest, NativeMenu, NativeMenuItem, TitlebarStyle};
 pub use host_config::{HostConfig, RasterCacheLimits};
@@ -158,6 +158,7 @@ impl Gpu {
     async fn new(
         window: Arc<Window>,
         cache: RasterCacheLimits,
+        fonts: host_config::AppFonts,
         #[cfg(target_os = "macos")] slot: Option<NativeLayerSlot>,
     ) -> Result<Self, HostError> {
         let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::default());
@@ -207,9 +208,10 @@ impl Gpu {
         } else {
             wgpu::Color::BLACK
         };
-        let renderer = Renderer::new_with_raster_cache_limits(&adapter, config.format, cache)
+        let mut renderer = Renderer::new_with_raster_cache_limits(&adapter, config.format, cache)
             .await
             .map_err(|e| HostError(e.to_string()))?;
+        fonts.install(&mut renderer.text);
         surface.configure(&renderer.device, &config);
         Ok(Self {
             surface,
@@ -1376,6 +1378,7 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         match pollster::block_on(Gpu::new(
             window,
             self.config.raster_cache,
+            self.config.fonts.clone(),
             #[cfg(target_os = "macos")]
             self.config.native_layer.take(),
         )) {
@@ -1393,8 +1396,9 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         {
             let proxy = self.proxy.clone();
             let cache = self.config.raster_cache;
+            let fonts = self.config.fonts.clone();
             wasm_bindgen_futures::spawn_local(async move {
-                let result = Gpu::new(window, cache).await.map(Box::new);
+                let result = Gpu::new(window, cache, fonts).await.map(Box::new);
                 let _ = proxy.send_event(UserEvent::Ready(result));
             });
         }

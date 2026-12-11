@@ -159,7 +159,8 @@ Known limits:
   the default family. The text system loads no system fonts, so only
   bundled and added faces can be named. A face of another family added
   with `add_font` is reached by name or as glyph fallback. It does not
-  become a weight of the default family.
+  become a weight of the default family. An application adds faces through
+  `HostConfig::with_font`; see `docs/architecture.md`.
 - The role constants use the default family for both Brand and Plain.
   `TypeFamilies` sets a separate Brand and Plain family for styles built
   with `base(role)` and `emphasized(role)`. There is no per-locale scale.

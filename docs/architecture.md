@@ -130,6 +130,29 @@ Its default font database contains bundled Tuffy and Noto Sans CJK TC. The
 browser build bundles a Big5-common subset of the CJK font; see
 `docs/web-font.md`. Call `TextSystem::add_font` before the first render for
 other script coverage.
+
+An application registers its own fonts on the host. Pass the bytes of each
+font file to `HostConfig::with_font` and start the app with
+`run_with_host_config`. The native and the web host add the fonts to the
+renderer's text system before the first frame. The headless host takes the
+same bytes through `run_headless_runtime_with_fonts`. Text selects a
+registered font with `Style::font_family(FontFamily::Named(..))` and the
+family name that the font file declares. Layout and painting read the same
+text system, so they use the same face.
+
+`mount` takes the same config. Each app has its own fonts: a second app on
+the page, or an app mounted again after an unmount, needs its own
+`with_font` calls.
+
+```rust
+let config = HostConfig::new(Options::default())
+    .with_font(include_bytes!("../assets/MyMono-Regular.ttf").to_vec())
+    .with_font(include_bytes!("../assets/MyMono-Bold.ttf").to_vec());
+surface_platform::run_with_host_config(config, |_, _| build_runtime())
+```
+
+Surface loads no system fonts and bundles no monospace face. A family name
+that no registered face carries shapes like the default family.
 The editor and renderer share shaped caret and selection geometry.
 See [text input](text-input.md) for the tested input paths and remaining gates.
 

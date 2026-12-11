@@ -136,8 +136,14 @@ impl TextSystem {
     /// adds the weight it declares to the weights that default text can
     /// request.
     pub fn add_font(&mut self, bytes: Vec<u8>) {
+        self.add_shared_font(Arc::new(bytes));
+    }
+    /// Like `add_font`, but the font database shares `bytes` with the caller
+    /// and does not copy them. A host uses this to give the same application
+    /// font to every text system it builds.
+    pub fn add_shared_font(&mut self, bytes: Arc<dyn AsRef<[u8]> + Send + Sync>) {
         let db = self.fonts.db_mut();
-        let ids = db.load_font_source(glyphon::fontdb::Source::Binary(Arc::new(bytes)));
+        let ids = db.load_font_source(glyphon::fontdb::Source::Binary(bytes));
         let added = ids
             .iter()
             .filter_map(|id| db.face(*id))

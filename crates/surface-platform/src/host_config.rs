@@ -1,9 +1,30 @@
 use crate::Options;
 #[cfg(not(target_os = "macos"))]
 use std::marker::PhantomData;
+use std::sync::Arc;
 #[cfg(target_os = "macos")]
 use std::{path::PathBuf, rc::Rc};
 pub use surface_wgpu::RasterCacheLimits;
+use surface_wgpu::TextSystem;
+
+/// Application font bytes that a host adds to each text system it builds.
+#[derive(Clone, Default)]
+pub(crate) struct AppFonts(Vec<Arc<Vec<u8>>>);
+
+impl AppFonts {
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    pub(crate) fn new(fonts: impl IntoIterator<Item = Vec<u8>>) -> Self {
+        Self(fonts.into_iter().map(Arc::new).collect())
+    }
+
+    /// Add the fonts in registration order. Layout and painting both read
+    /// `text`, so they resolve a named family to the same face.
+    pub(crate) fn install(&self, text: &mut TextSystem) {
+        for font in &self.0 {
+            text.add_shared_font(font.clone());
+        }
+    }
+}
 
 #[cfg(target_arch = "wasm32")]
 type StartHandler = Box<dyn FnOnce(Result<(), crate::HostError>)>;
@@ -12,6 +33,7 @@ type StartHandler = Box<dyn FnOnce(Result<(), crate::HostError>)>;
 pub struct HostConfig<M> {
     pub(crate) options: Options,
     pub(crate) raster_cache: RasterCacheLimits,
+    pub(crate) fonts: AppFonts,
     #[cfg(target_arch = "wasm32")]
     pub(crate) canvas: crate::web_dom::CanvasSource,
     #[cfg(target_arch = "wasm32")]
@@ -37,6 +59,7 @@ impl<M> HostConfig<M> {
         Self {
             options,
             raster_cache: RasterCacheLimits::default(),
+            fonts: AppFonts::default(),
             #[cfg(target_arch = "wasm32")]
             canvas: crate::web_dom::CanvasSource::Id("surface".to_owned()),
             #[cfg(target_arch = "wasm32")]
@@ -105,6 +128,23 @@ impl<M> HostConfig<M> {
     #[cfg(target_arch = "wasm32")]
     pub fn without_status(mut self) -> Self {
         self.status_id = None;
+        self
+    }
+
+    /// Register an application font from the bytes of a TrueType or OpenType
+    /// file or collection. Call it once for each file.
+    ///
+    /// The host adds the font to the text system before the first frame, on
+    /// the native and the web host. Text then selects it with
+    /// `Style::font_family(FontFamily::Named(..))` and the family name that
+    /// the font file declares. Layout and painting use the same face. See
+    /// `TextSystem::add_font` for how a face joins the font database.
+    ///
+    /// A font belongs to the app that this config starts. An app from
+    /// `mount` gets it too, but a second app, or the same app mounted again
+    /// after an unmount, needs its own config with its own `with_font` calls.
+    pub fn with_font(mut self, bytes: Vec<u8>) -> Self {
+        self.fonts.0.push(Arc::new(bytes));
         self
     }
 
@@ -228,5 +268,147 @@ mod tests {
         assert!(dispatch_file_open(&mut runtime, &handler, system.clone()).unwrap());
         assert!(dispatch_file_open(&mut runtime, &handler, drop.clone()).unwrap());
         assert_eq!(runtime.app().0, vec![system, drop]);
+    }
+}
+
+#[cfg(test)]
+mod font_tests {
+    use super::*;
+    use surface::{Align, FontFamily, Node, PaintOp, Role, Style, TextMeasurer, TextStyle};
+    use surface_app::{Application, Runtime, View};
+
+    const FAMILY: &str = "Tuffz";
+
+    /// A copy of the bundled Tuffy font under the family name `Tuffz`, with
+    /// half the units per em, so every glyph is twice as wide. It is built in
+    /// memory for this test only.
+    fn wide_font() -> Vec<u8> {
+        let mut bytes = include_bytes!("../../surface-wgpu/assets/Tuffy.ttf").to_vec();
+        let table = |bytes: &[u8], tag: &[u8; 4]| -> (usize, usize) {
+            let count = u16::from_be_bytes([bytes[4], bytes[5]]) as usize;
+            let word = |at: usize| u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap());
+            (0..count)
+                .map(|i| 12 + 16 * i)
+                .find(|record| &bytes[*record..*record + 4] == tag)
+                .map(|record| (word(record + 8) as usize, word(record + 12) as usize))
+                .expect("font table")
+        };
+        let (head, _) = table(&bytes, b"head");
+        let units = u16::from_be_bytes([bytes[head + 18], bytes[head + 19]]);
+        bytes[head + 18..head + 20].copy_from_slice(&(units / 2).to_be_bytes());
+        // The name table stores the family as single-byte and as UTF-16BE text.
+        let (name, len) = table(&bytes, b"name");
+        let wide: Vec<u8> = b"Tuffy".iter().flat_map(|b| [0, *b]).collect();
+        let mut renamed = 0;
+        for at in name..name + len {
+            if bytes[at..].starts_with(b"Tuffy") {
+                bytes[at + 4] = b'z';
+                renamed += 1;
+            } else if bytes[at..].starts_with(&wide) {
+                bytes[at + 9] = b'z';
+                renamed += 1;
+            }
+        }
+        assert!(renamed > 0, "the font names its family");
+        bytes
+    }
+
+    struct Labels;
+
+    impl Application for Labels {
+        type Message = ();
+
+        fn update(&mut self, (): ()) {}
+
+        fn view(&self) -> View<()> {
+            let label = |id: &str, family: FontFamily| {
+                View::new(
+                    Node::new(Role::Text, id)
+                        .id(id)
+                        .text("Surface")
+                        .styled(Style::default().font_family(family)),
+                )
+            };
+            View::new(Node::new(Role::Window, "Fonts").styled(Style::column().align(Align::Start)))
+                .children([
+                    label("default", FontFamily::Default),
+                    label("named", FontFamily::Named(FAMILY.into())),
+                ])
+        }
+    }
+
+    /// The laid-out width of each label and the family its paint op carries.
+    fn frame(text: &mut TextSystem) -> [(f32, FontFamily); 2] {
+        let mut runtime = Runtime::new(Labels).unwrap();
+        let list = runtime.render(640., 480., text).unwrap();
+        ["default", "named"].map(|id| {
+            let node = runtime.dom().by_id(id).unwrap();
+            let bounds = runtime.computed().unwrap().nodes[node.index()].bounds;
+            let family = list
+                .ops
+                .iter()
+                .find_map(|op| match op {
+                    PaintOp::StyledText { rect, style, .. } if rect.y == bounds.y => {
+                        Some(style.family.clone())
+                    }
+                    _ => None,
+                })
+                .unwrap_or_default();
+            (bounds.width, family)
+        })
+    }
+
+    /// Each app on a page has its own config and text system, and `mount`
+    /// consumes the config. So an app mounted again brings the fonts again.
+    /// This checks the config and text system part. It does not run `mount`,
+    /// which exists only on wasm32.
+    #[test]
+    fn each_config_gives_its_fonts_to_its_own_text_systems() {
+        let app = || {
+            let config = HostConfig::<()>::new(Options::default()).with_font(wide_font());
+            let mut text = TextSystem::default();
+            config.fonts.clone().install(&mut text);
+            (config, text)
+        };
+        let named_width = |text: &mut TextSystem| frame(text)[1].0;
+
+        let first = app();
+        let (_second, mut second_text) = app();
+        let expected = named_width(&mut second_text);
+        assert!(expected > named_width(&mut TextSystem::default()) * 1.5);
+
+        // Unmounting one app takes nothing from the other one.
+        drop(first);
+        assert_eq!(named_width(&mut second_text), expected);
+        // The app mounted again resolves the family as before.
+        let (_again, mut text) = app();
+        assert_eq!(named_width(&mut text), expected);
+    }
+
+    #[test]
+    fn a_registered_font_is_resolved_by_name_and_changes_text_metrics() {
+        // Without the font the name is unknown and shapes like the default.
+        let mut bundled = TextSystem::default();
+        let [(default, _), (unknown, _)] = frame(&mut bundled);
+        assert_eq!(unknown, default);
+
+        let config = HostConfig::<()>::new(Options::default()).with_font(wide_font());
+        let mut text = TextSystem::default();
+        config.fonts.install(&mut text);
+
+        let [(still_default, _), (named, family)] = frame(&mut text);
+        assert_eq!(still_default, default, "default text keeps its face");
+        assert!(
+            named > default * 1.5,
+            "the named face is twice as wide: {named} vs {default}"
+        );
+        // The paint op carries the family. The renderer shapes the op with
+        // the text system that measured it, so it gets the same face.
+        assert_eq!(family, FontFamily::Named(FAMILY.into()));
+        let style = TextStyle {
+            family,
+            ..TextStyle::new(16.)
+        };
+        assert_eq!(text.measure_text("Surface", &style, None).0, named);
     }
 }

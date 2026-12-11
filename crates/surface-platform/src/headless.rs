@@ -1,4 +1,4 @@
-use crate::{devtools::DevtoolsServer, screenshot, HostError};
+use crate::{devtools::DevtoolsServer, host_config::AppFonts, screenshot, HostError};
 use std::time::Instant;
 use surface_app::{Application, Runtime};
 use surface_devtools_protocol::{ErrorCode, Reply, PAGE_SCREENSHOT, VERSION};
@@ -11,9 +11,21 @@ use surface_wgpu::{Capture, Renderer};
 /// or an event loop. Frames follow requests and use Reduce Motion. Screenshots
 /// use a base scale of one pixel per logical unit.
 pub fn run_headless_runtime<A: Application>(
+    runtime: Runtime<A>,
+    width: u32,
+    height: u32,
+) -> Result<(), Box<dyn std::error::Error>> {
+    run_headless_runtime_with_fonts(runtime, width, height, Vec::new())
+}
+
+/// Like `run_headless_runtime`, with application fonts. Each entry holds the
+/// bytes of one font file, as in `HostConfig::with_font`. Pass the fonts that
+/// the windowed host gets, so both hosts lay out and paint the same text.
+pub fn run_headless_runtime_with_fonts<A: Application>(
     mut runtime: Runtime<A>,
     width: u32,
     height: u32,
+    fonts: Vec<Vec<u8>>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let path = DevtoolsServer::session_path()
         .ok_or_else(|| HostError::new("headless runtime requires SURFACE_DEVTOOLS_SESSION"))?;
@@ -25,6 +37,7 @@ pub fn run_headless_runtime<A: Application>(
     let adapter = pollster::block_on(Renderer::request(&instance, None))?;
     let mut renderer =
         pollster::block_on(Renderer::new(&adapter, wgpu::TextureFormat::Rgba8Unorm))?;
+    AppFonts::new(fonts).install(&mut renderer.text);
 
     runtime.set_reduced_motion(true);
     runtime.set_host_methods(&[PAGE_SCREENSHOT]);
