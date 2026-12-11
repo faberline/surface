@@ -1,4 +1,5 @@
 //! One ordered wgpu renderer for native GPU surfaces and browser WebGPU.
+mod cell_grid;
 mod opacity;
 mod path;
 mod raster;
@@ -9,8 +10,8 @@ use glyphon::{
 pub use raster::RasterCacheLimits;
 use std::borrow::Cow;
 use surface::{
-    Color, Corners, DisplayList, ExtendedDisplayList, ExtendedPaintOp, PaintOp, PathFill,
-    RasterPaint, Rect, TextAlignment, TextSelectionPaint, TextStyle,
+    CellGridPaint, Color, Corners, DisplayList, ExtendedDisplayList, ExtendedPaintOp, PaintOp,
+    PathFill, RasterPaint, Rect, TextAlignment, TextSelectionPaint, TextStyle,
 };
 pub use text::TextSystem;
 use wgpu::util::DeviceExt;
@@ -158,15 +159,34 @@ enum RenderOp<'a> {
     EndOpacityGroup,
     Fill(&'a PathFill),
     Raster(&'a RasterPaint),
+    CellGrid(&'a CellGridPaint),
     TextSelection(&'a TextSelectionPaint),
 }
 
 #[derive(Clone, Copy)]
 enum Draw {
-    Quad { start: u32, scissor: [u32; 4] },
-    Text { index: usize, scissor: [u32; 4] },
-    Fill { index: u32, clip: Rect },
-    Raster { index: u32, clip: Rect },
+    Quad {
+        start: u32,
+        scissor: [u32; 4],
+    },
+    /// `count` vertices of solid quads in one draw call.
+    Quads {
+        start: u32,
+        count: u32,
+        scissor: [u32; 4],
+    },
+    Text {
+        index: usize,
+        scissor: [u32; 4],
+    },
+    Fill {
+        index: u32,
+        clip: Rect,
+    },
+    Raster {
+        index: u32,
+        clip: Rect,
+    },
 }
 /// A solid quad covering the render target. Everything samples the
 /// interior of the quad shader, so the integer scissors own the edges
@@ -266,6 +286,7 @@ pub struct Renderer {
     viewport: Viewport,
     cache: SwashCache,
     text_renderers: Vec<TextRenderer>,
+    grid_rows: cell_grid::Rows,
     srgb: bool,
     format: wgpu::TextureFormat,
 }
@@ -373,6 +394,7 @@ impl Renderer {
             viewport,
             cache: SwashCache::new(),
             text_renderers: Vec::new(),
+            grid_rows: cell_grid::Rows::default(),
             srgb: format.is_srgb(),
             format,
         })
@@ -577,6 +599,7 @@ impl Renderer {
                 ExtendedPaintOp::BeginRoundedClip { rect, clip, radius } => {
                     begin(opacity::Effect::rounded(*rect, *clip, *radius, space)?)
                 }
+                ExtendedPaintOp::CellGrid(paint) => Ok(RenderOp::CellGrid(paint)),
                 ExtendedPaintOp::Raster(paint) => {
                     let width = paint.image().width();
                     let height = paint.image().height();
@@ -636,6 +659,7 @@ impl Renderer {
         let mut rasters = raster::Frame::default();
         let mut next_text_renderer = 0;
         let mut schedule = opacity::Schedule::new();
+        self.grid_rows.begin_frame();
         for op in ops {
             let (op, alignment) = match op? {
                 RenderOp::BeginGroup(effect) => {
@@ -704,6 +728,16 @@ impl Renderer {
                             clip: paint.clip(),
                         });
                     }
+                    continue;
+                }
+                RenderOp::CellGrid(paint) => {
+                    self.prepare_cell_grid(
+                        space,
+                        paint,
+                        &mut vertices,
+                        &mut next_text_renderer,
+                        &mut draws,
+                    )?;
                     continue;
                 }
             };
@@ -783,6 +817,7 @@ impl Renderer {
                 }
             }
         }
+        self.grid_rows.end_frame();
         // wgpu disallows an empty buffer, but a list containing only text is valid.
         let path_buffers = (!paths.is_empty()).then(|| {
             let pipeline = self
@@ -874,6 +909,16 @@ impl Renderer {
                         pass.set_vertex_buffer(0, vertex_buffer.slice(..));
                         pass.draw(start..start + 6, 0..1);
                     }
+                    Draw::Quads {
+                        start,
+                        count,
+                        scissor: [left, top, width, height],
+                    } => {
+                        pass.set_scissor_rect(left, top, width, height);
+                        pass.set_pipeline(&self.pipeline);
+                        pass.set_vertex_buffer(0, vertex_buffer.slice(..));
+                        pass.draw(start..start + count, 0..1);
+                    }
                     Draw::Fill { index, clip } => {
                         let Some([left, top, width, height]) = space.scissor(clip) else {
                             continue;
@@ -910,6 +955,105 @@ impl Renderer {
         }
         self.queue.submit(Some(encoder.finish()));
         self.atlas.trim();
+        Ok(())
+    }
+
+    /// The number of character-grid rows shaped since this renderer was
+    /// created. A frame that draws an unchanged grid adds nothing.
+    pub fn cell_grid_rows_shaped(&self) -> u64 {
+        self.grid_rows.shaped()
+    }
+
+    fn prepare_cell_grid(
+        &mut self,
+        space: RasterSpace,
+        paint: &CellGridPaint,
+        vertices: &mut Vec<Vertex>,
+        next_renderer: &mut usize,
+        draws: &mut Vec<Draw>,
+    ) -> Result<(), RenderError> {
+        let Some(scissor) = space.scissor(paint.clip()) else {
+            return Ok(());
+        };
+        let grid = paint.grid();
+        let (style, cell) = cell_grid::metrics(&mut self.text, grid);
+        let rows = cell_grid::visible_rows(paint, cell);
+        let (under, over) = cell_grid::quads(paint, cell, space.scale, rows.clone());
+        let srgb = self.srgb;
+        let mut push = |quads: &[cell_grid::Quad], draws: &mut Vec<Draw>| {
+            if quads.is_empty() {
+                return;
+            }
+            let start = vertices.len() as u32;
+            for quad in quads {
+                let [left, top, right, bottom] = quad.edges;
+                let size = [right - left, bottom - top];
+                let color = color_channels(quad.color, srgb);
+                vertices.extend(QUAD_UV.map(|(u, v)| Vertex {
+                    position: [
+                        (left + u * size[0]) / space.width as f32 * 2. - 1.,
+                        1. - (top + v * size[1]) / space.height as f32 * 2.,
+                    ],
+                    local: [u * size[0], v * size[1]],
+                    size,
+                    color,
+                    radius: [0.; 4],
+                    stroke: quad.stroke,
+                }));
+            }
+            draws.push(Draw::Quads {
+                start,
+                count: vertices.len() as u32 - start,
+                scissor,
+            });
+        };
+        push(&under, draws);
+        let keys: Vec<(u32, u64)> = rows
+            .filter_map(|row| {
+                let key = self
+                    .grid_rows
+                    .prepare(&mut self.text, &style, cell.width, grid, row)?;
+                Some((row, key))
+            })
+            .collect();
+        if !keys.is_empty() {
+            let index = *next_renderer;
+            *next_renderer += 1;
+            while self.text_renderers.len() <= index {
+                self.text_renderers.push(TextRenderer::new(
+                    &mut self.atlas,
+                    &self.device,
+                    Default::default(),
+                    None,
+                ));
+            }
+            let rect = paint.rect();
+            let cached = &self.grid_rows;
+            // Start rows and runs on physical pixels, like their backgrounds.
+            let areas = keys.iter().flat_map(|(row, key)| {
+                let top = ((rect.y + *row as f32 * cell.height) * space.scale).round();
+                cached.segments(*key).iter().map(move |segment| TextArea {
+                    buffer: &segment.buffer,
+                    left: ((rect.x + segment.column as f32 * cell.width) * space.scale).round(),
+                    top,
+                    scale: space.scale,
+                    bounds: space.text_bounds(scissor, top),
+                    default_color: glyphon::Color::rgba(255, 255, 255, 255),
+                    custom_glyphs: &[],
+                })
+            });
+            self.text_renderers[index].prepare(
+                &self.device,
+                &self.queue,
+                &mut self.text.fonts,
+                &mut self.atlas,
+                &self.viewport,
+                areas,
+                &mut self.cache,
+            )?;
+            draws.push(Draw::Text { index, scissor });
+        }
+        push(&over, draws);
         Ok(())
     }
 

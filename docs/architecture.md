@@ -156,6 +156,54 @@ that no registered face carries shapes like the default family.
 The editor and renderer share shaped caret and selection geometry.
 See [text input](text-input.md) for the tested input paths and remaining gates.
 
+### Character grid
+
+A terminal draws its screen with one node, not one node per cell.
+`Node::cell_grid(CellGrid)` attaches a grid of fixed-width cells. Each
+`Cell` has a character, a foreground, a background and flags (bold,
+underline, inverse, wide). The grid also has a font family, a font size, a
+row height and an optional `CellCursor`.
+
+```rust
+let cells: Vec<Cell> = screen.cells().map(to_cell).collect();
+let grid = CellGrid::new(columns, rows, cells)
+    .unwrap()
+    .font_family(FontFamily::Named("MyMono".into()))
+    .font_size(13.)
+    .cursor(Some(cursor));
+View::new(
+    Node::new(Role::Group, "Terminal")
+        .id("terminal")
+        .cell_grid(grid)
+        .styled(Style::column().width(Length::Percent(1.)).height(Length::Percent(1.))),
+)
+```
+
+- The node takes its size from its style. Content never runs a layout
+  measure. Cells outside the node are cut off.
+- The cell width is the advance of "0" in the grid's face
+  (`TextMeasurer::cell_metrics`). Register a monospace font with
+  `HostConfig::with_font`. With a proportional face, each character is
+  still placed on its own column.
+- After layout, the runtime calls
+  `Application::cell_grid_fit_changed(id, CellGridFit)` for a grid node
+  that has a stable ID. It reports the columns and rows that fit. Return
+  true to rebuild the view; the new grid is drawn on the next frame.
+- The grid is one `ExtendedPaintOp::CellGrid`. The legacy `DisplayList`
+  omits it. The renderer draws merged background quads, the glyphs and then
+  the cursor and underlines. It keeps shaped rows between frames by content,
+  so a frame shapes only rows whose characters, colors or weights changed.
+  A scrolled row is reused. `Renderer::cell_grid_rows_shaped` counts the
+  shaped rows.
+- Build a new `CellGrid` for each screen update. The application toggles
+  the cursor to blink it.
+- Limits: one `char` per cell (no combining marks), no italic, at most
+  `CellGrid::MAX_SIDE` cells per side. The font size does not follow
+  `Application::text_scale`. Snapshots and accessibility do not see the
+  cells; they see the node's label. `CellGrid::text` gives the rows as
+  plain text for that. Selection and copy belong to the application.
+  See [decision 0003](decisions/0003-terminal-cell-grid.md).
+
 ## Upstream references
 
 - [Taffy 0.7.7](https://docs.rs/taffy/0.7.7/taffy/) supplies layout and caching.

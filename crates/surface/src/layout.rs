@@ -22,6 +22,16 @@ pub trait TextMeasurer {
             None => (w, h),
         }
     }
+    /// The cell size of a character grid shaped with `style`, from
+    /// [`crate::CellGrid::text_style`]. The width is the advance of "0" and
+    /// the height is the style's line height. A renderer that draws grids
+    /// must use the same values.
+    fn cell_metrics(&mut self, style: &TextStyle) -> crate::CellMetrics {
+        crate::CellMetrics {
+            width: self.measure_text("0", style, None).0,
+            height: style.line_height_px(),
+        }
+    }
     /// Cluster geometry with a full text style. The default scales every
     /// vertical value of the size-only layout to the requested line height.
     fn text_layout_styled(

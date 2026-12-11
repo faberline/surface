@@ -258,6 +258,10 @@ pub enum ExtendedPaintOp {
     /// Serializing an extended list that contains this operation returns an error.
     #[serde(skip)]
     Raster(crate::RasterPaint),
+    /// A live character grid. Serializing an extended list that contains
+    /// this operation returns an error.
+    #[serde(skip)]
+    CellGrid(crate::CellGridPaint),
     /// Start an isolated group. Its complete paint is composited once with
     /// an opacity between zero and one. End it with `EndOpacityGroup`.
     /// Group ranges cannot nest.
@@ -313,6 +317,8 @@ trait CompileOp: From<PaintOp> {
     ) {
     }
 
+    fn push_cell_grid(_grid: &crate::CellGrid, _rect: Rect, _clip: Rect, _push: impl FnMut(Self)) {}
+
     fn begin_scope(_scope: Scope) -> Option<Self> {
         None
     }
@@ -364,6 +370,12 @@ impl CompileOp for ExtendedPaintOp {
     ) {
         if let Some(paint) = crate::RasterPaint::new(image.clone(), rect, clip, corners) {
             push(Self::Raster(paint));
+        }
+    }
+
+    fn push_cell_grid(grid: &crate::CellGrid, rect: Rect, clip: Rect, mut push: impl FnMut(Self)) {
+        if let Some(paint) = crate::CellGridPaint::new(grid.clone(), rect, clip) {
+            push(Self::CellGrid(paint));
         }
     }
 
@@ -896,6 +908,11 @@ fn compile_into<Op: CompileOp>(
                     ops.push_owned(*id, op);
                 },
             );
+        }
+        if let Some(grid) = n.cell_grid.as_deref().filter(|_| visible) {
+            Op::push_cell_grid(grid, g.bounds, g.clip, |op| {
+                ops.push_owned(*id, op);
+            });
         }
         // A clipped checkpoint has no raster draw. It still fixes the order
         // between the owner, the remaining copy and the checkbox.

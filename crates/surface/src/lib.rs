@@ -20,6 +20,7 @@ pub use snapshot::SurfaceSnapshot;
 pub use surface_node::{SurfaceNode, SurfaceNodeKind, SurfaceProps, SurfaceRect};
 
 mod adjustable;
+mod cell_grid;
 mod fill_contour;
 mod geometry;
 mod layout;
@@ -35,6 +36,9 @@ mod style;
 mod text_layout;
 mod typography;
 pub use adjustable::AdjustableValue;
+pub use cell_grid::{
+    Cell, CellCursor, CellCursorShape, CellFlags, CellGrid, CellGridFit, CellGridPaint, CellMetrics,
+};
 pub use fill_contour::{FillContour, PathFill};
 pub use geometry::Rect;
 pub use layout::{
