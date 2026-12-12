@@ -108,6 +108,8 @@ All three are decided. The unchosen options stay for history.
   - Yes (chosen): no new web features beyond migration steps 9-15 and bug
     fixes.
   - No (not chosen): web grows in parallel.
+  - Loosened 2026-12-12 for embedding only: see
+    [0004](0004-weave-and-surface.md).
 - **D-C. Decided 2026-11-11: macOS only (for now).** Which desktop
   platforms come first?
   - macOS only (chosen). #49 and #50 stay unscheduled. This does not stop
