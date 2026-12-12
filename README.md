@@ -183,9 +183,9 @@ native inputs and runs the browser and bridge end-to-end tests in
   Animation is limited to color and corner transitions with reduced motion.
   Springs, layout animation and enter/exit animation are not included. See
   [Material motion](docs/material.md#motion).
-- Application state is explicit. Async commands and keyed local component
-  state need a separate design. The legacy hooks package is retained, but
-  it is not connected to `View<Message>`.
+- Application state is explicit. Keyed local component state needs a
+  separate design. Async commands belong to Weave, not Surface. The legacy
+  hooks package is retained, but it is not connected to `View<Message>`.
 - macOS and browser runtime checks are separate from Windows/Linux build
   and runtime qualification. See [verification](docs/verification.md).
 

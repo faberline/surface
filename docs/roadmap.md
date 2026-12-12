@@ -11,7 +11,8 @@ on desktop GPU and browser WebGPU.
 | Material controls | Generated light/dark roles, button/chip variants, selections, slider, tabs, menus and dialogs | Implemented. [`material-coverage.json`](material-coverage.json) records all 37 families as complete, with macOS Metal and Chrome/Apple WebGPU evidence. Live OS settings, physical touch, screen-reader speech and Windows/Linux hosts are not proven |
 | GPU and hosts | Native window, WASM canvas, shared text and rectangles, resize/DPI | Implemented; platform evidence is recorded separately |
 | Editing and accessibility | Caret, selection, clipboard, IME, grapheme edits, platform accessibility bridges | Editing implemented; browser composition tested; native OS composition, mobile keyboards and accessibility bridges remain open |
-| Component runtime | Keyed component identity, local state, effects with cleanup, async commands, batched scheduling | Planned; legacy hooks alone do not satisfy this stage |
+| Component runtime (Surface) | Keyed component identity; component-internal state, such as an open menu or a caret position; effects with cleanup and batched scheduling used inside components | Planned; legacy hooks alone do not satisfy this stage |
+| App runtime (Weave) | Async commands, timers, subscriptions and app-level effects; app-facing effects with cleanup and batched scheduling | Moved to Weave; unclear cases are discussed first |
 | Material system | Theme tokens, color generation, typography, shapes, elevation, motion, ripples, complete component families | Implemented. The coverage file holds a record for each of the 11 foundations: color, shapes, state layers, focus, typography (Regular, Medium and Bold faces, with letter spacing in layout), elevation, motion, ripple, selection, disabled/error and adaptive sizing. The evidence is 519 Apple WebGPU cases and 55 native macOS screenshot triples. It does not prove live OS palette or Reduce Motion notifications, physical touch, identical shadows on every platform, every font or locale, or Windows/Linux hosts. Limits are in [material.md](material.md) |
 | Rich render and tooling | Images, transforms, damage, virtual lists, drag, Rust semantic driver, screenshots/traces, replay | Planned |
 | DOM inspection | Current semantic tree, optional bounds/clips/paint order, interaction and editor state | JSON and typed exports; Rust and browser behavior checked |
@@ -19,6 +20,8 @@ on desktop GPU and browser WebGPU.
 
 Each later stage needs its own API contract and tests before a release can
 claim support. Existing Core issue acceptance remains independent.
+
+`surface-app` takes only bug fixes and what components need.
 
 ## Observability track
 
@@ -41,7 +44,7 @@ issues now.
 | --- | --- | --- | --- |
 | 0 | Desktop slice S1 to S3 (in progress) | #103 (done, PR #118), #48, #105, #107, #108, #112, #116 (open) | none |
 | O | Observability O1 to O18 | #68 (re-split); O1 to O8 are #125 to #132, open, with PRs #136 to #138 open | see observability.md |
-| 1 | Desktop app basics | Migration step 11 (docs), #110, #111 | 1. Layout completion: margin, per-side padding and border, `flex_shrink`, space-between, `align_self`. 2. App-level shortcuts. 3. Right click and context menu. 4. Cursor icons. 5. Scrollbar painting. 6. Design of async command, timer and subscription. |
+| 1 | Desktop app basics | Migration step 11 (docs), #110, #111 | 1. Layout completion: margin, per-side padding and border, `flex_shrink`, space-between, `align_self`. 2. App-level shortcuts. 3. Right click and context menu. 4. Cursor icons. 5. Scrollbar painting. 6. Design of async command, timer and subscription (moved to Weave). |
 | 2 | Painting and text | #7, #8, #10, #11, #69, #106, #6 | Split later: opacity, image decoding, icons and vector paths, gradients |
 | 3 | Large data and windows | #107, migration step 21 | Split later: virtual list, damage repaint, table, multiple windows, window options, native menus, component local state |
 | 4 | Accessibility, platforms, release | #53, #54, #49, #50, #52, #112 | Split later: AccessKit, crates.io publishing, MSRV, CHANGELOG |
