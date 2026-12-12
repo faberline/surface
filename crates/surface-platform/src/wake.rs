@@ -14,7 +14,7 @@ struct Inner {
 /// `Clone + Send + Sync`: call it from any thread, on native and on the web.
 /// It is cheap. While a wake is pending, further calls only read an atomic
 /// flag. The host clears the flag when it handles the event, so a call made
-/// while the app runs, or while a wake waits for the next frame, notifies
+/// while the app runs, or while the host holds a wake, notifies
 /// the event loop again. A call is never lost.
 #[derive(Clone)]
 pub struct WakeHandle(Arc<Inner>);
@@ -33,7 +33,7 @@ impl WakeHandle {
         }
     }
     /// The host calls this when it takes the pending wake, before it runs
-    /// the app or holds the wake for the next frame. A swap with `AcqRel`, not a plain store: a worker whose
+    /// the app or holds the wake. A swap with `AcqRel`, not a plain store: a worker whose
     /// `wake` saw the old `true` skipped the notify, so the host must see
     /// that worker's earlier writes when it reads the app data next.
     pub(crate) fn acknowledge(&self) {
