@@ -1,0 +1,513 @@
+# Material components for HTML pages
+
+Status: accepted by the owner on 2026-12-12. Nothing here is built.
+Date: 2026-12-12
+
+Surface has Material components that paint on a canvas. This document
+designs the same components as normal HTML. It covers the shared design.
+Each component has its own spec:
+
+- [Button](material-web/button.md)
+- [Text field](material-web/text-field.md)
+- [Card](material-web/card.md)
+- [Acceptance page for the first batch](material-web/acceptance-page.md)
+
+Facts about Surface come from `main` at `bcf0b1fc`. Facts about Weave come
+from its `feat/forms` branch at `194670d`.
+
+## Summary
+
+| Question | Proposal |
+| --- | --- |
+| Where does the code live? | A new crate, `surface-material-html` |
+| How are Material values shared? | A new plain-data crate, `surface-material-tokens` |
+| What does a component return? | A tree of nodes, not an HTML string |
+| How is it styled? | Static CSS files in one cascade layer, themed by custom properties |
+| Does it need JavaScript? | No. Links, submit buttons and fields are native elements |
+| How does Weave use it? | Through `weave-surface`, a crate in the Weave repository |
+
+## Goals
+
+- The same Material look and the same names as the canvas components.
+- Pages that work from server HTML alone, with JavaScript off.
+- Use without Weave. A Rust program can write a page with Surface only.
+- Use with Weave, with no Weave dependency in Surface.
+- One source for each Material number and color.
+
+## Non-goals
+
+- Sharing component code with the canvas components. They share values,
+  names and rules.
+- Pixel equality with the canvas. Browsers shape text with other fonts.
+- A CSS parser in Surface. The rule in
+  [decision 0001](decisions/0001-positioning.md) stays. This crate only
+  writes CSS.
+- A framework. State, routing and reactivity belong to the caller.
+- Custom elements, dialogs and menus in the first batch.
+
+Decision 0001, D-B, limits new features in the web host until D1 reports.
+This work does not touch the web host or the canvas, so D-B does not cover
+it. See [decisions](#decisions).
+
+## Crates
+
+```text
+material-colors
+      |
+surface-material-tokens        plain numbers and colors
+      |              |
+surface-material     surface-material-html      nodes, HTML writer, CSS
+(canvas)                   |
+                     weave-surface              in the Weave repository
+                           |
+                         weave-view
+```
+
+`surface-material-html` depends on `surface-material-tokens` and nothing
+else in this repository. Both crates must build for native targets and for
+`wasm32-unknown-unknown`.
+
+### What can be shared
+
+The token modules of `surface-material` do not use `surface-app`. They do
+use types from `surface`, which brings in Taffy and serde.
+
+| Module | Types it uses | Can be shared as |
+| --- | --- | --- |
+| `tokens.rs` | `surface::Color` | RGBA bytes for each role |
+| `typography.rs` | `TextStyle`, `FontFamily` | Size, line height, spacing, weight |
+| `shape.rs` | `Corners` | Corner radius numbers |
+| `elevation.rs` | `BoxShadow`, `Color` | Offset, blur, spread and alpha |
+| `motion.rs` | `Transition`, `Easing`, `Node` | Durations, curves and spring numbers |
+| `button.rs`, `card.rs`, text field files | `surface_app::View` | Only the private constants and color choices |
+| `material_symbols/data.rs` | None for the path text | SVG path text for each symbol |
+
+### Options
+
+| Option | Good | Bad |
+| --- | --- | --- |
+| A. New token crate with plain data | No canvas code in a server build. One source. | One more crate. Some values exist twice until the canvas side reads them. |
+| B. HTML crate depends on `surface-material` | No split | A server build compiles the canvas components, `surface-app` and Taffy. |
+| C. Copy the values | Fast | The two sets will drift. |
+
+Recommendation: A.
+
+### Cost, and how the public API stays intact
+
+`ColorScheme` is a public struct with public `surface::Color` fields and
+its own methods. `typography::BODY_LARGE` and its siblings are public
+`TextStyle` constants. `MaterialSymbol` has methods that return
+`VectorIcon`. Rust does not allow such methods on a type from another
+crate. So these types stay where they are.
+
+Do the split in two steps:
+
+1. Add the token crate. `surface-material` gets it as a dev-dependency.
+   A test compares every shared value on both sides. No canvas code
+   changes, apart from making private constants visible to that test.
+2. Later, let `surface-material` read its values from the token crate and
+   convert them. Public names and types do not change. This step is
+   optional and can go one family at a time.
+
+The symbol table moves as raw path text. The `MaterialSymbol` enum stays in
+`surface-material`. The import script and `docs/provenance.json` then need
+a new output path, so this is a change of its own.
+
+## The node type
+
+A component returns a tree. The caller decides how to write it.
+
+```rust
+/// The program that receives the tree.
+pub trait Host {
+    /// Content from the caller, for example the body of a card.
+    type Slot;
+    /// What runs on an event.
+    type Handler;
+}
+
+pub enum Node<H: Host> {
+    Element(Element<H>),
+    Text(Cow<'static, str>),
+    Slot(H::Slot),
+}
+
+pub struct Element<H: Host> {
+    pub tag: &'static str,
+    pub attributes: Vec<(Cow<'static, str>, Value)>,
+    pub events: Vec<(Event, H::Handler)>,
+    pub children: Vec<Node<H>>,
+}
+
+#[non_exhaustive]
+pub enum Value {
+    Text(Cow<'static, str>),
+    Flag(bool),
+}
+
+#[non_exhaustive]
+pub enum Event { Click, Input, Change }
+```
+
+This is a sketch. The issue for the crate fixes the final names.
+
+- A tree is `Send` when the slot and handler types are `Send`. Weave needs
+  this on the server.
+- `Value` can grow. Weave will want an attribute that follows a signal.
+- Text inside the tree is never escaped.
+
+| Host | `Slot` | `Handler` |
+| --- | --- | --- |
+| `Plain`, in `surface-material-html` | `Vec<Node<Plain>>` | `Infallible`, which has no value |
+| `WeaveHost`, in `weave-surface` | `weave_view::View` | A boxed closure that takes a Weave event |
+
+With `Plain`, a caller cannot build a button whose only action is a
+handler. That button would do nothing.
+
+### Alternatives
+
+| Option | Why not |
+| --- | --- |
+| Return an HTML string | Weave cannot attach events or place a `View` inside it. Escaping happens in two places. |
+| Return `weave_view::View` | Surface would depend on Weave. |
+| Write into a trait (`open`, `attribute`, `close`) | Saves memory, but tests and custom elements want a tree. The tree can feed such a trait later. |
+| A node without type parameters, slots as numbered holes | The caller must match holes to content by hand. Mistakes show up at run time. |
+
+## Events and state
+
+- The browser owns hover, focus and press. CSS reads them.
+- The browser owns the text in a field. The server gives the first value.
+- The caller owns everything else: selected, error, disabled, checked.
+- A component is a function of its options. It stores nothing.
+
+A button gets one action:
+
+| Action | HTML | Works without JavaScript |
+| --- | --- | --- |
+| `Submit { name, value }` | `<button type="submit">` | Yes |
+| `Link(Href)` | `<a href>` | Yes |
+| `Command(handler)` | `<button type="button">` | No |
+
+A toggle can also be a submit button. The server changes the state and
+sends the page again.
+
+### Limits in Weave today
+
+These were checked in the Weave code.
+
+| Limit | Effect on Surface |
+| --- | --- |
+| An island empties its element and builds it again at start | Text typed before that is lost. Keep forms outside islands until v0.4. |
+| A signal cannot remove an attribute | `disabled`, `required` and `checked` cannot follow a signal. |
+| There are no reactive conditions | An error line cannot appear in an island. |
+| `Event::target_value` reads only `<input>` | A `<textarea>` gives no value. |
+| Islands create elements without the SVG namespace | An inline icon does not draw inside an island. Server HTML is fine. |
+| The HTML writer does not add a newline after `<textarea>` | A value that starts with a line break loses it. |
+
+`weave:console` confirmed the last three on 2026-12-12. It proposes one small
+change in Weave for them and for attributes that follow a signal, before
+stage 5. The user has not approved that change yet.
+
+## Escaping and safety
+
+| Risk | Who handles it |
+| --- | --- |
+| `<`, `&` and quotes in text | The writer, once. Components pass raw text. |
+| Double escaping | `weave-surface` passes raw text to Weave. It never uses Surface's writer. |
+| `javascript:` in a link | The `Href` type, before the component sees it |
+| `on...` attributes | Components do not write them. Extra attributes from the caller are limited to `data-*`. |
+| Raw HTML | There is no way to insert it in the first batch. |
+| A line break at the start of a `<textarea>` | The writer adds one newline after the tag, as the [HTML Standard](https://html.spec.whatwg.org/multipage/syntax.html) requires |
+
+Escaping does not stop a bad URL, and Weave does not check `href` values
+in views. So link options take an `Href`, not a string:
+
+- `Href::new(text)` accepts relative URLs and the schemes `http`, `https`,
+  `mailto` and `tel`. It returns `None` for anything else.
+- It removes tabs, line breaks and leading control characters before it
+  reads the scheme, because browsers do so too.
+- It does not decide if another site is safe. The caller does.
+
+Components write no inline script, no `<style>` and no `style` attribute.
+They work under Weave's policy and under a stricter one that also blocks
+style attributes. Weave's policy is off until the app turns it on.
+
+## CSS
+
+### Files
+
+| File | Content |
+| --- | --- |
+| `tokens.css` | System values as custom properties, light and dark |
+| `base.css` | Focus ring, state layer, reduced motion |
+| `button.css`, `text-field.css`, `card.css` | One component each |
+| `surface-material.css` | All of the above, in order |
+
+A component file needs `tokens.css` and `base.css`. It needs no other
+component file. The crate holds each file as a string constant and lists
+them in a table with name and content.
+
+`cargo xtask` gets a command that writes `tokens.css` and the size tables
+from the token crate. The files are committed. CI runs the command again
+and fails if the result differs.
+
+### Names
+
+| Thing | Form | Example |
+| --- | --- | --- |
+| Class | `sm-` prefix, then block, part and variant | `sm-button`, `sm-button__icon`, `sm-button--filled` |
+| System value | Google's token name | `--md-sys-color-primary` |
+| Component value | `--sm-` prefix | `--sm-button-height` |
+| Cascade layer | One name | `@layer surface-material` |
+
+Google's own web library uses the `--md-sys-*` names. A page can then use
+one theme for both. The cost is that two libraries on a page share values.
+That is usually wanted.
+
+Class names, `--md-sys-*` names and documented `--sm-*` names are public.
+A rename is a breaking change.
+
+### The layer rule
+
+CSS outside a layer beats CSS inside one. So an app can override a
+component without `!important`. It also means a general rule in the app,
+such as `input { padding: 4px }`, changes Surface fields. The Weave todos
+example has such a rule. An app should put its general styles in
+a layer that comes first:
+
+```css
+@layer app-base, surface-material;
+```
+
+### Delivery
+
+| Where | How |
+| --- | --- |
+| Without Weave | The program writes the constants to files or serves them |
+| Weave before v0.5 | One linked file. `weave-surface` can offer a route that returns the constant, and the app adds it with `App::merge` |
+| Weave from v0.5 | Only the files of the components on the page |
+
+Weave has no way today for a dependency to supply static files. On
+2026-12-12 `weave:console` confirmed that the route needs no change in
+Weave, and gave these rules:
+
+- The path is `/_surface/<name>.<hash>.css`, not below `/_weave/`.
+- The route returns `text/css; charset=utf-8` and sets its own cache
+  headers. Weave adds no `etag` to it.
+- `weave-surface` exports the path or a `<link>` component. The app does
+  not write the path by hand.
+- The server code and the CSS text sit behind an `ssr` feature. The
+  browser build does not contain them.
+
+## Themes
+
+`tokens.css` holds the default theme, made from the same seed as
+`Theme::light()` and `Theme::dark()`: `#6750A4`.
+
+- **Light and dark.** Each color uses `light-dark()`. `:root` sets
+  `color-scheme: light dark`, so the page follows the system. A page or a
+  section forces one with `color-scheme: light` or `dark`.
+- **Own color.** A function in the HTML crate takes a seed and returns the
+  CSS text for that theme. It uses the same HCT code as the canvas. The
+  app serves it as a file or writes it in a `<style>` in the page head.
+  Weave hashes a `<style>` that the server writes, so its policy allows it.
+- **More contrast.** `prefers-contrast: more` selects the high-contrast
+  scheme, the same as `from_seed_high_contrast`.
+- **Forced colors.** Browsers replace colors and remove shadows in this
+  mode. Each component spec names its system colors. Every container gets
+  a visible edge, except Text buttons.
+- **Reduced motion.** `prefers-reduced-motion: reduce` turns off all
+  transitions. The canvas does the same.
+
+Color values with alpha, such as disabled ink at 38%, use `color-mix()`.
+
+### Browser support
+
+Target: features that MDN lists as Baseline "widely available".
+
+| Feature | MDN says | Use |
+| --- | --- | --- |
+| [`@layer`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer) | March 2022 | Required |
+| [`forced-colors`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors) | September 2022 | Required |
+| [`color-mix()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix) | May 2023 | Required |
+| [`:has()`](https://developer.mozilla.org/en-US/docs/Web/CSS/:has) | December 2023 | Allowed, not needed yet |
+| [`light-dark()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark) | May 2024 | Required |
+| [`field-sizing`](https://developer.mozilla.org/en-US/docs/Web/CSS/field-sizing) | June 2026, new | Only as an extra |
+
+A browser from before May 2024 loses the theme colors. Some edges and fills
+are then missing. Forms and links still work.
+
+## Units, motion and direction
+
+- Font sizes and line heights use `rem`: 16 dp is 1 rem. The browser's
+  text size setting then works. This replaces `text_scale`.
+- Padding, borders and corners use `px`: 1 dp is 1 px.
+- Heights are minimum heights. Text can wrap and grow the component.
+- Layout uses logical properties, so `dir="rtl"` on the page mirrors it.
+  This replaces the `direction` option.
+- CSS cannot run a spring. Curves from the duration and easing tokens
+  replace springs in the first batch. The end states are the same.
+- There is no ripple. A ripple needs the press position, so it needs
+  JavaScript. The pressed state layer still shows.
+
+## Fonts and icons
+
+- `--md-ref-typeface-plain` and `--md-ref-typeface-brand` hold the font
+  lists. The default is `system-ui, sans-serif`. The brand font covers
+  Display, Headline and Title Large, as in `TypeFamilies`.
+- Surface ships no font for HTML pages. The canvas fonts are 3.6 MB per
+  weight, even as subsets. System fonts cover Chinese text.
+- The app can set another font. A font from another host needs a source in
+  Weave's policy.
+- Icons are inline `<svg>` with `fill="currentColor"`,
+  `aria-hidden="true"` and `focusable="false"`. They use the path text of
+  the 107 built-in symbols, or a path from the caller.
+- The Material Symbols font is not used. It is large, and its icon names
+  show as text until it loads.
+
+## Accessibility
+
+- Native elements come first. ARIA adds only what HTML lacks.
+- Every control has a name. Options with a blank name or ID return `None`,
+  as the canvas builders do.
+- The focus ring is 3 px in Secondary with a 2 px gap. It shows for
+  `:focus-visible` and is never removed.
+- Controls keep a 48 px target, as on the canvas. The
+  [WCAG 2.2 minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+  is 24 px.
+- Text needs a contrast of 4.5:1. Focus rings and state marks need
+  [3:1](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+  Tests compute both from the default theme in light and dark.
+- Pages must work at 320 px width and 200% text.
+
+## Shared with the canvas, and different
+
+| Topic | Shared | Different in HTML |
+| --- | --- | --- |
+| Colors, type, shape, elevation | Same numbers from one crate | None |
+| Option names | Same where the meaning is the same | `direction`, `text_scale`, `max_width` and `interaction` are gone |
+| Sizes | Same minimum sizes | Width comes from the page layout |
+| States | Same colors and opacities | CSS finds the state |
+| Motion | Same durations and easing | No springs, no ripple |
+| Text | Same size and weight | System fonts, so widths differ |
+| Forms | Same error and disabled rules | `name`, `value`, `required` and native submit exist |
+| Long field labels | Full text stays available | Not moved above the field automatically |
+
+## Tests
+
+| What | How |
+| --- | --- |
+| Shared values | `surface-material` compares its values with the token crate |
+| Generated CSS | CI writes the files again and compares |
+| HTML output | Each option set has an expected HTML string in the test |
+| HTML rules | A test helper walks the tree. It rejects duplicate IDs, a `for` or `aria-describedby` without a target, and a control inside a button or link |
+| Escaping | Text with `<`, `&`, quotes and a leading line break, in every text option |
+| Bad URLs | A list of `javascript:` forms with case changes, tabs and control characters |
+| Look | Chrome reads computed sizes, colors, corners and shadows and compares them with the tokens. Screenshots are for review, not a pixel gate |
+| Canvas parity | The same states in the Gallery and on the HTML page. Compare container size and sampled colors. Skip text pixels |
+| No JavaScript | Chrome with scripts turned off fills in the form and submits it |
+| Accessibility | Read Chrome's accessibility tree: role, name, description and state |
+| Display modes | Dark, more contrast, forced colors, reduced motion, right to left, 320 px, 200% text |
+
+Emulated settings in Chrome do not prove a real system setting or the
+speech of a screen reader. Report those as "did not run" until someone
+runs them. Safari and Firefox need their own run before a 1.0.
+
+## Custom elements, later
+
+A later stage can add `<surface-button>` for pages without Rust. It wraps
+the same output:
+
+```html
+<surface-button>
+  <button class="sm-button sm-button--filled" type="submit">Save</button>
+</surface-button>
+```
+
+The native control stays in the page. Forms, labels and the CSS layer keep
+working. The script adds behavior, such as a ripple. Before the script
+runs, the button already works.
+
+The first batch must keep this open:
+
+- Each component has one root element with a fixed class.
+- Classes and attributes in the HTML show every variant and state.
+- CSS does not depend on the parent element.
+- No component needs an inline script or a generated ID that a script
+  cannot find.
+- The `surface-` element prefix is reserved.
+
+A shadow root is not part of this idea. It would cut the control off from
+the page's CSS and need form code of its own.
+
+## Versions
+
+- Both crates use the workspace version. They are not part of
+  `consumer_contract.rs`.
+- The Rust options can gain fields, so they are `#[non_exhaustive]` and
+  built with `new`. This differs from the canvas options.
+- HTML structure inside a component can change in a minor version. Root
+  classes, documented custom properties and form behavior cannot.
+- CSS and HTML must come from the same version. The combined file starts
+  with a comment that names it.
+- `weave-surface` states which Surface version it supports.
+
+## Stages
+
+| Stage | Result | Done when |
+| --- | --- | --- |
+| 0 | This design | Done on 2026-12-12 |
+| 1 | `surface-material-tokens` | The parity test covers color, type, shape, elevation, motion and the three component tables. The `surface-material` public API is unchanged. `scripts/check.sh` passes |
+| 2 | `surface-material-html`: nodes, writer, `Href`, `tokens.css`, `base.css` | Escaping, URL and CSS freshness tests pass. Native and wasm32 builds pass. The crate tree contains no canvas crate |
+| 3 | Button, Text field, Card | Every acceptance point in the three specs has a test, or the report names it as not run |
+| 4 | Example page without Weave, and the Chrome checks | The checks in [Tests](#tests) ran on that page |
+| 5 | `weave-surface` and the [acceptance page](material-web/acceptance-page.md) | That page passes its list. This work is in the Weave repository |
+| 6 | Checkbox | It has a spec and passes the same kind of list |
+| Later | Dialog and menu after Weave v0.4. One CSS file per component after Weave v0.5. Custom elements | Own designs |
+
+### Issues to file after approval
+
+No issue is open yet.
+
+| Repository | Title | Stage |
+| --- | --- | --- |
+| surface | Add `surface-material-tokens` with parity tests | 1 |
+| surface | Share the Material Symbols path text | 1 |
+| surface | Add the node tree, HTML writer and `Href` | 2 |
+| surface | Generate and check the Material CSS files | 2 |
+| surface | HTML Button | 3 |
+| surface | HTML Text field | 3 |
+| surface | HTML Card | 3 |
+| surface | Example page and Chrome checks for HTML components | 4 |
+| surface | Specify the HTML Checkbox | 6 |
+| weave | Add `weave-surface` with a CSS route | 5 |
+| weave | Acceptance page with Surface components | 5 |
+| weave | Keep a leading line break in `<textarea>` | 5 |
+| weave | Create SVG elements in their namespace in islands | Before icons in islands |
+| weave | Read the value of a `<textarea>` in an event | Before text fields in islands |
+
+## Decisions
+
+The owner accepted the recommended default for each question on 2026-12-12.
+`weave:console` confirmed question 7 on the same day.
+
+| # | Question | Decision |
+| --- | --- | --- |
+| 1 | Does D-B in decision 0001 block this work? | No. It covers the canvas web host. Decision 0004 should record that |
+| 2 | Are `surface-material-tokens` and `surface-material-html` the right names? | Yes |
+| 3 | Use Google's `--md-sys-*` names for system values? | Yes. Use `sm-` for our classes and `--sm-*` for component values |
+| 4 | Set May 2024 browsers as the oldest with full styling? | Yes |
+| 5 | Build both Baseline and Expressive buttons first? | Yes. The canvas has both, and they differ mostly in CSS |
+| 6 | What happens to a field label that is too long? | Cut it with an ellipsis, and let the caller choose a label above the field |
+| 7 | Who serves the CSS in a Weave app before v0.5? | A route in `weave-surface`. Confirmed by `weave:console` |
+
+## Not confirmed
+
+- Expressive disabled Outlined and Text buttons have a 10% fill in our
+  code. This was not checked against Google's table for this document.
+- Full support for `aria-errormessage` in screen readers was not checked.
+  The text field uses `aria-describedby` instead.
+- `outline` is expected to follow rounded corners in all target browsers.
+  Stage 4 checks it.
+- Compile time and size savings of the token crate were not measured.
+- Nothing here was tried in a browser.
