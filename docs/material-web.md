@@ -204,7 +204,9 @@ These were checked in the Weave code.
 | Islands create elements without the SVG namespace | An inline icon does not draw inside an island. Server HTML is fine. |
 | The HTML writer does not add a newline after `<textarea>` | A value that starts with a line break loses it. |
 
-The last three were not on the list from `weave:console`. Report them.
+`weave:console` confirmed the last three on 2026-12-12. It proposes one small
+change in Weave for them and for attributes that follow a signal, before
+stage 5. The user has not approved that change yet.
 
 ## Escaping and safety
 
@@ -285,8 +287,17 @@ a layer that comes first:
 | Weave before v0.5 | One linked file. `weave-surface` can offer a route that returns the constant, and the app adds it with `App::merge` |
 | Weave from v0.5 | Only the files of the components on the page |
 
-Weave has no way today for a dependency to supply static files. The route
-needs no change in Weave. The final shape is a Weave decision.
+Weave has no way today for a dependency to supply static files. On
+2026-12-12 `weave:console` confirmed that the route needs no change in
+Weave, and gave these rules:
+
+- The path is `/_surface/<name>.<hash>.css`, not below `/_weave/`.
+- The route returns `text/css; charset=utf-8` and sets its own cache
+  headers. Weave adds no `etag` to it.
+- `weave-surface` exports the path or a `<link>` component. The app does
+  not write the path by hand.
+- The server code and the CSS text sit behind an `ssr` feature. The
+  browser build does not contain them.
 
 ## Themes
 
@@ -478,7 +489,7 @@ No issue is open yet.
 ## Decisions
 
 The owner accepted the recommended default for each question on 2026-12-12.
-Question 7 also needs an answer from `weave:console`.
+`weave:console` confirmed question 7 on the same day.
 
 | # | Question | Decision |
 | --- | --- | --- |
@@ -488,7 +499,7 @@ Question 7 also needs an answer from `weave:console`.
 | 4 | Set May 2024 browsers as the oldest with full styling? | Yes |
 | 5 | Build both Baseline and Expressive buttons first? | Yes. The canvas has both, and they differ mostly in CSS |
 | 6 | What happens to a field label that is too long? | Cut it with an ellipsis, and let the caller choose a label above the field |
-| 7 | Who serves the CSS in a Weave app before v0.5? | A route in `weave-surface`. `weave:console` should confirm |
+| 7 | Who serves the CSS in a Weave app before v0.5? | A route in `weave-surface`. Confirmed by `weave:console` |
 
 ## Not confirmed
 
