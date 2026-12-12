@@ -122,11 +122,16 @@ fn inks(grid: &CellGrid, row: u32) -> Vec<Ink> {
         .iter()
         .enumerate()
         .map(|(column, cell)| {
-            if std::mem::take(&mut covered) || !cell.has_glyph() || cell.character.is_control() {
+            if std::mem::take(&mut covered) {
                 return Ink::BLANK;
             }
+            // A wide cell covers the next column even when it draws nothing,
+            // as `CellGrid::text` reads it.
             let wide = cell.flags.contains(CellFlags::WIDE);
             covered = wide;
+            if !cell.has_glyph() || cell.character.is_control() {
+                return Ink::BLANK;
+            }
             let color = match block {
                 Some(cursor) if cursor.column as usize == column => cursor.text_color,
                 _ => cell.drawn_colors().0,
@@ -537,6 +542,16 @@ mod tests {
             .map(|segment| segment.column)
             .collect();
         assert_eq!(columns, [0, 2, 4]);
+    }
+
+    #[test]
+    fn a_blank_wide_cell_still_covers_the_next_column() {
+        let mut cells = vec![Cell::new('x', INK, Color::TRANSPARENT); 3];
+        cells[0] = Cell::EMPTY.flags(CellFlags::WIDE);
+        let grid = CellGrid::new(3, 1, cells).unwrap();
+        let drawn: String = inks(&grid, 0).iter().map(|ink| ink.character).collect();
+        assert_eq!(drawn, "  x");
+        assert_eq!(grid.text(), " x");
     }
 
     #[test]
