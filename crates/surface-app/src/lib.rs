@@ -1643,9 +1643,12 @@ pub trait Application: 'static {
     /// and run it just before that frame is drawn. Wakes that arrive in
     /// between share that one run. Use this for frequent updates, such as
     /// streamed text: input that arrives before the frame still uses the
-    /// layout that is on screen. The host runs the wake at once while it
-    /// cannot draw, for example for a hidden or minimized window. Direct
-    /// calls to [`Runtime::wake`] are not held. The default is false.
+    /// layout that is on screen. While the window cannot draw, for example
+    /// when it is hidden or minimized, the host limits the runs to about 60
+    /// per second: the first wake after a quiet time runs at once, and later
+    /// ones share the next run, so the last wake always runs. A browser may
+    /// delay that run in a hidden tab. Direct calls to [`Runtime::wake`] are
+    /// not held. The default is false.
     fn wake_on_redraw(&self) -> bool {
         false
     }
