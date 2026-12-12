@@ -142,3 +142,6 @@ See [text input](text-input.md) for the tested input paths and remaining gates.
   initial light/dark palette.
 
 Product positioning is a proposal: see [decision 0001](decisions/0001-positioning.md).
+
+Material components for HTML pages are also a proposal: see
+[Material components for HTML pages](material-web.md).
