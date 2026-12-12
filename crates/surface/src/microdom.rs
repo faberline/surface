@@ -192,6 +192,9 @@ pub struct Node {
     pub(crate) fill_contour: Option<crate::FillContour>,
     #[serde(skip)]
     pub(crate) raster: Option<crate::RasterImage>,
+    #[serde(skip)]
+    // Boxed to keep `Node` small.
+    pub(crate) cell_grid: Option<Box<crate::CellGrid>>,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
@@ -362,6 +365,7 @@ impl Node {
             press_ripple: None,
             fill_contour: None,
             raster: None,
+            cell_grid: None,
             image_description: None,
             current_page: None,
             grid_role: None,
@@ -842,6 +846,24 @@ impl Node {
     pub fn raster_image(mut self, image: crate::RasterImage) -> Self {
         self.raster = Some(image);
         self
+    }
+
+    /// Draw a character grid, such as a terminal screen, from the top left
+    /// of this node. Size the node through its style: the grid adds no
+    /// layout size and no semantic child, and cells outside the node are
+    /// cut off. The extended renderer draws it after the node's background.
+    /// Serialized DOM snapshots omit the grid. Assistive technology sees
+    /// the node's label; [`crate::CellGrid::text`] gives the rows as plain
+    /// text.
+    pub fn cell_grid(mut self, grid: crate::CellGrid) -> Self {
+        self.cell_grid = Some(Box::new(grid));
+        self
+    }
+
+    /// The character grid attached to this node. A node restored from a
+    /// serialized snapshot has none.
+    pub fn cell_grid_value(&self) -> Option<&crate::CellGrid> {
+        self.cell_grid.as_deref()
     }
 
     /// Whether image pixels are attached to this node. A node restored from

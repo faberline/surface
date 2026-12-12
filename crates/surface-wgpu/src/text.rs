@@ -4,7 +4,10 @@ use glyphon::{
 };
 use glyphon::{Attrs, Buffer, Family, FontSystem, Metrics, Shaping, Weight, Wrap};
 use std::sync::Arc;
-use surface::{FontFamily, Rect, TextAlignment, TextCluster, TextLayout, TextMeasurer, TextStyle};
+use surface::{
+    CellMetrics, Color, FontFamily, Rect, TextAlignment, TextCluster, TextLayout, TextMeasurer,
+    TextStyle,
+};
 
 /// The family that the sans-serif alias names. `FontFamily::Default` shapes
 /// with it, and `add_font` only widens the default family's weights for faces
@@ -136,8 +139,14 @@ impl TextSystem {
     /// adds the weight it declares to the weights that default text can
     /// request.
     pub fn add_font(&mut self, bytes: Vec<u8>) {
+        self.add_shared_font(Arc::new(bytes));
+    }
+    /// Like `add_font`, but the font database shares `bytes` with the caller
+    /// and does not copy them. A host uses this to give the same application
+    /// font to every text system it builds.
+    pub fn add_shared_font(&mut self, bytes: Arc<dyn AsRef<[u8]> + Send + Sync>) {
         let db = self.fonts.db_mut();
-        let ids = db.load_font_source(glyphon::fontdb::Source::Binary(Arc::new(bytes)));
+        let ids = db.load_font_source(glyphon::fontdb::Source::Binary(bytes));
         let added = ids
             .iter()
             .filter_map(|id| db.face(*id))
@@ -156,7 +165,7 @@ impl TextSystem {
     }
     /// The family and the exact face weight to hand to the shaper. See the
     /// type documentation for why the weight is resolved here.
-    fn resolve<'a>(&self, family: &'a FontFamily, requested: u16) -> (Family<'a>, u16) {
+    pub(crate) fn resolve<'a>(&self, family: &'a FontFamily, requested: u16) -> (Family<'a>, u16) {
         let default_face = || {
             if requested == TextStyle::WEIGHT_MEDIUM
                 && self.bundled_medium.is_some()
@@ -247,9 +256,55 @@ impl TextSystem {
         buffer
     }
 }
+impl TextSystem {
+    /// Shape one unwrapped run of grid cells. Each span has its own ink and
+    /// may use the bold weight of the style's family.
+    pub(crate) fn cell_run(&mut self, style: &TextStyle, spans: &[(&str, Color, bool)]) -> Buffer {
+        let (family, weight) = self.resolve(&style.family, style.weight);
+        let (bold_family, bold_weight) = self.resolve(&style.family, TextStyle::WEIGHT_BOLD);
+        let attrs = |bold: bool| {
+            if bold {
+                Attrs::new().family(bold_family).weight(Weight(bold_weight))
+            } else {
+                Attrs::new().family(family).weight(Weight(weight))
+            }
+        };
+        let mut buffer = Buffer::new(
+            &mut self.fonts,
+            Metrics::new(style.font_size, usable_line_height(style)),
+        );
+        buffer.set_size(&mut self.fonts, None, None);
+        buffer.set_wrap(&mut self.fonts, Wrap::None);
+        buffer.set_rich_text(
+            &mut self.fonts,
+            spans.iter().map(|(text, color, bold)| {
+                let ink = glyphon::Color::rgba(color.0, color.1, color.2, color.3);
+                (*text, attrs(*bold).color(ink))
+            }),
+            attrs(false),
+            Shaping::Advanced,
+        );
+        buffer.shape_until_scroll(&mut self.fonts, false);
+        buffer
+    }
+}
 impl TextMeasurer for TextSystem {
     fn measure(&mut self, text: &str, size: f32, width: Option<f32>) -> (f32, f32) {
         self.measure_text(text, &TextStyle::new(size), width)
+    }
+    /// The exact advance of "0". `measure_text` rounds a width up, which
+    /// would drift over the columns of a grid.
+    fn cell_metrics(&mut self, style: &TextStyle) -> CellMetrics {
+        let buffer = self.buffer("0", style, None);
+        let width = buffer.layout_runs().fold(0f32, |w, run| w.max(run.line_w));
+        CellMetrics {
+            width: if width > 0. {
+                width
+            } else {
+                style.font_size * 0.6
+            },
+            height: usable_line_height(style),
+        }
     }
     fn measure_text(&mut self, text: &str, style: &TextStyle, width: Option<f32>) -> (f32, f32) {
         let buffer = self.buffer(text, style, width);

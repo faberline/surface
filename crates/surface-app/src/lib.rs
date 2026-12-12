@@ -5,6 +5,7 @@ mod appearance;
 #[cfg(feature = "bridge")]
 mod bridge;
 mod captured_drag;
+mod cell_grid_fit;
 mod color_spring;
 mod context;
 mod controls;
@@ -1671,6 +1672,16 @@ pub trait Application: 'static {
     fn viewport_changed(&mut self, _width: f32, _height: f32) -> bool {
         false
     }
+    /// Report the columns and rows that fit a character-grid node, after
+    /// layout. The call is made for a node that has a
+    /// [`surface::CellGrid`], a stable ID and a nonzero size, on its first
+    /// frame and whenever the fit or the cell size changes. A terminal uses
+    /// it to resize its screen. Return true when the application's view must
+    /// be rebuilt; the rebuild happens before the next frame, which the
+    /// runtime requests. The default does nothing.
+    fn cell_grid_fit_changed(&mut self, _id: &str, _fit: surface::CellGridFit) -> bool {
+        false
+    }
     /// Report the stable ID that has keyboard focus, immediately before each
     /// [`Self::viewport_changed`] call. An adaptive layout can use it to keep
     /// the pane that owns focus when it collapses to fewer panes. The
@@ -2032,6 +2043,7 @@ pub struct Runtime<A: Application> {
     display_contrast: DisplayContrast,
     animation_rebuild_pending: bool,
     animation_request_next: bool,
+    cell_grid_fits: std::collections::HashMap<String, surface::CellGridFit>,
     layout_text_scale: f32,
     modal_outside: bool,
     layout_focus: Option<String>,
@@ -2094,6 +2106,7 @@ impl<A: Application> Runtime<A> {
             display_contrast: DisplayContrast::Normal,
             animation_rebuild_pending: false,
             animation_request_next: false,
+            cell_grid_fits: std::collections::HashMap::new(),
             layout_text_scale: 1.,
             modal_outside: false,
             layout_focus: None,
@@ -2916,6 +2929,7 @@ impl<A: Application> Runtime<A> {
             (display_dom, decorations, computed) =
                 self.layout_editing(width, height, text_scale, measurer)?;
         }
+        self.report_cell_grid_fits(&computed, measurer);
         let editor_paint = self.resolve_text_input_paint(&mut computed, measurer);
         let mut paint_groups = Vec::new();
         let viewport = computed.viewport;

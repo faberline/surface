@@ -5,6 +5,8 @@ use surface_wgpu::{Renderer, TextSystem};
 mod badge_midfade;
 #[path = "it/basic_dialog_motion.rs"]
 mod basic_dialog_motion;
+#[path = "it/cell_grid.rs"]
+mod cell_grid;
 #[path = "it/full_screen_dialog_motion.rs"]
 mod full_screen_dialog_motion;
 #[path = "it/isolated_transform.rs"]
