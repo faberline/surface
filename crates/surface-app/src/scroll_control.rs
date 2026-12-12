@@ -193,6 +193,8 @@ pub(crate) struct State {
     last_max: BTreeMap<String, f32>,
     pub(crate) metrics: BTreeMap<String, ScrollMetrics>,
     wheel_burst: Option<WheelBurst>,
+    /// The last wheel input moved content or reached a handler.
+    wheel_used: bool,
     presented_keyboard_scroll: Option<PresentedKeyboardScroll>,
 }
 
@@ -305,6 +307,8 @@ impl<A: Application> Runtime<A> {
     pub(crate) fn dispatch_wheel(&mut self, input: ScrollInput) -> Result<bool, AppError> {
         let point = input.position;
         let delta = input.delta;
+        // Input that waits for the next layout keeps the last answer.
+        let used = std::mem::take(&mut self.scroll_state.wheel_used);
         if !point.0.is_finite()
             || !point.1.is_finite()
             || !delta.0.is_finite()
@@ -318,7 +322,7 @@ impl<A: Application> Runtime<A> {
         };
         let scope = self.active_scope_root().and_then(|id| self.stable(id));
         if self.computed.is_none() {
-            return Ok(self.scroll_state.wheel_burst.as_mut().is_some_and(|burst| {
+            let waits = self.scroll_state.wheel_burst.as_mut().is_some_and(|burst| {
                 if (burst.route.gesture.is_none() && burst.point != point)
                     || burst.scope != scope
                     || burst.pending.len() >= PENDING_WHEEL_LIMIT
@@ -327,7 +331,9 @@ impl<A: Application> Runtime<A> {
                 }
                 burst.pending.push(sample);
                 true
-            }));
+            });
+            self.scroll_state.wheel_used = waits && used;
+            return Ok(waits);
         }
         self.discard_wheel_burst();
         let Some(route) = self.wheel_route(point) else {
@@ -344,6 +350,14 @@ impl<A: Application> Runtime<A> {
             });
         }
         Ok(handled)
+    }
+
+    /// Whether the last `dispatch_scroll_input` moved content or reached a
+    /// handler. That call also returns true at the end of a scroll range. A
+    /// host inside another page leaves such input to the page.
+    #[doc(hidden)]
+    pub fn scroll_input_used(&self) -> bool {
+        self.scroll_state.wheel_used
     }
 
     pub(crate) fn discard_wheel_burst(&mut self) {
@@ -480,6 +494,7 @@ impl<A: Application> Runtime<A> {
                 .as_ref()
                 .expect("gesture target has a scroll input handler");
             if let Some(message) = handler(input) {
+                self.scroll_state.wheel_used = true;
                 return self.message(Some(message));
             }
         }
@@ -510,6 +525,7 @@ impl<A: Application> Runtime<A> {
             let inner = sample.input.delta.1 != delta.1;
             let outer = self.dispatch_split_wheel(route.horizontal, route.vertical, sample)?;
             if inner {
+                self.scroll_state.wheel_used = true;
                 self.computed = None;
                 self.ime_area = None;
             }
@@ -518,9 +534,12 @@ impl<A: Application> Runtime<A> {
 
         let computed = self.computed.as_ref().expect("wheel has current geometry");
         let (max_x, max_y) = self.wheel_limits(computed, target);
-        let scroll_x = self.dom.get(target)?.style().scroll_x;
+        let style = self.dom.get(target)?.style();
+        let before = (style.scroll_x, style.scroll_y);
         let (y, message) = self.vertical_wheel(target, delta.1, max_y);
-        self.save_scroll_offsets(target, ((scroll_x + delta.0).clamp(0., max_x), y))?;
+        let after = ((before.0 + delta.0).clamp(0., max_x), y);
+        self.scroll_state.wheel_used = after != before || message.is_some();
+        self.save_scroll_offsets(target, after)?;
         self.computed = None;
         self.ime_area = None;
         self.message(message)?;
@@ -556,7 +575,9 @@ impl<A: Application> Runtime<A> {
         let mut messages = [None, None];
         if let Some((horizontal, (offset, message))) = horizontal_result {
             if let Some(x) = offset {
-                let y = self.dom.get(horizontal)?.style().scroll_y;
+                let style = self.dom.get(horizontal)?.style();
+                let y = style.scroll_y;
+                self.scroll_state.wheel_used |= x != style.scroll_x;
                 self.save_scroll_offsets(horizontal, (x, y))?;
             }
             messages[0] = message;
@@ -564,6 +585,7 @@ impl<A: Application> Runtime<A> {
         if let Some((id, y, message)) = vertical_result {
             let style = self.dom.get(id)?.style();
             if y != style.scroll_y {
+                self.scroll_state.wheel_used = true;
                 self.save_scroll_offsets(id, (style.scroll_x, y))?;
             }
             messages[1] = message;
@@ -573,6 +595,7 @@ impl<A: Application> Runtime<A> {
             self.ime_area = None;
         }
         if messages.iter().any(Option::is_some) {
+            self.scroll_state.wheel_used = true;
             for message in messages.into_iter().flatten() {
                 self.queue.post(message);
             }

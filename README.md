@@ -30,7 +30,7 @@ For the browser:
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.129 --locked
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
 brew install binaryen   # wasm-opt, for release builds
 cargo xtask web dev showcase
 ```
@@ -38,8 +38,9 @@ cargo xtask web dev showcase
 Open `http://127.0.0.1:8080` in a browser with WebGPU. The page reloads
 after each successful rebuild. `cargo xtask web build showcase` makes a
 release package in `target/web/release/showcase`, and
-`cargo xtask web serve showcase` serves it. See [web build](docs/web-build.md). Production hosting
-needs HTTPS. The only HTML UI host is a canvas. Layout, components, state,
+`cargo xtask web serve showcase` serves it. See [web build](docs/web-build.md).
+To put an app in an existing page, see [embedding](docs/web-embed.md).
+Production hosting needs HTTPS. The web example draws into a canvas. Layout, components, state,
 input routing, and drawing run in Rust/WASM.
 
 The showcase supports a counter, reset, disabled controls, text input,

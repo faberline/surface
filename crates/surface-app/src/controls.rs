@@ -494,6 +494,42 @@ impl<A: Application> Runtime<A> {
         let current = self.focused_node().filter(|id| members.contains(id));
         current.or_else(|| self.roving_entry(&members, options, reverse)) == Some(id)
     }
+    /// The Tab stops of the active scope in focus order.
+    pub(crate) fn tab_controls(
+        &self,
+        collapsed: Option<&BTreeSet<String>>,
+        reverse: bool,
+    ) -> Vec<NodeId> {
+        self.dom
+            .iter()
+            .filter_map(|(id, node)| {
+                let key = node.stable_id()?;
+                (self.tab_candidate(id, node)
+                    && self.has_tab_extent(id)
+                    && !collapsed.is_some_and(|ids| ids.contains(key))
+                    && self.tab_stop(id, collapsed, reverse))
+                .then_some(id)
+            })
+            .collect()
+    }
+
+    /// Whether `Event::FocusNext` would wrap around, or find no control. A
+    /// host inside another page can move the focus to that page instead. A
+    /// modal or menu scope keeps the focus.
+    #[doc(hidden)]
+    pub fn tab_leaves(&self, reverse: bool) -> bool {
+        if self.active_scope_root().is_some() || self.has_pending_composition() {
+            return false;
+        }
+        let controls = self.tab_controls(None, reverse);
+        let edge = if reverse {
+            controls.first()
+        } else {
+            controls.last()
+        };
+        edge.is_none() || (edge.copied() == self.focused_node())
+    }
+
     pub(crate) fn has_tab_extent(&self, id: NodeId) -> bool {
         self.computed
             .as_ref()

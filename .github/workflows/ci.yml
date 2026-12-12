@@ -28,7 +28,7 @@ jobs:
   browser-e2e:
     runs-on: ubuntu-latest
     env:
-      WASM_BINDGEN_VERSION: 0.2.129
+      WASM_BINDGEN_VERSION: 0.2.130
       BINARYEN_VERSION: "133"
     steps:
       - uses: actions/checkout@v4

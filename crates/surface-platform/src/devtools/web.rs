@@ -1,17 +1,23 @@
-use crate::{HostError, UserEvent};
+use crate::{HostError, HostProxy, UserEvent};
 use jet_bridge_protocol::{Request, Response, VERSION};
 use wasm_bindgen::{closure::Closure, JsCast, JsValue};
-use winit::event_loop::EventLoopProxy;
+
+thread_local! {
+    /// This module already owns `window.__jet_bridge`.
+    static INSTALLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
 
 pub(crate) struct Bridge {
     object: js_sys::Object,
     _request: Closure<dyn FnMut(JsValue) -> js_sys::Promise>,
 }
 impl Bridge {
-    pub(crate) fn install(
-        proxy: EventLoopProxy<UserEvent>,
-        _application: &str,
-    ) -> Result<Option<Self>, HostError> {
+    /// The page has one bridge object. The first app takes it, and a later
+    /// app of the same module gets `None`.
+    pub(crate) fn install(proxy: HostProxy, _application: &str) -> Result<Option<Self>, HostError> {
+        if INSTALLED.get() {
+            return Ok(None);
+        }
         let window = web_sys::window().ok_or_else(|| HostError("missing browser window".into()))?;
         let key = JsValue::from_str("__jet_bridge");
         let previous = js_sys::Reflect::get(&window, &key).map_err(js_error)?;
@@ -55,6 +61,7 @@ impl Bridge {
         .map_err(js_error)?;
         js_sys::Object::freeze(&object);
         js_sys::Reflect::set(&window, &key, &object).map_err(js_error)?;
+        INSTALLED.set(true);
         Ok(Some(Self {
             object,
             _request: callback,
@@ -66,6 +73,7 @@ fn js_error(error: JsValue) -> HostError {
 }
 impl Drop for Bridge {
     fn drop(&mut self) {
+        INSTALLED.set(false);
         if let Some(window) = web_sys::window() {
             let key = JsValue::from_str("__jet_bridge");
             if js_sys::Reflect::get(&window, &key)

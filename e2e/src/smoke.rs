@@ -10,7 +10,8 @@ use crate::{check, check_eq, Env};
 
 pub const STEPS: &[&str] = &[
     "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12", "S13", "S14", "S15",
-    "S16", "S17", "S18", "S19",
+    "S16", "S17", "S18", "S19", "S20", "S21", "S22", "S23", "S24", "S25", "S26", "S27", "S28",
+    "S29", "S30", "S31", "S32",
 ];
 
 /// Click the center of a semantic control, as the old `click(id)`.
@@ -219,5 +220,5 @@ pub async fn run(env: &Env, chrome: &Chrome) -> Result<()> {
     );
     let errors = tab.errors();
     check!(errors.is_empty(), "page errors:\n{}", errors.join("\n"));
-    Ok(())
+    crate::embed::run(env, chrome, &url).await
 }

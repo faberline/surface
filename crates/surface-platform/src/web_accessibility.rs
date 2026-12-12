@@ -5,7 +5,7 @@ mod live_status;
 mod semantics;
 mod tabs;
 
-use crate::{key_route, UserEvent};
+use crate::{key_route, web_dom, HostProxy, UserEvent};
 use descriptions::DescriptionRelations;
 use std::{
     cell::RefCell,
@@ -19,13 +19,10 @@ use surface_app::{
 };
 use wasm_bindgen::{closure::Closure, JsCast, JsValue};
 use web_sys::{Document, Element, HtmlCanvasElement, HtmlElement, KeyboardEvent};
-use winit::event_loop::EventLoopProxy;
 
-const ROOT: &str = "surface-accessibility";
-const TEXT_INPUT: &str = "surface-text-input";
 type EventListener = Closure<dyn FnMut(web_sys::Event)>;
 
-pub(super) fn defer_focus_check(proxy: &EventLoopProxy<UserEvent>) {
+pub(super) fn defer_focus_check(proxy: &HostProxy) {
     let Some(browser) = web_sys::window() else {
         return;
     };
@@ -36,14 +33,6 @@ pub(super) fn defer_focus_check(proxy: &EventLoopProxy<UserEvent>) {
         let _ = proxy.send_event(UserEvent::VerifyWebFocus);
     });
     let _ = browser.set_timeout_with_callback(callback.unchecked_ref());
-}
-
-pub(crate) fn contains(element: &Element) -> bool {
-    element
-        .closest("#surface-accessibility")
-        .ok()
-        .flatten()
-        .is_some()
 }
 
 pub(crate) enum Action {
@@ -81,6 +70,7 @@ struct Published {
 }
 
 pub(crate) struct WebAccessibility {
+    ids: web_dom::Ids,
     root: Element,
     document: Document,
     targets: Rc<RefCell<BTreeMap<usize, Target>>>,
@@ -93,14 +83,14 @@ pub(crate) struct WebAccessibility {
 }
 
 impl WebAccessibility {
-    pub(crate) fn new(proxy: EventLoopProxy<UserEvent>) -> Result<Self, JsValue> {
+    pub(crate) fn new(proxy: HostProxy, ids: web_dom::Ids) -> Result<Self, JsValue> {
         let browser = web_sys::window()
             .ok_or_else(|| JsValue::from_str("Surface requires a browser window"))?;
         let document = browser
             .document()
             .ok_or_else(|| JsValue::from_str("Surface requires a browser document"))?;
         let root = document.create_element("div")?;
-        root.set_id(ROOT);
+        root.set_id(&ids.root());
         // Keep the semantic tree available without covering the canvas.
         root.set_attribute(
             "style",
@@ -114,6 +104,7 @@ impl WebAccessibility {
         live_status.mount(&root)?;
         assertive_status.mount(&root)?;
         let mut bridge = Self {
+            ids,
             root,
             document,
             targets: Rc::default(),
@@ -203,10 +194,14 @@ impl WebAccessibility {
         Ok(bridge)
     }
 
+    pub(crate) fn root(&self) -> &Element {
+        &self.root
+    }
+
     pub(crate) fn owns_focus(&self) -> bool {
         self.document
             .active_element()
-            .is_some_and(|element| contains(&element))
+            .is_some_and(|element| self.root.contains(Some(&element)))
     }
 
     pub(crate) fn follow_focus(&mut self, follow: bool) {
@@ -228,7 +223,9 @@ impl WebAccessibility {
         let tab_relations = tabs::TabRelations::collect(frame, &visible, |id| {
             // IDs inside our previous tree leave with that tree. Exclude
             // matches elsewhere so references cannot name foreign elements.
-            let matches = self.document.query_selector_all(&format!("#{id}"))?;
+            let matches = self
+                .document
+                .query_selector_all(&format!("#{}", self.ids.in_tree(id)))?;
             Ok::<_, JsValue>((0..matches.length()).all(|index| {
                 matches.item(index).is_some_and(|node| {
                     self.published
@@ -278,6 +275,7 @@ impl WebAccessibility {
             let mut targets = BTreeMap::new();
             let tree = project(
                 &self.document,
+                &self.ids,
                 frame,
                 frame.root(),
                 &visible,
@@ -289,16 +287,16 @@ impl WebAccessibility {
             // Keep it separate from the focusable and readable projection.
             for (id, text) in &relations.descriptions.clipped_text {
                 let hidden = self.document.create_element("span")?;
-                hidden.set_id(&relations.descriptions.target_id(*id));
+                hidden.set_id(&self.ids.in_tree(&relations.descriptions.target_id(*id)));
                 hidden.set_attribute("hidden", "")?;
                 hidden.set_text_content(Some(text));
                 tree.append_child(&hidden)?;
             }
             for (panel_id, tab_id) in &relations.tabs.placeholders {
                 let placeholder = self.document.create_element("div")?;
-                placeholder.set_id(panel_id);
+                placeholder.set_id(&self.ids.in_tree(panel_id));
                 placeholder.set_attribute("role", "tabpanel")?;
-                placeholder.set_attribute("aria-labelledby", tab_id)?;
+                placeholder.set_attribute("aria-labelledby", &self.ids.in_tree(tab_id))?;
                 placeholder.set_attribute("hidden", "")?;
                 placeholder.set_attribute("aria-hidden", "true")?;
                 tree.append_child(&placeholder)?;
@@ -319,9 +317,9 @@ impl WebAccessibility {
                     .insert_before(&tree, self.root.first_child().as_ref())?;
             }
             *self.targets.borrow_mut() = targets;
-            if let Some(textbox) = self.document.get_element_by_id(TEXT_INPUT) {
+            if let Some(textbox) = self.document.get_element_by_id(&self.ids.text_input()) {
                 if let Some(id) = editor.and_then(|id| relations.descriptions.described_by(id)) {
-                    textbox.set_attribute("aria-describedby", &id)?;
+                    textbox.set_attribute("aria-describedby", &self.ids.in_tree(&id))?;
                 } else {
                     textbox.remove_attribute("aria-describedby")?;
                 }
@@ -354,21 +352,23 @@ impl WebAccessibility {
                         .get(&id.index())
                         .map(|entry| entry.element.clone())
                 })
-                .or_else(|| editor.and_then(|_| self.document.get_element_by_id(TEXT_INPUT)));
+                .or_else(|| {
+                    editor.and_then(|_| self.document.get_element_by_id(&self.ids.text_input()))
+                });
             if let Some(destination) = destination {
                 if self.document.active_element().as_ref() != Some(&destination) {
                     let control = destination.clone().dyn_into::<HtmlElement>()?;
                     // This is the browser's reflection of focus the Runtime
                     // already selected. A queued echo could undo later input.
                     self.projecting_focus.replace(Some(destination));
-                    let result = control.focus();
+                    let result = web_dom::focus(&control);
                     self.projecting_focus.take();
                     result?;
                 }
             } else if self.owns_focus()
                 || self.document.active_element().as_ref() != Some(canvas.unchecked_ref())
             {
-                canvas.focus()?;
+                web_dom::focus(canvas)?;
             }
         }
         Ok(())
@@ -407,8 +407,10 @@ fn collect_visible<M>(
     show
 }
 
+#[allow(clippy::too_many_arguments)]
 fn project<M>(
     document: &Document,
+    ids: &web_dom::Ids,
     frame: &AccessibilityFrame<'_, M>,
     id: NodeId,
     visible: &BTreeSet<NodeId>,
@@ -437,29 +439,32 @@ fn project<M>(
         element.set_attribute("data-surface-id", stable_id)?;
     }
     if source.node.role() == Role::Tooltip || relations.descriptions.text_targets.contains(&id) {
-        element.set_id(&relations.descriptions.target_id(id));
+        element.set_id(&ids.in_tree(&relations.descriptions.target_id(id)));
     } else if source.node.role() == Role::Heading
         && relations.headings.values().any(|target| *target == id)
     {
-        element.set_id(&Relations::heading_id(id));
+        element.set_id(&ids.in_tree(&Relations::heading_id(id)));
     }
     if let Some(heading) = relations.headings.get(&id) {
-        element.set_attribute("aria-labelledby", &Relations::heading_id(*heading))?;
+        element.set_attribute(
+            "aria-labelledby",
+            &ids.in_tree(&Relations::heading_id(*heading)),
+        )?;
         element.remove_attribute("aria-label")?;
     }
     if let Some(tab_id) = relations.tabs.tab_ids.get(&id) {
-        element.set_id(tab_id);
+        element.set_id(&ids.in_tree(tab_id));
     }
     if let Some(panel_id) = relations.tabs.controls.get(&id) {
-        element.set_attribute("aria-controls", panel_id)?;
+        element.set_attribute("aria-controls", &ids.in_tree(panel_id))?;
     }
     if let Some(panel) = relations.tabs.panels.get(&id) {
         element.set_attribute("role", "tabpanel")?;
         if let Some(panel_id) = &panel.dom_id {
-            element.set_id(panel_id);
+            element.set_id(&ids.in_tree(panel_id));
         }
         if let Some(label) = &panel.labelled_by {
-            element.set_attribute("aria-labelledby", label)?;
+            element.set_attribute("aria-labelledby", &ids.in_tree(label))?;
             element.remove_attribute("aria-label")?;
         } else if source.node.name().trim().is_empty() {
             element.set_attribute("aria-label", &panel.fallback_label)?;
@@ -469,7 +474,7 @@ fn project<M>(
     // selected value first so it precedes any authored hint.
     let hidden_text = |dom_id: String, text: &str| {
         let hidden = document.create_element("span")?;
-        hidden.set_id(&dom_id);
+        hidden.set_id(&ids.in_tree(&dom_id));
         hidden.set_attribute("hidden", "")?;
         hidden.set_text_content(Some(text));
         element.append_child(&hidden)?;
@@ -491,7 +496,7 @@ fn project<M>(
         relations.descriptions.described_by(id).as_deref(),
     );
     if let Some(description) = description {
-        element.set_attribute("aria-describedby", &description)?;
+        element.set_attribute("aria-describedby", &ids.in_tree(&description))?;
     }
     if let Some(focus) = frame
         .focus_target(id)
@@ -516,10 +521,12 @@ fn project<M>(
     }
     for child in children {
         if editor == Some(child) {
-            element.set_attribute("aria-owns", TEXT_INPUT)?;
+            element.set_attribute("aria-owns", &ids.text_input())?;
             continue;
         }
-        let child_element = project(document, frame, child, visible, editor, relations, targets)?;
+        let child_element = project(
+            document, ids, frame, child, visible, editor, relations, targets,
+        )?;
         element.append_child(&child_element)?;
     }
     Ok(element)

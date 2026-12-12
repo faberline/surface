@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<!-- Surface needs 'wasm-unsafe-eval' and inline style attributes. The nonce
+     is for this page's own code. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'nonce-host'; style-src 'self' 'nonce-host'; style-src-attr 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface in a host page</title>
+<link rel="icon" href="data:,">
+<style nonce="host">
+  * {box-sizing:border-box} body {margin:0;padding:24px;font:14px system-ui}
+  .filler {height:700px} canvas {display:block;width:640px;height:920px;border:3px solid #79747e}
+</style>
+<h1>A page that Surface does not own</h1>
+<p><label>Host field <input id="host-field"></label></p>
+<p id="status">This element belongs to the host page.</p>
+<div class="filler">Content above the apps</div>
+<canvas id="first"></canvas>
+<p id="first-status"></p>
+<canvas id="second"></canvas>
+<p><label>Last field <input id="last-field"></label></p>
+<div class="filler">Content below the apps</div>
+<script type="module" nonce="host">
+  import init, * as showcase from '%SURFACE_JS%';
+  await init();
+  const canvas = document.querySelector('#first');
+  // One entry for each start: 'ready' or the error, such as no WebGPU.
+  const started = [];
+  const mount = () => showcase.mount(canvas, 'first-status', error => started.push(error ?? 'ready'));
+  window.host = {
+    showcase,
+    started,
+    mount,
+    first: mount(),
+    second: showcase.mount_by_id('second'),
+  };
+</script>
+</html>

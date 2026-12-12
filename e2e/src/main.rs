@@ -12,6 +12,7 @@ mod bridge;
 mod browser;
 mod check;
 mod devtools_native;
+mod embed;
 mod ime;
 mod keys;
 mod material;

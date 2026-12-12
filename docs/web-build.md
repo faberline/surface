@@ -21,8 +21,8 @@ cargo xtask web e2e                      # build inputs, run browser and bridge 
   other Rust installs, such as Homebrew's, in `PATH`. The build checks the
   target first and names the fix when it is missing.
 - The `wasm-bindgen` CLI at the exact `wasm-bindgen` version in
-  `Cargo.lock` (now 0.2.129):
-  `cargo install wasm-bindgen-cli --version 0.2.129 --locked`.
+  `Cargo.lock` (now 0.2.130):
+  `cargo install wasm-bindgen-cli --version 0.2.130 --locked`.
   A different version fails the build. It is never a warning, because the
   generated JS glue only matches its own crate version.
 - `wasm-opt` from Binaryen for release builds (`brew install binaryen`).
@@ -43,9 +43,9 @@ cargo xtask web e2e                      # build inputs, run browser and bridge 
 4. Content-hashed names: `<lib>-<16 hex>.js` and `<lib>_bg-<16 hex>.wasm`.
    The JS glue is rewritten to load the hashed WASM. The build fails if
    the glue does not reference the WASM exactly once.
-5. `index.html` from the app's `web/index.html` template. The template
-   must contain `%SURFACE_JS%` exactly once, as the module import URL. The
-   build adds `modulepreload` for the module and a `preload` for the WASM.
+5. `index.html` from the app's `web/index.html` template, and any other
+   `.html` page in `web/`. Each template must contain `%SURFACE_JS%` exactly
+   once, as the module import URL. The build adds `modulepreload` for the module and a `preload` for the WASM.
 6. `.br` (quality 11) and `.gz` (level 9) sidecars for every file.
    `--no-compress` skips them.
 7. `surface-web.json`: app, profile, features, rustc, wasm-bindgen and
