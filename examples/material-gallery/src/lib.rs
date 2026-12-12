@@ -59,6 +59,7 @@ mod snackbar_demo;
 mod split_demo;
 mod state_layers_demo;
 mod switch_demo;
+mod symbols_demo;
 mod tabs_demo;
 mod text_field_adornments_demo;
 mod text_field_counter_demo;
@@ -145,6 +146,7 @@ use surface_material::{
     StandardSliderOptions, StandardSliderSize, Theme,
 };
 use switch_demo::{SwitchDemo, SwitchDemoEvent};
+use symbols_demo::{SymbolsDemo, SymbolsDemoEvent};
 use tabs_demo::{TabsDemo, TabsDemoEvent};
 use text_field_adornments_demo::{TextFieldAdornmentsDemo, TextFieldAdornmentsDemoEvent};
 use text_field_counter_demo::{TextFieldCounterDemo, TextFieldCounterDemoEvent};
@@ -241,6 +243,7 @@ pub struct Gallery {
     adaptive_window_classes_demo: AdaptiveWindowClassesDemo,
     motion_springs_demo: MotionSpringsDemo,
     elevation_foundation_demo: ElevationFoundationDemo,
+    symbols_demo: SymbolsDemo,
     lists_demo: ListsDemo,
     list_actions_demo: ListActionsDemo,
     list_expand_demo: ListExpandDemo,
@@ -341,6 +344,7 @@ impl Default for Gallery {
             adaptive_window_classes_demo: AdaptiveWindowClassesDemo::default(),
             motion_springs_demo: MotionSpringsDemo::default(),
             elevation_foundation_demo: ElevationFoundationDemo::default(),
+            symbols_demo: SymbolsDemo::default(),
             lists_demo: ListsDemo::default(),
             list_actions_demo: ListActionsDemo::default(),
             list_expand_demo: ListExpandDemo::default(),
@@ -470,6 +474,7 @@ pub enum Message {
     AdaptiveWindowClasses(AdaptiveWindowClassesEvent),
     MotionSpringsDemo(MotionSpringsDemoEvent),
     ElevationFoundation(ElevationFoundationEvent),
+    SymbolsDemo(SymbolsDemoEvent),
     Lists(ListsEvent),
     ListActions(ListActionsEvent),
     ListExpand(ListExpandEvent),
@@ -1241,6 +1246,9 @@ impl Application for Gallery {
                 if i != elevation_foundation_demo::SECTION {
                     self.elevation_foundation_demo.leave();
                 }
+                if i != symbols_demo::SECTION {
+                    self.symbols_demo.leave();
+                }
                 if i != toolbar_demo::SECTION {
                     self.toolbar_demo.leave();
                 }
@@ -1400,6 +1408,7 @@ impl Application for Gallery {
             }
             Message::MotionSpringsDemo(event) => self.motion_springs_demo.update(event),
             Message::ElevationFoundation(event) => self.elevation_foundation_demo.update(event),
+            Message::SymbolsDemo(event) => self.symbols_demo.update(event),
             Message::Toolbar(event) => self.toolbar_demo.update(event),
             Message::Tooltip(event) => self.tooltip_demo.update(event),
             Message::ShapeFoundation(event) => self.shape_foundation_demo.update(event),
@@ -1666,6 +1675,9 @@ impl Application for Gallery {
             return self
                 .elevation_foundation_demo
                 .view(&t, self.dark, self.display_contrast);
+        }
+        if self.symbols_demo.visible() {
+            return self.symbols_demo.view(&t);
         }
         if self.typography_family_demo.visible() {
             return self.typography_family_demo.view(&t, self.dark);
@@ -2382,6 +2394,7 @@ impl Application for Gallery {
                 children.push(AdaptiveWindowClassesDemo::show_button(&t));
                 children.push(MotionSpringsDemo::show_button(&t));
                 children.push(ElevationFoundationDemo::show_button(&t));
+                children.push(SymbolsDemo::show_button(&t));
             }
         }
         let snackbar_inset = self.snackbar_demo.focus_reveal_inset();
@@ -2626,6 +2639,7 @@ mod web {
         state["adaptive_window_classes"] = s.adaptive_window_classes_demo.inspect();
         state["motion_springs"] = s.motion_springs_demo.inspect();
         state["elevation_foundation"] = s.elevation_foundation_demo.inspect(s.display_contrast);
+        state["symbols_demo"] = s.symbols_demo.inspect();
         state["switch_demo"] = s.switch_demo.inspect(&theme);
         state["checkbox_demo"] = s.checkbox_demo.inspect(&theme);
         state["radio_demo"] = s.radio_demo.inspect(&theme);
