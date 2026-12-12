@@ -194,6 +194,7 @@ pub fn run(
             app,
             profile: Profile::Dev,
             features: features.clone(),
+            no_default_features: false,
             out: out.clone(),
             compress: false,
         };

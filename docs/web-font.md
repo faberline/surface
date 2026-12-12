@@ -14,6 +14,39 @@ the committed browser assets in `crates/surface-wgpu/assets/`.
 The font database borrows the embedded bytes. Both fonts load during
 `TextSystem::default()`.
 
+## Building without bundled fonts
+
+`surface-wgpu` and `surface-platform` have a default-on `bundled-fonts`
+feature. Without it the build embeds no font bytes:
+
+```toml
+surface-platform = { git = "https://github.com/faberline/surface", default-features = false }
+```
+
+Cargo turns a feature on if any dependency in the graph asks for it. Set
+`default-features = false` on every direct dependency on either crate, and
+check with `cargo tree -e features -i surface-wgpu`.
+
+Pass each font file's bytes with `HostConfig::with_font`, with
+`run_headless_runtime_with_fonts`, or with `renderer.text.add_font` before
+the first frame. Register the default font first:
+
+- The first face with normal style and stretch names the default family.
+  Text without a family, a family that no face carries, and therefore the
+  Material theme's text use it. Its other faces supply the other weights.
+- Every other face is reached with `FontFamily::Named` and as glyph
+  fallback, so a CJK font added after a Latin one draws the Chinese text.
+  A weight that only the fallback font has is not picked for it: register
+  the CJK font first when its Medium and Bold faces matter.
+
+Without any usable font nothing panics and nothing is drawn. Each hard line
+is a row of the line height and no width. The rules are in the `TextSystem`
+documentation.
+
+System fonts are not loaded, with or without the feature, so a frame does
+not depend on the machine. An app that wants an installed font reads the
+file and passes its bytes.
+
 ## Sizes
 
 | File | Bytes |

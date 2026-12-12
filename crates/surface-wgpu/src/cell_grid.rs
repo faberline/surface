@@ -507,6 +507,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "bundled-fonts")]
     #[test]
     fn a_proportional_face_still_puts_every_character_on_its_column() {
         let mut text = TextSystem::default();

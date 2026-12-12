@@ -129,7 +129,7 @@ measurements. Renderer resources stay outside application state.
 | `surface` | Existing Element API, compact MicroDOM arena, semantic lookup, typed style, retained layout, geometry, hit testing, display list |
 | `surface-app` | Pure views, messages, Unicode editing, modal focus, roving groups, sliders, scroll state and DOM export |
 | `surface-material` | Seeded light/dark color roles, text, cards, button/chip variants, selections, slider, tabs, menus, dialogs and controlled text fields |
-| `surface-wgpu` | Rounded rectangle shader, embedded font, shared text shaping, clipped GPU painting in display-list order |
+| `surface-wgpu` | Rounded rectangle shader, optional embedded fonts, shared text shaping, clipped GPU painting in display-list order |
 | `surface-platform` | Native window and browser canvas hosts, GPU surface setup, resize/DPI handling, platform event translation |
 | `ui-runtime` | Existing hooks API imported from Core for compatibility; independent of the new application API |
 | `surface-showcase` | One application built as a desktop binary or WASM library |

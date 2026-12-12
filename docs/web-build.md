@@ -122,9 +122,31 @@ It is already compressed CFF data, so brotli and gzip save little on it.
 The code itself shrinks much more than these totals show. Only a smaller
 font changes the download much.
 
+### Without the bundled fonts
+
+Measured on 2026-12-12 with rustc 1.96.1, wasm-bindgen 0.2.130 and
+wasm-opt 133, from each `surface-web.json`. Both builds are the showcase:
+
+```sh
+cargo xtask web build showcase --out target/web/size/bundled
+cargo xtask web build showcase --no-default-features --out target/web/size/lean
+```
+
+| Build | WASM raw | WASM br | WASM gzip |
+| --- | ---: | ---: | ---: |
+| `bundled-fonts` (default) | 13,648,879 | 8,717,680 | 10,357,632 |
+| without | 2,535,346 | 780,332 | 1,030,272 |
+| difference | −11,113,533 | −7,937,348 | −9,327,360 |
+
+The showcase registers no font, so the second build shows no text. An app
+adds the size of the fonts it ships or downloads. The JavaScript glue is
+106,247 bytes in both.
+
 ## Limits
 
 A successful build does not prove browser or GPU behavior. Run the browser
 tests for that. Most of the WASM is the embedded Noto Sans CJK TC font
-(about 16 MB). Subsetting it is tracked in #59. Browsers without WebGPU
+(about 16 MB). Subsetting it is tracked in #59. An app that brings its own
+fonts can leave the bundled ones out, see
+[without the bundled fonts](#without-the-bundled-fonts). Browsers without WebGPU
 show an error; a WebGL2 fallback is tracked in #60.

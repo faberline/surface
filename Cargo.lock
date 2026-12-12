@@ -4090,6 +4090,7 @@ dependencies = [
  "surface-app",
  "surface-material",
  "thiserror 2.0.21",
+ "unicode-segmentation",
  "wgpu",
 ]
 

@@ -26,7 +26,8 @@ use crate::workspace::Workspace;
 
 const USAGE: &str = "\
 Usage:
-  cargo xtask web build <app> [--release | --dev] [--features <list>] [--out <dir>] [--no-compress]
+  cargo xtask web build <app> [--release | --dev] [--features <list>] [--no-default-features]
+                              [--out <dir>] [--no-compress]
   cargo xtask web dev <app> [--features <list>] [--host <addr>] [--port <n>] [--isolate]
   cargo xtask web serve <app> [--release | --dev] [--dir <dir>] [--host <addr>] [--port <n>] [--isolate]
   cargo xtask web apps
@@ -37,7 +38,8 @@ Apps: showcase, material-gallery.
 
 build   Release by default (--release says so explicitly): the wasm-release profile, wasm-opt, and
         .br/.gz sidecars. --dev uses the dev profile without wasm-opt.
-        Output: target/web/<release|dev>/<app>/.
+        Output: target/web/<release|dev>/<app>/. --no-default-features on showcase leaves
+        out the bundled fonts.
 dev     Builds with --dev, serves it, rebuilds on source changes and
         reloads the page. A failed rebuild keeps the last good build.
 serve   Serves a built package. Hashed files are cached as immutable.
@@ -98,6 +100,7 @@ fn web(command: &str, args: Vec<String>) -> Result<()> {
                 app,
                 profile,
                 features: flags.features.clone(),
+                no_default_features: flags.no_default_features,
                 out,
                 compress: profile == Profile::Release && !flags.no_compress,
             };
@@ -106,7 +109,14 @@ fn web(command: &str, args: Vec<String>) -> Result<()> {
             Ok(())
         }
         "dev" => {
-            flags.reject(&["--dev", "--release", "--out", "--dir", "--no-compress"])?;
+            flags.reject(&[
+                "--dev",
+                "--release",
+                "--out",
+                "--dir",
+                "--no-compress",
+                "--no-default-features",
+            ])?;
             dev::run(
                 &ws,
                 app,
@@ -115,7 +125,12 @@ fn web(command: &str, args: Vec<String>) -> Result<()> {
             )
         }
         _ => {
-            flags.reject(&["--features", "--out", "--no-compress"])?;
+            flags.reject(&[
+                "--features",
+                "--out",
+                "--no-compress",
+                "--no-default-features",
+            ])?;
             let root = flags
                 .dir
                 .clone()
@@ -140,6 +155,7 @@ struct Flags {
     dev: bool,
     release: bool,
     features: Vec<String>,
+    no_default_features: bool,
     out: Option<PathBuf>,
     dir: Option<PathBuf>,
     host: Option<String>,
@@ -171,6 +187,7 @@ impl Flags {
                 "--release" => flags.release = true,
                 "--isolate" => flags.isolate = true,
                 "--no-compress" => flags.no_compress = true,
+                "--no-default-features" => flags.no_default_features = true,
                 "--features" | "-F" => flags.features.extend(
                     value(&name)?
                         .split([',', ' '])
