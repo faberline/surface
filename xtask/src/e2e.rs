@@ -33,6 +33,7 @@ pub fn run(ws: &Workspace, mut args: Vec<String>) -> Result<()> {
                 app,
                 profile: Profile::Release,
                 features,
+                no_default_features: false,
                 out: out.unwrap_or_else(|| ws.web_dir(Profile::Release, app)),
                 compress: false,
             };

@@ -1,3 +1,6 @@
+// Every test here reads painted glyphs of the bundled fonts.
+#![cfg(feature = "bundled-fonts")]
+
 use std::collections::BTreeMap;
 
 use surface::{

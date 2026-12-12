@@ -5,6 +5,8 @@ edition.workspace = true
 license.workspace = true
 
 [features]
+default = ["bundled-fonts"]
+bundled-fonts = ["surface-platform/bundled-fonts"]
 devtools = ["surface-platform/devtools"]
 
 [lib]

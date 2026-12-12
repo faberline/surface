@@ -1,10 +1,13 @@
-use surface::{Color, Corners, DisplayList, FontFamily, PaintOp, Rect, TextMeasurer, TextStyle};
+use surface::{Color, Corners, DisplayList, PaintOp, Rect};
+#[cfg(feature = "bundled-fonts")]
+use surface::{FontFamily, TextMeasurer, TextStyle};
 use surface_wgpu::{Renderer, TextSystem};
 
 #[path = "it/badge_midfade.rs"]
 mod badge_midfade;
 #[path = "it/basic_dialog_motion.rs"]
 mod basic_dialog_motion;
+#[cfg(feature = "bundled-fonts")]
 #[path = "it/cell_grid.rs"]
 mod cell_grid;
 #[path = "it/full_screen_dialog_motion.rs"]
@@ -17,12 +20,14 @@ mod list_ripple;
 mod loading_indicator;
 #[path = "it/opacity_group.rs"]
 mod opacity_group;
+#[cfg(feature = "bundled-fonts")]
 #[path = "it/text_alignment.rs"]
 mod text_alignment;
 
 /// A copy of the bundled font that claims weight 700 and half the units per em,
 /// so every glyph is twice as wide. It is built in memory for this test only.
 /// This verifies custom-family precedence without changing bundled font bytes.
+#[cfg(feature = "bundled-fonts")]
 fn heavy_face() -> Vec<u8> {
     let mut bytes = include_bytes!("../assets/Tuffy.ttf").to_vec();
     let table = |bytes: &[u8], tag: &[u8; 4]| -> usize {
@@ -43,6 +48,7 @@ fn heavy_face() -> Vec<u8> {
     bytes
 }
 
+#[cfg(feature = "bundled-fonts")]
 #[test]
 fn text_system_preserves_empty_rows_and_original_newline_bytes() {
     let mut text = TextSystem::default();
@@ -189,6 +195,7 @@ fn multiline_runtime_places_caret_and_preedit_in_the_trailing_row() {
     assert_eq!(input.caret, Some(caret));
 }
 
+#[cfg(feature = "bundled-fonts")]
 #[test]
 fn text_system_applies_line_height_and_weight() {
     let mut text = TextSystem::with_cjk_font(include_bytes!("../assets/NotoSansCJKtc-Regular.otf"));
@@ -358,6 +365,7 @@ fn text_system_applies_line_height_and_weight() {
     );
 }
 
+#[cfg(feature = "bundled-fonts")]
 fn in_family(text: &mut TextSystem, name: &str, weight: u16) -> (f32, f32) {
     let style = TextStyle {
         weight,
@@ -367,6 +375,7 @@ fn in_family(text: &mut TextSystem, name: &str, weight: u16) -> (f32, f32) {
     text.measure_text("Surface", &style, None)
 }
 
+#[cfg(feature = "bundled-fonts")]
 #[test]
 fn chinese_font_and_shaped_editing_geometry_have_real_glyphs() {
     let mut text = TextSystem::default();
@@ -399,10 +408,11 @@ fn subset_font_is_a_real_subset() {
     let mut text = TextSystem::with_cjk_font(include_bytes!("../assets/NotoSansCJKtc-Subset.otf"));
     assert_eq!(text.missing_glyphs("龘"), 1);
     assert!(include_bytes!("../assets/NotoSansCJKtc-Subset.otf").len() < 5_000_000);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(all(feature = "bundled-fonts", not(target_arch = "wasm32")))]
     assert_eq!(TextSystem::default().missing_glyphs("龘"), 0);
 }
 
+#[cfg(feature = "bundled-fonts")]
 #[test]
 fn bundled_font_measures_repeated_text_and_wraps_at_the_paint_width() {
     let mut text = TextSystem::default();
@@ -425,6 +435,7 @@ fn bundled_font_measures_repeated_text_and_wraps_at_the_paint_width() {
     );
 }
 
+#[cfg(feature = "bundled-fonts")]
 #[test]
 #[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
 fn gpu_offscreen_paints_clips_rounding_text_and_order() {
@@ -591,6 +602,7 @@ fn gpu_offscreen_paints_clips_rounding_text_and_order() {
     });
 }
 
+#[cfg(feature = "bundled-fonts")]
 #[test]
 #[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
 fn gpu_offscreen_scaled_text_keeps_both_clipped_lines() {
@@ -889,6 +901,7 @@ fn capture_rejects_oversize_requests_without_a_gpu() {
     ));
 }
 
+#[cfg(feature = "bundled-fonts")]
 #[test]
 #[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
 fn gpu_offscreen_raster_preserves_crop_clip_alpha_and_draw_order_in_both_formats() {

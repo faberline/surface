@@ -16,3 +16,5 @@ mkdir -p "$(dirname "$SURFACE_GPU_EVIDENCE")"
 cap cargo test --locked -p surface-wgpu --test it gpu_offscreen -- --ignored --nocapture
 # The raster cache tests inspect the bindings retained by the renderer.
 cap cargo test --locked -p surface-wgpu --lib gpu_offscreen_raster_cache -- --ignored --nocapture
+# Without the bundled fonts: nothing is drawn until the caller adds a font.
+cap cargo test --locked -p surface-wgpu --no-default-features --test lean_fonts gpu_offscreen -- --ignored --nocapture

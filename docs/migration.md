@@ -254,14 +254,17 @@ Surface change keeps existing goldens and JSON byte-identical.
 
 Surface prerequisites:
 
-9. **Optional bundled fonts.** `TextSystem::default()` embeds Tuffy and the
-   16.4 MB Noto Sans CJK TC font (`crates/surface-wgpu/src/text.rs:11-12`).
-   `Renderer::new` always uses it (`crates/surface-wgpu/src/lib.rs:133`).
-   Put the fonts behind a default-on `bundled-fonts` feature. Let
-   `Renderer` and `surface-platform` `Options` take caller font bytes.
-   Gate: text tests pass on both paths. A test shows CJK as missing on the
-   lean path. Record the wasm size of both. `scripts/check-gpu.sh` passes
-   on a real adapter.
+9. **Optional bundled fonts.** Done (issue #165). `surface-wgpu` and
+   `surface-platform` have a default-on `bundled-fonts` feature. A consumer
+   sets `default-features = false` to embed no font bytes, and passes fonts
+   with `HostConfig::with_font`, `run_headless_runtime_with_fonts` or
+   `Renderer`'s `text.add_font`. `Options` did not change. See
+   [building without bundled fonts](web-font.md#building-without-bundled-fonts).
+   Gate: `crates/surface-wgpu/tests/lean_fonts.rs` shows CJK missing until
+   the caller adds a CJK font. `scripts/check.sh` and CI run the text tests
+   on both paths, and `scripts/check-gpu.sh` draws text on both. The
+   release wasm of the showcase is 13,648,879 bytes with the fonts and
+   2,535,346 without (see [sizes](web-build.md#without-the-bundled-fonts)).
 10. **Table and label roles.** Add `Table`, `Row`, `Cell`, `ColumnHeader`,
     `Label` and `Main` to `Role` (`crates/surface/src/microdom.rs:14-39`).
     `SurfaceSnapshot` already emits these strings

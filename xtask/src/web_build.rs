@@ -71,6 +71,7 @@ pub struct BuildOptions {
     pub app: &'static App,
     pub profile: Profile,
     pub features: Vec<String>,
+    pub no_default_features: bool,
     pub out: PathBuf,
     pub compress: bool,
 }
@@ -178,6 +179,9 @@ fn cargo_build(ws: &Workspace, options: &BuildOptions) -> Result<()> {
         .args(["build", "--locked", "--target", RUSTC_TARGET, "--lib"])
         .args(["--package", options.app.package])
         .args(["--profile", options.profile.cargo_profile()]);
+    if options.no_default_features {
+        command.arg("--no-default-features");
+    }
     if !options.features.is_empty() {
         command.args(["--features", &options.features.join(",")]);
     }

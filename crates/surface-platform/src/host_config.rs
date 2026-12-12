@@ -142,7 +142,9 @@ impl<M> HostConfig<M> {
     /// the native and the web host. Text then selects it with
     /// `Style::font_family(FontFamily::Named(..))` and the family name that
     /// the font file declares. Layout and painting use the same face. See
-    /// `TextSystem::add_font` for how a face joins the font database.
+    /// `TextSystem::add_font` for how a face joins the font database. Without
+    /// the `bundled-fonts` feature the first usable font registered is the
+    /// default family, so register that one first.
     ///
     /// A font belongs to the app that this config starts. An app from
     /// `mount` gets it too, but a second app, or the same app mounted again
@@ -300,7 +302,9 @@ mod tests {
 #[cfg(test)]
 mod font_tests {
     use super::*;
-    use surface::{Align, FontFamily, Node, PaintOp, Role, Style, TextMeasurer, TextStyle};
+    use surface::{Align, FontFamily, Node, PaintOp, Role, Style};
+    #[cfg(feature = "bundled-fonts")]
+    use surface::{TextMeasurer, TextStyle};
     use surface_app::{Application, Runtime, View};
 
     const FAMILY: &str = "Tuffz";
@@ -411,6 +415,22 @@ mod font_tests {
         assert_eq!(named_width(&mut text), expected);
     }
 
+    #[cfg(not(feature = "bundled-fonts"))]
+    #[test]
+    fn without_bundled_fonts_the_first_registered_font_draws_default_text() {
+        let mut empty = TextSystem::default();
+        assert_eq!(frame(&mut empty).map(|(width, _)| width), [0., 0.]);
+
+        let config = HostConfig::<()>::new(Options::default()).with_font(wide_font());
+        let mut text = TextSystem::default();
+        config.fonts.install(&mut text);
+        let [(default, _), (named, family)] = frame(&mut text);
+        assert!(named > 0.);
+        assert_eq!(default, named, "the font is also the default family");
+        assert_eq!(family, FontFamily::Named(FAMILY.into()));
+    }
+
+    #[cfg(feature = "bundled-fonts")]
     #[test]
     fn a_registered_font_is_resolved_by_name_and_changes_text_metrics() {
         // Without the font the name is unknown and shapes like the default.

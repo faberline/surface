@@ -122,6 +122,7 @@ fn fixture(renderer: &mut Renderer) -> Vec<Vec<ExtendedPaintOp>> {
     ]
 }
 
+#[cfg(feature = "bundled-fonts")]
 fn display_list(parts: &[Vec<ExtendedPaintOp>], opacity: Option<f32>) -> ExtendedDisplayList {
     let mut ops = parts[0].clone();
     for group in &parts[1..3] {
@@ -142,6 +143,7 @@ fn pixel(capture: &Capture, x: u32, y: u32) -> [u8; 4] {
     capture.rgba[start..start + 4].try_into().unwrap()
 }
 
+#[cfg(feature = "bundled-fonts")]
 fn midpoint(base: u8, full: u8, srgb: bool) -> u8 {
     let decode = |n| {
         let v = f64::from(n) / 255.;
@@ -164,6 +166,7 @@ fn midpoint(base: u8, full: u8, srgb: bool) -> u8 {
     (encoded * 255.).round() as u8
 }
 
+#[cfg(feature = "bundled-fonts")]
 fn save(capture: &Capture) {
     if let Ok(path) = std::env::var("SURFACE_GPU_EVIDENCE") {
         let path = std::path::Path::new(&path).with_file_name("gpu-opacity-group.png");
@@ -182,6 +185,7 @@ fn save(capture: &Capture) {
     }
 }
 
+#[cfg(feature = "bundled-fonts")]
 #[test]
 #[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
 fn gpu_offscreen_opacity_groups_composite_once_and_preserve_draw_lanes() {

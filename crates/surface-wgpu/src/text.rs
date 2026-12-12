@@ -1,36 +1,68 @@
 use glyphon::{
-    cosmic_text::{Align, AttrsList, BufferLine, LineEnding},
+    cosmic_text::{Align, AttrsList, BufferLine, LineEnding, LineIter},
     fontdb::{Stretch, Style},
 };
 use glyphon::{Attrs, Buffer, Family, FontSystem, Metrics, Shaping, Weight, Wrap};
 use std::sync::Arc;
+use unicode_segmentation::UnicodeSegmentation;
 use surface::{
     CellMetrics, Color, FontFamily, Rect, TextAlignment, TextCluster, TextLayout, TextMeasurer,
     TextStyle,
 };
 
-/// The family that the sans-serif alias names. `FontFamily::Default` shapes
-/// with it, and `add_font` only widens the default family's weights for faces
-/// that carry this name.
+/// The bundled default family. The sans-serif alias names the default family:
+/// `FontFamily::Default` shapes with it, and `add_font` only widens its
+/// weights for faces that carry its name. Without `bundled-fonts` the first
+/// face a caller adds names the default family.
+#[cfg(feature = "bundled-fonts")]
 const DEFAULT_FAMILY: &str = "Tuffy";
 const CJK_FAMILY: &str = "Noto Sans CJK TC";
 // This in-memory name is not an OpenType family name. It keeps the bundled
 // face distinct from a caller's subsequently added same-family face.
 const BUNDLED_MEDIUM_FAMILY: &str = "\0surface-bundled-cjk-medium";
+#[cfg(feature = "bundled-fonts")]
 #[cfg(target_arch = "wasm32")]
 const CJK_FONT: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Subset.otf");
+#[cfg(feature = "bundled-fonts")]
 #[cfg(not(target_arch = "wasm32"))]
 const CJK_FONT: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Regular.otf");
+#[cfg(feature = "bundled-fonts")]
 #[cfg(target_arch = "wasm32")]
 const CJK_MEDIUM: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Medium-Subset.otf");
+#[cfg(feature = "bundled-fonts")]
 #[cfg(not(target_arch = "wasm32"))]
 const CJK_MEDIUM: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Medium.otf");
+#[cfg(feature = "bundled-fonts")]
 #[cfg(target_arch = "wasm32")]
 const CJK_BOLD: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Bold-Subset.otf");
+#[cfg(feature = "bundled-fonts")]
 #[cfg(not(target_arch = "wasm32"))]
 const CJK_BOLD: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Bold.otf");
 
 /// Shared deterministic fonts and shaping for layout and both renderer hosts.
+///
+/// System fonts are never loaded, on native or in the browser, so a frame does
+/// not depend on the machine. To use an installed font, read its file and pass
+/// the bytes to `add_font`.
+///
+/// # Without `bundled-fonts`
+///
+/// `TextSystem::default()` holds no font and embeds no font bytes.
+///
+/// * The first face added with normal style and stretch names the default
+///   family, which `FontFamily::Default` and a missing `FontFamily::Named` use.
+///   Add the font meant as the default first. Every later face of that family
+///   adds its weight to the weights default text can request. Other faces are
+///   reached by name and as glyph fallback, for example a CJK font.
+/// * Until such a face is added, nothing panics and nothing is drawn. Each
+///   hard line is one row of the line height and no width, without soft
+///   wrapping. Each grapheme still has a caret stop, at the row's alignment
+///   edge. `missing_glyphs` counts every grapheme except line breaks, and a
+///   cell grid column is 0.6 of the font size.
+/// * With fonts that lack a glyph, the shaper draws the fallback glyph of one
+///   of them (usually an empty box) and `missing_glyphs` counts it.
+///
+/// The rest of this comment describes the bundled fonts.
 ///
 /// Line height, weight and family reach the shaper. Letter spacing is part of
 /// `TextStyle` but cosmic-text 0.12 cannot apply it, so it does not change
@@ -68,22 +100,54 @@ pub struct TextSystem {
     weights: Vec<u16>,
     bundled_bold: bool,
     bundled_medium: Option<glyphon::fontdb::ID>,
+    /// `None` only without `bundled-fonts`, until a usable face is added.
+    /// Nothing can be shaped while it is `None`.
+    default_family: Option<String>,
 }
 impl TextSystem {
-    /// Build the default font database with `cjk` as the CJK face, without copying it.
+    fn from_database(
+        db: glyphon::fontdb::Database,
+        weights: Vec<u16>,
+        default_family: Option<String>,
+    ) -> Self {
+        Self {
+            fonts: FontSystem::new_with_locale_and_db("zh-TW".to_owned(), db),
+            weights,
+            bundled_bold: false,
+            bundled_medium: None,
+            default_family,
+        }
+    }
+    /// Build the default font database with `cjk` as the CJK face, without
+    /// copying it. Without `bundled-fonts`, `cjk` is the only face.
+    #[cfg(feature = "bundled-fonts")]
     pub fn with_cjk_font(cjk: &'static [u8]) -> Self {
         let mut db = glyphon::fontdb::Database::new();
         db.load_font_data(include_bytes!("../assets/Tuffy.ttf").to_vec());
         db.load_font_source(glyphon::fontdb::Source::Binary(Arc::new(cjk)));
         db.set_sans_serif_family(DEFAULT_FAMILY);
-        Self {
-            fonts: FontSystem::new_with_locale_and_db("zh-TW".to_owned(), db),
-            weights: vec![TextStyle::WEIGHT_REGULAR],
-            bundled_bold: false,
-            bundled_medium: None,
-        }
+        Self::from_database(
+            db,
+            vec![TextStyle::WEIGHT_REGULAR],
+            Some(DEFAULT_FAMILY.to_owned()),
+        )
+    }
+    /// Build the default font database with `cjk` as the CJK face, without
+    /// copying it. Without `bundled-fonts`, `cjk` is the only face.
+    #[cfg(not(feature = "bundled-fonts"))]
+    pub fn with_cjk_font(cjk: &'static [u8]) -> Self {
+        let mut system = Self::default();
+        system.add_shared_font(Arc::new(cjk));
+        system
     }
 }
+#[cfg(not(feature = "bundled-fonts"))]
+impl Default for TextSystem {
+    fn default() -> Self {
+        Self::from_database(glyphon::fontdb::Database::new(), Vec::new(), None)
+    }
+}
+#[cfg(feature = "bundled-fonts")]
 impl Default for TextSystem {
     fn default() -> Self {
         let mut system = Self::with_cjk_font(CJK_FONT);
@@ -128,6 +192,42 @@ fn usable_line_height(style: &TextStyle) -> f32 {
         style.font_size * 1.5
     }
 }
+/// Whether cosmic-text can select `face` for text of normal style and stretch.
+fn matches_normal(face: &glyphon::fontdb::FaceInfo) -> bool {
+    face.post_script_name.contains("Emoji")
+        || (face.style == Style::Normal && face.stretch == Stretch::Normal)
+}
+/// The layout of text that has no font: one row per hard line, and a
+/// caret stop of no width for each grapheme.
+fn blank_layout(text: &str, line_height: f32, x: f32) -> TextLayout {
+    let mut rows: Vec<_> = LineIter::new(text).map(|(range, _)| range).collect();
+    if text.is_empty() || text.ends_with(['\n', '\r']) {
+        rows.push(text.len()..text.len());
+    }
+    let mut clusters = Vec::new();
+    for (row, range) in rows.iter().enumerate() {
+        let bounds = Rect::new(x, row as f32 * line_height, 0., line_height);
+        let cluster = |bytes| TextCluster {
+            bytes,
+            bounds,
+            rtl: false,
+        };
+        if range.is_empty() {
+            clusters.push(cluster(range.clone()));
+        }
+        clusters.extend(
+            text[range.clone()]
+                .grapheme_indices(true)
+                .map(|(at, g)| cluster(range.start + at..range.start + at + g.len())),
+        );
+    }
+    TextLayout {
+        clusters,
+        line_height,
+        text_len: text.len(),
+        height: rows.len() as f32 * line_height,
+    }
+}
 /// The weight nearest to `requested`. A tie goes to the lighter weight.
 fn nearest(weights: impl Iterator<Item = u16>, requested: u16) -> Option<u16> {
     weights.min_by_key(|weight| (weight.abs_diff(requested), *weight))
@@ -137,7 +237,8 @@ impl TextSystem {
     /// heavier face. A face reaches text by name with `FontFamily::Named`, and
     /// as glyph fallback. A face that carries the default family's name also
     /// adds the weight it declares to the weights that default text can
-    /// request.
+    /// request. Without `bundled-fonts` the first usable face added names the
+    /// default family; see the type documentation.
     pub fn add_font(&mut self, bytes: Vec<u8>) {
         self.add_shared_font(Arc::new(bytes));
     }
@@ -147,16 +248,41 @@ impl TextSystem {
     pub fn add_shared_font(&mut self, bytes: Arc<dyn AsRef<[u8]> + Send + Sync>) {
         let db = self.fonts.db_mut();
         let ids = db.load_font_source(glyphon::fontdb::Source::Binary(bytes));
+        if self.default_family.is_none() {
+            self.default_family = ids.iter().find_map(|id| self.usable_family(*id));
+            if let Some(name) = self.default_family.clone() {
+                self.fonts.db_mut().set_sans_serif_family(name);
+            }
+        }
+        let Some(default) = &self.default_family else {
+            return;
+        };
+        let db = self.fonts.db();
         let added = ids
             .iter()
             .filter_map(|id| db.face(*id))
-            .filter(|face| face.families.iter().any(|(name, _)| name == DEFAULT_FAMILY))
+            .filter(|face| face.families.iter().any(|(name, _)| name == default))
+            // A lean default family has no other source of weights, so a
+            // weight counts only when the shaper can use its face.
+            .filter(|face| cfg!(feature = "bundled-fonts") || matches_normal(face))
             .map(|face| face.weight.0);
         self.weights.extend(added.collect::<Vec<_>>());
         self.weights.sort_unstable();
         self.weights.dedup();
     }
+    /// The family name of a face that plain text can be shaped with.
+    fn usable_family(&mut self, id: glyphon::fontdb::ID) -> Option<String> {
+        let face = self.fonts.db().face(id).filter(|face| matches_normal(face))?;
+        let name = face.families.first()?.0.clone();
+        self.fonts.get_font(id).map(|_| name)
+    }
     pub fn missing_glyphs(&mut self, text: &str) -> usize {
+        if self.default_family.is_none() {
+            return text
+                .graphemes(true)
+                .filter(|g| !matches!(*g, "\n" | "\r" | "\r\n"))
+                .count();
+        }
         self.buffer(text, &TextStyle::new(16.), None)
             .layout_runs()
             .flat_map(|r| r.glyphs)
@@ -225,6 +351,10 @@ impl TextSystem {
             &mut self.fonts,
             Metrics::new(style.font_size, usable_line_height(style)),
         );
+        // cosmic-text panics when it shapes without a font.
+        if self.default_family.is_none() {
+            return buffer;
+        }
         buffer.set_size(&mut self.fonts, width.map(|w| w.max(0.01)), None);
         buffer.set_wrap(&mut self.fonts, Wrap::WordOrGlyph);
         let attrs = Attrs::new()
@@ -273,6 +403,9 @@ impl TextSystem {
             &mut self.fonts,
             Metrics::new(style.font_size, usable_line_height(style)),
         );
+        if self.default_family.is_none() {
+            return buffer;
+        }
         buffer.set_size(&mut self.fonts, None, None);
         buffer.set_wrap(&mut self.fonts, Wrap::None);
         buffer.set_rich_text(
@@ -307,6 +440,9 @@ impl TextMeasurer for TextSystem {
         }
     }
     fn measure_text(&mut self, text: &str, style: &TextStyle, width: Option<f32>) -> (f32, f32) {
+        if self.default_family.is_none() {
+            return (0., blank_layout(text, usable_line_height(style), 0.).height.ceil());
+        }
         let buffer = self.buffer(text, style, width);
         let (width, height) = buffer.layout_runs().fold((0f32, 0f32), |(w, h), run| {
             (w.max(run.line_w), h.max(run.line_top + run.line_height))
@@ -346,13 +482,16 @@ impl TextSystem {
         width: Option<f32>,
         alignment: Option<TextAlignment>,
     ) -> TextLayout {
-        let buffer = self.buffer_with_alignment(text, style, width, alignment);
         let empty_line_space = (width.unwrap_or_default() - 1.).max(0.);
         let empty_line_x = match alignment {
             Some(TextAlignment::Right) => empty_line_space,
             Some(TextAlignment::Center) => empty_line_space / 2.,
             _ => 0.,
         };
+        if self.default_family.is_none() {
+            return blank_layout(text, usable_line_height(style), empty_line_x);
+        }
+        let buffer = self.buffer_with_alignment(text, style, width, alignment);
         // Glyph ranges are local to the original paragraph, even on a soft
         // wrapped row. Count each original terminator's bytes once.
         let starts: Vec<_> = buffer
@@ -394,7 +533,7 @@ impl TextSystem {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "bundled-fonts"))]
 mod bundled_weight_tests {
     use super::*;
 
