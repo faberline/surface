@@ -288,13 +288,13 @@ Surface prerequisites:
     fewer), and browser steps S17-S19 in `cargo xtask web e2e smoke`
     (a `setTimeout` write repaints, with `navigator.gpu` asserted).
     Step 15 connects `set_update_scheduler` to this handle.
-13. **Configurable canvas and status ids.** The web host looks up
-    `canvas#surface` (`crates/surface-platform/src/lib.rs:322`) and
-    `#status` (`:196` and `:293`). Add both ids to `Options`
-    (`crates/surface-platform/src/lib.rs:49-53`). Default them to `surface`
-    and `status`.
-    Gate: browser smoke runs on a page with a non-default canvas id and
-    asserts `navigator.gpu` (the `smoke` suite in `e2e/src/smoke.rs`).
+13. **Configurable canvas and status ids.** Done in #168. `HostConfig` has
+    `with_canvas`, `with_canvas_id`, `with_status_id` and `without_status`.
+    The defaults are `surface` and `status`. They are not in `Options`,
+    because a new field there would break callers that build the struct.
+    See [embedding](web-embed.md).
+    Gate: browser steps S20-S32 in `cargo xtask web e2e smoke` run on a page
+    without the default canvas and assert `navigator.gpu`.
 14. **`surface-element` lowering.** Create the crate with `StyleResolver`,
     a `DefaultResolver` with no CSS, and `lower()`. Do not edit the
     provenance-tracked `snapshot.rs`.

@@ -4068,11 +4068,13 @@ name = "surface-showcase"
 version = "0.1.136"
 dependencies = [
  "console_error_panic_hook",
+ "js-sys",
  "surface",
  "surface-app",
  "surface-material",
  "surface-platform",
  "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

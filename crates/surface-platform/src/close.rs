@@ -34,6 +34,7 @@ pub(crate) fn close_request_step<A: Application>(
 }
 
 /// True once the app asked to close with `Queue::close`.
+#[cfg(any(not(target_arch = "wasm32"), test))]
 pub(crate) fn should_exit<A: Application>(runtime: &mut Runtime<A>, closing: &mut bool) -> bool {
     let close = runtime.take_close();
     *closing |= close;

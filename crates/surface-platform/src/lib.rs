@@ -42,6 +42,10 @@ mod web_accessibility;
 #[cfg(any(target_arch = "wasm32", test))]
 mod web_contrast;
 #[cfg(target_arch = "wasm32")]
+mod web_dom;
+#[cfg(target_arch = "wasm32")]
+mod web_host;
+#[cfg(target_arch = "wasm32")]
 mod web_input;
 #[cfg(any(target_arch = "wasm32", test))]
 mod web_pointer_capture;
@@ -58,15 +62,18 @@ use surface_app::{Application, Event, Key, Runtime, ScrollInput};
 use surface_wgpu::Renderer;
 pub use wake::WakeHandle;
 #[cfg(target_arch = "wasm32")]
+pub use web_host::MountedApp;
+#[cfg(target_arch = "wasm32")]
 use winit::event::MouseButton;
 #[cfg(not(target_arch = "wasm32"))]
 use winit::event::MouseScrollDelta;
-use winit::event_loop::EventLoopProxy;
+#[cfg(not(target_arch = "wasm32"))]
+use winit::event_loop::EventLoop;
 use winit::{
     application::ApplicationHandler,
     dpi::LogicalSize,
     event::{ElementState, WindowEvent},
-    event_loop::{ActiveEventLoop, EventLoop},
+    event_loop::ActiveEventLoop,
     window::{Window, WindowId},
 };
 
@@ -125,6 +132,13 @@ impl HostError {
         Self(message.into())
     }
 }
+/// Sends events to the host. On the web one event loop serves all apps of the
+/// module, so its proxy also names the app.
+#[cfg(not(target_arch = "wasm32"))]
+type HostProxy = winit::event_loop::EventLoopProxy<UserEvent>;
+#[cfg(target_arch = "wasm32")]
+type HostProxy = web_host::AppProxy;
+
 struct Gpu {
     surface: wgpu::Surface<'static>,
     renderer: Renderer,
@@ -215,12 +229,19 @@ impl Gpu {
         self.surface.configure(&self.renderer.device, &self.config);
     }
 }
-/// On wasm32 `EventLoopProxy<UserEvent>` is not `Send`: `UserEvent` carries
+#[cfg(target_arch = "wasm32")]
+impl Drop for Gpu {
+    fn drop(&mut self) {
+        // An unmounted app must not wait for the browser's garbage collector.
+        self.renderer.device.destroy();
+    }
+}
+/// On wasm32 `HostProxy` is not `Send`: `UserEvent` carries
 /// wasm-only payloads that are not `Send` (`Ready`). The proxy's own waker is
 /// thread-safe, and wasm32 here has one thread (no atomics). Sound only
 /// because this wrapper sends the payload-free `UserEvent::Wake`. Never send
 /// a variant with a payload through it.
-struct SendProxy(EventLoopProxy<UserEvent>);
+struct SendProxy(HostProxy);
 impl SendProxy {
     // A method, so a closure captures the whole wrapper, not its field.
     fn send_wake(&self) -> Result<(), winit::event_loop::EventLoopClosed<UserEvent>> {
@@ -287,13 +308,22 @@ struct Host<A: Application> {
         not(any(target_arch = "wasm32", feature = "devtools")),
         allow(dead_code)
     )]
-    proxy: EventLoopProxy<UserEvent>,
+    proxy: HostProxy,
     wake: WakeHandle,
     wake_delivery: wake::WakeDelivery,
     /// The last occlusion state the window reported.
     occluded: bool,
     /// Set once the loop began to exit; later close requests are ignored.
     closing: bool,
+    /// Set when this app ends. The page's event loop then drops the host.
+    #[cfg(target_arch = "wasm32")]
+    finished: bool,
+    /// An app in a page that other code owns. It does not take the focus,
+    /// and the page's CSS sets the canvas size.
+    #[cfg(target_arch = "wasm32")]
+    embedded: bool,
+    #[cfg(target_arch = "wasm32")]
+    web_canvas: Option<web_dom::CanvasAttributes>,
     #[cfg(feature = "devtools")]
     bridge: Option<devtools::Bridge>,
     #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
@@ -336,6 +366,105 @@ struct Host<A: Application> {
     ime: ime_session::ImeSession,
 }
 impl<A: Application> Host<A> {
+    fn new(
+        runtime: Rc<RefCell<Runtime<A>>>,
+        config: HostConfig<A::Message>,
+        proxy: HostProxy,
+        wake: WakeHandle,
+        #[cfg(target_os = "macos")] file_open: Option<macos_file_open::MacFileOpen>,
+        #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))] trace: Option<
+            trace_file::TraceFile,
+        >,
+        #[cfg(target_os = "macos")] mac_display_options: motion::MacDisplayOptionsWatch,
+    ) -> Self {
+        Self {
+            runtime,
+            config,
+            #[cfg(target_os = "macos")]
+            native_menu: None,
+            #[cfg(target_os = "macos")]
+            file_open,
+            gpu: None,
+            window: None,
+            proxy,
+            wake,
+            wake_delivery: wake::WakeDelivery::default(),
+            occluded: false,
+            closing: false,
+            #[cfg(target_arch = "wasm32")]
+            finished: false,
+            #[cfg(target_arch = "wasm32")]
+            embedded: false,
+            #[cfg(target_arch = "wasm32")]
+            web_canvas: None,
+            #[cfg(feature = "devtools")]
+            bridge: None,
+            #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+            devtools: None,
+            #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+            trace,
+            pointer: (0., 0.),
+            touch: touch_route::TouchRoute::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            cursor: surface_app::CursorStyle::Default,
+            mods: key_order::Mods::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            route: pointer_route::PointerRoute::default(),
+            #[cfg(target_arch = "wasm32")]
+            key_order: key_order::KeyOrder::new(),
+            frames: 0,
+            error: None,
+            clock: motion::Clock::new(),
+            #[cfg(target_arch = "wasm32")]
+            web_input: None,
+            #[cfg(target_arch = "wasm32")]
+            web_accessibility: None,
+            #[cfg(target_arch = "wasm32")]
+            web_pointer_capture: None,
+            #[cfg(target_arch = "wasm32")]
+            reduced_motion: None,
+            #[cfg(target_arch = "wasm32")]
+            web_display_contrast: None,
+            #[cfg(target_os = "macos")]
+            _mac_display_options: mac_display_options,
+            #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
+            accessibility_adapter: None,
+            #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
+            accessibility_tree: macos_accessibility::Tree::default(),
+            #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
+            accessibility_geometry: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            clipboard: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            ime: ime_session::ImeSession::default(),
+        }
+    }
+    /// End this app. On the web the event loop can serve other apps.
+    fn exit(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(not(target_arch = "wasm32"))]
+        event_loop.exit();
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = event_loop;
+            self.finished = true;
+        }
+    }
+    /// Report the start once, unless the page has unmounted the app.
+    #[cfg(target_arch = "wasm32")]
+    fn report_start(&mut self, result: Result<(), HostError>) {
+        if let Some(handler) = self.config.started.take() {
+            if self.proxy.is_mounted() {
+                handler(result);
+            }
+        }
+    }
+    #[cfg(target_arch = "wasm32")]
+    fn show_status(&self, text: &str) {
+        let id = self.config.status_id.as_deref();
+        if let Some(status) = id.and_then(web_dom::element_by_id) {
+            status.set_text_content(Some(text));
+        }
+    }
     #[cfg(target_arch = "wasm32")]
     fn refresh_web_display_contrast(&mut self) {
         if self.closing {
@@ -638,7 +767,7 @@ impl<A: Application> Host<A> {
     fn close_requested(&mut self, event_loop: &ActiveEventLoop) {
         let step = close::close_request_step(&mut self.runtime.borrow_mut(), &mut self.closing);
         match step {
-            close::HostStep::Exit => event_loop.exit(),
+            close::HostStep::Exit => self.exit(event_loop),
             close::HostStep::Stay => {
                 if let Some(window) = &self.window {
                     window.request_redraw();
@@ -653,7 +782,7 @@ impl<A: Application> Host<A> {
     #[cfg(not(target_arch = "wasm32"))]
     fn exit_if_app_closed(&mut self, event_loop: &ActiveEventLoop) {
         if close::should_exit(&mut self.runtime.borrow_mut(), &mut self.closing) {
-            event_loop.exit();
+            self.exit(event_loop);
         }
     }
     fn fail(&mut self, event_loop: &ActiveEventLoop, error: impl std::fmt::Display) {
@@ -667,14 +796,15 @@ impl<A: Application> Host<A> {
             trace.finish();
         }
         #[cfg(target_arch = "wasm32")]
-        if let Some(status) = web_sys::window()
-            .and_then(|w| w.document())
-            .and_then(|d| d.get_element_by_id("status"))
         {
-            status.set_text_content(Some(&format!("Surface error: {message}")));
+            let text = format!("Surface error: {message}");
+            // The page can have no status element. Never fail silently.
+            web_sys::console::error_1(&text.as_str().into());
+            self.show_status(&text);
+            self.report_start(Err(HostError(message.clone())));
         }
         self.error = Some(HostError(message));
-        event_loop.exit();
+        self.exit(event_loop);
     }
     fn input(&mut self, event_loop: &ActiveEventLoop, event: Event) {
         #[cfg(target_arch = "wasm32")]
@@ -1032,16 +1162,11 @@ impl<A: Application> Host<A> {
         }
         #[cfg(target_arch = "wasm32")]
         if self.frames == 1 {
-            if let Some(status) = web_sys::window()
-                .and_then(|w| w.document())
-                .and_then(|d| d.get_element_by_id("status"))
-            {
-                status.set_text_content(Some("Ready · Rust / WASM / WebGPU"));
-            }
+            self.show_status("Ready · Rust / WASM / WebGPU");
         }
         if let Some(limit) = self.config.options.close_after_frames {
             if self.frames >= limit {
-                event_loop.exit();
+                self.exit(event_loop);
             } else {
                 window.request_redraw();
             }
@@ -1065,6 +1190,8 @@ impl<A: Application> Host<A> {
                 }
             }
         }
+        #[cfg(target_arch = "wasm32")]
+        self.report_start(Ok(()));
         #[cfg(not(target_arch = "wasm32"))]
         self.sync_cursor();
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
@@ -1103,19 +1230,27 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         let attributes = attributes.with_visible(false);
         #[cfg(target_arch = "wasm32")]
         let attributes = {
-            use wasm_bindgen::JsCast;
             use winit::platform::web::WindowAttributesExtWebSys;
-            let canvas = web_sys::window()
-                .and_then(|w| w.document())
-                .and_then(|d| d.get_element_by_id("surface"))
-                .and_then(|e| e.dyn_into::<web_sys::HtmlCanvasElement>().ok());
-            let Some(canvas) = canvas else {
-                self.fail(event_loop, "missing canvas#surface");
+            let Some(canvas) = self.config.canvas.find() else {
+                let message = self.config.canvas.missing();
+                self.fail(event_loop, message);
                 return;
             };
+            let mut attributes = attributes;
+            if self.embedded {
+                attributes = attributes.with_active(false);
+                if web_dom::has_css_size(&canvas) {
+                    attributes.inner_size = None;
+                }
+            }
+            self.web_canvas = Some(web_dom::CanvasAttributes::save(
+                &canvas,
+                attributes.inner_size.is_some(),
+            ));
             attributes
                 .with_canvas(Some(canvas))
-                .with_prevent_default(true)
+                // `WebInput::embed` decides this for each event instead.
+                .with_prevent_default(!self.embedded)
         };
         let window = match event_loop.create_window(attributes) {
             Ok(window) => Arc::new(window),
@@ -1169,7 +1304,15 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         }
         #[cfg(target_arch = "wasm32")]
-        match web_input::WebInput::new(self.runtime.clone(), window.clone(), self.proxy.clone()) {
+        let ids = web_dom::Ids::unused();
+        #[cfg(target_arch = "wasm32")]
+        match web_input::WebInput::new(
+            self.runtime.clone(),
+            window.clone(),
+            self.proxy.clone(),
+            &ids,
+            self.embedded,
+        ) {
             Ok(input) => self.web_input = Some(input),
             Err(error) => {
                 self.fail(event_loop, format!("browser input bridge: {error:?}"));
@@ -1190,13 +1333,22 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         }
         #[cfg(target_arch = "wasm32")]
-        match web_accessibility::WebAccessibility::new(self.proxy.clone()) {
+        match web_accessibility::WebAccessibility::new(self.proxy.clone(), ids) {
             Ok(tree) => self.web_accessibility = Some(tree),
             Err(error) => {
                 self.fail(
                     event_loop,
                     format!("browser accessibility bridge: {error:?}"),
                 );
+                return;
+            }
+        }
+        #[cfg(target_arch = "wasm32")]
+        if let (true, Some(input), Some(tree)) =
+            (self.embedded, &mut self.web_input, &self.web_accessibility)
+        {
+            if let Err(error) = input.embed(tree.root()) {
+                self.fail(event_loop, format!("browser input bridge: {error:?}"));
                 return;
             }
         }
@@ -1611,7 +1763,7 @@ pub fn run_with_wake<A: Application>(
 #[derive(Clone)]
 pub struct WindowControls {
     #[cfg(not(target_arch = "wasm32"))]
-    proxy: EventLoopProxy<UserEvent>,
+    proxy: HostProxy,
 }
 
 impl WindowControls {
@@ -1627,16 +1779,68 @@ pub fn run_with_host_config<A: Application>(
     config: HostConfig<A::Message>,
     build: impl FnOnce(WakeHandle, WindowControls) -> Result<Rc<RefCell<Runtime<A>>>, HostError>,
 ) -> Result<(), HostError> {
+    #[cfg(not(target_arch = "wasm32"))]
+    return run_native(config, build);
+    #[cfg(target_arch = "wasm32")]
+    {
+        let canvas = config.canvas.find();
+        let _app = web_host::start(canvas, |proxy| {
+            let wake = wake_handle(proxy.clone());
+            let runtime = build(wake.clone(), WindowControls {})?;
+            Ok(Host::new(runtime, config, proxy, wake))
+        })?;
+        Ok(())
+    }
+}
+
+/// Mount an app into a page that other code owns, and get a handle that
+/// unmounts it. `build` gets a `WakeHandle` like in [`run_with_wake`].
+///
+/// Choose the canvas with [`HostConfig::with_canvas`] or
+/// [`HostConfig::with_canvas_id`]. Unlike [`run_with_host_config`], this does
+/// not focus the canvas, and the page's CSS sets the canvas size.
+/// `Options::width` and `Options::height` apply only to a canvas without a
+/// CSS size.
+///
+/// It returns before the first frame. A later failure, such as a browser
+/// without WebGPU, goes to the console and the status element, and
+/// [`MountedApp::is_mounted`] becomes false.
+#[cfg(target_arch = "wasm32")]
+pub fn mount<A: Application>(
+    config: HostConfig<A::Message>,
+    build: impl FnOnce(WakeHandle) -> Result<Rc<RefCell<Runtime<A>>>, HostError>,
+) -> Result<MountedApp, HostError> {
+    let canvas = config
+        .canvas
+        .find()
+        .ok_or_else(|| HostError(config.canvas.missing()))?;
+    web_host::start(Some(canvas), |proxy| {
+        let wake = wake_handle(proxy.clone());
+        let runtime = build(wake.clone())?;
+        let mut host = Host::new(runtime, config, proxy, wake);
+        host.embedded = true;
+        Ok(host)
+    })
+}
+
+fn wake_handle(proxy: HostProxy) -> WakeHandle {
+    let proxy = SendProxy(proxy);
+    WakeHandle::new(move || {
+        // The app is gone after exit; a late wake is then ignored.
+        let _ = proxy.send_wake();
+    })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn run_native<A: Application>(
+    config: HostConfig<A::Message>,
+    build: impl FnOnce(WakeHandle, WindowControls) -> Result<Rc<RefCell<Runtime<A>>>, HostError>,
+) -> Result<(), HostError> {
     let event_loop = EventLoop::<UserEvent>::with_user_event()
         .build()
         .map_err(|e| HostError(e.to_string()))?;
-    let proxy = SendProxy(event_loop.create_proxy());
-    let wake = WakeHandle::new(move || {
-        // The loop is gone after exit; a late wake is then ignored.
-        let _ = proxy.send_wake();
-    });
+    let wake = wake_handle(event_loop.create_proxy());
     let controls = WindowControls {
-        #[cfg(not(target_arch = "wasm32"))]
         proxy: event_loop.create_proxy(),
     };
     let runtime = build(wake.clone(), controls)?;
@@ -1649,17 +1853,17 @@ pub fn run_with_host_config<A: Application>(
     } else {
         None
     };
-    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    #[cfg(feature = "devtools")]
     let trace = trace_file::TraceFile::from_env_value(std::env::var_os(trace_file::ENV))
         .map_err(HostError)?;
-    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    #[cfg(feature = "devtools")]
     if let Some(trace) = &trace {
         eprintln!("Surface trace: writing {}", trace.path().display());
         runtime
             .borrow_mut()
             .attach_trace(surface_app::trace::Recorder::new(trace.recorder_clock()));
     }
-    #[cfg(all(not(target_arch = "wasm32"), not(target_os = "macos")))]
+    #[cfg(not(target_os = "macos"))]
     if motion::reduced_motion_from_env() {
         runtime.borrow_mut().set_reduced_motion(true);
     }
@@ -1672,109 +1876,56 @@ pub fn run_with_host_config<A: Application>(
         motion::refresh_display_options(&mut runtime.borrow_mut());
         watch
     };
-    let host = Host {
+    let mut host = Host::new(
         runtime,
         config,
-        #[cfg(target_os = "macos")]
-        native_menu: None,
+        event_loop.create_proxy(),
+        wake,
         #[cfg(target_os = "macos")]
         file_open,
-        gpu: None,
-        window: None,
-        proxy: event_loop.create_proxy(),
-        wake,
-        wake_delivery: wake::WakeDelivery::default(),
-        occluded: false,
-        closing: false,
         #[cfg(feature = "devtools")]
-        bridge: None,
-        #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
-        devtools: None,
-        #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
         trace,
-        pointer: (0., 0.),
-        touch: touch_route::TouchRoute::default(),
-        #[cfg(not(target_arch = "wasm32"))]
-        cursor: surface_app::CursorStyle::Default,
-        mods: key_order::Mods::default(),
-        #[cfg(not(target_arch = "wasm32"))]
-        route: pointer_route::PointerRoute::default(),
-        #[cfg(target_arch = "wasm32")]
-        key_order: key_order::KeyOrder::new(),
-        frames: 0,
-        error: None,
-        clock: motion::Clock::new(),
-        #[cfg(target_arch = "wasm32")]
-        web_input: None,
-        #[cfg(target_arch = "wasm32")]
-        web_accessibility: None,
-        #[cfg(target_arch = "wasm32")]
-        web_pointer_capture: None,
-        #[cfg(target_arch = "wasm32")]
-        reduced_motion: None,
-        #[cfg(target_arch = "wasm32")]
-        web_display_contrast: None,
         #[cfg(target_os = "macos")]
-        _mac_display_options: mac_display_options,
-        #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
-        accessibility_adapter: None,
-        #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
-        accessibility_tree: macos_accessibility::Tree::default(),
-        #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
-        accessibility_geometry: None,
-        #[cfg(not(target_arch = "wasm32"))]
-        clipboard: None,
-        #[cfg(not(target_arch = "wasm32"))]
-        ime: ime_session::ImeSession::default(),
-    };
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let mut host = host;
-        let result = event_loop.run_app(&mut host);
-        // Close the window before the app cleanup runs in `Drop`, so a slow
-        // child stop or worker join does not freeze a visible window. This
-        // runs on the `Err` path too, before `?` drops the runtime.
-        let window = host.window.as_ref().map(Arc::downgrade);
-        #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
-        if let Some(trace) = &mut host.trace {
-            if let Some(recorder) = host.runtime.borrow().trace() {
-                trace.drain(recorder);
-            }
-            trace.finish();
+        mac_display_options,
+    );
+    let result = event_loop.run_app(&mut host);
+    // Close the window before the app cleanup runs in `Drop`, so a slow
+    // child stop or worker join does not freeze a visible window. This
+    // runs on the `Err` path too, before `?` drops the runtime.
+    let window = host.window.as_ref().map(Arc::downgrade);
+    #[cfg(feature = "devtools")]
+    if let Some(trace) = &mut host.trace {
+        if let Some(recorder) = host.runtime.borrow().trace() {
+            trace.drain(recorder);
         }
-        host.gpu = None;
-        #[cfg(target_os = "macos")]
-        if let Some(mut file_open) = host.file_open.take() {
-            file_open.unwatch_drops();
-        }
-        #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
-        {
-            host.accessibility_adapter = None;
-        }
-        host.window = None;
-        if let Some(window) = window {
-            let state = if window.strong_count() == 0 { 1 } else { 2 };
-            WINDOW_RELEASED.store(state, std::sync::atomic::Ordering::SeqCst);
-        }
-        result.map_err(|e| HostError(e.to_string()))?;
-        if let Some(error) = host.error {
-            return Err(error);
-        }
-        if let Some(expected) = host.config.options.close_after_frames {
-            if host.frames < expected {
-                return Err(HostError(format!(
-                    "smoke run closed after {} of {expected} frames",
-                    host.frames
-                )));
-            }
-            eprintln!("Surface smoke: presented {} native GPU frames", host.frames);
-        }
-        Ok(())
+        trace.finish();
     }
-    #[cfg(target_arch = "wasm32")]
-    {
-        use winit::platform::web::EventLoopExtWebSys;
-        event_loop.spawn_app(host);
-        Ok(())
+    host.gpu = None;
+    #[cfg(target_os = "macos")]
+    if let Some(mut file_open) = host.file_open.take() {
+        file_open.unwatch_drops();
     }
+    #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
+    {
+        host.accessibility_adapter = None;
+    }
+    host.window = None;
+    if let Some(window) = window {
+        let state = if window.strong_count() == 0 { 1 } else { 2 };
+        WINDOW_RELEASED.store(state, std::sync::atomic::Ordering::SeqCst);
+    }
+    result.map_err(|e| HostError(e.to_string()))?;
+    if let Some(error) = host.error {
+        return Err(error);
+    }
+    if let Some(expected) = host.config.options.close_after_frames {
+        if host.frames < expected {
+            return Err(HostError(format!(
+                "smoke run closed after {} of {expected} frames",
+                host.frames
+            )));
+        }
+        eprintln!("Surface smoke: presented {} native GPU frames", host.frames);
+    }
+    Ok(())
 }

@@ -2275,6 +2275,13 @@ impl<A: Application> Runtime<A> {
         Ok(cancelled || ripple_changed || (pointer_changed && self.app.observes_frame_input()))
     }
 
+    /// Whether the current touch moves content or a control of the app. A web
+    /// host then keeps the browser from scrolling the page with it.
+    #[doc(hidden)]
+    pub fn owns_touch(&self) -> bool {
+        self.has_captured_drag() || self.range_drag.is_some()
+    }
+
     fn has_captured_drag(&self) -> bool {
         self.captured_drag.is_some() || self.has_touch_scroll_capture()
     }
@@ -3508,18 +3515,7 @@ impl<A: Application> Runtime<A> {
                     controls::TabDismissal::Resume { collapsed } => Some(collapsed),
                     controls::TabDismissal::Consumed => return Ok(true),
                 };
-                let controls: Vec<_> = self
-                    .dom
-                    .iter()
-                    .filter_map(|(id, node)| {
-                        let key = node.stable_id()?;
-                        (self.tab_candidate(id, node)
-                            && self.has_tab_extent(id)
-                            && !collapsed.as_ref().is_some_and(|ids| ids.contains(key))
-                            && self.tab_stop(id, collapsed.as_ref(), reverse))
-                        .then_some(id)
-                    })
-                    .collect();
+                let controls = self.tab_controls(collapsed.as_ref(), reverse);
                 if controls.is_empty() {
                     self.cancel_composition();
                     self.focused = match &collapsed {

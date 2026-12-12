@@ -119,11 +119,8 @@ fn bytes(n: u64) -> String {
 
 pub fn build(ws: &Workspace, options: &BuildOptions) -> Result<Report> {
     let app = options.app;
-    let template_path = ws.root.join(app.dir).join("web/index.html");
-    let template = std::fs::read_to_string(&template_path)
-        .with_context(|| format!("reading {}", template_path.display()))?;
     // Fail on a bad template before the long cargo build.
-    check_template(&template).with_context(|| template_path.display().to_string())?;
+    let templates = read_templates(&ws.root.join(app.dir).join("web"))?;
 
     tools::check_rust_target(RUSTC_TARGET)?;
     let wasm_bindgen = tools::check_wasm_bindgen(&ws.root.join("Cargo.lock"))?;
@@ -148,7 +145,7 @@ pub fn build(ws: &Workspace, options: &BuildOptions) -> Result<Report> {
             options,
             &staging,
             &cargo_wasm,
-            &template,
+            &templates,
             Tools {
                 rustc,
                 wasm_bindgen,
@@ -203,7 +200,7 @@ fn assemble(
     options: &BuildOptions,
     staging: &Path,
     cargo_wasm: &Path,
-    template: &str,
+    templates: &[(String, String)],
     tools: Tools,
 ) -> Result<Manifest> {
     let app = options.app;
@@ -252,10 +249,12 @@ fn assemble(
     }
     std::fs::remove_dir_all(&bindgen_dir)?;
 
-    std::fs::write(
-        staging.join("index.html"),
-        render_shell(template, &js_name, &wasm_name)?,
-    )?;
+    for (name, template) in templates {
+        std::fs::write(
+            staging.join(name),
+            render_shell(template, &js_name, &wasm_name)?,
+        )?;
+    }
 
     let mut files = Vec::new();
     for path in list_files(staging)? {
@@ -293,6 +292,25 @@ fn assemble(
     };
     manifest.write(staging)?;
     Ok(manifest)
+}
+
+/// The name and text of `index.html` and any other page in an app's `web/`.
+fn read_templates(dir: &Path) -> Result<Vec<(String, String)>> {
+    let mut templates = Vec::new();
+    for name in list_files(dir)? {
+        if !name.ends_with(".html") {
+            continue;
+        }
+        let path = dir.join(&name);
+        let text = std::fs::read_to_string(&path)
+            .with_context(|| format!("reading {}", path.display()))?;
+        check_template(&text).with_context(|| path.display().to_string())?;
+        templates.push((name, text));
+    }
+    if !templates.iter().any(|(name, _)| name == "index.html") {
+        bail!("{} has no index.html", dir.display());
+    }
+    Ok(templates)
 }
 
 fn check_template(template: &str) -> Result<()> {
@@ -482,10 +500,10 @@ mod tests {
     fn templates_in_the_repository_render() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         for app in crate::apps::ALL {
-            let template =
-                std::fs::read_to_string(root.join(app.dir).join("web/index.html")).unwrap();
-            render_shell(&template, "a.js", "a.wasm")
-                .unwrap_or_else(|error| panic!("{}: {error:#}", app.name));
+            for (name, template) in read_templates(&root.join(app.dir).join("web")).unwrap() {
+                render_shell(&template, "a.js", "a.wasm")
+                    .unwrap_or_else(|error| panic!("{} {name}: {error:#}", app.name));
+            }
         }
     }
 

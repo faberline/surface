@@ -92,11 +92,10 @@ pub(crate) use browser::WebPointerCapture;
 #[cfg(target_arch = "wasm32")]
 mod browser {
     use super::{Capture, Contact, DragOwner, Pointer};
-    use crate::UserEvent;
+    use crate::{HostProxy, UserEvent};
     use std::{cell::RefCell, rc::Rc};
     use wasm_bindgen::{closure::Closure, JsCast, JsValue};
     use web_sys::{AddEventListenerOptions, EventTarget, HtmlCanvasElement, PointerEvent};
-    use winit::event_loop::EventLoopProxy;
 
     pub(crate) struct WebPointerCapture {
         state: Rc<RefCell<Capture>>,
@@ -104,10 +103,7 @@ mod browser {
     }
 
     impl WebPointerCapture {
-        pub(crate) fn new(
-            canvas: HtmlCanvasElement,
-            proxy: EventLoopProxy<UserEvent>,
-        ) -> Result<Self, JsValue> {
+        pub(crate) fn new(canvas: HtmlCanvasElement, proxy: HostProxy) -> Result<Self, JsValue> {
             let document: EventTarget = canvas
                 .owner_document()
                 .ok_or_else(|| JsValue::from_str("canvas has no document"))?

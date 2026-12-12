@@ -5,10 +5,19 @@ use std::marker::PhantomData;
 use std::{path::PathBuf, rc::Rc};
 pub use surface_wgpu::RasterCacheLimits;
 
+#[cfg(target_arch = "wasm32")]
+type StartHandler = Box<dyn FnOnce(Result<(), crate::HostError>)>;
+
 /// Optional host capabilities. Existing runners use the default settings.
 pub struct HostConfig<M> {
     pub(crate) options: Options,
     pub(crate) raster_cache: RasterCacheLimits,
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) canvas: crate::web_dom::CanvasSource,
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) status_id: Option<String>,
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) started: Option<StartHandler>,
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) min_inner_size: Option<(u32, u32)>,
     #[cfg(target_os = "macos")]
@@ -28,6 +37,12 @@ impl<M> HostConfig<M> {
         Self {
             options,
             raster_cache: RasterCacheLimits::default(),
+            #[cfg(target_arch = "wasm32")]
+            canvas: crate::web_dom::CanvasSource::Id("surface".to_owned()),
+            #[cfg(target_arch = "wasm32")]
+            status_id: Some("status".to_owned()),
+            #[cfg(target_arch = "wasm32")]
+            started: None,
             #[cfg(not(target_arch = "wasm32"))]
             min_inner_size: None,
             #[cfg(target_os = "macos")]
@@ -45,6 +60,51 @@ impl<M> HostConfig<M> {
 
     pub fn with_raster_cache_limits(mut self, limits: RasterCacheLimits) -> Self {
         self.raster_cache = limits;
+        self
+    }
+
+    /// Call `handler` once: with `Ok` after the first frame is drawn, or with
+    /// the error when the app cannot start, for example without WebGPU.
+    ///
+    /// The call always comes after `mount` has returned. It does not come
+    /// when `mount` itself returns an error, or after an unmount. A canvas
+    /// without a size draws no frame, so the call waits until it has one.
+    #[cfg(target_arch = "wasm32")]
+    pub fn with_on_start(
+        mut self,
+        handler: impl FnOnce(Result<(), crate::HostError>) + 'static,
+    ) -> Self {
+        self.started = Some(Box::new(handler));
+        self
+    }
+
+    /// Draw into this canvas. The default is the element with id `surface`.
+    #[cfg(target_arch = "wasm32")]
+    pub fn with_canvas(mut self, canvas: web_sys::HtmlCanvasElement) -> Self {
+        self.canvas = crate::web_dom::CanvasSource::Element(canvas);
+        self
+    }
+
+    /// Draw into the canvas with this element id instead of `surface`.
+    #[cfg(target_arch = "wasm32")]
+    pub fn with_canvas_id(mut self, id: impl Into<String>) -> Self {
+        self.canvas = crate::web_dom::CanvasSource::Id(id.into());
+        self
+    }
+
+    /// Write "Ready" and error texts to the element with this id instead of
+    /// `status`. A missing element is not an error.
+    #[cfg(target_arch = "wasm32")]
+    pub fn with_status_id(mut self, id: impl Into<String>) -> Self {
+        self.status_id = Some(id.into());
+        self
+    }
+
+    /// Write no status text. Use this when the page has its own element with
+    /// id `status`.
+    #[cfg(target_arch = "wasm32")]
+    pub fn without_status(mut self) -> Self {
+        self.status_id = None;
         self
     }
 

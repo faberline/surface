@@ -1,5 +1,7 @@
 //! The DOM delivers text and wheel input. Rust owns the value and painted UI.
-use crate::{key_route, UserEvent};
+mod embed;
+
+use crate::{key_route, web_dom, HostProxy, UserEvent};
 use std::{
     borrow::Cow,
     cell::{Cell, RefCell},
@@ -12,7 +14,7 @@ use surface_app::{
 };
 use wasm_bindgen::{closure::Closure, prelude::wasm_bindgen, JsCast};
 use web_sys::{EventTarget, HtmlTextAreaElement, PointerEvent, WheelEvent};
-use winit::{event_loop::EventLoopProxy, platform::web::WindowExtWebSys, window::Window};
+use winit::{platform::web::WindowExtWebSys, window::Window};
 
 // Use the same fractional CSS offsets as winit's web pointer backend.
 #[wasm_bindgen]
@@ -239,17 +241,30 @@ fn write_host_input(
     }
     mirror.borrow_mut().state = Some(EditorState::from_snapshot(snapshot));
 }
+fn place_at_caret(area: &HtmlTextAreaElement, window: &Window, snapshot: &InputSnapshot) {
+    if let (Some(caret), Some(canvas)) = (snapshot.caret, window.canvas()) {
+        let bounds = canvas.get_bounding_client_rect();
+        // Surface draws inside the canvas border.
+        area.style().set_css_text(&crate::host_style::caret_css(
+            bounds.left() + f64::from(canvas.client_left()) + caret.x as f64,
+            bounds.top() + f64::from(canvas.client_top()) + caret.y as f64,
+            caret.height,
+        ));
+    }
+}
 impl<A: Application> WebInput<A> {
     pub fn new(
         runtime: Rc<RefCell<Runtime<A>>>,
         window: Arc<Window>,
-        proxy: EventLoopProxy<UserEvent>,
+        proxy: HostProxy,
+        ids: &web_dom::Ids,
+        embedded: bool,
     ) -> Result<Self, wasm_bindgen::JsValue> {
         let document = web_sys::window().unwrap().document().unwrap();
         let textarea = document
             .create_element("textarea")?
             .dyn_into::<HtmlTextAreaElement>()?;
-        textarea.set_id("surface-text-input");
+        textarea.set_id(&ids.text_input());
         textarea.set_tab_index(-1);
         textarea.set_hidden(true);
         textarea.set_spellcheck(false);
@@ -279,15 +294,19 @@ impl<A: Application> WebInput<A> {
         };
         let target: EventTarget = textarea.clone().unchecked_into();
         if let Some(canvas) = window.canvas() {
+            let focus_target = canvas.clone();
             let canvas: EventTarget = canvas.unchecked_into();
             // Winit still prevents the canvas's default scroll. Deliver the
             // DOM event once through the host so each scroll keeps its own
             // modifiers even while the DOM accessibility control has focus.
-            bridge.listen(canvas.clone(), "wheel", move |event| {
-                if let Some(input) = event.dyn_ref::<WheelEvent>().and_then(scroll_input) {
-                    let _ = proxy.send_event(UserEvent::WebScroll(input));
-                }
-            })?;
+            // `embed` handles the wheel of an embedded canvas.
+            if !embedded {
+                bridge.listen(canvas.clone(), "wheel", move |event| {
+                    if let Some(input) = event.dyn_ref::<WheelEvent>().and_then(scroll_input) {
+                        let _ = proxy.send_event(UserEvent::WebScroll(input));
+                    }
+                })?;
+            }
             let runtime = runtime.clone();
             let window = window.clone();
             let composing = composing.clone();
@@ -322,6 +341,9 @@ impl<A: Application> WebInput<A> {
                     dispatch_ime(&runtime, &window, id, ImeEvent::Cancel);
                     ignore_input.set(true);
                 }
+                // Winit focuses the canvas next. That alone would scroll the
+                // page when a part of the canvas is out of view.
+                let _ = web_dom::focus(&focus_target);
             })?;
         }
         {
@@ -669,6 +691,26 @@ impl<A: Application> WebInput<A> {
                 },
             )?;
         }
+        for name in ["scroll", "resize"] {
+            // The textarea has a fixed position, so it must follow the canvas
+            // when the page or a scroll container moves. Scroll events do not
+            // bubble; capture also sees those of containers.
+            let runtime = runtime.clone();
+            let window = window.clone();
+            let area = textarea.clone();
+            bridge.listen_with_capture(
+                web_sys::window().unwrap().unchecked_into(),
+                name,
+                true,
+                move |_| {
+                    if let (false, Ok(runtime)) = (area.hidden(), runtime.try_borrow()) {
+                        if let Some(snapshot) = runtime.input_snapshot() {
+                            place_at_caret(&area, &window, &snapshot);
+                        }
+                    }
+                },
+            )?;
+        }
         for name in ["pointerup", "pointercancel"] {
             let press = press.clone();
             bridge.listen_with_capture(
@@ -713,7 +755,7 @@ impl<A: Application> WebInput<A> {
         web_sys::window()
             .and_then(|w| w.document())
             .and_then(|d| d.active_element())
-            .is_some_and(|e| e.id() == self.textarea.id())
+            .is_some_and(|e| e == *self.textarea.as_ref())
     }
     pub fn owns_focus(&self) -> bool {
         self.switching.get() || self.focused()
@@ -738,7 +780,7 @@ impl<A: Application> WebInput<A> {
                 self.switching.set(true);
                 let _ = self.textarea.blur();
                 if let Some(canvas) = self.window.canvas() {
-                    let _ = canvas.focus();
+                    let _ = web_dom::focus(&canvas);
                 }
                 self.switching.set(false);
             }
@@ -752,16 +794,7 @@ impl<A: Application> WebInput<A> {
         };
         self.textarea.set_read_only(snapshot.read_only);
         let _ = self.textarea.set_attribute("aria-label", &snapshot.label);
-        if let (Some(caret), Some(canvas)) = (snapshot.caret, self.window.canvas()) {
-            let bounds = canvas.get_bounding_client_rect();
-            self.textarea
-                .style()
-                .set_css_text(&crate::host_style::caret_css(
-                    bounds.left() + caret.x as f64,
-                    bounds.top() + caret.y as f64,
-                    caret.height,
-                ));
-        }
+        place_at_caret(&self.textarea, &self.window, &snapshot);
         let needs_focus = !self.focused();
         let mirror_value = !self.composing.get() && !snapshot.composing;
         if mirror_value {
@@ -780,7 +813,7 @@ impl<A: Application> WebInput<A> {
         }
         if needs_focus {
             self.switching.set(true);
-            let _ = self.textarea.focus();
+            let _ = web_dom::focus(&self.textarea);
             if mirror_value {
                 // The browser can reset its selection when focus returns from
                 // a canvas press. Restore the Surface caret before yielding.

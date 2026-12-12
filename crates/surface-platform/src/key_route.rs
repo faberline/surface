@@ -346,6 +346,37 @@ pub(crate) fn web_key<A: Application>(
     }
 }
 
+/// What an embedded web host does with Tab. The app's key handler runs first.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+#[derive(Debug, PartialEq)]
+pub(crate) enum TabStep {
+    Consumed,
+    /// Move to the next control of the app.
+    Move,
+    /// Give the focus back to the page.
+    Leave,
+    Fail(String),
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+pub(crate) fn embedded_tab<A: Application>(
+    runtime: &mut Runtime<A>,
+    reverse: bool,
+    repeat: bool,
+) -> TabStep {
+    let mods = Modifiers {
+        shift: reverse,
+        ..Modifiers::default()
+    };
+    let press = KeyPress::new(Key::Tab, mods).with_repeat(repeat);
+    match route_key(runtime, Some(press), false, false, || None) {
+        KeyStep::Consumed => TabStep::Consumed,
+        KeyStep::Fail(error) => TabStep::Fail(error),
+        KeyStep::Pass if runtime.tab_leaves(reverse) => TabStep::Leave,
+        KeyStep::Pass => TabStep::Move,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
