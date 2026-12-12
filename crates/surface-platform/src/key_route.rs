@@ -1347,7 +1347,7 @@ mod tests {
             let step = native_key(&mut rt, &winit, None, mods, true, false, || None);
             assert!(matches!(step, NativeStep::Consumed), "{dom} {step:?}");
             let expected = KeyPress::new(key, mods).with_repeat(true);
-            assert_eq!(seen(&rt), [expected.clone()], "{dom}");
+            assert_eq!(seen(&rt), std::slice::from_ref(&expected), "{dom}");
             let step = web_key(&mut rt, dom, 0, false, false, mods, true);
             assert!(step.prevent_default, "{dom}");
             assert_eq!(seen(&rt), [expected], "{dom}");
