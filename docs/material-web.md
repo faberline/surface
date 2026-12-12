@@ -1,6 +1,6 @@
 # Material components for HTML pages
 
-Status: proposal for the owner. Nothing here is built.
+Status: accepted by the owner on 2026-12-12. Nothing here is built.
 Date: 2026-12-12
 
 Surface has Material components that paint on a canvas. This document
@@ -46,8 +46,8 @@ from its `feat/forms` branch at `194670d`.
 - Custom elements, dialogs and menus in the first batch.
 
 Decision 0001, D-B, limits new features in the web host until D1 reports.
-This work does not touch the web host or the canvas. The owner should still
-confirm that D-B does not cover it. See [open questions](#open-questions).
+This work does not touch the web host or the canvas, so D-B does not cover
+it. See [decisions](#decisions).
 
 ## Crates
 
@@ -445,7 +445,7 @@ the page's CSS and need form code of its own.
 
 | Stage | Result | Done when |
 | --- | --- | --- |
-| 0 | This design | The owner accepts it and answers the open questions |
+| 0 | This design | Done on 2026-12-12 |
 | 1 | `surface-material-tokens` | The parity test covers color, type, shape, elevation, motion and the three component tables. The `surface-material` public API is unchanged. `scripts/check.sh` passes |
 | 2 | `surface-material-html`: nodes, writer, `Href`, `tokens.css`, `base.css` | Escaping, URL and CSS freshness tests pass. Native and wasm32 builds pass. The crate tree contains no canvas crate |
 | 3 | Button, Text field, Card | Every acceptance point in the three specs has a test, or the report names it as not run |
@@ -475,11 +475,14 @@ No issue is open yet.
 | weave | Create SVG elements in their namespace in islands | Before icons in islands |
 | weave | Read the value of a `<textarea>` in an event | Before text fields in islands |
 
-## Open questions
+## Decisions
 
-| # | Question | Recommended default |
+The owner accepted the recommended default for each question on 2026-12-12.
+Question 7 also needs an answer from `weave:console`.
+
+| # | Question | Decision |
 | --- | --- | --- |
-| 1 | Does D-B in decision 0001 block this work? | No. It covers the canvas web host. Record that in decision 0004 |
+| 1 | Does D-B in decision 0001 block this work? | No. It covers the canvas web host. Decision 0004 should record that |
 | 2 | Are `surface-material-tokens` and `surface-material-html` the right names? | Yes |
 | 3 | Use Google's `--md-sys-*` names for system values? | Yes. Use `sm-` for our classes and `--sm-*` for component values |
 | 4 | Set May 2024 browsers as the oldest with full styling? | Yes |

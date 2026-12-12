@@ -1,6 +1,6 @@
 # HTML Button
 
-Status: proposal. Read the [shared design](../material-web.md) first.
+Status: accepted on 2026-12-12, not built. Read the [shared design](../material-web.md) first.
 
 A button runs one action: it submits a form, follows a link or calls a
 handler. The numbers come from

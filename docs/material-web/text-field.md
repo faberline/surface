@@ -1,6 +1,6 @@
 # HTML Text field
 
-Status: proposal. Read the [shared design](../material-web.md) first.
+Status: accepted on 2026-12-12, not built. Read the [shared design](../material-web.md) first.
 
 A text field takes one line or several lines of text. The numbers come from
 [`outlined_text_field.rs`](../../crates/surface-material/src/outlined_text_field.rs),

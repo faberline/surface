@@ -1,6 +1,6 @@
 # HTML Card
 
-Status: proposal. Read the [shared design](../material-web.md) first.
+Status: accepted on 2026-12-12, not built. Read the [shared design](../material-web.md) first.
 
 A card groups content about one subject. The numbers come from
 [`card.rs`](../../crates/surface-material/src/card.rs) and the

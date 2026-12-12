@@ -1,6 +1,6 @@
 # Acceptance page for the first batch
 
-Status: proposal. Read the [shared design](../material-web.md) first.
+Status: accepted on 2026-12-12, not built. Read the [shared design](../material-web.md) first.
 
 One Weave page uses the Card, the Text field and the Button together. It
 proves that they work from server HTML, inside a Weave `View`, with a form
