@@ -41,12 +41,49 @@ impl WakeHandle {
     }
 }
 
-/// The event-loop side of a wake that the app lets wait for the next frame
-/// (`Application::wake_on_redraw`). Any number of held wakes share one run
-/// before one draw. A wake that must not wait takes the held one with it.
+/// While the window cannot draw, at most one held-back wake run starts in
+/// this time, about 60 per second. This is the frame rate that an app which
+/// asks for `wake_on_redraw` already handles in a visible window, so work
+/// that its `wake` does, such as reading a worker's output, keeps its pace.
+/// A wake after a longer quiet time has no delay.
+pub(crate) const HIDDEN_WAKE_INTERVAL_MS: f64 = 1000. / 60.;
+
+/// When the app wants one wake to run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WakeMode {
+    /// At once: the app did not ask to wait, or the wake is urgent.
+    Now,
+    /// Before the next frame.
+    NextFrame,
+    /// The app would wait for a frame, but the window cannot draw one.
+    Limited,
+}
+
+/// The mode of a wake that arrives now.
+pub(crate) fn wake_mode<A: surface_app::Application>(app: &A, can_draw: bool) -> WakeMode {
+    if !app.wake_on_redraw() || app.wake_is_urgent() {
+        WakeMode::Now
+    } else if can_draw {
+        WakeMode::NextFrame
+    } else {
+        WakeMode::Limited
+    }
+}
+
+/// The event-loop side of a wake that the app lets wait
+/// (`Application::wake_on_redraw`). Any number of held wakes share one run:
+/// before one draw, or after [`HIDDEN_WAKE_INTERVAL_MS`] while the window
+/// cannot draw. A wake that must not wait takes the held one with it.
+///
+/// It reads no clock. The host passes the time in milliseconds, and `None`
+/// when the platform has no clock, which turns the limit off so a wake can
+/// never stall.
 #[derive(Default)]
 pub(crate) struct WakeDelivery {
     pending: bool,
+    /// A frame is requested for the held wake.
+    frame_requested: bool,
+    last_run: Option<f64>,
 }
 
 /// What the host does with one wake event.
@@ -56,43 +93,104 @@ pub(crate) enum WakeStep {
     RequestRedraw,
     /// A frame is already requested for an earlier held wake.
     AwaitRedraw,
+    /// The wake is held until its time; `poll` returns the delay.
+    AwaitDeadline,
     /// Run the wake now.
     RunNow,
 }
 
+/// What the host does with a held wake before the event loop sleeps.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum WakePoll {
+    /// Nothing is held, or its frame is requested: sleep until an event.
+    Idle,
+    /// The window can draw again: ask for the frame that runs the wake.
+    RequestRedraw,
+    /// The held wake is due: run it now.
+    Run,
+    /// Sleep at most this many milliseconds, then poll again.
+    Sleep(f64),
+}
+
 impl WakeDelivery {
-    pub(crate) fn receive(&mut self, hold: bool) -> WakeStep {
-        if !hold {
-            self.pending = false;
-            WakeStep::RunNow
-        } else if std::mem::replace(&mut self.pending, true) {
-            WakeStep::AwaitRedraw
-        } else {
-            WakeStep::RequestRedraw
+    pub(crate) fn receive(&mut self, mode: WakeMode, now: Option<f64>) -> WakeStep {
+        match mode {
+            WakeMode::Now => {
+                self.run(now);
+                WakeStep::RunNow
+            }
+            WakeMode::NextFrame => {
+                self.pending = true;
+                if std::mem::replace(&mut self.frame_requested, true) {
+                    WakeStep::AwaitRedraw
+                } else {
+                    WakeStep::RequestRedraw
+                }
+            }
+            WakeMode::Limited => {
+                self.frame_requested = false;
+                if self.delay(now) > 0. {
+                    self.pending = true;
+                    WakeStep::AwaitDeadline
+                } else {
+                    self.run(now);
+                    WakeStep::RunNow
+                }
+            }
         }
     }
 
-    #[cfg(test)]
+    /// True while a wake is held.
     pub(crate) fn pending(&self) -> bool {
         self.pending
     }
 
-    /// True once when a wake is held but the window cannot draw, so the
-    /// host must run it now instead of waiting for a frame.
-    pub(crate) fn take_if_undrawable(&mut self, can_draw: bool) -> bool {
-        self.pending && !can_draw && self.take()
+    /// Call before the event loop sleeps, after every event of this turn.
+    pub(crate) fn poll(&mut self, can_draw: bool, now: Option<f64>) -> WakePoll {
+        if !self.pending {
+            return WakePoll::Idle;
+        }
+        if can_draw {
+            return if std::mem::replace(&mut self.frame_requested, true) {
+                WakePoll::Idle
+            } else {
+                WakePoll::RequestRedraw
+            };
+        }
+        // A requested frame may never come now.
+        self.frame_requested = false;
+        let delay = self.delay(now);
+        if delay > 0. {
+            WakePoll::Sleep(delay)
+        } else {
+            self.run(now);
+            WakePoll::Run
+        }
     }
 
-    /// True once when a held wake is due.
-    pub(crate) fn take(&mut self) -> bool {
-        std::mem::take(&mut self.pending)
+    /// True once when a held wake runs before the frame that is being drawn.
+    /// A frame for a window that cannot draw does not pass the limit.
+    pub(crate) fn take_for_redraw(&mut self, can_draw: bool, now: Option<f64>) -> bool {
+        let due = self.pending && (can_draw || self.delay(now) <= 0.);
+        if due {
+            self.run(now);
+        }
+        due
     }
-}
 
-/// True when this wake is held for the next frame: the app asks for it,
-/// the wake is not urgent and the window can draw.
-pub(crate) fn holds_wake<A: surface_app::Application>(app: &A, can_draw: bool) -> bool {
-    can_draw && app.wake_on_redraw() && !app.wake_is_urgent()
+    /// Milliseconds until the next limited run may start.
+    fn delay(&self, now: Option<f64>) -> f64 {
+        match (self.last_run, now) {
+            (Some(last), Some(now)) => (last + HIDDEN_WAKE_INTERVAL_MS - now).max(0.),
+            _ => 0.,
+        }
+    }
+
+    fn run(&mut self, now: Option<f64>) {
+        self.pending = false;
+        self.frame_requested = false;
+        self.last_run = now;
+    }
 }
 
 #[cfg(test)]
@@ -105,6 +203,7 @@ mod tests {
     use std::{thread, time::Duration};
     use surface::{Length, Node, Role, Style, TextMeasurer};
     use surface_app::{Application, Event, Runtime, View};
+    use winit::event_loop::ControlFlow;
 
     #[test]
     fn handle_is_clone_send_sync_and_fits_a_wake_closure() {
@@ -298,9 +397,15 @@ mod tests {
         let mut delivery = WakeDelivery::default();
         press_stop(&mut runtime);
 
-        assert!(matches!(delivery.receive(true), WakeStep::RequestRedraw));
+        assert!(matches!(
+            delivery.receive(WakeMode::NextFrame, None),
+            WakeStep::RequestRedraw
+        ));
         for _ in 0..100 {
-            assert!(matches!(delivery.receive(true), WakeStep::AwaitRedraw));
+            assert!(matches!(
+                delivery.receive(WakeMode::NextFrame, None),
+                WakeStep::AwaitRedraw
+            ));
         }
         assert_eq!(runtime.app().wakes, 0);
         assert!(runtime.computed().is_some());
@@ -309,12 +414,12 @@ mod tests {
             .unwrap();
         assert_eq!(runtime.app().stops, 1);
 
-        assert!(delivery.take());
+        assert!(delivery.take_for_redraw(true, None));
         runtime.wake().unwrap();
         runtime.render_extended(100., 140., &mut Metrics).unwrap();
         assert_eq!(runtime.app().wakes, 1);
         assert!(runtime.computed().is_some());
-        assert!(!delivery.take());
+        assert!(!delivery.take_for_redraw(true, None));
     }
 
     #[test]
@@ -326,15 +431,21 @@ mod tests {
         wake.wake();
         rx.try_recv().unwrap();
         wake.acknowledge();
-        assert!(matches!(delivery.receive(true), WakeStep::RequestRedraw));
+        assert!(matches!(
+            delivery.receive(WakeMode::NextFrame, None),
+            WakeStep::RequestRedraw
+        ));
         assert!(delivery.pending());
 
         wake.wake();
         rx.try_recv().unwrap();
         wake.acknowledge();
-        assert!(matches!(delivery.receive(false), WakeStep::RunNow));
+        assert!(matches!(
+            delivery.receive(WakeMode::Now, None),
+            WakeStep::RunNow
+        ));
         assert!(
-            !delivery.take(),
+            !delivery.take_for_redraw(true, None),
             "the next redraw must not run the wake again"
         );
     }
@@ -350,7 +461,7 @@ mod tests {
         assert!(!app.wake_is_urgent());
         let mut delivery = WakeDelivery::default();
         for _ in 0..3 {
-            assert_eq!(delivery.receive(false), WakeStep::RunNow);
+            assert_eq!(delivery.receive(WakeMode::Now, None), WakeStep::RunNow);
             assert!(!delivery.pending());
         }
     }
@@ -376,35 +487,176 @@ mod tests {
 
     #[test]
     fn the_host_holds_a_wake_only_for_an_app_that_asks_and_a_window_that_draws() {
-        let hold = |on_redraw, urgent, can_draw| holds_wake(&Hooks { on_redraw, urgent }, can_draw);
-        assert!(hold(true, false, true));
-        assert!(!hold(true, true, true), "an urgent wake runs at once");
-        assert!(!hold(true, false, false), "a window that cannot draw");
-        assert!(!hold(false, false, true), "the app did not ask");
-        assert!(!hold(false, true, true));
+        let mode = |on_redraw, urgent, can_draw| wake_mode(&Hooks { on_redraw, urgent }, can_draw);
+        assert_eq!(mode(true, false, true), WakeMode::NextFrame);
+        assert_eq!(mode(true, true, true), WakeMode::Now, "an urgent wake");
+        assert_eq!(mode(true, false, false), WakeMode::Limited, "cannot draw");
+        assert_eq!(mode(true, true, false), WakeMode::Now, "urgent, hidden");
+        for can_draw in [false, true] {
+            assert_eq!(mode(false, false, can_draw), WakeMode::Now, "did not ask");
+            assert_eq!(mode(false, true, can_draw), WakeMode::Now);
+        }
     }
 
     #[test]
     fn a_held_wake_is_flushed_only_when_the_window_cannot_draw() {
         let mut delivery = WakeDelivery::default();
-        assert!(!delivery.take_if_undrawable(false), "nothing is held");
+        assert_eq!(
+            delivery.poll(false, None),
+            WakePoll::Idle,
+            "nothing is held"
+        );
 
-        assert_eq!(delivery.receive(true), WakeStep::RequestRedraw);
-        assert!(!delivery.take_if_undrawable(true), "a frame will come");
+        assert_eq!(
+            delivery.receive(WakeMode::NextFrame, None),
+            WakeStep::RequestRedraw
+        );
+        assert_eq!(
+            delivery.poll(true, None),
+            WakePoll::Idle,
+            "a frame will come"
+        );
         assert!(delivery.pending());
-        assert!(delivery.take_if_undrawable(false));
+        assert_eq!(delivery.poll(false, None), WakePoll::Run);
         assert!(!delivery.pending());
-        assert!(!delivery.take_if_undrawable(false), "it runs once");
-        assert!(!delivery.take(), "the next redraw has nothing to run");
+        assert_eq!(delivery.poll(false, None), WakePoll::Idle, "it runs once");
+        assert!(
+            !delivery.take_for_redraw(true, None),
+            "the next redraw has nothing to run"
+        );
+    }
+
+    /// One limited wake at `now` milliseconds.
+    fn limited(delivery: &mut WakeDelivery, now: f64) -> WakeStep {
+        delivery.receive(WakeMode::Limited, Some(now))
+    }
+
+    #[test]
+    fn many_wakes_while_hidden_run_at_the_limited_rate_and_the_last_one_runs() {
+        let mut delivery = WakeDelivery::default();
+        let mut runs = Vec::new();
+        // One wake every 0.1 ms for one second, then silence.
+        for tick in 0..10_000 {
+            let now = f64::from(tick) / 10.;
+            if limited(&mut delivery, now) == WakeStep::RunNow {
+                runs.push(now);
+            }
+            if delivery.poll(false, Some(now)) == WakePoll::Run {
+                runs.push(now);
+            }
+        }
+        assert_eq!(runs[0], 0., "the first wake runs at once");
+        assert!((55..=61).contains(&runs.len()), "{} runs", runs.len());
+        assert!(runs
+            .windows(2)
+            .all(|pair| pair[1] - pair[0] >= HIDDEN_WAKE_INTERVAL_MS - 1e-9));
+        // No other event arrives: the loop sleeps until the deadline.
+        let last_wake = 999.9;
+        assert!(delivery.pending());
+        let WakePoll::Sleep(delay) = delivery.poll(false, Some(last_wake)) else {
+            panic!("the held wake needs a deadline");
+        };
+        assert!(delay > 0. && delay <= HIDDEN_WAKE_INTERVAL_MS);
+        assert_eq!(
+            delivery.poll(false, Some(last_wake + delay + 1e-6)),
+            WakePoll::Run
+        );
+        assert_eq!(delivery.poll(false, Some(last_wake + 100.)), WakePoll::Idle);
+    }
+
+    #[test]
+    fn a_wake_after_a_quiet_time_runs_at_once_and_idle_sets_no_deadline() {
+        let mut delivery = WakeDelivery::default();
+        assert_eq!(delivery.poll(false, Some(0.)), WakePoll::Idle);
+        for now in [0., 100., 5_000.] {
+            assert_eq!(limited(&mut delivery, now), WakeStep::RunNow);
+            assert_eq!(delivery.poll(false, Some(now)), WakePoll::Idle);
+        }
+        assert_eq!(limited(&mut delivery, 5_001.), WakeStep::AwaitDeadline);
+        // A wake that arrives late takes the held one with it.
+        assert_eq!(limited(&mut delivery, 5_100.), WakeStep::RunNow);
+        assert_eq!(delivery.poll(false, Some(5_100.)), WakePoll::Idle);
+    }
+
+    #[test]
+    fn an_urgent_wake_takes_the_limited_one_with_it() {
+        let mut delivery = WakeDelivery::default();
+        limited(&mut delivery, 0.);
+        assert_eq!(limited(&mut delivery, 1.), WakeStep::AwaitDeadline);
+        assert_eq!(delivery.receive(WakeMode::Now, Some(2.)), WakeStep::RunNow);
+        assert_eq!(delivery.poll(false, Some(3.)), WakePoll::Idle);
+        assert!(!delivery.take_for_redraw(true, Some(3.)));
+    }
+
+    #[test]
+    fn a_limited_wake_runs_once_before_the_frame_when_the_window_returns() {
+        let mut delivery = WakeDelivery::default();
+        limited(&mut delivery, 0.);
+        assert_eq!(limited(&mut delivery, 1.), WakeStep::AwaitDeadline);
+        assert_eq!(delivery.poll(true, Some(2.)), WakePoll::RequestRedraw);
+        assert_eq!(delivery.poll(true, Some(2.)), WakePoll::Idle, "one request");
+        assert!(delivery.take_for_redraw(true, Some(2.)), "no extra delay");
+        assert!(!delivery.take_for_redraw(true, Some(3.)), "no second run");
+        assert_eq!(delivery.poll(false, Some(100.)), WakePoll::Idle);
+    }
+
+    #[test]
+    fn a_wake_held_for_a_frame_is_limited_when_the_window_hides() {
+        let mut delivery = WakeDelivery::default();
+        delivery.receive(WakeMode::NextFrame, Some(0.));
+        assert!(delivery.take_for_redraw(true, Some(1.)));
+        delivery.receive(WakeMode::NextFrame, Some(2.));
+        let WakePoll::Sleep(delay) = delivery.poll(false, Some(3.)) else {
+            panic!("the run a moment ago counts");
+        };
+        assert!((delay - (1. + HIDDEN_WAKE_INTERVAL_MS - 3.)).abs() < 1e-9);
+        // Visible again before the deadline: the frame is requested anew.
+        assert_eq!(delivery.poll(true, Some(4.)), WakePoll::RequestRedraw);
+    }
+
+    #[test]
+    fn a_frame_for_a_hidden_window_does_not_pass_the_limit() {
+        let mut delivery = WakeDelivery::default();
+        limited(&mut delivery, 0.);
+        limited(&mut delivery, 1.);
+        assert!(!delivery.take_for_redraw(false, Some(2.)));
+        assert!(delivery.pending());
+        assert!(delivery.take_for_redraw(false, Some(20.)));
+    }
+
+    #[test]
+    fn a_platform_without_a_clock_never_holds_a_limited_wake() {
+        let mut delivery = WakeDelivery::default();
+        for _ in 0..3 {
+            assert_eq!(delivery.receive(WakeMode::Limited, None), WakeStep::RunNow);
+        }
+    }
+
+    #[test]
+    fn the_loop_sleeps_until_an_event_unless_a_wake_is_held() {
+        assert_eq!(crate::wake_control_flow(None), ControlFlow::Wait);
+        assert!(matches!(
+            crate::wake_control_flow(Some(Duration::from_millis(16))),
+            ControlFlow::WaitUntil(_)
+        ));
     }
 
     #[test]
     fn a_redraw_takes_the_held_wake_once_before_it_draws() {
         let mut delivery = WakeDelivery::default();
-        assert!(!delivery.take(), "a redraw with no held wake only draws");
-        delivery.receive(true);
-        delivery.receive(true);
-        assert!(delivery.take(), "the wake runs before the draw");
-        assert!(!delivery.take(), "a second redraw only draws");
+        assert!(
+            !delivery.take_for_redraw(true, None),
+            "a redraw with no held wake only draws"
+        );
+        delivery.receive(WakeMode::NextFrame, None);
+        delivery.receive(WakeMode::NextFrame, None);
+        assert!(
+            delivery.take_for_redraw(true, None),
+            "the wake runs before the draw"
+        );
+        assert!(
+            !delivery.take_for_redraw(true, None),
+            "a second redraw only draws"
+        );
     }
 }

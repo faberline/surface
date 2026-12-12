@@ -73,7 +73,7 @@ use winit::{
     application::ApplicationHandler,
     dpi::LogicalSize,
     event::{ElementState, WindowEvent},
-    event_loop::ActiveEventLoop,
+    event_loop::{ActiveEventLoop, ControlFlow},
     window::{Window, WindowId},
 };
 
@@ -313,6 +313,10 @@ struct Host<A: Application> {
     proxy: HostProxy,
     wake: WakeHandle,
     wake_delivery: wake::WakeDelivery,
+    /// How long the shared page loop may sleep before this app's held wake
+    /// is due. The page loop sleeps for the shortest one of its apps.
+    #[cfg(target_arch = "wasm32")]
+    wake_sleep: Option<std::time::Duration>,
     /// The last occlusion state the window reported.
     occluded: bool,
     /// Set once the loop began to exit; later close requests are ignored.
@@ -391,6 +395,8 @@ impl<A: Application> Host<A> {
             proxy,
             wake,
             wake_delivery: wake::WakeDelivery::default(),
+            #[cfg(target_arch = "wasm32")]
+            wake_sleep: None,
             occluded: false,
             closing: false,
             #[cfg(target_arch = "wasm32")]
@@ -720,30 +726,53 @@ impl<A: Application> Host<A> {
             })
     }
     /// One coalesced wake: run the app hook, rebuild, redraw once. An app
-    /// that sets `wake_on_redraw` has the run held until the next frame.
+    /// that sets `wake_on_redraw` has the run held until the next frame, or
+    /// rate limited while the window cannot draw.
     fn wake_app(&mut self, event_loop: &ActiveEventLoop) {
         // Clear first: a wake that arrives while the app runs, or while an
         // earlier wake is held, asks again. An urgent one is then seen.
         self.wake.acknowledge();
         let can_draw = self.can_wake_on_redraw();
-        let hold = wake::holds_wake(self.runtime.borrow().app(), can_draw);
-        match self.wake_delivery.receive(hold) {
+        let mode = wake::wake_mode(self.runtime.borrow().app(), can_draw);
+        match self.wake_delivery.receive(mode, self.clock.now_ms()) {
             wake::WakeStep::RequestRedraw => {
                 if let Some(window) = &self.window {
                     window.request_redraw();
                 }
             }
-            wake::WakeStep::AwaitRedraw => {}
-            wake::WakeStep::RunNow => {
-                if self.run_app_wake(event_loop) {
-                    if let Some(window) = &self.window {
-                        window.request_redraw();
-                    }
-                }
-                // The app may have changed the focused field, as after an input.
-                self.sync_text_input();
+            wake::WakeStep::AwaitRedraw | wake::WakeStep::AwaitDeadline => {}
+            wake::WakeStep::RunNow => self.run_wake_and_redraw(event_loop),
+        }
+    }
+    fn run_wake_and_redraw(&mut self, event_loop: &ActiveEventLoop) {
+        if self.run_app_wake(event_loop) {
+            if let Some(window) = &self.window {
+                window.request_redraw();
             }
         }
+        // The app may have changed the focused field, as after an input.
+        self.sync_text_input();
+    }
+    /// Handle a held wake before the loop sleeps. Returns how long the loop
+    /// may sleep, or `None` to sleep until the next event.
+    fn poll_held_wake(&mut self, event_loop: &ActiveEventLoop) -> Option<std::time::Duration> {
+        if !self.wake_delivery.pending() {
+            return None;
+        }
+        let can_draw = self.can_wake_on_redraw();
+        match self.wake_delivery.poll(can_draw, self.clock.now_ms()) {
+            wake::WakePoll::Idle => {}
+            wake::WakePoll::RequestRedraw => {
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+            }
+            wake::WakePoll::Run => self.run_wake_and_redraw(event_loop),
+            wake::WakePoll::Sleep(ms) => {
+                return Some(std::time::Duration::from_secs_f64(ms / 1000.));
+            }
+        }
+        None
     }
     /// Run the app's wake hook and rebuild. False after a failure.
     fn run_app_wake(&mut self, event_loop: &ActiveEventLoop) -> bool {
@@ -759,7 +788,13 @@ impl<A: Application> Host<A> {
     /// Draw one frame. A held wake runs first, so no input event can fall
     /// between its rebuild and the layout of this frame.
     fn redraw_requested(&mut self, event_loop: &ActiveEventLoop) {
-        if self.wake_delivery.take() && !self.run_app_wake(event_loop) {
+        // Ask the window about its state only while a wake is held.
+        let due = self.wake_delivery.pending() && {
+            let can_draw = self.can_wake_on_redraw();
+            self.wake_delivery
+                .take_for_redraw(can_draw, self.clock.now_ms())
+        };
+        if due && !self.run_app_wake(event_loop) {
             return;
         }
         self.draw(event_loop);
@@ -1511,14 +1546,14 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         #[cfg(target_arch = "wasm32")]
         self.flush_held_key(event_loop);
-        // The window stopped drawing while a wake was held for its next
-        // frame. Run the wake now so the app does not stall.
-        if self
-            .wake_delivery
-            .take_if_undrawable(self.can_wake_on_redraw())
+        // A held wake never waits for a frame that cannot come. Run it, or
+        // wake the loop when it is due, so the app does not stall.
+        let sleep = self.poll_held_wake(event_loop);
+        #[cfg(not(target_arch = "wasm32"))]
+        event_loop.set_control_flow(wake_control_flow(sleep));
+        #[cfg(target_arch = "wasm32")]
         {
-            self.run_app_wake(event_loop);
-            self.sync_text_input();
+            self.wake_sleep = sleep;
         }
         #[cfg(not(target_arch = "wasm32"))]
         self.exit_if_app_closed(event_loop);
@@ -1840,6 +1875,12 @@ pub fn mount<A: Application>(
         host.embedded = true;
         Ok(host)
     })
+}
+
+/// Sleep until the next event, or also until a held wake is due. Never
+/// `Poll`, and no timer while no wake is held.
+fn wake_control_flow(sleep: Option<std::time::Duration>) -> ControlFlow {
+    sleep.map_or(ControlFlow::Wait, ControlFlow::wait_duration)
 }
 
 fn wake_handle(proxy: HostProxy) -> WakeHandle {

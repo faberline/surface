@@ -3,11 +3,12 @@
 //! winit allows one live event loop per wasm module. All apps of a module
 //! share that loop here. It starts with the first app and ends with the last
 //! one, and winit then allows a new loop.
-use crate::{Host, HostError, UserEvent};
+use crate::{wake_control_flow, Host, HostError, UserEvent};
 use std::{
     cell::{Cell, RefCell},
     collections::BTreeMap,
     sync::Arc,
+    time::Duration,
 };
 use surface_app::Application;
 use web_sys::HtmlCanvasElement;
@@ -62,6 +63,8 @@ trait WebHost: ApplicationHandler<UserEvent> {
     fn window(&self) -> Option<Arc<Window>>;
     /// App code is on the stack, for example below a DOM input listener.
     fn busy(&self) -> bool;
+    /// How long the loop may sleep before this app's held wake is due.
+    fn wake_sleep(&self) -> Option<Duration>;
 }
 
 impl<A: Application> WebHost for Host<A> {
@@ -73,6 +76,9 @@ impl<A: Application> WebHost for Host<A> {
     }
     fn busy(&self) -> bool {
         self.runtime.try_borrow_mut().is_err()
+    }
+    fn wake_sleep(&self) -> Option<Duration> {
+        self.wake_sleep
     }
 }
 
@@ -223,13 +229,17 @@ impl ApplicationHandler<LoopEvent> for Manager {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        // The loop is shared, so it sleeps for the app that is due first.
+        let mut sleep: Option<Duration> = None;
         for id in Self::ids() {
             Self::with(id, |host| {
                 if host.window().is_some() {
                     host.about_to_wait(event_loop);
+                    sleep = sleep.into_iter().chain(host.wake_sleep()).min();
                 }
             });
         }
+        event_loop.set_control_flow(wake_control_flow(sleep));
         Self::sweep();
         if with_page(|page| page.apps.is_empty() && page.building == 0) == Some(true) {
             event_loop.exit();
