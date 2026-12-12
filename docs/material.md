@@ -63,13 +63,21 @@ Sizes and colors are the same. Several parts changed from their old fixed
 radius to `FULL`. The renderer clamps `FULL` to half of the shorter side,
 so these parts are circles or pills at any size.
 
-Known gaps in shape support:
+Limits in shape support:
 
-- A rounded parent does not clip its children. Descendants keep the
-  rectangular parent clip, so a child can paint over a rounded corner.
-- Text is not clipped by rounded corners.
-- `LARGE_START` and `LARGE_END` assume left-to-right layout. They are not
-  mirrored for right-to-left text.
+- A rounded parent does not clip its children by default. Descendants keep
+  the rectangular parent clip, so a child can paint over a rounded corner.
+  A node can opt in with `Node::clip_rounded_paint`,
+  `Node::clip_rounded_paint_corners`, `Node::clip_rounded_descendant_paint`
+  or `Node::clip_descendants_to_presented_corners`. The rounded clip then
+  covers descendant paint, including text. It applies to the extended
+  display list only. Legacy paint keeps the rectangular clip, and fixed
+  layers bypass the rounded clip. Layout, hit testing and accessibility do
+  not change. `material_card`, the bottom sheet and the carousel use it.
+- The `LARGE_START` and `LARGE_END` constants keep their left-to-right
+  meaning. They are not mirrored. For a mirrored shape, use
+  `shape::start`, `shape::end` or `shape::large_end` with a
+  `shape::LayoutDirection`.
 - Per-state shape changes cover a subset of the catalog. See the family
   entries in the [coverage file](material-coverage.json).
 
@@ -152,8 +160,9 @@ Known limits:
   bundled and added faces can be named. A face of another family added
   with `add_font` is reached by name or as glyph fallback. It does not
   become a weight of the default family.
-- Brand and Plain are both the default family, and there is no per-locale
-  scale.
+- The role constants use the default family for both Brand and Plain.
+  `TypeFamilies` sets a separate Brand and Plain family for styles built
+  with `base(role)` and `emphasized(role)`. There is no per-locale scale.
 - The Rust tests check layout, paint and `TextSystem` behavior. They verify
   weight selection and the effect of a named family on measured widths.
 
@@ -191,7 +200,7 @@ does not change application state.
 | `media_list` | Leading images and video posters with an optional row command or app-owned checkbox |
 | `plain_tooltip` / `rich_tooltip` | Anchored descriptive text or a rich popup with optional title, caret and action |
 | `navigation_rail` | Classic 80 dp rail with named destinations. The vector item has an 80 × 56 dp target at normal text size. Its indicator is 56 × 32 dp with a label or 56 × 56 dp with the icon alone. Tab and the vertical arrows move focus. |
-| `navigation_drawer` / `modal_navigation_drawer` | Standard and modal drawer; 360-pixel panel; 56-pixel destinations; selected and disabled destination; full-width active indicator; modal scrim, focus trap and Escape/outside dismiss; light and dark; text-glyph icons, no badge, section headline or ripple |
+| `navigation_drawer` / `modal_navigation_drawer` | Standard and modal drawer; 360-pixel panel; 56-pixel destinations; selected and disabled destination; full-width active indicator; modal scrim, focus trap and Escape/outside dismiss; light and dark. These two builders use text-glyph icons and have no badge, section headline or ripple. `navigation_drawer_item_with_icon` adds a vector icon and a press ripple, and `navigation_drawer_section_heading` adds a section heading; see [Navigation drawers](#navigation-drawers). No drawer builder has a badge. |
 | `navigation_bar` / `navigation_bar_item` | Baseline 80 dp bar with a 64 × 32 dp active indicator and arrow-key focus. Destination builders also support vector icons and badges. |
 | `flexible_navigation_bar` | Compact Expressive bar with three to five equal destinations, Tab focus and labels that grow with text |
 | `horizontal_flexible_navigation_bar` | Medium Expressive bar with fixed hit cells and leading icons beside labels |
@@ -231,7 +240,7 @@ does not change application state.
 | `decorative_divider` / `decorative_divider_with_weight` | Full, leading-inset, middle-inset and vertical Material lines. Regular is 1 dp. Heavy is 8 dp. Both use `outline_variant`. |
 | `divider_with` / `vertical_divider` | Earlier named semantic separators. |
 | `card` / `outlined_card` | Filled and outlined containers |
-| `card_with` / `action_card` | Elevated, filled and outlined kinds with M3 container tokens; action card is a button with focus, press and disabled state; elevated has no shadow yet; no ripple, drag or slots |
+| `card_with` / `action_card` | Elevated, filled and outlined kinds with M3 container tokens; action card is a button with focus, press and disabled state. These earlier builders paint no shadow for the elevated kind and have no ripple, drag or slots. `material_card` and `material_action_card` in the next row have shadows, a press ripple and structured content. |
 | `material_card` / `material_action_card` | Elevated, filled and outlined cards with actual shadows, structured content, whole-card selection or independently reachable actions |
 | `text_field` | Controlled Unicode editing, selection, clipboard and composition |
 | `outlined_text_field` | One single-line editor with a floating label, measured border opening, hint and validation text |
@@ -669,7 +678,9 @@ Defaults are 4 dp. Non-positive and non-finite values use 4 dp. Linear widths ar
 limited by the available bar width, with a 4 dp minimum limit. Circular
 widths are limited by the ring geometry to keep an inner radius of at
 least 1 dp. These are Surface safeguards, not Material requirements.
-Custom thickness needs native and Browser runtime verification.
+Chrome WebGPU cases M425–M430 cover color and thickness overrides. A
+direct Metal check covers unequal active and track widths. See the
+progress-indicators entry in the [coverage file](material-coverage.json).
 
 Use `circular_progress_indicator_with_size` to set a 24–240 dp outer
 diameter along with optional colors and independent stroke widths.
@@ -2042,8 +2053,9 @@ moves to the other action when one becomes disabled. Other carousel kinds
 keep the original `Theme::carousel` view.
 
 In Material Gallery, choose 動作, then 輪播. Use the layout chips to
-switch among all six arrangements. Art inside the cards has a rectangular
-clip. Rounded descendant clips and photo rendering remain open.
+switch among all six arrangements. A rounded descendant clip keeps the art
+inside the card shape for every layout except Full Screen. The Gallery
+cards show raster images through `Node::raster_image`.
 
 [Material 3 carousel specs](https://m3.material.io/components/carousel/specs) ·
 [Android carousel guide](https://developer.android.com/develop/ui/compose/components/carousel)
@@ -2897,15 +2909,15 @@ paint the ripple after that image. Place the leaf before the row's text
 and controls. Surface uses 225 ms for growth, 75 ms for fade-in and
 150 ms for fade-out after release and full growth.
 
-Known motion gaps:
+Motion limits and notes:
 
-- Spring adoption remains limited across the catalog.
-- Layout and position changes (size, offset, scroll) do not animate.
+- A style `transition` does not animate layout and position changes (size,
+  offset, scroll). A component that moves keeps its own motion state, as
+  the family sections describe.
 - Hover and press state-layer opacity does not animate. Paint picks that
   opacity from the interaction state, so it jumps. Only a change to the
-  `state_layer` color style is blended.
-- Dialog, Snackbar and Tooltip have their own enter and exit motion.
-  Wider use across components remains open.
+  `state_layer` color style is blended. A node with a press ripple
+  animates the pressed ink.
 - The macOS host reads and observes the AppKit Reduce Motion setting.
   The browser follows `prefers-reduced-motion`. The headless native host
   settles movement. Native apps can also set `SURFACE_REDUCED_MOTION=1`.
@@ -2914,11 +2926,13 @@ Known motion gaps:
   Carousel settling uses that path. Native Metal and Chrome WebGPU verify the
   rendered motion and snap endpoints.
 - `STATE_CHANGE` uses a shared duration and easing. Radial ripple and shape
-  morphing still cover a subset of the catalog.
-- Other tokens and components do not use a transition yet.
+  morphing cover a subset of the catalog.
 
-Motion does not complete the Material catalog. The coverage file keeps
-the motion foundation at `partial`.
+The [coverage file](material-coverage.json) records the motion foundation
+with its evidence. The witness measures selected transition paths,
+reversal and Reduce Motion. Browser preferences are emulated, and the
+native test injects Reduce Motion. Neither proves an operating system
+preference notification.
 
 ## Tabs
 
@@ -3051,10 +3065,12 @@ Chinese dialog editing, focus trapping/restoration, menus and responsive
 modal bounds. It also reads the live DOM export. The native smoke check
 presents two frames. It does not prove every native interaction or variant.
 
-Open gaps include the remaining families and variants, rounded
-clipping and RTL mirroring for shapes, heavier font faces and rendered
-letter spacing, elevation, finished animation, touch refinements and
-platform accessibility. See [verification](verification.md).
+The [coverage file](material-coverage.json) records all 37 families as
+complete and holds a record for each of the 11 foundations. The evidence
+is macOS Metal and Chrome with Apple WebGPU. It does not prove live
+operating system settings, physical touch, spoken screen-reader output,
+or Windows and Linux hosts. See [verification](verification.md).
+
 ### Wide navigation rail
 
 Place `Theme::wide_navigation_rail` and the page in a row.
@@ -3115,7 +3131,12 @@ When it returns a dismissal, close the app state and call
 `WideNavigationRailMotion::snap(false)`. Reduce Motion settles
 the endpoint immediately. Escape during a drag cancels it.
 
-Predictive back and direct vertical touch scrolling remain open.
+The modal rail scrolls with direct vertical touch.
+`WideNavigationRailSwipe` has `preview_back`, `cancel_back` and
+`commit_back` for a back preview that the application drives. Surface does
+not supply a platform back gesture. Platform back gestures and live
+VoiceOver speech remain unverified.
+
 [Material navigation rail](https://m3.material.io/components/navigation-rail/overview)
 · [AndroidX modal anchors](https://github.com/androidx/androidx/blob/268d841a45644cadf438fc335c793869728449ec/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/WideNavigationRail.kt#L1249-L1324)
 · [AndroidX release threshold](https://github.com/androidx/androidx/blob/268d841a45644cadf438fc335c793869728449ec/compose/foundation/foundation/src/commonMain/kotlin/androidx/compose/foundation/gestures/AnchoredDraggable.kt#L1535-L1541)
