@@ -480,9 +480,14 @@ async fn page_input(tab: &Tab, top: f64, second_top: f64) -> Result<()> {
     scroll_to(tab, top - 60.0).await?;
     click(tab, "first", "increment").await?;
     has(tab, "first", "count=1;").await?;
+    // Let the click's frames end, so only the ratio change can redraw the app.
+    tab.settle().await?;
+    tab.settle().await?;
+    // An emulated ratio change alone sends the page no media query or resize
+    // event. Browser zoom does. The new viewport width makes Chrome send them.
     tab.cdp(
         "Emulation.setDeviceMetricsOverride",
-        json!({ "width": 900, "height": 700, "deviceScaleFactor": 1, "mobile": false }),
+        json!({ "width": 901, "height": 700, "deviceScaleFactor": 1, "mobile": false }),
     )
     .await?;
     tab.wait_for("first.width === 494 && first.height === 454")
