@@ -21,8 +21,8 @@ cargo xtask web e2e                      # build inputs, run browser and bridge 
   other Rust installs, such as Homebrew's, in `PATH`. The build checks the
   target first and names the fix when it is missing.
 - The `wasm-bindgen` CLI at the exact `wasm-bindgen` version in
-  `Cargo.lock` (now 0.2.129):
-  `cargo install wasm-bindgen-cli --version 0.2.129 --locked`.
+  `Cargo.lock` (now 0.2.130):
+  `cargo install wasm-bindgen-cli --version 0.2.130 --locked`.
   A different version fails the build. It is never a warning, because the
   generated JS glue only matches its own crate version.
 - `wasm-opt` from Binaryen for release builds (`brew install binaryen`).

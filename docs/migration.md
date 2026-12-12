@@ -312,8 +312,8 @@ Jet prerequisites:
 
 16. **Align `wasm-bindgen`.** Jet's scaffold pins `=0.2.121`
     (`jet:src/wasm_build/mod.rs:510-513`). `surface-platform` pins
-    `=0.2.129` (`crates/surface-platform/Cargo.toml:30`). Cargo cannot
-    unify two exact pins. Move the scaffold to `=0.2.129` with matching
+    `=0.2.130` (`crates/surface-platform/Cargo.toml:50`). Cargo cannot
+    unify two exact pins. Move the scaffold to `=0.2.130` with matching
     `wasm-bindgen-futures`, `js-sys` and `web-sys`, or agree on one
     version.
     Gate: in required-GPU mode, `wasm_build_end_to_end` builds and loads a
@@ -407,7 +407,7 @@ Each decision closes only with the named evidence.
   dropped-CSS report.
 - **Whether to take the D1-fail branch.** Evidence: the step 19 results
   for layout boxes, interaction and size.
-- **The shared `wasm-bindgen` version.** Moving Jet to `=0.2.129` is the
+- **The shared `wasm-bindgen` version.** Moving Jet to `=0.2.130` is the
   simple choice. Evidence: step 16 builds and runs in required-GPU mode,
   and Jet's other scaffold pins resolve.
 - **The bundle budget and Jet's font set.** Options are no CJK, a CJK

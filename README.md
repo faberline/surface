@@ -30,7 +30,7 @@ For the browser:
 
 ```sh
 rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.129 --locked
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
 brew install binaryen   # wasm-opt, for release builds
 cargo xtask web dev showcase
 ```
