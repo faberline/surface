@@ -102,6 +102,14 @@
     "local_path": "third-party/accesskit-winit",
     "note": "The library source is unchanged. Its normalized manifest points to the local accesskit-macos copy. LICENSE-APACHE is from the upstream commit."
   },
+  "material_symbols": {
+    "repository": "https://github.com/google/material-design-icons",
+    "source_path": "symbols/web/<name>/materialsymbolsoutlined",
+    "commit": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+    "license": "Apache-2.0",
+    "local_path": "third-party/material-symbols",
+    "note": "Path data of 107 Material Symbols Outlined icons and their filled forms, copied unchanged into crates/surface-material/src/material_symbols/data.rs by scripts/import-material-symbols.py. third-party/material-symbols/sources.json lists the SHA-256 of each source SVG file."
+  },
   "material_shapes": {
     "source": "androidx ShapeTokens.kt (androidx-main)",
     "files": [

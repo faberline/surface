@@ -198,6 +198,7 @@ does not change application state.
 | `flexible_navigation_bar_with_badges` / `horizontal_flexible_navigation_bar_with_badges` | The same two bars with app-owned status badges on destination icons |
 | `linear_progress_indicator` / `circular_progress_indicator` | Flat and wavy shapes for known or unknown progress. The application supplies the value and elapsed time. Both forms use light and dark palettes and respect Reduce Motion. |
 | `loading_indicator_with_motion` | Default and Contained Expressive indicators with a seven-shape morph, clockwise spin, Reduce Motion, and named indeterminate progress |
+| `decorative_icon` / `decorative_icon_with_color` | Standalone decorative vector icon at 20, 24, 40 or 48 dp. Use `MaterialSymbol` for the 107 built-in Material Symbols, or `VectorIcon::from_svg_path` for other path data. |
 | `icon_button_with_options` | Standalone vector commands and controlled toggles in Standard, Filled, Tonal, and Outlined styles. Five sizes, three widths, and two resting shapes. |
 | `icon_button` | Glyph-based Standard, Filled, Tonal, and Outlined buttons. Supports the original 40 dp face and 48 dp target. |
 | `checkbox_with` | Unchecked, checked and mixed; disabled state |
@@ -1455,6 +1456,39 @@ In Material Gallery, open Buttons, then choose 基準按鈕範例 to inspect
 the Baseline commands. The existing 按鈕範例 route shows Expressive
 commands and toggles.
 [Screenshots and reproduction steps](https://github.com/faberline/surface/tree/a954845fdd41cdc284e4b3ed1b07dcc1f233ebc0/docs/evidence/md3/buttons-v01127-local).
+
+## Icons
+
+`VectorIcon` is the icon type of every component that takes an icon. It is
+one color and sits in a 24 × 24 space. Create one in three ways:
+
+- `MaterialSymbol::Search.icon()` returns a built-in Material Symbols
+  Outlined icon. `filled()` returns its filled form for a selected or
+  active state. `MaterialSymbol::ALL` lists the 107 built-in symbols, and
+  `from_name("arrow_back")` finds one by its Material Symbols name. Each
+  icon is built on first use and then shared.
+- `VectorIcon::from_svg_path` reads the `d` attribute of an SVG path in a
+  24 × 24 view box. Use `from_svg_path_in_view_box` with
+  `VectorIcon::MATERIAL_SYMBOLS_VIEW_BOX` for a path copied from a
+  Material Symbols file, or with the view box of another file.
+- `VectorIcon::new` and `from_contours` take polygon points.
+
+An SVG path can use every path command. Curves become straight segments,
+and one icon holds at most 256 points. The fill uses the even-odd rule, so
+draw a hole as its own subpath and do not overlap filled parts. A path that
+is malformed, leaves the view box or is too complex returns `None`.
+
+Use `Theme::decorative_icon` for an icon outside a component. It draws the
+icon at 20, 24, 40 or 48 dp in On Surface Variant.
+`decorative_icon_with_color` takes another color. The icon takes no focus
+or input and has no accessible name. Put its meaning in nearby text, or
+use an icon button for an action.
+
+The built-in path data comes from Material Symbols under the Apache
+License 2.0. See [the source pins](../third-party/material-symbols/README.md).
+Surface does not bundle the Material Symbols font. The Gallery's
+`symbols-demo-show` opens a page with every built-in symbol in both styles
+and all four sizes.
 
 ## Icon buttons
 

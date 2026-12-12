@@ -1,6 +1,8 @@
 use surface::{Color, FillContour, Length, Node, Role, Style};
 use surface_app::View;
 
+use crate::svg_path::SvgPath;
+
 const VIEWBOX: f32 = 24.;
 
 pub(crate) const CLOSE_ICON: [[f32; 2]; 12] = [
@@ -48,6 +50,9 @@ pub(crate) enum VectorIconSize {
 
 impl VectorIconSize {
     const ALL: [Self; 3] = [Self::Dp24, Self::Dp28, Self::Dp36];
+    /// Every size a component can paint: the sizes above and the
+    /// standalone icon sizes.
+    const VALIDATED_DP: [f32; 6] = [20., 24., 28., 36., 40., 48.];
 
     pub(crate) fn dp(self) -> f32 {
         match self {
@@ -103,6 +108,70 @@ impl VectorIcon {
         Some(Self { points })
     }
 
+    /// The view box of a Material Symbols SVG file.
+    pub const MATERIAL_SYMBOLS_VIEW_BOX: [f32; 4] = [0., -960., 960., 960.];
+
+    /// Create an icon from SVG path data in a 24 × 24 view box.
+    /// See [`VectorIcon::from_svg_path_in_view_box`].
+    pub fn from_svg_path(data: &str) -> Option<Self> {
+        Self::from_svg_path_in_view_box(data, [0., 0., VIEWBOX, VIEWBOX])
+    }
+
+    /// Create an icon from the `d` attribute of an SVG `<path>`.
+    ///
+    /// `view_box` is the `viewBox` of the SVG file: `[min_x, min_y, width,
+    /// height]`. Use [`VectorIcon::MATERIAL_SYMBOLS_VIEW_BOX`] for a
+    /// Material Symbols file. A view box that is not square is centered.
+    ///
+    /// All path commands are supported. Curves and arcs become straight
+    /// segments, coarser for a complex path, so that the icon stays within
+    /// 256 points. The fill uses the even-odd rule: draw holes as their own
+    /// subpaths and do not overlap filled parts. Subpaths without area are
+    /// skipped.
+    ///
+    /// Returns `None` for malformed data, for a path that leaves the view
+    /// box, for a path without area, and for a path too complex to fit.
+    pub fn from_svg_path_in_view_box(data: &str, view_box: [f32; 4]) -> Option<Self> {
+        let [min_x, min_y, width, height] = view_box.map(f64::from);
+        let extent = width.max(height);
+        if !(view_box.iter().all(|value| value.is_finite()) && width > 0. && height > 0.) {
+            return None;
+        }
+        let path = SvgPath::parse(data)?;
+        let scale = f64::from(VIEWBOX) / extent;
+        let offset = [
+            (extent - width) / 2. - min_x,
+            (extent - height) / 2. - min_y,
+        ];
+        let mut tolerance = SVG_FINEST_TOLERANCE;
+        while tolerance <= SVG_COARSEST_TOLERANCE {
+            let mut contours = Vec::new();
+            let mut points = 0;
+            for contour in path.flatten(tolerance / scale) {
+                let contour = contour
+                    .into_iter()
+                    .map(|point| {
+                        let point = [0, 1].map(|axis| (point[axis] + offset[axis]) * scale);
+                        point
+                            .iter()
+                            .all(|axis| (-SVG_EDGE_SLACK..=24. + SVG_EDGE_SLACK).contains(axis))
+                            .then(|| point.map(|axis| axis.clamp(0., 24.) as f32))
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                if has_area(&contour) {
+                    // Two connector points join each further contour.
+                    points += contour.len() + if contours.is_empty() { 0 } else { 2 };
+                    contours.push(contour);
+                }
+            }
+            if points <= FillContour::MAX_POINTS {
+                return Self::from_contours(contours);
+            }
+            tolerance *= 1.5;
+        }
+        None
+    }
+
     pub(crate) fn view<M>(&self, size: VectorIconSize, color: Color) -> View<M> {
         self.view_with_interaction_ink(size, color, None)
     }
@@ -136,6 +205,23 @@ impl VectorIcon {
     }
 }
 
+/// The distance in view box units of 24 that a flattened curve may be from
+/// its true shape. The finest value is 0.03 px at 36 dp.
+const SVG_FINEST_TOLERANCE: f64 = 0.02;
+const SVG_COARSEST_TOLERANCE: f64 = 0.16;
+/// Rounding in authored path data may leave the view box by this much.
+const SVG_EDGE_SLACK: f64 = 0.01;
+
+/// Whether a closed polygon encloses a visible area.
+fn has_area(points: &[[f32; 2]]) -> bool {
+    let mut doubled = 0.;
+    for (index, a) in points.iter().enumerate() {
+        let b = points[(index + 1) % points.len()];
+        doubled += f64::from(a[0]) * f64::from(b[1]) - f64::from(b[0]) * f64::from(a[1]);
+    }
+    doubled.abs() > 1e-4
+}
+
 fn read_contour(
     points: impl IntoIterator<Item = [f32; 2]>,
     point_budget: &mut usize,
@@ -153,8 +239,11 @@ fn read_contour(
     if contour.first() == contour.last() {
         contour.pop();
     }
-    for size in VectorIconSize::ALL {
-        fill_at_size(&contour, size.dp(), Color::TRANSPARENT)?;
+    debug_assert!(VectorIconSize::ALL
+        .iter()
+        .all(|size| VectorIconSize::VALIDATED_DP.contains(&size.dp())));
+    for size in VectorIconSize::VALIDATED_DP {
+        fill_at_size(&contour, size, Color::TRANSPARENT)?;
     }
     Some(contour)
 }

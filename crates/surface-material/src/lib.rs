@@ -44,9 +44,11 @@ mod fab_menu_motion;
 mod fab_motion;
 mod flexible_navigation_bar;
 mod full_screen_dialog;
+mod icon;
 mod icon_button;
 mod list;
 mod loading_indicator;
+mod material_symbols;
 mod menu_layout;
 pub mod motion;
 mod navigation_drawer;
@@ -70,6 +72,7 @@ mod split_button_layout;
 mod split_button_motion;
 mod standard_navigation_drawer;
 mod standard_slider;
+mod svg_path;
 mod switch;
 mod tab_bar;
 mod text_field_adornments;
@@ -197,6 +200,7 @@ pub use full_screen_dialog::{
     full_screen_dialog_layout, FullScreenDialogAnchor, FullScreenDialogLayout,
     FullScreenDialogMotion, FullScreenDialogOptions, FullScreenDialogTransition,
 };
+pub use icon::IconSize;
 pub use icon_button::{
     IconButtonOptions, IconButtonShape, IconButtonSize, IconButtonWidth, MaterialIcon,
 };
@@ -210,6 +214,7 @@ pub use list::{
 pub use loading_indicator::{
     LoadingIndicatorColors, LoadingIndicatorMotion, LoadingIndicatorOptions, LoadingIndicatorPose,
 };
+pub use material_symbols::MaterialSymbol;
 pub use menu_layout::{place_menu, MenuAnchor, MenuLayout, MenuPlacement};
 pub use navigation_drawer::{
     ModalNavigationDrawerOptions, NavigationDrawerItem, NavigationDrawerSwipe,
