@@ -4,7 +4,10 @@
 //! (winit, DOM) to them inside `surface-platform`.
 
 /// The logical key of a press, after the keyboard layout is applied.
+///
+/// More keys can be added, so a `match` outside this crate needs a `_` arm.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Key {
     Enter,
     Escape,
@@ -20,6 +23,22 @@ pub enum Key {
     PageUp,
     PageDown,
     Space,
+    /// Not on Apple keyboards. A PC keyboard's Insert key sends it.
+    Insert,
+    /// The function keys. The system can keep some of them for itself, for
+    /// example as media keys on macOS, and then the app gets no press.
+    F1,
+    F2,
+    F3,
+    F4,
+    F5,
+    F6,
+    F7,
+    F8,
+    F9,
+    F10,
+    F11,
+    F12,
     /// A printable key, for example `"a"`, `"A"` or `"/"`.
     Character(String),
 }
@@ -101,6 +120,9 @@ impl KeyPress {
 /// `Key::Character` compares case-insensitively. Modifiers match exactly.
 /// A chord with `alt` and a character key is not supported on macOS,
 /// because Option changes the logical character. Named keys with `alt` work.
+/// The native macOS host can change that with
+/// `surface_platform::HostConfig::with_option_as_meta`. A focused text field
+/// still owns a chord without Control or Command.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Shortcut<M> {
     pub key: Key,

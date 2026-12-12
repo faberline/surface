@@ -1,5 +1,6 @@
 //! The DOM delivers text and wheel input. Rust owns the value and painted UI.
 mod embed;
+mod function_keys;
 
 use crate::{key_route, web_dom, HostProxy, UserEvent};
 use std::{

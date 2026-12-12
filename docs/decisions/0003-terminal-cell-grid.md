@@ -93,6 +93,10 @@ A new node kind that carries plain grid data and paints cells directly.
 - Accessibility and DOM export see one text node whose value is the rows as
   plain text. Selection and copy stay in the application at first.
 
+Inverse swaps the two colors of a cell as given. A transparent background
+then gives an invisible glyph, so the application must pass an opaque
+background with inverse.
+
 Cost in Surface: the largest single change (a new op, a renderer module
 with a row cache, runtime plumbing, export). It is additive: no existing API
 or paint op changes, and goldens of other content stay byte-identical. It
