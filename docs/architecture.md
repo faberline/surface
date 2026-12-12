@@ -64,10 +64,11 @@ The hosts map winit and DOM keys to these types inside `surface-platform`
   characters, so Option+b reaches the handler as `"∫"` with `alt`.
   `HostConfig::with_option_as_meta` gives `Character("b")` with `alt`, and
   Option then types no character into a field.
-- **Control+letter under a non-Latin input source (native macOS).** The
+- **Control chords under a non-Latin input source (native macOS).** The
   Zhuyin layout gives `"ㄏ"` for the C key, also with Control. The handler
-  gets the Latin letter `"c"` from the last used ASCII-capable layout.
-  Latin layouts keep their own letters. Control+Alt is AltGr on some
+  gets the printable ASCII character of the last used ASCII-capable layout:
+  `"c"`, or `"["` for Control+[. Chords with Option as Meta do the same.
+  Latin layouts keep their own characters. Control+Alt is AltGr on some
   platforms and is not translated. Other platforms and the web do not
   translate.
 

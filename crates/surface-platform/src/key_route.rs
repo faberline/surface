@@ -341,7 +341,7 @@ pub(crate) fn native_key<A: Application>(
     }
     let press = from_winit(key).map(|k| KeyPress::new(k, mods).with_repeat(repeat));
     // Keep the logical key for focused controls and text. An input method
-    // can replace a chord's Latin character or leave it unidentified.
+    // can replace a chord's ASCII character or leave it unidentified.
     let needs_translation = matches!(key, WinitKey::Unidentified(_))
         || matches!(key, WinitKey::Character(text) if !text.is_ascii());
     let meta_chord = option_meta && mods.alt && !mods.control && !mods.meta;
@@ -353,13 +353,13 @@ pub(crate) fn native_key<A: Application>(
     } else {
         None
     };
-    // The app handler gets a Latin letter, and nothing else, in place of the
-    // logical key.
-    let latin = translated.clone().filter(|key| {
+    // In place of the logical key, the app handler gets only one printable
+    // ASCII character: a terminal also uses Control+[ and Meta+digit.
+    let ascii = translated.clone().filter(|key| {
         matches!(key, Key::Character(c)
-            if c.len() == 1 && c.bytes().all(|b| b.is_ascii_alphabetic()))
+            if c.len() == 1 && c.bytes().all(|b| b.is_ascii_graphic()))
     });
-    let handler = match latin {
+    let handler = match ascii {
         Some(key) => Some(KeyPress::new(key, mods).with_repeat(repeat)),
         None => press.clone(),
     };
@@ -1460,6 +1460,23 @@ mod tests {
     }
 
     #[test]
+    fn punctuation_and_digit_chords_under_a_non_latin_source_reach_the_handler_as_ascii() {
+        for (mods, option_meta, characters) in [
+            (CTRL, false, ["[", "\\", "]", "/"].as_slice()),
+            (ALT, true, ["1", "."].as_slice()),
+        ] {
+            for character in characters {
+                let mut rt = recorder(false);
+                let lookup = latin(character);
+                let step = native_key(&mut rt, &ZHUYIN_K, None, mods, false, option_meta, lookup);
+                assert!(matches!(step, NativeStep::Field(FieldAction::Nothing)));
+                let key = Key::Character((*character).into());
+                assert_eq!(seen(&rt), [KeyPress::new(key, mods)], "{character}");
+            }
+        }
+    }
+
+    #[test]
     fn other_chords_keep_the_logical_key() {
         let logical = |rt: &Runtime<Recorder>| {
             let presses = seen(rt);
@@ -1491,8 +1508,13 @@ mod tests {
             panic!("an ASCII key needs no layout lookup")
         });
         assert_eq!(logical(&rt), Key::Character("a".into()));
-        // A translation that is not a Latin letter does not replace the key.
-        for translated in ["[", "1", "ş", "ab"] {
+        let bracket = WinitKey::Character("[".into());
+        native_key(&mut rt, &bracket, Some("["), CTRL, false, false, || {
+            panic!("an ASCII key needs no layout lookup")
+        });
+        assert_eq!(logical(&rt), Key::Character("[".into()));
+        // Only one printable ASCII character replaces the key.
+        for translated in ["ş", "ab", " "] {
             let mut rt = recorder(false);
             native_key(
                 &mut rt,

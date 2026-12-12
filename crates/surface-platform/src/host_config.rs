@@ -173,7 +173,7 @@ impl<M> HostConfig<M> {
     /// `alt`, and no Option chord with a character or Space types text into a
     /// field. That includes dead keys such as Option+e. Option with a named
     /// key, such as an arrow, works as before. Under a non-Latin input source
-    /// the handler gets the Latin letter.
+    /// the handler gets the ASCII character of the key.
     #[cfg(target_os = "macos")]
     pub fn with_option_as_meta(mut self) -> Self {
         self.option_as_meta = true;
