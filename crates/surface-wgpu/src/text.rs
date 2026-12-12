@@ -4,11 +4,11 @@ use glyphon::{
 };
 use glyphon::{Attrs, Buffer, Family, FontSystem, Metrics, Shaping, Weight, Wrap};
 use std::sync::Arc;
-use unicode_segmentation::UnicodeSegmentation;
 use surface::{
     CellMetrics, Color, FontFamily, Rect, TextAlignment, TextCluster, TextLayout, TextMeasurer,
     TextStyle,
 };
+use unicode_segmentation::UnicodeSegmentation;
 
 /// The bundled default family. The sans-serif alias names the default family:
 /// `FontFamily::Default` shapes with it, and `add_font` only widens its
@@ -272,7 +272,11 @@ impl TextSystem {
     }
     /// The family name of a face that plain text can be shaped with.
     fn usable_family(&mut self, id: glyphon::fontdb::ID) -> Option<String> {
-        let face = self.fonts.db().face(id).filter(|face| matches_normal(face))?;
+        let face = self
+            .fonts
+            .db()
+            .face(id)
+            .filter(|face| matches_normal(face))?;
         let name = face.families.first()?.0.clone();
         self.fonts.get_font(id).map(|_| name)
     }
@@ -441,7 +445,12 @@ impl TextMeasurer for TextSystem {
     }
     fn measure_text(&mut self, text: &str, style: &TextStyle, width: Option<f32>) -> (f32, f32) {
         if self.default_family.is_none() {
-            return (0., blank_layout(text, usable_line_height(style), 0.).height.ceil());
+            return (
+                0.,
+                blank_layout(text, usable_line_height(style), 0.)
+                    .height
+                    .ceil(),
+            );
         }
         let buffer = self.buffer(text, style, width);
         let (width, height) = buffer.layout_runs().fold((0f32, 0f32), |(w, h), run| {
