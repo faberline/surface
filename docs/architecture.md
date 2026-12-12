@@ -52,7 +52,24 @@ not use this path.
 node, for example a chat field (#103). A `KeyPress` holds a Surface `Key`
 and `Modifiers` (`shift`, `control`, `alt` for Option, `meta` for Command).
 The hosts map winit and DOM keys to these types inside `surface-platform`
-(`key_route.rs`); no platform type leaves it.
+(`key_route.rs`); no platform type leaves it. `Key` is `non_exhaustive`.
+
+- **Function keys and Insert.** `Key::F1` to `Key::F12` and `Key::Insert`
+  reach the handler on both hosts. The system can keep a function key, for
+  example as a media key on macOS. On the web the handler runs during the
+  DOM keydown, so a function key that it takes does not also reach the
+  browser, and one that it leaves keeps the browser action. Devtools
+  semantic keys have no function keys; a test calls `Runtime::key`.
+- **Option as Meta (native macOS only).** By default Option types special
+  characters, so Option+b reaches the handler as `"∫"` with `alt`.
+  `HostConfig::with_option_as_meta` gives `Character("b")` with `alt`, and
+  Option then types no character into a field.
+- **Control+letter under a non-Latin input source (native macOS).** The
+  Zhuyin layout gives `"ㄏ"` for the C key, also with Control. The handler
+  gets the Latin letter `"c"` from the last used ASCII-capable layout.
+  Latin layouts keep their own letters. Control+Alt is AltGr on some
+  platforms and is not translated. Other platforms and the web do not
+  translate.
 
 - **Order.** The handler runs first, before the field's own key handling
   (newline, Activate, Escape, caret moves, Tab, shortcuts). It returns

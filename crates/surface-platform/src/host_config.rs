@@ -45,6 +45,8 @@ pub struct HostConfig<M> {
     #[cfg(target_os = "macos")]
     pub(crate) titlebar: TitlebarStyle,
     #[cfg(target_os = "macos")]
+    pub(crate) option_as_meta: bool,
+    #[cfg(target_os = "macos")]
     pub(crate) native_layer: Option<crate::NativeLayerSlot>,
     #[cfg(target_os = "macos")]
     pub(crate) native_menus: Option<Vec<NativeMenu<M>>>,
@@ -70,6 +72,8 @@ impl<M> HostConfig<M> {
             min_inner_size: None,
             #[cfg(target_os = "macos")]
             titlebar: TitlebarStyle::Standard,
+            #[cfg(target_os = "macos")]
+            option_as_meta: false,
             #[cfg(target_os = "macos")]
             native_layer: None,
             #[cfg(target_os = "macos")]
@@ -158,6 +162,21 @@ impl<M> HostConfig<M> {
     #[cfg(target_os = "macos")]
     pub fn with_titlebar(mut self, style: TitlebarStyle) -> Self {
         self.titlebar = style;
+        self
+    }
+
+    /// Treat both Option keys as Meta, for example for a terminal. Native
+    /// macOS only. The default is off, and Option then types accented and
+    /// special characters.
+    ///
+    /// With it on, Option+b reaches `View::on_key` as `Character("b")` with
+    /// `alt`, and no Option chord with a character or Space types text into a
+    /// field. That includes dead keys such as Option+e. Option with a named
+    /// key, such as an arrow, works as before. Under a non-Latin input source
+    /// the handler gets the Latin letter.
+    #[cfg(target_os = "macos")]
+    pub fn with_option_as_meta(mut self) -> Self {
+        self.option_as_meta = true;
         self
     }
 
@@ -252,6 +271,13 @@ mod tests {
         fn view(&self) -> View<Self::Message> {
             View::new(Node::new(Role::Window, "Files"))
         }
+    }
+
+    #[test]
+    fn option_is_meta_only_when_the_app_asks() {
+        let config = HostConfig::<()>::new(Options::default());
+        assert!(!config.option_as_meta);
+        assert!(config.with_option_as_meta().option_as_meta);
     }
 
     #[test]

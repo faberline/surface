@@ -15,7 +15,9 @@ impl CellFlags {
     pub const BOLD: Self = Self(1);
     /// Draw a line under the cell in its foreground color.
     pub const UNDERLINE: Self = Self(1 << 1);
-    /// Swap the foreground and background of the cell.
+    /// Swap the foreground and background of the cell. The two colors swap
+    /// as given: a transparent background then gives an invisible glyph, so
+    /// the application must pass an opaque background with this flag.
     pub const INVERSE: Self = Self(1 << 2);
     /// The character covers this column and the next one. The renderer does
     /// not draw the character of the next cell. It still draws that cell's
@@ -78,7 +80,10 @@ impl Cell {
         self
     }
 
-    /// The foreground and background as drawn, after `INVERSE`.
+    /// The foreground and background as drawn, after `INVERSE`. The swap
+    /// keeps each color as given, alpha included, so a transparent
+    /// background becomes a transparent foreground and the glyph does not
+    /// show. Pass an opaque background with `INVERSE`.
     pub fn drawn_colors(&self) -> (Color, Color) {
         if self.flags.contains(CellFlags::INVERSE) {
             (self.background, self.foreground)

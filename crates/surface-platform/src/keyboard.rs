@@ -10,8 +10,18 @@ impl<A: Application> Host<A> {
         if self.web_input.as_ref().is_some_and(|input| input.focused()) {
             return;
         }
+        // The DOM keydown listener already gave these to the app (`web_input`).
+        #[cfg(target_arch = "wasm32")]
+        if key_route::from_winit(&event.logical_key).is_some_and(|k| key_route::is_function_key(&k))
+        {
+            return;
+        }
         #[cfg(target_arch = "wasm32")]
         let focus_before = self.runtime.borrow().focused().map(str::to_owned);
+        #[cfg(target_os = "macos")]
+        let option_meta = self.config.option_as_meta;
+        #[cfg(not(target_os = "macos"))]
+        let option_meta = false;
         // The app's key handler runs before the field (#103).
         let step = key_route::native_key(
             &mut self.runtime.borrow_mut(),
@@ -19,6 +29,7 @@ impl<A: Application> Host<A> {
             event.text.as_deref(),
             self.mods,
             event.repeat,
+            option_meta,
             || {
                 #[cfg(target_os = "macos")]
                 {

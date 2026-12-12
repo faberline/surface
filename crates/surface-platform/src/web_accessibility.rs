@@ -39,6 +39,8 @@ pub(crate) enum Action {
     Focus(AccessibilityFocusTarget),
     Press(AccessibilityActivationTarget),
     Key(AccessibilityFocusTarget, KeyPress, Option<Event>),
+    /// A key handled outside this tree moved the focus. Follow it.
+    FollowFocus,
     ReleaseSpace,
 }
 
@@ -537,6 +539,10 @@ fn projected_key(event: &KeyboardEvent) -> Option<(KeyPress, Option<Event>)> {
         return None;
     }
     let key = event.key();
+    // `WebInput::function_keys` gave these to the app before this listener.
+    if key_route::from_dom(&key).is_some_and(|key| key_route::is_function_key(&key)) {
+        return None;
+    }
     let modifiers = Modifiers {
         shift: event.shift_key(),
         control: event.ctrl_key(),

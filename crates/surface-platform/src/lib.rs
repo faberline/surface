@@ -957,6 +957,10 @@ impl<A: Application> Host<A> {
                 ))
             }
             Action::Key(source, press, event) => runtime.accessibility_key(&source, &press, event),
+            Action::FollowFocus => {
+                follow_focus = true;
+                Ok(true)
+            }
             Action::ReleaseSpace => {
                 runtime.key_released(&Key::Space);
                 Ok(false)
@@ -1228,6 +1232,13 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                     .with_fullsize_content_view(true),
             }
         };
+        #[cfg(target_os = "macos")]
+        let attributes = if self.config.option_as_meta {
+            use winit::platform::macos::{OptionAsAlt, WindowAttributesExtMacOS};
+            attributes.with_option_as_alt(OptionAsAlt::Both)
+        } else {
+            attributes
+        };
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
         let attributes = attributes.with_visible(false);
         #[cfg(target_arch = "wasm32")]
@@ -1346,10 +1357,14 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         }
         #[cfg(target_arch = "wasm32")]
-        if let (true, Some(input), Some(tree)) =
-            (self.embedded, &mut self.web_input, &self.web_accessibility)
-        {
-            if let Err(error) = input.embed(tree.root()) {
+        if let (Some(input), Some(tree)) = (&mut self.web_input, &self.web_accessibility) {
+            let result = input
+                .function_keys(tree.root(), self.proxy.clone(), self.embedded)
+                .and_then(|()| match self.embedded {
+                    true => input.embed(tree.root()),
+                    false => Ok(()),
+                });
+            if let Err(error) = result {
                 self.fail(event_loop, format!("browser input bridge: {error:?}"));
                 return;
             }
