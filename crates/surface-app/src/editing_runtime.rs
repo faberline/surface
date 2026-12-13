@@ -69,6 +69,11 @@ pub(crate) struct EditingGeometry {
 }
 
 impl EditingGeometry {
+    /// Keep the scroll position of a field that gets its focus back.
+    pub(crate) fn resume_focus(&mut self) {
+        self.focused = true;
+    }
+
     fn vertical_limit(&self) -> f32 {
         (self.layout.height - self.origin.height).max(0.)
     }
