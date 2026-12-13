@@ -7,7 +7,7 @@ use surface::{
     TextMeasurer, TextScaling, TextStyle,
 };
 use surface_app::{
-    CursorStyle, DisplayContrast, Key, SystemColorPair, TextInputBoundaryMotion,
+    CursorStyle, DisplayContrast, Key, KeyPress, SystemColorPair, TextInputBoundaryMotion,
     TextInputPaintState, TextOptions, ToggleSpring, View,
 };
 use unicode_segmentation::UnicodeSegmentation;
@@ -76,9 +76,30 @@ pub enum MultilineTextFieldSize {
     FixedRows(NonZeroU16),
 }
 
-struct FieldEditing<Submit> {
+struct FieldEditing<Keys> {
     multiline: Option<MultilineTextFieldSize>,
-    on_submit: Submit,
+    /// The editor's key handler. The flag says if a plain Enter submits.
+    keys: Keys,
+    /// The app has its own handler, so a field that never submits needs one.
+    keyed: bool,
+}
+
+type KeyHandler<M> = Box<dyn Fn(&KeyPress) -> Option<M>>;
+
+fn submit_on_enter<M>(
+    press: &KeyPress,
+    submits: bool,
+    on_submit: &impl Fn() -> Option<M>,
+) -> Option<M> {
+    let plain_enter = press.key == Key::Enter && press.modifiers.is_empty() && !press.repeat;
+    (submits && plain_enter).then(on_submit).flatten()
+}
+
+/// Text field builders that give the editor an app key handler.
+/// Make one with [`TextFieldTheme::with_key_handler`].
+pub struct KeyedTextFieldTheme<'a, M> {
+    fields: TextFieldTheme<'a>,
+    on_key: KeyHandler<M>,
 }
 
 /// Text field builders that can use the host's forced-color text and face.
@@ -253,6 +274,28 @@ impl<'a> TextFieldTheme<'a> {
         self
     }
 
+    /// Let the app handle keys while the editor of the next field has focus.
+    ///
+    /// The builders return the field's wrapper, so [`View::on_key`] on the
+    /// result never sees a key. This handler goes on the editor and follows
+    /// the [`View::on_key`] contract: it runs before the editor's own keys and
+    /// before Tab moves the focus, `Some(message)` consumes the press, and it
+    /// is not called during an IME composition. [`KeyPress::repeat`] marks an
+    /// auto-repeat.
+    ///
+    /// When it returns `None`, the key does what it does without a handler,
+    /// so a plain first Enter still runs `on_submit`. A read-only field calls
+    /// the handler but never submits. A disabled field does not call it.
+    pub fn with_key_handler<M: 'static>(
+        self,
+        handler: impl Fn(&KeyPress) -> Option<M> + 'static,
+    ) -> KeyedTextFieldTheme<'a, M> {
+        KeyedTextFieldTheme {
+            fields: self,
+            on_key: Box::new(handler),
+        }
+    }
+
     /// Build either single-line appearance with optional adornments and a counter.
     ///
     /// A plain Enter can submit after any active IME composition ends.
@@ -273,7 +316,8 @@ impl<'a> TextFieldTheme<'a> {
             on_input,
             FieldEditing {
                 multiline: None,
-                on_submit,
+                keys: move |press: &KeyPress, submits| submit_on_enter(press, submits, &on_submit),
+                keyed: false,
             },
         )
     }
@@ -298,7 +342,8 @@ impl<'a> TextFieldTheme<'a> {
             on_input,
             FieldEditing {
                 multiline: Some(size),
-                on_submit: || None,
+                keys: |_: &KeyPress, _| None,
+                keyed: false,
             },
         )
     }
@@ -310,7 +355,7 @@ impl<'a> TextFieldTheme<'a> {
         adornments: TextFieldAdornments<'_, M>,
         counter: Option<TextFieldCounterOptions<'_>>,
         on_input: impl Fn(String) -> M + 'static,
-        editing: FieldEditing<impl Fn() -> Option<M> + 'static>,
+        editing: FieldEditing<impl Fn(&KeyPress, bool) -> Option<M> + 'static>,
     ) -> Option<View<M>> {
         let label = visible_text(Some(options.label))?;
         if options.id.trim().is_empty()
@@ -325,7 +370,8 @@ impl<'a> TextFieldTheme<'a> {
         let caption_height = caption.line_height.filter(|height| height.is_finite())?;
         let FieldEditing {
             multiline,
-            on_submit,
+            keys,
+            keyed,
         } = editing;
         if let Some(MultilineTextFieldSize::FixedRows(rows)) = multiline {
             let height = line_height * f32::from(rows.get()) + caption_height;
@@ -480,14 +526,9 @@ impl<'a> TextFieldTheme<'a> {
         if !disabled {
             editor = editor.on_input(on_input).cursor(CursorStyle::Text);
         }
-        if multiline.is_none() && options.editability == TextFieldEditability::Editable {
-            editor = editor.on_key(move |press| {
-                if press.key == Key::Enter && press.modifiers.is_empty() && !press.repeat {
-                    on_submit()
-                } else {
-                    None
-                }
-            });
+        let submits = multiline.is_none() && options.editability == TextFieldEditability::Editable;
+        if submits || (keyed && !disabled) {
+            editor = editor.on_key(move |press| keys(press, submits));
         }
         if let Some(hint) = hint.filter(|_| !disabled) {
             editor = editor.animated_text_input_placeholder(hint, tokens.neutral_label);
@@ -897,6 +938,61 @@ impl<'a> TextFieldTheme<'a> {
             ),
         );
         Some(())
+    }
+}
+
+impl<M: 'static> KeyedTextFieldTheme<'_, M> {
+    /// [`TextFieldTheme::single_line`] with the key handler.
+    pub fn single_line(
+        self,
+        appearance: TextFieldAppearance,
+        options: TextFieldOptions<'_>,
+        adornments: TextFieldAdornments<'_, M>,
+        counter: Option<TextFieldCounterOptions<'_>>,
+        on_input: impl Fn(String) -> M + 'static,
+        on_submit: impl Fn() -> Option<M> + 'static,
+    ) -> Option<View<M>> {
+        let on_key = self.on_key;
+        self.fields.build_text_field(
+            appearance,
+            options,
+            adornments,
+            counter,
+            on_input,
+            FieldEditing {
+                multiline: None,
+                keys: move |press: &KeyPress, submits| {
+                    on_key(press).or_else(|| submit_on_enter(press, submits, &on_submit))
+                },
+                keyed: true,
+            },
+        )
+    }
+
+    /// [`TextFieldTheme::multiline`] with the key handler. An Enter that the
+    /// handler does not take inserts a line break.
+    pub fn multiline(
+        self,
+        appearance: TextFieldAppearance,
+        options: TextFieldOptions<'_>,
+        size: MultilineTextFieldSize,
+        adornments: TextFieldAdornments<'_, M>,
+        counter: Option<TextFieldCounterOptions<'_>>,
+        on_input: impl Fn(String) -> M + 'static,
+    ) -> Option<View<M>> {
+        let on_key = self.on_key;
+        self.fields.build_text_field(
+            appearance,
+            options,
+            adornments,
+            counter,
+            on_input,
+            FieldEditing {
+                multiline: Some(size),
+                keys: move |press: &KeyPress, _| on_key(press),
+                keyed: true,
+            },
+        )
     }
 }
 
