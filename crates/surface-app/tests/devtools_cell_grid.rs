@@ -71,7 +71,7 @@ fn runtime(grid: Option<CellGrid>) -> Runtime<App> {
     runtime
 }
 
-fn call(runtime: &mut Runtime<App>, method: &str, params: Value) -> Value {
+fn call<A: Application>(runtime: &mut Runtime<A>, method: &str, params: Value) -> Value {
     let reply = runtime.execute_devtools(Request {
         v: VERSION,
         id: 1,
@@ -82,7 +82,7 @@ fn call(runtime: &mut Runtime<App>, method: &str, params: Value) -> Value {
     reply.result.unwrap()
 }
 
-fn snapshot(runtime: &mut Runtime<App>) -> Value {
+fn snapshot<A: Application>(runtime: &mut Runtime<A>) -> Value {
     call(runtime, "DOM.snapshot", json!({}))
 }
 
@@ -193,4 +193,103 @@ fn a_large_cjk_screen_fits_the_response_cap() {
     println!("250x70 CJK snapshot reply: {bytes} bytes");
     assert!(bytes > 125 * 70 * 3, "the text is in the reply");
     assert!((bytes as u64) < RESPONSE_CAP_BYTES / 100, "{bytes}");
+}
+
+/// Two terminals side by side and, over them, a modal dialog with a third.
+struct Split;
+impl Application for Split {
+    type Message = ();
+    fn update(&mut self, (): ()) {}
+    fn view(&self) -> View<()> {
+        let terminal = |id: &str| {
+            View::new(
+                Node::new(Role::Group, "Terminal")
+                    .id(id)
+                    .cell_grid(grid(8, &[id])),
+            )
+        };
+        View::new(Node::new(Role::Window, "Window").styled(Style::column())).children(vec![
+            terminal("left"),
+            terminal("right"),
+            View::new(Node::new(Role::Dialog, "Dialog").id("dialog"))
+                .modal(())
+                .children([terminal("inner")]),
+        ])
+    }
+}
+
+#[test]
+fn each_grid_is_on_its_own_node_also_outside_an_open_modal() {
+    let mut runtime = Runtime::new(Split).unwrap();
+    runtime.render(320., 240., &mut Metrics).unwrap();
+    let result = snapshot(&mut runtime);
+    let with_grid: Vec<(&str, &str)> = result["dom"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|node| {
+            let text = node.get("cell_grid")?["text"].as_str()?;
+            Some((node["stable_id"].as_str()?, text))
+        })
+        .collect();
+    assert_eq!(
+        with_grid,
+        [("left", "left"), ("right", "right"), ("inner", "inner")]
+    );
+    for (id, in_scope) in [("left", false), ("right", false), ("inner", true)] {
+        let found = call(&mut runtime, "DOM.query", json!({"id": id}));
+        assert_eq!(found["matches"][0]["in_scope"], in_scope, "{id}");
+        assert_eq!(found["matches"][0]["node"]["cell_grid"]["text"], id);
+    }
+}
+
+#[test]
+fn quotes_nul_cells_and_a_cursor_outside_the_grid_are_reported_as_they_are() {
+    let outside = cursor(40, 9, CellCursorShape::Bar);
+    let grid = grid(12, &["say \"hi\" \\", "a\0b\0\0"]).cursor(Some(outside));
+    let mut runtime = runtime(Some(grid));
+    let result = snapshot(&mut runtime);
+    assert_eq!(field(&result)["text"], "say \"hi\" \\\na b");
+    assert_eq!(
+        field(&result)["cursor"],
+        json!({"column": 40, "row": 9, "shape": "Bar"})
+    );
+    let wire = serde_json::to_string(&result).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&wire).unwrap(), result);
+}
+
+#[test]
+fn a_glyph_after_a_wide_character_is_not_in_the_text() {
+    let cell = Cell::new('x', INK, Color::TRANSPARENT);
+    let wide = Cell::new('中', INK, Color::TRANSPARENT).flags(CellFlags::WIDE);
+    let grid = CellGrid::new(3, 1, vec![wide, cell, cell]).unwrap();
+    let mut runtime = runtime(Some(grid));
+    assert_eq!(field(&snapshot(&mut runtime))["text"], "中x");
+}
+
+#[cfg(feature = "bridge")]
+#[test]
+fn the_application_bridge_carries_the_grid() {
+    use jet_bridge_protocol::{Command, Outcome, Request, VERSION};
+
+    let mut runtime = runtime(Some(grid(8, &["prompt"])));
+    let mut send = |command| {
+        let response = runtime.execute_bridge(Request {
+            version: VERSION,
+            id: 1,
+            command,
+        });
+        match response.outcome {
+            Outcome::Ok { result } => result,
+            Outcome::Error { code, message } => panic!("{code}: {message}"),
+        }
+    };
+    let result = send(Command::Snapshot);
+    assert_eq!(field(&result)["text"], "prompt");
+    let found = send(Command::Query {
+        id: Some("terminal".into()),
+        role: None,
+        name: None,
+    });
+    assert_eq!(found["matches"][0]["node"]["cell_grid"]["text"], "prompt");
 }
