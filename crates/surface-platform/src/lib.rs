@@ -1758,8 +1758,14 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                 {
                     self.reset_pointer_route();
                     self.route = pointer_route::PointerRoute::default();
-                    self.input(event_loop, Event::Blur);
+                    self.dispatch_input(event_loop, Runtime::window_deactivated);
                 }
+            }
+            // The browser gives DOM focus back by itself, on another path.
+            #[cfg(not(target_arch = "wasm32"))]
+            WindowEvent::Focused(true) => {
+                // This also opens the text input area for the restored field.
+                self.dispatch_input(event_loop, Runtime::window_activated);
             }
             WindowEvent::CursorLeft { .. } => {
                 self.input(event_loop, Event::PointerLeave);

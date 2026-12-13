@@ -165,6 +165,7 @@ impl<A: Application> Runtime<A> {
         self.focus_requests_accepted = self.focus_requests_accepted.wrapping_add(1);
         self.pending_roving_focus = None;
         self.slider_space_owner = None;
+        self.window_focus = None;
         self.focused = Some(target);
         // The previous frame may have revealed this same ID before another
         // control took focus. Reveal it again.
@@ -207,6 +208,8 @@ impl<A: Application> Runtime<A> {
     pub(crate) fn drop_focus_request(&mut self) {
         self.queue.3.borrow_mut().focus = None;
         self.deferred_focus = None;
+        // Nor does an inactive window give back an older focus.
+        self.window_focus = None;
     }
 
     /// A rebuild moved focus: the application removed or disabled the

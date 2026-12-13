@@ -594,7 +594,7 @@ impl<A: Application> Runtime<A> {
         })
     }
 
-    fn focusable_in_scope(&self, key: &str) -> bool {
+    pub(crate) fn focusable_in_scope(&self, key: &str) -> bool {
         self.dom
             .by_id(key)
             .is_some_and(|id| self.in_scope(id) && self.focus_eligible(id))
@@ -680,7 +680,13 @@ impl<A: Application> Runtime<A> {
             self.scopes.push(FocusScope {
                 fallback: fallback(&id),
                 id,
-                restore: self.focused.clone(),
+                // An inactive window has no focus. The focus it will give
+                // back is the one to return to when this layer closes.
+                restore: self.focused.clone().or_else(|| {
+                    self.window_focus
+                        .as_ref()
+                        .map(|memory| memory.target().to_owned())
+                }),
             });
             self.focused = self.scope_entry();
         }

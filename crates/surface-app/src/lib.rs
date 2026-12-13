@@ -37,6 +37,7 @@ mod snapshot;
 mod touch_scroll;
 #[cfg(feature = "devtools")]
 pub mod trace;
+mod window_focus;
 pub use accessibility::{
     AccessibilityActivationResult, AccessibilityActivationTarget, AccessibilityAdjustment,
     AccessibilityAdjustmentResult, AccessibilityAdjustmentTarget, AccessibilityFocusResult,
@@ -2004,6 +2005,8 @@ pub struct Runtime<A: Application> {
     computed: Option<ComputedDom>,
     focused: Option<String>,
     keyboard_focus_visible: bool,
+    /// The focus of an inactive window. See `window_deactivated`.
+    window_focus: Option<window_focus::WindowFocus>,
     slider_space_owner: Option<String>,
     pending_roving_focus: Option<controls::PendingRovingFocus>,
     /// The focus request that waits for a text composition to end.
@@ -2071,6 +2074,7 @@ impl<A: Application> Runtime<A> {
             computed: None,
             focused: None,
             keyboard_focus_visible: true,
+            window_focus: None,
             slider_space_owner: None,
             pending_roving_focus: None,
             deferred_focus: None,
@@ -3459,6 +3463,8 @@ impl<A: Application> Runtime<A> {
                     // Blank clicks within a modal must not release its focus scope.
                     if self.pressed.is_some() || self.active_scope_root().is_none() {
                         self.focused = self.pressed.clone();
+                        // Also a press on empty space is a choice of focus.
+                        self.window_focus = None;
                     }
                     if self.start_range_drag() {
                         return self.range_pointer(x, y, false);

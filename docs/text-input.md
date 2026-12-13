@@ -24,6 +24,15 @@ the caret rectangle to `set_ime_cursor_area`, and routes preedit/commit
 events to the field that owns the IME session. Native clipboard commands
 use the OS clipboard through arboard.
 
+When the window becomes inactive, the native host calls
+`Runtime::window_deactivated`. It dispatches `Event::Blur`, which cancels
+the composition and drops the focus, and it remembers the focused node.
+When the window is active again, `Runtime::window_activated` gives that
+node the focus back, with its selection, scroll position and focus ring as
+before. A focus request or a press on another place wins over the memory.
+The web host does not call these methods. It dispatches `Event::Blur` when
+the browser window loses focus, so no node has the focus after it returns.
+
 An app that wants to copy a string it owns, such as a chat reply, uses
 `surface_platform::Clipboard`. Create it once with `Clipboard::system()`,
 keep it in the app state, and call `set_text` from `update`. `get_text`
