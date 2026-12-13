@@ -30,11 +30,11 @@ VIEW_BOX = "0 -960 960 960"
 SYMBOLS = """
 account_circle add add_circle apps archive arrow_back arrow_downward
 arrow_drop_down arrow_drop_up arrow_forward arrow_upward attach_file bolt
-bookmark calendar_today call cancel chat check check_circle chevron_left
+bookmark calendar_today call call_split cancel chat check check_circle chevron_left
 chevron_right close cloud code content_copy content_cut content_paste
 dark_mode dashboard delete description done_all download drag_indicator edit
 error expand_less expand_more favorite filter_list flag folder folder_open
-fullscreen fullscreen_exit grid_view help history home image inbox info
+fullscreen fullscreen_exit grid_view help history home hourglass_empty image inbox info
 key keyboard_arrow_down keyboard_arrow_up label language light_mode link
 list location_on lock lock_open login logout mail menu mic more_horiz
 more_vert notifications open_in_new palette pause person photo_camera

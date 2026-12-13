@@ -361,7 +361,7 @@ are then missing. Forms and links still work.
   Weave's policy.
 - Icons are inline `<svg>` with `fill="currentColor"`,
   `aria-hidden="true"` and `focusable="false"`. They use the path text of
-  the 107 built-in symbols, or a path from the caller.
+  the 109 built-in symbols, or a path from the caller.
 - The Material Symbols font is not used. It is large, and its icon names
   show as text until it loads.
 

@@ -7,7 +7,8 @@ use crate::Message;
 pub(crate) const SECTION: usize = 3;
 const SHOW: &str = "symbols-demo-show";
 const BACK: &str = "symbols-demo-back";
-const SIZES: [(IconSize, &str); 4] = [
+const SIZES: [(IconSize, &str); 5] = [
+    (IconSize::Dp16, "16"),
     (IconSize::Dp20, "20"),
     (IconSize::Dp24, "24"),
     (IconSize::Dp40, "40"),
@@ -40,7 +41,8 @@ impl SymbolsDemo {
     }
 
     fn size(&self) -> (IconSize, &'static str) {
-        SIZES[(self.size + 1) % SIZES.len()]
+        // Index 0 is 24 dp, so the default page shows 24 dp.
+        SIZES[(self.size + 2) % SIZES.len()]
     }
 
     pub(crate) fn update(&mut self, event: SymbolsDemoEvent) {
