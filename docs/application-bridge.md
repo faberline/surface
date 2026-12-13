@@ -85,7 +85,9 @@ It rejects active composition. Commit or cancel composition first.
 Escape cancels composition before it closes a modal. Selection positions
 are UTF-8 byte offsets on grapheme boundaries.
 
-Snapshots use [the DOM export contract](dom-export.md). The platform-neutral
+Snapshots use [the DOM export contract](dom-export.md). A node with a
+`CellGrid` also has [`cell_grid`](devtools-protocol.md#cell-grids-in-dom-results)
+in `ui_snapshot` and `ui_query`, with the text on that screen. The platform-neutral
 runtime can return absent layout after a change. The running host updates
 layout before a query. The renderer and editing code remain shared.
 

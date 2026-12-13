@@ -852,9 +852,10 @@ impl Node {
     /// of this node. Size the node through its style: the grid adds no
     /// layout size and no semantic child, and cells outside the node are
     /// cut off. The extended renderer draws it after the node's background.
-    /// Serialized DOM snapshots omit the grid. Assistive technology sees
-    /// the node's label; [`crate::CellGrid::text`] gives the rows as plain
-    /// text.
+    /// Serialized [`crate::DomSnapshot`] values omit the grid. The devtools
+    /// methods `DOM.snapshot` and `DOM.query` add its text, size and cursor.
+    /// Assistive technology sees the node's label;
+    /// [`crate::CellGrid::text`] gives the rows as plain text.
     pub fn cell_grid(mut self, grid: crate::CellGrid) -> Self {
         self.cell_grid = Some(Box::new(grid));
         self

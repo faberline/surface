@@ -160,7 +160,7 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::sync::mpsc;
-    use surface::{Node, Role, TextMeasurer};
+    use surface::{Cell, CellGrid, Node, Role, TextMeasurer};
     use surface_app::View;
 
     /// Lays out with fixed metrics, so the test needs no GPU.
@@ -220,5 +220,53 @@ mod tests {
             .join()
             .unwrap();
         assert!(snapshot(&mut runtime).contains("ready, done"));
+    }
+
+    /// A terminal that reads its output in `wake`.
+    struct Terminal {
+        output: mpsc::Receiver<char>,
+        screen: Vec<Cell>,
+    }
+    impl Application for Terminal {
+        type Message = ();
+        fn update(&mut self, _: ()) {}
+        fn wake(&mut self) {
+            for (cell, character) in self.screen.iter_mut().zip(self.output.try_iter()) {
+                cell.character = character;
+            }
+        }
+        fn view(&self) -> View<()> {
+            let grid = CellGrid::new(4, 1, self.screen.clone()).unwrap();
+            View::new(Node::new(Role::Group, "Terminal").cell_grid(grid))
+        }
+    }
+
+    #[test]
+    fn new_grid_content_is_in_the_next_snapshot() {
+        let (send, output) = mpsc::channel();
+        let mut runtime = Runtime::new(Terminal {
+            output,
+            screen: vec![Cell::EMPTY; 4],
+        })
+        .unwrap();
+        let text = |runtime: &mut Runtime<Terminal>| {
+            let request = Request {
+                v: VERSION,
+                id: 1,
+                method: "DOM.snapshot".into(),
+                params: json!({}),
+            };
+            let reply = answer(runtime, &mut Layout, request).unwrap();
+            reply.result.unwrap()["dom"]["nodes"][0]["cell_grid"]["text"].clone()
+        };
+        assert_eq!(text(&mut runtime), "");
+        std::thread::spawn(move || {
+            "done"
+                .chars()
+                .for_each(|character| send.send(character).unwrap())
+        })
+        .join()
+        .unwrap();
+        assert_eq!(text(&mut runtime), "done");
     }
 }
