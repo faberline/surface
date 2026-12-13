@@ -1,5 +1,8 @@
 //! Row shaping, the row cache and quad geometry for a character grid.
 //!
+//! Box-drawing and block characters are not shaped: `cell_shapes` turns them
+//! into quads, and their columns are blank in the row's text.
+//!
 //! A row of cells is shaped as one run when its glyphs land on the cell
 //! columns, as they do with a monospace face. Otherwise the row is split
 //! and each part starts at its own column. Shaped rows are kept by content,
@@ -17,7 +20,7 @@ use surface::{
     TextStyle,
 };
 
-use crate::TextSystem;
+use crate::{cell_shapes, TextSystem};
 
 /// The farthest a glyph may sit from its column, in logical pixels.
 const COLUMN_TOLERANCE: f32 = 0.25;
@@ -129,7 +132,10 @@ fn inks(grid: &CellGrid, row: u32) -> Vec<Ink> {
             // as `CellGrid::text` reads it.
             let wide = cell.flags.contains(CellFlags::WIDE);
             covered = wide;
-            if !cell.has_glyph() || cell.character.is_control() {
+            if !cell.has_glyph()
+                || cell.character.is_control()
+                || cell_shapes::is_shape(cell.character)
+            {
                 return Ink::BLANK;
             }
             let color = match block {
@@ -287,24 +293,55 @@ pub(crate) fn visible_rows(paint: &CellGridPaint, cell: CellMetrics) -> Range<u3
     first.min(rows)..end.min(rows)
 }
 
-/// A solid or outlined rectangle with edges on physical pixels.
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// A piece of paint with edges on physical pixels.
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Quad {
     /// Left, top, right and bottom in physical pixels.
     pub edges: [f32; 4],
     pub color: Color,
-    /// The outline width in physical pixels. Zero fills the rectangle.
-    pub stroke: f32,
+    pub kind: Kind,
+}
+
+/// How a quad covers its edges.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Kind {
+    /// Every pixel inside the edges, with no soft border.
+    Fill,
+    /// An outline of this width inside the edges.
+    Outline(f32),
+    /// The part inside the edges of a rounded outline around `frame`.
+    Arc {
+        frame: [f32; 4],
+        radius: f32,
+        width: f32,
+    },
+    /// A slanted line of `width`, cut to a convex polygon. Each point has
+    /// its distance from one side of the line.
+    Line {
+        points: Vec<([f32; 2], f32)>,
+        width: f32,
+    },
+}
+
+/// Where a strikethrough runs, in logical pixels from the top of a row.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Strike {
+    /// The baseline of the grid's face.
+    pub baseline: f32,
+    /// How far the middle of a lowercase letter is above the baseline.
+    pub rise: f32,
 }
 
 /// The rectangles under and over the glyphs of the visible rows.
-/// Backgrounds and a block cursor are under. Underlines and the other
-/// cursor shapes are over. Neighboring cells with one color share a quad.
+/// Backgrounds, a block cursor and then the box and block shapes are under.
+/// Underlines, strikethroughs and the other cursor shapes are over.
+/// Neighboring cells with one color share a background or a line.
 pub(crate) fn quads(
     paint: &CellGridPaint,
     cell: CellMetrics,
     scale: f32,
     rows: Range<u32>,
+    strike: Strike,
 ) -> (Vec<Quad>, Vec<Quad>) {
     let grid = paint.grid();
     let rect = paint.rect();
@@ -312,13 +349,34 @@ pub(crate) fn quads(
     let y = |row: u32| ((rect.y + row as f32 * cell.height) * scale).round();
     let thin = scale.round().max(1.);
     let mut under = Vec::new();
+    let mut shapes = Vec::new();
     let mut over = Vec::new();
+    let fill_quad = |edges, color| Quad {
+        edges,
+        color,
+        kind: Kind::Fill,
+    };
     for row in rows {
         let cells = grid.row(row);
         let (top, bottom) = (y(row), y(row + 1));
         let line = (top + (bottom - top) * 0.88).round().min(bottom - thin);
+        let middle = top + (strike.baseline * scale).round() - strike.rise * scale;
+        let struck = (middle - thin / 2.)
+            .round()
+            .clamp(top, (bottom - thin).max(top));
+        let block = grid
+            .cursor_state()
+            .filter(|cursor| cursor.row == row && cursor.shape == CellCursorShape::Block);
+        // The drawn foreground of a column, as `inks` picks it.
+        let ink = |column: u32| match block {
+            Some(cursor) if cursor.column == column => cursor.text_color,
+            _ => cells[column as usize].drawn_colors().0,
+        };
         let mut fill: Option<(u32, Color)> = None;
         let mut rule: Option<(u32, Color)> = None;
+        let mut through: Option<(u32, Color)> = None;
+        // The strikethrough color of a wide cell, for the column it covers.
+        let mut covered: Option<Option<Color>> = None;
         for column in 0..=grid.columns() {
             let cell = cells.get(column as usize);
             let background = cell
@@ -326,11 +384,7 @@ pub(crate) fn quads(
                 .filter(|color| color.3 != 0);
             if fill.map(|(_, color)| color) != background {
                 if let Some((start, color)) = fill {
-                    under.push(Quad {
-                        edges: [x(start), top, x(column), bottom],
-                        color,
-                        stroke: 0.,
-                    });
+                    under.push(fill_quad([x(start), top, x(column), bottom], color));
                 }
                 fill = background.map(|color| (column, color));
             }
@@ -339,13 +393,46 @@ pub(crate) fn quads(
                 .map(|cell| cell.drawn_colors().0);
             if rule.map(|(_, color)| color) != underline {
                 if let Some((start, color)) = rule {
-                    over.push(Quad {
-                        edges: [x(start), line, x(column), line + thin],
-                        color,
-                        stroke: 0.,
-                    });
+                    over.push(fill_quad([x(start), line, x(column), line + thin], color));
                 }
                 rule = underline.map(|color| (column, color));
+            }
+            let strikethrough = match (covered.take(), cell) {
+                (Some(leader), Some(_)) => leader,
+                (_, Some(cell)) => {
+                    let wide = cell.flags.contains(CellFlags::WIDE);
+                    let own = cell
+                        .flags
+                        .contains(CellFlags::STRIKETHROUGH)
+                        .then(|| ink(column));
+                    if wide {
+                        covered = Some(own);
+                    }
+                    if cell_shapes::is_shape(cell.character) {
+                        let end = (column + if wide { 2 } else { 1 }).min(grid.columns());
+                        let color = ink(column);
+                        if color.3 != 0 {
+                            cell_shapes::push(
+                                cell.character,
+                                [x(column), top, x(end), bottom],
+                                thin,
+                                color,
+                                &mut shapes,
+                            );
+                        }
+                    }
+                    own
+                }
+                (_, None) => None,
+            };
+            if through.map(|(_, color)| color) != strikethrough {
+                if let Some((start, color)) = through {
+                    over.push(fill_quad(
+                        [x(start), struck, x(column), struck + thin],
+                        color,
+                    ));
+                }
+                through = strikethrough.map(|color| (column, color));
             }
         }
         let Some(cursor) = grid
@@ -360,22 +447,30 @@ pub(crate) fn quads(
         let left = x(cursor.column);
         let right = x((cursor.column + if wide { 2 } else { 1 }).min(grid.columns()));
         let bar = (2. * scale).round().max(1.);
-        let (list, edges, stroke) = match cursor.shape {
-            CellCursorShape::Block => (&mut under, [left, top, right, bottom], 0.),
-            CellCursorShape::HollowBlock => (&mut over, [left, top, right, bottom], thin),
-            CellCursorShape::Bar => (&mut over, [left, top, (left + bar).min(right), bottom], 0.),
+        let (list, edges, kind) = match cursor.shape {
+            CellCursorShape::Block => (&mut under, [left, top, right, bottom], Kind::Fill),
+            CellCursorShape::HollowBlock => {
+                (&mut over, [left, top, right, bottom], Kind::Outline(thin))
+            }
+            CellCursorShape::Bar => (
+                &mut over,
+                [left, top, (left + bar).min(right), bottom],
+                Kind::Fill,
+            ),
             CellCursorShape::Underline => (
                 &mut over,
                 [left, (bottom - bar).max(top), right, bottom],
-                0.,
+                Kind::Fill,
             ),
         };
         list.push(Quad {
             edges,
             color: cursor.color,
-            stroke,
+            kind,
         });
     }
+    // After every background and block cursor.
+    under.append(&mut shapes);
     let visible = |quad: &Quad| quad.edges[2] > quad.edges[0] && quad.edges[3] > quad.edges[1];
     under.retain(visible);
     over.retain(visible);
@@ -388,6 +483,10 @@ mod tests {
     use surface::{Cell, CellCursor, FontFamily, Rect};
 
     const INK: Color = Color(220, 220, 220, 255);
+    const STRIKE: Strike = Strike {
+        baseline: 12.,
+        rise: 4.,
+    };
 
     /// The bundled sans with one advance for every glyph and a new family
     /// name. Surface bundles no monospace face.
@@ -611,12 +710,12 @@ mod tests {
             width: 8.,
             height: 16.,
         };
-        let (under, over) = quads(&paint, cell, 2., 0..2);
+        let (under, over) = quads(&paint, cell, 2., 0..2, STRIKE);
         assert!(over.is_empty());
         let fill = |edges, color| Quad {
             edges,
             color,
-            stroke: 0.,
+            kind: Kind::Fill,
         };
         assert_eq!(
             under,
@@ -647,7 +746,7 @@ mod tests {
         };
         let grid = CellGrid::new(4, 1, cells).unwrap();
         let block = paint(grid.clone().cursor(Some(cursor(CellCursorShape::Block))));
-        let (under, over) = quads(&block, cell, 1., 0..1);
+        let (under, over) = quads(&block, cell, 1., 0..1, STRIKE);
         assert_eq!(under.len(), 1);
         assert_eq!(under[0].edges, [18., 20., 26., 36.]);
         assert_eq!(under[0].color, cyan);
@@ -658,12 +757,12 @@ mod tests {
         assert_eq!(inks(block.grid(), 0)[1].color, Color::rgb(0, 0, 0));
 
         let bar = paint(grid.clone().cursor(Some(cursor(CellCursorShape::Bar))));
-        let (under, over) = quads(&bar, cell, 1., 0..1);
+        let (under, over) = quads(&bar, cell, 1., 0..1, STRIKE);
         assert!(under.is_empty());
         assert_eq!(over[1].edges, [18., 20., 20., 36.]);
         let hollow = paint(grid.cursor(Some(cursor(CellCursorShape::HollowBlock))));
-        let (_, over) = quads(&hollow, cell, 1., 0..1);
-        assert_eq!(over[1].stroke, 1.);
+        let (_, over) = quads(&hollow, cell, 1., 0..1, STRIKE);
+        assert_eq!(over[1].kind, Kind::Outline(1.));
     }
 
     #[test]
@@ -677,5 +776,212 @@ mod tests {
             height: 16.,
         };
         assert_eq!(visible_rows(&paint, cell), 10..13);
+    }
+
+    const CELL_17: CellMetrics = CellMetrics {
+        width: 7.8,
+        height: 17.,
+    };
+
+    /// Every quad of a grid at this scale.
+    fn all_quads(grid: CellGrid, cell: CellMetrics, scale: f32) -> (Vec<Quad>, Vec<Quad>) {
+        let rows = 0..grid.rows();
+        quads(&paint(grid), cell, scale, rows, STRIKE)
+    }
+
+    fn filled(columns: u32, rows: u32, character: char) -> CellGrid {
+        let cell = Cell::new(character, INK, Color::TRANSPARENT);
+        CellGrid::new(columns, rows, vec![cell; (columns * rows) as usize]).unwrap()
+    }
+
+    #[test]
+    fn box_and_block_characters_are_not_shaped_and_keep_their_columns() {
+        let (mut text, family) = mono_text();
+        let mut rows = Rows::default();
+        let only = grid(&["┌──┐█▒╳"], family.clone());
+        assert_eq!(prepare(&mut rows, &mut text, &only), [None]);
+        assert_eq!(rows.shaped(), 0);
+        assert_eq!(only.text(), "┌──┐█▒╳", "the semantic text is unchanged");
+
+        let mixed = grid(&["ab│cd█e"], family);
+        let key = prepare(&mut rows, &mut text, &mixed)[0].unwrap();
+        assert_eq!(rows.segments(key).len(), 1, "no fallback face is needed");
+        let xs = glyphs(&rows, key, 12.);
+        let expected = [0., 12., 36., 48., 72.];
+        assert_eq!(xs.len(), expected.len(), "{xs:?}");
+        for (x, expected) in xs.iter().zip(expected) {
+            assert!((x - expected).abs() <= COLUMN_TOLERANCE, "{xs:?}");
+        }
+    }
+
+    #[test]
+    fn full_blocks_tile_the_grid_exactly_at_fractional_scales() {
+        for scale in [1f32, 1.25, 1.5, 2.] {
+            for height in [17., 20.] {
+                let cell = CellMetrics { height, ..CELL_17 };
+                let (under, over) = all_quads(filled(5, 4, '█'), cell, scale);
+                assert!(over.is_empty());
+                assert_eq!(under.len(), 20);
+                let edge = |origin: f32, cells: f32, size: f32| {
+                    ((origin + cells * size) * scale).round() as i32
+                };
+                // The paint helper puts the grid at 10,20.
+                for y in edge(20., 0., height)..edge(20., 4., height) {
+                    for x in edge(10., 0., cell.width)..edge(10., 5., cell.width) {
+                        let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+                        let covering = under
+                            .iter()
+                            .filter(|q| {
+                                px > q.edges[0]
+                                    && px < q.edges[2]
+                                    && py > q.edges[1]
+                                    && py < q.edges[3]
+                            })
+                            .count();
+                        assert_eq!(covering, 1, "{x},{y} at scale {scale}, rows {height}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_vertical_line_runs_unbroken_down_the_rows() {
+        for scale in [1f32, 1.25, 1.5, 2.] {
+            for (character, lines) in [('│', 1), ('┃', 1), ('║', 2)] {
+                for height in [17., 20.] {
+                    let cell = CellMetrics { height, ..CELL_17 };
+                    let (under, _) = all_quads(filled(1, 6, character), cell, scale);
+                    assert_eq!(under.len(), 6 * lines);
+                    for line in 0..lines {
+                        let parts: Vec<&Quad> = under.iter().skip(line).step_by(lines).collect();
+                        for pair in parts.windows(2) {
+                            assert_eq!(pair[0].edges[0], pair[1].edges[0]);
+                            assert_eq!(pair[0].edges[2], pair[1].edges[2]);
+                            assert_eq!(pair[0].edges[3], pair[1].edges[1], "no gap, no overlap");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_shape_takes_the_cell_colors_and_both_columns_of_a_wide_cell() {
+        let red = Color::rgb(200, 0, 0);
+        let blue = Color::rgb(0, 0, 200);
+        let mut cells = vec![Cell::new('█', red, blue); 4];
+        cells[0] = cells[0].flags(CellFlags::INVERSE);
+        cells[1] = cells[1].flags(CellFlags::WIDE);
+        let cursor = CellCursor {
+            column: 3,
+            row: 0,
+            shape: CellCursorShape::Block,
+            color: INK,
+            text_color: Color::rgb(0, 1, 0),
+        };
+        let cell = CellMetrics {
+            width: 8.,
+            height: 17.,
+        };
+        let grid = CellGrid::new(4, 1, cells).unwrap().cursor(Some(cursor));
+        let (under, _) = all_quads(grid, cell, 1.);
+        // One background, the cursor, then the shapes over both.
+        let drawn: Vec<([f32; 4], Color)> = under.iter().map(|q| (q.edges, q.color)).collect();
+        assert_eq!(
+            drawn,
+            [
+                ([10., 20., 18., 37.], red),
+                ([18., 20., 42., 37.], blue),
+                ([34., 20., 42., 37.], INK),
+                ([10., 20., 18., 37.], blue),
+                ([18., 20., 34., 37.], red),
+                ([34., 20., 42., 37.], Color::rgb(0, 1, 0)),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_strikethrough_crosses_whole_cells_at_the_middle_of_lowercase() {
+        let red = Color::rgb(200, 0, 0);
+        let mut cells = vec![Cell::new('a', INK, Color::TRANSPARENT); 6];
+        cells[0].flags = CellFlags::STRIKETHROUGH;
+        cells[1] = Cell::EMPTY.flags(CellFlags::STRIKETHROUGH);
+        cells[1].foreground = INK;
+        // A wide cell strikes the column it covers, whatever that one holds.
+        cells[3] = Cell::new('中', red, Color::TRANSPARENT)
+            .flags(CellFlags::STRIKETHROUGH | CellFlags::WIDE);
+        let cell = CellMetrics {
+            width: 8.,
+            height: 20.,
+        };
+        let grid = CellGrid::new(6, 1, cells).unwrap();
+        // The baseline is 12 pixels down and lowercase reaches 8 above it.
+        let (under, over) = all_quads(grid.clone(), cell, 1.);
+        assert!(under.is_empty());
+        let lines: Vec<([f32; 4], Color)> = over.iter().map(|q| (q.edges, q.color)).collect();
+        assert_eq!(
+            lines,
+            [([10., 28., 26., 29.], INK), ([34., 28., 50., 29.], red),]
+        );
+        let (_, over) = all_quads(grid.clone(), cell, 2.);
+        assert_eq!(over[0].edges, [20., 55., 52., 57.]);
+        // The line stays visible on a block cursor.
+        let cursor = CellCursor {
+            column: 0,
+            row: 0,
+            shape: CellCursorShape::Block,
+            color: INK,
+            text_color: Color::rgb(0, 0, 0),
+        };
+        let (_, over) = all_quads(grid.cursor(Some(cursor)), cell, 1.);
+        assert_eq!(over[0].color, Color::rgb(0, 0, 0));
+    }
+
+    #[test]
+    fn the_strike_height_comes_from_the_grid_face() {
+        let (mut text, family) = mono_text();
+        let style = grid(&["x"], family).text_style();
+        let strike = text.strike(&style);
+        assert!(strike.rise > 3. && strike.rise < 8., "{strike:?}");
+        let middle = strike.baseline - strike.rise;
+        assert!(middle > 6. && middle < strike.baseline, "{strike:?}");
+    }
+
+    #[test]
+    fn a_changed_shape_redraws_without_shaping_again() {
+        let (mut text, family) = mono_text();
+        let mut rows = Rows::default();
+        let base = grid(&["ab─"], family.clone());
+        prepare(&mut rows, &mut text, &base);
+        let draw = |grid: CellGrid, scale, height| {
+            all_quads(grid, CellMetrics { height, ..CELL_17 }, scale)
+        };
+        let before = draw(base.clone(), 1., 17.);
+        let change = |edit: &dyn Fn(&mut Cell)| {
+            let mut cells = base.cells().to_vec();
+            edit(&mut cells[2]);
+            CellGrid::new(3, 1, cells)
+                .unwrap()
+                .font_family(family.clone())
+                .font_size(20.)
+        };
+        for (name, next) in [
+            ("character", change(&|cell| cell.character = '━')),
+            (
+                "color",
+                change(&|cell| cell.foreground = Color::rgb(1, 2, 3)),
+            ),
+            (
+                "flag",
+                change(&|cell| cell.flags = CellFlags::STRIKETHROUGH),
+            ),
+        ] {
+            assert_ne!(draw(next.clone(), 1., 17.), before, "{name}");
+            prepare(&mut rows, &mut text, &next);
+        }
+        assert_eq!(rows.shaped(), 1, "the glyphs of the row did not change");
+        assert_ne!(draw(base.clone(), 2., 17.), before, "scale");
+        assert_ne!(draw(base, 1., 20.), before, "cell size");
     }
 }

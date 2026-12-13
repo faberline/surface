@@ -172,15 +172,7 @@ fn gpu_offscreen_cell_grid_draws_cells_cursor_and_reuses_rows() {
 
         if let Some(path) = std::env::var_os("SURFACE_GPU_EVIDENCE") {
             let path = std::path::PathBuf::from(path).with_file_name("gpu-cell-grid.png");
-            let file = std::fs::File::create(&path).unwrap();
-            let mut png = png::Encoder::new(file, scaled.width, scaled.height);
-            png.set_color(png::ColorType::Rgba);
-            png.set_depth(png::BitDepth::Eight);
-            png.write_header()
-                .unwrap()
-                .write_image_data(&scaled.rgba)
-                .unwrap();
-            eprintln!("GPU evidence image: {}", path.display());
+            write_png(&path, &scaled);
         }
     });
 }
@@ -296,4 +288,271 @@ fn gpu_offscreen_cell_grid_timing() {
             );
         }
     });
+}
+
+async fn renderer() -> Renderer {
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::PRIMARY,
+        ..Default::default()
+    });
+    let adapter = Renderer::request(&instance, None)
+        .await
+        .expect("native GPU adapter is required");
+    eprintln!("GPU evidence: {:?}", adapter.get_info());
+    Renderer::new(&adapter, wgpu::TextureFormat::Rgba8Unorm)
+        .await
+        .unwrap()
+}
+
+/// Read back pixels: box lines join across rows, full blocks have no seam
+/// and a strikethrough crosses its cells.
+#[test]
+#[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
+fn gpu_offscreen_cell_grid_shapes_join_without_seams() {
+    pollster::block_on(async {
+        let mut renderer = renderer().await;
+        const BLACK: [u8; 4] = [0, 0, 0, 255];
+        const WHITE: [u8; 4] = [255, 255, 255, 255];
+        for scale in [1f32, 1.25, 1.5, 2.] {
+            for line in [17f32, 20.] {
+                let lines = ["│┃║╭─╮██", "│┃║│ │██", "│┃║╰─╯██"];
+                let cells: Vec<Cell> = lines
+                    .iter()
+                    .flat_map(|row| row.chars())
+                    .map(|c| Cell::new(c, INK, Color::TRANSPARENT))
+                    .chain(
+                        std::iter::repeat_n(Cell::new(' ', INK, Color::TRANSPARENT), 8)
+                            .map(|cell| cell.flags(CellFlags::STRIKETHROUGH)),
+                    )
+                    .collect();
+                let grid = CellGrid::new(8, 4, cells)
+                    .unwrap()
+                    .font_size(13.)
+                    .line_height(line);
+                let cell = renderer.text.cell_metrics(&grid.text_style());
+                let rect = Rect::new(3., 3., 8. * cell.width, 4. * cell.height);
+                let (width, height) = (
+                    (WIDTH as f32 * scale) as u32,
+                    (HEIGHT as f32 * scale) as u32,
+                );
+                let capture = renderer
+                    .capture_extended(&frame(grid, rect, VIEWPORT), width, height, scale)
+                    .unwrap();
+                let x = |column: u32| ((rect.x + column as f32 * cell.width) * scale).round();
+                let y = |row: u32| ((rect.y + row as f32 * cell.height) * scale).round();
+                let at = |px: u32, py: u32| pixel(&capture, px as f32, py as f32);
+                let what = format!("scale {scale}, rows {line}");
+                // Each vertical line has a column of full ink from the top of
+                // the first row to the bottom of the third.
+                for column in 0..3 {
+                    let lit: Vec<u32> = (x(column) as u32..x(column + 1) as u32)
+                        .filter(|px| (y(0) as u32..y(3) as u32).all(|py| at(*px, py) == WHITE))
+                        .collect();
+                    let light = scale.round() as usize;
+                    let widths = [light, 2 * light, 2 * light];
+                    assert_eq!(
+                        lit.len(),
+                        widths[column as usize],
+                        "{what}, column {column}"
+                    );
+                }
+                for py in y(0) as u32..y(3) as u32 {
+                    for px in x(6) as u32..x(8) as u32 {
+                        assert_eq!(at(px, py), WHITE, "a seam at {px},{py}, {what}");
+                    }
+                    assert_eq!(at(x(8) as u32, py), BLACK, "{what}");
+                }
+                // One unbroken line across the blank cells of the last row.
+                let struck: Vec<u32> = (y(3) as u32..y(4) as u32)
+                    .filter(|py| (x(0) as u32..x(8) as u32).all(|px| at(px, *py) == WHITE))
+                    .collect();
+                assert_eq!(struck.len(), scale.round() as usize, "{what}");
+                let middle = (struck[0] as f32 - y(3)) / (y(4) - y(3));
+                assert!((0.35..0.75).contains(&middle), "{middle}, {what}");
+            }
+        }
+    });
+}
+
+const PANEL: Color = Color::rgb(20, 18, 24);
+const TEXT: Color = Color::rgb(230, 224, 233);
+const MUTED: Color = Color::rgb(147, 143, 153);
+
+/// Draw the sections of the approved design, and then every character of the
+/// range, into one picture. `SURFACE_GRID_FONT` and
+/// `SURFACE_GRID_FONT_FAMILY` select a monospace face for the text.
+#[test]
+#[ignore = "requires a native GPU; run explicitly, never skip a missing adapter"]
+fn gpu_offscreen_cell_grid_shapes_picture() {
+    pollster::block_on(async {
+        let mut renderer = renderer().await;
+        let family = match (
+            std::env::var_os("SURFACE_GRID_FONT"),
+            std::env::var("SURFACE_GRID_FONT_FAMILY"),
+        ) {
+            (Some(path), Ok(family)) => {
+                renderer.text.add_font(std::fs::read(path).unwrap());
+                surface::FontFamily::Named(family)
+            }
+            _ => surface::FontFamily::Default,
+        };
+        let (width, height, scale) = (960u32, 800u32, 2.);
+        let viewport = Rect::new(0., 0., width as f32, height as f32);
+        let mut ops = vec![ExtendedPaintOp::Legacy(surface::PaintOp::Quad {
+            rect: viewport,
+            clip: viewport,
+            radius: 0.,
+            color: PANEL,
+        })];
+        let mut add = |x: f32, y: f32, lines: &[&str], line: f32, color, flags| {
+            let columns = lines.iter().map(|l| l.chars().count()).max().unwrap();
+            let mut cells = Vec::new();
+            for text in lines {
+                let mut row: Vec<Cell> = text
+                    .chars()
+                    .map(|c| Cell::new(c, color, Color::TRANSPARENT).flags(flags))
+                    .collect();
+                row.resize(columns, Cell::new(' ', color, Color::TRANSPARENT));
+                cells.extend(row);
+            }
+            let grid = CellGrid::new(columns as u32, lines.len() as u32, cells)
+                .unwrap()
+                .font_family(family.clone())
+                .font_size(13.)
+                .line_height(line);
+            let paint = CellGridPaint::new(grid, Rect::new(x, y, 920., 400.), viewport).unwrap();
+            ops.push(ExtendedPaintOp::CellGrid(paint));
+        };
+        let none = CellFlags::NONE;
+        let caption = |text| [text];
+        add(24., 12., &caption("Joined shapes"), 20., MUTED, none);
+        let boxes: [(&str, [&str; 5]); 4] = [
+            (
+                "Light",
+                [
+                    "┌─────┬────┐",
+                    "│     │    │",
+                    "├─────┼────┤",
+                    "│     │    │",
+                    "└─────┴────┘",
+                ],
+            ),
+            (
+                "Heavy",
+                [
+                    "┏━━━━━┳━━━━┓",
+                    "┃     ┃    ┃",
+                    "┣━━━━━╋━━━━┫",
+                    "┃     ┃    ┃",
+                    "┗━━━━━┻━━━━┛",
+                ],
+            ),
+            (
+                "Double",
+                [
+                    "╔═════╦════╗",
+                    "║     ║    ║",
+                    "╠═════╬════╣",
+                    "║     ║    ║",
+                    "╚═════╩════╝",
+                ],
+            ),
+            (
+                "Rounded",
+                [
+                    "╭──────────╮",
+                    "│          │",
+                    "│          │",
+                    "│          │",
+                    "╰──────────╯",
+                ],
+            ),
+        ];
+        for (index, (name, lines)) in boxes.iter().enumerate() {
+            let x = 40. + index as f32 * 150.;
+            add(x, 40., lines, 20., TEXT, none);
+            add(x, 146., &caption(name), 20., MUTED, none);
+        }
+        add(24., 180., &caption("Row height"), 20., MUTED, none);
+        for (x, line, name) in [(40., 17., "17 px rows"), (240., 20., "20 px rows")] {
+            add(
+                x,
+                208.,
+                &[
+                    "┌────────────┐",
+                    "│ cargo test │",
+                    "│            │",
+                    "└────────────┘",
+                ],
+                line,
+                TEXT,
+                none,
+            );
+            add(x, 292., &caption(name), 20., MUTED, none);
+        }
+        add(24., 324., &caption("Blocks"), 20., MUTED, none);
+        add(40., 352., &caption("████████████████"), 20., TEXT, none);
+        add(240., 352., &caption("▁▂▃▄▅▆▇█"), 20., TEXT, none);
+        add(360., 352., &caption("░ ▒ ▓"), 20., TEXT, none);
+        for (x, name) in [(40., "Full block"), (240., "Eighths"), (360., "Shades")] {
+            add(x, 376., &caption(name), 20., MUTED, none);
+        }
+        add(24., 408., &caption("Strikethrough"), 20., MUTED, none);
+        add(
+            40.,
+            436.,
+            &caption("removed line"),
+            20.,
+            TEXT,
+            CellFlags::STRIKETHROUGH,
+        );
+        add(40., 456., &caption("kept line"), 20., TEXT, none);
+        add(
+            24.,
+            496.,
+            &caption("Every character, U+2500 to U+259F"),
+            20.,
+            MUTED,
+            none,
+        );
+        let all: Vec<char> = ('\u{2500}'..='\u{259F}').collect();
+        for (row, characters) in all.chunks(32).enumerate() {
+            let spaced: String = characters.iter().flat_map(|c| [*c, ' ']).collect();
+            let y = 524. + row as f32 * 28.;
+            add(40., y, &[spaced.as_str()], 20., TEXT, none);
+        }
+        // Mixed junctions, joined across rows.
+        add(
+            40.,
+            672.,
+            &[
+                "╒═╤═╕ ╓─╥─╖ ┍━┯━┑ ┎─┰─┒ ╲ ╱ ╳╳ ┄┄┄┈┈┈╌╌╌ ▗▄▖ ▞▚",
+                "╞═╪═╡ ╟─╫─╢ ┝━┿━┥ ┠─╂─┨  ╳  ╳╳ ┆ ┊ ╎      ▐█▌ ▚▞",
+                "╘═╧═╛ ╙─╨─╜ ┕━┷━┙ ┖─┸─┚ ╱ ╲ ╳╳ ┆ ┊ ╎      ▝▀▘ ▛▜",
+            ],
+            20.,
+            TEXT,
+            none,
+        );
+        let list = ExtendedDisplayList::new(viewport, ops);
+        let capture = renderer
+            .capture_extended(&list, width * 2, height * 2, scale)
+            .unwrap();
+        if let Some(path) = std::env::var_os("SURFACE_GPU_EVIDENCE") {
+            let path = std::path::PathBuf::from(path).with_file_name("gpu-cell-shapes.png");
+            write_png(&path, &capture);
+        }
+    });
+}
+
+fn write_png(path: &std::path::Path, capture: &Capture) {
+    let file = std::fs::File::create(path).unwrap();
+    let mut png = png::Encoder::new(file, capture.width, capture.height);
+    png.set_color(png::ColorType::Rgba);
+    png.set_depth(png::BitDepth::Eight);
+    png.write_header()
+        .unwrap()
+        .write_image_data(&capture.rgba)
+        .unwrap();
+    eprintln!("GPU evidence image: {}", path.display());
 }
