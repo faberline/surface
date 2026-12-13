@@ -2,7 +2,8 @@
 use std::{cell::RefCell, rc::Rc};
 use surface::{DisplayList, Length, Node, Role, Style, TextMeasurer};
 use surface_app::{
-    Application, Event, ImeEvent, Key, KeyPress, Modifiers, Queue, Runtime, TextOptions, View,
+    AccessibilityFocusResult, Application, Event, ImeEvent, Key, KeyPress, Modifiers, Queue,
+    Runtime, TextOptions, View,
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -14,6 +15,7 @@ enum Message {
     Focus(&'static str),
     Terminal(State),
     Modal(bool),
+    Context,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -33,6 +35,8 @@ struct App {
     presses: Vec<&'static str>,
     terminal: State,
     modal: bool,
+    /// The view is one button above more content than the window holds.
+    tall: bool,
 }
 
 impl Application for App {
@@ -51,10 +55,24 @@ impl Application for App {
             Message::Focus(id) => self.queue.borrow().as_ref().expect("queue").focus(id),
             Message::Terminal(state) => self.terminal = state,
             Message::Modal(open) => self.modal = open,
+            Message::Context => {}
         }
     }
 
     fn view(&self) -> View<Message> {
+        if self.tall {
+            let spacer =
+                Node::new(Role::Group, "").styled(Style::default().height(Length::Px(900.)));
+            return View::new(
+                Node::new(Role::Window, "Page")
+                    .id("page")
+                    .styled(Style::column().clip(true)),
+            )
+            .children([
+                View::new(row(Role::Button, "top", "top")),
+                View::new(spacer),
+            ]);
+        }
         let field = View::new(row(Role::TextInput, "Name", "name").text(&self.text))
             .on_input(Message::Text);
         let notes = View::new(
@@ -85,7 +103,8 @@ impl Application for App {
             ),
         )
         .without_interaction(None);
-        let mut children = vec![field, notes, viewport, button("save"), button("other")];
+        let other = button("other").on_context_menu(|_| Message::Context);
+        let mut children = vec![field, notes, viewport, button("save"), other];
         if self.terminal != State::Removed {
             children.push(
                 View::new(
@@ -430,6 +449,89 @@ fn focus_ring_visibility_is_kept() {
     activate(&mut runtime);
     assert_eq!(draw(&mut runtime), plain);
     assert_eq!(runtime.app().presses, ["save"]);
+}
+
+#[test]
+fn a_focused_node_that_was_scrolled_away_stays_away() {
+    let mut runtime = Runtime::new(App {
+        tall: true,
+        ..App::default()
+    })
+    .unwrap();
+    draw(&mut runtime);
+    runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    assert_eq!(runtime.focused(), Some("top"));
+    draw(&mut runtime);
+    assert!(runtime
+        .dispatch(Event::Scroll {
+            x: 10.,
+            y: 300.,
+            delta_x: 0.,
+            delta_y: 200.,
+        })
+        .unwrap());
+    let before = draw(&mut runtime);
+    let scrolled = center(&runtime, "top");
+    assert!(scrolled.1 < 0., "{scrolled:?}");
+    deactivate(&mut runtime);
+    activate(&mut runtime);
+    assert_eq!(runtime.focused(), Some("top"));
+    assert_eq!(center(&runtime, "top"), scrolled);
+    assert_eq!(draw(&mut runtime), before);
+}
+
+#[test]
+fn an_accessibility_focus_while_inactive_drops_the_older_node() {
+    let mut runtime = runtime();
+    focus(&mut runtime, "name");
+    deactivate(&mut runtime);
+    let node = runtime.dom().by_id("terminal").unwrap();
+    let target = runtime
+        .accessibility_frame()
+        .unwrap()
+        .focus_target(node)
+        .unwrap();
+    assert_eq!(
+        runtime.accessibility_focus(&target).unwrap(),
+        AccessibilityFocusResult::Moved
+    );
+    post(&mut runtime, Message::Terminal(State::Removed));
+    activate(&mut runtime);
+    assert_eq!(runtime.focused(), None);
+}
+
+#[test]
+fn a_tab_while_inactive_wins() {
+    let mut runtime = runtime();
+    focus(&mut runtime, "save");
+    deactivate(&mut runtime);
+    runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    assert_eq!(runtime.focused(), Some("name"));
+    activate(&mut runtime);
+    assert_eq!(runtime.focused(), Some("name"));
+}
+
+#[test]
+fn a_context_press_while_inactive_does_not_hide_the_ring() {
+    let mut runtime = runtime();
+    for _ in 0..3 {
+        runtime
+            .dispatch(Event::FocusNext { reverse: false })
+            .unwrap();
+    }
+    assert_eq!(runtime.focused(), Some("save"));
+    let ring = draw(&mut runtime);
+    deactivate(&mut runtime);
+    // A secondary press hides keyboard feedback and moves no focus.
+    let (x, y) = center(&runtime, "other");
+    assert!(runtime.dispatch(Event::SecondaryDown { x, y }).unwrap());
+    activate(&mut runtime);
+    assert_eq!(runtime.focused(), Some("save"));
+    assert_eq!(draw(&mut runtime), ring);
 }
 
 #[test]

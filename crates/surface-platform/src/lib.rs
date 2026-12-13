@@ -1761,7 +1761,8 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                     self.dispatch_input(event_loop, Runtime::window_deactivated);
                 }
             }
-            // The browser gives DOM focus back by itself, on another path.
+            // The web host has the same fault: it dispatches `Event::Blur` on
+            // another path, and nothing there restores the focus yet.
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::Focused(true) => {
                 // This also opens the text input area for the restored field.
