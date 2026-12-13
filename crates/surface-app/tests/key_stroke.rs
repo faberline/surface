@@ -221,6 +221,7 @@ fn a_disabled_field_owns_no_key() {
     let space = KeyStroke::new(Some(Key::Space), NONE).with_text(" ");
     assert_eq!(press(&mut runtime, &space), "Dispatch(Activate)");
     assert_eq!(runtime.app().text, "");
+    assert!(seen(&runtime).is_empty(), "its handler does not run");
 }
 
 #[test]

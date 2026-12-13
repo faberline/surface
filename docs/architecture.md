@@ -26,6 +26,12 @@ also change state. Two paths cover them.
   there and drain everything that is ready. Many calls coalesce into one
   pending event, one `wake` call and one redraw. A call made while `wake`
   runs schedules one more, so the last call is never lost.
+- **Headless run.** `run_headless_runtime` has no `WakeHandle` and no event
+  loop. It calls `Runtime::wake` once before the frame of each devtools
+  request, so a snapshot or screenshot shows what other threads produced
+  before the request. Nothing runs between requests: a worker must not wait
+  for a wake to go on, and `Application::wake` must accept a call with no
+  new work. The limit for a hidden window does not apply.
 
 ## Window close
 
@@ -92,10 +98,40 @@ The hosts map winit and DOM keys to these types inside `surface-platform`
 - **No handler.** The host path is the same as before. Enter inserts a
   newline in a multiline field and activates elsewhere.
 
-The decisions are pure functions in `key_route.rs`, unit-tested without a
-window. `native_key` and `web_key` hold each host's whole key decision. The
-native `key_input` and the web textarea `keydown` listener only apply the
-returned step (redraw, `preventDefault`, dispatch, value sync).
+## Key order without a window
+
+`Runtime::key_stroke(&stroke, ascii)` in `surface-app` holds the order of
+the native host, so a test without a window gets the same result:
+
+1. A composition in the focused field owns the key.
+2. `Runtime::key`, the handler of the focused node.
+3. `Runtime::shortcut`, the app shortcuts (not on `wasm32`).
+4. The default action of the field or the focused control.
+
+A `KeyStroke` holds the logical `Key`, the text that the press types, the
+modifiers, the repeat flag and Option-as-Meta. Build it with
+`KeyStroke::new` or from a `KeyPress`. Set the text with `with_text`; a
+press without it types nothing. `ascii` returns the key of the same physical
+press on an ASCII-capable layout, and is called only when a chord needs it.
+
+Steps 1 to 3 run inside the call. The `KeyOutcome` says what is left:
+
+```rust
+match runtime.key_stroke(&stroke, || None)? {
+    KeyOutcome::Dispatch(event) => { runtime.dispatch(event)?; }
+    KeyOutcome::Copy | KeyOutcome::Cut => { /* selected_text, cut_selection */ }
+    KeyOutcome::Paste => { /* dispatch Event::Text */ }
+    KeyOutcome::Composing | KeyOutcome::Consumed | KeyOutcome::Unused => {}
+}
+```
+
+Call `Runtime::key_released` when a key goes up.
+
+The hosts map their platform keys in `surface-platform`, `key_route.rs`.
+The winit path (`native_key`) calls `key_stroke`; `key_input` applies the
+outcome and owns the clipboard. The web textarea and embedded paths run the
+composition check and `Runtime::key`, then the browser's own field handling
+(`web_key`).
 Real-device IME evidence (macOS Zhuyin and Cangjie) is tracked in #48.
 
 `NodeId` is an arena index for the current tree. It is not durable identity.

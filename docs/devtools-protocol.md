@@ -147,7 +147,8 @@ screenshot file.
 Launch the Gallery with `--headless` to test without a window.
 It uses the native GPU, a fixed logical viewport, and Reduce Motion.
 The authenticated session supports semantic input, DOM snapshots, and
-PNG capture. OS input and platform accessibility need a windowed test.
+PNG capture. Each request first runs `Application::wake`, so background
+output is visible without input. OS input and platform accessibility need a windowed test.
 
 Set `CARGO_TARGET_DIR` as required by the local Rust build instructions.
 Build the Gallery and the client, then run them from the same shell.
