@@ -53,6 +53,63 @@ ignored. An unknown method gets `unknown_method`.
 `schemas` (`surface.dom.v1`, `surface.trace.v1`, `surface.paint.v1`).
 `Capabilities::current()` describes the crate. A host may narrow it.
 
+## Cell grids in DOM results
+
+`DOM.snapshot` and `DOM.query` add one optional field, `cell_grid`, to a node
+that has a [`CellGrid`](decisions/0003-terminal-cell-grid.md). In a snapshot
+it is `result.dom.nodes[i].cell_grid`. In a query it is
+`result.matches[i].node.cell_grid`. A node without a grid has no such field,
+and its JSON is the same as before. The protocol version and the schema name
+do not change.
+
+```json
+"cell_grid": {
+  "columns": 10,
+  "rows": 3,
+  "text": "$ ls\n中文 a\n",
+  "cursor": { "column": 5, "row": 1, "shape": "Block" }
+}
+```
+
+| Field | Contents |
+| --- | --- |
+| `columns`, `rows` | The size of the grid in cells |
+| `text` | `CellGrid::text`: the rows from the top, joined with `\n` |
+| `cursor` | `column`, `row` and `shape`, or `null` when the grid shows no cursor |
+
+- Each row loses its trailing spaces. An empty row is an empty line, so the
+  text has `rows - 1` newlines when no cell holds a newline character.
+- A wide character (`CellFlags::WIDE`) appears once. The cell after it adds
+  nothing: a glyph in that cell is not in the text. A position in a row of
+  `text` is therefore not a column number.
+- A cell with `'\0'` is a space.
+- `cursor.column` and `cursor.row` count cells from zero, as the application
+  set them. They are not checked against the size of the grid, so the cursor
+  can be outside it. `shape` is `Block`, `HollowBlock`, `Bar` or
+  `Underline`.
+- There are no colors, flags or cells.
+
+**The text can contain private content**, such as everything on a terminal
+screen. It is only in these two devtools results, and so also in
+`ui_snapshot` and `ui_query` of the
+[application bridge](application-bridge.md). Both need the `devtools`
+feature, which is off by default. `Runtime::export_dom`, `Runtime::snapshot`,
+trace records and paint exports do not contain it.
+
+Who can read it depends on the transport:
+
+- The devtools socket and the native application bridge need the token from
+  their session file.
+- The web application bridge has no token. Each web build with the
+  `devtools` feature installs `window.__jet_bridge`, and any script on that
+  page can call it and read the text. A web build for real users must not
+  turn on `devtools` when a grid can show private content.
+
+A 250 by 70 screen of CJK text gives a snapshot reply of about 30 KB. The
+16 MiB response cap is a limit of the devtools socket only. There, a very
+large grid can pass it, and the reply is then `too_large`. The application
+bridge has no response cap, native or web.
+
 ## Trace record (`surface.trace.v1`)
 
 `TraceRecord` has the fields `seq`, `frame`, `kind`, `t_ms`, `dur_ms`, `data`,

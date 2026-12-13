@@ -18,7 +18,7 @@ use crate::{AppError, Application, EditKey, Event, KeyPress, Modifiers, Runtime}
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use surface::{NodeId, Role};
+use surface::{CellCursorShape, CellGrid, Node, NodeId, Role};
 use surface_devtools_protocol::{
     Capabilities, ErrorCode, Limits, Reply, Request, DEFAULT_RING_SIZE, REQUEST_CAP_BYTES,
     RESPONSE_CAP_BYTES, SCHEMA_DOM, VERSION,
@@ -249,6 +249,18 @@ impl<A: Application> Runtime<A> {
         Ok(result)
     }
 
+    /// The DOM export, with the grid of each grid node added to its node.
+    fn devtools_snapshot(&self) -> Result<Value, Failure> {
+        let mut result = serialize(&self.snapshot())?;
+        // The node array and the DOM share their indices.
+        for (id, node) in self.dom.iter() {
+            if let Some(grid) = node.cell_grid_value() {
+                result["dom"]["nodes"][id.index()]["cell_grid"] = devtools_grid(grid);
+            }
+        }
+        Ok(result)
+    }
+
     /// A target for an action: present, enabled and inside the active modal.
     fn devtools_target(&self, key: &str) -> Result<NodeId, Failure> {
         let id = self.dom.by_id(key).ok_or_else(|| {
@@ -281,7 +293,7 @@ impl<A: Application> Runtime<A> {
     pub(crate) fn run_devtools(&mut self, call: Call) -> Result<Value, Failure> {
         let changed = match call {
             Call::Capabilities => return self.devtools_capabilities(),
-            Call::Snapshot => return serialize(&self.snapshot()),
+            Call::Snapshot => return self.devtools_snapshot(),
             Call::Query { id, role, name } => {
                 let role: Option<Role> = role
                     .map(|role| serde_json::from_value(role.into()))
@@ -302,13 +314,13 @@ impl<A: Application> Runtime<A> {
                             && name.as_deref().is_none_or(|name| node.name() == name)
                     })
                     .map(|(id, node)| {
-                        json!({
-                            "node":node,
+                        Ok(json!({
+                            "node":devtools_node(node)?,
                             "layout":self.computed.as_ref().and_then(|layout| layout.nodes.get(id.index())),
                             "in_scope":self.in_scope(id)
-                        })
+                        }))
                     })
-                    .collect();
+                    .collect::<Result<_, Failure>>()?;
                 return Ok(json!({"matches":matches}));
             }
             Call::Activate { id } => {
@@ -480,6 +492,36 @@ fn edit(key: EditKey, extend: bool, by_word: bool) -> Event {
         extend,
         by_word,
     }
+}
+
+/// One node as `DOM.query` returns it.
+fn devtools_node(node: &Node) -> Result<Value, Failure> {
+    let mut result = serialize(node)?;
+    if let Some(grid) = node.cell_grid_value() {
+        result["cell_grid"] = devtools_grid(grid);
+    }
+    Ok(result)
+}
+
+/// The `cell_grid` field of a node: size, text and cursor. It has no colors,
+/// flags or cells. The text can hold private content, so only a devtools
+/// reply carries it.
+fn devtools_grid(grid: &CellGrid) -> Value {
+    let cursor = grid.cursor_state().map(|cursor| {
+        let shape = match cursor.shape {
+            CellCursorShape::Block => "Block",
+            CellCursorShape::HollowBlock => "HollowBlock",
+            CellCursorShape::Bar => "Bar",
+            CellCursorShape::Underline => "Underline",
+        };
+        json!({"column":cursor.column,"row":cursor.row,"shape":shape})
+    });
+    json!({
+        "columns":grid.columns(),
+        "rows":grid.rows(),
+        "text":grid.text(),
+        "cursor":cursor
+    })
 }
 
 fn serialize<T: serde::Serialize>(value: &T) -> Result<Value, Failure> {

@@ -169,8 +169,12 @@ Not in the first version:
 - Combining marks and other multi-scalar clusters. A cell holds one `char`.
 - Cursor blink. The application toggles the cursor.
 - Selection, copy and scrollback. They stay in the application.
-- Cells in DOM snapshots, DevTools and the accessibility tree. They see the
-  node's label only.
+- Cells in DOM snapshots, DevTools and the accessibility tree. The
+  accessibility tree sees the node's label only. Added 2026-12-13: the
+  devtools methods `DOM.snapshot` and `DOM.query` report the size, text and
+  cursor of a grid, without per-cell data (see
+  [devtools-protocol.md](../devtools-protocol.md)). Other DOM snapshots omit
+  the grid.
 - A change of `Application::text_scale` does not resize the grid font.
 
 ## Measurements

@@ -85,7 +85,16 @@ It rejects active composition. Commit or cancel composition first.
 Escape cancels composition before it closes a modal. Selection positions
 are UTF-8 byte offsets on grapheme boundaries.
 
-Snapshots use [the DOM export contract](dom-export.md). The platform-neutral
+Snapshots use [the DOM export contract](dom-export.md). A node with a
+`CellGrid` also has [`cell_grid`](devtools-protocol.md#cell-grids-in-dom-results)
+in `ui_snapshot` and `ui_query`, with the text on that screen. The bridge has
+no response cap.
+
+That text can be private. The native bridge needs the session token. The web
+bridge has no token: each web build with the `devtools` feature installs
+`window.__jet_bridge`, and any script on that page can call it and read the
+text. A web build for real users must not turn on `devtools` when a grid can
+show private content. The platform-neutral
 runtime can return absent layout after a change. The running host updates
 layout before a query. The renderer and editing code remain shared.
 

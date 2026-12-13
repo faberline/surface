@@ -58,6 +58,10 @@ An active Chinese composition has its temporary text in `display_value`.
 The DOM's field text and `value` still contain the committed application
 value. This preserves `UI = f(state)` while exposing the current editor.
 
+The export omits the content of a `CellGrid`. The devtools methods add it to
+their own results (see
+[devtools-protocol.md](devtools-protocol.md#cell-grids-in-dom-results)).
+
 Repeated reads of unchanged state produce the same JSON. The capture has
 no callbacks, GPU objects or platform handles. Loading JSON into `DomExport`
 reads inspection data; it does not restore a running application.

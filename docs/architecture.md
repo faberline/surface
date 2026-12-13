@@ -260,9 +260,12 @@ View::new(
   the cursor to blink it.
 - Limits: one `char` per cell (no combining marks), no italic, at most
   `CellGrid::MAX_SIDE` cells per side. The font size does not follow
-  `Application::text_scale`. Snapshots and accessibility do not see the
-  cells; they see the node's label. `CellGrid::text` gives the rows as
-  plain text for that. Selection and copy belong to the application.
+  `Application::text_scale`. Accessibility does not see the cells; it sees
+  the node's label. `CellGrid::text` gives the rows as plain text for that.
+  `Runtime::export_dom` omits the grid. The devtools methods `DOM.snapshot`
+  and `DOM.query` add its
+  [text, size and cursor](devtools-protocol.md#cell-grids-in-dom-results).
+  Selection and copy belong to the application.
   See [decision 0003](decisions/0003-terminal-cell-grid.md).
 
 #### Box and block characters

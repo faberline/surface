@@ -288,7 +288,8 @@ fn known(method: &str) -> (&'static str, Value) {
             json!({"type": "object", "properties": {}}),
         ),
         "DOM.snapshot" => (
-            "Return the surface.dom.v1 snapshot with layout.",
+            "Return the surface.dom.v1 snapshot with layout. A node with a \
+             CellGrid also has cell_grid, with its text, size and cursor.",
             json!({"type": "object", "properties": {}}),
         ),
         "DOM.query" => (
