@@ -4,7 +4,8 @@ use surface::{
 use surface_app::{Application, Runtime, View};
 use surface_material::{IconSize, MaterialSymbol, Theme, VectorIcon};
 
-const SIZES: [IconSize; 4] = [
+const SIZES: [IconSize; 5] = [
+    IconSize::Dp16,
     IconSize::Dp20,
     IconSize::Dp24,
     IconSize::Dp40,
@@ -240,4 +241,47 @@ fn symbols_are_listed_by_name() {
     assert_eq!(MaterialSymbol::from_name("no_such_symbol"), None);
     // `close` has no separate filled drawing.
     assert_eq!(MaterialSymbol::Close.icon(), MaterialSymbol::Close.filled());
+}
+
+#[test]
+fn hourglass_and_call_split_are_built_in() {
+    assert_eq!(
+        MaterialSymbol::from_name("hourglass_empty"),
+        Some(MaterialSymbol::HourglassEmpty)
+    );
+    assert_eq!(MaterialSymbol::HourglassEmpty.name(), "hourglass_empty");
+    assert_eq!(
+        MaterialSymbol::from_name("call_split"),
+        Some(MaterialSymbol::CallSplit)
+    );
+    assert_eq!(MaterialSymbol::CallSplit.name(), "call_split");
+    // Upstream has no separate fill for these two, so the fill is the outline.
+    for symbol in [MaterialSymbol::HourglassEmpty, MaterialSymbol::CallSplit] {
+        assert_eq!(symbol.filled(), symbol.icon(), "{}", symbol.name());
+    }
+}
+
+#[test]
+fn every_symbol_draws_at_16_dp() {
+    for symbol in MaterialSymbol::ALL {
+        for icon in [symbol.icon(), symbol.filled()] {
+            let mut runtime = Runtime::new(app(icon, IconSize::Dp16)).unwrap();
+            let list = paint(&mut runtime);
+            let area = bounds(&runtime, "icon");
+            assert_eq!((area.width, area.height), (16., 16.), "{}", symbol.name());
+            let [path] = fills(&list)[..] else {
+                panic!("{}: one fill", symbol.name());
+            };
+            assert!(path.points().len() >= 3, "{}", symbol.name());
+            let drawn = path.rect();
+            assert!(drawn.width > 0. && drawn.height > 0., "{}", symbol.name());
+            assert!(drawn.x >= area.x && drawn.y >= area.y, "{}", symbol.name());
+            assert!(
+                drawn.x + drawn.width <= area.x + area.width
+                    && drawn.y + drawn.height <= area.y + area.height,
+                "{}",
+                symbol.name()
+            );
+        }
+    }
 }

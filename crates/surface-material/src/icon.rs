@@ -3,10 +3,14 @@ use surface_app::View;
 
 use crate::{Theme, VectorIcon};
 
-/// The display size of a standalone icon. These are the Material Symbols
-/// optical sizes.
+/// The display size of a standalone icon. Every size scales the 24 px path
+/// data. 20, 24, 40 and 48 dp are Material Symbols optical sizes. 16 dp is
+/// not one: it is the 24 px drawing, scaled down.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum IconSize {
+    /// 16 dp, for icons next to text in dense desktop rows. The icon size
+    /// does not change the touch target of a button.
+    Dp16,
     /// 20 dp, for dense layouts.
     Dp20,
     /// 24 dp, the Material default.
@@ -20,6 +24,7 @@ impl IconSize {
     /// The width and height in logical pixels.
     pub fn dp(self) -> f32 {
         match self {
+            Self::Dp16 => 16.,
             Self::Dp20 => 20.,
             Self::Dp24 => 24.,
             Self::Dp40 => 40.,
