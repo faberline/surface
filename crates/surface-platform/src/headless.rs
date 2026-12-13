@@ -1,7 +1,9 @@
 use crate::{devtools::DevtoolsServer, host_config::AppFonts, screenshot, HostError};
+use serde_json::Value;
 use std::time::Instant;
-use surface_app::{Application, Runtime};
-use surface_devtools_protocol::{ErrorCode, Reply, PAGE_SCREENSHOT, VERSION};
+use surface::ExtendedDisplayList;
+use surface_app::{AppError, Application, Runtime};
+use surface_devtools_protocol::{ErrorCode, Reply, Request, PAGE_SCREENSHOT, VERSION};
 use surface_wgpu::{Capture, Renderer};
 
 /// Serve a native runtime through DevTools at a fixed logical viewport.
@@ -10,6 +12,11 @@ use surface_wgpu::{Capture, Renderer};
 /// Blocks the calling thread and uses the native GPU without creating a window
 /// or an event loop. Frames follow requests and use Reduce Motion. Screenshots
 /// use a base scale of one pixel per logical unit.
+///
+/// Each request first calls `Runtime::wake`, so the reply shows what other
+/// threads produced before it. There is no `WakeHandle` here, and nothing
+/// runs between requests. `Application::wake` must therefore accept a call
+/// with no new work, and a worker must not wait for a wake to go on.
 pub fn run_headless_runtime<A: Application>(
     runtime: Runtime<A>,
     width: u32,
@@ -41,54 +48,176 @@ pub fn run_headless_runtime_with_fonts<A: Application>(
 
     runtime.set_reduced_motion(true);
     runtime.set_host_methods(&[PAGE_SCREENSHOT]);
-    let start = Instant::now();
-    let draw = |runtime: &mut Runtime<A>, renderer: &mut Renderer| {
-        runtime.set_time(start.elapsed().as_secs_f64() * 1_000.);
-        runtime.render_extended(width as f32, height as f32, &mut renderer.text)
+    let mut stage = Gpu {
+        renderer,
+        width,
+        height,
+        start: Instant::now(),
     };
-    draw(&mut runtime, &mut renderer)?;
+    stage.draw(&mut runtime)?;
 
     let (_server, requests) = DevtoolsServer::start_queued(path, runtime.app().title())?;
     for (request, reply) in requests {
-        let id = request.id;
-        if request.v != VERSION {
-            reply.send(Reply::error(
-                id,
-                ErrorCode::UnsupportedVersion,
-                format!("use protocol version {VERSION}"),
-            ));
-            continue;
-        }
-        let frame = match draw(&mut runtime, &mut renderer) {
-            Ok(frame) => frame,
-            Err(error) => {
-                reply.send(Reply::error(id, ErrorCode::RenderFailed, error.to_string()));
-                return Err(error.into());
-            }
-        };
-        if request.method == PAGE_SCREENSHOT {
-            let response = match screenshot::params(&request.params) {
-                Ok(params) => {
-                    screenshot::capture(&mut renderer, &frame, (width, height), 1., id, params)
-                }
-                Err(message) => Reply::error(id, ErrorCode::InvalidParams, message),
-            };
-            reply.send(response);
-            continue;
-        }
-        let mutating = request.method.starts_with("Action.");
-        let response = runtime.execute_devtools(request);
-        if mutating && response.ok {
-            if let Err(error) = draw(&mut runtime, &mut renderer) {
-                reply.send(Reply::error(
-                    id,
-                    ErrorCode::RenderFailed,
-                    "the renderer failed after handling the action; application state may have changed",
-                ));
+        match answer(&mut runtime, &mut stage, request) {
+            Ok(response) => reply.send(response),
+            Err((response, error)) => {
+                reply.send(response);
                 return Err(error.into());
             }
         }
-        reply.send(response);
     }
     Err(HostError::new("the headless DevTools server closed").into())
+}
+
+/// What draws the frames of a headless run.
+trait Stage {
+    type Frame;
+    fn draw<A: Application>(&mut self, runtime: &mut Runtime<A>) -> Result<Self::Frame, AppError>;
+    fn screenshot(&mut self, frame: Self::Frame, id: u64, params: &Value) -> Reply;
+}
+
+struct Gpu {
+    renderer: Renderer,
+    width: u32,
+    height: u32,
+    start: Instant,
+}
+
+impl Stage for Gpu {
+    type Frame = ExtendedDisplayList;
+
+    fn draw<A: Application>(&mut self, runtime: &mut Runtime<A>) -> Result<Self::Frame, AppError> {
+        runtime.set_time(self.start.elapsed().as_secs_f64() * 1_000.);
+        runtime.render_extended(
+            self.width as f32,
+            self.height as f32,
+            &mut self.renderer.text,
+        )
+    }
+
+    fn screenshot(&mut self, frame: Self::Frame, id: u64, params: &Value) -> Reply {
+        match screenshot::params(params) {
+            Ok(params) => screenshot::capture(
+                &mut self.renderer,
+                &frame,
+                (self.width, self.height),
+                1.,
+                id,
+                params,
+            ),
+            Err(message) => Reply::error(id, ErrorCode::InvalidParams, message),
+        }
+    }
+}
+
+/// The reply to one request. `Err` is a failure that ends the run, with the
+/// reply to send first.
+fn answer<A: Application, S: Stage>(
+    runtime: &mut Runtime<A>,
+    stage: &mut S,
+    request: Request,
+) -> Result<Reply, (Reply, AppError)> {
+    let id = request.id;
+    if request.v != VERSION {
+        return Ok(Reply::error(
+            id,
+            ErrorCode::UnsupportedVersion,
+            format!("use protocol version {VERSION}"),
+        ));
+    }
+    let failed = |error: AppError| {
+        (
+            Reply::error(id, ErrorCode::RenderFailed, error.to_string()),
+            error,
+        )
+    };
+    // As in a window that holds wakes, one run comes before the frame. The
+    // window host's limit for a hidden window does not apply: a request is
+    // the only thing that runs the app here, and it must see the latest data.
+    runtime.wake().map_err(failed)?;
+    let frame = stage.draw(runtime).map_err(failed)?;
+    if request.method == PAGE_SCREENSHOT {
+        return Ok(stage.screenshot(frame, id, &request.params));
+    }
+    let mutating = request.method.starts_with("Action.");
+    let response = runtime.execute_devtools(request);
+    if mutating && response.ok {
+        if let Err(error) = stage.draw(runtime) {
+            let response = Reply::error(
+                id,
+                ErrorCode::RenderFailed,
+                "the renderer failed after handling the action; application state may have changed",
+            );
+            return Err((response, error));
+        }
+    }
+    Ok(response)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use std::sync::mpsc;
+    use surface::{Node, Role, TextMeasurer};
+    use surface_app::View;
+
+    /// Lays out with fixed metrics, so the test needs no GPU.
+    struct Layout;
+    impl TextMeasurer for Layout {
+        fn measure(&mut self, _: &str, _: f32, _: Option<f32>) -> (f32, f32) {
+            (0., 0.)
+        }
+    }
+    impl Stage for Layout {
+        type Frame = ();
+        fn draw<A: Application>(&mut self, runtime: &mut Runtime<A>) -> Result<(), AppError> {
+            runtime.render_extended(200., 100., self).map(drop)
+        }
+        fn screenshot(&mut self, _: (), id: u64, _: &Value) -> Reply {
+            Reply::error(id, ErrorCode::RenderFailed, "no GPU in this test")
+        }
+    }
+
+    /// Reads a channel in `wake`, as an app with a worker does.
+    struct Output {
+        lines: mpsc::Receiver<String>,
+        text: String,
+    }
+    impl Application for Output {
+        type Message = ();
+        fn update(&mut self, _: ()) {}
+        fn wake(&mut self) {
+            self.text.extend(self.lines.try_iter());
+        }
+        fn view(&self) -> View<()> {
+            View::new(Node::new(Role::Text, self.text.clone()).id("output"))
+        }
+    }
+
+    #[test]
+    fn a_message_from_another_thread_is_in_the_next_snapshot() {
+        let (send, lines) = mpsc::channel();
+        let mut runtime = Runtime::new(Output {
+            lines,
+            text: "ready".into(),
+        })
+        .unwrap();
+        let snapshot = |runtime: &mut Runtime<Output>| {
+            let request = Request {
+                v: VERSION,
+                id: 1,
+                method: "DOM.snapshot".into(),
+                params: json!({}),
+            };
+            let reply = answer(runtime, &mut Layout, request).unwrap();
+            assert!(reply.ok, "{reply:?}");
+            format!("{reply:?}")
+        };
+        assert!(!snapshot(&mut runtime).contains("ready, done"));
+        std::thread::spawn(move || send.send(", done".to_owned()).unwrap())
+            .join()
+            .unwrap();
+        assert!(snapshot(&mut runtime).contains("ready, done"));
+    }
 }

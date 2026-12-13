@@ -1,8 +1,11 @@
 //! Host decisions for the app key handler (issue #103). Pure, so they run
-//! without a window. Both hosts map their platform key to a `KeyPress`
-//! here, ask `route_key`, and run the field's own key handling only on
-//! `KeyStep::Pass`.
-use surface_app::{Application, EditKey, Event, InputSnapshot, Key, KeyPress, Modifiers, Runtime};
+//! without a window. Both hosts map their platform key to Surface types
+//! here. The winit path asks `Runtime::key_stroke`, which holds the whole
+//! order. The DOM paths ask `route_key` for its handler step and then run
+//! the browser's own field handling on `KeyStep::Pass`.
+use surface_app::{
+    AppError, Application, EditKey, Event, Key, KeyOutcome, KeyPress, KeyStroke, Modifiers, Runtime,
+};
 use winit::keyboard::{Key as WinitKey, ModifiersState, NamedKey};
 
 /// What the host does with a key press after asking the app.
@@ -16,64 +19,23 @@ pub(crate) enum KeyStep {
 }
 
 /// Ask the focused node's handler first. `composing` is the host's own
-/// composition state (the platform IME session or the DOM composition
-/// flags). During a composition the handler is not called; the IME owns
-/// the key, and Enter commits the candidate.
+/// composition state (the DOM composition flags). During a composition the
+/// handler is not called; the IME owns the key, and Enter commits the
+/// candidate. The web host evaluates no global shortcuts.
 pub(crate) fn route_key<A: Application>(
     runtime: &mut Runtime<A>,
     press: Option<KeyPress>,
     composing: bool,
-    shortcuts: bool,
-    alternate_shortcut: impl FnOnce() -> Option<KeyPress>,
-) -> KeyStep {
-    let handler = press.clone();
-    route_presses(
-        runtime,
-        handler,
-        press,
-        composing,
-        shortcuts,
-        alternate_shortcut,
-    )
-}
-
-/// `route_key` when the app handler and the shortcuts see different keys.
-fn route_presses<A: Application>(
-    runtime: &mut Runtime<A>,
-    handler: Option<KeyPress>,
-    press: Option<KeyPress>,
-    composing: bool,
-    shortcuts: bool,
-    alternate_shortcut: impl FnOnce() -> Option<KeyPress>,
 ) -> KeyStep {
     if composing {
         return KeyStep::Pass;
     }
-    let handled = handler
-        .as_ref()
-        .map_or(Ok(false), |press| runtime.key(press));
-    let result = handled.and_then(|handled| {
-        if handled || !shortcuts {
-            return Ok(handled);
-        }
-        if press
-            .as_ref()
-            .map_or(Ok(false), |press| runtime.shortcut(press))?
-        {
-            return Ok(true);
-        }
-        alternate_shortcut().map_or(Ok(false), |press| runtime.shortcut(&press))
-    });
-    match result {
+    match press.map_or(Ok(false), |press| runtime.key(&press)) {
         Ok(true) => KeyStep::Consumed,
         Ok(false) => KeyStep::Pass,
         Err(error) => KeyStep::Fail(error.to_string()),
     }
 }
-
-/// Global shortcuts run on the native host only. The web host evaluates
-/// none (decision 0001, D-B; browsers reserve many chords).
-const NATIVE_SHORTCUTS: bool = cfg!(not(target_arch = "wasm32"));
 
 /// Map winit modifiers. Command is `meta`, Option is `alt`.
 pub(crate) fn from_winit_mods(state: ModifiersState) -> Modifiers {
@@ -213,7 +175,7 @@ pub(crate) fn web_function_key<A: Application>(
 ) -> Option<FunctionKeyStep> {
     let key = from_dom(key).filter(is_function_key)?;
     let press = KeyPress::new(key, mods).with_repeat(repeat);
-    let step = route_key(runtime, Some(press), composing, false, || None);
+    let step = route_key(runtime, Some(press), composing);
     let consumed = step == KeyStep::Consumed;
     Some(FunctionKeyStep {
         consumed,
@@ -234,95 +196,8 @@ pub(crate) fn dom_composing(is_composing: bool, key_code: u32, host_composing: b
     is_composing || key_code == 229 || host_composing
 }
 
-/// The native field's own handling of a key press: what the host did
-/// before #103, unchanged.
-#[derive(Debug)]
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
-pub(crate) enum FieldAction {
-    Dispatch(Event),
-    /// Copy, cut or paste: `"c"`, `"x"` or `"v"`.
-    Clipboard(String),
-    Nothing,
-}
-
-/// `command` is Control or Command, the shortcut modifier.
-pub(crate) fn field_action(
-    key: &WinitKey,
-    text: Option<&str>,
-    mods: Modifiers,
-    input: Option<&InputSnapshot>,
-) -> FieldAction {
-    let shift = mods.shift;
-    let command = mods.control || mods.meta;
-    if command {
-        if let WinitKey::Character(key) = key {
-            let edit = match key.to_lowercase().as_str() {
-                "a" => Some(EditKey::SelectAll),
-                "z" => Some(if shift { EditKey::Redo } else { EditKey::Undo }),
-                "y" => Some(EditKey::Redo),
-                _ => None,
-            };
-            if let Some(key) = edit {
-                return FieldAction::Dispatch(Event::Edit {
-                    key,
-                    extend: false,
-                    by_word: false,
-                });
-            }
-            #[cfg(not(target_arch = "wasm32"))]
-            if matches!(key.to_lowercase().as_str(), "c" | "x" | "v") {
-                return FieldAction::Clipboard(key.to_lowercase());
-            }
-        }
-    }
-    let edit = match key {
-        WinitKey::Named(NamedKey::ArrowLeft) => Some(EditKey::Left),
-        WinitKey::Named(NamedKey::ArrowRight) => Some(EditKey::Right),
-        WinitKey::Named(NamedKey::ArrowUp) => Some(EditKey::Up),
-        WinitKey::Named(NamedKey::ArrowDown) => Some(EditKey::Down),
-        WinitKey::Named(NamedKey::Home) => Some(EditKey::Home),
-        WinitKey::Named(NamedKey::End) => Some(EditKey::End),
-        WinitKey::Named(NamedKey::PageUp) => Some(EditKey::PageUp),
-        WinitKey::Named(NamedKey::PageDown) => Some(EditKey::PageDown),
-        WinitKey::Named(NamedKey::Backspace) => Some(EditKey::Backspace),
-        WinitKey::Named(NamedKey::Delete) => Some(EditKey::Delete),
-        _ => None,
-    };
-    if let Some(key) = edit {
-        return FieldAction::Dispatch(Event::Edit {
-            key,
-            extend: shift,
-            by_word: command,
-        });
-    }
-    let event = match key {
-        WinitKey::Named(NamedKey::Tab) => Some(Event::FocusNext { reverse: shift }),
-        WinitKey::Named(NamedKey::Enter) if input.is_some_and(|i| i.multiline) => {
-            Some(Event::Text("\n".to_owned()))
-        }
-        WinitKey::Named(NamedKey::Enter) => Some(Event::Activate),
-        WinitKey::Named(NamedKey::Escape) => Some(Event::Cancel),
-        WinitKey::Named(NamedKey::Space) if input.is_none() => Some(Event::Activate),
-        _ if !command => text.map(|text| Event::Text(text.to_owned())),
-        _ => None,
-    };
-    event.map_or(FieldAction::Nothing, FieldAction::Dispatch)
-}
-
-/// What the native host does with one key press. `key_input` only applies it.
-#[derive(Debug)]
-pub(crate) enum NativeStep {
-    /// The focused field is composing. The IME owns the key.
-    Ignore,
-    /// The app's handler consumed the press: redraw and sync the IME area.
-    Consumed,
-    /// The field's own handling, as without a handler.
-    Field(FieldAction),
-    Fail(String),
-}
-
-/// The native host's whole key decision (#103): the composition check, the
-/// app's handler, then the field.
+/// The winit path's whole key decision (#103). The order is in
+/// `Runtime::key_stroke`; this maps the winit key to it.
 ///
 /// `option_meta` is true when the host treats macOS Option as Meta. The key
 /// then already is the one without Option, and Option types nothing.
@@ -334,68 +209,17 @@ pub(crate) fn native_key<A: Application>(
     repeat: bool,
     option_meta: bool,
     shortcut_character: impl FnOnce() -> Option<Key>,
-) -> NativeStep {
-    let input = runtime.input_snapshot();
-    if input.as_ref().is_some_and(|i| i.composing) {
-        return NativeStep::Ignore;
+) -> Result<KeyOutcome, AppError> {
+    let mut stroke = KeyStroke::new(from_winit(key), mods)
+        .with_repeat(repeat)
+        .with_option_as_meta(option_meta);
+    if let Some(text) = text {
+        stroke = stroke.with_text(text);
     }
-    let press = from_winit(key).map(|k| KeyPress::new(k, mods).with_repeat(repeat));
-    // Keep the logical key for focused controls and text. An input method
-    // can replace a chord's ASCII character or leave it unidentified.
-    let needs_translation = matches!(key, WinitKey::Unidentified(_))
-        || matches!(key, WinitKey::Character(text) if !text.is_ascii());
-    let meta_chord = option_meta && mods.alt && !mods.control && !mods.meta;
-    // Control with Alt is AltGr on some platforms, so it types.
-    let control_chord = mods.control && !mods.alt && !mods.meta;
-    let mut lookup = Some(shortcut_character);
-    let translated = if needs_translation && (control_chord || meta_chord) {
-        lookup.take().and_then(|lookup| lookup())
-    } else {
-        None
-    };
-    // In place of the logical key, the app handler gets only one printable
-    // ASCII character: a terminal also uses Control+[ and Meta+digit.
-    let ascii = translated.clone().filter(|key| {
-        matches!(key, Key::Character(c)
-            if c.len() == 1 && c.bytes().all(|b| b.is_ascii_graphic()))
-    });
-    let handler = match ascii {
-        Some(key) => Some(KeyPress::new(key, mods).with_repeat(repeat)),
-        None => press.clone(),
-    };
-    let alternate_shortcut = || {
-        let command = (mods.control || mods.meta) && !mods.alt;
-        if needs_translation && (command || meta_chord) {
-            match lookup {
-                Some(lookup) => lookup(),
-                None => translated,
-            }
-            .map(|key| KeyPress::new(key, mods).with_repeat(repeat))
-        } else {
-            None
-        }
-    };
-    match route_presses(
-        runtime,
-        handler,
-        press,
-        false,
-        NATIVE_SHORTCUTS,
-        alternate_shortcut,
-    ) {
-        KeyStep::Consumed => return NativeStep::Consumed,
-        KeyStep::Fail(error) => return NativeStep::Fail(error),
-        KeyStep::Pass => {}
-    }
-    NativeStep::Field(match field_action(key, text, mods, input.as_ref()) {
-        // Meta chords do not type. Enter keeps its newline.
-        FieldAction::Dispatch(Event::Text(_))
-            if meta_chord && !matches!(key, WinitKey::Named(NamedKey::Enter)) =>
-        {
-            FieldAction::Nothing
-        }
-        action => action,
-    })
+    // A named key that Surface does not map, or a dead key, has no layout
+    // character to look up.
+    let translatable = matches!(key, WinitKey::Character(_) | WinitKey::Unidentified(_));
+    runtime.key_stroke(&stroke, || translatable.then(shortcut_character).flatten())
 }
 
 /// What the web textarea's `keydown` listener does. The listener only
@@ -429,7 +253,7 @@ pub(crate) fn web_key<A: Application>(
     }
     let press = from_dom(key).map(|k| KeyPress::new(k, mods).with_repeat(repeat));
     let ime = dom_composing(is_composing, key_code, bridge_composing);
-    match route_key(runtime, press, ime, false, || None) {
+    match route_key(runtime, press, ime) {
         KeyStep::Consumed => {
             return WebStep {
                 prevent_default: true,
@@ -521,7 +345,7 @@ pub(crate) fn embedded_tab<A: Application>(
         ..Modifiers::default()
     };
     let press = KeyPress::new(Key::Tab, mods).with_repeat(repeat);
-    match route_key(runtime, Some(press), false, false, || None) {
+    match route_key(runtime, Some(press), false) {
         KeyStep::Consumed => TabStep::Consumed,
         KeyStep::Fail(error) => TabStep::Fail(error),
         KeyStep::Pass if runtime.tab_leaves(reverse) => TabStep::Leave,
@@ -662,13 +486,9 @@ mod tests {
         mods: Modifiers,
     ) -> String {
         let step = native_key(rt, key, text, mods, false, false, || None);
-        let shown = format!("{step:?}");
-        match step {
-            NativeStep::Field(FieldAction::Dispatch(event)) => {
-                rt.dispatch(event).unwrap();
-            }
-            NativeStep::Fail(error) => panic!("{error}"),
-            _ => {}
+        let shown = format!("{:?}", step.as_ref().unwrap());
+        if let KeyOutcome::Dispatch(event) = step.unwrap() {
+            rt.dispatch(event).unwrap();
         }
         shown
     }
@@ -714,7 +534,7 @@ mod tests {
             selection: None,
         }))
         .unwrap();
-        assert_eq!(native_press(&mut rt, &ENTER, Some("\r"), NONE), "Ignore");
+        assert_eq!(native_press(&mut rt, &ENTER, Some("\r"), NONE), "Composing");
         assert_eq!(rt.app().calls.get(), 0);
         assert_eq!(rt.app().sent, 0);
         assert_eq!(rt.app().draft, "hi", "no newline during composition");
@@ -755,7 +575,7 @@ mod tests {
         assert_eq!(editor.display_selection().unwrap().range(), 3..6);
         assert_eq!(rt.app().draft, "台灣");
         assert_eq!(calls(&rt), (0, 0, 0));
-        assert_eq!(native_press(&mut rt, &ENTER, Some("\r"), NONE), "Ignore");
+        assert_eq!(native_press(&mut rt, &ENTER, Some("\r"), NONE), "Composing");
         assert_eq!(calls(&rt), (0, 0, 0));
         assert!(rt.input_snapshot().unwrap().composing);
 
@@ -790,13 +610,7 @@ mod tests {
         let mut rt = runtime(true, true);
         assert!(!rt.input_snapshot().unwrap().composing);
         assert_eq!(
-            route_key(
-                &mut rt,
-                Some(KeyPress::new(Key::Enter, NONE)),
-                true,
-                true,
-                || None
-            ),
+            route_key(&mut rt, Some(KeyPress::new(Key::Enter, NONE)), true),
             KeyStep::Pass
         );
         assert_eq!(rt.app().calls.get(), 0);
@@ -805,10 +619,7 @@ mod tests {
     #[test]
     fn an_unmapped_key_skips_the_handler() {
         let mut rt = runtime(true, true);
-        assert_eq!(
-            route_key(&mut rt, None, false, true, || None),
-            KeyStep::Pass
-        );
+        assert_eq!(route_key(&mut rt, None, false), KeyStep::Pass);
         assert_eq!(rt.app().calls.get(), 0);
     }
 
@@ -915,91 +726,6 @@ mod tests {
         for (got, want) in cases {
             assert_eq!(got, want);
         }
-    }
-
-    #[test]
-    fn field_actions_match_the_pre_103_key_table() {
-        let multi = InputSnapshot {
-            id: "chat".into(),
-            label: "Message".into(),
-            value: String::new(),
-            selection: surface_app::TextSelection {
-                anchor: 0,
-                cursor: 0,
-            },
-            composing: false,
-            caret: None,
-            multiline: true,
-            read_only: false,
-        };
-        let cmd = Modifiers { meta: true, ..NONE };
-        let ctrl = Modifiers {
-            control: true,
-            ..NONE
-        };
-        let show = |key: WinitKey, text: Option<&str>, mods, input: Option<&InputSnapshot>| {
-            format!("{:?}", field_action(&key, text, mods, input))
-        };
-        let ch = |s: &str| WinitKey::Character(s.into());
-        let named = WinitKey::Named;
-        let cases = [
-            (
-                show(ENTER, None, NONE, Some(&multi)),
-                r#"Dispatch(Text("\n"))"#,
-            ),
-            (
-                show(ENTER, None, SHIFT, Some(&multi)),
-                r#"Dispatch(Text("\n"))"#,
-            ),
-            (show(ENTER, None, NONE, None), "Dispatch(Activate)"),
-            (
-                show(named(NamedKey::Escape), None, NONE, Some(&multi)),
-                "Dispatch(Cancel)",
-            ),
-            (
-                show(named(NamedKey::Tab), None, SHIFT, None),
-                "Dispatch(FocusNext { reverse: true })",
-            ),
-            (
-                show(named(NamedKey::ArrowUp), None, SHIFT, Some(&multi)),
-                "Dispatch(Edit { key: Up, extend: true, by_word: false })",
-            ),
-            (
-                show(named(NamedKey::ArrowLeft), None, cmd, Some(&multi)),
-                "Dispatch(Edit { key: Left, extend: false, by_word: true })",
-            ),
-            (
-                show(named(NamedKey::Space), Some(" "), NONE, None),
-                "Dispatch(Activate)",
-            ),
-            (
-                show(named(NamedKey::Space), Some(" "), NONE, Some(&multi)),
-                r#"Dispatch(Text(" "))"#,
-            ),
-            (
-                show(ch("z"), Some("z"), Modifiers { shift: true, ..cmd }, None),
-                "Dispatch(Edit { key: Redo, extend: false, by_word: false })",
-            ),
-            (
-                show(ch("a"), Some("a"), ctrl, None),
-                "Dispatch(Edit { key: SelectAll, extend: false, by_word: false })",
-            ),
-            (show(ch("b"), Some("b"), cmd, Some(&multi)), "Nothing"),
-            (
-                show(
-                    ch("é"),
-                    Some("é"),
-                    Modifiers { alt: true, ..NONE },
-                    Some(&multi),
-                ),
-                r#"Dispatch(Text("é"))"#,
-            ),
-        ];
-        for (got, want) in cases {
-            assert_eq!(got, want);
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        assert_eq!(show(ch("v"), Some("v"), cmd, None), r#"Clipboard("v")"#);
     }
 
     #[test]
@@ -1126,7 +852,7 @@ mod tests {
         .unwrap();
         rt.activate("f").unwrap();
         let step = native_key(&mut rt, &K, Some("k"), CMD, false, false, || None);
-        assert!(matches!(step, NativeStep::Consumed), "{step:?}");
+        assert!(matches!(step, Ok(KeyOutcome::Consumed)), "{step:?}");
         assert_eq!(rt.app().log, [SMsg::Handled]);
     }
 
@@ -1135,7 +861,7 @@ mod tests {
         for (field, focus) in [(false, true), (true, true), (false, false)] {
             let mut rt = sruntime(field, focus);
             let step = native_key(&mut rt, &K, Some("k"), CMD, false, false, || None);
-            assert!(matches!(step, NativeStep::Consumed), "{field} {focus}");
+            assert!(matches!(step, Ok(KeyOutcome::Consumed)), "{field} {focus}");
             assert_eq!(rt.app().log, [SMsg::Palette]);
         }
     }
@@ -1145,7 +871,7 @@ mod tests {
         let mut rt = sruntime(true, true);
         let step = native_key(&mut rt, &K, Some("k"), NONE, false, false, || None);
         assert!(
-            matches!(step, NativeStep::Field(FieldAction::Dispatch(Event::Text(ref t))) if t == "k"),
+            matches!(step, Ok(KeyOutcome::Dispatch(Event::Text(ref t))) if t == "k"),
             "{step:?}"
         );
         assert!(rt.app().log.is_empty());
@@ -1156,7 +882,10 @@ mod tests {
         let mut rt = sruntime(false, false);
         let mods = Modifiers { shift: true, ..CMD };
         let step = native_key(&mut rt, &K, Some("K"), mods, false, false, || None);
-        assert!(matches!(step, NativeStep::Field(_)), "{step:?}");
+        assert!(
+            matches!(step, Ok(KeyOutcome::Dispatch(_) | KeyOutcome::Unused)),
+            "{step:?}"
+        );
         assert!(rt.app().log.is_empty());
     }
 
@@ -1171,7 +900,7 @@ mod tests {
         let step = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), CMD, false, false, || {
             panic!("composition owns the key")
         });
-        assert!(matches!(step, NativeStep::Ignore), "{step:?}");
+        assert!(matches!(step, Ok(KeyOutcome::Composing)), "{step:?}");
         assert!(rt.app().log.is_empty());
     }
 
@@ -1179,7 +908,7 @@ mod tests {
     fn native_repeat_is_consumed_without_a_message() {
         let mut rt = sruntime(false, false);
         let step = native_key(&mut rt, &K, Some("k"), CMD, true, false, || None);
-        assert!(matches!(step, NativeStep::Consumed), "{step:?}");
+        assert!(matches!(step, Ok(KeyOutcome::Consumed)), "{step:?}");
         assert!(rt.app().log.is_empty());
     }
 
@@ -1196,7 +925,7 @@ mod tests {
             let step = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), mods, false, false, || {
                 Some(Key::Character("k".into()))
             });
-            assert!(matches!(step, NativeStep::Consumed), "{step:?}");
+            assert!(matches!(step, Ok(KeyOutcome::Consumed)), "{step:?}");
             assert_eq!(rt.app().log, [SMsg::Palette]);
         }
     }
@@ -1208,7 +937,7 @@ mod tests {
         let step = native_key(&mut rt, &logical, Some("ㄋ"), CMD, false, false, || {
             panic!("the logical key already matches")
         });
-        assert!(matches!(step, NativeStep::Consumed), "{step:?}");
+        assert!(matches!(step, Ok(KeyOutcome::Consumed)), "{step:?}");
         assert_eq!(rt.app().log, [SMsg::Handled]);
     }
 
@@ -1218,7 +947,10 @@ mod tests {
         let owned = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), CMD, false, false, || {
             Some(Key::Character("a".into()))
         });
-        assert!(matches!(owned, NativeStep::Field(_)), "{owned:?}");
+        assert!(
+            matches!(owned, Ok(KeyOutcome::Dispatch(_) | KeyOutcome::Unused)),
+            "{owned:?}"
+        );
         let shifted = Modifiers { shift: true, ..CMD };
         let wrong_shift = native_key(
             &mut rt,
@@ -1230,13 +962,16 @@ mod tests {
             || Some(Key::Character("K".into())),
         );
         assert!(
-            matches!(wrong_shift, NativeStep::Field(_)),
+            matches!(
+                wrong_shift,
+                Ok(KeyOutcome::Dispatch(_) | KeyOutcome::Unused)
+            ),
             "{wrong_shift:?}"
         );
         let repeat = native_key(&mut rt, &ZHUYIN_K, Some("ㄜ"), CMD, true, false, || {
             Some(Key::Character("k".into()))
         });
-        assert!(matches!(repeat, NativeStep::Consumed), "{repeat:?}");
+        assert!(matches!(repeat, Ok(KeyOutcome::Consumed)), "{repeat:?}");
         assert!(rt.app().log.is_empty());
     }
 
@@ -1247,7 +982,7 @@ mod tests {
             panic!("ordinary input uses the logical key")
         });
         assert!(
-            matches!(step, NativeStep::Field(FieldAction::Dispatch(Event::Text(ref t))) if t == "ㄜ"),
+            matches!(step, Ok(KeyOutcome::Dispatch(Event::Text(ref t))) if t == "ㄜ"),
             "{step:?}"
         );
         assert!(rt.app().log.is_empty());
@@ -1345,7 +1080,7 @@ mod tests {
             let mut rt = recorder(true);
             let winit = WinitKey::Named(named);
             let step = native_key(&mut rt, &winit, None, mods, true, false, || None);
-            assert!(matches!(step, NativeStep::Consumed), "{dom} {step:?}");
+            assert!(matches!(step, Ok(KeyOutcome::Consumed)), "{dom} {step:?}");
             let expected = KeyPress::new(key, mods).with_repeat(true);
             assert_eq!(seen(&rt), std::slice::from_ref(&expected), "{dom}");
             let step = web_key(&mut rt, dom, 0, false, false, mods, true);
@@ -1363,10 +1098,7 @@ mod tests {
             let mut rt = recorder(false);
             let winit = WinitKey::Named(named);
             let step = native_key(&mut rt, &winit, None, NONE, false, false, || None);
-            assert!(
-                matches!(step, NativeStep::Field(FieldAction::Nothing)),
-                "{dom} {step:?}"
-            );
+            assert!(matches!(step, Ok(KeyOutcome::Unused)), "{dom} {step:?}");
             let step = web_key(&mut rt, dom, 0, false, false, NONE, false);
             assert!(!step.prevent_default && step.dispatch.is_none() && !step.sync);
             assert_eq!(seen(&rt).len(), 2, "{dom}");
@@ -1410,17 +1142,14 @@ mod tests {
         let b = WinitKey::Character("b".into());
         let mut rt = recorder(false);
         let step = native_key(&mut rt, &b, Some("b"), ALT, false, true, || None);
-        assert!(
-            matches!(step, NativeStep::Field(FieldAction::Nothing)),
-            "{step:?}"
-        );
+        assert!(matches!(step, Ok(KeyOutcome::Unused)), "{step:?}");
         assert_eq!(seen(&rt), [KeyPress::new(Key::Character("b".into()), ALT)]);
         let space = WinitKey::Named(NamedKey::Space);
         let step = native_key(&mut rt, &space, Some(" "), ALT, false, true, || None);
-        assert!(matches!(step, NativeStep::Field(FieldAction::Nothing)));
+        assert!(matches!(step, Ok(KeyOutcome::Unused)));
         // Enter keeps the field behavior.
         let step = native_key(&mut rt, &ENTER, Some("\r"), ALT, false, true, || None);
-        assert!(matches!(step, NativeStep::Field(FieldAction::Dispatch(_))));
+        assert!(matches!(step, Ok(KeyOutcome::Dispatch(_))));
     }
 
     #[test]
@@ -1431,7 +1160,7 @@ mod tests {
             panic!("Option text needs no layout lookup")
         });
         assert!(
-            matches!(step, NativeStep::Field(FieldAction::Dispatch(Event::Text(ref t))) if t == "∫"),
+            matches!(step, Ok(KeyOutcome::Dispatch(Event::Text(ref t))) if t == "∫"),
             "{step:?}"
         );
         assert_eq!(seen(&rt), [KeyPress::new(Key::Character("∫".into()), ALT)]);
@@ -1449,13 +1178,13 @@ mod tests {
             for logical in [ZHUYIN_K, WinitKey::Unidentified(NativeKey::Unidentified)] {
                 let mut rt = recorder(false);
                 let step = native_key(&mut rt, &logical, None, mods, true, false, latin("c"));
-                assert!(matches!(step, NativeStep::Field(FieldAction::Nothing)));
+                assert!(matches!(step, Ok(KeyOutcome::Unused)));
                 let expected = KeyPress::new(Key::Character("c".into()), mods).with_repeat(true);
                 assert_eq!(seen(&rt), [expected], "{mods:?} {logical:?}");
             }
         }
         let mut rt = recorder(false);
-        native_key(&mut rt, &ZHUYIN_K, None, ALT, false, true, latin("b"));
+        native_key(&mut rt, &ZHUYIN_K, None, ALT, false, true, latin("b")).unwrap();
         assert_eq!(seen(&rt), [KeyPress::new(Key::Character("b".into()), ALT)]);
     }
 
@@ -1469,7 +1198,7 @@ mod tests {
                 let mut rt = recorder(false);
                 let lookup = latin(character);
                 let step = native_key(&mut rt, &ZHUYIN_K, None, mods, false, option_meta, lookup);
-                assert!(matches!(step, NativeStep::Field(FieldAction::Nothing)));
+                assert!(matches!(step, Ok(KeyOutcome::Unused)));
                 let key = Key::Character((*character).into());
                 assert_eq!(seen(&rt), [KeyPress::new(key, mods)], "{character}");
             }
@@ -1494,24 +1223,26 @@ mod tests {
             Modifiers { meta: true, ..CTRL },
         ] {
             let mut rt = recorder(false);
-            native_key(&mut rt, &ZHUYIN_K, None, mods, false, false, latin("c"));
+            native_key(&mut rt, &ZHUYIN_K, None, mods, false, false, latin("c")).unwrap();
             assert_eq!(logical(&rt), zhuyin, "{mods:?}");
         }
         // AltGr with Option as Meta on, as far as the decision goes.
         let mut rt = recorder(false);
-        native_key(&mut rt, &ZHUYIN_K, None, altgr, false, true, latin("c"));
+        native_key(&mut rt, &ZHUYIN_K, None, altgr, false, true, latin("c")).unwrap();
         assert_eq!(logical(&rt), zhuyin);
         // A Latin layout keeps its own letters, such as "a" on AZERTY.
         let mut rt = recorder(false);
         let a = WinitKey::Character("a".into());
         native_key(&mut rt, &a, Some("a"), CTRL, false, false, || {
             panic!("an ASCII key needs no layout lookup")
-        });
+        })
+        .unwrap();
         assert_eq!(logical(&rt), Key::Character("a".into()));
         let bracket = WinitKey::Character("[".into());
         native_key(&mut rt, &bracket, Some("["), CTRL, false, false, || {
             panic!("an ASCII key needs no layout lookup")
-        });
+        })
+        .unwrap();
         assert_eq!(logical(&rt), Key::Character("[".into()));
         // Only one printable ASCII character replaces the key.
         for translated in ["ş", "ab", " "] {
@@ -1524,7 +1255,8 @@ mod tests {
                 false,
                 false,
                 latin(translated),
-            );
+            )
+            .unwrap();
             assert_eq!(logical(&rt), zhuyin, "{translated}");
         }
         // A composition owns the key.
@@ -1537,7 +1269,7 @@ mod tests {
         let step = native_key(&mut rt, &ZHUYIN_K, None, CTRL, false, false, || {
             panic!("composition owns the key")
         });
-        assert!(matches!(step, NativeStep::Ignore));
+        assert!(matches!(step, Ok(KeyOutcome::Composing)));
         assert!(seen(&rt).is_empty());
     }
 
@@ -1545,7 +1277,76 @@ mod tests {
     fn a_control_shortcut_matches_as_before_when_the_handler_leaves_the_key() {
         let mut rt = sruntime(false, false);
         let step = native_key(&mut rt, &ZHUYIN_K, None, CTRL, false, false, latin("k"));
-        assert!(matches!(step, NativeStep::Consumed), "{step:?}");
+        assert!(matches!(step, Ok(KeyOutcome::Consumed)), "{step:?}");
         assert_eq!(rt.app().log, [SMsg::Palette]);
+    }
+
+    /// The winit path only maps the key, so a caller of the public order gets
+    /// the same outcome and the same app messages as the native host.
+    #[test]
+    fn the_winit_path_and_the_public_order_agree() {
+        fn k(c: &str) -> (WinitKey, Option<Key>) {
+            (
+                WinitKey::Character(c.into()),
+                Some(Key::Character(c.into())),
+            )
+        }
+        let named = |n, key| (WinitKey::Named(n), Some(key));
+        let unidentified = (WinitKey::Unidentified(NativeKey::Unidentified), None);
+        let keys = [
+            (k("k"), Some("k")),
+            (k("c"), Some("c")),
+            (k("ㄜ"), Some("ㄜ")),
+            (unidentified, None),
+            (named(NamedKey::Enter, Key::Enter), Some("\r")),
+            (named(NamedKey::Tab, Key::Tab), Some("\t")),
+            (named(NamedKey::ArrowLeft, Key::ArrowLeft), None),
+            ((WinitKey::Named(NamedKey::Shift), None), None),
+        ];
+        for ((winit, key), text) in &keys
+            .iter()
+            .map(|(k, t)| ((k.0.clone(), k.1.clone()), *t))
+            .collect::<Vec<_>>()
+        {
+            for mods in [NONE, SHIFT, CMD, CTRL, ALT] {
+                for option_meta in [false, true] {
+                    let mut host = sruntime(true, true);
+                    let mut caller = sruntime(true, true);
+                    let native = native_key(
+                        &mut host,
+                        winit,
+                        *text,
+                        mods,
+                        false,
+                        option_meta,
+                        latin("k"),
+                    )
+                    .unwrap();
+                    let mut stroke =
+                        KeyStroke::new(key.clone(), mods).with_option_as_meta(option_meta);
+                    if let Some(text) = text {
+                        stroke = stroke.with_text(*text);
+                    }
+                    // The host has no layout character for a named key.
+                    let named = matches!(winit, WinitKey::Named(_));
+                    let public = caller
+                        .key_stroke(&stroke, || (!named).then(|| latin("k")()).flatten())
+                        .unwrap();
+                    let at = format!("{winit:?} {mods:?} {option_meta}");
+                    assert_eq!(format!("{native:?}"), format!("{public:?}"), "{at}");
+                    assert_eq!(host.app().log, caller.app().log, "{at}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn an_unmapped_named_key_has_no_layout_character() {
+        let mut rt = sruntime(false, false);
+        let shift = WinitKey::Named(NamedKey::Shift);
+        let step = native_key(&mut rt, &shift, None, CMD, false, false, || {
+            panic!("a named key has no layout character")
+        });
+        assert!(matches!(step, Ok(KeyOutcome::Unused)), "{step:?}");
     }
 }

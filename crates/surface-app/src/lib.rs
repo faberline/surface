@@ -22,6 +22,7 @@ mod frame_input;
 mod frame_paint;
 mod gesture_input;
 mod grid_navigation;
+mod key_stroke;
 mod keys;
 mod motion;
 mod nested_touch;
@@ -65,6 +66,7 @@ pub use frame_input::{
     FrameInput, FramePress, FramePressPhase, InputAnimationUpdate, TouchContact,
 };
 pub use gesture_input::{GesturePhase, MagnifyInput, ScrollInput};
+pub use key_stroke::{KeyOutcome, KeyStroke};
 pub use keys::{Key, KeyPress, Modifiers, Shortcut, TextAction};
 pub use motion::{SpatialMotion, ToggleMotion, ToggleSpring};
 pub use nested_touch::{
