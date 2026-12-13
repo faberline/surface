@@ -1,8 +1,5 @@
-use crate::{
-    key_route::{self, FieldAction, NativeStep},
-    Host,
-};
-use surface_app::Application;
+use crate::{key_route, Host};
+use surface_app::{Application, KeyOutcome};
 use winit::{event::KeyEvent, event_loop::ActiveEventLoop};
 impl<A: Application> Host<A> {
     pub(super) fn key_input(&mut self, event_loop: &ActiveEventLoop, event: KeyEvent) {
@@ -22,7 +19,7 @@ impl<A: Application> Host<A> {
         let option_meta = self.config.option_as_meta;
         #[cfg(not(target_os = "macos"))]
         let option_meta = false;
-        // The app's key handler runs before the field (#103).
+        // `Runtime::key_stroke` holds the order (#103).
         let step = key_route::native_key(
             &mut self.runtime.borrow_mut(),
             &event.logical_key,
@@ -40,8 +37,8 @@ impl<A: Application> Host<A> {
             },
         );
         match step {
-            NativeStep::Ignore | NativeStep::Field(FieldAction::Nothing) => {}
-            NativeStep::Consumed => {
+            Ok(KeyOutcome::Composing | KeyOutcome::Unused) => {}
+            Ok(KeyOutcome::Consumed) => {
                 #[cfg(target_arch = "wasm32")]
                 if let Some(tree) = &mut self.web_accessibility {
                     // A handled canvas shortcut can move focus into the Web tree.
@@ -59,18 +56,19 @@ impl<A: Application> Host<A> {
                 }
                 self.sync_text_input();
             }
-            NativeStep::Fail(error) => self.fail(event_loop, error),
-            NativeStep::Field(FieldAction::Dispatch(event)) => self.input(event_loop, event),
+            Ok(KeyOutcome::Dispatch(event)) => self.input(event_loop, event),
             #[cfg(not(target_arch = "wasm32"))]
-            NativeStep::Field(FieldAction::Clipboard(command)) => {
+            Ok(command @ (KeyOutcome::Copy | KeyOutcome::Cut | KeyOutcome::Paste)) => {
                 self.clipboard_command(event_loop, &command)
             }
+            // `key_stroke` returns no clipboard outcome on the web.
             #[cfg(target_arch = "wasm32")]
-            NativeStep::Field(FieldAction::Clipboard(_)) => {}
+            Ok(KeyOutcome::Copy | KeyOutcome::Cut | KeyOutcome::Paste) => {}
+            Err(error) => self.fail(event_loop, error),
         }
     }
     #[cfg(not(target_arch = "wasm32"))]
-    fn clipboard_command(&mut self, event_loop: &ActiveEventLoop, command: &str) {
+    fn clipboard_command(&mut self, event_loop: &ActiveEventLoop, command: &KeyOutcome) {
         let selected = self
             .runtime
             .borrow()
@@ -82,12 +80,12 @@ impl<A: Application> Host<A> {
         let Some(clipboard) = &mut self.clipboard else {
             return;
         };
-        if command == "v" {
+        if matches!(command, KeyOutcome::Paste) {
             if let Ok(text) = clipboard.get_text() {
                 self.input(event_loop, surface_app::Event::Text(text));
             }
         } else if let Some(text) = selected {
-            if clipboard.set_text(text).is_ok() && command == "x" {
+            if clipboard.set_text(text).is_ok() && matches!(command, KeyOutcome::Cut) {
                 let result = self.runtime.borrow_mut().cut_selection();
                 if let Err(error) = result {
                     self.fail(event_loop, error);
