@@ -1837,6 +1837,41 @@ An empty disabled field with an above-field label uses the disabled ink.
 
 [Material placeholder transition phases](https://android.googlesource.com/platform/frameworks/support/+/26065e0db6b4c61d1779c89ad388ea75ce98235a/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt#2048)
 
+### Text field keys
+
+The field builders return a wrapper around the editor, so `View::on_key` on
+the result never sees a key. Give the handler to the field theme instead:
+
+```rust
+let field = theme
+    .text_fields_for(DisplayContrast::Normal)
+    .with_key_handler(|press| match press.key {
+        Key::ArrowUp => Some(Message::Previous),
+        Key::ArrowDown => Some(Message::Next),
+        Key::Tab if press.modifiers.is_empty() => Some(Message::Complete),
+        _ => None,
+    })
+    .single_line(
+        TextFieldAppearance::Outlined,
+        options,
+        TextFieldAdornments::default(),
+        None,
+        Message::Edit,
+        || Some(Message::Submit),
+    );
+```
+
+The handler works for both appearances through `single_line` and
+`multiline`. It runs before the editor's own keys and before Tab moves the
+focus. `Some(message)` consumes the press, so the value, the caret and the
+focus stay. `None` keeps the usual action: a plain first Enter submits a
+single-line field and breaks the line in a multiline field. A press tells
+the handler if it is an auto-repeat.
+
+The handler is not called during an IME composition or on a disabled field.
+A read-only field calls it, because moving through suggestions or closing a
+panel does not edit the value. A read-only field still does not submit.
+
 ### Field boundary motion
 
 The Outlined border and Filled indicator keep the Material 3 widths of
