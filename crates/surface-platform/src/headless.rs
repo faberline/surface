@@ -60,7 +60,8 @@ pub fn run_headless_runtime_with_fonts<A: Application>(
     for (request, reply) in requests {
         match answer(&mut runtime, &mut stage, request) {
             Ok(response) => reply.send(response),
-            Err((response, error)) => {
+            Err(failure) => {
+                let (response, error) = *failure;
                 reply.send(response);
                 return Err(error.into());
             }
@@ -116,7 +117,7 @@ fn answer<A: Application, S: Stage>(
     runtime: &mut Runtime<A>,
     stage: &mut S,
     request: Request,
-) -> Result<Reply, (Reply, AppError)> {
+) -> Result<Reply, Box<(Reply, AppError)>> {
     let id = request.id;
     if request.v != VERSION {
         return Ok(Reply::error(
@@ -126,10 +127,10 @@ fn answer<A: Application, S: Stage>(
         ));
     }
     let failed = |error: AppError| {
-        (
+        Box::new((
             Reply::error(id, ErrorCode::RenderFailed, error.to_string()),
             error,
-        )
+        ))
     };
     // As in a window that holds wakes, one run comes before the frame. The
     // window host's limit for a hidden window does not apply: a request is
@@ -148,7 +149,7 @@ fn answer<A: Application, S: Stage>(
                 ErrorCode::RenderFailed,
                 "the renderer failed after handling the action; application state may have changed",
             );
-            return Err((response, error));
+            return Err(Box::new((response, error)));
         }
     }
     Ok(response)
