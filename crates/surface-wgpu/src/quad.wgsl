@@ -40,5 +40,10 @@ fn corner_radius(p: vec2<f32>, r: vec4<f32>) -> f32 {
         // corner radius shrinks by the width and stops at a square corner.
         alpha=alpha-(1.0-smoothstep(-edge*0.5,edge*0.5,distance+v.stroke));
     }
+    // A crisp quad has its edges on whole pixels and no soft border: the
+    // derivative at a corner would fade its corner pixels and leave a seam
+    // between neighbors. The renderer marks it with a stroke of CRISP_STROKE.
+    // The branch comes after `fwidth`, which needs uniform control flow.
+    alpha=select(alpha,1.0,v.stroke < -5.0e8);
     return vec4(v.color.rgb,v.color.a*alpha);
 }

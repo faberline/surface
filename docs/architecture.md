@@ -179,7 +179,7 @@ See [text input](text-input.md) for the tested input paths and remaining gates.
 A terminal draws its screen with one node, not one node per cell.
 `Node::cell_grid(CellGrid)` attaches a grid of fixed-width cells. Each
 `Cell` has a character, a foreground, a background and flags (bold,
-underline, inverse, wide). The grid also has a font family, a font size, a
+underline, strikethrough, inverse, wide). The grid also has a font family, a font size, a
 row height and an optional `CellCursor`.
 
 ```rust
@@ -207,9 +207,16 @@ View::new(
   `Application::cell_grid_fit_changed(id, CellGridFit)` for a grid node
   that has a stable ID. It reports the columns and rows that fit. Return
   true to rebuild the view; the new grid is drawn on the next frame.
+- The box-drawing and block characters, U+2500 to U+259F, are shapes that
+  fill the cell. They need no font, they join at every row height and scale,
+  and `BOLD` does not change them. See "Box and block characters" below.
+- `CellFlags::STRIKETHROUGH` draws a light line at the middle of the
+  lowercase letters of the grid's face, across the whole cell, blank cells
+  included. It takes the cell's text color.
 - The grid is one `ExtendedPaintOp::CellGrid`. The legacy `DisplayList`
-  omits it. The renderer draws merged background quads, the glyphs and then
-  the cursor and underlines. It keeps shaped rows between frames by content,
+  omits it. The renderer draws merged background quads and the box and block
+  shapes, then the glyphs, then underlines, strikethroughs and the cursor. It
+  keeps shaped rows between frames by content,
   so a frame shapes only rows whose characters, colors or weights changed.
   A scrolled row is reused. `Renderer::cell_grid_rows_shaped` counts the
   shaped rows.
@@ -221,6 +228,29 @@ View::new(
   cells; they see the node's label. `CellGrid::text` gives the rows as
   plain text for that. Selection and copy belong to the application.
   See [decision 0003](decisions/0003-terminal-cell-grid.md).
+
+#### Box and block characters
+
+All positions are whole physical pixels, taken from the cell edges that
+neighbors share. The light line is the scale rounded to a whole pixel, at
+least 1. At scale 1.25 it is 1 pixel; at 1.5 and 2 it is 2 pixels.
+
+| Characters | Drawing |
+|---|---|
+| Light lines | One light line, centered |
+| Heavy lines | Twice the light line |
+| Double lines | Two light lines with one light line between them, where a single light line would run |
+| Mixed junctions | Each arm keeps its own weight. A single arm runs through a double line when the opposite arm exists. It stops at the near line of a double line that runs past it, and reaches the far line at a corner. Double arms turn into each other, so the inside of `╬`, `╠` and `╔` stays open |
+| `╌╍╎╏`, `┄┅┆┇`, `┈┉┊┋` | 2, 3 or 4 dashes in the cell. The gap is a quarter of a period, at least one light line, with half a gap at each end |
+| `╭╮╯╰` | A quarter circle with a radius of half the cell width, less the part of a pixel needed to end inside the cell, then straight lines |
+| `╱╲╳` | Light lines from corner to corner, cut to the cell. Where two diagonals meet at a corner, the join is thinner than the line |
+| `╴╵╶╷` and `╸╹╺╻╼╽╾╿` | Half lines from the center to an edge |
+| Eighth and half blocks | The boundary is the rounded eighth of the cell, at least 1 pixel, so complementary blocks share it |
+| Quadrants `▖` to `▟` | The halves of the same boundaries |
+| `░▒▓` | A flat fill with 25, 50 or 75 percent of the text color's alpha |
+
+A `WIDE` cell draws its shape across both columns. The text of the grid,
+from `CellGrid::text`, still holds the character.
 
 ## Upstream references
 

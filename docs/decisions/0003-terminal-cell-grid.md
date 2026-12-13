@@ -2,7 +2,7 @@
 
 Status: Accepted. The owner chose option C on 2026-12-11. It is built; see
 "What was built".
-Date: 2026-12-11, updated 2026-12-12
+Date: 2026-12-11, updated 2026-12-13
 
 A terminal emulator needs a grid of fixed-width cells. 80x24 is the small
 case; a large window is about 250x70 (17,500 cells). Each cell has its own
@@ -148,9 +148,18 @@ sketch above in these points:
 - Shaped rows are kept by content (characters, drawn foreground, weight,
   style and cell width), not by row index. A scrolled row is reused.
   Backgrounds, the cursor and underlines are not part of the key.
-- A grid costs three draw calls: background quads, one glyph batch, then
-  cursor and underline quads. Quad edges are rounded to physical pixels, so
-  neighbors have no seams at a fractional scale.
+- A grid costs three draw calls: background and shape quads, one glyph
+  batch, then underline, strikethrough and cursor quads. Quad edges are
+  rounded to physical pixels and filled with no soft border, so neighbors
+  have no seams at a fractional scale.
+- Added 2026-12-13: the box-drawing and block characters (U+2500 to U+259F)
+  are not shaped. With a font, their glyphs left gaps in rows higher than the
+  font's own height and seams between full blocks. The renderer draws them as
+  quads from the cell edges (`crates/surface-wgpu/src/cell_shapes.rs`); the
+  rules are in `docs/architecture.md`. They are built again on every frame
+  and are not part of the row cache, so a frame full of them shapes nothing.
+- Added 2026-12-13: `CellFlags::STRIKETHROUGH`. Its height is half the
+  x-height of the grid's face above the baseline.
 - glyphon still builds the glyph vertices of every visible row on each
   frame, because its atlas is trimmed per frame. Only shaping is cached.
 
@@ -195,9 +204,12 @@ GPU. The machine was not idle. Treat them as an order of size.
   compile.
 - `crates/surface-wgpu/src/cell_grid.rs`: columns, splitting, the row cache
   and the quads, without a GPU.
+- `crates/surface-wgpu/src/cell_shapes.rs`: every character of the range,
+  the joins at cell edges and the line widths, without a GPU.
 - `crates/surface-app/tests/cell_grid_fit.rs`: the fit report and the
   rebuild.
-- `crates/surface-wgpu/tests/it/cell_grid.rs`: two ignored GPU tests. One
+- `crates/surface-wgpu/tests/it/cell_grid.rs`: four ignored GPU tests. One
   reads pixels for cell colors, glyphs, the cursor, the clip, a 1.5 scale
-  and row reuse. The other prints the timings above.
-  `sh scripts/check-gpu.sh` runs both.
+  and row reuse. One reads pixels for unbroken lines, full blocks without
+  seams and strikethrough at scales 1 to 2. One draws the box and block
+  characters into a picture. The last prints the timings above.

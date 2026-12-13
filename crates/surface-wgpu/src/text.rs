@@ -1,3 +1,4 @@
+use crate::cell_grid::Strike;
 use glyphon::{
     cosmic_text::{Align, AttrsList, BufferLine, LineEnding, LineIter},
     fontdb::{Stretch, Style},
@@ -425,6 +426,35 @@ impl TextSystem {
         buffer
     }
 }
+impl TextSystem {
+    /// Where to strike through a row of a character grid: the baseline of
+    /// its face and half the x-height above it.
+    pub(crate) fn strike(&mut self, style: &TextStyle) -> Strike {
+        let line = usable_line_height(style);
+        let buffer = self.buffer("x", style, None);
+        let shaped = buffer
+            .layout_runs()
+            .next()
+            .and_then(|run| run.glyphs.first().map(|glyph| (run.line_y, glyph.font_id)));
+        let (baseline, x_height) = match shaped {
+            Some((baseline, id)) => {
+                let x_height = self.fonts.get_font(id).and_then(|font| {
+                    let metrics = font.as_swash().metrics(&[]);
+                    let units = f32::from(metrics.units_per_em);
+                    (units > 0. && metrics.x_height > 0.).then(|| metrics.x_height / units)
+                });
+                (baseline, x_height.unwrap_or(0.5))
+            }
+            // No font: the middle of the row.
+            None => (line / 2. + style.font_size / 4., 0.5),
+        };
+        Strike {
+            baseline,
+            rise: x_height * style.font_size / 2.,
+        }
+    }
+}
+
 impl TextMeasurer for TextSystem {
     fn measure(&mut self, text: &str, size: f32, width: Option<f32>) -> (f32, f32) {
         self.measure_text(text, &TextStyle::new(size), width)

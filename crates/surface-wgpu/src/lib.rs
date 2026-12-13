@@ -1,5 +1,6 @@
 //! One ordered wgpu renderer for native GPU surfaces and browser WebGPU.
 mod cell_grid;
+mod cell_shapes;
 mod opacity;
 mod path;
 mod raster;
@@ -10,8 +11,8 @@ use glyphon::{
 pub use raster::RasterCacheLimits;
 use std::borrow::Cow;
 use surface::{
-    CellGridPaint, Color, Corners, DisplayList, ExtendedDisplayList, ExtendedPaintOp, PaintOp,
-    PathFill, RasterPaint, Rect, TextAlignment, TextSelectionPaint, TextStyle,
+    CellFlags, CellGridPaint, Color, Corners, DisplayList, ExtendedDisplayList, ExtendedPaintOp,
+    PaintOp, PathFill, RasterPaint, Rect, TextAlignment, TextSelectionPaint, TextStyle,
 };
 pub use text::TextSystem;
 use wgpu::util::DeviceExt;
@@ -203,6 +204,63 @@ fn solid_selection_quad(vertices: &mut Vec<Vertex>, color: Color, srgb: bool) ->
         stroke: 0.,
     }));
     start
+}
+
+/// The `stroke` of a quad that the shader fills with no soft border.
+const CRISP_STROKE: f32 = -1.0e9;
+
+/// The triangles of one piece of a character grid.
+fn cell_vertices(
+    quad: &cell_grid::Quad,
+    space: RasterSpace,
+    srgb: bool,
+    vertices: &mut Vec<Vertex>,
+) {
+    let [left, top, right, bottom] = quad.edges;
+    let color = color_channels(quad.color, srgb);
+    let vertex = |[x, y]: [f32; 2], local, size, radius: f32, stroke| Vertex {
+        position: [
+            x / space.width as f32 * 2. - 1.,
+            1. - y / space.height as f32 * 2.,
+        ],
+        local,
+        size,
+        color,
+        radius: [radius; 4],
+        stroke,
+    };
+    // The shape the shader measures: its origin, size, radius and stroke.
+    let (origin, size, radius, stroke) = match quad.kind {
+        cell_grid::Kind::Fill => ([left, top], [right - left, bottom - top], 0., CRISP_STROKE),
+        cell_grid::Kind::Outline(width) => ([left, top], [right - left, bottom - top], 0., width),
+        cell_grid::Kind::Arc {
+            frame,
+            radius,
+            width,
+        } => (
+            [frame[0], frame[1]],
+            [frame[2] - frame[0], frame[3] - frame[1]],
+            radius,
+            width,
+        ),
+        cell_grid::Kind::Line { ref points, width } => {
+            // A very long box, so only its two long sides are near a pixel.
+            let size = [2.0e4, width];
+            let point = |index: usize| {
+                let (position, side) = points[index];
+                vertex(position, [1.0e4, side], size, 0., 0.)
+            };
+            for index in 1..points.len().saturating_sub(1) {
+                vertices.extend([point(0), point(index), point(index + 1)]);
+            }
+            return;
+        }
+    };
+    vertices.extend(QUAD_UV.map(|(u, v)| {
+        let position = [left + u * (right - left), top + v * (bottom - top)];
+        let local = [position[0] - origin[0], position[1] - origin[1]];
+        vertex(position, local, size, radius, stroke)
+    }));
 }
 
 /// The paint-time view shared by `Text`, `EditableText` and `StyledText`.
@@ -978,7 +1036,20 @@ impl Renderer {
         let grid = paint.grid();
         let (style, cell) = cell_grid::metrics(&mut self.text, grid);
         let rows = cell_grid::visible_rows(paint, cell);
-        let (under, over) = cell_grid::quads(paint, cell, space.scale, rows.clone());
+        let struck = rows.clone().any(|row| {
+            grid.row(row)
+                .iter()
+                .any(|cell| cell.flags.contains(CellFlags::STRIKETHROUGH))
+        });
+        let strike = if struck {
+            self.text.strike(&style)
+        } else {
+            cell_grid::Strike {
+                baseline: 0.,
+                rise: 0.,
+            }
+        };
+        let (under, over) = cell_grid::quads(paint, cell, space.scale, rows.clone(), strike);
         let srgb = self.srgb;
         let mut push = |quads: &[cell_grid::Quad], draws: &mut Vec<Draw>| {
             if quads.is_empty() {
@@ -986,20 +1057,7 @@ impl Renderer {
             }
             let start = vertices.len() as u32;
             for quad in quads {
-                let [left, top, right, bottom] = quad.edges;
-                let size = [right - left, bottom - top];
-                let color = color_channels(quad.color, srgb);
-                vertices.extend(QUAD_UV.map(|(u, v)| Vertex {
-                    position: [
-                        (left + u * size[0]) / space.width as f32 * 2. - 1.,
-                        1. - (top + v * size[1]) / space.height as f32 * 2.,
-                    ],
-                    local: [u * size[0], v * size[1]],
-                    size,
-                    color,
-                    radius: [0.; 4],
-                    stroke: quad.stroke,
-                }));
+                cell_vertices(quad, space, srgb, vertices);
             }
             draws.push(Draw::Quads {
                 start,

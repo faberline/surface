@@ -23,6 +23,9 @@ impl CellFlags {
     /// not draw the character of the next cell. It still draws that cell's
     /// own background.
     pub const WIDE: Self = Self(1 << 3);
+    /// Draw a line through the cell in its foreground color, at the middle
+    /// of the lowercase letters. On a `WIDE` cell it covers both columns.
+    pub const STRIKETHROUGH: Self = Self(1 << 4);
 
     pub const fn contains(self, other: Self) -> bool {
         self.0 & other.0 == other.0
@@ -49,6 +52,12 @@ impl std::ops::BitOrAssign for CellFlags {
 
 /// One character cell. A space or `'\0'` draws no glyph. A background with
 /// zero alpha draws no fill, so the node's own background shows.
+///
+/// The renderer draws the box-drawing and block characters, U+2500 to
+/// U+259F, as shapes that fill the cell. They need no font, neighbors join at
+/// every row height and scale, and `BOLD` does not change them. With `WIDE`,
+/// the shape fills both columns. [`CellGrid::text`] still reports the
+/// character.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Cell {
     pub character: char,
