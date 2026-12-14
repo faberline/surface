@@ -37,6 +37,7 @@ winit = "0.30.13"
 pollster = "0.4"
 bytemuck = { version = "1", features = ["derive"] }
 unicode-segmentation = "1.13"
+log = "0.4"
 
 [workspace.lints.clippy]
 mod_module_files = "deny"

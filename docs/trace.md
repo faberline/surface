@@ -78,6 +78,7 @@ Each record has `seq`, `frame`, `kind`, `t_ms`, `dur_ms` and `data`.
 | `Paint` | `render`, motion and display list | `ops` |
 | `Present` | the host | `{}` |
 | `Error` | an `AppError` from an input call, `flush` or `render`; a host error (see Host trace file) | `message` |
+| `Log` | drained from `LogSink` when `install_logger` / `SURFACE_LOG=<level>` is active | `level`, `target`, `message` |
 
 The `Layout` span starts before the text-editing layout pass
 (`layout_editing`). It includes the reveal step, which scrolls the focused
