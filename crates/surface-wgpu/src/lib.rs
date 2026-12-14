@@ -278,7 +278,8 @@ fn text_run(op: &PaintOp) -> Option<TextRun<'_>> {
         PaintOp::Quad { .. }
         | PaintOp::Stroke { .. }
         | PaintOp::Shape { .. }
-        | PaintOp::ShapeStroke { .. } => None,
+        | PaintOp::ShapeStroke { .. }
+        | PaintOp::Image { .. } => None,
         PaintOp::Text {
             rect,
             clip,
@@ -872,6 +873,10 @@ impl Renderer {
                         &mut next_text_renderer,
                         &mut draws,
                     )?;
+                }
+                PaintOp::Image { .. } => {
+                    // External image handle ids are opaque to the default
+                    // renderer; skip cleanly without panicking (#69).
                 }
             }
         }

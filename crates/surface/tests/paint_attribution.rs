@@ -196,6 +196,10 @@ fn owner_list_matches_ops_for_every_control_state() {
                     assert_eq!(node.text_value(), Some(text.as_str()));
                     "StyledText"
                 }
+                PaintOp::Image { handle, .. } => {
+                    assert_eq!(node.image_handle_id(), Some(*handle));
+                    "Image"
+                }
             };
             *kinds.entry(kind).or_insert(0usize) += 1;
         }

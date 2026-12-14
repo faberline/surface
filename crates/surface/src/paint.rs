@@ -8,7 +8,10 @@ mod text_selection;
 pub use text_selection::{TextSelectionColors, TextSelectionPaint, TextSelectionRegion};
 
 use crate::shadow::has_area;
-use crate::{Color, ComputedDom, Corners, MicroDom, Node, NodeId, PathFill, Rect, Role, TextStyle};
+use crate::{
+    Color, ComputedDom, Corners, ImageHandle, MicroDom, Node, NodeId, PathFill, Rect, Role,
+    TextStyle,
+};
 use scopes::{Boundary, Scope};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, ops::Range};
@@ -83,6 +86,13 @@ pub enum PaintOp {
         multiline: bool,
         editable: bool,
     },
+    /// An opaque image reference (handle id, not pixel data).
+    Image {
+        handle: ImageHandle,
+        rect: Rect,
+        clip: Rect,
+        radius: f32,
+    },
 }
 impl PaintOp {
     pub fn rect(&self) -> Rect {
@@ -93,7 +103,8 @@ impl PaintOp {
             | Self::EditableText { rect, .. }
             | Self::Shape { rect, .. }
             | Self::ShapeStroke { rect, .. }
-            | Self::StyledText { rect, .. } => *rect,
+            | Self::StyledText { rect, .. }
+            | Self::Image { rect, .. } => *rect,
         }
     }
 
@@ -105,7 +116,8 @@ impl PaintOp {
             | Self::EditableText { clip, .. }
             | Self::Shape { clip, .. }
             | Self::ShapeStroke { clip, .. }
-            | Self::StyledText { clip, .. } => *clip,
+            | Self::StyledText { clip, .. }
+            | Self::Image { clip, .. } => *clip,
         }
     }
 }
@@ -906,6 +918,20 @@ fn compile_into<Op: CompileOp>(
                 corners.unwrap_or(Corners::all(s.radius)),
                 |op| {
                     ops.push_owned(*id, op);
+                },
+            );
+        }
+        if let Some(handle) = n
+            .image_handle_id()
+            .filter(|_| visible && has_area(g.bounds))
+        {
+            ops.push(
+                *id,
+                PaintOp::Image {
+                    handle,
+                    rect: g.bounds,
+                    clip: g.clip,
+                    radius: s.radius,
                 },
             );
         }

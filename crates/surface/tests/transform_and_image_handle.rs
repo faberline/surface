@@ -14,12 +14,15 @@ impl TextMeasurer for Fixed {
 #[test]
 fn style_transform_applies_to_computed_bounds_and_clip() {
     let mut dom = MicroDom::new(
-        Node::new(Role::Window, "Root")
-            .styled(Style::column().width(Length::Px(400.)).height(Length::Px(300.))),
+        Node::new(Role::Window, "Root").styled(
+            Style::column()
+                .width(Length::Px(400.))
+                .height(Length::Px(300.)),
+        ),
     );
     let root = dom.root();
     let clip_box = dom
-        .add_child(
+        .append(
             root,
             Node::new(Role::Group, "Clip").styled(
                 Style::column()
@@ -30,7 +33,7 @@ fn style_transform_applies_to_computed_bounds_and_clip() {
         )
         .unwrap();
     let moved = dom
-        .add_child(
+        .append(
             clip_box,
             Node::new(Role::Group, "Moved").styled(
                 Style::column()
@@ -42,7 +45,7 @@ fn style_transform_applies_to_computed_bounds_and_clip() {
         )
         .unwrap();
     let scaled = dom
-        .add_child(
+        .append(
             root,
             Node::new(Role::Group, "Scaled").styled(
                 Style::column()
@@ -66,7 +69,8 @@ fn style_transform_applies_to_computed_bounds_and_clip() {
 
     // Invalid transform (negative scale) fails layout cleanly.
     let bad = MicroDom::new(
-        Node::new(Role::Window, "Bad").styled(Style::column().transform(Transform2D::scale(-1., 1.))),
+        Node::new(Role::Window, "Bad")
+            .styled(Style::column().transform(Transform2D::scale(-1., 1.))),
     );
     let bad_root = bad.root();
     let err = LayoutEngine::default()
@@ -78,12 +82,15 @@ fn style_transform_applies_to_computed_bounds_and_clip() {
 #[test]
 fn image_handle_emits_paint_op_image_with_opaque_id_only() {
     let mut dom = MicroDom::new(
-        Node::new(Role::Window, "Root")
-            .styled(Style::column().width(Length::Px(320.)).height(Length::Px(240.))),
+        Node::new(Role::Window, "Root").styled(
+            Style::column()
+                .width(Length::Px(320.))
+                .height(Length::Px(240.)),
+        ),
     );
     let root = dom.root();
     let img = dom
-        .add_child(
+        .append(
             root,
             Node::new(Role::Group, "Photo")
                 .image_handle(ImageHandle(42))
