@@ -118,3 +118,29 @@ impl<M> Drop for Menu<M> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::NativeMenuItem;
+
+    #[test]
+    fn default_config_still_installs_quit_interception() {
+        let mut none: Option<Vec<NativeMenu<()>>> = None;
+        let (menus, explicit) = take_install_plan(&mut none);
+        assert!(menus.is_empty());
+        assert!(!explicit);
+
+        let mut custom = Some(vec![NativeMenu {
+            title: "File".to_owned(),
+            items: vec![NativeMenuItem {
+                title: "Open".to_owned(),
+                message: (),
+            }],
+        }]);
+        let (menus, explicit) = take_install_plan(&mut custom);
+        assert_eq!(menus.len(), 1);
+        assert!(explicit);
+        assert!(custom.is_none());
+    }
+}

@@ -278,8 +278,19 @@ mod tests {
     #[test]
     fn option_is_meta_only_when_the_app_asks() {
         let config = HostConfig::<()>::new(Options::default());
-        assert!(!config.option_as_meta);
-        assert!(config.with_option_as_meta().option_as_meta);
+        assert_eq!(config.option_as_meta, OptionAsMeta::None);
+        assert!(!config.option_as_meta.is_active(true));
+        assert!(!config.option_as_meta.is_active(false));
+
+        let both = HostConfig::<()>::new(Options::default()).with_option_as_meta();
+        assert_eq!(both.option_as_meta, OptionAsMeta::Both);
+        assert!(both.option_as_meta.is_active(true));
+        assert!(both.option_as_meta.is_active(false));
+
+        let left = HostConfig::<()>::new(Options::default()).with_left_option_as_meta();
+        assert_eq!(left.option_as_meta, OptionAsMeta::OnlyLeft);
+        assert!(left.option_as_meta.is_active(true));
+        assert!(!left.option_as_meta.is_active(false));
     }
 
     #[test]
