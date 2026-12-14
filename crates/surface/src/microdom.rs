@@ -39,6 +39,12 @@ pub enum Role {
     Tooltip,
     List,
     ListItem,
+    Table,
+    Row,
+    Cell,
+    ColumnHeader,
+    Label,
+    Main,
 }
 
 /// An accessibility role for a grid or one of its parts. The node's base
