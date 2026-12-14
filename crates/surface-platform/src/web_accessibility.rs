@@ -15,7 +15,7 @@ use std::{
 use surface::{NodeId, Role};
 use surface_app::{
     AccessibilityActivationTarget, AccessibilityFocusTarget, AccessibilityFrame,
-    AccessibilityFrameId, EditKey, Event, KeyPress, Modifiers,
+    AccessibilityFrameId, EditKey, Event, Key, KeyPress, Modifiers,
 };
 use wasm_bindgen::{closure::Closure, JsCast, JsValue};
 use web_sys::{Document, Element, HtmlCanvasElement, HtmlElement, KeyboardEvent};
