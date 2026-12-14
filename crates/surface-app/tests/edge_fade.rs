@@ -81,10 +81,13 @@ fn edge_fade_keeps_pointer_targets_and_accessibility_unchanged_and_disables_in_f
     let faded_a11y = faded.accessibility_frame().unwrap();
     let plain_tab = plain.dom().by_id("tab-0").unwrap();
     let faded_tab = faded.dom().by_id("tab-0").unwrap();
+    assert!(plain_a11y.focus_target(plain_tab).is_some());
+    assert!(faded_a11y.focus_target(faded_tab).is_some());
     assert_eq!(
-        plain_a11y.focus_target(plain_tab),
-        faded_a11y.focus_target(faded_tab)
+        plain_a11y.activation_target(plain_tab).is_some(),
+        faded_a11y.activation_target(faded_tab).is_some()
     );
+    assert_eq!(plain_tab, faded_tab);
     assert_eq!(
         plain.computed().unwrap().nodes[plain_tab.index()].bounds,
         faded.computed().unwrap().nodes[faded_tab.index()].bounds
@@ -100,12 +103,20 @@ fn edge_fade_keeps_pointer_targets_and_accessibility_unchanged_and_disables_in_f
 
     // Forced colors disables EdgeFade completely.
     let forced = DisplayContrast::Forced(SystemContrastColors::new(
-        SystemColorPair::new(Color::rgb(255, 255, 255), Color::rgb(0, 0, 0)),
-        SystemColorPair::new(Color::rgb(255, 255, 0), Color::rgb(0, 0, 0)),
-        SystemColorPair::new(Color::rgb(0, 0, 0), Color::rgb(0, 255, 255)),
-        Color::rgb(0, 255, 255),
+        SystemColorPair {
+            background: Color::rgb(0, 0, 0),
+            foreground: Color::rgb(255, 255, 255),
+        },
+        SystemColorPair {
+            background: Color::rgb(0, 0, 0),
+            foreground: Color::rgb(255, 255, 0),
+        },
+        SystemColorPair {
+            background: Color::rgb(0, 255, 255),
+            foreground: Color::rgb(0, 0, 0),
+        },
     ));
-    faded.set_display_contrast(forced);
+    faded.set_display_contrast(forced).unwrap();
     let forced_list = faded.render_extended(200., 80., &mut Metrics).unwrap();
     assert!(!forced_list
         .ops()

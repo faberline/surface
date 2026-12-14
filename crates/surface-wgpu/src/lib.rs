@@ -651,11 +651,14 @@ impl Renderer {
                 ExtendedPaintOp::BeginTransformGroup { transform } => {
                     begin(opacity::Effect::transform(*transform, space)?)
                 }
-                ExtendedPaintOp::EndOpacityGroup | ExtendedPaintOp::EndRoundedClip => {
-                    Ok(RenderOp::EndOpacityGroup)
-                }
+                ExtendedPaintOp::EndOpacityGroup
+                | ExtendedPaintOp::EndRoundedClip
+                | ExtendedPaintOp::EndEdgeFade => Ok(RenderOp::EndOpacityGroup),
                 ExtendedPaintOp::BeginRoundedClip { rect, clip, radius } => {
                     begin(opacity::Effect::rounded(*rect, *clip, *radius, space)?)
+                }
+                ExtendedPaintOp::BeginEdgeFade { rect, clip, fade } => {
+                    begin(opacity::Effect::edge_fade(*rect, *clip, *fade, space)?)
                 }
                 ExtendedPaintOp::CellGrid(paint) => Ok(RenderOp::CellGrid(paint)),
                 ExtendedPaintOp::Raster(paint) => {

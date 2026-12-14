@@ -15,7 +15,7 @@ const VIEWPORT: Rect = Rect {
 
 fn pixel(capture: &Capture, x: u32, y: u32) -> [u8; 4] {
     let i = ((y * capture.width + x) * 4) as usize;
-    capture.pixels[i..i + 4].try_into().unwrap()
+    capture.rgba[i..i + 4].try_into().unwrap()
 }
 
 fn quad(rect: Rect, color: Color) -> ExtendedPaintOp {
@@ -54,14 +54,11 @@ fn gpu_offscreen_edge_fade_masks_content_over_striped_background_and_nested_roun
 
         // Build content spanning all paint lanes: solid quad, vector path, raster image, CellGrid.
         let path_fill = PathFill::new(
-            surface::FillContour::new(
-                [[16., 12.], [144., 12.], [144., 28.], [16., 28.]],
-                content_color,
-            )
-            .unwrap(),
+            [[16., 12.], [144., 12.], [144., 28.], [16., 28.]],
+            content_color,
             container,
-            container,
-        );
+        )
+        .unwrap();
         let raster_img = RasterImage::new(
             2,
             2,
@@ -81,7 +78,7 @@ fn gpu_offscreen_edge_fade_masks_content_over_striped_background_and_nested_roun
             background: content_color,
             flags: CellFlags::default(),
         };
-        let grid = CellGrid::new(16, 1, vec![cell; 16]).unwrap();
+        let grid = CellGrid::new(24, 1, vec![cell; 24]).unwrap();
         let grid_paint =
             CellGridPaint::new(grid, Rect::new(16., 50., 128., 16.), container).unwrap();
 

@@ -60,7 +60,7 @@ fn build_scene(clip: bool, fade: Option<EdgeFade>, rounded: Option<f32>) -> Micr
     .unwrap();
 
     // Raster image child
-    let image = RasterImage::new(2, 2, vec![180, 50, 40, 255].repeat(4)).unwrap();
+    let image = RasterImage::new(2, 2, [180, 50, 40, 255].repeat(4)).unwrap();
     dom.append(
         strip,
         Node::new(Role::Group, "Thumb")
