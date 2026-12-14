@@ -4,6 +4,8 @@ use glyphon::{
     fontdb::{Stretch, Style},
 };
 use glyphon::{Attrs, Buffer, Family, FontSystem, Metrics, Shaping, Weight, Wrap};
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 use surface::{
     CellMetrics, Color, FontFamily, Rect, TextAlignment, TextCluster, TextLayout, TextMeasurer,
@@ -95,6 +97,56 @@ const CJK_BOLD: &[u8] = include_bytes!("../assets/NotoSansCJKtc-Bold.otf");
 ///   nearest 700 selects the bundled Noto Bold. An exact weight 500 request
 ///   uses bundled Noto Medium when no custom default face supplies it.
 ///   Other weight requests retain the previous nearest-weight behavior.
+const SHAPED_CACHE_CAPACITY: usize = 512;
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+struct ShapedStyleKey {
+    font_size_bits: u32,
+    line_height_bits: u32,
+    weight: u16,
+    letter_spacing_bits: u32,
+    family: Option<String>,
+    width_bits: Option<u32>,
+    alignment: Option<u8>,
+}
+
+struct ShapedEntry {
+    text: Arc<str>,
+    style: ShapedStyleKey,
+    buffer: Arc<Buffer>,
+    last_used: u64,
+}
+
+fn shaped_style_key(
+    style: &TextStyle,
+    width: Option<f32>,
+    alignment: Option<TextAlignment>,
+) -> ShapedStyleKey {
+    ShapedStyleKey {
+        font_size_bits: style.font_size.to_bits(),
+        line_height_bits: usable_line_height(style).to_bits(),
+        weight: style.weight,
+        letter_spacing_bits: style.letter_spacing.to_bits(),
+        family: match &style.family {
+            FontFamily::Default => None,
+            FontFamily::Named(name) => Some(name.clone()),
+        },
+        width_bits: width.map(|w| w.max(0.01).to_bits()),
+        alignment: alignment.map(|a| match a {
+            TextAlignment::Left => 0,
+            TextAlignment::Center => 1,
+            TextAlignment::Right => 2,
+        }),
+    }
+}
+
+fn shaped_cache_hash(text: &str, style: &ShapedStyleKey) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    text.hash(&mut hasher);
+    style.hash(&mut hasher);
+    hasher.finish()
+}
+
 pub struct TextSystem {
     pub(crate) fonts: FontSystem,
     /// Sorted weights for the sans-serif alias, including the regular fallback.
@@ -104,6 +156,13 @@ pub struct TextSystem {
     /// `None` only without `bundled-fonts`, until a usable face is added.
     /// Nothing can be shaped while it is `None`.
     default_family: Option<String>,
+    /// Bounded LRU cache of shaped `Buffer`s shared across layout and render.
+    shaped_cache: HashMap<u64, ShapedEntry>,
+    shaped_cache_tick: u64,
+    #[cfg(test)]
+    shaped_cache_hits: u64,
+    #[cfg(test)]
+    shaped_cache_misses: u64,
 }
 impl TextSystem {
     fn from_database(
@@ -117,6 +176,12 @@ impl TextSystem {
             bundled_bold: false,
             bundled_medium: None,
             default_family,
+            shaped_cache: HashMap::new(),
+            shaped_cache_tick: 0,
+            #[cfg(test)]
+            shaped_cache_hits: 0,
+            #[cfg(test)]
+            shaped_cache_misses: 0,
         }
     }
     /// Build the default font database with `cjk` as the CJK face, without
@@ -247,6 +312,7 @@ impl TextSystem {
     /// and does not copy them. A host uses this to give the same application
     /// font to every text system it builds.
     pub fn add_shared_font(&mut self, bytes: Arc<dyn AsRef<[u8]> + Send + Sync>) {
+        self.shaped_cache.clear();
         let db = self.fonts.db_mut();
         let ids = db.load_font_source(glyphon::fontdb::Source::Binary(bytes));
         if self.default_family.is_none() {
@@ -340,11 +406,82 @@ impl TextSystem {
         }
     }
     /// Shape `text` with the size, line height, weight and family of `style`.
-    pub(crate) fn buffer(&mut self, text: &str, style: &TextStyle, width: Option<f32>) -> Buffer {
+    pub(crate) fn buffer(
+        &mut self,
+        text: &str,
+        style: &TextStyle,
+        width: Option<f32>,
+    ) -> Arc<Buffer> {
         self.buffer_with_alignment(text, style, width, None)
     }
 
     pub(crate) fn buffer_with_alignment(
+        &mut self,
+        text: &str,
+        style: &TextStyle,
+        width: Option<f32>,
+        alignment: Option<TextAlignment>,
+    ) -> Arc<Buffer> {
+        if self.default_family.is_none() {
+            return Arc::new(self.shape_buffer(text, style, width, alignment));
+        }
+        let style_key = shaped_style_key(style, width, alignment);
+        let hash = shaped_cache_hash(text, &style_key);
+        self.shaped_cache_tick = self.shaped_cache_tick.wrapping_add(1);
+        let tick = self.shaped_cache_tick;
+        if let Some(entry) = self.shaped_cache.get_mut(&hash) {
+            if entry.text.as_ref() == text && entry.style == style_key {
+                entry.last_used = tick;
+                #[cfg(test)]
+                {
+                    self.shaped_cache_hits += 1;
+                }
+                return entry.buffer.clone();
+            }
+        }
+        #[cfg(test)]
+        {
+            self.shaped_cache_misses += 1;
+        }
+        let buffer = Arc::new(self.shape_buffer(text, style, width, alignment));
+        if self.shaped_cache.len() >= SHAPED_CACHE_CAPACITY {
+            if let Some(evict_key) = self
+                .shaped_cache
+                .iter()
+                .min_by_key(|(_, entry)| entry.last_used)
+                .map(|(k, _)| *k)
+            {
+                self.shaped_cache.remove(&evict_key);
+            }
+        }
+        self.shaped_cache.insert(
+            hash,
+            ShapedEntry {
+                text: Arc::from(text),
+                style: style_key,
+                buffer: buffer.clone(),
+                last_used: tick,
+            },
+        );
+        buffer
+    }
+
+    #[cfg(test)]
+    fn shaped_cache_hits(&self) -> u64 {
+        self.shaped_cache_hits
+    }
+
+    #[cfg(test)]
+    fn shaped_cache_misses(&self) -> u64 {
+        self.shaped_cache_misses
+    }
+
+    #[cfg(test)]
+    fn shaped_cache_len(&self) -> usize {
+        self.shaped_cache.len()
+    }
+
+    fn shape_buffer(
         &mut self,
         text: &str,
         style: &TextStyle,
@@ -693,7 +830,7 @@ mod bundled_weight_tests {
     fn tracking_groups_keep_shaped_graphemes_and_count_only_internal_row_gaps() {
         use glyphon::cosmic_text::{tracking_glyph_groups, ShapeGlyph};
         fn shaped(system: &mut TextSystem, text: &str) -> Vec<ShapeGlyph> {
-            let mut buffer = system.buffer(text, &TextStyle::new(20.), None);
+            let mut buffer = system.shape_buffer(text, &TextStyle::new(20.), None, None);
             buffer
                 .line_shape(&mut system.fonts, 0)
                 .unwrap()
@@ -794,7 +931,7 @@ mod bundled_weight_tests {
     fn tracking_groups_cover_positional_joining_scripts_without_font_fixtures() {
         use glyphon::cosmic_text::tracking_glyph_groups;
         let mut system = TextSystem::default();
-        let mut buffer = system.buffer("AB", &TextStyle::new(20.), None);
+        let mut buffer = system.shape_buffer("AB", &TextStyle::new(20.), None, None);
         let source: Vec<_> = buffer
             .line_shape(&mut system.fonts, 0)
             .unwrap()
@@ -836,7 +973,7 @@ mod bundled_weight_tests {
     fn tracking_groups_keep_a_long_shared_cluster_together() {
         use glyphon::cosmic_text::tracking_glyph_groups;
         let mut system = TextSystem::default();
-        let mut buffer = system.buffer("a\u{20dd}", &TextStyle::new(20.), None);
+        let mut buffer = system.shape_buffer("a\u{20dd}", &TextStyle::new(20.), None, None);
         let shaped: Vec<_> = buffer
             .line_shape(&mut system.fonts, 0)
             .unwrap()
