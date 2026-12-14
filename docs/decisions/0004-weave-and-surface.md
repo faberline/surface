@@ -15,10 +15,16 @@ fit together.
    names or depends on Weave. Glue code lives in the Weave repository.
 3. **Surface has three targets. Material components are the core of each.**
    - Desktop: a native GPU window.
-   - Web: Material web components, as HTML and DOM. Their design is in
-     [pull request 378](https://github.com/faberline/surface/pull/378).
-     This record starts no work on them.
-   - Wasm: a WebGPU canvas. A page can embed it.
+   - Web (Track 1 — **MD3 + Light-DOM Web Components**): `surface-material-html`,
+     `surface-elements.js`, and Weave SSR. Targets SEO, public sites, and
+     light/admin web apps. Uses zero Shadow DOM and requires zero WASM.
+   - Web (Track 2 — **MD3 + Canvas (WASM + WebGPU)**): `surface-platform`,
+     `surface-wgpu`, and `surface-material`. Targets high-performance
+     interactive apps such as whiteboards, design canvases, and terminals.
+   Both web tracks share `surface-material-tokens` as the single source of
+   truth for Material 3 colors, typography, shapes, elevation, motion, and
+   symbol paths. See [material-web.md](../material-web.md) and
+   [web-components.md](../material-web/web-components.md).
 4. **Weave on the desktop comes after Weave v1.0.** Until then, Surface's
    own desktop host is the desktop path.
 5. **The first step is a small proof of the wasm target:** one Weave page

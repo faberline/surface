@@ -7,10 +7,20 @@ Surface has Material components that paint on a canvas. This document
 designs the same components as normal HTML. It covers the shared design.
 Each component has its own spec:
 
+- [Light-DOM Web Components (`surface-elements.js`)](material-web/web-components.md)
 - [Button](material-web/button.md)
 - [Text field](material-web/text-field.md)
 - [Card](material-web/card.md)
+- [Checkbox](material-web/checkbox.md)
+- [Selection (Switch, Radio, Select)](material-web/selection.md)
+- [Dialog](material-web/dialog.md)
+- [Menu](material-web/menu.md)
+- [Tabs](material-web/tabs.md)
+- [Table](material-web/table.md)
+- [Navigation (Top App Bar, Rail, Drawer, App Scaffold)](material-web/navigation.md)
+- [Feedback (Chip, Badge, Snackbar, Banner)](material-web/feedback.md)
 - [Acceptance page for the first batch](material-web/acceptance-page.md)
+- [Stitch visual boards (Material Web Kit)](stitch-md3/material-web-kit.md)
 
 Facts about Surface come from `main` at `bcf0b1fc`. Facts about Weave come
 from its `feat/forms` branch at `194670d`.
