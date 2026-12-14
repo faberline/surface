@@ -1,5 +1,21 @@
 # Framework verification
 
+## Real-device verification (reach cu-agent)
+
+Surface owns the UI framework and decides what to verify. Generic macOS
+computer-use tools (window listing, accessibility tree reads, window capture,
+OCR, and input) live in [`faberline/reach`](https://github.com/faberline/reach)
+(`cu-agent`, `docs/AGENT-CLI.md`).
+
+- Real-device verification invokes `cu-agent` as an external test tool. No
+  Surface crate depends on `reach`.
+- A missing macOS computer-use capability is tracked as a `faberline/reach`
+  issue, not added to Surface.
+- Real input injection requires explicit owner approval.
+- The external local `SurfaceQualRunner.app` (not tracked in this repository)
+  retires once `reach` covers the remaining foreground pointer and IME input
+  checks (see issue #99).
+
 ## macOS media viewer
 
 Run the example on a Mac with a Metal adapter. Give it a local movie

@@ -21,6 +21,7 @@ pub use surface_node::{SurfaceNode, SurfaceNodeKind, SurfaceProps, SurfaceRect};
 
 mod adjustable;
 mod cell_grid;
+mod edge_fade;
 mod fill_contour;
 mod geometry;
 mod layout;
@@ -39,13 +40,14 @@ pub use adjustable::AdjustableValue;
 pub use cell_grid::{
     Cell, CellCursor, CellCursorShape, CellFlags, CellGrid, CellGridFit, CellGridPaint, CellMetrics,
 };
+pub use edge_fade::EdgeFade;
 pub use fill_contour::{FillContour, PathFill};
 pub use geometry::Rect;
 pub use layout::{
     ComputedDom, ComputedNode, LayoutEngine, LayoutError, MeasuredGroupLayout, TextMeasurer,
 };
 pub use microdom::{
-    DomError, DomSnapshot, GridRole, MicroDom, Node, NodeId, OverlayBoundary,
+    DomError, DomSnapshot, GridRole, ImageHandle, MicroDom, Node, NodeId, OverlayBoundary,
     OverlayHorizontalEdge, RangeValue, Role,
 };
 pub use motion::{Easing, Transition};
@@ -60,7 +62,7 @@ pub use raster::{RasterImage, RasterPaint};
 pub use scroll_extent::scroll_extent;
 pub use shadow::BoxShadow;
 pub use shape::Corners;
-pub use style::{Align, Color, Direction, Insets, Length, Position, Style};
+pub use style::{Align, Color, Direction, Insets, Length, Position, Style, Transform2D};
 pub use text_layout::{TextCluster, TextLayout};
 pub use typography::{FontFamily, TextScaling, TextStyle};
 

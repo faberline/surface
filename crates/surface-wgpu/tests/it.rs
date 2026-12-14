@@ -10,6 +10,8 @@ mod basic_dialog_motion;
 #[cfg(feature = "bundled-fonts")]
 #[path = "it/cell_grid.rs"]
 mod cell_grid;
+#[path = "it/edge_fade.rs"]
+mod edge_fade;
 #[path = "it/full_screen_dialog_motion.rs"]
 mod full_screen_dialog_motion;
 #[path = "it/isolated_transform.rs"]

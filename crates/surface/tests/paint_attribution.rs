@@ -10,7 +10,7 @@ impl TextMeasurer for Metrics {
     }
 }
 
-const ROLES: [Role; 23] = [
+const ROLES: [Role; 29] = [
     Role::Group,
     Role::Window,
     Role::Heading,
@@ -34,6 +34,12 @@ const ROLES: [Role; 23] = [
     Role::Tooltip,
     Role::List,
     Role::ListItem,
+    Role::Table,
+    Role::Row,
+    Role::Cell,
+    Role::ColumnHeader,
+    Role::Label,
+    Role::Main,
 ];
 
 /// One node per role, each in four style variants, so every op branch of
@@ -195,6 +201,10 @@ fn owner_list_matches_ops_for_every_control_state() {
                 PaintOp::StyledText { text, .. } => {
                     assert_eq!(node.text_value(), Some(text.as_str()));
                     "StyledText"
+                }
+                PaintOp::Image { handle, .. } => {
+                    assert_eq!(node.image_handle_id(), Some(*handle));
+                    "Image"
                 }
             };
             *kinds.entry(kind).or_insert(0usize) += 1;

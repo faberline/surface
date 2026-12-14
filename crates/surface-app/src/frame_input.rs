@@ -413,7 +413,10 @@ impl<A: Application> Runtime<A> {
                 if nested_tap && !touch.suppress_activation {
                     let hit = self.hit(x, y).and_then(|id| self.stable(id));
                     if hit.is_some() && hit == self.pressed {
-                        self.focused = hit;
+                        if hit != self.focused {
+                            self.focus_before_pointer_press = self.focused.clone();
+                        }
+                        self.set_focus(hit);
                     }
                 }
                 let editor = touch.scroll.as_ref().and_then(|s| s.deferred_editor());
