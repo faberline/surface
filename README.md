@@ -113,7 +113,9 @@ fn main() -> Result<(), surface_platform::HostError> {
 
 Add `surface-app`, `surface-material`, and `surface-platform` from this
 workspace to your app. The repository has no dependency on Core or Jet.
-The crates are not yet published on crates.io.
+The crates are not yet published on crates.io. See
+[using Surface from another repository](docs/consuming.md) for Git dependency
+pins, crate selection, and pre-1.0 API stability.
 
 `view(&self)` describes the current UI. Keep it pure: no network calls,
 state writes, timers, or platform work. Compose components as Rust functions
@@ -167,6 +169,13 @@ paints two frames, and exits. `cargo xtask web e2e` builds the web and
 native inputs and runs the browser and bridge end-to-end tests in
 [`e2e/`](e2e). It needs Chrome; see
 [verification](docs/verification.md#re-run-the-browser-tests).
+
+Real-device macOS verification uses [`faberline/reach`](https://github.com/faberline/reach)
+(`cu-agent`) as an external test tool. `reach` owns generic macOS computer-use
+tools (windows, accessibility tree, capture, OCR, and input); Surface owns the
+UI framework and its verification checks. Surface crates do not depend on
+`reach`, and missing computer-use capabilities are filed in `faberline/reach`.
+See [verification](docs/verification.md#real-device-verification-reach-cu-agent).
 
 ## Current limits
 

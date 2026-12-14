@@ -23,7 +23,7 @@ pub(super) fn element<'a>(
     };
     let image = ImageText::of(node, role, leaf);
     let role = ImageText::role(image, role);
-    let element = document.create_element(if node.role() == Role::Text {
+    let element = document.create_element(if matches!(node.role(), Role::Text | Role::Label) {
         "span"
     } else {
         "div"
@@ -53,7 +53,7 @@ pub(super) fn element<'a>(
     let label = ImageText::label(image).unwrap_or(node.name());
     let reads_content = matches!(
         node.role(),
-        Role::Text | Role::Heading | Role::Status | Role::Tooltip
+        Role::Text | Role::Heading | Role::Status | Role::Tooltip | Role::Label
     );
     if reads_content {
         let text = node.text_value().or_else(|| leaf.then_some(label));
@@ -226,6 +226,12 @@ fn aria_role(node: &Node) -> Option<&'static str> {
         Role::Tooltip => "tooltip",
         Role::List => "list",
         Role::ListItem => "listitem",
+        Role::Table => "table",
+        Role::Row => "row",
+        Role::Cell => "cell",
+        Role::ColumnHeader => "columnheader",
+        Role::Label => return None,
+        Role::Main => "main",
     })
 }
 
