@@ -1,0 +1,17 @@
+[package]
+name = "surface-element"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Lower Surface Element trees into surface-app Views without CSS or platform APIs."
+
+[dependencies]
+surface = { workspace = true }
+surface-app = { workspace = true }
+thiserror = { workspace = true }
+ui-runtime = { workspace = true }
+
+[lints]
+workspace = true

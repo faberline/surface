@@ -83,6 +83,13 @@ impl NativeTcp {
 
 impl Connection for NativeTcp {
     fn call(&mut self, request: &Request) -> Result<Reply, ClientError> {
+        let timeout = surface_devtools_protocol::wait_host_timeout_ms(request)
+            .map(|ms| Duration::from_millis(ms) + Duration::from_secs(3))
+            .unwrap_or(REPLY_TIMEOUT);
+        self.reader
+            .get_ref()
+            .set_read_timeout(Some(timeout))
+            .map_err(|e| ClientError::Io(format!("read timeout: {e}")))?;
         let mut line = request_line(request, &self.token);
         line.push('\n');
         self.stream

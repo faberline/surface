@@ -18,3 +18,5 @@ cap cargo test --locked -p surface-wgpu --test it gpu_offscreen -- --ignored --n
 cap cargo test --locked -p surface-wgpu --lib gpu_offscreen_raster_cache -- --ignored --nocapture
 # Without the bundled fonts: nothing is drawn until the caller adds a font.
 cap cargo test --locked -p surface-wgpu --no-default-features --test lean_fonts gpu_offscreen -- --ignored --nocapture
+# In-process headless driver GPU screenshot journey (O14).
+cap cargo test --locked -p surface-driver --features gpu --test journey gpu_journey_screenshot -- --ignored --nocapture
