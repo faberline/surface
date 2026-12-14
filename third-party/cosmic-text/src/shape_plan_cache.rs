@@ -13,6 +13,7 @@ struct ShapePlanKey {
     script: rustybuzz::Script,
     language: Option<rustybuzz::Language>,
     tracked: bool,
+    no_ligatures: bool,
 }
 
 /// A helper structure for caching rustybuzz shape plans.
@@ -25,6 +26,7 @@ impl ShapePlanCache {
         font: &Font,
         buffer: &rustybuzz::UnicodeBuffer,
         tracked: bool,
+        no_ligatures: bool,
     ) -> &rustybuzz::ShapePlan {
         let key = ShapePlanKey {
             font_id: font.id(),
@@ -32,6 +34,7 @@ impl ShapePlanCache {
             script: buffer.script(),
             language: buffer.language(),
             tracked,
+            no_ligatures,
         };
         match self.0.entry(key) {
             Entry::Occupied(occ) => occ.into_mut(),
@@ -47,7 +50,15 @@ impl ShapePlanCache {
                 let no_optional_ligatures = [*b"liga", *b"clig", *b"dlig", *b"hlig"].map(|tag| {
                     rustybuzz::Feature::new(rustybuzz::ttf_parser::Tag::from_bytes(&tag), 0, ..)
                 });
-                let features = if tracked {
+                // Disabling ligatures explicitly also disables contextual alternates
+                // (`calt`) used by coding fonts such as JetBrains Mono / Fira Code.
+                let no_all_ligatures =
+                    [*b"liga", *b"clig", *b"dlig", *b"hlig", *b"calt"].map(|tag| {
+                        rustybuzz::Feature::new(rustybuzz::ttf_parser::Tag::from_bytes(&tag), 0, ..)
+                    });
+                let features = if no_ligatures {
+                    no_all_ligatures.as_slice()
+                } else if tracked {
                     no_optional_ligatures.as_slice()
                 } else {
                     &[]

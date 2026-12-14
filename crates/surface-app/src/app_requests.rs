@@ -11,9 +11,22 @@ pub(crate) struct Requests {
     /// How many focus requests the app has made.
     made: u64,
     reveals: Vec<Reveal>,
+    text_selections: Vec<TextSelectionRequest>,
 }
 
 pub(crate) type Pending = Rc<RefCell<Requests>>;
+
+/// Target selection for a programmatic text caret/selection request.
+pub(crate) enum TextSelectionTarget {
+    Range { anchor: usize, cursor: usize },
+    End,
+}
+
+/// One programmatic text selection or caret placement request.
+pub(crate) struct TextSelectionRequest {
+    pub(crate) id: String,
+    pub(crate) target: TextSelectionTarget,
+}
 
 /// One request to scroll a node into view.
 pub(crate) struct Reveal {
@@ -105,6 +118,39 @@ impl<M> Queue<M> {
             every_ancestor,
         });
     }
+
+    /// Programmatically set the selection (or caret, when `anchor == cursor`)
+    /// of the text input with stable ID `id`. Byte offsets are clamped to
+    /// valid UTF-8 grapheme/character boundaries and the text length.
+    ///
+    /// Takes effect after the view rebuild (so controlled text updates sync
+    /// first) or before the next input or `render`. Ignored if the editor is
+    /// missing or currently in an active IME composition.
+    pub fn set_text_selection(&self, id: impl Into<String>, anchor: usize, cursor: usize) {
+        self.3
+            .borrow_mut()
+            .text_selections
+            .push(TextSelectionRequest {
+                id: id.into(),
+                target: TextSelectionTarget::Range { anchor, cursor },
+            });
+    }
+
+    /// Programmatically move the caret of the text input with stable ID `id`
+    /// to the end of its text (collapsing any selection).
+    ///
+    /// Takes effect after the view rebuild (so controlled text updates such as
+    /// autocomplete sync first) or before the next input or `render`. Ignored
+    /// if the editor is missing or currently in an active IME composition.
+    pub fn move_caret_to_end(&self, id: impl Into<String>) {
+        self.3
+            .borrow_mut()
+            .text_selections
+            .push(TextSelectionRequest {
+                id: id.into(),
+                target: TextSelectionTarget::End,
+            });
+    }
 }
 
 impl<A: Application> Runtime<A> {
@@ -195,11 +241,16 @@ impl<A: Application> Runtime<A> {
         std::mem::take(&mut self.queue.3.borrow_mut().reveals)
     }
 
+    pub(crate) fn take_text_selection_requests(&mut self) -> Vec<TextSelectionRequest> {
+        std::mem::take(&mut self.queue.3.borrow_mut().text_selections)
+    }
+
     /// A failed rebuild keeps the old view. The requests were for the new one.
     pub(crate) fn discard_app_requests(&mut self) {
         let mut requests = self.queue.3.borrow_mut();
         requests.focus = None;
         requests.reveals.clear();
+        requests.text_selections.clear();
         self.deferred_focus = None;
     }
 

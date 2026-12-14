@@ -33,6 +33,7 @@ struct Ink {
     character: char,
     color: Color,
     bold: bool,
+    italic: bool,
     wide: bool,
 }
 
@@ -41,6 +42,7 @@ impl Ink {
         character: ' ',
         color: Color::TRANSPARENT,
         bold: false,
+        italic: false,
         wide: false,
     };
 
@@ -99,12 +101,13 @@ impl Rows {
         let inks = inks(grid, row);
         let last = inks.iter().rposition(Ink::has_glyph)?;
         let inks = &inks[..=last];
-        let key = key(inks, style, cell_width);
+        let ligatures = grid.ligatures_enabled();
+        let key = key(inks, style, cell_width, ligatures);
         let frame = self.frame;
         let entry = self.rows.entry(key).or_insert_with(|| {
             self.shaped += 1;
             let mut segments = Vec::new();
-            shape(text, style, cell_width, inks, 0, &mut segments);
+            shape(text, style, cell_width, ligatures, inks, 0, &mut segments);
             Row { segments, used: 0 }
         });
         entry.used = frame;
@@ -146,35 +149,43 @@ fn inks(grid: &CellGrid, row: u32) -> Vec<Ink> {
                 character: cell.character,
                 color,
                 bold: cell.flags.contains(CellFlags::BOLD),
+                italic: cell.flags.contains(CellFlags::ITALIC),
                 wide,
             }
         })
         .collect()
 }
 
-fn key(inks: &[Ink], style: &TextStyle, cell_width: f32) -> u64 {
+fn key(inks: &[Ink], style: &TextStyle, cell_width: f32, ligatures: bool) -> u64 {
     let mut hasher = DefaultHasher::new();
     style.family.hash(&mut hasher);
     style.font_size.to_bits().hash(&mut hasher);
     style.line_height.map(f32::to_bits).hash(&mut hasher);
     style.weight.hash(&mut hasher);
     cell_width.to_bits().hash(&mut hasher);
+    ligatures.hash(&mut hasher);
     for ink in inks {
         ink.character.hash(&mut hasher);
         let Color(r, g, b, a) = ink.color;
         [r, g, b, a].hash(&mut hasher);
-        (ink.bold, ink.wide).hash(&mut hasher);
+        (ink.bold, ink.italic, ink.wide).hash(&mut hasher);
     }
     hasher.finish()
 }
 
 /// Shape `inks` as one run. The flag says whether every glyph starts at
 /// its column.
-fn run(text: &mut TextSystem, style: &TextStyle, cell_width: f32, inks: &[Ink]) -> (Buffer, bool) {
+fn run(
+    text: &mut TextSystem,
+    style: &TextStyle,
+    cell_width: f32,
+    ligatures: bool,
+    inks: &[Ink],
+) -> (Buffer, bool) {
     let mut string = String::new();
     // The byte offset and the column of each character.
     let mut columns = Vec::with_capacity(inks.len());
-    let mut spans: Vec<(Range<usize>, Color, bool)> = Vec::new();
+    let mut spans: Vec<(Range<usize>, Color, bool, bool)> = Vec::new();
     for (column, ink) in inks.iter().enumerate() {
         if column > 0 && inks[column - 1].wide {
             continue;
@@ -184,19 +195,20 @@ fn run(text: &mut TextSystem, style: &TextStyle, cell_width: f32, inks: &[Ink]) 
         string.push(ink.character);
         match spans.last_mut() {
             // A blank has no ink of its own.
-            Some((range, color, bold))
-                if !ink.has_glyph() || (*color == ink.color && *bold == ink.bold) =>
+            Some((range, color, bold, italic))
+                if !ink.has_glyph()
+                    || (*color == ink.color && *bold == ink.bold && *italic == ink.italic) =>
             {
                 range.end = string.len();
             }
-            _ => spans.push((start..string.len(), ink.color, ink.bold)),
+            _ => spans.push((start..string.len(), ink.color, ink.bold, ink.italic)),
         }
     }
-    let spans: Vec<(&str, Color, bool)> = spans
+    let spans: Vec<(&str, Color, bool, bool)> = spans
         .iter()
-        .map(|(range, color, bold)| (&string[range.clone()], *color, *bold))
+        .map(|(range, color, bold, italic)| (&string[range.clone()], *color, *bold, *italic))
         .collect();
-    let buffer = text.cell_run(style, &spans);
+    let buffer = text.cell_run(style, ligatures, &spans);
     let mut lines = 0;
     let mut aligned = true;
     for line in buffer.layout_runs() {
@@ -216,6 +228,7 @@ fn shape(
     text: &mut TextSystem,
     style: &TextStyle,
     cell_width: f32,
+    ligatures: bool,
     inks: &[Ink],
     column: u32,
     out: &mut Vec<Segment>,
@@ -226,7 +239,7 @@ fn shape(
     let last = inks.iter().rposition(Ink::has_glyph).unwrap_or(first);
     let inks = &inks[first..=last];
     let column = column + first as u32;
-    let (buffer, aligned) = run(text, style, cell_width, inks);
+    let (buffer, aligned) = run(text, style, cell_width, ligatures, inks);
     if aligned || inks.len() == 1 {
         out.push(Segment { column, buffer });
         return;
@@ -235,7 +248,13 @@ fn shape(
     if inks.iter().all(ascii) {
         // A proportional face: give every character its own cell.
         for (offset, ink) in inks.iter().enumerate().filter(|(_, ink)| ink.has_glyph()) {
-            let (buffer, _) = run(text, style, cell_width, std::slice::from_ref(ink));
+            let (buffer, _) = run(
+                text,
+                style,
+                cell_width,
+                ligatures,
+                std::slice::from_ref(ink),
+            );
             out.push(Segment {
                 column: column + offset as u32,
                 buffer,
@@ -256,6 +275,7 @@ fn shape(
                 text,
                 style,
                 cell_width,
+                ligatures,
                 &inks[start..end],
                 column + start as u32,
                 out,
@@ -263,7 +283,7 @@ fn shape(
             start = end;
         } else {
             let end = (start + if inks[start].wide { 2 } else { 1 }).min(inks.len());
-            let (buffer, _) = run(text, style, cell_width, &inks[start..end]);
+            let (buffer, _) = run(text, style, cell_width, ligatures, &inks[start..end]);
             out.push(Segment {
                 column: column + start as u32,
                 buffer,
@@ -983,5 +1003,112 @@ mod tests {
         assert_eq!(rows.shaped(), 1, "the glyphs of the row did not change");
         assert_ne!(draw(base.clone(), 2., 17.), before, "scale");
         assert_ne!(draw(base, 1., 20.), before, "cell size");
+    }
+
+    /// Build a synthetic italic monospace face by flipping OS/2 fsSelection
+    /// and head.macStyle italic bits on `mono_font()`.
+    fn mono_italic_font() -> Vec<u8> {
+        let mut bytes = mono_font();
+        let table = |bytes: &[u8], tag: &[u8; 4]| -> (usize, usize) {
+            let count = u16::from_be_bytes([bytes[4], bytes[5]]) as usize;
+            let word = |at: usize| u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap());
+            (0..count)
+                .map(|i| 12 + 16 * i)
+                .find(|record| &bytes[*record..*record + 4] == tag)
+                .map(|record| (word(record + 8) as usize, word(record + 12) as usize))
+                .expect("font table")
+        };
+        let (head, _) = table(&bytes, b"head");
+        let mac_style = u16::from_be_bytes([bytes[head + 44], bytes[head + 45]]) | 0x0002;
+        bytes[head + 44..head + 46].copy_from_slice(&mac_style.to_be_bytes());
+        let (os2, _) = table(&bytes, b"OS/2");
+        let fs_sel = (u16::from_be_bytes([bytes[os2 + 62], bytes[os2 + 63]]) & !0x0040) | 0x0001;
+        bytes[os2 + 62..os2 + 64].copy_from_slice(&fs_sel.to_be_bytes());
+        bytes
+    }
+
+    #[test]
+    fn italic_cells_synthesize_italic_without_italic_face_and_use_real_italic_when_loaded() {
+        use glyphon::cosmic_text::CacheKeyFlags;
+        use glyphon::fontdb::Style as FontStyle;
+
+        // Without an italic face: italic cells get FAKE_ITALIC and a distinct cache key.
+        let (mut text, family) = mono_text();
+        let mut rows = Rows::default();
+        let plain = grid(&["abc"], family.clone());
+        let plain_key = prepare(&mut rows, &mut text, &plain)[0].unwrap();
+        assert_eq!(rows.shaped(), 1);
+        for segment in rows.segments(plain_key) {
+            for run in segment.buffer.layout_runs() {
+                for glyph in run.glyphs {
+                    assert!(!glyph.cache_key_flags.contains(CacheKeyFlags::FAKE_ITALIC));
+                }
+            }
+        }
+
+        let mut italic_cells = plain.cells().to_vec();
+        italic_cells[1].flags = CellFlags::ITALIC;
+        let italic_grid = CellGrid::new(3, 1, italic_cells)
+            .unwrap()
+            .font_family(family.clone())
+            .font_size(20.);
+        let italic_key = prepare(&mut rows, &mut text, &italic_grid)[0].unwrap();
+        assert_ne!(plain_key, italic_key);
+        assert_eq!(rows.shaped(), 2);
+        let flags: Vec<bool> = rows
+            .segments(italic_key)
+            .iter()
+            .flat_map(|s| s.buffer.layout_runs())
+            .flat_map(|r| r.glyphs.iter())
+            .map(|g| g.cache_key_flags.contains(CacheKeyFlags::FAKE_ITALIC))
+            .collect();
+        assert_eq!(flags, vec![false, true, false]);
+
+        // With a real italic face loaded: resolve_styled selects Style::Italic
+        // with no FAKE_ITALIC, while upright resolution stays unchanged.
+        text.add_font(mono_italic_font());
+        let (_, _, upright_style, upright_flags) =
+            text.resolve_styled(&family, TextStyle::WEIGHT_REGULAR, false);
+        assert_eq!(upright_style, FontStyle::Normal);
+        assert!(upright_flags.is_empty());
+
+        let (_, _, italic_style, italic_flags) =
+            text.resolve_styled(&family, TextStyle::WEIGHT_REGULAR, true);
+        assert_eq!(italic_style, FontStyle::Italic);
+        assert!(italic_flags.is_empty());
+
+        let mut rows2 = Rows::default();
+        let real_key = prepare(&mut rows2, &mut text, &italic_grid)[0].unwrap();
+        let font_ids: Vec<_> = rows2
+            .segments(real_key)
+            .iter()
+            .flat_map(|s| s.buffer.layout_runs())
+            .flat_map(|r| r.glyphs.iter())
+            .map(|g| (g.font_id, g.cache_key_flags))
+            .collect();
+        assert_eq!(font_ids.len(), 3);
+        // Middle cell ('b') used the distinct italic face without FAKE_ITALIC.
+        assert_ne!(font_ids[1].0, font_ids[0].0);
+        assert_eq!(font_ids[0].0, font_ids[2].0);
+        assert!(font_ids.iter().all(|(_, flags)| flags.is_empty()));
+    }
+
+    #[test]
+    fn toggling_ligatures_uses_distinct_row_cache_entries_and_shapes_cleanly() {
+        let (mut text, family) = mono_text();
+        let mut rows = Rows::default();
+        let with_lig = grid(&["-> != ==="], family.clone()).ligatures(true);
+        let without_lig = with_lig.clone().ligatures(false);
+
+        let k1 = prepare(&mut rows, &mut text, &with_lig)[0].unwrap();
+        assert_eq!(rows.shaped(), 1);
+        let k2 = prepare(&mut rows, &mut text, &without_lig)[0].unwrap();
+        assert_ne!(k1, k2, "ligatures toggle must bust row cache");
+        assert_eq!(rows.shaped(), 2);
+
+        // Repeated prepare hits cache for both settings.
+        assert_eq!(prepare(&mut rows, &mut text, &with_lig)[0], Some(k1));
+        assert_eq!(prepare(&mut rows, &mut text, &without_lig)[0], Some(k2));
+        assert_eq!(rows.shaped(), 2);
     }
 }

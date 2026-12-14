@@ -306,6 +306,7 @@ struct Host<A: Application> {
     file_open: Option<macos_file_open::MacFileOpen>,
     gpu: Option<Gpu>,
     window: Option<Arc<Window>>,
+    last_title: String,
     #[cfg_attr(
         not(any(target_arch = "wasm32", feature = "devtools")),
         allow(dead_code)
@@ -392,6 +393,7 @@ impl<A: Application> Host<A> {
             file_open,
             gpu: None,
             window: None,
+            last_title: String::new(),
             proxy,
             wake,
             wake_delivery: wake::WakeDelivery::default(),
@@ -699,10 +701,20 @@ impl<A: Application> Host<A> {
                 if let Some(window) = &self.window {
                     window.request_redraw();
                 }
+                self.sync_title();
                 self.sync_text_input();
             }
             Ok(false) => {}
             Err(error) => self.fail(event_loop, error),
+        }
+    }
+    fn sync_title(&mut self) {
+        let Some(window) = &self.window else {
+            return;
+        };
+        let current = self.runtime.borrow().app().title().to_owned();
+        if let Some(title) = take_changed_title(&mut self.last_title, &current) {
+            window.set_title(&title);
         }
     }
     /// True when a requested frame will be drawn soon, so a held wake does
@@ -729,12 +741,12 @@ impl<A: Application> Host<A> {
     /// that sets `wake_on_redraw` has the run held until the next frame, or
     /// rate limited while the window cannot draw.
     fn wake_app(&mut self, event_loop: &ActiveEventLoop) {
-        // Clear first: a wake that arrives while the app runs, or while an
-        // earlier wake is held, asks again. An urgent one is then seen.
-        self.wake.acknowledge();
         let can_draw = self.can_wake_on_redraw();
         let mode = wake::wake_mode(self.runtime.borrow().app(), can_draw);
-        match self.wake_delivery.receive(mode, self.clock.now_ms()) {
+        match self
+            .wake_delivery
+            .receive_with(&self.wake, mode, self.clock.now_ms())
+        {
             wake::WakeStep::RequestRedraw => {
                 if let Some(window) = &self.window {
                     window.request_redraw();
@@ -760,7 +772,10 @@ impl<A: Application> Host<A> {
             return None;
         }
         let can_draw = self.can_wake_on_redraw();
-        match self.wake_delivery.poll(can_draw, self.clock.now_ms()) {
+        match self
+            .wake_delivery
+            .poll_with(&self.wake, can_draw, self.clock.now_ms())
+        {
             wake::WakePoll::Idle => {}
             wake::WakePoll::RequestRedraw => {
                 if let Some(window) = &self.window {
@@ -778,7 +793,10 @@ impl<A: Application> Host<A> {
     fn run_app_wake(&mut self, event_loop: &ActiveEventLoop) -> bool {
         let result = self.runtime.borrow_mut().wake();
         match result {
-            Ok(()) => true,
+            Ok(()) => {
+                self.sync_title();
+                true
+            }
             Err(error) => {
                 self.fail(event_loop, error);
                 false
@@ -792,7 +810,7 @@ impl<A: Application> Host<A> {
         let due = self.wake_delivery.pending() && {
             let can_draw = self.can_wake_on_redraw();
             self.wake_delivery
-                .take_for_redraw(can_draw, self.clock.now_ms())
+                .take_for_redraw_with(&self.wake, can_draw, self.clock.now_ms())
         };
         if due && !self.run_app_wake(event_loop) {
             return;
@@ -809,6 +827,7 @@ impl<A: Application> Host<A> {
                 if let Some(window) = &self.window {
                     window.request_redraw();
                 }
+                self.sync_title();
                 self.sync_text_input();
             }
             close::HostStep::Fail(message) => self.fail(event_loop, message),
@@ -918,6 +937,7 @@ impl<A: Application> Host<A> {
             Ok(false) => {}
             Err(error) => self.fail(event_loop, error),
         }
+        self.sync_title();
         self.sync_text_input();
         #[cfg(not(target_arch = "wasm32"))]
         self.sync_cursor();
@@ -1054,6 +1074,7 @@ impl<A: Application> Host<A> {
                 match result {
                     Ok(true) => {
                         window.request_redraw();
+                        self.sync_title();
                         self.sync_text_input();
                     }
                     Ok(false) => {}
@@ -1212,6 +1233,7 @@ impl<A: Application> Host<A> {
                 window.request_redraw();
             }
         }
+        self.sync_title();
         self.sync_text_input();
         #[cfg(target_arch = "wasm32")]
         {
@@ -1244,8 +1266,9 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
         if self.window.is_some() {
             return;
         }
+        let initial_title = self.runtime.borrow().app().title().to_owned();
         let attributes = Window::default_attributes()
-            .with_title(self.runtime.borrow().app().title())
+            .with_title(initial_title.clone())
             .with_inner_size(LogicalSize::new(
                 self.config.options.width,
                 self.config.options.height,
@@ -1307,6 +1330,7 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                 return;
             }
         };
+        self.last_title = initial_title;
         self.window = Some(window.clone());
         #[cfg(target_os = "macos")]
         if let Some(file_open) = &mut self.file_open {
@@ -1616,6 +1640,21 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                     .map(|w| w.scale_factor() as f32)
                     .unwrap_or(1.);
                 self.pointer = (position.x as f32 / scale, position.y as f32 / scale);
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let input = surface_app::PointerInput {
+                        phase: surface_app::PointerPhase::Move,
+                        button: self.route.held_button(),
+                        position: self.pointer,
+                        bounds: surface::Rect::default(),
+                        modifiers: self.mods,
+                        click_count: 0,
+                    };
+                    self.dispatch_input(event_loop, |runtime| {
+                        runtime.dispatch_pointer_input(input)
+                    });
+                }
+                #[cfg(target_arch = "wasm32")]
                 self.input(
                     event_loop,
                     Event::PointerMove {
@@ -1629,9 +1668,30 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                 if self.touch.active() {
                     return;
                 }
+                let button = pointer_route::from_winit_button(button);
+                let pressed = state == ElementState::Pressed;
+                let raw = self.route.raw_mouse(
+                    button,
+                    pressed,
+                    self.mods,
+                    self.pointer,
+                    self.clock.now_ms(),
+                );
+                let mut raw_handled = false;
+                self.dispatch_input(event_loop, |runtime| {
+                    raw_handled = runtime.try_pointer_input(raw)?;
+                    Ok(raw_handled)
+                });
+                if self.error.is_some() {
+                    return;
+                }
+                if raw_handled {
+                    self.route.note_raw_handled(button, pressed);
+                    return;
+                }
                 let step = self.route.route_mouse(
-                    pointer_route::from_winit_button(button),
-                    state == ElementState::Pressed,
+                    button,
+                    pressed,
                     self.mods,
                     self.pointer,
                     cfg!(target_os = "macos"),
@@ -1884,6 +1944,16 @@ pub fn mount<A: Application>(
     })
 }
 
+/// Return `Some(new_title)` when `current` differs from `last_title`, updating `last_title`.
+fn take_changed_title(last_title: &mut String, current: &str) -> Option<String> {
+    if last_title.as_str() == current {
+        None
+    } else {
+        *last_title = current.to_owned();
+        Some(last_title.clone())
+    }
+}
+
 /// Sleep until the next event, or also until a held wake is due. Never
 /// `Poll`, and no timer while no wake is held.
 fn wake_control_flow(sleep: Option<std::time::Duration>) -> ControlFlow {
@@ -1995,4 +2065,60 @@ fn run_native<A: Application>(
         eprintln!("Surface smoke: presented {} native GPU frames", host.frames);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod title_tests {
+    use super::take_changed_title;
+    use surface::{Node, Role};
+    use surface_app::{Application, Runtime, View};
+
+    struct DynamicTitleApp {
+        title: String,
+    }
+
+    impl Application for DynamicTitleApp {
+        type Message = String;
+
+        fn title(&self) -> &str {
+            &self.title
+        }
+
+        fn update(&mut self, next: String) {
+            self.title = next;
+        }
+
+        fn wake(&mut self) {
+            self.title = "Woken Title".to_owned();
+        }
+
+        fn view(&self) -> View<String> {
+            View::new(Node::new(Role::Window, &self.title))
+        }
+    }
+
+    #[test]
+    fn dynamic_title_updates_only_when_app_title_changes() {
+        let mut rt = Runtime::new(DynamicTitleApp {
+            title: "Initial".to_owned(),
+        })
+        .unwrap();
+        let mut last_title = rt.app().title().to_owned();
+
+        assert_eq!(take_changed_title(&mut last_title, rt.app().title()), None);
+
+        rt.apply("Terminal — zsh".to_owned()).unwrap();
+        assert_eq!(
+            take_changed_title(&mut last_title, rt.app().title()).as_deref(),
+            Some("Terminal — zsh")
+        );
+        assert_eq!(take_changed_title(&mut last_title, rt.app().title()), None);
+
+        rt.wake().unwrap();
+        assert_eq!(
+            take_changed_title(&mut last_title, rt.app().title()).as_deref(),
+            Some("Woken Title")
+        );
+        assert_eq!(take_changed_title(&mut last_title, rt.app().title()), None);
+    }
 }

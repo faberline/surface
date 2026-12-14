@@ -140,6 +140,7 @@ pub struct Attrs<'a> {
     pub cache_key_flags: CacheKeyFlags,
     pub metrics_opt: Option<CacheMetrics>,
     letter_spacing_bits: u32,
+    no_ligatures: bool,
 }
 
 impl<'a> Attrs<'a> {
@@ -157,6 +158,7 @@ impl<'a> Attrs<'a> {
             cache_key_flags: CacheKeyFlags::empty(),
             metrics_opt: None,
             letter_spacing_bits: 0,
+            no_ligatures: false,
         }
     }
 
@@ -222,6 +224,16 @@ impl<'a> Attrs<'a> {
         f32::from_bits(self.letter_spacing_bits)
     }
 
+    /// Enable or disable OpenType ligatures (`liga`, `clig`, `dlig`, `hlig`, `calt`).
+    pub fn with_ligatures(mut self, enabled: bool) -> Self {
+        self.no_ligatures = !enabled;
+        self
+    }
+
+    pub(crate) fn no_ligatures(self) -> bool {
+        self.no_ligatures
+    }
+
     /// Check if font matches
     pub fn matches(&self, face: &fontdb::FaceInfo) -> bool {
         //TODO: smarter way of including emoji
@@ -235,6 +247,7 @@ impl<'a> Attrs<'a> {
             && self.stretch == other.stretch
             && self.style == other.style
             && self.weight == other.weight
+            && self.no_ligatures == other.no_ligatures
     }
 }
 
@@ -271,6 +284,7 @@ pub struct AttrsOwned {
     pub cache_key_flags: CacheKeyFlags,
     pub metrics_opt: Option<CacheMetrics>,
     letter_spacing_bits: u32,
+    no_ligatures: bool,
 }
 
 impl AttrsOwned {
@@ -285,6 +299,7 @@ impl AttrsOwned {
             cache_key_flags: attrs.cache_key_flags,
             metrics_opt: attrs.metrics_opt,
             letter_spacing_bits: attrs.letter_spacing_bits,
+            no_ligatures: attrs.no_ligatures,
         }
     }
 
@@ -299,6 +314,7 @@ impl AttrsOwned {
             cache_key_flags: self.cache_key_flags,
             metrics_opt: self.metrics_opt,
             letter_spacing_bits: self.letter_spacing_bits,
+            no_ligatures: self.no_ligatures,
         }
     }
 }

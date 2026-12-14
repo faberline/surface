@@ -1,6 +1,6 @@
 use crate::cell_grid::Strike;
 use glyphon::{
-    cosmic_text::{Align, AttrsList, BufferLine, LineEnding, LineIter},
+    cosmic_text::{Align, AttrsList, BufferLine, CacheKeyFlags, LineEnding, LineIter},
     fontdb::{Stretch, Style},
 };
 use glyphon::{Attrs, Buffer, Family, FontSystem, Metrics, Shaping, Weight, Wrap};
@@ -339,6 +339,64 @@ impl TextSystem {
             }
         }
     }
+    /// Like [`Self::resolve`], also resolving italic style. When `italic` is
+    /// false this matches [`Self::resolve`] identically. When `italic` is true,
+    /// selects a real italic or oblique face of the target family if loaded;
+    /// otherwise keeps the upright face and requests synthesized skew via
+    /// `CacheKeyFlags::FAKE_ITALIC`.
+    pub(crate) fn resolve_styled<'a>(
+        &self,
+        family: &'a FontFamily,
+        requested: u16,
+        italic: bool,
+    ) -> (Family<'a>, u16, Style, CacheKeyFlags) {
+        if !italic {
+            let (family, weight) = self.resolve(family, requested);
+            return (family, weight, Style::Normal, CacheKeyFlags::empty());
+        }
+        let find_slanted = |target_name: &str| {
+            for candidate_style in [Style::Italic, Style::Oblique] {
+                let weights = self
+                    .fonts
+                    .db()
+                    .faces()
+                    .filter(|face| Some(face.id) != self.bundled_medium)
+                    .filter(|face| face.style == candidate_style && face.stretch == Stretch::Normal)
+                    .filter(|face| face.families.iter().any(|(name, _)| name == target_name))
+                    .map(|face| face.weight.0);
+                if let Some(weight) = nearest(weights, requested) {
+                    return Some((weight, candidate_style));
+                }
+            }
+            None
+        };
+        match family {
+            FontFamily::Named(name) => {
+                if let Some((weight, style)) = find_slanted(name) {
+                    return (Family::Name(name), weight, style, CacheKeyFlags::empty());
+                }
+                let has_upright = self.fonts.db().faces().any(|face| {
+                    Some(face.id) != self.bundled_medium
+                        && face.style == Style::Normal
+                        && face.stretch == Stretch::Normal
+                        && face.families.iter().any(|(f, _)| f == name)
+                });
+                if has_upright {
+                    let (family, weight) = self.resolve(family, requested);
+                    return (family, weight, Style::Normal, CacheKeyFlags::FAKE_ITALIC);
+                }
+            }
+            FontFamily::Default => {}
+        }
+        if let Some(default) = self.default_family.as_deref() {
+            if let Some((weight, style)) = find_slanted(default) {
+                return (Family::SansSerif, weight, style, CacheKeyFlags::empty());
+            }
+        }
+        let (family, weight) = self.resolve(family, requested);
+        (family, weight, Style::Normal, CacheKeyFlags::FAKE_ITALIC)
+    }
+
     /// Shape `text` with the size, line height, weight and family of `style`.
     pub(crate) fn buffer(&mut self, text: &str, style: &TextStyle, width: Option<f32>) -> Buffer {
         self.buffer_with_alignment(text, style, width, None)
@@ -393,16 +451,50 @@ impl TextSystem {
 }
 impl TextSystem {
     /// Shape one unwrapped run of grid cells. Each span has its own ink and
-    /// may use the bold weight of the style's family.
-    pub(crate) fn cell_run(&mut self, style: &TextStyle, spans: &[(&str, Color, bool)]) -> Buffer {
-        let (family, weight) = self.resolve(&style.family, style.weight);
-        let (bold_family, bold_weight) = self.resolve(&style.family, TextStyle::WEIGHT_BOLD);
-        let attrs = |bold: bool| {
-            if bold {
-                Attrs::new().family(bold_family).weight(Weight(bold_weight))
-            } else {
-                Attrs::new().family(family).weight(Weight(weight))
-            }
+    /// may use bold and/or italic variants of the style's family.
+    pub(crate) fn cell_run(
+        &mut self,
+        style: &TextStyle,
+        ligatures: bool,
+        spans: &[(&str, Color, bool, bool)],
+    ) -> Buffer {
+        let regular = self.resolve_styled(&style.family, style.weight, false);
+        let bold = self.resolve_styled(&style.family, TextStyle::WEIGHT_BOLD, false);
+        let italic = self.resolve_styled(&style.family, style.weight, true);
+        let bold_italic = self.resolve_styled(&style.family, TextStyle::WEIGHT_BOLD, true);
+        fn make_attrs<'a>(
+            (family, weight, font_style, flags): (Family<'a>, u16, Style, CacheKeyFlags),
+            ligatures: bool,
+        ) -> Attrs<'a> {
+            Attrs::new()
+                .family(family)
+                .weight(Weight(weight))
+                .style(font_style)
+                .cache_key_flags(flags)
+                .with_ligatures(ligatures)
+        }
+        let attrs = |is_bold: bool, is_italic: bool, synthesize_italic: bool| match (
+            is_bold,
+            is_italic,
+            synthesize_italic,
+        ) {
+            (false, false, _) => make_attrs(regular, ligatures),
+            (true, false, _) => make_attrs(bold, ligatures),
+            (false, true, false) => make_attrs(italic, ligatures),
+            (true, true, false) => make_attrs(bold_italic, ligatures),
+            (false, true, true) => make_attrs(
+                (
+                    regular.0,
+                    regular.1,
+                    Style::Normal,
+                    CacheKeyFlags::FAKE_ITALIC,
+                ),
+                ligatures,
+            ),
+            (true, true, true) => make_attrs(
+                (bold.0, bold.1, Style::Normal, CacheKeyFlags::FAKE_ITALIC),
+                ligatures,
+            ),
         };
         let mut buffer = Buffer::new(
             &mut self.fonts,
@@ -415,14 +507,36 @@ impl TextSystem {
         buffer.set_wrap(&mut self.fonts, Wrap::None);
         buffer.set_rich_text(
             &mut self.fonts,
-            spans.iter().map(|(text, color, bold)| {
+            spans.iter().map(|(text, color, is_bold, is_italic)| {
                 let ink = glyphon::Color::rgba(color.0, color.1, color.2, color.3);
-                (*text, attrs(*bold).color(ink))
+                (*text, attrs(*is_bold, *is_italic, false).color(ink))
             }),
-            attrs(false),
+            attrs(false, false, false),
             Shaping::Advanced,
         );
         buffer.shape_until_scroll(&mut self.fonts, false);
+        let used_real_italic = spans.iter().any(|(_, _, is_bold, is_italic)| {
+            *is_italic && if *is_bold { bold_italic.2 } else { italic.2 } != Style::Normal
+        });
+        if used_real_italic
+            && buffer
+                .layout_runs()
+                .any(|run| run.glyphs.iter().any(|glyph| glyph.glyph_id == 0))
+        {
+            // A real italic face lacked a glyph (e.g. CJK where only an upright
+            // fallback face exists); re-shape italic spans with upright fallback +
+            // synthesized slant so fallback glyphs remain visible and slanted.
+            buffer.set_rich_text(
+                &mut self.fonts,
+                spans.iter().map(|(text, color, is_bold, is_italic)| {
+                    let ink = glyphon::Color::rgba(color.0, color.1, color.2, color.3);
+                    (*text, attrs(*is_bold, *is_italic, true).color(ink))
+                }),
+                attrs(false, false, false),
+                Shaping::Advanced,
+            );
+            buffer.shape_until_scroll(&mut self.fonts, false);
+        }
         buffer
     }
 }

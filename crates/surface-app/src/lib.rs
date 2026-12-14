@@ -30,6 +30,7 @@ mod nested_touch_route;
 #[cfg(feature = "devtools")]
 mod paint_export;
 mod placeholder_motion;
+mod pointer_input;
 mod press_ripple;
 mod scroll_control;
 mod slider;
@@ -75,6 +76,7 @@ pub use nested_touch::{
 pub use nested_touch_route::{NestedSheetBounds, NestedSheetEvent, NestedTouchSession};
 #[cfg(feature = "devtools")]
 pub use paint_export::{AttributedOp, PaintExport, PaintOwner, PAINT_SCHEMA};
+pub use pointer_input::{PointerButton, PointerInput, PointerPhase};
 pub use scroll_control::{
     HorizontalScroll, HorizontalScrollResponse, KeyboardScrollSession, ScrollMetrics, ScrollPage,
     ScrollTarget, VerticalScroll, VerticalScrollResponse,
@@ -210,6 +212,7 @@ struct Rare<M> {
     drag_vertical_touch: Option<(HorizontalDragSession, String)>,
     nested_touch: Option<nested_touch_route::Binding<M>>,
     gestures: gesture_input::Bindings<M>,
+    pointer_input: Option<pointer_input::PointerInputHandler<M>>,
     drag_bindings: captured_drag::Bindings<M>,
     keyboard_scroll: KeyboardScroll,
     press_lease: Option<AccessibilityPress<M>>,
@@ -227,6 +230,7 @@ impl<M> Default for Rare<M> {
             drag_vertical_touch: None,
             nested_touch: None,
             gestures: gesture_input::Bindings::default(),
+            pointer_input: None,
             drag_bindings: captured_drag::Bindings::default(),
             keyboard_scroll: KeyboardScroll::default(),
             press_lease: None,
@@ -1353,6 +1357,20 @@ impl<M> View<M> {
         self.rare_mut().gestures.scroll = Some(Rc::new(handler));
         self
     }
+    /// Handle raw pointer events (`Down`, `Move`, `Up`, `Cancel`) on this node,
+    /// including non-primary buttons, modifier keys, and multi-click counts.
+    ///
+    /// Returning `Some(message)` consumes the event — on `Down`, this captures
+    /// subsequent `Move` and `Up` events directly, bypassing the 6px drag slop
+    /// threshold. Returning `None` declines the event so ordinary `PointDrag`,
+    /// `on_press`, or `on_context_menu` handling proceeds.
+    pub fn on_pointer_input(
+        mut self,
+        handler: impl Fn(PointerInput) -> Option<M> + 'static,
+    ) -> Self {
+        self.rare_mut().pointer_input = Some(Rc::new(handler));
+        self
+    }
     /// Opt in to sharing a vertical touch with one descendant scroll region.
     /// Retain the session across rebuilds for the same operation.
     /// Both views need stable IDs. Existing horizontal touch owners and
@@ -1927,6 +1945,7 @@ struct Binding<M> {
     vertical_scroll: Option<scroll_control::VerticalScrollHandler<M>>,
     horizontal_scroll: Option<scroll_control::HorizontalScrollHandler<M>>,
     gestures: gesture_input::Bindings<M>,
+    pointer_input: Option<pointer_input::PointerInputHandler<M>>,
     cursor: Option<CursorStyle>,
     drag_bindings: captured_drag::Bindings<M>,
     accessible_activation: bool,
@@ -2038,6 +2057,7 @@ pub struct Runtime<A: Application> {
     scopes: Vec<controls::FocusScope>,
     range_drag: Option<controls::RangeDrag>,
     captured_drag: Option<captured_drag::Tracking<A::Message>>,
+    raw_pointer_capture: Option<pointer_input::RawPointerCapture<A::Message>>,
     pointer_geometry_current: bool,
     modal_layers: Vec<(Option<NodeId>, NodeId)>,
     accessibility: Option<accessibility::Revision>,
@@ -2103,6 +2123,7 @@ impl<A: Application> Runtime<A> {
             scopes: Vec::new(),
             range_drag: None,
             captured_drag: None,
+            raw_pointer_capture: None,
             pointer_geometry_current: false,
             modal_layers: Vec::new(),
             accessibility: None,
@@ -2253,10 +2274,15 @@ impl<A: Application> Runtime<A> {
             || self.modal_outside;
         self.clear_modal_pointer();
         let drag = self.cancel_drag();
+        let raw = self.cancel_raw_pointer_capture(
+            self.pointer_position.unwrap_or((0., 0.)),
+            Modifiers::default(),
+        );
         rollback?;
         let drag = drag?;
+        let raw = raw?;
         let nested_changed = self.message(nested_message)?;
-        Ok(changed || drag || nested_changed)
+        Ok(changed || drag || raw || nested_changed)
     }
 
     /// Cancel a pending or claimed contact on a paired slider.
@@ -2292,7 +2318,9 @@ impl<A: Application> Runtime<A> {
         {
             self.cancel_pointer()?
         } else {
-            self.cancel_drag()?
+            let drag = self.cancel_drag()?;
+            let raw = self.cancel_raw_pointer_capture((0., 0.), Modifiers::default())?;
+            drag || raw
         };
         Ok(cancelled || ripple_changed || (pointer_changed && self.app.observes_frame_input()))
     }
@@ -2442,6 +2470,7 @@ impl<A: Application> Runtime<A> {
             self.retained_presses.clear();
             self.cancel_press_ripple();
             self.discard_drag();
+            self.discard_raw_pointer_capture();
             if let Some(route) = self.touch.as_mut().and_then(|touch| touch.nested.take()) {
                 self.nested_abort = Some(route);
             }
@@ -2467,6 +2496,7 @@ impl<A: Application> Runtime<A> {
         }
         self.reconcile_nested_touch()?;
         self.reconcile_touch_scroll()?;
+        self.reconcile_raw_pointer_capture()?;
         self.reconcile_drag_binding()
     }
     fn prepare_view(&self) -> Result<PreparedView<A::Message>, AppError> {
@@ -2625,6 +2655,7 @@ impl<A: Application> Runtime<A> {
                     vertical_scroll: view.vertical_scroll,
                     horizontal_scroll: view.horizontal_scroll,
                     gestures: rare.gestures,
+                    pointer_input: rare.pointer_input,
                     cursor: view.cursor,
                     drag_bindings: rare.drag_bindings,
                     accessible_activation: view.accessible_activation,
@@ -2736,6 +2767,7 @@ impl<A: Application> Runtime<A> {
             self.follow_rebuild_focus(&before);
         }
         self.settle_focus_request(false);
+        self.apply_text_selection_requests();
         self.retain_slider_space_focus();
         self.hovered = self.hovered.take().filter(|key| {
             self.dom
@@ -2817,6 +2849,7 @@ impl<A: Application> Runtime<A> {
         // A frame ends the wait for a commit after an empty preedit.
         let scroll_focus = self.keyboard_scroll_focus();
         self.settle_focus_request(true);
+        self.apply_text_selection_requests();
         self.end_keyboard_scroll_focus(scroll_focus);
         let text_scale = self.app.text_scale();
         let text_scale = if text_scale.is_finite() && text_scale > 0. {
@@ -3073,6 +3106,7 @@ impl<A: Application> Runtime<A> {
         // A focus request that waits moves focus first. Then the handler of
         // the old focus does not run, and the key goes to the target.
         self.settle_focus_request(true);
+        self.apply_text_selection_requests();
         let result = self.key_press(press);
         self.end_keyboard_scroll_focus(scroll_focus);
         self.retain_slider_space_focus();
@@ -3266,6 +3300,7 @@ impl<A: Application> Runtime<A> {
     pub fn shortcut(&mut self, press: &KeyPress) -> Result<bool, AppError> {
         let scroll_focus = self.keyboard_scroll_focus();
         self.settle_focus_request(true);
+        self.apply_text_selection_requests();
         self.end_keyboard_scroll_focus(scroll_focus);
         if self.editors.values().any(|editor| editor.is_composing()) {
             return Ok(false);
@@ -3289,6 +3324,7 @@ impl<A: Application> Runtime<A> {
         // A focus request that waits is older than this activation. Apply
         // it first, so a later rebuild cannot pull focus back to it.
         self.settle_focus_request(true);
+        self.apply_text_selection_requests();
         let result = self.activate_id(stable_id);
         self.end_keyboard_scroll_focus(scroll_focus);
         #[cfg(feature = "devtools")]
@@ -3363,11 +3399,13 @@ impl<A: Application> Runtime<A> {
             Event::Ime(_) | Event::ImeFor { .. } | Event::InputValue { .. }
         );
         let settled = !text_input && self.settle_focus_request(true);
+        let selection_changed = !text_input && self.apply_text_selection_requests();
         let result = dispatch(self, event);
         // No short circuit: the request is settled whatever the event did.
         let settled = self.settle_focus_request(false) | settled;
+        let selection_changed = self.apply_text_selection_requests() | selection_changed;
         self.end_keyboard_scroll_focus(scroll_focus);
-        let result = result.map(|changed| changed | settled);
+        let result = result.map(|changed| changed | settled | selection_changed);
         self.retain_slider_space_focus();
         if let (Some(visible), Ok(true)) = (keyboard, &result) {
             self.keyboard_focus_visible = visible;
@@ -3652,7 +3690,9 @@ impl<A: Application> Runtime<A> {
                     .map(|changed| pointer || changed)
             }
             Event::Cancel => {
-                let dragging = self.has_captured_drag() || self.has_slider_pair_capture();
+                let dragging = self.has_captured_drag()
+                    || self.has_slider_pair_capture()
+                    || self.raw_pointer_capture.is_some();
                 let pointer = self.cancel_pointer()?;
                 if dragging {
                     return Ok(true);

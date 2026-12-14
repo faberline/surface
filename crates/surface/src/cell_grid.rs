@@ -26,6 +26,8 @@ impl CellFlags {
     /// Draw a line through the cell in its foreground color, at the middle
     /// of the lowercase letters. On a `WIDE` cell it covers both columns.
     pub const STRIKETHROUGH: Self = Self(1 << 4);
+    /// Shape the character with the italic style of the grid's family.
+    pub const ITALIC: Self = Self(1 << 5);
 
     pub const fn contains(self, other: Self) -> bool {
         self.0 & other.0 == other.0
@@ -183,6 +185,7 @@ pub struct CellGrid {
     family: FontFamily,
     font_size: f32,
     line_height: Option<f32>,
+    ligatures: bool,
 }
 
 impl CellGrid {
@@ -206,6 +209,7 @@ impl CellGrid {
             family: FontFamily::Default,
             font_size: Self::DEFAULT_FONT_SIZE,
             line_height: None,
+            ligatures: true,
         })
     }
 
@@ -239,6 +243,18 @@ impl CellGrid {
     pub fn cursor(mut self, cursor: Option<CellCursor>) -> Self {
         self.cursor = cursor;
         self
+    }
+
+    /// Enable or disable OpenType ligatures (including contextual alternates
+    /// `calt`) when shaping cells. Enabled by default.
+    pub fn ligatures(mut self, enabled: bool) -> Self {
+        self.ligatures = enabled;
+        self
+    }
+
+    /// Whether OpenType ligatures are enabled when shaping cells.
+    pub fn ligatures_enabled(&self) -> bool {
+        self.ligatures
     }
 
     pub fn columns(&self) -> u32 {
@@ -337,6 +353,7 @@ impl fmt::Debug for CellGrid {
             .field("cursor", &self.cursor)
             .field("family", &self.family)
             .field("font_size", &self.font_size)
+            .field("ligatures", &self.ligatures)
             .finish_non_exhaustive()
     }
 }
@@ -528,5 +545,21 @@ mod tests {
             .fit(100., 100.),
             (CellGrid::MAX_SIDE, 10)
         );
+    }
+
+    #[test]
+    fn italic_flag_and_ligatures_option_have_expected_defaults_and_bits() {
+        assert_eq!(CellFlags::ITALIC.bits(), 1 << 5);
+        let combined = CellFlags::BOLD | CellFlags::ITALIC | CellFlags::UNDERLINE;
+        assert!(combined.contains(CellFlags::ITALIC));
+        assert!(combined.contains(CellFlags::BOLD));
+        assert!(!CellFlags::BOLD.contains(CellFlags::ITALIC));
+
+        let g = grid(&["->"]);
+        assert!(g.ligatures_enabled(), "ligatures default to enabled");
+        let disabled = g.clone().ligatures(false);
+        assert!(!disabled.ligatures_enabled());
+        assert_ne!(g, disabled);
+        assert_eq!(disabled.ligatures(true), g);
     }
 }

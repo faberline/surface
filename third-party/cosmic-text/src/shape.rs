@@ -137,10 +137,12 @@ fn shape_fallback(
     let rtl = matches!(buffer.direction(), rustybuzz::Direction::RightToLeft);
     assert_eq!(rtl, span_rtl);
 
+    let run_attrs = attrs_list.get_span(start_run);
     let shape_plan = shape_plan_cache.get_for_spacing(
         font,
         &buffer,
         attrs_list.defaults().letter_spacing_px() != 0.,
+        run_attrs.no_ligatures() || attrs_list.defaults().no_ligatures(),
     );
     let glyph_buffer = rustybuzz::shape_with_plan(font.rustybuzz(), shape_plan, buffer);
     let glyph_infos = glyph_buffer.glyph_infos();
