@@ -122,6 +122,7 @@ pub use bottom_sheet_anchors::{AnchoredBottomSheetMotion, BottomSheetAnchor, Bot
 pub use bottom_sheet_motion::BottomSheetMotion;
 pub use button::{
     BaselineButtonOptions, ButtonAppearance, ButtonIcon, ButtonOptions, ButtonShape, ButtonSize,
+    ButtonTargetDensity,
 };
 pub use button_group::{
     ButtonGroupAppearance, ButtonGroupItem, ButtonGroupKind, ButtonGroupOptions,
