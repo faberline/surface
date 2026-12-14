@@ -13,8 +13,8 @@ pub use reorder::{
 };
 
 use surface::{
-    Align, Color, Corners, FillContour, Insets, Length, MeasuredGroupLayout, Node, Rect, Role,
-    Style, TextAlignment, TextMeasurer,
+    Align, Color, Corners, FillContour, FontFamily, Insets, Length, MeasuredGroupLayout, Node,
+    Rect, Role, Style, TextAlignment, TextMeasurer,
 };
 use surface_app::{DisplayContrast, Roving, SystemContrastColors, View};
 
@@ -379,6 +379,7 @@ impl Theme {
             presentation,
             items,
             |_| None,
+            |_| None,
             None,
         )
     }
@@ -395,6 +396,7 @@ impl Theme {
             options.name,
             ListPresentation::regular(&options, None),
             items,
+            |_| None,
             |_| None,
             Some(colors),
         )
@@ -413,6 +415,7 @@ impl Theme {
             ListPresentation::regular(&options, None),
             items,
             divider_after,
+            |_| None,
             None,
         )
     }
@@ -433,6 +436,7 @@ impl Theme {
                 disabled_foreground: None,
             },
             items,
+            |_| None,
             |_| None,
             None,
         )
@@ -456,7 +460,52 @@ impl Theme {
             },
             items,
             |_| None,
+            |_| None,
             Some(colors),
+        )
+    }
+
+    /// Build a list where individual row headlines can use a custom [`FontFamily`].
+    ///
+    /// Overlines, supporting text, trailing labels, and rows returning `None` keep
+    /// [`FontFamily::Default`].
+    pub fn list_with_headline_fonts<'a, M>(
+        &self,
+        options: ListOptions<'a>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
+        headline_font: impl FnMut(&str) -> Option<FontFamily>,
+    ) -> View<M> {
+        self.list_with_colors_rich(
+            options.id,
+            options.name,
+            ListPresentation::regular(&options, None),
+            items.into_iter().map(RichListItem::from),
+            |_| None,
+            headline_font,
+            None,
+        )
+    }
+
+    /// Build a multi-select list where individual row headlines can use a custom [`FontFamily`].
+    pub fn multi_select_list_with_headline_fonts<'a, M>(
+        &self,
+        options: MultiSelectListOptions<'_>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
+        headline_font: impl FnMut(&str) -> Option<FontFamily>,
+    ) -> View<M> {
+        self.list_with_colors_rich(
+            options.id,
+            options.name,
+            ListPresentation {
+                style: options.style,
+                direction: options.direction,
+                interaction: ListInteraction::MultiSelect(options.is_selected),
+                disabled_foreground: None,
+            },
+            items.into_iter().map(RichListItem::from),
+            |_| None,
+            headline_font,
+            None,
         )
     }
 
@@ -486,10 +535,12 @@ impl Theme {
             options,
             items.into_iter().map(RichListItem::from),
             divider_after,
+            |_| None,
             colors,
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn list_with_colors_rich<'a, M>(
         &self,
         id: &str,
@@ -497,6 +548,7 @@ impl Theme {
         options: ListPresentation<'_>,
         items: impl IntoIterator<Item = RichListItem<'a, M>>,
         mut divider_after: impl FnMut(&str) -> Option<(&'a str, DividerKind)>,
+        mut headline_font: impl FnMut(&str) -> Option<FontFamily>,
         colors: Option<SystemContrastColors>,
     ) -> View<M> {
         let items: Vec<_> = items.into_iter().collect();
@@ -516,6 +568,7 @@ impl Theme {
                 None
             };
             let id = item.row.id;
+            let font = headline_font(id);
             let row = self.list_row_control_rich(
                 options,
                 item.row,
@@ -527,6 +580,7 @@ impl Theme {
                 None,
                 None,
                 colors,
+                font,
             );
             let row = if options.interaction.row_role() == Role::Button {
                 action_item(id, row)
@@ -610,7 +664,9 @@ impl Theme {
         media: Option<media::MediaRow<'_>>,
         system: Option<SystemContrastColors>,
     ) -> View<M> {
-        self.list_row_control_rich(options, item, None, placement, accessory, media, system)
+        self.list_row_control_rich(
+            options, item, None, placement, accessory, media, system, None,
+        )
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -623,6 +679,7 @@ impl Theme {
         accessory: Option<View<M>>,
         media: Option<media::MediaRow<'_>>,
         system: Option<SystemContrastColors>,
+        headline_font: Option<FontFamily>,
     ) -> View<M> {
         let passive = matches!(options.interaction, ListInteraction::Passive);
         let disabled = item.disabled || (!passive && item.on_activate.is_none());
@@ -826,6 +883,7 @@ impl Theme {
                 supporting_ink,
                 active_icon_ink,
                 indent,
+                headline_font.as_ref(),
             ),
         };
         let row = if passive {
@@ -1079,12 +1137,20 @@ fn row_content<M>(
     supporting_ink: Color,
     active_icon_ink: Option<Color>,
     indent: f32,
+    headline_font: Option<&FontFamily>,
 ) -> View<M> {
     let id = |part| format!("{}-{part}", item.id);
     let passive = matches!(options.interaction, ListInteraction::Passive);
     let icon_size = list_icon_size(options.style);
     let align = row_alignment(item.lines);
-    let copy = row_copy(item, ink, supporting_ink, passive, options.direction);
+    let copy = row_copy_with_font(
+        item,
+        ink,
+        supporting_ink,
+        passive,
+        options.direction,
+        headline_font,
+    );
     let leading = item.leading.map(|icon| {
         list_icon_with_interaction(
             id("leading"),
@@ -1225,6 +1291,17 @@ fn row_copy<M>(
     passive: bool,
     direction: LayoutDirection,
 ) -> View<M> {
+    row_copy_with_font(item, ink, supporting_ink, passive, direction, None)
+}
+
+fn row_copy_with_font<M>(
+    item: &ListItem<'_, M>,
+    ink: Color,
+    supporting_ink: Color,
+    passive: bool,
+    direction: LayoutDirection,
+    headline_font: Option<&FontFamily>,
+) -> View<M> {
     let id = item.id;
     let alignment = logical_text_alignment(direction);
     let copy_view = |part, copy, style, ink| {
@@ -1241,7 +1318,14 @@ fn row_copy<M>(
     let overline = item
         .overline
         .map(|copy| caption("overline", copy, typography::LABEL_SMALL, supporting_ink));
-    let headline = caption("headline", item.headline, typography::BODY_LARGE, ink);
+    let headline_style = match headline_font {
+        Some(family) => surface::TextStyle {
+            family: family.clone(),
+            ..typography::BODY_LARGE
+        },
+        None => typography::BODY_LARGE,
+    };
+    let headline = caption("headline", item.headline, headline_style, ink);
     let supporting = item
         .supporting
         .map(|copy| copy_view("supporting", copy, typography::BODY_MEDIUM, supporting_ink));
