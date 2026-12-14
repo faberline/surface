@@ -128,9 +128,12 @@ measurements. Renderer resources stay outside application state.
 | --- | --- |
 | `surface` | Existing Element API, compact MicroDOM arena, semantic lookup, typed style, retained layout, geometry, hit testing, display list |
 | `surface-app` | Pure views, messages, Unicode editing, modal focus, roving groups, sliders, scroll state and DOM export |
+| `surface-material-tokens` | Plain-data Material 3 tokens (color, typography, shape, elevation, motion, symbols, component metrics) shared across canvas and HTML tracks |
 | `surface-material` | Seeded light/dark color roles, text, cards, button/chip variants, selections, slider, tabs, menus, dialogs and controlled text fields |
+| `surface-material-html` | Semantic Light-DOM HTML components for 11 Material 3 families, `@layer surface-material` CSS, and `surface-elements.js` custom elements |
 | `surface-wgpu` | Rounded rectangle shader, optional embedded fonts, shared text shaping, clipped GPU painting in display-list order |
 | `surface-platform` | Native window and browser canvas hosts, GPU surface setup, resize/DPI handling, platform event translation |
+| `surface-devtools-protocol` | Wire protocol types for Surface DevTools (`DOM.*`, `Action.*`, `Page.screenshot`) |
 | `ui-runtime` | Existing hooks API imported from Core for compatibility; independent of the new application API |
 | `surface-showcase` | One application built as a desktop binary or WASM library |
 | `surface-material-gallery` | Shared desktop/WebGPU component gallery and behavior examples |
@@ -177,13 +180,14 @@ native inputs and runs the browser and bridge end-to-end tests in
   Browser composition is tested. The native OS candidate-popup journey,
   other desktop platforms and mobile keyboards still need runtime evidence.
   See [text input](docs/text-input.md).
-- Semantic roles support tests. Native screen-reader bridges and an
-  accessible HTML companion tree remain planned.
-- Flexbox, wrapping, clipping, scroll offsets, and ordered paint are present.
-  Images, transforms, and a general CSS engine are not included.
-  Animation is limited to color and corner transitions with reduced motion.
-  Springs, layout animation and enter/exit animation are not included. See
-  [Material motion](docs/material.md#motion).
+- Semantic roles support tests, a macOS AccessKit bridge (`macos-accessibility`
+  feature), and an accessible HTML companion tree on the web canvas host.
+  Live screen-reader speech verification and Windows/Linux bridges remain open.
+- Flexbox, wrapping, clipping, scroll offsets, raster images (`RasterImage`),
+  and ordered paint are present. Transforms and a general CSS engine are not
+  included. Animation is limited to color and corner transitions with reduced
+  motion. Springs, layout animation and enter/exit animation are not included.
+  See [Material motion](docs/material.md#motion).
 - Application state is explicit. Keyed local component state needs a
   separate design. Async commands belong to Weave, not Surface. The legacy
   hooks package is retained, but it is not connected to `View<Message>`.
