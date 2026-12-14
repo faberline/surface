@@ -901,6 +901,7 @@ impl DialogDemo {
         let (open, presentation, draft) = match &self.active {
             None => (None, None, self.saved.as_str()),
             Some(Active::Basic) => (Some("basic"), Some("basic"), self.saved.as_str()),
+            Some(Active::Filled { .. }) => (Some("filled"), Some("basic"), self.saved.as_str()),
             Some(Active::Alert) => (Some("alert"), Some("basic"), self.saved.as_str()),
             Some(Active::Edit { draft, ask_discard }) => (
                 Some(if *ask_discard { "discard" } else { "edit" }),
