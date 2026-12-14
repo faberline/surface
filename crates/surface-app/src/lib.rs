@@ -39,6 +39,7 @@ mod press_ripple;
 #[cfg(feature = "devtools")]
 pub mod replay;
 mod scroll_control;
+mod scrollbar;
 mod slider;
 mod slider_pair;
 mod snapshot;
@@ -89,6 +90,7 @@ pub use scroll_control::{
     HorizontalScroll, HorizontalScrollResponse, KeyboardScrollSession, ScrollMetrics, ScrollPage,
     ScrollTarget, VerticalScroll, VerticalScrollResponse,
 };
+pub use scrollbar::ScrollbarVisibility;
 pub use slider::{SliderInputOptions, SliderScale};
 pub use snapshot::{DomExport, EditingSnapshot, InteractionSnapshot};
 pub use split_pane::{SplitAxis, SplitPane, SplitPaneState};
@@ -2073,6 +2075,7 @@ pub struct Runtime<A: Application> {
     touch_cancelled: bool,
     scroll: BTreeMap<String, (f32, f32)>,
     scroll_state: scroll_control::State,
+    scrollbars: scrollbar::State,
     has_scroll_input_handler: bool,
     magnify_burst: Option<gesture_input::MagnifyBurst>,
     editors: BTreeMap<String, TextEditor>,
@@ -2146,6 +2149,7 @@ impl<A: Application> Runtime<A> {
             touch_cancelled: false,
             scroll: BTreeMap::new(),
             scroll_state: scroll_control::State::default(),
+            scrollbars: scrollbar::State::default(),
             has_scroll_input_handler: false,
             magnify_burst: None,
             editors: BTreeMap::new(),
@@ -2822,6 +2826,7 @@ impl<A: Application> Runtime<A> {
         self.reconcile_editors();
         self.computed = None;
         self.reconcile_controls(focus_after_removal, retained_roving_focus);
+        self.reconcile_scrollbars();
         if self.focused.as_ref().is_some_and(|key| {
             self.dom
                 .by_id(key)
@@ -3109,6 +3114,7 @@ impl<A: Application> Runtime<A> {
         for (id, paint) in editor_paint {
             paint.apply(&mut display_dom, id)?;
         }
+        let scrollbars = self.scrollbar_paint(&display_dom, &computed);
         let list = P::compile(
             &display_dom,
             &computed,
@@ -3117,6 +3123,7 @@ impl<A: Application> Runtime<A> {
             interaction,
             frame_paint::selection_colors(self.display_contrast),
             &paint_groups,
+            &scrollbars,
         );
         #[cfg(feature = "devtools")]
         self.trace_paint(start, list.len());
@@ -3539,6 +3546,9 @@ impl<A: Application> Runtime<A> {
                 if self.has_captured_drag() || self.has_slider_pair_capture() {
                     self.cancel_pointer()?;
                 }
+                if self.scrollbar_pointer_down(x, y)? {
+                    return Ok(true);
+                }
                 let hit = self.raw_hit(x, y);
                 let pair = self.horizontal_pair_at(hit, x, y);
                 let hit = pair.as_ref().map(|pair| pair.thumb).or(hit);
@@ -3641,6 +3651,9 @@ impl<A: Application> Runtime<A> {
                 self.secondary_down(x, y)
             }
             Event::PointerUp { x, y } => {
+                if self.end_scrollbar_drag() {
+                    return Ok(true);
+                }
                 let drag_tap = self.captured_drag.is_some();
                 if self.update_drag(x, y, true, suppress_touch_activation)? {
                     return Ok(true);
@@ -3769,9 +3782,13 @@ impl<A: Application> Runtime<A> {
                 by_word: false,
             }),
             Event::PointerMove { x, y } => {
+                if let Some(handled) = self.scrollbar_drag_move(x, y)? {
+                    return Ok(handled);
+                }
                 if self.update_drag(x, y, false, false)? {
                     return Ok(true);
                 }
+                let scrollbar_hover_changed = self.update_scrollbar_hover(x, y);
                 let hover = self.hit(x, y).and_then(|id| self.stable(id));
                 let changed = self.hovered != hover;
                 self.hovered = hover;
@@ -3779,9 +3796,13 @@ impl<A: Application> Runtime<A> {
                     return self.range_pointer(x, y, false);
                 }
                 self.place_text_cursor(x, y, true);
-                Ok(changed || self.text_drag.is_some())
+                Ok(changed || scrollbar_hover_changed || self.text_drag.is_some())
             }
-            Event::PointerLeave => Ok(self.hovered.take().is_some()),
+            Event::PointerLeave => {
+                let hover_changed = self.hovered.take().is_some();
+                let bar_changed = self.scrollbar_pointer_leave();
+                Ok(hover_changed || bar_changed)
+            }
             Event::ImeFor { id, event } => {
                 if self.focused.as_ref() != Some(&id) {
                     return Ok(false);
@@ -3820,11 +3841,15 @@ impl<A: Application> Runtime<A> {
             }
             event @ (Event::InputValue { .. } | Event::Select { .. }) => self.editing_event(event),
             Event::Blur => {
+                let bar = self.end_scrollbar_drag();
                 let pointer = self.cancel_pointer()?;
                 self.editing_event(Event::Blur)
-                    .map(|changed| pointer || changed)
+                    .map(|changed| bar || pointer || changed)
             }
             Event::Cancel => {
+                if self.end_scrollbar_drag() {
+                    return Ok(true);
+                }
                 let dragging = self.has_captured_drag() || self.has_slider_pair_capture();
                 let pointer = self.cancel_pointer()?;
                 if dragging {

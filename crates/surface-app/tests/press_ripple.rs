@@ -4,7 +4,8 @@ use surface::{
 };
 use surface_app::{
     AnimationFrame, Application, Event, FrameInput, FramePress, FramePressPhase,
-    InputAnimationUpdate, Key, KeyPress, Modifiers, PointDragSession, Runtime, View,
+    InputAnimationUpdate, Key, KeyPress, Modifiers, PointDragSession, Runtime, ScrollbarVisibility,
+    View,
 };
 
 const ROW: &str = "row";
@@ -447,6 +448,8 @@ fn reduced_motion_and_no_clock_keep_the_steady_feedback_without_rearming() {
 #[test]
 fn scroll_translates_the_local_wave_and_full_clip_retires_the_sequence() {
     let mut runtime = Runtime::new(App::default()).unwrap();
+    // Isolate press-ripple frame retirement at t = 100 ms from the 1.2 s Auto scrollbar hold/fade window.
+    runtime.set_scrollbar_visibility(ScrollbarVisibility::Never);
     frame(&mut runtime, 0.);
     down(&mut runtime);
     frame(&mut runtime, 0.);

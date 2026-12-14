@@ -31,6 +31,7 @@ mod paint;
 mod path_geometry;
 mod raster;
 mod scroll_extent;
+mod scrollbar;
 mod shadow;
 mod shape;
 mod style;
@@ -60,6 +61,10 @@ pub use paint::{
 };
 pub use raster::{RasterImage, RasterPaint};
 pub use scroll_extent::scroll_extent;
+pub use scrollbar::{
+    drag_offset, page_offset, scrollbar_layout, Bar, ScrollbarLayout, ScrollbarMetrics,
+    ScrollbarPaint, ScrollbarPaintEntry, ScrollbarThumbState,
+};
 pub use shadow::BoxShadow;
 pub use shape::Corners;
 pub use style::{
