@@ -179,7 +179,7 @@ impl<A: Application> Runtime<A> {
                 .by_id(&navigation.target)
                 .is_some_and(|target| self.in_scope(target) && self.focus_eligible(target))
         {
-            self.focused = Some(navigation.target);
+            self.set_focus(Some(navigation.target));
             self.layout_focus = None;
         }
         Ok(true)
@@ -428,7 +428,7 @@ impl<A: Application> Runtime<A> {
         if self.focused.is_some() {
             return false;
         }
-        self.focused = self
+        let next = self
             .measured_roving_group(&pending.group)
             .and_then(|(id, options)| {
                 let members = self.members(id, None, Some(layout));
@@ -453,6 +453,7 @@ impl<A: Application> Runtime<A> {
                 self.active_scope_root()?;
                 self.scope_entry_after_layout(Some(layout))
             });
+        self.set_focus(next);
         self.layout_focus = None;
         self.focused.is_some()
     }
@@ -729,6 +730,9 @@ impl<A: Application> Runtime<A> {
             self.cancel_composition();
             self.ime_area = None;
             self.text_drag = None;
+            self.previous_focus = old_focus;
+            self.app
+                .focus_changed(self.previous_focus.as_deref(), self.focused.as_deref());
         }
         if self
             .range_drag
@@ -950,7 +954,8 @@ impl<A: Application> Runtime<A> {
                 })
             });
         let Some(&target) = next else { return false };
-        self.focused = self.stable(target);
+        let next = self.stable(target);
+        self.set_focus(next);
         true
     }
 
@@ -1067,7 +1072,8 @@ impl<A: Application> Runtime<A> {
                 .as_ref()
                 .and_then(|layout| grid_navigation::target(key, id, &members, layout))
             {
-                self.focused = self.stable(next);
+                let next = self.stable(next);
+                self.set_focus(next);
             }
             return Ok(true);
         }
@@ -1116,7 +1122,7 @@ impl<A: Application> Runtime<A> {
             self.activate(&target)
                 .map(|handled| handled || roving.is_radio())
         } else {
-            self.focused = Some(target);
+            self.set_focus(Some(target));
             Ok(true)
         }
     }
@@ -1243,7 +1249,10 @@ impl<A: Application> Runtime<A> {
 
     fn press_pair_thumb(&mut self, thumb: NodeId, x: f32, y: f32) {
         let id = self.stable(thumb).expect("pair thumb has a stable ID");
-        self.focused = Some(id.clone());
+        if self.focused.as_deref() != Some(id.as_str()) {
+            self.focus_before_pointer_press = self.focused.clone();
+        }
+        self.set_focus(Some(id.clone()));
         self.pressed = Some(id.clone());
         self.hovered = Some(id.clone());
         let ripple = self.press_ripple_contact(thumb);

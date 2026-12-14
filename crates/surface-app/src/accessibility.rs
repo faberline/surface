@@ -1320,7 +1320,7 @@ impl<A: Application> Runtime<A> {
         }
         self.slider_space_owner = None;
         self.drop_focus_request();
-        self.focused = Some(stable_id);
+        self.set_focus(Some(stable_id));
         self.layout_focus = None;
         self.ime_area = None;
         self.text_drag = None;
@@ -1418,7 +1418,7 @@ impl<A: Application> Runtime<A> {
         #[cfg(feature = "devtools")]
         self.trace_source(&stable_id, crate::trace::Handler::Press);
         self.drop_focus_request();
-        self.focused = Some(stable_id);
+        self.set_focus(Some(stable_id));
         self.retain_slider_space_focus();
         self.keyboard_focus_visible = true;
         if let Some(target) = focus_target {
