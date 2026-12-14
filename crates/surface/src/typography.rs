@@ -98,3 +98,69 @@ pub(crate) fn is_zero(value: &f32) -> bool {
 pub(crate) fn is_default_family(family: &FontFamily) -> bool {
     matches!(family, FontFamily::Default)
 }
+
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+/// One inline styled run inside a rich text node (#106).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct TextSpan {
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weight: Option<u16>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub italic: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub monospace: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<crate::Color>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link: Option<String>,
+}
+
+impl TextSpan {
+    pub fn new(text: impl Into<String>) -> Self {
+        Self {
+            text: text.into(),
+            weight: None,
+            italic: false,
+            monospace: false,
+            color: None,
+            link: None,
+        }
+    }
+
+    pub fn weight(mut self, weight: u16) -> Self {
+        self.weight = Some(weight);
+        self
+    }
+
+    pub fn medium(self) -> Self {
+        self.weight(TextStyle::WEIGHT_MEDIUM)
+    }
+
+    pub fn bold(self) -> Self {
+        self.weight(TextStyle::WEIGHT_BOLD)
+    }
+
+    pub fn italic(mut self) -> Self {
+        self.italic = true;
+        self
+    }
+
+    pub fn monospace(mut self) -> Self {
+        self.monospace = true;
+        self
+    }
+
+    pub fn color(mut self, color: crate::Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
+    pub fn link(mut self, target: impl Into<String>) -> Self {
+        self.link = Some(target.into());
+        self
+    }
+}

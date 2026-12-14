@@ -257,6 +257,16 @@ impl PaintGroupEffect {
     }
 }
 
+/// Inline styled spans painted inside one text node (#106).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RichTextPaint {
+    pub rect: Rect,
+    pub clip: Rect,
+    pub spans: Vec<crate::TextSpan>,
+    pub style: TextStyle,
+    pub default_color: Color,
+}
+
 /// Ordered drawing commands that retain vector fills and live raster images.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
@@ -266,6 +276,8 @@ pub enum ExtendedPaintOp {
     AlignedText(AlignedTextPaint),
     /// The two-color paint for one editable text selection.
     TextSelection(TextSelectionPaint),
+    /// Inline styled text spans (#106).
+    RichText(RichTextPaint),
     /// A live resource. Use a screenshot to export its rendered pixels.
     /// Serializing an extended list that contains this operation returns an error.
     #[serde(skip)]
@@ -341,6 +353,8 @@ trait CompileOp: From<PaintOp> {
 
     fn push_cell_grid(_grid: &crate::CellGrid, _rect: Rect, _clip: Rect, _push: impl FnMut(Self)) {}
 
+    fn push_rich_text(_paint: RichTextPaint, _push: impl FnMut(Self)) {}
+
     fn begin_scope(_scope: Scope) -> Option<Self> {
         None
     }
@@ -399,6 +413,10 @@ impl CompileOp for ExtendedPaintOp {
         if let Some(paint) = crate::CellGridPaint::new(grid.clone(), rect, clip) {
             push(Self::CellGrid(paint));
         }
+    }
+
+    fn push_rich_text(paint: RichTextPaint, mut push: impl FnMut(Self)) {
+        push(Self::RichText(paint));
     }
 
     fn begin_scope(scope: Scope) -> Option<Self> {
@@ -1039,6 +1057,27 @@ fn compile_into<Op: CompileOp>(
             Op::push_cell_grid(grid, g.bounds, g.clip, |op| {
                 ops.push_owned(*id, op);
             });
+        }
+        if let Some(spans) = n.spans().filter(|spans| visible && !spans.is_empty()) {
+            let inset = s.padding;
+            let text_rect = Rect::new(
+                g.bounds.x + inset,
+                g.bounds.y + inset,
+                (g.bounds.width - inset * 2.).max(0.),
+                (g.bounds.height - inset * 2.).max(0.),
+            );
+            Op::push_rich_text(
+                RichTextPaint {
+                    rect: text_rect,
+                    clip: g.clip,
+                    spans: spans.to_vec(),
+                    style: s.text_style(),
+                    default_color: foreground.unwrap_or(s.foreground),
+                },
+                |op| {
+                    ops.push_owned(*id, op);
+                },
+            );
         }
         // A clipped checkpoint has no raster draw. It still fixes the order
         // between the owner, the remaining copy and the checkbox.
