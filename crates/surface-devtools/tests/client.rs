@@ -1222,3 +1222,37 @@ fn mcp_describes_o13_wait_tools_with_typed_schemas() {
         assert!(tool["inputSchema"]["properties"]["timeout_ms"].is_object());
     }
 }
+
+#[test]
+fn parses_o17_trace_follow_cli_command() {
+    let parsed = parse_args(&strings(&[
+        "trace",
+        "follow",
+        "--after-seq",
+        "10",
+        "--kind",
+        "Input",
+        "--kind",
+        "Log",
+        "--count",
+        "5",
+        "--timeout-ms",
+        "2000",
+    ]))
+    .unwrap();
+    assert_eq!(
+        parsed.command,
+        Command::Follow {
+            after_seq: Some(10),
+            kinds: vec!["Input".into(), "Log".into()],
+            count: Some(5),
+            timeout_ms: Some(2000),
+        }
+    );
+    for bad in [
+        &["trace", "follow", "--count", "0"][..],
+        &["trace", "follow", "--timeout-ms", "0"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}

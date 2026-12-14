@@ -2887,7 +2887,9 @@ impl<A: Application> Runtime<A> {
         }
         let result = self.render_frame(width, height, measurer);
         self.pointer_geometry_current = result.is_ok();
-        if result.is_err() {
+        if let Err(ref _err) = result {
+            #[cfg(feature = "devtools")]
+            log::error!(target: "surface_app", "render failed: {_err}");
             // Roll back a live gesture without replacing the render error.
             let _ = self.cancel_pointer();
             self.discard_wheel_burst();
@@ -3417,7 +3419,11 @@ impl<A: Application> Runtime<A> {
             .dom
             .by_id(stable_id)
             .filter(|id| self.in_scope(*id) && self.dom.get(*id).is_ok_and(|n| n.is_focusable()))
-            .ok_or_else(|| AppError::MissingControl(stable_id.to_owned()))?;
+            .ok_or_else(|| {
+                #[cfg(feature = "devtools")]
+                log::warn!(target: "surface_app", "activate: missing or out-of-scope control {stable_id}");
+                AppError::MissingControl(stable_id.to_owned())
+            })?;
         if self.protects_composition(id) {
             return Ok(false);
         }

@@ -210,6 +210,37 @@ The e2e suite `devtools-native` (`cargo xtask web e2e devtools-native`)
 starts the native gallery with both session files and checks this over raw
 TCP.
 
+## Log facade (`SURFACE_LOG` & `Trace.read` `kinds` filter)
+
+When a native app is launched with `SURFACE_LOG=<level>` (for example `debug`
+or `warn`, with the `devtools` feature enabled), `surface-platform` installs
+`surface_app::trace::LogSink` as the process-wide `log` logger. Log records
+from Surface and the application are drained into the active trace ring as
+`kind: "Log"` records (`data: {"level", "target", "message"}`). Clients can
+filter `Trace.read` with `params.kinds` (for example `["Log"]`) or via the CLI
+flag `surface-devtools trace read --kind Log`. Without `SURFACE_LOG`, no logger
+is installed and log calls add zero allocations.
+
+## Push trace subscription (`Trace.subscribe`, `Trace.unsubscribe`, `trace follow`)
+
+Clients can subscribe to live trace records on a persistent native TCP
+connection without polling:
+
+- `Trace.subscribe` (`params: {after_seq?: u64, kinds?: [string]}`) replies
+  with `{"subscribed": true, "next_seq": n}` and then streams newline-delimited
+  events on the same connection:
+  - `{"event":"Trace.record","seq":n,"params":<TraceRecord>}`
+  - `{"event":"Trace.dropped","seq":n,"params":{"count":k}}` (when `after_seq`
+    is older than the ring, or with `"reason":"slow_consumer"` if the
+    1024-event outbound queue overflows and closes the slow connection)
+  - `{"event":"Trace.stopped","seq":n,"params":{}}` (when `Trace.stop` runs)
+  - `{"event":"Trace.closed","seq":n,"params":{}}` (when the app exits)
+- `Trace.unsubscribe` ends the subscription on the connection.
+- At most 4 of the 8 connections may be subscribed at once. Subscribed
+  connections are exempt from the 60 s idle close.
+- CLI: `surface-devtools trace follow [--after-seq n] [--kind K] [--count n] [--timeout-ms t]`.
+  MCP stays request/reply only.
+
 ## Native screenshots
 
 `Page.screenshot` returns a PNG of the last frame the native host presented.

@@ -8,7 +8,7 @@ repository.workspace = true
 [features]
 default = ["bundled-fonts"]
 bundled-fonts = ["surface-wgpu/bundled-fonts"]
-devtools = ["surface-app/bridge", "surface-app/devtools", "dep:jet-bridge-protocol", "dep:serde_json", "dep:getrandom", "dep:js-sys", "dep:surface-devtools-protocol", "dep:base64", "dep:png"]
+devtools = ["surface-app/bridge", "surface-app/devtools", "dep:jet-bridge-protocol", "dep:serde_json", "dep:getrandom", "dep:js-sys", "dep:surface-devtools-protocol", "dep:base64", "dep:png", "dep:log"]
 macos-accessibility = ["dep:accesskit", "dep:accesskit_winit"]
 
 [dependencies]
@@ -20,6 +20,7 @@ winit.workspace = true
 thiserror.workspace = true
 jet-bridge-protocol = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
+log = { workspace = true, optional = true }
 
 [lints]
 workspace = true
