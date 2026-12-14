@@ -166,7 +166,8 @@ impl<A: Application> Runtime<A> {
         self.pending_roving_focus = None;
         self.slider_space_owner = None;
         self.window_focus = None;
-        self.focused = Some(target);
+        self.focus_before_pointer_press = None;
+        self.set_focus(Some(target));
         // The previous frame may have revealed this same ID before another
         // control took focus. Reveal it again.
         self.layout_focus = None;
