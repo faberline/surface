@@ -787,6 +787,7 @@ impl<A: Application> Runtime<A> {
     pub(crate) fn clear_modal_pointer(&mut self) {
         self.modal_outside = false;
         self.pressed = None;
+        self.keyboard_press = None;
         self.hovered = None;
         self.text_drag = None;
         self.range_drag = None;
