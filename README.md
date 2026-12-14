@@ -165,6 +165,13 @@ native inputs and runs the browser and bridge end-to-end tests in
 [`e2e/`](e2e). It needs Chrome; see
 [verification](docs/verification.md#re-run-the-browser-tests).
 
+Real-device macOS verification uses [`faberline/reach`](https://github.com/faberline/reach)
+(`cu-agent`) as an external test tool. `reach` owns generic macOS computer-use
+tools (windows, accessibility tree, capture, OCR, and input); Surface owns the
+UI framework and its verification checks. Surface crates do not depend on
+`reach`, and missing computer-use capabilities are filed in `faberline/reach`.
+See [verification](docs/verification.md#real-device-verification-reach-cu-agent).
+
 ## Current limits
 
 - Material components cover the controls listed above. Full family and
