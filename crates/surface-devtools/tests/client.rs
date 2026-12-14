@@ -1003,3 +1003,45 @@ fn mcp_describes_o11_part_a_tools_with_typed_schemas() {
     let scopes = tools.iter().find(|t| t["name"] == "dom_scopes").unwrap();
     assert_eq!(scopes["inputSchema"]["type"], "object");
 }
+
+#[test]
+fn parses_o11_part_b_cli_commands() {
+    assert_eq!(
+        call_of(&["layout", "text-lines"]),
+        ("Layout.textLines".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["layout", "text-lines", "--id", "para"]),
+        ("Layout.textLines".into(), json!({"id": "para"}))
+    );
+    for bad in [&["layout"][..], &["layout", "nope"][..]] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_o11_part_b_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "Layout"],
+            "methods": ["Devtools.capabilities", "Layout.textLines"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let text_lines = tools
+        .iter()
+        .find(|t| t["name"] == "layout_text_lines")
+        .unwrap();
+    assert!(text_lines["inputSchema"]["properties"]["id"].is_object());
+}
