@@ -21,7 +21,7 @@ typography use shared Material foundations described below.
 
 Use `Theme::from_seed` to generate light or dark HCT color roles. `Theme::colors` exposes the result. `surface_material::shape` provides Material 3 corner tokens. `Theme::elevation` returns the ambient and key shadow layers for Levels 0–5. `MotionScheme` provides Standard and Expressive spring presets. Duration and easing use separate tokens.
 
-The runtime resolves hover, focus and press state layers and accepted pointer ripples. Keep selection and error state in the application. Disabled controls stay inert and are not the same state as invalid controls. Shared focus and adaptive witnesses check keyboard movement, opener return, viewport changes and compact scrolling. The Material ledger's complete flag covers this catalog only; the broader contract also tracks Chinese text and IME work and the Core and Jet migration.
+The runtime resolves hover, focus and press state layers and accepted pointer and keyboard (`Enter`/`Space`) ripples. Keep selection and error state in the application. Disabled controls stay inert and are not the same state as invalid controls. Shared focus and adaptive witnesses check keyboard movement, opener return, viewport changes and compact scrolling. The Material ledger's complete flag covers this catalog only; the broader contract also tracks Chinese text and IME work and the Core and Jet migration.
 
 The exact candidate passed 519 browser cases, 55 native screenshot triples and 21 Metal tests. Browser color and Reduce Motion settings are emulated; native color and motion inputs are labeled test injections. These runs do not prove live OS settings, physical touch, or spoken screen-reader output. [Evidence and reproduction details](https://github.com/faberline/surface/tree/719cafc57659641706b71b4b8d63abc6fb40623e/docs/evidence/md3/material-foundations-v01136-local).
 
@@ -2952,7 +2952,12 @@ For a custom ripple, add `Node::press_ripple(None)` to a named control
 with a press action. Use the style's state layer and the node's press
 alpha to set the ink. Pass the stable ID of a passive raster leaf to
 paint the ripple after that image. Place the leaf before the row's text
-and controls. Surface uses 225 ms for growth, 75 ms for fade-in and
+and controls. Pointer presses start the ripple at the contact point;
+keyboard activation (`Enter` or `Space` while focused, ignoring repeats)
+starts a centered ripple that stays pressed until key release and clears
+on blur, focus change, modal open/close, removal, or role change. With
+Reduce Motion or without a host clock, static pressed feedback is shown
+instead. Surface uses 225 ms for growth, 75 ms for fade-in and
 150 ms for fade-out after release and full growth.
 
 Motion limits and notes:

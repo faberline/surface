@@ -1,6 +1,27 @@
 use surface::{ComputedDom, DomError, Easing, MicroDom, Node, NodeId, Rect, Role};
 
-use crate::{Application, FramePress, FramePressPhase, Runtime};
+use crate::{Application, FramePress, FramePressPhase, Key, Runtime};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum KeyboardPressKey {
+    Enter,
+    Space,
+}
+
+impl KeyboardPressKey {
+    pub(crate) fn from_key(key: &Key) -> Option<Self> {
+        match key {
+            Key::Enter => Some(Self::Enter),
+            Key::Space => Some(Self::Space),
+            _ => None,
+        }
+    }
+}
+
+pub(crate) struct KeyboardPress {
+    pub(crate) key: KeyboardPressKey,
+    pub(crate) owner: String,
+}
 
 const GROW_MS: f64 = 225.;
 const FADE_IN_MS: f64 = 75.;
@@ -30,6 +51,7 @@ pub(crate) struct PressRippleContact {
     bounds: Rect,
     offset: (f32, f32),
     follows_face_width: bool,
+    keyboard: bool,
 }
 
 fn paint_bounds(computed: &ComputedDom, id: NodeId) -> Option<Rect> {
@@ -147,6 +169,7 @@ impl<A: Application> Runtime<A> {
             bounds,
             offset: (bounds.x - owner_bounds.x, bounds.y - owner_bounds.y),
             follows_face_width: node.ripple_follows_face_width(),
+            keyboard: false,
         })
     }
 
@@ -172,6 +195,101 @@ impl<A: Application> Runtime<A> {
     pub(crate) fn cancel_press_ripple(&mut self) -> bool {
         self.press_observation.clear_ripple();
         self.press_ripple.cancel()
+    }
+
+    pub(crate) fn begin_keyboard_press(&mut self, owner: NodeId, key: KeyboardPressKey) {
+        let Ok(node) = self.dom.get(owner) else {
+            return;
+        };
+        if !node.is_focusable()
+            || !self.in_scope(owner)
+            || node.role() == Role::TextInput
+            || (!node.allows_unbound_press_ripple()
+                && self
+                    .bindings
+                    .get(&owner)
+                    .is_none_or(|binding| binding.activate.is_none()))
+        {
+            return;
+        }
+        let Some(stable_id) = self.stable(owner) else {
+            return;
+        };
+        let ripple = self.press_ripple_contact(owner);
+        self.cancel_press_ripple();
+        self.pressed = Some(stable_id.clone());
+        self.keyboard_press = Some(KeyboardPress {
+            key,
+            owner: stable_id.clone(),
+        });
+        if let Some(mut contact) = ripple {
+            contact.keyboard = true;
+            let bounds = contact.bounds;
+            let center = (
+                bounds.x + bounds.width * 0.5,
+                bounds.y + bounds.height * 0.5,
+            );
+            let time = self.input_time_ms();
+            self.press_observation
+                .accept(&stable_id, center, bounds, time, false, Some(contact));
+        }
+    }
+
+    pub(crate) fn cancel_keyboard_ripple_on_focus_change(&mut self) {
+        if self
+            .keyboard_press
+            .as_ref()
+            .is_some_and(|kp| self.focused.as_deref() != Some(kp.owner.as_str()))
+        {
+            self.cancel_keyboard_press();
+            return;
+        }
+        let stale_wave = self
+            .press_observation
+            .ripple_owner()
+            .or_else(|| {
+                self.press_ripple
+                    .wave
+                    .as_ref()
+                    .map(|wave| (wave.owner.as_str(), &wave.contact))
+            })
+            .is_some_and(|(owner, contact)| {
+                contact.keyboard && self.focused.as_deref() != Some(owner)
+            });
+        if stale_wave {
+            self.cancel_press_ripple();
+        }
+    }
+
+    pub(crate) fn cancel_keyboard_press(&mut self) -> bool {
+        let Some(kp) = self.keyboard_press.take() else {
+            return false;
+        };
+        let mut changed = false;
+        if self.pressed.as_deref() == Some(kp.owner.as_str()) {
+            self.pressed = None;
+            changed = true;
+        }
+        self.cancel_press_ripple() || changed
+    }
+
+    pub(crate) fn release_keyboard_press(&mut self, key: &Key) -> bool {
+        let Some(target_key) = KeyboardPressKey::from_key(key) else {
+            return false;
+        };
+        if !self
+            .keyboard_press
+            .as_ref()
+            .is_some_and(|kp| kp.key == target_key)
+        {
+            return false;
+        }
+        let kp = self.keyboard_press.take().unwrap();
+        if self.pressed.as_deref() == Some(kp.owner.as_str()) {
+            self.pressed = None;
+            self.press_observation.release();
+        }
+        true
     }
 
     pub(crate) fn reconcile_press_ripple(&mut self) {

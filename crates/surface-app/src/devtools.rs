@@ -928,8 +928,12 @@ impl<A: Application> Runtime<A> {
                         .focused_node()
                         .and_then(|id| self.bindings.get(&id))
                         .is_some_and(|binding| binding.key_focus_navigation.is_some());
-                    if (input.is_some() || uses_key_navigation) && self.key(&press)? {
-                        return Ok(json!({"changed":true,"focused":self.focused}));
+                    if input.is_some() || uses_key_navigation {
+                        let consumed = self.key(&press)?;
+                        self.cancel_keyboard_press();
+                        if consumed {
+                            return Ok(json!({"changed":true,"focused":self.focused}));
+                        }
                     }
                 }
                 let text_input_arrow = match key {

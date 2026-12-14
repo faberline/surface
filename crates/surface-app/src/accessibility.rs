@@ -1239,8 +1239,12 @@ impl<A: Application> Runtime<A> {
             && !self.queue.1.get()
     }
 
+    fn has_pointer_press(&self) -> bool {
+        self.pressed.is_some() && self.keyboard_press.is_none()
+    }
+
     fn accessibility_pointer_active(&self) -> bool {
-        self.pressed.is_some()
+        self.has_pointer_press()
             || self.range_drag.is_some()
             || self.has_captured_drag()
             || self.text_drag.is_some()
@@ -1280,7 +1284,7 @@ impl<A: Application> Runtime<A> {
         {
             return Ok(Outcome::BlockedByComposition);
         }
-        if self.pressed.is_some()
+        if self.has_pointer_press()
             || self.range_drag.is_some()
             || self.has_captured_drag()
             || self.modal_outside
@@ -1319,6 +1323,7 @@ impl<A: Application> Runtime<A> {
             return Ok(Outcome::Rebuilt);
         }
         self.slider_space_owner = None;
+        self.cancel_keyboard_press();
         self.drop_focus_request();
         self.set_focus(Some(stable_id));
         self.layout_focus = None;
@@ -1359,7 +1364,7 @@ impl<A: Application> Runtime<A> {
         }
         if self.has_pending_composition()
             || (source.id != focused
-                && (self.pressed.is_some()
+                && (self.has_pointer_press()
                     || self.range_drag.is_some()
                     || self.has_captured_drag()
                     || self.modal_outside))
@@ -1417,6 +1422,7 @@ impl<A: Application> Runtime<A> {
         }
         #[cfg(feature = "devtools")]
         self.trace_source(&stable_id, crate::trace::Handler::Press);
+        self.cancel_keyboard_press();
         self.drop_focus_request();
         self.set_focus(Some(stable_id));
         self.retain_slider_space_focus();
@@ -1511,7 +1517,7 @@ impl<A: Application> Runtime<A> {
         {
             return Ok(Some(Outcome::BlockedByComposition));
         }
-        if self.pressed.is_some()
+        if self.has_pointer_press()
             || self.range_drag.is_some()
             || self.has_captured_drag()
             || self.text_drag.is_some()

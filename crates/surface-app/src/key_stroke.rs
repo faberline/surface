@@ -149,6 +149,7 @@ impl<A: Application> Runtime<A> {
         if !cfg!(target_arch = "wasm32") {
             if let Some(press) = &press {
                 if self.shortcut(press)? {
+                    self.cancel_keyboard_press();
                     return Ok(KeyOutcome::Consumed);
                 }
             }
@@ -160,6 +161,7 @@ impl<A: Application> Runtime<A> {
                 };
                 if let Some(key) = alternate {
                     if self.shortcut(&with_key(key))? {
+                        self.cancel_keyboard_press();
                         return Ok(KeyOutcome::Consumed);
                     }
                 }
