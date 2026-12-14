@@ -301,5 +301,7 @@ from `CellGrid::text`, still holds the character.
 
 Product positioning is a proposal: see [decision 0001](decisions/0001-positioning.md).
 
-Material components for HTML pages are designed but not built: see
-[Material components for HTML pages](material-web.md).
+Material components for HTML pages are implemented in `surface-material-tokens`
+and `surface-material-html` (all 11 Material 3 HTML component families, static
+`@layer surface-material` CSS, and strict CSP-safe Light-DOM Custom Elements):
+see [Material components for HTML pages](material-web.md).

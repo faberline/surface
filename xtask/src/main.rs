@@ -10,6 +10,7 @@ mod apps;
 mod dev;
 mod e2e;
 mod manifest;
+mod material_css;
 mod provenance;
 mod serve;
 mod tools;
@@ -33,6 +34,7 @@ Usage:
   cargo xtask web apps
   cargo xtask web e2e [--no-build] [surface-e2e args...]
   cargo xtask provenance
+  cargo xtask material-css [--check]
 
 Apps: showcase, material-gallery.
 
@@ -50,6 +52,10 @@ e2e     Builds both release packages, the devtools gallery (web and native),
 provenance
         Checks docs/provenance.json against the imported Core files and
         the pinned fonts, after a self-test on a temporary tree.
+material-css
+        Generates `tokens.css` and `surface-material.css` in
+        `crates/surface-material-html/assets/css/` from `surface-material-tokens`.
+        Pass `--check` to verify files are up to date without writing.
 ";
 
 fn main() {
@@ -61,15 +67,22 @@ fn main() {
 
 fn run(args: Vec<String>) -> Result<()> {
     let mut args = args.into_iter();
-    match (args.next().as_deref(), args.next().as_deref()) {
-        (Some("web"), Some("e2e")) => e2e::run(&Workspace::locate()?, args.collect()),
-        (Some("web"), Some(command)) => web(command, args.collect()),
-        (Some("provenance"), None) => provenance::run(&Workspace::locate()?),
-        (None | Some("help" | "--help" | "-h"), _) | (Some("web"), None) => {
+    match args.next().as_deref() {
+        Some("web") => match args.next().as_deref() {
+            Some("e2e") => e2e::run(&Workspace::locate()?, args.collect()),
+            Some(command) => web(command, args.collect()),
+            None => {
+                print!("{USAGE}");
+                Ok(())
+            }
+        },
+        Some("provenance") if args.next().is_none() => provenance::run(&Workspace::locate()?),
+        Some("material-css") => material_css::run(&Workspace::locate()?, args.collect()),
+        None | Some("help" | "--help" | "-h") => {
             print!("{USAGE}");
             Ok(())
         }
-        (Some(other), _) => bail!("unknown task `{other}`\n\n{USAGE}"),
+        Some(other) => bail!("unknown task `{other}`\n\n{USAGE}"),
     }
 }
 

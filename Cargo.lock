@@ -4011,6 +4011,7 @@ dependencies = [
  "material-colors",
  "surface",
  "surface-app",
+ "surface-material-tokens",
  "surface-wgpu",
  "unicode-segmentation",
 ]
@@ -4027,6 +4028,21 @@ dependencies = [
  "surface-platform",
  "surface-wgpu",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "surface-material-html"
+version = "0.1.136"
+dependencies = [
+ "surface-material-tokens",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "surface-material-tokens"
+version = "0.1.136"
+dependencies = [
+ "material-colors",
 ]
 
 [[package]]
@@ -5578,6 +5594,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+ "surface-material-html",
 ]
 
 [[package]]

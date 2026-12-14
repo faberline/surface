@@ -23,9 +23,9 @@ use crate::{
     TextFieldOptions, Theme,
 };
 
-const FACE_MIN: f32 = 56.;
-const DESCRIPTION_GAP: f32 = 4.;
-const FILLED_VERTICAL_PADDING: f32 = 8.;
+pub(crate) const FACE_MIN: f32 = 56.;
+pub(crate) const DESCRIPTION_GAP: f32 = 4.;
+pub(crate) const FILLED_VERTICAL_PADDING: f32 = 8.;
 
 /// The actions the field allows. Read-only fields can still select and copy.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
