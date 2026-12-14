@@ -4,8 +4,9 @@ use surface_app::{
 };
 use surface_material::{
     adaptive::WindowWidthSizeClass, full_screen_dialog_layout, shape, shape::LayoutDirection,
-    typography, BasicDialogContent, BasicDialogMotion, BasicDialogOptions, ButtonKind, ChoiceState,
-    FabColor, FabSize, FullScreenDialogAnchor, FullScreenDialogMotion, FullScreenDialogOptions,
+    typography, BasicDialogConfirmOptions, BasicDialogConfirmStyle, BasicDialogContent,
+    BasicDialogMotion, BasicDialogOptions, ButtonKind, ChoiceState, FabColor, FabSize,
+    FullScreenDialogAnchor, FullScreenDialogMotion, FullScreenDialogOptions,
     FullScreenDialogTransition, Theme,
 };
 
@@ -15,10 +16,13 @@ pub(crate) const SECTION: usize = 2;
 const SHOW: &str = "dialog-demo-show";
 const BACK: &str = "dialog-demo-back";
 const BASIC: &str = "dialog-demo-basic";
+const FILLED: &str = "dialog-demo-filled";
 const ALERT: &str = "dialog-demo-alert";
 const EDIT: &str = "dialog-demo-edit";
 const DISCARD: &str = "dialog-demo-discard";
 const BASIC_OPEN: &str = "dialog-demo-basic-open";
+const FILLED_OPEN: &str = "dialog-demo-filled-open";
+const FILLED_TOGGLE: &str = "dialog-demo-filled-toggle";
 const ALERT_OPEN: &str = "dialog-demo-alert-open";
 const EDIT_OPEN: &str = "dialog-demo-edit-open";
 const SHOW_TRANSFORM: &str = "dialog-demo-show-transform";
@@ -40,6 +44,9 @@ pub enum DialogDemoEvent {
     ToggleLargeText,
     OpenBasic,
     CloseBasic,
+    OpenFilled,
+    ToggleFilledReady,
+    CloseFilled,
     OpenAlert,
     Acknowledge,
     OpenEdit,
@@ -52,6 +59,7 @@ pub enum DialogDemoEvent {
 
 enum Active {
     Basic,
+    Filled { ready: bool },
     Alert,
     Edit { draft: String, ask_discard: bool },
 }
@@ -63,6 +71,7 @@ pub(crate) struct DialogDemo {
     large_text: bool,
     active: Option<Active>,
     basic_motion: BasicDialogMotion,
+    filled_motion: BasicDialogMotion,
     alert_motion: BasicDialogMotion,
     discard_motion: BasicDialogMotion,
     transform_preview: bool,
@@ -84,6 +93,7 @@ impl Default for DialogDemo {
             large_text: false,
             active: None,
             basic_motion: BasicDialogMotion::default(),
+            filled_motion: BasicDialogMotion::default(),
             alert_motion: BasicDialogMotion::default(),
             discard_motion: BasicDialogMotion::default(),
             transform_preview: false,
@@ -125,6 +135,7 @@ impl DialogDemo {
         self.visible = false;
         self.active = None;
         self.basic_motion = BasicDialogMotion::default();
+        self.filled_motion = BasicDialogMotion::default();
         self.alert_motion = BasicDialogMotion::default();
         self.discard_motion = BasicDialogMotion::default();
         self.transform_preview = false;
@@ -139,6 +150,9 @@ impl DialogDemo {
         let basic = self
             .basic_motion
             .advance(frame, matches!(self.active, Some(Active::Basic)));
+        let filled = self
+            .filled_motion
+            .advance(frame, matches!(self.active, Some(Active::Filled { .. })));
         let alert = self
             .alert_motion
             .advance(frame, matches!(self.active, Some(Active::Alert)));
@@ -154,8 +168,13 @@ impl DialogDemo {
         );
         let full = self.advance_full_motion(frame);
         AnimationUpdate {
-            rebuild: basic.rebuild || alert.rebuild || discard.rebuild || full.rebuild,
+            rebuild: basic.rebuild
+                || filled.rebuild
+                || alert.rebuild
+                || discard.rebuild
+                || full.rebuild,
             request_next: basic.request_next
+                || filled.request_next
                 || alert.request_next
                 || discard.request_next
                 || full.request_next,
@@ -232,14 +251,31 @@ impl DialogDemo {
             ToggleLargeText => self.large_text = !self.large_text,
             OpenBasic => {
                 self.reset_full_motion();
+                self.filled_motion = BasicDialogMotion::default();
                 self.alert_motion = BasicDialogMotion::default();
                 self.discard_motion = BasicDialogMotion::default();
                 self.active = Some(Active::Basic);
             }
             CloseBasic if matches!(self.active, Some(Active::Basic)) => self.active = None,
+            OpenFilled => {
+                self.reset_full_motion();
+                self.basic_motion = BasicDialogMotion::default();
+                self.alert_motion = BasicDialogMotion::default();
+                self.discard_motion = BasicDialogMotion::default();
+                self.active = Some(Active::Filled { ready: false });
+            }
+            ToggleFilledReady => {
+                if let Some(Active::Filled { ready }) = &mut self.active {
+                    *ready = !*ready;
+                }
+            }
+            CloseFilled if matches!(self.active, Some(Active::Filled { .. })) => {
+                self.active = None;
+            }
             OpenAlert => {
                 self.reset_full_motion();
                 self.basic_motion = BasicDialogMotion::default();
+                self.filled_motion = BasicDialogMotion::default();
                 self.discard_motion = BasicDialogMotion::default();
                 self.active = Some(Active::Alert);
             }
@@ -303,7 +339,7 @@ impl DialogDemo {
                     self.finish_editor();
                 }
             }
-            CloseBasic | Acknowledge | Discard => {}
+            CloseBasic | CloseFilled | Acknowledge | Discard => {}
         }
     }
 
@@ -512,6 +548,7 @@ impl DialogDemo {
                 controls,
                 control_row(vec![
                     preview(BASIC_OPEN, "基本對話框", OpenBasic),
+                    preview(FILLED_OPEN, "填滿確認", OpenFilled),
                     preview(ALERT_OPEN, "重要提示", OpenAlert),
                     preview(EDIT_OPEN, EDIT_TITLE, OpenEdit),
                 ]),
@@ -519,6 +556,13 @@ impl DialogDemo {
             ]
         };
         page.extend(self.basic(theme, matches!(self.active, Some(Active::Basic)), contrast));
+        let filled_ready = matches!(self.active, Some(Active::Filled { ready: true }));
+        page.extend(self.filled(
+            theme,
+            matches!(self.active, Some(Active::Filled { .. })),
+            filled_ready,
+            contrast,
+        ));
         page.extend(self.alert(theme, matches!(self.active, Some(Active::Alert)), contrast));
         if let Some(Active::Edit { draft, ask_discard }) = &self.active {
             let full_screen = self.is_full_screen();
@@ -593,6 +637,54 @@ impl DialogDemo {
             },
             open,
             &self.basic_motion,
+            contrast,
+        )
+    }
+
+    fn filled(
+        &self,
+        theme: &Theme,
+        open: bool,
+        ready: bool,
+        contrast: DisplayContrast,
+    ) -> Option<View<Message>> {
+        use DialogDemoEvent::{CloseFilled, ToggleFilledReady};
+        if !self.filled_motion.should_mount(open) {
+            return None;
+        }
+        let mut options = self.basic_options(FILLED, "刪除檔案？");
+        options.supporting = Some("勾選確認後才會啟用填滿按鈕。");
+        options.restore_focus_to = Some(FILLED_OPEN);
+        options.initial_focus = Some("dialog-demo-filled-confirm");
+        let toggle = theme
+            .segmented_button(
+                FILLED_TOGGLE,
+                if ready {
+                    "已確認可刪除"
+                } else {
+                    "啟用確認按鈕"
+                },
+                ChoiceState {
+                    selected: ready,
+                    disabled: false,
+                },
+                Message::DialogDemo(ToggleFilledReady),
+            )
+            .accessible_activation();
+        theme.basic_dialog_with_confirm_motion_and_display_contrast(
+            options,
+            BasicDialogContent {
+                extra: vec![toggle],
+                confirm: ("刪除", Message::DialogDemo(CloseFilled)),
+                cancel: Some(("取消", Message::DialogDemo(CloseFilled))),
+                on_dismiss: Message::DialogDemo(CloseFilled),
+            },
+            BasicDialogConfirmOptions {
+                style: BasicDialogConfirmStyle::Filled,
+                disabled: !ready,
+            },
+            open,
+            &self.filled_motion,
             contrast,
         )
     }
