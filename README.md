@@ -113,7 +113,9 @@ fn main() -> Result<(), surface_platform::HostError> {
 
 Add `surface-app`, `surface-material`, and `surface-platform` from this
 workspace to your app. The repository has no dependency on Core or Jet.
-The crates are not yet published on crates.io.
+The crates are not yet published on crates.io. See
+[using Surface from another repository](docs/consuming.md) for Git dependency
+pins, crate selection, and pre-1.0 API stability.
 
 `view(&self)` describes the current UI. Keep it pure: no network calls,
 state writes, timers, or platform work. Compose components as Rust functions
