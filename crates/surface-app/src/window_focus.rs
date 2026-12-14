@@ -65,7 +65,7 @@ impl<A: Application> Runtime<A> {
             geometry.resume_focus();
         }
         self.keyboard_focus_visible = memory.keyboard_focus_visible;
-        self.focused = Some(memory.target);
+        self.set_focus(Some(memory.target));
         // No new reveal: the user's scroll position stays.
         self.layout_focus = memory.revealed.then(|| self.focused.clone()).flatten();
         Ok(true)
