@@ -22,6 +22,12 @@ pub const SCREENSHOT_MAX_SIDE: u32 = 8192;
 /// Methods this version of the crate knows. Later issues extend the list.
 pub const METHODS: &[&str] = &[
     "Devtools.capabilities",
+    "DOM.snapshot",
+    "DOM.query",
+    "Action.activate",
+    "Action.fill",
+    "Action.setValue",
+    "Action.key",
     "Trace.start",
     "Trace.stop",
     "Trace.read",
