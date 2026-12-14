@@ -309,15 +309,19 @@ impl<M: 'static, F: Fn(VirtualListEvent) -> M + 'static> VirtualList<M, F> {
                 .tab_index(0)
                 .styled(
                     Style::column()
-                        .width(Length::Percent(100.))
+                        .width(Length::Percent(1.))
                         .height(Length::Px(self.options.safe_viewport_height()))
                         .clip(true),
                 ),
         )
         .on_vertical_scroll(move |scroll| {
             let next = (current_offset + scroll.delta).clamp(0., scroll_options.max_scroll());
+            let consumed = next - current_offset;
+            if consumed == 0. {
+                return None;
+            }
             Some(VerticalScrollResponse {
-                consumed: scroll.delta,
+                consumed,
                 message: (on_scroll_event)(VirtualListEvent::Scrolled(next)),
             })
         })

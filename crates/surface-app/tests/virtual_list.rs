@@ -65,7 +65,7 @@ impl Application for VirtualListApp {
                         .id(format!("row-{index}"))
                         .styled(
                             Style::row()
-                                .width(Length::Percent(100.))
+                                .width(Length::Percent(1.))
                                 .height(Length::Px(self.options.row_height)),
                         ),
                 )
@@ -104,7 +104,10 @@ fn virtual_list_10k_rows_keeps_node_count_proportional_to_viewport() {
         count_1k, count_10k,
         "node count must not grow with collection size"
     );
-    assert!(row_rect(&rt_10k, "row-0").is_some());
+    let list_rect = row_rect(&rt_10k, "media-list").expect("media-list must be laid out");
+    assert!((list_rect.width - 600.).abs() < 0.5, "got {list_rect:?}");
+    let row0 = row_rect(&rt_10k, "row-0").expect("row-0 must be built");
+    assert!((row0.width - 600.).abs() < 0.5, "got {row0:?}");
     assert!(row_rect(&rt_10k, "row-9999").is_none());
 }
 
