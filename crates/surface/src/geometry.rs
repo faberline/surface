@@ -47,4 +47,13 @@ impl Rect {
             (self.height - 2. * value).max(0.),
         )
     }
+
+    pub fn inset_edges(self, edges: crate::Edges) -> Self {
+        Self::new(
+            self.x + edges.left,
+            self.y + edges.top,
+            (self.width - edges.left - edges.right).max(0.),
+            (self.height - edges.top - edges.bottom).max(0.),
+        )
+    }
 }

@@ -1050,6 +1050,91 @@ fn emit_boundary<Op: CompileOp>(ops: &mut Ops<'_, Op>, boundary: Boundary) {
     }
 }
 
+fn is_display_none(dom: &MicroDom, id: NodeId) -> bool {
+    let mut current = Some(id);
+    while let Some(node_id) = current {
+        let Ok(node) = dom.get(node_id) else {
+            break;
+        };
+        if node.style().display == crate::Display::None {
+            return true;
+        }
+        current = node.parent();
+    }
+    false
+}
+
+fn push_border_edges<Op: CompileOp>(
+    ops: &mut Ops<'_, Op>,
+    owner: NodeId,
+    bounds: Rect,
+    clip: Rect,
+    edges: crate::Edges,
+    color: Color,
+) {
+    let Rect {
+        x,
+        y,
+        width: w,
+        height: h,
+    } = bounds;
+    if w <= 0. || h <= 0. {
+        return;
+    }
+    let top = edges.top.min(h);
+    if top > 0. {
+        ops.push(
+            owner,
+            PaintOp::Quad {
+                rect: Rect::new(x, y, w, top),
+                clip,
+                radius: 0.,
+                color,
+            },
+        );
+    }
+    let bottom = edges.bottom.min((h - top).max(0.));
+    if bottom > 0. {
+        ops.push(
+            owner,
+            PaintOp::Quad {
+                rect: Rect::new(x, y + h - bottom, w, bottom),
+                clip,
+                radius: 0.,
+                color,
+            },
+        );
+    }
+    let mid_y = y + top;
+    let mid_h = (h - top - bottom).max(0.);
+    if mid_h > 0. {
+        let left = edges.left.min(w);
+        if left > 0. {
+            ops.push(
+                owner,
+                PaintOp::Quad {
+                    rect: Rect::new(x, mid_y, left, mid_h),
+                    clip,
+                    radius: 0.,
+                    color,
+                },
+            );
+        }
+        let right = edges.right.min((w - left).max(0.));
+        if right > 0. {
+            ops.push(
+                owner,
+                PaintOp::Quad {
+                    rect: Rect::new(x + w - right, mid_y, right, mid_h),
+                    clip,
+                    radius: 0.,
+                    color,
+                },
+            );
+        }
+    }
+}
+
 /// The one compile loop. `owners`, when present, gets the owner of each
 /// op pushed.
 fn compile_into<Op: CompileOp>(
@@ -1095,13 +1180,16 @@ fn compile_into<Op: CompileOp>(
         while let Some(boundary) = pending.next_if(|boundary| boundary.index == index) {
             emit_boundary(&mut ops, boundary);
         }
+        if is_display_none(dom, *id) {
+            continue;
+        }
         let n = dom.get(*id).expect("computed node belongs to DOM");
         let menu_corners = n.inactive_menu_paint_corners(dom, *id, focused, interaction.hovered);
         let focused = n.painted_focus(dom, focused);
         let interaction = n.painted_interaction(dom, interaction);
         let authored = &computed.nodes[id.index()];
         let presented;
-        let g = if let Some(bounds) = n.presented_text_paint_bounds {
+        let g = if let Some(bounds) = n.presented_text_paint_bounds.as_deref().copied() {
             presented = crate::layout::ComputedNode {
                 bounds,
                 ..authored.clone()
@@ -1191,7 +1279,16 @@ fn compile_into<Op: CompileOp>(
         if !visible {
             continue;
         }
-        if s.border_width > 0. && s.border_color.3 > 0 {
+        if let Some(edges) = s.border_edges {
+            if s.border_color.3 > 0 {
+                let has_radius = corners.map_or(s.radius > 0., |c| c != Corners::ZERO);
+                if let Some(width) = edges.uniform().filter(|w| *w > 0. && has_radius) {
+                    ops.push(*id, outline.stroke(g.bounds, g.clip, width, s.border_color));
+                } else {
+                    push_border_edges(&mut ops, *id, g.bounds, g.clip, edges, s.border_color);
+                }
+            }
+        } else if s.border_width > 0. && s.border_color.3 > 0 {
             ops.push(
                 *id,
                 outline.stroke(g.bounds, g.clip, s.border_width, s.border_color),
@@ -1348,9 +1445,20 @@ fn compile_into<Op: CompileOp>(
                 .map(|text| (text, foreground.unwrap_or(s.foreground)))
         });
         if let Some((text, text_color)) = text_run {
-            let padded = g.bounds.inset(s.padding);
+            let padded = if s.padding_edges.is_none() && s.border_edges.is_none() {
+                g.bounds.inset(s.padding)
+            } else {
+                let pad = s.effective_padding();
+                let border = s.border_edges.unwrap_or(crate::Edges::ZERO);
+                g.bounds.inset_edges(crate::Edges::new(
+                    pad.left + border.left,
+                    pad.top + border.top,
+                    pad.right + border.right,
+                    pad.bottom + border.bottom,
+                ))
+            };
             let mut rect = padded.inset_horizontal(n.presented_text_input_horizontal_inset);
-            if let Some(viewport) = n.presented_text_input_viewport {
+            if let Some(viewport) = n.presented_text_input_viewport.as_deref().copied() {
                 rect = padded.intersect(Rect::new(
                     padded.x + viewport.x,
                     padded.y + viewport.y,

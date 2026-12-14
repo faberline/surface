@@ -1,6 +1,6 @@
 //! Retained Taffy layout with renderer-supplied text measurement.
 use crate::{
-    microdom::AbsoluteOverlayFit, Align, Direction, Length, MicroDom, Node, NodeId,
+    microdom::AbsoluteOverlayFit, Align, Direction, Display, Edges, Length, MicroDom, Node, NodeId,
     OverlayBoundary, OverlayHorizontalEdge, Position, Rect, Style, TextAlignment, TextStyle,
 };
 use std::sync::Arc;
@@ -354,6 +354,7 @@ fn valid(s: &Style) -> bool {
             s.gap,
             s.padding,
             s.grow,
+            s.shrink,
             s.radius,
             s.font_size,
             s.border_width,
@@ -361,6 +362,11 @@ fn valid(s: &Style) -> bool {
         .into_iter()
         .all(|v| v.is_finite() && v >= 0.)
         && s.font_size > 0.
+        && s.align.is_cross_axis()
+        && s.align_self.is_none_or(Align::is_cross_axis)
+        && s.margin.is_valid()
+        && s.padding_edges.is_none_or(|e| e.is_valid())
+        && s.border_edges.is_none_or(|e| e.is_valid())
         && s.corners.is_none_or(|c| c.is_valid())
         && (1..=1000).contains(&s.font_weight)
         && s.line_height.is_none_or(|v| v.is_finite() && v > 0.)
@@ -375,14 +381,42 @@ fn valid(s: &Style) -> bool {
                 Length::Px(v) | Length::Percent(v) => v.is_finite(),
             })
 }
+fn edges_lp(e: Edges) -> t::Rect<t::LengthPercentage> {
+    t::Rect {
+        left: t::LengthPercentage::Length(e.left),
+        top: t::LengthPercentage::Length(e.top),
+        right: t::LengthPercentage::Length(e.right),
+        bottom: t::LengthPercentage::Length(e.bottom),
+    }
+}
+fn edges_lpa(e: Edges) -> t::Rect<t::LengthPercentageAuto> {
+    t::Rect {
+        left: t::LengthPercentageAuto::Length(e.left),
+        top: t::LengthPercentageAuto::Length(e.top),
+        right: t::LengthPercentageAuto::Length(e.right),
+        bottom: t::LengthPercentageAuto::Length(e.bottom),
+    }
+}
 fn style(s: &Style, aspect_ratio: Option<f32>, shrink: bool, reverse_row: bool) -> t::Style {
     let offset = |v| match v {
         Length::Auto => t::LengthPercentageAuto::Auto,
         Length::Px(v) => t::LengthPercentageAuto::Length(v),
         Length::Percent(v) => t::LengthPercentageAuto::Percent(v),
     };
+    let cross_align = |a| match a {
+        Align::Start => t::AlignItems::FlexStart,
+        Align::Center => t::AlignItems::Center,
+        Align::End => t::AlignItems::FlexEnd,
+        Align::Stretch => t::AlignItems::Stretch,
+        // Rejected by `valid()`; kept non-panicking for safety.
+        Align::SpaceBetween | Align::SpaceAround | Align::SpaceEvenly => t::AlignItems::FlexStart,
+    };
     t::Style {
-        display: t::Display::Flex,
+        display: match s.display {
+            Display::Flex => t::Display::Flex,
+            Display::Block => t::Display::Block,
+            Display::None => t::Display::None,
+        },
         aspect_ratio,
         position: match s.position {
             Position::Flow => t::Position::Relative,
@@ -397,7 +431,10 @@ fn style(s: &Style, aspect_ratio: Option<f32>, shrink: bool, reverse_row: bool) 
         justify_content: Some(match s.justify {
             Align::Center => t::JustifyContent::Center,
             Align::End => t::JustifyContent::FlexEnd,
-            _ => t::JustifyContent::FlexStart,
+            Align::SpaceBetween => t::JustifyContent::SpaceBetween,
+            Align::SpaceAround => t::JustifyContent::SpaceAround,
+            Align::SpaceEvenly => t::JustifyContent::SpaceEvenly,
+            Align::Start | Align::Stretch => t::JustifyContent::FlexStart,
         }),
         size: t::Size {
             width: dimension(s.width),
@@ -421,19 +458,21 @@ fn style(s: &Style, aspect_ratio: Option<f32>, shrink: bool, reverse_row: bool) 
         } else {
             t::FlexWrap::NoWrap
         },
-        align_items: Some(match s.align {
-            Align::Start => t::AlignItems::FlexStart,
-            Align::Center => t::AlignItems::Center,
-            Align::End => t::AlignItems::FlexEnd,
-            Align::Stretch => t::AlignItems::Stretch,
-        }),
+        align_items: Some(cross_align(s.align)),
+        align_self: s.align_self.map(cross_align),
         gap: t::Size {
             width: t::LengthPercentage::Length(s.gap),
             height: t::LengthPercentage::Length(s.gap),
         },
-        padding: t::Rect::length(s.padding),
+        margin: edges_lpa(s.margin),
+        padding: edges_lp(s.effective_padding()),
+        border: edges_lp(s.border_edges.unwrap_or(Edges::ZERO)),
         flex_grow: s.grow,
-        flex_shrink: if shrink { 1. } else { 0. },
+        flex_shrink: if shrink && s.shrink == 0. {
+            1.
+        } else {
+            s.shrink
+        },
         ..Default::default()
     }
 }
@@ -467,10 +506,12 @@ impl LayoutEngine {
             .collect();
         let mut has_measured_groups = false;
         let mut has_overlay_fits = false;
+        let mut has_display_none = false;
         for ((id, node), n) in dom.iter().zip(&input) {
             let i = id.index();
             has_measured_groups |= n.measured;
             has_overlay_fits |= node.absolute_overlay_fit().is_some();
+            has_display_none |= n.style.display == Display::None;
             if !valid(&n.style) || n.aspect_ratio.is_some_and(|r| !r.is_finite() || r <= 0.) {
                 return Err(LayoutError::InvalidStyle(i));
             }
@@ -632,6 +673,7 @@ impl LayoutEngine {
             placements.resize(dom.len(), None);
         }
         let mut hidden_overlays = has_overlay_fits.then(|| Vec::with_capacity(dom.len()));
+        let mut hidden_none = has_display_none.then(|| Vec::with_capacity(dom.len()));
         for (id, n) in dom.iter() {
             let placement = placements.get(id.index()).copied().flatten();
             let layout = self.tree.layout(self.ids[id.index()])?;
@@ -672,6 +714,15 @@ impl LayoutEngine {
                 }
                 bounds = transform.apply_rect(bounds);
                 clip = transform.apply_rect(clip).intersect(viewport);
+            }
+            if let Some(hidden_none) = &mut hidden_none {
+                let hidden = n.style().display == Display::None
+                    || n.parent().is_some_and(|parent| hidden_none[parent.index()]);
+                if hidden {
+                    bounds = Rect::default();
+                    clip = Rect::default();
+                }
+                hidden_none.push(hidden);
             }
             if let Some(hidden_overlays) = &mut hidden_overlays {
                 let mut hidden = n

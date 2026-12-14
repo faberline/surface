@@ -67,7 +67,9 @@ pub use scrollbar::{
 };
 pub use shadow::BoxShadow;
 pub use shape::Corners;
-pub use style::{Align, Color, Direction, Insets, Length, Position, Style, Transform2D};
+pub use style::{
+    Align, Color, Direction, Display, Edges, Insets, Length, Position, Style, Transform2D,
+};
 pub use text_layout::{TextCluster, TextLayout};
 pub use typography::{FontFamily, TextScaling, TextStyle};
 
