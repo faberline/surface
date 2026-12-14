@@ -284,6 +284,8 @@ fn capabilities_current_describes_the_crate() {
         "Wait.idle",
         "Wait.node",
         "Wait.text",
+        "Trace.subscribe",
+        "Trace.unsubscribe",
     ] {
         assert!(METHODS.contains(&method), "METHODS is missing {method}");
         assert!(

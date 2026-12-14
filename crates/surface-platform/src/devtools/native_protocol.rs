@@ -790,4 +790,29 @@ mod tests {
         };
         assert_eq!(host_timeout_for(&wait_long), Duration::from_secs(14));
     }
+
+    #[test]
+    fn subscriber_hub_enforces_limit_of_four_and_drops_slow_consumer_without_blocking() {
+        let mut hub = SubscriberHub::new();
+        let mut rxs = Vec::new();
+        for conn_id in 1..=4 {
+            let (tx, rx) = std::sync::mpsc::sync_channel(TRACE_SUBSCRIBER_QUEUE_CAP);
+            hub.subscribe(conn_id, None, None, tx).unwrap();
+            rxs.push(rx);
+        }
+        let (tx5, _rx5) = std::sync::mpsc::sync_channel(TRACE_SUBSCRIBER_QUEUE_CAP);
+        assert!(hub.subscribe(5, None, None, tx5).is_err());
+
+        // Push 2000 events into 1024-cap queues without reading: producer must not block
+        // and slow subscribers must be dropped.
+        let start = Instant::now();
+        for seq in 0..2000u64 {
+            hub.broadcast_record(seq, "Input", &format!("{{\"seq\":{seq}}}"));
+        }
+        assert!(
+            start.elapsed() < Duration::from_millis(500),
+            "broadcast blocked on slow consumer"
+        );
+        assert_eq!(hub.len(), 0, "all 4 slow consumers should have been dropped");
+    }
 }
