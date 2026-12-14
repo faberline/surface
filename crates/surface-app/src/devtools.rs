@@ -21,11 +21,12 @@ use serde_json::{json, Value};
 use surface::{CellCursorShape, CellGrid, Node, NodeId, Role};
 use surface_devtools_protocol::{
     Capabilities, ErrorCode, Limits, Reply, Request, DEFAULT_RING_SIZE, REQUEST_CAP_BYTES,
-    RESPONSE_CAP_BYTES, SCHEMA_DOM, VERSION,
+    RESPONSE_CAP_BYTES, SCHEMA_DOM, SCHEMA_PAINT, SCHEMA_TRACE, TRACE_DEFAULT_LIMIT,
+    TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT, TRACE_READ_OVERHEAD_BYTES, VERSION,
 };
 
 /// The methods this executor runs.
-pub(crate) const METHODS: [&str; 7] = [
+pub(crate) const METHODS: [&str; 10] = [
     "Devtools.capabilities",
     "DOM.snapshot",
     "DOM.query",
@@ -33,6 +34,9 @@ pub(crate) const METHODS: [&str; 7] = [
     "Action.fill",
     "Action.setValue",
     "Action.key",
+    "Trace.start",
+    "Trace.stop",
+    "Trace.read",
 ];
 
 pub(crate) struct Failure {
@@ -114,6 +118,14 @@ pub(crate) enum Call {
         extend: bool,
         by_word: bool,
     },
+    TraceStart {
+        capacity: u64,
+    },
+    TraceStop,
+    TraceRead {
+        after_seq: Option<u64>,
+        limit: u64,
+    },
 }
 
 #[derive(Deserialize)]
@@ -146,6 +158,18 @@ struct KeyParams {
     extend: bool,
     #[serde(default)]
     by_word: bool,
+}
+#[derive(Deserialize)]
+struct TraceStartParams {
+    #[serde(default)]
+    capacity: Option<u64>,
+}
+#[derive(Deserialize)]
+struct TraceReadParams {
+    #[serde(default)]
+    after_seq: Option<u64>,
+    #[serde(default)]
+    limit: Option<u64>,
 }
 
 fn params<T: DeserializeOwned>(method: &str, params: Value) -> Result<T, Failure> {
@@ -186,6 +210,29 @@ impl Call {
                     extend,
                     by_word,
                 }
+            }
+            "Trace.start" => {
+                let TraceStartParams { capacity } = params(method, value)?;
+                let capacity = capacity.unwrap_or(DEFAULT_RING_SIZE);
+                if !(1..=TRACE_MAX_CAPACITY).contains(&capacity) {
+                    return Err(Failure::protocol(
+                        ErrorCode::InvalidParams,
+                        format!("Trace.start: capacity must be between 1 and {TRACE_MAX_CAPACITY}"),
+                    ));
+                }
+                Self::TraceStart { capacity }
+            }
+            "Trace.stop" => Self::TraceStop,
+            "Trace.read" => {
+                let TraceReadParams { after_seq, limit } = params(method, value)?;
+                let limit = limit.unwrap_or(TRACE_DEFAULT_LIMIT);
+                if !(1..=TRACE_MAX_LIMIT).contains(&limit) {
+                    return Err(Failure::protocol(
+                        ErrorCode::InvalidParams,
+                        format!("Trace.read: limit must be between 1 and {TRACE_MAX_LIMIT}"),
+                    ));
+                }
+                Self::TraceRead { after_seq, limit }
             }
             method => {
                 return Err(Failure::protocol(
@@ -240,7 +287,7 @@ impl<A: Application> Runtime<A> {
                 response_bytes: RESPONSE_CAP_BYTES,
                 ring_size: DEFAULT_RING_SIZE,
             },
-            schemas: vec![SCHEMA_DOM.into()],
+            schemas: vec![SCHEMA_DOM.into(), SCHEMA_TRACE.into(), SCHEMA_PAINT.into()],
         };
         let mut result = serialize(&capabilities)?;
         if let Value::Object(map) = &mut result {
@@ -259,6 +306,95 @@ impl<A: Application> Runtime<A> {
             }
         }
         Ok(result)
+    }
+
+    fn devtools_trace_start(&mut self, capacity: u64) -> Result<Value, Failure> {
+        if self.trace.is_some() {
+            return Err(Failure::protocol(
+                ErrorCode::ActionFailed,
+                "trace is already started; call Trace.stop first",
+            ));
+        }
+        let Some(factory) = &self.trace_clock else {
+            return Err(Failure::protocol(
+                ErrorCode::NotReady,
+                "trace clock is not installed",
+            ));
+        };
+        let recorder = crate::trace::Recorder::with_capacity(capacity as usize, factory());
+        self.attach_trace(recorder);
+        Ok(json!({
+            "started": true,
+            "capacity": capacity,
+            "next_seq": 0,
+        }))
+    }
+
+    fn devtools_trace_stop(&mut self) -> Result<Value, Failure> {
+        let Some(recorder) = self.detach_trace() else {
+            return Err(Failure::protocol(
+                ErrorCode::NotReady,
+                "no trace is running",
+            ));
+        };
+        Ok(json!({
+            "stopped": true,
+            "records": recorder.len(),
+        }))
+    }
+
+    fn devtools_trace_read(&self, after_seq: Option<u64>, limit: u64) -> Result<Value, Failure> {
+        let Some(recorder) = self.trace() else {
+            return Err(Failure::protocol(
+                ErrorCode::NotReady,
+                "no trace is running",
+            ));
+        };
+        let expected_first = match after_seq {
+            None => 0,
+            Some(after) => after.saturating_add(1),
+        };
+        let earliest = recorder.earliest_seq().unwrap_or(recorder.next_seq());
+        let dropped = earliest.saturating_sub(expected_first);
+
+        let limit = limit as usize;
+        let cap = (RESPONSE_CAP_BYTES - TRACE_READ_OVERHEAD_BYTES) as usize;
+        let mut array_bytes: usize = 2; // '[' and ']'
+        let mut records: Vec<Value> = Vec::new();
+        let mut last_seq: Option<u64> = None;
+        let mut json_buf = String::new();
+        let mut iter = recorder.records_after(after_seq);
+
+        for (max_fitting, record) in iter.by_ref().take(limit).enumerate() {
+            json_buf.clear();
+            record.write_json(&mut json_buf);
+            let add = json_buf.len() + usize::from(!records.is_empty());
+            if array_bytes + add > cap {
+                return Err(Failure::protocol(
+                    ErrorCode::TooLarge,
+                    format!("trace read exceeds response cap; retry with limit <= {max_fitting}"),
+                ));
+            }
+            let value: Value = serde_json::from_str(&json_buf).map_err(|error| {
+                Failure::new(
+                    ErrorCode::ActionFailed,
+                    "serialization_failed",
+                    error.to_string(),
+                )
+            })?;
+            array_bytes += add;
+            last_seq = Some(record.seq());
+            records.push(value);
+        }
+        let more = iter.next().is_some();
+        let next_after_seq = last_seq.or(after_seq);
+
+        Ok(json!({
+            "records": records,
+            "next_after_seq": next_after_seq,
+            "more": more,
+            "dropped": dropped,
+        }))
     }
 
     /// A target for an action: present, enabled and inside the active modal.
@@ -294,6 +430,11 @@ impl<A: Application> Runtime<A> {
         let changed = match call {
             Call::Capabilities => return self.devtools_capabilities(),
             Call::Snapshot => return self.devtools_snapshot(),
+            Call::TraceStart { capacity } => return self.devtools_trace_start(capacity),
+            Call::TraceStop => return self.devtools_trace_stop(),
+            Call::TraceRead { after_seq, limit } => {
+                return self.devtools_trace_read(after_seq, limit)
+            }
             Call::Query { id, role, name } => {
                 let role: Option<Role> = role
                     .map(|role| serde_json::from_value(role.into()))
