@@ -45,8 +45,8 @@ issues now.
 | Wave | Content | Existing issues | New in wave 1, or split later |
 | --- | --- | --- | --- |
 | 0 | Desktop slice S1 to S3 (in progress) | #103 (done, PR #118), #48, #105, #107, #108, #112, #116 (open) | none |
-| O | Observability O1 to O18 | #68 (re-split); O1 to O8 are #125 to #132, open, with PRs #136 to #138 open | see observability.md |
-| 1 | Desktop app basics | Migration step 11 (docs), #110, #111 | 1. Layout completion: margin, per-side padding and border, `flex_shrink`, space-between, `align_self`. 2. App-level shortcuts. 3. Right click and context menu. 4. Cursor icons. 5. Scrollbar painting. 6. Design of async command, timer and subscription (moved to Weave). |
+| O | Observability O1 to O18 | #68 (re-split); O1 to O8 (#125 to #132) landed; O9 to O17 (#154 to #162) use owner-approved defaults (#172); O18 (#163) stays blocked by D-B | see observability.md |
+| 1 | Desktop app basics | Migration step 11 (docs), #110; #111 (system appearance) landed in PR #368 | 1. Layout completion: margin, per-side padding and border, `flex_shrink`, space-between, `align_self`. 2. App-level shortcuts. 3. Right click and context menu. 4. Cursor icons. 5. Scrollbar painting. 6. Design of async command, timer and subscription (moved to Weave). |
 | 2 | Painting and text | #7, #8, #10, #11, #69, #106, #6 | Split later: opacity, image decoding, icons and vector paths, gradients |
 | 3 | Large data and windows | #107, migration step 21 | Split later: virtual list, damage repaint, table, multiple windows, window options, native menus, component local state |
 | 4 | Accessibility, platforms, release | #53, #54, #49, #50, #52, #112 | Split later: AccessKit, crates.io publishing, MSRV, CHANGELOG |
