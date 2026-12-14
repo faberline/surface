@@ -4,7 +4,9 @@ use surface::{Align, Length, Node, Role, Style};
 use surface_app::{DisplayContrast, View};
 use surface_material::{
     shape::LayoutDirection, typography, BaselineButtonOptions, ButtonAppearance, ButtonIcon,
-    ButtonKind, ButtonOptions, ButtonShape, ButtonSize, ChoiceState, Theme, VectorIcon,
+    ButtonKind, ButtonOptions, ButtonShape, ButtonSize, ButtonTargetDensity, ChoiceState,
+    IconButtonKind, IconButtonOptions, IconButtonShape, IconButtonSize, IconButtonWidth,
+    MaterialIcon, Theme, VectorIcon,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -441,6 +443,85 @@ impl ButtonDemo {
         ])
     }
 
+    fn dense_desktop_group(&self, theme: &Theme, contrast: DisplayContrast) -> View<Message> {
+        let direction = if self.rtl {
+            LayoutDirection::RightToLeft
+        } else {
+            LayoutDirection::LeftToRight
+        };
+        let available = ((self.viewport.0 - 2. * OUTER_PADDING).min(MAX_SCROLL_WIDTH)
+            - 2. * SCROLL_PADDING)
+            .max(32.);
+        let mut actions = Node::new(Role::Group, "").styled(
+            Style::row()
+                .width(Length::Percent(1.))
+                .wrap(true)
+                .gap(8.)
+                .align(Align::Center),
+        );
+        if self.rtl {
+            actions = actions.reverse_row();
+        }
+        let button = |id, label, appearance| {
+            let mut options = ButtonOptions::new(id, label, available);
+            options.appearance = appearance;
+            options.size = ButtonSize::ExtraSmall;
+            options.direction = direction;
+            options.text_scale = self.text_scale();
+            theme
+                .button_with_display_contrast_and_target_density(
+                    options,
+                    contrast,
+                    ButtonTargetDensity::Desktop,
+                    Message::ButtonDemo(ButtonDemoEvent::Activate(id)),
+                )
+                .expect("valid dense desktop button")
+        };
+        let icon_button = |id, name, kind| {
+            theme
+                .icon_button_with_options_and_display_contrast_and_target_density(
+                    IconButtonOptions {
+                        id,
+                        name,
+                        description: None,
+                        kind,
+                        size: IconButtonSize::ExtraSmall,
+                        width: IconButtonWidth::Default,
+                        shape: IconButtonShape::Round,
+                        disabled: false,
+                    },
+                    MaterialIcon::Command(artwork()),
+                    contrast,
+                    ButtonTargetDensity::Desktop,
+                    Message::ButtonDemo(ButtonDemoEvent::Activate(id)),
+                )
+                .expect("valid dense desktop icon button")
+        };
+        View::new(
+            Node::new(Role::Group, "")
+                .id("button-demo-dense-desktop")
+                .styled(Style::column().width(Length::Percent(1.)).gap(12.)),
+        )
+        .children([
+            theme.heading("button-demo-dense-desktop-title", "緊湊桌面工具列 (32 px)"),
+            View::new(actions).children([
+                button("button-demo-dense-run", "執行", ButtonAppearance::Filled),
+                button("button-demo-dense-stop", "停止", ButtonAppearance::Tonal),
+                button("button-demo-dense-edit", "編輯", ButtonAppearance::Outlined),
+                icon_button(
+                    "button-demo-dense-icon-standard",
+                    "重新整理",
+                    IconButtonKind::Standard,
+                ),
+                icon_button(
+                    "button-demo-dense-icon-tonal",
+                    "設定",
+                    IconButtonKind::Tonal,
+                ),
+            ]),
+        ])
+    }
+
     pub(crate) fn view(
         &self,
         theme: &Theme,
@@ -508,17 +589,20 @@ impl ButtonDemo {
             .padding(SCROLL_PADDING)
             .clip(true);
         scroll_style.max_width = Length::Px(MAX_SCROLL_WIDTH);
+        let mut sections: Vec<View<Message>> = groups
+            .iter()
+            .map(|(id, label, row)| self.group(theme, id, label, row, contrast))
+            .collect();
+        if !self.baseline {
+            sections.push(self.dense_desktop_group(theme, contrast));
+        }
         let scroll = View::new(
             Node::new(Role::Group, "按鈕範例捲動區")
                 .id(SCROLL)
                 .styled(scroll_style),
         )
         .accessibility_scroll_pages()
-        .children(
-            groups
-                .iter()
-                .map(|(id, label, row)| self.group(theme, id, label, row, contrast)),
-        );
+        .children(sections);
         View::new(
             Node::new(Role::Window, title)
                 .id("button-demo-route")
