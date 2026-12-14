@@ -20,6 +20,7 @@ commands:
   dom query [--id <id>] [--role <role>] [--name <name>]
   dom bindings
   dom scopes
+  dom style <id>
   action activate <id>
   action fill <id> <text>
   action set-value <id> <number>
@@ -115,6 +116,7 @@ pub fn parse_args(args: &[String]) -> Result<Parsed, UsageError> {
         }
         ["dom", "bindings"] => call("DOM.bindings", json!({})),
         ["dom", "scopes"] => call("DOM.scopes", json!({})),
+        ["dom", "style", id] => call("DOM.style", json!({"id": id})),
         ["action", "activate", id] => call("Action.activate", json!({"id": id})),
         ["action", "fill", id, value] => call("Action.fill", json!({"id": id, "value": value})),
         ["action", "set-value", id, value] => {

@@ -154,12 +154,13 @@ fn open_dialog(runtime: &mut Runtime<App>) {
     assert_eq!(runtime.focused(), Some("close"));
 }
 
-const METHODS: [&str; 14] = [
+const METHODS: [&str; 15] = [
     "Devtools.capabilities",
     "DOM.snapshot",
     "DOM.query",
     "DOM.bindings",
     "DOM.scopes",
+    "DOM.style",
     "Action.activate",
     "Action.fill",
     "Action.setValue",

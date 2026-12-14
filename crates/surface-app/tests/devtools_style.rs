@@ -37,14 +37,16 @@ impl Application for App {
     }
 
     fn view(&self) -> View<Msg> {
-        let mut box_style = Style::default();
-        box_style.width = Length::Px(100.);
-        box_style.height = Length::Px(40.);
-        box_style.background = if self.toggled { TO } else { FROM };
-        box_style.transition = Some(Transition {
-            duration_ms: 100.,
-            easing: Easing::Linear,
-        });
+        let box_style = Style {
+            width: Length::Px(100.),
+            height: Length::Px(40.),
+            background: if self.toggled { TO } else { FROM },
+            transition: Some(Transition {
+                duration_ms: 100.,
+                easing: Easing::Linear,
+            }),
+            ..Default::default()
+        };
 
         View::new(Node::new(Role::Group, "Root").id("root")).children([
             View::new(Node::new(Role::Button, "Toggle").id("toggle")).on_press(Msg::Toggle),

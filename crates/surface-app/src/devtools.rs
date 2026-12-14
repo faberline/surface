@@ -26,12 +26,13 @@ use surface_devtools_protocol::{
 };
 
 /// The methods this executor runs.
-pub(crate) const METHODS: [&str; 14] = [
+pub(crate) const METHODS: [&str; 15] = [
     "Devtools.capabilities",
     "DOM.snapshot",
     "DOM.query",
     "DOM.bindings",
     "DOM.scopes",
+    "DOM.style",
     "Action.activate",
     "Action.fill",
     "Action.setValue",
@@ -135,6 +136,9 @@ pub(crate) enum Call {
     },
     DomBindings,
     DomScopes,
+    DomStyle {
+        id: String,
+    },
     LayoutTextLines {
         id: Option<String>,
     },
@@ -211,6 +215,10 @@ impl Call {
             }
             "DOM.bindings" => Self::DomBindings,
             "DOM.scopes" => Self::DomScopes,
+            "DOM.style" => {
+                let IdParams { id } = params(method, value)?;
+                Self::DomStyle { id }
+            }
             "Action.activate" => {
                 let IdParams { id } = params(method, value)?;
                 Self::Activate { id }
@@ -528,6 +536,33 @@ impl<A: Application> Runtime<A> {
         }))
     }
 
+    fn devtools_dom_style(&self, id: &str) -> Result<Value, Failure> {
+        let Some(frame) = self.paint_frame.as_ref() else {
+            return Err(Failure::protocol(ErrorCode::NotReady, "no current frame"));
+        };
+        let declared_id = self.dom.by_id(id).ok_or_else(|| {
+            Failure::protocol(
+                ErrorCode::MissingNode,
+                format!("no current node with ID {id}"),
+            )
+        })?;
+        let presented_id = frame.dom.by_id(id).ok_or_else(|| {
+            Failure::protocol(
+                ErrorCode::MissingNode,
+                format!("no current node with ID {id}"),
+            )
+        })?;
+        let declared = self.dom.get(declared_id).map_err(AppError::from)?.style();
+        let presented = frame.dom.get(presented_id).map_err(AppError::from)?.style();
+        let animating = declared != presented;
+        Ok(json!({
+            "id": id,
+            "declared": serialize(declared)?,
+            "presented": serialize(presented)?,
+            "animating": animating,
+        }))
+    }
+
     fn devtools_layout_text_lines(
         &self,
         target: Option<&str>,
@@ -641,6 +676,7 @@ impl<A: Application> Runtime<A> {
             }
             Call::DomBindings => return self.devtools_dom_bindings(),
             Call::DomScopes => return self.devtools_dom_scopes(),
+            Call::DomStyle { id } => return self.devtools_dom_style(&id),
             Call::LayoutTextLines { .. } => {
                 return Err(Failure::protocol(ErrorCode::NotReady, "no measurer"));
             }

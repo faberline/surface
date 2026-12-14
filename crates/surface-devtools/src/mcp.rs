@@ -306,6 +306,10 @@ fn known(method: &str) -> (&'static str, Value) {
             "Return the active focus and modal scope stack.",
             json!({"type": "object", "properties": {}}),
         ),
+        "DOM.style" => (
+            "Return the declared and presented Style of a node and whether it is mid-transition.",
+            json!({"type": "object", "properties": {"id": string}, "required": ["id"]}),
+        ),
         "Paint.displayList" => (
             "Return the surface.paint.v1 display list of the last frame, optionally filtered by owner stable id.",
             json!({"type": "object", "properties": {

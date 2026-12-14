@@ -56,6 +56,10 @@ ignored. An unknown method gets `unknown_method`.
   `bounds: {x, y, width, height}`, and `baseline`). Requires a text measurer
   via `Runtime::execute_devtools_measured`; `Runtime::execute_devtools`
   returns `not_ready` (`"no measurer"`).
+- `DOM.style {id: string}` returns `id`, `declared` (from `Runtime::dom`),
+  `presented` (from the last rendered `PaintFrame::dom`), and `animating`
+  (`declared != presented`), or `not_ready` (`"no current frame"`) before a
+  frame is current and `missing_node` for an unknown `id`.
 
 ## Error codes
 

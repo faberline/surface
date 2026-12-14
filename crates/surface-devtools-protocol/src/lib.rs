@@ -30,6 +30,7 @@ pub const METHODS: &[&str] = &[
     "DOM.query",
     "DOM.bindings",
     "DOM.scopes",
+    "DOM.style",
     "Action.activate",
     "Action.fill",
     "Action.setValue",
