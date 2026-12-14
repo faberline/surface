@@ -1,4 +1,4 @@
-use surface::{DisplayList, Length, Node, NodeId, PaintOp, Rect, Role, Style, TextMeasurer};
+use surface::{Align, DisplayList, Length, Node, NodeId, PaintOp, Rect, Role, Style, TextMeasurer};
 use surface_app::{Application, Event, Runtime, View};
 use surface_material::{
     ButtonAppearance, ButtonOptions, ButtonShape, ButtonSize, ButtonTargetDensity, IconButtonKind,
@@ -106,7 +106,7 @@ impl Application for DenseApp {
         let toolbar = View::new(
             Node::new(Role::Group, "Dense toolbar")
                 .id("toolbar")
-                .styled(Style::row().padding(8.).gap(4.)),
+                .styled(Style::row().align(Align::Center).padding(8.).gap(4.)),
         )
         .children([btn_a, btn_b, icon_a, icon_b]);
 
@@ -121,7 +121,11 @@ impl TextMeasurer for Metrics {
     fn measure(&mut self, value: &str, size: f32, width: Option<f32>) -> (f32, f32) {
         let natural = value.chars().count() as f32 * size * 0.6;
         let line_width = width.map_or(natural, |w| w.min(natural));
-        let count = (natural / line_width.max(1.)).ceil().max(1.);
+        let count = if natural <= line_width + 1e-3 {
+            1.
+        } else {
+            (natural / line_width.max(1.)).ceil().max(1.)
+        };
         (line_width, size * 1.4 * count)
     }
 
@@ -133,7 +137,11 @@ impl TextMeasurer for Metrics {
     ) -> (f32, f32) {
         let natural = value.chars().count() as f32 * (style.font_size * 0.6 + style.letter_spacing);
         let line_width = width.map_or(natural, |w| w.min(natural));
-        let count = (natural / line_width.max(1.)).ceil().max(1.);
+        let count = if natural <= line_width + 1e-3 {
+            1.
+        } else {
+            (natural / line_width.max(1.)).ceil().max(1.)
+        };
         (line_width, style.line_height_px() * count)
     }
 }
@@ -340,7 +348,8 @@ fn default_touch_density_matches_existing_button_and_icon_button_exactly() {
                         .unwrap(),
                 )
             };
-            View::new(Node::new(Role::Window, "").styled(Style::row())).children([btn, ibtn])
+            View::new(Node::new(Role::Window, "").styled(Style::row().align(Align::Start)))
+                .children([btn, ibtn])
         }
     }
 

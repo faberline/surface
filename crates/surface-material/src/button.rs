@@ -7,10 +7,35 @@ use surface_app::{CursorStyle, DisplayContrast, View};
 use crate::{shape::LayoutDirection, typography, Elevation, Theme, VectorIcon};
 
 pub(crate) const MIN_TARGET: f32 = 48.;
+pub(crate) const DENSE_TARGET: f32 = 32.;
 pub(crate) const FOCUS_WIDTH: f32 = 3.;
 pub(crate) const FOCUS_OUTSET: f32 = 2. + FOCUS_WIDTH;
 pub(crate) const HOVER: u8 = 20;
 pub(crate) const ACTIVE: u8 = 26;
+
+/// Minimum layout target size for Material buttons and icon buttons.
+///
+/// [`Self::Touch`] (48 dp) is the default and must be kept for touch apps.
+/// [`Self::Desktop`] (32 dp) is strictly for pointer devices in dense desktop toolbars.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ButtonTargetDensity {
+    /// Default 48 dp minimum target footprint for touch and general use.
+    #[default]
+    Touch,
+    /// Opt-in 32 dp minimum target footprint for pointer devices in dense desktop toolbars.
+    ///
+    /// Touch apps must keep [`Self::Touch`] (48 dp).
+    Desktop,
+}
+
+impl ButtonTargetDensity {
+    pub(crate) const fn min_target(self) -> f32 {
+        match self {
+            Self::Touch => MIN_TARGET,
+            Self::Desktop => DENSE_TARGET,
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonAppearance {
@@ -128,7 +153,26 @@ impl Theme {
         options: ButtonOptions<'_>,
         message: M,
     ) -> Option<View<M>> {
-        self.build_button(options, message, DisplayContrast::Normal, false)
+        self.build_button(
+            options,
+            message,
+            DisplayContrast::Normal,
+            false,
+            ButtonTargetDensity::Touch,
+        )
+    }
+
+    /// Build a Material 3 button with an explicit target density.
+    ///
+    /// Use [`ButtonTargetDensity::Desktop`] only for pointer devices in dense desktop
+    /// toolbars; touch apps must keep [`ButtonTargetDensity::Touch`] (48 dp).
+    pub fn button_with_target_density<M>(
+        &self,
+        options: ButtonOptions<'_>,
+        density: ButtonTargetDensity,
+        message: M,
+    ) -> Option<View<M>> {
+        self.build_button(options, message, DisplayContrast::Normal, false, density)
     }
 
     /// Build an Expressive button using caller-selected host contrast colors.
@@ -138,7 +182,27 @@ impl Theme {
         message: M,
         contrast: DisplayContrast,
     ) -> Option<View<M>> {
-        self.build_button(options, message, contrast, false)
+        self.build_button(
+            options,
+            message,
+            contrast,
+            false,
+            ButtonTargetDensity::Touch,
+        )
+    }
+
+    /// Build an Expressive button using caller-selected host contrast colors and target density.
+    ///
+    /// Use [`ButtonTargetDensity::Desktop`] only for pointer devices in dense desktop
+    /// toolbars; touch apps must keep [`ButtonTargetDensity::Touch`] (48 dp).
+    pub fn button_with_display_contrast_and_target_density<M>(
+        &self,
+        options: ButtonOptions<'_>,
+        contrast: DisplayContrast,
+        density: ButtonTargetDensity,
+        message: M,
+    ) -> Option<View<M>> {
+        self.build_button(options, message, contrast, false, density)
     }
 
     /// Build a Baseline command using caller-selected host contrast colors.
@@ -147,6 +211,25 @@ impl Theme {
         options: BaselineButtonOptions<'_>,
         message: M,
         contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.baseline_button_with_display_contrast_and_target_density(
+            options,
+            contrast,
+            ButtonTargetDensity::Touch,
+            message,
+        )
+    }
+
+    /// Build a Baseline command using caller-selected host contrast colors and target density.
+    ///
+    /// Use [`ButtonTargetDensity::Desktop`] only for pointer devices in dense desktop
+    /// toolbars; touch apps must keep [`ButtonTargetDensity::Touch`] (48 dp).
+    pub fn baseline_button_with_display_contrast_and_target_density<M>(
+        &self,
+        options: BaselineButtonOptions<'_>,
+        contrast: DisplayContrast,
+        density: ButtonTargetDensity,
+        message: M,
     ) -> Option<View<M>> {
         let options = ButtonOptions {
             id: options.id,
@@ -162,7 +245,7 @@ impl Theme {
             max_width: options.max_width,
             text_scale: options.text_scale,
         };
-        self.build_button(options, message, contrast, true)
+        self.build_button(options, message, contrast, true, density)
     }
 
     fn build_button<M>(
@@ -171,11 +254,13 @@ impl Theme {
         message: M,
         contrast: DisplayContrast,
         baseline: bool,
+        density: ButtonTargetDensity,
     ) -> Option<View<M>> {
+        let min_target = density.min_target();
         if options.id.trim().is_empty()
             || options.label.trim().is_empty()
             || !options.max_width.is_finite()
-            || options.max_width < MIN_TARGET
+            || options.max_width < min_target
             || !options.text_scale.is_finite()
             || options.text_scale <= 0.
             || (options.appearance == ButtonAppearance::Text && options.checked.is_some())
@@ -215,8 +300,8 @@ impl Theme {
             .unwrap_or(options.label);
         let face_id = format!("{}-face", options.id);
         let mut action_style = Style::column();
-        action_style.min_width = MIN_TARGET;
-        action_style.min_height = MIN_TARGET;
+        action_style.min_width = min_target;
+        action_style.min_height = min_target;
         action_style.max_width = Length::Px(options.max_width);
         let focused_border = baseline
             && !options.disabled
@@ -227,7 +312,7 @@ impl Theme {
             .styled(action_style)
             .focus_color(Color::TRANSPARENT)
             .disabled(options.disabled)
-            .measured_group(ButtonLayout(layout.clone(), focused_border));
+            .measured_group(ButtonLayout(layout.clone(), focused_border, min_target));
         action = action.press_ripple_to(&face_id);
         if let Some(checked) = options.checked {
             action = action.checked(checked);
@@ -660,7 +745,7 @@ impl MeasuredGroupLayout for Layout {
 }
 
 #[derive(Debug)]
-struct ButtonLayout(Layout, bool);
+struct ButtonLayout(Layout, bool, f32);
 
 impl MeasuredGroupLayout for ButtonLayout {
     fn places_measured_groups(&self) -> bool {
@@ -676,10 +761,11 @@ impl MeasuredGroupLayout for ButtonLayout {
         let limit = available_width
             .unwrap_or(self.0.max_width)
             .min(self.0.max_width);
-        let content = self.0.content(limit.max(MIN_TARGET), fonts);
+        let min_target = self.2;
+        let content = self.0.content(limit.max(min_target), fonts);
         (
-            content.width.max(MIN_TARGET),
-            content.height.max(MIN_TARGET),
+            content.width.max(min_target),
+            content.height.max(min_target),
         )
     }
 
