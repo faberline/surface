@@ -945,3 +945,61 @@ fn mcp_describes_trace_tools_with_typed_schemas() {
     let stop = tools.iter().find(|t| t["name"] == "trace_stop").unwrap();
     assert_eq!(stop["inputSchema"]["type"], "object");
 }
+
+#[test]
+fn parses_o11_part_a_cli_commands() {
+    assert_eq!(
+        call_of(&["paint", "display-list"]),
+        ("Paint.displayList".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["paint", "display-list", "--owner", "open"]),
+        ("Paint.displayList".into(), json!({"owner": "open"}))
+    );
+    assert_eq!(
+        call_of(&["dom", "bindings"]),
+        ("DOM.bindings".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["dom", "scopes"]),
+        ("DOM.scopes".into(), json!({}))
+    );
+    for bad in [
+        &["paint"][..],
+        &["paint", "nope"][..],
+        &["dom", "bindings", "--owner", "open"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_o11_part_a_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "DOM", "Paint"],
+            "methods": ["Devtools.capabilities", "DOM.bindings", "DOM.scopes", "Paint.displayList"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let paint = tools
+        .iter()
+        .find(|t| t["name"] == "paint_display_list")
+        .unwrap();
+    assert!(paint["inputSchema"]["properties"]["owner"].is_object());
+    let bindings = tools.iter().find(|t| t["name"] == "dom_bindings").unwrap();
+    assert_eq!(bindings["inputSchema"]["type"], "object");
+    let scopes = tools.iter().find(|t| t["name"] == "dom_scopes").unwrap();
+    assert_eq!(scopes["inputSchema"]["type"], "object");
+}

@@ -708,6 +708,13 @@ impl LayoutEngine {
                 width,
                 height,
             );
+            if let Some(transform) = n.style().transform {
+                if !transform.is_valid() {
+                    return Err(LayoutError::InvalidStyle(id.index()));
+                }
+                bounds = transform.apply_rect(bounds);
+                clip = transform.apply_rect(clip).intersect(viewport);
+            }
             if let Some(hidden_none) = &mut hidden_none {
                 let hidden = n.style().display == Display::None
                     || n.parent().is_some_and(|parent| hidden_none[parent.index()]);
