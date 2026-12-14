@@ -33,6 +33,40 @@ before. A focus request or a press on another place wins over the memory.
 The web host does not call these methods. It dispatches `Event::Blur` when
 the browser window loses focus, so no node has the focus after it returns.
 
+`ImeSession` (`crates/surface-platform/src/ime_session.rs`) routes native OS
+preedit and commit events to the field that owns the platform IME session, with
+distinct transition rules:
+
+- **`None -> Some(id)` (initial focus or reactivation after blur):** binds
+  `owner` to `id` immediately (`awaiting_switch_enable = false`). Because macOS
+  `winit` does not reliably re-emit `Ime::Enabled` when a window becomes active
+  again, waiting for `Ime::Enabled` here would drop subsequent IME preedit and
+  commit events.
+- **`Some(old) -> Some(new)` (direct switch between editable fields):** clears
+  `owner = None` and sets `awaiting_switch_enable = true` (while emitting
+  `[false, true]` to restart the OS IME session), dropping any late preedit or
+  commit from `old` until `Ime::Enabled` arrives for `new`.
+- **`Some(id) -> None` (blur) and `Ime::Disabled`:** clears `owner` so late
+  commits after blur are dropped.
+
+### macOS Command chords under non-Latin IMEs
+
+On macOS (`crates/surface-platform/src/macos_key_layout.rs`), when a key press
+has a non-ASCII or unidentified logical key under a non-Latin or CJK input
+source (such as Zhuyin, where physical `C` reports `"ㄏ"`),
+`shortcut_character` translates the physical scancode using Carbon's
+`TISCopyCurrentASCIICapableKeyboardLayoutInputSource` and `UCKeyTranslate`
+without changing the active input source.
+
+In `Runtime::key_stroke` (`crates/surface-app/src/key_stroke.rs`):
+
+- Control and Option-as-Meta chords translate for both `Runtime::key` and
+  `Runtime::shortcut`.
+- Command (`mods.meta && !mods.control && !mods.alt`) chords translate for both
+  window `.shortcut(...)` handlers and `default_action`, so standard text-input
+  clipboard and edit chords (`⌘C`, `⌘V`, `⌘X`, `⌘A`, `⌘Z`, `⇧⌘Z`, `⌘Y`) work
+  under Zhuyin and other non-Latin IMEs.
+
 An app that wants to copy a string it owns, such as a chat reply, uses
 `surface_platform::Clipboard`. Create it once with `Clipboard::system()`,
 keep it in the app state, and call `set_text` from `update`. `get_text`
