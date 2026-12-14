@@ -666,6 +666,13 @@ impl LayoutEngine {
                 width,
                 height,
             );
+            if let Some(transform) = n.style().transform {
+                if !transform.is_valid() {
+                    return Err(LayoutError::InvalidStyle(id.index()));
+                }
+                bounds = transform.apply_rect(bounds);
+                clip = transform.apply_rect(clip).intersect(viewport);
+            }
             if let Some(hidden_overlays) = &mut hidden_overlays {
                 let mut hidden = n
                     .parent()

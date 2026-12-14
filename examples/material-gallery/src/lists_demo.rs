@@ -4,7 +4,8 @@ use surface::{Align, Length, Node, Role, Style};
 use surface_app::{DisplayContrast, View};
 use surface_material::{
     adaptive::WindowWidthSizeClass, shape::LayoutDirection, ChipKind, ChoiceState, ListItem,
-    ListLines, ListMode, ListOptions, ListStyle, MultiSelectListOptions, Theme,
+    ListLines, ListMode, ListOptions, ListStyle, ListTrailing, MultiSelectListOptions,
+    RichListItem, Theme,
 };
 
 use crate::{rail_icons::Destination, Message};
@@ -204,9 +205,9 @@ impl ListsDemo {
             };
             match contrast {
                 DisplayContrast::Forced(colors) => {
-                    theme.list_with_system_colors(options, items, colors)
+                    theme.rich_list_with_system_colors(options, items, colors)
                 }
-                _ => theme.list(options, items),
+                _ => theme.rich_list(options, items),
             }
         } else {
             let options = MultiSelectListOptions {
@@ -218,9 +219,9 @@ impl ListsDemo {
             };
             match contrast {
                 DisplayContrast::Forced(colors) => {
-                    theme.multi_select_list_with_system_colors(options, items, colors)
+                    theme.multi_select_rich_list_with_system_colors(options, items, colors)
                 }
-                _ => theme.multi_select_list(options, items),
+                _ => theme.multi_select_rich_list(options, items),
             }
         };
         let scroll = View::new(Node::new(Role::Group, "").id(SCROLL).styled(Style {
@@ -311,7 +312,7 @@ impl ListsDemo {
             .filter(|(id, _)| !self.hide_last || *id != "lists-f")
     }
 
-    fn item((id, headline): (&'static str, &'static str)) -> ListItem<'static, Message> {
+    fn item((id, headline): (&'static str, &'static str)) -> RichListItem<'static, Message> {
         let (lines, overline, supporting) = match id {
             "lists-c" => (ListLines::Two, None, Some("河岸的步道")),
             "lists-d" => (
@@ -321,16 +322,31 @@ impl ListsDemo {
             ),
             _ => (ListLines::One, None, None),
         };
-        ListItem {
+        let row = ListItem {
             id,
             headline,
             overline,
             supporting,
             leading: Some(Destination::Archive.icon()),
-            trailing: (id == "lists-a").then_some("置頂"),
+            trailing: None,
             lines,
             disabled: id == "lists-b",
             on_activate: Some(Message::Lists(ListsEvent::Activate(id))),
+        };
+        let rich = RichListItem::new(row);
+        match id {
+            "lists-a" => rich.with_trailing(ListTrailing::Tag("新檔案")),
+            "lists-b" => rich.with_trailing(ListTrailing::Tag("停用")),
+            "lists-c" => rich.with_trailing(ListTrailing::Tag("置頂")),
+            "lists-e" => rich.with_trailing(ListTrailing::Badge {
+                accessible_name: "3 則未讀",
+                label: Some("3"),
+            }),
+            "lists-f" => rich.with_trailing(ListTrailing::Badge {
+                accessible_name: "有新更新",
+                label: None,
+            }),
+            _ => rich,
         }
     }
 
