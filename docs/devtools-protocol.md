@@ -152,7 +152,8 @@ listens and `surface-platform` does not depend on this crate.
 - Requests on one connection run in order. Each runs on the window event
   loop. The host runs its own methods and forwards other requests to
   `Runtime::execute_devtools`. The host draws first, so queries
-  see current geometry, and draws again after an `Action.*` method. Before
+  see current geometry, and draws again after a mutating method
+  (`surface_devtools_protocol::is_mutating`: `Action.*` and `Input.*`). Before
   the renderer exists the reply is `not_ready`. The host waits at most 5 s
   for the event loop, then replies `host_timeout`.
 - Request cap 1 MiB per line. A longer line gets `too_large` with id 0, then

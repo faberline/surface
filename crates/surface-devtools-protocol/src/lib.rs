@@ -13,6 +13,10 @@ pub const MAX_ID: u64 = (1 << 53) - 1;
 pub const REQUEST_CAP_BYTES: u64 = 1 << 20;
 pub const RESPONSE_CAP_BYTES: u64 = 16 << 20;
 pub const DEFAULT_RING_SIZE: u64 = 4096;
+pub const TRACE_MAX_CAPACITY: u64 = 65_536;
+pub const TRACE_DEFAULT_LIMIT: u64 = 1000;
+pub const TRACE_MAX_LIMIT: u64 = 10_000;
+pub const TRACE_READ_OVERHEAD_BYTES: u64 = 64 << 10;
 pub const SCHEMA_DOM: &str = "surface.dom.v1";
 pub const SCHEMA_TRACE: &str = "surface.trace.v1";
 pub const SCHEMA_PAINT: &str = "surface.paint.v1";
@@ -301,4 +305,10 @@ pub fn parse_request(line: &str) -> Result<Request, Reply> {
         ));
     }
     Ok(request)
+}
+
+/// Whether a devtools method can mutate application state and requires
+/// a frame redraw after execution (`Action.*` and `Input.*`).
+pub fn is_mutating(method: &str) -> bool {
+    method.starts_with("Action.") || method.starts_with("Input.")
 }

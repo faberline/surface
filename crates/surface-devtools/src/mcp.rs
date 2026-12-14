@@ -8,7 +8,8 @@ use crate::screenshot;
 use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 use surface_devtools_protocol::{
-    Request, PAGE_SCREENSHOT, SCREENSHOT_DEFAULT_MAX_SIDE, SCREENSHOT_MAX_SIDE, VERSION,
+    Request, DEFAULT_RING_SIZE, PAGE_SCREENSHOT, SCREENSHOT_DEFAULT_MAX_SIDE, SCREENSHOT_MAX_SIDE,
+    TRACE_DEFAULT_LIMIT, TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT, VERSION,
 };
 
 const SUPPORTED: [&str; 3] = ["2024-11-05", "2025-03-26", "2025-06-18"];
@@ -333,6 +334,28 @@ fn known(method: &str) -> (&'static str, Value) {
                     "default": SCREENSHOT_DEFAULT_MAX_SIDE,
                     "description": "Maximum size of the longer side in pixels."}
             }}),
+        ),
+        "Trace.start" => (
+            "Attach a new trace ring recorder to the running application.",
+            json!({"type": "object", "properties": {
+                "capacity": {"type": "integer", "minimum": 1, "maximum": TRACE_MAX_CAPACITY,
+                    "default": DEFAULT_RING_SIZE,
+                    "description": "Number of records kept in the ring."}
+            }}),
+        ),
+        "Trace.read" => (
+            "Read trace records after an optional cursor sequence number.",
+            json!({"type": "object", "properties": {
+                "after_seq": {"type": "integer", "minimum": 0,
+                    "description": "Return records with seq strictly greater than after_seq."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": TRACE_MAX_LIMIT,
+                    "default": TRACE_DEFAULT_LIMIT,
+                    "description": "Maximum number of records to return."}
+            }}),
+        ),
+        "Trace.stop" => (
+            "Detach and discard the active trace recorder.",
+            json!({"type": "object", "properties": {}}),
         ),
         _ => (
             "Call a method the client has no schema for.",

@@ -46,14 +46,10 @@ impl Application for App {
     }
 
     fn view(&self) -> View<Msg> {
-        let mut root = Node::new(Role::Group);
-        root.push(
-            Node::new(Role::Button)
-                .with_stable_id("bump")
-                .with_name(format!("Bump {}", self.clicks))
-                .with_size(120., 32.),
-        );
-        View::new(root).on_press("bump", Msg::Bump)
+        View::new(Node::new(Role::Group, "Root")).children([View::new(
+            Node::new(Role::Button, format!("Bump {}", self.clicks)).id("bump"),
+        )
+        .on_press(Msg::Bump)])
     }
 }
 
@@ -69,7 +65,7 @@ fn step_clock_factory() -> Box<dyn Fn() -> Box<dyn FnMut() -> f64>> {
 }
 
 fn runtime_with_clock() -> Runtime<App> {
-    let mut rt = Runtime::new(App { clicks: 0 });
+    let mut rt = Runtime::new(App { clicks: 0 }).unwrap();
     rt.set_trace_clock(step_clock_factory());
     rt.render_extended(400., 300., &mut FixedMetrics).unwrap();
     rt
@@ -281,7 +277,7 @@ fn oversize_read_returns_too_large_with_limit_hint() {
 #[test]
 fn double_start_and_error_cases() {
     // No clock factory -> not_ready.
-    let mut no_clock = Runtime::new(App { clicks: 0 });
+    let mut no_clock = Runtime::new(App { clicks: 0 }).unwrap();
     let (code, _) = err(&mut no_clock, "Trace.start", json!({}));
     assert_eq!(code, ErrorCode::NotReady);
 
