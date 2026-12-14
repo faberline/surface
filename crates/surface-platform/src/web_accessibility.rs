@@ -41,7 +41,7 @@ pub(crate) enum Action {
     Key(AccessibilityFocusTarget, KeyPress, Option<Event>),
     /// A key handled outside this tree moved the focus. Follow it.
     FollowFocus,
-    ReleaseSpace,
+    ReleaseKey(Key),
 }
 
 struct Target {
@@ -128,11 +128,17 @@ impl WebAccessibility {
                     return;
                 }
                 if name == "keyup" {
-                    if event
-                        .dyn_ref::<KeyboardEvent>()
-                        .is_some_and(|key| key.key() == " ")
-                    {
-                        let _ = proxy.send_event(UserEvent::WebAccessibility(Action::ReleaseSpace));
+                    let released =
+                        event
+                            .dyn_ref::<KeyboardEvent>()
+                            .and_then(|key| match key.key().as_str() {
+                                " " => Some(Key::Space),
+                                "Enter" => Some(Key::Enter),
+                                _ => None,
+                            });
+                    if let Some(key) = released {
+                        let _ =
+                            proxy.send_event(UserEvent::WebAccessibility(Action::ReleaseKey(key)));
                     }
                     return;
                 }

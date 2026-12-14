@@ -1000,10 +1000,7 @@ impl<A: Application> Host<A> {
                 follow_focus = true;
                 Ok(true)
             }
-            Action::ReleaseSpace => {
-                runtime.key_released(&Key::Space);
-                Ok(false)
-            }
+            Action::ReleaseKey(key) => Ok(runtime.release_key(&key)),
         });
         if follow_focus {
             if let Some(tree) = &mut self.web_accessibility {
@@ -1803,11 +1800,15 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
                 self.key_input(event_loop, event);
             }
             WindowEvent::KeyboardInput { event, .. }
-                if key_route::from_winit(&event.logical_key) == Some(Key::Space) =>
+                if matches!(
+                    key_route::from_winit(&event.logical_key),
+                    Some(Key::Space | Key::Enter)
+                ) =>
             {
+                let key = key_route::from_winit(&event.logical_key).unwrap();
                 #[cfg(target_arch = "wasm32")]
                 self.flush_held_key(event_loop);
-                self.runtime.borrow_mut().key_released(&Key::Space);
+                self.dispatch_input(event_loop, |runtime| Ok(runtime.release_key(&key)));
             }
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::Ime(event) => {

@@ -2055,6 +2055,7 @@ pub struct Runtime<A: Application> {
     /// How many focus requests of the app moved focus or found it in place.
     focus_requests_accepted: u64,
     pressed: Option<String>,
+    keyboard_press: Option<press_ripple::KeyboardPress>,
     hovered: Option<String>,
     pointer_position: Option<(f32, f32)>,
     press_observation: frame_input::PressObservation,
@@ -2125,6 +2126,7 @@ impl<A: Application> Runtime<A> {
             deferred_focus: None,
             focus_requests_accepted: 0,
             pressed: None,
+            keyboard_press: None,
             hovered: None,
             pointer_position: None,
             press_observation: frame_input::PressObservation::default(),
@@ -2210,6 +2212,13 @@ impl<A: Application> Runtime<A> {
     pub(crate) fn set_focus(&mut self, next: Option<String>) {
         if self.focused != next {
             let previous = std::mem::replace(&mut self.focused, next);
+            if self
+                .keyboard_press
+                .as_ref()
+                .is_some_and(|kp| self.focused.as_deref() != Some(kp.owner.as_str()))
+            {
+                self.cancel_keyboard_press();
+            }
             self.previous_focus = previous;
             self.app
                 .focus_changed(self.previous_focus.as_deref(), self.focused.as_deref());
@@ -2313,6 +2322,7 @@ impl<A: Application> Runtime<A> {
         let changed = self.cancel_press_ripple()
             || touch_changed
             || self.pressed.is_some()
+            || self.keyboard_press.is_some()
             || self.hovered.is_some()
             || self.range_drag.is_some()
             || self.text_drag.is_some()
@@ -2822,6 +2832,13 @@ impl<A: Application> Runtime<A> {
         if !AccessibilityPress::same(pressed_lease.as_ref(), self.pressed_lease().as_ref()) {
             self.pressed = None;
         }
+        if self
+            .keyboard_press
+            .as_ref()
+            .is_some_and(|kp| self.pressed.as_deref() != Some(kp.owner.as_str()))
+        {
+            self.keyboard_press = None;
+        }
     }
 
     pub fn render(
@@ -3158,9 +3175,16 @@ impl<A: Application> Runtime<A> {
     /// Notify the runtime of a logical key release. A host also sends
     /// `Event::Blur` when it loses input focus and may miss a release.
     pub fn key_released(&mut self, key: &Key) {
+        let _ = self.release_key(key);
+    }
+
+    /// Notify the runtime of a logical key release and report whether it
+    /// released a held keyboard press or ripple that needs a redraw.
+    pub fn release_key(&mut self, key: &Key) -> bool {
         if *key == Key::Space {
             self.slider_space_owner = None;
         }
+        self.release_keyboard_press(key)
     }
 
     fn retain_slider_space_focus(&mut self) {
@@ -3239,17 +3263,28 @@ impl<A: Application> Runtime<A> {
             }
             return Ok(true);
         }
-        Ok(press.repeat
-            && activation_key
+        if press.repeat {
+            return Ok(activation_key
+                && !self.has_pending_composition()
+                && self.in_scope(id)
+                && self.bindings.get(&id).is_some_and(|binding| {
+                    binding.suppress_repeated_activation && binding.activate.is_some()
+                })
+                && self
+                    .dom
+                    .get(id)
+                    .is_ok_and(|node| node.is_focusable() && node.role() != Role::TextInput));
+        }
+        if activation_key
             && !self.has_pending_composition()
             && self.in_scope(id)
-            && self.bindings.get(&id).is_some_and(|binding| {
-                binding.suppress_repeated_activation && binding.activate.is_some()
-            })
-            && self
-                .dom
-                .get(id)
-                .is_ok_and(|node| node.is_focusable() && node.role() != Role::TextInput))
+            && self.focus_eligible(id)
+        {
+            if let Some(kb_key) = press_ripple::KeyboardPressKey::from_key(&press.key) {
+                self.begin_keyboard_press(id, kb_key);
+            }
+        }
+        Ok(false)
     }
 
     fn navigate_key_focus(&mut self, id: NodeId, press: &KeyPress) -> Result<bool, AppError> {
@@ -3508,6 +3543,7 @@ impl<A: Application> Runtime<A> {
                 } else {
                     self.cancel_composition();
                 }
+                self.keyboard_press = None;
                 self.cancel_press_ripple();
                 if !observes_application {
                     self.press_observation.clear_application();
@@ -3674,7 +3710,12 @@ impl<A: Application> Runtime<A> {
                     return Ok(false);
                 }
                 if let Some(id) = self.focused.clone() {
-                    self.activate_id(&id)
+                    let activated = self.activate_id(&id)?;
+                    let held = self
+                        .keyboard_press
+                        .as_ref()
+                        .is_some_and(|kp| kp.owner == id);
+                    Ok(activated || held)
                 } else {
                     Ok(false)
                 }
