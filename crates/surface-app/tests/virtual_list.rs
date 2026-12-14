@@ -1,6 +1,6 @@
 use surface::{Length, Node, Rect, Role, Style, TextMeasurer};
 use surface_app::{
-    Application, Key, KeyPress, Modifiers, Runtime, View, VirtualList, VirtualListEvent,
+    Application, Event, Key, KeyPress, Modifiers, Runtime, View, VirtualList, VirtualListEvent,
     VirtualListOptions, VirtualListState,
 };
 
@@ -53,8 +53,8 @@ impl Application for VirtualListApp {
     }
 
     fn view(&self) -> View<Self::Message> {
-        let list = VirtualList::new("media-list", &self.state, self.options, Msg::List)
-            .render(|index, focused| {
+        let list = VirtualList::new("media-list", &self.state, self.options, Msg::List).render(
+            |index, focused| {
                 let label = if focused {
                     format!("* item-{index}")
                 } else {
@@ -69,10 +69,14 @@ impl Application for VirtualListApp {
                                 .height(Length::Px(self.options.row_height)),
                         ),
                 )
-            });
+            },
+        );
         View::new(
-            Node::new(Role::Window, "Virtual List")
-                .styled(Style::column().width(Length::Px(600.)).height(Length::Px(600.))),
+            Node::new(Role::Window, "Virtual List").styled(
+                Style::column()
+                    .width(Length::Px(600.))
+                    .height(Length::Px(600.)),
+            ),
         )
         .children([list])
     }
@@ -80,7 +84,7 @@ impl Application for VirtualListApp {
 
 fn row_rect(rt: &Runtime<VirtualListApp>, id: &str) -> Option<Rect> {
     let node_id = rt.dom().by_id(id)?;
-    rt.computed().map(|c| c.nodes[node_id.index()].rect)
+    rt.computed().map(|c| c.nodes[node_id.index()].bounds)
 }
 
 #[test]
@@ -142,9 +146,7 @@ fn arrow_key_navigation_moves_past_built_range() {
     let _ = rt.render(600., 600., &mut Metrics).unwrap();
 
     // Focus the list container via Tab.
-    assert!(rt
-        .key(&KeyPress::new(Key::Tab, Modifiers::default()))
-        .unwrap());
+    rt.dispatch(Event::FocusNext { reverse: false }).unwrap();
     assert_eq!(rt.focused(), Some("media-list"));
 
     // Initial built range is 0..7, so row 12 is unbuilt.

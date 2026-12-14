@@ -38,6 +38,7 @@ mod snapshot;
 mod touch_scroll;
 #[cfg(feature = "devtools")]
 pub mod trace;
+mod virtual_list;
 mod window_focus;
 pub use accessibility::{
     AccessibilityActivationResult, AccessibilityActivationTarget, AccessibilityAdjustment,
@@ -90,6 +91,9 @@ use std::{
 use surface::{
     Color, ComputedDom, DisplayList, DomError, ExtendedDisplayList, FillContour, LayoutEngine,
     LayoutError, MicroDom, Node, NodeId, PaintTransform, Rect, Role, TextAlignment, TextMeasurer,
+};
+pub use virtual_list::{
+    VirtualList, VirtualListEvent, VirtualListOptions, VirtualListState, VirtualWindow,
 };
 
 type ContourPainter = Box<dyn Fn() -> FillContour>;
