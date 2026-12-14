@@ -3,7 +3,7 @@
 #![cfg(feature = "devtools")]
 
 use serde_json::{json, Value};
-use surface::{Length, Node, Role, TextMeasurer};
+use surface::{Length, Node, Role, Style, TextMeasurer};
 use surface_app::{Application, Runtime, View};
 use surface_devtools_protocol::{ErrorCode, Reply, Request, VERSION};
 
@@ -50,13 +50,19 @@ impl Application for App {
                 Node::new(Role::Text, "Paragraph")
                     .id("para")
                     .text(&self.para)
-                    .width(Length::Px(self.para_width)),
+                    .styled(Style {
+                        width: Length::Px(self.para_width),
+                        ..Default::default()
+                    }),
             ),
             View::new(
                 Node::new(Role::Text, "CJK")
                     .id("cjk")
                     .text(&self.cjk)
-                    .width(Length::Px(64.0)),
+                    .styled(Style {
+                        width: Length::Px(64.0),
+                        ..Default::default()
+                    }),
             ),
         ])
     }

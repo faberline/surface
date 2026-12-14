@@ -18,7 +18,7 @@ use crate::{AppError, Application, EditKey, Event, KeyPress, Modifiers, Runtime}
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use surface::{CellCursorShape, CellGrid, Node, NodeId, Role};
+use surface::{CellCursorShape, CellGrid, Node, NodeId, Role, TextMeasurer};
 use surface_devtools_protocol::{
     Capabilities, ErrorCode, Limits, Reply, Request, DEFAULT_RING_SIZE, REQUEST_CAP_BYTES,
     RESPONSE_CAP_BYTES, SCHEMA_DOM, SCHEMA_PAINT, SCHEMA_TRACE, TRACE_DEFAULT_LIMIT,
@@ -26,7 +26,7 @@ use surface_devtools_protocol::{
 };
 
 /// The methods this executor runs.
-pub(crate) const METHODS: [&str; 13] = [
+pub(crate) const METHODS: [&str; 14] = [
     "Devtools.capabilities",
     "DOM.snapshot",
     "DOM.query",
@@ -40,6 +40,7 @@ pub(crate) const METHODS: [&str; 13] = [
     "Trace.stop",
     "Trace.read",
     "Paint.displayList",
+    "Layout.textLines",
 ];
 
 pub(crate) struct Failure {
@@ -134,6 +135,9 @@ pub(crate) enum Call {
     },
     DomBindings,
     DomScopes,
+    LayoutTextLines {
+        id: Option<String>,
+    },
 }
 
 #[derive(Deserialize)]
@@ -183,6 +187,11 @@ struct TraceReadParams {
 struct PaintDisplayListParams {
     #[serde(default)]
     owner: Option<String>,
+}
+#[derive(Deserialize)]
+struct LayoutTextLinesParams {
+    #[serde(default)]
+    id: Option<String>,
 }
 
 fn params<T: DeserializeOwned>(method: &str, params: Value) -> Result<T, Failure> {
@@ -253,6 +262,10 @@ impl Call {
                 let PaintDisplayListParams { owner } = params(method, value)?;
                 Self::PaintDisplayList { owner }
             }
+            "Layout.textLines" => {
+                let LayoutTextLinesParams { id } = params(method, value)?;
+                Self::LayoutTextLines { id }
+            }
             method => {
                 return Err(Failure::protocol(
                     ErrorCode::UnknownMethod,
@@ -271,6 +284,23 @@ impl<A: Application> Runtime<A> {
 
     /// Run one devtools request. A rejected request changes no state.
     pub fn execute_devtools(&mut self, request: Request) -> Reply {
+        self.execute_devtools_inner(request, None)
+    }
+
+    /// Run one devtools request with a text measurer for `Layout.textLines`.
+    pub fn execute_devtools_measured(
+        &mut self,
+        request: Request,
+        measurer: &mut impl TextMeasurer,
+    ) -> Reply {
+        self.execute_devtools_inner(request, Some(measurer))
+    }
+
+    fn execute_devtools_inner(
+        &mut self,
+        request: Request,
+        measurer: Option<&mut dyn TextMeasurer>,
+    ) -> Reply {
         if request.v != VERSION {
             return Reply::error(
                 request.id,
@@ -281,8 +311,16 @@ impl<A: Application> Runtime<A> {
                 ),
             );
         }
-        match Call::parse(&request.method, request.params).and_then(|call| self.run_devtools(call))
-        {
+        let outcome = Call::parse(&request.method, request.params).and_then(|call| match call {
+            Call::LayoutTextLines { id } => {
+                let Some(measurer) = measurer else {
+                    return Err(Failure::protocol(ErrorCode::NotReady, "no measurer"));
+                };
+                self.devtools_layout_text_lines(id.as_deref(), measurer)
+            }
+            other => self.run_devtools(other),
+        });
+        match outcome {
             Ok(result) => Reply::ok(request.id, result),
             Err(failure) => Reply::error(request.id, failure.code, failure.wire_message()),
         }
@@ -490,6 +528,76 @@ impl<A: Application> Runtime<A> {
         }))
     }
 
+    fn devtools_layout_text_lines(
+        &self,
+        target: Option<&str>,
+        measurer: &mut dyn TextMeasurer,
+    ) -> Result<Value, Failure> {
+        let Some(computed) = self.computed.as_ref() else {
+            return Err(Failure::protocol(ErrorCode::NotReady, "no current frame"));
+        };
+        let node_ids: Vec<NodeId> = match target {
+            Some(id) => {
+                let node_id = self.dom.by_id(id).ok_or_else(|| {
+                    Failure::protocol(
+                        ErrorCode::MissingNode,
+                        format!("no current node with ID {id}"),
+                    )
+                })?;
+                vec![node_id]
+            }
+            None => self
+                .dom
+                .iter()
+                .filter_map(|(id, node)| node.text_value().is_some().then_some(id))
+                .collect(),
+        };
+        let mut nodes = Vec::with_capacity(node_ids.len());
+        for node_id in node_ids {
+            let node = self.dom.get(node_id).map_err(AppError::from)?;
+            let text = node.text_value().unwrap_or_default();
+            let padded = computed.nodes[node_id.index()]
+                .bounds
+                .inset(node.style().padding);
+            let style = node.style().text_style();
+            let layout = measurer.text_layout_styled(text, &style, Some(padded.width));
+            let lines: Vec<Value> = layout
+                .clusters
+                .chunk_by(|a, b| a.bounds.y == b.bounds.y)
+                .map(|line| {
+                    let start = line.iter().map(|c| c.bytes.start).min().unwrap_or(0);
+                    let end = line.iter().map(|c| c.bytes.end).max().unwrap_or(0);
+                    let min_x = line
+                        .iter()
+                        .map(|c| c.bounds.x)
+                        .fold(f32::INFINITY, f32::min);
+                    let max_x = line
+                        .iter()
+                        .map(|c| c.bounds.x + c.bounds.width)
+                        .fold(f32::NEG_INFINITY, f32::max);
+                    let y = line[0].bounds.y;
+                    let height = line.iter().map(|c| c.bounds.height).fold(0.0_f32, f32::max);
+                    let baseline = padded.y + y + style.font_size.min(height);
+                    json!({
+                        "text_range": [start, end],
+                        "bounds": {
+                            "x": padded.x + min_x,
+                            "y": padded.y + y,
+                            "width": (max_x - min_x).max(0.0),
+                            "height": height,
+                        },
+                        "baseline": baseline,
+                    })
+                })
+                .collect();
+            nodes.push(json!({
+                "id": node.stable_id(),
+                "lines": lines,
+            }));
+        }
+        Ok(json!({ "nodes": nodes }))
+    }
+
     /// A target for an action: present, enabled and inside the active modal.
     fn devtools_target(&self, key: &str) -> Result<NodeId, Failure> {
         let id = self.dom.by_id(key).ok_or_else(|| {
@@ -533,6 +641,9 @@ impl<A: Application> Runtime<A> {
             }
             Call::DomBindings => return self.devtools_dom_bindings(),
             Call::DomScopes => return self.devtools_dom_scopes(),
+            Call::LayoutTextLines { .. } => {
+                return Err(Failure::protocol(ErrorCode::NotReady, "no measurer"));
+            }
             Call::Query { id, role, name } => {
                 let role: Option<Role> = role
                     .map(|role| serde_json::from_value(role.into()))

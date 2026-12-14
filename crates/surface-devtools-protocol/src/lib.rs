@@ -38,6 +38,7 @@ pub const METHODS: &[&str] = &[
     "Trace.stop",
     "Trace.read",
     "Paint.displayList",
+    "Layout.textLines",
     PAGE_SCREENSHOT,
     "Input.dispatch",
     "Wait.for",

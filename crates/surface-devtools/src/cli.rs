@@ -25,6 +25,7 @@ commands:
   action set-value <id> <number>
   action key <key> [--extend] [--by-word]
   paint display-list [--owner <id>]
+  layout text-lines [--id <id>]
   page screenshot [--scale <number>] [--max-side <pixels>] [--out <file.png>]
   trace start [--capacity <records>]
   trace read [--after-seq <seq>] [--limit <records>]
@@ -139,17 +140,25 @@ pub fn parse_args(args: &[String]) -> Result<Parsed, UsageError> {
             }
             call("Paint.displayList", Value::Object(params))
         }
+        ["layout", "text-lines"] => {
+            let mut params = Map::new();
+            if let Some(id) = take_value(&mut values, "--id")? {
+                params.insert("id".into(), id.into());
+            }
+            call("Layout.textLines", Value::Object(params))
+        }
         ["page", "screenshot"] => parse_screenshot(&mut values)?,
         ["trace", "start"] => parse_trace_start(&mut values)?,
         ["trace", "read"] => parse_trace_read(&mut values)?,
         ["trace", "stop"] => call("Trace.stop", json!({})),
         [] => return usage("no command"),
-        ["dom"] | ["action"] | ["paint"] | ["page"] | ["trace"] => {
+        ["dom"] | ["action"] | ["paint"] | ["layout"] | ["page"] | ["trace"] => {
             return usage("missing operation")
         }
         ["dom", op, ..]
         | ["action", op, ..]
         | ["paint", op, ..]
+        | ["layout", op, ..]
         | ["page", op, ..]
         | ["trace", op, ..] => return usage(format!("unknown or incomplete operation {op:?}")),
         [other, ..] => return usage(format!("unknown command {other:?}")),

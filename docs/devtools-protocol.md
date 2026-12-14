@@ -51,6 +51,11 @@ ignored. An unknown method gets `unknown_method`.
   `read_only`, and `stick` without exporting message values or closures.
 - `DOM.scopes {}` returns `scopes` (outermost first, each with `id` and
   `restore`), `active` (innermost scope id or `null`), and `modal_outside`.
+- `Layout.textLines {id?: string}` returns `nodes` (for all text nodes or one
+  `id`), each with `id` and `lines` (`text_range: [start, end]` in UTF-8 bytes,
+  `bounds: {x, y, width, height}`, and `baseline`). Requires a text measurer
+  via `Runtime::execute_devtools_measured`; `Runtime::execute_devtools`
+  returns `not_ready` (`"no measurer"`).
 
 ## Error codes
 

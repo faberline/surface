@@ -577,7 +577,10 @@ impl<A: Application> Host<A> {
         }
         let mutating = surface_devtools_protocol::is_mutating(&request.method);
         let id = request.id;
-        let response = self.runtime.borrow_mut().execute_devtools(request);
+        let response = self.runtime.borrow_mut().execute_devtools_measured(
+            request,
+            &mut self.gpu.as_mut().expect("checked above").renderer.text,
+        );
         if mutating {
             self.draw(event_loop);
             if self.error.is_some() {

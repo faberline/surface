@@ -312,6 +312,12 @@ fn known(method: &str) -> (&'static str, Value) {
                 "owner": string
             }}),
         ),
+        "Layout.textLines" => (
+            "Return laid-out line boxes (text_range, bounds, baseline) for all text nodes or one node id.",
+            json!({"type": "object", "properties": {
+                "id": string
+            }}),
+        ),
         "Action.activate" => (
             "Activate a control, as a click or Enter would.",
             json!({"type": "object", "properties": {"id": string}, "required": ["id"]}),
