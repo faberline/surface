@@ -1,9 +1,11 @@
 //! Material type roles with an optional Brand and Plain family request.
 use surface::{Align, FontFamily, Length, Node, Role, Style, TextAlignment, TextScaling};
-use surface_app::{CursorStyle, View};
+use surface_app::{CursorStyle, ModalDismissal, View};
 use surface_material::{
+    shape::LayoutDirection,
     typography::{TypeFamilies, TypeRole},
-    Theme,
+    BasicDialogContent, BasicDialogOptions, ListItem, ListLines, ListMode, ListOptions, ListStyle,
+    OutlinedTextFieldOptions, Theme,
 };
 
 use crate::{scroll_field_demo::control_row, Message};
@@ -22,6 +24,10 @@ pub enum TypographyFamilyEvent {
     ToggleDirection,
     ToggleScale,
     Edit(String),
+    EditPath(String),
+    EditFilledPath(String),
+    OpenPathDialog,
+    ClosePathDialog,
 }
 
 pub(crate) struct TypographyFamilyDemo {
@@ -30,6 +36,9 @@ pub(crate) struct TypographyFamilyDemo {
     rtl: bool,
     large_text: bool,
     editor: String,
+    path_outlined: String,
+    path_filled: String,
+    path_dialog_open: bool,
 }
 
 impl Default for TypographyFamilyDemo {
@@ -40,6 +49,9 @@ impl Default for TypographyFamilyDemo {
             rtl: false,
             large_text: false,
             editor: INITIAL.into(),
+            path_outlined: "crates/surface-material/src/list.rs".into(),
+            path_filled: "src/目錄/main.rs".into(),
+            path_dialog_open: false,
         }
     }
 }
@@ -67,6 +79,10 @@ impl TypographyFamilyDemo {
             ToggleDirection => self.rtl = !self.rtl,
             ToggleScale => self.large_text = !self.large_text,
             Edit(value) => self.editor = value,
+            EditPath(value) => self.path_outlined = value,
+            EditFilledPath(value) => self.path_filled = value,
+            OpenPathDialog => self.path_dialog_open = true,
+            ClosePathDialog => self.path_dialog_open = false,
         }
     }
     pub(crate) fn show_button(theme: &Theme) -> View<Message> {
@@ -272,6 +288,134 @@ impl TypographyFamilyDemo {
         )
         .on_input(|value| Message::TypographyFamily(Edit(value)))
         .cursor(CursorStyle::Text);
+        let component_font = if self.families {
+            FontFamily::Named("Tuffy".into())
+        } else {
+            FontFamily::Named("Menlo".into())
+        };
+        let direction = if self.rtl {
+            LayoutDirection::RightToLeft
+        } else {
+            LayoutDirection::LeftToRight
+        };
+        let component_list = theme.list_with_headline_fonts(
+            ListOptions {
+                id: "typography-family-component-list",
+                name: "檔案路徑清單",
+                style: ListStyle::Segmented,
+                mode: ListMode::Passive,
+                direction,
+            },
+            [
+                ListItem {
+                    id: "typography-family-list-mono",
+                    headline: "crates/surface-material/src/list.rs",
+                    overline: None,
+                    supporting: Some("自訂字體標題，預設字體說明"),
+                    leading: None,
+                    trailing: None,
+                    lines: ListLines::Two,
+                    disabled: false,
+                    on_activate: None,
+                },
+                ListItem {
+                    id: "typography-family-list-default",
+                    headline: "一般預設字體列",
+                    overline: None,
+                    supporting: Some("全部維持預設字體"),
+                    leading: None,
+                    trailing: None,
+                    lines: ListLines::Two,
+                    disabled: false,
+                    on_activate: None,
+                },
+            ],
+            |row_id| (row_id == "typography-family-list-mono").then(|| component_font.clone()),
+        );
+        let mut outlined_opts = OutlinedTextFieldOptions::new(
+            "typography-family-outlined-path",
+            "檔案路徑 (Outlined)",
+            &self.path_outlined,
+        );
+        outlined_opts.placeholder = Some("輸入檔案路徑");
+        outlined_opts.supporting_text = Some("僅輸入值套用自訂字體");
+        outlined_opts.direction = direction;
+        outlined_opts.text_scale = self.text_scale();
+        let outlined_field = theme.outlined_text_field_with_submit_and_font(
+            outlined_opts,
+            &component_font,
+            |v| Message::TypographyFamily(EditPath(v)),
+            || None,
+        );
+        let mut filled_opts = OutlinedTextFieldOptions::new(
+            "typography-family-filled-path",
+            "檔案路徑 (Filled)",
+            &self.path_filled,
+        );
+        filled_opts.placeholder = Some("輸入檔案路徑");
+        filled_opts.supporting_text = Some("標籤與提示維持預設字體");
+        filled_opts.direction = direction;
+        filled_opts.text_scale = self.text_scale();
+        let filled_field = theme.filled_text_field_with_submit_and_font(
+            filled_opts,
+            &component_font,
+            |v| Message::TypographyFamily(EditFilledPath(v)),
+            || None,
+        );
+        let dialog_trigger = theme
+            .tonal_button(
+                "typography-family-open-dialog",
+                "開啟路徑對話框",
+                Message::TypographyFamily(OpenPathDialog),
+            )
+            .accessible_activation();
+        let component_showcase = View::new(
+            Node::new(Role::Group, "元件字體範例")
+                .id("typography-family-components")
+                .styled(
+                    Style::column()
+                        .width(Length::Percent(1.))
+                        .padding(12.)
+                        .gap(12.)
+                        .corners(surface_material::shape::MEDIUM)
+                        .background(theme.colors.surface_container),
+                ),
+        )
+        .children(
+            [
+                theme.text("typography-family-components-title", "元件字體範例"),
+                component_list,
+            ]
+            .into_iter()
+            .chain(outlined_field)
+            .chain(filled_field)
+            .chain([dialog_trigger]),
+        );
+        let path_dialog = self.path_dialog_open.then(|| {
+            theme.basic_dialog_with_supporting_font(
+                BasicDialogOptions {
+                    id: "typography-family-path-dialog",
+                    label: "確認檔案路徑",
+                    heading: Some("確認刪除檔案？"),
+                    supporting: Some("crates/surface-material/src/outlined_text_field.rs"),
+                    icon: None,
+                    window_size: (480., 716.),
+                    preferred_width: 320.,
+                    direction,
+                    dismissal: ModalDismissal::default(),
+                    alert: false,
+                    initial_focus: None,
+                    restore_focus_to: Some("typography-family-open-dialog"),
+                },
+                BasicDialogContent {
+                    extra: Vec::new(),
+                    confirm: ("確定", Message::TypographyFamily(ClosePathDialog)),
+                    cancel: Some(("取消", Message::TypographyFamily(ClosePathDialog))),
+                    on_dismiss: Message::TypographyFamily(ClosePathDialog),
+                },
+                &component_font,
+            )
+        });
         let scroll = View::new(
             Node::new(Role::Group, "字體角色")
                 .id("typography-family-demo-scroll")
@@ -304,7 +448,8 @@ impl TypographyFamilyDemo {
                 editor,
             ]
             .into_iter()
-            .chain(rows),
+            .chain(rows)
+            .chain([component_showcase]),
         )
         .accessibility_scroll_pages()
         .vertical_touch_scroll();
@@ -323,11 +468,15 @@ impl TypographyFamilyDemo {
                         .foreground(theme.on_background),
                 ),
         )
-        .children([
-            theme.heading("typography-family-demo-title", "字體家族"),
-            controls,
-            scroll,
-        ])
+        .children(
+            [
+                theme.heading("typography-family-demo-title", "字體家族"),
+                controls,
+                scroll,
+            ]
+            .into_iter()
+            .chain(path_dialog.flatten()),
+        )
         .restore_focus_in_subtree_on_removal(SHOW)
     }
     #[cfg(target_arch = "wasm32")]

@@ -115,7 +115,7 @@ fn styled_text_ops<'a>(dl: &'a DisplayList, text: &str) -> Vec<(&'a Rect, &'a Te
 fn list_headline_font_applies_only_to_selected_row_and_affects_measurement() {
     #[derive(Clone)]
     enum Msg {
-        Activate(&'static str),
+        Activate,
     }
 
     struct ListApp {
@@ -144,7 +144,7 @@ fn list_headline_font_applies_only_to_selected_row_and_affects_measurement() {
                     trailing: Some("12 KB"),
                     lines: ListLines::Two,
                     disabled: false,
-                    on_activate: Some(Msg::Activate("path")),
+                    on_activate: Some(Msg::Activate),
                 },
                 ListItem {
                     id: "plain",
@@ -155,7 +155,7 @@ fn list_headline_font_applies_only_to_selected_row_and_affects_measurement() {
                     trailing: Some("OK"),
                     lines: ListLines::Two,
                     disabled: false,
-                    on_activate: Some(Msg::Activate("plain")),
+                    on_activate: Some(Msg::Activate),
                 },
             ];
             let list = match &self.mono {
