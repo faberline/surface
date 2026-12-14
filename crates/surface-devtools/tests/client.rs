@@ -1045,3 +1045,37 @@ fn mcp_describes_o11_part_b_tools_with_typed_schemas() {
         .unwrap();
     assert!(text_lines["inputSchema"]["properties"]["id"].is_object());
 }
+
+#[test]
+fn parses_o11_part_c_cli_commands() {
+    assert_eq!(
+        call_of(&["dom", "style", "box"]),
+        ("DOM.style".into(), json!({"id": "box"}))
+    );
+    assert!(parse_args(&strings(&["dom", "style"])).is_err());
+}
+
+#[test]
+fn mcp_describes_o11_part_c_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "DOM"],
+            "methods": ["Devtools.capabilities", "DOM.style"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let style = tools.iter().find(|t| t["name"] == "dom_style").unwrap();
+    assert!(style["inputSchema"]["properties"]["id"].is_object());
+    assert_eq!(style["inputSchema"]["required"], json!(["id"]));
+}
