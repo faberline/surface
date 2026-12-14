@@ -35,6 +35,8 @@ mod nested_touch_route;
 mod paint_export;
 mod placeholder_motion;
 mod press_ripple;
+#[cfg(feature = "devtools")]
+pub mod replay;
 mod scroll_control;
 mod slider;
 mod slider_pair;
@@ -2083,6 +2085,8 @@ pub struct Runtime<A: Application> {
     host_methods: &'static [&'static str],
     #[cfg(feature = "devtools")]
     paint_frame: Option<paint_export::PaintFrame>,
+    #[cfg(feature = "devtools")]
+    replay: Option<replay::ReplayRecorder>,
 }
 impl<A: Application> Runtime<A> {
     pub fn new(app: A) -> Result<Self, AppError> {
@@ -2149,6 +2153,8 @@ impl<A: Application> Runtime<A> {
             host_methods: &[],
             #[cfg(feature = "devtools")]
             paint_frame: None,
+            #[cfg(feature = "devtools")]
+            replay: None,
         };
         runtime.app.attach_queue(runtime.queue.clone());
         runtime.rebuild()?;
@@ -2388,12 +2394,20 @@ impl<A: Application> Runtime<A> {
     /// Apply a message outside input dispatch, then run queued messages and
     /// rebuild once. Used for timers, async results and tests.
     pub fn apply(&mut self, message: A::Message) -> Result<(), AppError> {
+        #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.mark_incomplete();
+        }
         self.queue.post(message);
         self.flush()
     }
     /// Run the app's `wake` hook, then queued messages, then rebuild once.
     /// The platform host calls this once per coalesced wake.
     pub fn wake(&mut self) -> Result<(), AppError> {
+        #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.mark_incomplete();
+        }
         self.app.wake();
         self.flush()
     }
@@ -2812,6 +2826,10 @@ impl<A: Application> Runtime<A> {
         height: f32,
         measurer: &mut impl TextMeasurer,
     ) -> Result<P, AppError> {
+        #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.record_frame(width, height);
+        }
         let result = self.render_frame(width, height, measurer);
         self.pointer_geometry_current = result.is_ok();
         if result.is_err() {
@@ -3097,6 +3115,10 @@ impl<A: Application> Runtime<A> {
     /// consumes the press. During IME composition, the field keeps its keys.
     pub fn key(&mut self, press: &KeyPress) -> Result<bool, AppError> {
         #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.record_key(press);
+        }
+        #[cfg(feature = "devtools")]
         let span = self.trace_input("Key", None, None, None);
         let scroll_focus = self.keyboard_scroll_focus();
         // A focus request that waits moves focus first. Then the handler of
@@ -3313,6 +3335,10 @@ impl<A: Application> Runtime<A> {
     /// Semantic drivers and platform input use the same activation path.
     pub fn activate(&mut self, stable_id: &str) -> Result<bool, AppError> {
         #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.record_activate(stable_id);
+        }
+        #[cfg(feature = "devtools")]
         let span = self.trace_input("ActivateId", Some(stable_id), None, None);
         let scroll_focus = self.keyboard_scroll_focus();
         // A focus request that waits is older than this activation. Apply
@@ -3358,6 +3384,10 @@ impl<A: Application> Runtime<A> {
         }
     }
     pub fn dispatch(&mut self, event: Event) -> Result<bool, AppError> {
+        #[cfg(feature = "devtools")]
+        if let Some(recorder) = self.replay.as_mut() {
+            recorder.record_event(&event);
+        }
         self.dispatch_with(event, Self::dispatch_observed_event)
     }
     fn dispatch_with(

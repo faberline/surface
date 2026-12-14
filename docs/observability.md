@@ -35,7 +35,7 @@ Line numbers are from `origin/main` at `aff5844`.
   (`crates/surface/src/paint.rs:18-60`).
 - Pointer, scroll, drag and IME injection.
 - Waiting (idle, node, text).
-- Record and replay.
+- Record and replay: see [replay.md](replay.md) (`surface.replay.v1`, O15).
 - Limits in the native transport: one request per connection, a fixed 5 s
   host timeout, a 1 MiB request cap, no response cap
   (`devtools/native.rs:72-90`, `:112`). A push stream does not fit it as is.
