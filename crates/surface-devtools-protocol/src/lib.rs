@@ -17,6 +17,11 @@ pub const TRACE_MAX_CAPACITY: u64 = 65_536;
 pub const TRACE_DEFAULT_LIMIT: u64 = 1000;
 pub const TRACE_MAX_LIMIT: u64 = 10_000;
 pub const TRACE_READ_OVERHEAD_BYTES: u64 = 64 << 10;
+pub const INPUT_MAX_EVENTS: usize = 256;
+pub const INPUT_MAX_TEXT_BYTES: usize = 64 << 10;
+pub const INPUT_MAX_SCROLL_DELTA: f32 = 100_000.0;
+pub const WAIT_DEFAULT_TIMEOUT_MS: u64 = 5_000;
+pub const WAIT_MAX_TIMEOUT_MS: u64 = 30_000;
 pub const SCHEMA_DOM: &str = "surface.dom.v1";
 pub const SCHEMA_TRACE: &str = "surface.trace.v1";
 pub const SCHEMA_PAINT: &str = "surface.paint.v1";
@@ -30,6 +35,7 @@ pub const METHODS: &[&str] = &[
     "DOM.query",
     "DOM.bindings",
     "DOM.scopes",
+    "DOM.style",
     "Action.activate",
     "Action.fill",
     "Action.setValue",
@@ -38,9 +44,12 @@ pub const METHODS: &[&str] = &[
     "Trace.stop",
     "Trace.read",
     "Paint.displayList",
+    "Layout.textLines",
     PAGE_SCREENSHOT,
     "Input.dispatch",
-    "Wait.for",
+    "Wait.idle",
+    "Wait.node",
+    "Wait.text",
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -314,4 +323,20 @@ pub fn parse_request(line: &str) -> Result<Request, Reply> {
 /// a frame redraw after execution (`Action.*` and `Input.*`).
 pub fn is_mutating(method: &str) -> bool {
     method.starts_with("Action.") || method.starts_with("Input.")
+}
+
+/// For `Wait.*` requests, returns the effective per-request timeout in
+/// milliseconds (default `WAIT_DEFAULT_TIMEOUT_MS`, clamped to
+/// `1..=WAIT_MAX_TIMEOUT_MS`). Returns `None` for non-wait methods.
+pub fn wait_host_timeout_ms(request: &Request) -> Option<u64> {
+    if !request.method.starts_with("Wait.") {
+        return None;
+    }
+    let ms = request
+        .params
+        .get("timeout_ms")
+        .and_then(Value::as_u64)
+        .unwrap_or(WAIT_DEFAULT_TIMEOUT_MS)
+        .clamp(1, WAIT_MAX_TIMEOUT_MS);
+    Some(ms)
 }

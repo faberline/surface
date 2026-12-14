@@ -51,6 +51,27 @@ ignored. An unknown method gets `unknown_method`.
   `read_only`, and `stick` without exporting message values or closures.
 - `DOM.scopes {}` returns `scopes` (outermost first, each with `id` and
   `restore`), `active` (innermost scope id or `null`), and `modal_outside`.
+- `Layout.textLines {id?: string}` returns `nodes` (for all text nodes or one
+  `id`), each with `id` and `lines` (`text_range: [start, end]` in UTF-8 bytes,
+  `bounds: {x, y, width, height}`, and `baseline`). Requires a text measurer
+  via `Runtime::execute_devtools_measured`; `Runtime::execute_devtools`
+  returns `not_ready` (`"no measurer"`).
+- `DOM.style {id: string}` returns `id`, `declared` (from `Runtime::dom`),
+  `presented` (from the last rendered `PaintFrame::dom`), and `animating`
+  (`declared != presented`), or `not_ready` (`"no current frame"`) before a
+  frame is current and `missing_node` for an unknown `id`.
+- `Input.dispatch {events: [InputEvent, ...]}` (or `{event: InputEvent}`)
+  validates all events before mutating state (1..=256 events, finite
+  coordinates, scroll deltas within ±100000, text <= 64 KiB, grapheme-boundary
+  editor offsets) and runs them through `Runtime::dispatch`, returning
+  `{"handled":[bool,...],"messages":n,"rejected_at":null}`.
+- `Wait.idle {timeout_ms?}`, `Wait.node {id, state, timeout_ms?}`, and
+  `Wait.text {id?, equals?, contains?, timeout_ms?}` wait non-blockingly in the
+  host event loop (default 5000 ms, max 30000 ms), returning
+  `{"waited_ms":t,"frames":n}` when satisfied or `timeout` with the last
+  observed reason. Non-wait requests keep the 5 s host timeout; wait requests
+  use `timeout_ms + 2 s` on the native transport and `timeout_ms + 3 s` in the
+  CLI client.
 
 ## Error codes
 
