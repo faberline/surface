@@ -18,10 +18,13 @@ commands:
   capabilities
   dom snapshot
   dom query [--id <id>] [--role <role>] [--name <name>]
+  dom bindings
+  dom scopes
   action activate <id>
   action fill <id> <text>
   action set-value <id> <number>
   action key <key> [--extend] [--by-word]
+  paint display-list [--owner <id>]
   page screenshot [--scale <number>] [--max-side <pixels>] [--out <file.png>]
   trace start [--capacity <records>]
   trace read [--after-seq <seq>] [--limit <records>]
@@ -55,7 +58,7 @@ fn usage<T>(message: impl Into<String>) -> Result<T, UsageError> {
 }
 
 /// Flags that take a value, and flags that do not.
-const VALUE_FLAGS: [&str; 10] = [
+const VALUE_FLAGS: [&str; 11] = [
     "--session",
     "--id",
     "--role",
@@ -66,6 +69,7 @@ const VALUE_FLAGS: [&str; 10] = [
     "--capacity",
     "--after-seq",
     "--limit",
+    "--owner",
 ];
 const SWITCHES: [&str; 2] = ["--extend", "--by-word"];
 
@@ -108,6 +112,8 @@ pub fn parse_args(args: &[String]) -> Result<Parsed, UsageError> {
             }
             call("DOM.query", Value::Object(params))
         }
+        ["dom", "bindings"] => call("DOM.bindings", json!({})),
+        ["dom", "scopes"] => call("DOM.scopes", json!({})),
         ["action", "activate", id] => call("Action.activate", json!({"id": id})),
         ["action", "fill", id, value] => call("Action.fill", json!({"id": id, "value": value})),
         ["action", "set-value", id, value] => {
@@ -126,15 +132,26 @@ pub fn parse_args(args: &[String]) -> Result<Parsed, UsageError> {
                 json!({"key": key, "extend": extend, "by_word": by_word}),
             )
         }
+        ["paint", "display-list"] => {
+            let mut params = Map::new();
+            if let Some(owner) = take_value(&mut values, "--owner")? {
+                params.insert("owner".into(), owner.into());
+            }
+            call("Paint.displayList", Value::Object(params))
+        }
         ["page", "screenshot"] => parse_screenshot(&mut values)?,
         ["trace", "start"] => parse_trace_start(&mut values)?,
         ["trace", "read"] => parse_trace_read(&mut values)?,
         ["trace", "stop"] => call("Trace.stop", json!({})),
         [] => return usage("no command"),
-        ["dom"] | ["action"] | ["page"] | ["trace"] => return usage("missing operation"),
-        ["dom", op, ..] | ["action", op, ..] | ["page", op, ..] | ["trace", op, ..] => {
-            return usage(format!("unknown or incomplete operation {op:?}"))
+        ["dom"] | ["action"] | ["paint"] | ["page"] | ["trace"] => {
+            return usage("missing operation")
         }
+        ["dom", op, ..]
+        | ["action", op, ..]
+        | ["paint", op, ..]
+        | ["page", op, ..]
+        | ["trace", op, ..] => return usage(format!("unknown or incomplete operation {op:?}")),
         [other, ..] => return usage(format!("unknown command {other:?}")),
     };
     if let Some((flag, _)) = values.first() {

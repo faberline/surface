@@ -3,8 +3,8 @@
 #![cfg(feature = "devtools")]
 
 use serde_json::{json, Value};
-use surface::{Color, Node, RangeValue, Role, Style, TextMeasurer};
-use surface_app::{Application, ContextMenu, Roving, Runtime, TextOptions, View};
+use surface::{Node, RangeValue, Role, TextMeasurer};
+use surface_app::{Application, Roving, Runtime, TextOptions, View};
 use surface_devtools_protocol::{ErrorCode, Reply, Request, VERSION};
 
 struct FixedMetrics;
@@ -45,12 +45,9 @@ impl Application for App {
 
     fn view(&self) -> View<Msg> {
         let mut children = vec![
-            View::new(Node::new(Role::Button, "Open").id("open").style(Style {
-                background: Some(Color::rgb(20, 80, 200)),
-                ..Default::default()
-            }))
-            .on_press(Msg::OpenModal)
-            .on_context(|_| Some(ContextMenu::new("ctx", vec![]))),
+            View::new(Node::new(Role::Button, "Open").id("open").text("Open"))
+                .on_press(Msg::OpenModal)
+                .on_context_menu(|_| Msg::Context),
             View::new(
                 Node::new(Role::TextInput, "Name")
                     .id("name")
@@ -78,7 +75,7 @@ impl Application for App {
                 .children([
                     View::new(Node::new(Role::Tab, "One").id("tab-1")).on_press(Msg::Context)
                 ]),
-            View::new(Node::new(Role::ScrollArea, "Log").id("log")).stick_to_bottom(),
+            View::new(Node::new(Role::Group, "Log").id("log")).stick_to_bottom(true),
         ];
 
         if self.modal {
