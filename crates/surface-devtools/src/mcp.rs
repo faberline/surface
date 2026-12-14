@@ -298,6 +298,20 @@ fn known(method: &str) -> (&'static str, Value) {
             json!({"type": "object", "properties": {
                 "id": string, "role": string, "name": string}}),
         ),
+        "DOM.bindings" => (
+            "List event binding kinds and flags on nodes without exporting closures or message values.",
+            json!({"type": "object", "properties": {}}),
+        ),
+        "DOM.scopes" => (
+            "Return the active focus and modal scope stack.",
+            json!({"type": "object", "properties": {}}),
+        ),
+        "Paint.displayList" => (
+            "Return the surface.paint.v1 display list of the last frame, optionally filtered by owner stable id.",
+            json!({"type": "object", "properties": {
+                "owner": string
+            }}),
+        ),
         "Action.activate" => (
             "Activate a control, as a click or Enter would.",
             json!({"type": "object", "properties": {"id": string}, "required": ["id"]}),

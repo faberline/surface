@@ -113,7 +113,10 @@ pub use baseline_segmented_button::{
     BaselineClearableSegmentedButtonOptions, BaselineSegmentedButtonOptions, BaselineSegmentedItem,
     BaselineSegmentedSelection,
 };
-pub use basic_dialog::{BasicDialogContent, BasicDialogMotion, BasicDialogOptions};
+pub use basic_dialog::{
+    BasicDialogConfirmOptions, BasicDialogConfirmStyle, BasicDialogContent, BasicDialogMotion,
+    BasicDialogOptions,
+};
 pub use bottom_sheet::{
     BottomSheetContent, BottomSheetHeights, BottomSheetOptions, BottomSheetPlacement,
     BottomSheetPresentation, BottomSheetState, PlacedBottomSheetOptions,

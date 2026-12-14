@@ -3,8 +3,8 @@
 use std::num::NonZeroU16;
 
 use surface::{
-    Color, FillContour, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
-    TextMeasurer, TextScaling, TextStyle,
+    Color, FillContour, FontFamily, Length, MeasuredGroupLayout, Node, Rect, Role, Style,
+    TextAlignment, TextMeasurer, TextScaling, TextStyle,
 };
 use surface_app::{
     CursorStyle, DisplayContrast, Key, KeyPress, SystemColorPair, TextInputBoundaryMotion,
@@ -111,6 +111,7 @@ pub struct TextFieldTheme<'a> {
     error_canvas: Option<SystemColorPair>,
     error_indicator_name: Option<&'a str>,
     caret_at_end_on_value_change: bool,
+    value_font: Option<&'a FontFamily>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -150,6 +151,7 @@ impl Theme {
             },
             error_indicator_name: None,
             caret_at_end_on_value_change: false,
+            value_font: None,
         }
     }
 
@@ -184,6 +186,21 @@ impl Theme {
         )
     }
 
+    /// Build an outlined field with submit handling and a custom [`FontFamily`] for the value.
+    ///
+    /// Labels, placeholder, and supporting text keep [`FontFamily::Default`].
+    pub fn outlined_text_field_with_submit_and_font<M>(
+        &self,
+        options: OutlinedTextFieldOptions<'_>,
+        value_font: &FontFamily,
+        on_input: impl Fn(String) -> M + 'static,
+        on_submit: impl Fn() -> Option<M> + 'static,
+    ) -> Option<View<M>> {
+        self.text_fields_for(DisplayContrast::Normal)
+            .with_value_font(value_font)
+            .outlined_with_submit(options, on_input, on_submit)
+    }
+
     /// Build a filled field with a bottom indicator and an inside label.
     /// Keep the ID stable to retain the editor through appearance or layout changes.
     pub fn filled_text_field<M>(
@@ -209,6 +226,21 @@ impl Theme {
             on_input,
             on_submit,
         )
+    }
+
+    /// Build a filled field with submit handling and a custom [`FontFamily`] for the value.
+    ///
+    /// Labels, placeholder, and supporting text keep [`FontFamily::Default`].
+    pub fn filled_text_field_with_submit_and_font<M>(
+        &self,
+        options: TextFieldOptions<'_>,
+        value_font: &FontFamily,
+        on_input: impl Fn(String) -> M + 'static,
+        on_submit: impl Fn() -> Option<M> + 'static,
+    ) -> Option<View<M>> {
+        self.text_fields_for(DisplayContrast::Normal)
+            .with_value_font(value_font)
+            .filled_with_submit(options, on_input, on_submit)
     }
 
     /// Add passive icons or affixes and an independent named trailing action.
@@ -285,6 +317,48 @@ impl<'a> TextFieldTheme<'a> {
     pub fn caret_at_end_on_value_change(mut self) -> Self {
         self.caret_at_end_on_value_change = true;
         self
+    }
+
+    /// Use a custom [`FontFamily`] for the typed (and disabled) value of the next field.
+    ///
+    /// Labels, placeholders, supporting text, errors, and counters keep [`FontFamily::Default`].
+    pub fn with_value_font(mut self, family: &'a FontFamily) -> Self {
+        self.value_font = Some(family);
+        self
+    }
+
+    /// Build an outlined single-line field with submit handling.
+    pub fn outlined_with_submit<M>(
+        &self,
+        options: OutlinedTextFieldOptions<'_>,
+        on_input: impl Fn(String) -> M + 'static,
+        on_submit: impl Fn() -> Option<M> + 'static,
+    ) -> Option<View<M>> {
+        self.single_line(
+            TextFieldAppearance::Outlined,
+            options,
+            TextFieldAdornments::default(),
+            None,
+            on_input,
+            on_submit,
+        )
+    }
+
+    /// Build a filled single-line field with submit handling.
+    pub fn filled_with_submit<M>(
+        &self,
+        options: TextFieldOptions<'_>,
+        on_input: impl Fn(String) -> M + 'static,
+        on_submit: impl Fn() -> Option<M> + 'static,
+    ) -> Option<View<M>> {
+        self.single_line(
+            TextFieldAppearance::Filled,
+            options,
+            TextFieldAdornments::default(),
+            None,
+            on_input,
+            on_submit,
+        )
     }
 
     /// Let the app handle keys while the editor of the next field has focus.
@@ -378,6 +452,16 @@ impl<'a> TextFieldTheme<'a> {
             return None;
         }
         let body = typography::BODY_LARGE.scaled(options.text_scale);
+        let value_font = self
+            .value_font
+            .filter(|family| !matches!(family, FontFamily::Default));
+        let value_body = match value_font {
+            Some(family) => TextStyle {
+                family: family.clone(),
+                ..body.clone()
+            },
+            None => body.clone(),
+        };
         let caption = typography::BODY_SMALL.scaled(options.text_scale);
         let line_height = body.line_height.filter(|height| height.is_finite())?;
         let caption_height = caption.line_height.filter(|height| height.is_finite())?;
@@ -490,13 +574,16 @@ impl<'a> TextFieldTheme<'a> {
             .focus_color(Color::TRANSPARENT)
             .styled(
                 Style::default()
-                    .with_text_style(body.clone())
+                    .with_text_style(value_body.clone())
                     .foreground(if disabled {
                         Color::TRANSPARENT
                     } else {
                         field_ink.unwrap_or(rgba.on_surface)
                     }),
             );
+        if value_font.is_some() {
+            input = input.placeholder_uses_default_font();
+        }
         if description.is_some() {
             input = input.described_by_text(&description_id);
         }
@@ -644,6 +731,10 @@ impl<'a> TextFieldTheme<'a> {
                 DisabledText::Value => "disabled-value",
                 DisabledText::Hint => "disabled-placeholder",
             };
+            let disabled_style = match kind {
+                DisabledText::Value => value_body.clone(),
+                DisabledText::Hint => body.clone(),
+            };
             let art = View::new(
                 Node::new(Role::Text, "")
                     .id(format!("{id}-{part}"))
@@ -652,7 +743,7 @@ impl<'a> TextFieldTheme<'a> {
                     .text_scaling(TextScaling::Fixed)
                     .styled(
                         Style::default()
-                            .with_text_style(body.clone())
+                            .with_text_style(disabled_style)
                             .foreground(tokens.disabled_text)
                             .clip(true),
                     ),
@@ -957,12 +1048,53 @@ impl<'a> TextFieldTheme<'a> {
     }
 }
 
-impl<M: 'static> KeyedTextFieldTheme<'_, M> {
+impl<'a, M: 'static> KeyedTextFieldTheme<'a, M> {
     /// Place a collapsed caret at the end when the application sets a new
     /// value on the next field. See [`TextFieldTheme::caret_at_end_on_value_change`].
     pub fn caret_at_end_on_value_change(mut self) -> Self {
         self.fields = self.fields.caret_at_end_on_value_change();
         self
+    }
+
+    /// Use a custom [`FontFamily`] for the typed (and disabled) value of the next field.
+    /// See [`TextFieldTheme::with_value_font`].
+    pub fn with_value_font(mut self, family: &'a FontFamily) -> Self {
+        self.fields = self.fields.with_value_font(family);
+        self
+    }
+
+    /// [`TextFieldTheme::outlined_with_submit`] with the key handler.
+    pub fn outlined_with_submit(
+        self,
+        options: OutlinedTextFieldOptions<'_>,
+        on_input: impl Fn(String) -> M + 'static,
+        on_submit: impl Fn() -> Option<M> + 'static,
+    ) -> Option<View<M>> {
+        self.single_line(
+            TextFieldAppearance::Outlined,
+            options,
+            TextFieldAdornments::default(),
+            None,
+            on_input,
+            on_submit,
+        )
+    }
+
+    /// [`TextFieldTheme::filled_with_submit`] with the key handler.
+    pub fn filled_with_submit(
+        self,
+        options: TextFieldOptions<'_>,
+        on_input: impl Fn(String) -> M + 'static,
+        on_submit: impl Fn() -> Option<M> + 'static,
+    ) -> Option<View<M>> {
+        self.single_line(
+            TextFieldAppearance::Filled,
+            options,
+            TextFieldAdornments::default(),
+            None,
+            on_input,
+            on_submit,
+        )
     }
 
     /// [`TextFieldTheme::single_line`] with the key handler.
