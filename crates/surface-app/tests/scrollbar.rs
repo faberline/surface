@@ -545,3 +545,26 @@ fn nested_scrollers_drag_inner_without_moving_outer() {
     assert!(rt.scroll_metrics("inner").unwrap().offset.1 > 0.);
     assert_eq!(rt.scroll_metrics("list").unwrap().offset.1, 0.);
 }
+
+#[test]
+fn auto_activity_triggers_only_on_wheel_drag_track_and_hover() {
+    let mut rt = Runtime::new(ScrollApp::default()).unwrap();
+    rt.set_time(0.0);
+    rt.render(300., 300., &mut FixedMetrics).unwrap();
+
+    // Programmatic scroll_to moves the offset without spuriously waking the Auto scrollbar.
+    rt.queue()
+        .scroll_to("list", surface_app::ScrollTarget::Offset { x: 0., y: 120. });
+    rt.flush().unwrap();
+    let dl_prog = rt.render(300., 300., &mut FixedMetrics).unwrap();
+    assert_eq!(rt.scroll_metrics("list").unwrap().offset.1, 120.);
+    assert!(scrollbar_quads(&dl_prog, (20, 30, 40)).is_empty());
+    assert!(!rt.needs_frame());
+
+    // Track click wakes the Auto scrollbar and starts its hold/fade window.
+    rt.set_time(50.0);
+    assert!(rt.dispatch(Event::PointerDown { x: 95., y: 160. }).unwrap());
+    let dl_track = rt.render(300., 300., &mut FixedMetrics).unwrap();
+    assert_eq!(scrollbar_quads(&dl_track, (20, 30, 40)).len(), 2);
+    assert!(rt.needs_frame());
+}

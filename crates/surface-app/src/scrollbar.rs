@@ -94,6 +94,12 @@ impl<A: Application> Runtime<A> {
         self.scrollbars.visibility
     }
 
+    pub(crate) fn note_scrollbar_activity_node(&mut self, id: NodeId) {
+        if let Some(key) = self.stable(id) {
+            self.note_scrollbar_activity(&key);
+        }
+    }
+
     pub(crate) fn note_scrollbar_activity(&mut self, stable_id: &str) {
         if self.scrollbars.visibility == ScrollbarVisibility::Never {
             return;
@@ -228,6 +234,7 @@ impl<A: Application> Runtime<A> {
             Axis::Horizontal => (next, style.scroll_y),
         };
         self.save_scroll_offsets(hit.id, next_pair)?;
+        self.note_scrollbar_activity(&hit.stable_id);
         self.computed = None;
         self.ime_area = None;
         Ok(true)
@@ -285,6 +292,7 @@ impl<A: Application> Runtime<A> {
             Axis::Horizontal => (next, current.1),
         };
         self.save_scroll_offsets(id, next_pair)?;
+        self.note_scrollbar_activity(&drag.id);
         self.computed = None;
         self.ime_area = None;
         Ok(Some(true))

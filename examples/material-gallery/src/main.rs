@@ -1,11 +1,12 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let runtime = surface_app::Runtime::new(surface_material_gallery::Gallery::default())?;
+    let mut runtime = surface_app::Runtime::new(surface_material_gallery::Gallery::default())?;
+    // Material Gallery opts out until Material scrollbar theme roles and per-widget suppression land (#122).
+    runtime.set_scrollbar_visibility(surface_app::ScrollbarVisibility::Never);
     let arguments: Vec<_> = std::env::args().skip(1).collect();
     if arguments.iter().any(|arg| arg == "--headless") {
         #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
         {
             let options = headless_options(&arguments)?;
-            let mut runtime = runtime;
             if let Some(contrast) = options.contrast {
                 runtime.set_display_contrast(contrast)?;
             }

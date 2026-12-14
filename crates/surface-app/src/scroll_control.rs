@@ -540,6 +540,7 @@ impl<A: Application> Runtime<A> {
         let after = ((before.0 + delta.0).clamp(0., max_x), y);
         self.scroll_state.wheel_used = after != before || message.is_some();
         self.save_scroll_offsets(target, after)?;
+        self.note_scrollbar_activity_node(target);
         self.computed = None;
         self.ime_area = None;
         self.message(message)?;
@@ -579,6 +580,7 @@ impl<A: Application> Runtime<A> {
                 let y = style.scroll_y;
                 self.scroll_state.wheel_used |= x != style.scroll_x;
                 self.save_scroll_offsets(horizontal, (x, y))?;
+                self.note_scrollbar_activity_node(horizontal);
             }
             messages[0] = message;
         }
@@ -587,6 +589,7 @@ impl<A: Application> Runtime<A> {
             if y != style.scroll_y {
                 self.scroll_state.wheel_used = true;
                 self.save_scroll_offsets(id, (style.scroll_x, y))?;
+                self.note_scrollbar_activity_node(id);
             }
             messages[1] = message;
         }
@@ -744,7 +747,6 @@ impl<A: Application> Runtime<A> {
         offset: (f32, f32),
     ) -> Result<(), AppError> {
         let key = self.stable(id).expect("scroll node has ID");
-        self.note_scrollbar_activity(&key);
         self.scroll.insert(key, offset);
         let mut style = self.dom.get(id)?.style().clone();
         style.scroll_x = offset.0;
