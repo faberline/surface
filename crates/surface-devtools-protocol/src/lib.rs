@@ -17,6 +17,8 @@ pub const TRACE_MAX_CAPACITY: u64 = 65_536;
 pub const TRACE_DEFAULT_LIMIT: u64 = 1000;
 pub const TRACE_MAX_LIMIT: u64 = 10_000;
 pub const TRACE_READ_OVERHEAD_BYTES: u64 = 64 << 10;
+pub const TRACE_MAX_SUBSCRIBERS: usize = 4;
+pub const TRACE_SUBSCRIBER_QUEUE_CAP: usize = 1024;
 pub const INPUT_MAX_EVENTS: usize = 256;
 pub const INPUT_MAX_TEXT_BYTES: usize = 64 << 10;
 pub const INPUT_MAX_SCROLL_DELTA: f32 = 100_000.0;
@@ -43,6 +45,8 @@ pub const METHODS: &[&str] = &[
     "Trace.start",
     "Trace.stop",
     "Trace.read",
+    "Trace.subscribe",
+    "Trace.unsubscribe",
     "Paint.displayList",
     "Layout.textLines",
     PAGE_SCREENSHOT,

@@ -565,9 +565,17 @@ impl<A: Application> Host<A> {
                         "Wait.idle",
                         "Wait.node",
                         "Wait.text",
+                        "Trace.subscribe",
+                        "Trace.unsubscribe",
                     ]
                 } else if server.is_some() {
-                    &["Wait.idle", "Wait.node", "Wait.text"]
+                    &[
+                        "Wait.idle",
+                        "Wait.node",
+                        "Wait.text",
+                        "Trace.subscribe",
+                        "Trace.unsubscribe",
+                    ]
                 } else {
                     &[]
                 };
@@ -594,6 +602,15 @@ impl<A: Application> Host<A> {
             self.devtools_wait(request, reply);
             return;
         }
+        if request.method == "Trace.subscribe" {
+            self.devtools_trace_subscribe(request, reply);
+            return;
+        }
+        if request.method == "Trace.unsubscribe" {
+            self.devtools_trace_unsubscribe(request, reply);
+            return;
+        }
+        let is_trace_stop = request.method == "Trace.stop";
         if self.gpu.is_none() || self.window.is_none() {
             reply.send(Reply::error(
                 request.id,
@@ -629,7 +646,158 @@ impl<A: Application> Host<A> {
                 return;
             }
         }
+        if is_trace_stop && response.ok {
+            if let Some(server) = &self.devtools {
+                let next_seq = response
+                    .result
+                    .as_ref()
+                    .and_then(|r| r.get("next_seq"))
+                    .and_then(serde_json::Value::as_u64)
+                    .unwrap_or(0);
+                if let Ok(mut hub) = server.hub().lock() {
+                    hub.notify_stopped(next_seq);
+                }
+            }
+        } else {
+            self.publish_trace_subscribers();
+        }
         reply.send(response);
+    }
+
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    fn publish_trace_subscribers(&self) {
+        let Some(server) = &self.devtools else {
+            return;
+        };
+        let Ok(mut hub) = server.hub().lock() else {
+            return;
+        };
+        if hub.is_empty() {
+            return;
+        }
+        let runtime = self.runtime.borrow();
+        if let Some(recorder) = runtime.trace() {
+            hub.publish_from_recorder(recorder);
+        }
+    }
+
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    fn devtools_trace_subscribe(
+        &mut self,
+        request: surface_devtools_protocol::Request,
+        reply: devtools::DevtoolsReply,
+    ) {
+        use surface_devtools_protocol::{ErrorCode, Reply, VERSION};
+        if request.v != VERSION {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::UnsupportedVersion,
+                format!(
+                    "protocol version {} is not supported; this is version {VERSION}",
+                    request.v
+                ),
+            ));
+            return;
+        }
+        let Some(server) = &self.devtools else {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::NotReady,
+                "devtools server not ready",
+            ));
+            return;
+        };
+        let conn_id = request
+            .params
+            .get("_conn_id")
+            .and_then(serde_json::Value::as_u64)
+            .unwrap_or(0);
+        let after_seq = request
+            .params
+            .get("after_seq")
+            .and_then(serde_json::Value::as_u64);
+        let kinds = request
+            .params
+            .get("kinds")
+            .and_then(serde_json::Value::as_array)
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(|v| v.as_str().map(str::to_owned))
+                    .collect::<Vec<_>>()
+            });
+        let runtime = self.runtime.borrow();
+        let Some(recorder) = runtime.trace() else {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::NotReady,
+                "no trace is running",
+            ));
+            return;
+        };
+        let next_seq = recorder.next_seq();
+        let start_cursor = match after_seq {
+            Some(seq) => Some(seq),
+            None => next_seq.checked_sub(1),
+        };
+        let Ok(mut hub) = server.hub().lock() else {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::ActionFailed,
+                "subscriber lock poisoned",
+            ));
+            return;
+        };
+        let Some((tx, slow)) = hub.take_pending(conn_id) else {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::ActionFailed,
+                "missing subscriber channel",
+            ));
+            return;
+        };
+        if let Err(msg) = hub.subscribe_with_flag(conn_id, start_cursor, kinds, tx, slow) {
+            reply.send(Reply::error(request.id, ErrorCode::NotReady, msg));
+            return;
+        }
+        hub.publish_from_recorder(recorder);
+        reply.send(Reply::ok(
+            request.id,
+            serde_json::json!({ "subscribed": true, "next_seq": next_seq }),
+        ));
+    }
+
+    #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
+    fn devtools_trace_unsubscribe(
+        &mut self,
+        request: surface_devtools_protocol::Request,
+        reply: devtools::DevtoolsReply,
+    ) {
+        use surface_devtools_protocol::{ErrorCode, Reply, VERSION};
+        if request.v != VERSION {
+            reply.send(Reply::error(
+                request.id,
+                ErrorCode::UnsupportedVersion,
+                format!(
+                    "protocol version {} is not supported; this is version {VERSION}",
+                    request.v
+                ),
+            ));
+            return;
+        }
+        let conn_id = request
+            .params
+            .get("_conn_id")
+            .and_then(serde_json::Value::as_u64)
+            .unwrap_or(0);
+        let unsubscribed = self
+            .devtools
+            .as_ref()
+            .and_then(|s| s.hub().lock().ok())
+            .is_some_and(|mut hub| hub.unsubscribe(conn_id));
+        reply.send(Reply::ok(
+            request.id,
+            serde_json::json!({ "unsubscribed": unsubscribed }),
+        ));
     }
 
     #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
@@ -1344,6 +1512,11 @@ impl<A: Application> Host<A> {
                 recorder.record_present(start, end - start);
                 if let Some(trace) = &mut self.trace {
                     trace.drain(recorder);
+                }
+                if let Some(server) = &self.devtools {
+                    if let Ok(mut hub) = server.hub().lock() {
+                        hub.publish_from_recorder(recorder);
+                    }
                 }
             }
         }
@@ -2125,6 +2298,17 @@ fn run_native<A: Application>(
     // child stop or worker join does not freeze a visible window. This
     // runs on the `Err` path too, before `?` drops the runtime.
     let window = host.window.as_ref().map(Arc::downgrade);
+    #[cfg(feature = "devtools")]
+    if let Some(server) = &host.devtools {
+        let next_seq = host
+            .runtime
+            .borrow()
+            .trace()
+            .map_or(0, surface_app::trace::Recorder::next_seq);
+        if let Ok(mut hub) = server.hub().lock() {
+            hub.notify_closed(next_seq);
+        }
+    }
     #[cfg(feature = "devtools")]
     if let Some(trace) = &mut host.trace {
         if let Some(recorder) = host.runtime.borrow().trace() {

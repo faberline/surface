@@ -52,6 +52,13 @@ pub enum Command {
     Call { method: String, params: Value },
     /// Capture a page and save a PNG to a new local path.
     SaveScreenshot { params: Value, path: String },
+    /// Subscribe to live trace events (`Trace.subscribe`) and print JSONL to stdout.
+    Follow {
+        after_seq: Option<u64>,
+        kinds: Vec<String>,
+        count: Option<u64>,
+        timeout_ms: Option<u64>,
+    },
     /// Serve MCP over stdio.
     Mcp,
 }
@@ -70,7 +77,7 @@ fn usage<T>(message: impl Into<String>) -> Result<T, UsageError> {
 }
 
 /// Flags that take a value, and flags that do not.
-const VALUE_FLAGS: [&str; 18] = [
+const VALUE_FLAGS: [&str; 19] = [
     "--session",
     "--id",
     "--role",
@@ -82,6 +89,7 @@ const VALUE_FLAGS: [&str; 18] = [
     "--after-seq",
     "--limit",
     "--kind",
+    "--count",
     "--owner",
     "--from",
     "--to",
@@ -221,6 +229,7 @@ pub fn parse_args(args: &[String]) -> Result<Parsed, UsageError> {
         ["page", "screenshot"] => parse_screenshot(&mut values)?,
         ["trace", "start"] => parse_trace_start(&mut values)?,
         ["trace", "read"] => parse_trace_read(&mut values)?,
+        ["trace", "follow"] => parse_trace_follow(&mut values)?,
         ["trace", "stop"] => call("Trace.stop", json!({})),
         ["wait", "idle"] => parse_wait_idle(&mut values)?,
         ["wait", "node", id, state] => parse_wait_node(id, state, &mut values)?,
@@ -334,6 +343,50 @@ fn parse_trace_read(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageErro
         params.insert("kinds".into(), json!(kinds));
     }
     Ok(call("Trace.read", Value::Object(params)))
+}
+
+fn parse_trace_follow(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageError> {
+    let after_seq = match take_value(values, "--after-seq")? {
+        Some(raw) => Some(
+            raw.parse::<u64>()
+                .map_err(|_| UsageError("--after-seq needs a non-negative integer".into()))?,
+        ),
+        None => None,
+    };
+    let count = match take_value(values, "--count")? {
+        Some(raw) => Some(
+            raw.parse::<u64>()
+                .ok()
+                .filter(|c| *c >= 1)
+                .ok_or_else(|| UsageError("--count needs a positive integer".into()))?,
+        ),
+        None => None,
+    };
+    let timeout_ms = match take_value(values, "--timeout-ms")? {
+        Some(raw) => Some(
+            raw.parse::<u64>()
+                .ok()
+                .filter(|t| *t >= 1)
+                .ok_or_else(|| UsageError("--timeout-ms needs a positive integer".into()))?,
+        ),
+        None => None,
+    };
+    let mut kinds: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < values.len() {
+        if values[i].0 == "--kind" {
+            let (_, val) = values.remove(i);
+            kinds.push(val.to_owned());
+        } else {
+            i += 1;
+        }
+    }
+    Ok(Command::Follow {
+        after_seq,
+        kinds,
+        count,
+        timeout_ms,
+    })
 }
 
 fn parse_f32(raw: &str, name: &str) -> Result<f32, UsageError> {
@@ -499,6 +552,99 @@ pub(crate) fn execute_screenshot(
     execute(conn, PAGE_SCREENSHOT, params, out, err, |result| {
         screenshot::save_png(result, path)
     })
+}
+
+pub(crate) fn execute_follow(
+    conn: &mut dyn Connection,
+    after_seq: Option<u64>,
+    kinds: &[String],
+    count: Option<u64>,
+    timeout_ms: Option<u64>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let mut params = Map::new();
+    if let Some(after_seq) = after_seq {
+        params.insert("after_seq".into(), json!(after_seq));
+    }
+    if !kinds.is_empty() {
+        params.insert("kinds".into(), json!(kinds));
+    }
+    let req = Request {
+        v: VERSION,
+        id: 1,
+        method: "Trace.subscribe".into(),
+        params: Value::Object(params),
+    };
+    match conn.call(&req) {
+        Ok(reply) if reply.ok => {}
+        Ok(reply) => {
+            let (code, message) = reply
+                .error
+                .map(|e| (e.code.as_str(), e.message))
+                .unwrap_or(("unknown", String::new()));
+            let _ = writeln!(err, "error: {code}: {message}");
+            return EXIT_PROTOCOL;
+        }
+        Err(error) => {
+            let _ = writeln!(err, "surface-devtools: {error}");
+            return EXIT_CLIENT;
+        }
+    }
+
+    let deadline =
+        timeout_ms.map(|ms| std::time::Instant::now() + std::time::Duration::from_millis(ms));
+    let mut received: u64 = 0;
+    loop {
+        if let Some(max_count) = count {
+            if received >= max_count {
+                break;
+            }
+        }
+        let poll = match deadline {
+            Some(dl) => {
+                let Some(rem) = dl.checked_duration_since(std::time::Instant::now()) else {
+                    break;
+                };
+                rem.min(std::time::Duration::from_millis(200))
+            }
+            None => std::time::Duration::from_millis(200),
+        };
+        match conn.read_event_line(poll) {
+            Ok(Some(line)) => {
+                if line.is_empty() {
+                    continue;
+                }
+                let _ = writeln!(out, "{line}");
+                let _ = out.flush();
+                received += 1;
+                if let Ok(val) = serde_json::from_str::<Value>(&line) {
+                    if matches!(
+                        val.get("event").and_then(Value::as_str),
+                        Some("Trace.stopped" | "Trace.closed")
+                    ) {
+                        break;
+                    }
+                }
+            }
+            Ok(None) => {
+                if deadline.is_some_and(|dl| std::time::Instant::now() >= dl) {
+                    break;
+                }
+            }
+            Err(error) => {
+                let _ = writeln!(err, "surface-devtools: {error}");
+                return EXIT_CLIENT;
+            }
+        }
+    }
+    let _ = conn.call(&Request {
+        v: VERSION,
+        id: 2,
+        method: "Trace.unsubscribe".into(),
+        params: json!({}),
+    });
+    0
 }
 
 fn execute(

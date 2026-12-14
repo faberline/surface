@@ -34,6 +34,10 @@ impl std::fmt::Display for ClientError {
 /// request once. It is never retried.
 pub trait Connection {
     fn call(&mut self, request: &Request) -> Result<Reply, ClientError>;
+    /// Read one pushed event line within `timeout`, returning `Ok(None)` on EOF or timeout.
+    fn read_event_line(&mut self, _timeout: Duration) -> Result<Option<String>, ClientError> {
+        Ok(None)
+    }
 }
 
 /// Newline-delimited JSON over loopback TCP.
@@ -123,6 +127,30 @@ impl Connection for NativeTcp {
             )));
         }
         Ok(reply)
+    }
+
+    fn read_event_line(&mut self, timeout: Duration) -> Result<Option<String>, ClientError> {
+        self.reader
+            .get_ref()
+            .set_read_timeout(Some(timeout))
+            .map_err(|e| ClientError::Io(format!("read timeout: {e}")))?;
+        let mut text = String::new();
+        match (&mut self.reader)
+            .take(RESPONSE_CAP_BYTES + 1)
+            .read_line(&mut text)
+        {
+            Ok(0) => Ok(None),
+            Ok(_) => Ok(Some(text.trim_end_matches(&['\r', '\n'][..]).to_owned())),
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                ) =>
+            {
+                Ok(None)
+            }
+            Err(e) => Err(ClientError::Io(format!("read event: {e}"))),
+        }
     }
 }
 
