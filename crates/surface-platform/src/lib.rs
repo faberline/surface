@@ -341,6 +341,8 @@ struct Host<A: Application> {
     #[cfg(not(target_arch = "wasm32"))]
     cursor: surface_app::CursorStyle,
     mods: key_order::Mods,
+    #[cfg(target_os = "macos")]
+    left_alt: bool,
     #[cfg(not(target_arch = "wasm32"))]
     route: pointer_route::PointerRoute,
     #[cfg(target_arch = "wasm32")]
@@ -416,6 +418,8 @@ impl<A: Application> Host<A> {
             #[cfg(not(target_arch = "wasm32"))]
             cursor: surface_app::CursorStyle::Default,
             mods: key_order::Mods::default(),
+            #[cfg(target_os = "macos")]
+            left_alt: false,
             #[cfg(not(target_arch = "wasm32"))]
             route: pointer_route::PointerRoute::default(),
             #[cfg(target_arch = "wasm32")]
@@ -575,7 +579,7 @@ impl<A: Application> Host<A> {
             ));
             return;
         }
-        let mutating = request.method.starts_with("Action.");
+        let mutating = surface_devtools_protocol::is_mutating(&request.method);
         let id = request.id;
         let response = self.runtime.borrow_mut().execute_devtools(request);
         if mutating {
@@ -1161,7 +1165,11 @@ impl<A: Application> Host<A> {
         };
         let view = frame.texture.create_view(&Default::default());
         #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
-        let present_start = self.trace.as_ref().map(|t| t.clock.now_ms());
+        let present_start = self
+            .runtime
+            .borrow_mut()
+            .trace_mut()
+            .map(surface_app::trace::Recorder::now_ms);
         if let Err(error) = gpu.renderer.render_extended_with_clear(
             &list,
             &view,
@@ -1193,12 +1201,14 @@ impl<A: Application> Host<A> {
         }
         self.frames += 1;
         #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
-        if let (Some(trace), Some(start)) = (&mut self.trace, present_start) {
-            let end = trace.clock.now_ms();
+        if let Some(start) = present_start {
             let mut runtime = self.runtime.borrow_mut();
             if let Some(recorder) = runtime.trace_mut() {
+                let end = recorder.now_ms();
                 recorder.record_present(start, end - start);
-                trace.drain(recorder);
+                if let Some(trace) = &mut self.trace {
+                    trace.drain(recorder);
+                }
             }
         }
         #[cfg(target_arch = "wasm32")]
@@ -1268,11 +1278,15 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         };
         #[cfg(target_os = "macos")]
-        let attributes = if self.config.option_as_meta {
+        let attributes = {
             use winit::platform::macos::{OptionAsAlt, WindowAttributesExtMacOS};
-            attributes.with_option_as_alt(OptionAsAlt::Both)
-        } else {
-            attributes
+            match self.config.option_as_meta {
+                host_config::OptionAsMeta::None => attributes,
+                host_config::OptionAsMeta::OnlyLeft => {
+                    attributes.with_option_as_alt(OptionAsAlt::OnlyLeft)
+                }
+                host_config::OptionAsMeta::Both => attributes.with_option_as_alt(OptionAsAlt::Both),
+            }
         };
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
         let attributes = attributes.with_visible(false);
@@ -1322,16 +1336,18 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         }
         #[cfg(target_os = "macos")]
-        if let Some(menus) = self.config.native_menus.take() {
+        {
+            let (menus, explicit) = macos_menu::take_install_plan(&mut self.config.native_menus);
             let proxy = self.proxy.clone();
             match macos_menu::Menu::install(menus, move |action| {
                 let _ = proxy.send_event(UserEvent::MacMenu(action));
             }) {
                 Ok(menu) => self.native_menu = Some(menu),
-                Err(error) => {
+                Err(error) if explicit => {
                     self.fail(event_loop, error);
                     return;
                 }
+                Err(_) => {}
             }
         }
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
@@ -1750,6 +1766,10 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::ModifiersChanged(m) => {
                 self.mods = key_route::from_winit_mods(m.state());
+                #[cfg(target_os = "macos")]
+                {
+                    self.left_alt = m.lalt_state() == winit::keyboard::ModifiersKeyState::Pressed;
+                }
             }
             WindowEvent::Focused(false) => {
                 #[cfg(target_arch = "wasm32")]
@@ -1923,6 +1943,11 @@ fn run_native<A: Application>(
     #[cfg(feature = "devtools")]
     let trace = trace_file::TraceFile::from_env_value(std::env::var_os(trace_file::ENV))
         .map_err(HostError)?;
+    #[cfg(feature = "devtools")]
+    runtime.borrow_mut().set_trace_clock(Box::new(|| {
+        let clock = trace_file::TraceClock::now();
+        Box::new(move || clock.now_ms())
+    }));
     #[cfg(feature = "devtools")]
     if let Some(trace) = &trace {
         eprintln!("Surface trace: writing {}", trace.path().display());

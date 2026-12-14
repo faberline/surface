@@ -1872,6 +1872,13 @@ The handler is not called during an IME composition or on a disabled field.
 A read-only field calls it, because moving through suggestions or closing a
 panel does not edit the value. A read-only field still does not submit.
 
+To place a collapsed caret at the end when the application sets a new value
+(for example after a completion), chain `.caret_at_end_on_value_change()` on
+`TextFieldTheme` or `KeyedTextFieldTheme` (or directly on `View` for
+`Theme::text_field`). Without this option, syncing a new value keeps the
+previous caret offset clamped to the new text. Normal edits by the user keep
+their caret position in both modes.
+
 ### Field boundary motion
 
 The Outlined border and Filled indicator keep the Material 3 widths of

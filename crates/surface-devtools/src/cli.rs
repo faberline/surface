@@ -5,7 +5,9 @@ use crate::{EXIT_CLIENT, EXIT_PROTOCOL};
 use serde_json::{json, Map, Value};
 use std::io::Write;
 use std::path::Path;
-use surface_devtools_protocol::{Request, PAGE_SCREENSHOT, SCREENSHOT_MAX_SIDE, VERSION};
+use surface_devtools_protocol::{
+    Request, PAGE_SCREENSHOT, SCREENSHOT_MAX_SIDE, TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT, VERSION,
+};
 
 pub const USAGE: &str = "\
 usage: surface-devtools [--session <file>] <command>
@@ -21,6 +23,9 @@ commands:
   action set-value <id> <number>
   action key <key> [--extend] [--by-word]
   page screenshot [--scale <number>] [--max-side <pixels>] [--out <file.png>]
+  trace start [--capacity <records>]
+  trace read [--after-seq <seq>] [--limit <records>]
+  trace stop
   mcp                       serve MCP over stdio
 
 Output is JSON on stdout. Exit codes: 0 ok, 1 protocol error (code on
@@ -50,7 +55,7 @@ fn usage<T>(message: impl Into<String>) -> Result<T, UsageError> {
 }
 
 /// Flags that take a value, and flags that do not.
-const VALUE_FLAGS: [&str; 7] = [
+const VALUE_FLAGS: [&str; 10] = [
     "--session",
     "--id",
     "--role",
@@ -58,6 +63,9 @@ const VALUE_FLAGS: [&str; 7] = [
     "--scale",
     "--max-side",
     "--out",
+    "--capacity",
+    "--after-seq",
+    "--limit",
 ];
 const SWITCHES: [&str; 2] = ["--extend", "--by-word"];
 
@@ -119,9 +127,12 @@ pub fn parse_args(args: &[String]) -> Result<Parsed, UsageError> {
             )
         }
         ["page", "screenshot"] => parse_screenshot(&mut values)?,
+        ["trace", "start"] => parse_trace_start(&mut values)?,
+        ["trace", "read"] => parse_trace_read(&mut values)?,
+        ["trace", "stop"] => call("Trace.stop", json!({})),
         [] => return usage("no command"),
-        ["dom"] | ["action"] | ["page"] => return usage("missing operation"),
-        ["dom", op, ..] | ["action", op, ..] | ["page", op, ..] => {
+        ["dom"] | ["action"] | ["page"] | ["trace"] => return usage("missing operation"),
+        ["dom", op, ..] | ["action", op, ..] | ["page", op, ..] | ["trace", op, ..] => {
             return usage(format!("unknown or incomplete operation {op:?}"))
         }
         [other, ..] => return usage(format!("unknown command {other:?}")),
@@ -163,6 +174,46 @@ fn parse_screenshot(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageErro
         Some(path) => Ok(Command::SaveScreenshot { params, path }),
         None => Ok(call(PAGE_SCREENSHOT, params)),
     }
+}
+
+fn parse_trace_start(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageError> {
+    let mut params = Map::new();
+    if let Some(capacity) = take_value(values, "--capacity")? {
+        let capacity = capacity
+            .parse::<u64>()
+            .ok()
+            .filter(|c| (1..=TRACE_MAX_CAPACITY).contains(c))
+            .ok_or_else(|| {
+                UsageError(format!(
+                    "--capacity needs a whole number from 1 to {TRACE_MAX_CAPACITY}"
+                ))
+            })?;
+        params.insert("capacity".into(), json!(capacity));
+    }
+    Ok(call("Trace.start", Value::Object(params)))
+}
+
+fn parse_trace_read(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageError> {
+    let mut params = Map::new();
+    if let Some(after_seq) = take_value(values, "--after-seq")? {
+        let after_seq = after_seq
+            .parse::<u64>()
+            .map_err(|_| UsageError("--after-seq needs a non-negative integer".into()))?;
+        params.insert("after_seq".into(), json!(after_seq));
+    }
+    if let Some(limit) = take_value(values, "--limit")? {
+        let limit = limit
+            .parse::<u64>()
+            .ok()
+            .filter(|l| (1..=TRACE_MAX_LIMIT).contains(l))
+            .ok_or_else(|| {
+                UsageError(format!(
+                    "--limit needs a whole number from 1 to {TRACE_MAX_LIMIT}"
+                ))
+            })?;
+        params.insert("limit".into(), json!(limit));
+    }
+    Ok(call("Trace.read", Value::Object(params)))
 }
 
 fn call(method: &str, params: Value) -> Command {

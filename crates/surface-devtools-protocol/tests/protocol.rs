@@ -268,6 +268,22 @@ fn capabilities_current_describes_the_crate() {
         ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"]
     );
     assert!(caps.methods.iter().any(|m| m == "Devtools.capabilities"));
+    for method in [
+        "DOM.snapshot",
+        "DOM.query",
+        "Action.activate",
+        "Action.fill",
+        "Action.setValue",
+        "Action.key",
+    ] {
+        assert!(METHODS.contains(&method), "METHODS is missing {method}");
+        assert!(
+            caps.methods.iter().any(|m| m == method),
+            "Capabilities::current() is missing {method}"
+        );
+    }
+    assert!(caps.domains.iter().any(|d| d == "DOM"));
+    assert!(caps.domains.iter().any(|d| d == "Action"));
     assert_eq!(caps.methods.len(), METHODS.len());
 }
 
@@ -278,11 +294,65 @@ fn parse_accepts_a_known_request() {
 }
 
 #[test]
+fn parse_accepts_dom_and_action_methods() {
+    for (method, params) in [
+        ("Devtools.capabilities", "{}"),
+        ("DOM.snapshot", "{}"),
+        ("DOM.query", r#"{"role":"button"}"#),
+        ("Action.activate", r#"{"id":"ok"}"#),
+        ("Action.fill", r#"{"id":"name","value":"Ada"}"#),
+        ("Action.setValue", r#"{"id":"vol","value":0.5}"#),
+        ("Action.key", r#"{"key":"enter"}"#),
+    ] {
+        let with_params = format!(r#"{{"v":1,"id":1,"method":"{method}","params":{params}}}"#);
+        let parsed = parse_request(&with_params)
+            .unwrap_or_else(|reply| panic!("{method} rejected: {reply:?}"));
+        assert_eq!(parsed.method, method);
+
+        let no_params = format!(r#"{{"v":1,"id":2,"method":"{method}"}}"#);
+        let parsed = parse_request(&no_params)
+            .unwrap_or_else(|reply| panic!("{method} (no params) rejected: {reply:?}"));
+        assert_eq!(parsed.method, method);
+        assert_eq!(parsed.params, json!({}));
+    }
+}
+
+#[test]
 fn parse_rejects_unknown_method() {
     let reply = parse_request(r#"{"v":1,"id":9,"method":"Nope.nothing","params":{}}"#).unwrap_err();
     assert_eq!(reply.id, 9);
     assert!(!reply.ok);
     assert_eq!(reply.error.unwrap().code, ErrorCode::UnknownMethod);
+}
+
+#[test]
+fn is_mutating_matches_action_and_input_methods() {
+    for method in [
+        "Action.activate",
+        "Action.fill",
+        "Action.setValue",
+        "Action.key",
+        "Action.custom",
+        "Input.dispatch",
+        "Input.text",
+    ] {
+        assert!(is_mutating(method), "expected {method} to be mutating");
+    }
+    for method in [
+        "Devtools.capabilities",
+        "DOM.snapshot",
+        "DOM.query",
+        "Trace.start",
+        "Trace.stop",
+        "Trace.read",
+        "Page.screenshot",
+        "Wait.for",
+        "",
+        "action.activate",
+        "input.dispatch",
+    ] {
+        assert!(!is_mutating(method), "expected {method} not to be mutating");
+    }
 }
 
 #[test]
@@ -343,7 +413,7 @@ fn unknown_fields_are_tolerated() {
 
 // `Capabilities::current()` is pinned as exact text. It holds the
 // version and the method list.
-const CAPABILITIES_CURRENT: &str = r#"{"version":1,"domains":["Devtools","Trace","Page","Input","Wait"],"methods":["Devtools.capabilities","Trace.start","Trace.stop","Trace.read","Page.screenshot","Input.dispatch","Wait.for"],"limits":{"request_bytes":1048576,"response_bytes":16777216,"ring_size":4096},"schemas":["surface.dom.v1","surface.trace.v1","surface.paint.v1"]}"#;
+const CAPABILITIES_CURRENT: &str = r#"{"version":1,"domains":["Devtools","DOM","Action","Trace","Page","Input","Wait"],"methods":["Devtools.capabilities","DOM.snapshot","DOM.query","Action.activate","Action.fill","Action.setValue","Action.key","Trace.start","Trace.stop","Trace.read","Page.screenshot","Input.dispatch","Wait.for"],"limits":{"request_bytes":1048576,"response_bytes":16777216,"ring_size":4096},"schemas":["surface.dom.v1","surface.trace.v1","surface.paint.v1"]}"#;
 
 // a reply is exactly one of ok-with-result or error.
 #[test]

@@ -213,6 +213,7 @@ struct Rare<M> {
     drag_bindings: captured_drag::Bindings<M>,
     keyboard_scroll: KeyboardScroll,
     press_lease: Option<AccessibilityPress<M>>,
+    caret_at_end_on_value_change: bool,
 }
 impl<M> Default for Rare<M> {
     fn default() -> Self {
@@ -230,6 +231,7 @@ impl<M> Default for Rare<M> {
             drag_bindings: captured_drag::Bindings::default(),
             keyboard_scroll: KeyboardScroll::default(),
             press_lease: None,
+            caret_at_end_on_value_change: false,
         }
     }
 }
@@ -819,6 +821,17 @@ impl<M> View<M> {
     }
     pub fn text_options(mut self, options: TextOptions) -> Self {
         self.text_options = options;
+        self
+    }
+
+    /// Place a collapsed caret at the end when the application sets a new
+    /// value on this text input.
+    ///
+    /// User edits keep their normal caret position because the editor already
+    /// holds the resulting value. Without this option, syncing a new value
+    /// keeps the previous caret offset clamped to the new text.
+    pub fn caret_at_end_on_value_change(mut self) -> Self {
+        self.rare_mut().caret_at_end_on_value_change = true;
         self
     }
 
@@ -1885,6 +1898,7 @@ struct Binding<M> {
     disabled_menu_tab_stop: Option<bool>,
     input: Option<Rc<dyn Fn(String) -> M>>,
     text_options: TextOptions,
+    caret_at_end_on_value_change: bool,
     single_line_vertical_placement: SingleLineVerticalPlacement,
     single_line_text_alignment: TextAlignment,
     single_line_text_horizontal_inset: f32,
@@ -2060,6 +2074,8 @@ pub struct Runtime<A: Application> {
     #[cfg(feature = "devtools")]
     trace: Option<trace::Recorder>,
     #[cfg(feature = "devtools")]
+    trace_clock: Option<trace::TraceClockFactory>,
+    #[cfg(feature = "devtools")]
     host_methods: &'static [&'static str],
     #[cfg(feature = "devtools")]
     paint_frame: Option<paint_export::PaintFrame>,
@@ -2123,6 +2139,8 @@ impl<A: Application> Runtime<A> {
             motion: motion::Motion::default(),
             #[cfg(feature = "devtools")]
             trace: None,
+            #[cfg(feature = "devtools")]
+            trace_clock: None,
             #[cfg(feature = "devtools")]
             host_methods: &[],
             #[cfg(feature = "devtools")]
@@ -2583,6 +2601,7 @@ impl<A: Application> Runtime<A> {
                     disabled_menu_tab_stop,
                     input: view.input,
                     text_options: view.text_options,
+                    caret_at_end_on_value_change: rare.caret_at_end_on_value_change,
                     single_line_vertical_placement: view.single_line_vertical_placement,
                     single_line_text_alignment: view.single_line_text_alignment,
                     single_line_text_horizontal_inset: view.single_line_text_horizontal_inset,
@@ -2983,6 +3002,9 @@ impl<A: Application> Runtime<A> {
         let focused = self.focused.as_ref().and_then(|id| self.dom.by_id(id));
         display_dom.set_keyboard_focus_visible(self.keyboard_focus_visible);
         display_dom.set_mouse_hover_visible(self.pointer_position.is_some());
+        if matches!(self.display_contrast, DisplayContrast::Forced(_)) {
+            display_dom.clear_edge_fades();
+        }
         let interaction = surface::InteractionState {
             hovered: self.hovered.as_ref().and_then(|id| self.dom.by_id(id)),
             pressed: self.pressed.as_ref().and_then(|id| self.dom.by_id(id)),
