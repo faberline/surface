@@ -42,6 +42,10 @@ pub enum InputEvent {
         x: f32,
         y: f32,
     },
+    SecondaryDown {
+        x: f32,
+        y: f32,
+    },
     PointerUp {
         x: f32,
         y: f32,

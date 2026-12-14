@@ -322,6 +322,13 @@ fn known(method: &str) -> (&'static str, Value) {
                 "id": string
             }}),
         ),
+        "Input.dispatch" => (
+            "Dispatch one or more typed InputEvent items through Runtime::dispatch (pointer, scroll, drag, text, IME).",
+            json!({"type": "object", "properties": {
+                "events": {"type": "array", "items": {"type": "object"}, "minItems": 1, "maxItems": 256},
+                "event": {"type": "object"}
+            }}),
+        ),
         "Action.activate" => (
             "Activate a control, as a click or Enter would.",
             json!({"type": "object", "properties": {"id": string}, "required": ["id"]}),

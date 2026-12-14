@@ -154,7 +154,7 @@ fn open_dialog(runtime: &mut Runtime<App>) {
     assert_eq!(runtime.focused(), Some("close"));
 }
 
-const METHODS: [&str; 15] = [
+const METHODS: [&str; 16] = [
     "Devtools.capabilities",
     "DOM.snapshot",
     "DOM.query",
@@ -170,6 +170,7 @@ const METHODS: [&str; 15] = [
     "Trace.read",
     "Paint.displayList",
     "Layout.textLines",
+    "Input.dispatch",
 ];
 
 // Devtools.capabilities
@@ -188,7 +189,7 @@ fn capabilities_lists_the_executor_methods() {
     assert_eq!(methods, METHODS);
     assert_eq!(
         result["domains"],
-        json!(["Devtools", "DOM", "Action", "Trace", "Paint", "Layout"])
+        json!(["Devtools", "DOM", "Action", "Trace", "Paint", "Layout", "Input"])
     );
     assert!(result["schemas"]
         .as_array()
@@ -233,7 +234,7 @@ fn capabilities_advertises_native_capture_only_when_the_host_installs_it() {
     );
     assert_eq!(
         result["domains"],
-        json!(["Devtools", "DOM", "Action", "Trace", "Paint", "Layout", "Page"])
+        json!(["Devtools", "DOM", "Action", "Trace", "Paint", "Layout", "Input", "Page"])
     );
     assert_eq!(
         err(&mut runtime, PAGE_SCREENSHOT, json!({})).0,

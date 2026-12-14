@@ -60,6 +60,11 @@ ignored. An unknown method gets `unknown_method`.
   `presented` (from the last rendered `PaintFrame::dom`), and `animating`
   (`declared != presented`), or `not_ready` (`"no current frame"`) before a
   frame is current and `missing_node` for an unknown `id`.
+- `Input.dispatch {events: [InputEvent, ...]}` (or `{event: InputEvent}`)
+  validates all events before mutating state (1..=256 events, finite
+  coordinates, scroll deltas within ±100000, text <= 64 KiB, grapheme-boundary
+  editor offsets) and runs them through `Runtime::dispatch`, returning
+  `{"handled":[bool,...],"messages":n,"rejected_at":null}`.
 
 ## Error codes
 

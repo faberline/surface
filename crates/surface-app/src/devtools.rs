@@ -20,13 +20,14 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use surface::{CellCursorShape, CellGrid, Node, NodeId, Role, TextMeasurer};
 use surface_devtools_protocol::{
-    Capabilities, ErrorCode, Limits, Reply, Request, DEFAULT_RING_SIZE, REQUEST_CAP_BYTES,
-    RESPONSE_CAP_BYTES, SCHEMA_DOM, SCHEMA_PAINT, SCHEMA_TRACE, TRACE_DEFAULT_LIMIT,
-    TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT, TRACE_READ_OVERHEAD_BYTES, VERSION,
+    Capabilities, ErrorCode, InputEvent, Limits, Reply, Request, DEFAULT_RING_SIZE,
+    INPUT_MAX_EVENTS, REQUEST_CAP_BYTES, RESPONSE_CAP_BYTES, SCHEMA_DOM, SCHEMA_PAINT,
+    SCHEMA_TRACE, TRACE_DEFAULT_LIMIT, TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT,
+    TRACE_READ_OVERHEAD_BYTES, VERSION,
 };
 
 /// The methods this executor runs.
-pub(crate) const METHODS: [&str; 15] = [
+pub(crate) const METHODS: [&str; 16] = [
     "Devtools.capabilities",
     "DOM.snapshot",
     "DOM.query",
@@ -42,6 +43,7 @@ pub(crate) const METHODS: [&str; 15] = [
     "Trace.read",
     "Paint.displayList",
     "Layout.textLines",
+    "Input.dispatch",
 ];
 
 pub(crate) struct Failure {
@@ -142,6 +144,9 @@ pub(crate) enum Call {
     LayoutTextLines {
         id: Option<String>,
     },
+    InputDispatch {
+        events: Vec<Event>,
+    },
 }
 
 #[derive(Deserialize)]
@@ -196,6 +201,13 @@ struct PaintDisplayListParams {
 struct LayoutTextLinesParams {
     #[serde(default)]
     id: Option<String>,
+}
+#[derive(Deserialize)]
+struct InputDispatchParams {
+    #[serde(default)]
+    events: Option<Vec<InputEvent>>,
+    #[serde(default)]
+    event: Option<InputEvent>,
 }
 
 fn params<T: DeserializeOwned>(method: &str, params: Value) -> Result<T, Failure> {
@@ -273,6 +285,44 @@ impl Call {
             "Layout.textLines" => {
                 let LayoutTextLinesParams { id } = params(method, value)?;
                 Self::LayoutTextLines { id }
+            }
+            "Input.dispatch" => {
+                let InputDispatchParams { events, event } = params(method, value)?;
+                let raw = match (events, event) {
+                    (Some(list), None) => list,
+                    (None, Some(single)) => vec![single],
+                    (Some(_), Some(_)) => {
+                        return Err(Failure::protocol(
+                            ErrorCode::InvalidParams,
+                            "Input.dispatch: provide either events or event, not both",
+                        ))
+                    }
+                    (None, None) => {
+                        return Err(Failure::protocol(
+                            ErrorCode::InvalidParams,
+                            "Input.dispatch: events or event is required",
+                        ))
+                    }
+                };
+                if raw.is_empty() || raw.len() > INPUT_MAX_EVENTS {
+                    return Err(Failure::protocol(
+                        ErrorCode::InvalidParams,
+                        format!(
+                            "Input.dispatch: event count must be between 1 and {INPUT_MAX_EVENTS}"
+                        ),
+                    ));
+                }
+                let mut converted = Vec::with_capacity(raw.len());
+                for (index, item) in raw.iter().enumerate() {
+                    let ev = crate::devtools_input::validate_and_convert(item).map_err(|msg| {
+                        Failure::protocol(
+                            ErrorCode::InvalidParams,
+                            format!("Input.dispatch[{index}]: {msg}"),
+                        )
+                    })?;
+                    converted.push(ev);
+                }
+                Self::InputDispatch { events: converted }
             }
             method => {
                 return Err(Failure::protocol(
@@ -633,6 +683,30 @@ impl<A: Application> Runtime<A> {
         Ok(json!({ "nodes": nodes }))
     }
 
+    fn devtools_input_dispatch(&mut self, events: Vec<Event>) -> Result<Value, Failure> {
+        crate::devtools_input::reset_message_count();
+        let mut handled = Vec::with_capacity(events.len());
+        for (index, event) in events.into_iter().enumerate() {
+            match self.dispatch(event) {
+                Ok(was_handled) => handled.push(was_handled),
+                Err(error) => {
+                    return Err(Failure::protocol(
+                        ErrorCode::ActionFailed,
+                        format!(
+                            "Input.dispatch failed at index {index} (applied: {index}): {error}"
+                        ),
+                    ));
+                }
+            }
+        }
+        let messages = crate::devtools_input::message_count();
+        Ok(json!({
+            "handled": handled,
+            "messages": messages,
+            "rejected_at": Value::Null,
+        }))
+    }
+
     /// A target for an action: present, enabled and inside the active modal.
     fn devtools_target(&self, key: &str) -> Result<NodeId, Failure> {
         let id = self.dom.by_id(key).ok_or_else(|| {
@@ -680,6 +754,7 @@ impl<A: Application> Runtime<A> {
             Call::LayoutTextLines { .. } => {
                 return Err(Failure::protocol(ErrorCode::NotReady, "no measurer"));
             }
+            Call::InputDispatch { events } => return self.devtools_input_dispatch(events),
             Call::Query { id, role, name } => {
                 let role: Option<Role> = role
                     .map(|role| serde_json::from_value(role.into()))

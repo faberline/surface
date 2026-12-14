@@ -12,6 +12,8 @@ mod controls;
 mod cursor;
 #[cfg(feature = "devtools")]
 mod devtools;
+#[cfg(feature = "devtools")]
+pub mod devtools_input;
 mod display_contrast;
 mod drag_motion;
 mod editing;
@@ -2420,6 +2422,8 @@ impl<A: Application> Runtime<A> {
         loop {
             let next = self.queue.0.borrow_mut().pop_front();
             let Some(message) = next else { break };
+            #[cfg(feature = "devtools")]
+            devtools_input::record_message();
             #[cfg(feature = "devtools")]
             let start = self.trace_message(&message);
             self.app.update(message);

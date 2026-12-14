@@ -5,7 +5,7 @@
 use serde_json::{json, Value};
 use std::cell::Cell;
 use std::rc::Rc;
-use surface::{Direction, Length, Node, Overflow, RangeValue, Role, Style, TextMeasurer};
+use surface::{Direction, Length, Node, RangeValue, Role, Style, TextMeasurer};
 use surface_app::{Application, Event, Runtime, View};
 use surface_devtools_protocol::{
     EditKey, ErrorCode, ImeEvent, InputEvent, Reply, Request, TraceKind, TraceRecord, VERSION,
@@ -92,7 +92,7 @@ impl Application for App {
                     .styled(Style {
                         width: Length::Px(200.),
                         height: Length::Px(80.),
-                        overflow: Overflow::Scroll,
+                        clip: true,
                         direction: Direction::Column,
                         ..Default::default()
                     }),
@@ -209,7 +209,8 @@ fn click_through_input_dispatch_activates_and_traces() {
     assert!(res["rejected_at"].is_null());
     assert_eq!(rt.app().clicks, 1);
 
-    // SecondaryDown triggers context menu handler.
+    // Render after rebuild so hit-testing geometry is current for SecondaryDown.
+    rt.render(400., 400., &mut FixedMetrics).unwrap();
     let ctx = ok(
         &mut rt,
         "Input.dispatch",
@@ -303,12 +304,12 @@ fn scroll_moves_scroll_container() {
         .iter()
         .position(|n| n["stable_id"] == "scroller")
         .unwrap();
-    let scroll_y = snap["layout"]["nodes"][idx]["scroll"]["y"]
+    let scroll_y = snap["dom"]["nodes"][idx]["style"]["scroll_y"]
         .as_f64()
         .unwrap_or(0.0);
     assert!(
         scroll_y > 0.0,
-        "expected scroller scroll.y > 0, got {scroll_y}"
+        "expected scroller scroll_y > 0, got {scroll_y}"
     );
 }
 

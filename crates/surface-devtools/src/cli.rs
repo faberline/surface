@@ -27,6 +27,12 @@ commands:
   action key <key> [--extend] [--by-word]
   paint display-list [--owner <id>]
   layout text-lines [--id <id>]
+  input click <x> <y>
+  input drag --from <x,y> --to <x,y> [--steps <n>]
+  input scroll <x> <y> <dx> <dy>
+  input text <text>
+  input ime preedit <text> | commit <text> | cancel
+  input events <file.json>
   page screenshot [--scale <number>] [--max-side <pixels>] [--out <file.png>]
   trace start [--capacity <records>]
   trace read [--after-seq <seq>] [--limit <records>]
@@ -60,7 +66,7 @@ fn usage<T>(message: impl Into<String>) -> Result<T, UsageError> {
 }
 
 /// Flags that take a value, and flags that do not.
-const VALUE_FLAGS: [&str; 11] = [
+const VALUE_FLAGS: [&str; 14] = [
     "--session",
     "--id",
     "--role",
@@ -72,6 +78,9 @@ const VALUE_FLAGS: [&str; 11] = [
     "--after-seq",
     "--limit",
     "--owner",
+    "--from",
+    "--to",
+    "--steps",
 ];
 const SWITCHES: [&str; 2] = ["--extend", "--by-word"];
 
@@ -149,18 +158,71 @@ pub fn parse_args(args: &[String]) -> Result<Parsed, UsageError> {
             }
             call("Layout.textLines", Value::Object(params))
         }
+        ["input", "click", x, y] => {
+            let x = parse_f32(x, "x")?;
+            let y = parse_f32(y, "y")?;
+            call(
+                "Input.dispatch",
+                json!({
+                    "events": [
+                        {"type": "pointer_down", "x": x, "y": y},
+                        {"type": "pointer_up", "x": x, "y": y}
+                    ]
+                }),
+            )
+        }
+        ["input", "drag"] => parse_input_drag(&mut values)?,
+        ["input", "scroll", x, y, dx, dy] => {
+            let x = parse_f32(x, "x")?;
+            let y = parse_f32(y, "y")?;
+            let dx = parse_f32(dx, "dx")?;
+            let dy = parse_f32(dy, "dy")?;
+            call(
+                "Input.dispatch",
+                json!({
+                    "events": [{"type": "scroll", "x": x, "y": y, "delta_x": dx, "delta_y": dy}]
+                }),
+            )
+        }
+        ["input", "text", text] => call(
+            "Input.dispatch",
+            json!({"events": [{"type": "text", "text": text}]}),
+        ),
+        ["input", "ime", "preedit", text] => call(
+            "Input.dispatch",
+            json!({"events": [{"type": "ime", "event": {"type": "preedit", "text": text, "selection": null}}]}),
+        ),
+        ["input", "ime", "commit", text] => call(
+            "Input.dispatch",
+            json!({"events": [{"type": "ime", "event": {"type": "commit", "text": text}}]}),
+        ),
+        ["input", "ime", "cancel"] => call(
+            "Input.dispatch",
+            json!({"events": [{"type": "ime", "event": {"type": "cancel"}}]}),
+        ),
+        ["input", "events", path] => {
+            let text = std::fs::read_to_string(path)
+                .map_err(|e| UsageError(format!("cannot read {path}: {e}")))?;
+            let events: Value = serde_json::from_str(&text)
+                .map_err(|e| UsageError(format!("invalid JSON in {path}: {e}")))?;
+            if !events.is_array() {
+                return usage(format!("{path} must contain a JSON array of InputEvent"));
+            }
+            call("Input.dispatch", json!({"events": events}))
+        }
         ["page", "screenshot"] => parse_screenshot(&mut values)?,
         ["trace", "start"] => parse_trace_start(&mut values)?,
         ["trace", "read"] => parse_trace_read(&mut values)?,
         ["trace", "stop"] => call("Trace.stop", json!({})),
         [] => return usage("no command"),
-        ["dom"] | ["action"] | ["paint"] | ["layout"] | ["page"] | ["trace"] => {
+        ["dom"] | ["action"] | ["paint"] | ["layout"] | ["input"] | ["page"] | ["trace"] => {
             return usage("missing operation")
         }
         ["dom", op, ..]
         | ["action", op, ..]
         | ["paint", op, ..]
         | ["layout", op, ..]
+        | ["input", op, ..]
         | ["page", op, ..]
         | ["trace", op, ..] => return usage(format!("unknown or incomplete operation {op:?}")),
         [other, ..] => return usage(format!("unknown command {other:?}")),
@@ -242,6 +304,49 @@ fn parse_trace_read(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageErro
         params.insert("limit".into(), json!(limit));
     }
     Ok(call("Trace.read", Value::Object(params)))
+}
+
+fn parse_f32(raw: &str, name: &str) -> Result<f32, UsageError> {
+    raw.parse::<f32>()
+        .ok()
+        .filter(|v| v.is_finite())
+        .ok_or_else(|| UsageError(format!("{name} must be a finite number, got {raw:?}")))
+}
+
+fn parse_point(raw: &str, flag: &str) -> Result<(f32, f32), UsageError> {
+    let Some((a, b)) = raw.split_once(',') else {
+        return usage(format!("{flag} must be <x,y>, got {raw:?}"));
+    };
+    Ok((parse_f32(a.trim(), flag)?, parse_f32(b.trim(), flag)?))
+}
+
+fn parse_input_drag(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageError> {
+    let from = take_value(values, "--from")?
+        .ok_or_else(|| UsageError("input drag requires --from <x,y>".into()))?;
+    let to = take_value(values, "--to")?
+        .ok_or_else(|| UsageError("input drag requires --to <x,y>".into()))?;
+    let (x0, y0) = parse_point(&from, "--from")?;
+    let (x1, y1) = parse_point(&to, "--to")?;
+    let steps = match take_value(values, "--steps")? {
+        Some(raw) => raw
+            .parse::<usize>()
+            .ok()
+            .filter(|s| (1..=254).contains(s))
+            .ok_or_else(|| UsageError("--steps must be between 1 and 254".into()))?,
+        None => 8,
+    };
+    let mut events = Vec::with_capacity(steps + 2);
+    events.push(json!({"type": "pointer_down", "x": x0, "y": y0}));
+    for step in 1..=steps {
+        let t = step as f32 / steps as f32;
+        events.push(json!({
+            "type": "pointer_move",
+            "x": x0 + (x1 - x0) * t,
+            "y": y0 + (y1 - y0) * t,
+        }));
+    }
+    events.push(json!({"type": "pointer_up", "x": x1, "y": y1}));
+    Ok(call("Input.dispatch", json!({"events": events})))
 }
 
 fn call(method: &str, params: Value) -> Command {
