@@ -190,6 +190,23 @@ fn capabilities_lists_the_executor_methods() {
 }
 
 #[test]
+fn executor_methods_are_known_to_protocol() {
+    let mut runtime = runtime();
+    let result = ok(&mut runtime, "Devtools.capabilities", json!({}));
+    let caps: surface_devtools_protocol::Capabilities = serde_json::from_value(result).unwrap();
+    for method in &caps.methods {
+        assert!(
+            surface_devtools_protocol::METHODS.contains(&method.as_str()),
+            "protocol METHODS is missing executor method {method}"
+        );
+        let line = format!(r#"{{"v":{VERSION},"id":1,"method":"{method}","params":{{}}}}"#);
+        let parsed = surface_devtools_protocol::parse_request(&line)
+            .unwrap_or_else(|reply| panic!("parse_request rejected {method}: {reply:?}"));
+        assert_eq!(parsed.method, *method);
+    }
+}
+
+#[test]
 fn capabilities_advertises_native_capture_only_when_the_host_installs_it() {
     use surface_devtools_protocol::PAGE_SCREENSHOT;
 
