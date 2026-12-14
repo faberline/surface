@@ -159,9 +159,9 @@ pub struct TextSystem {
     /// Bounded LRU cache of shaped `Buffer`s shared across layout and render.
     shaped_cache: HashMap<u64, ShapedEntry>,
     shaped_cache_tick: u64,
-    #[cfg(test)]
+    #[cfg(all(test, feature = "bundled-fonts"))]
     shaped_cache_hits: u64,
-    #[cfg(test)]
+    #[cfg(all(test, feature = "bundled-fonts"))]
     shaped_cache_misses: u64,
 }
 impl TextSystem {
@@ -178,9 +178,9 @@ impl TextSystem {
             default_family,
             shaped_cache: HashMap::new(),
             shaped_cache_tick: 0,
-            #[cfg(test)]
+            #[cfg(all(test, feature = "bundled-fonts"))]
             shaped_cache_hits: 0,
-            #[cfg(test)]
+            #[cfg(all(test, feature = "bundled-fonts"))]
             shaped_cache_misses: 0,
         }
     }
@@ -432,14 +432,14 @@ impl TextSystem {
         if let Some(entry) = self.shaped_cache.get_mut(&hash) {
             if entry.text.as_ref() == text && entry.style == style_key {
                 entry.last_used = tick;
-                #[cfg(test)]
+                #[cfg(all(test, feature = "bundled-fonts"))]
                 {
                     self.shaped_cache_hits += 1;
                 }
                 return entry.buffer.clone();
             }
         }
-        #[cfg(test)]
+        #[cfg(all(test, feature = "bundled-fonts"))]
         {
             self.shaped_cache_misses += 1;
         }
@@ -466,17 +466,17 @@ impl TextSystem {
         buffer
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, feature = "bundled-fonts"))]
     fn shaped_cache_hits(&self) -> u64 {
         self.shaped_cache_hits
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, feature = "bundled-fonts"))]
     fn shaped_cache_misses(&self) -> u64 {
         self.shaped_cache_misses
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, feature = "bundled-fonts"))]
     fn shaped_cache_len(&self) -> usize {
         self.shaped_cache.len()
     }
