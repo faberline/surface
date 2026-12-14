@@ -487,3 +487,12 @@ annotation states:
 
 That initial run remains a failed, unrun gate. The later successful run
 above supplies separate evidence at its exact head.
+
+## Headless driver (`surface-driver`)
+
+The unpublished `crates/surface-driver` dev crate drives any `surface_app::Application`
+in-process with deterministic `surface::testing::FixedMetrics`, virtual-time and
+real-time (`Runtime::wake`) waits, semantic selectors, typed actions, and non-overwriting
+evidence bundles (without `winit` or `surface-platform`). Run `cargo test --locked -p surface-driver`
+for CPU journeys; enable `--features gpu` and run `sh scripts/check-gpu.sh` on a real adapter
+for the optional offscreen PNG screenshot step.

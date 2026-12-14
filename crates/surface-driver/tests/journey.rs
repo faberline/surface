@@ -110,7 +110,11 @@ impl Application for GalleryFixture {
                     }),
             )
             .on_value(Msg::Slider),
-            View::new(Node::new(Role::Group, "Animated").id("anim").styled(box_style)),
+            View::new(
+                Node::new(Role::Group, "Animated")
+                    .id("anim")
+                    .styled(box_style),
+            ),
         ];
         if self.worker_done {
             children.push(View::new(
@@ -119,14 +123,12 @@ impl Application for GalleryFixture {
                     .text("Worker Finished"),
             ));
         }
-        View::new(
-            Node::new(Role::Group, "Root").id("root").styled(Style {
-                direction: Direction::Column,
-                width: Length::Px(480.),
-                height: Length::Px(400.),
-                ..Default::default()
-            }),
-        )
+        View::new(Node::new(Role::Group, "Root").id("root").styled(Style {
+            direction: Direction::Column,
+            width: Length::Px(480.),
+            height: Length::Px(400.),
+            ..Default::default()
+        }))
         .children(children)
     }
 }
