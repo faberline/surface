@@ -3965,6 +3965,7 @@ name = "surface-app"
 version = "0.1.136"
 dependencies = [
  "jet-bridge-protocol",
+ "log",
  "serde",
  "serde_json",
  "surface",
@@ -4072,6 +4073,7 @@ dependencies = [
  "getrandom 0.3.4",
  "jet-bridge-protocol",
  "js-sys",
+ "log",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-av-foundation",

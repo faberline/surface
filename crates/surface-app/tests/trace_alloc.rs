@@ -93,6 +93,8 @@ fn runtime() -> Runtime<App> {
 
 fn cycles(runtime: &mut Runtime<App>) {
     for _ in 0..CYCLES {
+        #[cfg(feature = "devtools")]
+        log::info!(target: "trace_alloc", "noop when no logger installed");
         runtime
             .dispatch(Event::PointerDown { x: 10., y: 10. })
             .unwrap();
