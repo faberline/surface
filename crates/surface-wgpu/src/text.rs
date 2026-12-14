@@ -1048,4 +1048,53 @@ mod bundled_weight_tests {
             assert_eq!(a.rtl, b.rtl);
         }
     }
+
+    #[cfg(feature = "bundled-fonts")]
+    #[test]
+    fn shaped_buffer_cache_reuses_identical_runs_and_invalidates_on_add_font() {
+        let mut system = TextSystem::default();
+        let style = TextStyle {
+            line_height: Some(24.),
+            ..TextStyle::new(16.)
+        };
+        let sample = "的一是不了人我在有他這中大來上國個到說們，為子和你地出道也時年。";
+
+        let first = system.measure_text(sample, &style, Some(160.));
+        assert_eq!(system.shaped_cache_misses(), 1);
+        assert_eq!(system.shaped_cache_hits(), 0);
+
+        // Identical measure + layout + buffer_with_alignment(None) all hit the cache.
+        let second = system.measure_text(sample, &style, Some(160.));
+        assert_eq!(first, second);
+        let layout = system.text_layout_styled(sample, &style, Some(160.));
+        assert_eq!(first.1, layout.height.ceil());
+        let _buf = system.buffer_with_alignment(sample, &style, Some(160.), None);
+        assert_eq!(system.shaped_cache_misses(), 1);
+        assert_eq!(system.shaped_cache_hits(), 3);
+
+        // Different width or alignment misses and shapes fresh.
+        let _narrow = system.measure_text(sample, &style, Some(80.));
+        let _centered =
+            system.buffer_with_alignment(sample, &style, Some(160.), Some(TextAlignment::Center));
+        assert_eq!(system.shaped_cache_misses(), 3);
+
+        // Adding a font invalidates the cache.
+        system.add_font(include_bytes!("../assets/Tuffy.ttf").to_vec());
+        assert_eq!(system.shaped_cache_len(), 0);
+        let after_font = system.measure_text(sample, &style, Some(160.));
+        assert_eq!(first, after_font);
+        assert_eq!(system.shaped_cache_misses(), 4);
+    }
+
+    #[cfg(feature = "bundled-fonts")]
+    #[test]
+    fn shaped_buffer_cache_is_bounded() {
+        let mut system = TextSystem::default();
+        let style = TextStyle::new(16.);
+        for i in 0..(SHAPED_CACHE_CAPACITY + 32) {
+            let text = format!("line {i} 測試文字");
+            let _ = system.measure_text(&text, &style, Some(200.));
+        }
+        assert!(system.shaped_cache_len() <= SHAPED_CACHE_CAPACITY);
+    }
 }
