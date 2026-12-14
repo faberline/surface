@@ -65,6 +65,7 @@ pub(crate) struct EditingGeometry {
     manual_scroll: bool,
     vertical_goal: Option<f32>,
     caret: Option<Rect>,
+    visible_caret: Option<Rect>,
     hint_bounds: Option<Rect>,
 }
 
@@ -72,6 +73,10 @@ impl EditingGeometry {
     /// Keep the scroll position of a field that gets its focus back.
     pub(crate) fn resume_focus(&mut self) {
         self.focused = true;
+    }
+
+    pub(crate) fn visible_caret(&self) -> Option<Rect> {
+        self.visible_caret
     }
 
     fn vertical_limit(&self) -> f32 {
@@ -741,6 +746,15 @@ impl<A: Application> Runtime<A> {
                 ..Default::default()
             };
             let mut multiline_caret = None;
+            let caret_cursor = if focused {
+                selection.as_ref().map(|selection| selection.cursor)
+            } else {
+                Some(editor.selection().cursor)
+            };
+            let visible_caret = caret_cursor.and_then(|cursor| {
+                let rect = caret_position(layout.caret(cursor)).intersect(origin.intersect(g.clip));
+                (rect.width > 0. && rect.height > 0.).then_some(rect)
+            });
             if focused {
                 if let Some(selection) = selection {
                     decoration.selection = layout
@@ -782,6 +796,7 @@ impl<A: Application> Runtime<A> {
                     manual_scroll,
                     vertical_goal,
                     caret: multiline_caret,
+                    visible_caret,
                     hint_bounds: hint_layout
                         .as_ref()
                         .filter(|_| animated)

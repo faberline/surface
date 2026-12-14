@@ -24,6 +24,7 @@ mod gesture_input;
 mod grid_navigation;
 mod key_stroke;
 mod keys;
+mod layout_report;
 mod motion;
 mod nested_touch;
 mod nested_touch_route;
@@ -68,6 +69,7 @@ pub use frame_input::{
 pub use gesture_input::{GesturePhase, MagnifyInput, ScrollInput};
 pub use key_stroke::{KeyOutcome, KeyStroke};
 pub use keys::{Key, KeyPress, Modifiers, Shortcut, TextAction};
+pub use layout_report::{LayoutReport, NodeGeometry};
 pub use motion::{SpatialMotion, ToggleMotion, ToggleSpring};
 pub use nested_touch::{
     NestedTouchBounds, NestedTouchMotion, NestedTouchOrder, NestedTouchPosition, NestedTouchResult,
@@ -1688,6 +1690,23 @@ pub trait Application: 'static {
     fn cell_grid_fit_changed(&mut self, _id: &str, _fit: surface::CellGridFit) -> bool {
         false
     }
+    /// Observe post-layout node bounds, scroll container geometry, and editor
+    /// caret rectangles after layout, scroll control, and text editing geometry
+    /// settle.
+    ///
+    /// Return `true` when the application's view must be rebuilt; the runtime
+    /// schedules the rebuild before the next frame and requests that frame,
+    /// matching [`Self::cell_grid_fit_changed`]. The default does nothing and
+    /// requests no extra frames.
+    fn layout_changed(&mut self, _layout: LayoutReport<'_>) -> bool {
+        false
+    }
+    /// Report a keyboard focus transition from `previous` to `current`.
+    ///
+    /// Called whenever [`Runtime::focused`] changes, including when a primary
+    /// pointer press on a button moves focus before its `on_press` activation
+    /// runs on release. The default does nothing.
+    fn focus_changed(&mut self, _previous: Option<&str>, _current: Option<&str>) {}
     /// Report the stable ID that has keyboard focus, immediately before each
     /// [`Self::viewport_changed`] call. An adaptive layout can use it to keep
     /// the pane that owns focus when it collapses to fewer panes. The
@@ -2009,6 +2028,9 @@ pub struct Runtime<A: Application> {
     keyboard_focus_visible: bool,
     /// The focus of an inactive window. See `window_deactivated`.
     window_focus: Option<window_focus::WindowFocus>,
+    reported_focus: Option<String>,
+    previous_focus: Option<String>,
+    focus_before_pointer_press: Option<String>,
     slider_space_owner: Option<String>,
     pending_roving_focus: Option<controls::PendingRovingFocus>,
     /// The focus request that waits for a text composition to end.
@@ -2077,6 +2099,9 @@ impl<A: Application> Runtime<A> {
             focused: None,
             keyboard_focus_visible: true,
             window_focus: None,
+            reported_focus: None,
+            previous_focus: None,
+            focus_before_pointer_press: None,
             slider_space_owner: None,
             pending_roving_focus: None,
             deferred_focus: None,
@@ -2148,6 +2173,27 @@ impl<A: Application> Runtime<A> {
     }
     pub fn focused(&self) -> Option<&str> {
         self.focused.as_deref()
+    }
+
+    /// The stable ID that held keyboard focus immediately before the most
+    /// recent focus change, if any.
+    pub fn previous_focus(&self) -> Option<&str> {
+        self.previous_focus.as_deref()
+    }
+
+    /// The stable ID that held keyboard focus immediately before the active or
+    /// most recent primary pointer press moved focus away from it, if any.
+    pub fn focus_before_pointer_press(&self) -> Option<&str> {
+        self.focus_before_pointer_press.as_deref()
+    }
+
+    pub(crate) fn sync_focus_change(&mut self) {
+        if self.focused != self.reported_focus {
+            let previous = std::mem::replace(&mut self.reported_focus, self.focused.clone());
+            self.previous_focus = previous.clone();
+            self.app
+                .focus_changed(previous.as_deref(), self.focused.as_deref());
+        }
     }
 
     /// Record a logical viewport change. This runs before frame layout.
@@ -2737,6 +2783,7 @@ impl<A: Application> Runtime<A> {
         }
         self.settle_focus_request(false);
         self.retain_slider_space_focus();
+        self.sync_focus_change();
         self.hovered = self.hovered.take().filter(|key| {
             self.dom
                 .by_id(key)
@@ -2939,6 +2986,7 @@ impl<A: Application> Runtime<A> {
                 self.layout_editing(width, height, text_scale, measurer)?;
         }
         self.report_cell_grid_fits(&computed, measurer);
+        self.report_layout_geometry(&computed);
         let editor_paint = self.resolve_text_input_paint(&mut computed, measurer);
         let mut paint_groups = Vec::new();
         let viewport = computed.viewport;
@@ -3291,6 +3339,7 @@ impl<A: Application> Runtime<A> {
         self.settle_focus_request(true);
         let result = self.activate_id(stable_id);
         self.end_keyboard_scroll_focus(scroll_focus);
+        self.sync_focus_change();
         #[cfg(feature = "devtools")]
         self.trace_input_end(span, &result);
         result
@@ -3311,6 +3360,7 @@ impl<A: Application> Runtime<A> {
             self.cancel_composition();
         }
         self.focused = Some(stable_id.to_owned());
+        self.sync_focus_change();
         let (message, focus_target) = self.bindings.get(&id).map_or((None, None), |binding| {
             (
                 binding.activate.clone(),
@@ -3342,6 +3392,9 @@ impl<A: Application> Runtime<A> {
         ) {
             self.pending_roving_focus = None;
         }
+        if matches!(event, Event::FocusNext { .. } | Event::Blur) {
+            self.focus_before_pointer_press = None;
+        }
         if matches!(
             event,
             Event::PointerDown { .. } | Event::SecondaryDown { .. } | Event::Cancel | Event::Blur
@@ -3369,6 +3422,7 @@ impl<A: Application> Runtime<A> {
         self.end_keyboard_scroll_focus(scroll_focus);
         let result = result.map(|changed| changed | settled);
         self.retain_slider_space_focus();
+        self.sync_focus_change();
         if let (Some(visible), Ok(true)) = (keyboard, &result) {
             self.keyboard_focus_visible = visible;
         }
@@ -3464,9 +3518,15 @@ impl<A: Application> Runtime<A> {
                 {
                     // Blank clicks within a modal must not release its focus scope.
                     if self.pressed.is_some() || self.active_scope_root().is_none() {
+                        if self.pressed.is_some() && self.pressed != self.focused {
+                            self.focus_before_pointer_press = self.focused.clone();
+                        } else if self.pressed.is_none() {
+                            self.focus_before_pointer_press = None;
+                        }
                         self.focused = self.pressed.clone();
                         // Also a press on empty space is a choice of focus.
                         self.window_focus = None;
+                        self.sync_focus_change();
                     }
                     if self.start_range_drag() {
                         return self.range_pointer(x, y, false);
@@ -3525,6 +3585,9 @@ impl<A: Application> Runtime<A> {
                     // An unclaimed gesture still acts as the original tap.
                     if drag_tap {
                         self.cancel_composition();
+                    }
+                    if self.focused.as_deref() != Some(pressed.as_str()) {
+                        self.focus_before_pointer_press = self.focused.clone();
                     }
                     self.activate_id(&pressed).map(|_| true)
                 } else {
