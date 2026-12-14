@@ -270,12 +270,17 @@ Surface prerequisites:
     `SurfaceSnapshot` already emits these strings
     (`crates/surface/src/snapshot.rs:151-157`).
     Gate: per-role tests cover focusability and `DomExport` JSON.
-11. **Display, margin and per-edge box styles.** Add `display` (flex,
-    block, none), margin, per-edge padding and per-edge border to `Style`.
-    Today layout always uses Flex (`crates/surface/src/layout.rs:137`) and
-    one padding value (`crates/surface/src/layout.rs:184`).
-    Gate: layout tests assert exact rects for each new case.
-    `scripts/check-gpu.sh` passes on a real adapter.
+11. **Display, margin and per-edge box styles.** Done (issues #124 and #167).
+    `Style` adds `display` (`Display::{Flex, Block, None}`), `margin` (`Edges`),
+    `padding_edges: Option<Edges>`, `border_edges: Option<Edges>`, `shrink: f32`,
+    `align_self: Option<Align>`, and `Align::{SpaceBetween, SpaceAround, SpaceEvenly}`
+    (valid in `justify`; rejected in `align` and `align_self`). Legacy `padding` and
+    `border_width` keep their existing behavior when the per-edge fields are `None`,
+    and default `Style` JSON stays byte-identical.
+    Gate: `crates/surface/tests/layout_box.rs` and
+    `crates/surface/tests/layout_box_paint.rs` assert exact rects, paint ops,
+    validation errors, JSON omission, and retained updates; `scripts/check-gpu.sh`
+    passes on a real adapter.
 12. **A public out-of-band update path.** Done (issue #102).
     `Runtime::apply(message)` applies a message outside input dispatch and
     rebuilds once. `Runtime::queue()` returns a `Queue` whose `post` runs a

@@ -202,7 +202,7 @@ fn border_edges_paints_exact_quad_strips() {
     let rounded_dl = compile(&rounded_equal, 200., 100.);
     assert_eq!(
         rounded_dl.ops,
-        vec![PaintOp::StrokeQuad {
+        vec![PaintOp::Stroke {
             rect: Rect::new(0., 0., 100., 50.),
             clip: Rect::new(0., 0., 200., 100.),
             radius: 8.,
@@ -228,7 +228,7 @@ fn border_edges_paints_exact_quad_strips() {
     let corners_dl = compile(&corners_equal, 200., 100.);
     assert_eq!(
         corners_dl.ops,
-        vec![PaintOp::StrokeRoundedQuad {
+        vec![PaintOp::ShapeStroke {
             rect: Rect::new(0., 0., 100., 50.),
             clip: Rect::new(0., 0., 200., 100.),
             corners: Corners::top(6.),
@@ -267,13 +267,22 @@ fn display_none_emits_zero_paint_ops() {
         .append(
             dom.root(),
             Node::new(Role::Group, "Hidden")
-                .box_shadow(BoxShadow {
-                    offset_x: 0.,
-                    offset_y: 4.,
-                    blur: 8.,
-                    spread: 0.,
-                    color: Color(0, 0, 0, 64),
-                })
+                .box_shadows([
+                    BoxShadow {
+                        offset_x: 0.,
+                        offset_y: 4.,
+                        blur: 8.,
+                        spread: 0.,
+                        color: Color(0, 0, 0, 64),
+                    },
+                    BoxShadow {
+                        offset_x: 0.,
+                        offset_y: 0.,
+                        blur: 0.,
+                        spread: 0.,
+                        color: Color::TRANSPARENT,
+                    },
+                ])
                 .fill_contour(
                     FillContour::new([[0., 0.], [10., 0.], [5., 10.]], Color::rgb(1, 2, 3))
                         .unwrap(),
@@ -315,7 +324,7 @@ fn display_none_emits_zero_paint_ops() {
         "Display::None must emit zero ops: {dl:?}"
     );
 
-    let ext = ExtendedDisplayList::compile(
+    let ext = ExtendedDisplayList::compile_with_interaction(
         &dom,
         &computed,
         None,
@@ -323,7 +332,7 @@ fn display_none_emits_zero_paint_ops() {
         InteractionState::default(),
     );
     assert!(
-        ext.ops.is_empty(),
+        ext.ops().is_empty(),
         "Display::None must emit zero extended ops: {ext:?}"
     );
 }
