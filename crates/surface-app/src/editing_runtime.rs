@@ -714,18 +714,26 @@ impl<A: Application> Runtime<A> {
                         || focused)
             });
             let animated = binding.placeholder_presentation == PlaceholderPresentation::Animated;
+            let hint_style = if node.uses_default_font_for_placeholder() {
+                surface::TextStyle {
+                    family: surface::FontFamily::Default,
+                    ..text_style.clone()
+                }
+            } else {
+                text_style.clone()
+            };
             let hint_layout = placeholder.filter(|_| aligned || animated).map(|hint| {
                 if let Some(alignment) = alignment {
                     measurer.text_layout_aligned_styled(
                         &hint.0,
-                        &text_style,
+                        &hint_style,
                         content_width,
                         alignment,
                     )
                 } else {
                     measurer.text_layout_styled(
                         &hint.0,
-                        &text_style,
+                        &hint_style,
                         options.multiline.then_some(content_width),
                     )
                 }

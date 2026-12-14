@@ -42,6 +42,7 @@ mod scroll_control;
 mod slider;
 mod slider_pair;
 mod snapshot;
+mod split_pane;
 mod touch_scroll;
 #[cfg(feature = "devtools")]
 pub mod trace;
@@ -90,6 +91,7 @@ pub use scroll_control::{
 };
 pub use slider::{SliderInputOptions, SliderScale};
 pub use snapshot::{DomExport, EditingSnapshot, InteractionSnapshot};
+pub use split_pane::{SplitAxis, SplitPane, SplitPaneState};
 use std::{
     cell::{Cell, RefCell},
     collections::{BTreeMap, BTreeSet, VecDeque},

@@ -24,5 +24,8 @@ log = { workspace = true, optional = true }
 [dev-dependencies]
 surface = { workspace = true, features = ["testing"] }
 
+[dev-dependencies]
+surface = { workspace = true, features = ["testing"] }
+
 [lints]
 workspace = true

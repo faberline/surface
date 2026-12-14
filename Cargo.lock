@@ -4021,6 +4021,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "surface-element"
+version = "0.1.136"
+dependencies = [
+ "surface",
+ "surface-app",
+ "thiserror 2.0.21",
+ "ui-runtime",
+]
+
+[[package]]
 name = "surface-material"
 version = "0.1.136"
 dependencies = [
