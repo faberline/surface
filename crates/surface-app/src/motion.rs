@@ -880,6 +880,7 @@ impl<A: Application> Runtime<A> {
     /// Hosts should render again on the next frame while this is true.
     pub fn needs_frame(&self) -> bool {
         self.animation_request_next
+            || self.scrollbars.needs_frame()
             || ((self.motion.running
                 || self.press_ripple.needs_frame()
                 || self.editor_motion.running)

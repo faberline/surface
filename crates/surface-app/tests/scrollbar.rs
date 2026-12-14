@@ -12,8 +12,6 @@ impl TextMeasurer for FixedMetrics {
 enum Msg {
     Clicked,
     HideScroller,
-    ShowFixedDialog,
-    ShowModal,
 }
 
 struct ScrollApp {
@@ -45,8 +43,6 @@ impl Application for ScrollApp {
         match msg {
             Msg::Clicked => self.clicks += 1,
             Msg::HideScroller => self.show_scroller = false,
-            Msg::ShowFixedDialog => self.show_fixed_dialog = true,
-            Msg::ShowModal => self.show_modal = true,
         }
     }
 
@@ -154,7 +150,7 @@ impl Application for ScrollApp {
                             .background(Color::rgb(245, 245, 245)),
                     ),
                 )
-                .modal()
+                .modal(Msg::Clicked)
                 .children([View::new(
                     Node::new(Role::Button, "ModalBtn").id("modal-btn").styled(
                         Style::default()

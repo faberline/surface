@@ -607,6 +607,61 @@ impl DisplayList {
         };
         (list, owners)
     }
+    /// Compile a display list with optional painted scrollbars on overflowing
+    /// scroll containers. Existing `compile*` entry points keep their signatures
+    /// and omit scrollbars.
+    pub fn compile_with_scrollbars(
+        dom: &MicroDom,
+        computed: &ComputedDom,
+        focused: Option<NodeId>,
+        decorations: &BTreeMap<NodeId, TextDecoration>,
+        interaction: InteractionState,
+        scrollbars: &crate::ScrollbarPaint,
+    ) -> Self {
+        Self {
+            viewport: computed.viewport,
+            ops: compile_into(
+                dom,
+                computed,
+                focused,
+                decorations,
+                interaction,
+                None,
+                CompileOptions {
+                    scrollbars: (!scrollbars.bars.is_empty()).then_some(scrollbars),
+                    ..CompileOptions::default()
+                },
+            ),
+        }
+    }
+    /// The list `compile_with_scrollbars` returns, plus the node that produced
+    /// each op. Scrollbar quads are owned by their scroller node.
+    pub fn compile_attributed_with_scrollbars(
+        dom: &MicroDom,
+        computed: &ComputedDom,
+        focused: Option<NodeId>,
+        decorations: &BTreeMap<NodeId, TextDecoration>,
+        interaction: InteractionState,
+        scrollbars: &crate::ScrollbarPaint,
+    ) -> (Self, Vec<NodeId>) {
+        let mut owners = Vec::new();
+        let list = Self {
+            viewport: computed.viewport,
+            ops: compile_into(
+                dom,
+                computed,
+                focused,
+                decorations,
+                interaction,
+                Some(&mut owners),
+                CompileOptions {
+                    scrollbars: (!scrollbars.bars.is_empty()).then_some(scrollbars),
+                    ..CompileOptions::default()
+                },
+            ),
+        };
+        (list, owners)
+    }
     /// The visible rectangles of the ops that differ from `previous`.
     pub fn damage(&self, previous: &DisplayList) -> Vec<Rect> {
         if self.viewport != previous.viewport {
@@ -816,6 +871,49 @@ impl ExtendedDisplayList {
                 CompileOptions {
                     selection_colors,
                     paint_groups,
+                    scrollbars: None,
+                },
+            ),
+        )
+    }
+
+    /// Compile an extended display list with optional painted scrollbars,
+    /// selection colors, and isolated paint groups.
+    #[doc(hidden)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn compile_with_paint_groups_and_scrollbars(
+        dom: &MicroDom,
+        computed: &ComputedDom,
+        focused: Option<NodeId>,
+        decorations: &BTreeMap<NodeId, TextDecoration>,
+        interaction: InteractionState,
+        selection_colors: Option<TextSelectionColors>,
+        groups: &[(Range<usize>, PaintGroupEffect)],
+        scrollbars: &crate::ScrollbarPaint,
+    ) -> Self {
+        let mut previous_end = 0;
+        let valid = groups.iter().all(|(range, effect)| {
+            let valid = range.start >= previous_end
+                && range.start < range.end
+                && range.end <= computed.paint_order.len()
+                && effect.is_valid();
+            previous_end = range.end;
+            valid
+        });
+        let paint_groups = if valid { groups } else { &[] };
+        Self::new(
+            computed.viewport,
+            compile_into(
+                dom,
+                computed,
+                focused,
+                decorations,
+                interaction,
+                None,
+                CompileOptions {
+                    selection_colors,
+                    paint_groups,
+                    scrollbars: (!scrollbars.bars.is_empty()).then_some(scrollbars),
                 },
             ),
         )
@@ -830,6 +928,115 @@ impl ExtendedDisplayList {
 struct CompileOptions<'a> {
     selection_colors: Option<TextSelectionColors>,
     paint_groups: &'a [(Range<usize>, PaintGroupEffect)],
+    scrollbars: Option<&'a crate::ScrollbarPaint>,
+}
+
+fn scale_scrollbar_alpha(base: u8, alpha: u8) -> u8 {
+    ((u16::from(base) * u16::from(alpha) + 127) / 255) as u8
+}
+
+fn node_depth(dom: &MicroDom, mut id: NodeId) -> usize {
+    let mut depth = 0;
+    while let Some(parent) = dom.get(id).ok().and_then(crate::Node::parent) {
+        depth += 1;
+        id = parent;
+    }
+    depth
+}
+
+/// Schedule each active scroller to paint right after its last non-fixed
+/// descendant in `computed.paint_order` (`emit_at = last_index + 1`), ordered
+/// innermost-first when multiple scrollers end at the same index.
+fn scrollbar_schedule(
+    dom: &MicroDom,
+    computed: &ComputedDom,
+    scrollbars: &crate::ScrollbarPaint,
+) -> Vec<(usize, NodeId)> {
+    let mut last_seen: BTreeMap<NodeId, usize> = BTreeMap::new();
+    for (index, &id) in computed.paint_order.iter().enumerate() {
+        let mut current = Some(id);
+        while let Some(node_id) = current {
+            if scrollbars.bars.contains_key(&node_id) {
+                last_seen.insert(node_id, index);
+            }
+            let Ok(node) = dom.get(node_id) else {
+                break;
+            };
+            if node.style().position == crate::Position::Fixed {
+                break;
+            }
+            current = node.parent();
+        }
+    }
+    let mut schedule: Vec<(usize, usize, NodeId)> = last_seen
+        .into_iter()
+        .map(|(id, last_index)| (last_index + 1, node_depth(dom, id), id))
+        .collect();
+    // Ascending emit index, then descending depth (inner scroller before outer).
+    schedule.sort_unstable_by(|a, b| a.0.cmp(&b.0).then_with(|| b.1.cmp(&a.1)));
+    schedule
+        .into_iter()
+        .map(|(emit_at, _, id)| (emit_at, id))
+        .collect()
+}
+
+fn emit_scrollbar<Op: CompileOp>(
+    ops: &mut Ops<'_, Op>,
+    dom: &MicroDom,
+    computed: &ComputedDom,
+    scroller: NodeId,
+    scrollbars: &crate::ScrollbarPaint,
+) {
+    let Some(entry) = scrollbars.bars.get(&scroller) else {
+        return;
+    };
+    if entry.alpha == 0 {
+        return;
+    }
+    let Some(layout) = crate::scrollbar_layout(dom, computed, scroller, scrollbars.metrics) else {
+        return;
+    };
+    let Ok(node) = dom.get(scroller) else {
+        return;
+    };
+    let g = &computed.nodes[scroller.index()];
+    let clip = g.bounds.intersect(g.clip);
+    if !has_area(clip) {
+        return;
+    }
+    let fg = node.style().foreground;
+    let track_alpha = scale_scrollbar_alpha(0x1F, entry.alpha);
+    let thumb_base = match entry.thumb_state {
+        crate::ScrollbarThumbState::Idle => 0x80,
+        crate::ScrollbarThumbState::Hover => 0xB0,
+        crate::ScrollbarThumbState::Drag => 0xCC,
+    };
+    let thumb_alpha = scale_scrollbar_alpha(thumb_base, entry.alpha);
+    let radius = scrollbars.metrics.thickness / 2.;
+    for bar in [layout.vertical, layout.horizontal].into_iter().flatten() {
+        if track_alpha > 0 {
+            ops.push(
+                scroller,
+                PaintOp::Quad {
+                    rect: bar.track,
+                    clip,
+                    radius,
+                    color: Color(fg.0, fg.1, fg.2, track_alpha),
+                },
+            );
+        }
+        if thumb_alpha > 0 {
+            ops.push(
+                scroller,
+                PaintOp::Quad {
+                    rect: bar.thumb,
+                    clip,
+                    radius,
+                    color: Color(fg.0, fg.1, fg.2, thumb_alpha),
+                },
+            );
+        }
+    }
 }
 
 fn emit_boundary<Op: CompileOp>(ops: &mut Ops<'_, Op>, boundary: Boundary) {
@@ -865,7 +1072,26 @@ fn compile_into<Op: CompileOp>(
         Vec::new()
     };
     let mut pending = boundaries.into_iter().peekable();
+    let scrollbar_events = options
+        .scrollbars
+        .map(|s| scrollbar_schedule(dom, computed, s))
+        .unwrap_or_default();
+    let mut pending_scrollbars = scrollbar_events.into_iter().peekable();
     for (index, id) in computed.paint_order.iter().enumerate() {
+        while let Some(boundary) = pending.next_if(|boundary| {
+            boundary.index == index
+                && !boundary.opens
+                && !matches!(boundary.scope, scopes::Scope::Effect(_))
+        }) {
+            emit_boundary(&mut ops, boundary);
+        }
+        if let Some(scrollbars) = options.scrollbars {
+            while let Some((_, scroller)) =
+                pending_scrollbars.next_if(|(emit_at, _)| *emit_at == index)
+            {
+                emit_scrollbar(&mut ops, dom, computed, scroller, scrollbars);
+            }
+        }
         while let Some(boundary) = pending.next_if(|boundary| boundary.index == index) {
             emit_boundary(&mut ops, boundary);
         }
@@ -1283,8 +1509,21 @@ fn compile_into<Op: CompileOp>(
             }
         }
     }
+    let end = computed.paint_order.len();
+    while let Some(boundary) = pending.next_if(|boundary| {
+        boundary.index == end
+            && !boundary.opens
+            && !matches!(boundary.scope, scopes::Scope::Effect(_))
+    }) {
+        emit_boundary(&mut ops, boundary);
+    }
+    if let Some(scrollbars) = options.scrollbars {
+        for (_, scroller) in pending_scrollbars {
+            emit_scrollbar(&mut ops, dom, computed, scroller, scrollbars);
+        }
+    }
     for boundary in pending {
-        debug_assert_eq!(boundary.index, computed.paint_order.len());
+        debug_assert_eq!(boundary.index, end);
         emit_boundary(&mut ops, boundary);
     }
     ops.ops

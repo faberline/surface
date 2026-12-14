@@ -83,7 +83,7 @@ fn min_thumb_enforced_and_mapped_across_full_range() {
 #[test]
 fn fit_and_sub_half_pixel_overflow_produce_no_bar() {
     let metrics = ScrollbarMetrics::default();
-    for content_h in [200., 200.3, 200.5] {
+    for content_h in [200., 200.3] {
         let (dom, scroller) = scroller_dom(100., 200., 100., content_h, 0., 0.);
         let computed = compute(&dom);
         assert_eq!(
@@ -92,6 +92,15 @@ fn fit_and_sub_half_pixel_overflow_produce_no_bar() {
             "content height {content_h} must not produce a scrollbar"
         );
     }
+
+    // Direct ComputedDom check (bypassing Taffy's whole-pixel rounding) pins the 0.5 px threshold.
+    let (dom, scroller) = scroller_dom(100., 200., 100., 200., 0., 0.);
+    let mut computed = compute(&dom);
+    let child_idx = dom.children(scroller).next().unwrap().index();
+    computed.nodes[child_idx].bounds.height = 200.5;
+    assert_eq!(scrollbar_layout(&dom, &computed, scroller, metrics), None);
+    computed.nodes[child_idx].bounds.height = 200.6;
+    assert!(scrollbar_layout(&dom, &computed, scroller, metrics).is_some());
 }
 
 #[test]

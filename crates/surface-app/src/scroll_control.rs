@@ -744,6 +744,7 @@ impl<A: Application> Runtime<A> {
         offset: (f32, f32),
     ) -> Result<(), AppError> {
         let key = self.stable(id).expect("scroll node has ID");
+        self.note_scrollbar_activity(&key);
         self.scroll.insert(key, offset);
         let mut style = self.dom.get(id)?.style().clone();
         style.scroll_x = offset.0;
