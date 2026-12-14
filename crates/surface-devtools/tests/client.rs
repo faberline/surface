@@ -1079,3 +1079,88 @@ fn mcp_describes_o11_part_c_tools_with_typed_schemas() {
     assert!(style["inputSchema"]["properties"]["id"].is_object());
     assert_eq!(style["inputSchema"]["required"], json!(["id"]));
 }
+
+#[test]
+fn parses_o12_input_cli_commands() {
+    assert_eq!(
+        call_of(&["input", "click", "10", "20"]),
+        (
+            "Input.dispatch".into(),
+            json!({
+                "events": [
+                    {"type": "pointer_down", "x": 10.0, "y": 20.0},
+                    {"type": "pointer_up", "x": 10.0, "y": 20.0}
+                ]
+            })
+        )
+    );
+    assert_eq!(
+        call_of(&["input", "scroll", "10", "20", "0", "40"]),
+        (
+            "Input.dispatch".into(),
+            json!({
+                "events": [{"type": "scroll", "x": 10.0, "y": 20.0, "delta_x": 0.0, "delta_y": 40.0}]
+            })
+        )
+    );
+    assert_eq!(
+        call_of(&["input", "text", "hello"]),
+        (
+            "Input.dispatch".into(),
+            json!({"events": [{"type": "text", "text": "hello"}]})
+        )
+    );
+    assert_eq!(
+        call_of(&["input", "ime", "commit", "你"]),
+        (
+            "Input.dispatch".into(),
+            json!({"events": [{"type": "ime", "event": {"type": "commit", "text": "你"}}]})
+        )
+    );
+    let (method, params) = call_of(&[
+        "input", "drag", "--from", "0,10", "--to", "100,10", "--steps", "2",
+    ]);
+    assert_eq!(method, "Input.dispatch");
+    let events = params["events"].as_array().unwrap();
+    assert_eq!(events.len(), 4);
+    assert_eq!(events[0]["type"], "pointer_down");
+    assert_eq!(events[1]["type"], "pointer_move");
+    assert_eq!(events[2]["type"], "pointer_move");
+    assert_eq!(events[3]["type"], "pointer_up");
+
+    for bad in [
+        &["input"][..],
+        &["input", "nope"][..],
+        &["input", "click", "x", "1"][..],
+        &["input", "drag", "--from", "0,0"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_o12_input_tool_with_typed_schema() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "Input"],
+            "methods": ["Devtools.capabilities", "Input.dispatch"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let input = tools
+        .iter()
+        .find(|t| t["name"] == "input_dispatch")
+        .unwrap();
+    assert!(input["inputSchema"]["properties"]["events"].is_object());
+}

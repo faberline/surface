@@ -169,6 +169,7 @@ fn every_type_round_trips() {
     }
     let mut inputs = vec![
         InputEvent::PointerDown { x: 1.5, y: 2.0 },
+        InputEvent::SecondaryDown { x: 3.0, y: 4.0 },
         InputEvent::PointerUp { x: 1.5, y: 2.0 },
         InputEvent::PointerMove { x: 0.0, y: 4.25 },
         InputEvent::PointerLeave,
@@ -472,6 +473,10 @@ fn input_events_are_exact_text() {
         (
             E::PointerDown { x: 1.5, y: 2.0 },
             r#"{"type":"pointer_down","x":1.5,"y":2.0}"#,
+        ),
+        (
+            E::SecondaryDown { x: 3.0, y: 4.0 },
+            r#"{"type":"secondary_down","x":3.0,"y":4.0}"#,
         ),
         (
             E::PointerUp { x: 1.5, y: 2.0 },
