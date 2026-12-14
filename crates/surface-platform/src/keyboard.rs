@@ -16,7 +16,7 @@ impl<A: Application> Host<A> {
         #[cfg(target_arch = "wasm32")]
         let focus_before = self.runtime.borrow().focused().map(str::to_owned);
         #[cfg(target_os = "macos")]
-        let option_meta = self.config.option_as_meta;
+        let option_meta = self.config.option_as_meta.is_active(self.left_alt);
         #[cfg(not(target_os = "macos"))]
         let option_meta = false;
         // `Runtime::key_stroke` holds the order (#103).

@@ -60,6 +60,63 @@ impl Insets {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Transform2D {
+    pub translate_x: f32,
+    pub translate_y: f32,
+    pub scale_x: f32,
+    pub scale_y: f32,
+}
+
+impl Default for Transform2D {
+    fn default() -> Self {
+        Self {
+            translate_x: 0.,
+            translate_y: 0.,
+            scale_x: 1.,
+            scale_y: 1.,
+        }
+    }
+}
+
+impl Transform2D {
+    pub const fn translate(x: f32, y: f32) -> Self {
+        Self {
+            translate_x: x,
+            translate_y: y,
+            scale_x: 1.,
+            scale_y: 1.,
+        }
+    }
+
+    pub const fn scale(x: f32, y: f32) -> Self {
+        Self {
+            translate_x: 0.,
+            translate_y: 0.,
+            scale_x: x,
+            scale_y: y,
+        }
+    }
+
+    pub fn is_valid(self) -> bool {
+        self.translate_x.is_finite()
+            && self.translate_y.is_finite()
+            && self.scale_x.is_finite()
+            && self.scale_y.is_finite()
+            && self.scale_x >= 0.
+            && self.scale_y >= 0.
+    }
+
+    pub fn apply_rect(self, rect: crate::Rect) -> crate::Rect {
+        crate::Rect::new(
+            rect.x * self.scale_x + self.translate_x,
+            rect.y * self.scale_y + self.translate_y,
+            rect.width * self.scale_x,
+            rect.height * self.scale_y,
+        )
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Style {
@@ -114,6 +171,10 @@ pub struct Style {
     pub letter_spacing: f32,
     #[serde(default, skip_serializing_if = "is_default_family")]
     pub font_family: FontFamily,
+    /// Optional 2D affine scale + translation applied to `bounds` and `clip`
+    /// in `ComputedDom` (schema v1 optional field).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transform: Option<Transform2D>,
 }
 impl Default for Style {
     fn default() -> Self {
@@ -150,6 +211,7 @@ impl Default for Style {
             line_height: None,
             letter_spacing: 0.,
             font_family: FontFamily::Default,
+            transform: None,
         }
     }
 }
@@ -290,6 +352,10 @@ impl Style {
     }
     pub fn transition(mut self, value: Transition) -> Self {
         self.transition = Some(value);
+        self
+    }
+    pub fn transform(mut self, value: Transform2D) -> Self {
+        self.transform = Some(value);
         self
     }
 }

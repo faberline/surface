@@ -509,6 +509,12 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>, l
             SurfaceRole::Tooltip => Role::Tooltip,
             SurfaceRole::List => Role::List,
             SurfaceRole::ListItem => Role::ListItem,
+            SurfaceRole::Table => Role::Table,
+            SurfaceRole::Row => Role::Row,
+            SurfaceRole::Cell => Role::Cell,
+            SurfaceRole::ColumnHeader => Role::ColumnHeader,
+            SurfaceRole::Label => Role::Label,
+            SurfaceRole::Main => Role::Main,
         },
     };
     let mut node = Node::new(role);
@@ -523,9 +529,11 @@ fn describe(source: &AccessibilityNode<'_>, slider_limits: Option<(f64, f64)>, l
         node.set_orientation(Orientation::Vertical);
     }
     let label = match authored.role() {
-        SurfaceRole::Text | SurfaceRole::Heading | SurfaceRole::Status | SurfaceRole::Tooltip => {
-            authored.text_value().unwrap_or(authored.name())
-        }
+        SurfaceRole::Text
+        | SurfaceRole::Heading
+        | SurfaceRole::Status
+        | SurfaceRole::Tooltip
+        | SurfaceRole::Label => authored.text_value().unwrap_or(authored.name()),
         _ if role == Role::Image => image_description.unwrap_or(authored.name()),
         _ => authored.name(),
     };
