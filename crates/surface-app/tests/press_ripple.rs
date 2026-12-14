@@ -4,7 +4,7 @@ use surface::{
 };
 use surface_app::{
     AnimationFrame, Application, Event, FrameInput, FramePress, FramePressPhase,
-    InputAnimationUpdate, PointDragSession, Runtime, View,
+    InputAnimationUpdate, Key, KeyPress, Modifiers, PointDragSession, Runtime, View,
 };
 
 const ROW: &str = "row";
@@ -25,7 +25,10 @@ enum Message {
 struct App {
     observe: bool,
     passive_tab: bool,
+    distinct_press_ink: bool,
     shown: bool,
+    disabled: bool,
+    second_button: bool,
     size: (f32, f32),
     follows_width: bool,
     role: Role,
@@ -40,7 +43,10 @@ impl Default for App {
         Self {
             observe: false,
             passive_tab: false,
+            distinct_press_ink: false,
             shown: true,
+            disabled: false,
+            second_button: false,
             size: (240., 60.),
             follows_width: false,
             role: Role::Button,
@@ -89,6 +95,7 @@ impl Application for App {
         let row = self.shown.then(|| {
             let node = Node::new(self.role, "Row")
                 .id(ROW)
+                .disabled(self.disabled)
                 .styled(
                     Style::column()
                         .width(Length::Px(self.size.0))
@@ -103,6 +110,11 @@ impl Application for App {
                         .press_ripple_on_focusable(),
                 )
             } else {
+                let node = if self.distinct_press_ink {
+                    node.press_state_layer_ink(PRESS_INK)
+                } else {
+                    node
+                };
                 let node = node.press_ripple(None);
                 let node = if self.follows_width {
                     node.press_ripple_follows_face_width()
@@ -117,6 +129,21 @@ impl Application for App {
                 row
             }
         });
+        let second = self.second_button.then(|| {
+            View::new(
+                Node::new(Role::Button, "Other")
+                    .id("other")
+                    .styled(
+                        Style::column()
+                            .width(Length::Px(120.))
+                            .height(Length::Px(40.))
+                            .state_layer(INK),
+                    )
+                    .state_layer_alphas(20, 26, 26)
+                    .press_ripple(None),
+            )
+            .on_press(Message::Activate)
+        });
         let scroll = View::new(
             Node::new(Role::Group, "Scroll").id("scroll").styled(
                 Style::column()
@@ -125,7 +152,7 @@ impl Application for App {
                     .clip(true),
             ),
         )
-        .children(row.into_iter().chain([View::new(
+        .children(row.into_iter().chain(second).chain([View::new(
             Node::new(Role::Group, "").styled(Style::column().height(Length::Px(240.))),
         )]));
         let modal = self.modal.then(|| {
@@ -167,6 +194,17 @@ fn down(runtime: &mut Runtime<App>) {
 
 fn up(runtime: &mut Runtime<App>) {
     event(runtime, Event::PointerUp { x: 24., y: 28. });
+}
+
+fn key_down(runtime: &mut Runtime<App>, key: Key, repeat: bool) {
+    let press = KeyPress::new(key, Modifiers::default()).with_repeat(repeat);
+    if !runtime.key(&press).unwrap() {
+        event(runtime, Event::Activate);
+    }
+}
+
+fn key_up(runtime: &mut Runtime<App>, key: Key) {
+    runtime.key_released(&key);
 }
 
 fn row(runtime: &Runtime<App>) -> Rect {
@@ -462,5 +500,248 @@ fn a_drag_claim_cancels_the_stock_wave_and_its_activation() {
     event(&mut runtime, Event::PointerUp { x: 70., y: 28. });
     assert!(wave(&frame(&mut runtime, 100.)).is_none());
     assert_eq!(runtime.app().taps, 0);
+    assert!(!runtime.needs_frame());
+}
+
+#[test]
+fn enter_and_space_start_center_ripple_activate_on_down_and_fade_on_release() {
+    for key in [Key::Enter, Key::Space] {
+        let mut runtime = Runtime::new(App {
+            distinct_press_ink: true,
+            ..App::default()
+        })
+        .unwrap();
+        frame(&mut runtime, 0.);
+        event(&mut runtime, Event::FocusNext { reverse: false });
+        assert_eq!(runtime.focused(), Some(ROW));
+        let bounds = row(&runtime);
+        let center = (bounds.x + bounds.width / 2., bounds.y + bounds.height / 2.);
+
+        key_down(&mut runtime, key.clone(), false);
+        assert_eq!(
+            runtime.app().taps,
+            1,
+            "activation stays on key down for {key:?}"
+        );
+
+        let first = frame(&mut runtime, 1000.);
+        assert!(wave(&first).is_none());
+        assert!(
+            !has_tint(&first, PRESS_INK, 26),
+            "held first sample must not flash steady press for {key:?}"
+        );
+        assert!(runtime.needs_frame());
+
+        let growing = frame(&mut runtime, 1075.);
+        let early = wave(&growing).unwrap();
+        assert_eq!(
+            early.color(),
+            Color(PRESS_INK.0, PRESS_INK.1, PRESS_INK.2, 26)
+        );
+        assert!(early.rect().contains(center.0, center.1));
+        assert!(early.rect().width < bounds.width);
+        let early_cx = early.rect().x + early.rect().width / 2.;
+        let early_cy = early.rect().y + early.rect().height / 2.;
+        assert!(
+            (early_cx - center.0).abs() <= 1. && (early_cy - center.1).abs() <= 1.,
+            "keyboard ripple must be centered at {center:?}, got ({early_cx}, {early_cy})"
+        );
+        assert!(!has_tint(&growing, PRESS_INK, 26));
+
+        let covered = frame(&mut runtime, 1225.);
+        assert_eq!(wave(&covered).unwrap().rect(), bounds);
+        assert!(!runtime.needs_frame());
+
+        // Key repeat while held must not start a new ripple.
+        key_down(&mut runtime, key.clone(), true);
+        let repeated = frame(&mut runtime, 1250.);
+        assert_eq!(wave(&repeated).unwrap().rect(), bounds);
+        assert_eq!(wave(&repeated).unwrap().color().3, 26);
+        assert!(!runtime.needs_frame());
+
+        key_up(&mut runtime, key.clone());
+        assert_eq!(wave(&frame(&mut runtime, 1250.)).unwrap().color().3, 26);
+        assert_eq!(wave(&frame(&mut runtime, 1325.)).unwrap().color().3, 13);
+        assert!(wave(&frame(&mut runtime, 1400.)).is_none());
+        assert!(!runtime.needs_frame());
+        assert_eq!(runtime.app().reports, []);
+    }
+}
+
+#[test]
+fn disabled_control_shows_no_keyboard_ripple_and_press_only_sources_do_not_stick() {
+    let mut disabled_rt = Runtime::new(App {
+        distinct_press_ink: true,
+        disabled: true,
+        ..App::default()
+    })
+    .unwrap();
+    frame(&mut disabled_rt, 0.);
+    key_down(&mut disabled_rt, Key::Enter, false);
+    let after = frame(&mut disabled_rt, 75.);
+    assert!(wave(&after).is_none());
+    assert!(!has_tint(&after, PRESS_INK, 26));
+    assert!(!disabled_rt.needs_frame());
+    assert_eq!(disabled_rt.app().taps, 0);
+
+    // Press-only sources (bare Event::Activate and Runtime::activate) must not leave a stuck ripple or press.
+    let mut runtime = Runtime::new(App {
+        distinct_press_ink: true,
+        ..App::default()
+    })
+    .unwrap();
+    frame(&mut runtime, 0.);
+    event(&mut runtime, Event::FocusNext { reverse: false });
+    event(&mut runtime, Event::Activate);
+    assert_eq!(runtime.app().taps, 1);
+    let after_activate = frame(&mut runtime, 75.);
+    assert!(wave(&after_activate).is_none());
+    assert!(!has_tint(&after_activate, PRESS_INK, 26));
+    assert!(!runtime.needs_frame());
+
+    assert!(runtime.activate(ROW).unwrap());
+    assert_eq!(runtime.app().taps, 2);
+    let after_direct = frame(&mut runtime, 150.);
+    assert!(wave(&after_direct).is_none());
+    assert!(!has_tint(&after_direct, PRESS_INK, 26));
+    assert!(!runtime.needs_frame());
+}
+
+#[test]
+fn keyboard_ripple_clears_when_release_never_comes() {
+    // 1. Blur
+    let mut runtime = Runtime::new(App {
+        distinct_press_ink: true,
+        second_button: true,
+        ..App::default()
+    })
+    .unwrap();
+    frame(&mut runtime, 0.);
+    event(&mut runtime, Event::FocusNext { reverse: false });
+    key_down(&mut runtime, Key::Enter, false);
+    frame(&mut runtime, 0.);
+    assert!(wave(&frame(&mut runtime, 75.)).is_some());
+    event(&mut runtime, Event::Blur);
+    let blurred = frame(&mut runtime, 100.);
+    assert!(wave(&blurred).is_none());
+    assert!(!has_tint(&blurred, PRESS_INK, 26));
+    assert!(!runtime.needs_frame());
+
+    // 2. Focus change (Tab)
+    event(&mut runtime, Event::FocusNext { reverse: false });
+    assert_eq!(runtime.focused(), Some(ROW));
+    key_down(&mut runtime, Key::Space, false);
+    frame(&mut runtime, 100.);
+    assert!(wave(&frame(&mut runtime, 175.)).is_some());
+    event(&mut runtime, Event::FocusNext { reverse: false });
+    assert_eq!(runtime.focused(), Some("other"));
+    let moved = frame(&mut runtime, 200.);
+    assert!(wave(&moved).is_none());
+    assert!(!has_tint(&moved, PRESS_INK, 26));
+    assert!(!runtime.needs_frame());
+
+    // 3. Modal open/close
+    event(&mut runtime, Event::FocusNext { reverse: true });
+    assert_eq!(runtime.focused(), Some(ROW));
+    key_down(&mut runtime, Key::Enter, false);
+    frame(&mut runtime, 200.);
+    assert!(wave(&frame(&mut runtime, 275.)).is_some());
+    runtime.apply(Message::Open).unwrap();
+    runtime.apply(Message::Close).unwrap();
+    let after_modal = frame(&mut runtime, 300.);
+    assert!(wave(&after_modal).is_none());
+    assert!(!has_tint(&after_modal, PRESS_INK, 26));
+    assert!(!runtime.needs_frame());
+
+    // 4. Control removed
+    key_down(&mut runtime, Key::Space, false);
+    frame(&mut runtime, 300.);
+    assert!(wave(&frame(&mut runtime, 375.)).is_some());
+    runtime.apply(Message::Show(false)).unwrap();
+    runtime.apply(Message::Show(true)).unwrap();
+    let after_remove = frame(&mut runtime, 400.);
+    assert!(wave(&after_remove).is_none());
+    assert!(!has_tint(&after_remove, PRESS_INK, 26));
+    assert!(!runtime.needs_frame());
+
+    // 5. Role changed
+    event(&mut runtime, Event::FocusNext { reverse: false });
+    assert_eq!(runtime.focused(), Some(ROW));
+    key_down(&mut runtime, Key::Enter, false);
+    frame(&mut runtime, 400.);
+    assert!(wave(&frame(&mut runtime, 475.)).is_some());
+    runtime.apply(Message::Role(Role::Checkbox)).unwrap();
+    runtime.apply(Message::Role(Role::Button)).unwrap();
+    let after_role = frame(&mut runtime, 500.);
+    assert!(wave(&after_role).is_none());
+    assert!(!has_tint(&after_role, PRESS_INK, 26));
+    assert!(!runtime.needs_frame());
+}
+
+#[test]
+fn keyboard_reduced_motion_and_no_clock_keep_clean_static_feedback() {
+    let mut runtime = Runtime::new(App {
+        distinct_press_ink: true,
+        ..App::default()
+    })
+    .unwrap();
+    draw(&mut runtime);
+    event(&mut runtime, Event::FocusNext { reverse: false });
+    key_down(&mut runtime, Key::Enter, false);
+    let still = draw(&mut runtime);
+    assert!(has_tint(&still, PRESS_INK, 26));
+    assert!(wave(&still).is_none());
+    assert!(!runtime.needs_frame());
+    let clock_started = frame(&mut runtime, 500.);
+    assert!(has_tint(&clock_started, PRESS_INK, 26));
+    assert!(wave(&clock_started).is_none());
+    key_up(&mut runtime, Key::Enter);
+    let released = frame(&mut runtime, 500.);
+    assert!(!has_tint(&released, PRESS_INK, 26));
+    assert!(wave(&released).is_none());
+
+    key_down(&mut runtime, Key::Space, false);
+    frame(&mut runtime, 500.);
+    assert!(wave(&frame(&mut runtime, 575.)).is_some());
+    runtime.set_reduced_motion(true);
+    let reduced = frame(&mut runtime, 575.);
+    assert!(has_tint(&reduced, PRESS_INK, 26));
+    assert!(wave(&reduced).is_none());
+    assert!(!runtime.needs_frame());
+    key_up(&mut runtime, Key::Space);
+    let released_reduced = frame(&mut runtime, 600.);
+    assert!(!has_tint(&released_reduced, PRESS_INK, 26));
+    assert!(wave(&released_reduced).is_none());
+    assert!(!runtime.needs_frame());
+}
+
+#[test]
+fn fast_repeated_pointer_and_keyboard_presses_settle_cleanly() {
+    let mut runtime = Runtime::new(App::default()).unwrap();
+    frame(&mut runtime, 0.);
+
+    // Fast repeated pointer presses before earlier fade completes.
+    for step in 0..3 {
+        let base = step as f64 * 40.;
+        down(&mut runtime);
+        frame(&mut runtime, base);
+        up(&mut runtime);
+        assert!(wave(&frame(&mut runtime, base + 20.)).is_some());
+    }
+    assert_eq!(runtime.app().taps, 3);
+    assert!(wave(&frame(&mut runtime, 80. + 225. + 150.)).is_none());
+    assert!(!runtime.needs_frame());
+
+    // Fast repeated keyboard presses (alternating Enter and Space).
+    assert_eq!(runtime.focused(), Some(ROW));
+    for (step, key) in [Key::Enter, Key::Space, Key::Enter].into_iter().enumerate() {
+        let base = 500. + step as f64 * 40.;
+        key_down(&mut runtime, key.clone(), false);
+        frame(&mut runtime, base);
+        key_up(&mut runtime, key);
+        assert!(wave(&frame(&mut runtime, base + 20.)).is_some());
+    }
+    assert_eq!(runtime.app().taps, 6);
+    assert!(wave(&frame(&mut runtime, 580. + 225. + 150.)).is_none());
     assert!(!runtime.needs_frame());
 }
