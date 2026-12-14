@@ -284,6 +284,16 @@ pub enum ExtendedPaintOp {
     },
     /// End the most recent rounded clip scope.
     EndRoundedClip,
+    /// Start an isolated paint scope whose descendant content alpha fades from
+    /// 0 at each configured edge of `rect` to 1 over the logical pixel widths in
+    /// `fade`. `clip` limits compositing to the visible rectangular intersection.
+    BeginEdgeFade {
+        rect: Rect,
+        clip: Rect,
+        fade: crate::EdgeFade,
+    },
+    /// End the most recent edge fade scope.
+    EndEdgeFade,
 }
 
 trait CompileOp: From<PaintOp> {
@@ -388,6 +398,7 @@ impl CompileOp for ExtendedPaintOp {
                 Self::BeginTransformGroup { transform }
             }
             Scope::Rounded { rect, clip, radius } => Self::BeginRoundedClip { rect, clip, radius },
+            Scope::EdgeFade { rect, clip, fade } => Self::BeginEdgeFade { rect, clip, fade },
         })
     }
 
@@ -395,6 +406,7 @@ impl CompileOp for ExtendedPaintOp {
         Some(match scope {
             Scope::Effect(_) => Self::EndOpacityGroup,
             Scope::Rounded { .. } => Self::EndRoundedClip,
+            Scope::EdgeFade { .. } => Self::EndEdgeFade,
         })
     }
 }

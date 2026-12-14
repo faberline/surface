@@ -113,7 +113,10 @@ pub use baseline_segmented_button::{
     BaselineClearableSegmentedButtonOptions, BaselineSegmentedButtonOptions, BaselineSegmentedItem,
     BaselineSegmentedSelection,
 };
-pub use basic_dialog::{BasicDialogContent, BasicDialogMotion, BasicDialogOptions};
+pub use basic_dialog::{
+    BasicDialogConfirmOptions, BasicDialogConfirmStyle, BasicDialogContent, BasicDialogMotion,
+    BasicDialogOptions,
+};
 pub use bottom_sheet::{
     BottomSheetContent, BottomSheetHeights, BottomSheetOptions, BottomSheetPlacement,
     BottomSheetPresentation, BottomSheetState, PlacedBottomSheetOptions,
@@ -210,9 +213,9 @@ pub use icon_button::{
 pub use list::{
     ExpandableListOptions, ExpandableListRow, ListExpansionMotion, ListItem, ListLines, ListMedia,
     ListMediaKind, ListMode, ListOptions, ListReorderEntry, ListReorderInput, ListReorderRequest,
-    ListReorderState, ListStyle, ListSupplementaryAction, MediaListItem, MediaListMode,
-    MediaListOptions, MultiActionListItem, MultiActionListOptions, MultiSelectListOptions,
-    ReorderableListItem, ReorderableListOptions,
+    ListReorderState, ListStyle, ListSupplementaryAction, ListTrailing, MediaListItem,
+    MediaListMode, MediaListOptions, MultiActionListItem, MultiActionListOptions,
+    MultiSelectListOptions, ReorderableListItem, ReorderableListOptions, RichListItem,
 };
 pub use loading_indicator::{
     LoadingIndicatorColors, LoadingIndicatorMotion, LoadingIndicatorOptions, LoadingIndicatorPose,

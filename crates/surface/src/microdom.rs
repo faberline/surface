@@ -39,6 +39,12 @@ pub enum Role {
     Tooltip,
     List,
     ListItem,
+    Table,
+    Row,
+    Cell,
+    ColumnHeader,
+    Label,
+    Main,
 }
 
 /// An accessibility role for a grid or one of its parts. The node's base
@@ -279,6 +285,8 @@ pub struct Node {
     rounded_presented_descendant_paint: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     rounded_descendant_paint: Option<(f32, Option<String>)>,
+    #[serde(skip)]
+    edge_fade: Option<Box<crate::EdgeFade>>,
     pub(crate) stable_id: Option<String>,
     pub(crate) role: Role,
     pub(crate) name: String,
@@ -406,6 +414,7 @@ impl Node {
             rounded_paint_corners: None,
             rounded_presented_descendant_paint: false,
             rounded_descendant_paint: None,
+            edge_fade: None,
             role,
             name: name.into(),
             text: None,
@@ -966,6 +975,25 @@ impl Node {
             .and_then(|(radius, except)| {
                 (radius.is_finite() && *radius > 0.).then_some((*radius, except.as_deref()))
             })
+    }
+
+    /// Fade descendant content alpha from transparent at each configured edge
+    /// to opaque over the given logical pixel widths when this node clips its
+    /// children (`Style::clip(true)`).
+    ///
+    /// Does not affect this node's own background, layout, pointer hit-testing,
+    /// or the accessibility tree. Zero or invalid widths leave fading disabled.
+    pub fn edge_fade(mut self, fade: crate::EdgeFade) -> Self {
+        self.edge_fade = fade.is_active().then(|| Box::new(fade));
+        self
+    }
+
+    /// The active per-edge fade widths configured on this node, if any.
+    pub fn edge_fade_value(&self) -> Option<crate::EdgeFade> {
+        self.edge_fade
+            .as_deref()
+            .copied()
+            .filter(crate::EdgeFade::is_active)
     }
 
     /// Paint this node's focus outline while its immediate parent is focused.
@@ -1757,6 +1785,14 @@ impl MicroDom {
     /// [Node::mouse_hover_only]. This mode is not part of a snapshot.
     pub fn set_mouse_hover_visible(&mut self, visible: bool) {
         self.mouse_hover_visible = visible;
+    }
+
+    /// Remove per-edge fade masks from every node in this live frame (used in
+    /// forced-colors mode so high-contrast text and icons stay crisp to the edge).
+    pub fn clear_edge_fades(&mut self) {
+        for node in &mut self.nodes {
+            node.edge_fade = None;
+        }
     }
 
     /// Find the nearest participating panel, stopping at its popup boundary.
