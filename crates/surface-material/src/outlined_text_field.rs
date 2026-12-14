@@ -110,6 +110,7 @@ pub struct TextFieldTheme<'a> {
     system: Option<FieldSystemColors>,
     error_canvas: Option<SystemColorPair>,
     error_indicator_name: Option<&'a str>,
+    caret_at_end_on_value_change: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -148,6 +149,7 @@ impl Theme {
                 _ => None,
             },
             error_indicator_name: None,
+            caret_at_end_on_value_change: false,
         }
     }
 
@@ -271,6 +273,17 @@ impl<'a> TextFieldTheme<'a> {
     /// A blank name leaves the indicator disabled.
     pub fn with_error_indicator(mut self, localized_name: &'a str) -> Self {
         self.error_indicator_name = visible_text(Some(localized_name));
+        self
+    }
+
+    /// Place a collapsed caret at the end when the application sets a new
+    /// value on the next field (for example after a completion).
+    ///
+    /// User edits keep their normal caret position. Without this option, a
+    /// value set by the application keeps the previous caret offset clamped to
+    /// the new text.
+    pub fn caret_at_end_on_value_change(mut self) -> Self {
+        self.caret_at_end_on_value_change = true;
         self
     }
 
@@ -504,6 +517,9 @@ impl<'a> TextFieldTheme<'a> {
                 ..TextOptions::default()
             })
             .accessibility_scroll_into_view();
+        if self.caret_at_end_on_value_change {
+            editor = editor.caret_at_end_on_value_change();
+        }
         if multiline.is_some() {
             editor = editor.multiline_text_viewport_from(&value_box_id, alignment);
         } else {
@@ -942,6 +958,13 @@ impl<'a> TextFieldTheme<'a> {
 }
 
 impl<M: 'static> KeyedTextFieldTheme<'_, M> {
+    /// Place a collapsed caret at the end when the application sets a new
+    /// value on the next field. See [`TextFieldTheme::caret_at_end_on_value_change`].
+    pub fn caret_at_end_on_value_change(mut self) -> Self {
+        self.fields = self.fields.caret_at_end_on_value_change();
+        self
+    }
+
     /// [`TextFieldTheme::single_line`] with the key handler.
     pub fn single_line(
         self,

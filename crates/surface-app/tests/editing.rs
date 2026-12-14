@@ -1313,3 +1313,162 @@ fn top_inset_preserves_one_measured_line_and_leaves_multiline_unchanged() {
             && *clip == *rect && rect.y - scroll.1 == caret_top && *wraps == multiline)));
     }
 }
+
+#[test]
+fn sync_caret_to_end_places_collapsed_caret_at_end_for_ascii_cjk_and_emoji() {
+    let mut editor = TextEditor::new("src/");
+    editor.select(0, 2);
+
+    // Unchanged value keeps the existing selection and caret.
+    editor.sync_caret_to_end("src/");
+    assert_eq!(editor.selection().anchor, 0);
+    assert_eq!(editor.selection().cursor, 2);
+
+    // Longer value with CJK, ZWJ emoji, and combining mark places collapsed caret at end.
+    let completed = "src/專案👨‍👩‍👧‍👦e\u{301}/完成";
+    editor.sync_caret_to_end(completed);
+    assert_eq!(editor.value(), completed);
+    assert_eq!(editor.selection().anchor, completed.len());
+    assert_eq!(editor.selection().cursor, completed.len());
+    assert!(editor.selection().is_collapsed());
+    assert!(editor.insert("🚀", &TextOptions::default()));
+    assert_eq!(editor.value(), format!("{completed}🚀"));
+
+    // Backward non-empty selection + shorter value still lands collapsed at end.
+    editor.select(completed.len(), 0);
+    editor.sync_caret_to_end("台灣");
+    assert_eq!(editor.selection().anchor, "台灣".len());
+    assert_eq!(editor.selection().cursor, "台灣".len());
+    assert!(editor.selection().is_collapsed());
+
+    // Empty value collapses to 0.
+    editor.sync_caret_to_end("");
+    assert_eq!(editor.selection().anchor, 0);
+    assert_eq!(editor.selection().cursor, 0);
+
+    // Existing sync keeps the old caret offset clamped to the new value.
+    let mut legacy = TextEditor::new("src/");
+    legacy.select(2, 2);
+    legacy.sync(completed);
+    assert_eq!(legacy.selection().anchor, 2);
+    assert_eq!(legacy.selection().cursor, 2);
+}
+
+#[test]
+fn view_caret_at_end_on_value_change_moves_caret_for_app_updates_only() {
+    #[derive(Clone)]
+    enum Msg {
+        Input(String),
+        Complete(String),
+        Tick,
+    }
+
+    struct App {
+        value: String,
+        caret_to_end: bool,
+        ticks: usize,
+    }
+
+    impl Application for App {
+        type Message = Msg;
+
+        fn update(&mut self, msg: Msg) {
+            match msg {
+                Msg::Input(text) => self.value = text,
+                Msg::Complete(text) => self.value = text,
+                Msg::Tick => self.ticks += 1,
+            }
+        }
+
+        fn view(&self) -> View<Msg> {
+            let mut input = View::new(
+                Node::new(Role::TextInput, "Path")
+                    .id("path")
+                    .text(&self.value)
+                    .styled(Style::column().height(Length::Px(40.))),
+            )
+            .on_input(Msg::Input);
+            if self.caret_to_end {
+                input = input.caret_at_end_on_value_change();
+            }
+            View::new(Node::new(Role::Group, "Root")).children([input])
+        }
+    }
+
+    // With caret_at_end_on_value_change: app completion puts caret at end with empty selection,
+    // while user edits in the middle and unchanged rebuilds keep the user's caret.
+    let mut runtime = Runtime::new(App {
+        value: "ab".into(),
+        caret_to_end: true,
+        ticks: 0,
+    })
+    .unwrap();
+    runtime.render(240., 80., &mut Metrics).unwrap();
+    runtime.activate("path").unwrap();
+    runtime
+        .dispatch(Event::Select {
+            anchor: 0,
+            cursor: 1,
+        })
+        .unwrap();
+
+    // Unrelated rebuild does not disturb the selection.
+    runtime.queue().post(Msg::Tick);
+    runtime.flush().unwrap();
+    let snap = runtime.input_snapshot().unwrap();
+    assert_eq!((snap.selection.anchor, snap.selection.cursor), (0, 1));
+
+    // App sets a new value with CJK + emoji.
+    let completed = "目錄/測試👨‍👩‍👧‍👦";
+    runtime.queue().post(Msg::Complete(completed.into()));
+    runtime.flush().unwrap();
+    let snap = runtime.input_snapshot().unwrap();
+    assert_eq!(snap.value, completed);
+    assert_eq!(
+        (snap.selection.anchor, snap.selection.cursor),
+        (completed.len(), completed.len())
+    );
+    assert!(snap.selection.is_collapsed());
+
+    // Next typed character goes at the end.
+    runtime.dispatch(Event::Text("!".into())).unwrap();
+    assert_eq!(runtime.app().value, format!("{completed}!"));
+
+    // User moves caret left and inserts in the middle: caret stays right after insertion.
+    runtime
+        .dispatch(Event::Edit {
+            key: EditKey::Left,
+            extend: false,
+            by_word: false,
+        })
+        .unwrap();
+    runtime.dispatch(Event::Text("中".into())).unwrap();
+    assert_eq!(runtime.app().value, format!("{completed}中!"));
+    let snap = runtime.input_snapshot().unwrap();
+    let expected = completed.len() + "中".len();
+    assert_eq!(
+        (snap.selection.anchor, snap.selection.cursor),
+        (expected, expected)
+    );
+
+    // Without the option: old caret offset is preserved when the app sets a new value.
+    let mut legacy = Runtime::new(App {
+        value: "ab".into(),
+        caret_to_end: false,
+        ticks: 0,
+    })
+    .unwrap();
+    legacy.render(240., 80., &mut Metrics).unwrap();
+    legacy.activate("path").unwrap();
+    legacy
+        .dispatch(Event::Select {
+            anchor: 1,
+            cursor: 1,
+        })
+        .unwrap();
+    legacy.queue().post(Msg::Complete(completed.into()));
+    legacy.flush().unwrap();
+    let snap = legacy.input_snapshot().unwrap();
+    assert_eq!(snap.value, completed);
+    assert_eq!((snap.selection.anchor, snap.selection.cursor), (0, 0));
+}
