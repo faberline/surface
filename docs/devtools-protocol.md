@@ -40,6 +40,18 @@ ignored. An unknown method gets `unknown_method`.
 
 `METHODS` lists the methods the crate knows. Later issues add to it.
 
+## Paint and DOM inspection extras
+
+- `Paint.displayList {owner?: string}` returns the `surface.paint.v1` export
+  of the last rendered frame (`schema`, `viewport`, `ops`), or `not_ready`
+  (`"no current frame"`) before a frame is current. When `owner` is set, only
+  ops whose `owner.id` matches are returned.
+- `DOM.bindings {}` lists each bound node's `id`, active handler kinds
+  (`activate`, `input`, `value`, `roving`, `dismiss`, `key`, `context`),
+  `read_only`, and `stick` without exporting message values or closures.
+- `DOM.scopes {}` returns `scopes` (outermost first, each with `id` and
+  `restore`), `active` (innermost scope id or `null`), and `modal_outside`.
+
 ## Error codes
 
 `unsupported_version`, `unknown_method`, `invalid_params`, `unauthorized`,
