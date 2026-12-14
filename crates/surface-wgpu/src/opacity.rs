@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use surface::{ExtendedPaintOp, PaintTransform, Rect};
+use surface::{EdgeFade, ExtendedPaintOp, PaintTransform, Rect};
 use wgpu::util::DeviceExt;
 
 use crate::{ExtendedRenderError, RasterSpace};
@@ -16,6 +16,19 @@ pub(super) fn supports_format(format: wgpu::TextureFormat) -> bool {
 }
 
 pub(super) fn validate(ops: &[ExtendedPaintOp]) -> Result<(), ExtendedRenderError> {
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum ScopeKind {
+        Legacy,
+        Rounded,
+        EdgeFade,
+    }
+    let valid_rect = |r: &Rect| {
+        [r.x, r.y, r.width, r.height, r.x + r.width, r.y + r.height]
+            .iter()
+            .all(|v| v.is_finite())
+            && r.width >= 0.
+            && r.height >= 0.
+    };
     let mut stack = Vec::new();
     let mut legacy_open = false;
     for op in ops {
@@ -43,10 +56,10 @@ pub(super) fn validate(ops: &[ExtendedPaintOp]) -> Result<(), ExtendedRenderErro
                     _ => {}
                 }
                 legacy_open = true;
-                stack.push(false);
+                stack.push(ScopeKind::Legacy);
             }
             ExtendedPaintOp::EndOpacityGroup => {
-                if stack.pop() != Some(false) {
+                if stack.pop() != Some(ScopeKind::Legacy) {
                     return Err(ExtendedRenderError::InvalidOpacityGroup(
                         "end without a start",
                     ));
@@ -54,17 +67,10 @@ pub(super) fn validate(ops: &[ExtendedPaintOp]) -> Result<(), ExtendedRenderErro
                 legacy_open = false;
             }
             ExtendedPaintOp::BeginRoundedClip { rect, clip, radius } => {
-                let valid = |r: &Rect| {
-                    [r.x, r.y, r.width, r.height, r.x + r.width, r.y + r.height]
-                        .iter()
-                        .all(|v| v.is_finite())
-                        && r.width >= 0.
-                        && r.height >= 0.
-                };
-                if !valid(rect)
+                if !valid_rect(rect)
                     || rect.width == 0.
                     || rect.height == 0.
-                    || !valid(clip)
+                    || !valid_rect(clip)
                     || !radius.is_finite()
                     || *radius < 0.
                 {
@@ -72,9 +78,27 @@ pub(super) fn validate(ops: &[ExtendedPaintOp]) -> Result<(), ExtendedRenderErro
                         "invalid rounded clip geometry",
                     ));
                 }
-                stack.push(true);
+                stack.push(ScopeKind::Rounded);
             }
-            ExtendedPaintOp::EndRoundedClip if stack.pop() != Some(true) => {
+            ExtendedPaintOp::EndRoundedClip if stack.pop() != Some(ScopeKind::Rounded) => {
+                return Err(ExtendedRenderError::InvalidOpacityGroup(
+                    "end without a start",
+                ));
+            }
+            ExtendedPaintOp::BeginEdgeFade { rect, clip, fade } => {
+                if !valid_rect(rect)
+                    || rect.width == 0.
+                    || rect.height == 0.
+                    || !valid_rect(clip)
+                    || !fade.is_valid()
+                {
+                    return Err(ExtendedRenderError::InvalidPaintTransform(
+                        "invalid edge fade geometry",
+                    ));
+                }
+                stack.push(ScopeKind::EdgeFade);
+            }
+            ExtendedPaintOp::EndEdgeFade if stack.pop() != Some(ScopeKind::EdgeFade) => {
                 return Err(ExtendedRenderError::InvalidOpacityGroup(
                     "end without a start",
                 ));
@@ -119,6 +143,7 @@ pub(super) enum Effect {
     Opacity(f32),
     Transform(Transform),
     Rounded(Transform),
+    EdgeFade(Transform),
 }
 
 impl Effect {
@@ -262,16 +287,84 @@ impl Effect {
         }
     }
 
+    pub(super) fn edge_fade(
+        rect: Rect,
+        clip: Rect,
+        fade: EdgeFade,
+        space: RasterSpace,
+    ) -> Result<Self, ExtendedRenderError> {
+        if clip.width == 0. || clip.height == 0. {
+            return Ok(Self::Opacity(0.));
+        }
+        if !fade.is_active() {
+            return Ok(Self::Opacity(1.));
+        }
+        let scaled = |r: Rect| {
+            [
+                r.x * space.scale,
+                r.y * space.scale,
+                r.width * space.scale,
+                r.height * space.scale,
+            ]
+        };
+        let scaled_fade = [
+            fade.left * space.scale,
+            fade.right * space.scale,
+            fade.top * space.scale,
+            fade.bottom * space.scale,
+        ];
+        if !scaled_fade.iter().all(|v| v.is_finite() && *v >= 0.) {
+            return Err(ExtendedRenderError::InvalidPaintTransform(
+                "scaled edge fade widths cannot be represented in device pixels",
+            ));
+        }
+        let effect = Self::transform(
+            PaintTransform {
+                source: rect,
+                destination: rect,
+                clip,
+                radius: 0.,
+                opacity: 1.,
+            },
+            space,
+        )?;
+        match effect {
+            Self::Transform(mut t) => {
+                t.instance.source = scaled(rect);
+                t.instance.destination = scaled_fade;
+                t.instance.clip = scaled(clip);
+                t.instance.radius = 0.;
+                Ok(Self::EdgeFade(t))
+            }
+            Self::Opacity(1.) => {
+                let full = Rect::new(0., 0., space.width as f32, space.height as f32);
+                Ok(Self::EdgeFade(Transform {
+                    instance: Instance {
+                        source: scaled(rect),
+                        destination: scaled_fade,
+                        clip: scaled(clip),
+                        radius: 0.,
+                        opacity: 1.,
+                    },
+                    scissor: [0, 0, full.width as u32, full.height as u32],
+                }))
+            }
+            other => Ok(other),
+        }
+    }
+
     pub(super) fn needs_surface(self) -> bool {
         match self {
             Self::Opacity(opacity) => opacity > 0. && opacity < 1.,
-            Self::Transform(_) | Self::Rounded(_) => true,
+            Self::Transform(_) | Self::Rounded(_) | Self::EdgeFade(_) => true,
         }
     }
 
     fn instance(self) -> Instance {
         match self {
-            Self::Transform(transform) | Self::Rounded(transform) => transform.instance,
+            Self::Transform(transform) | Self::Rounded(transform) | Self::EdgeFade(transform) => {
+                transform.instance
+            }
             Self::Opacity(opacity) => Instance {
                 source: [0.; 4],
                 destination: [0.; 4],
@@ -372,6 +465,7 @@ pub(super) struct Compositor {
     transform_pipeline: Option<wgpu::RenderPipeline>,
     surfaces: Vec<Surface>,
     rounded_pipeline: Option<wgpu::RenderPipeline>,
+    edge_fade_pipeline: Option<wgpu::RenderPipeline>,
 }
 
 impl Compositor {
@@ -408,6 +502,7 @@ impl Compositor {
             transform_pipeline: None,
             surfaces: Vec::new(),
             rounded_pipeline: None,
+            edge_fade_pipeline: None,
         }
     }
 
@@ -493,9 +588,24 @@ impl Compositor {
                 )
             });
         }
+        if groups
+            .iter()
+            .any(|g| matches!(g.effect, Effect::EdgeFade(_)))
+        {
+            self.edge_fade_pipeline.get_or_insert_with(|| {
+                create_pipeline(
+                    device,
+                    &self.pipeline_layout,
+                    wgpu::include_wgsl!("edge_fade.wgsl"),
+                    &TRANSFORM_ATTRIBUTES,
+                    format,
+                )
+            });
+        }
         Prepared {
             surfaces: &self.surfaces,
             rounded_pipeline: self.rounded_pipeline.as_ref(),
+            edge_fade_pipeline: self.edge_fade_pipeline.as_ref(),
             opacity_pipeline: &self.opacity_pipeline,
             transform_pipeline: self.transform_pipeline.as_ref(),
             instances,
@@ -546,6 +656,7 @@ fn create_pipeline(
 pub(super) struct Prepared<'a> {
     surfaces: &'a [Surface],
     rounded_pipeline: Option<&'a wgpu::RenderPipeline>,
+    edge_fade_pipeline: Option<&'a wgpu::RenderPipeline>,
     opacity_pipeline: &'a wgpu::RenderPipeline,
     transform_pipeline: Option<&'a wgpu::RenderPipeline>,
     instances: wgpu::Buffer,
@@ -567,6 +678,11 @@ impl Prepared<'_> {
             Effect::Opacity(_) => (self.opacity_pipeline, [0, 0, surface.width, surface.height]),
             Effect::Rounded(transform) => (
                 self.rounded_pipeline.expect("rounded pipeline prepared"),
+                transform.scissor,
+            ),
+            Effect::EdgeFade(transform) => (
+                self.edge_fade_pipeline
+                    .expect("edge fade pipeline prepared"),
                 transform.scissor,
             ),
             Effect::Transform(transform) => (
@@ -625,6 +741,44 @@ mod tests {
                     radius: 0.
                 },
                 EndRound
+            ])
+            .is_err());
+        }
+    }
+
+    #[test]
+    fn validates_nested_edge_fade_scope_boundaries() {
+        use ExtendedPaintOp::{
+            BeginEdgeFade as Fade, BeginOpacityGroup as Begin, BeginRoundedClip as Round,
+            EndEdgeFade as EndFade, EndOpacityGroup as End, EndRoundedClip as EndRound,
+        };
+        let fade = Fade {
+            rect: Rect::new(0., 0., 100., 40.),
+            clip: Rect::new(0., 0., 100., 40.),
+            fade: EdgeFade::horizontal(16., 16.),
+        };
+        let round = Round {
+            rect: Rect::new(0., 0., 100., 40.),
+            clip: Rect::new(0., 0., 100., 40.),
+            radius: 8.,
+        };
+        assert!(validate(&[round.clone(), fade.clone(), EndFade, EndRound]).is_ok());
+        assert!(validate(&[fade.clone(), Begin { opacity: 0.5 }, End, EndFade]).is_ok());
+        assert!(validate(&[fade.clone(), EndRound]).is_err());
+        assert!(validate(&[round, EndFade]).is_err());
+        assert!(validate(&[fade, EndFade, EndFade]).is_err());
+        for bad in [
+            EdgeFade::new(-1., 0., 0., 0.),
+            EdgeFade::new(0., f32::NAN, 0., 0.),
+            EdgeFade::new(0., 0., f32::INFINITY, 0.),
+        ] {
+            assert!(validate(&[
+                Fade {
+                    rect: Rect::new(0., 0., 100., 40.),
+                    clip: Rect::new(0., 0., 100., 40.),
+                    fade: bad,
+                },
+                EndFade,
             ])
             .is_err());
         }
