@@ -70,7 +70,7 @@ fn usage<T>(message: impl Into<String>) -> Result<T, UsageError> {
 }
 
 /// Flags that take a value, and flags that do not.
-const VALUE_FLAGS: [&str; 17] = [
+const VALUE_FLAGS: [&str; 18] = [
     "--session",
     "--id",
     "--role",
@@ -81,6 +81,7 @@ const VALUE_FLAGS: [&str; 17] = [
     "--capacity",
     "--after-seq",
     "--limit",
+    "--kind",
     "--owner",
     "--from",
     "--to",
@@ -318,6 +319,19 @@ fn parse_trace_read(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageErro
                 ))
             })?;
         params.insert("limit".into(), json!(limit));
+    }
+    let mut kinds: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < values.len() {
+        if values[i].0 == "--kind" {
+            let (_, val) = values.remove(i);
+            kinds.push(val.to_owned());
+        } else {
+            i += 1;
+        }
+    }
+    if !kinds.is_empty() {
+        params.insert("kinds".into(), json!(kinds));
     }
     Ok(call("Trace.read", Value::Object(params)))
 }

@@ -2074,6 +2074,13 @@ fn run_native<A: Application>(
         None
     };
     #[cfg(feature = "devtools")]
+    if let Some(level_raw) = std::env::var_os("SURFACE_LOG") {
+        let level_str = level_raw.to_string_lossy();
+        if let Ok(level) = level_str.parse::<log::LevelFilter>() {
+            let _ = surface_app::trace::install_logger(level);
+        }
+    }
+    #[cfg(feature = "devtools")]
     let trace = trace_file::TraceFile::from_env_value(std::env::var_os(trace_file::ENV))
         .map_err(HostError)?;
     #[cfg(feature = "devtools")]

@@ -132,6 +132,7 @@ pub(crate) enum Call {
     TraceRead {
         after_seq: Option<u64>,
         limit: u64,
+        kinds: Option<Vec<surface_devtools_protocol::TraceKind>>,
     },
     PaintDisplayList {
         owner: Option<String>,
@@ -191,6 +192,8 @@ struct TraceReadParams {
     after_seq: Option<u64>,
     #[serde(default)]
     limit: Option<u64>,
+    #[serde(default)]
+    kinds: Option<Vec<surface_devtools_protocol::TraceKind>>,
 }
 #[derive(Deserialize)]
 struct PaintDisplayListParams {
@@ -268,7 +271,11 @@ impl Call {
             }
             "Trace.stop" => Self::TraceStop,
             "Trace.read" => {
-                let TraceReadParams { after_seq, limit } = params(method, value)?;
+                let TraceReadParams {
+                    after_seq,
+                    limit,
+                    kinds,
+                } = params(method, value)?;
                 let limit = limit.unwrap_or(TRACE_DEFAULT_LIMIT);
                 if !(1..=TRACE_MAX_LIMIT).contains(&limit) {
                     return Err(Failure::protocol(
@@ -276,7 +283,11 @@ impl Call {
                         format!("Trace.read: limit must be between 1 and {TRACE_MAX_LIMIT}"),
                     ));
                 }
-                Self::TraceRead { after_seq, limit }
+                Self::TraceRead {
+                    after_seq,
+                    limit,
+                    kinds,
+                }
             }
             "Paint.displayList" => {
                 let PaintDisplayListParams { owner } = params(method, value)?;
@@ -458,7 +469,13 @@ impl<A: Application> Runtime<A> {
         }))
     }
 
-    fn devtools_trace_read(&self, after_seq: Option<u64>, limit: u64) -> Result<Value, Failure> {
+    fn devtools_trace_read(
+        &mut self,
+        after_seq: Option<u64>,
+        limit: u64,
+        kinds: Option<&[surface_devtools_protocol::TraceKind]>,
+    ) -> Result<Value, Failure> {
+        self.trace_drain_logs();
         let Some(recorder) = self.trace() else {
             return Err(Failure::protocol(
                 ErrorCode::NotReady,
@@ -478,7 +495,32 @@ impl<A: Application> Runtime<A> {
         let mut records: Vec<Value> = Vec::new();
         let mut last_seq: Option<u64> = None;
         let mut json_buf = String::new();
-        let mut iter = recorder.records_after(after_seq);
+        let mut iter = recorder.records_after(after_seq).filter(|record| {
+            kinds.is_none_or(|allowed| {
+                let kind = match record.kind() {
+                    crate::trace::RecordKind::Input => surface_devtools_protocol::TraceKind::Input,
+                    crate::trace::RecordKind::Message => {
+                        surface_devtools_protocol::TraceKind::Message
+                    }
+                    crate::trace::RecordKind::Update => {
+                        surface_devtools_protocol::TraceKind::Update
+                    }
+                    crate::trace::RecordKind::Rebuild => {
+                        surface_devtools_protocol::TraceKind::Rebuild
+                    }
+                    crate::trace::RecordKind::Layout => {
+                        surface_devtools_protocol::TraceKind::Layout
+                    }
+                    crate::trace::RecordKind::Paint => surface_devtools_protocol::TraceKind::Paint,
+                    crate::trace::RecordKind::Present => {
+                        surface_devtools_protocol::TraceKind::Present
+                    }
+                    crate::trace::RecordKind::Error => surface_devtools_protocol::TraceKind::Error,
+                    crate::trace::RecordKind::Log => surface_devtools_protocol::TraceKind::Log,
+                };
+                allowed.contains(&kind)
+            })
+        });
 
         for (max_fitting, record) in iter.by_ref().take(limit).enumerate() {
             json_buf.clear();
@@ -742,9 +784,11 @@ impl<A: Application> Runtime<A> {
             Call::Snapshot => return self.devtools_snapshot(),
             Call::TraceStart { capacity } => return self.devtools_trace_start(capacity),
             Call::TraceStop => return self.devtools_trace_stop(),
-            Call::TraceRead { after_seq, limit } => {
-                return self.devtools_trace_read(after_seq, limit)
-            }
+            Call::TraceRead {
+                after_seq,
+                limit,
+                kinds,
+            } => return self.devtools_trace_read(after_seq, limit, kinds.as_deref()),
             Call::PaintDisplayList { owner } => {
                 return self.devtools_paint_display_list(owner.as_deref())
             }

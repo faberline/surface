@@ -210,6 +210,17 @@ The e2e suite `devtools-native` (`cargo xtask web e2e devtools-native`)
 starts the native gallery with both session files and checks this over raw
 TCP.
 
+## Log facade (`SURFACE_LOG` & `Trace.read` `kinds` filter)
+
+When a native app is launched with `SURFACE_LOG=<level>` (for example `debug`
+or `warn`, with the `devtools` feature enabled), `surface-platform` installs
+`surface_app::trace::LogSink` as the process-wide `log` logger. Log records
+from Surface and the application are drained into the active trace ring as
+`kind: "Log"` records (`data: {"level", "target", "message"}`). Clients can
+filter `Trace.read` with `params.kinds` (for example `["Log"]`) or via the CLI
+flag `surface-devtools trace read --kind Log`. Without `SURFACE_LOG`, no logger
+is installed and log calls add zero allocations.
+
 ## Native screenshots
 
 `Page.screenshot` returns a PNG of the last frame the native host presented.

@@ -269,6 +269,7 @@ pub enum TraceKind {
     Paint,
     Present,
     Error,
+    Log,
 }
 
 /// One line of `surface.trace.v1`.

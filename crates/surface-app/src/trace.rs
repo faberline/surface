@@ -6,7 +6,117 @@
 //! See `docs/trace.md`.
 use crate::{AppError, Application, Event, Runtime};
 use serde::Serialize;
+use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Mutex, OnceLock};
 use surface::Role;
+
+/// Maximum buffered log lines in [`LogSink`] before oldest entries are dropped.
+pub const LOG_SINK_CAPACITY: usize = 1024;
+
+#[derive(Clone, Debug)]
+struct LogLine {
+    level: &'static str,
+    target: String,
+    message: String,
+}
+
+/// Thread-safe bounded queue bridging the global `log` facade into a single-threaded
+/// [`Recorder`] ring.
+pub struct LogSink {
+    has_pending: AtomicBool,
+    dropped: AtomicU64,
+    queue: Mutex<VecDeque<LogLine>>,
+}
+
+impl LogSink {
+    fn new() -> Self {
+        Self {
+            has_pending: AtomicBool::new(false),
+            dropped: AtomicU64::new(0),
+            queue: Mutex::new(VecDeque::new()),
+        }
+    }
+
+    /// The process-wide `LogSink` drained by traced `Runtime` instances.
+    pub fn global() -> &'static Self {
+        static SINK: OnceLock<LogSink> = OnceLock::new();
+        SINK.get_or_init(LogSink::new)
+    }
+
+    /// Return the static `log::Log` handle that pushes into [`LogSink::global`].
+    pub fn logger() -> &'static dyn log::Log {
+        Self::global()
+    }
+
+    /// Number of log lines dropped because the bounded queue exceeded `LOG_SINK_CAPACITY`.
+    pub fn dropped(&self) -> u64 {
+        self.dropped.load(Ordering::Relaxed)
+    }
+
+    fn push(&self, line: LogLine) {
+        if let Ok(mut guard) = self.queue.lock() {
+            if guard.len() >= LOG_SINK_CAPACITY {
+                guard.pop_front();
+                self.dropped.fetch_add(1, Ordering::Relaxed);
+            }
+            guard.push_back(line);
+            self.has_pending.store(true, Ordering::Release);
+        }
+    }
+
+    fn drain_into(&self, recorder: &mut Recorder) {
+        if !self.has_pending.load(Ordering::Acquire) {
+            return;
+        }
+        let Ok(mut guard) = self.queue.lock() else {
+            return;
+        };
+        while let Some(line) = guard.pop_front() {
+            let t = recorder.now();
+            let seq = recorder.push(t, Data::Log { level: line.level }, Some(&line.target), None);
+            if let Some(slot) = recorder.slot(seq) {
+                slot.text = Some(line.message);
+            }
+        }
+        self.has_pending.store(false, Ordering::Release);
+    }
+}
+
+impl log::Log for LogSink {
+    fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+        metadata.level() <= log::max_level()
+    }
+
+    fn log(&self, record: &log::Record<'_>) {
+        if !self.enabled(record.metadata()) {
+            return;
+        }
+        let level = match record.level() {
+            log::Level::Error => "ERROR",
+            log::Level::Warn => "WARN",
+            log::Level::Info => "INFO",
+            log::Level::Debug => "DEBUG",
+            log::Level::Trace => "TRACE",
+        };
+        self.push(LogLine {
+            level,
+            target: record.target().to_owned(),
+            message: format!("{}", record.args()),
+        });
+    }
+
+    fn flush(&self) {}
+}
+
+/// Install [`LogSink::logger`] as the process-wide `log` logger with `max_level`.
+///
+/// Surface never calls this automatically; hosts call it only when `SURFACE_LOG` is set.
+pub fn install_logger(max_level: log::LevelFilter) -> Result<(), log::SetLoggerError> {
+    log::set_logger(LogSink::logger())?;
+    log::set_max_level(max_level);
+    Ok(())
+}
 
 /// The schema name of the JSON-lines export.
 pub const SCHEMA: &str = "surface.trace.v1";
@@ -27,6 +137,7 @@ pub enum RecordKind {
     Paint,
     Present,
     Error,
+    Log,
 }
 impl RecordKind {
     pub const fn as_str(self) -> &'static str {
@@ -39,6 +150,7 @@ impl RecordKind {
             Self::Paint => "Paint",
             Self::Present => "Present",
             Self::Error => "Error",
+            Self::Log => "Log",
         }
     }
 }
@@ -99,6 +211,11 @@ pub enum Data {
     /// Written by the host after it presents a frame.
     Present,
     Error,
+    /// Log record drained from [`LogSink`]. `target` lives in `Record::id`,
+    /// `message` lives in `Record::text`.
+    Log {
+        level: &'static str,
+    },
 }
 impl Data {
     pub const fn kind(&self) -> RecordKind {
@@ -111,6 +228,7 @@ impl Data {
             Self::Paint { .. } => RecordKind::Paint,
             Self::Present => RecordKind::Present,
             Self::Error => RecordKind::Error,
+            Self::Log { .. } => RecordKind::Log,
         }
     }
 }
@@ -227,6 +345,14 @@ impl Record {
             }
             Data::Error => {
                 out.push_str("\"message\":");
+                json(out, &self.text());
+            }
+            Data::Log { level } => {
+                out.push_str("\"level\":");
+                json(out, level);
+                out.push_str(",\"target\":");
+                json(out, &self.id());
+                out.push_str(",\"message\":");
                 json(out, &self.text());
             }
             Data::Update | Data::Present => {}
@@ -444,7 +570,9 @@ impl<A: Application> Runtime<A> {
     }
 
     pub(crate) fn trace_now(&mut self) -> Option<f64> {
-        self.trace.as_mut().map(Recorder::now)
+        let trace = self.trace.as_mut()?;
+        LogSink::global().drain_into(trace);
+        Some(trace.now())
     }
     /// Input hook for `dispatch`. Also notes which binding the event will
     /// reach, so the first message it produces carries that source.
@@ -526,6 +654,11 @@ impl<A: Application> Runtime<A> {
             .next_back()
             .map(|id| (id, Handler::Dismiss))
     }
+    pub(crate) fn trace_drain_logs(&mut self) {
+        if let Some(trace) = self.trace.as_mut() {
+            LogSink::global().drain_into(trace);
+        }
+    }
     /// Input hook for `Runtime::key` and `Runtime::activate`. Nested calls
     /// write no record.
     pub(crate) fn trace_input(
@@ -536,6 +669,7 @@ impl<A: Application> Runtime<A> {
         y: Option<f32>,
     ) -> Option<InputSpan> {
         let trace = self.trace.as_mut()?;
+        LogSink::global().drain_into(trace);
         trace.depth += 1;
         if trace.depth > 1 {
             return Some(InputSpan(None));
@@ -574,6 +708,7 @@ impl<A: Application> Runtime<A> {
     /// Message hook in `flush`. Returns the update start time.
     pub(crate) fn trace_message(&mut self, message: &A::Message) -> Option<f64> {
         let trace = self.trace.as_mut()?;
+        LogSink::global().drain_into(trace);
         let text = self.app.describe(message);
         let t = trace.now();
         let ordinal = trace.ordinal;
@@ -597,6 +732,7 @@ impl<A: Application> Runtime<A> {
         let (Some(t), Some(trace)) = (start, self.trace.as_mut()) else {
             return;
         };
+        LogSink::global().drain_into(trace);
         let end = trace.now();
         let seq = trace.push(t, data, None, None);
         trace.set_dur(seq, end - t);

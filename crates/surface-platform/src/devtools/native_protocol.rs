@@ -243,6 +243,10 @@ fn serve(
                 }
             },
             Frame::TooLarge => {
+                log::warn!(
+                    target: "surface_platform",
+                    "devtools request line exceeded cap ({REQUEST_CAP_BYTES} bytes)"
+                );
                 let reply = Reply::error(
                     0,
                     ErrorCode::TooLarge,
