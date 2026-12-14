@@ -136,7 +136,7 @@ fn is_idle_reports_every_non_idle_reason() {
     assert!(rt.is_idle().is_ok());
 
     // Queued message -> queue has 1 messages.
-    rt.queue().push(Msg::ToggleTransition);
+    rt.queue().post(Msg::ToggleTransition);
     let reason = rt.is_idle().unwrap_err();
     assert!(
         reason.as_str().contains("queue"),
@@ -212,7 +212,13 @@ fn node_and_text_conditions_with_reasons() {
         )
         .unwrap_err();
     assert!(reason.as_str().contains("not focused"));
-    rt.focus("field").unwrap();
+    let reply = rt.execute_devtools(surface_devtools_protocol::Request {
+        v: surface_devtools_protocol::VERSION,
+        id: 1,
+        method: "Action.fill".into(),
+        params: json!({"id": "field", "value": "hello"}),
+    });
+    assert!(reply.ok);
     assert!(rt
         .wait_status(
             &WaitCondition::Node {
@@ -270,7 +276,13 @@ fn node_and_text_conditions_with_reasons() {
         )
         .is_ok());
     // Text input preedit display_value matches Wait.text.
-    rt.focus("field").unwrap();
+    let reply = rt.execute_devtools(surface_devtools_protocol::Request {
+        v: surface_devtools_protocol::VERSION,
+        id: 2,
+        method: "Action.fill".into(),
+        params: json!({"id": "field", "value": "hello"}),
+    });
+    assert!(reply.ok);
     rt.dispatch(Event::Ime(ImeEvent::Begin)).unwrap();
     rt.dispatch(Event::Ime(ImeEvent::Preedit {
         text: "世界".into(),

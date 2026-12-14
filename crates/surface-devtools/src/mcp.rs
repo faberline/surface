@@ -9,7 +9,8 @@ use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 use surface_devtools_protocol::{
     Request, DEFAULT_RING_SIZE, PAGE_SCREENSHOT, SCREENSHOT_DEFAULT_MAX_SIDE, SCREENSHOT_MAX_SIDE,
-    TRACE_DEFAULT_LIMIT, TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT, VERSION,
+    TRACE_DEFAULT_LIMIT, TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT, VERSION, WAIT_DEFAULT_TIMEOUT_MS,
+    WAIT_MAX_TIMEOUT_MS,
 };
 
 const SUPPORTED: [&str; 3] = ["2024-11-05", "2025-03-26", "2025-06-18"];
@@ -327,6 +328,32 @@ fn known(method: &str) -> (&'static str, Value) {
             json!({"type": "object", "properties": {
                 "events": {"type": "array", "items": {"type": "object"}, "minItems": 1, "maxItems": 256},
                 "event": {"type": "object"}
+            }}),
+        ),
+        "Wait.idle" => (
+            "Wait without blocking until the message queue is empty, needs_frame is false, layout is present, and no redraw is pending.",
+            json!({"type": "object", "properties": {
+                "timeout_ms": {"type": "integer", "minimum": 1, "maximum": WAIT_MAX_TIMEOUT_MS,
+                    "default": WAIT_DEFAULT_TIMEOUT_MS}
+            }}),
+        ),
+        "Wait.node" => (
+            "Wait until a node reaches a semantic state (present, absent, enabled, disabled, focused, in_scope).",
+            json!({"type": "object", "properties": {
+                "id": string,
+                "state": {"type": "string", "enum": ["present", "absent", "enabled", "disabled", "focused", "in_scope"]},
+                "timeout_ms": {"type": "integer", "minimum": 1, "maximum": WAIT_MAX_TIMEOUT_MS,
+                    "default": WAIT_DEFAULT_TIMEOUT_MS}
+            }, "required": ["id", "state"]}),
+        ),
+        "Wait.text" => (
+            "Wait until a node's accessible name or text-input display value matches equals/contains.",
+            json!({"type": "object", "properties": {
+                "id": string,
+                "equals": string,
+                "contains": string,
+                "timeout_ms": {"type": "integer", "minimum": 1, "maximum": WAIT_MAX_TIMEOUT_MS,
+                    "default": WAIT_DEFAULT_TIMEOUT_MS}
             }}),
         ),
         "Action.activate" => (

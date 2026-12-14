@@ -65,6 +65,13 @@ ignored. An unknown method gets `unknown_method`.
   coordinates, scroll deltas within ±100000, text <= 64 KiB, grapheme-boundary
   editor offsets) and runs them through `Runtime::dispatch`, returning
   `{"handled":[bool,...],"messages":n,"rejected_at":null}`.
+- `Wait.idle {timeout_ms?}`, `Wait.node {id, state, timeout_ms?}`, and
+  `Wait.text {id?, equals?, contains?, timeout_ms?}` wait non-blockingly in the
+  host event loop (default 5000 ms, max 30000 ms), returning
+  `{"waited_ms":t,"frames":n}` when satisfied or `timeout` with the last
+  observed reason. Non-wait requests keep the 5 s host timeout; wait requests
+  use `timeout_ms + 2 s` on the native transport and `timeout_ms + 3 s` in the
+  CLI client.
 
 ## Error codes
 

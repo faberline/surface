@@ -7,6 +7,7 @@ use std::io::Write;
 use std::path::Path;
 use surface_devtools_protocol::{
     Request, PAGE_SCREENSHOT, SCREENSHOT_MAX_SIDE, TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT, VERSION,
+    WAIT_MAX_TIMEOUT_MS,
 };
 
 pub const USAGE: &str = "\
@@ -37,6 +38,9 @@ commands:
   trace start [--capacity <records>]
   trace read [--after-seq <seq>] [--limit <records>]
   trace stop
+  wait idle [--timeout-ms <ms>]
+  wait node <id> <present|absent|enabled|disabled|focused|in_scope> [--timeout-ms <ms>]
+  wait text [--id <id>] [--equals <text>] [--contains <text>] [--timeout-ms <ms>]
   mcp                       serve MCP over stdio
 
 Output is JSON on stdout. Exit codes: 0 ok, 1 protocol error (code on
@@ -66,7 +70,7 @@ fn usage<T>(message: impl Into<String>) -> Result<T, UsageError> {
 }
 
 /// Flags that take a value, and flags that do not.
-const VALUE_FLAGS: [&str; 14] = [
+const VALUE_FLAGS: [&str; 17] = [
     "--session",
     "--id",
     "--role",
@@ -81,6 +85,9 @@ const VALUE_FLAGS: [&str; 14] = [
     "--from",
     "--to",
     "--steps",
+    "--timeout-ms",
+    "--equals",
+    "--contains",
 ];
 const SWITCHES: [&str; 2] = ["--extend", "--by-word"];
 
@@ -214,17 +221,26 @@ pub fn parse_args(args: &[String]) -> Result<Parsed, UsageError> {
         ["trace", "start"] => parse_trace_start(&mut values)?,
         ["trace", "read"] => parse_trace_read(&mut values)?,
         ["trace", "stop"] => call("Trace.stop", json!({})),
+        ["wait", "idle"] => parse_wait_idle(&mut values)?,
+        ["wait", "node", id, state] => parse_wait_node(id, state, &mut values)?,
+        ["wait", "text"] => parse_wait_text(&mut values)?,
         [] => return usage("no command"),
-        ["dom"] | ["action"] | ["paint"] | ["layout"] | ["input"] | ["page"] | ["trace"] => {
-            return usage("missing operation")
-        }
+        ["dom"]
+        | ["action"]
+        | ["paint"]
+        | ["layout"]
+        | ["input"]
+        | ["page"]
+        | ["trace"]
+        | ["wait"] => return usage("missing operation"),
         ["dom", op, ..]
         | ["action", op, ..]
         | ["paint", op, ..]
         | ["layout", op, ..]
         | ["input", op, ..]
         | ["page", op, ..]
-        | ["trace", op, ..] => return usage(format!("unknown or incomplete operation {op:?}")),
+        | ["trace", op, ..]
+        | ["wait", op, ..] => return usage(format!("unknown or incomplete operation {op:?}")),
         [other, ..] => return usage(format!("unknown command {other:?}")),
     };
     if let Some((flag, _)) = values.first() {
@@ -347,6 +363,72 @@ fn parse_input_drag(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageErro
     }
     events.push(json!({"type": "pointer_up", "x": x1, "y": y1}));
     Ok(call("Input.dispatch", json!({"events": events})))
+}
+
+fn take_timeout_ms(values: &mut Vec<(&str, &str)>) -> Result<Option<u64>, UsageError> {
+    let Some(raw) = take_value(values, "--timeout-ms")? else {
+        return Ok(None);
+    };
+    let ms = raw
+        .parse::<u64>()
+        .ok()
+        .filter(|ms| (1..=WAIT_MAX_TIMEOUT_MS).contains(ms))
+        .ok_or_else(|| {
+            UsageError(format!(
+                "--timeout-ms needs a whole number from 1 to {WAIT_MAX_TIMEOUT_MS}"
+            ))
+        })?;
+    Ok(Some(ms))
+}
+
+fn parse_wait_idle(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageError> {
+    let mut params = Map::new();
+    if let Some(ms) = take_timeout_ms(values)? {
+        params.insert("timeout_ms".into(), json!(ms));
+    }
+    Ok(call("Wait.idle", Value::Object(params)))
+}
+
+fn parse_wait_node(
+    id: &str,
+    state: &str,
+    values: &mut Vec<(&str, &str)>,
+) -> Result<Command, UsageError> {
+    if !matches!(
+        state,
+        "present" | "absent" | "enabled" | "disabled" | "focused" | "in_scope"
+    ) {
+        return usage(format!("unknown wait node state {state:?}"));
+    }
+    let mut params = Map::new();
+    params.insert("id".into(), id.into());
+    params.insert("state".into(), state.into());
+    if let Some(ms) = take_timeout_ms(values)? {
+        params.insert("timeout_ms".into(), json!(ms));
+    }
+    Ok(call("Wait.node", Value::Object(params)))
+}
+
+fn parse_wait_text(values: &mut Vec<(&str, &str)>) -> Result<Command, UsageError> {
+    let mut params = Map::new();
+    if let Some(id) = take_value(values, "--id")? {
+        params.insert("id".into(), id.into());
+    }
+    let equals = take_value(values, "--equals")?;
+    let contains = take_value(values, "--contains")?;
+    if equals.is_none() && contains.is_none() {
+        return usage("wait text requires --equals and/or --contains");
+    }
+    if let Some(eq) = equals {
+        params.insert("equals".into(), eq.into());
+    }
+    if let Some(c) = contains {
+        params.insert("contains".into(), c.into());
+    }
+    if let Some(ms) = take_timeout_ms(values)? {
+        params.insert("timeout_ms".into(), json!(ms));
+    }
+    Ok(call("Wait.text", Value::Object(params)))
 }
 
 fn call(method: &str, params: Value) -> Command {

@@ -14,6 +14,8 @@ mod cursor;
 mod devtools;
 #[cfg(feature = "devtools")]
 pub mod devtools_input;
+#[cfg(feature = "devtools")]
+pub mod devtools_wait;
 mod display_contrast;
 mod drag_motion;
 mod editing;
@@ -2409,6 +2411,10 @@ impl<A: Application> Runtime<A> {
     /// after each input, wake or flush.
     pub fn take_close(&mut self) -> bool {
         self.queue.1.replace(false)
+    }
+    #[cfg(feature = "devtools")]
+    pub fn queue_len(&self) -> usize {
+        self.queue.0.borrow().len()
     }
     /// Run queued messages in order, including ones posted by `update`
     /// while this runs, then rebuild once.
