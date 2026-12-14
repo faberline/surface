@@ -120,6 +120,22 @@ impl TextEditor {
             self.select(self.selection.anchor, self.selection.cursor);
         }
     }
+    /// Replace the value from application state and place a collapsed caret at
+    /// the end when the value changed.
+    pub fn sync_caret_to_end(&mut self, value: &str) {
+        if self.value != value {
+            self.value = value.to_owned();
+            self.composition = None;
+            self.composing = false;
+            self.undo.clear();
+            self.redo.clear();
+            let end = self.value.len();
+            self.selection = TextSelection {
+                anchor: end,
+                cursor: end,
+            };
+        }
+    }
     pub fn select(&mut self, anchor: usize, cursor: usize) {
         self.selection = TextSelection {
             anchor: boundary(&self.value, anchor),

@@ -179,7 +179,10 @@ impl<A: Application> Runtime<A> {
                     .editors
                     .entry(id.to_owned())
                     .or_insert_with(|| TextEditor::new(value));
-                let options = &self.bindings[&node_id].text_options;
+                let binding = &self.bindings[&node_id];
+                let options = &binding.text_options;
+                let caret_at_end = binding.caret_at_end_on_value_change;
+                let has_multiline_viewport = binding.multiline_text_viewport.is_some();
                 if options.read_only && editor.composition().is_some() {
                     editor.ime(ImeEvent::Cancel, options);
                     if self.focused.as_deref() == Some(id) {
@@ -191,7 +194,14 @@ impl<A: Application> Runtime<A> {
                         geometry.manual_scroll = false;
                         geometry.vertical_goal = None;
                     }
-                    editor.sync(value);
+                    if caret_at_end {
+                        editor.sync_caret_to_end(value);
+                        if options.multiline && has_multiline_viewport {
+                            self.pending_multiline_caret_reveal = Some(id.to_owned());
+                        }
+                    } else {
+                        editor.sync(value);
+                    }
                 }
             }
         }
