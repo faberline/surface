@@ -241,7 +241,7 @@ pub struct Node {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     tab_controls: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    tab_panel_label: Option<(String, String)>,
+    tab_panel_label: Option<Box<(String, String)>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     expanded: Option<bool>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -293,7 +293,7 @@ pub struct Node {
     #[serde(skip)]
     rounded_presented_descendant_paint: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    rounded_descendant_paint: Option<(f32, Option<String>)>,
+    rounded_descendant_paint: Option<Box<(f32, Option<String>)>>,
     #[serde(skip)]
     edge_fade: Option<Box<crate::EdgeFade>>,
     pub(crate) stable_id: Option<String>,
@@ -305,13 +305,13 @@ pub struct Node {
     #[serde(skip)]
     presented_text_input_placeholder: Option<PresentedPlaceholder>,
     #[serde(skip)]
-    pub(crate) presented_text_paint_bounds: Option<Rect>,
+    pub(crate) presented_text_paint_bounds: Option<Box<Rect>>,
     #[serde(skip)]
     pub(crate) presented_text_input_horizontal_inset: f32,
     #[serde(skip)]
     pub(crate) presented_text_input_horizontal_bounds: Option<(f32, f32)>,
     #[serde(skip)]
-    pub(crate) presented_text_input_viewport: Option<Rect>,
+    pub(crate) presented_text_input_viewport: Option<Box<Rect>>,
     #[serde(skip)]
     pub(crate) presented_text_input_top_inset: f32,
     #[serde(skip)]
@@ -987,13 +987,13 @@ impl Node {
         except_direct_child: Option<&str>,
     ) -> Self {
         self.rounded_descendant_paint = (radius.is_finite() && radius > 0.)
-            .then(|| (radius, except_direct_child.map(str::to_owned)));
+            .then(|| Box::new((radius, except_direct_child.map(str::to_owned))));
         self
     }
 
     pub(crate) fn rounded_descendant_paint(&self) -> Option<(f32, Option<&str>)> {
         self.rounded_descendant_paint
-            .as_ref()
+            .as_deref()
             .and_then(|(radius, except)| {
                 (radius.is_finite() && *radius > 0.).then_some((*radius, except.as_deref()))
             })
@@ -1553,7 +1553,7 @@ impl Node {
         tab_id: impl Into<String>,
     ) -> Self {
         self.tab_panel_label =
-            (self.role == Role::Group).then(|| (tablist_id.into(), tab_id.into()));
+            (self.role == Role::Group).then(|| Box::new((tablist_id.into(), tab_id.into())));
         self
     }
 
@@ -1561,7 +1561,7 @@ impl Node {
     /// validates the relationship against the current scope and view.
     pub fn tab_panel_label_target(&self) -> Option<(&str, &str)> {
         self.tab_panel_label
-            .as_ref()
+            .as_deref()
             .filter(|_| self.role == Role::Group)
             .map(|(tablist, tab)| (tablist.as_str(), tab.as_str()))
     }
@@ -2080,7 +2080,7 @@ impl MicroDom {
             && bounds.width > 0.
             && bounds.height > 0.
         {
-            node.presented_text_paint_bounds = Some(bounds);
+            node.presented_text_paint_bounds = Some(Box::new(bounds));
         }
         Ok(())
     }
@@ -2144,7 +2144,7 @@ impl MicroDom {
             && viewport.width > 0.
             && viewport.height > 0.
         {
-            node.presented_text_input_viewport = Some(viewport);
+            node.presented_text_input_viewport = Some(Box::new(viewport));
         }
         Ok(())
     }
