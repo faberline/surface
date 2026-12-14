@@ -548,10 +548,10 @@ impl DialogDemo {
                 controls,
                 control_row(vec![
                     preview(BASIC_OPEN, "基本對話框", OpenBasic),
-                    preview(FILLED_OPEN, "填滿確認", OpenFilled),
                     preview(ALERT_OPEN, "重要提示", OpenAlert),
                     preview(EDIT_OPEN, EDIT_TITLE, OpenEdit),
                 ]),
+                control_row(vec![preview(FILLED_OPEN, "填滿確認", OpenFilled)]),
                 saved,
             ]
         };
