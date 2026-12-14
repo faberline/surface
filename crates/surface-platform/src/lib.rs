@@ -341,6 +341,8 @@ struct Host<A: Application> {
     #[cfg(not(target_arch = "wasm32"))]
     cursor: surface_app::CursorStyle,
     mods: key_order::Mods,
+    #[cfg(target_os = "macos")]
+    left_alt: bool,
     #[cfg(not(target_arch = "wasm32"))]
     route: pointer_route::PointerRoute,
     #[cfg(target_arch = "wasm32")]
@@ -416,6 +418,8 @@ impl<A: Application> Host<A> {
             #[cfg(not(target_arch = "wasm32"))]
             cursor: surface_app::CursorStyle::Default,
             mods: key_order::Mods::default(),
+            #[cfg(target_os = "macos")]
+            left_alt: false,
             #[cfg(not(target_arch = "wasm32"))]
             route: pointer_route::PointerRoute::default(),
             #[cfg(target_arch = "wasm32")]
@@ -1268,11 +1272,15 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         };
         #[cfg(target_os = "macos")]
-        let attributes = if self.config.option_as_meta {
+        let attributes = {
             use winit::platform::macos::{OptionAsAlt, WindowAttributesExtMacOS};
-            attributes.with_option_as_alt(OptionAsAlt::Both)
-        } else {
-            attributes
+            match self.config.option_as_meta {
+                host_config::OptionAsMeta::None => attributes,
+                host_config::OptionAsMeta::OnlyLeft => {
+                    attributes.with_option_as_alt(OptionAsAlt::OnlyLeft)
+                }
+                host_config::OptionAsMeta::Both => attributes.with_option_as_alt(OptionAsAlt::Both),
+            }
         };
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
         let attributes = attributes.with_visible(false);
@@ -1322,16 +1330,18 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             }
         }
         #[cfg(target_os = "macos")]
-        if let Some(menus) = self.config.native_menus.take() {
+        {
+            let (menus, explicit) = macos_menu::take_install_plan(&mut self.config.native_menus);
             let proxy = self.proxy.clone();
             match macos_menu::Menu::install(menus, move |action| {
                 let _ = proxy.send_event(UserEvent::MacMenu(action));
             }) {
                 Ok(menu) => self.native_menu = Some(menu),
-                Err(error) => {
+                Err(error) if explicit => {
                     self.fail(event_loop, error);
                     return;
                 }
+                Err(_) => {}
             }
         }
         #[cfg(all(target_os = "macos", feature = "macos-accessibility"))]
@@ -1750,6 +1760,10 @@ impl<A: Application> ApplicationHandler<UserEvent> for Host<A> {
             #[cfg(not(target_arch = "wasm32"))]
             WindowEvent::ModifiersChanged(m) => {
                 self.mods = key_route::from_winit_mods(m.state());
+                #[cfg(target_os = "macos")]
+                {
+                    self.left_alt = m.lalt_state() == winit::keyboard::ModifiersKeyState::Pressed;
+                }
             }
             WindowEvent::Focused(false) => {
                 #[cfg(target_arch = "wasm32")]

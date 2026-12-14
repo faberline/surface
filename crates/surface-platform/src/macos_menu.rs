@@ -24,6 +24,18 @@ pub(crate) enum MenuAction {
     Item(usize),
 }
 
+/// Extract custom menus and whether the caller explicitly requested menus.
+/// Even when no custom menus were supplied, the host still installs the Quit
+/// item hook so Cmd+Q and App menu Quit route through `close_requested`.
+pub(crate) fn take_install_plan<M>(
+    native_menus: &mut Option<Vec<NativeMenu<M>>>,
+) -> (Vec<NativeMenu<M>>, bool) {
+    match native_menus.take() {
+        Some(menus) => (menus, true),
+        None => (Vec::new(), false),
+    }
+}
+
 pub(crate) struct Menu<M> {
     menubar: Retained<NSMenu>,
     quit: Retained<NSMenuItem>,
