@@ -204,7 +204,7 @@ pub struct Node {
     #[serde(skip)]
     pub(crate) raster: Option<crate::RasterImage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) spans: Option<Vec<crate::TextSpan>>,
+    pub(crate) spans: Option<Box<Vec<crate::TextSpan>>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) image_handle: Option<ImageHandle>,
     #[serde(skip)]
@@ -870,13 +870,13 @@ impl Node {
 
     /// Attach inline styled text spans to this node (#106).
     pub fn text_spans(mut self, spans: impl IntoIterator<Item = crate::TextSpan>) -> Self {
-        self.spans = Some(spans.into_iter().collect());
+        self.spans = Some(Box::new(spans.into_iter().collect()));
         self
     }
 
     /// Return the node's inline styled spans, if any.
     pub fn spans(&self) -> Option<&[crate::TextSpan]> {
-        self.spans.as_deref()
+        self.spans.as_deref().map(Vec::as_slice)
     }
 
     /// Build a monospace code block node with its own background and padding.
