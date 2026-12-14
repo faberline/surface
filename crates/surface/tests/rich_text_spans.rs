@@ -33,8 +33,11 @@ fn mixed_inline_spans_with_cjk_wrap_and_emit_rich_text_op() {
     ];
 
     let mut dom = MicroDom::new(
-        Node::new(Role::Window, "Root")
-            .styled(Style::column().width(Length::Px(120.)).height(Length::Px(300.))),
+        Node::new(Role::Window, "Root").styled(
+            Style::column()
+                .width(Length::Px(120.))
+                .height(Length::Px(300.)),
+        ),
     );
     let root = dom.root();
     let para = dom
@@ -60,7 +63,13 @@ fn mixed_inline_spans_with_cjk_wrap_and_emit_rich_text_op() {
         "wrapped mixed CJK spans should span multiple lines, got {bounds:?}"
     );
 
-    let list = ExtendedDisplayList::compile(&dom, &computed, None);
+    let list = ExtendedDisplayList::compile_with_interaction(
+        &dom,
+        &computed,
+        None,
+        &Default::default(),
+        Default::default(),
+    );
     let rich = list
         .ops()
         .iter()
@@ -78,12 +87,18 @@ fn code_block_uses_monospace_family_and_background() {
     let bg = Color::rgb(30, 32, 38);
     let fg = Color::rgb(230, 234, 240);
     let mut dom = MicroDom::new(
-        Node::new(Role::Window, "Root")
-            .styled(Style::column().width(Length::Px(320.)).height(Length::Px(200.))),
+        Node::new(Role::Window, "Root").styled(
+            Style::column()
+                .width(Length::Px(320.))
+                .height(Length::Px(200.)),
+        ),
     );
     let root = dom.root();
     let block = dom
-        .append(root, Node::code_block("fn main() {\n    println!(\"hi\");\n}", bg, fg))
+        .append(
+            root,
+            Node::code_block("fn main() {\n    println!(\"hi\");\n}", bg, fg),
+        )
         .unwrap();
 
     let node = dom.get(block).unwrap();
@@ -96,11 +111,17 @@ fn code_block_uses_monospace_family_and_background() {
 
     let mut engine = LayoutEngine::default();
     let computed = engine.compute(&dom, 320., 200., &mut Fixed).unwrap();
-    let list = ExtendedDisplayList::compile(&dom, &computed, None);
+    let list = ExtendedDisplayList::compile_with_interaction(
+        &dom,
+        &computed,
+        None,
+        &Default::default(),
+        Default::default(),
+    );
     assert!(list.ops().iter().any(|op| matches!(
         op,
         ExtendedPaintOp::Legacy(PaintOp::Quad { color, .. } | PaintOp::Shape { color, .. })
-            if *color == bg
+            if color == &bg
     )));
     assert!(list.ops().iter().any(|op| matches!(
         op,

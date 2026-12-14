@@ -162,6 +162,7 @@ enum RenderOp<'a> {
     Raster(&'a RasterPaint),
     CellGrid(&'a CellGridPaint),
     TextSelection(&'a TextSelectionPaint),
+    RichText(&'a surface::RichTextPaint),
 }
 
 #[derive(Clone, Copy)]
@@ -661,6 +662,7 @@ impl Renderer {
                     begin(opacity::Effect::edge_fade(*rect, *clip, *fade, space)?)
                 }
                 ExtendedPaintOp::CellGrid(paint) => Ok(RenderOp::CellGrid(paint)),
+                ExtendedPaintOp::RichText(paint) => Ok(RenderOp::RichText(paint)),
                 ExtendedPaintOp::Raster(paint) => {
                     let width = paint.image().width();
                     let height = paint.image().height();
@@ -799,6 +801,51 @@ impl Renderer {
                         &mut next_text_renderer,
                         &mut draws,
                     )?;
+                    continue;
+                }
+                RenderOp::RichText(paint) => {
+                    let Some(scissor) = space.scissor(paint.clip) else {
+                        continue;
+                    };
+                    let buffer = self.text.rich_buffer(
+                        &paint.spans,
+                        &paint.style,
+                        paint.default_color,
+                        Some(paint.rect.width),
+                    );
+                    let left = paint.rect.x * space.scale;
+                    let top = paint.rect.y * space.scale;
+                    let index = next_text_renderer;
+                    next_text_renderer += 1;
+                    while self.text_renderers.len() <= index {
+                        self.text_renderers.push(TextRenderer::new(
+                            &mut self.atlas,
+                            &self.device,
+                            Default::default(),
+                            None,
+                        ));
+                    }
+                    let c = paint.default_color;
+                    self.text_renderers[index]
+                        .prepare(
+                            &self.device,
+                            &self.queue,
+                            &mut self.text.fonts,
+                            &mut self.atlas,
+                            &self.viewport,
+                            [TextArea {
+                                buffer: &buffer,
+                                left,
+                                top,
+                                scale: space.scale,
+                                bounds: space.text_bounds(scissor, top),
+                                default_color: glyphon::Color::rgba(c.0, c.1, c.2, c.3),
+                                custom_glyphs: &[],
+                            }],
+                            &mut self.cache,
+                        )
+                        .map_err(RenderError::from)?;
+                    draws.push(Draw::Text { index, scissor });
                     continue;
                 }
             };

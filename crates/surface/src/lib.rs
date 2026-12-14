@@ -55,8 +55,8 @@ pub use motion::{Easing, Transition};
 pub use paint::PaintGroupEffect;
 pub use paint::{
     AlignedTextPaint, DisplayList, ExtendedDisplayList, ExtendedPaintOp, InteractionState, PaintOp,
-    PaintTransform, TextAlignment, TextDecoration, TextSelectionColors, TextSelectionPaint,
-    TextSelectionRegion,
+    PaintTransform, RichTextPaint, TextAlignment, TextDecoration, TextSelectionColors,
+    TextSelectionPaint, TextSelectionRegion,
 };
 pub use raster::{RasterImage, RasterPaint};
 pub use scroll_extent::scroll_extent;
@@ -64,4 +64,4 @@ pub use shadow::BoxShadow;
 pub use shape::Corners;
 pub use style::{Align, Color, Direction, Insets, Length, Position, Style};
 pub use text_layout::{TextCluster, TextLayout};
-pub use typography::{FontFamily, TextScaling, TextStyle};
+pub use typography::{FontFamily, TextScaling, TextSpan, TextStyle};

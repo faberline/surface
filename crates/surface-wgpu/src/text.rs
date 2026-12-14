@@ -390,6 +390,67 @@ impl TextSystem {
         buffer.shape_until_scroll(&mut self.fonts, false);
         buffer
     }
+    /// Shape inline styled text spans with per-span weight, italic, monospace,
+    /// and color attributes (#106).
+    pub(crate) fn rich_buffer(
+        &mut self,
+        spans: &[surface::TextSpan],
+        style: &TextStyle,
+        default_color: Color,
+        width: Option<f32>,
+    ) -> Buffer {
+        let (base_family, base_weight) = self.resolve(&style.family, style.weight);
+        let mut buffer = Buffer::new(
+            &mut self.fonts,
+            Metrics::new(style.font_size, usable_line_height(style)),
+        );
+        if self.default_family.is_none() {
+            return buffer;
+        }
+        buffer.set_size(&mut self.fonts, width.map(|w| w.max(0.01)), None);
+        buffer.set_wrap(&mut self.fonts, Wrap::WordOrGlyph);
+        let default_ink = glyphon::Color::rgba(
+            default_color.0,
+            default_color.1,
+            default_color.2,
+            default_color.3,
+        );
+        let default_attrs = Attrs::new()
+            .family(base_family)
+            .weight(Weight(base_weight))
+            .color(default_ink)
+            .with_letter_spacing(style.letter_spacing);
+        let has_italic = self
+            .fonts
+            .db()
+            .faces()
+            .any(|face| face.style == Style::Italic);
+        let mono_family = FontFamily::Named("monospace".to_owned());
+        let resolved: Vec<(&str, Attrs<'_>)> = spans
+            .iter()
+            .map(|span| {
+                let req_weight = span.weight.unwrap_or(style.weight);
+                let (family, weight) = if span.monospace {
+                    self.resolve(&mono_family, req_weight)
+                } else {
+                    self.resolve(&style.family, req_weight)
+                };
+                let ink = span.color.unwrap_or(default_color);
+                let mut attrs = Attrs::new()
+                    .family(family)
+                    .weight(Weight(weight))
+                    .color(glyphon::Color::rgba(ink.0, ink.1, ink.2, ink.3))
+                    .with_letter_spacing(style.letter_spacing);
+                if span.italic && has_italic {
+                    attrs = attrs.style(Style::Italic);
+                }
+                (span.text.as_str(), attrs)
+            })
+            .collect();
+        buffer.set_rich_text(&mut self.fonts, resolved, default_attrs, Shaping::Advanced);
+        buffer.shape_until_scroll(&mut self.fonts, false);
+        buffer
+    }
 }
 impl TextSystem {
     /// Shape one unwrapped run of grid cells. Each span has its own ink and
@@ -489,6 +550,27 @@ impl TextMeasurer for TextSystem {
         // Reserve the last fractional pixel before Taffy rounds node bounds.
         // Rounding down here can wrap a word during painting and clip it.
         (width.ceil(), height.ceil())
+    }
+    fn measure_spans(
+        &mut self,
+        spans: &[surface::TextSpan],
+        style: &TextStyle,
+        width: Option<f32>,
+    ) -> (f32, f32) {
+        if self.default_family.is_none() {
+            let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
+            return (
+                0.,
+                blank_layout(&joined, usable_line_height(style), 0.)
+                    .height
+                    .ceil(),
+            );
+        }
+        let buffer = self.rich_buffer(spans, style, Color::rgb(0, 0, 0), width);
+        let (w, h) = buffer.layout_runs().fold((0f32, 0f32), |(w, h), run| {
+            (w.max(run.line_w), h.max(run.line_top + run.line_height))
+        });
+        (w.ceil(), h.ceil())
     }
     fn text_layout(&mut self, text: &str, size: f32, width: Option<f32>) -> TextLayout {
         self.text_layout_styled(text, &TextStyle::new(size), width)

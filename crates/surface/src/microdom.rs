@@ -192,6 +192,8 @@ pub struct Node {
     pub(crate) fill_contour: Option<crate::FillContour>,
     #[serde(skip)]
     pub(crate) raster: Option<crate::RasterImage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) spans: Option<Vec<crate::TextSpan>>,
     #[serde(skip)]
     // Boxed to keep `Node` small.
     pub(crate) cell_grid: Option<Box<crate::CellGrid>>,
@@ -367,6 +369,7 @@ impl Node {
             press_ripple: None,
             fill_contour: None,
             raster: None,
+            spans: None,
             cell_grid: None,
             image_description: None,
             current_page: None,
@@ -849,6 +852,34 @@ impl Node {
     pub fn raster_image(mut self, image: crate::RasterImage) -> Self {
         self.raster = Some(image);
         self
+    }
+
+    /// Attach inline styled text spans to this node (#106).
+    pub fn text_spans(mut self, spans: impl IntoIterator<Item = crate::TextSpan>) -> Self {
+        self.spans = Some(spans.into_iter().collect());
+        self
+    }
+
+    /// Return the node's inline styled spans, if any.
+    pub fn spans(&self) -> Option<&[crate::TextSpan]> {
+        self.spans.as_deref()
+    }
+
+    /// Build a monospace code block node with its own background and padding.
+    pub fn code_block(
+        text: impl Into<String>,
+        background: crate::Color,
+        foreground: crate::Color,
+    ) -> Self {
+        let content = text.into();
+        Node::new(Role::Text, &content).text(content).styled(
+            Style::column()
+                .background(background)
+                .foreground(foreground)
+                .padding(12.)
+                .radius(6.)
+                .font_family(crate::FontFamily::Named("monospace".to_owned())),
+        )
     }
 
     /// Draw a character grid, such as a terminal screen, from the top left

@@ -22,6 +22,17 @@ pub trait TextMeasurer {
             None => (w, h),
         }
     }
+    /// Measure inline styled spans with a base text style. The default
+    /// concatenates span text and delegates to `measure_text`.
+    fn measure_spans(
+        &mut self,
+        spans: &[crate::TextSpan],
+        style: &TextStyle,
+        width: Option<f32>,
+    ) -> (f32, f32) {
+        let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
+        self.measure_text(&joined, style, width)
+    }
     /// The cell size of a character grid shaped with `style`, from
     /// [`crate::CellGrid::text_style`]. The width is the advance of "0" and
     /// the height is the style's line height. A renderer that draws grids
@@ -169,6 +180,7 @@ pub enum LayoutError {
 #[derive(Clone, Debug, PartialEq)]
 struct Input {
     text: Option<String>,
+    spans: Option<Vec<crate::TextSpan>>,
     style: Style,
     aspect_ratio: Option<f32>,
     shrink: bool,
@@ -189,6 +201,7 @@ impl Input {
 }
 enum MeasureContext {
     Text(String, TextStyle),
+    Spans(Vec<crate::TextSpan>, TextStyle),
     Group(NodeId),
 }
 
@@ -452,6 +465,7 @@ impl LayoutEngine {
             .iter()
             .map(|(id, n)| Input {
                 text: n.text_value().map(str::to_owned),
+                spans: n.spans().map(|s| s.to_vec()),
                 style: n.style().clone(),
                 aspect_ratio: n.aspect_ratio_value(),
                 reverse_row: n.is_row_reversed(),
@@ -503,6 +517,8 @@ impl LayoutEngine {
             for ((id, _), n) in dom.iter().zip(&input) {
                 let context = if n.measured {
                     MeasureContext::Group(id)
+                } else if let Some(spans) = &n.spans {
+                    MeasureContext::Spans(spans.clone(), n.style.text_style())
                 } else {
                     MeasureContext::Text(n.text.clone().unwrap_or_default(), n.style.text_style())
                 };
@@ -542,14 +558,19 @@ impl LayoutEngine {
                     // The layout may read properties beyond the text and
                     // flex inputs, such as the child's icon or paint style.
                     self.tree.mark_dirty(self.ids[i])?;
-                } else if a.text != b.text || !a.style.same_text_style(&b.style) {
-                    self.tree.set_node_context(
-                        self.ids[i],
-                        Some(MeasureContext::Text(
+                } else if a.text != b.text
+                    || a.spans != b.spans
+                    || !a.style.same_text_style(&b.style)
+                {
+                    let ctx = if let Some(spans) = &b.spans {
+                        MeasureContext::Spans(spans.clone(), b.style.text_style())
+                    } else {
+                        MeasureContext::Text(
                             b.text.clone().unwrap_or_default(),
                             b.style.text_style(),
-                        )),
-                    )?;
+                        )
+                    };
+                    self.tree.set_node_context(self.ids[i], Some(ctx))?;
                 }
             }
         }
@@ -600,6 +621,9 @@ impl LayoutEngine {
                 let (w, h) = match context {
                     Some(MeasureContext::Text(text, style)) if !text.is_empty() => {
                         measurer.measure_text(text, style, limit)
+                    }
+                    Some(MeasureContext::Spans(spans, style)) if !spans.is_empty() => {
+                        measurer.measure_spans(spans, style, limit)
                     }
                     Some(MeasureContext::Group(id)) => {
                         let group = dom.get(*id).expect("valid measured group");
