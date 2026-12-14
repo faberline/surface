@@ -85,9 +85,7 @@ fn log_facade_order_filter_overflow_multithread_and_wire_form() {
         .filter(|r| r.kind() == RecordKind::Log)
         .collect();
     assert!(
-        log_records
-            .iter()
-            .all(|r| r.id() != Some("filtered_out")),
+        log_records.iter().all(|r| r.id() != Some("filtered_out")),
         "info record must be filtered out at Warn"
     );
     let pre_idx = records
@@ -116,8 +114,7 @@ fn log_facade_order_filter_overflow_multithread_and_wire_form() {
     });
     assert!(reply.error.is_none(), "Trace.read error: {:?}", reply.error);
     let result = reply.result.unwrap();
-    let wire_records: Vec<TraceRecord> =
-        serde_json::from_value(result["records"].clone()).unwrap();
+    let wire_records: Vec<TraceRecord> = serde_json::from_value(result["records"].clone()).unwrap();
     assert!(!wire_records.is_empty());
     assert!(wire_records.iter().all(|r| r.kind == TraceKind::Log));
     assert!(wire_records
