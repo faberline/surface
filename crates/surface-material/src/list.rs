@@ -12,7 +12,9 @@ pub use reorder::{
     ReorderableListOptions,
 };
 
-use surface::{Align, Color, Corners, FillContour, Length, Node, Role, Style, TextAlignment};
+use surface::{
+    Align, Color, Corners, FillContour, FontFamily, Length, Node, Role, Style, TextAlignment,
+};
 use surface_app::{DisplayContrast, Roving, SystemContrastColors, View};
 
 use crate::{
@@ -297,6 +299,50 @@ impl Theme {
         )
     }
 
+    /// Build a list where individual row headlines can use a custom [`FontFamily`].
+    ///
+    /// Overlines, supporting text, trailing labels, and rows returning `None` keep
+    /// [`FontFamily::Default`].
+    pub fn list_with_headline_fonts<'a, M>(
+        &self,
+        options: ListOptions<'a>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
+        headline_font: impl FnMut(&str) -> Option<FontFamily>,
+    ) -> View<M> {
+        self.list_with_colors_and_fonts(
+            options.id,
+            options.name,
+            ListPresentation::regular(&options, None),
+            items,
+            |_| None,
+            headline_font,
+            None,
+        )
+    }
+
+    /// Build a multi-select list where individual row headlines can use a custom [`FontFamily`].
+    pub fn multi_select_list_with_headline_fonts<'a, M>(
+        &self,
+        options: MultiSelectListOptions<'_>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
+        headline_font: impl FnMut(&str) -> Option<FontFamily>,
+    ) -> View<M> {
+        self.list_with_colors_and_fonts(
+            options.id,
+            options.name,
+            ListPresentation {
+                style: options.style,
+                direction: options.direction,
+                interaction: ListInteraction::MultiSelect(options.is_selected),
+                disabled_foreground: None,
+            },
+            items,
+            |_| None,
+            headline_font,
+            None,
+        )
+    }
+
     fn list_with<'a, M>(
         &self,
         id: &str,
@@ -314,7 +360,21 @@ impl Theme {
         name: &str,
         options: ListPresentation<'_>,
         items: impl IntoIterator<Item = ListItem<'a, M>>,
+        divider_after: impl FnMut(&str) -> Option<(&'a str, DividerKind)>,
+        colors: Option<SystemContrastColors>,
+    ) -> View<M> {
+        self.list_with_colors_and_fonts(id, name, options, items, divider_after, |_| None, colors)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn list_with_colors_and_fonts<'a, M>(
+        &self,
+        id: &str,
+        name: &str,
+        options: ListPresentation<'_>,
+        items: impl IntoIterator<Item = ListItem<'a, M>>,
         mut divider_after: impl FnMut(&str) -> Option<(&'a str, DividerKind)>,
+        mut headline_font: impl FnMut(&str) -> Option<FontFamily>,
         colors: Option<SystemContrastColors>,
     ) -> View<M> {
         let items: Vec<_> = items.into_iter().collect();
@@ -333,26 +393,24 @@ impl Theme {
             } else {
                 None
             };
-            let row = if let Some(colors) = colors {
-                let id = item.id;
-                let row = self.list_row_control_system(
-                    options,
-                    item,
-                    RowPlacement::Regular {
-                        first: index == 0,
-                        last: index == last,
-                    },
-                    None,
-                    None,
-                    Some(colors),
-                );
-                if options.interaction.row_role() == Role::Button {
-                    action_item(id, row)
-                } else {
-                    row
-                }
+            let font = headline_font(item.id);
+            let id = item.id;
+            let row = self.list_row_control_with_font(
+                options,
+                item,
+                RowPlacement::Regular {
+                    first: index == 0,
+                    last: index == last,
+                },
+                None,
+                None,
+                colors,
+                font,
+            );
+            let row = if options.interaction.row_role() == Role::Button {
+                action_item(id, row)
             } else {
-                self.list_row(options, item, index == 0, index == last)
+                row
             };
             std::iter::once(row).chain(divider)
         });
@@ -430,6 +488,20 @@ impl Theme {
         accessory: Option<View<M>>,
         media: Option<media::MediaRow<'_>>,
         system: Option<SystemContrastColors>,
+    ) -> View<M> {
+        self.list_row_control_with_font(options, item, placement, accessory, media, system, None)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn list_row_control_with_font<M>(
+        &self,
+        options: ListPresentation<'_>,
+        item: ListItem<'_, M>,
+        placement: RowPlacement,
+        accessory: Option<View<M>>,
+        media: Option<media::MediaRow<'_>>,
+        system: Option<SystemContrastColors>,
+        headline_font: Option<FontFamily>,
     ) -> View<M> {
         let passive = matches!(options.interaction, ListInteraction::Passive);
         let disabled = item.disabled || (!passive && item.on_activate.is_none());
@@ -604,6 +676,7 @@ impl Theme {
                 supporting_ink,
                 active_icon_ink,
                 indent,
+                headline_font.as_ref(),
             ),
         };
         let row = if passive {
@@ -719,6 +792,7 @@ fn row_padding(style: ListStyle, lines: ListLines) -> f32 {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn row_content<M>(
     options: ListPresentation<'_>,
     item: &ListItem<'_, M>,
@@ -727,12 +801,20 @@ fn row_content<M>(
     supporting_ink: Color,
     active_icon_ink: Option<Color>,
     indent: f32,
+    headline_font: Option<&FontFamily>,
 ) -> View<M> {
     let id = |part| format!("{}-{part}", item.id);
     let passive = matches!(options.interaction, ListInteraction::Passive);
     let icon_size = list_icon_size(options.style);
     let align = row_alignment(item.lines);
-    let copy = row_copy(item, ink, supporting_ink, passive, options.direction);
+    let copy = row_copy_with_font(
+        item,
+        ink,
+        supporting_ink,
+        passive,
+        options.direction,
+        headline_font,
+    );
     let leading = item.leading.map(|icon| {
         list_icon_with_interaction(
             id("leading"),
@@ -822,6 +904,17 @@ fn row_copy<M>(
     passive: bool,
     direction: LayoutDirection,
 ) -> View<M> {
+    row_copy_with_font(item, ink, supporting_ink, passive, direction, None)
+}
+
+fn row_copy_with_font<M>(
+    item: &ListItem<'_, M>,
+    ink: Color,
+    supporting_ink: Color,
+    passive: bool,
+    direction: LayoutDirection,
+    headline_font: Option<&FontFamily>,
+) -> View<M> {
     let id = item.id;
     let alignment = logical_text_alignment(direction);
     let copy_view = |part, copy, style, ink| {
@@ -838,7 +931,14 @@ fn row_copy<M>(
     let overline = item
         .overline
         .map(|copy| caption("overline", copy, typography::LABEL_SMALL, supporting_ink));
-    let headline = caption("headline", item.headline, typography::BODY_LARGE, ink);
+    let headline_style = match headline_font {
+        Some(family) => surface::TextStyle {
+            family: family.clone(),
+            ..typography::BODY_LARGE
+        },
+        None => typography::BODY_LARGE,
+    };
+    let headline = caption("headline", item.headline, headline_style, ink);
     let supporting = item
         .supporting
         .map(|copy| copy_view("supporting", copy, typography::BODY_MEDIUM, supporting_ink));

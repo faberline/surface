@@ -1,8 +1,8 @@
 //! Material 3 Basic dialogs with separate heading, scroll body and actions.
 
 use surface::{
-    Align, Color, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style, TextAlignment,
-    TextMeasurer, TextScaling,
+    Align, Color, FontFamily, Insets, Length, MeasuredGroupLayout, Node, Rect, Role, Style,
+    TextAlignment, TextMeasurer, TextScaling, TextStyle,
 };
 use surface_app::{DisplayContrast, ModalDismissal, SystemContrastColors, View};
 
@@ -73,7 +73,19 @@ impl Theme {
         options: BasicDialogOptions<'_>,
         content: BasicDialogContent<'_, M>,
     ) -> Option<View<M>> {
-        self.build_basic_dialog(options, content, None, None)
+        self.build_basic_dialog(options, content, None, None, None)
+    }
+
+    /// Build a Basic dialog whose supporting text uses a custom [`FontFamily`].
+    ///
+    /// Heading, extra content, and actions keep [`FontFamily::Default`].
+    pub fn basic_dialog_with_supporting_font<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        supporting_font: &FontFamily,
+    ) -> Option<View<M>> {
+        self.build_basic_dialog(options, content, None, None, Some(supporting_font))
     }
 
     /// Build a Basic dialog using the host display contrast colors.
@@ -83,7 +95,24 @@ impl Theme {
         content: BasicDialogContent<'_, M>,
         contrast: DisplayContrast,
     ) -> Option<View<M>> {
-        self.build_basic_dialog(options, content, None, forced_colors(contrast))
+        self.build_basic_dialog(options, content, None, forced_colors(contrast), None)
+    }
+
+    /// Build a Basic dialog with a custom supporting [`FontFamily`] and display contrast colors.
+    pub fn basic_dialog_with_supporting_font_and_display_contrast<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        supporting_font: &FontFamily,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        self.build_basic_dialog(
+            options,
+            content,
+            None,
+            forced_colors(contrast),
+            Some(supporting_font),
+        )
     }
 
     /// Build the current live or retiring frame of a Basic dialog.
@@ -101,7 +130,30 @@ impl Theme {
     ) -> Option<View<M>> {
         motion
             .should_mount(open)
-            .then(|| self.build_basic_dialog(options, content, Some((open, motion)), None))
+            .then(|| self.build_basic_dialog(options, content, Some((open, motion)), None, None))
+            .flatten()
+    }
+
+    /// Build a moving Basic dialog whose supporting text uses a custom [`FontFamily`].
+    pub fn basic_dialog_with_supporting_font_and_motion<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        supporting_font: &FontFamily,
+        open: bool,
+        motion: &BasicDialogMotion,
+    ) -> Option<View<M>> {
+        motion
+            .should_mount(open)
+            .then(|| {
+                self.build_basic_dialog(
+                    options,
+                    content,
+                    Some((open, motion)),
+                    None,
+                    Some(supporting_font),
+                )
+            })
             .flatten()
     }
 
@@ -122,6 +174,31 @@ impl Theme {
                     content,
                     Some((open, motion)),
                     forced_colors(contrast),
+                    None,
+                )
+            })
+            .flatten()
+    }
+
+    /// Build a moving Basic dialog with a custom supporting [`FontFamily`] and display contrast colors.
+    pub fn basic_dialog_with_supporting_font_motion_and_display_contrast<M>(
+        &self,
+        options: BasicDialogOptions<'_>,
+        content: BasicDialogContent<'_, M>,
+        supporting_font: &FontFamily,
+        open: bool,
+        motion: &BasicDialogMotion,
+        contrast: DisplayContrast,
+    ) -> Option<View<M>> {
+        motion
+            .should_mount(open)
+            .then(|| {
+                self.build_basic_dialog(
+                    options,
+                    content,
+                    Some((open, motion)),
+                    forced_colors(contrast),
+                    Some(supporting_font),
                 )
             })
             .flatten()
@@ -133,6 +210,7 @@ impl Theme {
         content: BasicDialogContent<'_, M>,
         motion: Option<(bool, &BasicDialogMotion)>,
         forced: Option<SystemContrastColors>,
+        supporting_font: Option<&FontFamily>,
     ) -> Option<View<M>> {
         let (window_width, window_height) = options.window_size;
         if [window_width, window_height, options.preferred_width]
@@ -203,6 +281,13 @@ impl Theme {
             if !children.is_empty() {
                 children.push(gap(SECTION_GAP));
             }
+            let supporting_style = match supporting_font {
+                Some(family) if !matches!(family, FontFamily::Default) => TextStyle {
+                    family: family.clone(),
+                    ..typography::BODY_MEDIUM
+                },
+                _ => typography::BODY_MEDIUM,
+            };
             let supporting = status_text.map(|text| {
                 View::new(
                     Node::new(Role::Text, text)
@@ -212,7 +297,7 @@ impl Theme {
                         .styled(
                             Style::column()
                                 .width(content_width)
-                                .with_text_style(typography::BODY_MEDIUM)
+                                .with_text_style(supporting_style.clone())
                                 .foreground(forced.map_or(self.colors.on_surface_variant, |c| {
                                     c.canvas.foreground
                                 })),
