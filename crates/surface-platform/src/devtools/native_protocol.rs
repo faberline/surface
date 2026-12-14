@@ -294,16 +294,23 @@ pub(crate) struct Server {
 
 type PendingRequest = (Request, DevtoolsReply);
 
+fn host_timeout_for(request: &Request) -> Duration {
+    surface_devtools_protocol::wait_host_timeout_ms(request)
+        .map(|ms| Duration::from_millis(ms) + Duration::from_secs(2))
+        .unwrap_or(HOST_TIMEOUT)
+}
+
 fn forward_to_host(
     request: Request,
     submit: impl FnOnce(Request, DevtoolsReply) -> Result<(), (ErrorCode, &'static str)>,
 ) -> Reply {
     let id = request.id;
+    let timeout = host_timeout_for(&request);
     let (sender, receiver) = mpsc::sync_channel(1);
     if let Err((code, message)) = submit(request, DevtoolsReply(sender)) {
         return Reply::error(id, code, message);
     }
-    receiver.recv_timeout(HOST_TIMEOUT).unwrap_or_else(|_| {
+    receiver.recv_timeout(timeout).unwrap_or_else(|_| {
         Reply::error(
             id,
             ErrorCode::HostTimeout,
@@ -751,5 +758,32 @@ mod tests {
         let reply = call(&mut stream, &mut reader, &line);
         assert_eq!(reply["error"]["code"], "too_large");
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn non_wait_requests_keep_five_second_host_timeout() {
+        let non_wait = Request {
+            v: VERSION,
+            id: 1,
+            method: "DOM.snapshot".into(),
+            params: json!({}),
+        };
+        assert_eq!(host_timeout_for(&non_wait), Duration::from_secs(5));
+
+        let wait_default = Request {
+            v: VERSION,
+            id: 2,
+            method: "Wait.idle".into(),
+            params: json!({}),
+        };
+        assert_eq!(host_timeout_for(&wait_default), Duration::from_secs(7));
+
+        let wait_long = Request {
+            v: VERSION,
+            id: 3,
+            method: "Wait.node".into(),
+            params: json!({"id": "x", "state": "present", "timeout_ms": 12_000}),
+        };
+        assert_eq!(host_timeout_for(&wait_long), Duration::from_secs(14));
     }
 }

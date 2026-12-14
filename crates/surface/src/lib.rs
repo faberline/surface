@@ -65,3 +65,6 @@ pub use shape::Corners;
 pub use style::{Align, Color, Direction, Insets, Length, Position, Style, Transform2D};
 pub use text_layout::{TextCluster, TextLayout};
 pub use typography::{FontFamily, TextScaling, TextSpan, TextStyle};
+
+#[cfg(feature = "testing")]
+pub mod testing;

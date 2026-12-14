@@ -1195,7 +1195,10 @@ fn compile_into<Op: CompileOp>(
                     );
                 }
             }
-            let text_style = s.text_style();
+            let mut text_style = s.text_style();
+            if placeholder.is_some() && n.uses_default_font_for_placeholder() {
+                text_style.family = crate::FontFamily::Default;
+            }
             let (scroll_x, scroll_y) = decoration.map(|d| d.scroll).unwrap_or_default();
             let scroll = if let Some((_, _, use_horizontal_offset)) = placeholder {
                 // A cleared field can retain scroll from its previous value.

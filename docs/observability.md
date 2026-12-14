@@ -35,7 +35,7 @@ Line numbers are from `origin/main` at `aff5844`.
   (`crates/surface/src/paint.rs:18-60`).
 - Pointer, scroll, drag and IME injection.
 - Waiting (idle, node, text).
-- Record and replay.
+- Record and replay: see [replay.md](replay.md) (`surface.replay.v1`, O15).
 - Limits in the native transport: one request per connection, a fixed 5 s
   host timeout, a 1 MiB request cap, no response cap
   (`devtools/native.rs:72-90`, `:112`). A push stream does not fit it as is.
@@ -203,7 +203,9 @@ Issue #68 is re-split onto O2, O6, O12, O13 and O14:
 - Typed actions: O12. Waits: O13.
 - Evidence format: O1, O3 and `DomExport`.
 - Offscreen screenshot: O2.
-- Headless journey: O14.
+- Headless journey: O14 (`crates/surface-driver`, an unpublished in-process dev crate
+  using `surface::testing::FixedMetrics`, virtual-time/real-time waits, typed actions,
+  non-overwriting evidence bundles, and an optional `gpu` feature for offscreen PNG capture).
 
 ## Risks
 

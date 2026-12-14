@@ -3992,6 +3992,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "surface-driver"
+version = "0.1.136"
+dependencies = [
+ "png 0.18.1",
+ "pollster",
+ "serde_json",
+ "surface",
+ "surface-app",
+ "surface-devtools-protocol",
+ "surface-wgpu",
+ "thiserror 2.0.21",
+ "wgpu",
+]
+
+[[package]]
 name = "surface-e2e"
 version = "0.1.136"
 dependencies = [
@@ -4002,6 +4017,16 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "surface-element"
+version = "0.1.136"
+dependencies = [
+ "surface",
+ "surface-app",
+ "thiserror 2.0.21",
+ "ui-runtime",
 ]
 
 [[package]]

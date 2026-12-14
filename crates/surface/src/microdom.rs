@@ -63,6 +63,12 @@ impl GridRole {
     }
 }
 
+/// Boxed wrapper for inline styled spans so `Node` stays under the 1024-byte
+/// `Vec` initial-capacity threshold without triggering `clippy::box_collection`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub(crate) struct NodeSpans(Vec<crate::TextSpan>);
+
 /// The text alternative of a node's raster image. It is never blank.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(transparent)]
@@ -204,7 +210,7 @@ pub struct Node {
     #[serde(skip)]
     pub(crate) raster: Option<crate::RasterImage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) spans: Option<Box<Vec<crate::TextSpan>>>,
+    pub(crate) spans: Option<Box<NodeSpans>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) image_handle: Option<ImageHandle>,
     #[serde(skip)]
@@ -266,6 +272,8 @@ pub struct Node {
     text_scaling: TextScaling,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     text_alignment: Option<TextAlignment>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    placeholder_uses_default_font: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     focus_color: Option<Color>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -411,6 +419,7 @@ impl Node {
             aspect_ratio: None,
             text_scaling: TextScaling::default(),
             text_alignment: None,
+            placeholder_uses_default_font: false,
             focus_color: None,
             focus_outline_width: None,
             focus_outline_radius: None,
@@ -870,13 +879,13 @@ impl Node {
 
     /// Attach inline styled text spans to this node (#106).
     pub fn text_spans(mut self, spans: impl IntoIterator<Item = crate::TextSpan>) -> Self {
-        self.spans = Some(Box::new(spans.into_iter().collect()));
+        self.spans = Some(Box::new(NodeSpans(spans.into_iter().collect())));
         self
     }
 
     /// Return the node's inline styled spans, if any.
     pub fn spans(&self) -> Option<&[crate::TextSpan]> {
-        self.spans.as_deref().map(Vec::as_slice)
+        self.spans.as_deref().map(|s| s.0.as_slice())
     }
 
     /// Build a monospace code block node with its own background and padding.
@@ -1489,6 +1498,18 @@ impl Node {
     pub fn is_current_date(&self) -> bool {
         self.current_date && self.accessibility_grid_role() == Some(GridRole::GridCell)
     }
+    /// Keep the placeholder hint in [`FontFamily::Default`] even when the
+    /// text input itself uses a custom [`FontFamily`].
+    pub fn placeholder_uses_default_font(mut self) -> Self {
+        self.placeholder_uses_default_font = true;
+        self
+    }
+
+    /// Whether a text input placeholder overrides the node's font family with the default family.
+    pub fn uses_default_font_for_placeholder(&self) -> bool {
+        self.placeholder_uses_default_font
+    }
+
     /// Describe this node with a visible, nonfocusable text node in its scope.
     /// Supply the stable ID of that node.
     pub fn described_by_text(mut self, target: impl Into<String>) -> Self {
