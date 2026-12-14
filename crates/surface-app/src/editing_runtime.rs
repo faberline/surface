@@ -347,7 +347,7 @@ impl<A: Application> Runtime<A> {
     pub(crate) fn editing_event(&mut self, event: Event) -> Result<bool, AppError> {
         if matches!(event, Event::Blur) {
             self.cancel_composition();
-            self.focused = None;
+            self.set_focus(None);
             self.pressed = None;
             self.text_drag = None;
             self.range_drag = None;

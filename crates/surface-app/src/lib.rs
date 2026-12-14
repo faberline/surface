@@ -2028,7 +2028,6 @@ pub struct Runtime<A: Application> {
     keyboard_focus_visible: bool,
     /// The focus of an inactive window. See `window_deactivated`.
     window_focus: Option<window_focus::WindowFocus>,
-    reported_focus: Option<String>,
     previous_focus: Option<String>,
     focus_before_pointer_press: Option<String>,
     slider_space_owner: Option<String>,
@@ -2099,7 +2098,6 @@ impl<A: Application> Runtime<A> {
             focused: None,
             keyboard_focus_visible: true,
             window_focus: None,
-            reported_focus: None,
             previous_focus: None,
             focus_before_pointer_press: None,
             slider_space_owner: None,
@@ -2187,12 +2185,12 @@ impl<A: Application> Runtime<A> {
         self.focus_before_pointer_press.as_deref()
     }
 
-    pub(crate) fn sync_focus_change(&mut self) {
-        if self.focused != self.reported_focus {
-            let previous = std::mem::replace(&mut self.reported_focus, self.focused.clone());
-            self.previous_focus = previous.clone();
+    pub(crate) fn set_focus(&mut self, next: Option<String>) {
+        if self.focused != next {
+            let previous = std::mem::replace(&mut self.focused, next);
+            self.previous_focus = previous;
             self.app
-                .focus_changed(previous.as_deref(), self.focused.as_deref());
+                .focus_changed(self.previous_focus.as_deref(), self.focused.as_deref());
         }
     }
 
@@ -2776,14 +2774,13 @@ impl<A: Application> Runtime<A> {
                 .by_id(key)
                 .is_none_or(|id| !self.focus_eligible(id))
         }) {
-            self.focused = None;
+            self.set_focus(None);
         }
         if let Some(before) = focus_before {
             self.follow_rebuild_focus(&before);
         }
         self.settle_focus_request(false);
         self.retain_slider_space_focus();
-        self.sync_focus_change();
         self.hovered = self.hovered.take().filter(|key| {
             self.dom
                 .by_id(key)
@@ -3269,7 +3266,8 @@ impl<A: Application> Runtime<A> {
             return false;
         };
         if !press.repeat && self.focused.as_deref() != Some(target) {
-            self.focused = Some(target.to_owned());
+            let target = target.to_owned();
+            self.set_focus(Some(target));
             self.computed = None;
             self.layout_focus = None;
             self.ime_area = None;
@@ -3339,7 +3337,6 @@ impl<A: Application> Runtime<A> {
         self.settle_focus_request(true);
         let result = self.activate_id(stable_id);
         self.end_keyboard_scroll_focus(scroll_focus);
-        self.sync_focus_change();
         #[cfg(feature = "devtools")]
         self.trace_input_end(span, &result);
         result
@@ -3359,8 +3356,7 @@ impl<A: Application> Runtime<A> {
             self.slider_space_owner = None;
             self.cancel_composition();
         }
-        self.focused = Some(stable_id.to_owned());
-        self.sync_focus_change();
+        self.set_focus(Some(stable_id.to_owned()));
         let (message, focus_target) = self.bindings.get(&id).map_or((None, None), |binding| {
             (
                 binding.activate.clone(),
@@ -3422,7 +3418,6 @@ impl<A: Application> Runtime<A> {
         self.end_keyboard_scroll_focus(scroll_focus);
         let result = result.map(|changed| changed | settled);
         self.retain_slider_space_focus();
-        self.sync_focus_change();
         if let (Some(visible), Ok(true)) = (keyboard, &result) {
             self.keyboard_focus_visible = visible;
         }
@@ -3523,10 +3518,10 @@ impl<A: Application> Runtime<A> {
                         } else if self.pressed.is_none() {
                             self.focus_before_pointer_press = None;
                         }
-                        self.focused = self.pressed.clone();
+                        let next = self.pressed.clone();
+                        self.set_focus(next);
                         // Also a press on empty space is a choice of focus.
                         self.window_focus = None;
-                        self.sync_focus_change();
                     }
                     if self.start_range_drag() {
                         return self.range_pointer(x, y, false);
@@ -3606,10 +3601,15 @@ impl<A: Application> Runtime<A> {
                 let controls = self.tab_controls(collapsed.as_ref(), reverse);
                 if controls.is_empty() {
                     self.cancel_composition();
-                    self.focused = match &collapsed {
+                    let next = match &collapsed {
                         None => self.scope_entry(),
-                        Some(ids) => self.focused.take().filter(|key| !ids.contains(key)),
+                        Some(ids) => self
+                            .focused
+                            .as_ref()
+                            .filter(|key| !ids.contains(*key))
+                            .cloned(),
                     };
+                    self.set_focus(next);
                     return Ok(true);
                 }
                 let current = self.focused_node();
@@ -3635,7 +3635,8 @@ impl<A: Application> Runtime<A> {
                     return Ok(false);
                 }
                 self.cancel_composition();
-                self.focused = self.stable(next);
+                let next = self.stable(next);
+                self.set_focus(next);
                 Ok(true)
             }
             Event::Activate => {
