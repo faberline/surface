@@ -60,12 +60,13 @@ impl std::ops::BitOrAssign for CellFlags {
 /// every row height and scale, and `BOLD` does not change them. With `WIDE`,
 /// the shape fills both columns. [`CellGrid::text`] still reports the
 /// character.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Cell {
     pub character: char,
     pub foreground: Color,
     pub background: Color,
     pub flags: CellFlags,
+    extra: Option<Arc<str>>,
 }
 
 impl Cell {
@@ -75,6 +76,7 @@ impl Cell {
         foreground: Color(0, 0, 0, 255),
         background: Color::TRANSPARENT,
         flags: CellFlags::NONE,
+        extra: None,
     };
 
     pub const fn new(character: char, foreground: Color, background: Color) -> Self {
@@ -83,11 +85,38 @@ impl Cell {
             foreground,
             background,
             flags: CellFlags::NONE,
+            extra: None,
         }
     }
 
     pub const fn flags(mut self, flags: CellFlags) -> Self {
         self.flags = flags;
+        self
+    }
+
+    /// Trailing zero-width codepoints (such as variation selectors `U+FE0F`,
+    /// combining marks, or ZWJ `U+200D`) attached to this cell, if any.
+    pub fn extra(&self) -> Option<&str> {
+        self.extra.as_deref()
+    }
+
+    /// Attach trailing zero-width codepoints to this cell. An empty string
+    /// clears any attached codepoints without allocating.
+    pub fn with_extra(mut self, extra: impl Into<Arc<str>>) -> Self {
+        let extra = extra.into();
+        self.extra = (!extra.is_empty()).then_some(extra);
+        self
+    }
+
+    /// Attach trailing zero-width characters (such as from a terminal emulator's
+    /// cell zerowidth slice) to this cell.
+    pub fn with_zerowidth(mut self, chars: &[char]) -> Self {
+        if chars.is_empty() {
+            self.extra = None;
+        } else {
+            let s: String = chars.iter().copied().collect();
+            self.extra = Some(Arc::from(s));
+        }
         self
     }
 
@@ -332,11 +361,14 @@ impl CellGrid {
                     continue;
                 }
                 skip = cell.flags.contains(CellFlags::WIDE);
-                text.push(if cell.has_glyph() {
-                    cell.character
+                if cell.has_glyph() {
+                    text.push(cell.character);
+                    if let Some(extra) = cell.extra() {
+                        text.push_str(extra);
+                    }
                 } else {
-                    ' '
-                });
+                    text.push(' ');
+                }
             }
             text.truncate(start + text[start..].trim_end_matches(' ').len());
         }
@@ -561,5 +593,25 @@ mod tests {
         assert!(!disabled.ligatures_enabled());
         assert_ne!(g, disabled);
         assert_eq!(disabled.ligatures(true), g);
+    }
+
+    #[test]
+    fn cell_extra_preserves_zerowidth_selectors_and_zwj_in_grid_text() {
+        let fg = Color::rgb(255, 255, 255);
+        let warn = Cell::new('⚠', fg, Color::TRANSPARENT).with_zerowidth(&['\u{fe0f}']);
+        assert_eq!(warn.extra(), Some("\u{fe0f}"));
+        let empty = Cell::new('a', fg, Color::TRANSPARENT).with_zerowidth(&[]);
+        assert_eq!(empty.extra(), None);
+        let man = Cell::new('👨', fg, Color::TRANSPARENT)
+            .flags(CellFlags::WIDE)
+            .with_extra("\u{200d}");
+        let laptop = Cell::new('💻', fg, Color::TRANSPARENT).flags(CellFlags::WIDE);
+        let grid = CellGrid::new(
+            6,
+            1,
+            vec![warn, empty, man, Cell::EMPTY, laptop, Cell::EMPTY],
+        )
+        .unwrap();
+        assert_eq!(grid.text(), "⚠️a👨‍💻");
     }
 }

@@ -247,8 +247,29 @@ impl TextSystem {
     /// and does not copy them. A host uses this to give the same application
     /// font to every text system it builds.
     pub fn add_shared_font(&mut self, bytes: Arc<dyn AsRef<[u8]> + Send + Sync>) {
-        let db = self.fonts.db_mut();
-        let ids = db.load_font_source(glyphon::fontdb::Source::Binary(bytes));
+        let ids = self
+            .fonts
+            .db_mut()
+            .load_font_source(glyphon::fontdb::Source::Binary(bytes));
+        self.register_loaded_faces(&ids);
+    }
+    /// Load a font file or collection from disk without copying its contents
+    /// into memory (using `fontdb`'s memory-mapped file loader).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn add_font_file(&mut self, path: impl AsRef<std::path::Path>) -> std::io::Result<()> {
+        let before = self.fonts.db().len();
+        self.fonts.db_mut().load_font_file(path.as_ref())?;
+        let ids: Vec<_> = self
+            .fonts
+            .db()
+            .faces()
+            .skip(before)
+            .map(|face| face.id)
+            .collect();
+        self.register_loaded_faces(&ids);
+        Ok(())
+    }
+    fn register_loaded_faces(&mut self, ids: &[glyphon::fontdb::ID]) {
         if self.default_family.is_none() {
             self.default_family = ids.iter().find_map(|id| self.usable_family(*id));
             if let Some(name) = self.default_family.clone() {
@@ -282,17 +303,88 @@ impl TextSystem {
         self.fonts.get_font(id).map(|_| name)
     }
     pub fn missing_glyphs(&mut self, text: &str) -> usize {
+        self.missing_glyphs_styled(text, &TextStyle::new(16.))
+    }
+    /// Count glyphs that shaped to `.notdef` (`glyph_id == 0`) under `style`.
+    pub fn missing_glyphs_styled(&mut self, text: &str, style: &TextStyle) -> usize {
         if self.default_family.is_none() {
             return text
                 .graphemes(true)
                 .filter(|g| !matches!(*g, "\n" | "\r" | "\r\n"))
                 .count();
         }
-        self.buffer(text, &TextStyle::new(16.), None)
+        self.buffer(text, style, None)
             .layout_runs()
             .flat_map(|r| r.glyphs)
             .filter(|g| g.glyph_id == 0)
             .count()
+    }
+    /// Count glyphs that shaped to `.notdef` (`glyph_id == 0`) across every
+    /// row of a `CellGrid` using the exact same row-shaping path as the renderer.
+    pub fn missing_cell_grid_glyphs(&mut self, grid: &surface::CellGrid) -> usize {
+        if self.default_family.is_none() {
+            return grid
+                .cells()
+                .iter()
+                .filter(|cell| cell.has_glyph() && !cell.character.is_control())
+                .count();
+        }
+        let (style, cell) = crate::cell_grid::metrics(self, grid);
+        let mut rows = crate::cell_grid::Rows::default();
+        rows.begin_frame();
+        let mut missing = 0;
+        for row in 0..grid.rows() {
+            if let Some(key) = rows.prepare(self, &style, cell.width, grid, row) {
+                for segment in rows.segments(key) {
+                    missing += segment
+                        .buffer
+                        .layout_runs()
+                        .flat_map(|r| r.glyphs)
+                        .filter(|g| g.glyph_id == 0)
+                        .count();
+                }
+            }
+        }
+        missing
+    }
+    /// Count glyphs across every row of a `CellGrid` that rasterize to a
+    /// non-empty color RGBA bitmap (`SwashContent::Color`).
+    pub fn color_cell_grid_glyphs(&mut self, grid: &surface::CellGrid) -> usize {
+        if self.default_family.is_none() {
+            return 0;
+        }
+        let (style, cell) = crate::cell_grid::metrics(self, grid);
+        let mut rows = crate::cell_grid::Rows::default();
+        rows.begin_frame();
+        let mut keys = Vec::new();
+        for row in 0..grid.rows() {
+            if let Some(key) = rows.prepare(self, &style, cell.width, grid, row) {
+                keys.push(key);
+            }
+        }
+        let mut swash = glyphon::SwashCache::new();
+        let mut color_count = 0;
+        for key in keys {
+            for segment in rows.segments(key) {
+                for run in segment.buffer.layout_runs() {
+                    for glyph in run.glyphs {
+                        let physical = glyph.physical((0., 0.), 2.0);
+                        if let Some(image) =
+                            swash.get_image_uncached(&mut self.fonts, physical.cache_key)
+                        {
+                            if image.content == glyphon::SwashContent::Color
+                                && image.placement.width > 0
+                                && image.placement.height > 0
+                                && image.data.iter().any(|&b| b != 0)
+                            {
+                                color_count += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        color_count
     }
     /// The family and the exact face weight to hand to the shaper. See the
     /// type documentation for why the weight is resolved here.
@@ -1160,6 +1252,102 @@ mod bundled_weight_tests {
                 [b.bounds.x, b.bounds.y, b.bounds.width, b.bounds.height]
             );
             assert_eq!(a.rtl, b.rtl);
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn apple_color_emoji_mmap_rasterizes_color_bitmaps_for_single_vs16_and_zwj() {
+        use glyphon::{SwashCache, SwashContent};
+        use std::path::Path;
+        use std::time::Instant;
+
+        let system_fonts = [
+            "/System/Library/Fonts/Apple Color Emoji.ttc",
+            "/System/Library/Fonts/Menlo.ttc",
+            "/System/Library/Fonts/Apple Symbols.ttf",
+            "/System/Library/Fonts/Supplemental/STIXTwoMath.otf",
+            "/System/Library/Fonts/ZapfDingbats.ttf",
+            "/System/Library/Fonts/Apple Braille.ttf",
+        ];
+
+        let mut system = TextSystem::default();
+        let start = Instant::now();
+        for path in system_fonts {
+            let p = Path::new(path);
+            assert!(p.is_file(), "{path} expected on macOS");
+            system
+                .add_font_file(p)
+                .unwrap_or_else(|e| panic!("mmap load {path}: {e}"));
+        }
+        let load_ms = start.elapsed().as_millis();
+        assert!(
+            load_ms < 250,
+            "mmap load of macOS system fonts took {load_ms}ms (expected < 250ms)"
+        );
+
+        let mut swash = SwashCache::new();
+        for (weight_name, weight) in [
+            ("regular", TextStyle::WEIGHT_REGULAR),
+            ("bold", TextStyle::WEIGHT_BOLD),
+        ] {
+            let style = TextStyle {
+                family: FontFamily::Named("Menlo".to_owned()),
+                weight,
+                line_height: Some(17.),
+                ..TextStyle::new(13.)
+            };
+            for sample in [
+                "🚀",
+                "🔥",
+                "✅",
+                "🤖",
+                "⚠️",
+                "⏸️",
+                "⏺️",
+                "▶️",
+                "❤️",
+                "👨‍💻",
+                "🇹🇼",
+            ] {
+                let buffer = system.buffer(sample, &style, None);
+                let glyphs: Vec<_> = buffer
+                    .layout_runs()
+                    .flat_map(|run| run.glyphs.iter().cloned())
+                    .collect();
+                assert!(
+                    !glyphs.is_empty(),
+                    "{weight_name} {sample:?}: expected shaped glyphs"
+                );
+                let mut saw_color = false;
+                for glyph in &glyphs {
+                    let phys = glyph.physical((0., 0.), 2.0);
+                    let img = swash.get_image_uncached(&mut system.fonts, phys.cache_key);
+                    assert_ne!(
+                        glyph.glyph_id, 0,
+                        "{weight_name} {sample:?}: shaped to .notdef"
+                    );
+                    if let Some(image) = img {
+                        if image.content == SwashContent::Color
+                            && image.placement.width > 0
+                            && image.placement.height > 0
+                            && image.data.iter().any(|&b| b != 0)
+                        {
+                            // At 13px / 2x scale, emoji bitmap must fit inside a 2-column cell (~31px x 34px).
+                            assert!(
+                                image.placement.width <= 32 && image.placement.height <= 34,
+                                "{weight_name} {sample:?}: unexpected emoji bitmap size {:?}",
+                                image.placement
+                            );
+                            saw_color = true;
+                        }
+                    }
+                }
+                assert!(
+                    saw_color,
+                    "{weight_name} {sample:?}: expected non-empty SwashContent::Color RGBA image"
+                );
+            }
         }
     }
 }

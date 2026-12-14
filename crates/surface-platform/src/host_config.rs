@@ -1,27 +1,47 @@
 use crate::Options;
 #[cfg(not(target_os = "macos"))]
 use std::marker::PhantomData;
-use std::sync::Arc;
+#[cfg(not(target_arch = "wasm32"))]
+use std::path::PathBuf;
 #[cfg(target_os = "macos")]
-use std::{path::PathBuf, rc::Rc};
+use std::rc::Rc;
+use std::sync::Arc;
 pub use surface_wgpu::RasterCacheLimits;
 use surface_wgpu::TextSystem;
 
-/// Application font bytes that a host adds to each text system it builds.
+#[derive(Clone)]
+enum AppFont {
+    Bytes(Arc<Vec<u8>>),
+    #[cfg(not(target_arch = "wasm32"))]
+    File(PathBuf),
+}
+
+/// Application fonts that a host adds to each text system it builds.
 #[derive(Clone, Default)]
-pub(crate) struct AppFonts(Vec<Arc<Vec<u8>>>);
+pub(crate) struct AppFonts(Vec<AppFont>);
 
 impl AppFonts {
     #[cfg(all(feature = "devtools", not(target_arch = "wasm32")))]
     pub(crate) fn new(fonts: impl IntoIterator<Item = Vec<u8>>) -> Self {
-        Self(fonts.into_iter().map(Arc::new).collect())
+        Self(
+            fonts
+                .into_iter()
+                .map(|bytes| AppFont::Bytes(Arc::new(bytes)))
+                .collect(),
+        )
     }
 
     /// Add the fonts in registration order. Layout and painting both read
     /// `text`, so they resolve a named family to the same face.
     pub(crate) fn install(&self, text: &mut TextSystem) {
         for font in &self.0 {
-            text.add_shared_font(font.clone());
+            match font {
+                AppFont::Bytes(bytes) => text.add_shared_font(bytes.clone()),
+                #[cfg(not(target_arch = "wasm32"))]
+                AppFont::File(path) => {
+                    let _ = text.add_font_file(path);
+                }
+            }
         }
     }
 }
@@ -150,7 +170,18 @@ impl<M> HostConfig<M> {
     /// `mount` gets it too, but a second app, or the same app mounted again
     /// after an unmount, needs its own config with its own `with_font` calls.
     pub fn with_font(mut self, bytes: Vec<u8>) -> Self {
-        self.fonts.0.push(Arc::new(bytes));
+        self.fonts.0.push(AppFont::Bytes(Arc::new(bytes)));
+        self
+    }
+
+    /// Register an application or system fallback font file from disk.
+    ///
+    /// The file is loaded lazily via `TextSystem::add_font_file` (zero-copy
+    /// memory mapping) when the host creates its text system; missing or
+    /// unreadable files are ignored gracefully.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_font_file(mut self, path: impl Into<PathBuf>) -> Self {
+        self.fonts.0.push(AppFont::File(path.into()));
         self
     }
 
@@ -456,5 +487,27 @@ mod font_tests {
             ..TextStyle::new(16.)
         };
         assert_eq!(text.measure_text("Surface", &style, None).0, named);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn with_font_file_ignores_missing_files_and_loads_existing_ones() {
+        let dir = std::env::temp_dir().join(format!("surface-font-file-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let font_path = dir.join("wide.ttf");
+        std::fs::write(&font_path, wide_font()).unwrap();
+        let missing_path = dir.join("does-not-exist.ttf");
+
+        let config = HostConfig::<()>::new(Options::default())
+            .with_font_file(&missing_path)
+            .with_font_file(&font_path);
+        let mut text = TextSystem::default();
+        config.fonts.install(&mut text);
+
+        let [(default, _), (named, family)] = frame(&mut text);
+        assert_eq!(family, FontFamily::Named(FAMILY.into()));
+        assert!(named > 0. && (default == named || named > default * 1.5));
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -212,6 +212,24 @@ fn shape_fallback(
     // Restore the buffer to save an allocation.
     scratch.rustybuzz_buffer = Some(glyph_buffer.clear());
 
+    // When a cluster explicitly requests Emoji presentation via VS16 (U+FE0F)
+    // and this face is not a color font, mark the cluster for fallback so a
+    // loaded color emoji font (e.g. Apple Color Emoji) can supply it. If no
+    // color font is available, the monochrome glyphs already pushed remain.
+    let tables = font.rustybuzz().tables();
+    let is_color_font = tables.sbix.is_some()
+        || tables.cbdt.is_some()
+        || tables.colr.is_some()
+        || tables.svg.is_some();
+    if !is_color_font {
+        for glyph in &glyphs[glyph_start..] {
+            if line[glyph.start..glyph.end].contains('\u{FE0F}') && !missing.contains(&glyph.start)
+            {
+                missing.push(glyph.start);
+            }
+        }
+    }
+
     missing
 }
 

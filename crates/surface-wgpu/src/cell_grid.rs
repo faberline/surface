@@ -12,6 +12,7 @@ use std::{
     collections::{hash_map::DefaultHasher, HashMap},
     hash::{Hash, Hasher},
     ops::Range,
+    sync::Arc,
 };
 
 use glyphon::Buffer;
@@ -28,9 +29,10 @@ const COLUMN_TOLERANCE: f32 = 0.25;
 const MAX_CACHED_ROWS: usize = 4096;
 
 /// What one column contributes to the glyphs of its row.
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, PartialEq)]
 struct Ink {
     character: char,
+    extra: Option<Arc<str>>,
     color: Color,
     bold: bool,
     italic: bool,
@@ -40,6 +42,7 @@ struct Ink {
 impl Ink {
     const BLANK: Self = Self {
         character: ' ',
+        extra: None,
         color: Color::TRANSPARENT,
         bold: false,
         italic: false,
@@ -147,6 +150,7 @@ fn inks(grid: &CellGrid, row: u32) -> Vec<Ink> {
             };
             Ink {
                 character: cell.character,
+                extra: cell.extra().map(Arc::from),
                 color,
                 bold: cell.flags.contains(CellFlags::BOLD),
                 italic: cell.flags.contains(CellFlags::ITALIC),
@@ -166,6 +170,7 @@ fn key(inks: &[Ink], style: &TextStyle, cell_width: f32, ligatures: bool) -> u64
     ligatures.hash(&mut hasher);
     for ink in inks {
         ink.character.hash(&mut hasher);
+        ink.extra.hash(&mut hasher);
         let Color(r, g, b, a) = ink.color;
         [r, g, b, a].hash(&mut hasher);
         (ink.bold, ink.italic, ink.wide).hash(&mut hasher);
@@ -193,6 +198,9 @@ fn run(
         let start = string.len();
         columns.push((start, column));
         string.push(ink.character);
+        if let Some(extra) = &ink.extra {
+            string.push_str(extra);
+        }
         match spans.last_mut() {
             // A blank has no ink of its own.
             Some((range, color, bold, italic))
@@ -244,7 +252,7 @@ fn shape(
         out.push(Segment { column, buffer });
         return;
     }
-    let ascii = |ink: &Ink| ink.character.is_ascii();
+    let ascii = |ink: &Ink| ink.character.is_ascii() && ink.extra.is_none();
     if inks.iter().all(ascii) {
         // A proportional face: give every character its own cell.
         for (offset, ink) in inks.iter().enumerate().filter(|(_, ink)| ink.has_glyph()) {
@@ -263,7 +271,9 @@ fn shape(
         return;
     }
     // A fallback face drew some characters. Keep the runs that the grid's
-    // own face can draw, and anchor every other character at its column.
+    // own face can draw, and anchor every other character (or multi-cell
+    // emoji cluster such as ZWJ sequences, regional-indicator flags, or
+    // skin-tone modifiers) at its starting column.
     let mut start = 0;
     while start < inks.len() {
         if ascii(&inks[start]) {
@@ -282,7 +292,30 @@ fn shape(
             );
             start = end;
         } else {
-            let end = (start + if inks[start].wide { 2 } else { 1 }).min(inks.len());
+            let mut end = (start + if inks[start].wide { 2 } else { 1 }).min(inks.len());
+            let mut last_idx = start;
+            // Keep Regional Indicator flag pairs (e.g. 🇹🇼) together in one run.
+            if matches!(inks[start].character, '\u{1F1E6}'..='\u{1F1FF}')
+                && end < inks.len()
+                && matches!(inks[end].character, '\u{1F1E6}'..='\u{1F1FF}')
+            {
+                last_idx = end;
+                end = (end + if inks[end].wide { 2 } else { 1 }).min(inks.len());
+            }
+            // Keep ZWJ chains (e.g. 👨‍💻) and trailing emoji skin-tone modifiers together.
+            while end < inks.len() {
+                let ends_with_zwj = inks[last_idx]
+                    .extra
+                    .as_deref()
+                    .is_some_and(|extra| extra.ends_with('\u{200D}'));
+                let next_is_skin_tone = matches!(inks[end].character, '\u{1F3FB}'..='\u{1F3FF}');
+                if (ends_with_zwj || next_is_skin_tone) && inks[end].has_glyph() {
+                    last_idx = end;
+                    end = (end + if inks[end].wide { 2 } else { 1 }).min(inks.len());
+                } else {
+                    break;
+                }
+            }
             let (buffer, _) = run(text, style, cell_width, ligatures, &inks[start..end]);
             out.push(Segment {
                 column: column + start as u32,
@@ -891,8 +924,8 @@ mod tests {
         let red = Color::rgb(200, 0, 0);
         let blue = Color::rgb(0, 0, 200);
         let mut cells = vec![Cell::new('█', red, blue); 4];
-        cells[0] = cells[0].flags(CellFlags::INVERSE);
-        cells[1] = cells[1].flags(CellFlags::WIDE);
+        cells[0].flags = CellFlags::INVERSE;
+        cells[1].flags = CellFlags::WIDE;
         let cursor = CellCursor {
             column: 3,
             row: 0,

@@ -7,6 +7,10 @@ pub fn common_fallback() -> &'static [&'static str] {
     &[
         ".SF NS",
         "Menlo",
+        "Apple Symbols",
+        "STIX Two Math",
+        "Zapf Dingbats",
+        "Apple Braille",
         "Apple Color Emoji",
         "Geneva",
         "Arial Unicode MS",
