@@ -16,6 +16,9 @@ pub(crate) const ENV: &str = "SURFACE_TRACE";
 #[derive(Clone, Copy)]
 pub(crate) struct TraceClock(Instant);
 impl TraceClock {
+    pub(crate) fn now() -> Self {
+        Self(Instant::now())
+    }
     pub(crate) fn now_ms(&self) -> f64 {
         self.0.elapsed().as_secs_f64() * 1000.
     }

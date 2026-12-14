@@ -306,6 +306,18 @@ impl Recorder {
     pub fn frame(&self) -> u64 {
         self.frame
     }
+    /// Sequence number assigned to the next record written.
+    pub fn next_seq(&self) -> u64 {
+        self.next_seq
+    }
+    /// Sequence number of the oldest record currently held in the ring.
+    pub fn earliest_seq(&self) -> Option<u64> {
+        (self.len > 0).then(|| self.next_seq - self.len as u64)
+    }
+    /// Sample the recorder's clock in milliseconds.
+    pub fn now_ms(&mut self) -> f64 {
+        self.now()
+    }
     /// Records with `seq` greater than `after`, oldest first. `None` reads
     /// everything held. A cursor older than the ring returns what is left.
     pub fn records_after(&self, after: Option<u64>) -> impl Iterator<Item = &Record> {
@@ -404,10 +416,17 @@ impl Recorder {
     }
 }
 
+/// Factory that creates a fresh monotonic millisecond clock for each `Trace.start`.
+pub type TraceClockFactory = Box<dyn Fn() -> Box<dyn FnMut() -> f64>>;
+
 /// An input span: its record, if one was written at depth 0.
 pub(crate) struct InputSpan(Option<(u64, f64)>);
 
 impl<A: Application> Runtime<A> {
+    /// Install the clock factory used by `Trace.start` over the devtools protocol.
+    pub fn set_trace_clock(&mut self, clock: TraceClockFactory) {
+        self.trace_clock = Some(clock);
+    }
     /// Start recording into `recorder`. A recorder already attached is
     /// dropped.
     pub fn attach_trace(&mut self, recorder: Recorder) {

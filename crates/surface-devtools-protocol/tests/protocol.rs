@@ -326,6 +326,36 @@ fn parse_rejects_unknown_method() {
 }
 
 #[test]
+fn is_mutating_matches_action_and_input_methods() {
+    for method in [
+        "Action.activate",
+        "Action.fill",
+        "Action.setValue",
+        "Action.key",
+        "Action.custom",
+        "Input.dispatch",
+        "Input.text",
+    ] {
+        assert!(is_mutating(method), "expected {method} to be mutating");
+    }
+    for method in [
+        "Devtools.capabilities",
+        "DOM.snapshot",
+        "DOM.query",
+        "Trace.start",
+        "Trace.stop",
+        "Trace.read",
+        "Page.screenshot",
+        "Wait.for",
+        "",
+        "action.activate",
+        "input.dispatch",
+    ] {
+        assert!(!is_mutating(method), "expected {method} not to be mutating");
+    }
+}
+
+#[test]
 fn parse_rejects_bad_version() {
     for v in [0, 2, 99] {
         let line = format!(r#"{{"v":{v},"id":4,"method":"Trace.read","params":{{}}}}"#);

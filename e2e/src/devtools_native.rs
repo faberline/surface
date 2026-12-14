@@ -30,7 +30,7 @@ use crate::{check, check_eq, Env};
 
 pub const STEPS: &[&str] = &[
     "DN1", "DN2", "DN3", "DN4", "DN5", "DN6", "DN7", "DN8", "DN9", "DN10", "DN11", "DN12", "DN13",
-    "DN14", "DN15", "DN16", "DN17",
+    "DN14", "DN15", "DN16", "DN17", "DN18",
 ];
 
 const NAME: &str = "devtools-native";
@@ -527,6 +527,44 @@ async fn run_in(env: &Env, bin: &Path, folder: &Path) -> Result<()> {
             raw.png == mcp_png,
             "raw and MCP PNGs differ for the same frame"
         );
+        step("DN18", "CLI trace start, act, read (with Present) and stop");
+        let (code, out, _) = run(&mut transcripts, &["trace", "start"])?;
+        check_eq!(code, 0, "CLI trace start exit code");
+        let started: Value = serde_json::from_str(&out).context("CLI trace start JSON")?;
+        check_eq!(started["started"], json!(true), "trace started");
+
+        let (code, _, _) = run(&mut transcripts, &["action", "activate", "section-1"])?;
+        check_eq!(code, 0, "CLI action during trace exit code");
+
+        let (code, out, _) = run(&mut transcripts, &["trace", "read"])?;
+        check_eq!(code, 0, "CLI trace read exit code");
+        let trace_read: Value = serde_json::from_str(&out).context("CLI trace read JSON")?;
+        let trace_records = trace_read["records"]
+            .as_array()
+            .context("trace read records array")?;
+        check!(!trace_records.is_empty(), "trace read returned no records");
+        check_eq!(trace_read["dropped"], json!(0), "trace read dropped count");
+        check!(
+            trace_records.iter().any(|r| r["kind"] == "Present"),
+            "protocol-started trace is missing Present record: {trace_read}"
+        );
+        check!(
+            trace_records.iter().any(|r| r["kind"] == "Input"),
+            "protocol-started trace is missing Input record: {trace_read}"
+        );
+
+        let (code, out, _) = run(&mut transcripts, &["trace", "stop"])?;
+        check_eq!(code, 0, "CLI trace stop exit code");
+        let stopped: Value = serde_json::from_str(&out).context("CLI trace stop JSON")?;
+        check_eq!(stopped["stopped"], json!(true), "trace stopped");
+
+        let (code, _, errors) = run(&mut transcripts, &["trace", "read"])?;
+        check_eq!(code, 1, "CLI trace read after stop exit code");
+        check!(
+            errors.contains("not_ready"),
+            "CLI trace read after stop stderr: {errors}"
+        );
+
         check!(
             !transcripts.contains(&token),
             "the client printed the session token"

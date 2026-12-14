@@ -875,4 +875,73 @@ fn tool_names_are_snake_case() {
     assert_eq!(tool_name("DOM.snapshot"), "dom_snapshot");
     assert_eq!(tool_name("Action.setValue"), "action_set_value");
     assert_eq!(tool_name("Page.screenshot"), "page_screenshot");
+    assert_eq!(tool_name("Trace.start"), "trace_start");
+    assert_eq!(tool_name("Trace.read"), "trace_read");
+    assert_eq!(tool_name("Trace.stop"), "trace_stop");
+}
+
+#[test]
+fn parses_trace_cli_commands() {
+    assert_eq!(
+        call_of(&["trace", "start"]),
+        ("Trace.start".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["trace", "start", "--capacity", "256"]),
+        ("Trace.start".into(), json!({"capacity": 256}))
+    );
+    assert_eq!(
+        call_of(&["trace", "read"]),
+        ("Trace.read".into(), json!({}))
+    );
+    assert_eq!(
+        call_of(&["trace", "read", "--after-seq", "42", "--limit", "50"]),
+        ("Trace.read".into(), json!({"after_seq": 42, "limit": 50}))
+    );
+    assert_eq!(
+        call_of(&["trace", "stop"]),
+        ("Trace.stop".into(), json!({}))
+    );
+
+    for bad in [
+        &["trace"][..],
+        &["trace", "nope"][..],
+        &["trace", "start", "--capacity", "0"][..],
+        &["trace", "start", "--capacity", "65537"][..],
+        &["trace", "read", "--limit", "0"][..],
+        &["trace", "read", "--limit", "10001"][..],
+        &["trace", "read", "--after-seq", "abc"][..],
+        &["trace", "stop", "--limit", "10"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_trace_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "Trace"],
+            "methods": ["Devtools.capabilities", "Trace.start", "Trace.read", "Trace.stop"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    let start = tools.iter().find(|t| t["name"] == "trace_start").unwrap();
+    assert!(start["inputSchema"]["properties"]["capacity"].is_object());
+    let read = tools.iter().find(|t| t["name"] == "trace_read").unwrap();
+    assert!(read["inputSchema"]["properties"]["after_seq"].is_object());
+    assert!(read["inputSchema"]["properties"]["limit"].is_object());
+    let stop = tools.iter().find(|t| t["name"] == "trace_stop").unwrap();
+    assert_eq!(stop["inputSchema"]["type"], "object");
 }

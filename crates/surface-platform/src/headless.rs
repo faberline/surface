@@ -48,6 +48,10 @@ pub fn run_headless_runtime_with_fonts<A: Application>(
 
     runtime.set_reduced_motion(true);
     runtime.set_host_methods(&[PAGE_SCREENSHOT]);
+    runtime.set_trace_clock(Box::new(|| {
+        let clock = crate::trace_file::TraceClock::now();
+        Box::new(move || clock.now_ms())
+    }));
     let mut stage = Gpu {
         renderer,
         width,
@@ -140,7 +144,7 @@ fn answer<A: Application, S: Stage>(
     if request.method == PAGE_SCREENSHOT {
         return Ok(stage.screenshot(frame, id, &request.params));
     }
-    let mutating = request.method.starts_with("Action.");
+    let mutating = surface_devtools_protocol::is_mutating(&request.method);
     let response = runtime.execute_devtools(request);
     if mutating && response.ok {
         if let Err(error) = stage.draw(runtime) {
