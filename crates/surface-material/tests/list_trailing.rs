@@ -491,17 +491,31 @@ fn press_on_tag_or_badge_activates_row_once_and_neither_takes_focus() {
     assert!(!node(&runtime, "badge-labeled-trailing-badge").is_focusable());
     assert!(!node(&runtime, "badge-labeled-trailing").is_focusable());
 
-    // Keyboard Tab enters list on first enabled row, then exits to "after" without stopping on tags/badges.
-    runtime
+    // Keyboard Tab on a fresh runtime enters list on first enabled row, then exits to "after" without stopping on tags/badges.
+    let mut tab_runtime = Runtime::new(App::new(
+        ListStyle::Segmented,
+        ListMode::Action,
+        sample_rows(),
+    ))
+    .unwrap();
+    render(&mut tab_runtime);
+    tab_runtime
         .dispatch(Event::FocusNext { reverse: false })
         .unwrap();
-    render(&mut runtime);
-    assert_eq!(runtime.focused(), Some("before"));
-    runtime
+    render(&mut tab_runtime);
+    assert_eq!(tab_runtime.focused(), Some("before"));
+    tab_runtime
         .dispatch(Event::FocusNext { reverse: false })
         .unwrap();
-    render(&mut runtime);
-    assert_eq!(runtime.focused(), Some("tag-normal"));
+    render(&mut tab_runtime);
+    assert_eq!(tab_runtime.focused(), Some("tag-normal"));
+    tab_runtime
+        .dispatch(Event::FocusNext { reverse: false })
+        .unwrap();
+    render(&mut tab_runtime);
+    assert_eq!(tab_runtime.focused(), Some("after"));
+
+    // After clicking the dot badge, Tab moves straight to "after".
     runtime
         .dispatch(Event::FocusNext { reverse: false })
         .unwrap();
