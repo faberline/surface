@@ -281,6 +281,9 @@ fn capabilities_current_describes_the_crate() {
         "Action.key",
         "Paint.displayList",
         "Layout.textLines",
+        "Wait.idle",
+        "Wait.node",
+        "Wait.text",
     ] {
         assert!(METHODS.contains(&method), "METHODS is missing {method}");
         assert!(
@@ -316,6 +319,9 @@ fn parse_accepts_dom_and_action_methods() {
         ("Action.key", r#"{"key":"enter"}"#),
         ("Paint.displayList", r#"{"owner":"ok"}"#),
         ("Layout.textLines", r#"{"id":"para"}"#),
+        ("Wait.idle", r#"{"timeout_ms":1000}"#),
+        ("Wait.node", r#"{"id":"ok","state":"enabled"}"#),
+        ("Wait.text", r#"{"contains":"Done"}"#),
     ] {
         let with_params = format!(r#"{{"v":1,"id":1,"method":"{method}","params":{params}}}"#);
         let parsed = parse_request(&with_params)
@@ -426,7 +432,7 @@ fn unknown_fields_are_tolerated() {
 
 // `Capabilities::current()` is pinned as exact text. It holds the
 // version and the method list.
-const CAPABILITIES_CURRENT: &str = r#"{"version":1,"domains":["Devtools","DOM","Action","Trace","Paint","Layout","Page","Input","Wait"],"methods":["Devtools.capabilities","DOM.snapshot","DOM.query","DOM.bindings","DOM.scopes","DOM.style","Action.activate","Action.fill","Action.setValue","Action.key","Trace.start","Trace.stop","Trace.read","Paint.displayList","Layout.textLines","Page.screenshot","Input.dispatch","Wait.for"],"limits":{"request_bytes":1048576,"response_bytes":16777216,"ring_size":4096},"schemas":["surface.dom.v1","surface.trace.v1","surface.paint.v1"]}"#;
+const CAPABILITIES_CURRENT: &str = r#"{"version":1,"domains":["Devtools","DOM","Action","Trace","Paint","Layout","Page","Input","Wait"],"methods":["Devtools.capabilities","DOM.snapshot","DOM.query","DOM.bindings","DOM.scopes","DOM.style","Action.activate","Action.fill","Action.setValue","Action.key","Trace.start","Trace.stop","Trace.read","Paint.displayList","Layout.textLines","Page.screenshot","Input.dispatch","Wait.idle","Wait.node","Wait.text"],"limits":{"request_bytes":1048576,"response_bytes":16777216,"ring_size":4096},"schemas":["surface.dom.v1","surface.trace.v1","surface.paint.v1"]}"#;
 
 // a reply is exactly one of ok-with-result or error.
 #[test]

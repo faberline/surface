@@ -1164,3 +1164,61 @@ fn mcp_describes_o12_input_tool_with_typed_schema() {
         .unwrap();
     assert!(input["inputSchema"]["properties"]["events"].is_object());
 }
+
+#[test]
+fn parses_o13_wait_cli_commands() {
+    assert_eq!(call_of(&["wait", "idle"]), ("Wait.idle".into(), json!({})));
+    assert_eq!(
+        call_of(&["wait", "idle", "--timeout-ms", "2000"]),
+        ("Wait.idle".into(), json!({"timeout_ms": 2000}))
+    );
+    assert_eq!(
+        call_of(&["wait", "node", "ok", "enabled", "--timeout-ms", "8000"]),
+        (
+            "Wait.node".into(),
+            json!({"id": "ok", "state": "enabled", "timeout_ms": 8000})
+        )
+    );
+    assert_eq!(
+        call_of(&["wait", "text", "--id", "badge", "--contains", "Ready"]),
+        (
+            "Wait.text".into(),
+            json!({"id": "badge", "contains": "Ready"})
+        )
+    );
+    for bad in [
+        &["wait"][..],
+        &["wait", "nope"][..],
+        &["wait", "idle", "--timeout-ms", "0"][..],
+        &["wait", "idle", "--timeout-ms", "30001"][..],
+        &["wait", "text"][..],
+    ] {
+        assert!(parse_args(&strings(bad)).is_err(), "should fail: {bad:?}");
+    }
+}
+
+#[test]
+fn mcp_describes_o13_wait_tools_with_typed_schemas() {
+    let mut server = McpServer::new();
+    let mut fake = Fake::new(vec![Reply::ok(
+        0,
+        json!({
+            "version": 1,
+            "domains": ["Devtools", "Wait"],
+            "methods": ["Devtools.capabilities", "Wait.idle", "Wait.node", "Wait.text"],
+            "limits": {"request_bytes": 1048576, "response_bytes": 16777216, "ring_size": 4096},
+            "schemas": ["surface.dom.v1", "surface.trace.v1", "surface.paint.v1"],
+            "application": "Test App"
+        }),
+    )]);
+    let reply = rpc(
+        &mut server,
+        &mut fake,
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
+    );
+    let tools = reply["result"]["tools"].as_array().unwrap();
+    for name in ["wait_idle", "wait_node", "wait_text"] {
+        let tool = tools.iter().find(|t| t["name"] == name).unwrap();
+        assert!(tool["inputSchema"]["properties"]["timeout_ms"].is_object());
+    }
+}
