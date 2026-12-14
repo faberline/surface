@@ -16,3 +16,4 @@ cap cargo check --locked --target wasm32-unknown-unknown -p surface-showcase -p 
 # contract test pins the surface and ui-runtime API that Jet and Core use.
 cap cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --all-features --lib --test consumer_contract
 cap cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --no-default-features --lib --test consumer_contract
+cap cargo check --locked --target wasm32-unknown-unknown -p surface-element --lib
