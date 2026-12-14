@@ -14,15 +14,30 @@ fn table_and_label_roles_are_not_focusable_by_default() {
     for (role, name) in NEW_ROLES {
         let node = Node::new(role, name);
         assert_eq!(node.role(), role);
-        assert!(!node.is_focusable(), "{name} should not be focusable by default");
-        assert!(!node.is_tab_stop(), "{name} should not be a tab stop by default");
+        assert!(
+            !node.is_focusable(),
+            "{name} should not be focusable by default"
+        );
+        assert!(
+            !node.is_tab_stop(),
+            "{name} should not be a tab stop by default"
+        );
 
         let explicit = Node::new(role, name).tab_index(0);
-        assert!(explicit.is_focusable(), "{name} with tab_index(0) should be focusable");
-        assert!(explicit.is_tab_stop(), "{name} with tab_index(0) should be a tab stop");
+        assert!(
+            explicit.is_focusable(),
+            "{name} with tab_index(0) should be focusable"
+        );
+        assert!(
+            explicit.is_tab_stop(),
+            "{name} with tab_index(0) should be a tab stop"
+        );
 
         let disabled = Node::new(role, name).tab_index(0).disabled(true);
-        assert!(!disabled.is_focusable(), "disabled {name} should not be focusable");
+        assert!(
+            !disabled.is_focusable(),
+            "disabled {name} should not be focusable"
+        );
     }
 }
 
@@ -50,7 +65,16 @@ fn table_and_label_roles_roundtrip_snapshot_json() {
         .unwrap();
 
     for (role, _) in NEW_ROLES {
-        assert_eq!(dom.by_role_name(role, dom.get(dom.iter().find(|(_, n)| n.role() == role).unwrap().0).unwrap().name()).len(), 1);
+        assert_eq!(
+            dom.by_role_name(
+                role,
+                dom.get(dom.iter().find(|(_, n)| n.role() == role).unwrap().0)
+                    .unwrap()
+                    .name()
+            )
+            .len(),
+            1
+        );
     }
 
     let snapshot = dom.snapshot();
