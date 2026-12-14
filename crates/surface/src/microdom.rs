@@ -39,6 +39,12 @@ pub enum Role {
     Tooltip,
     List,
     ListItem,
+    Table,
+    Row,
+    Cell,
+    ColumnHeader,
+    Label,
+    Main,
 }
 
 /// An accessibility role for a grid or one of its parts. The node's base
@@ -166,6 +172,11 @@ enum MenuCornerRole {
     Panel(Corners),
 }
 
+/// Opaque identifier for an externally managed image resource.
+/// Carries no pixel data so `DisplayList` and DOM snapshots stay lightweight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct ImageHandle(pub u64);
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Node {
     #[serde(default, skip_serializing_if = "no_box_shadows")]
@@ -194,6 +205,8 @@ pub struct Node {
     pub(crate) raster: Option<crate::RasterImage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) spans: Option<Vec<crate::TextSpan>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) image_handle: Option<ImageHandle>,
     #[serde(skip)]
     // Boxed to keep `Node` small.
     pub(crate) cell_grid: Option<Box<crate::CellGrid>>,
@@ -370,6 +383,7 @@ impl Node {
             fill_contour: None,
             raster: None,
             spans: None,
+            image_handle: None,
             cell_grid: None,
             image_description: None,
             current_page: None,
@@ -880,6 +894,17 @@ impl Node {
                 .radius(6.)
                 .font_family(crate::FontFamily::Named("monospace".to_owned())),
         )
+    }
+
+    /// Reference an opaque external image handle (no pixel data).
+    pub fn image_handle(mut self, handle: ImageHandle) -> Self {
+        self.image_handle = Some(handle);
+        self
+    }
+
+    /// Return the node's opaque image handle, if set.
+    pub fn image_handle_id(&self) -> Option<ImageHandle> {
+        self.image_handle
     }
 
     /// Draw a character grid, such as a terminal screen, from the top left

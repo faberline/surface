@@ -19,15 +19,28 @@ pub struct MenuAnchor {
 }
 
 impl MenuAnchor {
+    /// Build an anchor from an explicit logical trigger rectangle and viewport.
+    pub fn from_rect(trigger: Rect, viewport: Rect) -> Option<Self> {
+        let trigger = trigger.intersect(viewport);
+        (valid(trigger) && valid(viewport)).then_some(Self { trigger, viewport })
+    }
+
     /// Read the visible part of a stable trigger from the current layout.
     pub fn from_frame(frame: &AnimationFrame<'_>, trigger_id: &str) -> Option<Self> {
         let layout = frame.layout?;
         let node = layout.nodes.get(frame.dom.by_id(trigger_id)?.index())?;
-        let trigger = node.bounds.intersect(node.clip).intersect(layout.viewport);
-        valid(trigger).then_some(Self {
-            trigger,
-            viewport: layout.viewport,
-        })
+        Self::from_rect(node.bounds.intersect(node.clip), layout.viewport)
+    }
+
+    /// Build an anchor from a node's post-layout [`surface_app::NodeGeometry`].
+    pub fn from_node_geometry(geometry: surface_app::NodeGeometry) -> Option<Self> {
+        Self::from_rect(geometry.bounds.intersect(geometry.clip), geometry.viewport)
+    }
+
+    /// Build an anchor from a text editor's visible caret rectangle in
+    /// [`surface_app::NodeGeometry`].
+    pub fn from_caret_geometry(geometry: surface_app::NodeGeometry) -> Option<Self> {
+        Self::from_rect(geometry.caret?, geometry.viewport)
     }
 }
 

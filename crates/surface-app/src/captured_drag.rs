@@ -590,7 +590,10 @@ impl<A: Application> Runtime<A> {
             if self.has_pending_composition() {
                 return Ok(true);
             }
-            self.focused = Some(drag.id.clone());
+            if self.focused.as_deref() != Some(drag.id.as_str()) {
+                self.focus_before_pointer_press = self.focused.clone();
+            }
+            self.set_focus(Some(drag.id.clone()));
         }
         if !release {
             drag.point.as_mut().expect("point motion exists").claimed = true;

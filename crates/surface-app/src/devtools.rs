@@ -26,10 +26,12 @@ use surface_devtools_protocol::{
 };
 
 /// The methods this executor runs.
-pub(crate) const METHODS: [&str; 10] = [
+pub(crate) const METHODS: [&str; 13] = [
     "Devtools.capabilities",
     "DOM.snapshot",
     "DOM.query",
+    "DOM.bindings",
+    "DOM.scopes",
     "Action.activate",
     "Action.fill",
     "Action.setValue",
@@ -37,6 +39,7 @@ pub(crate) const METHODS: [&str; 10] = [
     "Trace.start",
     "Trace.stop",
     "Trace.read",
+    "Paint.displayList",
 ];
 
 pub(crate) struct Failure {
@@ -126,6 +129,11 @@ pub(crate) enum Call {
         after_seq: Option<u64>,
         limit: u64,
     },
+    PaintDisplayList {
+        owner: Option<String>,
+    },
+    DomBindings,
+    DomScopes,
 }
 
 #[derive(Deserialize)]
@@ -171,6 +179,11 @@ struct TraceReadParams {
     #[serde(default)]
     limit: Option<u64>,
 }
+#[derive(Deserialize)]
+struct PaintDisplayListParams {
+    #[serde(default)]
+    owner: Option<String>,
+}
 
 fn params<T: DeserializeOwned>(method: &str, params: Value) -> Result<T, Failure> {
     serde_json::from_value(params)
@@ -187,6 +200,8 @@ impl Call {
                 let QueryParams { id, role, name } = params(method, value)?;
                 Self::Query { id, role, name }
             }
+            "DOM.bindings" => Self::DomBindings,
+            "DOM.scopes" => Self::DomScopes,
             "Action.activate" => {
                 let IdParams { id } = params(method, value)?;
                 Self::Activate { id }
@@ -233,6 +248,10 @@ impl Call {
                     ));
                 }
                 Self::TraceRead { after_seq, limit }
+            }
+            "Paint.displayList" => {
+                let PaintDisplayListParams { owner } = params(method, value)?;
+                Self::PaintDisplayList { owner }
             }
             method => {
                 return Err(Failure::protocol(
@@ -397,6 +416,80 @@ impl<A: Application> Runtime<A> {
         }))
     }
 
+    fn devtools_paint_display_list(&self, owner: Option<&str>) -> Result<Value, Failure> {
+        let Some(mut export) = self.paint_snapshot() else {
+            return Err(Failure::protocol(ErrorCode::NotReady, "no current frame"));
+        };
+        if let Some(owner) = owner {
+            export
+                .ops
+                .retain(|op| op.owner.id.as_deref() == Some(owner));
+        }
+        serialize(&export)
+    }
+
+    fn devtools_dom_bindings(&self) -> Result<Value, Failure> {
+        let bindings: Vec<Value> = self
+            .bindings
+            .iter()
+            .map(|(node_id, binding)| {
+                let id = self
+                    .dom
+                    .get(*node_id)
+                    .ok()
+                    .and_then(|node| node.stable_id());
+                let mut handlers: Vec<&'static str> = Vec::new();
+                if binding.activate.is_some() {
+                    handlers.push("activate");
+                }
+                if binding.input.is_some() {
+                    handlers.push("input");
+                }
+                if binding.value.is_some() {
+                    handlers.push("value");
+                }
+                if binding.roving.is_some() {
+                    handlers.push("roving");
+                }
+                if binding.dismiss.is_some() {
+                    handlers.push("dismiss");
+                }
+                if binding.key.is_some() {
+                    handlers.push("key");
+                }
+                if binding.context.is_some() {
+                    handlers.push("context");
+                }
+                json!({
+                    "id": id,
+                    "handlers": handlers,
+                    "read_only": binding.text_options.read_only,
+                    "stick": binding.stick,
+                })
+            })
+            .collect();
+        Ok(json!({ "bindings": bindings }))
+    }
+
+    fn devtools_dom_scopes(&self) -> Result<Value, Failure> {
+        let scopes: Vec<Value> = self
+            .scopes
+            .iter()
+            .map(|scope| {
+                json!({
+                    "id": scope.id,
+                    "restore": scope.restore,
+                })
+            })
+            .collect();
+        let active = self.scopes.last().map(|scope| scope.id.as_str());
+        Ok(json!({
+            "scopes": scopes,
+            "active": active,
+            "modal_outside": self.modal_outside,
+        }))
+    }
+
     /// A target for an action: present, enabled and inside the active modal.
     fn devtools_target(&self, key: &str) -> Result<NodeId, Failure> {
         let id = self.dom.by_id(key).ok_or_else(|| {
@@ -435,6 +528,11 @@ impl<A: Application> Runtime<A> {
             Call::TraceRead { after_seq, limit } => {
                 return self.devtools_trace_read(after_seq, limit)
             }
+            Call::PaintDisplayList { owner } => {
+                return self.devtools_paint_display_list(owner.as_deref())
+            }
+            Call::DomBindings => return self.devtools_dom_bindings(),
+            Call::DomScopes => return self.devtools_dom_scopes(),
             Call::Query { id, role, name } => {
                 let role: Option<Role> = role
                     .map(|role| serde_json::from_value(role.into()))
@@ -493,7 +591,7 @@ impl<A: Application> Runtime<A> {
                 }
                 // Validate before changing focus. Do not activate an optional press handler.
                 self.drop_focus_request();
-                self.focused = Some(id);
+                self.set_focus(Some(id));
                 let end = value.len();
                 self.dispatch(Event::InputValue {
                     value,
