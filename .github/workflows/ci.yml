@@ -25,6 +25,7 @@ jobs:
       # contract test pins the surface and ui-runtime API that Jet and Core use.
       - run: cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --all-features --lib --test consumer_contract
       - run: cargo check --locked --target wasm32-unknown-unknown -p ui-runtime --no-default-features --lib --test consumer_contract
+      - run: cargo check --locked --target wasm32-unknown-unknown -p surface-element --lib
 
   # Browser and bridge end-to-end tests (surface-e2e, issue #62). Chrome uses
   # SwiftShader for WebGPU and the native gallery uses Mesa lavapipe under

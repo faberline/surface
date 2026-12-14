@@ -82,8 +82,8 @@ pub(crate) struct PendingRovingFocus {
 }
 
 pub(crate) struct FocusScope {
-    id: String,
-    restore: Option<String>,
+    pub(crate) id: String,
+    pub(crate) restore: Option<String>,
     fallback: Option<String>,
 }
 

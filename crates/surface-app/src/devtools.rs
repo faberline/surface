@@ -18,18 +18,22 @@ use crate::{AppError, Application, EditKey, Event, KeyPress, Modifiers, Runtime}
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use surface::{CellCursorShape, CellGrid, Node, NodeId, Role};
+use surface::{CellCursorShape, CellGrid, Node, NodeId, Role, TextMeasurer};
 use surface_devtools_protocol::{
-    Capabilities, ErrorCode, Limits, Reply, Request, DEFAULT_RING_SIZE, REQUEST_CAP_BYTES,
-    RESPONSE_CAP_BYTES, SCHEMA_DOM, SCHEMA_PAINT, SCHEMA_TRACE, TRACE_DEFAULT_LIMIT,
-    TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT, TRACE_READ_OVERHEAD_BYTES, VERSION,
+    Capabilities, ErrorCode, InputEvent, Limits, Reply, Request, DEFAULT_RING_SIZE,
+    INPUT_MAX_EVENTS, REQUEST_CAP_BYTES, RESPONSE_CAP_BYTES, SCHEMA_DOM, SCHEMA_PAINT,
+    SCHEMA_TRACE, TRACE_DEFAULT_LIMIT, TRACE_MAX_CAPACITY, TRACE_MAX_LIMIT,
+    TRACE_READ_OVERHEAD_BYTES, VERSION,
 };
 
 /// The methods this executor runs.
-pub(crate) const METHODS: [&str; 10] = [
+pub(crate) const METHODS: [&str; 16] = [
     "Devtools.capabilities",
     "DOM.snapshot",
     "DOM.query",
+    "DOM.bindings",
+    "DOM.scopes",
+    "DOM.style",
     "Action.activate",
     "Action.fill",
     "Action.setValue",
@@ -37,6 +41,9 @@ pub(crate) const METHODS: [&str; 10] = [
     "Trace.start",
     "Trace.stop",
     "Trace.read",
+    "Paint.displayList",
+    "Layout.textLines",
+    "Input.dispatch",
 ];
 
 pub(crate) struct Failure {
@@ -126,6 +133,20 @@ pub(crate) enum Call {
         after_seq: Option<u64>,
         limit: u64,
     },
+    PaintDisplayList {
+        owner: Option<String>,
+    },
+    DomBindings,
+    DomScopes,
+    DomStyle {
+        id: String,
+    },
+    LayoutTextLines {
+        id: Option<String>,
+    },
+    InputDispatch {
+        events: Vec<Event>,
+    },
 }
 
 #[derive(Deserialize)]
@@ -171,6 +192,23 @@ struct TraceReadParams {
     #[serde(default)]
     limit: Option<u64>,
 }
+#[derive(Deserialize)]
+struct PaintDisplayListParams {
+    #[serde(default)]
+    owner: Option<String>,
+}
+#[derive(Deserialize)]
+struct LayoutTextLinesParams {
+    #[serde(default)]
+    id: Option<String>,
+}
+#[derive(Deserialize)]
+struct InputDispatchParams {
+    #[serde(default)]
+    events: Option<Vec<InputEvent>>,
+    #[serde(default)]
+    event: Option<InputEvent>,
+}
 
 fn params<T: DeserializeOwned>(method: &str, params: Value) -> Result<T, Failure> {
     serde_json::from_value(params)
@@ -186,6 +224,12 @@ impl Call {
             "DOM.query" => {
                 let QueryParams { id, role, name } = params(method, value)?;
                 Self::Query { id, role, name }
+            }
+            "DOM.bindings" => Self::DomBindings,
+            "DOM.scopes" => Self::DomScopes,
+            "DOM.style" => {
+                let IdParams { id } = params(method, value)?;
+                Self::DomStyle { id }
             }
             "Action.activate" => {
                 let IdParams { id } = params(method, value)?;
@@ -234,6 +278,52 @@ impl Call {
                 }
                 Self::TraceRead { after_seq, limit }
             }
+            "Paint.displayList" => {
+                let PaintDisplayListParams { owner } = params(method, value)?;
+                Self::PaintDisplayList { owner }
+            }
+            "Layout.textLines" => {
+                let LayoutTextLinesParams { id } = params(method, value)?;
+                Self::LayoutTextLines { id }
+            }
+            "Input.dispatch" => {
+                let InputDispatchParams { events, event } = params(method, value)?;
+                let raw = match (events, event) {
+                    (Some(list), None) => list,
+                    (None, Some(single)) => vec![single],
+                    (Some(_), Some(_)) => {
+                        return Err(Failure::protocol(
+                            ErrorCode::InvalidParams,
+                            "Input.dispatch: provide either events or event, not both",
+                        ))
+                    }
+                    (None, None) => {
+                        return Err(Failure::protocol(
+                            ErrorCode::InvalidParams,
+                            "Input.dispatch: events or event is required",
+                        ))
+                    }
+                };
+                if raw.is_empty() || raw.len() > INPUT_MAX_EVENTS {
+                    return Err(Failure::protocol(
+                        ErrorCode::InvalidParams,
+                        format!(
+                            "Input.dispatch: event count must be between 1 and {INPUT_MAX_EVENTS}"
+                        ),
+                    ));
+                }
+                let mut converted = Vec::with_capacity(raw.len());
+                for (index, item) in raw.iter().enumerate() {
+                    let ev = crate::devtools_input::validate_and_convert(item).map_err(|msg| {
+                        Failure::protocol(
+                            ErrorCode::InvalidParams,
+                            format!("Input.dispatch[{index}]: {msg}"),
+                        )
+                    })?;
+                    converted.push(ev);
+                }
+                Self::InputDispatch { events: converted }
+            }
             method => {
                 return Err(Failure::protocol(
                     ErrorCode::UnknownMethod,
@@ -252,6 +342,23 @@ impl<A: Application> Runtime<A> {
 
     /// Run one devtools request. A rejected request changes no state.
     pub fn execute_devtools(&mut self, request: Request) -> Reply {
+        self.execute_devtools_inner(request, None)
+    }
+
+    /// Run one devtools request with a text measurer for `Layout.textLines`.
+    pub fn execute_devtools_measured(
+        &mut self,
+        request: Request,
+        measurer: &mut impl TextMeasurer,
+    ) -> Reply {
+        self.execute_devtools_inner(request, Some(measurer))
+    }
+
+    fn execute_devtools_inner(
+        &mut self,
+        request: Request,
+        measurer: Option<&mut dyn TextMeasurer>,
+    ) -> Reply {
         if request.v != VERSION {
             return Reply::error(
                 request.id,
@@ -262,8 +369,16 @@ impl<A: Application> Runtime<A> {
                 ),
             );
         }
-        match Call::parse(&request.method, request.params).and_then(|call| self.run_devtools(call))
-        {
+        let outcome = Call::parse(&request.method, request.params).and_then(|call| match call {
+            Call::LayoutTextLines { id } => {
+                let Some(measurer) = measurer else {
+                    return Err(Failure::protocol(ErrorCode::NotReady, "no measurer"));
+                };
+                self.devtools_layout_text_lines(id.as_deref(), measurer)
+            }
+            other => self.run_devtools(other),
+        });
+        match outcome {
             Ok(result) => Reply::ok(request.id, result),
             Err(failure) => Reply::error(request.id, failure.code, failure.wire_message()),
         }
@@ -397,6 +512,201 @@ impl<A: Application> Runtime<A> {
         }))
     }
 
+    fn devtools_paint_display_list(&self, owner: Option<&str>) -> Result<Value, Failure> {
+        let Some(mut export) = self.paint_snapshot() else {
+            return Err(Failure::protocol(ErrorCode::NotReady, "no current frame"));
+        };
+        if let Some(owner) = owner {
+            export
+                .ops
+                .retain(|op| op.owner.id.as_deref() == Some(owner));
+        }
+        serialize(&export)
+    }
+
+    fn devtools_dom_bindings(&self) -> Result<Value, Failure> {
+        let bindings: Vec<Value> = self
+            .bindings
+            .iter()
+            .map(|(node_id, binding)| {
+                let id = self
+                    .dom
+                    .get(*node_id)
+                    .ok()
+                    .and_then(|node| node.stable_id());
+                let mut handlers: Vec<&'static str> = Vec::new();
+                if binding.activate.is_some() {
+                    handlers.push("activate");
+                }
+                if binding.input.is_some() {
+                    handlers.push("input");
+                }
+                if binding.value.is_some() {
+                    handlers.push("value");
+                }
+                if binding.roving.is_some() {
+                    handlers.push("roving");
+                }
+                if binding.dismiss.is_some() {
+                    handlers.push("dismiss");
+                }
+                if binding.key.is_some() {
+                    handlers.push("key");
+                }
+                if binding.context.is_some() {
+                    handlers.push("context");
+                }
+                json!({
+                    "id": id,
+                    "handlers": handlers,
+                    "read_only": binding.text_options.read_only,
+                    "stick": binding.stick,
+                })
+            })
+            .collect();
+        Ok(json!({ "bindings": bindings }))
+    }
+
+    fn devtools_dom_scopes(&self) -> Result<Value, Failure> {
+        let scopes: Vec<Value> = self
+            .scopes
+            .iter()
+            .map(|scope| {
+                json!({
+                    "id": scope.id,
+                    "restore": scope.restore,
+                })
+            })
+            .collect();
+        let active = self.scopes.last().map(|scope| scope.id.as_str());
+        Ok(json!({
+            "scopes": scopes,
+            "active": active,
+            "modal_outside": self.modal_outside,
+        }))
+    }
+
+    fn devtools_dom_style(&self, id: &str) -> Result<Value, Failure> {
+        let Some(frame) = self.paint_frame.as_ref() else {
+            return Err(Failure::protocol(ErrorCode::NotReady, "no current frame"));
+        };
+        let declared_id = self.dom.by_id(id).ok_or_else(|| {
+            Failure::protocol(
+                ErrorCode::MissingNode,
+                format!("no current node with ID {id}"),
+            )
+        })?;
+        let presented_id = frame.dom.by_id(id).ok_or_else(|| {
+            Failure::protocol(
+                ErrorCode::MissingNode,
+                format!("no current node with ID {id}"),
+            )
+        })?;
+        let declared = self.dom.get(declared_id).map_err(AppError::from)?.style();
+        let presented = frame.dom.get(presented_id).map_err(AppError::from)?.style();
+        let animating = declared != presented;
+        Ok(json!({
+            "id": id,
+            "declared": serialize(declared)?,
+            "presented": serialize(presented)?,
+            "animating": animating,
+        }))
+    }
+
+    fn devtools_layout_text_lines(
+        &self,
+        target: Option<&str>,
+        measurer: &mut dyn TextMeasurer,
+    ) -> Result<Value, Failure> {
+        let Some(computed) = self.computed.as_ref() else {
+            return Err(Failure::protocol(ErrorCode::NotReady, "no current frame"));
+        };
+        let node_ids: Vec<NodeId> = match target {
+            Some(id) => {
+                let node_id = self.dom.by_id(id).ok_or_else(|| {
+                    Failure::protocol(
+                        ErrorCode::MissingNode,
+                        format!("no current node with ID {id}"),
+                    )
+                })?;
+                vec![node_id]
+            }
+            None => self
+                .dom
+                .iter()
+                .filter_map(|(id, node)| node.text_value().is_some().then_some(id))
+                .collect(),
+        };
+        let mut nodes = Vec::with_capacity(node_ids.len());
+        for node_id in node_ids {
+            let node = self.dom.get(node_id).map_err(AppError::from)?;
+            let text = node.text_value().unwrap_or_default();
+            let padded = computed.nodes[node_id.index()]
+                .bounds
+                .inset(node.style().padding);
+            let style = node.style().text_style();
+            let layout = measurer.text_layout_styled(text, &style, Some(padded.width));
+            let lines: Vec<Value> = layout
+                .clusters
+                .chunk_by(|a, b| a.bounds.y == b.bounds.y)
+                .map(|line| {
+                    let start = line.iter().map(|c| c.bytes.start).min().unwrap_or(0);
+                    let end = line.iter().map(|c| c.bytes.end).max().unwrap_or(0);
+                    let min_x = line
+                        .iter()
+                        .map(|c| c.bounds.x)
+                        .fold(f32::INFINITY, f32::min);
+                    let max_x = line
+                        .iter()
+                        .map(|c| c.bounds.x + c.bounds.width)
+                        .fold(f32::NEG_INFINITY, f32::max);
+                    let y = line[0].bounds.y;
+                    let height = line.iter().map(|c| c.bounds.height).fold(0.0_f32, f32::max);
+                    let baseline = padded.y + y + style.font_size.min(height);
+                    json!({
+                        "text_range": [start, end],
+                        "bounds": {
+                            "x": padded.x + min_x,
+                            "y": padded.y + y,
+                            "width": (max_x - min_x).max(0.0),
+                            "height": height,
+                        },
+                        "baseline": baseline,
+                    })
+                })
+                .collect();
+            nodes.push(json!({
+                "id": node.stable_id(),
+                "lines": lines,
+            }));
+        }
+        Ok(json!({ "nodes": nodes }))
+    }
+
+    fn devtools_input_dispatch(&mut self, events: Vec<Event>) -> Result<Value, Failure> {
+        crate::devtools_input::reset_message_count();
+        let mut handled = Vec::with_capacity(events.len());
+        for (index, event) in events.into_iter().enumerate() {
+            match self.dispatch(event) {
+                Ok(was_handled) => handled.push(was_handled),
+                Err(error) => {
+                    return Err(Failure::protocol(
+                        ErrorCode::ActionFailed,
+                        format!(
+                            "Input.dispatch failed at index {index} (applied: {index}): {error}"
+                        ),
+                    ));
+                }
+            }
+        }
+        let messages = crate::devtools_input::message_count();
+        Ok(json!({
+            "handled": handled,
+            "messages": messages,
+            "rejected_at": Value::Null,
+        }))
+    }
+
     /// A target for an action: present, enabled and inside the active modal.
     fn devtools_target(&self, key: &str) -> Result<NodeId, Failure> {
         let id = self.dom.by_id(key).ok_or_else(|| {
@@ -435,6 +745,16 @@ impl<A: Application> Runtime<A> {
             Call::TraceRead { after_seq, limit } => {
                 return self.devtools_trace_read(after_seq, limit)
             }
+            Call::PaintDisplayList { owner } => {
+                return self.devtools_paint_display_list(owner.as_deref())
+            }
+            Call::DomBindings => return self.devtools_dom_bindings(),
+            Call::DomScopes => return self.devtools_dom_scopes(),
+            Call::DomStyle { id } => return self.devtools_dom_style(&id),
+            Call::LayoutTextLines { .. } => {
+                return Err(Failure::protocol(ErrorCode::NotReady, "no measurer"));
+            }
+            Call::InputDispatch { events } => return self.devtools_input_dispatch(events),
             Call::Query { id, role, name } => {
                 let role: Option<Role> = role
                     .map(|role| serde_json::from_value(role.into()))
@@ -493,7 +813,7 @@ impl<A: Application> Runtime<A> {
                 }
                 // Validate before changing focus. Do not activate an optional press handler.
                 self.drop_focus_request();
-                self.set_focus(Some(id));
+                self.focused = Some(id);
                 let end = value.len();
                 self.dispatch(Event::InputValue {
                     value,

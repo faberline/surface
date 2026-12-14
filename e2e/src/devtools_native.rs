@@ -30,7 +30,7 @@ use crate::{check, check_eq, Env};
 
 pub const STEPS: &[&str] = &[
     "DN1", "DN2", "DN3", "DN4", "DN5", "DN6", "DN7", "DN8", "DN9", "DN10", "DN11", "DN12", "DN13",
-    "DN14", "DN15", "DN16", "DN17", "DN18",
+    "DN14", "DN15", "DN16", "DN17", "DN18", "DN19",
 ];
 
 const NAME: &str = "devtools-native";
@@ -563,6 +563,29 @@ async fn run_in(env: &Env, bin: &Path, folder: &Path) -> Result<()> {
         check!(
             errors.contains("not_ready"),
             "CLI trace read after stop stderr: {errors}"
+        );
+
+        step(
+            "DN19",
+            "CLI layout text-lines returns line boxes from real font metrics",
+        );
+        let (code, out, _) = run(&mut transcripts, &["layout", "text-lines"])?;
+        check_eq!(code, 0, "CLI layout text-lines exit code");
+        let text_lines: Value = serde_json::from_str(&out).context("CLI layout text-lines JSON")?;
+        let text_nodes = text_lines["nodes"]
+            .as_array()
+            .context("layout text-lines nodes array")?;
+        check!(
+            !text_nodes.is_empty(),
+            "layout text-lines returned no nodes"
+        );
+        check!(
+            text_nodes.iter().any(|n| {
+                n["lines"].as_array().is_some_and(|lines| {
+                    !lines.is_empty() && lines[0]["bounds"]["width"].as_f64().unwrap_or(0.0) > 0.0
+                })
+            }),
+            "layout text-lines returned no measured line boxes: {text_lines}"
         );
 
         check!(

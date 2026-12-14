@@ -172,6 +172,11 @@ enum MenuCornerRole {
     Panel(Corners),
 }
 
+/// Opaque identifier for an externally managed image resource.
+/// Carries no pixel data so `DisplayList` and DOM snapshots stay lightweight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct ImageHandle(pub u64);
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Node {
     #[serde(default, skip_serializing_if = "no_box_shadows")]
@@ -198,6 +203,8 @@ pub struct Node {
     pub(crate) fill_contour: Option<crate::FillContour>,
     #[serde(skip)]
     pub(crate) raster: Option<crate::RasterImage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) image_handle: Option<ImageHandle>,
     #[serde(skip)]
     // Boxed to keep `Node` small.
     pub(crate) cell_grid: Option<Box<crate::CellGrid>>,
@@ -257,6 +264,8 @@ pub struct Node {
     text_scaling: TextScaling,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     text_alignment: Option<TextAlignment>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    placeholder_uses_default_font: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     focus_color: Option<Color>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -373,6 +382,7 @@ impl Node {
             press_ripple: None,
             fill_contour: None,
             raster: None,
+            image_handle: None,
             cell_grid: None,
             image_description: None,
             current_page: None,
@@ -400,6 +410,7 @@ impl Node {
             aspect_ratio: None,
             text_scaling: TextScaling::default(),
             text_alignment: None,
+            placeholder_uses_default_font: false,
             focus_color: None,
             focus_outline_width: None,
             focus_outline_radius: None,
@@ -855,6 +866,17 @@ impl Node {
     pub fn raster_image(mut self, image: crate::RasterImage) -> Self {
         self.raster = Some(image);
         self
+    }
+
+    /// Reference an opaque external image handle (no pixel data).
+    pub fn image_handle(mut self, handle: ImageHandle) -> Self {
+        self.image_handle = Some(handle);
+        self
+    }
+
+    /// Return the node's opaque image handle, if set.
+    pub fn image_handle_id(&self) -> Option<ImageHandle> {
+        self.image_handle
     }
 
     /// Draw a character grid, such as a terminal screen, from the top left
@@ -1439,6 +1461,18 @@ impl Node {
     pub fn is_current_date(&self) -> bool {
         self.current_date && self.accessibility_grid_role() == Some(GridRole::GridCell)
     }
+    /// Keep the placeholder hint in [`FontFamily::Default`] even when the
+    /// text input itself uses a custom [`FontFamily`].
+    pub fn placeholder_uses_default_font(mut self) -> Self {
+        self.placeholder_uses_default_font = true;
+        self
+    }
+
+    /// Whether a text input placeholder overrides the node's font family with the default family.
+    pub fn uses_default_font_for_placeholder(&self) -> bool {
+        self.placeholder_uses_default_font
+    }
+
     /// Describe this node with a visible, nonfocusable text node in its scope.
     /// Supply the stable ID of that node.
     pub fn described_by_text(mut self, target: impl Into<String>) -> Self {
