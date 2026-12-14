@@ -2224,13 +2224,7 @@ impl<A: Application> Runtime<A> {
     pub(crate) fn set_focus(&mut self, next: Option<String>) {
         if self.focused != next {
             let previous = std::mem::replace(&mut self.focused, next);
-            if self
-                .keyboard_press
-                .as_ref()
-                .is_some_and(|kp| self.focused.as_deref() != Some(kp.owner.as_str()))
-            {
-                self.cancel_keyboard_press();
-            }
+            self.cancel_keyboard_ripple_on_focus_change();
             self.previous_focus = previous;
             self.app
                 .focus_changed(self.previous_focus.as_deref(), self.focused.as_deref());

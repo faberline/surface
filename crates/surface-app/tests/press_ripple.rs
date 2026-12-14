@@ -627,7 +627,7 @@ fn keyboard_ripple_clears_when_release_never_comes() {
     assert!(!has_tint(&blurred, PRESS_INK, 26));
     assert!(!runtime.needs_frame());
 
-    // 2. Focus change (Tab)
+    // 2. Focus change (Tab) clears both held and fading keyboard ripples
     event(&mut runtime, Event::FocusNext { reverse: false });
     assert_eq!(runtime.focused(), Some(ROW));
     key_down(&mut runtime, Key::Space, false);
@@ -638,6 +638,18 @@ fn keyboard_ripple_clears_when_release_never_comes() {
     let moved = frame(&mut runtime, 200.);
     assert!(wave(&moved).is_none());
     assert!(!has_tint(&moved, PRESS_INK, 26));
+    assert!(!runtime.needs_frame());
+
+    event(&mut runtime, Event::FocusNext { reverse: true });
+    assert_eq!(runtime.focused(), Some(ROW));
+    key_down(&mut runtime, Key::Enter, false);
+    key_up(&mut runtime, Key::Enter);
+    assert!(wave(&frame(&mut runtime, 200.)).is_some());
+    event(&mut runtime, Event::FocusNext { reverse: false });
+    assert_eq!(runtime.focused(), Some("other"));
+    let moved_fading = frame(&mut runtime, 210.);
+    assert!(wave(&moved_fading).is_none());
+    assert!(!has_tint(&moved_fading, PRESS_INK, 26));
     assert!(!runtime.needs_frame());
 
     // 3. Modal open/close

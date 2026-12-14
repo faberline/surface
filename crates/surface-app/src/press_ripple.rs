@@ -51,6 +51,7 @@ pub(crate) struct PressRippleContact {
     bounds: Rect,
     offset: (f32, f32),
     follows_face_width: bool,
+    keyboard: bool,
 }
 
 fn paint_bounds(computed: &ComputedDom, id: NodeId) -> Option<Rect> {
@@ -168,6 +169,7 @@ impl<A: Application> Runtime<A> {
             bounds,
             offset: (bounds.x - owner_bounds.x, bounds.y - owner_bounds.y),
             follows_face_width: node.ripple_follows_face_width(),
+            keyboard: false,
         })
     }
 
@@ -220,7 +222,8 @@ impl<A: Application> Runtime<A> {
             key,
             owner: stable_id.clone(),
         });
-        if let Some(contact) = ripple {
+        if let Some(mut contact) = ripple {
+            contact.keyboard = true;
             let bounds = contact.bounds;
             let center = (
                 bounds.x + bounds.width * 0.5,
@@ -229,6 +232,32 @@ impl<A: Application> Runtime<A> {
             let time = self.input_time_ms();
             self.press_observation
                 .accept(&stable_id, center, bounds, time, false, Some(contact));
+        }
+    }
+
+    pub(crate) fn cancel_keyboard_ripple_on_focus_change(&mut self) {
+        if self
+            .keyboard_press
+            .as_ref()
+            .is_some_and(|kp| self.focused.as_deref() != Some(kp.owner.as_str()))
+        {
+            self.cancel_keyboard_press();
+            return;
+        }
+        let stale_wave = self
+            .press_observation
+            .ripple_owner()
+            .or_else(|| {
+                self.press_ripple
+                    .wave
+                    .as_ref()
+                    .map(|wave| (wave.owner.as_str(), &wave.contact))
+            })
+            .is_some_and(|(owner, contact)| {
+                contact.keyboard && self.focused.as_deref() != Some(owner)
+            });
+        if stale_wave {
+            self.cancel_press_ripple();
         }
     }
 
