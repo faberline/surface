@@ -10,17 +10,17 @@ use crate::{
     Elevation, Theme,
 };
 
-const CONTENT_PADDING: f32 = 16.;
-const CONTENT_GAP: f32 = 8.;
-const MIN_TOUCH_SIZE: f32 = 48.;
-const SELECTION_SIZE: f32 = 24.;
-const DISABLED_INK: f32 = 0.38;
-const FOCUS_WIDTH: f32 = 3.;
-const FOCUS_GAP: f32 = 2.;
-const FOCUS_OUTSET: f32 = FOCUS_WIDTH + FOCUS_GAP;
-const HOVER_ALPHA: u8 = 20;
-const ACTIVE_ALPHA: u8 = 26;
-const DRAG_ALPHA: u8 = 41;
+pub(crate) const CONTENT_PADDING: f32 = 16.;
+pub(crate) const CONTENT_GAP: f32 = 8.;
+pub(crate) const MIN_TOUCH_SIZE: f32 = 48.;
+pub(crate) const SELECTION_SIZE: f32 = 24.;
+pub(crate) const DISABLED_INK: f32 = 0.38;
+pub(crate) const FOCUS_WIDTH: f32 = 3.;
+pub(crate) const FOCUS_GAP: f32 = 2.;
+pub(crate) const FOCUS_OUTSET: f32 = FOCUS_WIDTH + FOCUS_GAP;
+pub(crate) const HOVER_ALPHA: u8 = 20;
+pub(crate) const ACTIVE_ALPHA: u8 = 26;
+pub(crate) const DRAG_ALPHA: u8 = 41;
 
 /// An application-controlled card state.
 ///

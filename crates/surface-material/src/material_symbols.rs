@@ -42,6 +42,16 @@ impl MaterialSymbol {
             None => self.icon(),
         }
     }
+
+    #[cfg(test)]
+    pub(crate) fn raw_outlined(self) -> &'static str {
+        data::OUTLINED[self as usize]
+    }
+
+    #[cfg(test)]
+    pub(crate) fn raw_filled(self) -> Option<&'static str> {
+        data::FILLED[self as usize]
+    }
 }
 
 fn build(path: &str) -> VectorIcon {

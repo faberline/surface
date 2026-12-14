@@ -4,8 +4,8 @@ use surface::{Color, FillContour, Rect};
 
 use crate::shape::LayoutDirection;
 
-const CORNER: f32 = 4.;
-const NOTCH_PAD: f32 = 4.;
+pub(crate) const CORNER: f32 = 4.;
+pub(crate) const NOTCH_PAD: f32 = 4.;
 
 /// The notch and label use the same sampled progress and measured label size.
 pub(crate) struct LabelNotch {

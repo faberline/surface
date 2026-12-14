@@ -6,11 +6,11 @@ use surface_app::{CursorStyle, DisplayContrast, View};
 
 use crate::{shape::LayoutDirection, typography, Elevation, Theme, VectorIcon};
 
-const MIN_TARGET: f32 = 48.;
-const FOCUS_WIDTH: f32 = 3.;
-const FOCUS_OUTSET: f32 = 2. + FOCUS_WIDTH;
-const HOVER: u8 = 20;
-const ACTIVE: u8 = 26;
+pub(crate) const MIN_TARGET: f32 = 48.;
+pub(crate) const FOCUS_WIDTH: f32 = 3.;
+pub(crate) const FOCUS_OUTSET: f32 = 2. + FOCUS_WIDTH;
+pub(crate) const HOVER: u8 = 20;
+pub(crate) const ACTIVE: u8 = 26;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonAppearance {
@@ -333,19 +333,19 @@ impl Theme {
 }
 
 #[derive(Clone, Debug)]
-struct Tokens {
-    height: f32,
-    side: f32,
-    icon: f32,
-    gap: f32,
-    square: f32,
-    pressed: f32,
-    outline: f32,
-    font: TextStyle,
+pub(crate) struct Tokens {
+    pub(crate) height: f32,
+    pub(crate) side: f32,
+    pub(crate) icon: f32,
+    pub(crate) gap: f32,
+    pub(crate) square: f32,
+    pub(crate) pressed: f32,
+    pub(crate) outline: f32,
+    pub(crate) font: TextStyle,
 }
 
 impl ButtonSize {
-    fn tokens(self) -> Tokens {
+    pub(crate) fn tokens(self) -> Tokens {
         // Google M3 Button Size 399c, DSDB 41.1.12. The glyph gap of
         // a standalone extra-small button is 4 dp.
         let (height, side, icon, gap, square, pressed, outline, font) = match self {

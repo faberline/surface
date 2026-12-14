@@ -84,6 +84,8 @@ mod time_input;
 mod time_input_state;
 mod time_scroll;
 mod time_scroll_state;
+#[cfg(test)]
+mod token_parity;
 mod tokens;
 mod toolbar;
 mod toolbar_motion;

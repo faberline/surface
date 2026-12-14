@@ -1,0 +1,13 @@
+[package]
+name = "surface-material-tokens"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+material-colors = { version = "=0.4.2", default-features = false, features = ["libm"] }
+
+[lints]
+workspace = true

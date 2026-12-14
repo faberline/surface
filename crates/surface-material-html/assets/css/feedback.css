@@ -1,0 +1,361 @@
+/* Material 3 Feedback & Status: Chip, Chip Group, Badge, Snackbar, Banner */
+@layer surface-material {
+  /* ----------------------------------------------------------------------- */
+  /* Chip & Chip Group                                                       */
+  /* ----------------------------------------------------------------------- */
+
+  .sm-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sm-chip {
+    --sm-chip-bg: transparent;
+    --sm-chip-color: var(--md-sys-color-on-surface-variant);
+    --sm-chip-border: var(--md-sys-color-outline);
+    --sm-chip-radius: var(--md-sys-shape-corner-small, 8px);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-block-size: 32px;
+    padding-block: 4px;
+    padding-inline: 12px;
+    margin: 0;
+    border: 1px solid var(--sm-chip-border);
+    border-radius: var(--sm-chip-radius);
+    background-color: var(--sm-chip-bg);
+    color: var(--sm-chip-color);
+    font-family: var(--md-sys-typescale-label-large-font);
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: var(--md-sys-typescale-label-large-line-height);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+    font-weight: var(--md-sys-typescale-label-large-weight);
+    text-decoration: none;
+    appearance: none;
+    transition:
+      background-color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing),
+      border-color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing),
+      color var(--md-sys-motion-state-duration, 200ms) var(--md-sys-motion-state-easing);
+  }
+
+  button.sm-chip,
+  a.sm-chip {
+    cursor: pointer;
+  }
+
+  .sm-chip--assist {
+    --sm-chip-color: var(--md-sys-color-on-surface);
+  }
+
+  .sm-chip--selected {
+    --sm-chip-bg: var(--md-sys-color-secondary-container);
+    --sm-chip-color: var(--md-sys-color-on-secondary-container);
+    --sm-chip-border: transparent;
+  }
+
+  .sm-chip--removable {
+    padding-block: 0;
+    padding-inline: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .sm-chip__primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 32px;
+    padding-block: 4px;
+    padding-inline: 12px 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    appearance: none;
+  }
+
+  button.sm-chip__primary,
+  a.sm-chip__primary {
+    cursor: pointer;
+  }
+
+  .sm-chip__icon {
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    color: var(--md-sys-color-primary);
+  }
+
+  .sm-chip--selected .sm-chip__icon {
+    color: inherit;
+  }
+
+  .sm-chip__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .sm-chip__remove-icon {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+
+  @media (hover: hover) {
+    button.sm-chip:not(:disabled):hover,
+    a.sm-chip:not([aria-disabled="true"]):hover,
+    button.sm-chip__primary:not(:disabled):hover,
+    a.sm-chip__primary:not([aria-disabled="true"]):hover,
+    .sm-chip__remove:not(:disabled):hover {
+      background-color: color-mix(in srgb, currentColor 8%, var(--sm-chip-bg));
+    }
+  }
+
+  .sm-chip:focus-visible,
+  .sm-chip__primary:focus-visible,
+  .sm-chip__remove:focus-visible {
+    outline: var(--md-sys-state-focus-ring-width, 3px) solid var(--md-sys-color-secondary);
+    outline-offset: var(--md-sys-state-focus-ring-gap, 2px);
+  }
+
+  .sm-chip--disabled,
+  .sm-chip:disabled,
+  .sm-chip[aria-disabled="true"] {
+    --sm-chip-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-content-percent, 38%),
+      transparent
+    );
+    --sm-chip-border: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) var(--md-sys-state-disabled-container-percent, 12%),
+      transparent
+    );
+    cursor: default;
+  }
+
+  /* ----------------------------------------------------------------------- */
+  /* Badge                                                                   */
+  /* ----------------------------------------------------------------------- */
+
+  .sm-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: var(--md-sys-color-error);
+    color: var(--md-sys-color-on-error);
+    vertical-align: middle;
+  }
+
+  .sm-badge--dot {
+    inline-size: 6px;
+    block-size: 6px;
+  }
+
+  .sm-badge--label {
+    min-inline-size: 16px;
+    block-size: 16px;
+    padding-inline: 4px;
+    font-family: var(--md-sys-typescale-label-small-font);
+    font-size: var(--md-sys-typescale-label-small-size);
+    line-height: 1;
+    letter-spacing: var(--md-sys-typescale-label-small-tracking);
+    font-weight: var(--md-sys-typescale-label-small-weight);
+  }
+
+  /* ----------------------------------------------------------------------- */
+  /* Snackbar (<surface-snackbar>)                                           */
+  /* ----------------------------------------------------------------------- */
+
+  .sm-snackbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    min-inline-size: 288px;
+    max-inline-size: min(560px, calc(100vw - 32px));
+    min-block-size: 48px;
+    padding-block: 10px;
+    padding-inline: 16px;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    background-color: var(--md-sys-color-inverse-surface);
+    color: var(--md-sys-color-inverse-on-surface);
+    box-shadow: var(--md-sys-elevation-level3);
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  }
+
+  .sm-snackbar[hidden] {
+    display: none;
+  }
+
+  .sm-snackbar__message {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sm-snackbar__action {
+    flex: none;
+    color: var(--md-sys-color-inverse-primary);
+  }
+
+  .sm-snackbar__dismiss {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 40px;
+    block-size: 40px;
+    margin-inline-end: -8px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: transparent;
+    color: var(--md-sys-color-inverse-on-surface);
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .sm-snackbar__dismiss-icon {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  .sm-snackbar__dismiss:focus-visible {
+    outline: var(--md-sys-state-focus-ring-width, 3px) solid var(--md-sys-color-inverse-primary);
+    outline-offset: var(--md-sys-state-focus-ring-gap, 2px);
+  }
+
+  /* ----------------------------------------------------------------------- */
+  /* Banner                                                                  */
+  /* ----------------------------------------------------------------------- */
+
+  .sm-banner {
+    --sm-banner-bg: var(--md-sys-color-surface-container);
+    --sm-banner-color: var(--md-sys-color-on-surface);
+    --sm-banner-border: var(--md-sys-color-outline-variant);
+    --sm-banner-accent: var(--md-sys-color-primary);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 16px;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding-block: 14px;
+    padding-inline: 16px;
+    border: 1px solid var(--sm-banner-border);
+    border-inline-start: 4px solid var(--sm-banner-accent);
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    background-color: var(--sm-banner-bg);
+    color: var(--sm-banner-color);
+  }
+
+  .sm-banner--info {
+    --sm-banner-bg: var(--md-sys-color-secondary-container);
+    --sm-banner-color: var(--md-sys-color-on-secondary-container);
+    --sm-banner-border: transparent;
+    --sm-banner-accent: var(--md-sys-color-primary);
+  }
+
+  .sm-banner--success {
+    --sm-banner-bg: light-dark(#e6f4ea, #12331f);
+    --sm-banner-color: light-dark(#0d3b1e, #b7e4c7);
+    --sm-banner-border: transparent;
+    --sm-banner-accent: light-dark(#1e7e34, #66bb6a);
+  }
+
+  .sm-banner--warning {
+    --sm-banner-bg: light-dark(#fef3c7, #3b2a09);
+    --sm-banner-color: light-dark(#451a03, #fde68a);
+    --sm-banner-border: transparent;
+    --sm-banner-accent: light-dark(#b45309, #f59e0b);
+  }
+
+  .sm-banner--error {
+    --sm-banner-bg: var(--md-sys-color-error-container);
+    --sm-banner-color: var(--md-sys-color-on-error-container);
+    --sm-banner-border: transparent;
+    --sm-banner-accent: var(--md-sys-color-error);
+  }
+
+  .sm-banner__icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-block-start: 2px;
+    color: var(--sm-banner-accent);
+  }
+
+  .sm-banner__icon svg {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+
+  .sm-banner__content {
+    flex: 1 1 200px;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sm-banner__title {
+    margin: 0;
+    font-family: var(--md-sys-typescale-title-small-font);
+    font-size: var(--md-sys-typescale-title-small-size);
+    line-height: var(--md-sys-typescale-title-small-line-height);
+    letter-spacing: var(--md-sys-typescale-title-small-tracking);
+    font-weight: var(--md-sys-typescale-title-small-weight);
+  }
+
+  .sm-banner__message {
+    margin: 0;
+    font-family: var(--md-sys-typescale-body-medium-font);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    line-height: var(--md-sys-typescale-body-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+  }
+
+  .sm-banner__actions {
+    flex: none;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+
+  @media (forced-colors: active) {
+    .sm-chip,
+    .sm-badge,
+    .sm-snackbar,
+    .sm-banner {
+      border: 1px solid CanvasText;
+      box-shadow: none;
+    }
+
+    .sm-chip--selected {
+      border-color: Highlight;
+    }
+  }
+}
